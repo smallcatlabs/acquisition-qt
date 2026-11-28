@@ -207,7 +207,7 @@ std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &s
     // database, and a first run would otherwise back up its own new file.
     QString previous_version = settings.value("version").toString();
     if (previous_version.isEmpty() && QFile::exists(global_data_file)) {
-        previous_version = SqliteDataStore(global_data_file).Get("version", "");
+        previous_version = SqliteDataStore(global_data_file).Get(DataStore::ReplaceOnly::Version);
     }
     if (previous_version.isEmpty()) {
         previous_version = "UNKNOWN-VERSION";
@@ -218,9 +218,9 @@ std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &s
     auto store = std::make_unique<SqliteDataStore>(global_data_file);
     // Recorded whether or not a backup was made; otherwise every later start
     // would try again.
-    if (store->Get("version", "") != APP_VERSION_STRING) {
+    if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
-        store->Set("version", APP_VERSION_STRING);
+        store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
     }
     settings.remove("version");
     return store;

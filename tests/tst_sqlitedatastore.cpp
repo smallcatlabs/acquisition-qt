@@ -32,6 +32,17 @@ private slots:
 
 namespace {
 
+    // #458: outside StoredSettings no key is read or written by name, so a
+    // caller that writes back what it read cannot skip the check for a
+    // failed read. The test store opens the names up, which shows the
+    // concept would see them.
+    template<typename Store>
+    concept ReachesKeysByName = requires(Store &store, const QString &key) { store.Set(key, key); }
+                                || requires(Store &store, const QString &key) { store.Get(key); };
+    static_assert(!ReachesKeysByName<DataStore>);
+    static_assert(!ReachesKeysByName<SqliteDataStore>);
+    static_assert(ReachesKeysByName<TestDataStore>);
+
     // PRAGMA freelist_count through a connection of the test's own.
     int freelistCount(const QString &filename)
     {
@@ -65,7 +76,7 @@ void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
     const QString filename = dir.filePath("data-file");
 
     {
-        SqliteDataStore store(filename);
+        TestDataStore store(filename);
         store.Set("large", QString(256 * 1024, QChar('x')));
         store.Set("large", QString());
     }
@@ -73,7 +84,7 @@ void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
     QVERIFY(freed > 0);
 
     {
-        SqliteDataStore reopened(filename);
+        TestDataStore reopened(filename);
         QCOMPARE(reopened.Get("large", "missing"), QString());
     }
     QCOMPARE(freelistCount(filename), freed);
@@ -100,7 +111,7 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     const QString serialized = serializeTestToken(token);
 
     {
-        SqliteDataStore store(filename);
+        TestDataStore store(filename);
         store.Set("oauth_token", serialized);
         store.Set("oauth_token", QString());
     }
@@ -120,7 +131,7 @@ void SqliteDataStoreTest::readTellsAFailureFromAnAbsentKey()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString filename = dir.filePath("data-file");
-    SqliteDataStore store(filename);
+    TestDataStore store(filename);
     QVERIFY(store.Set("present", "value"));
 
     StoredSettings before(store, {"present", "absent"});

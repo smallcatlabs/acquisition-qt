@@ -1050,7 +1050,7 @@ namespace {
     void armTwoPageShop(ShopFixture &fixture)
     {
         armForSubmission(fixture);
-        fixture.buyoutFixture.data->Set("shop_hash", "previous-hash");
+        fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
 
         // Two priced items in one tab, and a template padded so that one item
         // fits a 50000-character post and two do not: two pages.
@@ -1110,7 +1110,8 @@ void ShopTest::morePagesThanThreadsWarnsWithoutReposting()
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.first().first().toString().contains("1 more"));
-    QVERIFY(fixture.buyoutFixture.data->Get("shop_hash") != QString("previous-hash"));
+    QVERIFY(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash)
+            != QString("previous-hash"));
 
     // A second manual submission of the same shop posts nothing, but the
     // shortfall is still there, so the user is told again.
@@ -1167,7 +1168,7 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
 
     armStoreBackedShop(fixture, backed);
     backed.shop.SetAutoUpdate(true);
-    fixture.buyoutFixture.data->Set("shop_hash", "previous-hash");
+    fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
     const auto item = std::make_shared<Item>(makeTestItem("item-250"));
     backed.items.OnItemsRefreshed({item}, {item->location()}, false);
 
@@ -1191,7 +1192,8 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
     QCOMPARE(fixture.networkManager->count(), 0);
     QCOMPARE(warnings.count(), 3);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash),
+             QString("previous-hash"));
 }
 
 // A healthy store with no prices is loaded, and an empty shop still posts
@@ -1890,7 +1892,7 @@ void ShopTest::everyFailureEndsInAStatusAndANotice()
     QVERIFY2(!lastStatus(statuses).startsWith("Sending"), qPrintable(lastStatus(statuses)));
     QCOMPARE(warnings.count(), 1);
     // Nothing was posted, so the next update posts again.
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString());
+    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash), QString());
 
     // The job is released: a new request starts a new stash index fetch.
     const size_t before = fixture.rateLimiter->futureCount();
@@ -2255,7 +2257,7 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     fixture.shop->SetThread({});
     // Setting threads forgets the posted hash; this one stands for a shop
     // posted earlier.
-    fixture.buyoutFixture.data->Set("shop_hash", "previous-hash");
+    fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
     QApplication::clipboard()->setText("before");
     QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
     QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
@@ -2271,7 +2273,8 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     QCOMPARE(warnings.count(), 0);
     QVERIFY2(lastStatus(statuses).contains("2 pages"), qPrintable(lastStatus(statuses)));
     QCOMPARE(fixture.networkManager->count(), 0);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash),
+             QString("previous-hash"));
 
     // Two pages, each what a submission posts to its thread.
     const QStringList pages = copied.split(kCopyPageSeparator);
@@ -2386,7 +2389,7 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 0);
-    const QString posted_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    const QString posted_hash = fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash);
     QVERIFY(!posted_hash.isEmpty());
 
     // The price changes, and the shop is copied before it is posted again.
@@ -2396,7 +2399,7 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     drainEvents();
     const QString copied = QApplication::clipboard()->text();
     QVERIFY2(copied.contains(" 2 chaos"), qPrintable(copied));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), posted_hash);
+    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash), posted_hash);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     // The next update, not forced, posts what was copied.
@@ -2558,7 +2561,7 @@ void ShopTest::failedReadOfShopSettingsIsNotWrittenOver()
     armForSubmission(fixture);
     publishPricedItem(fixture, "settings-295", 1);
     fixture.shop->SetShopTemplate("My shop: [items]");
-    DataStore &store = *fixture.buyoutFixture.data;
+    TestDataStore &store = *fixture.buyoutFixture.data;
     const QString stored_template = store.Get("shop_template");
     const QString stored_threads = store.Get("shop");
     QCOMPARE(stored_template, QString("My shop: [items]"));

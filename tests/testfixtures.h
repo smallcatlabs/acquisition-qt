@@ -31,6 +31,23 @@ SessionIdentity makeTestIdentity(const QString &account,
                                  const QString &realm,
                                  const QString &league);
 
+// A store whose keys a test reads and writes by name, to set up what the
+// application finds and to check what it saved. The application itself
+// reaches a key only through StoredSettings or DataStore::ReplaceOnly (#458).
+class TestDataStore : public SqliteDataStore
+{
+public:
+    using DataStore::Get;
+    using DataStore::Set;
+    using SqliteDataStore::SqliteDataStore;
+    bool Set(const QString &key, const QString &value) { return Write(key, value); }
+    QString Get(const QString &key, const QString &default_value = "")
+    {
+        const ReadResult value = Read(key);
+        return (value && value->has_value()) ? **value : default_value;
+    }
+};
+
 class BuyoutManagerFixture
 {
 public:
@@ -39,7 +56,7 @@ public:
 
     QTemporaryDir tempDir;
     QString connectionName;
-    std::unique_ptr<SqliteDataStore> data;
+    std::unique_ptr<TestDataStore> data;
     std::optional<QSqlDatabase> db;
     std::unique_ptr<BuyoutRepo> repo;
     std::unique_ptr<BuyoutManager> manager;

@@ -24,7 +24,7 @@ SessionIdentity makeTestIdentity(const QString &account, const QString &realm, c
 BuyoutManagerFixture::BuyoutManagerFixture()
     : connectionName("buyout-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
-    data = std::make_unique<SqliteDataStore>(tempDir.filePath("acquisition.sqlite"));
+    data = std::make_unique<TestDataStore>(tempDir.filePath("acquisition.sqlite"));
 
     db.emplace(QSqlDatabase::addDatabase("QSQLITE", connectionName));
     db->setDatabaseName(":memory:");

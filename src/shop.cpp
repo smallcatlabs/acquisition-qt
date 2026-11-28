@@ -387,7 +387,7 @@ void Shop::SetThread(const QStringList &threads)
     DropWaitingCapture();
     if (m_stored.Loaded()) {
         m_stored.Set("shop", threads.join(";"));
-        m_datastore.Set("shop_hash", "");
+        m_datastore.Set(DataStore::ReplaceOnly::ShopHash, "");
     }
 }
 
@@ -699,7 +699,7 @@ void Shop::OnStashIndexUpdated()
 {
     ShopJob &job = *m_active_job;
     spdlog::debug("Shop: updating {} forum shop threads", job.threads.size());
-    const QString previous_hash = m_datastore.Get("shop_hash");
+    const QString previous_hash = m_datastore.Get(DataStore::ReplaceOnly::ShopHash);
 
     // Every submission renders from its capture (M2 D8).
     job.rendered = RenderShop(job.input);
@@ -749,7 +749,7 @@ void Shop::SubmitSingleShop()
     if (job.requests_completed >= job.threads.size()) {
         spdlog::debug("Shop: updated {} threads", job.threads.size());
         emit StatusUpdate(ProgramState::Ready, "Shop threads updated");
-        m_datastore.Set("shop_hash", job.rendered.hash);
+        m_datastore.Set(DataStore::ReplaceOnly::ShopHash, job.rendered.hash);
         CompleteActiveJob();
         return;
     }
