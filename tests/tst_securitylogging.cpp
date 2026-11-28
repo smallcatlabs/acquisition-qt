@@ -16,6 +16,7 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "fakenetwork.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
@@ -47,6 +48,10 @@ private slots:
     void attachedBearerTokenIsMasked();
     void malformedOAuthTokenDoesNotEchoInput();
     void apiRequestWithoutBearerLogsNoError();
+    // #513: a cookie is a credential (the POESESSID logs into the website),
+    // so its value never reaches the log; its name and attributes do.
+    void requestCookieIsMasked();
+    void replySetCookieIsMasked();
 
 private:
     QString logged() const;
@@ -155,6 +160,42 @@ void SecurityLoggingTest::apiRequestWithoutBearerLogsNoError()
     const QString output = logged();
     QVERIFY2(!output.contains("bearer token is empty"), qPrintable(output));
     QVERIFY(!reply->request().hasRawHeader("Authorization"));
+}
+
+void SecurityLoggingTest::requestCookieIsMasked()
+{
+    QNetworkRequest request{QUrl{"https://www.pathofexile.com/forum/edit-thread/1"}};
+    request.setRawHeader("cOoKiE", "POESESSID=request-session-secret; __cf_bm=edge-secret");
+
+    NetworkManager::logRequest(request);
+
+    const QString output = logged();
+    QVERIFY2(!output.contains("request-session-secret"), qPrintable(output));
+    QVERIFY2(!output.contains("edge-secret"), qPrintable(output));
+    QVERIFY2(output.contains("POESESSID="), qPrintable(output));
+    QVERIFY2(output.contains("__cf_bm="), qPrintable(output));
+}
+
+void SecurityLoggingTest::replySetCookieIsMasked()
+{
+    // Qt joins a reply's Set-Cookie headers with newlines.
+    const QNetworkRequest request{QUrl{"https://api.pathofexile.com/leagues"}};
+    FakeNetworkReply reply(request,
+                           {},
+                           QNetworkReply::NoError,
+                           nullptr,
+                           {{"Set-Cookie",
+                             "POESESSID=reply-session-secret; path=/; domain=.pathofexile.com; "
+                             "secure; HttpOnly\n__cf_bm=edge-secret; path=/"}},
+                           200);
+
+    NetworkManager::logReply(&reply);
+
+    const QString output = logged();
+    QVERIFY2(!output.contains("reply-session-secret"), qPrintable(output));
+    QVERIFY2(!output.contains("edge-secret"), qPrintable(output));
+    QVERIFY2(output.contains("POESESSID="), qPrintable(output));
+    QVERIFY2(output.contains("domain=.pathofexile.com"), qPrintable(output));
 }
 
 ACQ_TEST_GUILESS_MAIN(SecurityLoggingTest)
