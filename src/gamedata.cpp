@@ -123,7 +123,29 @@ namespace {
         }
     }
 
+    // The pseudo-mods are mod names whatever the files hold.
+    std::set<QString> PseudoModNames()
+    {
+        std::set<QString> names;
+        for (const auto &[pseudo_mod, real_mods] : PseudoModManager::SUMMING_MODS) {
+            names.insert(pseudo_mod);
+        }
+        return names;
+    }
+
 } // namespace
+
+GameData::GameData()
+{
+    SetModNames(PseudoModNames());
+}
+
+void GameData::SetModNames(const std::set<QString> &names)
+{
+    m_mods = ModCatalogue(names);
+    m_mod_names = QStringList(names.begin(), names.end());
+    m_mod_names.sort(Qt::CaseInsensitive);
+}
 
 std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
 {
@@ -169,22 +191,19 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         }
     }
 
-    // The pseudo-mods are mod names too.
-    std::set<QString> mod_names;
-    for (const auto &[pseudo_mod, real_mods] : PseudoModManager::SUMMING_MODS) {
-        mod_names.insert(pseudo_mod);
-    }
-    for (const QByteArray &bytes : files.stat_translations) {
+    std::set<QString> mod_names = PseudoModNames();
+    for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
-        if (const auto error = Parse(bytes, translations)) {
-            data->m_errors.append("Unable to parse RePoE stat translations: " + *error);
+        if (const auto error = Parse(files.stat_translations[i], translations)) {
+            // Its place among the files given says which one to replace.
+            data->m_errors.append(QString("Unable to parse RePoE stat translations (file %1): %2")
+                                      .arg(i + 1)
+                                      .arg(*error));
             continue;
         }
         AddModNames(translations, mod_names);
     }
-    data->m_mods = ModCatalogue(mod_names);
-    data->m_mod_names = QStringList(mod_names.begin(), mod_names.end());
-    data->m_mod_names.sort(Qt::CaseInsensitive);
+    data->SetModNames(mod_names);
 
     return data;
 }

@@ -4,7 +4,9 @@
 #include <QTest>
 
 #include "gamedata.h"
+#include "item.h"
 #include "pseudomods.h"
+#include "testfixtures.h"
 #include "testsuite.h"
 
 // #296: the game data is a value built from the files' bytes alone, so two
@@ -18,7 +20,8 @@ private slots:
     void twoValuesFromDifferentFilesAnswerDifferently();
     void aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty();
     void noFilesGiveOnlyThePseudoMods();
-    void aDefaultValueHoldsNothing();
+    void aDefaultValueHoldsOnlyThePseudoMods();
+    void aFailedStatTranslationFileIsNamedByItsPlace();
 };
 
 namespace {
@@ -111,7 +114,7 @@ void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()
 
     QCOMPARE(data->errors().size(), 2);
     QVERIFY(data->errors().at(0).startsWith("Error parsing RePoE item classes: "));
-    QVERIFY(data->errors().at(1).startsWith("Unable to parse RePoE stat translations: "));
+    QVERIFY(data->errors().at(1).startsWith("Unable to parse RePoE stat translations (file "));
 
     // No class names: nothing has a category, though the base items loaded.
     QVERIFY(data->item_categories().isEmpty());
@@ -137,15 +140,54 @@ void GameDataTest::noFilesGiveOnlyThePseudoMods()
     QVERIFY(data->IsModName(aPseudoMod()));
 }
 
-void GameDataTest::aDefaultValueHoldsNothing()
+void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
 {
+    // The pseudo-mods are compiled in, and an item's lines feed them
+    // whatever was loaded, so every value names them: otherwise an item
+    // built from a value without files would take its own pseudo totals for
+    // lines of its own text.
     const GameData data;
     QVERIFY(data.errors().isEmpty());
     QVERIFY(data.item_categories().isEmpty());
-    QVERIFY(data.mod_names().isEmpty());
-    QVERIFY(!data.IsModName(aPseudoMod()));
+    QCOMPARE(data.mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
+    QVERIFY(data.IsModName(aPseudoMod()));
     QCOMPARE(data.ItemCategory("Gold Ring"), QString());
     QVERIFY(!data.IsPathOfBuildingBaseType("Gold Ring"));
+
+    const Item item = makeTestItem(data,
+                                   R"json({
+        "baseType": "Gold Ring",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png",
+        "id": "a",
+        "identified": true,
+        "ilvl": 84,
+        "name": "Test Item",
+        "typeLine": "Gold Ring",
+        "verified": false,
+        "w": 1,
+        "x": 0,
+        "y": 0,
+        "explicitMods": [{"description": "+15% to Cold Resistance"}]
+    })json",
+                                   makeTestStashLocation());
+    QCOMPARE(item.mod_table().at("+#% total to Cold Resistance"), 15.0);
+    // The line itself is filed under its own text; the total it feeds is not.
+    QCOMPARE(item.own_text_mods(), std::vector<QString>{"+#% to Cold Resistance"});
+}
+
+void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
+{
+    GameDataFiles files = ringsFiles();
+    files.stat_translations.push_back("[");
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors().size(), 1);
+    const QString place = QString::number(files.stat_translations.size());
+    QVERIFY2(data->errors().at(0).startsWith("Unable to parse RePoE stat translations (file "
+                                             + place + "): "),
+             qPrintable(data->errors().at(0)));
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

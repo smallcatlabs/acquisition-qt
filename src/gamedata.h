@@ -27,12 +27,13 @@ struct GameDataFiles
 // items and the mod names of the stat translations. Immutable once built, so
 // any thread may read one; it is handed around as a shared_ptr to const.
 //
-// A default-constructed GameData holds no data at all: no category, no mod
-// name, not even the pseudo-mods. Build gives the loaded one.
+// A default-constructed GameData is the one no file gave anything: no
+// category, and the pseudo-mods as its only mod names. Build gives the
+// loaded one.
 class GameData
 {
 public:
-    GameData() = default;
+    GameData();
 
     // Read the files. No file, network or global state is touched: the
     // value depends on the bytes alone. A file that cannot be parsed (or is
@@ -74,6 +75,8 @@ public:
     bool IsPathOfBuildingBaseType(const QString &base_type) const;
 
 private:
+    void SetModNames(const std::set<QString> &names);
+
     QStringList m_errors;
 
     std::map<QString, QString> m_class_names;       // item class key -> name
