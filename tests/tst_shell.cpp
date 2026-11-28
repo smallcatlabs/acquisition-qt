@@ -304,7 +304,7 @@ void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
     QVERIFY(services.dir.isValid());
     auto dialog = services.makeDialog();
     int completions = 0;
-    QObject::connect(dialog.get(), &LoginDialog::LoginComplete, dialog.get(), [&] {
+    QObject::connect(dialog.get(), &LoginDialog::LoginRequested, dialog.get(), [&] {
         ++completions;
     });
 

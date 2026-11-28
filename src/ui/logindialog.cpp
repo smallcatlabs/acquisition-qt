@@ -347,14 +347,9 @@ void LoginDialog::LoginWithOAuth()
                                  : "Please select a realm and a league before logging in.");
                 return;
             }
-            m_settings.setValue("account", identity->account());
-            m_settings.setValue("realm", identity->realm());
-            m_settings.setValue("league", identity->league());
-            // The session is this token's account's from here on. A browser
-            // login still waiting, started to authenticate as someone else,
-            // must not finish under it (#408).
-            m_oauth_manager.endLogin();
-            emit LoginComplete(*identity);
+            // Nothing is saved or ended yet: the application answers with
+            // AcceptLogin or RefuseLogin (#295).
+            emit LoginRequested(*identity);
         } else if (token.refresh_expiration && (now < *token.refresh_expiration)) {
             DisplayError("The OAuth token needs to be refreshed");
         } else {
@@ -507,6 +502,17 @@ void LoginDialog::OnLoggingLevelChanged(const QString &level_name)
 void LoginDialog::OnThemeChanged(const QString &theme)
 {
     emit ChangeTheme(theme);
+}
+
+void LoginDialog::AcceptLogin(const SessionIdentity &identity)
+{
+    m_settings.setValue("account", identity.account());
+    m_settings.setValue("realm", identity.realm());
+    m_settings.setValue("league", identity.league());
+    // The session is this token's account's from here on. A browser login
+    // still waiting, started to authenticate as someone else, must not
+    // finish under it (#408).
+    m_oauth_manager.endLogin();
 }
 
 void LoginDialog::RefuseLogin(const QString &reason)

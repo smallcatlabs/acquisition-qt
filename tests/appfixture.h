@@ -162,7 +162,7 @@ public:
     // Login. The OAuth exchange before it is tst_applogin's.
     void logIn()
     {
-        emit access().login().LoginComplete(makeTestIdentity(kAccount, kRealm, kLeague));
+        emit access().login().LoginRequested(makeTestIdentity(kAccount, kRealm, kLeague));
     }
 
     MainWindow &window() const { return access().mainWindow(); }

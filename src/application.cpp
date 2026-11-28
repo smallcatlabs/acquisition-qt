@@ -61,7 +61,7 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
 
     // Connect signals from the login dialog.
     connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);
-    connect(&login(), &LoginDialog::LoginComplete, this, &Application::OnLogin);
+    connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);
 
     if (settings().value("realm").toString().isEmpty()) {
         settings().setValue("realm", "pc");
@@ -363,6 +363,9 @@ void Application::OnLogin(const SessionIdentity &identity)
         login().RefuseLogin(store.error().message());
         return;
     }
+    // Nothing can refuse the session from here on: the dialog saves the
+    // login.
+    login().AcceptLogin(identity);
 
     InitUserSession(identity, std::move(*store));
 

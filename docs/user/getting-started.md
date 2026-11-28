@@ -74,7 +74,9 @@ a league before logging in.* A refused login does not save the realm.
 Login is refused too when the account's data in the data directory
 (`data/userstore-<account>.db`, see [Where your data lives](#where-your-data-lives))
 cannot be used. The login window stays open, a red message names the file and
-says why, and you can log in as another account or close the window to quit:
+says why, and you can log in as another account or close the window to quit.
+Nothing is saved and the file is not changed, and a browser login you had
+started (**Authenticate**) goes on:
 
 | Message begins | Meaning |
 |---|---|
