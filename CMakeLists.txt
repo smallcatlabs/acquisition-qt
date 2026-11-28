@@ -372,6 +372,7 @@ set(ACQ_CORE
     src/refreshoutcome.h
     src/replytimeout.h
     src/search.cpp
+    src/search_tree.cpp
     src/search.h
     src/sessionidentity.h
     src/visibleindex.cpp
