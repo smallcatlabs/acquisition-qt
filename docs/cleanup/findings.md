@@ -94,20 +94,6 @@ capture — hence Likely. Fix shape: scope the cookie to
 `www.pathofexile.com` — both real consumers are on `www.`, so nothing
 should break, but verify the legacy index still authenticates.
 
-### F75. User-Agent does not follow GGG's documented format — Confirmed
-
-Tracked as issue #499.
-
-Found August 8, 2026, during the same investigation. GGG's developer
-docs require the prefix format
-`User-Agent: OAuth {clientId}/{version} (contact: {contact})`; the app
-sends `acquisition/<version> (contact: …)` without the `OAuth ` prefix
-(the `USER_AGENT` constant in `networkmanager.cpp`, built from
-`APP_NAME`/`APP_VERSION_STRING`/`APP_PUBLISHER_EMAIL`). Tolerated in
-practice, but it is the one documented API-citizenship rule the client
-visibly breaks — worth weighing given the project's history. Fix
-shape: add the `OAuth ` prefix.
-
 ### F77. No OAuth de-arming: refresh failure and bearer rejection are log-only — Confirmed
 
 Tracked as issue #500. Related: #259 (refresh failures are not
@@ -259,5 +245,6 @@ above). "PR #161" refers to the post-Phase-6 follow-ups branch
 | F71 | `NetworkManager::createRequest` logged the full `Bearer …` value at trace level, a user-selectable log level — "turn on trace logging and send the log" shipped the token | Fixed, August 2026 mechanical-findings sweep: the value is masked the way `setPoeSessionId` masks POESESSID |
 | F72 | The Authorization mask in `NetworkManager::logHeaders` compared `name` (the "request"/"reply" label) instead of `header`, so masking could never fire; latent today, but any future post-send request log would have leaked the bearer unmasked | Fixed, August 2026 mechanical-findings sweep: the check compares `header` |
 | F73 | Token bytes could reach the error log via `glz::format_error`'s buffer context on token serialization failure (`OAuthManager::receiveToken`) and token parse failure (`read_json` via `readOAuthToken`) | Fixed, August 2026 mechanical-findings sweep: `receiveToken` formats the error without the buffer, and `read_json` takes a `buffer_may_hold_credentials` flag (set by `readOAuthToken`) that logs the error code and position only |
+| F75 | The User-Agent was `acquisition/<version> (contact: …)`, without the `OAuth ` prefix of the form GGG's developer docs ask of API clients, `OAuth {clientId}/{version} (contact: {contact})` | Fixed, November 2026 (#499): the header is built from `POE_OAUTH_CLIENT_ID`, the client id the OAuth flow signs in with; `tst_networkmanager` checks it on every request |
 | F76 | Dead OAuth/session code: `OAuthManager::m_authenticated` never written, `isAuthenticatedChanged` connected nowhere, `LoginDialog::OnSessionIDChanged` never connected | Deleted, August 2026 mechanical-findings sweep (F69 precedent) |
 | F78 | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` was defined for `acquisition_core` only, so `main.cpp`, the filters library, the tests and the fetched dependencies were compiled without it; the mixed definitions of the inline `std::mutex` constructor crashed 0.18.3 on its first lock (`logging::init` → spdlog's registry) on a machine with a 2021 `msvcp140.dll` (Sentry, August 22, 2026) | Fixed August 22, 2026: the macro is a global definition ahead of `FetchContent`; verified on Windows across all 55 targets, with `_Mtx_init_in_situ` imported by `acquisition.exe`. Installer gap closed August 27, 2026: the redistributable is a mandatory, signature-checked prerequisite and stale app-local CRT DLLs are removed. Not reproduced against an actual old runtime. Known limit kept: `checkMicrosoftRuntime()` runs after `logging::init` and inspects only DLLs beside the executable. Standing constraint (above) |

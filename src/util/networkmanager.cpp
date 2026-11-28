@@ -15,8 +15,10 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "version_defines.h"
 
-constexpr const char *USER_AGENT = APP_NAME "/" APP_VERSION_STRING " (contact: " APP_PUBLISHER_EMAIL
-                                            ")";
+// The form GGG's developer documentation asks of API clients (F75, #499):
+// OAuth {clientId}/{version} (contact: {contact}).
+static const QByteArray USER_AGENT = QByteArray("OAuth ") + POE_OAUTH_CLIENT_ID
+                                     + "/" APP_VERSION_STRING " (contact: " APP_PUBLISHER_EMAIL ")";
 
 constexpr const char *POE_COOKIE_NAME = "POESESSID";
 constexpr const char *POE_COOKIE_DOMAIN = ".pathofexile.com";

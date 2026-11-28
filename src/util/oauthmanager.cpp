@@ -56,7 +56,7 @@ namespace {
 
     constexpr const char *AUTHORIZATION_URL = "https://www.pathofexile.com/oauth/authorize";
     constexpr const char *TOKEN_URL = "https://www.pathofexile.com/oauth/token";
-    constexpr const char *CLIENT_ID = "acquisition";
+    constexpr const char *CLIENT_ID = POE_OAUTH_CLIENT_ID;
     constexpr std::array SCOPE = {"account:leagues", "account:stashes", "account:characters"};
 
     // Acquisition as currently approved uses a plain HTTP callback.
