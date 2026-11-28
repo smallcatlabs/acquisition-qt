@@ -530,25 +530,34 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
     items.push_back(item);
     fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
 
-    const Buyout imported_tab = makeChaosBuyout(12.0);
-    QCOMPARE(fixture.buyoutFixture.repo->saveLocationBuyout(imported_tab, tab.id(), tab.type(), true),
-             BuyoutSaveResult::Saved);
     int change_count = 0;
-    bool everything_changed = false;
+    std::set<QString> changed_tabs;
     connect(fixture.buyoutFixture.manager.get(),
             &BuyoutManager::BuyoutsChanged,
             this,
             [&](const BuyoutChangeSet &changes) {
                 ++change_count;
-                everything_changed = changes.everything;
+                changed_tabs = changes.tab_ids;
             });
 
-    QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                      "OnLegacyBuyoutsImported",
-                                      Qt::DirectConnection));
+    // The import writes through the manager and the window follows up, in
+    // the one batch the import flow holds (#295).
+    {
+        const BuyoutBatch batch(*fixture.buyoutFixture.manager);
+        const LocationBuyoutWrite write{.buyout = makeChaosBuyout(12.0),
+                                        .location_id = tab.id(),
+                                        .location_type = tab.type(),
+                                        .allow_manual_overwrite = false};
+        QCOMPARE(fixture.buyoutFixture.manager->Import({}, {write}).status,
+                 BuyoutImportResult::Status::Imported);
+        QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
+                                          "OnLegacyBuyoutsImported",
+                                          Qt::DirectConnection));
+        QCOMPARE(change_count, 0);
+    }
 
     QCOMPARE(change_count, 1);
-    QVERIFY(everything_changed);
+    QCOMPARE(changed_tabs, std::set<QString>{tab.id()});
     QCOMPARE(fixture.buyoutFixture.manager->GetTab(tab).value, 12.0);
     const Buyout propagated = fixture.buyoutFixture.manager->Effective(*item).buyout;
     QCOMPARE(propagated.value, 12.0);

@@ -315,6 +315,62 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
     return true;
 }
 
+BuyoutImportResult BuyoutManager::Import(const std::vector<ItemBuyoutWrite> &items,
+                                         const std::vector<LocationBuyoutWrite> &locations)
+{
+    // The same rule as Set() (#257): an import planned against prices that
+    // could not be read would overwrite them.
+    if (!m_loaded) {
+        spdlog::error("BuyoutManager: not importing buyouts: buyouts are not loaded");
+        BuyoutImportResult refused;
+        refused.status = BuyoutImportResult::Status::NotLoaded;
+        return refused;
+    }
+    BuyoutBatchSaveResult saved = m_repo.saveImportBatch(items, locations);
+    BuyoutImportResult result;
+    if (!saved.success) {
+        result.status = BuyoutImportResult::Status::Failed;
+        result.error = std::move(saved.error);
+        return result;
+    }
+    // The lookup state takes each saved row, in the order written, so a
+    // later write to the same id wins here as it did in the table. A row
+    // already present or protected is unchanged in both.
+    const BuyoutBatch batch(*this);
+    for (std::size_t index = 0; index < items.size(); ++index) {
+        if (saved.item_results.at(index) == BuyoutSaveResult::Saved) {
+            const ItemBuyoutWrite &write = items.at(index);
+            m_buyouts[write.item_id] = write.buyout;
+            RecordChange(ChangeScope::Item, write.item_id);
+        }
+    }
+    for (std::size_t index = 0; index < locations.size(); ++index) {
+        if (saved.location_results.at(index) == BuyoutSaveResult::Saved) {
+            const LocationBuyoutWrite &write = locations.at(index);
+            m_tab_prices[write.location_id].manual = write.buyout;
+            RecordChange(ChangeScope::Tab, write.location_id);
+        }
+    }
+    result.status = BuyoutImportResult::Status::Imported;
+    result.item_results = std::move(saved.item_results);
+    result.location_results = std::move(saved.location_results);
+    return result;
+}
+
+std::optional<StoredBuyouts> BuyoutManager::Stored() const
+{
+    if (!m_loaded) {
+        return std::nullopt;
+    }
+    StoredBuyouts stored{.items = m_buyouts, .locations = {}};
+    for (const auto &[id, prices] : m_tab_prices) {
+        if (prices.manual) {
+            stored.locations.emplace(id, *prices.manual);
+        }
+    }
+    return stored;
+}
+
 bool BuyoutManager::SetRefreshChecked(const ItemLocation &loc, bool value)
 {
     if (!loc.IsValid() || GetRefreshLocked(loc)) {

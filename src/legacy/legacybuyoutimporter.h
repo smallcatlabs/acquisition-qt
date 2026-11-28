@@ -7,7 +7,7 @@
 
 #include <utility>
 
-class BuyoutRepo;
+class BuyoutManager;
 class CharacterRepo;
 class StashRepo;
 
@@ -42,19 +42,22 @@ struct LegacyBuyoutApplyReport
     QString summary() const;
 };
 
+// Plans against the prices BuyoutManager holds, and writes through it
+// (#295): the manager refuses while the buyouts are not loaded, and holds
+// the imported prices once applyPlan returns.
 class LegacyBuyoutImporter
 {
 public:
-    explicit LegacyBuyoutImporter(BuyoutRepo &repo)
-        : m_repo(repo)
+    explicit LegacyBuyoutImporter(BuyoutManager &buyouts)
+        : m_buyouts(buyouts)
     {}
 
-    LegacyBuyoutImporter(BuyoutRepo &repo,
+    LegacyBuyoutImporter(BuyoutManager &buyouts,
                          StashRepo &stashes,
                          CharacterRepo &characters,
                          QString realm,
                          QString league)
-        : m_repo(repo)
+        : m_buyouts(buyouts)
         , m_stashes(&stashes)
         , m_characters(&characters)
         , m_realm(std::move(realm))
@@ -65,7 +68,7 @@ public:
     LegacyBuyoutApplyReport applyPlan(const QString &plan_filename);
 
 private:
-    BuyoutRepo &m_repo;
+    BuyoutManager &m_buyouts;
     StashRepo *m_stashes{nullptr};
     CharacterRepo *m_characters{nullptr};
     QString m_realm;

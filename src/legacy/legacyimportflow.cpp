@@ -78,8 +78,9 @@ namespace {
     }
 
     // An import writes buyouts, which nothing may do while they are not
-    // loaded (#257). Returns true, after telling the user, when it must not
-    // start.
+    // loaded (#257). BuyoutManager refuses the plan and the write by
+    // itself; this only says so before the user chooses a file. Returns
+    // true, after telling the user, when the import must not start.
     bool refuseImportWithoutBuyouts(QWidget *parent, const BuyoutManager &buyout_manager)
     {
         if (buyout_manager.BuyoutsLoaded()) {
@@ -103,6 +104,21 @@ namespace {
             QObject::tr("This will write the selected buyouts to the current account's data "
                         "file. Are you sure you want to continue?"),
             QObject::tr("Import buyouts"));
+    }
+
+    // Applies the plan and, when prices were written, lets the caller
+    // follow up, all in one buyout batch (#295): the window sees the import
+    // as one change, after what it recomputes from the new prices.
+    LegacyBuyoutApplyReport applyImport(const LegacyImportContext &context,
+                                        LegacyBuyoutImporter &importer,
+                                        const QString &plan_path)
+    {
+        const BuyoutBatch batch(context.buyout_manager);
+        LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
+        if (report.success && (report.imported > 0)) {
+            context.imported();
+        }
+        return report;
     }
 
 } // namespace
@@ -133,7 +149,7 @@ void RecoverLegacyBuyouts(const LegacyImportContext &context)
     }
 
     const QString plan_path = legacyBuyoutAuditPath(context.data_dir);
-    LegacyBuyoutImporter importer(context.buyout_repo,
+    LegacyBuyoutImporter importer(context.buyout_manager,
                                   context.stash_repo,
                                   context.character_repo,
                                   context.realm,
@@ -200,16 +216,13 @@ void RecoverLegacyBuyouts(const LegacyImportContext &context)
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
     auto restore_apply_cursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
-    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
+    const LegacyBuyoutApplyReport report = applyImport(context, importer, plan_path);
     if (!report.success) {
         spdlog::error("Legacy buyout plan apply failed for '{}': {}", plan_path, report.error);
         QMessageBox::warning(context.parent,
                              QObject::tr("Legacy buyout import"),
                              report.error + "\n\n" + report.summary());
         return;
-    }
-    if (report.imported > 0) {
-        context.imported();
     }
     QApplication::restoreOverrideCursor();
     restore_apply_cursor.dismiss();
@@ -257,19 +270,16 @@ void ImportLegacyBuyoutPlan(const LegacyImportContext &context)
         return;
     }
 
-    LegacyBuyoutImporter importer(context.buyout_repo);
+    LegacyBuyoutImporter importer(context.buyout_manager);
     QApplication::setOverrideCursor(Qt::WaitCursor);
     auto restore_cursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
-    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
+    const LegacyBuyoutApplyReport report = applyImport(context, importer, plan_path);
     if (!report.success) {
         spdlog::error("Legacy buyout plan apply failed for '{}': {}", plan_path, report.error);
         QMessageBox::warning(context.parent,
                              QObject::tr("Legacy buyout import"),
                              report.error + "\n\n" + report.summary());
         return;
-    }
-    if (report.imported > 0) {
-        context.imported();
     }
     QApplication::restoreOverrideCursor();
     restore_cursor.dismiss();

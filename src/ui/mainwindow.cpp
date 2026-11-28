@@ -973,7 +973,6 @@ LegacyImportContext MainWindow::MakeLegacyImportContext()
 {
     return LegacyImportContext{.parent = this,
                                .buyout_manager = m_buyout_manager,
-                               .buyout_repo = m_buyout_repo,
                                .stash_repo = m_stash_repo,
                                .character_repo = m_character_repo,
                                .realm = m_identity.realm(),
@@ -995,8 +994,8 @@ void MainWindow::OnImportLegacyBuyoutPlan()
 
 void MainWindow::OnLegacyBuyoutsImported()
 {
-    const BuyoutBatch batch(m_buyout_manager);
-    m_buyout_manager.ReloadBuyouts();
+    // The manager already holds the imported prices (#295); what is
+    // derived from them is recomputed.
     m_items_manager.PropagateTabBuyouts();
     m_shop.DropWaitingCapture();
     ScheduleResizeTreeColumns();

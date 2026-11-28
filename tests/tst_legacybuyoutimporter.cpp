@@ -13,6 +13,8 @@
 #include <xlsxcellrange.h>
 #include <xlsxdocument.h>
 
+#include "buyoutmanager.h"
+#include "datastore/buyoutrepo.h"
 #include "legacy/legacybuyoutimporter.h"
 #include "legacy/legacyitem.h"
 #include "testfixtures.h"
@@ -366,6 +368,8 @@ private slots:
     void planFailsWhenCurrentBuyoutsCannotBeRead();
     void planFailsWhenStashListCannotBeRead();
     void planFailsWhenCharacterListCannotBeRead();
+    void importWritesNothingWhileBuyoutsAreNotLoaded();
+    void importReachesTheManagerInOneBatch();
 };
 
 void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
@@ -391,8 +395,11 @@ void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
     QCOMPARE(destination.buyouts.repo
                  ->saveItemBuyout(automatic, "item-b", "0123456789", ItemLocationType::STASH, false),
              BuyoutSaveResult::Saved);
+    // The session starts with these prices stored.
+    destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
 
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -461,7 +468,7 @@ void LegacyBuyoutImporterTest::matchesRenamedCharacterByEquippedItems()
     PlanningFixture destination;
     destination.seedCharacter("character-id-robert", "Robert", "item-character");
 
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -495,7 +502,7 @@ void LegacyBuyoutImporterTest::characterMatchingIsLeagueScoped()
     PlanningFixture destination;
     destination.seedCharacter("character-id-robert", "Robert", "item-character", "Hardcore");
 
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -547,7 +554,7 @@ void LegacyBuyoutImporterTest::formulaLikeLabelsStayText()
     }
 
     PlanningFixture destination;
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -576,7 +583,7 @@ void LegacyBuyoutImporterTest::importsVersion5StampedFiles()
     createLegacyDatabase(source_path, "5");
 
     PlanningFixture destination;
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -611,7 +618,7 @@ void LegacyBuyoutImporterTest::appliesEditedPlanTransactionallyAndIsIdempotent()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -662,7 +669,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -674,9 +681,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     // prefill could not have known about it (R2-1).
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(manual, "item-a", "0123456789", ItemLocationType::STASH, false),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.manager->Set(makeTestItem("item-a"), manual));
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY2(report.success, qPrintable(report.error));
@@ -684,6 +689,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     QCOMPARE(report.imported, 3);
     QCOMPARE(report.errors, 0);
     QCOMPARE(destination.buyouts.repo->loadItemBuyouts().value().at("item-a").value, 99.0);
+    QCOMPARE(destination.buyouts.manager->Get(makeTestItem("item-a")).value, 99.0);
 
     const PlanRows rows = readPlanRows(plan_path);
     QCOMPARE(findPlanRow(rows, "item_id", "item-a").value("outcome").toString(),
@@ -703,6 +709,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     QVERIFY2(second.success, qPrintable(second.error));
     QCOMPARE(second.protected_manual, 0);
     QCOMPARE(destination.buyouts.repo->loadItemBuyouts().value().at("item-a").value, 5.0);
+    QCOMPARE(destination.buyouts.manager->Get(makeTestItem("item-a")).value, 5.0);
 }
 
 // #293: a copy of a tab's price that an older build stored on an item,
@@ -728,8 +735,10 @@ void LegacyBuyoutImporterTest::inheritedCopyDoesNotBlockTheImport()
     QCOMPARE(destination.buyouts.repo
                  ->saveItemBuyout(copy, "item-a", "0123456789", ItemLocationType::STASH, true),
              BuyoutSaveResult::Saved);
+    destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
 
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -744,9 +753,7 @@ void LegacyBuyoutImporterTest::inheritedCopyDoesNotBlockTheImport()
     // still protected at write time.
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(manual, "item-b", "0123456789", ItemLocationType::STASH, true),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.manager->Set(makeTestItem("item-b"), manual));
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY2(report.success, qPrintable(report.error));
@@ -780,8 +787,10 @@ void LegacyBuyoutImporterTest::gamePricesAreNotImported()
     QCOMPARE(destination.buyouts.repo
                  ->saveItemBuyout(manual, "item-b", "0123456789", ItemLocationType::STASH, false),
              BuyoutSaveResult::Saved);
+    destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
 
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -853,7 +862,7 @@ void LegacyBuyoutImporterTest::importedInheritedBuyoutsLoseTheFlag()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -885,7 +894,7 @@ void LegacyBuyoutImporterTest::skipRowEditsDoNotAbortTheImport()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -915,7 +924,7 @@ void LegacyBuyoutImporterTest::blankPlanRowsAreIgnored()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -953,7 +962,7 @@ void LegacyBuyoutImporterTest::rejectsInvalidPlanBeforeWriting()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -989,7 +998,7 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
     PlanningFixture destination;
     destination.seedStash("0123456789", "Renamed Priced", 0);
     destination.seedCharacter("character-id-bob", "Bob");
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -1006,6 +1015,10 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
         END
     )"));
 
+    int changes = 0;
+    QObject::connect(destination.buyouts.manager.get(),
+                     &BuyoutManager::BuyoutsChanged,
+                     [&changes](const BuyoutChangeSet &) { ++changes; });
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY(!report.success);
     QVERIFY(report.error.contains("forced import failure"));
@@ -1013,6 +1026,11 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
     QCOMPARE(report.errors, 4);
     QVERIFY(destination.buyouts.repo->loadItemBuyouts().value().empty());
     QVERIFY(destination.buyouts.repo->loadLocationBuyouts().value().empty());
+    // The manager holds what the tables hold: nothing.
+    QCOMPARE(changes, 0);
+    QVERIFY(destination.buyouts.manager->Get(makeTestItem("item-a")).IsNull());
+    QVERIFY(destination.buyouts.manager->Stored().value().items.empty());
+    QVERIFY(destination.buyouts.manager->Stored().value().locations.empty());
 
     const PlanRows rows = readPlanRows(plan_path);
     const auto &rolled_back = findPlanRow(rows, "item_id", "item-a");
@@ -1028,7 +1046,7 @@ void LegacyBuyoutImporterTest::refusesPreVersion4Files()
     createLegacyDatabase(source_path, "3");
 
     PlanningFixture destination;
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -1056,7 +1074,10 @@ void LegacyBuyoutImporterTest::planFailsWhenCurrentBuyoutsCannotBeRead()
     PlanningFixture destination;
     QSqlQuery q(*destination.buyouts.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
-    LegacyBuyoutImporter importer(*destination.buyouts.repo,
+    // The session's read of the buyouts fails.
+    destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(!destination.buyouts.manager->BuyoutsLoaded());
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
                                   "pc",
@@ -1087,7 +1108,7 @@ namespace {
         QSqlQuery q(*destination.buyouts.db);
         QVERIFY(q.exec(QString("ALTER TABLE %1 RENAME TO %1_hidden").arg(table)));
 
-        LegacyBuyoutImporter importer(*destination.buyouts.repo,
+        LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                       *destination.stashes,
                                       *destination.characters,
                                       "pc",
@@ -1114,6 +1135,114 @@ void LegacyBuyoutImporterTest::planFailsWhenStashListCannotBeRead()
 void LegacyBuyoutImporterTest::planFailsWhenCharacterListCannotBeRead()
 {
     checkPlanFailsWithTableHidden("characters");
+}
+
+// #257, #295: nothing writes buyouts in a session whose buyouts did not
+// load, and the import is no exception even when no menu check stopped it
+// first: it writes nothing and says why.
+void LegacyBuyoutImporterTest::importWritesNothingWhileBuyoutsAreNotLoaded()
+{
+    QTemporaryDir source_dir;
+    QVERIFY(source_dir.isValid());
+    const QString source_path = source_dir.filePath("legacy-v4.db");
+    const QString plan_path = source_dir.filePath("buyout-plan.xlsx");
+    createLegacyDatabase(source_path, "4");
+    reviseLegacyDatabaseForPlan(source_path);
+
+    PlanningFixture destination;
+    destination.seedStash("0123456789", "Renamed Priced", 0);
+    destination.seedCharacter("character-id-bob", "Bob");
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
+                                  *destination.stashes,
+                                  *destination.characters,
+                                  "pc",
+                                  "Standard");
+    QVERIFY(importer.createPlan(source_path, plan_path).success);
+
+    // A plan made earlier, applied in a session whose store is not usable.
+    destination.buyouts.repo->setStoreUsable(false);
+    destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(!destination.buyouts.manager->BuyoutsLoaded());
+
+    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
+    QVERIFY(!report.success);
+    QVERIFY2(report.error.contains("cannot save prices"), qPrintable(report.error));
+    QCOMPARE(report.imported, 0);
+    QVERIFY(destination.buyouts.repo->loadItemBuyouts().value().empty());
+    QVERIFY(destination.buyouts.repo->loadLocationBuyouts().value().empty());
+
+    const PlanRows rows = readPlanRows(plan_path);
+    QCOMPARE(findPlanRow(rows, "item_id", "item-a").value("outcome").toString(),
+             QString("not-applied"));
+}
+
+// #295: the manager's prices are the stored ones as soon as the import
+// returns, with no reload, and the window sees the import as one change.
+void LegacyBuyoutImporterTest::importReachesTheManagerInOneBatch()
+{
+    QTemporaryDir source_dir;
+    QVERIFY(source_dir.isValid());
+    const QString source_path = source_dir.filePath("legacy-v4.db");
+    const QString plan_path = source_dir.filePath("buyout-plan.xlsx");
+    createLegacyDatabase(source_path, "4");
+    reviseLegacyDatabaseForPlan(source_path);
+
+    PlanningFixture destination;
+    destination.seedStash("0123456789", "Renamed Priced", 0);
+    destination.seedCharacter("character-id-bob", "Bob");
+    LegacyBuyoutImporter importer(*destination.buyouts.manager,
+                                  *destination.stashes,
+                                  *destination.characters,
+                                  "pc",
+                                  "Standard");
+    QVERIFY(importer.createPlan(source_path, plan_path).success);
+    editPlanRow(plan_path,
+                "legacy_hash",
+                "orphan-hash",
+                {{"action", "import"},
+                 {"item_id", "recovered-item"},
+                 {"location_id", "0123456789"},
+                 {"location_type", "stash"}});
+
+    BuyoutManager &manager = *destination.buyouts.manager;
+    std::vector<BuyoutChangeSet> batches;
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
+
+    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
+    QVERIFY2(report.success, qPrintable(report.error));
+    QCOMPARE(report.imported, 5);
+
+    const auto stored_items = destination.buyouts.repo->loadItemBuyouts().value();
+    const auto stored_tabs = destination.buyouts.repo->loadLocationBuyouts().value();
+    QCOMPARE(stored_items.size(), std::size_t(3));
+    QCOMPARE(stored_tabs.size(), std::size_t(2));
+    Items items;
+    for (const auto &[id, stored] : stored_items) {
+        const auto item = std::make_shared<Item>(makeTestItem(qPrintable(id)));
+        QCOMPARE(manager.Get(*item), stored);
+        const EffectivePrice price = manager.Effective(*item);
+        QCOMPARE(price.source, PriceSource::ManualItem);
+        QCOMPARE(price.buyout, stored);
+        items.push_back(item);
+    }
+    for (const auto &[id, stored] : stored_tabs) {
+        QCOMPARE(manager.GetTab(makeTestStashLocation(id)), stored);
+    }
+    QCOMPARE(manager.PostablePrices(items).size(), std::size_t(3));
+
+    QCOMPARE(batches.size(), std::size_t(1));
+    std::set<QString> item_ids;
+    for (const auto &[id, stored] : stored_items) {
+        item_ids.insert(id);
+    }
+    std::set<QString> tab_ids;
+    for (const auto &[id, stored] : stored_tabs) {
+        tab_ids.insert(id);
+    }
+    QCOMPARE(batches.front().item_ids, item_ids);
+    QCOMPARE(batches.front().tab_ids, tab_ids);
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyBuyoutImporterTest)
