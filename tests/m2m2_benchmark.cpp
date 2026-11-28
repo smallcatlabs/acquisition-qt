@@ -254,7 +254,6 @@ int main(int argc, char *argv[])
                       limiter,
                       manager,
                       *bm.manager,
-                      *bm.repo,
                       store.stashes(),
                       store.characters(),
                       currency,

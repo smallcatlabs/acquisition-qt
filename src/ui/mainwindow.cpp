@@ -38,7 +38,6 @@
 #include "applybuyout.h"
 #include "buyoutmanager.h"
 #include "currencymanager.h"
-#include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "gamedata.h"
@@ -86,7 +85,6 @@ MainWindow::MainWindow(QSettings &settings,
                        RateLimiter &rate_limiter,
                        ItemsManager &items_manager,
                        BuyoutManager &buyout_manager,
-                       BuyoutRepo &buyout_repo,
                        StashRepo &stash_repo,
                        CharacterRepo &character_repo,
                        CurrencyManager &currency_manager,
@@ -99,7 +97,6 @@ MainWindow::MainWindow(QSettings &settings,
     , m_rate_limiter(rate_limiter)
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
-    , m_buyout_repo(buyout_repo)
     , m_stash_repo(stash_repo)
     , m_character_repo(character_repo)
     , m_currency_manager(currency_manager)

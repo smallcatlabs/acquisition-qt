@@ -38,7 +38,6 @@ class QSettings;
 class QVBoxLayout;
 
 class BuyoutManager;
-class BuyoutRepo;
 class CharacterRepo;
 class CurrencyDialog;
 class CurrencyManager;
@@ -75,7 +74,6 @@ public:
                         RateLimiter &rate_limiter,
                         ItemsManager &items_mangaer,
                         BuyoutManager &buyout_manager,
-                        BuyoutRepo &buyout_repo,
                         StashRepo &stash_repo,
                         CharacterRepo &character_repo,
                         CurrencyManager &currency_manager,
@@ -290,7 +288,6 @@ private:
     RateLimiter &m_rate_limiter;
     ItemsManager &m_items_manager;
     BuyoutManager &m_buyout_manager;
-    BuyoutRepo &m_buyout_repo;
     StashRepo &m_stash_repo;
     CharacterRepo &m_character_repo;
     CurrencyManager &m_currency_manager;

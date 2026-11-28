@@ -671,7 +671,6 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
                       *fixture.rateLimiter,
                       *fixture.itemsManager,
                       *fixture.buyoutFixture.manager,
-                      *fixture.buyoutFixture.repo,
                       *fixture.stashRepo,
                       *fixture.characterRepo,
                       *fixture.currencyManager,
