@@ -8,6 +8,10 @@
 
 class QDir;
 
+// The client id Path of Exile registered this application under. The OAuth
+// flow signs in with it, and every request's User-Agent names it (F75).
+inline constexpr char POE_OAUTH_CLIENT_ID[] = "acquisition";
+
 class NetworkManager : public QNetworkAccessManager
 {
     Q_OBJECT
