@@ -23,7 +23,11 @@ From top to bottom:
   is as you left it before the filter: the tabs you had open are open again and
   the rest are closed. A tab you open or close while a filter is active is not
   remembered once the filter is gone (a folder you collapse is). Switching to
-  *By Item* and back keeps the open tabs too.
+  *By Item* and back keeps the open tabs too. The item you are on stays
+  selected through a switch, and through a change to the search that still
+  shows it; the other selected rows are let go. After a switch the item is
+  scrolled back into view if it was in view. A tab's own row is not in
+  *By Item*, so switching there with a tab selected leaves nothing selected.
   A character's row also holds the items on its guardian and the parts
   attached to its Wickerman. The item panel's location line tells them apart
   from the character's own: *Name (Guardian)* or *Name (Wickerman)*. They

@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QTimer>
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <set>
@@ -244,7 +245,19 @@ private:
     // made for the user never undoes the user's collapse (folder-tree D9).
     void SelectWithoutExpanding(const QModelIndex &index, QItemSelectionModel::SelectionFlags flags);
 
+    // The current search refilters and is shown (M3 D6), in a
+    // ResetSearchModel.
     void ModelViewRefresh();
+    // Every reset of the shown search's model goes through this: a
+    // refilter, a search switch and a view-mode switch (M3 D6). Expansion,
+    // scroll and the current row's selection are captured, `reset` runs,
+    // and then expansion is restored, the current row is made current and
+    // selected again, scroll is restored and the selection settled.
+    void ResetSearchModel(const std::function<void()> &reset);
+    // ModelViewRefresh's reset: refilter, show the model, its sort and mode.
+    void RefilterCurrentSearch();
+    // Whether the tree's current row is laid out inside the viewport.
+    bool CurrentRowOnScreen() const;
     // The active search re-decides every published item against its
     // filters, as row operations (R1-2): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
@@ -260,9 +273,10 @@ private:
     void RestoreViewExpansion(Search &search);
     // R6-3 scroll preservation: a top-row anchor (bucket stable key +
     // item stable id) with the raw scrollbar value as the fallback when
-    // the anchored row no longer exists after the reset.
+    // the anchored row no longer exists after the reset. Restoring returns
+    // whether the anchor was found.
     void SaveViewScroll(Search &search);
-    void RestoreViewScroll(Search &search);
+    bool RestoreViewScroll(Search &search);
     void UpdateCurrentBuyout();
     void OnSelectionChanged();
     // The selected rows that can take a price.
@@ -343,7 +357,6 @@ private:
     QTimer m_delta_resize_debounce;
     QMetaObject::Connection m_current_item_conn;
     QMetaObject::Connection m_selection_conn;
-    QMetaObject::Connection m_model_reset_conn;
     // Set while SettleSelection settles the current row and the selection;
     // the price editor is updated once at its end.
     bool m_defer_price_editor{false};
