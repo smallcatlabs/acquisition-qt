@@ -3,9 +3,11 @@
 
 #include "datastore/userstore.h"
 
+#include <QFileInfo>
 #include <QSqlDriver>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QUrl>
 #include <QUuid>
 
 #include "datastore/buyoutrepo.h"
@@ -23,13 +25,79 @@ static constexpr int SCHEMA_VERSION = 3;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
+// Settings of the connection alone: none of them is written to the file.
 constexpr std::array CONNECTION_PRAGMAS{
     "PRAGMA busy_timeout=5000",
     "PRAGMA temp_store=MEMORY",
-    "PRAGMA journal_mode=WAL",
     "PRAGMA synchronous=NORMAL",
     "PRAGMA foreign_keys=OFF",
 };
+
+// Written into the file's header, so set only once the file is known to be
+// this build's to write (#295).
+constexpr const char *JOURNAL_MODE_PRAGMA = "PRAGMA journal_mode=WAL";
+
+namespace {
+
+    // Judges an existing file before anything opens it for writing (#295):
+    // a connection that can write would change a refused file on its own,
+    // by replaying a hot rollback journal, or by checkpointing a newer
+    // build's WAL file into it when it closes. This one is read-only, and
+    // reads the version alone. Nullopt when the file may be opened.
+    std::optional<UserStoreError::Kind> judgeExistingFile(const QString &filename)
+    {
+        using Kind = UserStoreError::Kind;
+        const QString connection = "UserStore:judge:"
+                                   + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        std::optional<Kind> refused;
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            // With no journal beside it the file alone holds the database,
+            // and it is read as an immutable file: then even a file in WAL
+            // mode gets no -wal or -shm file of ours. With one, the journal
+            // may hold the newest version, so it is read as SQLite reads it;
+            // a WAL file then gets its -shm, and both stay (a read-only
+            // connection removes nothing).
+            const bool journal_beside = QFileInfo::exists(filename + "-wal")
+                                        || QFileInfo::exists(filename + "-journal");
+            if (journal_beside) {
+                db.setDatabaseName(filename);
+                db.setConnectOptions(QString("QSQLITE_OPEN_READONLY;QSQLITE_BUSY_TIMEOUT=%1")
+                                         .arg(QSQLITE_BUSY_TIMEOUT));
+            } else {
+                db.setDatabaseName(QUrl::fromLocalFile(filename).toString(QUrl::FullyEncoded)
+                                   + "?mode=ro&immutable=1");
+                db.setConnectOptions("QSQLITE_OPEN_READONLY;QSQLITE_OPEN_URI");
+            }
+            if (!db.open()) {
+                spdlog::error("UserStore: error opening '{}' to read its version: {}",
+                              filename,
+                              db.lastError().text());
+                refused = Kind::Unreadable;
+            } else {
+                QSqlQuery q(db);
+                if (!q.exec("PRAGMA user_version") || !q.next()) {
+                    spdlog::error("UserStore: error reading the version of '{}': {}",
+                                  filename,
+                                  q.lastError().text());
+                    refused = Kind::Unreadable;
+                } else if (const int version = q.value(0).toInt(); version > SCHEMA_VERSION) {
+                    // A newer build wrote this database (#257). Its shape is
+                    // not ours to migrate, and nothing here may touch it.
+                    spdlog::error("UserStore: user_version {} is newer than this build's schema "
+                                  "version {}",
+                                  version,
+                                  SCHEMA_VERSION);
+                    refused = Kind::NewerVersion;
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return refused;
+    }
+
+} // namespace
 
 QString UserStoreError::message() const
 {
@@ -55,6 +123,14 @@ std::expected<std::unique_ptr<UserStore>, UserStoreError> UserStore::open(const 
                                                                           const QString &username)
 {
     const QString filename = dir.absoluteFilePath("userstore-" + username + ".db");
+    // A file that exists is judged before it is opened for writing. One that
+    // does not is this build's to create, with the directory it goes in.
+    if (QFileInfo::exists(filename)) {
+        if (const auto refused = judgeExistingFile(filename)) {
+            spdlog::error("UserStore: the store for '{}' cannot be used", username);
+            return std::unexpected(UserStoreError{*refused, filename});
+        }
+    }
     std::unique_ptr<UserStore> store(new UserStore(username));
     if (!QDir().mkpath(dir.absolutePath())) {
         spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
@@ -121,6 +197,16 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
                       *version,
                       SCHEMA_VERSION);
         return Kind::NewerVersion;
+    }
+    // Only now is the file this build's to write: the journal mode goes into
+    // its header.
+    {
+        QSqlQuery journal(m_db);
+        if (!journal.exec(JOURNAL_MODE_PRAGMA)) {
+            spdlog::warn("UserStore: pragma failed: {} ({})",
+                         JOURNAL_MODE_PRAGMA,
+                         journal.lastError().text());
+        }
     }
     if (*version < SCHEMA_VERSION) {
         spdlog::info("UserStore: migrating from user_version {} to {}", *version, SCHEMA_VERSION);

@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QFile>
+#include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -232,6 +233,9 @@ private slots:
     void newerSchemaIsRefusedAndNotMigrated();
     void newerSchemaReceivesNoPriceWrites();
     void notADatabaseIsRefusedAsUnreadable();
+    void refusedStoreIsLeftAsFound_data();
+    void refusedStoreIsLeftAsFound();
+    void unfinishedNewerLogIsNotCheckpointed();
     void failedMigrationIsRefusedAndRolledBack();
 };
 
@@ -559,6 +563,128 @@ void UserStoreMigrationTest::failedMigrationIsRefusedAndRolledBack()
     QCOMPARE(readUserVersion(dir), 1);
     QVERIFY(!hasColumn(dir, "characters", "json_version"));
     QVERIFY(!hasTable(dir, "item_buyouts"));
+}
+
+namespace {
+
+    QByteArray bytesOf(const QString &path)
+    {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray("(unreadable)");
+    }
+
+    // The files in the store's directory, sorted.
+    QStringList filesIn(const QTemporaryDir &dir)
+    {
+        return QDir(dir.path()).entryList(QDir::Files, QDir::Name);
+    }
+
+    // Runs `statements` on the store through a connection of the test's own.
+    void runOnStore(const QTemporaryDir &dir, const QStringList &statements)
+    {
+        const QString connection = "run-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(dbPath(dir));
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            for (const QString &sql : statements) {
+                QVERIFY2(q.exec(sql), qPrintable(sql + ": " + q.lastError().text()));
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+} // namespace
+
+// #295: a store that is refused is not written to, whatever journal mode it
+// was left in: the main file keeps every byte (the journal mode is in its
+// header, so setting WAL on a store left in DELETE mode would change it),
+// and no side file is left behind.
+void UserStoreMigrationTest::refusedStoreIsLeftAsFound_data()
+{
+    QTest::addColumn<QString>("journal");
+    QTest::addColumn<QString>("contents");
+    QTest::addColumn<int>("kind");
+    const int newer = int(UserStoreError::Kind::NewerVersion);
+    const int unreadable = int(UserStoreError::Kind::Unreadable);
+    QTest::newRow("newer, DELETE mode") << "DELETE" << "newer" << newer;
+    QTest::newRow("newer, WAL mode") << "WAL" << "newer" << newer;
+    QTest::newRow("newer, TRUNCATE mode") << "TRUNCATE" << "newer" << newer;
+    QTest::newRow("not a database") << "" << "garbage" << unreadable;
+}
+
+void UserStoreMigrationTest::refusedStoreIsLeftAsFound()
+{
+    QFETCH(QString, journal);
+    QFETCH(QString, contents);
+    QFETCH(int, kind);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    if (contents == "garbage") {
+        QFile file(dbPath(dir));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QVERIFY(file.write(QByteArray(4096, 'x')) == 4096);
+    } else {
+        openTestUserStore(QDir(dir.path()), kAccount);
+        runOnStore(dir, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version=4"});
+    }
+    // TRUNCATE mode leaves an empty journal beside the file; it stays too.
+    const QStringList files = filesIn(dir);
+    const QByteArray before = bytesOf(dbPath(dir));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(int(store.error().kind), kind);
+
+    QCOMPARE(bytesOf(dbPath(dir)), before);
+    QCOMPARE(filesIn(dir), files);
+}
+
+// #295: a newer build that stopped with transactions still in its WAL file
+// left them for itself. Refusing the store must not checkpoint them into
+// the main file, nor change or remove the WAL file.
+void UserStoreMigrationTest::unfinishedNewerLogIsNotCheckpointed()
+{
+    QTemporaryDir source;
+    QVERIFY(source.isValid());
+    openTestUserStore(QDir(source.path()), kAccount);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString connection = "unfinished-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    {
+        // A connection that stays open while its files are copied, as a
+        // build that was killed leaves them: the main file, and a WAL file
+        // holding committed transactions not yet checkpointed.
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(dbPath(source));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec("PRAGMA journal_mode=WAL"));
+        QVERIFY(q.exec("PRAGMA wal_autocheckpoint=0"));
+        QVERIFY(q.exec("PRAGMA user_version=4"));
+        QVERIFY(q.exec("CREATE TABLE newer_build_table (x INTEGER)"));
+        QVERIFY(QFile::copy(dbPath(source), dbPath(dir)));
+        QVERIFY(QFile::copy(dbPath(source) + "-wal", dbPath(dir) + "-wal"));
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(connection);
+    const QByteArray main_before = bytesOf(dbPath(dir));
+    const QByteArray wal_before = bytesOf(dbPath(dir) + "-wal");
+    QVERIFY(!wal_before.isEmpty());
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
+
+    QCOMPARE(bytesOf(dbPath(dir)), main_before);
+    QCOMPARE(bytesOf(dbPath(dir) + "-wal"), wal_before);
+    // Reading a WAL file takes its index: SQLite makes the -shm file, and a
+    // read-only connection leaves it. Nothing else is added.
+    const QString name = QFileInfo(dbPath(dir)).fileName();
+    QCOMPARE(filesIn(dir), (QStringList{name, name + "-shm", name + "-wal"}));
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
