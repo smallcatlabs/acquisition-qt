@@ -34,6 +34,7 @@ private slots:
     void initTestCase();
     void deferredItemsDrawOnlyTheLast();
     void clearDropsADeferredItem();
+    void shownItemSupersedesADeferredOne();
     void fetchedImageOfAnotherItemIsIgnored();
 
 private:
@@ -109,6 +110,24 @@ void ItemDetailsPanelTest::deferredItemsDrawOnlyTheLast()
     QVERIFY(p.name->isHidden());
     QTest::qWait(200);
     QCOMPARE(p.requested.count(), 1);
+}
+
+// A later show wins: an item shown at once replaces one deferred before it,
+// which is then not drawn as well (#298).
+void ItemDetailsPanelTest::shownItemSupersedesADeferredOne()
+{
+    Panel p(m_location);
+    QVERIFY(p.secondLine);
+    const auto belt = item("Darkness Enthroned Stygian Vise");
+    const auto map = item("Map of Venom (Tier 16)");
+
+    p.panel.showItemLater(belt);
+    p.panel.showItem(map);
+    QCOMPARE(p.requested.count(), 1);
+    QCOMPARE(p.secondLine->text(), map->typeLine());
+    QTest::qWait(200);
+    QCOMPARE(p.requested.count(), 1);
+    QCOMPARE(p.secondLine->text(), map->typeLine());
 }
 
 void ItemDetailsPanelTest::clearDropsADeferredItem()

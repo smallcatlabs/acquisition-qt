@@ -43,6 +43,7 @@
 #include "modelprobes.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "util/json_readers.h"
@@ -298,6 +299,7 @@ private slots:
     void currentRowFollowsAMoveAfterAReset_data();
     void currentRowFollowsAMoveAfterAReset();
     void refilterHidingTheTopRowsTabRestoresTheRawScrollValue();
+    void returningToASearchDrawsItsItemOnce();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -7726,6 +7728,27 @@ void MainWindowTest::refilterHidingTheTopRowsTabRestoresTheRawScrollValue()
     QCOMPARE(s.tree->verticalScrollBar()->value(),
              qMin(valueBefore, s.tree->verticalScrollBar()->maximum()));
     QVERIFY(!s.onScreen(s.row("Item 05 Shield")));
+}
+
+// #298: returning to a search whose current row is an item draws the item
+// in the details pane once, at once, so its image is requested once.
+void MainWindowTest::returningToASearchDrawsItsItemOnce()
+{
+    ResetScene s;
+    auto *panel = s.fixture.window->findChild<ItemDetailsPanel *>("itemDetailsPanel");
+    QVERIFY(panel);
+    s.select(s.row("Item 34 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+    s.tabs->setCurrentIndex(1); // "+": Search 2
+    QVERIFY(!s.nameLabel->isHidden());
+
+    QSignalSpy requested(panel, &ItemDetailsPanel::imageRequested);
+    s.tabs->setCurrentIndex(0);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
+    QVERIFY(s.nameLabel->isHidden());
+    QTest::qWait(200); // past the details pane's timer
+    QCOMPARE(requested.count(), 1);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
 }
 
 ACQ_TEST_MAIN(MainWindowTest)

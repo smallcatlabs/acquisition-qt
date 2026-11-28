@@ -107,6 +107,8 @@ void ItemDetailsPanel::loadSettings()
 
 void ItemDetailsPanel::showItem(std::shared_ptr<Item> item)
 {
+    // A later show wins: a deferred one pending is not drawn as well.
+    m_delayed_update_current_item.stop();
     m_item = std::move(item);
     updateCurrentItem();
 }

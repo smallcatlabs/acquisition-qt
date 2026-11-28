@@ -1872,14 +1872,13 @@ void MainWindow::OnTabChange(int index)
         m_current_search->SetRefreshReason(RefreshReason::TabChanged);
         m_search_form->loadFrom(*m_current_search);
         ModelViewRefresh();
-        ui->itemDetailsPanel->showItem(m_current_item);
-        if (m_current_bucket_location) {
-            ui->itemDetailsPanel->showBucket(*m_current_bucket_location);
-        }
-        if (m_current_item || m_current_bucket_location) {
-            UpdateCurrentBuyout();
-        } else {
-            ResetBuyoutWidgets();
+        // The reselection showed a current tab header, and the price editor
+        // the selection. A current item is drawn now rather than after the
+        // pane's delay (superseding the deferred draw the reselection
+        // started), and with nothing current the outgoing search's item is
+        // cleared.
+        if (!m_current_bucket_location) {
+            ui->itemDetailsPanel->showItem(m_current_item);
         }
     }
 }
@@ -1928,8 +1927,9 @@ void MainWindow::NewSearch()
 
     spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
     ModelViewRefresh();
+    // Nothing is current in a new search: the outgoing search's item is
+    // cleared. The reset has shown the price editor the empty selection.
     ui->itemDetailsPanel->showItem(m_current_item);
-    ResetBuyoutWidgets();
 }
 
 void MainWindow::OnImageFetched(const QString &url)
