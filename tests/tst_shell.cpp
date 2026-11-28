@@ -262,14 +262,14 @@ void ShellTest::forgettingUserKeepsOtherSettings()
     settings.setValue("theme", "dark");
     settings.setValue("version", "0.0.1-test");
     settings.setValue("report_crashes", false);
-    services.datastore.Set("oauth_token", R"({"username":"TestAccount"})");
+    services.datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"username":"TestAccount"})");
 
     services.makeDialog().reset();
 
     // Credentials are forgotten...
     QVERIFY(!settings.contains("session_id"));
     QVERIFY(!settings.contains("account"));
-    QCOMPARE(services.datastore.Get("oauth_token", "absent"), QString());
+    QCOMPARE(services.datastore.Get(DataStore::ReplaceOnly::OAuthToken, "absent"), QString());
     // ...and nothing else is.
     QCOMPARE(settings.value("theme").toString(), QString("dark"));
     QCOMPARE(settings.value("version").toString(), QString("0.0.1-test"));
@@ -898,7 +898,8 @@ void ShellTest::startupRefreshClosesTheListener()
     QVERIFY(dir.isValid());
     FakeNetworkManager network;
     SqliteDataStore datastore(dir.filePath("data/global.db"));
-    datastore.Set("oauth_token", R"({"username":"TestAccount","refresh_token":"old-refresh"})");
+    datastore.Set(DataStore::ReplaceOnly::OAuthToken,
+                  R"({"username":"TestAccount","refresh_token":"old-refresh"})");
     OAuthManager oauth(network, datastore);
     QSignalSpy granted(&oauth, &OAuthManager::grantAccess);
     QVERIFY(callbackAddress(oauth).isNull());
@@ -1071,7 +1072,7 @@ void ShellTest::freshDataDirTakesNoBackup()
     QVERIFY(store);
     const QStringList backups = data_dir.entryList({"data-backup-*"}, QDir::AllEntries);
     QVERIFY2(backups.isEmpty(), qPrintable(backups.join(", ")));
-    QCOMPARE(store->Get("version", ""), QString(APP_VERSION_STRING));
+    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
 }
 
 void ShellTest::legacyStoreVersionNamesTheBackup()
@@ -1081,13 +1082,13 @@ void ShellTest::legacyStoreVersionNamesTheBackup()
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
     const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
-    SqliteDataStore(global_file).Set("version", "0.9.0");
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
 
     const auto store = OpenGlobalDataStore(data_dir, settings);
     QVERIFY(store);
     QVERIFY(data_dir.exists("data-backup-0.9.0"));
-    QCOMPARE(store->Get("version", ""), QString(APP_VERSION_STRING));
+    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
 }
 
 void ShellTest::fullBackupSeriesStillRecordsVersion()
@@ -1109,7 +1110,7 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
     {
         const auto store = OpenGlobalDataStore(data_dir, settings);
         QVERIFY(store);
-        QCOMPARE(store->Get("version", ""), QString(APP_VERSION_STRING));
+        QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
     }
     QCOMPARE(backupDirs(data_dir).size(), 21);
 
@@ -1151,7 +1152,7 @@ void ShellTest::settingsVersionMovesIntoTheStore()
     const QDir data_dir(dir.path());
     const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
     // Left in the store by a version older still; the setting is the later word.
-    SqliteDataStore(global_file).Set("version", "0.9.0");
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
     settings.setValue("version", "0.0.1-old");
 
@@ -1159,7 +1160,7 @@ void ShellTest::settingsVersionMovesIntoTheStore()
     QVERIFY(store);
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
-    QCOMPARE(store->Get("version", ""), QString(APP_VERSION_STRING));
+    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
 }
 
 void ShellTest::imageCacheSignalsFailedFetch()

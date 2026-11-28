@@ -3,9 +3,31 @@
 
 #include "datastore/datastore.h"
 
-QString DataStore::Get(const QString &key, const QString &default_value)
+namespace {
+
+    QString KeyName(DataStore::ReplaceOnly key)
+    {
+        switch (key) {
+        case DataStore::ReplaceOnly::OAuthToken:
+            return "oauth_token";
+        case DataStore::ReplaceOnly::ShopHash:
+            return "shop_hash";
+        case DataStore::ReplaceOnly::Version:
+            return "version";
+        }
+        Q_UNREACHABLE_RETURN(QString());
+    }
+
+} // namespace
+
+bool DataStore::Set(ReplaceOnly key, const QString &value)
 {
-    const auto value = Read(key);
+    return Write(KeyName(key), value);
+}
+
+QString DataStore::Get(ReplaceOnly key, const QString &default_value)
+{
+    const auto value = Read(KeyName(key));
     return (value && value->has_value()) ? **value : default_value;
 }
 
@@ -26,5 +48,5 @@ StoredSettings::StoredSettings(DataStore &store, std::initializer_list<QString> 
 bool StoredSettings::Set(const QString &key, const QString &value)
 {
     Q_ASSERT(m_values.contains(key));
-    return Loaded() && m_values.contains(key) && m_store.Set(key, value);
+    return Loaded() && m_values.contains(key) && m_store.Write(key, value);
 }

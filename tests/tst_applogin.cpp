@@ -269,7 +269,8 @@ namespace {
         const QVariantMap fields
             = QJsonDocument::fromJson(grantedToken(access, refresh)).object().toVariantMap();
         SqliteDataStore(globalStorePath(fixture))
-            .Set("oauth_token", serializeTestToken(OAuthToken::fromTokens(fields)));
+            .Set(DataStore::ReplaceOnly::OAuthToken,
+                 serializeTestToken(OAuthToken::fromTokens(fields)));
     }
 
     // The token in the global store on disk, if there is one. Read from a
@@ -279,7 +280,8 @@ namespace {
     {
         QString stored;
         std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture)).Get("oauth_token", "");
+            stored = SqliteDataStore(globalStorePath(fixture))
+                         .Get(DataStore::ReplaceOnly::OAuthToken);
         }).join();
         if (stored.isEmpty()) {
             return std::nullopt;

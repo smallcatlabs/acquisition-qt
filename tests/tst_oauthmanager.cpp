@@ -255,7 +255,8 @@ void OAuthManagerTest::transitions()
     FakeNetworkManager network;
     SqliteDataStore datastore(dir.filePath("global.db"));
     if (stored) {
-        datastore.Set("oauth_token", R"({"username":"Stored","refresh_token":"refresh-Stored"})");
+        datastore.Set(DataStore::ReplaceOnly::OAuthToken,
+                      R"({"username":"Stored","refresh_token":"refresh-Stored"})");
     }
     OAuthManager manager(network, datastore);
     const OAuthTestAccess access(manager);

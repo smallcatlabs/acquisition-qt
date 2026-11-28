@@ -173,7 +173,7 @@ OAuthManager::OAuthManager(NetworkManager &network_manager, DataStore &datastore
     m_refresh_timer.setSingleShot(true);
     connect(&m_refresh_timer, &QTimer::timeout, this, &OAuthManager::refreshNow);
 
-    const QString stored = m_data.Get("oauth_token", "");
+    const QString stored = m_data.Get(DataStore::ReplaceOnly::OAuthToken);
     if (!stored.isEmpty()) {
         const OAuthToken token = OAuthToken::fromJson(stored);
         spdlog::info("OAuth: refreshing token for '{}'", token.username);
@@ -423,7 +423,7 @@ void OAuthManager::failStoredLogin(const Answer &answer)
         // refreshing it at every start would spend a request each time.
         spdlog::error("OAuth: the server refused the stored login (HTTP {}): removing it",
                       answer.http_status);
-        m_data.Set("oauth_token", "");
+        m_data.Set(DataStore::ReplaceOnly::OAuthToken, "");
         emit storedLoginFailed("The stored login was refused by Path of Exile. "
                                "Please authenticate again.");
     } else {
@@ -456,7 +456,7 @@ void OAuthManager::hold(const OAuthToken &token)
         const std::string msg = glz::format_error(ec);
         spdlog::error("OAuthManager: error serializing received token: {}", msg);
     } else {
-        m_data.Set("oauth_token", QString::fromStdString(serialized));
+        m_data.Set(DataStore::ReplaceOnly::OAuthToken, QString::fromStdString(serialized));
     }
     m_network_manager.setBearerToken(token.access_token);
 

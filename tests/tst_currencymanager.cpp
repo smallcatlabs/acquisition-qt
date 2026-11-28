@@ -72,11 +72,11 @@ namespace {
     class OneKeyFails : public DataStore
     {
     public:
-        OneKeyFails(DataStore &store, const QString &key)
+        OneKeyFails(TestDataStore &store, const QString &key)
             : m_store(store)
             , m_key(key)
         {}
-        bool Set(const QString &key, const QString &value) override
+        bool Write(const QString &key, const QString &value) override
         {
             return m_store.Set(key, value);
         }
@@ -98,7 +98,7 @@ namespace {
         std::vector<CurrencyUpdate> GetAllCurrency() override { return m_store.GetAllCurrency(); }
 
     private:
-        DataStore &m_store;
+        TestDataStore &m_store;
         QString m_key;
     };
 
@@ -405,7 +405,7 @@ void CurrencyManagerTest::savedRatiosFromBeforeTheTableLoad()
 void CurrencyManagerTest::failedReadLeavesTheStoredCurrencyAlone()
 {
     CurrencyFixture fixture;
-    DataStore &store = *fixture.buyouts.data;
+    TestDataStore &store = *fixture.buyouts.data;
     {
         // The user's ratios, saved when an earlier session ends.
         CurrencyManager earlier(fixture.settings, store, fixture.items);
@@ -446,7 +446,7 @@ void CurrencyManagerTest::failedReadLeavesTheStoredCurrencyAlone()
 void CurrencyManagerTest::failedReadOfTheOldListWritesNothing()
 {
     CurrencyFixture fixture;
-    DataStore &real = *fixture.buyouts.data;
+    TestDataStore &real = *fixture.buyouts.data;
     QVERIFY(real.Set("currency_base", "0;5;7"));
     OneKeyFails store(real, "currency_base");
     {
@@ -515,7 +515,7 @@ void CurrencyManagerTest::failedReadOfTheLastValueRecordsNoDuplicate()
 void CurrencyManagerTest::ratiosFromBeforeVersion016AreReplacedOnce()
 {
     CurrencyFixture fixture;
-    DataStore &store = *fixture.buyouts.data;
+    TestDataStore &store = *fixture.buyouts.data;
     const QString v015 = R"({"Orb of Alteration":{"count":0,"chaos_ratio":1.0,)"
                          R"("exalt_ratio":12.5,"currency":"alt"},"Chaos Orb":{"count":3,)"
                          R"("chaos_ratio":1.0,"exalt_ratio":1.0,"currency":"chaos"}})";
@@ -554,7 +554,7 @@ namespace {
     }
 
     // The Divine ratio saved for a currency, -1 when there is none.
-    double savedDivineRatio(DataStore &store, const QString &tag)
+    double savedDivineRatio(TestDataStore &store, const QString &tag)
     {
         const auto saved = QJsonDocument::fromJson(store.Get("currency_items_divine").toUtf8());
         for (const auto &entry : saved.array()) {
@@ -598,7 +598,7 @@ void CurrencyManagerTest::dialogIsAnchoredOnDivine()
 void CurrencyManagerTest::exaltedRatiosBecomeDivineRatios()
 {
     CurrencyFixture fixture;
-    DataStore &store = *fixture.buyouts.data;
+    TestDataStore &store = *fixture.buyouts.data;
     // One Exalted Orb buys a tenth of a Divine Orb, 15 Chaos Orbs and 60
     // Orbs of Alteration; Perandus Coins are not counted.
     const QString stored = exaltedRatios({{"divine", 0.1}, {"chaos", 15}, {"alt", 60}, {"coin", 0}});
@@ -629,7 +629,7 @@ void CurrencyManagerTest::exaltedRatiosBecomeDivineRatios()
 void CurrencyManagerTest::exaltedRatiosWithNoDivineRateAreNotConverted()
 {
     CurrencyFixture fixture;
-    DataStore &store = *fixture.buyouts.data;
+    TestDataStore &store = *fixture.buyouts.data;
     const QString stored = exaltedRatios({{"divine", 0}, {"chaos", 15}});
     QVERIFY(store.Set("currency_items", stored));
     {

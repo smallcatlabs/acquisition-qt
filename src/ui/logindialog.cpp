@@ -139,7 +139,7 @@ LoginDialog::~LoginDialog()
         // proxy, log level, crash reporting, the recorded version, ...) stays.
         m_settings.remove("session_id");
         m_settings.remove("account");
-        m_datastore.Set("oauth_token", "");
+        m_datastore.Set(DataStore::ReplaceOnly::OAuthToken, "");
     }
     delete ui;
 }

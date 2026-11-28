@@ -125,7 +125,7 @@ DataStore::ReadResult SqliteDataStore::Read(const QString &key)
     return QString(query.value(0).toByteArray());
 }
 
-bool SqliteDataStore::Set(const QString &key, const QString &value)
+bool SqliteDataStore::Write(const QString &key, const QString &value)
 {
     QSqlDatabase db = getThreadLocalDatabase();
     QSqlQuery query(db);

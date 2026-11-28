@@ -169,7 +169,7 @@ void CurrencyManager::FirstInitCurrency()
         value += ";0";
     }
     m_stored.Set(kItemsKey, Serialize(m_currencies));
-    m_data.Set("currency_last_value", value);
+    StoredSettings(m_data, {"currency_last_value"}).Set("currency_last_value", value);
     m_settings.setValue("show_chaos", true);
     m_settings.setValue("show_divine", true);
 }
