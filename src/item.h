@@ -123,7 +123,7 @@ public:
     UnnamedLine unnamed_lines() const;
     // The names in the mod table that are a line's own text, not a mod name
     // of the game data. The Mods filter's list of names takes them from
-    // the loaded items (AddOwnTextModNames).
+    // the loaded items (ModNameList::AddOwnTextNames).
     const std::vector<QString> &own_text_mods() const { return m_own_text_mods; }
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for

@@ -392,6 +392,7 @@ namespace {
 
 SearchForm::SearchForm(QVBoxLayout &layout,
                        const FilterCatalog &catalog,
+                       QAbstractItemModel &modNames,
                        const FilterCallbacks &callbacks)
     : m_layout(layout)
     , m_catalog(catalog)
@@ -437,14 +438,16 @@ SearchForm::SearchForm(QVBoxLayout &layout,
                                                                        formCallbacks,
                                                                        spec.refreshMode));
         };
-    const auto addMods = [this](QLayout *parent,
-                                const FilterSpec &spec,
-                                qsizetype index,
-                                const FilterCallbacks &formCallbacks) {
+    const auto addMods = [this, &modNames](QLayout *parent,
+                                           const FilterSpec &spec,
+                                           qsizetype index,
+                                           const FilterCallbacks &formCallbacks) {
         m_adapters.emplace_back(
-            std::make_unique<ModsFilterForm>(parent, formCallbacks, spec.refreshMode, [this, index] {
-                saveBoundState(index);
-            }));
+            std::make_unique<ModsFilterForm>(parent,
+                                             modNames,
+                                             formCallbacks,
+                                             spec.refreshMode,
+                                             [this, index] { saveBoundState(index); }));
     };
 
     Q_ASSERT(m_catalog.size() >= 4);

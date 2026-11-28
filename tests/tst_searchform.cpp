@@ -23,7 +23,7 @@
 
 #include "gamedata.h"
 #include "item.h"
-#include "modlist.h"
+#include "modnamelist.h"
 #include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -129,6 +129,12 @@ static std::shared_ptr<const GameData> SearchFormTestGameData()
 
 struct SearchHarness
 {
+    // The Mods filter offers `modNames`; this harness's list, no other's.
+    explicit SearchHarness(const QStringList &modNames = {})
+    {
+        modNameList.model().setStringList(modNames);
+    }
+
     BuyoutManagerFixture buyoutFixture;
     const std::shared_ptr<const GameData> gameData = SearchFormTestGameData();
     QWidget host;
@@ -142,7 +148,8 @@ struct SearchHarness
         [this] { ++delayedChanges; },
     };
     FilterCatalog catalog{BuildFilterCatalog(*buyoutFixture.manager, *gameData)};
-    SearchForm form{layout, catalog, callbacks};
+    ModNameList modNameList;
+    SearchForm form{layout, catalog, modNameList.model(), callbacks};
 
     template<typename Widget>
     Widget *findByLabel(const QString &labelText,
@@ -520,8 +527,7 @@ void SearchFormTest::colorsFormAdapterRoundTrip()
 // again — otherwise it displays a mod criterion its buckets do not reflect.
 void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
 {
-    mod_list_model().setStringList({"Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"Saved mod"});
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     harness.buyoutFixture.manager->SetStashTabLocations({tab});
 
@@ -563,8 +569,7 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
 
 void SearchFormTest::modsFormAdapterRoundTrip()
 {
-    mod_list_model().setStringList({"Default mod", "Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"Default mod", "Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
@@ -644,8 +649,7 @@ void SearchFormTest::modsFormAdapterRoundTrip()
 
 void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestoresIndex()
 {
-    mod_list_model().setStringList({"First mod", "Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"First mod", "Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 
@@ -720,8 +724,7 @@ static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QStrin
 // names can be chosen. No game data is loaded, so each line is its own name.
 void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 {
-    mod_list_model().setStringList({"First mod", "Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"First mod", "Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 
@@ -742,7 +745,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
     QTest::keyClicks(lineEdit, "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
 
-    AddOwnTextModNames(
+    harness.modNameList.AddOwnTextNames(
         {makeItemWithEnchant("typed", "Allocates [totem_ranged_notable2670|Watchtowers]")});
     QCOMPARE(modCombo->currentText(), "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
@@ -751,7 +754,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 
     modCombo->setCurrentIndex(modCombo->findText("Saved mod", Qt::MatchFixedString));
     QCOMPARE(heldMod(), "Saved mod");
-    AddOwnTextModNames(
+    harness.modNameList.AddOwnTextNames(
         {makeItemWithEnchant("chosen",
                              "Added Small Passive Skills grant: 12% increased Totem Damage")});
     QCOMPARE(modCombo->currentText(), "Saved mod");
@@ -767,8 +770,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 // still filters.
 void SearchFormTest::modsFormAdapterBlankTextChoosesNoMod()
 {
-    mod_list_model().setStringList({"First mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"First mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 
@@ -804,8 +806,7 @@ void SearchFormTest::modsFormAdapterBlankTextChoosesNoMod()
 // sets the bound and clears the mark.
 void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
 {
-    mod_list_model().setStringList({"First mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"First mod"});
     auto *critMin = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
         return edit->placeholderText() == "min";
     });
@@ -875,8 +876,7 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
 
 void SearchFormTest::modsFormAdapterDoesNotArmCompleterOnProgrammaticRows()
 {
-    mod_list_model().setStringList({"Default mod", "Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"Default mod", "Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 
@@ -935,12 +935,11 @@ static QAbstractItemView *openModsNameList(SearchHarness &harness, int width, co
 // text for every one of them.
 void SearchFormTest::modsNameListIsAsWideAsItsLongestName()
 {
-    mod_list_model().setStringList({
+    SearchHarness harness(QStringList{
         "Socketed Gems are Supported by Level # Added Fire Damage Support",
         "Socketed Gems are Supported by Level # Spell Totem Support",
         "+# to maximum Life",
     });
-    SearchHarness harness;
     QAbstractItemView *list = openModsNameList(harness, 220, "Socketed");
     QVERIFY(list);
 
@@ -962,8 +961,7 @@ void SearchFormTest::modsNameListIsAsWideAsItsLongestName()
 // screen for them.
 void SearchFormTest::modsNameListStopsAtTheScreenEdge()
 {
-    mod_list_model().setStringList({QString("Socketed %1").arg(QString(600, 'm'))});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{QString("Socketed %1").arg(QString(600, 'm'))});
     QAbstractItemView *list = openModsNameList(harness, 220, "Socketed");
     QVERIFY(list);
 
@@ -991,8 +989,7 @@ void SearchFormTest::modsNameListMeasuresOnlyItsFirstRows()
     // Sorts after the others, so it is the first row not measured.
     const QString last = "Socketed z, and a name much wider than the box and the others";
     names << last;
-    mod_list_model().setStringList(names);
-    SearchHarness harness;
+    SearchHarness harness(names);
     QAbstractItemView *list = openModsNameList(harness, 120, "Socketed");
     QVERIFY(list);
 
@@ -1007,8 +1004,7 @@ void SearchFormTest::modsNameListMeasuresOnlyItsFirstRows()
 
 void SearchFormTest::modsFormAdapterRepacksRows()
 {
-    mod_list_model().setStringList({"Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 
@@ -1047,8 +1043,10 @@ void SearchFormTest::modsFormAdapterDisconnectsOnDestruction()
         [&delayedChanges] { ++delayedChanges; },
     };
     QPushButton *addButton = nullptr;
+    ModNameList modNames;
     {
         auto form = std::make_unique<ModsFilterForm>(&layout,
+                                                     modNames.model(),
                                                      callbacks,
                                                      RefreshMode::Debounced,
                                                      [&stateChanges] { ++stateChanges; });
@@ -1063,8 +1061,7 @@ void SearchFormTest::modsFormAdapterDisconnectsOnDestruction()
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()
 {
-    mod_list_model().setStringList({"Saved mod"});
-    SearchHarness harness;
+    SearchHarness harness(QStringList{"Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
 

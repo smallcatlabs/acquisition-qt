@@ -50,7 +50,12 @@ public:
 class SearchForm
 {
 public:
-    SearchForm(QVBoxLayout &layout, const FilterCatalog &catalog, const FilterCallbacks &callbacks);
+    // The Mods filter's rows offer the names in `modNames`, which outlives
+    // the form (ModNameList).
+    SearchForm(QVBoxLayout &layout,
+               const FilterCatalog &catalog,
+               QAbstractItemModel &modNames,
+               const FilterCallbacks &callbacks);
     ~SearchForm();
 
     SearchForm(const SearchForm &) = delete;

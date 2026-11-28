@@ -6,55 +6,9 @@
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
 
-#include <algorithm>
-#include <memory>
-#include <vector>
-
 #include "gamedata.h"
-#include "item.h"
 #include "pseudomods.h"
 #include "util/util.h"
-
-namespace {
-
-    QStringListModel m_mod_list_model;
-
-} // namespace
-
-QStringListModel &mod_list_model()
-{
-    return m_mod_list_model;
-}
-
-void AddOwnTextModNames(const std::vector<std::shared_ptr<Item>> &items)
-{
-    const auto before = [](const QString &a, const QString &b) {
-        return a.compare(b, Qt::CaseInsensitive) < 0;
-    };
-    for (const auto &item : items) {
-        for (const QString &name : item->own_text_mods()) {
-            int row = 0;
-            {
-                // The list is in this order (GameData::mod_names); names that
-                // differ only in case sit together. The copy shares the
-                // model's list, so it is gone before the model changes.
-                const QStringList list = m_mod_list_model.stringList();
-                const auto [first, last] = std::equal_range(list.begin(), list.end(), name, before);
-                if (std::find(first, last, name) != last) {
-                    continue;
-                }
-                row = static_cast<int>(first - list.begin());
-            }
-            m_mod_list_model.insertRows(row, 1);
-            m_mod_list_model.setData(m_mod_list_model.index(row), name);
-        }
-    }
-}
-
-void SetModListNames(const GameData &game_data)
-{
-    m_mod_list_model.setStringList(game_data.mod_names());
-}
 
 void AddModToTable(const GameData &game_data,
                    const QString &raw_mod,

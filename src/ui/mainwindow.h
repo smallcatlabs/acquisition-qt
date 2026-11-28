@@ -28,6 +28,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "locationinventory.h"
+#include "modnamelist.h"
 #include "refreshoutcome.h"
 #include "sessionidentity.h"
 #include "util/oauthmanager.h"
@@ -84,7 +85,8 @@ public:
     ~MainWindow();
     void LoadSettings();
     // The game data has arrived, before or after the window was built: the
-    // search form's category list is taken from it (#386).
+    // search form's category list (#386) and the Mods filter's names are
+    // taken from it.
     void OnGameDataLoaded(const GameData &game_data);
 
 signals:
@@ -295,6 +297,11 @@ private:
     Shop &m_shop;
     ImageCache &m_image_cache;
     const QDir m_app_data_dir;
+
+    // The names the Mods filter offers: the game data's, and the own-text
+    // names of the items each refresh brings (#429). Declared ahead of the
+    // search form, whose rows read it.
+    ModNameList m_mod_names;
 
     // Application owns BuyoutManager and outlives MainWindow. Keep m_searches
     // declared after m_filter_catalog so reverse destruction destroys searches
