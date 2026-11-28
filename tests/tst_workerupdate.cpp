@@ -921,7 +921,8 @@ namespace {
     QStringList storedStashIds(UserStore &store)
     {
         QStringList ids;
-        for (const auto &stash : store.stashes().getStashList(kRealm, kLeague).value()) {
+        const auto stashes = store.stashes().getStashList(kRealm, kLeague);
+        for (const auto &stash : stashes.value()) {
             ids.append(stash.id);
         }
         ids.sort();
@@ -1609,7 +1610,9 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
 
     QStringList ids;
-    for (const auto &character : store.characters().getCharacterList(kRealm).value()) {
+    const auto characters = store.characters().getCharacterList(kRealm);
+    QVERIFY(characters.has_value());
+    for (const auto &character : *characters) {
         ids.append(character.id);
     }
     QCOMPARE(ids, QStringList({"charid0001"}));

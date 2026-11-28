@@ -126,7 +126,11 @@ namespace {
     QStringList stashIds(StashRepo &repo, const QString &league = kLeague)
     {
         QStringList ids;
-        for (const auto &stash : repo.getStashList(kRealm, league).value()) {
+        // Bound first: the vector lives inside the returned std::expected,
+        // which a range-for over a member of the temporary would let die
+        // before the loop without C++23's lifetime extension (P2718).
+        const auto stashes = repo.getStashList(kRealm, league);
+        for (const auto &stash : stashes.value()) {
             ids.append(stash.id);
         }
         ids.sort();
@@ -136,7 +140,8 @@ namespace {
     QStringList characterIds(CharacterRepo &repo, const QString &realm = kRealm)
     {
         QStringList ids;
-        for (const auto &character : repo.getCharacterList(realm).value()) {
+        const auto characters = repo.getCharacterList(realm);
+        for (const auto &character : characters.value()) {
             ids.append(character.id);
         }
         ids.sort();
