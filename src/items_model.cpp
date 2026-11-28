@@ -347,6 +347,31 @@ void ItemsModel::refreshCheckStates()
     }
 }
 
+void ItemsModel::RepaintCheckStates(const std::set<QString> &tab_ids)
+{
+    // A lock is keyed by the bare id (F66), so either location type may
+    // hold it.
+    std::set<int> folders;
+    for (const QString &id : tab_ids) {
+        for (const ItemLocationType type : {ItemLocationType::STASH, ItemLocationType::CHARACTER}) {
+            const int bucket_row = m_search.rowForKey({type, id});
+            if (bucket_row < 0) {
+                continue;
+            }
+            const QModelIndex header = BucketIndex(bucket_row);
+            emit dataChanged(header, header, {Qt::CheckStateRole});
+            for (int folder = m_search.parentBucketRow(bucket_row); folder >= 0;
+                 folder = m_search.parentBucketRow(folder)) {
+                folders.insert(folder);
+            }
+        }
+    }
+    for (const int folder : folders) {
+        const QModelIndex header = BucketIndex(folder);
+        emit dataChanged(header, header, {Qt::CheckStateRole});
+    }
+}
+
 void ItemsModel::sort(int column, Qt::SortOrder order)
 {
     if ((column < 0) || (column >= columnCount())) {

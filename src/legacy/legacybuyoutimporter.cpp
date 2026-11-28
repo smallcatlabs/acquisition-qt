@@ -25,6 +25,7 @@
 #include <xlsxworksheet.h>
 
 #include "buyout.h"
+#include "buyoutmanager.h"
 #include "currency.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -421,17 +422,16 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
         return report;
     }
 
-    // A failed read is not "no prices yet": the plan would describe every
-    // target as unpriced (#295).
-    const auto loaded_item_buyouts = m_repo.loadItemBuyouts();
-    const auto loaded_location_buyouts = m_repo.loadLocationBuyouts();
-    if (!loaded_item_buyouts || !loaded_location_buyouts) {
+    // Buyouts that did not load are not "no prices yet": the plan would
+    // describe every target as unpriced (#295).
+    const std::optional<StoredBuyouts> stored = m_buyouts.Stored();
+    if (!stored) {
         report.error = "Could not read the current buyouts from the database. Check the log file "
                        "for details.";
         return report;
     }
-    const auto &current_item_buyouts = *loaded_item_buyouts;
-    const auto &current_location_buyouts = *loaded_location_buyouts;
+    const auto &current_item_buyouts = stored->items;
+    const auto &current_location_buyouts = stored->locations;
 
     // The same for the current tabs and characters the legacy ones are
     // matched against: a failed read is not an account without any (#295).
@@ -1007,8 +1007,24 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         location_values.push_back(location.write);
     }
 
-    const BuyoutBatchSaveResult batch = m_repo.saveImportBatch(item_values, location_values);
-    if (!batch.success) {
+    const BuyoutImportResult batch = m_buyouts.Import(std::move(item_values),
+                                                      std::move(location_values));
+    switch (batch.status) {
+    case BuyoutImportResult::Status::Imported:
+        break;
+    case BuyoutImportResult::Status::NotLoaded:
+        for (int row : import_rows) {
+            annotate(row,
+                     "not-applied",
+                     "Acquisition cannot save prices in this session; no changes applied.");
+        }
+        report.error = "Acquisition cannot save prices in this session, so it cannot import "
+                       "buyouts. The log file says why.";
+        if (!document.save()) {
+            report.error += " The annotated plan could not be saved.";
+        }
+        return report;
+    case BuyoutImportResult::Status::Failed:
         report.errors = static_cast<qint64>(import_rows.size());
         for (int row : import_rows) {
             annotate(row, "error", "Database transaction failed; all writes were rolled back.");
@@ -1045,10 +1061,9 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         record(location_writes.at(index).row, batch.location_results.at(index));
     }
 
-    // The database changes are committed at this point, so the import
-    // succeeded no matter what happens to the workbook: callers must
-    // reload and propagate from the mutated database, or the in-memory
-    // buyouts go stale (R2-3). A failed outcome save is only a warning.
+    // The database changes are committed at this point, and the manager
+    // holds them (R2-3), so the import succeeded no matter what happens to
+    // the workbook. A failed outcome save is only a warning.
     report.success = true;
     if (!document.save()) {
         report.warning = "The buyouts were applied, but the plan outcomes could not be saved "

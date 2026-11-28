@@ -62,8 +62,9 @@ void ItemsManager::PropagateTabBuyouts()
     // A tab's price is no longer copied onto its items (#293): an item
     // without its own price shows its tab's when it is read
     // (BuyoutManager::Effective). What is left of this final pass is the
-    // refresh locks, recomputed from the prices in force.
-    m_buyout_manager.ClearRefreshLocks();
+    // refresh locks, recomputed from the prices in force and handed over
+    // whole.
+    std::set<QString> locked;
     // A tab whose own price requires a refresh is locked from the tab list,
     // so a priced tab with no loaded items (empty, or not fetched yet) is
     // refreshed too (#148). Remove-only tabs are locked like any other: their
@@ -71,14 +72,15 @@ void ItemsManager::PropagateTabBuyouts()
     // cannot be priced (D11).
     for (const auto &tab : m_buyout_manager.GetStashTabLocations()) {
         if (!tab.IsFolder() && m_buyout_manager.EffectiveTab(tab).buyout.RequiresRefresh()) {
-            m_buyout_manager.SetRefreshLocked(tab);
+            locked.insert(tab.id());
         }
     }
     for (const auto &item : m_items.Flat()) {
         if (PriceRequiresRefresh(*item)) {
-            m_buyout_manager.SetRefreshLocked(item->location());
+            locked.insert(item->location().id());
         }
     }
+    m_buyout_manager.SetRefreshLocks(std::move(locked));
 }
 
 bool ItemsManager::PriceRequiresRefresh(const Item &item) const
@@ -183,15 +185,17 @@ void ItemsManager::ApplyScopedPricing(const Items &delta_items)
     // BOTH update outcomes (R1-4) — an update can end without a final pass.
     // A note's price comes with its item (#293), and the delta's rows are
     // rebuilt from the new items; what is left is to lock their tabs.
+    // Monotone refresh-lock additions only — replacing the whole set stays
+    // exclusive to the final pass. Fail-safe in the right direction: after
+    // a failed update the worst case is one redundant tab in the next
+    // checked refresh, never a priced tab dropped from it.
+    std::set<QString> locked;
     for (const auto &item : delta_items) {
-        // Monotone refresh-lock additions only — ClearRefreshLocks stays
-        //    exclusive to the final pass. Fail-safe in the right direction:
-        //    after a failed update the worst case is one redundant tab in
-        //    the next checked refresh, never a priced tab dropped from it.
         if (PriceRequiresRefresh(*item)) {
-            m_buyout_manager.SetRefreshLocked(item->location());
+            locked.insert(item->location().id());
         }
     }
+    m_buyout_manager.AddRefreshLocks(locked);
 }
 
 void ItemsManager::Update(TabSelection type, const std::vector<ItemLocation> &locations)

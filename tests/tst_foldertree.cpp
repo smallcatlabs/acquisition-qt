@@ -34,7 +34,9 @@
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "applybuyout.h"
 #include "buyout.h"
+#include "buyoutmanager.h"
 #include "currency.h"
 #include "items_model.h"
 #include "mainwindowfixture.h"
@@ -118,6 +120,8 @@ private slots:
     void refreshSelectedOnFolderSendsCheckedMembers();
     void folderHeaderDisablesBuyoutWidgets();
     void buyoutEditSkipsFolderRows();
+    void importedPriceRepaintsLockedChecks();
+    void typedPriceRepaintsLockedChecks();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1953,7 +1957,7 @@ void FolderTreeTest::lockedMemberKeepsFolderPartial()
 {
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.SetRefreshLocked(h.world.tab("tab-a"));
+    buyouts.AddRefreshLocks({"tab-a"});
     const QModelIndex folder = headerFor(*h.model, "#1, \"Folder F\"");
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Checked));
 
@@ -2134,6 +2138,114 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
     QVERIFY(!buyouts.GetTab(h.world.tab("folder-f")).IsActive());
     QVERIFY(!buyouts.GetTab(h.world.tab("tab-a")).IsActive());
     QVERIFY(!buyouts.GetTab(h.world.tab("tab-b")).IsActive());
+}
+
+namespace {
+
+    // Whether a dataChanged the spy saw repaints `index`'s checkbox.
+    bool checkRepainted(const QSignalSpy &changed, const QModelIndex &index)
+    {
+        for (const auto &arguments : changed) {
+            const QModelIndex top_left = arguments.at(0).value<QModelIndex>();
+            const QModelIndex bottom_right = arguments.at(1).value<QModelIndex>();
+            const auto roles = arguments.at(2).value<QList<int>>();
+            if ((top_left.parent() == index.parent()) && (top_left.row() <= index.row())
+                && (bottom_right.row() >= index.row()) && (top_left.column() <= index.column())
+                && (bottom_right.column() >= index.column())
+                && (roles.isEmpty() || roles.contains(Qt::CheckStateRole))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // An unchecked Alpha whose first price is about to be set: the price
+    // locks it for refresh (#148), so its checkbox and Folder F's derived
+    // one change (D10) though no tab price did.
+    struct UncheckedAlpha
+    {
+        UncheckedAlpha()
+            : h(baseWorld(), false)
+        {
+            alpha = headerFor(*h.model, "#2, \"Alpha\"");
+            folder = headerFor(*h.model, "#1, \"Folder F\"");
+            h.model->setData(alpha, Qt::Unchecked, Qt::CheckStateRole);
+            h.model->setData(headerFor(*h.model, "#3, \"Beta\""), Qt::Unchecked, Qt::CheckStateRole);
+        }
+
+        // Alpha's checkbox and its folder's repaint, and no other header's:
+        // the repaint is scoped to the tabs whose lock changed.
+        void checkRepaintedLocked(const QSignalSpy &changed)
+        {
+            QCOMPARE(checkState(alpha).toInt(), static_cast<int>(Qt::PartiallyChecked));
+            QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::PartiallyChecked));
+            QStringList repainted;
+            for (int row = 0; row < h.model->rowCount(); ++row) {
+                const QModelIndex top = h.model->index(row, 0);
+                std::vector<QModelIndex> headers{top};
+                for (int child = 0; child < h.model->rowCount(top); ++child) {
+                    const QModelIndex nested = h.model->index(child, 0, top);
+                    if (h.model->Locate(nested).isBucket()) {
+                        headers.push_back(nested);
+                    }
+                }
+                for (const QModelIndex &header : headers) {
+                    if (checkRepainted(changed, header)) {
+                        repainted.append(header.data().toString());
+                    }
+                }
+            }
+            QCOMPARE(repainted, (QStringList{folder.data().toString(), alpha.data().toString()}));
+        }
+
+        Harness h;
+        QModelIndex alpha;
+        QModelIndex folder;
+    };
+
+} // namespace
+
+// #295, #148: an imported item price that locks its tab repaints the tab's
+// checkbox and its folder's, as the import flow runs it: the write and the
+// window's follow-up in one batch.
+void FolderTreeTest::importedPriceRepaintsLockedChecks()
+{
+    UncheckedAlpha f;
+    QCOMPARE(checkState(f.alpha).toInt(), static_cast<int>(Qt::Unchecked));
+    QCOMPARE(checkState(f.folder).toInt(), static_cast<int>(Qt::Unchecked));
+    auto &buyouts = *f.h.fixture.buyoutFixture.manager;
+    Buyout price = makeChaosBuyout(5.0);
+    price.source = Buyout::BUYOUT_SOURCE_MANUAL;
+    const ItemBuyoutWrite write{.buyout = price,
+                                .item_id = "a1",
+                                .location_id = "tab-a",
+                                .location_type = ItemLocationType::STASH,
+                                .allow_manual_overwrite = false};
+
+    QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
+    {
+        const BuyoutBatch batch(buyouts);
+        QCOMPARE(buyouts.Import({write}, {}).status, BuyoutImportResult::Status::Imported);
+        QVERIFY(QMetaObject::invokeMethod(f.h.fixture.window.get(),
+                                          "OnLegacyBuyoutsImported",
+                                          Qt::DirectConnection));
+    }
+    QVERIFY(buyouts.GetRefreshLocked(f.h.world.tab("tab-a")));
+    f.checkRepaintedLocked(changed);
+}
+
+// #148: the same for a price typed on the tab's first item.
+void FolderTreeTest::typedPriceRepaintsLockedChecks()
+{
+    UncheckedAlpha f;
+    Buyout price = makeChaosBuyout(5.0);
+    price.source = Buyout::BUYOUT_SOURCE_MANUAL;
+    const auto item = f.h.world.items.at("tab-a").front();
+
+    QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
+    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}}, price);
+    QVERIFY(f.h.fixture.buyoutFixture.manager->GetRefreshLocked(f.h.world.tab("tab-a")));
+    f.checkRepaintedLocked(changed);
 }
 
 ACQ_TEST_MAIN(FolderTreeTest)

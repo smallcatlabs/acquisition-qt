@@ -14,11 +14,11 @@
 #include <unordered_map>
 
 #include "buyout.h"
+#include "datastore/buyoutrepo.h"
 #include "datastore/datastore.h"
 
 class Item;
 class ItemLocation;
-class BuyoutRepo;
 
 // The affected scope of one outer buyout batch (items-pipeline-m3.md D1
 // rule 4 / R1-6): stable ids whose buyout lookup results changed. Item ids
@@ -31,8 +31,13 @@ struct BuyoutChangeSet
     // ReloadBuyouts() rewrites the whole lookup state; consumers treat
     // every visible row as affected.
     bool everything{false};
+    // Tabs locked or unlocked for refresh (#148) by the batch: their
+    // checkboxes, and their folders' derived ones, change though no price
+    // of theirs did.
+    std::set<QString> refresh_lock_ids;
 
-    bool IsEmpty() const { return !everything && item_ids.empty() && tab_ids.empty(); }
+    bool PricesChanged() const { return everything || !item_ids.empty() || !tab_ids.empty(); }
+    bool IsEmpty() const { return !PricesChanged() && refresh_lock_ids.empty(); }
 };
 
 // Where an item's or a tab's price comes from. The precedence is the
@@ -72,6 +77,33 @@ struct EffectivePrice
     bool IsPostable() const { return !IsGameSet() && buyout.IsPostable(); }
 };
 
+// What BuyoutManager::Import did with a batch of imported prices.
+struct BuyoutImportResult
+{
+    enum class Status {
+        // The batch was written in one transaction; the results say, per
+        // write and in order, whether it was saved, already present, or
+        // refused to protect a manual price (BuyoutRepo::saveImportBatch).
+        Imported,
+        // Nothing was written: the buyouts are not loaded (#257).
+        NotLoaded,
+        // Nothing was written: the transaction rolled back. `error` says why.
+        Failed,
+    };
+    Status status{Status::Failed};
+    std::vector<BuyoutSaveResult> item_results;
+    std::vector<BuyoutSaveResult> location_results;
+    QString error;
+};
+
+// The prices set in Acquisition, as stored: by item id, and by tab or
+// character id.
+struct StoredBuyouts
+{
+    std::unordered_map<QString, Buyout> items;
+    std::unordered_map<QString, Buyout> locations;
+};
+
 class BuyoutManager : public QObject
 {
     Q_OBJECT
@@ -94,8 +126,21 @@ public:
     bool Set(const Item &item, const Buyout &buyout);
     bool SetTab(const ItemLocation &location, const Buyout &buyout);
 
+    // Writes an import's prices (the legacy importer's), as one transaction
+    // with the write-time guard for manual prices (BuyoutRepo::
+    // saveImportBatch). Refused, with nothing written, while the buyouts
+    // are not loaded. On return the lookup state holds every price that was
+    // saved, reported as one batch; after a refusal or a failure it is
+    // unchanged. Every price is stored as the user's own: an inherited mark
+    // on a write is dropped.
+    BuyoutImportResult Import(std::vector<ItemBuyoutWrite> items,
+                              std::vector<LocationBuyoutWrite> locations);
+
     Buyout Get(const Item &item) const;
     Buyout GetTab(const ItemLocation &location) const;
+    // The stored prices, as an import plans against them; nullopt while
+    // the buyouts are not loaded.
+    std::optional<StoredBuyouts> Stored() const;
 
     // The price in force for an item, or a tab, and where it comes from.
     // Every reader of a price reads it here.
@@ -112,9 +157,14 @@ public:
     bool SetRefreshChecked(const ItemLocation &tab, bool value);
     bool GetRefreshChecked(const ItemLocation &tab) const;
 
+    // The tabs a refresh must fetch because a price in force needs them
+    // (#148), by tab id: derived state, set whole by the final pricing pass
+    // and only added to by the per-delta one. Each call reports the tabs
+    // whose lock it changed (BuyoutChangeSet::refresh_lock_ids) as one
+    // batch, or within the caller's.
     bool GetRefreshLocked(const ItemLocation &tab) const;
-    void SetRefreshLocked(const ItemLocation &tab);
-    void ClearRefreshLocks();
+    void SetRefreshLocks(std::set<QString> tab_ids);
+    void AddRefreshLocks(const std::set<QString> &tab_ids);
 
     void SetStashTabLocations(const std::vector<ItemLocation> &tabs);
     const std::vector<ItemLocation> &GetStashTabLocations() const;
@@ -140,7 +190,7 @@ private:
     // and tab set-and-clear, the tab-name prices of a snapshot's tab list,
     // and a reload. Refresh-check state is not buyout lookup state and
     // does not report.
-    enum class ChangeScope { Item, Tab, Everything };
+    enum class ChangeScope { Item, Tab, Everything, RefreshLock };
     void RecordChange(ChangeScope scope, const QString &id);
     // Construction-time only (no model exists yet, nothing to notify);
     // private so the D1 rule 4 enumeration has no public non-reporting
@@ -168,7 +218,7 @@ private:
         std::optional<Buyout> manual;
     };
     std::unordered_map<QString, TabPrices> m_tab_prices;
-    // Buyouts persist through direct BuyoutRepo calls. Refresh-check state is DataStore JSON
+    // Buyouts persist through direct BuyoutRepo calls, made only here. Refresh-check state is DataStore JSON
     // in Save()/Load(); this split is intentional (see F22).
     std::unordered_map<QString, bool> m_refresh_checked;
     std::set<QString> m_refresh_locked;

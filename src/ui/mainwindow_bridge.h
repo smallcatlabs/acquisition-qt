@@ -9,7 +9,6 @@ class QSettings;
 
 class Application;
 class BuyoutManager;
-class BuyoutRepo;
 class CharacterRepo;
 class CurrencyManager;
 class ImageCache;
@@ -31,7 +30,6 @@ MainWindow *CreateMainWindow(QSettings &settings,
                              RateLimiter &rate_limiter,
                              ItemsManager &items_manager,
                              BuyoutManager &buyout_manager,
-                             BuyoutRepo &buyout_repo,
                              StashRepo &stash_repo,
                              CharacterRepo &character_repo,
                              CurrencyManager &currency_manager,

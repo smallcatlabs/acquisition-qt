@@ -17,6 +17,8 @@ class BuyoutManagerTest : public QObject
 
 private slots:
     void stringToBuyout();
+    void refreshLockChangesAreReportedWithTheBatch();
+    void importedPricesSurviveAReload();
     // #273: every word the game writes, hyphenated or not, in any case.
     void notesReadHyphenatedAndCapitalisedWords();
     void wordBeforeAHyphenStillReads();
@@ -1184,6 +1186,81 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
 
     fixture.manager->Save();
     QVERIFY(fixture.data->Get("refresh_checked_state").contains("stash-458a"));
+}
+
+// #148, #295: a tab locked or unlocked for refresh changes its checkbox,
+// so each change of the locks is reported: the final pass's whole set as
+// its difference from the old one, the delta pass's additions as the tabs
+// newly locked. A set that changes nothing reports nothing.
+// An imported price is the user's own. One marked inherited would be
+// written, shown, and then left out by the next read of the stored prices,
+// which takes only authored rows.
+void BuyoutManagerTest::importedPricesSurviveAReload()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    QVERIFY(manager.BuyoutsLoaded());
+
+    Buyout price = makeChaosBuyout(7.0);
+    price.source = Buyout::BUYOUT_SOURCE_MANUAL;
+    price.inherited = true;
+    const ItemLocation tab = makeTestStashLocation("stash00001");
+    const Item item = makeTestItem("item-1");
+
+    const BuyoutImportResult result = manager.Import({ItemBuyoutWrite{.buyout = price,
+                                                                      .item_id = item.id(),
+                                                                      .location_id = tab.id()}},
+                                                     {LocationBuyoutWrite{.buyout = price,
+                                                                          .location_id = tab.id()}});
+    QCOMPARE(result.status, BuyoutImportResult::Status::Imported);
+
+    const Buyout item_before = manager.Get(item);
+    const Buyout tab_before = manager.GetTab(tab);
+    QVERIFY(!item_before.inherited);
+    QVERIFY(!tab_before.inherited);
+    QCOMPARE(item_before.value, 7.0);
+
+    manager.ReloadBuyouts();
+    QVERIFY(manager.BuyoutsLoaded());
+    QCOMPARE(manager.Get(item), item_before);
+    QCOMPARE(manager.GetTab(tab), tab_before);
+}
+
+void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    std::vector<BuyoutChangeSet> batches;
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
+
+    manager.AddRefreshLocks({"kept", "dropped"});
+    manager.AddRefreshLocks({"kept"});
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "dropped"}));
+    QVERIFY(!batches.front().PricesChanged());
+
+    batches.clear();
+    manager.SetRefreshLocks({"kept", "added"});
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"dropped", "added"}));
+    QVERIFY(manager.GetRefreshLocked(makeTestStashLocation("added", "Added", 0)));
+    QVERIFY(!manager.GetRefreshLocked(makeTestStashLocation("dropped", "Dropped", 1)));
+
+    batches.clear();
+    manager.SetRefreshLocks({"kept", "added"});
+    QVERIFY(batches.empty());
+
+    // Inside a caller's batch the change rides that batch's one emission.
+    {
+        const BuyoutBatch batch(manager);
+        manager.SetRefreshLocks({});
+        manager.AddRefreshLocks({"kept"});
+        QVERIFY(batches.empty());
+    }
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "added"}));
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutManagerTest)

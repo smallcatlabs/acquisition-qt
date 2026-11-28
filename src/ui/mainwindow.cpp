@@ -38,7 +38,6 @@
 #include "applybuyout.h"
 #include "buyoutmanager.h"
 #include "currencymanager.h"
-#include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "gamedata.h"
@@ -86,7 +85,6 @@ MainWindow::MainWindow(QSettings &settings,
                        RateLimiter &rate_limiter,
                        ItemsManager &items_manager,
                        BuyoutManager &buyout_manager,
-                       BuyoutRepo &buyout_repo,
                        StashRepo &stash_repo,
                        CharacterRepo &character_repo,
                        CurrencyManager &currency_manager,
@@ -99,7 +97,6 @@ MainWindow::MainWindow(QSettings &settings,
     , m_rate_limiter(rate_limiter)
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
-    , m_buyout_repo(buyout_repo)
     , m_stash_repo(stash_repo)
     , m_character_repo(character_repo)
     , m_currency_manager(currency_manager)
@@ -789,6 +786,15 @@ void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
 {
     spdlog::trace("MainWindow::OnBuyoutsChanged() entered");
+    // A tab locked or unlocked for refresh (#148) repaints its checkbox and
+    // its folder's derived one (D10), and no other. Background searches
+    // read the state when they are shown.
+    if (!changes.refresh_lock_ids.empty() && m_current_search) {
+        m_current_search->model().RepaintCheckStates(changes.refresh_lock_ids);
+    }
+    if (!changes.PricesChanged()) {
+        return;
+    }
     // A filter that follows the prices (#268): every search where one is
     // active is marked, so it re-filters before it is shown again; the
     // active one is reconciled, as row operations, once the command or
@@ -973,7 +979,6 @@ LegacyImportContext MainWindow::MakeLegacyImportContext()
 {
     return LegacyImportContext{.parent = this,
                                .buyout_manager = m_buyout_manager,
-                               .buyout_repo = m_buyout_repo,
                                .stash_repo = m_stash_repo,
                                .character_repo = m_character_repo,
                                .realm = m_identity.realm(),
@@ -995,8 +1000,8 @@ void MainWindow::OnImportLegacyBuyoutPlan()
 
 void MainWindow::OnLegacyBuyoutsImported()
 {
-    const BuyoutBatch batch(m_buyout_manager);
-    m_buyout_manager.ReloadBuyouts();
+    // The manager already holds the imported prices (#295); what is
+    // derived from them is recomputed.
     m_items_manager.PropagateTabBuyouts();
     m_shop.DropWaitingCapture();
     ScheduleResizeTreeColumns();

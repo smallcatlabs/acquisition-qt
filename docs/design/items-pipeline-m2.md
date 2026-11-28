@@ -103,8 +103,10 @@ wins.
   stable `(type, id)` and render the freshest metadata seen
   (`LocationInventory`, fed by every delta). (D6)
 - `ItemsManager::ApplyScopedPricing` touches the delta's items and
-  only adds refresh locks. `ClearRefreshLocks` and tab-name prices
-  (`BuyoutManager::SetStashTabLocations`) stay in the final pass. (D7)
+  only adds refresh locks (`BuyoutManager::AddRefreshLocks`). Replacing
+  the locks (`SetRefreshLocks`; `ClearRefreshLocks` in the decisions
+  below) and tab-name prices (`BuyoutManager::SetStashTabLocations`)
+  stay in the final pass. (D7)
 
 **Shop**
 

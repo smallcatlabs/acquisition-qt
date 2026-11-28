@@ -85,7 +85,6 @@ public:
                                               *rateLimiter,
                                               *itemsManager,
                                               *buyoutFixture.manager,
-                                              *buyoutFixture.repo,
                                               *stashRepo,
                                               *characterRepo,
                                               *currencyManager,

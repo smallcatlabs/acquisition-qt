@@ -342,6 +342,19 @@ static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
         makeTestItem(*MainWindowTestGameData(), json.constData(), location));
 }
 
+// The dataChanged emissions a spy saw, less the checkbox repaints: a price
+// that locks its tab for refresh (#148) also repaints the check states.
+static QList<QList<QVariant>> priceRepaints(const QSignalSpy &spy)
+{
+    QList<QList<QVariant>> repaints;
+    for (const auto &arguments : spy) {
+        if (arguments.at(2).value<QList<int>>() != QList<int>{Qt::CheckStateRole}) {
+            repaints.append(arguments);
+        }
+    }
+    return repaints;
+}
+
 static QTabBar *findSearchTabs(MainWindow &window)
 {
     for (auto *tabs : window.findChildren<QTabBar *>()) {
@@ -530,25 +543,34 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
     items.push_back(item);
     fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
 
-    const Buyout imported_tab = makeChaosBuyout(12.0);
-    QCOMPARE(fixture.buyoutFixture.repo->saveLocationBuyout(imported_tab, tab.id(), tab.type(), true),
-             BuyoutSaveResult::Saved);
     int change_count = 0;
-    bool everything_changed = false;
+    std::set<QString> changed_tabs;
     connect(fixture.buyoutFixture.manager.get(),
             &BuyoutManager::BuyoutsChanged,
             this,
             [&](const BuyoutChangeSet &changes) {
                 ++change_count;
-                everything_changed = changes.everything;
+                changed_tabs = changes.tab_ids;
             });
 
-    QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                      "OnLegacyBuyoutsImported",
-                                      Qt::DirectConnection));
+    // The import writes through the manager and the window follows up, in
+    // the one batch the import flow holds (#295).
+    {
+        const BuyoutBatch batch(*fixture.buyoutFixture.manager);
+        const LocationBuyoutWrite write{.buyout = makeChaosBuyout(12.0),
+                                        .location_id = tab.id(),
+                                        .location_type = tab.type(),
+                                        .allow_manual_overwrite = false};
+        QCOMPARE(fixture.buyoutFixture.manager->Import({}, {write}).status,
+                 BuyoutImportResult::Status::Imported);
+        QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
+                                          "OnLegacyBuyoutsImported",
+                                          Qt::DirectConnection));
+        QCOMPARE(change_count, 0);
+    }
 
     QCOMPARE(change_count, 1);
-    QVERIFY(everything_changed);
+    QCOMPARE(changed_tabs, std::set<QString>{tab.id()});
     QCOMPARE(fixture.buyoutFixture.manager->GetTab(tab).value, 12.0);
     const Buyout propagated = fixture.buyoutFixture.manager->Effective(*item).buyout;
     QCOMPARE(propagated.value, 12.0);
@@ -662,7 +684,6 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
                       *fixture.rateLimiter,
                       *fixture.itemsManager,
                       *fixture.buyoutFixture.manager,
-                      *fixture.buyoutFixture.repo,
                       *fixture.stashRepo,
                       *fixture.characterRepo,
                       *fixture.currencyManager,
@@ -2755,7 +2776,8 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    QSignalSpy repaints(model, &QAbstractItemModel::dataChanged);
+    QSignalSpy changed(model, &QAbstractItemModel::dataChanged);
+    QList<QList<QVariant>> repaints;
     QSignalSpy layouts(model, &QAbstractItemModel::layoutChanged);
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
 
@@ -2767,6 +2789,7 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucket), namesBefore);
 
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 1);
     const QModelIndex topLeft = repaints.at(0).at(0).toModelIndex();
     const QModelIndex bottomRight = repaints.at(0).at(1).toModelIndex();
@@ -2817,8 +2840,10 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     tree->selectionModel()->setCurrentIndex(moverA,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QSignalSpy repaints(model, &QAbstractItemModel::dataChanged);
+    QSignalSpy changed(model, &QAbstractItemModel::dataChanged);
+    QList<QList<QVariant>> repaints;
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 2);
     for (int n = 0; n < repaints.count(); ++n) {
         const QModelIndex topLeft = repaints.at(n).at(0).toModelIndex();
@@ -2836,8 +2861,9 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     tree->selectionModel()->setCurrentIndex(ghost,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    repaints.clear();
+    changed.clear();
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "3");
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 1);
     const QModelIndex topLeft = repaints.at(0).at(0).toModelIndex();
     const QModelIndex bottomRight = repaints.at(0).at(1).toModelIndex();

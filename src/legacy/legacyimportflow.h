@@ -9,7 +9,6 @@
 #include <functional>
 
 class BuyoutManager;
-class BuyoutRepo;
 class CharacterRepo;
 class QWidget;
 class StashRepo;
@@ -20,15 +19,17 @@ class StashRepo;
 struct LegacyImportContext
 {
     QWidget *parent;
-    const BuyoutManager &buyout_manager;
-    BuyoutRepo &buyout_repo;
+    // Plans against the prices it holds, and writes them (#295).
+    BuyoutManager &buyout_manager;
     StashRepo &stash_repo;
     CharacterRepo &character_repo;
     QString realm;
     QString league;
     // Where a new plan is written, and where the file dialogs open.
     QDir data_dir;
-    // Called once buyouts were written, before the summary is shown.
+    // Called once buyouts were written, before the summary is shown, inside
+    // the import's buyout batch: what it changes reaches the window in the
+    // import's one BuyoutsChanged.
     std::function<void()> imported;
 };
 
