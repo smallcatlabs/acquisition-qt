@@ -29,8 +29,8 @@ name: Sanitizers
 on:
   push:
     tags: ['v*']
+  # Any base, as in tests.yml.
   pull_request:
-    branches: [master]
     paths:
       - 'src/ratelimit/**'
       - 'src/poe/poeapiclient.*'
