@@ -13,9 +13,11 @@
 // glaze without them would compile and quietly use other keys. The
 // glaze_boundary test fails when a file goes around this header.
 //
+// The legacy importer's types are not here: they have their own way in,
+// legacy/json_glaze.h, which only the importer's library uses (#302).
+//
 // It is expensive to include (about half a gigabyte and two seconds of
 // compile, #476). Include it from a .cpp file, never from a header.
 
-#include "legacy/glaze_meta.h"    // IWYU pragma: export
 #include "poe/types/glaze_meta.h" // IWYU pragma: export
 #include "util/glaze_qt.h"        // IWYU pragma: export

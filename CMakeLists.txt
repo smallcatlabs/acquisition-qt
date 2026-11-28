@@ -298,7 +298,14 @@ if(NOT TARGET spdlog)
     FetchContent_MakeAvailable(spdlog)
 endif()
 
-if(NOT TARGET QXlsx::QXlsx)
+# The legacy buyout importer (#302) is the only user of QXlsx, and QXlsx is
+# the only reason the build needs Qt's private Gui module, which a
+# distribution's Qt usually lacks. With this off, QXlsx is not fetched and the
+# application has no Buyouts menu.
+option(ACQ_LEGACY_IMPORT
+    "Build the legacy buyout importer, which needs QXlsx and Qt's private Gui module." ON)
+
+if(ACQ_LEGACY_IMPORT AND NOT TARGET QXlsx::QXlsx)
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
@@ -408,9 +415,12 @@ set(ACQ_LEGACY
     src/legacy/legacycharacter.h
     src/legacy/legacydatastore.cpp
     src/legacy/legacydatastore.h
+    src/legacy/legacyimportflow.cpp
+    src/legacy/legacyimportflow.h
     src/legacy/legacyitem.cpp
     src/legacy/legacyitem.h
     src/legacy/legacystash.h
+    src/legacy/json_glaze.h
 )
 
 set(ACQ_RATELIMIT
@@ -749,7 +759,6 @@ target_link_libraries(acquisition_filters
 qt_add_library(acquisition_core STATIC
     ${ACQ_CORE}
     ${ACQ_DATASTORE}
-    ${ACQ_LEGACY}
     ${ACQ_RATELIMIT}
     ${ACQ_REPOE}
     ${ACQ_POE}
@@ -788,7 +797,6 @@ target_link_libraries(acquisition_core PUBLIC
     glaze::glaze
     QCoro6::Core
     QCoro6::Network
-    QXlsx::QXlsx
     sentry::sentry
     semver
     spdlog::spdlog
@@ -805,6 +813,25 @@ target_link_libraries(acquisition_gui PUBLIC
     Qt6::Widgets
     qdarkstyle
 )
+
+# The legacy buyout importer and its menu flow (#302): the only library that
+# links QXlsx. ACQ_LEGACY_IMPORT reaches every target that links the GUI
+# library, so the main window and the tests see whether it is built.
+if(ACQ_LEGACY_IMPORT)
+    qt_add_library(acquisition_legacy STATIC ${ACQ_LEGACY})
+    acq_first_party(acquisition_legacy)
+    # Widgets and QXlsx stay private: no header of the library names
+    # either, and the importer's GUILESS suites are compiled without widgets.
+    target_link_libraries(acquisition_legacy
+        PUBLIC
+            acquisition_core
+        PRIVATE
+            Qt6::Widgets
+            QXlsx::QXlsx
+    )
+    target_link_libraries(acquisition_gui PUBLIC acquisition_legacy)
+    target_compile_definitions(acquisition_gui PUBLIC ACQ_LEGACY_IMPORT)
+endif()
 
 qt_add_executable(acquisition WIN32 MACOSX_BUNDLE
     src/main.cpp

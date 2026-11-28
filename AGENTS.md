@@ -27,7 +27,9 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
   private Qt Gui module that the fetched QXlsx dependency links against. A
   distribution's Qt usually ships neither, and configuring fails in
   `_deps/qxlsx-src` with `Failed to find required Qt component "GuiPrivate"`.
-  Point `CMAKE_PREFIX_PATH` at an official Qt kit. Linux also requires OpenSSL.
+  Point `CMAKE_PREFIX_PATH` at an official Qt kit. Only the legacy buyout
+  importer needs QXlsx: `-DACQ_LEGACY_IMPORT=OFF` leaves it out, and with it
+  the need for the private module (`BUILD.md`). Linux also requires OpenSSL.
 - A source file here can need more than a gigabyte to compile. With Ninja the
   first-party sources compile in a job pool sized from memory, and
   configuring prints the size (`First-party sources compile N at a time`).

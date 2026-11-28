@@ -16,6 +16,7 @@
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
@@ -57,8 +58,10 @@ private slots:
     void fixtureConstructsOffline();
     void legacyImportPropagationRefreshesPricingState();
     void legacyImportDropsAWaitingShopCapture();
+#ifdef ACQ_LEGACY_IMPORT
     // #257: nothing writes buyouts while they are not loaded.
     void legacyImportRefusedWhenBuyoutsNotLoaded();
+#endif
     void startupWarnsWhenBuyoutsNotLoaded();
     void refusedPriceEditSaysSoInStatusLine();
     void savedPriceEditClearsNotSavedNotice();
@@ -487,6 +490,10 @@ void MainWindowTest::fixtureConstructsOffline()
     {
         MainWindowFixture fixture;
         QVERIFY(fixture.window);
+        const auto *buyouts_menu = fixture.window->findChild<QMenu *>("menuBuyouts");
+        QVERIFY(buyouts_menu);
+#ifdef ACQ_LEGACY_IMPORT
+        QVERIFY(buyouts_menu->menuAction()->isVisible());
         const auto *import_action = fixture.window->findChild<QAction *>(
             "actionImportLegacyBuyouts");
         QVERIFY(import_action);
@@ -495,6 +502,11 @@ void MainWindowTest::fixtureConstructsOffline()
             "actionImportLegacyBuyoutPlan");
         QVERIFY(plan_action);
         QCOMPARE(plan_action->text(), QString("Import buyout plan…"));
+#else
+        // Its only actions are the legacy imports, which this build leaves
+        // out (#302).
+        QVERIFY(!buyouts_menu->menuAction()->isVisible());
+#endif
         QCOMPARE(static_cast<int>(m_sink_hub->sinks().size()), 2);
     }
     QCOMPARE(static_cast<int>(m_sink_hub->sinks().size()), 0);
@@ -602,6 +614,7 @@ static void unloadBuyouts(MainWindowFixture &fixture)
     QVERIFY(!fixture.buyoutFixture.manager->BuyoutsLoaded());
 }
 
+#ifdef ACQ_LEGACY_IMPORT
 // The text of the next modal message box, which is then closed.
 static void closeNextMessageBox(QString &text)
 {
@@ -628,6 +641,7 @@ void MainWindowTest::legacyImportRefusedWhenBuyoutsNotLoaded()
         QVERIFY2(text.contains("cannot save prices in this session"), qPrintable(text));
     }
 }
+#endif
 
 // #257: a session that starts without its prices says so once, with the
 // log's location, instead of leaving the user to find out from the shop.

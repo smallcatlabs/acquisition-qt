@@ -5,7 +5,7 @@
 
 // The keys of the legacy types (legacy/) that are C++ keywords.
 //
-// Do not include this file. Include "util/json_glaze.h"; see
+// Do not include this file. Include "legacy/json_glaze.h"; see
 // poe/types/glaze_meta.h for why.
 
 #include "legacy/legacycharacter.h"

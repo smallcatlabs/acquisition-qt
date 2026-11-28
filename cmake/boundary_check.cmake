@@ -150,7 +150,7 @@ endif()
 if(violations)
     list(REMOVE_DUPLICATES violations)
     string(REPLACE ";" "\n  " report "${violations}")
-    message(FATAL_ERROR "${BOUNDARY} must not reach the UI:\n  ${report}")
+    message(FATAL_ERROR "${BOUNDARY} must not reach the UI or the headers of a library above it:\n  ${report}")
 endif()
 
 message(STATUS "${BOUNDARY} boundary check: OK")
