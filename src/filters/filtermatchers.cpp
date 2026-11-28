@@ -182,7 +182,7 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
         }
         // Substring but not equal: only reached for items in a longer
         // category, so the choice list is consulted rarely.
-        return !payload.choices().contains(state.value, Qt::CaseInsensitive);
+        return !payload.choices.contains(state.value, Qt::CaseInsensitive);
     }
     case ComboMatchKind::Rarity: {
         const QString &query = state.value;

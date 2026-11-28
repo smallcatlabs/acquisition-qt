@@ -20,6 +20,7 @@
 #include "sessionidentity.h"
 #include "util/json_writers.h"
 
+class GameData;
 struct OAuthToken;
 
 // The fixtures every suite shares. They are compiled once, into the test
@@ -84,8 +85,13 @@ poe::Item makeTestWireItem(const char *json);
 // A one-cell wire item with this id.
 poe::Item makeTestWireItemWithId(const char *id);
 
+// No game data: no categories, no mod names. What the item helpers below
+// build from unless a test passes its own (GameData::Build).
+const GameData &emptyGameData();
+
 // An item built from the JSON of one item, as the API sends it.
 Item makeTestItem(const char *json, const ItemLocation &loc);
+Item makeTestItem(const GameData &gameData, const char *json, const ItemLocation &loc);
 
 // A one-cell item with this id, in makeTestStashLocation().
 Item makeTestItem(const char *id);

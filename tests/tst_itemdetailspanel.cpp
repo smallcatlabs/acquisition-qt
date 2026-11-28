@@ -17,6 +17,7 @@
 #include "itemsfromwire.h"
 #include "locationinventory.h"
 #include "poe/types/character.h"
+#include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/itemdetailspanel.h"
 #include "util/json_readers.h"
@@ -80,7 +81,7 @@ void ItemDetailsPanelTest::initTestCase()
     const auto character = json::readCharacter(reply.readAll());
     QVERIFY(character);
     m_location = ItemLocation(*character);
-    AppendWireItems(*character, m_location, m_items);
+    AppendWireItems(emptyGameData(), *character, m_location, m_items);
 }
 
 std::shared_ptr<Item> ItemDetailsPanelTest::item(const QString &pretty_name) const

@@ -347,8 +347,6 @@ set(ACQ_CORE
     src/influence.h
     src/item.cpp
     src/item.h
-    src/itemcategories.cpp
-    src/itemcategories.h
     src/itemconstants.cpp
     src/itemconstants.h
     src/itemlocation.cpp

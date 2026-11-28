@@ -212,10 +212,6 @@ int main(int argc, char *argv[])
     spdlog::register_logger(main_logger);
     spdlog::set_level(spdlog::level::warn);
 
-    // The dataset materializes Items, which consult the process-global
-    // category tables the fixture would otherwise initialize later.
-    InitializeMainWindowTestCategories();
-
     std::printf("M3 hold-point harness: building dataset preset %s...\n", qPrintable(preset_name));
     SpikeDataset dataset(*preset);
     Items all_items = dataset.allItems();
@@ -288,7 +284,8 @@ int main(int argc, char *argv[])
         // Filter-loop micro on identical data, outside the live window: a
         // bare Search's FilterItems is the loop + bucketing + index rebuild
         // without the view machinery.
-        const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager);
+        const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager,
+                                                         emptyGameData());
         Search bare(*fixture.buyoutFixture.manager, "micro", catalog);
         t0 = clock.nsecsElapsed();
         bare.FilterItems(all_items);
@@ -393,7 +390,8 @@ int main(int argc, char *argv[])
                     static_cast<long long>(probes.keyed_compares));
         drainEvents();
 
-        const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager);
+        const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager,
+                                                         emptyGameData());
         Search bare(*fixture.buyoutFixture.manager, "micro", catalog);
         for (qsizetype n = 0; n < catalog.size(); ++n) {
             if (catalog[n].caption == "ilvl") {
@@ -523,7 +521,8 @@ int main(int argc, char *argv[])
             int serial = 0;
             for (poe::Item poe_item : *donor.items) {
                 poe_item.id = QString("benchchild%1").arg(serial++, 16, 16, QChar('0'));
-                arrivals.push_back(std::make_shared<Item>(poe_item, child_source));
+                arrivals.push_back(
+                    std::make_shared<Item>(*fixture.gameData, poe_item, child_source));
             }
         }
         fixture.window->OnTabRefreshed(child_source, arrivals); // warmup: first insertion
@@ -686,7 +685,8 @@ int main(int argc, char *argv[])
             // (QTreeView's flat visible-row list pays its own memmove per
             // begin/end pair).
             {
-                const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager);
+                const FilterCatalog catalog = BuildFilterCatalog(*fixture.buyoutFixture.manager,
+                                                                 emptyGameData());
                 Search bare(*fixture.buyoutFixture.manager, "micro", catalog);
                 Items with_child = all_items;
                 with_child.insert(with_child.end(), child_arrivals.begin(), child_arrivals.end());
@@ -722,7 +722,8 @@ int main(int argc, char *argv[])
                     for (poe::Item poe_item : *donor_reply.items) {
                         poe_item.id = QString("benchchild%1").arg(serial++, 16, 16, QChar('0'));
                         poe_item.note = QString("~b/o %1 chaos").arg(rep + 1);
-                        out.push_back(std::make_shared<Item>(poe_item, child_source));
+                        out.push_back(
+                            std::make_shared<Item>(*fixture.gameData, poe_item, child_source));
                     }
                 }
                 return out;

@@ -7,7 +7,7 @@
 #include "filters/fieldnumber.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
-#include "itemcategories.h"
+#include "gamedata.h"
 #include "modlist.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -49,7 +49,8 @@ static std::shared_ptr<Item> makeFilterItem(
     const QString &frameTypeId = "Rare",
     const QString &icon = "https://web.poecdn.com/image/test.png",
     const QString &baseType = "Test Item",
-    bool identified = true)
+    bool identified = true,
+    const GameData &gameData = emptyGameData())
 {
     const QByteArray json = QString(R"json({
         "baseType": "%6",
@@ -75,7 +76,7 @@ static std::shared_ptr<Item> makeFilterItem(
                                      baseType,
                                      identified ? "true" : "false")
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), makeTestStashLocation()));
+    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
 }
 
 static const FilterSpec *findFilterSpec(const FilterCatalog &catalog, const QString &caption)
@@ -145,7 +146,7 @@ static void verifyBooleanPredicate(const FilterSpec &spec,
 void FiltersTest::tabFilter()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *tab = findTextFilterSpec(catalog, "Tab");
     QVERIFY(tab);
     QCOMPARE(tab->refreshMode, RefreshMode::Debounced);
@@ -162,7 +163,7 @@ void FiltersTest::tabFilter()
 void FiltersTest::nameFilter()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *name = findTextFilterSpec(catalog, "Name");
     QVERIFY(name);
     QCOMPARE(name->refreshMode, RefreshMode::Debounced);
@@ -179,12 +180,14 @@ void FiltersTest::nameFilter()
 
 void FiltersTest::categoryFilter()
 {
-    InitItemClasses(R"json({"TestClass":{"name":"Weapons"}})json");
-    InitItemBaseTypes(
-        R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json");
+    const auto data = GameData::Build({
+        .item_classes = R"json({"TestClass":{"name":"Weapons"}})json",
+        .base_items
+        = R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json",
+    });
 
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, *data);
     const auto *category = findComboFilterSpec(catalog, "Category");
     QVERIFY(category);
     QCOMPARE(category->refreshMode, RefreshMode::Debounced);
@@ -195,8 +198,10 @@ void FiltersTest::categoryFilter()
 
     ComboState state{"weapons"};
 
-    const auto weapon = makeFilterItem("category-match", "", 2, "Rare", {}, "Test Sword");
-    const auto unknown = makeFilterItem("category-miss", "");
+    const auto weapon
+        = makeFilterItem("category-match", "", 2, "Rare", {}, "Test Sword", true, *data);
+    const auto unknown
+        = makeFilterItem("category-miss", "", 2, "Rare", kIcon, "Test Item", true, *data);
     QVERIFY(MatchesFilter(*weapon, *category, state));
     QVERIFY(!MatchesFilter(*unknown, *category, state));
 }
@@ -205,28 +210,30 @@ void FiltersTest::categoryFilter()
 // text typed into the box still matches by substring.
 void FiltersTest::categoryChoiceMatchesExactly()
 {
-    InitItemClasses(R"json({
+    const auto data = GameData::Build({
+        .item_classes = R"json({
         "Jewel": {"name": "Jewels"},
         "AbyssJewel": {"name": "Abyss Jewels"},
         "One Hand Sword": {"name": "One Hand Swords"},
         "Thrusting One Hand Sword": {"name": "Thrusting One Hand Swords"}
-    })json");
-    InitItemBaseTypes(R"json({
+    })json",
+        .base_items = R"json({
         "Metadata/Items/Jewels/JewelInt": {"item_class": "Jewel", "name": "Cobalt Jewel", "release_state": "released"},
         "Metadata/Items/Jewels/JewelAbyssCaster": {"item_class": "AbyssJewel", "name": "Hypnotic Eye Jewel", "release_state": "released"},
         "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword1": {"item_class": "One Hand Sword", "name": "Rusted Sword", "release_state": "released"},
         "Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier1": {"item_class": "Thrusting One Hand Sword", "name": "Rusted Spike", "release_state": "released"}
-    })json");
+    })json",
+    });
 
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, *data);
     const auto *category = findComboFilterSpec(catalog, "Category");
     QVERIFY(category);
 
-    const auto jewel = makeFilterItem("jewel", "", 2, "Rare", {}, "Cobalt Jewel");
-    const auto abyss = makeFilterItem("abyss", "", 2, "Rare", {}, "Hypnotic Eye Jewel");
-    const auto sword = makeFilterItem("sword", "", 2, "Rare", {}, "Rusted Sword");
-    const auto rapier = makeFilterItem("rapier", "", 2, "Rare", {}, "Rusted Spike");
+    const auto jewel = makeFilterItem("jewel", "", 2, "Rare", {}, "Cobalt Jewel", true, *data);
+    const auto abyss = makeFilterItem("abyss", "", 2, "Rare", {}, "Hypnotic Eye Jewel", true, *data);
+    const auto sword = makeFilterItem("sword", "", 2, "Rare", {}, "Rusted Sword", true, *data);
+    const auto rapier = makeFilterItem("rapier", "", 2, "Rare", {}, "Rusted Spike", true, *data);
     QCOMPARE(jewel->category(), QString("jewels"));
     QCOMPARE(abyss->category(), QString("abyss jewels"));
 
@@ -256,7 +263,7 @@ void FiltersTest::categoryChoiceMatchesExactly()
 void FiltersTest::minMaxFilter()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     for (const QString caption :
          {"Crit.",   "DPS",    "pDPS",    "eDPS",    "cDPS",     "APS",      "Armour",
@@ -311,7 +318,7 @@ void FiltersTest::minMaxFilter()
 void FiltersTest::percentPropertyFilters()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto item = makeFilterItem("percent",
                                      R"json(,
         "properties": [
@@ -342,7 +349,7 @@ void FiltersTest::percentPropertyFilters()
 void FiltersTest::defaultAndRequiredFilters()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto withoutQuality = makeFilterItem("default-quality", "");
     const auto *quality = findMinMaxFilterSpec(catalog, "Quality");
     QVERIFY(quality);
@@ -374,7 +381,7 @@ void FiltersTest::defaultAndRequiredFilters()
 void FiltersTest::requirementSpellingsAndCatalystQuality()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     const auto longForm = makeFilterItem("long-form",
                                          R"json(,
@@ -430,7 +437,7 @@ void FiltersTest::requirementSpellingsAndCatalystQuality()
 void FiltersTest::socketColorFilters()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *sockets = findColorsFilterSpec(catalog, ColorsMatchKind::Sockets);
     const auto *links = findColorsFilterSpec(catalog, ColorsMatchKind::Links);
     QVERIFY(sockets);
@@ -474,7 +481,7 @@ void FiltersTest::socketColorFilters()
 void FiltersTest::booleanFilter()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *corrupted = findFilterSpec(catalog, "Corrupted");
     QVERIFY(corrupted);
     QVERIFY(std::holds_alternative<BoolPayload>(corrupted->payload));
@@ -497,7 +504,7 @@ void FiltersTest::booleanFilter()
 void FiltersTest::booleanPredicates()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto ordinary = makeFilterItem("ordinary", "");
 
     // One item per predicate, each setting only the flag that predicate is
@@ -584,7 +591,7 @@ void FiltersTest::booleanPredicates()
 void FiltersTest::rarityFilter()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *rarity = findComboFilterSpec(catalog, "Rarity");
     QVERIFY(rarity);
     QCOMPARE(rarity->refreshMode, RefreshMode::Debounced);
@@ -614,18 +621,22 @@ void FiltersTest::rarityFilter()
 
 void FiltersTest::modsFilter()
 {
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = GameData::Build({.stat_translations = {R"json([
         {"English":[{"format":["+#"],"string":"{0} to maximum Life"}]}
-    ])json");
-    InitModList();
+    ])json"}});
 
     const auto item = makeFilterItem("mods",
                                      R"json(,
         "explicitMods": [{"description": "+42 to maximum Life"}]
-    )json");
+    )json",
+                                     2,
+                                     "Rare",
+                                     kIcon,
+                                     "Test Item",
+                                     true,
+                                     *data);
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *mods = findFilterSpec(catalog, "Mods");
     QVERIFY(mods);
     QCOMPARE(mods->group, FilterGroup::Mods);
@@ -667,18 +678,22 @@ void FiltersTest::modsFilter()
 // rejects it instead of passing a NaN.
 void FiltersTest::valuelessModFilter()
 {
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = GameData::Build({.stat_translations = {R"json([
         {"English":[{"format":["ignore"],"string":"Cannot be Frozen"}]}
-    ])json");
-    InitModList();
+    ])json"}});
 
     const auto item = makeFilterItem("valueless",
                                      R"json(,
         "explicitMods": [{"description": "Cannot be Frozen"}]
-    )json");
+    )json",
+                                     2,
+                                     "Rare",
+                                     kIcon,
+                                     "Test Item",
+                                     true,
+                                     *data);
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *mods = findFilterSpec(catalog, "Mods");
     QVERIFY(mods);
 
@@ -696,8 +711,7 @@ void FiltersTest::valuelessModFilter()
 // jewel's and a belt's in the payload corpus.
 void FiltersTest::unnamedLineFilter()
 {
-    InitStatTranslations();
-    InitModList();
+    const auto data = GameData::Build({});
 
     const auto item = makeFilterItem("unnamed",
                                      R"json(,
@@ -705,9 +719,15 @@ void FiltersTest::unnamedLineFilter()
             "Added Small Passive Skills grant: 12% increased Totem Damage",
             "Allocates [totem_ranged_notable2670|Watchtowers]"
         ]
-    )json");
+    )json",
+                                     2,
+                                     "Rare",
+                                     kIcon,
+                                     "Test Item",
+                                     true,
+                                     *data);
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *mods = findFilterSpec(catalog, "Mods");
     QVERIFY(mods);
 
@@ -732,7 +752,7 @@ void FiltersTest::unnamedLineFilter()
 void FiltersTest::mapTierFromBaseType()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *tier = findMinMaxFilterSpec(catalog, "Map Tier");
     QVERIFY(tier);
 

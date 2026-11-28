@@ -25,6 +25,7 @@
 #include "fakeapiclient.h"
 #include "fakenetworkmanager.h"
 #include "fakescheduler.h"
+#include "gamedata.h"
 #include "itemsmanager.h"
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
@@ -573,7 +574,11 @@ namespace {
                              [this](const RefreshOutcome &outcome) {
                                  terminals.push_back({outcome, refresh_count, signal_seq++});
                              });
-            cache_load = StartCacheLoad(*worker, QDir(dataDir()), identity, true);
+            cache_load = StartCacheLoad(*worker,
+                                        std::make_shared<const GameData>(),
+                                        QDir(dataDir()),
+                                        identity,
+                                        true);
         }
 
         // Attach an ItemsManager wired the way Application does (M2 stage 2):
@@ -4222,6 +4227,7 @@ namespace {
                              }
                          });
         const std::jthread cache_load = StartCacheLoad(worker,
+                                                       std::make_shared<const GameData>(),
                                                        QDir(bm.tempDir.filePath("data")),
                                                        identity,
                                                        true);
@@ -4618,7 +4624,11 @@ namespace {
 void WorkerUpdateTest::unusableStoreSeedsAnEmptyResultAndSaysSo()
 {
     BareWorker b;
-    std::jthread load = StartCacheLoad(b.worker, QDir(b.dataDir()), b.identity, false);
+    std::jthread load = StartCacheLoad(b.worker,
+                                       std::make_shared<const GameData>(),
+                                       QDir(b.dataDir()),
+                                       b.identity,
+                                       false);
     QVERIFY(!load.joinable());
 
     QTRY_COMPARE_WITH_TIMEOUT(b.initial_refreshes, 1, 10000);
@@ -4639,11 +4649,11 @@ void WorkerUpdateTest::seedRefusesASecondLoad()
     BareWorker b;
     CachedItems first;
     first.status = CachedItems::Status::Complete;
-    b.worker.Seed(first);
+    b.worker.Seed(std::make_shared<const GameData>(), first);
     QCOMPARE(b.initial_refreshes, 1);
     QCOMPARE(b.ready, QStringList{"Parsed 0 items from 0 tabs"});
 
-    b.worker.Seed(CachedItems{});
+    b.worker.Seed(std::make_shared<const GameData>(), CachedItems{});
     QCOMPARE(b.initial_refreshes, 1);
     QCOMPARE(b.ready.size(), 1);
 }
@@ -4679,7 +4689,11 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
             }
         },
         Qt::DirectConnection);
-    load = StartCacheLoad(b.worker, QDir(b.dataDir()), b.identity, true);
+    load = StartCacheLoad(b.worker,
+                          std::make_shared<const GameData>(),
+                          QDir(b.dataDir()),
+                          b.identity,
+                          true);
     owner.store(&load);
     load.join();
     for (int i = 0; i < 20; ++i) {

@@ -16,7 +16,7 @@
 #include <string_view>
 #include <utility>
 
-#include "itemcategories.h"
+#include "gamedata.h"
 #include "itemlocation.h"
 #include "modlist.h"
 #include "poe/types/displaymode.h"
@@ -87,7 +87,7 @@ static bool first_report_of(std::string_view message)
     return seen.emplace(message).second;
 }
 
-Item::Item(const poe::Item &item, const ItemLocation &base_location)
+Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location)
 {
     m_name = fixup_name(item.name);
     m_location = base_location.getItemLocation(item);
@@ -138,7 +138,7 @@ Item::Item(const poe::Item &item, const ItemLocation &base_location)
     }
     m_icon = item.icon;
 
-    LoadModifiers(item);
+    LoadModifiers(game_data, item);
 
     // Other code assumes icon is proper size so force quad=1 to quad=0 here as it's clunky
     // to handle elsewhere
@@ -147,7 +147,8 @@ Item::Item(const poe::Item &item, const ItemLocation &base_location)
     // quad stashes, currency stashes, etc
     m_icon.replace("scaleIndex=", "scaleIndex=0&");
 
-    CalculateCategories();
+    CalculateCategories(game_data);
+    m_wearable = game_data.IsPathOfBuildingBaseType(m_baseType);
 
     if (item.id) {
         m_uid = *item.id;
@@ -329,7 +330,7 @@ namespace {
 
 } // namespace
 
-void Item::LoadModifiers(const poe::Item &item)
+void Item::LoadModifiers(const GameData &game_data, const poe::Item &item)
 {
     std::array<ItemMods, kModSections.size()> sections;
     const auto add = [&sections](ModSection section, const QString &line) {
@@ -368,12 +369,12 @@ void Item::LoadModifiers(const poe::Item &item)
     // (#360; trade-ground-truth T35).
     for (const auto &[name, mods] : m_text_mods) {
         for (const auto &mod : mods) {
-            AddModToTable(mod, m_mod_table, unnamed_lines());
+            AddModToTable(game_data, mod, m_mod_table, unnamed_lines());
         }
     }
 
     for (const auto &[name, value] : m_mod_table) {
-        if (!IsModName(name)) {
+        if (!game_data.IsModName(name)) {
             m_own_text_mods.push_back(name);
         }
     }
@@ -593,9 +594,9 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
     m_socket_groups.push_back(current_group);
 }
 
-void Item::CalculateCategories()
+void Item::CalculateCategories(const GameData &game_data)
 {
-    m_category = GetItemCategory(m_baseType);
+    m_category = game_data.ItemCategory(m_baseType);
     if (m_category.isEmpty() == false) {
         return;
     }
@@ -605,7 +606,7 @@ void Item::CalculateCategories()
     const auto indx = m_baseType.indexOf(" of ");
     if (indx >= 0) {
         const auto altBaseType = m_baseType.first(indx);
-        m_category = GetItemCategory(altBaseType);
+        m_category = game_data.ItemCategory(altBaseType);
         if (m_category.isEmpty() == false) {
             return;
         }
@@ -709,11 +710,6 @@ bool Item::operator<(const Item &rhs) const
     const QString name = PrettyName();
     const QString rhs_name = rhs.PrettyName();
     return std::tie(name, m_uid, m_hash) < std::tie(rhs_name, rhs.m_uid, rhs.m_hash);
-}
-
-bool Item::Wearable() const
-{
-    return IsPathOfBuildingBaseType(m_baseType);
 }
 
 QString Item::POBformat() const

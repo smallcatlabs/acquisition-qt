@@ -762,7 +762,7 @@ void ShopTest::guardianItemsAreNotInTheShop()
 
     const auto stash_item = std::make_shared<Item>(makeTestItem("item-a"));
     Items items{stash_item};
-    AppendWireItems(*character, location, items);
+    AppendWireItems(emptyGameData(), *character, location, items);
     fixture.itemsManager->OnItemsRefreshed(items, {stash_item->location(), location}, false);
     QVERIFY(manager.Set(*stash_item, makeChaosBuyout(1)));
     QVERIFY(manager.SetTab(location, makeChaosBuyout(3)));

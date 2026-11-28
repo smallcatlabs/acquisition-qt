@@ -7,6 +7,7 @@
 #include <QSqlError>
 #include <QUuid>
 
+#include "gamedata.h"
 #include "util/json_glaze.h"
 #include "util/json_writers.h"
 #include "util/oauthtoken.h"
@@ -109,14 +110,25 @@ poe::Item makeTestWireItemWithId(const char *id)
     return makeTestWireItem(json.constData());
 }
 
+const GameData &emptyGameData()
+{
+    static const GameData empty;
+    return empty;
+}
+
 Item makeTestItem(const char *json, const ItemLocation &loc)
 {
-    return Item(makeTestWireItem(json), loc);
+    return makeTestItem(emptyGameData(), json, loc);
+}
+
+Item makeTestItem(const GameData &gameData, const char *json, const ItemLocation &loc)
+{
+    return Item(gameData, makeTestWireItem(json), loc);
 }
 
 Item makeTestItem(const char *id)
 {
-    return Item(makeTestWireItemWithId(id), makeTestStashLocation());
+    return Item(emptyGameData(), makeTestWireItemWithId(id), makeTestStashLocation());
 }
 
 QString serializeTestToken(const OAuthToken &token)

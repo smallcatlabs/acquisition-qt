@@ -9,8 +9,9 @@
 #include <QSaveFile>
 #include <QString>
 
-#include "itemcategories.h"
+#include "gamedata.h"
 #include "modlist.h"
+#include "pseudomods.h"
 #include "replytimeout.h"
 #include "util/networkmanager.h"
 #include "util/programstate.h"
@@ -27,8 +28,7 @@ constexpr std::array STAT_TRANSLATIONS = {"stat_translations.min.json",
                                           "stat_translations/necropolis.min.json"};
 
 RePoE::RePoE(NetworkManager &network_manager)
-    : m_initialized(false)
-    , m_network_manager(network_manager)
+    : m_network_manager(network_manager)
 {
     spdlog::trace("RePoE::RePoE() entered");
 }
@@ -36,7 +36,7 @@ RePoE::RePoE(NetworkManager &network_manager)
 void RePoE::Init(const QString &data_dir)
 {
     spdlog::info("Initializing RePoE");
-    if (m_initialized) {
+    if (IsInitialized()) {
         spdlog::info("RePoE is already initialized.");
         return;
     }
@@ -246,20 +246,28 @@ void RePoE::FinishUpdate()
     emit StatusUpdate(ProgramState::Initializing,
                       "RePoE updating item classes, base types, and mods");
 
-    InitItemClasses(ReadFile("item_classes.min.json"));
-    InitItemBaseTypes(ReadFile("base_items.min.json"));
-
-    InitStatTranslations();
+    GameDataFiles files{.item_classes = ReadFile("item_classes.min.json"),
+                        .base_items = ReadFile("base_items.min.json")};
     for (const auto &filename : STAT_TRANSLATIONS) {
-        AddStatTranslations(ReadFile(QString(filename)));
+        files.stat_translations.push_back(ReadFile(QString(filename)));
     }
-    InitModList();
-    for (const QString &error : PublishedGameData().errors()) {
+    auto data = GameData::Build(files);
+    for (const QString &error : data->errors()) {
         spdlog::error("{}", error);
     }
+    for (const auto &[pseudo_mod, sources] : PseudoModManager::SUMMING_MODS) {
+        for (const QString &source : sources) {
+            if (!data->IsModName(source)) {
+                spdlog::debug("Pseudo-mod {} sums {}, which no stat translation names",
+                              pseudo_mod,
+                              source);
+            }
+        }
+    }
+    SetModListNames(*data);
 
     spdlog::info("RePoE: update finished");
-    m_initialized = true;
+    m_game_data = std::move(data);
     emit finished();
 }
 

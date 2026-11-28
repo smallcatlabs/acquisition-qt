@@ -125,8 +125,16 @@ private slots:
     void aMissingGoldenFileIsReported();
     void theGameDataReachesTheItems();
 
-    // #390. Last: it loads other base items, and puts the excerpt back.
+    // #390.
     void aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded();
+
+private:
+    Items itemsOf(const QString &file) const
+    {
+        return corpus::itemsOf(*m_game_data, file, corpus::readFile(payloadDir().filePath(file)));
+    }
+
+    std::shared_ptr<const GameData> m_game_data;
 };
 
 void GoldenTest::initTestCase()
@@ -137,7 +145,7 @@ void GoldenTest::initTestCase()
     const QString whole = qEnvironmentVariable("ACQ_GOLDEN_GAMEDATA");
     const QDir game_data = whole.isEmpty() ? fixtureDir("payloads-repoe") : QDir(whole);
     QVERIFY2(game_data.exists("base_items.min.json"), qPrintable(game_data.absolutePath()));
-    corpus::loadGameData(game_data);
+    m_game_data = corpus::loadGameData(game_data);
     if (updating()) {
         qWarning("ACQ_UPDATE_GOLDEN is set: the golden files are being rewritten, not checked");
     }
@@ -154,7 +162,7 @@ void GoldenTest::payloadBecomesWhatItDid_data()
 void GoldenTest::payloadBecomesWhatItDid()
 {
     QFETCH(QString, file);
-    const Items items = corpus::itemsOf(file, corpus::readFile(payloadDir().filePath(file)));
+    const Items items = itemsOf(file);
     const QString mismatch = goldenMismatch(goldenName(file), corpus::dumpPayload(items));
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }
@@ -163,7 +171,7 @@ void GoldenTest::censusIsWhatItWas()
 {
     corpus::Census census;
     for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        census.add(corpus::itemsOf(name, corpus::readFile(payloadDir().filePath(name))));
+        census.add(*m_game_data, itemsOf(name));
     }
     const QString mismatch = goldenMismatch("census.txt", census.lines());
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
@@ -187,7 +195,7 @@ void GoldenTest::aChangedLineIsReported()
         QSKIP("the golden files are being rewritten");
     }
     const QString file = corpus::payloadFiles(payloadDir()).first();
-    const Items items = corpus::itemsOf(file, corpus::readFile(payloadDir().filePath(file)));
+    const Items items = itemsOf(file);
     QStringList dump = corpus::dumpPayload(items);
     QVERIFY(goldenMismatch(goldenName(file), dump).isEmpty());
 
@@ -217,8 +225,7 @@ void GoldenTest::theGameDataReachesTheItems()
     int with_mods = 0;
     int items_seen = 0;
     for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        for (const auto &item :
-             corpus::itemsOf(name, corpus::readFile(payloadDir().filePath(name)))) {
+        for (const auto &item : itemsOf(name)) {
             ++items_seen;
             categorised += item->category().isEmpty() ? 0 : 1;
             with_mods += item->mod_table().empty() ? 0 : 1;
@@ -269,18 +276,20 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
             if (reversed) {
                 std::reverse(entries.begin(), entries.end());
             }
-            InitItemBaseTypes(('{' + entries.join(',') + '}').toUtf8());
+            const auto data = GameData::Build({
+                .item_classes = corpus::readFile(game_data.filePath("item_classes.min.json")),
+                .base_items = ('{' + entries.join(',') + '}').toUtf8(),
+            });
             for (const auto &[name, category] : expected) {
-                if (GetItemCategory(name) != category) {
+                if (data->ItemCategory(name) != category) {
                     seen << QString("%1 is '%2' beside %3 other entries%4")
-                                .arg(name, GetItemCategory(name))
+                                .arg(name, data->ItemCategory(name))
                                 .arg(beside)
                                 .arg(reversed ? ", written in reverse" : "");
                 }
             }
         }
     }
-    corpus::loadGameData(game_data);
     QVERIFY2(seen.isEmpty(), qPrintable(seen.join('\n')));
 }
 

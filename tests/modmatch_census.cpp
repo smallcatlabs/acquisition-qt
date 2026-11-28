@@ -25,6 +25,7 @@
 #include <string_view>
 #include <vector>
 
+#include "gamedata.h"
 #include "modlist.h"
 #include "pseudomods.h"
 #include "repoe/stattranslation.h"
@@ -76,7 +77,7 @@ int main(int argc, char *argv[])
     }
 
     std::vector<repoe::EnglishTranslation> entries;
-    InitStatTranslations();
+    GameDataFiles files;
     for (int i = 2; i < argc; ++i) {
         QFile file(QString::fromLocal8Bit(argv[i]));
         if (!file.open(QIODevice::ReadOnly)) {
@@ -84,7 +85,7 @@ int main(int argc, char *argv[])
             return 2;
         }
         const QByteArray data = file.readAll();
-        AddStatTranslations(data);
+        files.stat_translations.push_back(data);
 
         std::vector<repoe::StatTranslation> translations;
         constexpr glz::opts permissive{.error_on_unknown_keys = false};
@@ -100,14 +101,14 @@ int main(int argc, char *argv[])
             }
         }
     }
-    InitModList();
+    const auto game_data = GameData::Build(files);
 
     std::set<QString> pseudo;
     for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
         pseudo.insert(name);
     }
     std::set<QString> offered;
-    for (const QString &name : mod_list_model().stringList()) {
+    for (const QString &name : game_data->mod_names()) {
         if (!pseudo.contains(name)) {
             offered.insert(name);
         }
@@ -137,7 +138,7 @@ int main(int argc, char *argv[])
             }
             const QString line = lineOf(entry, value);
             ModTable table;
-            AddModToTable(line, table);
+            AddModToTable(*game_data, line, table);
             const std::map<QString, double> sorted(table.begin(), table.end());
             tsv << QString(line).replace('\n', "\\n");
             for (const auto &[key, number] : sorted) {

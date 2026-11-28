@@ -44,7 +44,6 @@
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
 #include "imagecache.h"
-#include "itemcategories.h"
 #include "itemsmanager.h"
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
@@ -221,10 +220,6 @@ int main(int argc, char *argv[])
     spdlog::register_logger(main_logger);
     spdlog::set_level(spdlog::level::info);
 
-    InitItemClasses(R"json({"TestClass":{"name":"Weapons"}})json");
-    InitItemBaseTypes(
-        R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json");
-
     std::printf("M2-M2 harness: building dataset (tabs=%d mean=%d quad=%.2f seed=%u)...\n",
                 config.tab_count,
                 config.mean_items_per_tab,
@@ -266,6 +261,7 @@ int main(int argc, char *argv[])
                       shop,
                       image_cache,
                       QDir(bm.tempDir.path()));
+    window.OnGameDataLoaded(*dataset.gameData());
     // M3 (S4/S5) retired the D9 throttle: a delta now applies to the
     // current search's model synchronously inside this measured unit, so
     // the rows below include the model's bucket-scoped application — the
@@ -367,6 +363,7 @@ int main(int argc, char *argv[])
     // --- initial load (empty cache) --------------------------------------
 
     const std::jthread cache_load = StartCacheLoad(worker,
+                                                   dataset.gameData(),
                                                    QDir(bm.tempDir.filePath("data")),
                                                    identity,
                                                    true);
@@ -467,7 +464,7 @@ int main(int argc, char *argv[])
     {
         const PriceColumn price_column(*bm.manager);
         const DateColumn date_column(*bm.manager);
-        const FilterCatalog catalog = BuildFilterCatalog(*bm.manager);
+        const FilterCatalog catalog = BuildFilterCatalog(*bm.manager, emptyGameData());
         const BoolPayload *priced = nullptr;
         for (const FilterSpec &spec : catalog) {
             if (spec.caption == "Priced") {
@@ -577,7 +574,9 @@ int main(int argc, char *argv[])
                 micro_delta.reserve(reply.items->size());
                 for (const auto &poe_item : *reply.items) {
                     micro_delta.push_back(
-                        std::make_shared<Item>(poe_item, base_location.getItemLocation(poe_item)));
+                        std::make_shared<Item>(*dataset.gameData(),
+                                               poe_item,
+                                               base_location.getItemLocation(poe_item)));
                 }
             }
             Items manager_delta = micro_delta;
@@ -631,7 +630,7 @@ int main(int argc, char *argv[])
             parsed.reserve(poe_items.size());
             for (const auto &poe_item : poe_items) {
                 const ItemLocation location = base_location.getItemLocation(poe_item);
-                parsed.push_back(std::make_shared<Item>(poe_item, location));
+                parsed.push_back(std::make_shared<Item>(*dataset.gameData(), poe_item, location));
             }
             sample.micro_parse_append = g_clock.nsecsElapsed() - t0;
         }

@@ -21,8 +21,8 @@
 #include <memory>
 #include <optional>
 
+#include "gamedata.h"
 #include "item.h"
-#include "itemcategories.h"
 #include "modlist.h"
 #include "search.h"
 #include "testfixtures.h"
@@ -115,29 +115,22 @@ static qsizetype findModsFilterIndex(const FilterCatalog &catalog)
     return -1;
 }
 
-// SearchForm materializes its combo models at construction, so the category
-// choices must exist before the form is built or its list holds only the
-// sentinel. Declared ahead of the catalog and form so it initializes first. The
-// category tables are process-global singletons that warn on reload, so load
-// them once for the whole test binary.
-struct ItemCategoryFixture
+// SearchForm materializes its combo models at construction, from the
+// catalog, which takes the category choices from this game data. Declared
+// ahead of the catalog and form so it initializes first.
+static std::shared_ptr<const GameData> SearchFormTestGameData()
 {
-    ItemCategoryFixture()
-    {
-        static const bool loaded = [] {
-            InitItemClasses(R"json({"TestClass":{"name":"Weapons"}})json");
-            InitItemBaseTypes(
-                R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json");
-            return true;
-        }();
-        Q_UNUSED(loaded);
-    }
-};
+    return GameData::Build({
+        .item_classes = R"json({"TestClass":{"name":"Weapons"}})json",
+        .base_items
+        = R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json",
+    });
+}
 
 struct SearchHarness
 {
     BuyoutManagerFixture buyoutFixture;
-    ItemCategoryFixture categoryFixture;
+    const std::shared_ptr<const GameData> gameData = SearchFormTestGameData();
     QWidget host;
     QVBoxLayout layout{&host};
     QObject receiver;
@@ -148,7 +141,7 @@ struct SearchHarness
         [this] { ++immediateChanges; },
         [this] { ++delayedChanges; },
     };
-    FilterCatalog catalog{BuildFilterCatalog(*buyoutFixture.manager)};
+    FilterCatalog catalog{BuildFilterCatalog(*buyoutFixture.manager, *gameData)};
     SearchForm form{layout, catalog, callbacks};
 
     template<typename Widget>
@@ -727,8 +720,6 @@ static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QStrin
 // names can be chosen. No game data is loaded, so each line is its own name.
 void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 {
-    InitStatTranslations();
-    InitModList();
     mod_list_model().setStringList({"First mod", "Saved mod"});
     SearchHarness harness;
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
@@ -1115,8 +1106,8 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
     const auto *rarityPayload = std::get_if<ComboPayload>(&harness.catalog[rarityIndex].payload);
     QVERIFY(categoryPayload);
     QVERIFY(rarityPayload);
-    const QStringList categoryChoices = categoryPayload->choices();
-    const QStringList rarityChoices = rarityPayload->choices();
+    const QStringList categoryChoices = categoryPayload->choices;
+    const QStringList rarityChoices = rarityPayload->choices;
     QCOMPARE(category->count(), categoryChoices.size());
     QCOMPARE(rarity->count(), rarityChoices.size());
     for (qsizetype index = 0; index < categoryChoices.size(); ++index) {
@@ -1216,7 +1207,9 @@ void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
     // The game data arrives with a class that sorts ahead of the chosen one
     // (#386): the list grows, the choice is still Weapons, now one place
     // further down, and nothing is filtered again.
-    InitItemClasses(R"json({"TestClass":{"name":"Weapons"},"Other":{"name":"Amulets"}})json");
+    harness.catalog.SetGameData(*GameData::Build({
+        .item_classes = R"json({"TestClass":{"name":"Weapons"},"Other":{"name":"Amulets"}})json",
+    }));
     harness.form.refreshChoices();
     QCOMPARE(category->count(), 3);
     QCOMPARE(category->currentText(), QString("Weapons"));

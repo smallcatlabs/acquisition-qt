@@ -182,7 +182,7 @@ namespace {
             QVERIFY2(when >= start.addSecs(-1), qPrintable(when.toString()));
         }
 
-        const FilterCatalog catalog = BuildFilterCatalog(manager);
+        const FilterCatalog catalog = BuildFilterCatalog(manager, emptyGameData());
         const auto &payload = std::get<BoolPayload>(pricedFilter(catalog).payload);
         QCOMPARE(payload.predicate(*item), e.priced);
 
@@ -640,11 +640,11 @@ void EffectivePriceTest::partTakenOffTheWickermanWaitsForTheCharacter()
     const ItemLocation stash = makeTestStashLocation();
 
     Items published;
-    AppendWireItems(character, location, published);
+    AppendWireItems(emptyGameData(), character, location, published);
     f.items.OnItemsRefreshed(published, {location, stash}, false);
 
     Items in_stash;
-    AppendWireItems({character.wickerman->front()}, stash, in_stash);
+    AppendWireItems(emptyGameData(), {character.wickerman->front()}, stash, in_stash);
     const QString part = in_stash.front()->id();
     f.items.OnTabRefreshed(stash, in_stash);
     QVERIFY(manager.Set(*in_stash.front(), makeChaosBuyout(4.0)));
@@ -654,7 +654,7 @@ void EffectivePriceTest::partTakenOffTheWickermanWaitsForTheCharacter()
     poe::Character fetched = character;
     fetched.wickerman->erase(fetched.wickerman->begin());
     Items replaced;
-    AppendWireItems(fetched, location, replaced);
+    AppendWireItems(emptyGameData(), fetched, location, replaced);
     f.items.OnTabRefreshed(location, replaced);
     QVERIFY(postableIds(manager, f.items.items()).contains(part));
 }
@@ -688,17 +688,17 @@ void EffectivePriceTest::priceFollowsAnItemOntoTheGuardianAndBack()
     };
 
     Items first;
-    AppendWireItems(off_guardian, location, first);
+    AppendWireItems(emptyGameData(), off_guardian, location, first);
     QVERIFY(manager.Set(*find(first), makeChaosBuyout(6.0)));
     QCOMPARE(manager.Effective(*find(first)).source, PriceSource::ManualItem);
 
     Items second;
-    AppendWireItems(on_guardian, location, second);
+    AppendWireItems(emptyGameData(), on_guardian, location, second);
     QCOMPARE(manager.Effective(*find(second)).source, PriceSource::Unlistable);
     QCOMPARE(manager.Get(*find(second)).value, 6.0);
 
     Items third;
-    AppendWireItems(off_guardian, location, third);
+    AppendWireItems(emptyGameData(), off_guardian, location, third);
     QCOMPARE(manager.Effective(*find(third)).source, PriceSource::ManualItem);
     QCOMPARE(manager.Effective(*find(third)).buyout.value, 6.0);
 }

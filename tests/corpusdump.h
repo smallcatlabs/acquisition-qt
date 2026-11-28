@@ -24,13 +24,14 @@
 
 #include <algorithm>
 #include <map>
+#include <memory>
 #include <set>
 #include <vector>
 
 #include "buyout.h"
 #include "currency.h"
+#include "gamedata.h"
 #include "item.h"
-#include "itemcategories.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
 #include "modlist.h"
@@ -62,22 +63,22 @@ namespace corpus {
         return file.readAll();
     }
 
-    // Load the game data in `dir`, which is laid out like the application's
-    // own repoe directory, the way RePoE::FinishUpdate does.
-    inline void loadGameData(const QDir &dir)
+    // The game data in `dir`, which is laid out like the application's own
+    // repoe directory, read the way RePoE::FinishUpdate reads it.
+    inline std::shared_ptr<const GameData> loadGameData(const QDir &dir)
     {
-        InitItemClasses(readFile(dir.filePath("item_classes.min.json")));
-        InitItemBaseTypes(readFile(dir.filePath("base_items.min.json")));
-        InitStatTranslations();
-        AddStatTranslations(readFile(dir.filePath("stat_translations.min.json")));
-        AddStatTranslations(readFile(dir.filePath("stat_translations/necropolis.min.json")));
-        InitModList();
+        return GameData::Build({
+            .item_classes = readFile(dir.filePath("item_classes.min.json")),
+            .base_items = readFile(dir.filePath("base_items.min.json")),
+            .stat_translations = {readFile(dir.filePath("stat_translations.min.json")),
+                                  readFile(dir.filePath("stat_translations/necropolis.min.json"))},
+        });
     }
 
     // The items of one payload file, by the walk the cache load and a refresh
     // share. A stash's items are placed in that stash, also where the
     // application would show them under a parent tab.
-    inline Items itemsOf(const QString &file_name, const QByteArray &json)
+    inline Items itemsOf(const GameData &game_data, const QString &file_name, const QByteArray &json)
     {
         Items items;
         if (file_name.startsWith("character-")) {
@@ -85,13 +86,13 @@ namespace corpus {
             if (!character) {
                 qFatal("cannot parse %s", qPrintable(file_name));
             }
-            AppendWireItems(*character, ItemLocation(*character), items);
+            AppendWireItems(game_data, *character, ItemLocation(*character), items);
         } else {
             const auto stash = json::readStash(json);
             if (!stash) {
                 qFatal("cannot parse %s", qPrintable(file_name));
             }
-            AppendWireItems(*stash, ItemLocation(*stash), items);
+            AppendWireItems(game_data, *stash, ItemLocation(*stash), items);
         }
         return items;
     }
@@ -351,7 +352,8 @@ namespace corpus {
     class Census
     {
     public:
-        void add(const Items &items)
+        // `items` were built from `game_data`.
+        void add(const GameData &game_data, const Items &items)
         {
             for (const auto &item : items) {
                 ++m_items;
@@ -363,14 +365,14 @@ namespace corpus {
                     for (const QString &line : lines) {
                         ++m_mod_lines;
                         ModTable named;
-                        AddModToTable(line, named);
+                        AddModToTable(game_data, line, named);
                         if (!named.empty()) {
                             continue;
                         }
                         // No mod name of the game data fits. The item
                         // says what becomes of such a line (#429).
                         ModTable filed;
-                        AddModToTable(line, filed, item->unnamed_lines());
+                        AddModToTable(game_data, line, filed, item->unnamed_lines());
                         if (filed.empty()) {
                             ++m_unmatched_lines;
                             m_unmatched.insert(oneLine(line));

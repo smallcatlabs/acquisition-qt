@@ -18,9 +18,9 @@
 // that could not be read is empty.
 struct GameDataFiles
 {
-    QByteArray item_classes;
-    QByteArray base_items;
-    std::vector<QByteArray> stat_translations;
+    QByteArray item_classes{};
+    QByteArray base_items{};
+    std::vector<QByteArray> stat_translations{};
 };
 
 // The game data an Item is built from (#296): the item classes, the base

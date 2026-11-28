@@ -12,9 +12,9 @@
 #include <utility>
 
 #include "buyoutmanager.h"
+#include "gamedata.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
-#include "modlist.h"
 #include "poe/poe_utils.h"
 #include "poe/poeapiclient.h"
 #include "poe/types/character.h"
@@ -117,12 +117,14 @@ void ItemsManagerWorker::UpdateRequest(TabSelection type, const std::vector<Item
     m_locations = locations;
 }
 
-void ItemsManagerWorker::Seed(CachedItems cached)
+void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedItems cached)
 {
     if (m_state != WorkerState::Initializing) {
         spdlog::error("ItemsManagerWorker: ignoring a second cache load");
         return;
     }
+    Q_ASSERT(game_data);
+    m_game_data = std::move(game_data);
     m_tabs = std::move(cached.tabs);
     m_items.ResetTo(std::move(cached.items));
     m_tab_id_index = std::move(cached.tab_id_index);
@@ -845,7 +847,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     } else if (stash.items) {
         const auto &items = *stash.items;
         if (items.size() > 0) {
-            AppendWireItems(stash, location, delta);
+            AppendWireItems(*m_game_data, stash, location, delta);
         } else {
             spdlog::debug("Stash 'items' does not contain any items: {}", location.GetHeader());
         }
@@ -1010,7 +1012,7 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
     // Atomically replace this character's items: one bucket swap, as in
     // OnStashReceived.
     Items delta;
-    AppendWireItems(character, location, delta);
+    AppendWireItems(*m_game_data, character, location, delta);
     const size_t replaced = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), delta);
     spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
                   replaced,

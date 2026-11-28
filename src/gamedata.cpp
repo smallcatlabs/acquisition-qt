@@ -209,7 +209,7 @@ QString GameData::ItemCategory(const QString &base_type) const
         }
     }
 
-    spdlog::trace("GetItemCategory: could not categorize baseType: '{}'", base_type);
+    spdlog::trace("GameData::ItemCategory: could not categorize baseType: '{}'", base_type);
     return "";
 }
 

@@ -11,6 +11,7 @@
 
 #include <expected>
 #include <functional>
+#include <memory>
 #include <set>
 #include <stop_token>
 #include <variant>
@@ -32,6 +33,7 @@ class QSettings;
 
 class BuyoutManager;
 class DataStore;
+class GameData;
 class ItemLocation;
 class NetworkManager;
 class PoeApiClient;
@@ -99,8 +101,9 @@ public:
     // Start from the cached tabs and items (#294): the worker leaves
     // Initializing, publishes them as the initial snapshot, and runs a
     // refresh the user asked for while it was loading. Called once, on the
-    // worker's thread (StartCacheLoad posts it there).
-    void Seed(CachedItems cached);
+    // worker's thread (StartCacheLoad posts it there). Every item the worker
+    // builds from then on is built from `game_data` (#296).
+    void Seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
 
 signals:
     void ItemsRefreshed(const Items &items,
@@ -303,6 +306,11 @@ private:
     PoeApiClient &m_api;
 
     const SessionIdentity m_identity;
+
+    // The game data the refresh builds items from (#296), given by Seed:
+    // null exactly while the worker is Initializing, and an update cannot
+    // start before then.
+    std::shared_ptr<const GameData> m_game_data;
 
     std::vector<ItemLocation> m_tabs;
 

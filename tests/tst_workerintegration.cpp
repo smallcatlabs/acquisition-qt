@@ -22,6 +22,7 @@
 #include "fakenetworkmanager.h"
 #include "fakescheduler.h"
 #include "fakesender.h" // InFlightReply
+#include "gamedata.h"
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/gate.h"
@@ -367,6 +368,7 @@ namespace {
             selections = seedStashTabs(tab_count);
             selection = selections.front();
             cache_load = StartCacheLoad(*worker,
+                                        std::make_shared<const GameData>(),
                                         QDir(dataDir()),
                                         makeTestIdentity(account_name, kRealm, kLeague),
                                         true);

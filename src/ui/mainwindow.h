@@ -41,6 +41,7 @@ class BuyoutRepo;
 class CharacterRepo;
 class CurrencyDialog;
 class CurrencyManager;
+class GameData;
 class ImageCache;
 class Item;
 class ItemLocation;
@@ -82,6 +83,9 @@ public:
                         const QDir &app_data_dir);
     ~MainWindow();
     void LoadSettings();
+    // The game data has arrived, before or after the window was built: the
+    // search form's category list is taken from it (#386).
+    void OnGameDataLoaded(const GameData &game_data);
 
 signals:
     void UpdateCheckRequested();
@@ -90,9 +94,6 @@ signals:
     // The item details panel wants an image from the image cache.
     void GetImage(const QString &url);
 public slots:
-    // The game data has arrived after the window was built: the search
-    // form's category list is taken from it (#386).
-    void OnGameDataLoaded();
     // Streamed-delta consumers (items-pipeline M3, D3/D4): the active
     // search applies each delta immediately and stays clean (R1-7) —
     // bucket-scoped row operations in By-Tab, the flat sorted merge in

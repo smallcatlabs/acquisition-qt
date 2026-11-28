@@ -1629,9 +1629,6 @@ namespace {
     // `id`, when given, replaces the reply's own.
     PayloadTab payloadTab(const QString &file, const QString &id = {})
     {
-        // An Item reads the category tables when it is built. They are this
-        // suite's two invented entries; the Name filter does not use them.
-        InitializeMainWindowTestCategories();
         QFile source(QFINDTESTDATA("fixtures/payloads/" + file));
         if (!source.open(QIODevice::ReadOnly)) {
             qFatal("payloadTab: cannot read %s", qPrintable(file));
@@ -1649,7 +1646,10 @@ namespace {
         PayloadTab tab{ItemLocation(*stash), {}};
         if (stash->items) {
             for (const poe::Item &item : *stash->items) {
-                tab.items.push_back(std::make_shared<Item>(item, tab.location));
+                // The window tests' game data: two invented entries,
+                // which the Name filter does not use.
+                tab.items.push_back(
+                    std::make_shared<Item>(*MainWindowTestGameData(), item, tab.location));
             }
         }
         return tab;

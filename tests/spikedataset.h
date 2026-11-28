@@ -17,10 +17,12 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <random>
 #include <vector>
 
+#include "gamedata.h"
 #include "item.h"
 #include "itemlocation.h"
 #include "poe/types/item.h"
@@ -77,8 +79,20 @@ public:
         std::vector<ItemSpec> items;
     };
 
+    // The game data the items are built from: one class, Weapons, and its
+    // one base type, Test Sword.
+    static std::shared_ptr<const GameData> TestGameData()
+    {
+        return GameData::Build({
+            .item_classes = R"json({"TestClass":{"name":"Weapons"}})json",
+            .base_items
+            = R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json",
+        });
+    }
+
     explicit SpikeDataset(const Config &config)
         : m_config(config)
+        , m_game_data(TestGameData())
         , m_rng(config.seed)
     {
         m_tabs.reserve(static_cast<size_t>(config.tab_count));
@@ -113,6 +127,7 @@ public:
     }
 
     const Config &config() const { return m_config; }
+    const std::shared_ptr<const GameData> &gameData() const { return m_game_data; }
 
     int tabCount() const { return static_cast<int>(m_tabs.size()); }
 
@@ -152,7 +167,7 @@ public:
         Items items;
         items.reserve(tab.items.size());
         for (const ItemSpec &spec : tab.items) {
-            items.push_back(std::make_shared<Item>(Materialize(spec), loc));
+            items.push_back(std::make_shared<Item>(*m_game_data, Materialize(spec), loc));
         }
         return items;
     }
@@ -342,6 +357,7 @@ private:
                                                                "Trade"};
 
     Config m_config;
+    std::shared_ptr<const GameData> m_game_data;
     std::mt19937 m_rng;
     uint64_t m_next_serial = 1;
     std::vector<TabSpec> m_tabs;

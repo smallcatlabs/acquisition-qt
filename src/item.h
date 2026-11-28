@@ -58,6 +58,8 @@ struct ItemSocket
     SocketKind kind;
 };
 
+class GameData;
+
 typedef std::vector<QString> ItemMods;
 typedef std::unordered_map<QString, double> ModTable;
 enum class UnnamedLine; // modlist.h
@@ -79,7 +81,9 @@ public:
         EATER_OF_WORLDS
     };
 
-    Item(const poe::Item &item, const ItemLocation &base_location);
+    // The game data names the item's category and its mods; it is read
+    // here and not kept.
+    Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location);
 
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
@@ -169,17 +173,17 @@ public:
     int ilvl() const { return m_ilvl; }
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
-    // (see IsPathOfBuildingItemClass).
-    bool Wearable() const;
+    // (see GameData::IsPathOfBuildingItemClass) when the item was built.
+    bool Wearable() const { return m_wearable; }
     QString POBformat() const;
 
 private:
     void LoadInfluences(const poe::Item &item);
-    void LoadModifiers(const poe::Item &item);
+    void LoadModifiers(const GameData &game_data, const poe::Item &item);
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
-    void CalculateCategories();
+    void CalculateCategories(const GameData &game_data);
     void CalculateHash(const poe::Item &json);
 
     QString m_name;
@@ -195,6 +199,7 @@ private:
     bool m_split{false};
     bool m_synthesized{false};
     bool m_mutated{false};
+    bool m_wearable{false};
     std::vector<INFLUENCE_TYPES> m_influenceList;
     int m_w{0};
     int m_h{0};

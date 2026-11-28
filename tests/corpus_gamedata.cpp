@@ -105,15 +105,15 @@ namespace {
         std::set<QString> base_names;
     };
 
-    // Build every item of the corpus with the game data now loaded.
-    Corpus readCorpus(const QDir &payloads)
+    // Build every item of the corpus from this game data.
+    Corpus readCorpus(const GameData &game_data, const QDir &payloads)
     {
         Corpus result;
         for (const QString &name : corpus::payloadFiles(payloads)) {
             const QByteArray json = corpus::readFile(payloads.filePath(name));
-            const Items items = corpus::itemsOf(name, json);
+            const Items items = corpus::itemsOf(game_data, name, json);
             result.dump << "##### " + name << corpus::dumpPayload(items);
-            result.census.add(items);
+            result.census.add(game_data, items);
             for (const auto &item : items) {
                 for (const auto &[mod, value] : item->mod_table()) {
                     result.mod_names.insert(mod);
@@ -143,10 +143,9 @@ namespace {
     // own reading of it.
     std::set<QString> modNamesOf(const std::string &entry)
     {
-        InitStatTranslations();
-        AddStatTranslations(QByteArray("[") + QByteArray::fromStdString(entry) + "]");
-        InitModList();
-        const QStringList names = mod_list_model().stringList();
+        const auto data = GameData::Build(
+            {.stat_translations = {QByteArray("[") + QByteArray::fromStdString(entry) + "]"}});
+        const QStringList &names = data->mod_names();
         return std::set<QString>(names.begin(), names.end());
     }
 
@@ -227,8 +226,8 @@ int main(int argc, char *argv[])
     const QDir payloads(QString::fromLocal8Bit(argv[2]));
     const QDir out(QString::fromLocal8Bit(argv[3]));
 
-    corpus::loadGameData(repoe);
-    const Corpus whole = readCorpus(payloads);
+    const auto whole_data = corpus::loadGameData(repoe);
+    const Corpus whole = readCorpus(*whole_data, payloads);
 
     std::set<QString> pseudo;
     for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
@@ -238,7 +237,7 @@ int main(int argc, char *argv[])
     // A mod name can hold a support gem's name, which the application takes
     // from the base items (#419): those gems are wanted too.
     std::set<QString> base_names = whole.base_names;
-    for (const QString &gem : BaseTypesOfClass("Support Skill Gem")) {
+    for (const QString &gem : whole_data->BaseTypesOfClass("Support Skill Gem")) {
         for (const QString &mod : whole.mod_names) {
             if (mod.contains(gem)) {
                 base_names.insert(gem);
@@ -263,8 +262,7 @@ int main(int argc, char *argv[])
               corpus::readFile(repoe.filePath("item_classes.min.json")));
     writeFile(out.filePath("version.txt"), corpus::readFile(repoe.filePath("version.txt")));
 
-    corpus::loadGameData(out);
-    const Corpus excerpt = readCorpus(payloads);
+    const Corpus excerpt = readCorpus(*corpus::loadGameData(out), payloads);
 
     std::printf("game data version: %s\n",
                 corpus::readFile(repoe.filePath("version.txt")).trimmed().constData());

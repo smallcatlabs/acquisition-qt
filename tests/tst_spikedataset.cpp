@@ -4,7 +4,6 @@
 
 #include <QSet>
 
-#include "itemcategories.h"
 #include "spikedataset.h"
 #include "testsuite.h"
 
@@ -17,7 +16,6 @@ class SpikeDatasetTest : public QObject
     Q_OBJECT
 
 private slots:
-    void initTestCase();
     void sameSeedReproducesCollectionAndChurn();
     void churnPreservesStableIdentityNotPointers();
     void namedPresetsMatchRecordedShapes();
@@ -39,14 +37,6 @@ static QStringList itemIds(const Items &items)
         ids.push_back(item->id());
     }
     return ids;
-}
-
-void SpikeDatasetTest::initTestCase()
-{
-    // Item construction reads the process-global category tables.
-    InitItemClasses(R"json({"TestClass":{"name":"Weapons"}})json");
-    InitItemBaseTypes(
-        R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json");
 }
 
 void SpikeDatasetTest::sameSeedReproducesCollectionAndChurn()

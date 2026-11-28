@@ -365,16 +365,17 @@ void Application::OnLogin(const SessionIdentity &identity)
         network_manager().setPoeSessionId(session_id);
     }
 
-    // The cached items are built into Items, which needs the game data, so
-    // the cache load starts once RePoE is ready.
+    // The cached items are built into Items, which are built from the game
+    // data, so the cache load starts once RePoE has it.
     const auto start_cache_load = [this] {
         auto &s = session();
         s.cache_load = StartCacheLoad(*s.items_worker,
+                                      repoe().game_data(),
                                       s.data_dir,
                                       s.identity,
                                       s.userstore->isUsable());
     };
-    if (repoe().IsInitialized()) {
+    if (repoe().game_data()) {
         spdlog::debug("Application: RePoE data is available.");
         start_cache_load();
     } else {

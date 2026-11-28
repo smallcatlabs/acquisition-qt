@@ -8,11 +8,13 @@
 #include <QString>
 #include <QStringList>
 
+#include <memory>
 #include <vector>
 
 class QNetworkReply;
 class QNetworkRequest;
 
+class GameData;
 class NetworkManager;
 enum class ProgramState;
 
@@ -22,10 +24,11 @@ class RePoE : public QObject
 public:
     RePoE(NetworkManager &network_manager);
     void Init(const QString &data_dir);
-    // True once Init has emitted finished(): the tables hold whatever game
-    // data could be loaded, fresh or local, and may be empty if neither was
-    // available.
-    bool IsInitialized() const { return m_initialized; }
+    // The game data, once Init has emitted finished(); null before. It holds
+    // whatever could be loaded, fresh or local, and its tables may be empty
+    // if neither was available.
+    std::shared_ptr<const GameData> game_data() const { return m_game_data; }
+    bool IsInitialized() const { return m_game_data != nullptr; }
 signals:
     void StatusUpdate(ProgramState state, const QString &status);
     // Emitted exactly once per Init, whether or not the update succeeded.
@@ -45,7 +48,7 @@ private:
     void FinishUpdate();
     QByteArray ReadFile(const QString &filename);
 
-    bool m_initialized;
+    std::shared_ptr<const GameData> m_game_data;
     NetworkManager &m_network_manager;
     QString m_data_dir;
     std::vector<QString> m_needed_files;

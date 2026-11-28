@@ -14,8 +14,8 @@
 #include "currencymanager.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
+#include "gamedata.h"
 #include "imagecache.h"
-#include "itemcategories.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
@@ -24,21 +24,17 @@
 #include "ui/mainwindow.h"
 #include "util/networkmanager.h"
 
-inline void InitializeMainWindowTestCategories()
+// The game data of the window tests: the Category list offers Weapons and
+// Belts. Belts are gear, so the real Stygian Vise (character-2.json) can be
+// copied for Path of Building.
+inline std::shared_ptr<const GameData> MainWindowTestGameData()
 {
-    // SearchForm materializes the Category choices during MainWindow
-    // construction. The category tables are process-global, so initialize
-    // them exactly once for this test binary.
-    static const bool loaded = [] {
-        // Belts are gear, so the real Stygian Vise (character-2.json) can be
-        // copied for Path of Building.
-        InitItemClasses(
-            R"json({"TestClass":{"name":"Weapons"},"Belt":{"name":"Belts","influence_tags":["belt_shaper","belt_elder"]}})json");
-        InitItemBaseTypes(
-            R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"},"Metadata/Items/Belts/Belt7":{"item_class":"Belt","name":"Stygian Vise","release_state":"released"}})json");
-        return true;
-    }();
-    Q_UNUSED(loaded);
+    return GameData::Build({
+        .item_classes
+        = R"json({"TestClass":{"name":"Weapons"},"Belt":{"name":"Belts","influence_tags":["belt_shaper","belt_elder"]}})json",
+        .base_items
+        = R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"},"Metadata/Items/Belts/Belt7":{"item_class":"Belt","name":"Stygian Vise","release_state":"released"}})json",
+    });
 }
 
 class MainWindowFixture
@@ -52,7 +48,6 @@ public:
     {
         // NetworkManager creates a disk cache in AppLocalDataLocation.
         QStandardPaths::setTestModeEnabled(true);
-        InitializeMainWindowTestCategories();
         if (!spdlog::get("main")) {
             qFatal("MainWindowFixture: the 'main' logger was not registered");
         }
@@ -97,6 +92,8 @@ public:
                                               *shop,
                                               *imageCache,
                                               QDir(tempDir.path()));
+        // As ConnectGameData does when the data is already loaded.
+        window->OnGameDataLoaded(*gameData);
 
         QObject::connect(itemsManager.get(),
                          &ItemsManager::ItemsRefreshed,
@@ -117,6 +114,8 @@ public:
                          &MainWindow::OnRefreshFinished);
     }
 
+    // What the window's items are built from (Item, AppendWireItems).
+    const std::shared_ptr<const GameData> gameData = MainWindowTestGameData();
     QTemporaryDir tempDir;
     BuyoutManagerFixture buyoutFixture;
     std::unique_ptr<StashRepo> stashRepo;

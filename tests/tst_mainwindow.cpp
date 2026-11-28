@@ -308,7 +308,8 @@ static std::shared_ptr<Item> makeMainWindowItem(const QString &id,
     })json")
                                 .arg(id, name, typeLine)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), location));
+    return std::make_shared<Item>(
+        makeTestItem(*MainWindowTestGameData(), json.constData(), location));
 }
 
 static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
@@ -336,7 +337,8 @@ static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
     })json")
                                 .arg(id, name, typeLine, note)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), location));
+    return std::make_shared<Item>(
+        makeTestItem(*MainWindowTestGameData(), json.constData(), location));
 }
 
 static QTabBar *findSearchTabs(MainWindow &window)
@@ -516,7 +518,8 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
 {
     MainWindowFixture fixture;
     const ItemLocation tab = makeTestStashLocation("priced-tab", "Priced", 0);
-    const auto item = std::make_shared<Item>(makeTestItem(R"json({
+    const auto item = std::make_shared<Item>(makeTestItem(*MainWindowTestGameData(),
+                                                          R"json({
         "verified":true,"w":1,"h":1,"icon":"","id":"propagated-item",
         "name":"","typeLine":"Test Sword","baseType":"Test Sword",
         "identified":true,"ilvl":1,"x":0,"y":0
@@ -872,7 +875,8 @@ void MainWindowTest::relativeIconShowsFetchedImage()
         "y": 0
     })json";
     Items items;
-    items.push_back(std::make_shared<Item>(makeTestItem(json.constData(), tab)));
+    items.push_back(
+        std::make_shared<Item>(makeTestItem(*MainWindowTestGameData(), json.constData(), tab)));
     fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
     const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Relative Ring");
@@ -907,7 +911,7 @@ static Items publishCharacterTwo(MainWindowFixture &fixture, ItemLocation &locat
     }
     location = ItemLocation(*character);
     Items items;
-    AppendWireItems(*character, location, items);
+    AppendWireItems(*MainWindowTestGameData(), *character, location, items);
     fixture.itemsManager->OnItemsRefreshed(items, {location}, false);
     return items;
 }
@@ -1671,7 +1675,7 @@ void MainWindowTest::containerItemSaysWhereItIs()
     QVERIFY(character);
     const ItemLocation location(*character);
     Items items;
-    AppendWireItems(*character, location, items);
+    AppendWireItems(*MainWindowTestGameData(), *character, location, items);
     fixture.itemsManager->OnItemsRefreshed(items, {location}, false);
 
     QVERIFY(findBucket(*tree->model(), location.GetHeader()).isValid());
@@ -1695,7 +1699,7 @@ void MainWindowTest::containerItemSaysWhereItIs()
 
     // The reply again: the selection follows the replacement object.
     Items delta;
-    AppendWireItems(*character, location, delta);
+    AppendWireItems(*MainWindowTestGameData(), *character, location, delta);
     fixture.itemsManager->OnTabRefreshed(location, delta);
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), line, 2000);
     // Another tab's delta: the selected row survives, and the line is
@@ -4264,7 +4268,7 @@ static Items readPayloadStash(const QString &file, ItemLocation &location)
     }
     location = ItemLocation(*stash);
     Items items;
-    AppendWireItems(*stash, location, items);
+    AppendWireItems(*MainWindowTestGameData(), *stash, location, items);
     return items;
 }
 

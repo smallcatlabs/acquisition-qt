@@ -407,8 +407,7 @@ SearchForm::SearchForm(QVBoxLayout &layout,
                                  const FilterSpec &spec,
                                  const ComboPayload &payload,
                                  const FilterCallbacks &formCallbacks) {
-        Q_ASSERT(payload.choices);
-        auto model = std::make_unique<QStringListModel>(payload.choices());
+        auto model = std::make_unique<QStringListModel>(payload.choices);
         auto *const modelPtr = model.get();
         m_models.push_back(std::move(model));
         m_adapters.emplace_back(std::make_unique<ComboFilterForm>(parent,
@@ -598,7 +597,7 @@ void SearchForm::refreshChoices()
 {
     for (qsizetype index = 0; index < m_catalog.size(); ++index) {
         if (const auto *payload = std::get_if<ComboPayload>(&m_catalog[index].payload)) {
-            m_adapters[static_cast<size_t>(index)]->setChoices(payload->choices());
+            m_adapters[static_cast<size_t>(index)]->setChoices(payload->choices);
         }
     }
 }

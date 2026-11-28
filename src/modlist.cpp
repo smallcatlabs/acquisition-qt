@@ -12,9 +12,7 @@
 
 #include "gamedata.h"
 #include "item.h"
-#include "itemcategories.h"
 #include "pseudomods.h"
-#include "util/spdlog_qt.h"
 #include "util/util.h"
 
 namespace {
@@ -26,23 +24,6 @@ namespace {
 QStringListModel &mod_list_model()
 {
     return m_mod_list_model;
-}
-
-void InitStatTranslations()
-{
-    spdlog::trace("InitStatTranslations() entered");
-    PublishedGameDataFiles().stat_translations.clear();
-}
-
-void AddStatTranslations(const QByteArray &statTranslations)
-{
-    spdlog::trace("AddStatTranslations() entered");
-    PublishedGameDataFiles().stat_translations.push_back(statTranslations);
-}
-
-bool IsModName(const QString &name)
-{
-    return PublishedGameData().IsModName(name);
 }
 
 void AddOwnTextModNames(const std::vector<std::shared_ptr<Item>> &items)
@@ -70,28 +51,18 @@ void AddOwnTextModNames(const std::vector<std::shared_ptr<Item>> &items)
     }
 }
 
-void InitModList()
+void SetModListNames(const GameData &game_data)
 {
-    spdlog::trace("InitModList() entered");
-
-    RepublishGameData();
-    const GameData &data = PublishedGameData();
-    for (const auto &[pseudo_mod, sources] : PseudoModManager::SUMMING_MODS) {
-        for (const QString &source : sources) {
-            if (!data.IsModName(source)) {
-                spdlog::debug("Pseudo-mod {} sums {}, which no stat translation names",
-                              pseudo_mod,
-                              source);
-            }
-        }
-    }
-    m_mod_list_model.setStringList(data.mod_names());
+    m_mod_list_model.setStringList(game_data.mod_names());
 }
 
-void AddModToTable(const QString &raw_mod, ModTable &output, UnnamedLine unnamed)
+void AddModToTable(const GameData &game_data,
+                   const QString &raw_mod,
+                   ModTable &output,
+                   UnnamedLine unnamed)
 {
     const QString generic_mod = ModCatalogue::generic(raw_mod);
-    const auto match = PublishedGameData().mods().match(raw_mod, generic_mod);
+    const auto match = game_data.mods().match(raw_mod, generic_mod);
 
     if (match) {
         // The same mod can appear in several sections (implicit and explicit,

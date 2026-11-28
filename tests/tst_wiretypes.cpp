@@ -119,7 +119,7 @@ namespace {
         if (!item) {
             return std::nullopt;
         }
-        return Item(*item, makeTestStashLocation());
+        return Item(emptyGameData(), *item, makeTestStashLocation());
     }
 
     const std::vector<QString> &textMods(const Item &item, const QString &section)
@@ -243,11 +243,11 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     own.wickerman.reset();
     const ItemLocation base(*character);
     Items without;
-    AppendWireItems(own, base, without);
+    AppendWireItems(emptyGameData(), own, base, without);
 
     Items items;
     std::vector<QString> visited;
-    AppendWireItems(*character, base, items, [&](const char *name, size_t) {
+    AppendWireItems(emptyGameData(), *character, base, items, [&](const char *name, size_t) {
         visited.emplace_back(name);
     });
     QCOMPARE(visited.back(), container);
