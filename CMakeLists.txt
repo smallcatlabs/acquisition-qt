@@ -576,6 +576,8 @@ set(ACQ_UTIL
     src/util/oauthmanager.h
     src/util/oauthtoken.cpp
     src/util/oauthtoken.h
+    src/util/poecookiejar.cpp
+    src/util/poecookiejar.h
     src/util/programstate.h
     src/util/spdlog_qt.h
     src/util/updatechecker.cpp

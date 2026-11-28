@@ -6,12 +6,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QNetworkCookie>
-#include <QNetworkCookieJar>
 #include <QNetworkReply>
 
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimitpolicy.h"
+#include "util/poecookiejar.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "version_defines.h"
 
@@ -19,10 +18,6 @@
 // OAuth {clientId}/{version} (contact: {contact}).
 static const QByteArray USER_AGENT = QByteArray("OAuth ") + POE_OAUTH_CLIENT_ID
                                      + "/" APP_VERSION_STRING " (contact: " APP_PUBLISHER_EMAIL ")";
-
-constexpr const char *POE_COOKIE_NAME = "POESESSID";
-constexpr const char *POE_COOKIE_DOMAIN = ".pathofexile.com";
-constexpr const char *POE_COOKIE_PATH = "/";
 
 constexpr const char *POE_API_HOST = "api.pathofexile.com";
 
@@ -70,7 +65,11 @@ constexpr std::array<std::pair<QNetworkRequest::Attribute, const char *>, 28> KN
 
 NetworkManager::NetworkManager(QObject *parent)
     : QNetworkAccessManager(parent)
-{}
+    , m_cookie_jar(new PoeCookieJar(this))
+{
+    // Takes ownership; m_cookie_jar is the same object, kept typed.
+    setCookieJar(m_cookie_jar);
+}
 
 void NetworkManager::removeLegacyDiskCache(const QDir &dataDir)
 {
@@ -97,12 +96,7 @@ void NetworkManager::removeLegacyDiskCache(const QDir &dataDir)
 void NetworkManager::clearPoeSessionId()
 {
     spdlog::debug("NetworkManager: clearing POESESSID");
-    QNetworkCookie cookie{POE_COOKIE_NAME, QByteArray{}};
-    cookie.setPath(POE_COOKIE_PATH);
-    cookie.setDomain(POE_COOKIE_DOMAIN);
-    if (!cookieJar()->deleteCookie(cookie)) {
-        spdlog::debug("NetworkManager: no POESESSID cookie was present");
-    }
+    m_cookie_jar->setUserSession({});
 }
 
 void NetworkManager::setPoeSessionId(const QString &poesessid)
@@ -111,10 +105,7 @@ void NetworkManager::setPoeSessionId(const QString &poesessid)
     masked.fill('*');
     spdlog::debug("NetworkManager: setting POESESSID: {} (masked for security)", masked);
 
-    QNetworkCookie cookie{POE_COOKIE_NAME, poesessid.toUtf8()};
-    cookie.setPath(POE_COOKIE_PATH);
-    cookie.setDomain(POE_COOKIE_DOMAIN);
-    cookieJar()->insertCookie(cookie);
+    m_cookie_jar->setUserSession(poesessid.toUtf8());
 }
 
 void NetworkManager::setBearerToken(const QString &token)

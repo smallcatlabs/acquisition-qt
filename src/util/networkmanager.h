@@ -6,6 +6,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 
+class PoeCookieJar;
 class QDir;
 
 // The client id Path of Exile registered this application under. The OAuth
@@ -43,6 +44,9 @@ protected:
 
 private:
     QByteArray m_bearerToken;
+    // Owned by the manager (setCookieJar); the user's POESESSID and the
+    // server's anonymous session live here (#498).
+    PoeCookieJar *m_cookie_jar;
 
     using AttributeGetter = std::function<QVariant(QNetworkRequest::Attribute)>;
 
