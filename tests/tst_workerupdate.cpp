@@ -916,7 +916,7 @@ namespace {
     QStringList storedStashIds(UserStore &store)
     {
         QStringList ids;
-        for (const auto &stash : store.stashes().getStashList(kRealm, kLeague)) {
+        for (const auto &stash : store.stashes().getStashList(kRealm, kLeague).value()) {
             ids.append(stash.id);
         }
         ids.sort();
@@ -1604,7 +1604,7 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
 
     QStringList ids;
-    for (const auto &character : store.characters().getCharacterList(kRealm)) {
+    for (const auto &character : store.characters().getCharacterList(kRealm).value()) {
         ids.append(character.id);
     }
     QCOMPARE(ids, QStringList({"charid0001"}));
@@ -2980,7 +2980,7 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     // Datastore half: A's applied reply persisted before the failure and the
     // abort did not roll it back.
     auto storedItemIds = [&](const QString &id) {
-        const auto stored = store.stashes().getStash(id, kRealm, kLeague);
+        const auto stored = store.stashes().getStash(id, kRealm, kLeague).value();
         QStringList ids;
         if (stored && stored->items) {
             for (const auto &item : *stored->items) {

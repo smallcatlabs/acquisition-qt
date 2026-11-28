@@ -269,17 +269,17 @@ void UserStoreMigrationTest::staleRowsKeepMetadataButYieldNoJson()
 
     // json_version is NULL on a migrated row, which never equals the current
     // payload version, so the cached json is treated as never fetched.
-    QVERIFY(!store.stashes().getStash("tab-a", kRealm, kLeague).has_value());
-    QVERIFY(!store.characters().getCharacter("Alice", kRealm).has_value());
+    QVERIFY(!store.stashes().getStash("tab-a", kRealm, kLeague).value().has_value());
+    QVERIFY(!store.characters().getCharacter("Alice", kRealm).value().has_value());
 
     // The scalar columns are untouched, so the tab and character still show
     // up in the lists that drive the UI - they are empty, not missing.
-    const auto stashes = store.stashes().getStashList(kRealm, kLeague);
+    const auto stashes = store.stashes().getStashList(kRealm, kLeague).value();
     QCOMPARE(stashes.size(), size_t(1));
     QCOMPARE(stashes[0].id, QString("tab-a"));
     QCOMPARE(stashes[0].name, QString("Tab A"));
 
-    const auto characters = store.characters().getCharacterList(kRealm, kLeague);
+    const auto characters = store.characters().getCharacterList(kRealm, kLeague).value();
     QCOMPARE(characters.size(), size_t(1));
     QCOMPARE(characters[0].name, QString("Alice"));
 }
@@ -306,7 +306,7 @@ void UserStoreMigrationTest::savedRowsRoundTripAtTheCurrentPayloadVersion()
     UserStore store(QDir(dir.path()), kAccount);
     QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-b"), kRealm, kLeague));
 
-    const auto stash = store.stashes().getStash("tab-b", kRealm, kLeague);
+    const auto stash = store.stashes().getStash("tab-b", kRealm, kLeague).value();
     QVERIFY(stash.has_value());
     QCOMPARE(stash->name, QString("Tab tab-b"));
 
@@ -318,7 +318,7 @@ void UserStoreMigrationTest::savedRowsRoundTripAtTheCurrentPayloadVersion()
     QVERIFY(store.characters().saveCharacterList({character}));
     QVERIFY(saveCharacterFixture(store.characters(), character));
 
-    const auto reloaded = store.characters().getCharacter("Bob", kRealm);
+    const auto reloaded = store.characters().getCharacter("Bob", kRealm).value();
     QVERIFY(reloaded.has_value());
     QCOMPARE(reloaded->name, QString("Bob"));
 }
@@ -331,7 +331,7 @@ void UserStoreMigrationTest::aRowFromANewerPayloadVersionIsNotRead()
     {
         UserStore store(QDir(dir.path()), kAccount);
         QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-c"), kRealm, kLeague));
-        QVERIFY(store.stashes().getStash("tab-c", kRealm, kLeague).has_value());
+        QVERIFY(store.stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
     }
 
     // Simulate a downgrade: the row on disk was written by a build whose
@@ -350,7 +350,7 @@ void UserStoreMigrationTest::aRowFromANewerPayloadVersionIsNotRead()
     QSqlDatabase::removeDatabase(connection);
 
     UserStore store(QDir(dir.path()), kAccount);
-    QVERIFY(!store.stashes().getStash("tab-c", kRealm, kLeague).has_value());
+    QVERIFY(!store.stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
 }
 
 void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()

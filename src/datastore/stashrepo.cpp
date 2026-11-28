@@ -358,9 +358,9 @@ bool StashRepo::reconcileStashChildren(const QString &parent_id,
     return true;
 }
 
-std::optional<poe::StashTab> StashRepo::getStash(const QString &id,
-                                                 const QString &realm,
-                                                 const QString &league)
+StashRepo::StashRead StashRepo::getStash(const QString &id,
+                                         const QString &realm,
+                                         const QString &league)
 {
     spdlog::debug("StashRepo: getting stash: id='{}', realm='{}', league='{}'", id, realm, league);
 
@@ -369,8 +369,7 @@ std::optional<poe::StashTab> StashRepo::getStash(const QString &id,
     if (!q.prepare("SELECT json_data, json_version"
                    " FROM stashes"
                    " WHERE realm = :realm AND league = :league AND id = :id")) {
-        ds::logQueryError("StashRepo::getStash()", q);
-        return std::nullopt;
+        return std::unexpected(ds::queryFailure("StashRepo::getStash()", q));
     }
 
     q.bindValue(":id", id);
@@ -378,11 +377,13 @@ std::optional<poe::StashTab> StashRepo::getStash(const QString &id,
     q.bindValue(":league", league);
 
     if (!q.exec()) {
-        ds::logQueryError("StashRepo::getStash()", q);
-        return std::nullopt;
+        return std::unexpected(ds::queryFailure("StashRepo::getStash()", q));
     }
 
     if (!q.next()) {
+        if (q.lastError().isValid()) {
+            return std::unexpected(ds::queryFailure("StashRepo::getStash()", q));
+        }
         spdlog::error("StashRepo: stash not found: id='{}', realm='{}', league='{}'",
                       id,
                       realm,
@@ -413,13 +414,24 @@ std::optional<poe::StashTab> StashRepo::getStash(const QString &id,
         return std::nullopt;
     }
 
-    const auto json = q.value(0).toByteArray();
-    return json::readStash(json);
+    // A blob that does not parse is nothing cached, for the same reason: the
+    // read itself worked, and the refetch replaces the blob. Failing the
+    // read instead would fail every load until that tab is refreshed. It is
+    // logged as an error, not passed over (#295).
+    auto stash = json::readStash(q.value(0).toByteArray());
+    if (!stash) {
+        spdlog::error("StashRepo: the cached json of stash id='{}', realm='{}', league='{}' does"
+                      " not parse; it is treated as never fetched",
+                      id,
+                      realm,
+                      league);
+    }
+    return stash;
 }
 
-std::vector<poe::StashTab> StashRepo::getStashList(const QString &realm,
-                                                   const QString &league,
-                                                   const std::optional<QString> type)
+StashRepo::StashListRead StashRepo::getStashList(const QString &realm,
+                                                 const QString &league,
+                                                 const std::optional<QString> type)
 {
     if (type) {
         spdlog::debug("StashRepo: getting stash list: realm='{}', league='{}', type='{}'",
@@ -442,8 +454,7 @@ std::vector<poe::StashTab> StashRepo::getStashList(const QString &realm,
     QSqlQuery q(m_db);
 
     if (!q.prepare(sql)) {
-        ds::logQueryError("StashRepo::getStashList()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("StashRepo::getStashList()", q));
     }
 
     q.bindValue(":realm", realm);
@@ -453,8 +464,7 @@ std::vector<poe::StashTab> StashRepo::getStashList(const QString &realm,
     }
 
     if (!q.exec()) {
-        ds::logQueryError("StashRepo::getStashList()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("StashRepo::getStashList()", q));
     }
 
     std::vector<poe::StashTab> stashes;
@@ -480,29 +490,32 @@ std::vector<poe::StashTab> StashRepo::getStashList(const QString &realm,
         }
         stashes.push_back(stash);
     }
+    // A row that fails to step ends the loop like the last row does.
+    if (q.lastError().isValid()) {
+        return std::unexpected(ds::queryFailure("StashRepo::getStashList()", q));
+    }
 
     spdlog::debug("StashRepo: returning {} stashes", stashes.size());
     return stashes;
 }
 
-std::vector<poe::StashTab> StashRepo::getStashChildren(const QString &id,
-                                                       const QString &realm,
-                                                       const QString &league)
+StashRepo::StashListRead StashRepo::getStashChildren(const QString &id,
+                                                     const QString &realm,
+                                                     const QString &league)
 {
     spdlog::debug("StashRepo: getting stash children: realm='{}', league='{}', id='{}'",
                   realm,
                   league,
                   id);
 
-    QString sql{"SELECT json_data, json_version"
+    QString sql{"SELECT id, json_data, json_version"
                 " FROM stashes"
                 " WHERE realm = :realm AND league = :league AND parent = :parent"};
 
     QSqlQuery q(m_db);
 
     if (!q.prepare(sql)) {
-        ds::logQueryError("StashRepo::getStashChildren()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
     }
 
     q.bindValue(":realm", realm);
@@ -510,23 +523,29 @@ std::vector<poe::StashTab> StashRepo::getStashChildren(const QString &id,
     q.bindValue(":parent", id);
 
     if (!q.exec()) {
-        ds::logQueryError("StashRepo::getStashChildren()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
     }
 
     std::vector<poe::StashTab> stashes;
 
     while (q.next()) {
-        // Same rule as getStash(): a row whose blob was written by another
-        // payload version is skipped so the caller refetches it.
-        if (q.isNull(0) || q.isNull(1) || (q.value(1).toInt() != json::PAYLOAD_VERSION)) {
+        // Same rules as getStash(): a row whose blob was never fetched, was
+        // written by another payload version, or does not parse is skipped
+        // so the caller refetches it.
+        if (q.isNull(1) || q.isNull(2) || (q.value(2).toInt() != json::PAYLOAD_VERSION)) {
             continue;
         }
-        const QByteArray json = q.value(0).toByteArray();
-        const auto result = json::readStash(json);
+        const auto result = json::readStash(q.value(1).toByteArray());
         if (result) {
             stashes.push_back(*result);
+        } else {
+            spdlog::error("StashRepo: the cached json of child stash id='{}' does not parse; it"
+                          " is treated as never fetched",
+                          q.value(0).toString());
         }
+    }
+    if (q.lastError().isValid()) {
+        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
     }
 
     spdlog::debug("StashRepo::getStashChildren: returning {} stashes", stashes.size());

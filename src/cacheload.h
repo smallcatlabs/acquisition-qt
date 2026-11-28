@@ -31,6 +31,7 @@ struct CachedItems
     enum class Status {
         Complete,      // every cached tab and its items
         StoreUnusable, // the user store could not be opened; nothing else is set
+        Unreadable,    // a read of the opened store failed; nothing else is set
         Stopped,       // the load was stopped; nothing else is set
     };
     // Anything but Complete carries no tabs or items, so a load that did not
@@ -47,7 +48,9 @@ using CacheLoadProgress = std::function<void(const QString &status)>;
 // Load the session's cached tabs and items from the user store in `data_dir`,
 // building the items from `game_data`. Opens its own connection to the
 // store, so it may run on any thread. When `stop` is requested it returns
-// early, with status Stopped and nothing else.
+// early, with status Stopped and nothing else. When any read fails, of the
+// lists or of one tab, it returns Unreadable and nothing else (#295): a load
+// missing some tabs is not handed on as if it were the cache.
 CachedItems LoadCachedItems(const GameData &game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,

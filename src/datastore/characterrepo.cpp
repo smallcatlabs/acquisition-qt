@@ -190,7 +190,7 @@ bool CharacterRepo::reconcileCharacterList(const std::vector<poe::Character> &ch
     return true;
 }
 
-std::optional<poe::Character> CharacterRepo::getCharacter(const QString &name, const QString &realm)
+CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &name, const QString &realm)
 {
     spdlog::debug("CharacterRepo: getting character: name='{}', realm='{}'", name, realm);
 
@@ -198,26 +198,29 @@ std::optional<poe::Character> CharacterRepo::getCharacter(const QString &name, c
 
     if (!q.prepare("SELECT json_data, json_version"
                    " FROM characters WHERE name = :name AND realm = :realm")) {
-        ds::logQueryError("CharacterRepo::getCharacter()", q);
-        return std::nullopt;
+        return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
     }
 
     q.bindValue(":name", name);
     q.bindValue(":realm", realm);
 
     if (!q.exec()) {
-        ds::logQueryError("CharacterRepo::getCharacter()", q);
-        return std::nullopt;
+        return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
     }
 
     if (q.size() > 1) {
         spdlog::error("CharacterRepo: multiple characters found: name='{}', realm='{}'",
                       name,
                       realm);
-        return std::nullopt;
+        return std::unexpected(QString("CharacterRepo::getCharacter(): multiple characters are "
+                                       "named '%1' in realm '%2'")
+                                   .arg(name, realm));
     }
 
     if (!q.next()) {
+        if (q.lastError().isValid()) {
+            return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
+        }
         spdlog::error("CharacterRepo: character not found: name='{}', realm='{}'", name, realm);
         return std::nullopt;
     }
@@ -243,12 +246,20 @@ std::optional<poe::Character> CharacterRepo::getCharacter(const QString &name, c
         return std::nullopt;
     }
 
-    const auto json = q.value(0).toByteArray();
-    return json::readCharacter(json);
+    // A blob that does not parse is nothing cached too; see
+    // StashRepo::getStash().
+    auto character = json::readCharacter(q.value(0).toByteArray());
+    if (!character) {
+        spdlog::error("CharacterRepo: the cached json of character name='{}', realm='{}' does"
+                      " not parse; it is treated as never fetched",
+                      name,
+                      realm);
+    }
+    return character;
 }
 
-std::vector<poe::Character> CharacterRepo::getCharacterList(const QString &realm,
-                                                            const std::optional<QString> league)
+CharacterRepo::CharacterListRead CharacterRepo::getCharacterList(const QString &realm,
+                                                                 const std::optional<QString> league)
 {
     if (league) {
         spdlog::debug("CharacterRepo: getting character list for realm='{}', league='{}'",
@@ -266,8 +277,7 @@ std::vector<poe::Character> CharacterRepo::getCharacterList(const QString &realm
     QSqlQuery q(m_db);
 
     if (!q.prepare(sql)) {
-        ds::logQueryError("CharacterRepo::getCharacterList()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("CharacterRepo::getCharacterList()", q));
     }
 
     q.bindValue(":realm", realm);
@@ -276,8 +286,7 @@ std::vector<poe::Character> CharacterRepo::getCharacterList(const QString &realm
     }
 
     if (!q.exec()) {
-        ds::logQueryError("CharacterRepo::getCharacterList()", q);
-        return {};
+        return std::unexpected(ds::queryFailure("CharacterRepo::getCharacterList()", q));
     }
 
     std::vector<poe::Character> characters;
@@ -291,6 +300,10 @@ std::vector<poe::Character> CharacterRepo::getCharacterList(const QString &realm
             character.league = q.value("league").toString();
         }
         characters.push_back(character);
+    }
+    // A row that fails to step ends the loop like the last row does.
+    if (q.lastError().isValid()) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getCharacterList()", q));
     }
 
     spdlog::debug("CharacterRepo: returning {} characters", characters.size());

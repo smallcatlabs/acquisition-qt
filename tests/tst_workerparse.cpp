@@ -28,6 +28,8 @@ private slots:
     void unusableStoreLoadsNothingAndSaysSo();
     void loadStoppedBeforeItStartsSaysSo();
     void loadStoppedPartWaySaysSo();
+    void unreadableStashListIsNotComplete();
+    void unreadableStashAmongSeveralIsNotComplete();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -298,6 +300,83 @@ void WorkerParseTest::loadStoppedPartWaySaysSo()
                                                });
     QCOMPARE(reports, 1); // stopped after the first tab, before the second
     QCOMPARE(result.status, CachedItems::Status::Stopped);
+    QVERIFY(result.tabs.empty());
+    QVERIFY(result.items.empty());
+    QVERIFY(result.tab_id_index.empty());
+}
+
+namespace {
+
+    // Runs `sql` on the user store file in `dataDir`, through a connection of
+    // its own, so a test can break the store the way a load then finds it.
+    void alterStore(const QString &dataDir, const QString &account, const QStringList &sql)
+    {
+        const QString connection = "worker-parse-alter";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(QDir(dataDir).filePath("userstore-" + account + ".db"));
+            if (!db.open()) {
+                qFatal("alterStore: could not open the store");
+            }
+            QSqlQuery q(db);
+            for (const QString &statement : sql) {
+                if (!q.exec(statement)) {
+                    qFatal("alterStore: %s failed", qPrintable(statement));
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+} // namespace
+
+// #295: a store that opens but whose tab list cannot be read is not an empty
+// cache. The table is dropped after the store reached the current schema, so
+// opening the store does not recreate it and the list query fails.
+void WorkerParseTest::unreadableStashListIsNotComplete()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = seedTwoStashTabs(dataDir);
+    alterStore(dataDir, identity.account(), {"DROP TABLE stashes"});
+
+    const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    QCOMPARE(result.status, CachedItems::Status::Unreadable);
+    QVERIFY(result.tabs.empty());
+    QVERIFY(result.items.empty());
+    QVERIFY(result.tab_id_index.empty());
+}
+
+// #295: when the list reads but one listed tab's row cannot, the load is not
+// Complete either, and it hands back nothing: a partial load must not pass
+// for a complete one. The stashes table is put behind a view whose json_data
+// raises an error for the second tab only (abs() of the smallest integer
+// overflows), so the list and the first tab read and the second tab's read
+// fails while its row is stepped.
+void WorkerParseTest::unreadableStashAmongSeveralIsNotComplete()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = seedTwoStashTabs(dataDir);
+    alterStore(dataDir,
+               identity.account(),
+               {"ALTER TABLE stashes RENAME TO stashes_stored",
+                "CREATE VIEW stashes AS SELECT id, realm, league, parent, folder, name, type,"
+                " stash_index, meta_public, meta_folder, meta_colour, listed_at, json_fetched_at,"
+                " CASE WHEN id = 'stash00002' THEN abs(-9223372036854775807 - 1)"
+                " ELSE json_data END AS json_data, json_version FROM stashes_stored"});
+
+    int reports = 0;
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
+                                               identity,
+                                               {},
+                                               [&](const QString &) { ++reports; });
+    QCOMPARE(reports, 1); // the first tab was read; the second was not
+    QCOMPARE(result.status, CachedItems::Status::Unreadable);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
     QVERIFY(result.tab_id_index.empty());

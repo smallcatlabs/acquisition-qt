@@ -434,17 +434,19 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
     const auto &current_location_buyouts = *loaded_location_buyouts;
 
     std::unordered_map<QString, QString> current_stash_names;
-    for (const poe::StashTab &stash : m_stashes->getStashList(m_realm, m_league)) {
+    for (const poe::StashTab &stash :
+         m_stashes->getStashList(m_realm, m_league).value_or(std::vector<poe::StashTab>{})) {
         if (!stash.id.isEmpty()) {
             current_stash_names[stash.id] = stash.name;
         }
     }
 
-    const std::vector<poe::Character> current_characters = m_characters->getCharacterList(m_realm,
-                                                                                          m_league);
+    const std::vector<poe::Character> current_characters
+        = m_characters->getCharacterList(m_realm, m_league).value_or(std::vector<poe::Character>{});
     std::unordered_map<QString, std::unordered_set<QString>> current_character_item_ids;
     for (const poe::Character &character : current_characters) {
-        const auto detail = m_characters->getCharacter(character.name, m_realm);
+        const auto detail = m_characters->getCharacter(character.name, m_realm)
+                                .value_or(std::nullopt);
         if (detail) {
             current_character_item_ids[character.id] = currentCharacterItemIds(*detail);
         }

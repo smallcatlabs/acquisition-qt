@@ -67,6 +67,12 @@ void ds::logQueryError(const char *context, const QSqlQuery &q)
                   binds.join(", "));
 }
 
+QString ds::queryFailure(const char *context, const QSqlQuery &q)
+{
+    logQueryError(context, q);
+    return QString("%1: %2").arg(QString::fromUtf8(context), q.lastError().text());
+}
+
 QString ds::summarizeVariant(const QVariant &v)
 {
     if (!v.isValid() || v.isNull()) {
