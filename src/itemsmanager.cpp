@@ -34,13 +34,22 @@ ItemsManager::ItemsManager(QSettings &settings, BuyoutManager &buyout_manager)
 
 ItemsManager::~ItemsManager() {}
 
-void ConnectRefreshRequests(ItemsManager &manager, ItemsManagerWorker &worker)
+void ConnectRefreshRequests(ItemsManager &manager,
+                            ItemsManagerWorker &worker,
+                            std::function<bool()> may_refresh_automatically)
 {
     QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &ItemsManagerWorker::Update);
     QObject::connect(&manager,
                      &ItemsManager::AutoUpdateSignal,
                      &worker,
-                     &ItemsManagerWorker::AutoUpdate);
+                     [&worker, may = std::move(may_refresh_automatically)] {
+                         if (!may()) {
+                             spdlog::info("ItemsManager: skipping an automatic refresh: the "
+                                          "login is not active");
+                             return;
+                         }
+                         worker.AutoUpdate();
+                     });
 }
 
 void ItemsManager::OnStatusUpdate(ProgramState state, const QString &status)

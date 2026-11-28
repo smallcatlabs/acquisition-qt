@@ -97,9 +97,10 @@ sharing either.
 | Login button stays disabled | You have not authenticated, or no league is selected |
 | The button reads *Authenticating...* and nothing happens | The browser has not answered; click the button again to start over |
 | *The stored login was refused by Path of Exile* at start-up | The stored token is no longer accepted and has been removed; click **Authenticate** |
-| *Could not refresh the stored login* at start-up | The network or the Path of Exile server failed; the token is kept. Restart to try again, or click **Authenticate** |
+| *Could not refresh the stored login* at start-up | The network or the Path of Exile server failed; the token is kept and Acquisition tries again by itself. Wait, or click **Authenticate** |
 | *Authentication failed: ...* on the login window | The browser login did not complete; see [Logging in](getting-started.md#logging-in), then click **Authenticate** again |
-| *Update failed: Path of Exile rejected the login (HTTP 401)* | The login has expired or was revoked; restart Acquisition and log in again |
+| *Update failed: Path of Exile rejected the login (HTTP 401)* | The login had expired or was revoked; Acquisition renews it by itself. If the status bar then says *Logged out*, restart Acquisition and log in again |
+| Automatic refresh does not run | The login is being renewed or has ended; the status bar says which (see [While you are logged in](getting-started.md#while-you-are-logged-in)) |
 | Refresh seems stuck | Open the Rate Limit Status Window; the API is probably throttling |
 | *No forum threads have been set* | Set a thread under **Shop → Forum shop thread…** |
 | *POESESSID has not been set* / rejected | Enter a fresh cookie under **Shop → Update shop POESESSID** |

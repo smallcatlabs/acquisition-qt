@@ -35,9 +35,10 @@
 // answered with an error and listed by unanswered(), so a scenario can state
 // that the application asked for nothing it was not expected to.
 //
-// What this does not exercise: it replaces NetworkManager::createRequest, so
-// the User-Agent and the bearer token that function adds to a request are
-// never set, and an API request without a token is answered like any other.
+// It replaces NetworkManager::send, so a request is answered with the
+// User-Agent and the bearer token NetworkManager::createRequest added, and a
+// 401 to the API is reported as from the network (#500). An API request
+// without a token is answered like any other.
 //
 // No Q_OBJECT: no new signals, slots, or properties.
 class ScriptedNetwork : public NetworkManager
@@ -132,9 +133,9 @@ public:
     }
 
 protected:
-    QNetworkReply *createRequest(QNetworkAccessManager::Operation op,
-                                 const QNetworkRequest &request,
-                                 QIODevice *outgoing) override
+    QNetworkReply *send(QNetworkAccessManager::Operation op,
+                        const QNetworkRequest &request,
+                        QIODevice *outgoing) override
     {
         std::optional<Answer> found;
         for (const Rule &rule : m_rules) {

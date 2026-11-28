@@ -75,29 +75,6 @@ named the natural opportunity but completed July 31, 2026 without
 reworking the stores — its spec's D7 records the deliberate
 non-exercise; the hook stands.)
 
-### F77. No OAuth de-arming: refresh failure and bearer rejection are log-only — Confirmed
-
-Tracked as issue #500. Related: #259 (refresh failures are not
-distinguished for the user) and #402 (a stored token rejected at start).
-
-Found August 8, 2026, during the same investigation.
-A refresh that fails mid-session only writes log lines: no de-arming, no
-credential clearing, no UI event. Since #466 `OAuthManager` tells the
-two failures apart: one the server refuses (it names an error, as
-`invalid_grant`) leaves the token held until it expires and is not
-tried again; one with no usable answer (the network, a computer that
-has just woken) is tried again after a short backoff, capped at two
-minutes. Neither reaches the user. Mid-session, an expired or revoked
-bearer surfaces as per-request 401 `FetchError`s — no OAuth-side
-401 classification exists anywhere (grep-verified; the only 401/403
-handling is the shop's POESESSID path). This is asymmetric with the
-POESESSID guard, which de-arms automation, clears the credential, and
-notifies the user (shop-write-path §2, commit 8b761e2c). After login
-nothing listens to OAuth state at all — `grantAccess` is consumed
-only by `LoginDialog`. Fix shape: surface refresh failure to the UI
-and add an `oauth_rejected` de-arming path symmetric with the
-POESESSID one.
-
 ## Standing constraints and lessons
 
 Rules distilled from resolved findings that remain binding on future work.
@@ -136,6 +113,14 @@ The F-numbers refer to the ledger below.
   price from any source (`PriceSource::Unlistable`, checked before the note),
   an edit is refused, nothing posts them or another copy of their id, and
   they have no forum code and no place in the inventory picture.
+- **F77 — the login's state is OAuthManager's alone.** The login is an
+  explicit state machine (`OAuthManager::LoginState`: None, Renewing,
+  Retrying, Active, Ended), and the rest of the application reads that
+  state rather than keeping its own: only an Active login lets requests go
+  out by themselves (`ConnectRefreshRequests`), and the dialog and the main
+  window show the state. A 401 from the API is an event of that machine,
+  reported by `NetworkManager` with the token the request carried. Any
+  refusal of a refresh ends the login and removes the token from the store.
 - **F78 — the constexpr-mutex macro is global.**
   `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` is an `add_compile_definitions()`
   placed ahead of the `FetchContent` block, so every target and every
@@ -229,4 +214,5 @@ above). "PR #161" refers to the post-Phase-6 follow-ups branch
 | F74 | The POESESSID cookie was set on `.pathofexile.com`, so the jar sent it to every `*.pathofexile.com` host: the API, the OAuth token endpoint and the image CDN as well as `www.`, the only host that reads it. Scoping it to `www.` alone broke the shop (#511, closed): the server gives every request without a POESESSID a new anonymous session on `.pathofexile.com`, from the API and the token endpoint too, and with two POESESSIDs `www.` reads the first, so the anonymous one made the shop's requests anonymous (403 from the stash index, 401 from the forum). Measured live 2026-11-28 with exact `Cookie` headers | Fixed, November 2026 (#498): `PoeCookieJar` keeps the user's POESESSID for `www.` only, and the server's anonymous session for the API and the token endpoint, so neither reaches the other's requests and the API does not start a session per request; `tst_networkmanager` |
 | F75 | The User-Agent was `acquisition/<version> (contact: …)`, without the `OAuth ` prefix of the form GGG's developer docs ask of API clients, `OAuth {clientId}/{version} (contact: {contact})` | Fixed, November 2026 (#499): the header is built from `POE_OAUTH_CLIENT_ID`, the client id the OAuth flow signs in with; `tst_networkmanager` checks it on every request |
 | F76 | Dead OAuth/session code: `OAuthManager::m_authenticated` never written, `isAuthenticatedChanged` connected nowhere, `LoginDialog::OnSessionIDChanged` never connected | Deleted, August 2026 mechanical-findings sweep (F69 precedent) |
+| F77 | After login, OAuth failures reached only the log: a refused refresh left the token held and stored, a refresh with no answer was retried unseen, a 401 from the API was never told to the login, and the refresh timer kept sending requests sure to be refused | Fixed, November 2026 (#500): the login became an explicit state machine whose state the application reads (standing constraint above); a 401 renews the login at once, a refusal ends it and removes the token, and the window and the login dialog say which state it is in |
 | F78 | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` was defined for `acquisition_core` only, so `main.cpp`, the filters library, the tests and the fetched dependencies were compiled without it; the mixed definitions of the inline `std::mutex` constructor crashed 0.18.3 on its first lock (`logging::init` → spdlog's registry) on a machine with a 2021 `msvcp140.dll` (Sentry, August 22, 2026) | Fixed August 22, 2026: the macro is a global definition ahead of `FetchContent`; verified on Windows across all 55 targets, with `_Mtx_init_in_situ` imported by `acquisition.exe`. Installer gap closed August 27, 2026: the redistributable is a mandatory, signature-checked prerequisite and stale app-local CRT DLLs are removed. Not reproduced against an actual old runtime. Known limit kept: `checkMicrosoftRuntime()` runs after `logging::init` and inspects only DLLs beside the executable. Standing constraint (above) |

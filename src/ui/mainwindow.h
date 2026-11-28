@@ -30,6 +30,7 @@
 #include "locationinventory.h"
 #include "refreshoutcome.h"
 #include "sessionidentity.h"
+#include "util/oauthmanager.h"
 #include "util/programstate.h"
 
 class QSettings;
@@ -121,6 +122,9 @@ public slots:
     void OnStatusUpdate(ProgramState state, const QString &status);
     void OnNotifyUser(const QString &message);
     void OnShopWarning(const QString &message);
+    // What the login's state means for the user (#500): a note in the status
+    // bar whenever it is not Active, and a message when it has ended.
+    void OnLoginStateChanged(OAuthManager::LoginState state);
     // Applies a price the editor committed to the current selection.
     // Applies a price the editor committed to the rows it was typed for.
     void OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo);
@@ -328,6 +332,7 @@ private:
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;
     QPushButton m_update_button;
+    QLabel m_login_label;
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
     QTimer m_delta_resize_debounce;

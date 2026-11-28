@@ -115,10 +115,9 @@ namespace RateLimit {
                         error.network_error)));
         case FetchError::Kind::Http:
             if (error.http_status == 401) {
-                // Logging in again needs a restart today: a live session
-                // cannot be replaced.
-                return "Path of Exile rejected the login (HTTP 401). Restart Acquisition and "
-                       "log in again.";
+                // The login renews itself on a 401, and the status bar says
+                // when it cannot (#500).
+                return "Path of Exile rejected the login (HTTP 401)";
             }
             return QString("the server answered HTTP %1").arg(error.http_status);
         case FetchError::Kind::Parse:

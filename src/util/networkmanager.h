@@ -37,13 +37,26 @@ public:
     // rationale). Public and static so tests can drive it with a fake reply.
     static void logOAuthTokenRateLimits(QNetworkReply *reply);
 
+signals:
+    // The API answered 401 to a request that carried this access token
+    // (#500). The token is the one the request was sent with, which need
+    // not be the one set now.
+    void bearerRejected(const QString &access_token);
+
 protected:
+    // Adds what every request carries (the User-Agent, the bearer token for
+    // the API), sends it with send(), and watches the reply.
     QNetworkReply *createRequest(QNetworkAccessManager::Operation op,
                                  const QNetworkRequest &originalRequest,
                                  QIODevice *outgoingData = nullptr) override;
+    // Sends a request createRequest has completed: through Qt, or, in a
+    // test, to whatever answers in its place.
+    virtual QNetworkReply *send(QNetworkAccessManager::Operation op,
+                                const QNetworkRequest &request,
+                                QIODevice *outgoingData);
 
 private:
-    QByteArray m_bearerToken;
+    QString m_bearerToken;
     // Owned by the manager (setCookieJar); the user's POESESSID and the
     // server's anonymous session live here (#498).
     PoeCookieJar *m_cookie_jar;

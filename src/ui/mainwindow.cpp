@@ -309,6 +309,12 @@ void MainWindow::InitializeUi()
         m_context_menu.popup(ui->treeView->viewport()->mapToGlobal(pos));
     });
 
+    // The session starts with its login Active, which needs no note.
+    m_login_label.setObjectName("loginStateLabel");
+    m_login_label.setStyleSheet("font-weight: bold;");
+    m_login_label.hide();
+    statusBar()->addPermanentWidget(&m_login_label);
+
     m_update_button.setText("Update available");
     m_update_button.setStyleSheet("color: blue; font-weight: bold;");
     m_update_button.setFlat(true);
@@ -880,6 +886,45 @@ void MainWindow::OnStatusUpdate(ProgramState state, const QString &message)
 void MainWindow::OnNotifyUser(const QString &message)
 {
     QMessageBox::information(this, "Acquisition", message);
+}
+
+void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
+{
+    QString note;
+    switch (state) {
+    case OAuthManager::LoginState::Active:
+        break;
+    case OAuthManager::LoginState::Renewing:
+        note = "Renewing the login...";
+        break;
+    case OAuthManager::LoginState::Retrying:
+        note = "Cannot reach Path of Exile to renew the login; trying again";
+        break;
+    case OAuthManager::LoginState::None:
+    case OAuthManager::LoginState::Ended:
+        note = "Logged out: restart Acquisition to log in again";
+        break;
+    }
+    m_login_label.setText(note);
+    m_login_label.setVisible(!note.isEmpty());
+    // An ended login does not come back in this session, so this is said
+    // once. Posted, so the box opens over the window rather than inside the
+    // signal that ended the login.
+    if (state == OAuthManager::LoginState::Ended) {
+        QTimer::singleShot(0, this, [this] {
+            auto *box = new QMessageBox(QMessageBox::Warning,
+                                        tr("Acquisition"),
+                                        tr("Path of Exile has ended your login."),
+                                        QMessageBox::Ok,
+                                        this);
+            box->setInformativeText(
+                tr("Automatic updates have stopped. Updates you start yourself may work for a "
+                   "while, until the last access Path of Exile gave runs out.\n\nRestart "
+                   "Acquisition and log in again to continue."));
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->open();
+        });
+    }
 }
 
 void MainWindow::OnGameDataLoaded()

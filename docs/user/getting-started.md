@@ -48,7 +48,20 @@ disabled and a red message says which of two things happened:
 | Message | Meaning |
 |---|---|
 | *The stored login was refused by Path of Exile. Please authenticate again.* | Path of Exile no longer accepts the stored token (it can expire or be withdrawn on their side). Acquisition has removed it; click **Authenticate** |
-| *Could not refresh the stored login: the Path of Exile server could not be reached.* | The network or the server failed. The stored token is kept: restart Acquisition to try again, or click **Authenticate** to log in afresh |
+| *Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.* | The network or the server failed. The stored token is kept and refreshed again after a short wait (30 seconds, doubling up to 2 minutes); **Login** is enabled once that works. You can also click **Authenticate** to log in afresh |
+
+### While you are logged in
+
+Acquisition renews the login by itself before it expires, and at once if
+Path of Exile turns it away (for example after the computer has slept). While
+the login is not in force, the status bar says so, in bold, and the automatic
+refresh is skipped; refreshes you start yourself still go out:
+
+| Status bar | Meaning |
+|---|---|
+| *Renewing the login...* | A renewal is on its way; this normally lasts a moment |
+| *Cannot reach Path of Exile to renew the login; trying again* | The network or the server failed; the renewal is tried again after a short wait |
+| *Logged out: restart Acquisition to log in again* | Path of Exile refused the login. A message says so once; restart Acquisition and click **Authenticate** |
 
 If **Login** is enabled but answers *The OAuth token needs to be refreshed* or
 *The OAuth token is not valid*, click **Authenticate** again.

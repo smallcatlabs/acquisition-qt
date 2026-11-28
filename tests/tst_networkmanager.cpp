@@ -8,8 +8,10 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QScopedPointer>
+#include <QSignalSpy>
 #include <QUrl>
 
+#include "fakenetworkmanager.h"
 #include "testsuite.h"
 #include "util/networkmanager.h"
 #include "version_defines.h"
@@ -89,6 +91,11 @@ private slots:
     void issuedSessionNeverReplacesTheUsers();
     void clearingRemovesOnlyTheUsersSession();
     void otherCookiesKeepTheirUsualRules();
+
+    // #500: a 401 from the API for a request that carried a bearer token is
+    // reported with that token, the one the request was sent with.
+    void apiRejectionNamesTheTokenSent_data();
+    void apiRejectionNamesTheTokenSent();
 };
 
 void NetworkManagerTest::userAgentHasTheDocumentedForm()
@@ -173,6 +180,52 @@ void NetworkManagerTest::otherCookiesKeepTheirUsualRules()
         QCOMPARE(cookies.size(), 1);
         QCOMPARE(cookies.front().name(), QByteArray("__cf_bm"));
     }
+}
+
+void NetworkManagerTest::apiRejectionNamesTheTokenSent_data()
+{
+    QTest::addColumn<QString>("url");
+    QTest::addColumn<QString>("token");       // set before the request, or empty
+    QTest::addColumn<QString>("token_after"); // set before the answer, or empty
+    QTest::addColumn<int>("status");
+    QTest::addColumn<QStringList>("reported");
+
+    // clang-format off
+    QTest::newRow("401 from the API") << kApi << "A" << "" << 401 << QStringList{"A"};
+    QTest::newRow("401 for a token since replaced") << kApi << "A" << "B" << 401 << QStringList{"A"};
+    QTest::newRow("200 from the API") << kApi << "A" << "" << 200 << QStringList{};
+    QTest::newRow("403 from the API") << kApi << "A" << "" << 403 << QStringList{};
+    QTest::newRow("401 from the API without a token") << kApi << "" << "" << 401 << QStringList{};
+    QTest::newRow("401 from the forum") << kForum << "A" << "" << 401 << QStringList{};
+    // clang-format on
+}
+
+void NetworkManagerTest::apiRejectionNamesTheTokenSent()
+{
+    QFETCH(QString, url);
+    QFETCH(QString, token);
+    QFETCH(QString, token_after);
+    QFETCH(int, status);
+    QFETCH(QStringList, reported);
+
+    FakeNetworkManager network;
+    QStringList heard;
+    connect(&network, &NetworkManager::bearerRejected, this, [&](const QString &rejected) {
+        heard << rejected;
+    });
+    network.setBearerToken(token);
+    QScopedPointer<QNetworkReply> reply(network.get(QNetworkRequest(QUrl(url))));
+    QCOMPARE(network.count(), 1);
+    QCOMPARE(network.sent(0).request.hasRawHeader("Authorization"),
+             !token.isEmpty() && (url == kApi));
+    if (!token_after.isEmpty()) {
+        network.setBearerToken(token_after);
+    }
+    network.sent(0).reply->finish({},
+                                  status,
+                                  (status == 200) ? QNetworkReply::NoError
+                                                  : QNetworkReply::AuthenticationRequiredError);
+    QCOMPARE(heard, reported);
 }
 
 ACQ_TEST_GUILESS_MAIN(NetworkManagerTest)
