@@ -3,7 +3,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
-#include <QSettings>
 #include <QSignalSpy>
 #include <QStringListModel>
 #include <QTest>
@@ -16,8 +15,8 @@
 
 #include "gamedata.h"
 #include "item.h"
-#include "itemsmanager.h"
 #include "modlist.h"
+#include "modnamelist.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/util.h"
@@ -63,7 +62,7 @@ private slots:
     void aLineWithoutTextHasNoName();
     void ownTextNamesAreKnownToTheItem();
     void ownTextNamesJoinTheModList();
-    void refreshedItemsNamesJoinTheModList();
+    void modNameListsAreTheirOwn();
     // #430, ruling 7, in place of #419's list.
     void placeholderForANameGivesNoModName();
 };
@@ -871,8 +870,9 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
 void ItemTest::ownTextNamesJoinTheModList()
 {
     const auto data = corpusStatTranslations();
-    SetModListNames(*data);
-    QStringListModel &list = mod_list_model();
+    ModNameList names;
+    names.SetGameData(*data);
+    QStringListModel &list = names.model();
     const QStringList before = list.stringList();
     QCOMPARE(before.count("+#% to Item Rarity"), 1);
     for (const QString &name : kOwnTextNames) {
@@ -881,7 +881,7 @@ void ItemTest::ownTextNamesJoinTheModList()
 
     const auto item = makeItemWithUnnamedLines(*data, "joins");
     QSignalSpy resets(&list, &QAbstractItemModel::modelReset);
-    AddOwnTextModNames({item});
+    names.AddOwnTextNames({item});
 
     const QStringList after = list.stringList();
     QCOMPARE(after.size(), before.size() + kOwnTextNames.size());
@@ -895,36 +895,43 @@ void ItemTest::ownTextNamesJoinTheModList()
     QCOMPARE(resets.count(), 0);
 
     // The same names again, from the same item and from another: nothing new.
-    AddOwnTextModNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
+    names.AddOwnTextNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
     QCOMPARE(list.stringList(), after);
 
-    SetModListNames(*data);
+    names.SetGameData(*data);
     QCOMPARE(list.stringList(), before);
 }
 
-// #429: the items manager gives the list the items of a whole refresh and
-// of one tab's.
-void ItemTest::refreshedItemsNamesJoinTheModList()
+// #296: each list holds its own names. One that is given the game data and
+// an item's own-text names leaves another, of other game data, as it was.
+void ItemTest::modNameListsAreTheirOwn()
 {
-    const auto data = corpusStatTranslations();
-    SetModListNames(*data);
-    BuyoutManagerFixture buyouts;
-    QSettings settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat);
-    ItemsManager items(settings, *buyouts.manager);
-    const ItemLocation tab = makeTestStashLocation();
+    const auto corpus = corpusStatTranslations();
+    const auto other = statTranslations(R"json([
+        {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]}
+    ])json");
+    ModNameList first;
+    ModNameList second;
+    first.SetGameData(*corpus);
+    second.SetGameData(*other);
+    const QStringList secondBefore = second.model().stringList();
+    QVERIFY(secondBefore.contains("+# to maximum Life"));
+    QVERIFY(!secondBefore.contains("+#% to Item Rarity"));
 
-    const auto whole = makeItem(*data, "whole", R"json(,
-        "enchantMods": ["Allocates [totem_ranged_notable2670|Watchtowers]"]
-    )json");
-    items.OnItemsRefreshed({whole}, {tab}, true);
-    QVERIFY(mod_list_model().stringList().contains("Allocates Watchtowers"));
+    first.AddOwnTextNames({makeItemWithUnnamedLines(*corpus, "first-only")});
+    const QStringList firstNames = first.model().stringList();
+    QVERIFY(firstNames.contains("+#% to Item Rarity"));
+    for (const QString &name : kOwnTextNames) {
+        QVERIFY2(firstNames.contains(name), qPrintable(name));
+    }
+    QCOMPARE(second.model().stringList(), secondBefore);
 
-    const auto delta = makeItem(*data, "delta", R"json(,
+    // And the other way round: the second list's own-text name stays its own.
+    second.AddOwnTextNames({makeItem(*other, "second-only", R"json(,
         "explicitMods": [{"description": "9% reduced Hiring Fee"}]
-    )json");
-    QVERIFY(!mod_list_model().stringList().contains("#% reduced Hiring Fee"));
-    items.OnTabRefreshed(tab, {delta});
-    QVERIFY(mod_list_model().stringList().contains("#% reduced Hiring Fee"));
+    )json")});
+    QVERIFY(second.model().stringList().contains("#% reduced Hiring Fee"));
+    QCOMPARE(first.model().stringList(), firstNames);
 }
 
 // One rule in place of #419's list (#430, ruling 7): a stat translation
@@ -946,7 +953,8 @@ void ItemTest::placeholderForANameGivesNoModName()
                      "string":"Socketed Gems are Supported by Level {0} {1}"}]},
         {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]}
     ])json");
-    SetModListNames(*data);
+    ModNameList names;
+    names.SetGameData(*data);
 
     const QStringList &named = data->mod_names();
     QVERIFY(named.contains("+# to maximum Life"));
@@ -975,8 +983,8 @@ void ItemTest::placeholderForANameGivesNoModName()
     };
     const ModTable &table = item->mod_table();
     QCOMPARE(table.size(), expected.size());
-    AddOwnTextModNames({item});
-    const QStringList offered = mod_list_model().stringList();
+    names.AddOwnTextNames({item});
+    const QStringList offered = names.model().stringList();
     for (const auto &[name, value] : expected) {
         QVERIFY2(table.contains(name), qPrintable(name));
         QCOMPARE(table.at(name), value);

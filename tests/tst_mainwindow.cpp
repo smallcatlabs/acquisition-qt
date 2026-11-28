@@ -66,6 +66,7 @@ private slots:
     void refusedPriceEditSaysSoInStatusLine();
     void savedPriceEditClearsNotSavedNotice();
     void tabChangeActivatesSelectedSearch();
+    void refreshedItemsNamesJoinTheModsList();
     void searchTabSwitchReleasesOldSelectionModel();
     void missingItemImageShowsNoImage();
     void relativeIconShowsFetchedImage();
@@ -792,6 +793,69 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
     QCOMPARE(tabs->tabText(1), "Search 2 [1]");
     QCOMPARE(name->text(), "beta");
     QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
+}
+
+// #429: the Mods filter's drop-down offers the game data's names and the
+// names the lines of a refresh's items are filed under where the game data has none, those of
+// the snapshot and those of a tab's delta. The window's game data has no
+// stat translations, so each line is its own name. A row in use keeps
+// what it holds as they join.
+void MainWindowTest::refreshedItemsNamesJoinTheModsList()
+{
+    MainWindowFixture fixture;
+    auto *addButton = fixture.window->findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    auto *modCombo = fixture.window->findChild<QComboBox *>("modsRowCombo");
+    QVERIFY(modCombo);
+    modCombo->setEditText("Free typed mod");
+    const auto offered = [modCombo](const QString &name) {
+        return modCombo->findText(name, Qt::MatchFixedString) >= 0;
+    };
+    // Before any refresh, what the game data names (its pseudo-mods).
+    const QStringList named = fixture.gameData->mod_names();
+    QVERIFY(!named.isEmpty());
+    QCOMPARE(modCombo->count(), named.size());
+    QVERIFY(offered(named.front()));
+    QVERIFY(!offered("Allocates Watchtowers"));
+
+    const ItemLocation tab = makeTestStashLocation();
+    // A rare belt with these lines, as the game sends them.
+    const auto belt = [&fixture, &tab](const QString &id, const QString &lines) {
+        const QByteArray json = QString(R"json({
+            "baseType": "Leather Belt",
+            "frameType": 2,
+            "h": 1,
+            "icon": "https://web.poecdn.com/image/test.png",
+            "id": "%1",
+            "identified": true,
+            "ilvl": 84,
+            "name": "Test Item",
+            "typeLine": "Leather Belt",
+            "verified": false,
+            "w": 2,
+            "x": 0,
+            "y": 0,
+            %2
+        })json")
+                                    .arg(id, lines)
+                                    .toUtf8();
+        return std::make_shared<Item>(makeTestItem(*fixture.gameData, json.constData(), tab));
+    };
+    fixture.itemsManager->OnItemsRefreshed(
+        {belt("whole",
+              R"json("enchantMods": ["Allocates [totem_ranged_notable2670|Watchtowers]"])json")},
+        {tab},
+        false);
+    QVERIFY(offered("Allocates Watchtowers"));
+    QVERIFY(!offered("#% reduced Hiring Fee"));
+
+    const auto delta = belt("delta",
+                            R"json("explicitMods": [{"description": "9% reduced Hiring Fee"}])json");
+    fixture.itemsManager->OnTabRefreshed(tab, {delta});
+    QVERIFY(offered("#% reduced Hiring Fee"));
+    QVERIFY(offered("Allocates Watchtowers"));
+    QCOMPARE(modCombo->currentText(), "Free typed mod");
 }
 
 void MainWindowTest::searchTabSwitchReleasesOldSelectionModel()

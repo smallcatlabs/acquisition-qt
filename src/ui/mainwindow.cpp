@@ -931,6 +931,7 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
 void MainWindow::OnGameDataLoaded(const GameData &game_data)
 {
     m_filter_catalog.SetGameData(game_data);
+    m_mod_names.SetGameData(game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
     }
@@ -1059,6 +1060,9 @@ void MainWindow::OnDeleteTabClicked(int index)
 
 void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items)
 {
+    // The Mods filter offers the names these items' lines are filed under
+    // where the game data has none (#429), before anything shows them.
+    m_mod_names.AddOwnTextNames(items);
     // Background searches keep M2 D9 rule 1 verbatim (R1-7): every delta
     // marks them items-dirty, and their next activation refilters.
     for (const auto &search : m_searches) {
@@ -1852,7 +1856,10 @@ void MainWindow::InitializeSearchForm()
         [this] { OnSearchFormChange(); },
         [this] { OnDelayedSearchFormChange(); },
     };
-    m_search_form = std::make_unique<SearchForm>(*m_search_form_layout, m_filter_catalog, callbacks);
+    m_search_form = std::make_unique<SearchForm>(*m_search_form_layout,
+                                                 m_filter_catalog,
+                                                 m_mod_names.model(),
+                                                 callbacks);
 }
 
 void MainWindow::NewSearch()
@@ -1943,6 +1950,10 @@ void MainWindow::ReconcileWithPublishedItems()
 void MainWindow::OnItemsRefreshed(bool initial_refresh)
 {
     spdlog::trace("MainWindow::OnItemsRefreshed() entered");
+    // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
+    // Mods filter's list first. The manager's items are this snapshot's,
+    // in the order it was given them.
+    m_mod_names.AddOwnTextNames(m_items_manager.items());
     // Background searches keep rule 1 at the snapshot boundary too
     // (R1-7): the snapshot mutates published state no delta expressed
     // (deleted tabs, new listings, the location rebase), so every

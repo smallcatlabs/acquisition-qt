@@ -10,7 +10,6 @@
 #include <QString>
 
 #include "gamedata.h"
-#include "modlist.h"
 #include "pseudomods.h"
 #include "replytimeout.h"
 #include "util/networkmanager.h"
@@ -264,7 +263,6 @@ void RePoE::FinishUpdate()
             }
         }
     }
-    SetModListNames(*data);
 
     spdlog::info("RePoE: update finished");
     m_game_data = std::move(data);

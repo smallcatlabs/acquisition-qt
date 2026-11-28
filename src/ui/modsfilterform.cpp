@@ -18,7 +18,6 @@
 #include <utility>
 
 #include "filters/fieldnumber.h"
-#include "modlist.h"
 #include "ui/fieldvalidity.h"
 #include "ui/searchcombobox.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -79,7 +78,8 @@ namespace {
 class ModsFilterForm::Row
 {
 public:
-    Row(const ModRow &state,
+    Row(QAbstractItemModel &modNames,
+        const ModRow &state,
         std::function<void()> onChanged,
         std::function<void(Row &)> onDeleted,
         std::function<bool()> isLoading)
@@ -94,7 +94,7 @@ public:
         , m_completer(new SearchComboCompleter(m_proxy, m_modSelect))
         , m_timer(new QTimer(m_modSelect))
     {
-        auto *baseModel = &mod_list_model();
+        auto *baseModel = &modNames;
 
         m_modSelect->setObjectName("modsRowCombo");
         MarkWhenNotANumber(*m_minText);
@@ -201,10 +201,12 @@ private:
 };
 
 ModsFilterForm::ModsFilterForm(QLayout *parent,
+                               QAbstractItemModel &modNames,
                                const FilterCallbacks &callbacks,
                                RefreshMode mode,
                                StateChangedCallback stateChanged)
-    : m_callbacks(callbacks)
+    : m_modNames(modNames)
+    , m_callbacks(callbacks)
     , m_mode(mode)
     , m_stateChanged(std::move(stateChanged))
     , m_rowsLayout(new QGridLayout)
@@ -272,6 +274,7 @@ void ModsFilterForm::reset()
 void ModsFilterForm::addRow(const ModRow &state)
 {
     auto row = std::make_unique<Row>(
+        m_modNames,
         state,
         [this] { onRowsChanged(); },
         [this](Row &deletedRow) { deleteRow(deletedRow); },
