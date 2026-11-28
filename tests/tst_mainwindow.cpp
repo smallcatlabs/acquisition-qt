@@ -291,6 +291,7 @@ private slots:
     void pickingTheShownViewModeChangesNothing();
     void searchSwitchKeepsEachSearchsViewSettings();
     void viewModeSwitchKeepsTheCurrentItem();
+    void viewModeSwitchKeepsARowScrolledSideways();
     void viewModeSwitchDropsACurrentTabHeader();
     void viewModeSwitchCarriesOnlyTheCurrentRow_data();
     void viewModeSwitchCarriesOnlyTheCurrentRow();
@@ -7569,6 +7570,32 @@ void MainWindowTest::viewModeSwitchKeepsTheCurrentItem()
     }
     const QStringList changes = viewTranscriptChanges(before, viewTranscript(*s.tree, 1), {});
     QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+}
+
+// #298: a row is on screen by where it is top to bottom. Scrolled sideways,
+// so that the current cell is off the left edge, the row is still in view
+// and is brought back into view after a switch.
+void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
+{
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
+    s.select(s.row("Item 70 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 70 Sword")));
+    QTest::qWait(150); // past the column resize the selection scheduled
+
+    // Wide enough that the first column leaves the viewport when scrolled.
+    s.tree->header()->setStretchLastSection(false);
+    s.tree->header()->setSectionResizeMode(QHeaderView::Fixed);
+    s.tree->header()->resizeSection(0, s.tree->viewport()->width() * 2);
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->horizontalScrollBar()->maximum() > 0, 2000);
+    s.tree->horizontalScrollBar()->setValue(s.tree->horizontalScrollBar()->maximum());
+    const QModelIndex current = s.tree->selectionModel()->currentIndex();
+    QVERIFY(!s.tree->visualRect(current).intersects(s.tree->viewport()->rect()));
+
+    s.pickMode(1);
+    QCOMPARE(s.current(), QString("Item 70 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 70 Sword")));
 }
 
 // #298: By Item has no tab headers, so a current tab header is gone after

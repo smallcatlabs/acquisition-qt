@@ -1607,9 +1607,13 @@ void MainWindow::RefilterCurrentSearch()
 
 bool MainWindow::CurrentRowOnScreen() const
 {
+    // By where the row is top to bottom: scrolled sideways, its current
+    // cell can be off an edge while the row is in view. A row under a
+    // collapsed parent has no rectangle.
     const QModelIndex current = ui->treeView->selectionModel()->currentIndex();
-    return current.isValid()
-           && ui->treeView->visualRect(current).intersects(ui->treeView->viewport()->rect());
+    const QRect row = ui->treeView->visualRect(current);
+    return current.isValid() && row.isValid() && (row.bottom() >= 0)
+           && (row.top() < ui->treeView->viewport()->height());
 }
 
 void MainWindow::ReconcileAfterPriceChange()
