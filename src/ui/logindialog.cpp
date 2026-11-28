@@ -116,10 +116,9 @@ LoginDialog::LoginDialog(QSettings &settings,
     // Listen for access from the OAuth manager, and for a login that fails.
     connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);
     connect(&m_oauth_manager, &OAuthManager::loginFailed, this, &LoginDialog::OnOAuthLoginFailed);
-    connect(&m_oauth_manager,
-            &OAuthManager::storedLoginFailed,
-            this,
-            &LoginDialog::OnOAuthStoredLoginFailed);
+    // What the login's state says to the user stands beside the other
+    // errors (ShowErrors).
+    connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::ShowErrors);
 
     // Use OnLoginTabChanged to do things like enable the login button.
     OnLoginTabChanged(ui->loginTabs->currentIndex());
@@ -382,14 +381,6 @@ void LoginDialog::OnOAuthLoginFailed(const QString &reason)
     DisplayAuthenticationError(reason);
 }
 
-void LoginDialog::OnOAuthStoredLoginFailed(const QString &reason)
-{
-    spdlog::trace("LoginDialog::OnOAuthStoredLoginFailed() entered");
-    // The Authenticate button is left alone: a browser login the user has
-    // started meanwhile is still waiting, and the button says so.
-    DisplayError(reason);
-}
-
 void LoginDialog::OnLoginTabChanged(int index)
 {
     spdlog::trace("LoginDialog::OnLoginTabChanged() entered");
@@ -540,12 +531,27 @@ void LoginDialog::ClearError()
 }
 
 // The error label's text is set only here, from the errors that stand
-// (#480): the last attempt's, then the league list's, so neither hides the
-// other.
+// (#480): the stored login's, as its state says (#500), the last attempt's,
+// then the league list's, so none hides another. The Authenticate button is
+// left alone: a browser login the user has started is still waiting.
 void LoginDialog::ShowErrors()
 {
+    QString login_state;
+    switch (m_oauth_manager.state()) {
+    case OAuthManager::LoginState::Retrying:
+        login_state = "Could not refresh the stored login: the Path of Exile server could not be "
+                      "reached. Trying again.";
+        break;
+    case OAuthManager::LoginState::Ended:
+        login_state = "The stored login was refused by Path of Exile. Please authenticate again.";
+        break;
+    case OAuthManager::LoginState::None:
+    case OAuthManager::LoginState::Renewing:
+    case OAuthManager::LoginState::Active:
+        break;
+    }
     QStringList errors;
-    for (const QString &error : {m_login_error, m_leagues_error}) {
+    for (const QString &error : {login_state, m_login_error, m_leagues_error}) {
         if (!error.isEmpty()) {
             errors << error;
         }

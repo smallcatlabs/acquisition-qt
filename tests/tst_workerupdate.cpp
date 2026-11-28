@@ -179,6 +179,7 @@ private slots:
     void timerTickDuringUpdateIsDroppedQuietly();
     void timerTickWhileInitializingKeepsTheUsersQueuedRequest();
     void timerTickWhenIdleRefreshesCheckedTabs();
+    void timerTickWithoutAnActiveLoginIsDropped();
 
     // #358: an update that would fetch nothing is refused before it starts.
     void refreshCheckedWithNothingCheckedIsRefused();
@@ -612,8 +613,13 @@ namespace {
         }
 
         // Route the manager's refresh requests to the worker with the same
-        // function Application uses. Call after attachManager().
-        void connectRefreshRequests() { ConnectRefreshRequests(*manager, *worker); }
+        // function Application uses, the timer's only while `login_active`.
+        // Call after attachManager().
+        void connectRefreshRequests()
+        {
+            ConnectRefreshRequests(*manager, *worker, [this] { return login_active; });
+        }
+        bool login_active = true;
 
         QString dataDir() const { return bm.tempDir.filePath("data"); }
 
@@ -4304,8 +4310,9 @@ void WorkerUpdateTest::failedUpdateStatusNamesTheError()
                  qPrintable(QString("'%1' repeats an earlier case: %2").arg(failure.name, message)));
         seen.append(message);
     }
-    // An expired or revoked login points the user at logging in again.
-    QVERIFY2(seen.front().contains("log in again"), qPrintable(seen.front()));
+    // An expired or revoked login is named as such; what to do about it is
+    // the login's state to say (#500).
+    QVERIFY2(seen.front().contains("rejected the login"), qPrintable(seen.front()));
 }
 
 // Every API request carries a transfer timeout; when it runs out Qt aborts
@@ -4416,6 +4423,37 @@ void WorkerUpdateTest::timerTickWhenIdleRefreshesCheckedTabs()
     QCOMPARE(f.terminals.size(), size_t(1));
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
     QVERIFY(f.notify_messages.isEmpty());
+}
+
+// #500: the timer's refresh goes out only while the login is Active. Any
+// other state would have it refused, each refusal spending the API's
+// patience (N27). The user's own refresh still goes.
+void WorkerUpdateTest::timerTickWithoutAnActiveLoginIsDropped()
+{
+    WorkerFixture f("timer-login");
+    const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0));
+    QVERIFY(tab_a);
+    {
+        UserStore store(QDir(f.dataDir()), "timer-login");
+        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
+    }
+    f.start();
+    f.attachManager();
+    f.connectRefreshRequests();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.login_active = false;
+    f.manager->OnAutoRefreshTimer();
+    QVERIFY(WorkerFixture::drainUntilIdle());
+    QCOMPARE(f.callCount(), size_t(0));
+    QVERIFY(f.notify_messages.isEmpty());
+
+    f.manager->Update(TabSelection::Checked);
+    QVERIFY(WorkerFixture::drainUntilIdle());
+    QVERIFY(f.hasPendingStashList());
+    f.deliverStashList({*tab_a});
+    f.deliverStash("stashaaaa1", *tab_a);
+    QCOMPARE(f.terminals.size(), size_t(1));
 }
 
 namespace {

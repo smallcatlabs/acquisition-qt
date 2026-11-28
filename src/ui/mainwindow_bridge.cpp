@@ -53,7 +53,8 @@ void ConnectMainWindow(Application &application,
                        ItemsManagerWorker &items_worker,
                        Shop &shop,
                        UpdateChecker &update_checker,
-                       ImageCache &image_cache)
+                       ImageCache &image_cache,
+                       OAuthManager &oauth_manager)
 {
     QObject::connect(&main_window,
                      &MainWindow::SetSessionId,
@@ -99,6 +100,11 @@ void ConnectMainWindow(Application &application,
                      &MainWindow::OnImageFetched);
 
     QObject::connect(&shop, &Shop::StatusUpdate, &main_window, &MainWindow::OnStatusUpdate);
+    QObject::connect(&oauth_manager,
+                     &OAuthManager::stateChanged,
+                     &main_window,
+                     &MainWindow::OnLoginStateChanged);
+    main_window.OnLoginStateChanged(oauth_manager.state());
     QObject::connect(&shop,
                      &Shop::UserWarning,
                      &main_window,

@@ -6,6 +6,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <functional>
 #include <vector>
 
 #include "fetchsourcekey.h"
@@ -98,6 +99,9 @@ private:
 
 // Route the manager's refresh requests to the worker: the user's through
 // Update, which may notify, and the timer's through AutoUpdate, which never
-// does (#279). The one place these connections are made, for Application and
-// the tests alike.
-void ConnectRefreshRequests(ItemsManager &manager, ItemsManagerWorker &worker);
+// does (#279), and only while `may_refresh_automatically` says so: for the
+// application, while the login is Active (#500). The one place these
+// connections are made, for Application and the tests alike.
+void ConnectRefreshRequests(ItemsManager &manager,
+                            ItemsManagerWorker &worker,
+                            std::function<bool()> may_refresh_automatically);

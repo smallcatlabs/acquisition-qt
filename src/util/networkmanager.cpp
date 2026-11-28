@@ -110,8 +110,7 @@ void NetworkManager::setPoeSessionId(const QString &poesessid)
 
 void NetworkManager::setBearerToken(const QString &token)
 {
-    m_bearerToken = token.isEmpty() ? QByteArrayLiteral("")
-                                    : (QByteArrayLiteral("Bearer ") + token.toUtf8());
+    m_bearerToken = token;
 }
 
 QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op,
@@ -124,22 +123,30 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
 
     const auto host = request.url().host();
 
-    if (host == POE_API_HOST) {
-        // Add a bearer token for api calls. Without one (the league list at
-        // login needs none), a call that needs it fails with a 401 that its
-        // caller reports.
-        if (!m_bearerToken.isEmpty()) {
-            QString masked{QString::fromUtf8(m_bearerToken)};
-            masked.fill('*');
-            spdlog::trace("NetworkManager: setting bearer token: {} (masked for security)", masked);
-            request.setRawHeader("Authorization", m_bearerToken);
-        }
+    // Add a bearer token for api calls. Without one (the league list at
+    // login needs none), a call that needs it fails with a 401 that its
+    // caller reports.
+    const QString bearer = (host == POE_API_HOST) ? m_bearerToken : QString();
+    if (!bearer.isEmpty()) {
+        QString masked{bearer};
+        masked.fill('*');
+        spdlog::trace("NetworkManager: setting bearer token: {} (masked for security)", masked);
+        request.setRawHeader("Authorization", "Bearer " + bearer.toUtf8());
     }
 
     spdlog::trace("Network: requesting {}", request.url().toDisplayString());
 
-    // Let the base class handle the rest.
-    QNetworkReply *reply = QNetworkAccessManager::createRequest(op, request, outgoingData);
+    QNetworkReply *reply = send(op, request, outgoingData);
+
+    // A 401 for the token sent is the login's business, whoever sent the
+    // request (#500).
+    if (!bearer.isEmpty()) {
+        connect(reply, &QNetworkReply::finished, this, [this, reply, bearer]() {
+            if (RateLimit::ParseStatus(reply) == 401) {
+                emit bearerRejected(bearer);
+            }
+        });
+    }
 
     // Watch token-endpoint replies for rate-limit trouble (N33).
     if ((host == POE_WWW_HOST) && (request.url().path() == POE_OAUTH_TOKEN_PATH)) {
@@ -148,6 +155,13 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
         });
     }
     return reply;
+}
+
+QNetworkReply *NetworkManager::send(QNetworkAccessManager::Operation op,
+                                    const QNetworkRequest &request,
+                                    QIODevice *outgoingData)
+{
+    return QNetworkAccessManager::createRequest(op, request, outgoingData);
 }
 
 void NetworkManager::logOAuthTokenRateLimits(QNetworkReply *reply)

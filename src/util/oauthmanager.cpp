@@ -17,6 +17,7 @@
 #include <array>
 #include <chrono>
 #include <initializer_list>
+#include <type_traits>
 #include <utility>
 
 #include "datastore/datastore.h"
@@ -28,21 +29,24 @@
 
 // The state machine. Each region changes only through enter().
 //
-// Login, what the session uses:
-//   NoLogin --a stored token at start--> RefreshingStored
-//   RefreshingStored --granted--> Holding
-//   RefreshingStored --failed--> NoLogin, storedLoginFailed
-//   Holding --the refresh timer--> Holding with a refresh on its way
-//       --granted--> Holding the new token
-//       --refused (a 4xx naming an error)--> Refused, kept until it expires
-//       --anything else (classify)--> Holding, tried again after a backoff
-//   any --a code exchange granted--> Holding (a refresh on its way is dropped)
+// Login, what the session uses (#500). Each state is one of LoginState,
+// which the rest of the application reads: only Active lets requests go out
+// by themselves.
+//   NoLogin --a stored token at start--> Renewing
+//   Active --the refresh timer, or a 401 for its token--> Renewing
+//   Retrying --the refresh timer--> Renewing
+//   Renewing --granted--> Active
+//   Renewing --refused (a 4xx naming an error)--> Ended, the token removed
+//   Renewing --anything else (classify)--> Retrying, after a backoff
+//   any --a code exchange granted--> Active (a refresh on its way is dropped)
+// Nothing else moves the login: a timer or a 401 in another state, or a 401
+// for a token no longer held, changes nothing.
 //
 // Browser, the login in the browser:
 //   any --initLogin--> Waiting, with a new state and verifier
 //   Waiting --redirect with its state and a code--> Exchanging
 //   Waiting --redirect with another state, an error or no code--> NoBrowser, loginFailed
-//   Exchanging --granted--> NoBrowser, and the login is Holding
+//   Exchanging --granted--> NoBrowser, and the login is Active
 //   Exchanging --failed--> NoBrowser, loginFailed
 //   any --endLogin--> NoBrowser
 //
@@ -66,14 +70,13 @@ namespace {
 
     // How long before the access token expires it is refreshed, and how soon
     // a refresh that got no answer is tried again: doubling from the first
-    // delay up to the last, then at the last, expired or not.
+    // delay up to the last, then at the last, expired or not. The token
+    // endpoint allows one request in 30 seconds (N46, `1:30:0`).
     constexpr std::chrono::seconds REFRESH_LEAD_TIME = 300s;
-    constexpr std::chrono::seconds RETRY_FIRST = 15s;
+    constexpr std::chrono::seconds RETRY_FIRST = 30s;
     constexpr std::chrono::seconds RETRY_CAP = 120s;
 
-    // The error code with which the token endpoint refuses a token it was
-    // sent (RFC 6749, 5.2; N46), and how much of a reply is read.
-    constexpr const char *TOKEN_REFUSED = "invalid_grant";
+    // How much of a reply is read.
     constexpr qint64 BODY_LIMIT = 64 * 1024;
 
     // 32 bytes from the system's generator, base64url: a state, or a PKCE
@@ -172,23 +175,43 @@ OAuthManager::OAuthManager(NetworkManager &network_manager, DataStore &datastore
 
     m_refresh_timer.setSingleShot(true);
     connect(&m_refresh_timer, &QTimer::timeout, this, &OAuthManager::refreshNow);
+    connect(&m_network_manager,
+            &NetworkManager::bearerRejected,
+            this,
+            &OAuthManager::bearerRejected);
 
+    // A stored login is refreshed at once: whether its access token still
+    // works is not known, and only a refresh says whether the login does.
     const QString stored = m_data.Get(DataStore::ReplaceOnly::OAuthToken);
     if (!stored.isEmpty()) {
-        const OAuthToken token = OAuthToken::fromJson(stored);
-        spdlog::info("OAuth: refreshing token for '{}'", token.username);
-        enter(RefreshingStored{post(form({{"grant_type", "refresh_token"},
-                                          {"refresh_token", token.refresh_token},
-                                          {"client_id", CLIENT_ID}})),
-                               token.refresh_token});
+        renew(OAuthToken::fromJson(stored), 0);
     }
+}
+
+OAuthManager::LoginState OAuthManager::state() const
+{
+    static_assert(
+        std::is_same_v<std::variant_alternative_t<size_t(LoginState::None), Login>, NoLogin>);
+    static_assert(
+        std::is_same_v<std::variant_alternative_t<size_t(LoginState::Renewing), Login>, Renewing>);
+    static_assert(
+        std::is_same_v<std::variant_alternative_t<size_t(LoginState::Retrying), Login>, Retrying>);
+    static_assert(
+        std::is_same_v<std::variant_alternative_t<size_t(LoginState::Active), Login>, Active>);
+    static_assert(
+        std::is_same_v<std::variant_alternative_t<size_t(LoginState::Ended), Login>, Ended>);
+    return LoginState(m_login.index());
 }
 
 void OAuthManager::enter(Login next)
 {
+    const LoginState was = state();
     QNetworkReply *before = awaited(m_login);
     m_login = std::move(next);
     abandon(before, awaited(m_login), "refresh");
+    if (state() != was) {
+        emit stateChanged(state());
+    }
 }
 
 void OAuthManager::enter(Browser next)
@@ -289,16 +312,35 @@ void OAuthManager::receiveRedirect(const QVariantMap &raw)
 
 void OAuthManager::refreshNow()
 {
-    const auto *held = std::get_if<Holding>(&m_login);
-    if (!held || held->refresh) {
+    if (const auto *active = std::get_if<Active>(&m_login)) {
+        renew(active->token, 0);
+    } else if (const auto *retrying = std::get_if<Retrying>(&m_login)) {
+        renew(retrying->token, retrying->failures);
+    }
+}
+
+void OAuthManager::renew(const OAuthToken &token, int failures)
+{
+    spdlog::info("OAuth: refreshing token for '{}'", token.username);
+    m_refresh_timer.stop();
+    QNetworkReply *refresh = post(form({{"grant_type", "refresh_token"},
+                                        {"refresh_token", token.refresh_token},
+                                        {"client_id", CLIENT_ID}}));
+    enter(Renewing{token, refresh, failures});
+}
+
+void OAuthManager::bearerRejected(const QString &access_token)
+{
+    // A request sent with an earlier token, answered after this one was
+    // taken, says nothing about this one.
+    const auto *active = std::get_if<Active>(&m_login);
+    if (!active || (active->token.access_token != access_token)) {
         return;
     }
-    spdlog::info("OAuth: refreshing token for '{}'", held->token.username);
-    enter(Holding{held->token,
-                  post(form({{"grant_type", "refresh_token"},
-                             {"refresh_token", held->token.refresh_token},
-                             {"client_id", CLIENT_ID}})),
-                  held->failures});
+    // Expired early, revoked, or outlived by a computer that slept through
+    // the refresh timer: a refresh says which.
+    spdlog::warn("OAuth: the API rejected the access token held: refreshing it");
+    refreshNow();
 }
 
 QNetworkReply *OAuthManager::post(const QByteArray &body)
@@ -375,64 +417,46 @@ void OAuthManager::exchangeAnswered(const Answer &answer)
 
 void OAuthManager::refreshAnswered(const Answer &answer)
 {
-    const auto *stored = std::get_if<RefreshingStored>(&m_login);
-    if (answer.verdict.kind == Verdict::Granted) {
+    // Only Renewing waits for a refresh. The token is copied: entering the
+    // next state replaces the one it is read from.
+    const Renewing renewing = std::get<Renewing>(m_login);
+    switch (answer.verdict.kind) {
+    case Verdict::Granted: {
         OAuthToken token = OAuthToken::fromTokens(answer.fields);
         // An answer without a refresh token leaves the one sent valid
         // (RFC 6749, 6).
         if (token.refresh_token.isEmpty()) {
-            token.refresh_token = stored ? stored->refresh_token
-                                         : std::get<Holding>(m_login).token.refresh_token;
+            token.refresh_token = renewing.token.refresh_token;
         }
         hold(token);
         return;
     }
-    if (stored) {
-        failStoredLogin(answer);
+    case Verdict::Refused:
+        // One refusal is final (N46): trying again would be refused again,
+        // and refreshing it at the next start would spend a request. The
+        // access token, while it lasts, still serves the requests the user
+        // asks for.
+        spdlog::error("OAuth: the server refused the login (HTTP {}): {}: removing it",
+                      answer.http_status,
+                      answer.error);
+        m_data.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        enter(Ended{});
         return;
-    }
-    // A failed refresh during the run is not the browser login's, if one
-    // waits (#405, #410), and is not said: the token held is still used.
-    spdlog::error("OAuth: the refresh failed (HTTP {}, network error {}): {}",
-                  answer.http_status,
-                  static_cast<int>(answer.network_error),
-                  answer.error);
-    const Holding &held = std::get<Holding>(m_login);
-    if (answer.verdict.kind == Verdict::Refused) {
-        // Refused: trying again would be refused again (N46).
-        m_refresh_timer.stop();
-        enter(Refused{held.token});
-    } else {
+    case Verdict::Transient: {
         // No answer, a server error, a 429, or a body of another shape: the
         // network, the server, or a computer that has just woken. Tried
-        // again soon, while the token may still work, and no sooner than
-        // the answer's Retry-After.
-        const int failures = held.failures + 1;
+        // again soon, and no sooner than the answer's Retry-After.
+        spdlog::error("OAuth: the refresh failed (HTTP {}, network error {}): {}",
+                      answer.http_status,
+                      static_cast<int>(answer.network_error),
+                      answer.error);
+        const int failures = renewing.failures + 1;
         m_refresh_timer.start(
             std::max(answer.verdict.retry_after,
                      std::min(RETRY_FIRST * (1 << std::min(failures - 1, 8)), RETRY_CAP)));
-        enter(Holding{held.token, nullptr, failures});
+        enter(Retrying{renewing.token, failures});
+        return;
     }
-}
-
-void OAuthManager::failStoredLogin(const Answer &answer)
-{
-    enter(NoLogin{});
-    if (answer.error == TOKEN_REFUSED) {
-        // One refusal is final (N46): the token is of no further use, and
-        // refreshing it at every start would spend a request each time.
-        spdlog::error("OAuth: the server refused the stored login (HTTP {}): removing it",
-                      answer.http_status);
-        m_data.Set(DataStore::ReplaceOnly::OAuthToken, "");
-        emit storedLoginFailed("The stored login was refused by Path of Exile. "
-                               "Please authenticate again.");
-    } else {
-        spdlog::error("OAuth: the stored login could not be refreshed (HTTP {}, network error "
-                      "{}): keeping it",
-                      answer.http_status,
-                      static_cast<int>(answer.network_error));
-        emit storedLoginFailed("Could not refresh the stored login: the Path of Exile server "
-                               "could not be reached.");
     }
 }
 
@@ -444,7 +468,6 @@ void OAuthManager::failLogin(const QString &reason)
 
 void OAuthManager::hold(const OAuthToken &token)
 {
-    enter(Holding{token});
     spdlog::info("OAuth: tokens received for {}", token.username);
 
     std::string serialized;
@@ -482,5 +505,7 @@ void OAuthManager::hold(const OAuthToken &token)
         m_refresh_timer.stop();
     }
     spdlog::info("OAuth: access was granted.");
+    // The token is in force before anybody hears of it.
+    enter(Active{token});
     emit grantAccess(token);
 }

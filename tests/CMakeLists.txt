@@ -305,9 +305,9 @@ acq_add_scenario_test(tst_applogin
     rejectedStoredTokenIsDroppedAndSaid
     unreachableServerKeepsTheStoredToken
     serverErrorKeepsTheStoredToken
-    otherRefusalKeepsTheStoredToken
+    otherRefusalEndsTheStoredLogin
     storedLoginRefusedWhileTheBrowserIsOut
-    refreshRejectedDuringARunIsLeftAlone
+    refreshRefusedDuringARunEndsTheLogin
     failedReauthenticationKeepsTheLogin
     redirectWithWrongStateEndsTheAttempt
     deniedInTheBrowserIsShown
@@ -338,7 +338,9 @@ acq_add_scenario_test(tst_applogin
     emptyLeagueListIsAnError
     loginWaitsForTheLeagueList
     signInErrorKeepsTheLeagueError
-    firstRunSavesTheLeagueOnlyOnceChosen)
+    firstRunSavesTheLeagueOnlyOnceChosen
+    apiRejectionRenewsTheLogin
+    refusedRenewalEndsTheLoginInTheSession)
 
 # Which tabs are open once a filter has come and gone (#387), on the real
 # Application; one scenario per process, as tst_applogin.

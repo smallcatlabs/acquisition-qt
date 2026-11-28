@@ -105,7 +105,11 @@ void Application::InitUserSession(const SessionIdentity &identity)
     auto item_mgr = &items_manager();
     auto worker = &items_worker();
 
-    ConnectRefreshRequests(*item_mgr, *worker);
+    // Requests go out by themselves only while the login is held (#500):
+    // otherwise each would be refused, and spend the API's patience (N27).
+    ConnectRefreshRequests(*item_mgr, *worker, [oauth = &oauth_manager()] {
+        return oauth->state() == OAuthManager::LoginState::Active;
+    });
     connect(worker, &ItemsManagerWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
     connect(worker, &ItemsManagerWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
     // Presentation-lane deltas (items-pipeline M2, D3): the manager streams
@@ -157,7 +161,14 @@ void Application::InitUserSession(const SessionIdentity &identity)
     disconnect(updater, &UpdateChecker::UpdateAvailable, nullptr, nullptr);
 
     // Connect UI signals.
-    ConnectMainWindow(*this, main_window(), *item_mgr, *worker, shop(), *updater, *cache);
+    ConnectMainWindow(*this,
+                      main_window(),
+                      *item_mgr,
+                      *worker,
+                      shop(),
+                      *updater,
+                      *cache,
+                      oauth_manager());
     // A login can come before the game data: the window is built without
     // it, and takes what it needs from it when it arrives (#386).
     ConnectGameData(main_window(), repoe());
