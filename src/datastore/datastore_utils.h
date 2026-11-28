@@ -28,6 +28,10 @@ namespace ds {
 
     void logQueryError(const char *context, const QSqlQuery &q);
 
+    // Logs the query's error, as logQueryError does, and returns it as the
+    // reason a read failed, for a read that reports failure (#295).
+    QString queryFailure(const char *context, const QSqlQuery &q);
+
     QString summarizeVariant(const QVariant &v);
 
 } // namespace ds

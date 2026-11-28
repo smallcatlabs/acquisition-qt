@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QFile>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -15,6 +16,7 @@
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
+#include "util/json_readers.h"
 
 // Repo-level pins for the F53 list reconciliation: rows the server no
 // longer lists are deleted so deleted tabs and characters cannot resurrect
@@ -26,6 +28,10 @@
 //
 // Also home to the F62 storage pin: json_data holds the bytes the save was
 // handed, verbatim — never a re-serialization of the typed payload.
+//
+// And to the #295 read pins: a single-row read has three outcomes (failed,
+// nothing cached, the value), and a list read that fails is not an empty
+// list.
 
 class ReconcileTest : public QObject
 {
@@ -43,6 +49,12 @@ private slots:
     void emptyCharacterListDeletesRealmRows();
     void savedStashBytesAreStoredVerbatim();
     void savedCharacterBytesAreStoredVerbatim();
+    void stashReadGivesTheCachedStash();
+    void stashReadOfNothingCachedIsNullopt();
+    void stashReadsThatFailSaySo();
+    void characterReadGivesTheCachedCharacter();
+    void characterReadOfNothingCachedIsNullopt();
+    void characterReadsThatFailSaySo();
 };
 
 namespace {
@@ -114,7 +126,11 @@ namespace {
     QStringList stashIds(StashRepo &repo, const QString &league = kLeague)
     {
         QStringList ids;
-        for (const auto &stash : repo.getStashList(kRealm, league)) {
+        // Bound first: the vector lives inside the returned std::expected,
+        // which a range-for over a member of the temporary would let die
+        // before the loop without C++23's lifetime extension (P2718).
+        const auto stashes = repo.getStashList(kRealm, league);
+        for (const auto &stash : stashes.value()) {
             ids.append(stash.id);
         }
         ids.sort();
@@ -124,11 +140,22 @@ namespace {
     QStringList characterIds(CharacterRepo &repo, const QString &realm = kRealm)
     {
         QStringList ids;
-        for (const auto &character : repo.getCharacterList(realm)) {
+        const auto characters = repo.getCharacterList(realm);
+        for (const auto &character : characters.value()) {
             ids.append(character.id);
         }
         ids.sort();
         return ids;
+    }
+
+    // A real reply's bytes from tests/fixtures/payloads.
+    QByteArray readPayload(const QString &file_name)
+    {
+        QFile file(QFINDTESTDATA("fixtures/payloads/" + file_name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("test bug: %s is missing", qPrintable(file_name));
+        }
+        return file.readAll();
     }
 
 } // namespace
@@ -305,6 +332,108 @@ void ReconcileTest::savedCharacterBytesAreStoredVerbatim()
     QVERIFY(q.exec("SELECT json_data FROM characters WHERE id = 'charid0001'"));
     QVERIFY(q.next());
     QCOMPARE(q.value(0).toByteArray(), bytes);
+}
+
+void ReconcileTest::stashReadGivesTheCachedStash()
+{
+    RepoFixture f;
+    const QByteArray bytes = readPayload("stash-Covens-PremiumStash-1.json");
+    const auto stash = json::readStash(bytes);
+    QVERIFY(stash && stash->items && !stash->items->empty());
+    QVERIFY(f.stashes->saveStashList({*stash}, kRealm, kLeague));
+    QVERIFY(f.stashes->saveStash(*stash, bytes, kRealm, kLeague));
+
+    const auto read = f.stashes->getStash(stash->id, kRealm, kLeague);
+    QVERIFY(read.has_value());
+    QVERIFY(read->has_value());
+    QCOMPARE((*read)->id, stash->id);
+    QCOMPARE((*read)->name, stash->name);
+    QCOMPARE((*read)->items->size(), stash->items->size());
+}
+
+// Nothing cached is a read that worked: no row, a listed row whose contents
+// were never fetched, and a blob that does not parse, which is refetched
+// like a blob of another payload version.
+void ReconcileTest::stashReadOfNothingCachedIsNullopt()
+{
+    RepoFixture f;
+    QVERIFY(
+        f.stashes->saveStashList({makeTab("tab-listed"), makeTab("tab-garbled")}, kRealm, kLeague));
+    QVERIFY(saveStashFixture(*f.stashes, makeTab("tab-garbled"), kRealm, kLeague));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("UPDATE stashes SET json_data = '{\"id\": ' WHERE id = 'tab-garbled'"));
+
+    for (const QString id : {"tab-absent", "tab-listed", "tab-garbled"}) {
+        const auto read = f.stashes->getStash(id, kRealm, kLeague);
+        QVERIFY2(read.has_value(), qPrintable(id));
+        QVERIFY2(!read->has_value(), qPrintable(id));
+    }
+}
+
+void ReconcileTest::stashReadsThatFailSaySo()
+{
+    RepoFixture f;
+    QVERIFY(f.stashes->saveStashList({makeTab("tab-a")}, kRealm, kLeague));
+    QVERIFY(saveStashFixture(*f.stashes, makeTab("tab-a"), kRealm, kLeague));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("DROP TABLE stashes"));
+
+    const auto stash = f.stashes->getStash("tab-a", kRealm, kLeague);
+    QVERIFY(!stash.has_value());
+    QVERIFY2(stash.error().contains("stashes"), qPrintable(stash.error()));
+    const auto list = f.stashes->getStashList(kRealm, kLeague);
+    QVERIFY(!list.has_value());
+    QVERIFY(!list.error().isEmpty());
+    const auto children = f.stashes->getStashChildren("tab-a", kRealm, kLeague);
+    QVERIFY(!children.has_value());
+    QVERIFY(!children.error().isEmpty());
+}
+
+void ReconcileTest::characterReadGivesTheCachedCharacter()
+{
+    RepoFixture f;
+    const QByteArray bytes = readPayload("character-1.json");
+    const auto character = json::readCharacter(bytes);
+    QVERIFY(character && character->equipment && !character->equipment->empty());
+    QVERIFY(f.characters->saveCharacterList({*character}));
+    QVERIFY(f.characters->saveCharacter(*character, bytes));
+
+    const auto read = f.characters->getCharacter(character->name, character->realm);
+    QVERIFY(read.has_value());
+    QVERIFY(read->has_value());
+    QCOMPARE((*read)->id, character->id);
+    QCOMPARE((*read)->equipment->size(), character->equipment->size());
+}
+
+void ReconcileTest::characterReadOfNothingCachedIsNullopt()
+{
+    RepoFixture f;
+    QVERIFY(f.characters->saveCharacterList(
+        {makeCharacter("charid0001", "Listed"), makeCharacter("charid0002", "Garbled")}));
+    QVERIFY(saveCharacterFixture(*f.characters, makeCharacter("charid0002", "Garbled")));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("UPDATE characters SET json_data = '{\"id\": ' WHERE id = 'charid0002'"));
+
+    for (const QString name : {"Absent", "Listed", "Garbled"}) {
+        const auto read = f.characters->getCharacter(name, kRealm);
+        QVERIFY2(read.has_value(), qPrintable(name));
+        QVERIFY2(!read->has_value(), qPrintable(name));
+    }
+}
+
+void ReconcileTest::characterReadsThatFailSaySo()
+{
+    RepoFixture f;
+    QVERIFY(f.characters->saveCharacterList({makeCharacter("charid0001", "CharOne")}));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("DROP TABLE characters"));
+
+    const auto character = f.characters->getCharacter("CharOne", kRealm);
+    QVERIFY(!character.has_value());
+    QVERIFY2(character.error().contains("characters"), qPrintable(character.error()));
+    const auto list = f.characters->getCharacterList(kRealm);
+    QVERIFY(!list.has_value());
+    QVERIFY(!list.error().isEmpty());
 }
 
 ACQ_TEST_GUILESS_MAIN(ReconcileTest)

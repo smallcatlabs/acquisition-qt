@@ -5,14 +5,15 @@
 
 #include <QByteArray>
 #include <QObject>
+#include <QString>
 
+#include <expected>
 #include <optional>
 #include <vector>
 
 #include "poe/types/character.h"
 
 class QSqlDatabase;
-class QString;
 
 class CharacterRepo : public QObject
 {
@@ -20,9 +21,15 @@ class CharacterRepo : public QObject
 public:
     explicit CharacterRepo(QSqlDatabase &db);
 
-    std::optional<poe::Character> getCharacter(const QString &name, const QString &realm);
-    std::vector<poe::Character> getCharacterList(const QString &realm,
-                                                 const std::optional<QString> league = {});
+    // A read reports failure (#295), with the same rules as StashRepo's: the
+    // error is why the query failed, and a single character is nullopt when
+    // nothing usable is cached for it.
+    using CharacterRead = std::expected<std::optional<poe::Character>, QString>;
+    using CharacterListRead = std::expected<std::vector<poe::Character>, QString>;
+
+    CharacterRead getCharacter(const QString &name, const QString &realm);
+    CharacterListRead getCharacterList(const QString &realm,
+                                       const std::optional<QString> league = {});
 
     bool resetRepo();
     bool ensureSchema();

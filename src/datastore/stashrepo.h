@@ -5,15 +5,16 @@
 
 #include <QByteArray>
 #include <QObject>
+#include <QString>
 #include <QStringList>
 
+#include <expected>
 #include <optional>
 #include <vector>
 
 #include "poe/types/stashtab.h"
 
 class QSqlDatabase;
-class QString;
 
 class StashRepo : public QObject
 {
@@ -21,16 +22,22 @@ class StashRepo : public QObject
 public:
     explicit StashRepo(QSqlDatabase &db);
 
-    std::optional<poe::StashTab> getStash(const QString &id,
-                                          const QString &realm,
-                                          const QString &league);
-    std::vector<poe::StashTab> getStashList(const QString &realm,
-                                            const QString &league,
-                                            const std::optional<QString> type = {});
+    // A read reports failure (#295): the error is why the query failed,
+    // which is not the same as nothing cached. A single stash is nullopt when
+    // nothing usable is cached for it: no row, a row whose contents were
+    // never fetched, a blob of another payload version, or a blob that does
+    // not parse (logged); the caller refetches it.
+    using StashRead = std::expected<std::optional<poe::StashTab>, QString>;
+    using StashListRead = std::expected<std::vector<poe::StashTab>, QString>;
 
-    std::vector<poe::StashTab> getStashChildren(const QString &id,
-                                                const QString &realm,
-                                                const QString &league);
+    StashRead getStash(const QString &id, const QString &realm, const QString &league);
+    StashListRead getStashList(const QString &realm,
+                               const QString &league,
+                               const std::optional<QString> type = {});
+
+    // The children whose contents are cached, under the same rules as
+    // getStash().
+    StashListRead getStashChildren(const QString &id, const QString &realm, const QString &league);
 
     bool resetRepo();
     bool ensureSchema();

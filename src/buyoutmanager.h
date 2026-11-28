@@ -106,8 +106,6 @@ public:
     // game prices any copy of it.
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> PostablePrices(const Items &items) const;
 
-    void CompressTabBuyouts();
-
     // Stores whether Refresh Checked fetches `tab`. An invalid location
     // (the By-Item header row) and a refresh-locked tab are refused and
     // nothing is stored. True when the flag was stored.
@@ -139,7 +137,7 @@ signals:
 private:
     // The single M3 choke point (D1 rule 4, R1-6): every mutation of the
     // buyout lookup state (m_buyouts / m_tab_prices) reports here — item
-    // and tab set-and-clear, the tab compression the pricing passes run,
+    // and tab set-and-clear, the tab-name prices of a snapshot's tab list,
     // and a reload. Refresh-check state is not buyout lookup state and
     // does not report.
     enum class ChangeScope { Item, Tab, Everything };

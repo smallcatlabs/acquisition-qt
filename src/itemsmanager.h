@@ -48,6 +48,8 @@ public:
 public slots:
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);
+    // A whole snapshot: the start-up cache seed (ItemsManagerWorker::Seed)
+    // when `initial_refresh`, otherwise the end of a refresh.
     void OnItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
                           bool initial_refresh);

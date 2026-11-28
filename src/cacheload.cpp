@@ -79,8 +79,21 @@ CachedItems LoadCachedItems(const GameData &game_data,
 
     const QString &realm = identity.realm();
     const QString &league = identity.league();
-    const auto stashes = userstore.stashes().getStashList(realm, league);
-    const auto characters = userstore.characters().getCharacterList(realm, league);
+    // A failed read is not an empty cache (#295).
+    const auto unreadable = [](const QString &error) {
+        spdlog::error("LoadCachedItems: could not read the cached items: {}", error);
+        return CachedItems{.status = CachedItems::Status::Unreadable};
+    };
+    const auto stash_list = userstore.stashes().getStashList(realm, league);
+    if (!stash_list) {
+        return unreadable(stash_list.error());
+    }
+    const auto character_list = userstore.characters().getCharacterList(realm, league);
+    if (!character_list) {
+        return unreadable(character_list.error());
+    }
+    const auto &stashes = *stash_list;
+    const auto &characters = *character_list;
 
     result.tabs.reserve(stashes.size() + characters.size());
     for (const auto &stash : stashes) {
@@ -103,10 +116,15 @@ CachedItems LoadCachedItems(const GameData &game_data,
         if (delay_ms > 0) {
             QThread::msleep(delay_ms);
         }
-        const auto stash = userstore.stashes().getStash(stashes[i].id, realm, league);
+        const auto read = userstore.stashes().getStash(stashes[i].id, realm, league);
+        if (!read) {
+            return unreadable(read.error());
+        }
+        const auto &stash = *read;
         if (!stash) {
-            // The row was listed but its contents were never fetched, so
-            // there is nothing cached to load for it.
+            // The row was listed but nothing usable is cached for it (never
+            // fetched, another payload version, or a blob that does not
+            // parse): there is nothing to load until it is refetched.
             continue;
         }
         report(
@@ -151,9 +169,13 @@ CachedItems LoadCachedItems(const GameData &game_data,
             QThread::msleep(delay_ms);
         }
         const QString &name = characters[i].name;
-        const auto character = userstore.characters().getCharacter(name, realm);
+        const auto read = userstore.characters().getCharacter(name, realm);
+        if (!read) {
+            return unreadable(read.error());
+        }
+        const auto &character = *read;
         if (!character) {
-            // Listed but never fetched: nothing cached to load.
+            // Listed, but nothing usable is cached: nothing to load.
             continue;
         }
         report(QString("Parsing items from character %1/%2: %3")

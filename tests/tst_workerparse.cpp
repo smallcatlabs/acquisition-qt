@@ -28,6 +28,8 @@ private slots:
     void unusableStoreLoadsNothingAndSaysSo();
     void loadStoppedBeforeItStartsSaysSo();
     void loadStoppedPartWaySaysSo();
+    void unreadableStashListIsNotComplete();
+    void unreadableTabAfterALoadedOneIsNotComplete();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -298,6 +300,113 @@ void WorkerParseTest::loadStoppedPartWaySaysSo()
                                                });
     QCOMPARE(reports, 1); // stopped after the first tab, before the second
     QCOMPARE(result.status, CachedItems::Status::Stopped);
+    QVERIFY(result.tabs.empty());
+    QVERIFY(result.items.empty());
+    QVERIFY(result.tab_id_index.empty());
+}
+
+namespace {
+
+    // Runs `sql` on the user store file in `dataDir`, through a connection of
+    // its own, so a test can break the store the way a load then finds it.
+    void alterStore(const QString &dataDir, const QString &account, const QStringList &sql)
+    {
+        const QString connection = "worker-parse-alter";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(QDir(dataDir).filePath("userstore-" + account + ".db"));
+            if (!db.open()) {
+                qFatal("alterStore: could not open the store");
+            }
+            QSqlQuery q(db);
+            for (const QString &statement : sql) {
+                if (!q.exec(statement)) {
+                    qFatal("alterStore: %s failed", qPrintable(statement));
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+} // namespace
+
+// #295: a store that opens but whose tab list cannot be read is not an empty
+// cache. The table is dropped after the store reached the current schema, so
+// opening the store does not recreate it and the list query fails.
+void WorkerParseTest::unreadableStashListIsNotComplete()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = seedTwoStashTabs(dataDir);
+    alterStore(dataDir, identity.account(), {"DROP TABLE stashes"});
+
+    const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    QCOMPARE(result.status, CachedItems::Status::Unreadable);
+    QVERIFY(result.tabs.empty());
+    QVERIFY(result.items.empty());
+    QVERIFY(result.tab_id_index.empty());
+}
+
+// #295: when the lists read but one listed tab's row cannot, the load is not
+// Complete either, and it hands back nothing, not even the items it had
+// already loaded: a partial load must not pass for a complete one. The
+// loader reads every stash before any character, so a stash with an item
+// is loaded first whatever order the rows come in, and then the
+// character's read fails: the characters table is put behind a view whose
+// json_data raises an error (abs() of the smallest integer overflows), which
+// the list query, not selecting json_data, never evaluates.
+void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = makeTestIdentity("worker-parse-partial",
+                                                      "pc",
+                                                      "Worker Parse League");
+
+    poe::StashTab stash;
+    stash.id = "stash00001";
+    stash.name = "Loaded";
+    stash.type = "PremiumStash";
+    stash.index = 0;
+    stash.items = std::vector<poe::Item>{makeTestWireItemWithId("stash-item")};
+
+    poe::Character character;
+    character.id = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    character.name = "Unreadable";
+    character.realm = identity.realm();
+    character.class_ = "Witch";
+    character.league = identity.league();
+    character.level = 90;
+    character.experience = 0;
+    character.inventory = std::vector<poe::Item>{makeTestWireItemWithId("character-item")};
+
+    {
+        UserStore store(QDir(dataDir), identity.account());
+        QVERIFY(store.stashes().saveStashList({stash}, identity.realm(), identity.league()));
+        QVERIFY(saveStashFixture(store.stashes(), stash, identity.realm(), identity.league()));
+        QVERIFY(store.characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store.characters(), character));
+    }
+    alterStore(dataDir,
+               identity.account(),
+               {"ALTER TABLE characters RENAME TO characters_stored",
+                "CREATE VIEW characters AS SELECT id, name, realm, league, listed_at,"
+                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version"
+                " FROM characters_stored"});
+
+    QStringList reports;
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
+                                               identity,
+                                               {},
+                                               [&](const QString &line) { reports.append(line); });
+    // The stash was loaded; the character was listed but not read.
+    QCOMPARE(reports.size(), 1);
+    QVERIFY2(reports.front().contains("stash"), qPrintable(reports.front()));
+    QCOMPARE(result.status, CachedItems::Status::Unreadable);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
     QVERIFY(result.tab_id_index.empty());

@@ -7,6 +7,8 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QSettings>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 
 #include <atomic>
 #include <memory>
@@ -187,6 +189,10 @@ private slots:
     void refreshSelectedOfAnUnlistedTabIsRefused();
     void refreshWithNoTabsKnownSaysToRefreshAll();
     void uncheckedPricedTabIsStillRefreshed();
+    // #295: a cache seed that did not load drops no manual tab price.
+    void unloadedSeedKeepsManualTabPrices_data();
+    void unloadedSeedKeepsManualTabPrices();
+    void refreshOfOneListKeepsManualPricesOfTheOther();
 };
 
 namespace {
@@ -916,7 +922,8 @@ namespace {
     QStringList storedStashIds(UserStore &store)
     {
         QStringList ids;
-        for (const auto &stash : store.stashes().getStashList(kRealm, kLeague)) {
+        const auto stashes = store.stashes().getStashList(kRealm, kLeague);
+        for (const auto &stash : stashes.value()) {
             ids.append(stash.id);
         }
         ids.sort();
@@ -1604,7 +1611,9 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
 
     QStringList ids;
-    for (const auto &character : store.characters().getCharacterList(kRealm)) {
+    const auto characters = store.characters().getCharacterList(kRealm);
+    QVERIFY(characters.has_value());
+    for (const auto &character : *characters) {
         ids.append(character.id);
     }
     QCOMPARE(ids, QStringList({"charid0001"}));
@@ -2980,7 +2989,7 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     // Datastore half: A's applied reply persisted before the failure and the
     // abort did not roll it back.
     auto storedItemIds = [&](const QString &id) {
-        const auto stored = store.stashes().getStash(id, kRealm, kLeague);
+        const auto stored = store.stashes().getStash(id, kRealm, kLeague).value();
         QStringList ids;
         if (stored && stored->items) {
             for (const auto &item : *stored->items) {
@@ -4763,6 +4772,130 @@ void WorkerUpdateTest::uncheckedPricedTabIsStillRefreshed()
     QVERIFY(!f.hasPendingStash("stashbbbb1"));
     f.deliverStash("stashaaaa1", *priced);
     QCOMPARE(f.terminals.size(), size_t(1));
+}
+
+// #295 review: a cache seed that did not load publishes no tabs, and that is
+// not a snapshot of the account. A price set on a tab in Acquisition must
+// still be in force after the next refresh lists the tab again, on the tab
+// and on what the shop would post.
+void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices_data()
+{
+    QTest::addColumn<QString>("statement");
+    QTest::addColumn<QString>("ready");
+    // The tab list cannot be read: the store opens, the list query fails.
+    QTest::newRow("unreadable") << "DROP TABLE stashes"
+                                << "Could not read the cached items; see the log";
+    // The store does not open: a newer build wrote it.
+    QTest::newRow("store unusable") << "PRAGMA user_version = 999"
+                                    << "Could not read the cached items; see the log";
+    // The load is Complete but the cache holds no tabs (a reset cache, as
+    // the schema repair of F64 leaves it): no more a list of the account.
+    QTest::newRow("empty cache") << "DELETE FROM stashes"
+                                 << "Parsed 0 items from 0 tabs";
+}
+
+void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
+{
+    QFETCH(QString, statement);
+    QFETCH(QString, ready);
+
+    const QString account = "unloaded-seed-tab-price";
+    WorkerFixture f(account);
+    const QByteArray tab_json = stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"});
+    const ItemLocation tab(stashOf(tab_json));
+    {
+        UserStore store(QDir(f.dataDir()), account);
+        QVERIFY(store.stashes().saveStashList({stashOf(tab_json)}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store.stashes(), stashOf(tab_json), kRealm, kLeague));
+    }
+    const QString connection = "unloaded-seed-break";
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(QDir(f.dataDir()).filePath("userstore-" + account + ".db"));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec(statement));
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(connection);
+
+    const Buyout price = makeChaosBuyout(7.0);
+    QVERIFY(f.bm.manager->SetTab(tab, price));
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QVERIFY(f.last_initial);
+    QVERIFY(f.last_tabs.empty());
+    QVERIFY(!f.status_updates.empty());
+    QCOMPARE(f.status_updates.back().message, ready);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({stashOf(tab_json)});
+    f.deliverCharacterList({});
+    f.deliverStash("stashaaaa1", stashOf(tab_json));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(f.manager->items().size(), size_t(1));
+
+    QCOMPARE(f.bm.manager->GetTab(tab), price);
+    const EffectivePrice effective = f.bm.manager->EffectiveTab(tab);
+    QCOMPARE(effective.source, PriceSource::ManualTab);
+    const auto postable = f.bm.manager->PostablePrices(f.manager->items());
+    QCOMPARE(postable.size(), size_t(1));
+    QCOMPARE(postable.front().first->id(), QString("a1"));
+    QVERIFY(postable.front().second.value == price.value);
+}
+
+// #295 review: a refresh that fetches only the character list ends in a
+// snapshot whose stash tabs are still what the cache held. A stash tab the
+// cache lacks keeps the price set on it, and has it when a later refresh
+// lists the tab again.
+void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
+{
+    const QString account = "one-list-tab-price";
+    WorkerFixture f(account);
+    const QByteArray character_json = characterJson("charid0001", "CharOne", QStringList{"c1"});
+    const QByteArray stash_json = stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"});
+    const ItemLocation stash_tab(stashOf(stash_json));
+    {
+        // The cache holds the character but not the stash tab.
+        UserStore store(QDir(f.dataDir()), account);
+        QVERIFY(store.characters().saveCharacterList({characterOf(character_json)}));
+        QVERIFY(saveCharacterFixture(store.characters(), characterOf(character_json)));
+    }
+    const Buyout price = makeChaosBuyout(7.0);
+    QVERIFY(f.bm.manager->SetTab(stash_tab, price));
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.last_tabs.size(), size_t(1));
+
+    // Refresh the character alone: only the character list is fetched.
+    f.worker->Update(TabSelection::Selected, {ItemLocation(characterOf(character_json))});
+    QVERIFY(f.hasPendingCharacterList());
+    QVERIFY(!f.hasPendingStashList());
+    f.deliverCharacterList({characterOf(character_json)});
+    f.deliverCharacter("CharOne", characterOf(character_json));
+    QCOMPARE(f.refresh_count, 2);
+    QVERIFY(!f.last_initial);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({stashOf(stash_json)});
+    f.deliverCharacterList({characterOf(character_json)});
+    f.deliverStash("stashaaaa1", stashOf(stash_json));
+    f.deliverCharacter("CharOne", characterOf(character_json));
+    QCOMPARE(f.refresh_count, 3);
+
+    QCOMPARE(f.bm.manager->GetTab(stash_tab), price);
+    QCOMPARE(f.bm.manager->EffectiveTab(stash_tab).source, PriceSource::ManualTab);
+    bool posted = false;
+    for (const auto &[item, buyout] : f.bm.manager->PostablePrices(f.manager->items())) {
+        if (item->id() == "a1") {
+            posted = (buyout.value == price.value);
+        }
+    }
+    QVERIFY(posted);
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerUpdateTest)

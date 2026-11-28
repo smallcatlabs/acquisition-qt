@@ -234,7 +234,9 @@ items under the **Buyouts** menu bring them forward:
   has an *action* of `import` or `skip`.
 
 If the current prices cannot be read, planning stops with an error rather than
-treating every target as unpriced.
+treating every target as unpriced. The same is true of the current stash tabs
+and characters: if they cannot be read, planning stops rather than matching the
+old buyouts against an account with none.
 
 An old price that came from an item's note or a tab's name is not imported:
 its plan row is set to `skip` with the reason `game`, and it stays skipped

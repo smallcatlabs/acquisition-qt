@@ -58,7 +58,8 @@ private slots:
     // Items-pipeline M3 S2, review round 1: choke-point self-consistency
     // for mutations outside any caller batch — one boundary per operation,
     // emitted only after the mutation completes.
-    void unbatchedTabCompressionEmitsOnceAfterErase();
+    void unbatchedTabListEmitsOnceAfterErase();
+    void snapshotWithoutATabKeepsItsManualPrice();
 
     // #251: a price read from an in-game note or tab name is cleared when
     // the note or name stops yielding one, on the snapshot and delta paths.
@@ -367,8 +368,9 @@ void BuyoutManagerTest::manualTabPriceSurvivesAPricedName()
 }
 
 // A tab's two prices share one entry: the one its name gives and the one
-// set in Acquisition. Changing, reloading or compressing one never costs
-// the other, and a tab that is gone keeps neither.
+// set in Acquisition. Changing or reloading one never costs the other. A
+// tab missing from a snapshot's tab list loses the price its name gave, and
+// keeps the one set in Acquisition (#295).
 void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
 {
     PricingFixture fixture;
@@ -385,10 +387,6 @@ void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
     QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
     QCOMPARE(manager.GetTab(named).value, 3.0);
 
-    manager.CompressTabBuyouts();
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
-    QCOMPARE(manager.GetTab(named).value, 3.0);
-
     QVERIFY(manager.SetTab(named, Buyout()));
     QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
     QCOMPARE(manager.EffectiveTab(named).buyout.value, 2.0);
@@ -401,8 +399,8 @@ void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
 
     fixture.items.OnItemsRefreshed({}, {named}, false);
     fixture.items.OnItemsRefreshed({}, {}, false);
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::None);
-    QVERIFY(manager.GetTab(named).IsNull());
+    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::ManualTab);
+    QCOMPARE(manager.GetTab(named).value, 3.0);
 }
 
 // Mid-refresh the published items can hold two copies of one id: an item
@@ -774,19 +772,16 @@ void BuyoutManagerTest::failedSaveLeavesEntryUnchanged()
     QCOMPARE(changes, 0);
 }
 
-// An unbatched compression coalesces its erasures into one boundary, and a
-// consumer reached by that boundary must observe post-erase lookup state —
-// never the entries the compression is about to remove.
-void BuyoutManagerTest::unbatchedTabCompressionEmitsOnceAfterErase()
+// An unbatched tab list coalesces the erasures of the prices its names no
+// longer give into one boundary, and a consumer reached by that boundary
+// observes post-erase lookup state, never the entries about to go.
+void BuyoutManagerTest::unbatchedTabListEmitsOnceAfterErase()
 {
     BuyoutManagerFixture fixture;
-    const ItemLocation keep = makeTestStashLocation("s2-keep-tab", "Keep", 0);
-    const ItemLocation goneOne = makeTestStashLocation("s2-gone-one", "GoneOne", 1);
-    const ItemLocation goneTwo = makeTestStashLocation("s2-gone-two", "GoneTwo", 2);
-    fixture.manager->SetTab(keep, makeChaosBuyout(1.0));
-    fixture.manager->SetTab(goneOne, makeChaosBuyout(2.0));
-    fixture.manager->SetTab(goneTwo, makeChaosBuyout(3.0));
-    fixture.manager->SetStashTabLocations({keep});
+    const ItemLocation keep = makeTestStashLocation("s2-keep-tab", "~price 1 chaos", 0);
+    const ItemLocation goneOne = makeTestStashLocation("s2-gone-one", "~price 2 chaos", 1);
+    const ItemLocation goneTwo = makeTestStashLocation("s2-gone-two", "~price 3 chaos", 2);
+    fixture.manager->SetStashTabLocations({keep, goneOne, goneTwo});
 
     int emissions = 0;
     bool observedPostEraseState = false;
@@ -796,16 +791,43 @@ void BuyoutManagerTest::unbatchedTabCompressionEmitsOnceAfterErase()
                      [&](const BuyoutChangeSet &changes) {
                          ++emissions;
                          reportedTabs = changes.tab_ids;
-                         observedPostEraseState = fixture.manager->GetTab(goneOne).IsNull()
-                                                  && fixture.manager->GetTab(goneTwo).IsNull();
+                         observedPostEraseState = (fixture.manager->EffectiveTab(goneOne).source
+                                                   == PriceSource::None)
+                                                  && (fixture.manager->EffectiveTab(goneTwo).source
+                                                      == PriceSource::None);
                      });
-    fixture.manager->CompressTabBuyouts();
+    fixture.manager->SetStashTabLocations({keep});
 
     QCOMPARE(emissions, 1);
     QVERIFY(observedPostEraseState);
     const std::set<QString> expected{"s2-gone-one", "s2-gone-two"};
     QCOMPARE(reportedTabs, expected);
-    QVERIFY(fixture.manager->GetTab(keep).IsActive());
+    QCOMPARE(fixture.manager->EffectiveTab(keep).source, PriceSource::TabName);
+}
+
+// #295: a price set on a tab in Acquisition stays in memory, and in force,
+// whatever tab list a snapshot carries: no snapshot's list is a list of the
+// account's tabs. Nothing about it is reported as changed.
+void BuyoutManagerTest::snapshotWithoutATabKeepsItsManualPrice()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation listed = makeTestStashLocation("stash-listed", "Listed", 0);
+    const ItemLocation unlisted = makeTestStashLocation("stash-unlisted", "Unlisted", 1);
+    QVERIFY(manager.SetTab(listed, makeChaosBuyout(1.0)));
+    QVERIFY(manager.SetTab(unlisted, makeChaosBuyout(2.0)));
+
+    std::set<QString> reportedTabs;
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
+        reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
+    });
+    fixture.items.OnItemsRefreshed({}, {listed}, false);
+    fixture.items.OnItemsRefreshed({}, {}, true);
+
+    QCOMPARE(manager.GetTab(unlisted).value, 2.0);
+    QCOMPARE(manager.EffectiveTab(unlisted).source, PriceSource::ManualTab);
+    QCOMPARE(manager.GetTab(listed).value, 1.0);
+    QVERIFY(!reportedTabs.contains("stash-unlisted"));
 }
 
 // #251: deleting an item's in-game note clears the price it set — no
