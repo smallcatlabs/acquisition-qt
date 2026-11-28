@@ -342,6 +342,19 @@ static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
         makeTestItem(*MainWindowTestGameData(), json.constData(), location));
 }
 
+// The dataChanged emissions a spy saw, less the checkbox repaints: a price
+// that locks its tab for refresh (#148) also repaints the check states.
+static QList<QList<QVariant>> priceRepaints(const QSignalSpy &spy)
+{
+    QList<QList<QVariant>> repaints;
+    for (const auto &arguments : spy) {
+        if (arguments.at(2).value<QList<int>>() != QList<int>{Qt::CheckStateRole}) {
+            repaints.append(arguments);
+        }
+    }
+    return repaints;
+}
+
 static QTabBar *findSearchTabs(MainWindow &window)
 {
     for (auto *tabs : window.findChildren<QTabBar *>()) {
@@ -2763,7 +2776,8 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    QSignalSpy repaints(model, &QAbstractItemModel::dataChanged);
+    QSignalSpy changed(model, &QAbstractItemModel::dataChanged);
+    QList<QList<QVariant>> repaints;
     QSignalSpy layouts(model, &QAbstractItemModel::layoutChanged);
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
 
@@ -2775,6 +2789,7 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucket), namesBefore);
 
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 1);
     const QModelIndex topLeft = repaints.at(0).at(0).toModelIndex();
     const QModelIndex bottomRight = repaints.at(0).at(1).toModelIndex();
@@ -2825,8 +2840,10 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     tree->selectionModel()->setCurrentIndex(moverA,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QSignalSpy repaints(model, &QAbstractItemModel::dataChanged);
+    QSignalSpy changed(model, &QAbstractItemModel::dataChanged);
+    QList<QList<QVariant>> repaints;
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 2);
     for (int n = 0; n < repaints.count(); ++n) {
         const QModelIndex topLeft = repaints.at(n).at(0).toModelIndex();
@@ -2844,8 +2861,9 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     tree->selectionModel()->setCurrentIndex(ghost,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    repaints.clear();
+    changed.clear();
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "3");
+    repaints = priceRepaints(changed);
     QCOMPARE(repaints.count(), 1);
     const QModelIndex topLeft = repaints.at(0).at(0).toModelIndex();
     const QModelIndex bottomRight = repaints.at(0).at(1).toModelIndex();

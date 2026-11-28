@@ -4,6 +4,9 @@
 #pragma once
 
 #include <QAbstractItemModel>
+#include <QString>
+
+#include <set>
 
 #include "modelprobes.h"
 
@@ -115,7 +118,13 @@ public:
         beginResetModel();
     }
     void endUpdate() { endResetModel(); }
+    // Every header's checkbox (the check commands).
     void refreshCheckStates();
+    // The checkboxes of the tabs with these ids, and of the folders above
+    // them, each folder once (folder-tree D10): a change of refresh locks
+    // (BuyoutChangeSet::refresh_lock_ids). O(ids log tabs). By-Item shows
+    // no tab headers and repaints nothing.
+    void RepaintCheckStates(const std::set<QString> &tab_ids);
 
 private:
     // Folder check state (folder-tree D10): derived from the present

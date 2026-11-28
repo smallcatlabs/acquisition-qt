@@ -786,6 +786,15 @@ void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
 {
     spdlog::trace("MainWindow::OnBuyoutsChanged() entered");
+    // A tab locked or unlocked for refresh (#148) repaints its checkbox and
+    // its folder's derived one (D10), and no other. Background searches
+    // read the state when they are shown.
+    if (!changes.refresh_lock_ids.empty() && m_current_search) {
+        m_current_search->model().RepaintCheckStates(changes.refresh_lock_ids);
+    }
+    if (!changes.PricesChanged()) {
+        return;
+    }
     // A filter that follows the prices (#268): every search where one is
     // active is marked, so it re-filters before it is shown again; the
     // active one is reconciled, as row operations, once the command or

@@ -3426,7 +3426,7 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
 
 // M2 D7/R1-4 (stage 2): after deltas followed by a terminal failure, every
 // published item whose buyout requires a refresh has its tab refresh-locked,
-// pre-existing locks survive (the scoped pass never calls ClearRefreshLocks),
+// pre-existing locks survive (the scoped pass only adds locks, AddRefreshLocks),
 // and the tab-buyout table equals its pre-update state — the rename-to-price
 // label the update's list carried leaked nothing without a final pass.
 void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
@@ -3452,7 +3452,7 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
     const Buyout pre_tab_a = f.bm.manager->GetTab(loc_a);
     const Buyout pre_tab_b = f.bm.manager->GetTab(loc_b);
     // A pre-existing lock the scoped pass must not clear.
-    f.bm.manager->SetRefreshLocked(loc_b);
+    f.bm.manager->AddRefreshLocks({loc_b.id()});
 
     // The update's fresh list renames A to a price-bearing label; A's delta
     // carries a note-priced item; then B dies, so no final pass ever runs.

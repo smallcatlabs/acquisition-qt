@@ -31,8 +31,13 @@ struct BuyoutChangeSet
     // ReloadBuyouts() rewrites the whole lookup state; consumers treat
     // every visible row as affected.
     bool everything{false};
+    // Tabs locked or unlocked for refresh (#148) by the batch: their
+    // checkboxes, and their folders' derived ones, change though no price
+    // of theirs did.
+    std::set<QString> refresh_lock_ids;
 
-    bool IsEmpty() const { return !everything && item_ids.empty() && tab_ids.empty(); }
+    bool PricesChanged() const { return everything || !item_ids.empty() || !tab_ids.empty(); }
+    bool IsEmpty() const { return !PricesChanged() && refresh_lock_ids.empty(); }
 };
 
 // Where an item's or a tab's price comes from. The precedence is the
@@ -151,9 +156,14 @@ public:
     bool SetRefreshChecked(const ItemLocation &tab, bool value);
     bool GetRefreshChecked(const ItemLocation &tab) const;
 
+    // The tabs a refresh must fetch because a price in force needs them
+    // (#148), by tab id: derived state, set whole by the final pricing pass
+    // and only added to by the per-delta one. Each call reports the tabs
+    // whose lock it changed (BuyoutChangeSet::refresh_lock_ids) as one
+    // batch, or within the caller's.
     bool GetRefreshLocked(const ItemLocation &tab) const;
-    void SetRefreshLocked(const ItemLocation &tab);
-    void ClearRefreshLocks();
+    void SetRefreshLocks(std::set<QString> tab_ids);
+    void AddRefreshLocks(const std::set<QString> &tab_ids);
 
     void SetStashTabLocations(const std::vector<ItemLocation> &tabs);
     const std::vector<ItemLocation> &GetStashTabLocations() const;
@@ -179,7 +189,7 @@ private:
     // and tab set-and-clear, the tab-name prices of a snapshot's tab list,
     // and a reload. Refresh-check state is not buyout lookup state and
     // does not report.
-    enum class ChangeScope { Item, Tab, Everything };
+    enum class ChangeScope { Item, Tab, Everything, RefreshLock };
     void RecordChange(ChangeScope scope, const QString &id);
     // Construction-time only (no model exists yet, nothing to notify);
     // private so the D1 rule 4 enumeration has no public non-reporting

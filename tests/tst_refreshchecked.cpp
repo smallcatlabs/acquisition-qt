@@ -50,11 +50,11 @@ void RefreshCheckedTest::refusesLockedTab()
     auto &manager = *fixture.manager;
     const ItemLocation tab = makeTestStashLocation("stash-priced", "Priced", 2);
 
-    manager.SetRefreshLocked(tab);
+    manager.AddRefreshLocks({tab.id()});
     QVERIFY(!manager.SetRefreshChecked(tab, false));
     // Once the lock lifts, the tab is back to its stored (default) flag:
     // the unchecking made while it was locked was never stored.
-    manager.ClearRefreshLocks();
+    manager.SetRefreshLocks({});
     QVERIFY(manager.GetRefreshChecked(tab));
 }
 

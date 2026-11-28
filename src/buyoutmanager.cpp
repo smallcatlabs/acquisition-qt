@@ -5,6 +5,8 @@
 
 #include <QVariant>
 
+#include <algorithm>
+#include <iterator>
 #include <unordered_set>
 #include <utility>
 
@@ -59,6 +61,9 @@ void BuyoutManager::RecordChange(ChangeScope scope, const QString &id)
         break;
     case ChangeScope::Everything:
         m_pending_changes.everything = true;
+        break;
+    case ChangeScope::RefreshLock:
+        m_pending_changes.refresh_lock_ids.insert(id);
         break;
     }
     // A mutation with no batch open is its own outer boundary: immediacy
@@ -393,14 +398,26 @@ bool BuyoutManager::GetRefreshLocked(const ItemLocation &loc) const
     return m_refresh_locked.count(loc.id());
 }
 
-void BuyoutManager::SetRefreshLocked(const ItemLocation &loc)
+void BuyoutManager::SetRefreshLocks(std::set<QString> tab_ids)
 {
-    m_refresh_locked.emplace(loc.id());
+    // The change is the symmetric difference of the old set and the new.
+    const BuyoutBatch batch(*this);
+    std::vector<QString> changed;
+    std::ranges::set_symmetric_difference(m_refresh_locked, tab_ids, std::back_inserter(changed));
+    m_refresh_locked = std::move(tab_ids);
+    for (const QString &id : changed) {
+        RecordChange(ChangeScope::RefreshLock, id);
+    }
 }
 
-void BuyoutManager::ClearRefreshLocks()
+void BuyoutManager::AddRefreshLocks(const std::set<QString> &tab_ids)
 {
-    m_refresh_locked.clear();
+    const BuyoutBatch batch(*this);
+    for (const QString &id : tab_ids) {
+        if (m_refresh_locked.insert(id).second) {
+            RecordChange(ChangeScope::RefreshLock, id);
+        }
+    }
 }
 
 QString BuyoutManager::Serialize(const std::unordered_map<QString, bool> &obj)

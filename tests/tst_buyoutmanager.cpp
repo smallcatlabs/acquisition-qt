@@ -17,6 +17,7 @@ class BuyoutManagerTest : public QObject
 
 private slots:
     void stringToBuyout();
+    void refreshLockChangesAreReportedWithTheBatch();
     // #273: every word the game writes, hyphenated or not, in any case.
     void notesReadHyphenatedAndCapitalisedWords();
     void wordBeforeAHyphenStillReads();
@@ -1184,6 +1185,47 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
 
     fixture.manager->Save();
     QVERIFY(fixture.data->Get("refresh_checked_state").contains("stash-458a"));
+}
+
+// #148, #295: a tab locked or unlocked for refresh changes its checkbox,
+// so each change of the locks is reported: the final pass's whole set as
+// its difference from the old one, the delta pass's additions as the tabs
+// newly locked. A set that changes nothing reports nothing.
+void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    std::vector<BuyoutChangeSet> batches;
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
+
+    manager.AddRefreshLocks({"kept", "dropped"});
+    manager.AddRefreshLocks({"kept"});
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "dropped"}));
+    QVERIFY(!batches.front().PricesChanged());
+
+    batches.clear();
+    manager.SetRefreshLocks({"kept", "added"});
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"dropped", "added"}));
+    QVERIFY(manager.GetRefreshLocked(makeTestStashLocation("added", "Added", 0)));
+    QVERIFY(!manager.GetRefreshLocked(makeTestStashLocation("dropped", "Dropped", 1)));
+
+    batches.clear();
+    manager.SetRefreshLocks({"kept", "added"});
+    QVERIFY(batches.empty());
+
+    // Inside a caller's batch the change rides that batch's one emission.
+    {
+        const BuyoutBatch batch(manager);
+        manager.SetRefreshLocks({});
+        manager.AddRefreshLocks({"kept"});
+        QVERIFY(batches.empty());
+    }
+    QCOMPARE(batches.size(), std::size_t(1));
+    QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "added"}));
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutManagerTest)
