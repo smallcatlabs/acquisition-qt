@@ -433,22 +433,42 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
     const auto &current_item_buyouts = *loaded_item_buyouts;
     const auto &current_location_buyouts = *loaded_location_buyouts;
 
+    // The same for the current tabs and characters the legacy ones are
+    // matched against: a failed read is not an account without any (#295).
+    const auto unreadable_tabs = [&report](const QString &error) {
+        spdlog::error("Legacy buyout planning: could not read the current tabs and characters: {}",
+                      error);
+        report.error = "Could not read the current stash tabs and characters from the database. "
+                       "Check the log file for details.";
+        return report;
+    };
+    const auto loaded_stashes = m_stashes->getStashList(m_realm, m_league);
+    if (!loaded_stashes) {
+        return unreadable_tabs(loaded_stashes.error());
+    }
+    const auto loaded_characters = m_characters->getCharacterList(m_realm, m_league);
+    if (!loaded_characters) {
+        return unreadable_tabs(loaded_characters.error());
+    }
+
     std::unordered_map<QString, QString> current_stash_names;
-    for (const poe::StashTab &stash :
-         m_stashes->getStashList(m_realm, m_league).value_or(std::vector<poe::StashTab>{})) {
+    for (const poe::StashTab &stash : *loaded_stashes) {
         if (!stash.id.isEmpty()) {
             current_stash_names[stash.id] = stash.name;
         }
     }
 
-    const std::vector<poe::Character> current_characters
-        = m_characters->getCharacterList(m_realm, m_league).value_or(std::vector<poe::Character>{});
+    const std::vector<poe::Character> &current_characters = *loaded_characters;
     std::unordered_map<QString, std::unordered_set<QString>> current_character_item_ids;
     for (const poe::Character &character : current_characters) {
-        const auto detail = m_characters->getCharacter(character.name, m_realm)
-                                .value_or(std::nullopt);
-        if (detail) {
-            current_character_item_ids[character.id] = currentCharacterItemIds(*detail);
+        const auto detail = m_characters->getCharacter(character.name, m_realm);
+        if (!detail) {
+            return unreadable_tabs(detail.error());
+        }
+        // A character whose items were never fetched is matched by name and
+        // id alone.
+        if (*detail) {
+            current_character_item_ids[character.id] = currentCharacterItemIds(**detail);
         }
     }
 

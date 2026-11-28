@@ -364,6 +364,8 @@ private slots:
     void rollsBackAndReportsDatabaseErrors();
     void refusesPreVersion4Files();
     void planFailsWhenCurrentBuyoutsCannotBeRead();
+    void planFailsWhenStashListCannotBeRead();
+    void planFailsWhenCharacterListCannotBeRead();
 };
 
 void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
@@ -1064,6 +1066,54 @@ void LegacyBuyoutImporterTest::planFailsWhenCurrentBuyoutsCannotBeRead()
     QVERIFY(!report.success);
     QVERIFY2(report.error.contains("current buyouts"), qPrintable(report.error));
     QVERIFY(!QFileInfo::exists(plan_path));
+}
+
+namespace {
+
+    // Plans against a destination whose `table` is hidden, so its reads fail,
+    // and checks that the plan fails before writing anything.
+    void checkPlanFailsWithTableHidden(const QString &table)
+    {
+        QTemporaryDir source_dir;
+        QVERIFY(source_dir.isValid());
+        const QString source_path = source_dir.filePath("legacy-v4.db");
+        const QString plan_path = source_dir.filePath("buyout-plan.xlsx");
+        createLegacyDatabase(source_path, "4");
+        reviseLegacyDatabaseForPlan(source_path);
+
+        PlanningFixture destination;
+        destination.seedStash("0123456789", "Renamed Priced", 0);
+        destination.seedCharacter("character-id-bob", "Bob");
+        QSqlQuery q(*destination.buyouts.db);
+        QVERIFY(q.exec(QString("ALTER TABLE %1 RENAME TO %1_hidden").arg(table)));
+
+        LegacyBuyoutImporter importer(*destination.buyouts.repo,
+                                      *destination.stashes,
+                                      *destination.characters,
+                                      "pc",
+                                      "Standard");
+        const LegacyBuyoutPlanReport report = importer.createPlan(source_path, plan_path);
+
+        QVERIFY(!report.success);
+        QVERIFY2(report.error.contains("Could not read"), qPrintable(report.error));
+        QVERIFY(!QFileInfo::exists(plan_path));
+        QVERIFY(destination.buyouts.repo->loadItemBuyouts().value().empty());
+        QVERIFY(destination.buyouts.repo->loadLocationBuyouts().value().empty());
+    }
+
+} // namespace
+
+// #295: the plan matches legacy tabs and characters against the current
+// ones, so a failed read of either list must fail the plan instead of
+// reading as an account with no tabs or characters.
+void LegacyBuyoutImporterTest::planFailsWhenStashListCannotBeRead()
+{
+    checkPlanFailsWithTableHidden("stashes");
+}
+
+void LegacyBuyoutImporterTest::planFailsWhenCharacterListCannotBeRead()
+{
+    checkPlanFailsWithTableHidden("characters");
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyBuyoutImporterTest)
