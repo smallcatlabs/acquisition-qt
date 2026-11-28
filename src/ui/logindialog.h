@@ -30,6 +30,11 @@ public:
                          OAuthManager &oauth_manager,
                          DataStore &data_store);
     ~LoginDialog();
+
+    // The login was decided, but the session it asked for cannot start
+    // (#295): `reason` says why, as the error of this attempt, and Login is
+    // offered again.
+    void RefuseLogin(const QString &reason);
 signals:
     void ChangeTheme(const QString &theme);
     // The login is decided: the session runs as `identity` (#299). The

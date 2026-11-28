@@ -367,8 +367,8 @@ namespace {
     struct StoreBackedShop
     {
         StoreBackedShop(ShopFixture &fixture, const QDir &dir)
-            : store(dir, "TESTER#1234")
-            , buyouts(*fixture.buyoutFixture.data, store.buyouts())
+            : store(openTestUserStore(dir, "TESTER#1234"))
+            , buyouts(*fixture.buyoutFixture.data, store->buyouts())
             , items(*fixture.settings, buyouts)
             , shop(*fixture.settings,
                    fixture.identity,
@@ -379,7 +379,7 @@ namespace {
                    buyouts)
         {}
 
-        UserStore store;
+        std::unique_ptr<UserStore> store;
         BuyoutManager buyouts;
         ItemsManager items;
         Shop shop;
@@ -389,10 +389,7 @@ namespace {
     // gone: it opens and needs no migration, but every buyout read fails.
     void createStoreWithoutItemBuyouts(const QDir &dir)
     {
-        {
-            UserStore seed(dir, "TESTER#1234");
-            QVERIFY(seed.isUsable());
-        }
+        openTestUserStore(dir, "TESTER#1234");
         const QString connection = "drop-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
             QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
@@ -1163,7 +1160,6 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
     createStoreWithoutItemBuyouts(QDir(dir.path()));
 
     StoreBackedShop backed(fixture, QDir(dir.path()));
-    QVERIFY(backed.store.isUsable());
     QVERIFY(!backed.buyouts.BuyoutsLoaded());
 
     armStoreBackedShop(fixture, backed);
@@ -1205,7 +1201,6 @@ void ShopTest::healthyEmptyStoreStillPostsEmpty()
     QVERIFY(dir.isValid());
 
     StoreBackedShop backed(fixture, QDir(dir.path()));
-    QVERIFY(backed.store.isUsable());
     QVERIFY(backed.buyouts.BuyoutsLoaded());
 
     armStoreBackedShop(fixture, backed);

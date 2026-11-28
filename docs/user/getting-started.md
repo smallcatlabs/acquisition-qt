@@ -71,6 +71,17 @@ who the session is for: *The OAuth token does not name an account; please
 authenticate again.* (click **Authenticate** again), or *Please select a realm and
 a league before logging in.* A refused login does not save the realm.
 
+Login is refused too when the account's data in the data directory
+(`data/userstore-<account>.db`, see [Where your data lives](#where-your-data-lives))
+cannot be used. The login window stays open, a red message names the file and
+says why, and you can log in as another account or close the window to quit:
+
+| Message begins | Meaning |
+|---|---|
+| *The data for this account was written by a newer version of Acquisition* | A newer version last used this account, and this one cannot read or write what it left. Run that version or a later one. The file is left as it is |
+| *The data for this account could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
+| *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; nothing was changed, and the log says why |
+
 OAuth covers reading your stashes and characters. Posting to forum shop threads
 still needs a POESESSID cookie; see [Forum shop](forum-shop.md).
 

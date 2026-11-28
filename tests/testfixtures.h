@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 
+#include <QDir>
 #include <QSqlDatabase>
 #include <QTemporaryDir>
 
@@ -22,6 +23,7 @@
 
 class GameData;
 struct OAuthToken;
+class UserStore;
 
 // The fixtures every suite shares. They are compiled once, into the test
 // support library (testfixtures.cpp, acq_testsupport); this header declares
@@ -31,6 +33,11 @@ struct OAuthToken;
 SessionIdentity makeTestIdentity(const QString &account,
                                  const QString &realm,
                                  const QString &league);
+
+// The user store in `dir` for `account`, opened as the application opens it.
+// A store that does not open stops the test program (qFatal) with the
+// reason: a test that means to see a store refused calls UserStore::open.
+std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account);
 
 // A store whose keys a test reads and writes by name, to set up what the
 // application finds and to check what it saved. The application itself

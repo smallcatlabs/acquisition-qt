@@ -58,12 +58,6 @@ public:
     std::optional<std::unordered_map<QString, Buyout>> loadItemBuyouts();
     std::optional<std::unordered_map<QString, Buyout>> loadLocationBuyouts();
 
-    // Whether the store holding these tables opened and migrated cleanly
-    // (#250/#257). UserStore sets it; a repo built directly on a database
-    // (the tests) is usable by default.
-    void setStoreUsable(bool usable) { m_store_usable = usable; }
-    bool storeUsable() const { return m_store_usable; }
-
     bool removeItemBuyout(const Item &item);
     bool removeLocationBuyout(const ItemLocation &location);
 
@@ -88,5 +82,4 @@ public:
 
 private:
     QSqlDatabase &m_db;
-    bool m_store_usable{true};
 };

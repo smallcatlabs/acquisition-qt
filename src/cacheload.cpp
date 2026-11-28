@@ -69,21 +69,22 @@ CachedItems LoadCachedItems(const GameData &game_data,
 
     // A connection of our own: a database connection belongs to the thread
     // that opened it. Only read here, though that is not enforced.
-    UserStore userstore{data_dir, identity.account()};
-    CachedItems result;
-    if (!userstore.isUsable()) {
-        spdlog::error("LoadCachedItems: the user store could not be opened; no cached items");
-        return result;
-    }
-    result.status = CachedItems::Status::Complete;
-
-    const QString &realm = identity.realm();
-    const QString &league = identity.league();
     // A failed read is not an empty cache (#295).
     const auto unreadable = [](const QString &error) {
         spdlog::error("LoadCachedItems: could not read the cached items: {}", error);
         return CachedItems{.status = CachedItems::Status::Unreadable};
     };
+    // The session opened the store before it began, so this second
+    // connection failing is a read of that store failing.
+    const auto opened = UserStore::open(data_dir, identity.account());
+    if (!opened) {
+        return unreadable(opened.error().message());
+    }
+    UserStore &userstore = **opened;
+    CachedItems result{.status = CachedItems::Status::Complete};
+
+    const QString &realm = identity.realm();
+    const QString &league = identity.league();
     const auto stash_list = userstore.stashes().getStashList(realm, league);
     if (!stash_list) {
         return unreadable(stash_list.error());
@@ -200,19 +201,8 @@ CachedItems LoadCachedItems(const GameData &game_data,
 std::jthread StartCacheLoad(ItemsManagerWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
-                            const SessionIdentity &identity,
-                            bool store_usable)
+                            const SessionIdentity &identity)
 {
-    if (!store_usable) {
-        spdlog::error("StartCacheLoad: the user store is not usable; no cached items are loaded");
-        QMetaObject::invokeMethod(
-            &worker,
-            [&worker, game_data = std::move(game_data)]() mutable {
-                worker.Seed(std::move(game_data), CachedItems{});
-            },
-            Qt::QueuedConnection);
-        return {};
-    }
     return std::jthread([&worker, game_data = std::move(game_data), data_dir, identity](
                             std::stop_token stop) mutable {
         // Progress lines go out as the worker's own status signal; its

@@ -247,15 +247,15 @@ int main(int argc, char *argv[])
     const SessionIdentity identity = makeTestIdentity(kAccount, kRealm, kLeague);
     Shop shop(settings, identity, network, api, *bm.data, manager, *bm.manager);
     ImageCache image_cache(network, bm.tempDir.filePath("cache"));
-    UserStore store(QDir(bm.tempDir.filePath("data")), kAccount);
+    const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), kAccount);
     MainWindow window(settings,
                       identity,
                       network,
                       limiter,
                       manager,
                       *bm.manager,
-                      store.stashes(),
-                      store.characters(),
+                      store->stashes(),
+                      store->characters(),
                       currency,
                       shop,
                       image_cache,
@@ -280,22 +280,22 @@ int main(int argc, char *argv[])
     });
     QObject::connect(&worker,
                      &ItemsManagerWorker::stashReceived,
-                     &store.stashes(),
+                     &store->stashes(),
                      &StashRepo::saveStash);
     QObject::connect(&worker, &ItemsManagerWorker::stashReceived, &worker, [&] {
         probes.persist_b = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
                      &ItemsManagerWorker::stashListReceived,
-                     &store.stashes(),
+                     &store->stashes(),
                      &StashRepo::saveStashList);
     QObject::connect(&worker,
                      &ItemsManagerWorker::stashListReplaced,
-                     &store.stashes(),
+                     &store->stashes(),
                      &StashRepo::reconcileStashList);
     QObject::connect(&worker,
                      &ItemsManagerWorker::stashChildrenReplaced,
-                     &store.stashes(),
+                     &store->stashes(),
                      &StashRepo::reconcileStashChildren);
 
     // Presentation lane: worker -> manager, with probes bracketing the
@@ -364,8 +364,7 @@ int main(int argc, char *argv[])
     const std::jthread cache_load = StartCacheLoad(worker,
                                                    dataset.gameData(),
                                                    QDir(bm.tempDir.filePath("data")),
-                                                   identity,
-                                                   true);
+                                                   identity);
     while (refresh_count < 1) {
         if (!drainUntilIdle()) {
             std::fprintf(stderr, "event loop never settled during the initial load\n");

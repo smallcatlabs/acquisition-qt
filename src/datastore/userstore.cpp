@@ -31,7 +31,43 @@ constexpr std::array CONNECTION_PRAGMAS{
     "PRAGMA foreign_keys=OFF",
 };
 
-UserStore::UserStore(const QDir &dir, const QString &username)
+QString UserStoreError::message() const
+{
+    switch (kind) {
+    case Kind::NewerVersion:
+        return QString("The data for this account was written by a newer version of "
+                       "Acquisition, which this version cannot use. Please run that version "
+                       "or a later one. The file is %1")
+            .arg(QDir::toNativeSeparators(path));
+    case Kind::Unreadable:
+        return QString("The data for this account could not be opened or read; the log says "
+                       "why. The file is %1")
+            .arg(QDir::toNativeSeparators(path));
+    case Kind::MigrationFailed:
+        return QString("The data for this account could not be updated for this version of "
+                       "Acquisition; the log says why. The file is %1")
+            .arg(QDir::toNativeSeparators(path));
+    }
+    return {};
+}
+
+std::expected<std::unique_ptr<UserStore>, UserStoreError> UserStore::open(const QDir &dir,
+                                                                          const QString &username)
+{
+    const QString filename = dir.absoluteFilePath("userstore-" + username + ".db");
+    std::unique_ptr<UserStore> store(new UserStore(username));
+    if (!QDir().mkpath(dir.absolutePath())) {
+        spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
+        return std::unexpected(UserStoreError{UserStoreError::Kind::Unreadable, filename});
+    }
+    if (const auto failed = store->openDatabase(filename)) {
+        spdlog::error("UserStore: the store for '{}' cannot be used", username);
+        return std::unexpected(UserStoreError{*failed, filename});
+    }
+    return store;
+}
+
+UserStore::UserStore(const QString &username)
 {
     const QString uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QString connection = "UserStore:" + username + ":" + uuid;
@@ -40,29 +76,16 @@ UserStore::UserStore(const QDir &dir, const QString &username)
     m_characters = std::make_unique<CharacterRepo>(m_db);
     m_stashes = std::make_unique<StashRepo>(m_db);
     m_buyouts = std::make_unique<BuyoutRepo>(m_db);
-
-    m_usable = open(dir, username);
-    if (!m_usable) {
-        spdlog::error("UserStore: the store for '{}' is not usable; prices will not be posted",
-                      username);
-    }
-    m_buyouts->setStoreUsable(m_usable);
 }
 
-bool UserStore::open(const QDir &dir, const QString &username)
+std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filename)
 {
+    using Kind = UserStoreError::Kind;
     if (!m_db.isValid()) {
         spdlog::error("UserStore: database is not valid: {}", m_db.lastError().text());
-        return false;
+        return Kind::Unreadable;
     }
 
-    QDir dataDir(dir);
-    if (!dataDir.mkpath(dir.absolutePath())) {
-        spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
-        return false;
-    }
-
-    const QString filename = dataDir.absoluteFilePath("userstore-" + username + ".db");
     m_db.setDatabaseName(filename);
     m_db.setConnectOptions(QString("QSQLITE_BUSY_TIMEOUT=%1").arg(QSQLITE_BUSY_TIMEOUT));
     spdlog::debug("UserStore: created database connection '{}' to '{}'",
@@ -74,7 +97,7 @@ bool UserStore::open(const QDir &dir, const QString &username)
                       m_db.connectionName(),
                       m_db.databaseName(),
                       m_db.lastError().text());
-        return false;
+        return Kind::Unreadable;
     }
 
     QSqlQuery q(m_db);
@@ -88,7 +111,7 @@ bool UserStore::open(const QDir &dir, const QString &username)
     if (!version) {
         // Not readable is not "fresh": treating it as version 0 would rebuild
         // the cache tables of a database we cannot see into.
-        return false;
+        return Kind::Unreadable;
     }
     spdlog::debug("UserStore: user_version is {}, schema version is {}", *version, SCHEMA_VERSION);
     if (*version > SCHEMA_VERSION) {
@@ -97,13 +120,13 @@ bool UserStore::open(const QDir &dir, const QString &username)
         spdlog::error("UserStore: user_version {} is newer than this build's schema version {}",
                       *version,
                       SCHEMA_VERSION);
-        return false;
+        return Kind::NewerVersion;
     }
     if (*version < SCHEMA_VERSION) {
         spdlog::info("UserStore: migrating from user_version {} to {}", *version, SCHEMA_VERSION);
         return migrate();
     }
-    return true;
+    return std::nullopt;
 }
 
 UserStore::~UserStore()
@@ -167,32 +190,37 @@ std::optional<int> UserStore::userVersion()
     return q.value(0).toInt();
 }
 
-bool UserStore::migrate()
+std::optional<UserStoreError::Kind> UserStore::migrate()
 {
+    using Kind = UserStoreError::Kind;
     QSqlQuery q(m_db);
 
     // Acquire a write lock so only one migrator proceeds.
     if (!q.exec("BEGIN IMMEDIATE")) {
         spdlog::error("UserStore: migration could not acquire a write lock: {}",
                       q.lastError().text());
-        return false;
+        return Kind::MigrationFailed;
     }
 
     // Another connection might have migrated while we waited.
     const std::optional<int> read_version = userVersion();
     if (!read_version) {
         m_db.rollback();
-        return false;
+        return Kind::Unreadable;
     }
     const int version = *read_version;
     if (version > SCHEMA_VERSION) {
         spdlog::error("UserStore: a newer build migrated to {} while waiting for the lock", version);
         m_db.rollback();
-        return false;
+        return Kind::NewerVersion;
     }
     if (version == SCHEMA_VERSION) {
         spdlog::debug("UserStore: migration occured while waiting for the lock");
-        return m_db.commit();
+        if (!m_db.commit()) {
+            spdlog::error("UserStore: error ending the migration: {}", m_db.lastError().text());
+            return Kind::MigrationFailed;
+        }
+        return std::nullopt;
     }
 
     // Two distinct cases, and they must not be mixed.
@@ -210,17 +238,17 @@ bool UserStore::migrate()
     if (version < 1) {
         if (!m_characters->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
         if (!m_stashes->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
         if (!m_buyouts->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
     } else {
@@ -241,7 +269,7 @@ bool UserStore::migrate()
                 if (!q.exec(sql)) {
                     ds::logQueryError("UserStore::migrate", q);
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
         }
@@ -263,19 +291,19 @@ bool UserStore::migrate()
                 spdlog::info("UserStore: rebuilding stashes (pre-alpha.7 primary key)");
                 if (!m_stashes->resetRepo()) {
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
             if (!primaryKeyIsId(m_db, "characters")) {
                 spdlog::info("UserStore: rebuilding characters (pre-alpha.7 primary key)");
                 if (!m_characters->resetRepo()) {
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
             if (!m_buyouts->ensureSchema()) {
                 m_db.rollback();
-                return false;
+                return Kind::MigrationFailed;
             }
         }
     }
@@ -284,15 +312,15 @@ bool UserStore::migrate()
     if (!q.exec(QString("PRAGMA user_version=%1").arg(SCHEMA_VERSION))) {
         spdlog::error("UserStore: error setting user_version: {}", q.lastError().text());
         m_db.rollback();
-        return false;
+        return Kind::MigrationFailed;
     }
 
     // Commit the transaction.
     if (!m_db.commit()) {
         spdlog::error("UserStore: error committing migration: {}", m_db.lastError().text());
-        return false;
+        return Kind::MigrationFailed;
     }
 
     spdlog::info("UserStore: migrated from version {} to {}", version, SCHEMA_VERSION);
-    return true;
+    return std::nullopt;
 }

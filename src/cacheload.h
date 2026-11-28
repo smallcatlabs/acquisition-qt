@@ -29,14 +29,13 @@ namespace poe {
 struct CachedItems
 {
     enum class Status {
-        Complete,      // every cached tab and its items
-        StoreUnusable, // the user store could not be opened; nothing else is set
-        Unreadable,    // a read of the opened store failed; nothing else is set
-        Stopped,       // the load was stopped; nothing else is set
+        Complete,   // every cached tab and its items
+        Unreadable, // the store could not be opened or read; nothing else is set
+        Stopped,    // the load was stopped; nothing else is set
     };
     // Anything but Complete carries no tabs or items, so a load that did not
     // finish can never pass for one that did.
-    Status status{Status::StoreUnusable};
+    Status status{Status::Unreadable};
     std::vector<ItemLocation> tabs{};
     Items items{};
     std::set<QString> tab_id_index{};
@@ -48,9 +47,10 @@ using CacheLoadProgress = std::function<void(const QString &status)>;
 // Load the session's cached tabs and items from the user store in `data_dir`,
 // building the items from `game_data`. Opens its own connection to the
 // store, so it may run on any thread. When `stop` is requested it returns
-// early, with status Stopped and nothing else. When any read fails, of the
-// lists or of one tab, it returns Unreadable and nothing else (#295): a load
-// missing some tabs is not handed on as if it were the cache.
+// early, with status Stopped and nothing else. When that connection cannot be
+// opened, or any read fails, of the lists or of one tab, it returns
+// Unreadable and nothing else (#295): a load missing some tabs is not handed
+// on as if it were the cache.
 CachedItems LoadCachedItems(const GameData &game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,
@@ -65,15 +65,13 @@ CachedItems LoadCachedItems(const GameData &game_data,
 // it must be destroyed before `worker`, and before logging is torn down
 // (F29).
 //
-// `store_usable` is whether the session's own user store opened. That store
-// is opened (and migrated) first, on the main thread; when it could not be,
-// nothing is loaded and the worker is seeded with an empty StoreUnusable
-// result, so the load never opens a store that would still need migrating.
+// The session's own user store is opened (and migrated) first, on the main
+// thread, before the session exists (#295), so the load never opens a store
+// that would still need migrating.
 std::jthread StartCacheLoad(ItemsManagerWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
-                            const SessionIdentity &identity,
-                            bool store_usable);
+                            const SessionIdentity &identity);
 
 // Folder-tree D12 (R8, A4): a Folder-type stash holds tabs, never items.
 // Returns true, with one warning naming the count, when `stash` is a folder

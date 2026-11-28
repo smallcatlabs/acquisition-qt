@@ -476,13 +476,17 @@ public:
     // the prices of items by item id, and of tabs by tab id.
     std::unordered_map<QString, Buyout> storedItemPrices() const
     {
-        UserStore store(QDir(dir.filePath("data")), kAccount);
-        return store.buyouts().loadItemBuyouts().value();
+        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+            ->buyouts()
+            .loadItemBuyouts()
+            .value();
     }
     std::unordered_map<QString, Buyout> storedTabPrices() const
     {
-        UserStore store(QDir(dir.filePath("data")), kAccount);
-        return store.buyouts().loadLocationBuyouts().value();
+        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+            ->buyouts()
+            .loadLocationBuyouts()
+            .value();
     }
 
     // One stored price as the application writes it out ("b/o 7 chaos"), or
@@ -602,20 +606,17 @@ private:
         if (!QDir().mkpath(data_dir.path())) {
             qFatal("AppFixture: cannot create the data directory");
         }
-        UserStore store(data_dir, kAccount);
-        if (!store.isUsable()) {
-            qFatal("AppFixture: the user store is not usable");
-        }
+        const auto store = openTestUserStore(data_dir, kAccount);
         std::vector<poe::StashTab> list;
         for (const Tab &tab : tabs) {
             poe::StashTab stash = *json::readStash(tab.reply);
-            if (!store.stashes().saveStash(stash, tab.reply, kRealm, kLeague)) {
+            if (!store->stashes().saveStash(stash, tab.reply, kRealm, kLeague)) {
                 qFatal("AppFixture: could not save tab %s", qPrintable(tab.id));
             }
             stash.items.reset();
             list.push_back(std::move(stash));
         }
-        if (!store.stashes().saveStashList(list, kRealm, kLeague)) {
+        if (!store->stashes().saveStashList(list, kRealm, kLeague)) {
             qFatal("AppFixture: could not save the tab list");
         }
     }

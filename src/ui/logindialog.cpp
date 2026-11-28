@@ -509,6 +509,11 @@ void LoginDialog::OnThemeChanged(const QString &theme)
     emit ChangeTheme(theme);
 }
 
+void LoginDialog::RefuseLogin(const QString &reason)
+{
+    DisplayError(reason);
+}
+
 void LoginDialog::DisplayError(const QString &error)
 {
     spdlog::error("LoginDialog: {}", error);

@@ -509,11 +509,10 @@ bool BuyoutManager::LoadBuyouts()
             m_tab_prices[id].manual = std::move(buyout);
         }
     }
-    const bool loaded = m_repo.storeUsable() && items && tabs;
+    const bool loaded = items && tabs;
     if (!loaded) {
-        spdlog::error("BuyoutManager: buyouts did not load (store usable: {}, item read: {}, "
-                      "tab read: {}); the forum shop will not be updated",
-                      m_repo.storeUsable(),
+        spdlog::error("BuyoutManager: buyouts did not load (item read: {}, tab read: {}); the "
+                      "forum shop will not be updated",
                       items.has_value(),
                       tabs.has_value());
     }

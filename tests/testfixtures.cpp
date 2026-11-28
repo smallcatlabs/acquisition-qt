@@ -7,6 +7,7 @@
 #include <QSqlError>
 #include <QUuid>
 
+#include "datastore/userstore.h"
 #include "gamedata.h"
 #include "util/json_glaze.h"
 #include "util/json_writers.h"
@@ -20,6 +21,15 @@ SessionIdentity makeTestIdentity(const QString &account, const QString &realm, c
         qFatal("makeTestIdentity: every field of a session identity must be set");
     }
     return *identity;
+}
+
+std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account)
+{
+    auto store = UserStore::open(dir, account);
+    if (!store) {
+        qFatal("openTestUserStore: %s", qPrintable(store.error().message()));
+    }
+    return std::move(*store);
 }
 
 BuyoutManagerFixture::BuyoutManagerFixture()

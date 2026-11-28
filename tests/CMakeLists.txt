@@ -378,3 +378,9 @@ acq_add_scenario_test(tst_appsmoke
     numberFieldsTakeACommaAndRefuseAPercent
     manualShopUpdatePostsTheUsersPrices
     automaticShopUpdateWaitsForACleanRefresh)
+
+# A user store the session cannot use (#295), on the real Application; one
+# scenario per process, as tst_appsmoke.
+acq_add_scenario_test(tst_appuserstore
+    newerStoreIsRefusedAtLogin
+    unreadableStoreIsRefusedAtLogin)
