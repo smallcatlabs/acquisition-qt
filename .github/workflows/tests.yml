@@ -17,8 +17,10 @@ name: Tests
 on:
   push:
     branches: [master]
+  # Any base, so a stacked pull request has its checks before its base
+  # becomes master: retargeting it runs nothing, and the required check
+  # is matched by head commit.
   pull_request:
-    branches: [master]
   workflow_dispatch:
 
 concurrency:
