@@ -300,6 +300,7 @@ private slots:
     void currentRowFollowsAMoveAfterAReset();
     void refilterHidingTheTopRowsTabRestoresTheRawScrollValue();
     void returningToASearchDrawsItsItemOnce();
+    void resetKeepingTheCurrentItemDoesNotDrawItAgain();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -7749,6 +7750,29 @@ void MainWindowTest::returningToASearchDrawsItsItemOnce()
     QTest::qWait(200); // past the details pane's timer
     QCOMPARE(requested.count(), 1);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
+}
+
+// #298: a refilter or a view-mode switch that keeps the current item makes
+// its row current again, which is not a new item to show: the details pane
+// is not drawn again and its image is not requested again.
+void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
+{
+    ResetScene s;
+    auto *panel = s.fixture.window->findChild<ItemDetailsPanel *>("itemDetailsPanel");
+    QVERIFY(panel);
+    s.select(s.row("Item 34 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+    QTest::qWait(200); // past the details pane's timer
+
+    QSignalSpy requested(panel, &ItemDetailsPanel::imageRequested);
+    s.filterByName("Item 3");
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    s.pickMode(1);
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    QTest::qWait(200);
+    QCOMPARE(requested.count(), 0);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
+    QVERIFY(s.nameLabel->isHidden());
 }
 
 ACQ_TEST_MAIN(MainWindowTest)

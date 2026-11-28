@@ -35,6 +35,7 @@ private slots:
     void deferredItemsDrawOnlyTheLast();
     void clearDropsADeferredItem();
     void shownItemSupersedesADeferredOne();
+    void theItemAlreadyShownIsNotDrawnAgain();
     void fetchedImageOfAnotherItemIsIgnored();
 
 private:
@@ -114,6 +115,24 @@ void ItemDetailsPanelTest::deferredItemsDrawOnlyTheLast()
 
 // A later show wins: an item shown at once replaces one deferred before it,
 // which is then not drawn as well (#298).
+// Asked to show, later, the item it shows already, the panel has nothing to
+// draw; after it was cleared, it has.
+void ItemDetailsPanelTest::theItemAlreadyShownIsNotDrawnAgain()
+{
+    Panel p(m_location);
+    const auto belt = item("Darkness Enthroned Stygian Vise");
+
+    p.panel.showItem(belt);
+    QCOMPARE(p.requested.count(), 1);
+    p.panel.showItemLater(belt);
+    QTest::qWait(200);
+    QCOMPARE(p.requested.count(), 1);
+
+    p.panel.clear();
+    p.panel.showItemLater(belt);
+    QTRY_COMPARE_WITH_TIMEOUT(p.requested.count(), 2, 1000);
+}
+
 void ItemDetailsPanelTest::shownItemSupersedesADeferredOne()
 {
     Panel p(m_location);
