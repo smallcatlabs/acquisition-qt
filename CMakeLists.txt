@@ -833,6 +833,13 @@ if(ACQ_LEGACY_IMPORT)
     target_compile_definitions(acquisition_gui PUBLIC ACQ_LEGACY_IMPORT)
 endif()
 
+# The libraries the application is built from, for the per-platform compile
+# options below (exception handling, debug information).
+set(ACQ_APP_LIBRARIES acquisition_core acquisition_gui)
+if(ACQ_LEGACY_IMPORT)
+    list(APPEND ACQ_APP_LIBRARIES acquisition_legacy)
+endif()
+
 qt_add_executable(acquisition WIN32 MACOSX_BUNDLE
     src/main.cpp
 )
@@ -861,7 +868,7 @@ if(WIN32)
     # job sets it (BUILD.md, "Where CI runs"); release builds keep /Zi.
     option(ACQ_MSVC_EMBEDDED_DEBUG_INFO
         "MSVC: /Z7 instead of /Zi, so a compiler cache can store the objects." OFF)
-    foreach(library acquisition_core acquisition_gui)
+    foreach(library IN LISTS ACQ_APP_LIBRARIES)
         target_compile_options(${library} PRIVATE
             $<$<CXX_COMPILER_ID:MSVC>:/EHsc>
             $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<NOT:$<CONFIG:Debug>>>:$<IF:$<BOOL:${ACQ_MSVC_EMBEDDED_DEBUG_INFO}>,/Z7,/Zi>>
@@ -938,8 +945,9 @@ elseif(UNIX)
     target_link_libraries(acquisition_core PUBLIC OpenSSL::SSL OpenSSL::Crypto)
 
     # Generate debug symbols.
-    target_compile_options(acquisition_core PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
-    target_compile_options(acquisition_gui PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
+    foreach(library IN LISTS ACQ_APP_LIBRARIES)
+        target_compile_options(${library} PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
+    endforeach()
     target_compile_options(acquisition PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
     if(CMAKE_OBJCOPY AND CMAKE_STRIP)
         add_custom_command(TARGET acquisition
