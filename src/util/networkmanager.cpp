@@ -211,6 +211,44 @@ void NetworkManager::logAttributes(const QString &name, AttributeGetter getAttri
     }
 }
 
+namespace {
+
+    // "name=value" with the value masked. The name stays, so the log still
+    // says which cookie was there.
+    QString maskCookiePair(const QString &pair)
+    {
+        const qsizetype equals = pair.indexOf('=');
+        if (equals < 0) {
+            return pair;
+        }
+        return pair.left(equals + 1) + "***";
+    }
+
+    // A Cookie header: "a=1; b=2" becomes "a=***; b=***".
+    QString maskCookieHeader(const QString &value)
+    {
+        QStringList pairs = value.split(';');
+        for (QString &pair : pairs) {
+            pair = maskCookiePair(pair);
+        }
+        return pairs.join(';');
+    }
+
+    // A Set-Cookie header, one cookie per line (Qt joins several with a
+    // newline): the first pair is the cookie, the rest are its attributes.
+    QString maskSetCookieHeader(const QString &value)
+    {
+        QStringList lines = value.split('\n');
+        for (QString &line : lines) {
+            const qsizetype semicolon = line.indexOf(';');
+            line = (semicolon < 0) ? maskCookiePair(line)
+                                   : maskCookiePair(line.left(semicolon)) + line.mid(semicolon);
+        }
+        return lines.join('\n');
+    }
+
+} // namespace
+
 void NetworkManager::logHeaders(const QString &name, const QHttpHeaders &headers)
 {
     QStringList lines;
@@ -222,6 +260,12 @@ void NetworkManager::logHeaders(const QString &name, const QHttpHeaders &headers
             // Mask the OAuth bearer token so it's not written to the log.
             v.fill('*');
             v += " (masked for security)";
+        } else if (0 == header.compare("Cookie", Qt::CaseInsensitive)) {
+            // A cookie is a credential: the POESESSID logs into the website
+            // (#513).
+            v = maskCookieHeader(v) + " (masked for security)";
+        } else if (0 == header.compare("Set-Cookie", Qt::CaseInsensitive)) {
+            v = maskSetCookieHeader(v) + " (masked for security)";
         }
         lines.append(QString("%1 %2 = '%3'").arg(name, header, v));
     }
