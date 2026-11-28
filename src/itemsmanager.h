@@ -48,6 +48,9 @@ public:
 public slots:
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);
+    // A whole snapshot. `initial_refresh` is the start-up cache seed
+    // (ItemsManagerWorker::Seed), published as it was cached; otherwise the
+    // snapshot ends a refresh and its tab list is the server's (#295).
     void OnItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
                           bool initial_refresh);

@@ -119,12 +119,19 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
         // The snapshot's pricing sequence is one batch (M3 R3-4): nothing
         // observes UI state between these steps, so they produce a single
         // model update. The game's prices are never stored (#293): the tab
-        // list's names are read here, the notes with their items; manual
-        // tab prices of tabs that are gone leave memory, and the refresh
-        // locks are recomputed.
+        // list's names are read here, the notes with their items, and the
+        // refresh locks are recomputed.
         const BuyoutBatch snapshot_batch(m_buyout_manager);
         m_buyout_manager.SetStashTabLocations(tabs);
-        m_buyout_manager.CompressTabBuyouts();
+        // Manual prices of tabs that are gone leave memory only at a
+        // snapshot the server sent (#295). The initial snapshot is the
+        // start-up cache seed, whose tab list is what the cache held: none
+        // when the load failed, and fewer than the account has when the
+        // cache was reset. Pruning against it would drop prices the user set
+        // on tabs the next refresh lists again.
+        if (!initial_refresh) {
+            m_buyout_manager.CompressTabBuyouts();
+        }
         PropagateTabBuyouts();
     }
 

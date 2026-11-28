@@ -106,6 +106,9 @@ public:
     // game prices any copy of it.
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> PostablePrices(const Items &items) const;
 
+    // Drops from memory the manual prices of tabs not in the tab list
+    // (SetStashTabLocations); the stored rows stay. Only against a tab list
+    // the server sent (#295): ItemsManager::OnItemsRefreshed.
     void CompressTabBuyouts();
 
     // Stores whether Refresh Checked fetches `tab`. An invalid location
