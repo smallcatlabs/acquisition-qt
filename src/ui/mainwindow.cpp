@@ -247,7 +247,7 @@ void MainWindow::InitializeUi()
         if (mode != m_current_search->GetViewMode()) {
             // The switch resets the model (D6), so it is captured and
             // restored as a refilter is: the current row stays current.
-            ResetSearchModel([this, mode] {
+            ResetSearchModel(LostScrollAnchor::BringCurrentRowIntoView, [this, mode] {
                 m_current_search->SetViewMode(mode);
                 if (m_current_search->itemsDirty()) {
                     // R1-7 fail-safe at a D6 boundary: a search left
@@ -1504,10 +1504,10 @@ void MainWindow::RestoreViewExpansion(Search &search)
 void MainWindow::ModelViewRefresh()
 {
     spdlog::trace("MainWindow::ModelViewRefresh() entered");
-    ResetSearchModel([this] { RefilterCurrentSearch(); });
+    ResetSearchModel(LostScrollAnchor::RestoreRawScrollValue, [this] { RefilterCurrentSearch(); });
 }
 
-void MainWindow::ResetSearchModel(const std::function<void()> &reset)
+void MainWindow::ResetSearchModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
 {
     // The view's signals are reconnected after the reset: it may hand the
     // view a new selection model, and the empty selection a reset leaves is
@@ -1549,11 +1549,14 @@ void MainWindow::ResetSearchModel(const std::function<void()> &reset)
                                &MainWindow::OnSelectionChanged);
 
     ReselectCurrentItem();
-    if (!RestoreViewScroll(*m_current_search) && current_on_screen && !CurrentRowOnScreen()) {
+    if (!RestoreViewScroll(*m_current_search)
+        && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
+        && !CurrentRowOnScreen()) {
         // The top row the scroll position was kept by is gone — always so
         // across a view-mode switch, whose rows share no bucket — and the
         // scroll bar's old value has moved the row the user is on off
-        // screen: it is brought back, without opening what holds it.
+        // screen: it is brought back, without opening what holds it. A
+        // refilter keeps the raw value (M2 R6-3, M3 D6).
         const bool expandable = ui->treeView->itemsExpandable();
         ui->treeView->setItemsExpandable(false);
         ui->treeView->scrollTo(ui->treeView->selectionModel()->currentIndex());

@@ -253,7 +253,16 @@ private:
     // scroll and the current row's selection are captured, `reset` runs,
     // and then expansion is restored, the current row is made current and
     // selected again, scroll is restored and the selection settled.
-    void ResetSearchModel(const std::function<void()> &reset);
+    // `lost_anchor` says what happens when the scroll position's top row
+    // is not found after the reset.
+    enum class LostScrollAnchor {
+        // The scroll bar's old value (M2 R6-3, kept by M3 D6): a refilter.
+        RestoreRawScrollValue,
+        // The old value, then the current row, if it was on screen, brought
+        // back on screen: a view-mode switch, whose anchor never resolves.
+        BringCurrentRowIntoView,
+    };
+    void ResetSearchModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset);
     // ModelViewRefresh's reset: refilter, show the model, its sort and mode.
     void RefilterCurrentSearch();
     // Whether the tree's current row is laid out inside the viewport.

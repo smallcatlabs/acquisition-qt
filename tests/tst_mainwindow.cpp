@@ -297,7 +297,7 @@ private slots:
     void viewModeSwitchCarriesOnlyTheCurrentRow();
     void currentRowFollowsAMoveAfterAReset_data();
     void currentRowFollowsAMoveAfterAReset();
-    void refilterHidingTheTopRowKeepsTheCurrentRowOnScreen();
+    void refilterHidingTheTopRowsTabRestoresTheRawScrollValue();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -7700,12 +7700,15 @@ void MainWindowTest::currentRowFollowsAMoveAfterAReset()
     QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Shield"}));
 }
 
-// #298: the scroll position is restored by its top row (M2 R6-3). When
-// that row cannot be found after the reset, which is always the case
-// across a view-mode switch, a current row that was on screen is brought
-// back on screen rather than left wherever the scroll bar's old value
-// puts the view. Here a refilter hides the top row's tab.
-void MainWindowTest::refilterHidingTheTopRowKeepsTheCurrentRowOnScreen()
+// M2 R6-3 and its post-freeze amendment, kept by M3 D6: when a refilter
+// hides the tab of the top row the scroll position was kept by, the scroll
+// bar's old value is restored, even when that leaves the current row, on
+// screen before, off screen; the view does not chase it (only a view-mode
+// switch does, viewModeSwitchKeepsTheCurrentItem). Unlike
+// scrollAndCaptureSurviveUserRefilter's fallback (the anchored item filtered
+// out of a tab that stays, no current row), the anchor's tab itself is gone
+// here, and a current row is on screen.
+void MainWindowTest::refilterHidingTheTopRowsTabRestoresTheRawScrollValue()
 {
     ResetScene s;
     ScreenshotOnFailure screenshot{*s.fixture.window};
@@ -7715,11 +7718,14 @@ void MainWindowTest::refilterHidingTheTopRowKeepsTheCurrentRowOnScreen()
     s.tree->scrollTo(s.row("Item 76 Sword"), QAbstractItemView::PositionAtTop);
     QCOMPARE(s.topRow(), QString("Item 76 Sword"));
     QVERIFY(s.onScreen(s.row("Item 05 Shield")));
+    const int valueBefore = s.tree->verticalScrollBar()->value();
 
     s.filterByName("Shield");
     QVERIFY(!s.header(s.alpha).isValid());
     QCOMPARE(s.current(), QString("Item 05 Shield"));
-    QVERIFY(s.onScreen(s.row("Item 05 Shield")));
+    QCOMPARE(s.tree->verticalScrollBar()->value(),
+             qMin(valueBefore, s.tree->verticalScrollBar()->maximum()));
+    QVERIFY(!s.onScreen(s.row("Item 05 Shield")));
 }
 
 ACQ_TEST_MAIN(MainWindowTest)
