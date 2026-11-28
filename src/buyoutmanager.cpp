@@ -315,35 +315,6 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
     return true;
 }
 
-void BuyoutManager::CompressTabBuyouts()
-{
-    // When tabs are renamed we end up with stale tab buyouts that aren't deleted.
-    // This function is to remove buyouts associated with tab names that don't
-    // currently exist.
-    std::set<QString> tmp;
-    for (const auto &loc : m_tabs) {
-        tmp.emplace(loc.id());
-    }
-
-    // One compression is one batch even when no caller encloses it: the
-    // erasures coalesce into a single boundary that emits only after every
-    // mutation is complete — a consumer must never observe pre-erase state.
-    const BuyoutBatch batch(*this);
-    for (auto it = m_tab_prices.begin(); it != m_tab_prices.end();) {
-        if (it->second.manual && (tmp.count(it->first) == 0)) {
-            m_save_needed = true;
-            const QString id = it->first;
-            it->second.manual.reset();
-            RecordChange(ChangeScope::Tab, id);
-            if (!it->second.named) {
-                it = m_tab_prices.erase(it);
-                continue;
-            }
-        }
-        ++it;
-    }
-}
-
 bool BuyoutManager::SetRefreshChecked(const ItemLocation &loc, bool value)
 {
     if (!loc.IsValid() || GetRefreshLocked(loc)) {

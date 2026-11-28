@@ -122,16 +122,13 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
         // list's names are read here, the notes with their items, and the
         // refresh locks are recomputed.
         const BuyoutBatch snapshot_batch(m_buyout_manager);
+        // A price set on a tab in Acquisition never leaves memory here
+        // (#295): a snapshot's tab list is not a list of the account's tabs.
+        // The start-up cache seed holds what the cache held (none, when the
+        // load failed), and a refresh that fetched one list keeps the other
+        // type's tabs as cached. A tab that is gone has no items, so its
+        // price reaches nothing.
         m_buyout_manager.SetStashTabLocations(tabs);
-        // Manual prices of tabs that are gone leave memory only at a
-        // snapshot the server sent (#295). The initial snapshot is the
-        // start-up cache seed, whose tab list is what the cache held: none
-        // when the load failed, and fewer than the account has when the
-        // cache was reset. Pruning against it would drop prices the user set
-        // on tabs the next refresh lists again.
-        if (!initial_refresh) {
-            m_buyout_manager.CompressTabBuyouts();
-        }
         PropagateTabBuyouts();
     }
 

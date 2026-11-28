@@ -192,6 +192,7 @@ private slots:
     // #295: a cache seed that did not load drops no manual tab price.
     void unloadedSeedKeepsManualTabPrices_data();
     void unloadedSeedKeepsManualTabPrices();
+    void refreshOfOneListKeepsManualPricesOfTheOther();
 };
 
 namespace {
@@ -4843,6 +4844,58 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     QCOMPARE(postable.size(), size_t(1));
     QCOMPARE(postable.front().first->id(), QString("a1"));
     QVERIFY(postable.front().second.value == price.value);
+}
+
+// #295 review: a refresh that fetches only the character list ends in a
+// snapshot whose stash tabs are still what the cache held. A stash tab the
+// cache lacks keeps the price set on it, and has it when a later refresh
+// lists the tab again.
+void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
+{
+    const QString account = "one-list-tab-price";
+    WorkerFixture f(account);
+    const QByteArray character_json = characterJson("charid0001", "CharOne", QStringList{"c1"});
+    const QByteArray stash_json = stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"});
+    const ItemLocation stash_tab(stashOf(stash_json));
+    {
+        // The cache holds the character but not the stash tab.
+        UserStore store(QDir(f.dataDir()), account);
+        QVERIFY(store.characters().saveCharacterList({characterOf(character_json)}));
+        QVERIFY(saveCharacterFixture(store.characters(), characterOf(character_json)));
+    }
+    const Buyout price = makeChaosBuyout(7.0);
+    QVERIFY(f.bm.manager->SetTab(stash_tab, price));
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.last_tabs.size(), size_t(1));
+
+    // Refresh the character alone: only the character list is fetched.
+    f.worker->Update(TabSelection::Selected, {ItemLocation(characterOf(character_json))});
+    QVERIFY(f.hasPendingCharacterList());
+    QVERIFY(!f.hasPendingStashList());
+    f.deliverCharacterList({characterOf(character_json)});
+    f.deliverCharacter("CharOne", characterOf(character_json));
+    QCOMPARE(f.refresh_count, 2);
+    QVERIFY(!f.last_initial);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({stashOf(stash_json)});
+    f.deliverCharacterList({characterOf(character_json)});
+    f.deliverStash("stashaaaa1", stashOf(stash_json));
+    f.deliverCharacter("CharOne", characterOf(character_json));
+    QCOMPARE(f.refresh_count, 3);
+
+    QCOMPARE(f.bm.manager->GetTab(stash_tab), price);
+    QCOMPARE(f.bm.manager->EffectiveTab(stash_tab).source, PriceSource::ManualTab);
+    bool posted = false;
+    for (const auto &[item, buyout] : f.bm.manager->PostablePrices(f.manager->items())) {
+        if (item->id() == "a1") {
+            posted = (buyout.value == price.value);
+        }
+    }
+    QVERIFY(posted);
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerUpdateTest)
