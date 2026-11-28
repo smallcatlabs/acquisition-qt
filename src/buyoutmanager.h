@@ -131,9 +131,10 @@ public:
     // saveImportBatch). Refused, with nothing written, while the buyouts
     // are not loaded. On return the lookup state holds every price that was
     // saved, reported as one batch; after a refusal or a failure it is
-    // unchanged.
-    BuyoutImportResult Import(const std::vector<ItemBuyoutWrite> &items,
-                              const std::vector<LocationBuyoutWrite> &locations);
+    // unchanged. Every price is stored as the user's own: an inherited mark
+    // on a write is dropped.
+    BuyoutImportResult Import(std::vector<ItemBuyoutWrite> items,
+                              std::vector<LocationBuyoutWrite> locations);
 
     Buyout Get(const Item &item) const;
     Buyout GetTab(const ItemLocation &location) const;

@@ -1007,7 +1007,8 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         location_values.push_back(location.write);
     }
 
-    const BuyoutImportResult batch = m_buyouts.Import(item_values, location_values);
+    const BuyoutImportResult batch = m_buyouts.Import(std::move(item_values),
+                                                      std::move(location_values));
     switch (batch.status) {
     case BuyoutImportResult::Status::Imported:
         break;

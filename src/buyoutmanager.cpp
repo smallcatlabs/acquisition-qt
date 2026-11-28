@@ -320,9 +320,18 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
     return true;
 }
 
-BuyoutImportResult BuyoutManager::Import(const std::vector<ItemBuyoutWrite> &items,
-                                         const std::vector<LocationBuyoutWrite> &locations)
+BuyoutImportResult BuyoutManager::Import(std::vector<ItemBuyoutWrite> items,
+                                         std::vector<LocationBuyoutWrite> locations)
 {
+    // An imported price is the user's own. One marked inherited would be
+    // written and shown, then left out by the next read of the stored
+    // prices, which takes only authored rows.
+    for (ItemBuyoutWrite &write : items) {
+        write.buyout.inherited = false;
+    }
+    for (LocationBuyoutWrite &write : locations) {
+        write.buyout.inherited = false;
+    }
     // The same rule as Set() (#257): an import planned against prices that
     // could not be read would overwrite them.
     if (!m_loaded) {
