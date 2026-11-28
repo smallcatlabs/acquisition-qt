@@ -29,7 +29,7 @@ private slots:
     void loadStoppedBeforeItStartsSaysSo();
     void loadStoppedPartWaySaysSo();
     void unreadableStashListIsNotComplete();
-    void unreadableStashAmongSeveralIsNotComplete();
+    void unreadableTabAfterALoadedOneIsNotComplete();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -349,33 +349,63 @@ void WorkerParseTest::unreadableStashListIsNotComplete()
     QVERIFY(result.tab_id_index.empty());
 }
 
-// #295: when the list reads but one listed tab's row cannot, the load is not
-// Complete either, and it hands back nothing: a partial load must not pass
-// for a complete one. The stashes table is put behind a view whose json_data
-// raises an error for the second tab only (abs() of the smallest integer
-// overflows), so the list and the first tab read and the second tab's read
-// fails while its row is stepped.
-void WorkerParseTest::unreadableStashAmongSeveralIsNotComplete()
+// #295: when the lists read but one listed tab's row cannot, the load is not
+// Complete either, and it hands back nothing, not even the items it had
+// already loaded: a partial load must not pass for a complete one. The
+// loader reads every stash before any character, so a stash with an item
+// is loaded first whatever order the rows come in, and then the
+// character's read fails: the characters table is put behind a view whose
+// json_data raises an error (abs() of the smallest integer overflows), which
+// the list query, not selecting json_data, never evaluates.
+void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString dataDir = dir.filePath("data");
-    const SessionIdentity identity = seedTwoStashTabs(dataDir);
+    const SessionIdentity identity = makeTestIdentity("worker-parse-partial",
+                                                      "pc",
+                                                      "Worker Parse League");
+
+    poe::StashTab stash;
+    stash.id = "stash00001";
+    stash.name = "Loaded";
+    stash.type = "PremiumStash";
+    stash.index = 0;
+    stash.items = std::vector<poe::Item>{makeTestWireItemWithId("stash-item")};
+
+    poe::Character character;
+    character.id = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    character.name = "Unreadable";
+    character.realm = identity.realm();
+    character.class_ = "Witch";
+    character.league = identity.league();
+    character.level = 90;
+    character.experience = 0;
+    character.inventory = std::vector<poe::Item>{makeTestWireItemWithId("character-item")};
+
+    {
+        UserStore store(QDir(dataDir), identity.account());
+        QVERIFY(store.stashes().saveStashList({stash}, identity.realm(), identity.league()));
+        QVERIFY(saveStashFixture(store.stashes(), stash, identity.realm(), identity.league()));
+        QVERIFY(store.characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store.characters(), character));
+    }
     alterStore(dataDir,
                identity.account(),
-               {"ALTER TABLE stashes RENAME TO stashes_stored",
-                "CREATE VIEW stashes AS SELECT id, realm, league, parent, folder, name, type,"
-                " stash_index, meta_public, meta_folder, meta_colour, listed_at, json_fetched_at,"
-                " CASE WHEN id = 'stash00002' THEN abs(-9223372036854775807 - 1)"
-                " ELSE json_data END AS json_data, json_version FROM stashes_stored"});
+               {"ALTER TABLE characters RENAME TO characters_stored",
+                "CREATE VIEW characters AS SELECT id, name, realm, league, listed_at,"
+                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version"
+                " FROM characters_stored"});
 
-    int reports = 0;
+    QStringList reports;
     const CachedItems result = LoadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                identity,
                                                {},
-                                               [&](const QString &) { ++reports; });
-    QCOMPARE(reports, 1); // the first tab was read; the second was not
+                                               [&](const QString &line) { reports.append(line); });
+    // The stash was loaded; the character was listed but not read.
+    QCOMPARE(reports.size(), 1);
+    QVERIFY2(reports.front().contains("stash"), qPrintable(reports.front()));
     QCOMPARE(result.status, CachedItems::Status::Unreadable);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
