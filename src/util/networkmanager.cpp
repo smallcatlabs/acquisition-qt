@@ -21,7 +21,10 @@ static const QByteArray USER_AGENT = QByteArray("OAuth ") + POE_OAUTH_CLIENT_ID
                                      + "/" APP_VERSION_STRING " (contact: " APP_PUBLISHER_EMAIL ")";
 
 constexpr const char *POE_COOKIE_NAME = "POESESSID";
-constexpr const char *POE_COOKIE_DOMAIN = ".pathofexile.com";
+// The host that reads the POESESSID, for the forum and the legacy stash
+// index. Without a leading dot the cookie is sent to this host only, not to
+// the API, the CDN or any other *.pathofexile.com host (F74, #498).
+constexpr const char *POE_COOKIE_DOMAIN = "www.pathofexile.com";
 constexpr const char *POE_COOKIE_PATH = "/";
 
 constexpr const char *POE_API_HOST = "api.pathofexile.com";

@@ -3,6 +3,8 @@
 
 #include <QTest>
 
+#include <QNetworkCookie>
+#include <QNetworkCookieJar>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QScopedPointer>
@@ -43,6 +45,10 @@ private slots:
     // developer documentation asks, OAuth {clientId}/{version} (contact:
     // {contact}), with the client id the OAuth flow signs in with.
     void userAgentHasTheDocumentedForm();
+    // #498 (F74): the POESESSID goes only to www.pathofexile.com, where the
+    // forum and the legacy stash index read it, and not to the API, the
+    // CDN or the bare domain.
+    void sessionIdGoesOnlyToWww();
 };
 
 void NetworkManagerTest::userAgentHasTheDocumentedForm()
@@ -55,6 +61,31 @@ void NetworkManagerTest::userAgentHasTheDocumentedForm()
                             "https://web.poecdn.com/image.png"}) {
         QCOMPARE(network.sent(url).rawHeader("User-Agent"), expected);
     }
+}
+
+void NetworkManagerTest::sessionIdGoesOnlyToWww()
+{
+    RequestingNetworkManager network;
+    network.setPoeSessionId("session-secret");
+    const auto sent = [&network](const char *url) {
+        return network.cookieJar()->cookiesForUrl(QUrl(url));
+    };
+
+    for (const char *url : {"https://www.pathofexile.com/character-window/get-stash-items",
+                            "https://www.pathofexile.com/forum/edit-thread/1"}) {
+        const QList<QNetworkCookie> cookies = sent(url);
+        QCOMPARE(cookies.size(), 1);
+        QCOMPARE(cookies.front().name(), QByteArray("POESESSID"));
+        QCOMPARE(cookies.front().value(), QByteArray("session-secret"));
+    }
+    for (const char *url : {"https://api.pathofexile.com/stash/Standard",
+                            "http://webcdn.pathofexile.com/image.png",
+                            "https://pathofexile.com/"}) {
+        QVERIFY2(sent(url).isEmpty(), url);
+    }
+
+    network.clearPoeSessionId();
+    QVERIFY(sent("https://www.pathofexile.com/forum/edit-thread/1").isEmpty());
 }
 
 ACQ_TEST_GUILESS_MAIN(NetworkManagerTest)
