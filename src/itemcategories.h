@@ -7,6 +7,14 @@
 #include <QString>
 #include <QStringList>
 
+#include "gamedata.h"
+
+// The game data the functions below answer from, rebuilt from the files
+// given so far whenever one is given (#296).
+GameDataFiles &PublishedGameDataFiles();
+void RepublishGameData();
+const GameData &PublishedGameData();
+
 void InitItemClasses(const QByteArray &classes);
 void InitItemBaseTypes(const QByteArray &baseTypes);
 
@@ -17,10 +25,6 @@ QString GetItemCategory(const QString &baseType);
 QStringList BaseTypesOfClass(const QString &classId);
 
 const QStringList &GetItemCategories();
-
-// The item classes, besides gear, whose items Path of Building imports:
-// the flasks and the jewels, by RePoE item class id.
-const QStringList &PathOfBuildingNonGearClassIds();
 
 // Whether Path of Building imports items of this RePoE item class id: gear
 // (a class the game can give influence tags) or one of the classes above.

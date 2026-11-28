@@ -254,6 +254,9 @@ void RePoE::FinishUpdate()
         AddStatTranslations(ReadFile(QString(filename)));
     }
     InitModList();
+    for (const QString &error : PublishedGameData().errors()) {
+        spdlog::error("{}", error);
+    }
 
     spdlog::info("RePoE: update finished");
     m_initialized = true;

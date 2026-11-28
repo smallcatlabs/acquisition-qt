@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#include "gamedata.h"
+
+#include <QSet>
+
+#include <algorithm>
+#include <array>
+#include <optional>
+#include <string_view>
+#include <unordered_map>
+
+#include "pseudomods.h"
+#include "repoe/baseitem.h"
+#include "repoe/itemclass.h"
+#include "repoe/stattranslation.h"
+#include "util/json_glaze.h"
+#include "util/spdlog_qt.h" // IWYU pragma: keep
+#include "util/util.h"
+
+namespace {
+
+    constexpr glz::opts permissive{.error_on_unknown_keys = false};
+
+    // Parse one file, or say why it cannot be.
+    template<typename T>
+    std::optional<QString> Parse(const QByteArray &bytes, T &value)
+    {
+        const std::string_view sv{bytes.constData(), size_t(bytes.size())};
+        const auto ec = glz::read<permissive>(value, sv);
+        if (ec) {
+            return QString::fromStdString(glz::format_error(ec, sv));
+        }
+        return std::nullopt;
+    }
+
+    // The index handlers of a placeholder the game fills with a name, not a
+    // number: a passive, a gem, a map's boss and the like. Read from the
+    // handlers' names and strings in game data 3.30.0.4 (#429), not checked
+    // against the game. A handler wrongly here costs nothing: the lines of
+    // its strings are still filed under their own text.
+    //
+    // Review this list whenever the game data version moves. A name handler
+    // the game adds and this list misses costs a Mods drop-down entry no line
+    // can match ("Allocates #" again); the lines it stands for are still
+    // filed under their own text, since no number fills the name's place.
+    constexpr std::array NAME_HANDLERS{
+        QLatin1StringView{"affliction_reward_type"},
+        QLatin1StringView{"alternate_tree_version_keystone"},
+        QLatin1StringView{"alternate_tree_version_name"},
+        QLatin1StringView{"atlas_exile_citadel_index"},
+        QLatin1StringView{"display_indexable_non_active_support"},
+        QLatin1StringView{"display_indexable_skill"},
+        QLatin1StringView{"display_indexable_support"},
+        QLatin1StringView{"elder_guardian_index"},
+        QLatin1StringView{"fishing_hook_type"},
+        QLatin1StringView{"fishing_lure_type"},
+        QLatin1StringView{"minion_doubling_type"},
+        QLatin1StringView{"mod_value_to_item_class"},
+        QLatin1StringView{"passive_hash"},
+        QLatin1StringView{"passive_jewel_radius"},
+        QLatin1StringView{"pelagic_pearl_slot"},
+        QLatin1StringView{"shaper_apparition_ability"},
+        QLatin1StringView{"tree_expansion_jewel_passive"},
+        QLatin1StringView{"weapon_tree_unique_base_type_name"},
+    };
+
+    // Whether a placeholder the stat's text displays, its markup read as
+    // its text, stands for a name. Such a stat gives no mod name (#430,
+    // ruling 7): the name would have a number where the game prints a name
+    // ("Allocates #" for "Allocates Watchtowers"), and no line could reach
+    // it.
+    bool displaysAName(const repoe::EnglishTranslation &stat, const QString &text)
+    {
+        const auto is_name = [](const QString &handler) {
+            return std::ranges::find(NAME_HANDLERS, handler) != NAME_HANDLERS.end();
+        };
+        for (size_t i = 0; i < stat.index_handlers.size(); ++i) {
+            if (text.contains(QStringLiteral("{%1}").arg(i))
+                && std::ranges::any_of(stat.index_handlers[i], is_name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The mod names one stat translation file gives.
+    void AddModNames(const std::vector<repoe::StatTranslation> &translations,
+                     std::set<QString> &names)
+    {
+        for (const auto &translation : translations) {
+            for (const auto &stat : translation.English) {
+                if (stat.is_markup.value_or(false)) {
+                    // This was added with the change to process json files inside
+                    // the stat_translations directory. In this case, the necropolis
+                    // mods from 3.24 have some kind of duplicate formatting with
+                    // markup that acquisition has not had to deal with before.
+                    //
+                    // It's possible this is true for other files in the stat_translations
+                    // folder, but acquisition has never needed to load modifiers from those
+                    // files before.
+                    continue;
+                }
+                // The game's markup is not part of a mod's name: items hold
+                // their lines without it (#391).
+                QString stat_string = Util::WithoutMarkup(stat.string);
+                if (displaysAName(stat, stat_string)) {
+                    continue;
+                }
+                // A stat whose format is "ignore" is not displayed and has no
+                // placeholder in the string; every other stat's placeholder is
+                // replaced, whichever stat comes first (#265).
+                for (size_t i = 0; i < stat.format.size(); i++) {
+                    if (stat.format[i] != QLatin1String("ignore")) {
+                        stat_string.replace(QStringLiteral("{%1}").arg(i), stat.format[i]);
+                    }
+                }
+                if (stat_string.length() > 0) {
+                    names.insert(stat_string);
+                }
+            }
+        }
+    }
+
+} // namespace
+
+std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
+{
+    auto data = std::make_shared<GameData>();
+
+    std::unordered_map<QString, repoe::ItemClass> item_classes;
+    if (const auto error = Parse(files.item_classes, item_classes)) {
+        data->m_errors.append("Error parsing RePoE item classes: " + *error);
+    } else {
+        QSet<QString> categories;
+        for (const auto &[class_key, class_info] : item_classes) {
+            if (class_info.influence_tags) {
+                data->m_gear_class_ids.insert(class_key);
+            }
+            if (class_info.name.isEmpty()) {
+                continue;
+            }
+            data->m_class_names[class_key] = class_info.name;
+            categories.insert(class_info.name);
+        }
+        data->m_categories = categories.values();
+        data->m_categories.sort();
+    }
+
+    // By key, in order: the game data gives some names entries of several
+    // item classes, and the loop below keeps the last one it meets. In an
+    // unordered table that depended on what else was loaded (#390).
+    std::map<QString, repoe::BaseItem> base_items;
+    if (const auto error = Parse(files.base_items, base_items)) {
+        data->m_errors.append("Error parsing RePoE base items: " + *error);
+    } else {
+        for (const auto &[item_key, item_info] : base_items) {
+            if (item_info.release_state == "unreleased") {
+                continue;
+            }
+            const QString &name{item_info.name};
+            if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")
+                || name.startsWith("[DNT")) {
+                continue;
+            }
+            // The entry whose key comes last wins.
+            data->m_base_type_classes[name] = item_info.item_class;
+        }
+    }
+
+    // The pseudo-mods are mod names too.
+    std::set<QString> mod_names;
+    for (const auto &[pseudo_mod, real_mods] : PseudoModManager::SUMMING_MODS) {
+        mod_names.insert(pseudo_mod);
+    }
+    for (const QByteArray &bytes : files.stat_translations) {
+        std::vector<repoe::StatTranslation> translations;
+        if (const auto error = Parse(bytes, translations)) {
+            data->m_errors.append("Unable to parse RePoE stat translations: " + *error);
+            continue;
+        }
+        AddModNames(translations, mod_names);
+    }
+    data->m_mods = ModCatalogue(mod_names);
+    data->m_mod_names = QStringList(mod_names.begin(), mod_names.end());
+    data->m_mod_names.sort(Qt::CaseInsensitive);
+
+    return data;
+}
+
+QString GameData::ItemCategory(const QString &base_type) const
+{
+    if (m_class_names.empty()) {
+        spdlog::error("Item classes have not been initialized");
+        return "";
+    }
+
+    if (m_base_type_classes.empty()) {
+        spdlog::error("Item base types have not been initialized");
+        return "";
+    }
+
+    const auto item_class = m_base_type_classes.find(base_type);
+    if (item_class != m_base_type_classes.end()) {
+        const auto name = m_class_names.find(item_class->second);
+        if (name != m_class_names.end()) {
+            return name->second.toLower();
+        }
+    }
+
+    spdlog::trace("GetItemCategory: could not categorize baseType: '{}'", base_type);
+    return "";
+}
+
+QStringList GameData::BaseTypesOfClass(const QString &class_id) const
+{
+    QStringList names;
+    for (const auto &[name, item_class] : m_base_type_classes) {
+        if (item_class == class_id) {
+            names.append(name);
+        }
+    }
+    return names;
+}
+
+bool GameData::IsPathOfBuildingItemClass(const QString &class_id) const
+{
+    return m_gear_class_ids.contains(class_id)
+           || PathOfBuildingNonGearClassIds().contains(class_id);
+}
+
+bool GameData::IsPathOfBuildingBaseType(const QString &base_type) const
+{
+    const auto found = m_base_type_classes.find(base_type);
+    return found != m_base_type_classes.end() && IsPathOfBuildingItemClass(found->second);
+}
+
+const QStringList &PathOfBuildingNonGearClassIds()
+{
+    // Tinctures, heist gear, relics and the rest are left out (#264).
+    static const QStringList ids{"LifeFlask",
+                                 "ManaFlask",
+                                 "HybridFlask",
+                                 "UtilityFlask",
+                                 "Jewel",
+                                 "AbyssJewel"};
+    return ids;
+}
