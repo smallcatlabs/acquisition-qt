@@ -9,7 +9,6 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QEvent>
-#include <QFile>
 #include <QFileDialog>
 #include <QFontDatabase>
 #include <QImageReader>
@@ -21,7 +20,6 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
-#include <QSaveFile>
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -49,7 +47,9 @@
 #include "itemlocation.h"
 #include "items_model.h"
 #include "itemsmanager.h"
-#include "legacy/legacybuyoutimporter.h"
+#ifdef ACQ_LEGACY_IMPORT
+#include "legacy/legacyimportflow.h"
+#endif
 #include "modelprobes.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimitdialog.h"
@@ -78,84 +78,6 @@ constexpr int SEARCH_UPDATE_DELAY_MS = 350;
 constexpr int DELTA_RESIZE_DEBOUNCE_MS = 250;
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
-
-namespace {
-
-    QString legacyBuyoutAuditPath(const QDir &data_dir)
-    {
-        const QString timestamp = QDateTime::currentDateTimeUtc().toString("yyyyMMdd'T'HHmmss'Z'");
-        const QString stem = "buyout-import-" + timestamp;
-        QString path = data_dir.filePath(stem + ".xlsx");
-        int suffix = 2;
-        while (QFileInfo::exists(path)) {
-            path = data_dir.filePath(QString("%1-%2.xlsx").arg(stem).arg(suffix++));
-        }
-        return path;
-    }
-
-    bool copyPlanFile(const QString &source_path, const QString &destination_path, QString &error)
-    {
-        QFile source(source_path);
-        if (!source.open(QIODevice::ReadOnly)) {
-            error = source.errorString();
-            return false;
-        }
-        const QByteArray contents = source.readAll();
-        if (source.error() != QFileDevice::NoError) {
-            error = source.errorString();
-            return false;
-        }
-        source.close();
-
-        QSaveFile destination(destination_path);
-        if (!destination.open(QIODevice::WriteOnly)) {
-            error = destination.errorString();
-            return false;
-        }
-        if (destination.write(contents) != contents.size() || !destination.commit()) {
-            error = destination.errorString();
-            return false;
-        }
-        return true;
-    }
-
-    bool showActionPrompt(QWidget *parent,
-                          QMessageBox::Icon icon,
-                          const QString &title,
-                          const QString &text,
-                          const QString &informative_text,
-                          const QString &accept_text)
-    {
-        QMessageBox dialog(parent);
-        dialog.setWindowTitle(title);
-        dialog.setIcon(icon);
-        dialog.setText(text);
-        dialog.setInformativeText(informative_text);
-        QPushButton *const accept = dialog.addButton(accept_text, QMessageBox::AcceptRole);
-        accept->setMinimumWidth(accept->sizeHint().width());
-        QPushButton *const cancel = dialog.addButton(QMessageBox::Cancel);
-        dialog.setDefaultButton(cancel);
-        dialog.exec();
-        return dialog.clickedButton() == accept;
-    }
-
-    // An import writes buyouts, which nothing may do while they are not
-    // loaded (#257). Returns true, after telling the user, when it must not
-    // start.
-    bool refuseImportWithoutBuyouts(QWidget *parent, const BuyoutManager &buyout_manager)
-    {
-        if (buyout_manager.BuyoutsLoaded()) {
-            return false;
-        }
-        QMessageBox::warning(parent,
-                             QObject::tr("Legacy buyout import"),
-                             QObject::tr("Acquisition cannot save prices in this session, so "
-                                         "it cannot import buyouts.\n\nThe log file says why."),
-                             QMessageBox::Ok);
-        return true;
-    }
-
-} // namespace
 
 MainWindow::MainWindow(QSettings &settings,
                        const SessionIdentity &identity,
@@ -521,7 +443,9 @@ void MainWindow::InitializeUi()
     connect(ui->actionListCurrency, &QAction::triggered, this, &MainWindow::OnListCurrency);
     connect(ui->actionExportCurrency, &QAction::triggered, this, &MainWindow::OnExportCurrency);
 
-    // Connect the Buyouts menu.
+    // Connect the Buyouts menu. Its only actions are the legacy imports, so
+    // a build without them (#302) has no Buyouts menu.
+#ifdef ACQ_LEGACY_IMPORT
     connect(ui->actionImportLegacyBuyouts,
             &QAction::triggered,
             this,
@@ -530,6 +454,9 @@ void MainWindow::InitializeUi()
             &QAction::triggered,
             this,
             &MainWindow::OnImportLegacyBuyoutPlan);
+#else
+    ui->menuBuyouts->menuAction()->setVisible(false);
+#endif
 }
 
 void MainWindow::LoadSettings()
@@ -993,190 +920,30 @@ void MainWindow::OnExportCurrency()
     m_currency_manager.ExportCurrency(file_name);
 }
 
-bool MainWindow::ConfirmLegacyBuyoutWrite()
+#ifdef ACQ_LEGACY_IMPORT
+LegacyImportContext MainWindow::MakeLegacyImportContext()
 {
-    return showActionPrompt(this,
-                            QMessageBox::Warning,
-                            tr("Confirm legacy buyout import"),
-                            tr("Import buyouts into the current account?"),
-                            tr("This will write the selected buyouts to the current account's data "
-                               "file. Are you sure you want to continue?"),
-                            tr("Import buyouts"));
+    return LegacyImportContext{.parent = this,
+                               .buyout_manager = m_buyout_manager,
+                               .buyout_repo = m_buyout_repo,
+                               .stash_repo = m_stash_repo,
+                               .character_repo = m_character_repo,
+                               .realm = m_identity.realm(),
+                               .league = m_identity.league(),
+                               .data_dir = m_app_data_dir,
+                               .imported = [this] { OnLegacyBuyoutsImported(); }};
 }
 
 void MainWindow::OnImportLegacyBuyouts()
 {
-    if (refuseImportWithoutBuyouts(this, m_buyout_manager)) {
-        return;
-    }
-    if (!showActionPrompt(
-            this,
-            QMessageBox::Information,
-            tr("Recover legacy buyouts"),
-            tr("Select a data file containing legacy buyouts."),
-            tr("Choose an Acquisition data file from before version 0.16 that contains "
-               "the buyouts you want to recover."),
-            tr("Choose data file…"))) {
-        return;
-    }
-
-    const QString file_name = QFileDialog::getOpenFileName(this,
-                                                           tr("Open Acquisition data file"),
-                                                           QDir::toNativeSeparators(
-                                                               m_app_data_dir.absolutePath()),
-                                                           tr("Acquisition database files (*)"));
-    if (file_name.isEmpty()) {
-        return;
-    }
-
-    const QString plan_path = legacyBuyoutAuditPath(m_app_data_dir);
-    LegacyBuyoutImporter importer(m_buyout_repo,
-                                  m_stash_repo,
-                                  m_character_repo,
-                                  m_identity.realm(),
-                                  m_identity.league());
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    auto restore_cursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
-    const LegacyBuyoutPlanReport plan = importer.createPlan(file_name, plan_path);
-    if (!plan.success) {
-        spdlog::info("Legacy buyout planning failed for '{}': {}", file_name, plan.error);
-        QMessageBox::warning(this, tr("Legacy buyout import"), plan.error);
-        return;
-    }
-    QApplication::restoreOverrideCursor();
-    restore_cursor.dismiss();
-
-    QMessageBox choice(this);
-    choice.setWindowTitle(tr("Legacy buyout import"));
-    choice.setIcon(QMessageBox::Information);
-    choice.setText(plan.summary());
-    choice.setInformativeText(
-        tr("Import works best immediately after a full refresh of stashes and characters.\n\n"
-           "The audit plan is saved at:\n%1")
-            .arg(QDir::toNativeSeparators(plan_path)));
-    QPushButton *const import_now = choice.addButton(tr("Import now"), QMessageBox::AcceptRole);
-    QPushButton *const save_plan = choice.addButton(tr("Save plan for review…"),
-                                                    QMessageBox::ActionRole);
-    save_plan->setMinimumWidth(save_plan->sizeHint().width());
-    QPushButton *const cancel = choice.addButton(QMessageBox::Cancel);
-    choice.setDefaultButton(cancel);
-    choice.exec();
-
-    if (choice.clickedButton() == save_plan) {
-        const QString destination
-            = QFileDialog::getSaveFileName(this,
-                                           tr("Save legacy buyout plan"),
-                                           QDir::toNativeSeparators(
-                                               QFileInfo(file_name).dir().filePath(
-                                                   QFileInfo(plan_path).fileName())),
-                                           tr("Excel workbooks (*.xlsx)"));
-        if (destination.isEmpty()) {
-            return;
-        }
-        QString copy_error;
-        if (!copyPlanFile(plan_path, destination, copy_error)) {
-            QMessageBox::warning(this,
-                                 tr("Legacy buyout import"),
-                                 tr("Could not save the plan: %1").arg(copy_error));
-            return;
-        }
-        QMessageBox::information(this,
-                                 tr("Legacy buyout import"),
-                                 tr("The editable plan was saved to:\n%1")
-                                     .arg(QDir::toNativeSeparators(destination)));
-        return;
-    }
-    if (choice.clickedButton() != import_now) {
-        return;
-    }
-    if (!ConfirmLegacyBuyoutWrite()) {
-        return;
-    }
-
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    auto restore_apply_cursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
-    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
-    if (!report.success) {
-        spdlog::error("Legacy buyout plan apply failed for '{}': {}", plan_path, report.error);
-        QMessageBox::warning(this,
-                             tr("Legacy buyout import"),
-                             report.error + "\n\n" + report.summary());
-        return;
-    }
-    if (report.imported > 0) {
-        OnLegacyBuyoutsImported();
-    }
-    QApplication::restoreOverrideCursor();
-    restore_apply_cursor.dismiss();
-    QString log_summary = report.summary();
-    log_summary.replace('\n', ", ");
-    spdlog::info("Legacy buyout import from '{}' via '{}': {}", file_name, plan_path, log_summary);
-    if (report.warning.isEmpty()) {
-        QMessageBox::information(this, tr("Legacy buyout import"), report.summary());
-    } else {
-        spdlog::warn("Legacy buyout import: {}", report.warning);
-        QMessageBox::warning(this,
-                             tr("Legacy buyout import"),
-                             report.summary() + "\n\n" + report.warning);
-    }
+    RecoverLegacyBuyouts(MakeLegacyImportContext());
 }
 
 void MainWindow::OnImportLegacyBuyoutPlan()
 {
-    if (refuseImportWithoutBuyouts(this, m_buyout_manager)) {
-        return;
-    }
-    if (!showActionPrompt(this,
-                          QMessageBox::Information,
-                          tr("Import buyout plan"),
-                          tr("Select a previously exported or edited buyout plan."),
-                          tr("Choose an Excel workbook previously exported by Acquisition, either "
-                             "unchanged or edited."),
-                          tr("Choose plan…"))) {
-        return;
-    }
-
-    const QString plan_path = QFileDialog::getOpenFileName(this,
-                                                           tr("Open legacy buyout plan"),
-                                                           QDir::toNativeSeparators(
-                                                               m_app_data_dir.absolutePath()),
-                                                           tr("Excel workbooks (*.xlsx)"));
-    if (plan_path.isEmpty()) {
-        return;
-    }
-
-    if (!ConfirmLegacyBuyoutWrite()) {
-        return;
-    }
-
-    LegacyBuyoutImporter importer(m_buyout_repo);
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    auto restore_cursor = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
-    const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
-    if (!report.success) {
-        spdlog::error("Legacy buyout plan apply failed for '{}': {}", plan_path, report.error);
-        QMessageBox::warning(this,
-                             tr("Legacy buyout import"),
-                             report.error + "\n\n" + report.summary());
-        return;
-    }
-    if (report.imported > 0) {
-        OnLegacyBuyoutsImported();
-    }
-    QApplication::restoreOverrideCursor();
-    restore_cursor.dismiss();
-    QString log_summary = report.summary();
-    log_summary.replace('\n', ", ");
-    spdlog::info("Legacy buyout plan applied from '{}': {}", plan_path, log_summary);
-    if (report.warning.isEmpty()) {
-        QMessageBox::information(this, tr("Legacy buyout import"), report.summary());
-    } else {
-        spdlog::warn("Legacy buyout import: {}", report.warning);
-        QMessageBox::warning(this,
-                             tr("Legacy buyout import"),
-                             report.summary() + "\n\n" + report.warning);
-    }
+    ImportLegacyBuyoutPlan(MakeLegacyImportContext());
 }
+#endif
 
 void MainWindow::OnLegacyBuyoutsImported()
 {

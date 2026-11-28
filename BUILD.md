@@ -39,6 +39,14 @@ are kept out of the build with `QCORO_BUILD_EXAMPLES=OFF` and
 `QCORO_BUILD_TESTING=OFF`; the global `BUILD_TESTING` flag is never touched, so
 acquisition's own test suite stays enabled.
 
+QXlsx links against Qt's private Gui module (`GuiPrivate`), which a
+distribution's Qt usually does not ship. Only the legacy buyout importer
+(`src/legacy/`, the `acquisition_legacy` library) uses QXlsx. Configure with
+`-DACQ_LEGACY_IMPORT=OFF` to build without it. QXlsx is then not fetched, the
+application has no Buyouts menu, and the importer's suites (`tst_legacydatastore`,
+`tst_legacybuyoutimporter`, `tst_qxlsx`) are left out. Releases build with it
+on, which is the default.
+
 For day-to-day development, Qt Creator Community is the easiest setup on all
 supported platforms. Open the repository as a CMake project, configure a Qt 6.11+
 desktop kit, and build the `acquisition` target.

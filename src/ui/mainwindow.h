@@ -55,6 +55,7 @@ class StashRepo;
 class UpdateChecker;
 
 struct Buyout;
+struct LegacyImportContext;
 struct PriceTargets;
 
 namespace Ui {
@@ -166,8 +167,10 @@ private slots:
     void OnExportCurrency();
 
     // Buyouts menu actions
+#ifdef ACQ_LEGACY_IMPORT
     void OnImportLegacyBuyouts();
     void OnImportLegacyBuyoutPlan();
+#endif
     void OnLegacyBuyoutsImported();
 
     // Theme submenu actions
@@ -269,7 +272,9 @@ private:
     void UpdateShopMenu();
     void closeEvent(QCloseEvent *event);
     void CheckSelected(bool value);
-    bool ConfirmLegacyBuyoutWrite();
+#ifdef ACQ_LEGACY_IMPORT
+    LegacyImportContext MakeLegacyImportContext();
+#endif
 
     QSettings &m_settings;
     // Who the session runs as, decided at login (#299).

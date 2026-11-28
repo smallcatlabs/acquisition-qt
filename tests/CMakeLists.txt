@@ -180,17 +180,23 @@ add_dependencies(acq_tests acquisition_filters)
 
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
-# asks for no widget symbols. The lists are the two targets' own sources.
+# asks for no widget symbols. Nor may they include a header of the legacy
+# importer (#302), which a build may leave out. The lists are the targets'
+# own sources, and the legacy sources are listed whether or not the library is
+# built.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_boundary_sources.txt"
     CONTENT "$<JOIN:$<FILTER:$<TARGET_PROPERTY:acquisition_core,SOURCES>,INCLUDE,^src/.*\\.(h|cpp)$>,\n>\n")
-file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/gui_headers.txt"
-    CONTENT "$<JOIN:$<FILTER:$<TARGET_PROPERTY:acquisition_gui,SOURCES>,INCLUDE,^src/.*\\.h$>,\n>\n")
+set(_acq_legacy_headers ${ACQ_LEGACY})
+list(FILTER _acq_legacy_headers INCLUDE REGEX "\\.h$")
+list(JOIN _acq_legacy_headers "\n" _acq_legacy_headers)
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
+    CONTENT "$<JOIN:$<FILTER:$<TARGET_PROPERTY:acquisition_gui,SOURCES>,INCLUDE,^src/.*\\.h$>,\n>\n${_acq_legacy_headers}\n")
 add_test(NAME core_boundary
     COMMAND ${CMAKE_COMMAND}
         "-DBOUNDARY=The core library (#299)"
         -D "SOURCES_FILE=${CMAKE_BINARY_DIR}/core_boundary_sources.txt"
         -D "SRC_DIR=${acquisition_SOURCE_DIR}/src"
-        -D "FORBIDDEN_FILE=${CMAKE_BINARY_DIR}/gui_headers.txt"
+        -D "FORBIDDEN_FILE=${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_core>"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
@@ -243,12 +249,18 @@ acq_add_test(tst_currencymanager)
 acq_add_test(tst_currency)
 acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
-acq_add_test(tst_legacydatastore GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_sqlitedatastore GUILESS)
-acq_add_test(tst_legacybuyoutimporter GUILESS)
 acq_add_test(tst_qtassumptions)
-acq_add_test(tst_qxlsx GUILESS)
+# The legacy importer's suites need its library (#302), which a build with
+# ACQ_LEGACY_IMPORT off does not have. They are GUILESS, so they take QXlsx's
+# headers directly: the library links it privately.
+if(ACQ_LEGACY_IMPORT)
+    target_link_libraries(acq_tests_guiless PRIVATE acquisition_legacy QXlsx::QXlsx)
+    acq_add_test(tst_legacydatastore GUILESS)
+    acq_add_test(tst_legacybuyoutimporter GUILESS)
+    acq_add_test(tst_qxlsx GUILESS)
+endif()
 acq_add_test(tst_itemdetailspanel)
 acq_add_test(tst_itemtooltiptext GUILESS)
 acq_add_test(tst_uismall)
