@@ -120,6 +120,7 @@ private slots:
     void newerStoreInDeleteModeRefusesTheLogin();
     void newerStoreInWalModeRefusesTheLogin();
     void unreadableStoreRefusesTheLogin();
+    void unwritableStoreRefusesTheLogin();
     void refusedStoreLeavesTheBrowserLoginWaiting();
 
 private:
@@ -2952,11 +2953,6 @@ namespace {
         return file.readAll();
     }
 
-    QStringList filesBeside(const AppFixture &f)
-    {
-        return QDir(f.dir.filePath("data")).entryList(QDir::Files, QDir::Name);
-    }
-
     // Every setting, as the application holds them.
     QVariantMap allSettings(const AppFixture &f)
     {
@@ -2998,9 +2994,9 @@ namespace {
 
     // Picks the scene's league and presses Login, as the user does, on a
     // store that cannot be used, and checks the refusal: no session, no
-    // request to the API, the store's file and the settings as they were
-    // before the press, and the dialog still up, saying `said`, with Login
-    // offered again.
+    // request to the API, what the store holds (its journal mode, version,
+    // schema and rows) and the settings as they were before the press, and
+    // the dialog still up, saying `said`, with Login offered again.
     void checkLoginRefused(AppFixture &fixture, const QString &said)
     {
         LoginDialog &dialog = fixture.access().login();
@@ -3010,8 +3006,7 @@ namespace {
         QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
         QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
         league.setCurrentIndex(league.findText(AppFixture::kLeague));
-        const QByteArray bytes = fileBytes(userStorePath(fixture));
-        const QStringList files = filesBeside(fixture);
+        const QStringList content = dumpSqliteContent(userStorePath(fixture));
         const QVariantMap settings = allSettings(fixture);
 
         login.click();
@@ -3029,8 +3024,7 @@ namespace {
         // between sends had passed.
         QTest::qWait(1000);
         QCOMPARE(apiRequestsBeyondLeagues(fixture).join(' '), QString());
-        QCOMPARE(fileBytes(userStorePath(fixture)), bytes);
-        QCOMPARE(filesBeside(fixture), files);
+        QCOMPARE(dumpSqliteContent(userStorePath(fixture)), content);
         QCOMPARE(surprises(fixture), QString());
     }
 
@@ -3087,7 +3081,8 @@ void AppLoginTest::newerStoreInWalModeRefusesTheLogin()
 }
 
 // #295: a store that is not a database at all cannot be opened. Login is
-// refused and points at the log, and nothing is saved or written.
+// refused and points at the log, nothing is saved, and the file keeps every
+// byte.
 void AppLoginTest::unreadableStoreRefusesTheLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
@@ -3100,6 +3095,29 @@ void AppLoginTest::unreadableStoreRefusesTheLogin()
     checkLoginRefused(fixture,
                       "The data for this account could not be opened or read; the log says why. "
                       "The file is "
+                          + QDir::toNativeSeparators(userStorePath(fixture)));
+    QCOMPARE(fileBytes(userStorePath(fixture)), QByteArray(4096, 'x'));
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a store that cannot be written is found at the login, not by the
+// first price or refresh that fails to save. Login is refused with what the
+// user must do, and nothing is saved.
+void AppLoginTest::unwritableStoreRefusesTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        QFile::setPermissions(userStorePath(f), QFile::ReadOwner | QFile::ReadUser);
+    });
+    {
+        // Root, and some file systems, write whatever the permissions say.
+        QFile probe(userStorePath(fixture));
+        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
+            QSKIP("the permissions cannot be enforced here (running as root?)");
+        }
+    }
+    checkLoginRefused(fixture,
+                      "The data for this account cannot be changed: Acquisition needs permission "
+                      "to write the file and the folder it is in. The file is "
                           + QDir::toNativeSeparators(userStorePath(fixture)));
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }

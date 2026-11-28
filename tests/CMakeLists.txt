@@ -345,6 +345,7 @@ acq_add_scenario_test(tst_applogin
     newerStoreInDeleteModeRefusesTheLogin
     newerStoreInWalModeRefusesTheLogin
     unreadableStoreRefusesTheLogin
+    unwritableStoreRefusesTheLogin
     refusedStoreLeavesTheBrowserLoginWaiting)
 
 # Which tabs are open once a filter has come and gone (#387), on the real

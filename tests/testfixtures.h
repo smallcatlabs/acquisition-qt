@@ -39,6 +39,13 @@ SessionIdentity makeTestIdentity(const QString &account,
 // reason: a test that means to see a store refused calls UserStore::open.
 std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account);
 
+// What an SQLite file holds, as text, read through a connection of its own:
+// its journal mode, user_version, schema (sqlite_master) and every row of
+// every table, in a stable order. Two files hold the same content exactly
+// when their dumps are equal, whatever SQLite's housekeeping did to the
+// bytes. A file that cannot be read gives one line saying so.
+QStringList dumpSqliteContent(const QString &path);
+
 // A store whose keys a test reads and writes by name, to set up what the
 // application finds and to check what it saved. The application itself
 // reaches a key only through StoredSettings or DataStore::ReplaceOnly (#458).

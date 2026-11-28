@@ -12,6 +12,8 @@
 #include <memory>
 #include <optional>
 
+class QSqlError;
+
 class BuyoutRepo;
 class CharacterRepo;
 class StashRepo;
@@ -30,6 +32,9 @@ struct UserStoreError
         // The file is older than this build, and bringing it up to date
         // failed; the migration rolled back.
         MigrationFailed,
+        // The file, or the folder it is in, cannot be written. The user has
+        // to give Acquisition permission to change them.
+        NotWritable,
     };
     Kind kind;
     // The file, so the user can find it.
@@ -59,7 +64,7 @@ private:
     explicit UserStore(const QString &username);
 
     std::optional<UserStoreError::Kind> openDatabase(const QString &filename);
-    std::optional<int> userVersion();
+    std::optional<int> userVersion(QSqlError *error = nullptr);
     std::optional<UserStoreError::Kind> migrate();
 
     QSqlDatabase m_db;

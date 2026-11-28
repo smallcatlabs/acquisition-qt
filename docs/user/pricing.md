@@ -64,8 +64,8 @@ that includes them; the status line says so.
 ### When prices cannot be saved
 
 If the account's database cannot be used at all (a newer version of
-Acquisition last wrote it, or it cannot be opened, read or updated), the login
-is refused and says why; see [Logging in](getting-started.md#logging-in).
+Acquisition last wrote it, or it cannot be opened, read, updated or written),
+the login is refused and says why; see [Logging in](getting-started.md#logging-in).
 
 If the database opens but the prices in it cannot be read when you log in, a
 warning says that prices cannot be saved in this session and
