@@ -41,6 +41,7 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
+#include "gamedata.h"
 #include "imagecache.h"
 #include "item.h"
 #include "itemconstants.h"
@@ -105,7 +106,7 @@ MainWindow::MainWindow(QSettings &settings,
     , m_shop(shop)
     , m_image_cache(image_cache)
     , m_app_data_dir(app_data_dir)
-    , m_filter_catalog(BuildFilterCatalog(buyout_manager))
+    , m_filter_catalog(BuildFilterCatalog(buyout_manager, GameData{}))
     , ui(new Ui::MainWindow)
     , m_currency_dialog(nullptr)
     , m_current_search(nullptr)
@@ -927,8 +928,9 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
     }
 }
 
-void MainWindow::OnGameDataLoaded()
+void MainWindow::OnGameDataLoaded(const GameData &game_data)
 {
+    m_filter_catalog.SetGameData(game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
     }

@@ -7,8 +7,8 @@
 
 #include "buyoutmanager.h"
 #include "filters/filtermatchers.h"
+#include "gamedata.h"
 #include "item.h"
-#include "itemcategories.h"
 
 const QStringList &RarityChoices()
 {
@@ -22,6 +22,15 @@ const QStringList &RarityChoices()
     return choices;
 }
 
+// The sentinel belongs to the filter, not to the item data: it is a choice
+// the form offers, and the matcher never sees it.
+static QStringList CategoryChoices(const GameData &gameData)
+{
+    QStringList choices{kAnyFilterChoice};
+    choices.append(gameData.item_categories());
+    return choices;
+}
+
 FilterCatalog::FilterCatalog(std::vector<FilterSpec> specs)
     : m_specs(std::move(specs))
 {
@@ -32,10 +41,20 @@ FilterCatalog::FilterCatalog(std::vector<FilterSpec> specs)
     }
 }
 
+void FilterCatalog::SetGameData(const GameData &gameData)
+{
+    for (FilterSpec &spec : m_specs) {
+        auto *payload = std::get_if<ComboPayload>(&spec.payload);
+        if (payload && (payload->matchKind == ComboMatchKind::CategoryContains)) {
+            payload->choices = CategoryChoices(gameData);
+        }
+    }
+}
+
 // Every filter but the ones that read a price. It is not given the
 // BuyoutManager, so a filter built here cannot read a price; those come in
 // already built and marked (PricedFilter).
-static std::vector<FilterSpec> BuildSpecs(FilterSpec priced)
+static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gameData)
 {
     using enum RefreshMode;
 
@@ -47,15 +66,13 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced)
         [](const char *caption, FilterGroup group, std::function<QString(const Item &)> value) {
             return FilterSpec{caption, group, Debounced, TextPayload{std::move(value)}};
         };
-    const auto combo = [](const char *caption,
-                          FilterGroup group,
-                          ComboMatchKind matchKind,
-                          std::function<QStringList()> choices) {
-        return FilterSpec{caption,
-                          group,
-                          Debounced,
-                          ComboPayload{matchKind, kAnyFilterChoice, std::move(choices)}};
-    };
+    const auto combo =
+        [](const char *caption, FilterGroup group, ComboMatchKind matchKind, QStringList choices) {
+            return FilterSpec{caption,
+                              group,
+                              Debounced,
+                              ComboPayload{matchKind, kAnyFilterChoice, std::move(choices)}};
+        };
     const auto colors = [](const char *caption, ColorsMatchKind matchKind) {
         return FilterSpec{caption, FilterGroup::Sockets, Immediate, ColorsPayload{matchKind}};
     };
@@ -123,16 +140,11 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced)
     }));
     specs.push_back(
         text("Name", FilterGroup::TopForm, [](const Item &item) { return item.PrettyName(); }));
-    specs.push_back(combo("Category", FilterGroup::TopForm, ComboMatchKind::CategoryContains, [] {
-        // The sentinel belongs to the filter, not to the item data: it is a
-        // choice the form offers, and the matcher never sees it.
-        QStringList choices{kAnyFilterChoice};
-        choices.append(GetItemCategories());
-        return choices;
-    }));
-    specs.push_back(combo("Rarity", FilterGroup::TopForm, ComboMatchKind::Rarity, [] {
-        return RarityChoices();
-    }));
+    specs.push_back(combo("Category",
+                          FilterGroup::TopForm,
+                          ComboMatchKind::CategoryContains,
+                          CategoryChoices(gameData)));
+    specs.push_back(combo("Rarity", FilterGroup::TopForm, ComboMatchKind::Rarity, RarityChoices()));
     specs.push_back(simpleProperty("Critical Strike Chance", "Crit.", FilterGroup::Offense));
     specs.push_back(
         itemMethod("DPS", FilterGroup::Offense, [](const Item &item) { return item.DPS(); }));
@@ -225,7 +237,7 @@ static FilterSpec PricedFilter(const BuyoutManager &buyoutManager)
                       true};
 }
 
-FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager)
+FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData)
 {
-    return FilterCatalog(BuildSpecs(PricedFilter(buyoutManager)));
+    return FilterCatalog(BuildSpecs(PricedFilter(buyoutManager), gameData));
 }

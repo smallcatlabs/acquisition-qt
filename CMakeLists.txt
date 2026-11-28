@@ -339,14 +339,14 @@ set(ACQ_CORE
     src/currencymanager.cpp
     src/currencymanager.h
     src/fetchsourcekey.h
+    src/gamedata.cpp
+    src/gamedata.h
     src/imagecache.cpp
     src/imagecache.h
     src/influence.cpp
     src/influence.h
     src/item.cpp
     src/item.h
-    src/itemcategories.cpp
-    src/itemcategories.h
     src/itemconstants.cpp
     src/itemconstants.h
     src/itemlocation.cpp
@@ -361,6 +361,8 @@ set(ACQ_CORE
     src/itemsfromwire.cpp
     src/itemsfromwire.h
     src/locationinventory.h
+    src/modcatalogue.cpp
+    src/modcatalogue.h
     src/modlist.cpp
     src/modlist.h
     src/pseudomods.cpp

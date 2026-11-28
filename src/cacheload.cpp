@@ -42,7 +42,8 @@ bool DiscardFolderItems(const poe::StashTab &stash)
     return true;
 }
 
-CachedItems LoadCachedItems(const QDir &data_dir,
+CachedItems LoadCachedItems(const GameData &game_data,
+                            const QDir &data_dir,
                             const SessionIdentity &identity,
                             std::stop_token stop,
                             const CacheLoadProgress &progress)
@@ -139,7 +140,7 @@ CachedItems LoadCachedItems(const QDir &data_dir,
                       stash->id,
                       stash->name);
         result.items.reserve(result.items.size() + stash->items->size());
-        AppendWireItems(*stash, location, result.items);
+        AppendWireItems(game_data, *stash, location, result.items);
     }
 
     for (size_t i = 0; i < characters.size(); ++i) {
@@ -157,7 +158,8 @@ CachedItems LoadCachedItems(const QDir &data_dir,
         }
         report(QString("Parsing items from character %1/%2: %3")
                    .arg(QString::number(i), QString::number(characters.size()), name));
-        AppendWireItems(*character,
+        AppendWireItems(game_data,
+                        *character,
                         ItemLocation(*character),
                         result.items,
                         [&](const char *container, size_t count) {
@@ -174,6 +176,7 @@ CachedItems LoadCachedItems(const QDir &data_dir,
 }
 
 std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+                            std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,
                             bool store_usable)
@@ -181,21 +184,29 @@ std::jthread StartCacheLoad(ItemsManagerWorker &worker,
     if (!store_usable) {
         spdlog::error("StartCacheLoad: the user store is not usable; no cached items are loaded");
         QMetaObject::invokeMethod(
-            &worker, [&worker] { worker.Seed(CachedItems{}); }, Qt::QueuedConnection);
+            &worker,
+            [&worker, game_data = std::move(game_data)]() mutable {
+                worker.Seed(std::move(game_data), CachedItems{});
+            },
+            Qt::QueuedConnection);
         return {};
     }
-    return std::jthread([&worker, data_dir, identity](std::stop_token stop) {
+    return std::jthread([&worker, game_data = std::move(game_data), data_dir, identity](
+                            std::stop_token stop) mutable {
         // Progress lines go out as the worker's own status signal; its
         // receivers live on the main thread, so they arrive queued.
-        CachedItems result = LoadCachedItems(data_dir, identity, stop, [&worker](const QString &s) {
-            emit worker.StatusUpdate(ProgramState::Initializing, s);
-        });
+        CachedItems result
+            = LoadCachedItems(*game_data, data_dir, identity, stop, [&worker](const QString &s) {
+                  emit worker.StatusUpdate(ProgramState::Initializing, s);
+              });
         if (stop.stop_requested()) {
             return;
         }
         QMetaObject::invokeMethod(
             &worker,
-            [&worker, result = std::move(result)]() mutable { worker.Seed(std::move(result)); },
+            [&worker, game_data = std::move(game_data), result = std::move(result)]() mutable {
+                worker.Seed(std::move(game_data), std::move(result));
+            },
             Qt::QueuedConnection);
     });
 }

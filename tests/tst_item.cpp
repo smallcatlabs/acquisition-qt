@@ -14,8 +14,8 @@
 #include <memory>
 #include <string>
 
+#include "gamedata.h"
 #include "item.h"
-#include "itemcategories.h"
 #include "itemsmanager.h"
 #include "modlist.h"
 #include "testfixtures.h"
@@ -64,8 +64,7 @@ private slots:
     void ownTextNamesAreKnownToTheItem();
     void ownTextNamesJoinTheModList();
     void refreshedItemsNamesJoinTheModList();
-    // #430, ruling 7, in place of #419's list. Last: it loads the corpus's
-    // base items.
+    // #430, ruling 7, in place of #419's list.
     void placeholderForANameGivesNoModName();
 };
 
@@ -81,16 +80,22 @@ static QByteArray readRepoeFixture(const char *name)
     return file.readAll();
 }
 
-static void loadRealStatTranslations()
+static std::shared_ptr<const GameData> realStatTranslations()
 {
-    InitStatTranslations();
-    AddStatTranslations(readRepoeFixture("stat_translations.json"));
-    InitModList();
+    return GameData::Build({.stat_translations = {readRepoeFixture("stat_translations.json")}});
+}
+
+// Game data of these stat translations alone.
+static std::shared_ptr<const GameData> statTranslations(const char *json)
+{
+    return GameData::Build({.stat_translations = {json}});
 }
 
 // The fixture shape of tst_filters.cpp's makeFilterItem: a minimal wire item
-// with extra JSON appended.
-static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJson)
+// with extra JSON appended, built from `gameData`.
+static std::shared_ptr<Item> makeItem(const GameData &gameData,
+                                      const QString &id,
+                                      const QString &extraJson)
 {
     const QByteArray json = QString(R"json({
         "baseType": "Leather Belt",
@@ -110,7 +115,13 @@ static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJso
     })json")
                                 .arg(id, extraJson)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), makeTestStashLocation()));
+    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
+}
+
+// The same, built from no game data.
+static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJson)
+{
+    return makeItem(emptyGameData(), id, extraJson);
 }
 
 // #262: the same mod on two sections adds up. Pseudo-mods are computed per
@@ -118,14 +129,12 @@ static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJso
 // reach a pseudo total twice.
 void ItemTest::sameModInTwoSectionsIsSummed()
 {
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = statTranslations(R"json([
         {"English":[{"format":["+#"],"string":"{0} to maximum Life"}]},
         {"English":[{"format":["+#"],"string":"{0}% to Fire Resistance"}]}
     ])json");
-    InitModList();
 
-    const auto item = makeItem("life-twice", R"json(,
+    const auto item = makeItem(*data, "life-twice", R"json(,
         "implicitMods": [{"description": "+30 to maximum Life"},
                          {"description": "+10% to Fire Resistance"}],
         "explicitMods": [{"description": "+80 to maximum Life"},
@@ -312,13 +321,11 @@ void ItemTest::resonatorAndAbyssSocketsHaveNoColour()
 // NaN of a division by a zero count, which passed every min/max.
 void ItemTest::valuelessModStoresZero()
 {
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = statTranslations(R"json([
         {"English":[{"format":["ignore"],"string":"Cannot be Frozen"}]}
     ])json");
-    InitModList();
 
-    const auto item = makeItem("valueless", R"json(,
+    const auto item = makeItem(*data, "valueless", R"json(,
         "explicitMods": [{"description": "Cannot be Frozen"}]
     )json");
     const ModTable &table = item->mod_table();
@@ -362,7 +369,7 @@ void ItemTest::decimalModValueIgnoresProcessLocale()
     }
     QCOMPARE(std::localeconv()->decimal_point[0], ',');
 
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
     // A line from a real ring.
     double direct = 0.0;
     QVERIFY(Util::MatchMod("#% of Physical Attack Damage Leeched as Life",
@@ -370,7 +377,7 @@ void ItemTest::decimalModValueIgnoresProcessLocale()
                            &direct));
     QCOMPARE(direct, 0.26);
 
-    const auto item = makeItem("leech", R"json(,
+    const auto item = makeItem(*data, "leech", R"json(,
         "explicitMods": [{"description": "0.26% of Physical Attack Damage Leeched as Life"}]
     )json");
     QCOMPARE(item->mod_table().at("#% of Physical Attack Damage Leeched as Life"), 0.26);
@@ -381,14 +388,14 @@ void ItemTest::decimalModValueIgnoresProcessLocale()
 // left as a literal "{1}", which no item line can match.
 void ItemTest::ignoredFirstFormatStillSubstitutesTheRest()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const QStringList names = mod_list_model().stringList();
+    const QStringList &names = data->mod_names();
     QVERIFY(names.contains("Projectiles have #% chance to Return to you"));
     QVERIFY(!names.contains("Projectiles have {1}% chance to Return to you"));
     QVERIFY(names.contains("Projectiles Return to you"));
 
-    const auto item = makeItem("return", R"json(,
+    const auto item = makeItem(*data, "return", R"json(,
         "explicitMods": [{"description": "Projectiles have 30% chance to Return to you"}]
     )json");
     QCOMPARE(item->mod_table().at("Projectiles have #% chance to Return to you"), 30.0);
@@ -427,9 +434,9 @@ void ItemTest::resonatorSocketsExportAsResonators()
 // captured stash reply has one.
 void ItemTest::vestigialAndDesecratedModsAreKept()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto item = makeItem("flagged", R"json(,
+    const auto item = makeItem(*data, "flagged", R"json(,
         "implicitMods": [
             {"description": "+30 to maximum Life", "flags": {"vestigial": true}},
             {"description": "+12 to maximum Life", "flags": {"desecrated": true}}
@@ -485,9 +492,9 @@ void ItemTest::colourOnlySocketsUseTheColourAlphabet()
 // under their names, and every pseudo-mod they feed.
 void ItemTest::realRingModTable()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto ring = makeItem("ring", R"json(,
+    const auto ring = makeItem(*data, "ring", R"json(,
         "explicitMods": [
             {"description": "+13% to Fire and Cold Resistances"},
             {"description": "+48 to Strength"},
@@ -519,9 +526,9 @@ void ItemTest::realRingModTable()
 // matches a line; rewriting every number in the line to "#" never could.
 void ItemTest::templateWithLiteralNumber()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto item = makeItem("literal", R"json(,
+    const auto item = makeItem(*data, "literal", R"json(,
         "explicitMods": [
             {"description": "25% chance to Trigger Level 20 Animate Weapon on Kill"},
             {"description": "50% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown"}
@@ -536,7 +543,7 @@ void ItemTest::templateWithLiteralNumber()
              50.0);
 
     // The literal number must match: another level is not this mod.
-    const auto other = makeItem("literal-other", R"json(,
+    const auto other = makeItem(*data, "literal-other", R"json(,
         "explicitMods": [{"description": "25% chance to Trigger Level 19 Animate Weapon on Kill"}]
     )json");
     QVERIFY(!other->mod_table().contains("#% chance to Trigger Level 20 Animate Weapon on Kill"));
@@ -546,9 +553,9 @@ void ItemTest::templateWithLiteralNumber()
 // it reduces the resistance totals it feeds.
 void ItemTest::negativeRollReducesResistanceTotals()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto item = makeItem("negative", R"json(,
+    const auto item = makeItem(*data, "negative", R"json(,
         "explicitMods": [
             {"description": "+13% to Fire and Cold Resistances"},
             {"description": "-22% to Lightning Resistance"}
@@ -566,9 +573,9 @@ void ItemTest::negativeRollReducesResistanceTotals()
 // A line with two numbers is filed under its template with their mean.
 void ItemTest::rangeIsAveraged()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto item = makeItem("range", R"json(,
+    const auto item = makeItem(*data, "range", R"json(,
         "explicitMods": [{"description": "Adds 10 to 21 Fire Damage"}]
     )json");
     QCOMPARE(item->mod_table().at("Adds # to # Fire Damage"), 15.5);
@@ -578,25 +585,29 @@ void ItemTest::rangeIsAveraged()
 // under its own text.
 // The stat translations the payload corpus uses, cut from the game data
 // (tests/fixtures/payloads-repoe/README.md).
-static void loadCorpusStatTranslations()
+static QByteArray readCorpusGameData(const char *name)
 {
-    const QString path = QFINDTESTDATA("fixtures/payloads-repoe/stat_translations.min.json");
+    const QString path = QFINDTESTDATA(QString("fixtures/payloads-repoe/%1").arg(name));
     QFile file(path);
     if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-        qFatal("missing the corpus stat translations");
+        qFatal("missing the corpus game data file %s", name);
     }
-    InitStatTranslations();
-    AddStatTranslations(file.readAll());
-    InitModList();
+    return file.readAll();
+}
+
+static std::shared_ptr<const GameData> corpusStatTranslations()
+{
+    return GameData::Build(
+        {.stat_translations = {readCorpusGameData("stat_translations.min.json")}});
 }
 
 // The line as the game sends it for a cluster jewel's notable, markup
 // included (#391).
 void ItemTest::clusterNotableIsPresent()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
-    const auto item = makeItem("cluster", R"json(,
+    const auto item = makeItem(*data, "cluster", R"json(,
         "explicitMods": [{"description":
             "1 Added Passive Skill is [affliction_notable_bodyguards|Bodyguards]"}]
     )json");
@@ -638,17 +649,17 @@ void ItemTest::markupInAPropertyNameIsReadAsItsText()
 // text, in the mod table and in the list the mods filter offers.
 void ItemTest::markupInAModNameIsReadAsItsText()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
-    const auto item = makeItem("markup-name", R"json(,
+    const auto item = makeItem(*data, "markup-name", R"json(,
         "explicitMods": [{"description":
             "Rare Monsters have [ElementalThorns|Elemental Thorns] reflecting 18 Elemental Damage"}]
     )json");
     const QString name = "Rare Monsters have Elemental Thorns reflecting # Elemental Damage";
     QVERIFY(item->mod_table().contains(name));
     QCOMPARE(item->mod_table().at(name), 18.0);
-    QVERIFY(mod_list_model().stringList().contains(name));
-    for (const QString &offered : mod_list_model().stringList()) {
+    QVERIFY(data->mod_names().contains(name));
+    for (const QString &offered : data->mod_names()) {
         QVERIFY2(!offered.contains("|"), qPrintable(offered));
     }
 }
@@ -661,15 +672,13 @@ void ItemTest::markupInAModNameIsReadAsItsText()
 void ItemTest::bareBracketsAreReadAsTheirWord()
 {
     // The string is one #420 quotes from game data 3.30.0.2.2.
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = statTranslations(R"json([
         {"English":[{"format":["#"],"string":"You gain [Onslaught] for {0} seconds on Kill"}]}
     ])json");
-    InitModList();
 
     // The second line is a real reply's (a crucible node's stat, in
     // tests/fixtures/payloads/stash-Standard-UniqueStash-1.json).
-    const auto item = makeItem("brackets", R"json(,
+    const auto item = makeItem(*data, "brackets", R"json(,
         "explicitMods": [
             {"description": "You gain [Onslaught] for 4 seconds on Kill"},
             {"description": "20% reduced Effect of [Onslaught] on you"}
@@ -681,8 +690,8 @@ void ItemTest::bareBracketsAreReadAsTheirWord()
     const QString name = "You gain Onslaught for # seconds on Kill";
     QVERIFY(item->mod_table().contains(name));
     QCOMPARE(item->mod_table().at(name), 4.0);
-    QVERIFY(mod_list_model().stringList().contains(name));
-    for (const QString &offered : mod_list_model().stringList()) {
+    QVERIFY(data->mod_names().contains(name));
+    for (const QString &offered : data->mod_names()) {
         QVERIFY2(!offered.contains("[Onslaught]"), qPrintable(offered));
     }
 
@@ -698,7 +707,8 @@ void ItemTest::bareBracketsAreReadAsTheirWord()
 }
 
 // A minimal wire item of one frame type, with extra JSON appended.
-static std::shared_ptr<Item> makeItemOfFrame(const QString &id,
+static std::shared_ptr<Item> makeItemOfFrame(const GameData &gameData,
+                                             const QString &id,
                                              poe::FrameType frame,
                                              const QString &extraJson)
 {
@@ -721,7 +731,7 @@ static std::shared_ptr<Item> makeItemOfFrame(const QString &id,
                                 .arg(static_cast<unsigned>(frame))
                                 .arg(extraJson)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), makeTestStashLocation()));
+    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
 }
 
 // #429: four lines the game sent that fit no mod name of game data
@@ -733,9 +743,9 @@ static std::shared_ptr<Item> makeItemOfFrame(const QString &id,
 // that name only.
 void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
-    const auto item = makeItem("unnamed", R"json(,
+    const auto item = makeItem(*data, "unnamed", R"json(,
         "enchantMods": [
             "Allocates [totem_ranged_notable2670|Watchtowers]",
             "Added Small Passive Skills grant: 12% increased Totem Damage"
@@ -763,7 +773,8 @@ void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
     // Two numbers: their mean, as for a line with a mod name. The line is
     // a gem's in the corpus, so it is given to the function, not to an item.
     ModTable two;
-    AddModToTable("Minions' Attacks deal 126 to 184 additional Physical Damage",
+    AddModToTable(*data,
+                  "Minions' Attacks deal 126 to 184 additional Physical Damage",
                   two,
                   UnnamedLine::FiledUnderItsText);
     QCOMPARE(two.at("Minions' Attacks deal # to # additional Physical Damage"), 155.0);
@@ -774,27 +785,27 @@ void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
 // sent for each.
 void ItemTest::describingLinesAreNotFiled()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
-    const auto gem = makeItemOfFrame("gem", poe::FrameType::Gem, R"json(,
+    const auto gem = makeItemOfFrame(*data, "gem", poe::FrameType::Gem, R"json(,
         "explicitMods": [{"description": "Supported Skills deal 39% more Spell Damage"}]
     )json");
     QCOMPARE(gem->text_mods().at("explicitMods"),
              ItemMods{"Supported Skills deal 39% more Spell Damage"});
     QVERIFY(gem->mod_table().empty());
 
-    const auto currency = makeItemOfFrame("currency", poe::FrameType::Currency, R"json(,
+    const auto currency = makeItemOfFrame(*data, "currency", poe::FrameType::Currency, R"json(,
         "explicitMods": [{"description": "Creates a portal to town"}]
     )json");
     QVERIFY(currency->mod_table().empty());
 
-    const auto card = makeItemOfFrame("card", poe::FrameType::DivinationCard, R"json(,
+    const auto card = makeItemOfFrame(*data, "card", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<currencyitem>{20x Orb of Fusing}"}]
     )json");
     QVERIFY(card->mod_table().empty());
 
     // The same line on an item of another frame is filed.
-    const auto other = makeItemOfFrame("other", poe::FrameType::Normal, R"json(,
+    const auto other = makeItemOfFrame(*data, "other", poe::FrameType::Normal, R"json(,
         "explicitMods": [{"description": "Creates a portal to town"}]
     )json");
     QVERIFY(other->mod_table().contains("Creates a portal to town"));
@@ -804,19 +815,19 @@ void ItemTest::describingLinesAreNotFiled()
 // Such a line has no name to be filed under.
 void ItemTest::aLineWithoutTextHasNoName()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
     ModTable table;
-    AddModToTable("", table, UnnamedLine::FiledUnderItsText);
-    AddModToTable(" ", table, UnnamedLine::FiledUnderItsText);
+    AddModToTable(*data, "", table, UnnamedLine::FiledUnderItsText);
+    AddModToTable(*data, " ", table, UnnamedLine::FiledUnderItsText);
     QVERIFY(table.empty());
 }
 
 // The item of lineWithoutAModNameIsFiledUnderItsText: four lines filed under
 // their own text and one under a mod name.
-static std::shared_ptr<Item> makeItemWithUnnamedLines(const QString &id)
+static std::shared_ptr<Item> makeItemWithUnnamedLines(const GameData &gameData, const QString &id)
 {
-    return makeItem(id, R"json(,
+    return makeItem(gameData, id, R"json(,
         "enchantMods": [
             "Allocates [totem_ranged_notable2670|Watchtowers]",
             "Added Small Passive Skills grant: 12% increased Totem Damage"
@@ -840,14 +851,14 @@ static const QStringList kOwnTextNames = {
 // A mod name of the game data is not one, and a gem has none.
 void ItemTest::ownTextNamesAreKnownToTheItem()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
 
-    const auto item = makeItemWithUnnamedLines("own-text");
+    const auto item = makeItemWithUnnamedLines(*data, "own-text");
     QStringList names(item->own_text_mods().begin(), item->own_text_mods().end());
     names.sort();
     QCOMPARE(names, kOwnTextNames);
 
-    const auto gem = makeItemOfFrame("own-text-gem", poe::FrameType::Gem, R"json(,
+    const auto gem = makeItemOfFrame(*data, "own-text-gem", poe::FrameType::Gem, R"json(,
         "explicitMods": [{"description": "Supported Skills deal 39% more Spell Damage"}]
     )json");
     QVERIFY(gem->own_text_mods().empty());
@@ -859,7 +870,8 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
 // again starts the list over.
 void ItemTest::ownTextNamesJoinTheModList()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
+    SetModListNames(*data);
     QStringListModel &list = mod_list_model();
     const QStringList before = list.stringList();
     QCOMPARE(before.count("+#% to Item Rarity"), 1);
@@ -867,7 +879,7 @@ void ItemTest::ownTextNamesJoinTheModList()
         QVERIFY2(!before.contains(name), qPrintable(name));
     }
 
-    const auto item = makeItemWithUnnamedLines("joins");
+    const auto item = makeItemWithUnnamedLines(*data, "joins");
     QSignalSpy resets(&list, &QAbstractItemModel::modelReset);
     AddOwnTextModNames({item});
 
@@ -883,10 +895,10 @@ void ItemTest::ownTextNamesJoinTheModList()
     QCOMPARE(resets.count(), 0);
 
     // The same names again, from the same item and from another: nothing new.
-    AddOwnTextModNames({item, makeItemWithUnnamedLines("joins-again")});
+    AddOwnTextModNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
     QCOMPARE(list.stringList(), after);
 
-    loadCorpusStatTranslations();
+    SetModListNames(*data);
     QCOMPARE(list.stringList(), before);
 }
 
@@ -894,19 +906,20 @@ void ItemTest::ownTextNamesJoinTheModList()
 // of one tab's.
 void ItemTest::refreshedItemsNamesJoinTheModList()
 {
-    loadCorpusStatTranslations();
+    const auto data = corpusStatTranslations();
+    SetModListNames(*data);
     BuyoutManagerFixture buyouts;
     QSettings settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat);
     ItemsManager items(settings, *buyouts.manager);
     const ItemLocation tab = makeTestStashLocation();
 
-    const auto whole = makeItem("whole", R"json(,
+    const auto whole = makeItem(*data, "whole", R"json(,
         "enchantMods": ["Allocates [totem_ranged_notable2670|Watchtowers]"]
     )json");
     items.OnItemsRefreshed({whole}, {tab}, true);
     QVERIFY(mod_list_model().stringList().contains("Allocates Watchtowers"));
 
-    const auto delta = makeItem("delta", R"json(,
+    const auto delta = makeItem(*data, "delta", R"json(,
         "explicitMods": [{"description": "9% reduced Hiring Fee"}]
     )json");
     QVERIFY(!mod_list_model().stringList().contains("#% reduced Hiring Fee"));
@@ -924,8 +937,7 @@ void ItemTest::placeholderForANameGivesNoModName()
 {
     // Strings and index handlers of game data 3.30.0.4, as #429 and #419
     // quote them, beside one whose placeholder is a number.
-    InitStatTranslations();
-    AddStatTranslations(R"json([
+    const auto data = statTranslations(R"json([
         {"English":[{"format":["#"],"index_handlers":[["passive_hash"]],
                      "string":"Allocates {0}"}]},
         {"English":[{"format":["#"],"index_handlers":[["passive_hash"]],
@@ -934,9 +946,9 @@ void ItemTest::placeholderForANameGivesNoModName()
                      "string":"Socketed Gems are Supported by Level {0} {1}"}]},
         {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]}
     ])json");
-    InitModList();
+    SetModListNames(*data);
 
-    const QStringList named = mod_list_model().stringList();
+    const QStringList &named = data->mod_names();
     QVERIFY(named.contains("+# to maximum Life"));
     for (const QString &name : {QString("Allocates #"),
                                 QString("Allocates # if you have the matching modifier on "
@@ -945,7 +957,7 @@ void ItemTest::placeholderForANameGivesNoModName()
         QVERIFY2(!named.contains(name), qPrintable(name));
     }
 
-    const auto item = makeItem("names", R"json(,
+    const auto item = makeItem(*data, "names", R"json(,
         "enchantMods": [
             "Allocates [additional_spectre278|Death Attunement]",
             "Allocates [totem_ranged_notable2670|Watchtowers]"
@@ -973,18 +985,12 @@ void ItemTest::placeholderForANameGivesNoModName()
 
     // The drop-down no longer offers a support gem that no loaded item has:
     // the base items give no names.
-    const auto read = [](const char *name) {
-        const QString path = QFINDTESTDATA(QString("fixtures/payloads-repoe/%1").arg(name));
-        QFile file(path);
-        if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-            qFatal("missing the corpus game data file %s", name);
-        }
-        return file.readAll();
-    };
-    InitItemClasses(read("item_classes.min.json"));
-    InitItemBaseTypes(read("base_items.min.json"));
-    loadCorpusStatTranslations();
-    for (const QString &name : mod_list_model().stringList()) {
+    const auto corpus = GameData::Build({
+        .item_classes = readCorpusGameData("item_classes.min.json"),
+        .base_items = readCorpusGameData("base_items.min.json"),
+        .stat_translations = {readCorpusGameData("stat_translations.min.json")},
+    });
+    for (const QString &name : corpus->mod_names()) {
         QVERIFY2(!name.startsWith("Socketed Gems are Supported by Level #"), qPrintable(name));
     }
 }
@@ -995,9 +1001,9 @@ void ItemTest::placeholderForANameGivesNoModName()
 // literal number.
 void ItemTest::literalSignWinsOverSignedPlaceholder()
 {
-    loadRealStatTranslations();
+    const auto data = realStatTranslations();
 
-    const auto item = makeItem("accuracy", R"json(,
+    const auto item = makeItem(*data, "accuracy", R"json(,
         "explicitMods": [
             {"description": "-5 to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"}
         ]
@@ -1008,7 +1014,9 @@ void ItemTest::literalSignWinsOverSignedPlaceholder()
              5.0);
 }
 
-static std::shared_ptr<Item> makeItemOfBase(const QString &baseType, int frameType)
+static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
+                                            const QString &baseType,
+                                            int frameType)
 {
     const QByteArray json = QString(R"json({
         "baseType": "%1",
@@ -1029,20 +1037,22 @@ static std::shared_ptr<Item> makeItemOfBase(const QString &baseType, int frameTy
                                 .arg(baseType)
                                 .arg(frameType)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(json.constData(), makeTestStashLocation()));
+    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
 }
 
-static void loadRealItemClasses()
+static std::shared_ptr<const GameData> realItemClasses()
 {
-    InitItemClasses(readRepoeFixture("item_classes.min.json"));
-    InitItemBaseTypes(readRepoeFixture("base_items.json"));
+    return GameData::Build({
+        .item_classes = readRepoeFixture("item_classes.min.json"),
+        .base_items = readRepoeFixture("base_items.json"),
+    });
 }
 
 // #264: gear, flasks and jewels can be copied for Path of Building; other
 // items cannot. Real class and base names from RePoE.
 void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
 {
-    loadRealItemClasses();
+    const auto data = realItemClasses();
 
     for (const char *base : {"Gold Ring",
                              "Iron Hat",
@@ -1050,11 +1060,11 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
                              "Small Life Flask",
                              "Cobalt Jewel",
                              "Hypnotic Eye Jewel"}) {
-        QVERIFY2(makeItemOfBase(base, 2)->Wearable(), base);
+        QVERIFY2(makeItemOfBase(*data, base, 2)->Wearable(), base);
     }
-    QVERIFY(!makeItemOfBase("Chaos Orb", 5)->Wearable());
-    QVERIFY(!makeItemOfBase("Map (Tier 16)", 2)->Wearable());
-    QVERIFY(!makeItemOfBase("The Doctor", 6)->Wearable());
+    QVERIFY(!makeItemOfBase(*data, "Chaos Orb", 5)->Wearable());
+    QVERIFY(!makeItemOfBase(*data, "Map (Tier 16)", 2)->Wearable());
+    QVERIFY(!makeItemOfBase(*data, "The Doctor", 6)->Wearable());
 }
 
 // #264: the rule's two parts against the game's own class list, so a
@@ -1064,7 +1074,7 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
 // else is accepted.
 void ItemTest::pathOfBuildingClassesMatchGameData()
 {
-    loadRealItemClasses();
+    const auto data = realItemClasses();
 
     const QJsonObject classes = QJsonDocument::fromJson(readRepoeFixture("item_classes.min.json"))
                                     .object();
@@ -1105,7 +1115,7 @@ void ItemTest::pathOfBuildingClassesMatchGameData()
         }
         const bool expected = gear.contains(it.key())
                               || PathOfBuildingNonGearClassIds().contains(it.key());
-        QVERIFY2(IsPathOfBuildingItemClass(it.key()) == expected, qPrintable(it.key()));
+        QVERIFY2(data->IsPathOfBuildingItemClass(it.key()) == expected, qPrintable(it.key()));
     }
     QCOMPARE(withInfluenceTags, gear);
 }
@@ -1117,15 +1127,14 @@ void ItemTest::pathOfBuildingClassesMatchGameData()
 // not a template name; the line's literal "#" makes the read fail.
 void ItemTest::pseudoModNeedsAValue()
 {
-    InitStatTranslations();
-    InitModList();
+    const auto data = GameData::Build({});
 
     ModTable table;
-    AddModToTable("+#% to Cold Resistance", table);
+    AddModToTable(*data, "+#% to Cold Resistance", table);
     QVERIFY(!table.contains("+#% total to Cold Resistance"));
 
     // The same source with a number still feeds the pseudo-mod.
-    AddModToTable("+15% to Cold Resistance", table);
+    AddModToTable(*data, "+15% to Cold Resistance", table);
     QCOMPARE(table.at("+#% total to Cold Resistance"), 15.0);
 }
 

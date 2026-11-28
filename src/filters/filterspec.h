@@ -12,6 +12,7 @@
 #include <vector>
 
 class BuyoutManager;
+class GameData;
 class Item;
 
 enum class FilterGroup {
@@ -39,7 +40,9 @@ struct ComboPayload
 {
     ComboMatchKind matchKind;
     QString anySentinel;
-    std::function<QStringList()> choices;
+    // What the list offers, the sentinel first. The category list follows
+    // the game data (FilterCatalog::SetGameData).
+    QStringList choices;
 };
 
 struct MinMaxPayload
@@ -95,6 +98,11 @@ class FilterCatalog
 public:
     explicit FilterCatalog(std::vector<FilterSpec> specs);
 
+    // Takes the category choices from the game data, which can arrive after
+    // the catalog was built (#386). A form built on the catalog asks for them
+    // again (SearchForm::refreshChoices).
+    void SetGameData(const GameData &gameData);
+
     qsizetype size() const { return static_cast<qsizetype>(m_specs.size()); }
     bool empty() const { return m_specs.empty(); }
     const FilterSpec &operator[](qsizetype index) const { return m_specs.at(index); }
@@ -112,4 +120,5 @@ private:
 };
 
 const QStringList &RarityChoices();
-FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager);
+// The category choices are those of `gameData`; SetGameData replaces them.
+FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);

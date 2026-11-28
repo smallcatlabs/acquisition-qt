@@ -62,7 +62,7 @@ public:
     void reset();
     // Asks the catalog again for the choices each list offers. The category
     // list comes from the game data, which can arrive after the form was
-    // built (#386).
+    // built (#386, FilterCatalog::SetGameData).
     void refreshChoices();
 
 private:

@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <QByteArray>
 #include <QString>
 #include <QStringList>
 #include <QStringListModel>
@@ -13,17 +12,17 @@
 #include <unordered_map>
 #include <vector>
 
+class GameData;
 class Item;
 typedef std::unordered_map<QString, double> ModTable;
 
-// Builds the mod lookup and the mods filter's list from the translations
-// added since InitStatTranslations().
-void InitModList();
-
+// The names the Mods filter offers. Main thread only.
 QStringListModel &mod_list_model();
 
-void InitStatTranslations();
-void AddStatTranslations(const QByteArray &statTranslations);
+// Sets the Mods filter's list to the game data's mod names
+// (GameData::mod_names), dropping the names AddOwnTextModNames added. Main
+// thread only.
+void SetModListNames(const GameData &game_data);
 
 // What becomes of a line that fits no mod name of the game data (#429).
 // Filed under its own text, each number is written "#" (a sign before it
@@ -31,10 +30,11 @@ void AddStatTranslations(const QByteArray &statTranslations);
 // are none. Item::unnamed_lines says which items' lines are filed.
 enum class UnnamedLine { Dropped, FiledUnderItsText };
 
-void AddModToTable(const QString &mod, ModTable &output, UnnamedLine unnamed = UnnamedLine::Dropped);
-
-// Whether the game data, or the pseudo-mods, give this mod name.
-bool IsModName(const QString &name);
+// Adds a mod line to the table under the name the game data gives it.
+void AddModToTable(const GameData &game_data,
+                   const QString &mod,
+                   ModTable &output,
+                   UnnamedLine unnamed = UnnamedLine::Dropped);
 
 // Adds the items' own-text names (Item::own_text_mods) to the list of names
 // the Mods filter offers, each once and in its place in the order, as

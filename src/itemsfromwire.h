@@ -9,6 +9,7 @@
 
 #include "item.h"
 
+class GameData;
 class ItemLocation;
 
 namespace poe {
@@ -24,13 +25,20 @@ namespace poe {
 // socketed item is placed relative to the item it sits in.
 //
 // These append to `out` and do nothing else: discarding a folder's items,
-// logging and reserving stay with the callers.
+// logging and reserving stay with the callers. Every item is built from
+// `game_data`.
 
 // Append the items of one wire array.
-void AppendWireItems(const std::vector<poe::Item> &items, const ItemLocation &base, Items &out);
+void AppendWireItems(const GameData &game_data,
+                     const std::vector<poe::Item> &items,
+                     const ItemLocation &base,
+                     Items &out);
 
 // Append a stash's items, if it carries any.
-void AppendWireItems(const poe::StashTab &stash, const ItemLocation &base, Items &out);
+void AppendWireItems(const GameData &game_data,
+                     const poe::StashTab &stash,
+                     const ItemLocation &base,
+                     Items &out);
 
 // Called once per character container that is present, before its items are
 // appended, with the container's name and its top-level item count.
@@ -42,7 +50,8 @@ using CharacterContainerVisitor = std::function<void(const char *name, size_t co
 // (ItemLocation::Container), so they cannot be listed. This is the only place
 // that list is written down; `skills` (PoE2 only) is deliberately left out
 // (F63).
-void AppendWireItems(const poe::Character &character,
+void AppendWireItems(const GameData &game_data,
+                     const poe::Character &character,
                      const ItemLocation &base,
                      Items &out,
                      const CharacterContainerVisitor &visit = {});

@@ -52,7 +52,8 @@ void WorkerParseTest::parsesCachedStashItems()
         QVERIFY(saveStashFixture(store.stashes(), stash, realm, league));
     }
 
-    const CachedItems result = LoadCachedItems(QDir(dataDir),
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
     QCOMPARE(result.status, CachedItems::Status::Complete);
@@ -100,7 +101,8 @@ void WorkerParseTest::specialChildItemsKeyedByChildFetchId()
         QVERIFY(saveStashFixture(store.stashes(), child, realm, league));
     }
 
-    const CachedItems result = LoadCachedItems(QDir(dataDir),
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
     QCOMPARE(result.status, CachedItems::Status::Complete);
@@ -159,7 +161,8 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
         QVERIFY(saveCharacterFixture(store.characters(), character));
     }
 
-    const CachedItems result = LoadCachedItems(QDir(dataDir),
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
     QCOMPARE(result.status, CachedItems::Status::Complete);
@@ -204,7 +207,8 @@ void WorkerParseTest::unusableStoreLoadsNothingAndSaysSo()
     }
     QSqlDatabase::removeDatabase("newer-store");
 
-    const CachedItems result = LoadCachedItems(data_dir,
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               data_dir,
                                                makeTestIdentity(account, "pc", "Standard"),
                                                {});
     QCOMPARE(result.status, CachedItems::Status::StoreUnusable);
@@ -263,7 +267,10 @@ void WorkerParseTest::loadStoppedBeforeItStartsSaysSo()
 
     std::stop_source stop;
     stop.request_stop();
-    const CachedItems result = LoadCachedItems(QDir(dataDir), identity, stop.get_token());
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
+                                               identity,
+                                               stop.get_token());
     QCOMPARE(result.status, CachedItems::Status::Stopped);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
@@ -281,7 +288,8 @@ void WorkerParseTest::loadStoppedPartWaySaysSo()
 
     std::stop_source stop;
     int reports = 0;
-    const CachedItems result = LoadCachedItems(QDir(dataDir),
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
                                                identity,
                                                stop.get_token(),
                                                [&](const QString &) {

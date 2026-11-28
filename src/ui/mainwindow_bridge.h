@@ -49,7 +49,7 @@ void ConnectMainWindow(Application &application,
                        OAuthManager &oauth_manager);
 // The update checker's half of ConnectMainWindow.
 void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
-// The game data's arrival, for a window built before it.
+// Hands the window the game data: now if it is loaded, else when it is.
 void ConnectGameData(MainWindow &main_window, RePoE &repoe);
 
 void ShowMainWindow(MainWindow &window);

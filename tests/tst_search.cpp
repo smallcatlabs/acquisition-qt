@@ -104,7 +104,7 @@ static std::shared_ptr<Item> makeSearchItem(const QString &id,
 void SearchTest::priceFiltersAreMarked()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     // Only a filter built from the BuyoutManager can read a price, and
     // those are built marked (filterspec.cpp); Priced is the one today.
     const qsizetype pricedIndex = findFilterIndex<BoolPayload>(catalog, "Priced");
@@ -135,7 +135,7 @@ void SearchTest::bucketConstruction()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "All", catalog);
     search.FilterItems(items);
 
@@ -161,7 +161,7 @@ void SearchTest::nameFilterMembership()
     const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 2);
     buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab, emptyTab});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search search(*buyoutFixture.manager, "Filtered", catalog);
@@ -196,7 +196,7 @@ void SearchTest::backgroundRefilterUsesOwnState()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
@@ -228,7 +228,7 @@ void SearchTest::backgroundBooleanRefilterUsesOwnState()
                                    R"json(, "corrupted": true)json"));
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype corruptedIndex = findFilterIndex<BoolPayload>(catalog, "Corrupted");
     QVERIFY(corruptedIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
@@ -265,7 +265,7 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
         ])json"));
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Crit.");
     QVERIFY(critIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
@@ -293,7 +293,7 @@ void SearchTest::tabChangeSkipsRefilterWhenStateIsUnchanged()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog);
     search.FilterItems(items);
     QCOMPARE(search.items().size(), 2);
@@ -321,7 +321,7 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search search(*buyoutFixture.manager, "Search", catalog);
@@ -361,7 +361,7 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Probed", catalog);
 
     auto &probes = ModelProbes::instance();
@@ -551,7 +551,7 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
                                       Currency::CURRENCY_CHAOS_ORB,
                                       QDateTime::fromSecsSinceEpoch(1600000000)));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Keyed", catalog);
     const auto &columns = search.columns();
     QVERIFY(columns.size() > 0);
@@ -613,7 +613,7 @@ void SearchTest::influenceColumnSortsByInfluence()
                                   tab,
                                   R"json(, "influences": {"hunter": true, "warlord": true})json"));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Inf", catalog);
     const Column *inf = nullptr;
     for (const auto &column : search.columns()) {
@@ -686,7 +686,7 @@ void SearchTest::intendedTieBreakRestored()
     QStringList descending = ascending;
     std::reverse(descending.begin(), descending.end());
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Ties", catalog);
     const Column &name_column = *search.columns()[0];
 
@@ -718,7 +718,7 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     LocationInventory inventory;
     inventory.ResetTo({tabA, tabB});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     Items initial;
@@ -769,7 +769,7 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
     LocationInventory inventory;
     inventory.ResetTo({tabA, tabB});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     const auto alpha_item = makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", tabA);
@@ -826,7 +826,7 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     QVERIFY(modsIndex >= 0);
     Search search(*buyoutFixture.manager, "Blank", catalog);
@@ -855,11 +855,11 @@ void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
     buyoutFixture.manager->SetStashTabLocations({location});
     LocationInventory inventory;
     inventory.ResetTo({location});
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     Items published;
-    AppendWireItems(*character, location, published);
+    AppendWireItems(emptyGameData(), *character, location, published);
     search.FilterItems(published);
     QTreeView view;
     view.setModel(&search.model());
@@ -873,7 +873,7 @@ void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
     }
 
     Items delta;
-    AppendWireItems(*character, location, delta);
+    AppendWireItems(emptyGameData(), *character, location, delta);
     QVERIFY(search.ApplyTabDelta(location, delta).processed);
     view.expandAll();
     const QStringList after = viewTranscript(view, 1);

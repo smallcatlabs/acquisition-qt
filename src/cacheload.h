@@ -7,6 +7,7 @@
 #include <QString>
 
 #include <functional>
+#include <memory>
 #include <set>
 #include <stop_token>
 #include <thread>
@@ -16,6 +17,7 @@
 #include "itemlocation.h"
 #include "sessionidentity.h"
 
+class GameData;
 class ItemsManagerWorker;
 
 namespace poe {
@@ -42,16 +44,20 @@ struct CachedItems
 // Called with a progress line for each cached tab as it is loaded.
 using CacheLoadProgress = std::function<void(const QString &status)>;
 
-// Load the session's cached tabs and items from the user store in `data_dir`.
-// Opens its own connection to the store, so it may run on any thread. When
-// `stop` is requested it returns early, with status Stopped and nothing else.
-CachedItems LoadCachedItems(const QDir &data_dir,
+// Load the session's cached tabs and items from the user store in `data_dir`,
+// building the items from `game_data`. Opens its own connection to the
+// store, so it may run on any thread. When `stop` is requested it returns
+// early, with status Stopped and nothing else.
+CachedItems LoadCachedItems(const GameData &game_data,
+                            const QDir &data_dir,
                             const SessionIdentity &identity,
                             std::stop_token stop,
                             const CacheLoadProgress &progress = {});
 
-// Run LoadCachedItems on a thread of its own and hand the result to
-// `worker` (ItemsManagerWorker::Seed) on the worker's thread. The returned
+// Run LoadCachedItems on a thread of its own and hand the result, with the
+// game data, to `worker` (ItemsManagerWorker::Seed) on the worker's thread.
+// The thread holds its own reference to the game data, which is immutable,
+// so nothing the items are built from can change under the load. The returned
 // thread is the load's owner: destroying it stops the load and joins it, so
 // it must be destroyed before `worker`, and before logging is torn down
 // (F29).
@@ -61,6 +67,7 @@ CachedItems LoadCachedItems(const QDir &data_dir,
 // nothing is loaded and the worker is seeded with an empty StoreUnusable
 // result, so the load never opens a store that would still need migrating.
 std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+                            std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,
                             bool store_usable);

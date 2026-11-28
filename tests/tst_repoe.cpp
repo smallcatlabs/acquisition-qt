@@ -13,7 +13,7 @@
 #include <map>
 
 #include "fakenetworkmanager.h"
-#include "itemcategories.h"
+#include "gamedata.h"
 #include "repoe/repoe.h"
 #include "testsuite.h"
 
@@ -24,10 +24,9 @@
 // reply has no error and a 2xx status, and a partial update leaves the
 // previous files and version.txt in place.
 //
-// The tables RePoE fills are process-global (itemcategories, modlist). Each
-// test loads its own item-class name for the same base type, so the lookup
-// below names the load that happened last; a load that silently did not
-// happen would leave a previous test's name behind and fail the comparison.
+// Before finished() there is no game data to hand out (#296). Each test
+// loads its own item-class name for the same base type, so the lookup below
+// names the files that load read.
 class RePoETest : public QObject
 {
     Q_OBJECT
@@ -151,12 +150,13 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     // The request carries a transfer timeout.
     QVERIFY(network.sent(0).request.transferTimeoutAsDuration().count() > 0);
 
+    QVERIFY(!repoe.game_data());
     network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
 
     QCOMPARE(finished.count(), 1);
     QVERIFY(repoe.IsInitialized());
     QCOMPARE(network.count(), 1);
-    QCOMPARE(GetItemCategory(kBaseType), QString("local rings"));
+    QCOMPARE(repoe.game_data()->ItemCategory(kBaseType), QString("local rings"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
 }
 
@@ -183,7 +183,7 @@ void RePoETest::version404WritesNothingAndFinishes()
     QCOMPARE(network.count(), 1);
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(GetItemCategory(kBaseType), QString("rings before 404"));
+    QCOMPARE(repoe.game_data()->ItemCategory(kBaseType), QString("rings before 404"));
 }
 
 void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
@@ -224,7 +224,7 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
     }
     // No partial download is left behind.
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(GetItemCategory(kBaseType), QString("old rings"));
+    QCOMPARE(repoe.game_data()->ItemCategory(kBaseType), QString("old rings"));
 }
 
 void RePoETest::successfulUpdateWritesFilesAndVersion()
@@ -261,7 +261,7 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
         QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
     }
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(GetItemCategory(kBaseType), QString("fresh rings"));
+    QCOMPARE(repoe.game_data()->ItemCategory(kBaseType), QString("fresh rings"));
 }
 
 ACQ_TEST_GUILESS_MAIN(RePoETest)

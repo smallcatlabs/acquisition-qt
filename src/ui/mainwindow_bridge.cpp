@@ -4,6 +4,7 @@
 #include "ui/mainwindow_bridge.h"
 
 #include "application.h"
+#include "gamedata.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
 #include "itemsmanagerworker.h"
@@ -129,7 +130,16 @@ void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker
 
 void ConnectGameData(MainWindow &main_window, RePoE &repoe)
 {
-    QObject::connect(&repoe, &RePoE::finished, &main_window, &MainWindow::OnGameDataLoaded);
+    if (const auto game_data = repoe.game_data()) {
+        main_window.OnGameDataLoaded(*game_data);
+        return;
+    }
+    QObject::connect(
+        &repoe,
+        &RePoE::finished,
+        &main_window,
+        [&main_window, &repoe] { main_window.OnGameDataLoaded(*repoe.game_data()); },
+        Qt::SingleShotConnection);
 }
 
 void ShowMainWindow(MainWindow &window)

@@ -14,25 +14,32 @@
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
 
-void AppendWireItems(const std::vector<poe::Item> &items, const ItemLocation &base, Items &out)
+void AppendWireItems(const GameData &game_data,
+                     const std::vector<poe::Item> &items,
+                     const ItemLocation &base,
+                     Items &out)
 {
     for (const auto &item : items) {
         const ItemLocation location = base.getItemLocation(item);
-        out.push_back(std::make_shared<Item>(item, location));
+        out.push_back(std::make_shared<Item>(game_data, item, location));
         if (item.socketedItems) {
-            AppendWireItems(*item.socketedItems, location, out);
+            AppendWireItems(game_data, *item.socketedItems, location, out);
         }
     }
 }
 
-void AppendWireItems(const poe::StashTab &stash, const ItemLocation &base, Items &out)
+void AppendWireItems(const GameData &game_data,
+                     const poe::StashTab &stash,
+                     const ItemLocation &base,
+                     Items &out)
 {
     if (stash.items) {
-        AppendWireItems(*stash.items, base, out);
+        AppendWireItems(game_data, *stash.items, base, out);
     }
 }
 
-void AppendWireItems(const poe::Character &character,
+void AppendWireItems(const GameData &game_data,
+                     const poe::Character &character,
                      const ItemLocation &base,
                      Items &out,
                      const CharacterContainerVisitor &visit)
@@ -50,7 +57,7 @@ void AppendWireItems(const poe::Character &character,
         if (visit) {
             visit(name, (*items)->size());
         }
-        AppendWireItems(**items, base, out);
+        AppendWireItems(game_data, **items, base, out);
     }
     // Their items show under the character and cannot be listed for sale
     // where they sit (#418, F63). A guardian's item names the character's own
@@ -66,6 +73,6 @@ void AppendWireItems(const poe::Character &character,
         if (visit) {
             visit(name, (*items)->size());
         }
-        AppendWireItems(**items, base.inContainer(container), out);
+        AppendWireItems(game_data, **items, base.inContainer(container), out);
     }
 }
