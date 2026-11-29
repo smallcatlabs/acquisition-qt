@@ -3161,6 +3161,9 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
                    == QString("You are authenticated as \"%1\"").arg(kOtherAccount);
         },
         10000));
+    // The refusal was of the other account's data: it is not shown beside
+    // this one.
+    QCOMPARE(error.text(), QString());
 
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));

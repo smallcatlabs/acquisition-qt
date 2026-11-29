@@ -375,7 +375,13 @@ void LoginDialog::OnOAuthAccessGranted(const OAuthToken &token)
     ui->authenticateLabel->setText("You are authenticated as \"" + token.username + "\"");
     ui->authenticateButton->setText("Re-authenticate (as someone else).");
     ui->authenticateButton->setEnabled(true);
+    // An error of the last attempt was about the account it was made as (a
+    // user store that cannot be used, #295): it is not shown beside another.
+    const bool another_account = m_current_token && (m_current_token->username != token.username);
     m_current_token = token;
+    if (another_account) {
+        ClearError();
+    }
     UpdateLoginButton();
 }
 

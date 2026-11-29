@@ -841,6 +841,11 @@ void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating()
     createVersion1Database(dir);
     const QString shm = dbPath(dir) + "-shm";
     if (link) {
+#ifdef Q_OS_WIN
+        // QFile::link makes a shortcut file there, not a link SQLite meets
+        // at the name it opens.
+        QSKIP("a symbolic link at the name is a POSIX case");
+#endif
         const QString target = QDir(dir.path()).filePath("shm-target");
         {
             QFile file(target);
