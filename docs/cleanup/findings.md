@@ -30,7 +30,7 @@ Rules of the register:
 
 ### F22. Per-league settings beside the user store — Confirmed; one type since #295, tables wait for a schema bump
 
-Tracked as issue #295.
+Tracked as issue #536 (split from #295, closed).
 
 Buyouts persist in the user store through `BuyoutRepo`. The settings a
 session keeps per account and league persist in the per-league key-value
@@ -54,12 +54,14 @@ stored byte for byte as before (the byte tests in `tst_shop`,
 file stays readable by earlier versions. The global key-value file
 (`oauth_token`, `version`) stays `DataStore` / `SqliteDataStore`.
 
-Still to do, by ruling (Tom, November 28, 2026), in a release of its own:
-tables for these settings in the user store, keyed by game, realm and
-league, and the copy of each per-league file into them. The schema bump
+Still to do (#536), by ruling (Tom, November 28, 2026), in a release of
+its own: tables for these settings in the user store, keyed by game, realm
+and league, and the copy of each per-league file into them. The schema bump
 makes every older build refuse the user store, so it waits. The swap is
 behind `LeagueSettings` alone: its accessors and the scope it is opened
-with (`SessionIdentity`) stay.
+with (`SessionIdentity`) stay. It must land before Path of Exile 2 sessions
+(#492): the file's name hashes account and league only, so PoE 1 and PoE 2
+leagues of the same name, such as Standard, would share one file.
 
 ### F66. Legacy stores key locations by bare id, ignoring the location type — Confirmed; contained by decision
 
