@@ -494,8 +494,7 @@ void MainWindow::OnTreeExpansionChanged(const QModelIndex &index, bool expanded)
     if (!ref.isBucket()) {
         return;
     }
-    if (m_current_search && (model == &m_current_search->model())
-        && m_current_search->isFolderBucket(ref.bucket_row)) {
+    if (ViewShowsCurrentSearch() && m_current_search->isFolderBucket(ref.bucket_row)) {
         m_current_search->setFolderCollapsed(LocationInventory::KeyFor(
                                                  m_current_search->bucket(ref.bucket_row).location()),
                                              !expanded);
@@ -1185,7 +1184,7 @@ MainWindow::SelectionCapture MainWindow::CaptureSelection(
 {
     SelectionCapture capture;
     capture.bucket = bucket;
-    if (!m_current_search || (ui->treeView->model() != &m_current_search->model())) {
+    if (!ViewShowsCurrentSearch()) {
         return capture;
     }
     const ItemsModel &model = m_current_search->model();
@@ -1227,8 +1226,7 @@ MainWindow::SelectionCapture MainWindow::CaptureSelection(
 
 void MainWindow::RestoreSelection(const SelectionCapture &capture)
 {
-    if (capture.items.empty() || !m_current_search
-        || (ui->treeView->model() != &m_current_search->model())) {
+    if (capture.items.empty() || !ViewShowsCurrentSearch()) {
         return;
     }
     std::vector<int> bucket_rows;
@@ -1295,7 +1293,7 @@ void MainWindow::NoteCurrentRowSelection()
     // follows its selection, so once the row lapses the flag describes it
     // at that moment and nothing older.
     const auto *current = std::get_if<CurrentItem>(&m_current_row);
-    if (current && m_current_search && (ui->treeView->model() == &m_current_search->model())) {
+    if (current && ViewShowsCurrentSearch()) {
         const QItemSelectionModel &selection = *ui->treeView->selectionModel();
         SetCurrentRow(CurrentItem{current->item, selection.isSelected(selection.currentIndex())},
                       Draw::None);
@@ -1443,9 +1441,8 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     // completed refresh's final snapshot has reconciled already; one that
     // ended without it reconciles now, against the published items the
     // applied deltas left, so the mark is honoured at once.
-    if (std::exchange(m_price_reconcile_deferred, false) && m_current_search
-        && m_current_search->itemsDirty()
-        && (ui->treeView->model() == &m_current_search->model())) {
+    if (std::exchange(m_price_reconcile_deferred, false) && ViewShowsCurrentSearch()
+        && m_current_search->itemsDirty()) {
         ReconcileWithPublishedItems();
     }
     CloseSelectionIntent();
@@ -1577,7 +1574,7 @@ void MainWindow::ResetSearchModel(LostScrollAnchor lost_anchor, const std::funct
         // Capture only when the view is actually showing this search's
         // model: during a tab switch it still shows the outgoing search,
         // whose state OnTabChange already saved.
-        if (ui->treeView->model() == &m_current_search->model()) {
+        if (ViewShowsCurrentSearch()) {
             SaveViewExpansion(*m_current_search);
             SaveViewScroll(*m_current_search);
             current_on_screen = CurrentRowOnScreen();
@@ -1621,7 +1618,7 @@ void MainWindow::RefilterCurrentSearch()
     m_search_form->saveTo(*m_current_search);
     m_current_search->FilterItems(m_items_manager.items());
     ui->treeView->setSortingEnabled(false);
-    if (ui->treeView->model() != &model) {
+    if (!ViewShowsCurrentSearch()) {
         // setModel() creates a new selection model and leaves the old one to
         // the caller (QAbstractItemView docs); nothing else shares it.
         QItemSelectionModel *old_selection = ui->treeView->selectionModel();
@@ -1653,6 +1650,11 @@ void MainWindow::RefilterCurrentSearch()
     }
 }
 
+bool MainWindow::ViewShowsCurrentSearch() const
+{
+    return m_current_search && (ui->treeView->model() == &m_current_search->model());
+}
+
 bool MainWindow::CurrentRowOnScreen() const
 {
     // By where the row is top to bottom: scrolled sideways, its current
@@ -1669,8 +1671,7 @@ void MainWindow::ReconcileAfterPriceChange()
     // The mark is what coalesces: an earlier queued call, or the final
     // snapshot's reconciliation, decides every row and clears it, and a
     // later call then finds nothing to do.
-    if (!m_current_search || !m_current_search->itemsDirty()
-        || (ui->treeView->model() != &m_current_search->model())) {
+    if (!ViewShowsCurrentSearch() || !m_current_search->itemsDirty()) {
         return;
     }
     // While a refresh runs, its end decides: the final snapshot re-decides

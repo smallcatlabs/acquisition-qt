@@ -297,6 +297,10 @@ private:
     void RefilterCurrentSearch();
     // Whether the tree's current row is laid out inside the viewport.
     bool CurrentRowOnScreen() const;
+    // Whether the tree shows the current search's model. False only in the
+    // middle of a search switch, before the view is given the incoming
+    // search's model (F41).
+    bool ViewShowsCurrentSearch() const;
     // The active search re-decides every published item against its
     // filters, as row operations (R1-2): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
