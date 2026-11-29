@@ -372,6 +372,9 @@ private:
     // RefreshFinished outcome closes the window (R2-1). A user selection
     // overwrites it at any time. Changed only by SetCurrentRow.
     CurrentRow m_current_row;
+    // The selection intent's window (R1-3): opened by the first delta,
+    // closed by the final snapshot or the terminal event, whichever comes
+    // first. A lapsed item is re-adopted only while it is open.
     bool m_refresh_active{false};
     // What the tree view's current-row and selection signals mean (#298).
     // Entered for a span by a QScopedValueRollback, which restores the
@@ -415,6 +418,10 @@ private:
     // view replaces when it is given another search's model.
     QMetaObject::Connection m_current_item_conn;
     QMetaObject::Connection m_selection_conn;
+    // A price change during a refresh waits for its end (#268): owed until
+    // the terminal event, which can come after the final snapshot has
+    // closed the intent's window. The two close on different events, so
+    // every combination of the two flags occurs, and they stay two.
     bool m_price_reconcile_deferred{false};
     RateLimitDialog *m_rate_limit_dialog;
     bool m_quitting;
