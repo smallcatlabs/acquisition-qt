@@ -2792,8 +2792,10 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
     QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
-             QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). No "
-                     "thread was updated; the last post recorded stays as it was."));
+             QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
+                     "error (HTTP 500). 0 of 1 thread was confirmed updated; the post to thread "
+                     "3445874 may have been saved, so look at that thread before updating again; "
+                     "the last post recorded stays as it was."));
     QVERIFY(ShopUpdateChangeLines(fixture.shop->updates().back()).isEmpty());
 
     QCOMPARE(fixture.shop->updates().size(), size_t(4));
@@ -2867,6 +2869,10 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), sent);
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
+                     "last post; no record of that post's items was kept, so the 1 item listed "
+                     "now is taken as the last post, posted at a time that is not known."));
     QCOMPARE(rememberedIds(*reopened), QStringList{"item-a b/o 7 chaos"});
 
     // When the threads were last posted is not known (#521 review): the
@@ -2898,8 +2904,9 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
 
 // One priced item takes another's place, at the same price: the post would
 // be the same text, since a link names a slot, not an item (T7). Nothing is
-// posted and no change is reported, at any check; the remembered post takes
-// the new item's identity, so a later real change is reported as itself
+// posted, no change is reported and nothing is written, at any check: the
+// remembered post is what a confirmed post listed, and the forum resolved
+// the slot when it saved it. The swap is reported when a post next goes out
 // (#521 review).
 void ShopTest::swapAtTheSameSlotIsNotAChange()
 {
@@ -2910,6 +2917,8 @@ void ShopTest::swapAtTheSameSlotIsNotAChange()
     const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
     const auto posted_at = std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at;
     const QString hash = settings.shopHash();
+    const QString stored = settings.shopLastPost();
+    QVERIFY(posted_at.has_value());
     fixture.shop->SetAutoUpdate(true);
     const int sent = fixture.networkManager->count();
 
@@ -2923,7 +2932,9 @@ void ShopTest::swapAtTheSameSlotIsNotAChange()
         QCOMPARE(ShopUpdateChangeLines(update), QStringList());
     }
     QCOMPARE(fixture.networkManager->count(), sent);
-    QCOMPARE(rememberedIds(settings), QStringList{"item-b b/o 7 chaos"});
+    QCOMPARE(settings.shopLastPost(), stored);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), stored);
+    QCOMPARE(rememberedIds(settings), QStringList{"item-a b/o 7 chaos"});
     QCOMPARE(std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at, posted_at);
     QCOMPARE(settings.shopHash(), hash);
 
@@ -2935,7 +2946,7 @@ void ShopTest::swapAtTheSameSlotIsNotAChange()
     const ShopUpdate &changed = fixture.shop->updates().back();
     QCOMPARE(changed.outcome, ShopUpdate::Outcome::Posted);
     QCOMPARE(ShopUpdateSummary(changed),
-             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+             QString("Shop update (automatic): 1 item posted to 1 thread; 1 added, 1 removed, 0 "
                      "repriced since the last post (1 item)."));
 }
 
@@ -2959,9 +2970,29 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
         << "Shop update (by hand) failed: The forum sent a page Acquisition did not expect, so "
            "the post for thread 3445874 may not have been saved. "
                + unknown;
-    QTest::newRow("refused") << 500 << int(QNetworkReply::InternalServerError) << QByteArray()
+    // An error status from the server side may come from a gateway that
+    // passed the post on and never heard the answer: unless the forum's own
+    // page says it was not saved, the post may have been.
+    const QByteArray gateway = "<html><head><title>502 Bad Gateway</title></head><body><center>"
+                               "<h1>502 Bad Gateway</h1></center><hr><center>cloudflare</center>"
+                               "</body></html>";
+    for (const int code : {500, 502, 504}) {
+        QTest::addRow("HTTP %d", code)
+            << code << int(QNetworkReply::InternalServerError)
+            << (code == 500 ? QByteArray() : gateway)
+            << QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
+                       "error (HTTP %1). ")
+                       .arg(code)
+                   + unknown;
+    }
+    QTest::newRow("HTTP 500 with the forum's page")
+        << 500 << int(QNetworkReply::InternalServerError) << itemNotFoundPage()
+        << QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). No "
+                   "thread was updated; the last post recorded stays as it was.");
+    QTest::newRow("refused") << 400 << int(QNetworkReply::ProtocolInvalidOperationError)
+                             << QByteArray()
                              << QString("Shop update (by hand) failed: The forum refused the post "
-                                        "(HTTP 500). No thread was updated; the last post "
+                                        "(HTTP 400). No thread was updated; the last post "
                                         "recorded stays as it was.");
     QTest::newRow("not saved")
         << 200 << int(QNetworkReply::NoError) << itemNotFoundPage()

@@ -8,6 +8,7 @@
 #include <QJsonObject>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <tuple>
 
@@ -69,6 +70,18 @@ namespace {
             items.try_emplace(item.id, &item);
         }
         return items;
+    }
+
+    // A JSON number that is whole seconds within the range a double holds
+    // exactly; nothing for anything else.
+    std::optional<qint64> WholeSeconds(const QJsonValue &value)
+    {
+        constexpr double kExact = 9007199254740992.0; // 2^53
+        const double seconds = value.toDouble(std::nan(""));
+        if (!value.isDouble() || (std::trunc(seconds) != seconds) || (std::abs(seconds) > kExact)) {
+            return std::nullopt;
+        }
+        return static_cast<qint64>(seconds);
     }
 
     // "the last post (212 items)", with a note when its time is not known.
@@ -164,13 +177,18 @@ RememberedShopPost ReadShopPost(const QString &stored)
     const QJsonDocument document = QJsonDocument::fromJson(stored.toUtf8());
     const QJsonObject object = document.object();
     if (!document.isObject() || (object.value("version").toInt() != kStoredVersion)
-        || !object.value("tabs").isArray()
-        || (object.contains("posted_at") && !object.value("posted_at").isDouble())) {
+        || !object.value("tabs").isArray()) {
         return UnreadableShopPost{};
     }
     ShopPost post;
+    // Absent, the time is not known; present, it is whole seconds, or the
+    // value is not one this build wrote.
     if (object.contains("posted_at")) {
-        post.posted_at = object.value("posted_at").toInteger();
+        const auto seconds = WholeSeconds(object.value("posted_at"));
+        if (!seconds) {
+            return UnreadableShopPost{};
+        }
+        post.posted_at = *seconds;
     }
     for (const QJsonValue &tab : object.value("tabs").toArray()) {
         const QJsonValue location = tab.toObject().value("location");
@@ -244,8 +262,22 @@ QString ShopUpdateSummary(const ShopUpdate &update)
         return head + " failed: " + Sentence(update.reason) + " " + ThreadsConfirmed(update)
                + "; the last post recorded stays as it was.";
     case ShopUpdate::Outcome::Unchanged:
-        line = head + ": nothing posted, the shop is unchanged since "
-               + LastPost(update.listed, update.earlier) + ".";
+        if (update.earlier.kind == EarlierPost::Kind::Known) {
+            line = head + ": nothing posted, the shop is unchanged since "
+                   + LastPost(update.listed, update.earlier) + ".";
+            break;
+        }
+        // The threads hold the shop whose hash was posted last, and nothing
+        // of that post's items is remembered: the items now are taken as
+        // it, with no time.
+        line = head + ": nothing posted, the shop matches the hash of the last post; "
+               + (update.earlier.kind == EarlierPost::Kind::Unreadable
+                      ? "the record of that post's items could not be read"
+                      : "no record of that post's items was kept")
+               + QString(", so the %1 listed now %2 taken as the last post, posted at a time "
+                         "that is not known.")
+                     .arg(Items(update.listed))
+                     .arg(update.listed == 1 ? "is" : "are");
         break;
     case ShopUpdate::Outcome::Posted:
         line = head + ": " + Items(update.listed) + " posted to "

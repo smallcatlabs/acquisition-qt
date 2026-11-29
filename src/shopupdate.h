@@ -45,8 +45,10 @@ QString PostedLocation(const ItemLocation &location);
 // (LeagueSettings::shopLastPost).
 struct ShopPost
 {
-    // Seconds since the epoch. Not known for a post that was not seen to be
-    // made: one inferred from the threads holding the shop's hash.
+    // Seconds since the epoch. Absent only for a post inferred, not seen to
+    // be made: the threads held the shop whose hash was posted last, and
+    // nothing of that post's items was remembered. A post seen to be made
+    // always has its time.
     std::optional<qint64> posted_at;
     std::vector<PostedItem> items;
 

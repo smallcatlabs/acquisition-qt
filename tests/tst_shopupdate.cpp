@@ -43,6 +43,7 @@ private slots:
     void refusedAndFailedUpdatesAreSaid();
     void unconfirmedThreadIsSaidToBeUnknown();
     void postWithoutATimeIsSaidSo();
+    void inferredLastPostIsSaidAsSuch();
     void leftOutItemsAreCounted();
     void changeLinesNameItemPriceAndLocation();
 };
@@ -224,6 +225,8 @@ void ShopUpdateTest::unreadableStoredPostIsSaidSo_data()
     QTest::newRow("not an object") << "[1,2]";
     QTest::newRow("another version") << R"({"version":2,"posted_at":1,"tabs":[]})";
     QTest::newRow("no version") << R"({"posted_at":1,"tabs":[]})";
+    QTest::newRow("time not whole seconds") << R"({"version":1,"posted_at":1.5,"tabs":[]})";
+    QTest::newRow("time out of range") << R"({"version":1,"posted_at":1e100,"tabs":[]})";
     QTest::newRow("tabs not a list") << R"({"version":1,"posted_at":1,"tabs":{}})";
     QTest::newRow("item not a triple")
         << R"({"version":1,"posted_at":1,"tabs":[{"location":"tab \"A\"","items":[["id","name"]]}]})";
@@ -332,6 +335,29 @@ void ShopUpdateTest::refusedAndFailedUpdatesAreSaid()
              QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). Try "
                      "again. 1 of 2 threads was confirmed updated and the other was not; the "
                      "last post recorded stays as it was."));
+}
+
+// An unchanged shop with no remembered post: the threads hold the shop
+// whose hash is the last post's, and the items now are taken as that post,
+// with no time (#521 review).
+void ShopUpdateTest::inferredLastPostIsSaidAsSuch()
+{
+    ShopUpdate update;
+    update.trigger = ShopUpdate::Trigger::Automatic;
+    update.outcome = ShopUpdate::Outcome::Unchanged;
+    update.listed = 1;
+    update.earlier = {EarlierPost::Kind::None, std::nullopt, 0};
+    QCOMPARE(ShopUpdateSummary(update),
+             QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
+                     "last post; no record of that post's items was kept, so the 1 item listed "
+                     "now is taken as the last post, posted at a time that is not known."));
+    update.earlier.kind = EarlierPost::Kind::Unreadable;
+    update.listed = 2;
+    QCOMPARE(ShopUpdateSummary(update),
+             QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
+                     "last post; the record of that post's items could not be read, so the 2 "
+                     "items listed now are taken as the last post, posted at a time that is not "
+                     "known."));
 }
 
 // A post whose answer did not say whether it was saved is not counted as

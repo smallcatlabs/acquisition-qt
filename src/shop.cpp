@@ -702,7 +702,10 @@ void Shop::FailActiveJob(const Failure &failure)
         update.emplace();
         update->trigger = m_active_job->update.trigger;
         update->outcome = ShopUpdate::Outcome::Failed;
-        update->reason = failure.message;
+        // The job's own reason when it has one: what the record can
+        // establish, where the failure's message says more.
+        update->reason = m_active_job->update.reason.isEmpty() ? failure.message
+                                                               : m_active_job->update.reason;
         update->threads = m_active_job->requests_completed;
         update->threads_total = m_active_job->threads.size();
         update->unconfirmed_thread = m_active_job->update.unconfirmed_thread;
@@ -812,20 +815,20 @@ void Shop::OnStashIndexUpdated()
     // is a SUCCESS terminal exit (M2 D8): it drains the waiting capture.
     if ((previous_hash == job.rendered.hash) && !job.force) {
         spdlog::trace("Shop: skipping update because the shop hash has not changed");
-        // What the history reports are changes to the shop as posted, and
-        // the threads hold this shop (the hash is the last post's): an
-        // item that took another's slot at its price changes no text (a
-        // link names a slot, T7), so nothing changed. The remembered post
-        // takes the items as they are now, keeping its time, so the swap is
-        // not reported later as an add and a remove. When nothing of the
-        // last post is remembered (posted by a version before #521, or its
-        // record cannot be read), this is remembered, with no time: when
-        // it was posted is not known.
+        // The history reports changes to the shop as posted, and this
+        // would post the same text: nothing changed. The remembered post is
+        // what a confirmed post listed, and is left as it is even when an
+        // item took another's slot at its price: the forum resolved the
+        // slot when it saved the post (T7), so the swap is reported when a
+        // post next goes out. The one post remembered without being seen is
+        // this one when nothing of the last post is remembered (posted by a
+        // version before #521, or its record cannot be read): the threads
+        // hold the shop with this hash, and these items are taken as it,
+        // with no time. A post seen to be made always has one.
         job.update.outcome = ShopUpdate::Outcome::Unchanged;
         job.update.changes = {};
-        const auto *last = std::get_if<ShopPost>(&m_last_post);
-        if (!last || (last->items != job.post.items)) {
-            job.post.posted_at = last ? last->posted_at : std::nullopt;
+        if (!std::holds_alternative<ShopPost>(m_last_post)) {
+            job.post.posted_at = std::nullopt;
             Remember(job);
         }
         Record(job.update);
@@ -926,13 +929,26 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         return;
     }
     ShopJob &job = *m_active_job;
-    const auto outcome = ClassifyPostReply(ReadReply(*reply), job.threads[job.requests_completed]);
+    const ForumReply answer = ReadReply(*reply);
+    const auto outcome = ClassifyPostReply(answer, job.threads[job.requests_completed]);
 
     if (const auto *failure = std::get_if<Failure>(&outcome)) {
-        // No answer, or a page that does not say: the post may have been
-        // saved, and the record says so rather than count it either way.
-        if ((failure->cause == Cause::Unreachable) || (failure->cause == Cause::UnexpectedPage)) {
+        // Only the forum's own answer says a post was not saved. No answer,
+        // a page that does not say, or a server-side error without the
+        // forum's page (a gateway may have passed the post on and never
+        // heard back): the post may have been saved, and the record says
+        // so rather than count it either way. What the user is told and
+        // what the shop does next are the failure's, as before.
+        const bool server_error = (failure->cause == Cause::PostRefused) && (answer.status >= 500)
+                                  && !ReadPage(answer.body).has_edit_form;
+        if ((failure->cause == Cause::Unreachable) || (failure->cause == Cause::UnexpectedPage)
+            || server_error) {
             job.update.unconfirmed_thread = job.threads[job.requests_completed];
+        }
+        if (server_error) {
+            job.update.reason = QString("pathofexile.com answered the post with an error (HTTP "
+                                        "%1).")
+                                    .arg(answer.status);
         }
         FailActiveJob(*failure);
         return;
