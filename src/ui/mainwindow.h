@@ -24,6 +24,7 @@
 // metatype only for a type it sees complete (#299 split the moc unit that
 // used to see it).
 #include "buyoutmanager.h"
+#include "currentrow.h"
 #include "fetchsourcekey.h"
 #include "filters/filterspec.h"
 #include "item.h"
@@ -236,12 +237,39 @@ private:
     // rest of the selection, and selects the row only if it was selected
     // (as `capture` records for a delta) (#282).
     void ReconcileSelectionIntent(const SelectionCapture *capture = nullptr);
+    // R2-1's absence check, at either end of a refresh: an intent whose
+    // item is not shown is forgotten.
+    void CloseSelectionIntent();
+    // Leaves the view no current index, as the window's own move.
+    void ClearViewCurrentIndex();
     // Settles the current row (ReconcileSelectionIntent) and, after a
     // delta or the final snapshot, the selection (RestoreSelection), then
     // shows the price editor the result once. The only caller of both.
     void SettleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
+    // How the details pane is shown a change of what is current.
+    enum class Draw {
+        // A selection that may still move (the user's, or a reselection
+        // made for the user): an item is drawn once the selection settles,
+        // so a run of selections draws only the last.
+        WhenSettled,
+        // At once: a search switch, once its reset has settled.
+        Now,
+        // Only the current item's location line, from its tab's canonical
+        // metadata, which a delta can rename without replacing the item.
+        LocationLine,
+        // Not drawn now: what the pane shows does not change (a selection
+        // recorded, a lapsed intent closed), or the caller draws it once a
+        // reset has settled (a search switch).
+        None,
+    };
+    // The one place what is current changes (#298). Everything the details
+    // pane shows about what is current is drawn from the result
+    // (DrawCurrentRow), never by the caller.
+    void SetCurrentRow(CurrentRow next, Draw draw);
+    // Shows the details pane what is current.
+    void DrawCurrentRow(Draw draw);
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
@@ -269,6 +297,10 @@ private:
     void RefilterCurrentSearch();
     // Whether the tree's current row is laid out inside the viewport.
     bool CurrentRowOnScreen() const;
+    // Whether the tree shows the current search's model. False only in the
+    // middle of a search switch, before the view is given the incoming
+    // search's model (F41).
+    bool ViewShowsCurrentSearch() const;
     // The active search re-decides every published item against its
     // filters, as row operations (R1-2): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
@@ -278,7 +310,7 @@ private:
     // runs, its end does it instead.
     void ReconcileAfterPriceChange();
     void ReselectCurrentItem();
-    void ReselectCurrentBucket();
+    void ReselectCurrentBucket(const ItemLocation &location);
     void FlushPendingSearchFormChange();
     void SaveViewExpansion(Search &search);
     void RestoreViewExpansion(Search &search);
@@ -288,11 +320,14 @@ private:
     // whether the anchor was found.
     void SaveViewScroll(Search &search);
     bool RestoreViewScroll(Search &search);
+    // Shows the price editor the selected rows, in the Idle phase only.
     void UpdateCurrentBuyout();
     void OnSelectionChanged();
+    // Connects the two slots to the view's selection model, after the view
+    // was given a model and with it a new selection model.
+    void ConnectSelectionModel();
     // The selected rows that can take a price.
     PriceTargets SelectedPriceTargets() const;
-    void ResetBuyoutWidgets();
     void NewSearch();
     void InitializeRateLimitDialog();
     void InitializeLogging();
@@ -334,24 +369,41 @@ private:
     CurrencyDialog *m_currency_dialog;
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
-    std::shared_ptr<Item> m_current_item;
-    std::optional<ItemLocation> m_current_bucket_location;
-    // The selection intent (M3 R1-3): the selected item's stable id, held
-    // independently of row existence. During an active refresh (first
-    // delta to the terminal outcome) a removal keeps it alive and a later
-    // insertion re-adopts it; every RefreshFinished outcome closes the
-    // window (R2-1). A user selection overwrites it at any time.
-    QString m_selection_intent_id;
-    // Whether the intent's row was selected when it last left: its
-    // re-adoption selects it again only then, and never touches the rest
-    // of the selection (the R1-3 amendment, #282). Kept current by
-    // NoteCurrentRowSelection before every pass that can remove the row.
-    bool m_selection_intent_selected{true};
+    // What is current in the tree, including the selection intent (M3 R1-3):
+    // the lapsed item's stable id, held independently of row existence.
+    // During an active refresh (first delta to the terminal outcome) a
+    // removal keeps it and a later insertion re-adopts it; every
+    // RefreshFinished outcome closes the window (R2-1). A user selection
+    // overwrites it at any time. Changed only by SetCurrentRow, and the
+    // current item's recorded selection by NoteCurrentRowSelection.
+    CurrentRow m_current_row;
+    // The selection intent's window (R1-3): opened by the first delta,
+    // closed by the final snapshot or the terminal event, whichever comes
+    // first. A lapsed item is re-adopted only while it is open.
     bool m_refresh_active{false};
-    // Row operations make the view shuffle its current index (Qt moves
-    // current off a removed row); while set, OnCurrentItemChanged ignores
-    // those shifts so they cannot overwrite the intent.
-    bool m_applying_delta{false};
+    // What the tree view's current-row and selection signals mean (#298).
+    // Entered for a span by a QScopedValueRollback, which restores the
+    // phase it interrupted.
+    enum class TreePhase {
+        // They are the user's, or a reselection made for the user: the
+        // current row follows them (OnCurrentItemChanged), and the price
+        // editor is shown the selection.
+        Idle,
+        // The window is moving rows (a delta, the final snapshot, a model
+        // reset, or clearing the view's current index when the current row
+        // lapses). Qt moves the current index off removed rows and empties
+        // the selection on a reset; those are not selections, and both
+        // slots ignore them, so they cannot overwrite the intent or reach
+        // the price editor.
+        MovingRows,
+        // The current row and the selection are settled after rows moved
+        // (SettleSelection): the current row follows the view as in Idle,
+        // since a re-adoption is made current through the view, and the
+        // price editor is shown the result once, at the end, so a refresh
+        // that ends on the same rows leaves a price being typed alone.
+        Settling,
+    };
+    TreePhase m_tree_phase{TreePhase::Idle};
     std::vector<std::unique_ptr<Search>> m_searches;
     Search *m_current_search;
     QTabBar *m_tab_bar;
@@ -367,11 +419,14 @@ private:
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
     QTimer m_delta_resize_debounce;
+    // The two slots' connections to the view's selection model, which the
+    // view replaces when it is given another search's model.
     QMetaObject::Connection m_current_item_conn;
     QMetaObject::Connection m_selection_conn;
-    // Set while SettleSelection settles the current row and the selection;
-    // the price editor is updated once at its end.
-    bool m_defer_price_editor{false};
+    // A price change during a refresh waits for its end (#268): owed until
+    // the terminal event, which can come after the final snapshot has
+    // closed the intent's window. The two close on different events, so
+    // every combination of the two flags occurs, and they stay two.
     bool m_price_reconcile_deferred{false};
     RateLimitDialog *m_rate_limit_dialog;
     bool m_quitting;

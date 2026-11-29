@@ -17,6 +17,7 @@
 
 #include "bucket.h"
 #include "column.h"
+#include "currentrow.h"
 #include "fetchsourcekey.h"
 #include "filters/filterstate.h"
 #include "item.h"
@@ -117,13 +118,10 @@ public:
     // empty id shared by id-less items. The buyout repaint falls back to
     // scanning every bucket for such ids; rebuilt by every refilter.
     bool visibleIdUnindexed(const QString &id) const { return m_visible.unindexed(id); }
-    const std::shared_ptr<Item> &currentItem() const { return m_current_item; }
-    void setCurrentItem(std::shared_ptr<Item> item) { m_current_item = std::move(item); }
-    const std::optional<ItemLocation> &currentBucket() const { return m_current_bucket; }
-    void setCurrentBucket(std::optional<ItemLocation> bucket)
-    {
-        m_current_bucket = std::move(bucket);
-    }
+    // What was current in the tree when the search was last shown: kept for
+    // the window while another search is shown, never read here.
+    const CurrentRow &savedCurrentRow() const { return m_saved_current_row; }
+    void setSavedCurrentRow(CurrentRow row) { m_saved_current_row = std::move(row); }
     bool defaultExpanded() const { return m_filtered || (m_current_mode == ViewMode::ByItem); }
     const std::vector<Bucket> &buckets() const;
     void RenameCaption(const QString &newName);
@@ -500,8 +498,7 @@ private:
     std::set<LocationInventory::Key> m_expanded_keys;
     std::set<LocationInventory::Key> m_collapsed_folder_keys;
     ScrollAnchor m_scroll_anchor;
-    std::shared_ptr<Item> m_current_item;
-    std::optional<ItemLocation> m_current_bucket;
+    CurrentRow m_saved_current_row;
     ViewMode m_current_mode;
     RefreshReason m_refresh_reason;
 };
