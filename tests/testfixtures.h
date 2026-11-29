@@ -130,6 +130,20 @@ poe::Item makeTestWireItemWithId(const char *id);
 // build from unless a test passes its own (GameData::Build).
 const GameData &emptyGameData();
 
+// One stash reply from tests/fixtures/payloads: its tab, its items as the
+// reply sent them, and those items built against `game_data` in the tab.
+// `id` and `name`, when given, replace the reply's own.
+struct PayloadTab
+{
+    ItemLocation location;
+    std::vector<poe::Item> wire;
+    Items items;
+};
+PayloadTab readPayloadTab(const QString &file,
+                          const GameData &game_data,
+                          const QString &id = {},
+                          const QString &name = {});
+
 // An item built from the JSON of one item, as the API sends it.
 Item makeTestItem(const char *json, const ItemLocation &loc);
 Item makeTestItem(const GameData &gameData, const char *json, const ItemLocation &loc);

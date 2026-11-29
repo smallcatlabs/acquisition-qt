@@ -4,14 +4,19 @@
 
 #include <string_view>
 
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
+#include <QTest>
 #include <QUuid>
 
 #include "datastore/userstore.h"
 #include "gamedata.h"
 #include "util/json_glaze.h"
+#include "util/json_readers.h"
 #include "util/json_writers.h"
 #include "util/oauthtoken.h"
 
@@ -295,4 +300,38 @@ Buyout makeChaosBuyout(double value)
                   Buyout::BUYOUT_TYPE_BUYOUT,
                   Currency::CURRENCY_CHAOS_ORB,
                   QDateTime::fromSecsSinceEpoch(1));
+}
+
+PayloadTab readPayloadTab(const QString &file,
+                          const GameData &game_data,
+                          const QString &id,
+                          const QString &name)
+{
+    QFile source(QFINDTESTDATA("fixtures/payloads/" + file));
+    if (!source.open(QIODevice::ReadOnly)) {
+        qFatal("readPayloadTab: cannot read %s", qPrintable(file));
+    }
+    QByteArray reply = source.readAll();
+    if (!id.isEmpty() || !name.isEmpty()) {
+        QJsonObject stash = QJsonDocument::fromJson(reply).object();
+        if (!id.isEmpty()) {
+            stash.insert("id", id);
+        }
+        if (!name.isEmpty()) {
+            stash.insert("name", name);
+        }
+        reply = QJsonDocument(stash).toJson(QJsonDocument::Compact);
+    }
+    const auto stash = json::readStash(reply);
+    if (!stash) {
+        qFatal("readPayloadTab: %s does not read as a stash", qPrintable(file));
+    }
+    PayloadTab tab{ItemLocation(*stash), {}, {}};
+    if (stash->items) {
+        tab.wire = *stash->items;
+        for (const poe::Item &item : tab.wire) {
+            tab.items.push_back(std::make_shared<Item>(game_data, item, tab.location));
+        }
+    }
+    return tab;
 }
