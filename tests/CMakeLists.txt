@@ -251,6 +251,7 @@ acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_sqlitedatastore GUILESS)
+acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)
 # The legacy importer's suites need its library (#302), which a build with
 # ACQ_LEGACY_IMPORT off does not have. They are GUILESS, so they take QXlsx's
@@ -346,7 +347,10 @@ acq_add_scenario_test(tst_applogin
     newerStoreInWalModeRefusesTheLogin
     unreadableStoreRefusesTheLogin
     unwritableStoreRefusesTheLogin
-    refusedStoreLeavesTheBrowserLoginWaiting)
+    refusedStoreLeavesTheBrowserLoginWaiting
+    unreadableLeagueSettingsRefuseTheLogin
+    missingLeagueSettingsAreCreatedAtLogin
+    refusedStoreLeavesTheLeagueSettingsAlone)
 
 # Which tabs are open once a filter has come and gone (#387), on the real
 # Application; one scenario per process, as tst_applogin.

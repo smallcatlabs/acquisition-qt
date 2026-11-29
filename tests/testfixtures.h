@@ -46,6 +46,18 @@ std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &acc
 // bytes. A file that cannot be read gives one line saying so.
 QStringList dumpSqliteContent(const QString &path);
 
+// What a per-league settings file stores, as SQL literals (quote()), so a
+// NULL, an empty text and a blob are told apart: one line per key,
+// "key=value", in key order, then one line per history entry,
+// "currency=value", oldest first (its timestamp, the clock's, left out).
+QStringList dumpStoredSettings(const QString &path);
+
+// Runs `statements` on the SQLite file at `path`, in order, through a
+// connection of its own that is closed before it returns: a trigger that
+// makes a write fail, a table hidden so a read fails. False, with a
+// warning, at the first that fails.
+bool runOnSqliteFile(const QString &path, const QStringList &statements);
+
 // A store whose keys a test reads and writes by name, to set up what the
 // application finds and to check what it saved. The application itself
 // reaches a key only through StoredSettings or DataStore::ReplaceOnly (#458).
@@ -68,6 +80,9 @@ class BuyoutManagerFixture
 public:
     BuyoutManagerFixture();
     ~BuyoutManagerFixture();
+
+    // The per-league settings file.
+    QString settingsPath() const { return tempDir.filePath("acquisition.sqlite"); }
 
     QTemporaryDir tempDir;
     QString connectionName;

@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QDoubleSpinBox>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -44,6 +45,8 @@ private slots:
     void failedReadOfTheOldListWritesNothing();
     void failedReadRecordsNoHistory();
     void failedReadOfTheLastValueRecordsNoDuplicate();
+    void storedCurrencyIsUnchanged();
+    void storedMigrationIsUnchanged();
 
     // #38: the dialog's second anchor is the Divine Orb.
     void dialogIsAnchoredOnDivine();
@@ -639,6 +642,78 @@ void CurrencyManagerTest::exaltedRatiosWithNoDivineRateAreNotConverted()
     QCOMPARE(savedDivineRatio(store, "divine"), 1.0);
     QCOMPARE(savedDivineRatio(store, "chaos"), 1.0);
     QCOMPARE(store.Get("currency_items"), stored);
+}
+
+namespace {
+
+    // currency_items_divine as the release before LeagueSettings stored it:
+    // the currencies of the dialog in its order, each with its count and
+    // Divine ratio as written ("0" and "1" unless `rows` says otherwise).
+    QString storedRatios(const QHash<QString, std::pair<QString, QString>> &rows)
+    {
+        QStringList entries;
+        for (const char *tag : {"alt",
+                                "fuse",
+                                "alch",
+                                "chaos",
+                                "gcp",
+                                "exa",
+                                "chrom",
+                                "jew",
+                                "chance",
+                                "chisel",
+                                "scour",
+                                "blessed",
+                                "regret",
+                                "regal",
+                                "divine",
+                                "vaal",
+                                "coin",
+                                "mirror",
+                                "silver"}) {
+            const auto [count, ratio] = rows.value(tag, {"0", "1"});
+            entries << QString(R"({"currency":"%1","count":%2,"chaos_ratio":1,"divine_ratio":%3})")
+                           .arg(tag, count, ratio);
+        }
+        return "currency_items_divine='[" + entries.join(",") + "]'";
+    }
+
+} // namespace
+
+// #295: what a first run and an update store is what the release before
+// LeagueSettings stored, byte for byte.
+void CurrencyManagerTest::storedCurrencyIsUnchanged()
+{
+    CurrencyFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-bytes", "Currency", 0);
+    fixture.items.OnItemsRefreshed({makeStack("bytes-chaos", "Chaos Orb", 3, 20, tab)},
+                                   {tab},
+                                   false);
+    {
+        CurrencyManager currency(fixture.settings, *fixture.buyouts.data, fixture.items);
+        currency.currencies().at(0)->divine.value1 = 12.5;
+        currency.SaveCurrencyItems();
+        currency.Update();
+    }
+    QCOMPARE(dumpStoredSettings(fixture.buyouts.settingsPath()),
+             (QStringList{storedRatios({{"alt", {"0", "12.5"}}, {"chaos", {"3", "1"}}}),
+                          "currency_last_value='3;0;0;0;3;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0'",
+                          "currency='3;0;0;0;3;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0'"}));
+}
+
+// #295: the conversion of the list from before the JSON format stores what
+// the release before LeagueSettings stored, byte for byte.
+void CurrencyManagerTest::storedMigrationIsUnchanged()
+{
+    CurrencyFixture fixture;
+    QVERIFY(fixture.buyouts.data->Set("currency_base", "0;5;7"));
+    {
+        CurrencyManager currency(fixture.settings, *fixture.buyouts.data, fixture.items);
+    }
+    QCOMPARE(dumpStoredSettings(fixture.buyouts.settingsPath()),
+             (QStringList{"currency_base=''",
+                          storedRatios({{"alt", {"0", "5"}}, {"fuse", {"0", "7"}}}),
+                          "currency_last_value='0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0'"}));
 }
 
 ACQ_TEST_MAIN(CurrencyManagerTest)

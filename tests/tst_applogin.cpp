@@ -122,6 +122,9 @@ private slots:
     void unreadableStoreRefusesTheLogin();
     void unwritableStoreRefusesTheLogin();
     void refusedStoreLeavesTheBrowserLoginWaiting();
+    void unreadableLeagueSettingsRefuseTheLogin();
+    void missingLeagueSettingsAreCreatedAtLogin();
+    void refusedStoreLeavesTheLeagueSettingsAlone();
 
 private:
     std::shared_ptr<spdlog::logger> m_previous_logger;
@@ -2922,6 +2925,13 @@ namespace {
             .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount));
     }
 
+    // The settings the session keeps for its account and league.
+    QString leagueSettingsPath(const AppFixture &f)
+    {
+        return QDir(f.dir.filePath("data"))
+            .filePath(SqliteDataStore::MakeFilename(AppFixture::kAccount, AppFixture::kLeague));
+    }
+
     // Runs `statements` on the user store through a connection of the
     // test's own.
     void runOnUserStore(const AppFixture &f, const QStringList &statements)
@@ -3180,6 +3190,77 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
                          kCode,
                          kOtherAccess,
                          kOtherRefresh});
+}
+
+// #295: the league's settings that cannot be read are not taken for none:
+// the login is refused and says why, before anything is built or changed.
+// They are read before the user store is opened, so the store, here an
+// empty file a session would have migrated, is not touched either.
+void AppLoginTest::unreadableLeagueSettingsRefuseTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        QDir().mkpath(f.dir.filePath("data"));
+        QFile store(userStorePath(f));
+        QFile settings(leagueSettingsPath(f));
+        if (!store.open(QIODevice::WriteOnly) || !settings.open(QIODevice::WriteOnly)
+            || (settings.write(QByteArray(4096, 'x')) != 4096)) {
+            qFatal("unreadableLeagueSettingsRefuseTheLogin: cannot write the files");
+        }
+    });
+    checkLoginRefused(fixture,
+                      "The settings of this account for this league (the forum shop, the Refresh "
+                      "Checked tabs and the currency) could not be opened or read; the log says "
+                      "why. The file is:\n"
+                          + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
+    QCOMPARE(fileBytes(leagueSettingsPath(fixture)), QByteArray(4096, 'x'));
+    QCOMPARE(fileBytes(userStorePath(fixture)), QByteArray());
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a league never played here has no settings yet: the login goes on,
+// and the file is made for them, with the tables earlier versions read.
+void AppLoginTest::missingLeagueSettingsAreCreatedAtLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &) {});
+    QVERIFY(!QFileInfo::exists(leagueSettingsPath(fixture)));
+    LoginDialog &dialog = fixture.access().login();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+
+    login.click();
+
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    const QStringList content = dumpSqliteContent(leagueSettingsPath(fixture));
+    QVERIFY2(content.contains("schema table data data: CREATE TABLE data(key TEXT PRIMARY KEY, "
+                              "value BLOB)"),
+             qPrintable(content.join('\n')));
+    QVERIFY2(content.contains("schema table currency currency: CREATE TABLE "
+                              "currency(timestamp INTEGER PRIMARY KEY, value TEXT)"),
+             qPrintable(content.join('\n')));
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a login refused for the user store leaves the league's settings as
+// they were.
+void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        runOnUserStore(f, {"PRAGMA user_version = 4"});
+        TestDataStore settings(leagueSettingsPath(f));
+        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
+            qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
+        }
+    });
+    const QStringList settings = dumpSqliteContent(leagueSettingsPath(fixture));
+    QVERIFY2(settings.contains("row data: shop|123;456"), qPrintable(settings.join('\n')));
+    checkLoginRefused(fixture, newerStoreMessage(fixture));
+    QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppLoginTest)

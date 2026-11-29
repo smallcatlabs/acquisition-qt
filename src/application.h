@@ -24,6 +24,7 @@ class DataStore;
 class ImageCache;
 class ItemsManager;
 class ItemsManagerWorker;
+class LeagueSettings;
 class LoginDialog;
 class MainWindow;
 class NetworkManager;
@@ -91,14 +92,18 @@ private:
 
     struct UserSession
     {
-        // A session is built only on a user store that opened (#295).
+        // A session is built only on league settings and a user store that
+        // opened (#295).
         UserSession(const Application::CoreServices &core,
                     const SessionIdentity &login_identity,
+                    std::unique_ptr<LeagueSettings> league,
                     std::unique_ptr<UserStore> store);
 
         const SessionIdentity identity;
         const QDir data_dir;
         std::unique_ptr<DataStore> data;
+        // Before every consumer of them, so it outlives them.
+        std::unique_ptr<LeagueSettings> league_settings;
         std::unique_ptr<UserStore> userstore;
         std::unique_ptr<RateLimiter> rate_limiter;
         // Declared immediately after the limiter it references, so it dies
@@ -141,7 +146,9 @@ private:
     inline MainWindow &main_window() const { return *session().main_window; }
 
     void InitCoreServices(std::unique_ptr<NetworkManager> network_manager);
-    void InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store);
+    void InitUserSession(const SessionIdentity &identity,
+                         std::unique_ptr<LeagueSettings> league_settings,
+                         std::unique_ptr<UserStore> store);
 
     std::unique_ptr<CoreServices> m_core;
     std::unique_ptr<UserSession> m_session;

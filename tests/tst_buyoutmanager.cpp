@@ -30,6 +30,8 @@ private slots:
     void unparseableRefreshChecksAreReplaced();
     // #458: a save of the refresh check state that was not written is tried again.
     void failedSaveOfRefreshChecksIsRetried();
+    // #295: written through LeagueSettings, as before.
+    void storedRefreshChecksAreUnchanged();
     // #293 step 2: a tab's price is not copied onto its items.
     void tabPriceWritesOneRow();
     void inheritedRowIsIgnoredOnLoad();
@@ -1261,6 +1263,17 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
     }
     QCOMPARE(batches.size(), std::size_t(1));
     QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "added"}));
+}
+
+// #295: what a check-box change stores is what the release before
+// LeagueSettings stored, byte for byte.
+void BuyoutManagerTest::storedRefreshChecksAreUnchanged()
+{
+    BuyoutManagerFixture fixture;
+    QVERIFY(fixture.manager->SetRefreshChecked(makeTestStashLocation("stash-bytes", "A", 0), false));
+    fixture.manager->Save();
+    QCOMPARE(dumpStoredSettings(fixture.settingsPath()),
+             QStringList{R"(refresh_checked_state='{"stash-bytes":false}')"});
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutManagerTest)

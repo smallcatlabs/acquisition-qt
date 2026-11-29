@@ -197,6 +197,9 @@ private slots:
     // #295: a failed read of the shop's settings is not an empty store.
     void failedReadOfShopSettingsIsNotWrittenOver();
     void failedReadOfShopSettingsCopiesNothing();
+
+    // #295: the shop's settings are written through LeagueSettings.
+    void storedShopSettingsAreUnchanged();
 };
 
 namespace {
@@ -2600,6 +2603,22 @@ void ShopTest::failedReadOfShopSettingsCopiesNothing()
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("could not read"),
              qPrintable(warnings.first().first().toString()));
+}
+
+// #295: what the shop stores for an edit is what the release before
+// LeagueSettings stored, byte for byte: the threads ';'-joined (no threads
+// a NULL) with the hash emptied, and the template as typed.
+void ShopTest::storedShopSettingsAreUnchanged()
+{
+    ShopFixture fixture;
+    fixture.shop->SetThread({"123", "456"});
+    fixture.shop->SetShopTemplate("My shop: [items] ñ");
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+             (QStringList{"shop='123;456'", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
+
+    fixture.shop->SetThread({});
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+             (QStringList{"shop=NULL", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 }
 
 ACQ_TEST_MAIN(ShopTest)
