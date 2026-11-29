@@ -48,7 +48,12 @@ target_link_libraries(acq_tests_guiless PRIVATE acq_testsupport_core)
 target_sources(acq_tests PRIVATE $<TARGET_OBJECTS:acq_tests_guiless>)
 
 function(_acq_test_environment out_var)
-    set(test_environment "QT_QPA_PLATFORM=offscreen")
+    # QT_FORCE_STDERR_LOGGING: on Windows, Qt Test sends its stdout lines
+    # (PASS, FAIL!, Totals) to OutputDebugString when the process has no
+    # console window, and a process ctest starts on a CI runner has none. The
+    # log then named a failed suite but not the function (#534). Set on every
+    # platform so that the environment is the same everywhere.
+    set(test_environment "QT_QPA_PLATFORM=offscreen" "QT_FORCE_STDERR_LOGGING=1")
     if(TARGET Qt6::QSQLiteDriverPlugin)
         list(APPEND test_environment
             "QT_PLUGIN_PATH=$<TARGET_FILE_DIR:Qt6::QSQLiteDriverPlugin>/..")
@@ -288,6 +293,11 @@ acq_add_test(tst_shopupdate GUILESS)
 acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
+# Qt Test's own lines reach ctest's log, on Windows too (#534): a small suite
+# run again, passing only when its Totals line is in what ctest captured.
+_acq_add_ctest(qttest_output_reaches_ctest tst_timerscheduler)
+set_tests_properties(qttest_output_reaches_ctest PROPERTIES
+    PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed")
 acq_add_test(tst_gamedata GUILESS)
 acq_add_test(tst_gate GUILESS)
 acq_add_test(tst_golden GUILESS)
