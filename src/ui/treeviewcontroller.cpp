@@ -439,11 +439,13 @@ void TreeViewController::NoteCurrentRowSelection()
     // the final snapshot, a refilter): while the row is present, the flag
     // follows its selection, so once the row lapses the flag describes it
     // at that moment and nothing older.
-    const auto *current = std::get_if<CurrentItem>(&m_current_row);
+    //
+    // The same item stays current and nothing is drawn, so the record is
+    // made in place, not by setting the row again.
+    auto *current = std::get_if<CurrentItem>(&m_current_row);
     if (current && ViewShowsSearch()) {
         const QItemSelectionModel &selection = *m_view.selectionModel();
-        SetCurrentRow(CurrentItem{current->item, selection.isSelected(selection.currentIndex())},
-                      std::nullopt);
+        current->selected = selection.isSelected(selection.currentIndex());
     }
 }
 
