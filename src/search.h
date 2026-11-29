@@ -17,12 +17,12 @@
 
 #include "bucket.h"
 #include "column.h"
-#include "currentrow.h"
 #include "fetchsourcekey.h"
 #include "filters/filterstate.h"
 #include "item.h"
 #include "items_model.h"
 #include "locationinventory.h"
+#include "searchviewstate.h"
 #include "util/util.h"
 #include "visibleindex.h"
 
@@ -55,53 +55,9 @@ public:
     Items items() const;
     const std::vector<std::unique_ptr<Column>> &columns() const { return m_columns; }
     ItemsModel &model() { return m_model; }
-    // Expansion is keyed by the stable (type, id) display key (M2 R6-3):
-    // header text mutates on rename, so a header-keyed save would orphan
-    // the expansion state exactly when a delta renames the expanded tab.
-    // The keys are the tabs open in the unfiltered By Tab view; they are
-    // kept while a filter is active or By Item is shown (#387).
-    const std::set<LocationInventory::Key> &expandedKeys() const { return m_expanded_keys; }
-    void setExpandedKeys(std::set<LocationInventory::Key> keys);
-
-    // Folder expansion (folder-tree D9, R3): folders are expanded unless
-    // the user collapsed them. The folders this search's user collapsed,
-    // by stable key, maintained from the view's expanded and collapsed
-    // signals; a folder in the set stays collapsed across resets and
-    // re-insertion.
-    bool folderCollapsed(const LocationInventory::Key &key) const
-    {
-        return m_collapsed_folder_keys.count(key) > 0;
-    }
-    const std::set<LocationInventory::Key> &collapsedFolderKeys() const
-    {
-        return m_collapsed_folder_keys;
-    }
-    void setCollapsedFolderKeys(std::set<LocationInventory::Key> keys)
-    {
-        m_collapsed_folder_keys = std::move(keys);
-    }
-    void setFolderCollapsed(const LocationInventory::Key &key, bool collapsed)
-    {
-        if (collapsed) {
-            m_collapsed_folder_keys.insert(key);
-        } else {
-            m_collapsed_folder_keys.erase(key);
-        }
-    }
-
-    // The scroll state captured immediately before the last reset of this
-    // search's model (M2 R6-3): a top-row anchor plus the raw scrollbar
-    // value as the fallback when the anchored row no longer exists.
-    struct ScrollAnchor
-    {
-        // The top visible row's bucket, and the item's stable id when that
-        // row was an item (empty when it was the bucket header itself).
-        std::optional<LocationInventory::Key> bucket_key;
-        QString item_id;
-        int scrollbar_value{0};
-    };
-    const ScrollAnchor &scrollAnchor() const { return m_scroll_anchor; }
-    void setScrollAnchor(ScrollAnchor anchor) { m_scroll_anchor = std::move(anchor); }
+    // How the tree showing this search was left (#297): read and written
+    // only by the tree's controller, never here.
+    SearchViewState &viewState() { return m_view_state; }
 
     // Global stable-identity lookup over the visible filtered result (M2
     // R6-3): index-backed, rebuilt by every refilter, so reselection never
@@ -118,10 +74,6 @@ public:
     // empty id shared by id-less items. The buyout repaint falls back to
     // scanning every bucket for such ids; rebuilt by every refilter.
     bool visibleIdUnindexed(const QString &id) const { return m_visible.unindexed(id); }
-    // What was current in the tree when the search was last shown: kept for
-    // the window while another search is shown, never read here.
-    const CurrentRow &savedCurrentRow() const { return m_saved_current_row; }
-    void setSavedCurrentRow(CurrentRow row) { m_saved_current_row = std::move(row); }
     bool defaultExpanded() const { return m_filtered || (m_current_mode == ViewMode::ByItem); }
     const std::vector<Bucket> &buckets() const;
     void RenameCaption(const QString &newName);
@@ -495,10 +447,7 @@ private:
     // deltas, flips only at filter edits. Drives hidden empty buckets
     // and default expansion.
     bool m_filtered;
-    std::set<LocationInventory::Key> m_expanded_keys;
-    std::set<LocationInventory::Key> m_collapsed_folder_keys;
-    ScrollAnchor m_scroll_anchor;
-    CurrentRow m_saved_current_row;
+    SearchViewState m_view_state;
     ViewMode m_current_mode;
     RefreshReason m_refresh_reason;
 };

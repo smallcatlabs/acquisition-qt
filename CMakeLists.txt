@@ -375,6 +375,7 @@ set(ACQ_CORE
     src/search.cpp
     src/search_tree.cpp
     src/search.h
+    src/searchviewstate.h
     src/sessionidentity.h
     src/visibleindex.cpp
     src/visibleindex.h

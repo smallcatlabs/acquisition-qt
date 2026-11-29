@@ -107,11 +107,6 @@ void Search::setFilterState(qsizetype index, FilterState state)
     m_states_dirty = true;
 }
 
-void Search::setExpandedKeys(std::set<LocationInventory::Key> keys)
-{
-    m_expanded_keys = std::move(keys);
-}
-
 const std::vector<Bucket> &Search::buckets() const
 {
     return (m_current_mode == ViewMode::ByItem) ? m_bucket_by_item : m_bucket_by_tab;
