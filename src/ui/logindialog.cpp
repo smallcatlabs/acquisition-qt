@@ -6,6 +6,7 @@
 
 #include <QDesktopServices>
 #include <QFile>
+#include <QLayout>
 #include <QMessageBox>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -73,6 +74,14 @@ LoginDialog::LoginDialog(QSettings &settings,
     // An error can quote the server (a refused login's description), so it
     // is shown as written, never rendered as rich text.
     ui->errorLabel->setTextFormat(Qt::PlainText);
+    // An error can name a file whose path is wider than the screen (#295).
+    // It wraps within the width the rest of the dialog takes, never widening
+    // it, and can be selected, so the path can be copied.
+    ui->errorLabel->setWordWrap(true);
+    ui->errorLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    QSizePolicy error_policy = ui->errorLabel->sizePolicy();
+    error_policy.setHorizontalPolicy(QSizePolicy::Ignored);
+    ui->errorLabel->setSizePolicy(error_policy);
 
     // Load saved settings.
     LoadSettings();
@@ -591,7 +600,14 @@ void LoginDialog::DisplayAuthenticationError(const QString &error)
 bool LoginDialog::event(QEvent *e)
 {
     if (e->type() == QEvent::LayoutRequest) {
-        setFixedSize(sizeHint());
+        // The width is what the widgets ask for, the error label aside; the
+        // height is what the layout needs at that width, wrapped lines
+        // included.
+        const QSize hint = sizeHint();
+        const int height = (layout() && layout()->hasHeightForWidth())
+                               ? qMax(hint.height(), layout()->totalHeightForWidth(hint.width()))
+                               : hint.height();
+        setFixedSize(hint.width(), height);
     }
     return QDialog::event(e);
 }

@@ -34,6 +34,7 @@
 #include "application.h"
 #include "datastore/datastore.h"
 #include "datastore/sqlitedatastore.h"
+#include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "imagecache.h"
 #include "mainwindowfixture.h"
@@ -52,6 +53,7 @@
 #include "util/oauthtoken.h"
 #include "util/updatechecker.h"
 #include "version_defines.h"
+#include "viewtranscript.h"
 
 class ShellTest : public QObject
 {
@@ -70,6 +72,7 @@ private slots:
     void forgettingUserKeepsOtherSettings();
     void loginDialogListsTheLogLevels();
     void tokenWithoutAccountNameDoesNotLogIn();
+    void refusalWithALongPathStaysInTheDialog();
     void backupSkippedWhenVersionCurrent();
     void backupSkippedWithoutDataDir();
     void backupSkippedForEmptyDataDir();
@@ -298,6 +301,58 @@ void ShellTest::loginDialogListsTheLogLevels()
 // #299: an OAuth token whose user name is empty cannot become a session's
 // account. The dialog refuses the login with a message instead of letting an
 // incomplete identity reach the session.
+// #295: a refusal names the store's file, whose path can be longer than the
+// screen is wide. The error wraps within the dialog's own width, the path
+// whole on lines of its own, and the dialog does not grow sideways. The
+// login's own errors, which share the label, still show.
+void ShellTest::refusalWithALongPathStaysInTheDialog()
+{
+    LoginDialogServices services;
+    QVERIFY(services.dir.isValid());
+    auto dialog = services.makeDialog();
+    dialog->show();
+    QVERIFY(QTest::qWaitForWindowExposed(dialog.get()));
+    QCoreApplication::processEvents();
+    const int normal_width = dialog->width();
+    auto *error = dialog->findChild<QLabel *>("errorLabel");
+    QVERIFY(error);
+
+    QString data_dir;
+    for (int i = 0; i < 25; ++i) {
+        data_dir += QString("/a-long-folder-name-%1").arg(i, 2, 10, QChar('0'));
+    }
+    const QString message = UserStoreError{UserStoreError::Kind::NewerVersion,
+                                           data_dir + "/data/userstore-ExampleAccount#0000.db"}
+                                .message();
+    QVERIFY(message.contains(QDir::toNativeSeparators(data_dir)));
+    dialog->RefuseLogin(message);
+    QCoreApplication::processEvents();
+    QCoreApplication::processEvents();
+    saveTestScreenshot(*dialog, "long-refusal");
+
+    QVERIFY(!error->isHidden());
+    QCOMPARE(error->text(), message);
+    QVERIFY2(dialog->width() <= normal_width,
+             qPrintable(QString("%1 > %2").arg(dialog->width()).arg(normal_width)));
+    // The whole label is inside the dialog, and tall enough for every line.
+    QVERIFY(dialog->rect().contains(error->geometry()));
+    QVERIFY2(error->height() >= error->heightForWidth(error->width()),
+             qPrintable(
+                 QString("%1 < %2").arg(error->height()).arg(error->heightForWidth(error->width()))));
+    // It can be selected, so the path can be copied.
+    QVERIFY(error->textInteractionFlags() & Qt::TextSelectableByMouse);
+
+    // A short error, as the login's own are, shows on the same label, and
+    // the dialog keeps its width.
+    dialog->RefuseLogin("Please select a league before logging in.");
+    QCoreApplication::processEvents();
+    QCoreApplication::processEvents();
+    saveTestScreenshot(*dialog, "short-error");
+    QCOMPARE(error->text(), QString("Please select a league before logging in."));
+    QVERIFY(dialog->width() <= normal_width);
+    QVERIFY(error->height() >= error->heightForWidth(error->width()));
+}
+
 void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
 {
     LoginDialogServices services;

@@ -242,7 +242,9 @@ private slots:
     void unwritableStoreIsRefused_data();
     void unwritableStoreIsRefused();
     void storeOpensAgainByItsPath();
-    void walThatCannotBeSetLeavesAWritableStore();
+    void blockedWalIsRefusedBeforeMigrating_data();
+    void blockedWalIsRefusedBeforeMigrating();
+    void folderAtTheStoresNameIsUnreadable();
     void readerOnlyReads();
     void readerRefusesAStoreTheSessionDidNotOpen();
 };
@@ -542,9 +544,6 @@ void UserStoreMigrationTest::notADatabaseIsRefusedAsUnreadable()
     QCOMPARE(file.readAll(), garbage);
 }
 
-// A migration step that fails rolls back and the store is refused as
-// MigrationFailed. Here the version-1 database already has the column the
-// 1 -> 2 step adds, so its ALTER fails.
 namespace {
 
     // Runs `statements` on the store through a connection of the test's own.
@@ -576,15 +575,15 @@ namespace {
 } // namespace
 
 // A migration step that fails rolls back and the store is refused as
-// MigrationFailed, with nothing of this build's in it: not even the journal
-// mode, which is written into the file and is not undone by the rollback.
+// MigrationFailed, with nothing of this build's in it: its version, schema
+// and rows are as they were. (Its journal mode may be WAL: see
+// refusedStoreKeepsItsContent.)
 void UserStoreMigrationTest::failedMigrationIsRefusedAndRolledBack()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     createUnmigratableDatabase(dir);
     const QStringList before = dumpSqliteContent(dbPath(dir));
-    QCOMPARE(before.first(), QString("journal_mode delete"));
 
     const auto store = UserStore::open(QDir(dir.path()), kAccount);
     QVERIFY(!store);
@@ -593,17 +592,22 @@ void UserStoreMigrationTest::failedMigrationIsRefusedAndRolledBack()
     QVERIFY2(store.error().message().contains("could not be updated"),
              qPrintable(store.error().message()));
 
-    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
     QCOMPARE(readUserVersion(dir), 1);
     QVERIFY(!hasColumn(dir, "characters", "json_version"));
     QVERIFY(!hasTable(dir, "item_buyouts"));
 }
 
 // #295: this build puts nothing of its own into a store it refuses: its
-// journal mode, user_version, schema and every row are as they were, in
-// whichever journal mode it was left. (SQLite's own housekeeping, such as
-// checkpointing a WAL file when the connection closes, may rewrite bytes
-// without changing what the file holds.)
+// user_version, schema and every row are as they were, in whichever journal
+// mode it was left. A newer store is not touched at all, its journal mode
+// included. An older or current store may be left in WAL mode, which the
+// open sets before its write check so that a WAL which cannot be written is
+// refused (every version of Acquisition has switched its store to WAL on
+// open): its journal mode is compared for the NewerVersion rows only.
+// (SQLite's own housekeeping, such as checkpointing a WAL file when the
+// connection closes, may rewrite bytes without changing what the file
+// holds.)
 void UserStoreMigrationTest::refusedStoreKeepsItsContent_data()
 {
     QTest::addColumn<QString>("journal");
@@ -639,7 +643,12 @@ void UserStoreMigrationTest::refusedStoreKeepsItsContent()
     QCOMPARE(store.error().kind,
              newer ? UserStoreError::Kind::NewerVersion : UserStoreError::Kind::MigrationFailed);
 
-    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+    const QStringList after = dumpSqliteContent(dbPath(dir));
+    if (newer) {
+        QCOMPARE(after, before);
+    } else {
+        QCOMPARE(after.mid(1), before.mid(1));
+    }
 }
 
 // #295: a newer build that stopped with transactions still in its WAL file
@@ -806,29 +815,74 @@ void UserStoreMigrationTest::unwritableStoreIsRefused()
     QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
 }
 
-// WAL needs two files beside the store, -wal and -shm. When one of them
-// cannot be made (here a folder holds the -shm name), SQLite still switches
-// the file to WAL, and then refuses every write; nor can it switch back. So
-// WAL is set only where both can be made, and otherwise the store stays in
-// its rollback journal mode, with a warning: slower, as correct. Above all
-// an older store is not migrated and then refused (#295): the migration's
-// commit is the last point at which the open refuses.
-void UserStoreMigrationTest::walThatCannotBeSetLeavesAWritableStore()
+// WAL needs a -shm file beside the store. When it cannot be made (a folder
+// holds the name) or opened (a symbolic link: SQLite does not follow one),
+// SQLite still switches the file to WAL and then refuses every write. The
+// open switches to WAL before its write check, so that check finds it, and
+// the store is refused before anything of this build's is committed: an
+// older store is not migrated, and its version, schema and rows are as they
+// were. A folder in the way is a write restriction; a link is not one the
+// user can fix with permissions, and is Unreadable.
+void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating_data()
 {
+    QTest::addColumn<bool>("link");
+    QTest::addColumn<int>("kind");
+    QTest::newRow("folder at -shm") << false << int(UserStoreError::Kind::NotWritable);
+    QTest::newRow("link at -shm") << true << int(UserStoreError::Kind::Unreadable);
+}
+
+void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating()
+{
+    QFETCH(bool, link);
+    QFETCH(int, kind);
+
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     createVersion1Database(dir);
-    QVERIFY(QDir(dir.path()).mkdir(QFileInfo(dbPath(dir)).fileName() + "-shm"));
+    const QString shm = dbPath(dir) + "-shm";
+    if (link) {
+        const QString target = QDir(dir.path()).filePath("shm-target");
+        {
+            QFile file(target);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        if (!QFile::link(target, shm)) {
+            QSKIP("symbolic links cannot be made here");
+        }
+    } else {
+        QVERIFY(QDir().mkdir(shm));
+    }
+    const QStringList before = dumpSqliteContent(dbPath(dir));
 
     const auto store = UserStore::open(QDir(dir.path()), kAccount);
-    QVERIFY2(store,
-             qPrintable(store ? QString()
-                              : store.error().message() + "; user_version is now "
-                                    + QString::number(readUserVersion(dir))));
-    QVERIFY(saveStashFixture((*store)->stashes(), makeTab("tab-rollback"), kRealm, kLeague));
-    QVERIFY((*store)->stashes().getStash("tab-rollback", kRealm, kLeague).value().has_value());
-    QCOMPARE(readUserVersion(dir), 3);
-    QCOMPARE(dumpSqliteContent(dbPath(dir)).first(), QString("journal_mode delete"));
+    QVERIFY2(!store, "the store was accepted");
+    QCOMPARE(int(store.error().kind), kind);
+
+    // The store is left in WAL mode, so until what is in the -shm's way is
+    // gone no SQLite program can write it (with a link, nor read it); then
+    // it holds what it held.
+    if (link) {
+        QVERIFY(QFile::remove(shm));
+    } else {
+        QVERIFY(QDir().rmdir(shm));
+    }
+    QCOMPARE(readUserVersion(dir), 1);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
+}
+
+// A folder where the store's file should be gives SQLite's cannot-open with
+// every permission granted: it is no write restriction, and the user is not
+// told to fix permissions they have.
+void UserStoreMigrationTest::folderAtTheStoresNameIsUnreadable()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir().mkdir(dbPath(dir)));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(int(store.error().kind), int(UserStoreError::Kind::Unreadable));
+    QVERIFY(QFileInfo(dbPath(dir)).isDir());
 }
 
 // The cache load's connection reads what the session wrote, and its writes

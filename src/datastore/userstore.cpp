@@ -33,16 +33,18 @@ constexpr std::array CONNECTION_PRAGMAS{
 };
 
 // Written into the file's header, so set only once the file is this build's:
-// after the version is judged and any migration committed (#295), and only
-// where it can work (UserStore::setWalJournalMode).
+// after the version is judged, and before the write check, which then finds
+// a WAL that cannot be written (#295).
 constexpr const char *JOURNAL_MODE_PRAGMA = "PRAGMA journal_mode=WAL";
 
 namespace {
 
-    // True when SQLite refused because the database, or the folder its
-    // journal goes in, cannot be written (SQLITE_READONLY and its extended
-    // codes, SQLITE_CANTOPEN and its extended codes).
-    bool isNotWritableError(const QSqlError &error)
+    // True when SQLite's refusal is evidence that the store cannot be
+    // written: its read-only code, or a cannot-open while the file or its
+    // folder is in fact not writable by this process. Any other cannot-open
+    // (a folder at the file's name, a link SQLite will not follow) is no
+    // restriction the user can lift with permissions.
+    bool isNotWritableError(const QSqlError &error, const QString &filename)
     {
         bool ok = false;
         const int code = error.nativeErrorCode().toInt(&ok);
@@ -50,7 +52,15 @@ namespace {
             return false;
         }
         const int primary = code & 0xff;
-        return (primary == 8 /* SQLITE_READONLY */) || (primary == 14 /* SQLITE_CANTOPEN */);
+        if (primary == 8 /* SQLITE_READONLY */) {
+            return true;
+        }
+        if (primary != 14 /* SQLITE_CANTOPEN */) {
+            return false;
+        }
+        const QFileInfo file(filename);
+        const QFileInfo folder(file.absolutePath());
+        return (file.exists() && !file.isWritable()) || !folder.isWritable();
     }
 
     void applyConnectionPragmas(QSqlDatabase &db)
@@ -84,19 +94,19 @@ QString UserStoreError::message() const
     case Kind::NewerVersion:
         return QString("The data for this account was written by a newer version of "
                        "Acquisition, which this version cannot use. Please run that version "
-                       "or a later one. The file is %1")
+                       "or a later one. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     case Kind::Unreadable:
         return QString("The data for this account could not be opened or read; the log says "
-                       "why. The file is %1")
+                       "why. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     case Kind::MigrationFailed:
         return QString("The data for this account could not be updated for this version of "
-                       "Acquisition; the log says why. The file is %1")
+                       "Acquisition; the log says why. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     case Kind::NotWritable:
         return QString("The data for this account cannot be changed: Acquisition needs "
-                       "permission to write the file and the folder it is in. The file is %1")
+                       "permission to write the file and the folder it is in. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     }
     return {};
@@ -130,9 +140,11 @@ UserStore::UserStore(const QString &username)
 }
 
 // The order is what keeps a refused store free of anything of this build's
-// (#295): nothing that persists in the file is done before the file has been
-// judged this build's to use, and a store that cannot be written is found
-// here, not by the first price that fails to save. SQLite's own
+// (#295): a newer store is refused before anything is done to it; an older
+// or current one gets at most the WAL journal mode, which any version of
+// Acquisition sets on it, before the last check that can refuse it; the
+// migration's commit comes after every check. A store that cannot be
+// written is found here, not by the first price that fails to save. SQLite's own
 // housekeeping on a file opened for writing (replaying a hot journal,
 // checkpointing a WAL file on close) is let happen: it changes bytes, never
 // what the file holds.
@@ -156,7 +168,8 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
                       m_db.connectionName(),
                       m_db.databaseName(),
                       m_db.lastError().text());
-        return isNotWritableError(m_db.lastError()) ? Kind::NotWritable : Kind::Unreadable;
+        return isNotWritableError(m_db.lastError(), filename) ? Kind::NotWritable
+                                                              : Kind::Unreadable;
     }
 
     // 2. Settings of this connection alone.
@@ -169,7 +182,7 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         // Not readable is not "fresh": treating it as version 0 would rebuild
         // the cache tables of a database we cannot see into. A WAL file whose
         // folder cannot be written cannot be read either.
-        return isNotWritableError(version_error) ? Kind::NotWritable : Kind::Unreadable;
+        return isNotWritableError(version_error, filename) ? Kind::NotWritable : Kind::Unreadable;
     }
     spdlog::debug("UserStore: user_version is {}, schema version is {}", *version, SCHEMA_VERSION);
     if (*version > SCHEMA_VERSION) {
@@ -181,11 +194,26 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         return Kind::NewerVersion;
     }
 
-    // 4. The store can be written, in whatever journal mode it is in. SQLite
+    // 4. WAL, the journal mode every version of Acquisition has set on its
+    //    store, written into the file. Set before the write check, which is
+    //    what finds a WAL that cannot be written: SQLite reports WAL as set
+    //    even when its -shm cannot be made or opened, and then refuses every
+    //    write. Not set, it is a warning: in its rollback journal mode the
+    //    store is as correct, only slower.
+    {
+        QSqlQuery q(m_db);
+        if (!q.exec(JOURNAL_MODE_PRAGMA) || !q.next()) {
+            spdlog::warn("UserStore: could not set the journal mode: {}", q.lastError().text());
+        } else if (q.value(0).toString().compare("wal", Qt::CaseInsensitive) != 0) {
+            spdlog::warn("UserStore: the journal mode stayed {}", q.value(0).toString());
+        }
+    }
+
+    // 5. The store can be written, in the journal mode it is now in. SQLite
     //    opens a file it cannot write read-only without saying so, and even
     //    gives such a file a write lock; only a write is refused. So a write
     //    is made, of the version the store already has, and rolled back.
-    //    Nothing has been changed yet.
+    //    Nothing of this build's has been committed yet.
     {
         QSqlQuery q(m_db);
         const bool written = q.exec("BEGIN IMMEDIATE")
@@ -198,11 +226,11 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         }
         if (!written) {
             spdlog::error("UserStore: the store cannot be written: {}", error.text());
-            return isNotWritableError(error) ? Kind::NotWritable : Kind::Unreadable;
+            return isNotWritableError(error, filename) ? Kind::NotWritable : Kind::Unreadable;
         }
     }
 
-    // 5. Migrate an older store, in one transaction that rolls back whole.
+    // 6. Migrate an older store, in one transaction that rolls back whole.
     //    Its commit is the last point at which the open refuses.
     if (*version < SCHEMA_VERSION) {
         spdlog::info("UserStore: migrating from user_version {} to {}", *version, SCHEMA_VERSION);
@@ -210,40 +238,7 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
             return failed;
         }
     }
-
-    // 6. The journal mode, which is written into the file, set to WAL where
-    //    that can work. It is not a reason to refuse: in its rollback
-    //    journal mode the store is as correct, only slower, and a reader
-    //    waits behind a writer for up to the busy timeout.
-    setWalJournalMode(filename);
     return std::nullopt;
-}
-
-void UserStore::setWalJournalMode(const QString &filename)
-{
-    QSqlQuery q(m_db);
-    if (q.exec("PRAGMA journal_mode") && q.next()
-        && (q.value(0).toString().compare("wal", Qt::CaseInsensitive) == 0)) {
-        return;
-    }
-    q.finish();
-    // WAL keeps two files beside the store. Where one of them cannot be made
-    // or written, SQLite still switches the file to WAL and then refuses
-    // every write, and cannot switch it back; so the switch is not tried.
-    for (const QString &side : {filename + "-wal", filename + "-shm"}) {
-        const QFileInfo info(side);
-        if (info.exists() && (!info.isFile() || !info.isWritable())) {
-            spdlog::warn("UserStore: '{}' is in the way of WAL; the store stays in its rollback "
-                         "journal mode",
-                         side);
-            return;
-        }
-    }
-    if (!q.exec(JOURNAL_MODE_PRAGMA) || !q.next()) {
-        spdlog::warn("UserStore: could not set the journal mode: {}", q.lastError().text());
-    } else if (q.value(0).toString().compare("wal", Qt::CaseInsensitive) != 0) {
-        spdlog::warn("UserStore: the journal mode stayed {}", q.value(0).toString());
-    }
 }
 
 UserStore::~UserStore()
@@ -352,7 +347,8 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
     if (!q.exec("BEGIN IMMEDIATE")) {
         spdlog::error("UserStore: migration could not acquire a write lock: {}",
                       q.lastError().text());
-        return isNotWritableError(q.lastError()) ? Kind::NotWritable : Kind::MigrationFailed;
+        return isNotWritableError(q.lastError(), m_db.databaseName()) ? Kind::NotWritable
+                                                                      : Kind::MigrationFailed;
     }
 
     // Another connection might have migrated while we waited.

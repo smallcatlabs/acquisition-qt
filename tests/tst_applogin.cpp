@@ -3032,7 +3032,7 @@ namespace {
     {
         return "The data for this account was written by a newer version of Acquisition, "
                "which this version cannot use. Please run that version or a later one. The "
-               "file is "
+               "file is:\n"
                + QDir::toNativeSeparators(userStorePath(f));
     }
 
@@ -3094,7 +3094,7 @@ void AppLoginTest::unreadableStoreRefusesTheLogin()
     });
     checkLoginRefused(fixture,
                       "The data for this account could not be opened or read; the log says why. "
-                      "The file is "
+                      "The file is:\n"
                           + QDir::toNativeSeparators(userStorePath(fixture)));
     QCOMPARE(fileBytes(userStorePath(fixture)), QByteArray(4096, 'x'));
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
@@ -3117,7 +3117,7 @@ void AppLoginTest::unwritableStoreRefusesTheLogin()
     }
     checkLoginRefused(fixture,
                       "The data for this account cannot be changed: Acquisition needs permission "
-                      "to write the file and the folder it is in. The file is "
+                      "to write the file and the folder it is in. The file is:\n"
                           + QDir::toNativeSeparators(userStorePath(fixture)));
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }

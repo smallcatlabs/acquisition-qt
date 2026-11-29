@@ -66,7 +66,6 @@ private:
     std::optional<UserStoreError::Kind> openDatabase(const QString &filename);
     std::optional<int> userVersion(QSqlError *error = nullptr);
     std::optional<UserStoreError::Kind> migrate();
-    void setWalJournalMode(const QString &filename);
 
     QSqlDatabase m_db;
     std::unique_ptr<StashRepo> m_stashes;

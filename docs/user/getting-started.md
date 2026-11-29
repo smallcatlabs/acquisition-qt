@@ -75,14 +75,15 @@ Login is refused too when the account's data in the data directory
 (`data/userstore-<account>.db`, see [Where your data lives](#where-your-data-lives))
 cannot be used. The login window stays open, a red message names the file and
 says why, and you can log in as another account or close the window to quit.
-Nothing is saved, Acquisition changes nothing in the file, and a browser
-login you had started (**Authenticate**) goes on:
+Nothing is saved, the data in the file stays as it was, and a browser login
+you had started (**Authenticate**) goes on. The message puts the file's path
+on lines of its own; you can select it to copy it:
 
 | Message begins | Meaning |
 |---|---|
 | *The data for this account was written by a newer version of Acquisition* | A newer version last used this account, and this one cannot read or write what it left. Run that version or a later one. Acquisition changes nothing in the file |
 | *The data for this account could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
-| *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; Acquisition changed nothing in it, and the log says why |
+| *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; its data was not changed, and the log says why |
 | *The data for this account cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
 
 OAuth covers reading your stashes and characters. Posting to forum shop threads
