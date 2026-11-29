@@ -301,6 +301,10 @@ private slots:
     void refilterHidingTheTopRowsTabRestoresTheRawScrollValue();
     void returningToASearchDrawsItsItemOnce();
     void resetKeepingTheCurrentItemDoesNotDrawItAgain();
+    // #298: what is current is one state, and the details pane is drawn
+    // from it, at once or once the selection settles.
+    void detailsPaneShowsWhatIsCurrent_data();
+    void detailsPaneShowsWhatIsCurrent();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -7773,6 +7777,161 @@ void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
     QCOMPARE(requested.count(), 0);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
     QVERIFY(s.nameLabel->isHidden());
+}
+
+// #298: what is current in the tree is one state (nothing, a bucket header,
+// an item, or an item that left mid-refresh and is remembered by id), and
+// the details pane is drawn from it alone. Each row is one kind of change
+// of that state; the pane must then show exactly what is current: an item's
+// name and location, a header's name, or "Select an item" for nothing and
+// for an item that left. `when` says whether the pane shows it at once
+// ("now") or only once the selection settles ("later": not yet drawn when
+// the change returns). In the expected text, {alpha}, {beta} and {renamed}
+// stand for the tabs' headers.
+void MainWindowTest::detailsPaneShowsWhatIsCurrent_data()
+{
+    QTest::addColumn<QString>("transition");
+    QTest::addColumn<QString>("pane");
+    QTest::addColumn<QString>("current");
+    QTest::addColumn<QString>("when");
+    const QString nothing = "name: Select an item";
+    QTest::newRow("an item clicked") << "itemClicked" << "item: Item 34 @ {alpha}"
+                                     << "Item 34 Sword" << "later";
+    QTest::newRow("a header clicked") << "headerClicked" << "name: {alpha}" << "{alpha row}"
+                                      << "now";
+    QTest::newRow("the item leaves mid-refresh") << "itemLeaves" << nothing << "" << "now";
+    QTest::newRow("the item comes back elsewhere") << "itemReturns" << "item: Item 34 @ {beta}"
+                                                   << "Item 34 Sword" << "later";
+    QTest::newRow("the refresh ends without it") << "intentCloses" << nothing << "" << "now";
+    QTest::newRow("its tab's refresh replaces it")
+        << "itemReplaced" << "item: Item 34 Again @ {alpha}" << "Item 34 Again Sword" << "later";
+    QTest::newRow("the header's tab is renamed") << "headerRenamed" << "name: {renamed}"
+                                                 << "{renamed row}" << "now";
+    QTest::newRow("a refilter keeps the item") << "filterKeepsItem" << "item: Item 34 @ {alpha}"
+                                               << "Item 34 Sword" << "now";
+    QTest::newRow("a refilter hides the item") << "filterHidesItem" << nothing << "" << "now";
+    QTest::newRow("a refilter hides the header") << "filterHidesHeader" << nothing << "" << "now";
+    QTest::newRow("a mode switch keeps the item") << "modeKeepsItem" << "item: Item 34 @ {alpha}"
+                                                  << "Item 34 Sword" << "now";
+    QTest::newRow("a mode switch drops the header") << "modeDropsHeader" << nothing << ""
+                                                    << "now";
+    QTest::newRow("a new search") << "newSearch" << nothing << "" << "now";
+    QTest::newRow("back to the search") << "searchBack" << "item: Item 34 @ {alpha}"
+                                        << "Item 34 Sword" << "now";
+}
+
+void MainWindowTest::detailsPaneShowsWhatIsCurrent()
+{
+    QFETCH(QString, transition);
+    QFETCH(QString, pane);
+    QFETCH(QString, current);
+    QFETCH(QString, when);
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    auto *location = s.fixture.window->findChild<QLabel *>("locationLabel");
+    QVERIFY(location);
+    const ItemLocation renamed = makeTestStashLocation("stash-reset-a", "Alpha Renamed", 0);
+    const auto shown = [&] {
+        if (s.nameLabel->isHidden()) {
+            return "item: " + s.firstLine->text() + " @ " + location->text();
+        }
+        return "name: " + s.nameLabel->text();
+    };
+    const auto settle = [&] {
+        QTest::qWait(200); // past the details pane's timer
+    };
+    const auto alphaWithout34 = [&] {
+        Items items = s.alphaItems(QString());
+        std::erase_if(items, [](const auto &item) { return item->id() == "item-34"; });
+        return items;
+    };
+    const auto pickItem34 = [&] {
+        s.select(s.row("Item 34 Sword"));
+        settle();
+        QCOMPARE(shown(), "item: Item 34 @ " + s.alpha.GetHeader());
+    };
+
+    // The state the transition starts from, and what the pane then shows.
+    if (transition == "headerClicked" || transition == "headerRenamed"
+        || transition == "modeDropsHeader") {
+        // From an item, so that the header is a change.
+        pickItem34();
+        if (transition != "headerClicked") {
+            s.select(s.header(s.alpha));
+        }
+    } else if (transition == "filterHidesHeader") {
+        s.select(s.header(s.beta));
+    } else if (transition == "itemReturns" || transition == "intentCloses") {
+        pickItem34();
+        s.fixture.itemsManager->OnTabRefreshed(s.alpha, alphaWithout34());
+        QCOMPARE(shown(), QString("name: Select an item"));
+    } else if (transition != "itemClicked") {
+        pickItem34();
+    }
+    settle();
+    const QString before = shown();
+
+    if (transition == "itemClicked") {
+        s.select(s.row("Item 34 Sword"));
+    } else if (transition == "headerClicked") {
+        s.select(s.header(s.alpha));
+    } else if (transition == "itemLeaves") {
+        s.fixture.itemsManager->OnTabRefreshed(s.alpha, alphaWithout34());
+    } else if (transition == "itemReturns") {
+        Items beta = s.betaItems();
+        beta.push_back(makeMainWindowItem("item-34", "Item 34", "Sword", s.beta));
+        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+    } else if (transition == "intentCloses") {
+        s.fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        // The next refresh shows the item again: it is not made current.
+        Items beta = s.betaItems();
+        beta.push_back(makeMainWindowItem("item-34", "Item 34", "Sword", s.beta));
+        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+    } else if (transition == "itemReplaced") {
+        s.fixture.itemsManager->OnTabRefreshed(s.alpha, s.alphaItems("Item 34 Again"));
+    } else if (transition == "headerRenamed") {
+        s.fixture.itemsManager
+            ->OnTabRefreshed(renamed, {makeMainWindowItem("item-00", "Item 00", "Sword", renamed)});
+    } else if (transition == "filterKeepsItem") {
+        s.filterByName("Item 3");
+    } else if (transition == "filterHidesItem") {
+        s.filterByName("Item 5");
+    } else if (transition == "filterHidesHeader") {
+        s.filterByName("Sword");
+    } else if (transition == "modeKeepsItem") {
+        s.pickMode(1);
+    } else if (transition == "modeDropsHeader") {
+        s.pickMode(1);
+    } else if (transition == "newSearch") {
+        s.tabs->setCurrentIndex(1); // "+"
+    } else if (transition == "searchBack") {
+        s.tabs->setCurrentIndex(1); // "+"
+        settle();
+        QCOMPARE(shown(), QString("name: Select an item"));
+        s.tabs->setCurrentIndex(0);
+    } else {
+        QFAIL(qPrintable("unknown transition " + transition));
+    }
+
+    const auto expand = [&](QString text) {
+        text.replace("{alpha row}", s.header(s.alpha).data().toString());
+        text.replace("{renamed row}", s.header(renamed).data().toString());
+        text.replace("{alpha}", s.alpha.GetHeader());
+        text.replace("{beta}", s.beta.GetHeader());
+        text.replace("{renamed}", renamed.GetHeader());
+        return text;
+    };
+    const QString expected = expand(pane);
+    if (when == "now") {
+        QCOMPARE(shown(), expected);
+    } else {
+        // Not drawn yet: the pane still shows what it showed before, or
+        // nothing if the change passed through a lapse.
+        QVERIFY2(shown() != expected, qPrintable(before + " -> " + shown()));
+    }
+    settle();
+    QCOMPARE(shown(), expected);
+    QCOMPARE(s.current(), expand(current));
 }
 
 ACQ_TEST_MAIN(MainWindowTest)

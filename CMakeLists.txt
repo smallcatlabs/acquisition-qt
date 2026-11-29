@@ -336,6 +336,7 @@ set(ACQ_CORE
     src/sortkey.h
     src/currency.cpp
     src/currency.h
+    src/currentrow.h
     src/currencymanager.cpp
     src/currencymanager.h
     src/fetchsourcekey.h

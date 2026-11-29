@@ -24,6 +24,7 @@
 // metatype only for a type it sees complete (#299 split the moc unit that
 // used to see it).
 #include "buyoutmanager.h"
+#include "currentrow.h"
 #include "fetchsourcekey.h"
 #include "filters/filterspec.h"
 #include "item.h"
@@ -236,12 +237,39 @@ private:
     // rest of the selection, and selects the row only if it was selected
     // (as `capture` records for a delta) (#282).
     void ReconcileSelectionIntent(const SelectionCapture *capture = nullptr);
+    // R2-1's absence check, at either end of a refresh: an intent whose
+    // item is not shown is forgotten.
+    void CloseSelectionIntent();
     // Settles the current row (ReconcileSelectionIntent) and, after a
     // delta or the final snapshot, the selection (RestoreSelection), then
     // shows the price editor the result once. The only caller of both.
     void SettleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
+    // How the details pane is shown a change of what is current.
+    enum class Draw {
+        // A selection that may still move (the user's, or a reselection
+        // made for the user): an item is drawn once the selection settles,
+        // so a run of selections draws only the last.
+        WhenSettled,
+        // At once: a search switch, once its reset has settled.
+        Now,
+        // Only the current item's location line, from its tab's canonical
+        // metadata, which a delta can rename without replacing the item.
+        LocationLine,
+        // Not drawn now: what the pane shows does not change (a selection
+        // recorded, a lapsed intent closed), or the caller draws it once a
+        // reset has settled (a search switch).
+        None,
+    };
+    // The one place what is current changes (#298). Everything the details
+    // pane shows about what is current is drawn from the result
+    // (DrawCurrentRow), never by the caller.
+    void SetCurrentRow(CurrentRow next, Draw draw);
+    // Shows the details pane what is current.
+    void DrawCurrentRow(Draw draw);
+    // What a search switched to makes current: its saved row, selected.
+    static CurrentRow SavedCurrentRow(const Search &search);
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
@@ -278,7 +306,7 @@ private:
     // runs, its end does it instead.
     void ReconcileAfterPriceChange();
     void ReselectCurrentItem();
-    void ReselectCurrentBucket();
+    void ReselectCurrentBucket(const ItemLocation &location);
     void FlushPendingSearchFormChange();
     void SaveViewExpansion(Search &search);
     void RestoreViewExpansion(Search &search);
@@ -334,19 +362,13 @@ private:
     CurrencyDialog *m_currency_dialog;
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
-    std::shared_ptr<Item> m_current_item;
-    std::optional<ItemLocation> m_current_bucket_location;
-    // The selection intent (M3 R1-3): the selected item's stable id, held
-    // independently of row existence. During an active refresh (first
-    // delta to the terminal outcome) a removal keeps it alive and a later
-    // insertion re-adopts it; every RefreshFinished outcome closes the
-    // window (R2-1). A user selection overwrites it at any time.
-    QString m_selection_intent_id;
-    // Whether the intent's row was selected when it last left: its
-    // re-adoption selects it again only then, and never touches the rest
-    // of the selection (the R1-3 amendment, #282). Kept current by
-    // NoteCurrentRowSelection before every pass that can remove the row.
-    bool m_selection_intent_selected{true};
+    // What is current in the tree, including the selection intent (M3 R1-3):
+    // the lapsed item's stable id, held independently of row existence.
+    // During an active refresh (first delta to the terminal outcome) a
+    // removal keeps it and a later insertion re-adopts it; every
+    // RefreshFinished outcome closes the window (R2-1). A user selection
+    // overwrites it at any time. Changed only by SetCurrentRow.
+    CurrentRow m_current_row;
     bool m_refresh_active{false};
     // Row operations make the view shuffle its current index (Qt moves
     // current off a removed row); while set, OnCurrentItemChanged ignores
