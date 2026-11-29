@@ -1888,6 +1888,20 @@ void MainWindow::FlushPendingSearchFormChange()
     }
 }
 
+// What a search keeps of what is current while another is shown: an item
+// or a bucket, not an intent, and an item is shown selected again when the
+// search is (R1-3).
+static CurrentRow RowKeptBySearch(const CurrentRow &row)
+{
+    if (const auto *current = std::get_if<CurrentItem>(&row)) {
+        return CurrentItem{current->item, true};
+    }
+    if (std::holds_alternative<LapsedItem>(row)) {
+        return NothingCurrent{};
+    }
+    return row;
+}
+
 void MainWindow::OnTabChange(int index)
 {
     FlushPendingSearchFormChange();
@@ -1899,11 +1913,7 @@ void MainWindow::OnTabChange(int index)
         // skips it (the view shows the other search), so THIS save is what
         // its restore replays.
         SaveViewScroll(*m_current_search);
-        // An intent is not kept: a search holds an item or a bucket.
-        const auto *item = std::get_if<CurrentItem>(&m_current_row);
-        const auto *bucket = std::get_if<CurrentBucket>(&m_current_row);
-        m_current_search->setCurrentItem(item ? item->item : nullptr);
-        m_current_search->setCurrentBucket(bucket ? std::optional(bucket->location) : std::nullopt);
+        m_current_search->setSavedCurrentRow(RowKeptBySearch(m_current_row));
         // R2-4: residency is scoped to the active search. Deactivation
         // evicts every key vector; orders and flags persist, so a clean
         // search reactivates without a refilter and rehydrates lazily.
@@ -1918,7 +1928,7 @@ void MainWindow::OnTabChange(int index)
         // to the incoming search's saved selection (R1-3), whose current
         // row is shown selected again. It is drawn once the reset below has
         // settled.
-        SetCurrentRow(SavedCurrentRow(*m_current_search), Draw::None);
+        SetCurrentRow(m_current_search->savedCurrentRow(), Draw::None);
         m_current_search->SetRefreshReason(RefreshReason::TabChanged);
         m_search_form->loadFrom(*m_current_search);
         ModelViewRefresh();
@@ -1929,17 +1939,6 @@ void MainWindow::OnTabChange(int index)
         // cleared.
         DrawCurrentRow(Draw::Now);
     }
-}
-
-CurrentRow MainWindow::SavedCurrentRow(const Search &search)
-{
-    if (search.currentItem()) {
-        return CurrentItem{search.currentItem(), true};
-    }
-    if (search.currentBucket()) {
-        return CurrentBucket{*search.currentBucket()};
-    }
-    return NothingCurrent{};
 }
 
 void MainWindow::InitializeSearchForm()

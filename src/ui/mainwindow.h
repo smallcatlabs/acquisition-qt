@@ -268,8 +268,6 @@ private:
     void SetCurrentRow(CurrentRow next, Draw draw);
     // Shows the details pane what is current.
     void DrawCurrentRow(Draw draw);
-    // What a search switched to makes current: its saved row, selected.
-    static CurrentRow SavedCurrentRow(const Search &search);
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
