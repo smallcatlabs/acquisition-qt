@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QSignalSpy>
 #include <QTimer>
@@ -20,6 +21,10 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <sstream>
+
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
 
 #include "gamedata.h"
 #include "item.h"
@@ -44,6 +49,7 @@ private slots:
     void colorsFormAdapterRoundTrip();
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
     void modsFormAdapterRoundTrip();
+    void typingAModLogsNothingAtInfo();
     void modsFormAdapterFreeTextPersistsAndRestoresIndex();
     void modsFormAdapterBlankTextChoosesNoMod();
     void modsRowKeepsWhatItHoldsWhenNamesJoinTheList();
@@ -565,6 +571,38 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
 
     QCOMPARE(searchA.items().size(), 0);
     QCOMPARE(searchA.GetCaption(), "A [0]");
+}
+
+// #541: adding a Mods row and typing in it writes nothing at the info level,
+// the level Acquisition logs at by default. Its matching wrote one line per
+// row added and one per refilter of the list.
+void SearchFormTest::typingAModLogsNothingAtInfo()
+{
+    SearchHarness harness(QStringList{"+# to maximum Life", "#% increased maximum Life"});
+
+    // The default logger is replaced, never its sinks (F42), and restored.
+    std::ostringstream output;
+    const auto previous = spdlog::default_logger();
+    auto logger = std::make_shared<spdlog::logger>("searchform-log-capture",
+                                                   std::make_shared<spdlog::sinks::ostream_sink_mt>(
+                                                       output));
+    logger->set_level(spdlog::level::info);
+    logger->set_pattern("%v");
+    spdlog::set_default_logger(logger);
+    const auto restore = qScopeGuard([&] { spdlog::set_default_logger(previous); });
+
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
+    QVERIFY(modCombo);
+    auto *timer = harness.host.findChild<QTimer *>("modsRowCompleterTimer");
+    QVERIFY(timer);
+    QTest::keyClicks(modCombo->lineEdit(), "max life");
+    QTRY_VERIFY_WITH_TIMEOUT(!timer->isActive(), 2000); // the list was filtered
+
+    logger->flush();
+    QCOMPARE(QString::fromStdString(output.str()), QString());
 }
 
 void SearchFormTest::modsFormAdapterRoundTrip()

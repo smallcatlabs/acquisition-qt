@@ -20,7 +20,6 @@
 #include "filters/fieldnumber.h"
 #include "ui/fieldvalidity.h"
 #include "ui/searchcombobox.h"
-#include "util/spdlog_qt.h" // IWYU pragma: keep
 
 namespace {
 
@@ -37,7 +36,6 @@ namespace {
         {
             beginFilterChange();
             m_tokens = text.split(s_sep, Qt::SkipEmptyParts);
-            spdlog::info("FUZZY TOKENS: {}", m_tokens.join(", "));
             endFilterChange(QSortFilterProxyModel::Direction::Rows);
         }
 
@@ -103,8 +101,6 @@ public:
         m_modSelect->setInsertPolicy(QComboBox::NoInsert);
         m_modSelect->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         m_modSelect->setModel(baseModel);
-
-        spdlog::info("{} mods", baseModel->rowCount());
 
         m_proxy->setSourceModel(baseModel);
         m_proxy->setFilterRole(Qt::DisplayRole);
