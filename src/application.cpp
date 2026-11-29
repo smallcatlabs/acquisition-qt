@@ -320,7 +320,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     api = std::make_unique<PoeApiClient>(*rate_limiter);
 
     spdlog::trace("Application::UserSession::UserSession() creating buyout manager");
-    buyout_manager = std::make_unique<BuyoutManager>(*data, userstore->buyouts());
+    buyout_manager = std::make_unique<BuyoutManager>(*league_settings, userstore->buyouts());
 
     spdlog::trace("Application::UserSession::UserSession() creating items manager");
     items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);

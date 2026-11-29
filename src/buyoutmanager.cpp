@@ -11,16 +11,15 @@
 #include <utility>
 
 #include "datastore/buyoutrepo.h"
-#include "datastore/datastore.h"
+#include "datastore/leaguesettings.h"
 #include "item.h"
 #include "itemlocation.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
-BuyoutManager::BuyoutManager(DataStore &data, BuyoutRepo &repo)
-    : m_data(data)
+BuyoutManager::BuyoutManager(LeagueSettings &league_settings, BuyoutRepo &repo)
+    : m_league_settings(league_settings)
     , m_repo(repo)
-    , m_stored_checks(data, {"refresh_checked_state"})
     , m_save_needed(false)
 {
     Load();
@@ -465,10 +464,8 @@ void BuyoutManager::Deserialize(const QString &data, std::unordered_map<QString,
 
 void BuyoutManager::Save()
 {
-    // A write that failed is tried again by the next save (#458). After a
-    // failed read every write is refused, so nothing is serialized.
-    if (m_save_needed && m_stored_checks.Loaded()
-        && m_stored_checks.Set("refresh_checked_state", Serialize(m_refresh_checked))) {
+    // A write that failed is tried again by the next save (#458).
+    if (m_save_needed && m_league_settings.setRefreshChecked(Serialize(m_refresh_checked))) {
         m_save_needed = false;
     }
 }
@@ -476,15 +473,7 @@ void BuyoutManager::Save()
 void BuyoutManager::Load()
 {
     m_loaded = LoadBuyouts();
-    // A stored state that cannot be read is not an empty one (#295): saved
-    // over, it would check every tab the user unchecked.
-    if (m_stored_checks.Loaded()) {
-        Deserialize(m_stored_checks.value("refresh_checked_state"), m_refresh_checked);
-    } else {
-        spdlog::error("BuyoutManager: the stored refresh check state could not be read, so "
-                      "check-box changes will not be saved this session: {}",
-                      m_stored_checks.error());
-    }
+    Deserialize(m_league_settings.refreshChecked(), m_refresh_checked);
 }
 
 void BuyoutManager::ReloadBuyouts()

@@ -372,7 +372,7 @@ namespace {
     {
         StoreBackedShop(ShopFixture &fixture, const QDir &dir)
             : store(openTestUserStore(dir, "TESTER#1234"))
-            , buyouts(*fixture.buyoutFixture.data, store->buyouts())
+            , buyouts(*fixture.buyoutFixture.leagueSettings, store->buyouts())
             , items(*fixture.settings, buyouts)
             , shop(*fixture.settings,
                    fixture.identity,

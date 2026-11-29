@@ -171,7 +171,7 @@ BuyoutManagerFixture::BuyoutManagerFixture()
         qFatal("Failed to create test buyout schema");
     }
 
-    manager = std::make_unique<BuyoutManager>(*data, *repo);
+    manager = std::make_unique<BuyoutManager>(*leagueSettings, *repo);
 }
 
 QString BuyoutManagerFixture::settingsPath() const
