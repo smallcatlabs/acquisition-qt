@@ -659,40 +659,49 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
         emit expansionRestored();
     }
 
-    // The reselection goes through the view as the user's selection does,
-    // so that the current row and the price editor follow it. A search
-    // shown again keeps its own selection model (#298): unless its model
-    // was reset, it still holds the current row and the selection, and
-    // nothing is made current; if it was, the current row follows its item
-    // and is selected only if it was.
-    const QItemSelectionModel::SelectionFlags reselect = QItemSelectionModel::Select
-                                                         | QItemSelectionModel::Rows;
-    if (!m_switch) {
-        ReselectCurrentItem(reselect);
-    } else if (m_switch->reset) {
-        ReselectCurrentItem(m_switch->kept.current_selected ? reselect
-                                                            : QItemSelectionModel::NoUpdate);
-    }
-    if (!RestoreViewScroll(*m_search) && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView)
-        && current_on_screen && !CurrentRowOnScreen()) {
-        // The top row the scroll position was kept by is gone — always so
-        // across a view-mode switch, whose rows share no bucket — and the
-        // scroll bar's old value has moved the row the user is on off
-        // screen: it is brought back, without opening what holds it. A
-        // refilter keeps the raw value (M2 R6-3, M3 D6).
-        const bool expandable = m_view.itemsExpandable();
-        m_view.setItemsExpandable(false);
-        m_view.scrollTo(m_view.selectionModel()->currentIndex());
-        m_view.setItemsExpandable(expandable);
-    }
+    {
+        // The reselection goes through the view as the user's selection
+        // does, so that the current row follows it and the intent is the
+        // item's id again by the same transition as a click. The price
+        // editor is not told on the way: it is shown the selection once,
+        // when it has settled (SettleSelection, #298).
+        const QScopedValueRollback settling(m_phase, TreePhase::Settling);
+        // A search shown again keeps its own selection model (#298): unless
+        // its model was reset, it still holds the current row and the
+        // selection, and nothing is made current; if it was, the current row
+        // follows its item and is selected only if it was.
+        const QItemSelectionModel::SelectionFlags reselect = QItemSelectionModel::Select
+                                                             | QItemSelectionModel::Rows;
+        if (!m_switch) {
+            ReselectCurrentItem(reselect);
+        } else if (m_switch->reset) {
+            ReselectCurrentItem(m_switch->kept.current_selected ? reselect
+                                                                : QItemSelectionModel::NoUpdate);
+        }
+        if (!RestoreViewScroll(*m_search)
+            && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
+            && !CurrentRowOnScreen()) {
+            // The top row the scroll position was kept by is gone — always so
+            // across a view-mode switch, whose rows share no bucket — and the
+            // scroll bar's old value has moved the row the user is on off
+            // screen: it is brought back, without opening what holds it. A
+            // refilter keeps the raw value (M2 R6-3, M3 D6).
+            const bool expandable = m_view.itemsExpandable();
+            m_view.setItemsExpandable(false);
+            m_view.scrollTo(m_view.selectionModel()->currentIndex());
+            m_view.setItemsExpandable(expandable);
+        }
 
-    // The intent pass runs on refilter paths too (S4 review round 1): an
-    // id that reappeared only in a refilter's fresh result re-adopts
-    // here — the contract covers the delta path and the refilter alike.
-    // It shows the price editor what is selected now. A search shown again
-    // whose model was reset selects again the rows it kept that are still
-    // shown in their tab, as after a refresh (#298).
-    SettleSelection(m_switch ? &m_switch->kept : nullptr);
+        // The intent pass runs on refilter paths too (S4 review round 1): an
+        // id that reappeared only in a refilter's fresh result re-adopts
+        // here — the contract covers the delta path and the refilter alike.
+        // A search shown again whose model was reset selects again the rows
+        // it kept that are still shown in their tab, as after a refresh
+        // (#298).
+        SettleSelection(m_switch ? &m_switch->kept : nullptr);
+    }
+    // The price editor is shown what is selected now, once.
+    ShowSelection();
 }
 
 bool TreeViewController::CurrentRowOnScreen() const
@@ -915,14 +924,19 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
                                          shown.reset = true;
                                      }
                                  });
-    m_switch = &shown;
-    activate();
-    m_switch = nullptr;
+    {
+        // Showing the search, its reset, reselection and settling are one
+        // span: the price editor is shown the selection once, at its end.
+        const QScopedValueRollback settling(m_phase, TreePhase::Settling);
+        m_switch = &shown;
+        activate();
+        m_switch = nullptr;
+    }
     disconnect(capture);
-    // The price editor has been shown the selection. A current item is
-    // drawn now rather than after the pane's delay (superseding any
-    // deferred draw a reselection started), and with nothing current the
-    // outgoing search's item is cleared.
+    ShowSelection();
+    // A current item is drawn now rather than after the pane's delay
+    // (superseding any deferred draw a reselection started), and with
+    // nothing current the outgoing search's item is cleared.
     emit currentRowChanged(Row(), CurrentRowDraw::Now);
 }
 

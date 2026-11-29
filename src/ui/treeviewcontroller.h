@@ -135,10 +135,12 @@ private:
         // the price editor.
         MovingRows,
         // The current row and the selection are settled after rows moved
-        // (SettleSelection): the current row follows the view as in Idle,
-        // since a re-adoption is made current through the view, and the
-        // price editor is shown the result once, at the end, so a refresh
-        // that ends on the same rows leaves a price being typed alone.
+        // (SettleSelection), after a reset (ResetModel's reselection), or
+        // while a search is shown (ShowSearch): the current row follows the
+        // view as in Idle, since a re-adoption or a reselection is made
+        // current through the view, and the price editor is shown the
+        // result once, at the end, so a refresh that ends on the same rows
+        // leaves a price being typed alone.
         Settling,
     };
 

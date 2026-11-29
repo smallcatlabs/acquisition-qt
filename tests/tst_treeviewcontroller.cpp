@@ -314,10 +314,11 @@ void TreeViewControllerTest::currentRowTransitions_data()
     QTest::newRow("the current header's tab is renamed")
         << "headerRenamed" << QStringList{"later: bucket {renamed}"} << "bucket {renamed}" << 1;
     // A reset makes the row current again through the view, as a click
-    // would, and the pass after it draws its location line again.
+    // would, and the pass after it draws its location line again; the
+    // selection is shown once, when it has settled.
     QTest::newRow("a refilter keeps the item")
         << "filterKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
-        << 3;
+        << 1;
     // Outside a refresh the item is still remembered (reported with #298:
     // a later refresh can bring it back).
     QTest::newRow("a refilter hides the item")
@@ -326,7 +327,7 @@ void TreeViewControllerTest::currentRowTransitions_data()
         << "filterHidesHeader" << QStringList{"later: nothing"} << "nothing" << 1;
     QTest::newRow("a mode switch keeps the item")
         << "modeKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
-        << 3;
+        << 1;
     QTest::newRow("a mode switch drops the header")
         << "modeDropsHeader" << QStringList{"later: nothing"} << "nothing" << 1;
     // A search switch draws what is current at once, at its end.
@@ -696,9 +697,8 @@ void TreeViewControllerTest::switchKeepsTheSelection()
     QVERIFY(!s.view.selectionModel()->isSelected(s.view.selectionModel()->currentIndex()));
     QCOMPARE(s.current(), "item " + jewel->PrettyName());
     QCOMPARE(s.drawn.back(), "now: item " + jewel->PrettyName());
-    // Refiltered, the current row is made current again through the view
-    // first, as after any refilter.
-    QCOMPARE(s.settled, changed ? 2 : 1);
+    // The selection is shown once, when it has settled, refiltered or not.
+    QCOMPARE(s.settled, 1);
     if (changed) {
         // The jewel is its replacement now.
         const auto *current = std::get_if<CurrentItem>(&s.tree.currentRow());
@@ -747,6 +747,7 @@ void TreeViewControllerTest::selectedHeadersSurvive()
         s.tree.ReconcileFinalSnapshot(published, [](bool) {});
     }
     QCOMPARE(selectedNames(s.view), before);
+    QCOMPARE(s.settled, 1);
     QCOMPARE(s.current(), "bucket " + s.alpha.location.GetHeader());
 }
 
