@@ -9,6 +9,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 #include <QTextDocumentFragment>
 #include <QTimer>
@@ -339,6 +340,22 @@ namespace {
                          .arg(thread));
     }
 
+    // The first thread a list holds more than once, or an empty string.
+    // Each thread is given a page, so a thread listed twice would be posted
+    // and then overwritten (#526). Ids are compared as written: the forum
+    // treats a leading zero as part of the id, so 0123 is not 123.
+    QString RepeatedThread(const QStringList &threads)
+    {
+        QSet<QString> seen;
+        for (const QString &thread : threads) {
+            if (seen.contains(thread)) {
+                return thread;
+            }
+            seen.insert(thread);
+        }
+        return {};
+    }
+
 } // namespace
 
 Shop::Shop(QSettings &settings,
@@ -382,6 +399,16 @@ void Shop::SetThread(const QStringList &threads)
         return;
     }
     spdlog::debug("Shop: setting {} thread(s) to {}", threads.size(), threads.join(";"));
+    if (const QString repeated = RepeatedThread(threads); !repeated.isEmpty()) {
+        spdlog::warn("Shop: not setting the shop threads: thread {} is listed more than once",
+                     repeated);
+        emit UserWarning(QString("Thread %1 is listed more than once, so your forum shop "
+                                 "threads have been left as they were."
+                                 "\n\n"
+                                 "List each thread once.")
+                             .arg(repeated));
+        return;
+    }
     // The hash of what was posted is emptied with the threads, in the same
     // write, so the next update posts to the new threads (#295).
     if (!m_league_settings.setShopThreads(threads.join(";"))) {
@@ -545,6 +572,20 @@ bool Shop::ReadyToPost(bool automatic)
              "No forum threads have been set."
              "\n\n"
              "Use the Shop --> 'Forum shop thread...' menu item.");
+        return false;
+    }
+    if (const QString repeated = RepeatedThread(m_threads); !repeated.isEmpty()) {
+        spdlog::error("Shop: cannot submit shops because thread {} is listed more than once",
+                      repeated);
+        RecordRefusal(automatic, QString("thread %1 is listed more than once").arg(repeated));
+        Warn(Notice::RepeatedThread,
+             automatic,
+             QString("Thread %1 is listed more than once in your forum shop threads, so your "
+                     "forum shop was not updated."
+                     "\n\n"
+                     "Use the Shop --> 'Forum shop thread...' menu item to list each "
+                     "thread once.")
+                 .arg(repeated));
         return false;
     }
     if (m_settings.value("session_id").toString().isEmpty()) {
