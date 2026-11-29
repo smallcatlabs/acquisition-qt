@@ -62,6 +62,7 @@
 #include "ui/logpanel.h"
 #include "ui/mainwindowhelpers.h"
 #include "ui/searchform.h"
+#include "ui/shophistorydialog.h"
 #include "ui/verticalscrollarea.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
@@ -387,6 +388,10 @@ void MainWindow::InitializeUi()
             &MainWindow::OnCopyShopToClipboard);
     connect(ui->actionUpdateShopPOESESSID, &QAction::triggered, this, &MainWindow::OnShowPOESESSID);
     connect(ui->actionUpdateShops, &QAction::triggered, this, &MainWindow::OnUpdateShops);
+    connect(ui->actionShopUpdateHistory,
+            &QAction::triggered,
+            this,
+            &MainWindow::OnShopUpdateHistory);
     connect(ui->actionSetAutomaticallyShopUpdate,
             &QAction::triggered,
             this,
@@ -2149,6 +2154,16 @@ void MainWindow::OnUpdateShops()
     // A price still being typed is part of what the user is publishing.
     ui->buyoutPanel->finishEditing();
     m_shop.SubmitShopToForum(true);
+}
+
+void MainWindow::OnShopUpdateHistory()
+{
+    if (m_shop_history_dialog == nullptr) {
+        m_shop_history_dialog = new ShopHistoryDialog(m_shop, this);
+    }
+    m_shop_history_dialog->show();
+    m_shop_history_dialog->raise();
+    m_shop_history_dialog->activateWindow();
 }
 
 void MainWindow::OnEditShopTemplate()

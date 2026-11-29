@@ -59,6 +59,12 @@ These situations stop or limit a post, and Acquisition tells you about each:
   rest are not. A warning says how many more threads to add under
   **Shop → Forum shop thread…**. It appears each time you update by hand, and
   once per session when the shop updates automatically.
+- **An item's tab is not in pathofexile.com's list of your tabs.** A stash
+  item is linked by its tab's number in that list, which is read at each
+  update; an item whose tab it does not have cannot be linked, and is left
+  out of the post. A warning says how many items were left out, the log names
+  them, and the update's record counts them. It appears each time you update
+  by hand, and once per session when the shop updates automatically.
 - **Your prices could not be loaded.** If Acquisition could not read its price
   database at startup, it posts nothing and leaves your threads as they are,
   so a problem on your computer cannot blank your shop. Check the log, fix
@@ -86,6 +92,63 @@ These situations stop or limit a post, and Acquisition tells you about each:
   waits and tries that thread again, starting from a fresh edit page; each
   thread gets at most three attempts in all. A longer wait stops the update,
   and the message says how long to wait before updating again.
+
+## What each update did
+
+Every update of the shop, automatic or by hand, is recorded, compared with the
+last post, and written to `log.txt` (see
+[Logging](settings-and-troubleshooting.md#logging)):
+
+- At INFO, the default, one line for each update: how it was started, how
+  many items were posted to how many threads, and how many items were added,
+  removed and repriced since the last post, which is named by the number of
+  items it listed. For example: *Shop update (automatic): 154 items posted to
+  3 threads; 3 added, 58 removed, 4 repriced since the last post (212
+  items).* An update that finds nothing changed says so; one that was refused
+  or failed says why, and the post before it stays the last post. A failed
+  update says how many threads the forum confirmed were updated. Only the
+  forum's own answer says a post was not saved: when it did not answer a
+  post, answered with a page that does not say, its answer was cut off, or
+  the site answered with a server error, that thread's post may have been
+  saved, and the line names the thread so you can look at it before updating
+  again.
+- At DEBUG, also one line for each item added, removed or repriced: its name,
+  its price (the old and the new one for a repriced item) and its tab or
+  character, e.g. *Shop update: removed "Viper Suit Loricated Ringmail", b/o
+  7 chaos, tab "Sale 3"*.
+- At TRACE, also one line for each item posted.
+
+**Shop → Update history…** lists the updates since Acquisition started, newest
+first: when, how each was started, its outcome (posted, unchanged, refused or
+failed), how many items the shop listed, and how many were added, removed and
+repriced. The oldest row is the last post from before this run, when one is
+remembered. Select an update to see its line from the log and every item it
+added, removed or repriced, with price and tab or character, whatever the
+logging level. The window follows new updates while it is open; the history
+itself lasts until Acquisition closes, and `log.txt` keeps it after that.
+
+Changes are changes to the shop as posted. An item that moved to another tab
+at the same price is not one, and is not listed. An item that took another's
+place in the same stash slot at the same price leaves the post's text as it
+was, so nothing is posted and no change is listed; the two are listed, one
+added and one removed, when a post next goes out. The last post is remembered across restarts,
+so the first update after Acquisition starts is compared with the last post
+of the run before. Until a post has been made with a version that remembers
+it, an update says there is no earlier post to compare with. When an update
+finds your threads already hold the shop but nothing of the last post is
+remembered, it remembers that one, without a time: the log line and the
+history then say when it was posted is not known.
+
+**What the shop is made from.** The shop lists the priced items Acquisition
+holds at the time of the update. A tab whose items it does not hold — the
+cached items could not be read at start-up, the tab was never fetched, or its
+cached copy could not be used — contributes nothing, and an update rewrites
+your threads without that tab's listings. Acquisition does not hold the
+update back for this: nothing tells a tab it has not loaded apart from items
+you sold or moved. The update's record, in the log and in **Shop → Update history…**, is where it
+shows: a run of removals
+from one tab you did not touch means that tab was not loaded. Refresh that
+tab, or all tabs, and the next update puts its listings back.
 
 ## The template
 

@@ -38,6 +38,8 @@ private slots:
     void writesAreStoredAsBefore();
     void failedWriteChangesNothing();
     void threadsAndHashAreOneWrite();
+    // #521: what the last post listed is stored with its hash.
+    void postAndHashAreOneWrite();
     void currencyFromTheOldListIsOneWrite();
     void currencyUpdateIsOneWrite();
     void unreadableHistoryIsAnError();
@@ -63,7 +65,8 @@ namespace {
                 settings.currencyItems(),
                 settings.exaltedCurrencyItems(),
                 settings.currencyBase(),
-                settings.currencyLastValue()};
+                settings.currencyLastValue(),
+                settings.shopLastPost()};
     }
 
     QByteArray fileBytes(const QString &path)
@@ -109,7 +112,7 @@ void LeagueSettingsTest::newLeagueStartsEmpty()
 
     const auto settings = openSettings(dir);
     QVERIFY(settings);
-    QCOMPARE(allValues(*settings), QStringList(8, QString()));
+    QCOMPARE(allValues(*settings), QStringList(9, QString()));
     QVERIFY(QFileInfo::exists(settingsPath(dir)));
 
     QTemporaryDir before;
@@ -134,7 +137,8 @@ void LeagueSettingsTest::fileOfTheCurrentReleaseIsRead()
                              R"([{"currency":"alt"}])",
                              R"([{"currency":"exa"}])",
                              "0;5;7",
-                             "3;0;1"};
+                             "3;0;1",
+                             R"({"version":1})"};
     {
         TestDataStore store(settingsPath(dir));
         const QStringList keys{"shop",
@@ -144,7 +148,8 @@ void LeagueSettingsTest::fileOfTheCurrentReleaseIsRead()
                                "currency_items_divine",
                                "currency_items",
                                "currency_base",
-                               "currency_last_value"};
+                               "currency_last_value",
+                               "shop_last_post"};
         for (qsizetype i = 0; i < keys.size(); ++i) {
             QVERIFY(store.Set(keys[i], values[i]));
         }
@@ -177,7 +182,7 @@ void LeagueSettingsTest::fileWithoutTheTableIsANewLeague()
 
     const auto settings = openSettings(dir);
     QVERIFY(settings);
-    QCOMPARE(allValues(*settings), QStringList(8, QString()));
+    QCOMPARE(allValues(*settings), QStringList(9, QString()));
     QVERIFY(settings->setShopTemplate("[items]"));
     QCOMPARE(dumpStoredSettings(settingsPath(dir)), QStringList{"shop_template='[items]'"});
 }
@@ -349,6 +354,7 @@ void LeagueSettingsTest::writesAreStoredAsBefore()
     QVERIFY(settings->setCurrencyItems("[2]"));
     QVERIFY(settings->setCurrencyLastValue("0;0"));
     QVERIFY(settings->addCurrencyUpdate(CurrencyUpdate{.timestamp = 5, .value = "1;2"}));
+    QVERIFY(settings->setShopPost("post-hash", R"({"version":1})"));
 
     QCOMPARE(dumpStoredSettings(settingsPath(dir)),
              (QStringList{"currency_base=''",
@@ -356,12 +362,20 @@ void LeagueSettingsTest::writesAreStoredAsBefore()
                           "currency_last_value='1;2'",
                           "refresh_checked_state='{\"stash\":false}'",
                           "shop='123;456'",
-                          "shop_hash=''",
+                          "shop_hash='post-hash'",
+                          "shop_last_post='{\"version\":1}'",
                           "shop_template='Shop ñ: [items]'",
                           "currency='1;2'"}));
     QCOMPARE(allValues(*settings),
-             (QStringList{
-                 "123;456", "Shop ñ: [items]", "", R"({"stash":false})", "[2]", "", "", "1;2"}));
+             (QStringList{"123;456",
+                          "Shop ñ: [items]",
+                          "post-hash",
+                          R"({"stash":false})",
+                          "[2]",
+                          "",
+                          "",
+                          "1;2",
+                          R"({"version":1})"}));
     // No threads are stored as the release before stored them: a NULL.
     QVERIFY(settings->setShopThreads(QStringList().join(";")));
     QVERIFY(dumpStoredSettings(settingsPath(dir)).contains("shop=NULL"));
@@ -400,6 +414,37 @@ void LeagueSettingsTest::threadsAndHashAreOneWrite()
     QCOMPARE(settings->shopHash(), QString("posted-hash"));
     QCOMPARE(dumpStoredSettings(settingsPath(dir)),
              (QStringList{"shop='123'", "shop_hash='posted-hash'"}));
+}
+
+// What the last post listed and its hash describe one post: both are stored,
+// or neither, and a failed write leaves the post in force as it was (#521).
+void LeagueSettingsTest::postAndHashAreOneWrite()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto settings = openSettings(dir);
+    QVERIFY(settings);
+    QVERIFY(settings->setShopPost("first-hash", "first post"));
+    QCOMPARE(settings->shopHash(), QString("first-hash"));
+    QCOMPARE(settings->shopLastPost(), QString("first post"));
+    const QStringList stored = dumpStoredSettings(settingsPath(dir));
+    QCOMPARE(stored, (QStringList{"shop_hash='first-hash'", "shop_last_post='first post'"}));
+
+    for (const char *key : {"shop_last_post", "shop_hash"}) {
+        QVERIFY(runOnSqliteFile(settingsPath(dir), {blockKey(key)}));
+        QVERIFY(!settings->setShopPost("second-hash", "second post"));
+        QCOMPARE(settings->shopHash(), QString("first-hash"));
+        QCOMPARE(settings->shopLastPost(), QString("first post"));
+        QCOMPARE(dumpStoredSettings(settingsPath(dir)), stored);
+        QVERIFY(runOnSqliteFile(settingsPath(dir), {QString("DROP TRIGGER block_%1").arg(key)}));
+    }
+
+    // Read back by a later session as written.
+    QVERIFY(settings->setShopPost("third-hash", "third post"));
+    const auto reopened = openSettings(dir);
+    QVERIFY(reopened);
+    QCOMPARE(reopened->shopHash(), QString("third-hash"));
+    QCOMPARE(reopened->shopLastPost(), QString("third post"));
 }
 
 // The converted list and the emptied old one are stored together, so the old

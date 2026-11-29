@@ -4,6 +4,7 @@
 #include "shop.h"
 
 #include <QClipboard>
+#include <QDateTime>
 #include <QGuiApplication>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -365,6 +366,13 @@ Shop::Shop(QSettings &settings,
     if (m_shop_template.isEmpty()) {
         m_shop_template = kShopTemplateItems;
     }
+    m_last_hash = m_league_settings.shopHash();
+    m_last_post = ReadShopPost(m_league_settings.shopLastPost());
+    m_earlier_session_post = DescribeEarlierPost(m_last_post);
+    if (std::holds_alternative<UnreadableShopPost>(m_last_post)) {
+        spdlog::warn("Shop: the record of the last post could not be read, so the next update "
+                     "is not compared with it");
+    }
 }
 
 void Shop::SetThread(const QStringList &threads)
@@ -383,6 +391,7 @@ void Shop::SetThread(const QStringList &threads)
         return;
     }
     m_threads = threads;
+    m_last_hash.clear();
     DropWaitingCapture();
 }
 
@@ -476,10 +485,50 @@ void Shop::WarnIfTemplateHasNoItems(bool automatic)
          "Shop --> 'Edit Shop Template' menu item, and update the shop again.");
 }
 
+void Shop::Record(ShopUpdate update, const ShopPost *posted)
+{
+    update.time = QDateTime::currentDateTime();
+    spdlog::info("{}", ShopUpdateSummary(update));
+    if (spdlog::should_log(spdlog::level::debug)) {
+        for (const QString &line : ShopUpdateChangeLines(update)) {
+            spdlog::debug("Shop update: {}", line);
+        }
+    }
+    if (posted && spdlog::should_log(spdlog::level::trace)) {
+        for (const auto &item : posted->items) {
+            spdlog::trace("Shop update: {}", PostedItemLine(item));
+        }
+    }
+    m_updates.push_back(std::move(update));
+    emit UpdateRecorded(m_updates.back());
+}
+
+void Shop::RecordRefusal(bool automatic, const QString &reason)
+{
+    ShopUpdate update;
+    update.trigger = automatic ? ShopUpdate::Trigger::Automatic : ShopUpdate::Trigger::ByHand;
+    update.outcome = ShopUpdate::Outcome::Refused;
+    update.reason = reason;
+    Record(std::move(update));
+}
+
+bool Shop::Remember(const ShopJob &job)
+{
+    if (!m_league_settings.setShopPost(job.rendered.hash, WriteShopPost(job.post))) {
+        spdlog::warn("Shop: the hash and the items of the posted shop could not be saved, so the "
+                     "next update posts it again");
+        return false;
+    }
+    m_last_post = job.post;
+    m_last_hash = job.rendered.hash;
+    return true;
+}
+
 bool Shop::ReadyToPost(bool automatic)
 {
     if (!m_buyout_manager.BuyoutsLoaded()) {
         spdlog::error("Shop: not submitting the shop because the buyouts did not load.");
+        RecordRefusal(automatic, "your prices could not be loaded");
         Warn(Notice::BuyoutsNotLoaded,
              automatic,
              "Acquisition could not load your prices, so your forum shop was not "
@@ -490,6 +539,7 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_threads.empty()) {
         spdlog::error("Shop: cannot submit shops because shop threads are not set.");
+        RecordRefusal(automatic, "no forum threads are set");
         Warn(Notice::NoThreads,
              automatic,
              "No forum threads have been set."
@@ -499,6 +549,7 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_settings.value("session_id").toString().isEmpty()) {
         spdlog::error("Shop: cannot submit a shop because the POESESSID is not set");
+        RecordRefusal(automatic, "no POESESSID is set");
         Warn(Notice::NoSession,
              automatic,
              "Cannot update forum shop threads because POESESSID has not been set."
@@ -526,6 +577,7 @@ void Shop::SubmitAutomaticShop()
     // clean refresh generation.
     auto job = CaptureJob(false);
     job->automatic = true;
+    job->update.trigger = ShopUpdate::Trigger::Automatic;
     if (m_active_job) {
         spdlog::debug("Shop: a submission is active; holding the newest clean capture");
         m_waiting_capture = std::move(job);
@@ -543,6 +595,7 @@ void Shop::SubmitShopToForum(bool force)
     }
     if (m_active_job) {
         spdlog::warn("Shop: cannot submit shops because the last update is not finished.");
+        RecordRefusal(false, "an update is already running");
         Warn(Notice::Busy,
              false,
              "Your forum shop is already being updated. Try again when that update has "
@@ -646,6 +699,24 @@ void Shop::FailActiveJob(const Failure &failure)
     // recaptures the latest published state instead of retrying a possibly
     // stale snapshot or hammering an auth/network failure.
     const bool automatic = m_active_job && m_active_job->automatic;
+    std::optional<ShopUpdate> update;
+    if (m_active_job) {
+        // What it was to post is not what the threads hold: only the
+        // outcome and how far it got are recorded.
+        update.emplace();
+        update->trigger = m_active_job->update.trigger;
+        update->outcome = ShopUpdate::Outcome::Failed;
+        // The job's own reason when it has one: what the record can
+        // establish, where the failure's message says more.
+        update->reason = m_active_job->update.reason.isEmpty() ? failure.message
+                                                               : m_active_job->update.reason;
+        update->threads = m_active_job->requests_completed;
+        update->threads_total = m_active_job->threads.size();
+        update->unconfirmed_thread = m_active_job->update.unconfirmed_thread;
+        if (failure.kind == Failure::Kind::SessionRejected) {
+            update->reason = "Path of Exile rejected the POESESSID (" + failure.message + ")";
+        }
+    }
     m_active_job.reset();
     if (m_waiting_capture) {
         spdlog::debug("Shop: discarding the waiting automatic capture after a failed submission");
@@ -671,6 +742,9 @@ void Shop::FailActiveJob(const Failure &failure)
              static_cast<int>(failure.cause));
         break;
     }
+    if (update) {
+        Record(std::move(*update));
+    }
 }
 
 void Shop::RejectPoeSession(const QString &reason)
@@ -690,7 +764,6 @@ void Shop::OnStashIndexUpdated()
 {
     ShopJob &job = *m_active_job;
     spdlog::debug("Shop: updating {} forum shop threads", job.threads.size());
-    const QString previous_hash = m_league_settings.shopHash();
 
     // Every submission renders from its capture (M2 D8).
     job.rendered = RenderShop(job.input);
@@ -698,6 +771,19 @@ void Shop::OnStashIndexUpdated()
         spdlog::error("Shop: cannot determine tab index for {} in {}",
                       item.pretty_name,
                       item.location.GetHeader());
+    }
+    // An item that cannot be linked is not posted (#521). As with the
+    // shortfall below, the user hears of it even when nothing needs
+    // posting: every time by hand, once per session automatically.
+    job.update.left_out_unlinked = job.rendered.unlinked.size();
+    if (!job.rendered.unlinked.empty()) {
+        Warn(Notice::ItemsWithoutTabNumber,
+             job.automatic,
+             QString("%1 priced item(s) were left out of your forum shop because their tab is "
+                     "not in pathofexile.com's list of your tabs, so they cannot be linked."
+                     "\n\n"
+                     "The log file names them.")
+                 .arg(job.rendered.unlinked.size()));
     }
 
     // More pages than threads (#253): the pages that fit are posted and the
@@ -718,14 +804,42 @@ void Shop::OnStashIndexUpdated()
                  .arg(job.threads.size()));
     }
 
+    // The update's record: what the post lists, against the last post.
+    job.post = PostOfRenderedShop(job.rendered, job.threads.size(), 0);
+    job.update.listed = job.post.items.size();
+    job.update.threads_total = job.threads.size();
+    job.update.left_out_no_thread = job.rendered.listed.size() - job.post.items.size();
+    job.update.earlier = DescribeEarlierPost(m_last_post);
+
     // Don't resubmit the shop if the data hasn't changed. The no-post case
     // is a SUCCESS terminal exit (M2 D8): it drains the waiting capture.
-    if ((previous_hash == job.rendered.hash) && !job.force) {
+    if ((m_last_hash == job.rendered.hash) && !job.force) {
         spdlog::trace("Shop: skipping update because the shop hash has not changed");
+        // The history reports changes to the shop as posted, and this
+        // would post the same text: nothing changed. The remembered post is
+        // what a confirmed post listed, and is left as it is even when an
+        // item took another's slot at its price: the forum resolved the
+        // slot when it saved the post (T7), so the swap is reported when a
+        // post next goes out. The one post remembered without being seen is
+        // this one when nothing of the last post is remembered (posted by a
+        // version before #521, or its record cannot be read): the threads
+        // hold the shop with this hash, and these items are taken as it,
+        // with no time. A post seen to be made always has one.
+        job.update.outcome = ShopUpdate::Outcome::Unchanged;
+        if (!std::holds_alternative<ShopPost>(m_last_post)) {
+            job.post.posted_at = std::nullopt;
+            Remember(job);
+        }
+        Record(job.update);
         CompleteActiveJob();
         return;
     }
 
+    // Compared only when it is to be posted: an unchanged shop lists no
+    // changes, and a large one need not be compared at every refresh.
+    if (const auto *last = std::get_if<ShopPost>(&m_last_post)) {
+        job.update.changes = CompareShopPosts(*last, job.post);
+    }
     job.requests_completed = 0;
     job.attempts = 0;
     SubmitSingleShop();
@@ -740,12 +854,19 @@ void Shop::SubmitSingleShop()
     if (job.requests_completed >= job.threads.size()) {
         spdlog::debug("Shop: updated {} threads", job.threads.size());
         emit StatusUpdate(ProgramState::Ready, "Shop threads updated");
-        // Not saved, the old hash differs from this one: the next update
-        // posts the same shop again.
-        if (!m_league_settings.setShopHash(job.rendered.hash)) {
-            spdlog::warn("Shop: the hash of the posted shop could not be saved, so the next "
-                         "update posts it again");
+        // It is now the last post.
+        job.post.posted_at = QDateTime::currentSecsSinceEpoch();
+        // Not saved, the forum still holds this post: the session compares
+        // with it, and its hash is not known to be stored, so the next
+        // update posts again (#524), and tries the save again.
+        if (!Remember(job)) {
+            job.update.unsaved = true;
+            m_last_post = job.post;
+            m_last_hash.clear();
         }
+        job.update.outcome = ShopUpdate::Outcome::Posted;
+        job.update.threads = job.threads.size();
+        Record(job.update, &job.post);
         CompleteActiveJob();
         return;
     }
@@ -818,9 +939,33 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         return;
     }
     ShopJob &job = *m_active_job;
-    const auto outcome = ClassifyPostReply(ReadReply(*reply), job.threads[job.requests_completed]);
+    const ForumReply answer = ReadReply(*reply);
+    const auto outcome = ClassifyPostReply(answer, job.threads[job.requests_completed]);
 
     if (const auto *failure = std::get_if<Failure>(&outcome)) {
+        // Only the forum's own answer says a post was not saved. No answer,
+        // a page that does not say, a server-side error without the
+        // forum's page (a gateway may have passed the post on and never
+        // heard back), or a success whose reply was cut off: the post may
+        // have been saved, and the record says so rather than count it
+        // either way. What the user is told and what the shop does next
+        // are the failure's, as before.
+        const bool refused_unread = (failure->cause == Cause::PostRefused)
+                                    && !ReadPage(answer.body).has_edit_form;
+        const bool server_error = refused_unread && (answer.status >= 500);
+        const bool cut_off = refused_unread && (answer.status >= 200) && (answer.status < 300);
+        if ((failure->cause == Cause::Unreachable) || (failure->cause == Cause::UnexpectedPage)
+            || server_error || cut_off) {
+            job.update.unconfirmed_thread = job.threads[job.requests_completed];
+        }
+        if (server_error) {
+            job.update.reason = QString("pathofexile.com answered the post with an error (HTTP "
+                                        "%1).")
+                                    .arg(answer.status);
+        } else if (cut_off) {
+            job.update.reason = QString("The forum's answer to the post was cut off (%1).")
+                                    .arg(answer.error_string);
+        }
         FailActiveJob(*failure);
         return;
     }

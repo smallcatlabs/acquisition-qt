@@ -9,10 +9,12 @@
 #include <QClipboard>
 #include <QFile>
 #include <QMap>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QTreeWidget>
 #include <QUrlQuery>
 
 #include <algorithm>
@@ -32,8 +34,10 @@
 #include "poe/poeapiclient.h"
 #include "shop.h"
 #include "shoprender.h"
+#include "shopupdate.h"
 #include "testfixtures.h"
 #include "testsuite.h"
+#include "ui/shophistorydialog.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
 
@@ -201,6 +205,24 @@ private slots:
     void failedSaveOfTheTemplateIsSaidAndNotKept();
     void failedSaveOfTheThreadsIsSaidAndNotKept();
     void threadsAndTheirHashAreSavedTogether();
+
+    // #521: each update is recorded, compared with the last post, which is
+    // remembered with its hash, and logged by level.
+    void postIsRecordedAndRememberedWithItsHash();
+    void rememberedPostIsComparedAfterARestart();
+    void refusedAndFailedUpdatesLeaveTheRememberedPost();
+    void failedWriteRemembersNeitherPostNorHash();
+    void unchangedAutomaticUpdateIsRecorded();
+    void unchangedShopIsRememberedWhenNoPostIs();
+    void swapAtTheSameSlotIsNotAChange();
+    void confirmedPostIsTheBaselineWhenItCannotBeSaved();
+    void failedPostIsWordedByWhatWasConfirmed_data();
+    void failedPostIsWordedByWhatWasConfirmed();
+    void failedPostCountsTheThreadsConfirmed();
+    void updateIsLoggedByLevel();
+    // #521: an item left out of a post because its tab has no number is
+    // counted, and the user is told.
+    void itemsWithoutATabNumberAreCountedAndWarnedOnce();
 };
 
 namespace {
@@ -421,12 +443,12 @@ namespace {
     class LogCapture
     {
     public:
-        LogCapture()
+        explicit LogCapture(spdlog::level::level_enum level = spdlog::level::trace)
             : m_previous(spdlog::default_logger())
         {
             auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
             auto logger = std::make_shared<spdlog::logger>("shop-log-capture", sink);
-            logger->set_level(spdlog::level::trace);
+            logger->set_level(level);
             logger->set_pattern("%v");
             spdlog::set_default_logger(std::move(logger));
         }
@@ -2592,6 +2614,586 @@ void ShopTest::threadsAndTheirHashAreSavedTogether()
     QCOMPARE(fixture.buyoutFixture.data->Get("shop"), QString("123"));
     QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
     QCOMPARE(fixture.shop->threads(), QStringList{"123"});
+}
+
+namespace {
+
+    // Publishes priced stash items the way a refresh does, all in the test
+    // tab, replacing what was published.
+    void publishPricedItems(ShopFixture &fixture,
+                            const std::vector<std::pair<const char *, double>> &priced)
+    {
+        Items items;
+        for (const auto &[id, chaos] : priced) {
+            items.push_back(std::make_shared<Item>(makeTestItem(id)));
+        }
+        fixture.itemsManager->OnItemsRefreshed(items, {makeTestStashLocation()}, false);
+        for (size_t i = 0; i < items.size(); ++i) {
+            fixture.buyoutFixture.manager->Set(*items[i], makeChaosBuyout(priced[i].second));
+        }
+    }
+
+    // One update by hand, through the stash index (limiter request
+    // `request`) and the forum, posted.
+    void postByHand(ShopFixture &fixture, size_t request)
+    {
+        const int sent = fixture.networkManager->count();
+        fixture.shop->SubmitShopToForum(true);
+        fixture.rateLimiter->resolve(request, kStashIndexJson);
+        drainEvents();
+        completeForumSubmission(fixture, sent);
+    }
+
+    // The items of the remembered last post, by id, or why there are none.
+    QStringList rememberedIds(const LeagueSettings &settings)
+    {
+        const RememberedShopPost remembered = ReadShopPost(settings.shopLastPost());
+        if (std::holds_alternative<NoShopPost>(remembered)) {
+            return {"(none)"};
+        }
+        if (std::holds_alternative<UnreadableShopPost>(remembered)) {
+            return {"(unreadable)"};
+        }
+        QStringList ids;
+        for (const auto &item : std::get<ShopPost>(remembered).items) {
+            ids << item.id + " " + item.price;
+        }
+        return ids;
+    }
+
+    // The logged lines that start with `prefix`.
+    QStringList logLines(const QString &text, const QString &prefix)
+    {
+        QStringList lines;
+        for (const QString &line : text.split('\n')) {
+            if (line.startsWith(prefix)) {
+                lines << line;
+            }
+        }
+        return lines;
+    }
+
+} // namespace
+
+// The first post of an install is recorded with nothing to compare it with,
+// and remembered with its hash; the next is compared with it.
+void ShopTest::postIsRecordedAndRememberedWithItsHash()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}, {"item-b", 3}});
+    QSignalSpy recorded(fixture.shop.get(), &Shop::UpdateRecorded);
+    QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
+
+    postByHand(fixture, 0);
+    QCOMPARE(recorded.count(), 1);
+    QCOMPARE(fixture.shop->updates().size(), size_t(1));
+    const ShopUpdate &first = fixture.shop->updates().back();
+    QCOMPARE(first.outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(first.trigger, ShopUpdate::Trigger::ByHand);
+    QCOMPARE(first.listed, 2);
+    QCOMPARE(ShopUpdateSummary(first),
+             QString("Shop update (by hand): 2 items posted to 1 thread; no earlier post recorded "
+                     "to compare with."));
+    const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
+    QCOMPARE(rememberedIds(settings), (QStringList{"item-a b/o 7 chaos", "item-b b/o 3 chaos"}));
+    QVERIFY(!settings.shopHash().isEmpty());
+    const QString first_hash = settings.shopHash();
+
+    // One item sold, one repriced, one new.
+    publishPricedItems(fixture, {{"item-a", 9}, {"item-c", 1}});
+    postByHand(fixture, 1);
+    QCOMPARE(fixture.shop->updates().size(), size_t(2));
+    const ShopUpdate &second = fixture.shop->updates().back();
+    QCOMPARE(ShopUpdateSummary(second),
+             QString("Shop update (by hand): 2 items posted to 1 thread; 1 added, 1 removed, 1 "
+                     "repriced since the last post (2 items)."));
+    const QStringList lines = ShopUpdateChangeLines(second);
+    QCOMPARE(lines.size(), 3);
+    QVERIFY2(lines[0].startsWith("added \"")
+                 && lines[0].endsWith(R"(, b/o 1 chaos, tab "Test Tab")"),
+             qPrintable(lines.join('\n')));
+    QVERIFY2(lines[1].startsWith("removed \"")
+                 && lines[1].endsWith(R"(, b/o 3 chaos, tab "Test Tab")"),
+             qPrintable(lines.join('\n')));
+    QVERIFY2(lines[2].endsWith(R"(, b/o 7 chaos to b/o 9 chaos, tab "Test Tab")"),
+             qPrintable(lines.join('\n')));
+    QCOMPARE(rememberedIds(settings), (QStringList{"item-a b/o 9 chaos", "item-c b/o 1 chaos"}));
+    QVERIFY(settings.shopHash() != first_hash);
+}
+
+// The last post of an earlier session is the other side of this session's
+// first update.
+void ShopTest::rememberedPostIsComparedAfterARestart()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}, {"item-b", 3}});
+    postByHand(fixture, 0);
+
+    const auto reopened = fixture.buyoutFixture.openSettings();
+    fixture.shop = fixture.makeShop(reopened.get());
+    QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::Known);
+    QCOMPARE(fixture.shop->earlierSessionPost().items, 2);
+    QVERIFY(fixture.shop->updates().empty());
+
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 1);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (by hand): 1 item posted to 1 thread; 0 added, 1 removed, 0 "
+                     "repriced since the last post (2 items)."));
+}
+
+// A refused or failed update is recorded with why, and the post remembered
+// is the last one that reached every thread.
+void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
+    const QStringList remembered = rememberedIds(settings);
+    const QString hash = settings.shopHash();
+    publishPricedItems(fixture, {{"item-b", 2}});
+
+    // Refused: no POESESSID.
+    fixture.settings->setValue("session_id", "");
+    fixture.shop->SubmitShopToForum(true);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Refused);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (by hand) refused: no POESESSID is set. Nothing was posted."));
+
+    // Failed: the stash index could not be read.
+    fixture.settings->setValue("session_id", "fake-poesessid");
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->reject(1, RateLimit::FetchError::Kind::Http, "HTTP status 503");
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
+    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
+                 .startsWith("Shop update (by hand) failed: Acquisition could not read your "
+                             "stash tab list from pathofexile.com"),
+             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+
+    // Failed: the forum did not take the post.
+    const int sent = fixture.networkManager->count();
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(2, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(sent).reply->finish({},
+                                                     200,
+                                                     QNetworkReply::NoError,
+                                                     editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), sent + 2, 5000);
+    fixture.networkManager->sent(sent + 1).reply->finish({},
+                                                         500,
+                                                         QNetworkReply::InternalServerError,
+                                                         {});
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
+                     "error (HTTP 500). 0 of 1 thread was confirmed updated; the post to thread "
+                     "3445874 may have been saved, so look at that thread before updating again; "
+                     "the last post recorded stays as it was."));
+    QVERIFY(ShopUpdateChangeLines(fixture.shop->updates().back()).isEmpty());
+
+    QCOMPARE(fixture.shop->updates().size(), size_t(4));
+    QCOMPARE(rememberedIds(settings), remembered);
+    QCOMPARE(settings.shopHash(), hash);
+}
+
+// A post whose record cannot be written leaves neither the record nor the
+// hash: the next update posts again, compared with the post the forum
+// confirmed.
+void ShopTest::failedWriteRemembersNeitherPostNorHash()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                             "WHEN NEW.key = 'shop_last_post' "
+                             "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
+
+    postByHand(fixture, 0);
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString(""));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), QString(""));
+    QCOMPARE(fixture.buyoutFixture.leagueSettings->shopHash(), QString(""));
+
+    // The session compares with the post the forum confirmed (#521 review).
+    postByHand(fixture, 1);
+    QCOMPARE(fixture.shop->updates().back().earlier.kind, EarlierPost::Kind::Known);
+}
+
+// An automatic update that finds the last post's shop posts nothing, and
+// says so.
+void ShopTest::unchangedAutomaticUpdateIsRecorded()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    fixture.shop->SetAutoUpdate(true);
+    const int sent = fixture.networkManager->count();
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), sent);
+    QCOMPARE(fixture.shop->updates().size(), size_t(2));
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (automatic): nothing posted, the shop is unchanged since the "
+                     "last post (1 item)."));
+}
+
+// An install that posted before #521 has the hash and no items: an update
+// that finds the threads hold its shop remembers it, so the next change is
+// compared with something.
+void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
+                            {"DELETE FROM data WHERE key = 'shop_last_post'"}));
+    const auto reopened = fixture.buyoutFixture.openSettings();
+    fixture.shop = fixture.makeShop(reopened.get());
+    QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
+    fixture.shop->SetAutoUpdate(true);
+    const int sent = fixture.networkManager->count();
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), sent);
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
+                     "last post; no record of that post's items was kept, so the 1 item listed "
+                     "now is taken as the last post, posted at a time that is not known."));
+    QCOMPARE(rememberedIds(*reopened), QStringList{"item-a b/o 7 chaos"});
+
+    // When the threads were last posted is not known (#521 review): the
+    // remembered post has no time, and is said to have none.
+    const RememberedShopPost remembered = ReadShopPost(reopened->shopLastPost());
+    QCOMPARE(std::get<ShopPost>(remembered).posted_at, std::optional<qint64>());
+    {
+        const auto later = fixture.buyoutFixture.openSettings();
+        const auto next_session = fixture.makeShop(later.get());
+        QCOMPARE(next_session->earlierSessionPost().kind, EarlierPost::Kind::Known);
+        QCOMPARE(next_session->earlierSessionPost().posted_at, std::optional<qint64>());
+        ShopHistoryDialog history(*next_session);
+        auto *rows = history.findChild<QTreeWidget *>("shopUpdateRows");
+        auto *detail = history.findChild<QPlainTextEdit *>("shopUpdateDetail");
+        QVERIFY(rows && detail);
+        QCOMPARE(rows->topLevelItemCount(), 1);
+        QCOMPARE(rows->topLevelItem(0)->text(0), QString("unknown"));
+        QCOMPARE(detail->toPlainText(),
+                 QString("The last post before this session listed 1 item; when it was posted "
+                         "is not known."));
+    }
+
+    publishPricedItems(fixture, {});
+    postByHand(fixture, 2);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (by hand): 0 items posted to 1 thread; 0 added, 1 removed, 0 "
+                     "repriced since the last post (1 item; when it was posted is not known)."));
+}
+
+// One priced item takes another's place, at the same price: the post would
+// be the same text, since a link names a slot, not an item (T7). Nothing is
+// posted, no change is reported and nothing is written, at any check: the
+// remembered post is what a confirmed post listed, and the forum resolved
+// the slot when it saved it. The swap is reported when a post next goes out
+// (#521 review).
+void ShopTest::swapAtTheSameSlotIsNotAChange()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
+    const auto posted_at = std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at;
+    const QString hash = settings.shopHash();
+    const QString stored = settings.shopLastPost();
+    QVERIFY(posted_at.has_value());
+    fixture.shop->SetAutoUpdate(true);
+    const int sent = fixture.networkManager->count();
+
+    publishPricedItems(fixture, {{"item-b", 7}});
+    for (size_t check = 1; check <= 3; ++check) {
+        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.rateLimiter->resolve(check, kStashIndexJson);
+        drainEvents();
+        const ShopUpdate &update = fixture.shop->updates().back();
+        QCOMPARE(update.outcome, ShopUpdate::Outcome::Unchanged);
+        QCOMPARE(ShopUpdateChangeLines(update), QStringList());
+    }
+    QCOMPARE(fixture.networkManager->count(), sent);
+    QCOMPARE(settings.shopLastPost(), stored);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), stored);
+    QCOMPARE(rememberedIds(settings), QStringList{"item-a b/o 7 chaos"});
+    QCOMPARE(std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at, posted_at);
+    QCOMPARE(settings.shopHash(), hash);
+
+    publishPricedItems(fixture, {{"item-b", 9}});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(4, kStashIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, sent);
+    const ShopUpdate &changed = fixture.shop->updates().back();
+    QCOMPARE(changed.outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(ShopUpdateSummary(changed),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 1 added, 1 removed, 0 "
+                     "repriced since the last post (1 item)."));
+}
+
+// The forum confirmed a post that could not be saved as the last post (#521
+// review). The session compares with what the forum confirmed, and the next
+// update posts again, as a hash that could not be saved always made it.
+void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    fixture.shop->SetAutoUpdate(true);
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                             "WHEN NEW.key = 'shop_last_post' "
+                             "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
+    size_t request = 1;
+    const auto automatic = [&] {
+        const int sent = fixture.networkManager->count();
+        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.rateLimiter->resolve(request++, kStashIndexJson);
+        drainEvents();
+        if (fixture.networkManager->count() > sent) {
+            completeForumSubmission(fixture, sent);
+        }
+        return ShopUpdateSummary(fixture.shop->updates().back());
+    };
+
+    publishPricedItems(fixture, {{"item-a", 9}});
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+
+    // The same items: posted again, with nothing changed from the confirmed
+    // post.
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 0 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+
+    // Back to the price the stored hash was made from: the forum holds the
+    // newer post, so this goes out, as a change from it.
+    publishPricedItems(fixture, {{"item-a", 7}});
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+    QCOMPARE(ShopUpdateChangeLines(fixture.shop->updates().back()).join('\n'),
+             QString(R"(repriced "Test Item", b/o 9 chaos to b/o 7 chaos, tab "Test Tab")"));
+}
+
+// A failure is worded by what the forum confirmed (#521 review): a POST whose
+// answer did not come, or was a page that does not say, may have been saved.
+void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
+{
+    QTest::addColumn<int>("status");
+    QTest::addColumn<int>("error");
+    QTest::addColumn<QByteArray>("body");
+    QTest::addColumn<QString>("expected");
+    const QString unknown = "0 of 1 thread was confirmed updated; the post to thread 3445874 "
+                            "may have been saved, so look at that thread before updating again; "
+                            "the last post recorded stays as it was.";
+    QTest::newRow("no answer") << 0 << int(QNetworkReply::OperationCanceledError) << QByteArray()
+                               << "Shop update (by hand) failed: The forum did not answer "
+                                  "(fake network error). "
+                                      + unknown;
+    QTest::newRow("unexpected page")
+        << 200 << int(QNetworkReply::NoError) << QByteArray("<html>something else</html>")
+        << "Shop update (by hand) failed: The forum sent a page Acquisition did not expect, so "
+           "the post for thread 3445874 may not have been saved. "
+               + unknown;
+    // An error status from the server side may come from a gateway that
+    // passed the post on and never heard the answer: unless the forum's own
+    // page says it was not saved, the post may have been.
+    const QByteArray gateway = "<html><head><title>502 Bad Gateway</title></head><body><center>"
+                               "<h1>502 Bad Gateway</h1></center><hr><center>cloudflare</center>"
+                               "</body></html>";
+    for (const int code : {500, 502, 504}) {
+        QTest::addRow("HTTP %d", code)
+            << code << int(QNetworkReply::InternalServerError)
+            << (code == 500 ? QByteArray() : gateway)
+            << QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
+                       "error (HTTP %1). ")
+                       .arg(code)
+                   + unknown;
+    }
+    // The forum's 200 began and the connection closed before the page did.
+    QTest::newRow("interrupted 200")
+        << 200 << int(QNetworkReply::RemoteHostClosedError) << QByteArray()
+        << "Shop update (by hand) failed: The forum's answer to the post was cut off (fake "
+           "network error). "
+               + unknown;
+    QTest::newRow("HTTP 500 with the forum's page")
+        << 500 << int(QNetworkReply::InternalServerError) << itemNotFoundPage()
+        << QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). No "
+                   "thread was updated; the last post recorded stays as it was.");
+    QTest::newRow("refused") << 400 << int(QNetworkReply::ProtocolInvalidOperationError)
+                             << QByteArray()
+                             << QString("Shop update (by hand) failed: The forum refused the post "
+                                        "(HTTP 400). No thread was updated; the last post "
+                                        "recorded stays as it was.");
+    QTest::newRow("not saved")
+        << 200 << int(QNetworkReply::NoError) << itemNotFoundPage()
+        << QString("Shop update (by hand) failed: The forum did not save the post for thread "
+                   "3445874. It said: \"%1\" No thread was updated; the last post recorded "
+                   "stays as it was.")
+               .arg(QString::fromUtf8(kItemNotFoundMessage));
+    QTest::newRow("session rejected")
+        << 403 << int(QNetworkReply::ContentAccessDenied) << QByteArray()
+        << QString("Shop update (by hand) failed: Path of Exile rejected the POESESSID (the "
+                   "forum rejected the POST). No thread was updated; the last post recorded "
+                   "stays as it was.");
+}
+
+void ShopTest::failedPostIsWordedByWhatWasConfirmed()
+{
+    QFETCH(int, status);
+    QFETCH(int, error);
+    QFETCH(QByteArray, body);
+    QFETCH(QString, expected);
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.networkManager->sent(1).reply->finish({},
+                                                  status,
+                                                  QNetworkReply::NetworkError(error),
+                                                  body);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()), expected);
+}
+
+// Of two threads, the first confirmed and the second's post unanswered.
+void ShopTest::failedPostCountsTheThreadsConfirmed()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.shop->SetThread({kThread, kThread});
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, 0);
+    fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.networkManager->sent(3).reply->finish({}, 0, QNetworkReply::TimeoutError, {});
+    drainEvents();
+    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
+                 .endsWith("1 of 2 threads was confirmed updated; the post to thread 3445874 may "
+                           "have been saved, so look at that thread before updating again; the "
+                           "last post recorded stays as it was."),
+             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+}
+
+// A priced item whose tab pathofexile.com's list does not have cannot be
+// linked, and was left out of an automatic post with only an error in the
+// log. The update counts it, and the user is told, once per session for an
+// automatic update and each time for one by hand.
+void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto listed = std::make_shared<Item>(makeTestItem("item-listed"));
+    const auto unlisted = std::make_shared<Item>(
+        Item(emptyGameData(),
+             makeTestWireItemWithId("item-unlisted"),
+             makeTestStashLocation("stash00002", "New Tab", 3)));
+    fixture.itemsManager->OnItemsRefreshed({listed, unlisted},
+                                           {listed->location(), unlisted->location()},
+                                           false);
+    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(1));
+    fixture.buyoutFixture.manager->Set(*unlisted, makeChaosBuyout(2));
+    fixture.shop->SetAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, 0);
+    const ShopUpdate &first = fixture.shop->updates().back();
+    QCOMPARE(first.outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(first.listed, 1);
+    QCOMPARE(first.left_out_unlinked, 1);
+    QCOMPARE(ShopUpdateSummary(first),
+             QString("Shop update (automatic): 1 item posted to 1 thread; no earlier post recorded "
+                     "to compare with. 1 item was left out because their tab is not in "
+                     "pathofexile.com's list of your tabs."));
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY2(warnings.first().first().toString().contains("1 priced item(s)"),
+             qPrintable(warnings.first().first().toString()));
+
+    // The next automatic update leaves it out again, and does not say so
+    // again; one by hand does.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QCOMPARE(fixture.shop->updates().back().left_out_unlinked, 1);
+    QCOMPARE(warnings.count(), 1);
+    postByHand(fixture, 2);
+    QCOMPARE(warnings.count(), 2);
+}
+
+// Info: one line for each update and none for an item. Debug: one for each
+// item added, removed or repriced. Trace: one for each item posted. No
+// level logs the POESESSID.
+void ShopTest::updateIsLoggedByLevel()
+{
+    for (const auto level : {spdlog::level::info, spdlog::level::debug, spdlog::level::trace}) {
+        ShopFixture fixture;
+        armForSubmission(fixture);
+        LogCapture log(level);
+        publishPricedItems(fixture, {{"item-a", 7}, {"item-b", 3}, {"item-c", 1}});
+        postByHand(fixture, 0);
+        publishPricedItems(fixture, {{"item-a", 9}, {"item-d", 4}});
+        postByHand(fixture, 1);
+
+        const QString text = log.text();
+        const QString name = spdlog::level::to_string_view(level).data();
+        QVERIFY2(!text.contains("fake-poesessid"), qPrintable(text));
+        QCOMPARE(logLines(text, "Shop update (by hand):").size(), 2);
+        const QStringList changes = logLines(text, "Shop update: added ")
+                                    + logLines(text, "Shop update: removed ")
+                                    + logLines(text, "Shop update: repriced ");
+        const QStringList posted = logLines(text, "Shop update: posted ");
+        QCOMPARE(changes.size(), level == spdlog::level::info ? 0 : 4);
+        QCOMPARE(posted.size(), level == spdlog::level::trace ? 5 : 0);
+        if (level != spdlog::level::info) {
+            QVERIFY2(changes.filter(R"(, b/o 3 chaos, tab "Test Tab")").size() == 1,
+                     qPrintable(name + '\n' + changes.join('\n')));
+        }
+    }
 }
 
 ACQ_TEST_MAIN(ShopTest)

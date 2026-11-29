@@ -91,6 +91,9 @@ RenderedShop RenderShop(const ShopRenderInput &input)
                < std::tie(b.item->pretty_name, b.item->id, b.link);
     });
 
+    // The items each page holds, which a template without "[items]" lists
+    // none of.
+    std::vector<ListedItem> listed;
     if (!postable.empty()) {
         Buyout current_bo = postable[0].item->buyout;
         data += SpoilerBuyout(current_bo);
@@ -112,12 +115,16 @@ RenderedShop RenderShop(const ShopRenderInput &input)
             } else {
                 data += item_string;
             }
+            listed.push_back({*item, shop.pages.size()});
         }
         // The last price spoiler is closed like every other (T22).
         data += "[/spoiler]";
         shop.pages.push_back(data);
     }
 
+    if (input.shop_template.contains(kShopTemplateItems)) {
+        shop.listed = std::move(listed);
+    }
     for (auto &page : shop.pages) {
         page = Util::StringReplace(input.shop_template,
                                    kShopTemplateItems,

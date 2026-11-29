@@ -96,6 +96,7 @@
     <addaction name="separator"/>
     <addaction name="actionUpdateShopPOESESSID"/>
     <addaction name="actionUpdateShops"/>
+    <addaction name="actionShopUpdateHistory"/>
     <addaction name="separator"/>
     <addaction name="actionSetAutomaticallyShopUpdate"/>
    </widget>
@@ -219,6 +220,11 @@
    </property>
    <property name="text">
     <string>Update forum shop(s)</string>
+   </property>
+  </action>
+  <action name="actionShopUpdateHistory">
+   <property name="text">
+    <string>Update history...</string>
    </property>
   </action>
   <action name="actionSetAutomaticallyShopUpdate">
