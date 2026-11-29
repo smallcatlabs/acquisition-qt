@@ -3,7 +3,10 @@
 
 #include <QTest>
 
+#include <QCoreApplication>
+
 #include <QItemSelectionModel>
+#include <QPointer>
 #include <QScrollBar>
 #include <QTreeView>
 
@@ -51,6 +54,37 @@ private slots:
     // Folder-tree D9 and #387: open tabs and closed folders survive a
     // reset, and a filter's default expansion does not overwrite them.
     void expansionSurvivesAReset();
+    // #298 (ruled 2026-11-28): each search keeps its own selection model.
+    // Switching away and back restores the selection and the current row
+    // as they were left; a search that refiltered while away selects again
+    // the rows still shown in their tab, and its current row follows its
+    // item.
+    void switchKeepsTheSelection_data();
+    void switchKeepsTheSelection();
+    // During a refresh two tabs can briefly hold the same item (moved, its
+    // old tab not refreshed yet). A search shown again after refiltering
+    // keeps its current row in the current item's own tab, and one row
+    // selected stays one row.
+    void currentRowStaysInItsTabWhenItsIdIsShownTwice();
+    // Selected tab and folder headers are selected again after a search
+    // that refiltered while away is shown, as after the final snapshot.
+    void selectedHeadersSurvive_data();
+    void selectedHeadersSurvive();
+    // A current row under a collapsed tab or folder comes back where it is,
+    // nothing expanded (folder-tree D9), and the controller and the view
+    // agree on it.
+    void currentRowUnderACollapsedAncestorIsRestoredInPlace_data();
+    void currentRowUnderACollapsedAncestorIsRestoredInPlace();
+    // A search's selection model lives as long as the search, shown or not.
+    void selectionModelLivesWithItsSearch_data();
+    void selectionModelLivesWithItsSearch();
+    // A search in the background drives nothing: a change to its selection
+    // draws nothing and shows the price editor nothing.
+    void backgroundSearchSignalsNothing();
+    // With no search shown (before the first, or after the shown one was
+    // deleted), every command the window can give does nothing.
+    void commandsWithNoSearchShownDoNothing_data();
+    void commandsWithNoSearchShownDoNothing();
 };
 
 namespace {
@@ -113,6 +147,8 @@ namespace {
             }
             search = std::make_unique<Search>(*buyouts.manager, "Search", catalog, &inventory);
             other = std::make_unique<Search>(*buyouts.manager, "Other", catalog, &inventory);
+            // Filtered once, as the window filters a search it makes.
+            other->FilterItems(published);
             QObject::connect(&tree,
                              &TreeViewController::currentRowChanged,
                              [this](const CurrentRow &row, CurrentRowDraw draw) {
@@ -137,10 +173,12 @@ namespace {
         {
             tree.ShowSearch(shown, [this] { refilter(); });
         }
-        // As the window leaves the shown search for `next`.
+        // As the window leaves the shown search for `next`, which refilters
+        // only if it changed while away (Search::FilterItems).
         void switchTo(Search &next)
         {
             tree.LeaveSearch();
+            next.SetRefreshReason(RefreshReason::TabChanged);
             show(next);
         }
         // As the window refilters: the search is filtered and shown.
@@ -281,10 +319,11 @@ void TreeViewControllerTest::currentRowTransitions_data()
     QTest::newRow("the current header's tab is renamed")
         << "headerRenamed" << QStringList{"later: bucket {renamed}"} << "bucket {renamed}" << 1;
     // A reset makes the row current again through the view, as a click
-    // would, and the pass after it draws its location line again.
+    // would, and the pass after it draws its location line again; the
+    // selection is shown once, when it has settled.
     QTest::newRow("a refilter keeps the item")
         << "filterKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
-        << 3;
+        << 1;
     // Outside a refresh the item is still remembered (reported with #298:
     // a later refresh can bring it back).
     QTest::newRow("a refilter hides the item")
@@ -293,15 +332,17 @@ void TreeViewControllerTest::currentRowTransitions_data()
         << "filterHidesHeader" << QStringList{"later: nothing"} << "nothing" << 1;
     QTest::newRow("a mode switch keeps the item")
         << "modeKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
-        << 3;
+        << 1;
     QTest::newRow("a mode switch drops the header")
         << "modeDropsHeader" << QStringList{"later: nothing"} << "nothing" << 1;
     // A search switch draws what is current at once, at its end.
     QTest::newRow("another search")
         << "otherSearch" << QStringList{"now: nothing"} << "nothing" << 1;
+    // Back to the search: its own selection model still holds the row, so
+    // the view is not made current again (#298); the selection is shown
+    // once, at the end.
     QTest::newRow("back to the search")
-        << "searchBack" << QStringList{"later: item {x}", "location: item {x}", "now: item {x}"}
-        << "item {x}" << 3;
+        << "searchBack" << QStringList{"location: item {x}", "now: item {x}"} << "item {x}" << 1;
 }
 
 void TreeViewControllerTest::currentRowTransitions()
@@ -584,6 +625,321 @@ void TreeViewControllerTest::expansionSurvivesAReset()
     s.switchTo(*s.search);
     after = viewTranscript(s.view, 1);
     QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+}
+
+namespace {
+
+    QStringList selectedNames(const QTreeView &view)
+    {
+        QStringList names;
+        for (const QModelIndex &row : view.selectionModel()->selectedRows()) {
+            names.append(row.data().toString());
+        }
+        names.sort();
+        return names;
+    }
+
+} // namespace
+
+// Selected: the jewel and Sol Buckle (alpha), Grim Knot (beta), and the
+// first row of the folder's tab; then the jewel, current, is Ctrl-
+// deselected. Changed while away: every tab's items arrive again as new
+// objects, and Grim Knot has left beta.
+void TreeViewControllerTest::switchKeepsTheSelection_data()
+{
+    QTest::addColumn<bool>("changed");
+    QTest::newRow("nothing changed") << false;
+    QTest::newRow("refiltered while away") << true;
+}
+
+void TreeViewControllerTest::switchKeepsTheSelection()
+{
+    QFETCH(bool, changed);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.view.expand(s.header(s.inside));
+    const QString insideFirst = s.search->model().index(0, 0, s.header(s.inside)).data().toString();
+    s.select(s.row(jewel->id()));
+    for (const QModelIndex &row : {s.row(s.alpha.items[1]->id()),
+                                   s.row(s.beta.items[1]->id()),
+                                   s.search->model().index(0, 0, s.header(s.inside))}) {
+        s.view.selectionModel()->select(row,
+                                        QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
+    s.view.selectionModel()->select(s.row(jewel->id()),
+                                    QItemSelectionModel::Deselect | QItemSelectionModel::Rows);
+    const auto sorted = [](QStringList names) {
+        names.sort();
+        return names;
+    };
+    QCOMPARE(selectedNames(s.view),
+             sorted({"Grim Knot Gold Ring", insideFirst, "Sol Buckle Chain Belt"}));
+    const QStringList before = viewTranscript(s.view, 1);
+
+    s.switchTo(*s.other);
+    QCOMPARE(selectedNames(s.view), QStringList());
+    if (changed) {
+        Items published = Scene::refetched(s.inside, s.inside.location);
+        const Items alpha = Scene::refetched(s.alpha, s.alpha.location);
+        Items beta = Scene::refetched(s.beta, s.beta.location);
+        beta.erase(beta.begin() + 1);
+        published.insert(published.end(), alpha.begin(), alpha.end());
+        published.insert(published.end(), beta.begin(), beta.end());
+        s.published = published;
+        s.search->setItemsDirty(true);
+    }
+    s.drawn.clear();
+    s.settled = 0;
+    s.switchTo(*s.search);
+
+    QStringList expected{insideFirst, "Sol Buckle Chain Belt"};
+    if (!changed) {
+        expected.append("Grim Knot Gold Ring");
+    }
+    QCOMPARE(selectedNames(s.view), sorted(expected));
+    QCOMPARE(s.viewCurrent(), jewel->PrettyName());
+    QVERIFY(!s.view.selectionModel()->isSelected(s.view.selectionModel()->currentIndex()));
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.drawn.back(), "now: item " + jewel->PrettyName());
+    // The selection is shown once, when it has settled, refiltered or not.
+    QCOMPARE(s.settled, 1);
+    if (changed) {
+        // The jewel is its replacement now.
+        const auto *current = std::get_if<CurrentItem>(&s.tree.currentRow());
+        QVERIFY(current && (current->item != jewel));
+    } else {
+        const QStringList after = viewTranscript(s.view, 1);
+        QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+    }
+}
+
+void TreeViewControllerTest::currentRowStaysInItsTabWhenItsIdIsShownTwice()
+{
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+
+    // While away, the jewel shows in beta too, whose items come first.
+    s.switchTo(*s.other);
+    Items published = s.betaWithJewel();
+    for (const PayloadTab *tab : {&s.alpha, &s.inside}) {
+        const Items items = Scene::refetched(*tab, tab->location);
+        published.insert(published.end(), items.begin(), items.end());
+    }
+    s.published = published;
+    s.search->setItemsDirty(true);
+    s.switchTo(*s.search);
+
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+    const QModelIndex current = s.view.selectionModel()->currentIndex();
+    QCOMPARE(current.data().toString(), jewel->PrettyName());
+    QCOMPARE(current.parent(), s.header(s.alpha));
+    const auto *row = std::get_if<CurrentItem>(&s.tree.currentRow());
+    QVERIFY(row);
+    QCOMPARE(LocationInventory::KeyFor(row->item->location()),
+             LocationInventory::KeyFor(s.alpha.location));
+}
+
+void TreeViewControllerTest::selectedHeadersSurvive_data()
+{
+    QTest::addColumn<QString>("change");
+    QTest::newRow("a search that refiltered while away is shown") << "switch";
+    QTest::newRow("the final snapshot") << "snapshot";
+}
+
+void TreeViewControllerTest::selectedHeadersSurvive()
+{
+    QFETCH(QString, change);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    // Alpha's header is current; beta's and the folder's are selected too.
+    s.select(s.header(s.alpha));
+    for (const QModelIndex &header : {s.header(s.beta), s.header(s.folder)}) {
+        s.view.selectionModel()->select(header,
+                                        QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
+    const QStringList before = selectedNames(s.view);
+    QCOMPARE(before.size(), 3);
+
+    // Every tab's items arrive again as new objects.
+    Items published = Scene::refetched(s.inside, s.inside.location);
+    for (const PayloadTab *tab : {&s.alpha, &s.beta}) {
+        const Items items = Scene::refetched(*tab, tab->location);
+        published.insert(published.end(), items.begin(), items.end());
+    }
+    s.settled = 0;
+    if (change == "switch") {
+        s.switchTo(*s.other);
+        s.published = published;
+        s.search->setItemsDirty(true);
+        s.settled = 0;
+        s.switchTo(*s.search);
+    } else {
+        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+    }
+    QCOMPARE(selectedNames(s.view), before);
+    QCOMPARE(s.settled, 1);
+    QCOMPARE(s.current(), "bucket " + s.alpha.location.GetHeader());
+}
+
+void TreeViewControllerTest::currentRowUnderACollapsedAncestorIsRestoredInPlace_data()
+{
+    QTest::addColumn<bool>("folder");
+    QTest::newRow("under a collapsed tab") << false;
+    QTest::newRow("under a collapsed folder") << true;
+}
+
+void TreeViewControllerTest::currentRowUnderACollapsedAncestorIsRestoredInPlace()
+{
+    QFETCH(bool, folder);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    QModelIndex row;
+    if (folder) {
+        s.view.expand(s.header(s.inside));
+        row = s.search->model().index(2, 0, s.header(s.inside));
+    } else {
+        row = s.row(s.beta.items.front()->id());
+    }
+    const QString name = row.data().toString();
+    s.select(row);
+    s.view.collapse(folder ? s.header(s.folder) : s.header(s.beta));
+    const QStringList before = viewTranscript(s.view, 1);
+    QVERIFY(!before.join('\n').contains(name));
+
+    s.switchTo(*s.other);
+    s.switchTo(*s.search);
+
+    const QStringList after = viewTranscript(s.view, 1);
+    QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+    QCOMPARE(s.viewCurrent(), name);
+    QCOMPARE(s.current(), "item " + name);
+    if (folder) {
+        // The tab inside the closed folder is still open.
+        QVERIFY(s.view.isExpanded(s.header(s.inside)));
+    }
+}
+
+void TreeViewControllerTest::selectionModelLivesWithItsSearch_data()
+{
+    QTest::addColumn<bool>("shown");
+    QTest::newRow("deleted while shown") << true;
+    QTest::newRow("deleted in the background") << false;
+}
+
+void TreeViewControllerTest::selectionModelLivesWithItsSearch()
+{
+    QFETCH(bool, shown);
+    Scene s;
+    s.select(s.row(s.alpha.items.front()->id()));
+    QPointer<QItemSelectionModel> selection = s.view.selectionModel();
+    QVERIFY(selection);
+
+    // Away and back: the same selection model, kept all the while.
+    s.switchTo(*s.other);
+    QPointer<QItemSelectionModel> others = s.view.selectionModel();
+    QVERIFY(others != selection);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(selection);
+    s.switchTo(*s.search);
+    QCOMPARE(s.view.selectionModel(), selection.data());
+
+    // The search goes, as the window deletes one: shown, the controller
+    // forgets it and the other search is shown.
+    if (shown) {
+        s.tree.ForgetSearch();
+        s.search.reset();
+        QVERIFY(selection.isNull());
+        s.show(*s.other);
+    } else {
+        s.switchTo(*s.other);
+        s.search.reset();
+        QVERIFY(selection.isNull());
+    }
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QCOMPARE(s.view.selectionModel(), others.data());
+    QCOMPARE(s.tree.search(), s.other.get());
+    // The view works on: a row of the other search can be made current.
+    s.select(s.other->model().index(0, 0));
+    QCOMPARE(s.drawn.back(), "later: " + describe(s.tree.currentRow()));
+}
+
+void TreeViewControllerTest::backgroundSearchSignalsNothing()
+{
+    Scene s;
+    QPointer<QItemSelectionModel> selection = s.view.selectionModel();
+    s.switchTo(*s.other);
+    QVERIFY(selection);
+    s.drawn.clear();
+    s.settled = 0;
+
+    // The search in the background has its current row and selection
+    // changed: the shown search's current row stays, and nothing is drawn.
+    selection->setCurrentIndex(s.search->index(s.alpha.items.front()),
+                               QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    QCOMPARE(s.drawn, QStringList());
+    QCOMPARE(s.settled, 0);
+    QCOMPARE(s.current(), QString("nothing"));
+}
+
+void TreeViewControllerTest::commandsWithNoSearchShownDoNothing_data()
+{
+    QTest::addColumn<bool>("forgotten");
+    QTest::newRow("before the first search") << false;
+    QTest::newRow("after the shown search was deleted") << true;
+}
+
+void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
+{
+    QFETCH(bool, forgotten);
+    std::unique_ptr<Scene> scene;
+    QTreeView bare;
+    std::unique_ptr<TreeViewController> own;
+    TreeViewController *tree = nullptr;
+    PayloadTab alpha;
+    if (forgotten) {
+        scene = std::make_unique<Scene>();
+        alpha = scene->alpha;
+        scene->select(scene->row(alpha.items.front()->id()));
+        scene->tree.ForgetSearch();
+        scene->search.reset();
+        tree = &scene->tree;
+    } else {
+        alpha = readPayloadTab("stash-Hardcore-PremiumStash-3.json", emptyGameData());
+        own = std::make_unique<TreeViewController>(bare);
+        tree = own.get();
+    }
+    int drawn = 0;
+    int settled = 0;
+    QObject::connect(tree, &TreeViewController::currentRowChanged, [&] { ++drawn; });
+    QObject::connect(tree, &TreeViewController::selectionSettled, [&] { ++settled; });
+
+    bool reset = false;
+    bool applied = false;
+    tree->ResetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
+                     [&] { reset = true; });
+    tree->ShowModel();
+    QVERIFY(
+        !tree->ApplyTabDelta(alpha.location, alpha.items, [&](bool) { applied = true; }).processed);
+    QVERIFY(!tree->ApplyChildReconciliation(alpha.location, {}, [&](bool) { applied = true; })
+                 .processed);
+    tree->ReconcileFinalSnapshot(alpha.items, [&](bool) { applied = true; });
+    tree->CloseSelectionIntent();
+    tree->EndRefresh();
+    tree->ExpandAll();
+    tree->CollapseAll();
+    tree->LeaveSearch();
+
+    QVERIFY(!reset);
+    QVERIFY(!applied);
+    QVERIFY(!tree->refreshOpen());
+    QCOMPARE(tree->search(), nullptr);
+    QCOMPARE(describe(tree->currentRow()), QString("nothing"));
+    QCOMPARE(drawn, 0);
+    QCOMPARE(settled, 0);
 }
 
 ACQ_TEST_MAIN(TreeViewControllerTest)

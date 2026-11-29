@@ -68,7 +68,7 @@ private slots:
     void savedPriceEditClearsNotSavedNotice();
     void tabChangeActivatesSelectedSearch();
     void refreshedItemsNamesJoinTheModsList();
-    void searchTabSwitchReleasesOldSelectionModel();
+    void eachSearchKeepsItsOwnSelectionModel();
     void missingItemImageShowsNoImage();
     void relativeIconShowsFetchedImage();
     void itemDetailsFollowTheCurrentRow();
@@ -284,8 +284,8 @@ private slots:
 
     // #298: what a model reset under the tree keeps, before the tree's
     // behaviour moves out of the window.
-    void searchSwitchCarriesOnlyTheCurrentRow_data();
-    void searchSwitchCarriesOnlyTheCurrentRow();
+    void searchSwitchKeepsTheSelection_data();
+    void searchSwitchKeepsTheSelection();
     void refilterCarriesOnlyTheCurrentRow_data();
     void refilterCarriesOnlyTheCurrentRow();
     void refilterReselectsADeselectedCurrentRow();
@@ -908,27 +908,51 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     QCOMPARE(modCombo->currentText(), "Free typed mod");
 }
 
-void MainWindowTest::searchTabSwitchReleasesOldSelectionModel()
+void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()
 {
-    // QAbstractItemView::setModel creates a new selection model and does
-    // not delete the old one; every search-tab switch left one behind.
+    // #298: each search keeps one selection model for as long as it lives,
+    // and the view is given it when the search is shown. Before, every
+    // switch gave the view a new one (QAbstractItemView::setModel makes
+    // one and deletes none) and released the old. The view's own are still
+    // released, so none piles up; a search's goes when the search does,
+    // shown or not.
     MainWindowFixture fixture;
     auto *tabs = findSearchTabs(*fixture.window);
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tabs);
     QVERIFY(tree);
     QCOMPARE(tabs->currentIndex(), 0);
+    const auto viewsOwn = [tree] {
+        return tree->findChildren<QItemSelectionModel *>(Qt::FindDirectChildrenOnly).size();
+    };
 
     QPointer<QItemSelectionModel> first = tree->selectionModel();
     QVERIFY(first);
-    tabs->setCurrentIndex(1);
-    QVERIFY(tree->selectionModel() != first);
-    QTRY_VERIFY_WITH_TIMEOUT(first.isNull(), 500);
-
+    tabs->setCurrentIndex(1); // "+": Search 2
     QPointer<QItemSelectionModel> second = tree->selectionModel();
+    QVERIFY(second);
+    QVERIFY(second != first);
+    QVERIFY(first);
     tabs->setCurrentIndex(0);
-    QTRY_VERIFY_WITH_TIMEOUT(second.isNull(), 500);
-    QVERIFY(tree->selectionModel());
+    QCOMPARE(tree->selectionModel(), first.data());
+    tabs->setCurrentIndex(1);
+    QCOMPARE(tree->selectionModel(), second.data());
+    QTRY_COMPARE_WITH_TIMEOUT(viewsOwn(), 0, 500);
+
+    // Search 2 is deleted while shown: Search 1 is shown with its own.
+    fixture.window->OnDeleteTabClicked(1);
+    QVERIFY(second.isNull());
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(tree->selectionModel(), first.data());
+
+    // Search 1 is deleted from the background.
+    tabs->setCurrentIndex(1); // "+": Search 3
+    QPointer<QItemSelectionModel> third = tree->selectionModel();
+    QVERIFY(third && (third != first));
+    fixture.window->OnDeleteTabClicked(0);
+    QVERIFY(first.isNull());
+    QCOMPARE(tree->selectionModel(), third.data());
+    QTRY_COMPARE_WITH_TIMEOUT(viewsOwn(), 0, 500);
 }
 
 void MainWindowTest::missingItemImageShowsNoImage()
@@ -7390,23 +7414,25 @@ namespace {
 
 } // namespace
 
-// #298, will change: a search-tab switch and back carries the current row
-// alone. Each search will keep its own selection model, so the other
-// selected rows, and a current row the user deselected, will come back as
-// they were left. Today the other rows are dropped and a deselected current
-// row is selected again; the current row is current again (#298), and a
-// search made items-dirty in the background refilters and adopts the
-// current item's replacement.
-void MainWindowTest::searchSwitchCarriesOnlyTheCurrentRow_data()
+// #298 (ruled 2026-11-28, one selection model per search): a search-tab
+// switch and back restores what was selected and which row was current,
+// a current row the user deselected still deselected, and the details
+// pane and the price editor show it. Before, only the current row came
+// back, selected. A search made items-dirty in the background refilters
+// when it is shown again: the rows that were selected and are still shown
+// in the same tab are selected again, and the current row follows its
+// item, here its replacement (M3 R1-3).
+void MainWindowTest::searchSwitchKeepsTheSelection_data()
 {
     QTest::addColumn<bool>("dirty");
     QTest::addColumn<bool>("deselected");
     QTest::newRow("clean") << false << false;
     QTest::newRow("items dirty") << true << false;
     QTest::newRow("current row deselected") << false << true;
+    QTest::newRow("items dirty, current row deselected") << true << true;
 }
 
-void MainWindowTest::searchSwitchCarriesOnlyTheCurrentRow()
+void MainWindowTest::searchSwitchKeepsTheSelection()
 {
     QFETCH(bool, dirty);
     QFETCH(bool, deselected);
@@ -7430,17 +7456,23 @@ void MainWindowTest::searchSwitchCarriesOnlyTheCurrentRow()
     s.tabs->setCurrentIndex(0);
 
     const QString item34 = dirty ? QString("Item 34b") : QString("Item 34");
-    QCOMPARE(selectedNames(*s.tree), QStringList({item34 + " Sword"}));
+    QStringList selected{"Item 02 Sword"};
+    if (!deselected) {
+        selected.append(item34 + " Sword");
+    }
+    QCOMPARE(selectedNames(*s.tree), selected);
     QCOMPARE(s.current(), item34 + " Sword");
-    const QStringList changes = viewTranscriptChanges(before,
-                                                      viewTranscript(*s.tree, 1),
-                                                      {"Item 34", "Item 02 Sword"});
+    QStringList allowed;
+    if (dirty) {
+        allowed.append("Item 34");
+    }
+    const QStringList changes = viewTranscriptChanges(before, viewTranscript(*s.tree, 1), allowed);
     QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
     QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), item34, 1000);
     QVERIFY(s.nameLabel->isHidden());
-    if (!dirty) {
-        QCOMPARE(s.value->text(), QString("5"));
-    }
+    // The editor shows the first selected row: the current row when it is
+    // selected (item 34, priced 5), else item 02 (priced 2).
+    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
 }
 
 // #298: a refilter carries the current row alone (M3 D6). Preserved: the

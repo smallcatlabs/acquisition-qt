@@ -38,10 +38,12 @@ class TreeViewController : public QObject
 public:
     explicit TreeViewController(QTreeView &view, QObject *parent = nullptr);
 
-    // The search the tree shows.
+    // The search the tree shows. Until one is shown, and after the shown
+    // one is forgotten, there is none, and every command below does
+    // nothing.
     Search *search() const { return m_search; }
     // What is current in the tree.
-    const CurrentRow &currentRow() const { return m_current_row; }
+    const CurrentRow &currentRow() const;
     // Whether a refresh holds the selection intent's window open (R1-3):
     // opened by the first delta, closed by EndRefresh.
     bool refreshOpen() const { return m_refresh_open; }
@@ -53,8 +55,8 @@ public:
     // makes it ready to be shown (and resets its model through ResetModel);
     // the details pane is then drawn at once.
     void ShowSearch(Search &incoming, const std::function<void()> &activate);
-    // The shown search is being destroyed; nothing is shown until the next
-    // ShowSearch.
+    // The shown search is being destroyed, and its selection model with it;
+    // nothing is shown until the next ShowSearch.
     void ForgetSearch() { m_search = nullptr; }
 
     // Gives the view the shown search's model, if it does not show it, with
@@ -133,10 +135,12 @@ private:
         // the price editor.
         MovingRows,
         // The current row and the selection are settled after rows moved
-        // (SettleSelection): the current row follows the view as in Idle,
-        // since a re-adoption is made current through the view, and the
-        // price editor is shown the result once, at the end, so a refresh
-        // that ends on the same rows leaves a price being typed alone.
+        // (SettleSelection), after a reset (ResetModel's reselection), or
+        // while a search is shown (ShowSearch): the current row follows the
+        // view as in Idle, since a re-adoption or a reselection is made
+        // current through the view, and the price editor is shown the
+        // result once, at the end, so a refresh that ends on the same rows
+        // leaves a price being typed alone.
         Settling,
     };
 
@@ -155,8 +159,30 @@ private:
         std::set<std::pair<QString, LocationInventory::Key>> items;
         // Whether the current row was selected.
         bool current_selected{false};
+        // The selected tab and folder headers, by stable key: kept only for
+        // a reset (a search shown again after refiltering, #298), which
+        // empties the selection. Row operations leave header rows where
+        // they are.
+        std::set<LocationInventory::Key> headers;
     };
     SelectionCapture CaptureSelection(std::optional<LocationInventory::Key> bucket) const;
+    // The same, from a selection model of the shown search's model that the
+    // view may not be using yet.
+    SelectionCapture CaptureSelectionOf(const QItemSelectionModel &selection,
+                                        std::optional<LocationInventory::Key> bucket) const;
+    // The selected header rows, by stable key.
+    std::set<LocationInventory::Key> CaptureSelectedHeaders(
+        const QItemSelectionModel &selection) const;
+    // A search being shown again (ShowSearch): what its selection model held
+    // as it was left, read in full only if its model is reset as it is
+    // shown, and whether it was.
+    struct SearchSwitch
+    {
+        SelectionCapture kept;
+        bool reset{false};
+    };
+    // The search's own selection model, made when it is first shown.
+    QItemSelectionModel &SelectionModelOf(Search &search);
     // The bucket a delta for `location` touches: its tab's in By-Tab, the
     // flat bucket in By-Item.
     LocationInventory::Key TouchedBucket(const ItemLocation &location) const;
@@ -179,11 +205,20 @@ private:
     // Leaves the view no current index, as the window's own move.
     void ClearViewCurrentIndex();
     // Settles the current row (ReconcileSelectionIntent) and, after a
-    // delta or the final snapshot, the selection (RestoreSelection), then
-    // shows the price editor the result once. The only caller of both.
+    // delta, the final snapshot or a search shown again, the selection
+    // (RestoreSelection), then shows the price editor the result once. The
+    // only caller of both.
     void SettleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
+    // What is current in the tree: the shown search's own (its view state),
+    // including the selection intent (M3 R1-3): the lapsed item's stable
+    // id, held independently of row existence. During an active refresh
+    // (first delta to the terminal outcome) a removal keeps it and a later
+    // insertion re-adopts it; every RefreshFinished outcome closes the
+    // window (R2-1). A user selection overwrites it at any time. Changed
+    // only by SetCurrentRow, and recorded by NoteCurrentRowSelection.
+    CurrentRow &Row();
     // The one place what is current changes (#298). The details pane draws
     // the result as `draw` says; with none, what it shows does not change (a
     // selection recorded, a lapsed intent closed), or a search switch draws
@@ -193,8 +228,13 @@ private:
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
     void SelectWithoutExpanding(const QModelIndex &index, QItemSelectionModel::SelectionFlags flags);
-    void ReselectCurrentItem();
-    void ReselectCurrentBucket(const ItemLocation &location);
+    // The shown item with `item`'s id in `item`'s own tab, or null.
+    std::shared_ptr<Item> OccurrenceInItsTab(const Item &item) const;
+    // Makes the current row current again after a reset, applying `flags`
+    // to the selection.
+    void ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags);
+    void ReselectCurrentBucket(const ItemLocation &location,
+                               QItemSelectionModel::SelectionFlags flags);
     // Whether the tree's current row is laid out inside the viewport.
     bool CurrentRowOnScreen() const;
     // The view's current-row and selection signals.
@@ -227,19 +267,13 @@ private:
 
     QTreeView &m_view;
     Search *m_search{nullptr};
-    // What is current in the tree, including the selection intent (M3
-    // R1-3): the lapsed item's stable id, held independently of row
-    // existence. During an active refresh (first delta to the terminal
-    // outcome) a removal keeps it and a later insertion re-adopts it; every
-    // RefreshFinished outcome closes the window (R2-1). A user selection
-    // overwrites it at any time. Changed only by SetCurrentRow, and the
-    // current item's recorded selection by NoteCurrentRowSelection.
-    CurrentRow m_current_row;
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes
     // first. A lapsed item is re-adopted only while it is open.
     bool m_refresh_open{false};
     TreePhase m_phase{TreePhase::Idle};
+    // Set while ShowSearch shows a search, for the reset it causes.
+    SearchSwitch *m_switch{nullptr};
     // The two slots' connections to the view's selection model, which the
     // view replaces when it is given another search's model.
     QMetaObject::Connection m_current_item_conn;

@@ -27,7 +27,8 @@ typing it and to no others, when you:
 - press Enter;
 - choose a buyout type or currency (the price is saved once, with your choice);
 - select other rows, by any means: clicking a row, switching to another search
-  or opening a new one, closing the search, or a switch between *By Tab* and
+  (coming back shows the rows you left selected, with the saved price) or
+  opening a new one, closing the search, or a switch between *By Tab* and
   *By Item* or a search change that changes which rows are selected;
 - close Acquisition, update the forum shops by hand
   (*Shop > Update forum shop(s)*), or copy the shop to the clipboard
