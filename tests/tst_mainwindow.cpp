@@ -7627,10 +7627,14 @@ void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
     QVERIFY(s.onScreen(s.row("Item 70 Sword")));
     QTest::qWait(150); // past the column resize the selection scheduled
 
-    // Wide enough that the first column leaves the viewport when scrolled.
-    s.tree->header()->setStretchLastSection(false);
-    s.tree->header()->setSectionResizeMode(QHeaderView::Fixed);
-    s.tree->header()->resizeSection(0, s.tree->viewport()->width() * 2);
+    // The last column wider than the viewport, so that scrolled fully right
+    // the first column has left it, however wide the others are drawn (the
+    // fonts, the style and the window's size set them).
+    QHeaderView *header = s.tree->header();
+    header->setStretchLastSection(false);
+    header->setSectionResizeMode(QHeaderView::Fixed);
+    header->resizeSection(header->logicalIndex(header->count() - 1),
+                          s.tree->viewport()->width() * 2);
     QTRY_VERIFY_WITH_TIMEOUT(s.tree->horizontalScrollBar()->maximum() > 0, 2000);
     s.tree->horizontalScrollBar()->setValue(s.tree->horizontalScrollBar()->maximum());
     const QModelIndex current = s.tree->selectionModel()->currentIndex();
