@@ -161,6 +161,31 @@ void ItemDetailsPanel::showBucket(const ItemLocation &location)
     ui->pobTooltipButton->setEnabled(false);
 }
 
+void ItemDetailsPanel::showCurrentRow(const CurrentRow &row, CurrentRowDraw draw)
+{
+    if (const auto *current = std::get_if<CurrentItem>(&row)) {
+        switch (draw) {
+        case CurrentRowDraw::WhenSettled:
+            showItemLater(current->item);
+            break;
+        case CurrentRowDraw::Now:
+            showItem(current->item);
+            break;
+        case CurrentRowDraw::LocationLine:
+            updateLocation(*current->item);
+            break;
+        }
+    } else if (const auto *bucket = std::get_if<CurrentBucket>(&row)) {
+        if (draw != CurrentRowDraw::LocationLine) {
+            showBucket(bucket->location);
+        }
+    } else if (draw != CurrentRowDraw::LocationLine) {
+        // Nothing current, or only an intent: the pane says to select an
+        // item.
+        clear();
+    }
+}
+
 void ItemDetailsPanel::updateLocation(const Item &item)
 {
     ui->locationLabel->setText(

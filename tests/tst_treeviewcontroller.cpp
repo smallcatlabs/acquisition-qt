@@ -1,0 +1,591 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#include <QTest>
+
+#include <QItemSelectionModel>
+#include <QScrollBar>
+#include <QTreeView>
+
+#include <algorithm>
+#include <memory>
+#include <variant>
+#include <vector>
+
+#include "currentrow.h"
+#include "filters/filterspec.h"
+#include "locationinventory.h"
+#include "search.h"
+#include "testfixtures.h"
+#include "testsuite.h"
+#include "ui/treeviewcontroller.h"
+#include "viewtranscript.h"
+
+// How the item tree keeps its place (#298), below the window: a bare
+// QTreeView over a Search, driven through TreeViewController, with the real
+// stash replies of tests/fixtures/payloads. The window tests
+// (tst_mainwindow, tst_foldertree) remain the integration tests; these give
+// the tree's rules a home of their own.
+class TreeViewControllerTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    // What is current after each kind of change, and what the controller
+    // tells its owner: how the row is to be drawn, and how often the
+    // selection is the user's to act on.
+    void currentRowTransitions_data();
+    void currentRowTransitions();
+    // M3 R1-3: the current item that leaves mid-refresh is remembered by id
+    // and made current again where a later delta of the same refresh shows
+    // it.
+    void intentFollowsTheItemWithinARefresh();
+    // R2-1: every end of a refresh forgets an intent whose item is not
+    // shown, so a later refresh does not bring it back.
+    void intentClosesWhenTheRefreshEnds_data();
+    void intentClosesWhenTheRefreshEnds();
+    // M2 R6-3 and M3 D6: where a reset leaves the scroll position, by the
+    // reset's LostScrollAnchor policy.
+    void resetKeepsTheScrollPosition_data();
+    void resetKeepsTheScrollPosition();
+    // Folder-tree D9 and #387: open tabs and closed folders survive a
+    // reset, and a filter's default expansion does not overwrite them.
+    void expansionSurvivesAReset();
+};
+
+namespace {
+
+    QString describe(const CurrentRow &row)
+    {
+        if (const auto *item = std::get_if<CurrentItem>(&row)) {
+            return "item " + item->item->PrettyName();
+        }
+        if (const auto *bucket = std::get_if<CurrentBucket>(&row)) {
+            return "bucket " + bucket->location.GetHeader();
+        }
+        if (const auto *lapsed = std::get_if<LapsedItem>(&row)) {
+            return "lapsed " + lapsed->id;
+        }
+        return "nothing";
+    }
+
+    QString drawName(CurrentRowDraw draw)
+    {
+        switch (draw) {
+        case CurrentRowDraw::WhenSettled:
+            return "later";
+        case CurrentRowDraw::Now:
+            return "now";
+        case CurrentRowDraw::LocationLine:
+            return "location";
+        }
+        return "?";
+    }
+
+    qsizetype nameFilterIndex(const FilterCatalog &catalog)
+    {
+        for (qsizetype index = 0; index < catalog.size(); ++index) {
+            const auto &spec = catalog[index];
+            if ((spec.caption == "Name") && std::holds_alternative<TextPayload>(spec.payload)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    // Four real tabs: a folder holding one tab of eleven items, and two
+    // tabs of three items in no folder.
+    //   "~price 3333 chaos", the folder (its reply given the id the tab in
+    //       it names: the fixtures hold no folder together with its tab)
+    //     "Special Gear (Remove-only)": eleven items
+    //   "~price 2 chaos" (alpha): Grim Arbiter Searching Eye Jewel, and two
+    //   "~price 20 chaos" (beta): three
+    // The view is shown and small, so it lays rows out and scrolls.
+    struct Scene
+    {
+        Scene()
+        {
+            tabs = {folder.location, inside.location, alpha.location, beta.location};
+            buyouts.manager->SetStashTabLocations(tabs);
+            inventory.ResetTo(tabs);
+            for (const PayloadTab *tab : {&inside, &alpha, &beta}) {
+                published.insert(published.end(), tab->items.begin(), tab->items.end());
+            }
+            search = std::make_unique<Search>(*buyouts.manager, "Search", catalog, &inventory);
+            other = std::make_unique<Search>(*buyouts.manager, "Other", catalog, &inventory);
+            QObject::connect(&tree,
+                             &TreeViewController::currentRowChanged,
+                             [this](const CurrentRow &row, CurrentRowDraw draw) {
+                                 drawn << drawName(draw) + ": " + describe(row);
+                             });
+            QObject::connect(&tree, &TreeViewController::selectionSettled, [this] { ++settled; });
+            view.resize(400, 160);
+            view.show();
+            if (!QTest::qWaitForWindowExposed(&view)) {
+                qFatal("Scene: the view was not shown");
+            }
+            show(*search);
+            // The user opens alpha and beta; the folder is open already.
+            view.expand(header(alpha));
+            view.expand(header(beta));
+            drawn.clear();
+            settled = 0;
+        }
+
+        // As the window shows a search: it is filtered and its model reset.
+        void show(Search &shown)
+        {
+            tree.ShowSearch(shown, [this] { refilter(); });
+        }
+        // As the window leaves the shown search for `next`.
+        void switchTo(Search &next)
+        {
+            tree.LeaveSearch();
+            show(next);
+        }
+        // As the window refilters: the search is filtered and shown.
+        void refilter()
+        {
+            tree.ResetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue, [this] {
+                tree.search()->FilterItems(published);
+                tree.ShowModel();
+            });
+        }
+        void filterByName(const QString &text)
+        {
+            search->setFilterState(nameFilterIndex(catalog), TextState{text});
+            refilter();
+        }
+        // As the window switches the view mode, with the given policy.
+        void switchMode(Search::ViewMode mode,
+                        TreeViewController::LostScrollAnchor anchor
+                        = TreeViewController::LostScrollAnchor::BringCurrentRowIntoView)
+        {
+            tree.ResetModel(anchor, [this, mode] { search->SetViewMode(mode); });
+        }
+        // As the items manager hands the window a delta: its location
+        // feeds the inventory first (D6/R6-1).
+        Search::DeltaApplication delta(const ItemLocation &location, const Items &items)
+        {
+            inventory.Ingest(location);
+            return tree.ApplyTabDelta(location, items, [](bool) {});
+        }
+        // A tab's items as a refresh delivers them again: new objects, from
+        // the same reply, filed under `location`.
+        static Items refetched(const PayloadTab &tab, const ItemLocation &location)
+        {
+            Items items;
+            for (const poe::Item &wire : tab.wire) {
+                items.push_back(std::make_shared<Item>(emptyGameData(), wire, location));
+            }
+            return items;
+        }
+        // Alpha's items, refetched, without the first (the jewel).
+        Items alphaWithoutJewel() const
+        {
+            Items items = refetched(alpha, alpha.location);
+            items.erase(items.begin());
+            return items;
+        }
+        // Beta's items, refetched, with the jewel moved in from alpha.
+        Items betaWithJewel() const
+        {
+            Items items = refetched(beta, beta.location);
+            items.push_back(
+                std::make_shared<Item>(emptyGameData(), alpha.wire.front(), beta.location));
+            return items;
+        }
+
+        QModelIndex header(const ItemLocation &location) const
+        {
+            const int row = search->rowForKey(LocationInventory::KeyFor(location));
+            return (row < 0) ? QModelIndex() : search->model().BucketIndex(row);
+        }
+        QModelIndex header(const PayloadTab &tab) const { return header(tab.location); }
+        // The row of the item with this id, wherever it is shown.
+        QModelIndex row(const QString &id) const
+        {
+            return search->index(search->visibleItemById(id));
+        }
+        void select(const QModelIndex &index)
+        {
+            view.selectionModel()->setCurrentIndex(index,
+                                                   QItemSelectionModel::ClearAndSelect
+                                                       | QItemSelectionModel::Rows);
+        }
+        QString current() const { return describe(tree.currentRow()); }
+        QString viewCurrent() const
+        {
+            return view.selectionModel()->currentIndex().data().toString();
+        }
+        bool onScreen(const QModelIndex &index) const
+        {
+            const QRect rect = view.visualRect(index);
+            return rect.isValid() && (rect.top() >= 0)
+                   && (rect.bottom() < view.viewport()->height());
+        }
+        QString topRow() const { return view.indexAt(QPoint(0, 0)).data().toString(); }
+
+        const PayloadTab folder = readPayloadTab("stash-Covens-Folder-1.json",
+                                                 emptyGameData(),
+                                                 "44d6d31502");
+        const PayloadTab inside = readPayloadTab("stash-Standard-PremiumStash-1.json",
+                                                 emptyGameData());
+        const PayloadTab alpha = readPayloadTab("stash-Hardcore-PremiumStash-3.json",
+                                                emptyGameData());
+        const PayloadTab beta = readPayloadTab("stash-Hardcore-PremiumStash-4.json",
+                                               emptyGameData());
+        std::vector<ItemLocation> tabs;
+        Items published;
+        BuyoutManagerFixture buyouts;
+        LocationInventory inventory;
+        const FilterCatalog catalog = BuildFilterCatalog(*buyouts.manager, emptyGameData());
+        std::unique_ptr<Search> search;
+        std::unique_ptr<Search> other;
+        QTreeView view;
+        TreeViewController tree{view};
+        QStringList drawn;
+        int settled = 0;
+    };
+
+} // namespace
+
+// Each row is one kind of change from a starting state (the jewel current,
+// unless the row says otherwise). `drawn` is every current row the
+// controller told its owner to draw, in order, and how: "later" once the
+// selection settles, "now", or only the "location" line. `settled` is how
+// often it said the selection is the user's to act on (the price editor is
+// shown it each time). In the expected text, {x} is the jewel's name, {id}
+// its id, and {alpha}, {beta} and {renamed} the tabs' headers.
+void TreeViewControllerTest::currentRowTransitions_data()
+{
+    QTest::addColumn<QString>("transition");
+    QTest::addColumn<QStringList>("drawn");
+    QTest::addColumn<QString>("current");
+    QTest::addColumn<int>("settled");
+    // A click is a selection change and then a current-row change.
+    QTest::newRow("an item clicked")
+        << "itemClicked" << QStringList{"later: item {x}"} << "item {x}" << 2;
+    QTest::newRow("a header clicked")
+        << "headerClicked" << QStringList{"later: bucket {alpha}"} << "bucket {alpha}" << 2;
+    // Rows that move are not the user's; the settled selection is shown once.
+    QTest::newRow("the item leaves mid-refresh")
+        << "itemLeaves" << QStringList{"later: lapsed {id}"} << "lapsed {id}" << 1;
+    QTest::newRow("it comes back in another tab")
+        << "itemReturns" << QStringList{"later: item {x}"} << "item {x}" << 1;
+    QTest::newRow("the refresh ends without it")
+        << "intentCloses" << QStringList{} << "nothing" << 1;
+    QTest::newRow("its tab's refresh replaces it")
+        << "itemReplaced" << QStringList{"later: lapsed {id}", "later: item {x}"} << "item {x}"
+        << 1;
+    QTest::newRow("the current header's tab is renamed")
+        << "headerRenamed" << QStringList{"later: bucket {renamed}"} << "bucket {renamed}" << 1;
+    // A reset makes the row current again through the view, as a click
+    // would, and the pass after it draws its location line again.
+    QTest::newRow("a refilter keeps the item")
+        << "filterKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
+        << 3;
+    // Outside a refresh the item is still remembered (reported with #298:
+    // a later refresh can bring it back).
+    QTest::newRow("a refilter hides the item")
+        << "filterHidesItem" << QStringList{"later: lapsed {id}"} << "lapsed {id}" << 1;
+    QTest::newRow("a refilter hides the header")
+        << "filterHidesHeader" << QStringList{"later: nothing"} << "nothing" << 1;
+    QTest::newRow("a mode switch keeps the item")
+        << "modeKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
+        << 3;
+    QTest::newRow("a mode switch drops the header")
+        << "modeDropsHeader" << QStringList{"later: nothing"} << "nothing" << 1;
+    // A search switch draws what is current at once, at its end.
+    QTest::newRow("another search")
+        << "otherSearch" << QStringList{"now: nothing"} << "nothing" << 1;
+    QTest::newRow("back to the search")
+        << "searchBack" << QStringList{"later: item {x}", "location: item {x}", "now: item {x}"}
+        << "item {x}" << 3;
+}
+
+void TreeViewControllerTest::currentRowTransitions()
+{
+    QFETCH(QString, transition);
+    QFETCH(QStringList, drawn);
+    QFETCH(QString, current);
+    QFETCH(int, settled);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    const ItemLocation renamed = readPayloadTab("stash-Hardcore-PremiumStash-3.json",
+                                                emptyGameData(),
+                                                {},
+                                                "Renamed")
+                                     .location;
+
+    // The starting state.
+    if (transition == "headerRenamed" || transition == "modeDropsHeader") {
+        s.select(s.header(s.alpha));
+    } else if (transition == "filterHidesHeader") {
+        s.select(s.header(s.beta));
+    } else if (transition != "itemClicked") {
+        s.select(s.row(jewel->id()));
+        QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    }
+    if (transition == "itemReturns" || transition == "intentCloses") {
+        s.delta(s.alpha.location, s.alphaWithoutJewel());
+        QCOMPARE(s.current(), "lapsed " + jewel->id());
+    } else if (transition == "searchBack") {
+        s.switchTo(*s.other);
+    }
+    s.drawn.clear();
+    s.settled = 0;
+
+    if (transition == "itemClicked") {
+        s.select(s.row(jewel->id()));
+    } else if (transition == "headerClicked") {
+        s.select(s.header(s.alpha));
+    } else if (transition == "itemLeaves") {
+        s.delta(s.alpha.location, s.alphaWithoutJewel());
+    } else if (transition == "itemReturns") {
+        s.delta(s.beta.location, s.betaWithJewel());
+    } else if (transition == "intentCloses") {
+        // As the terminal event, then a later refresh showing it again.
+        s.tree.EndRefresh();
+        s.tree.CloseSelectionIntent();
+        s.delta(s.beta.location, s.betaWithJewel());
+    } else if (transition == "itemReplaced") {
+        s.delta(s.alpha.location, Scene::refetched(s.alpha, s.alpha.location));
+    } else if (transition == "headerRenamed") {
+        s.delta(renamed, Scene::refetched(s.alpha, renamed));
+    } else if (transition == "filterKeepsItem") {
+        s.filterByName("Grim");
+    } else if (transition == "filterHidesItem") {
+        s.filterByName("Buckle");
+    } else if (transition == "filterHidesHeader") {
+        s.filterByName("Grim Arbiter");
+    } else if (transition == "modeKeepsItem" || transition == "modeDropsHeader") {
+        s.switchMode(Search::ViewMode::ByItem);
+    } else if (transition == "otherSearch") {
+        s.switchTo(*s.other);
+    } else if (transition == "searchBack") {
+        s.switchTo(*s.search);
+    } else {
+        QFAIL(qPrintable("unknown transition " + transition));
+    }
+
+    const auto expand = [&](QString text) {
+        text.replace("{x}", jewel->PrettyName());
+        text.replace("{id}", jewel->id());
+        text.replace("{alpha}", s.alpha.location.GetHeader());
+        text.replace("{beta}", s.beta.location.GetHeader());
+        text.replace("{renamed}", renamed.GetHeader());
+        return text;
+    };
+    for (QString &line : drawn) {
+        line = expand(line);
+    }
+    QCOMPARE(s.drawn, drawn);
+    QCOMPARE(s.current(), expand(current));
+    QCOMPARE(s.settled, settled);
+}
+
+void TreeViewControllerTest::intentFollowsTheItemWithinARefresh()
+{
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    QVERIFY(!s.tree.refreshOpen());
+
+    // The jewel leaves alpha: the view has no current row, the jewel is
+    // remembered, and the refresh holds the intent's window open.
+    s.delta(s.alpha.location, s.alphaWithoutJewel());
+    QVERIFY(s.tree.refreshOpen());
+    QCOMPARE(s.current(), "lapsed " + jewel->id());
+    QVERIFY(!s.view.selectionModel()->currentIndex().isValid());
+
+    // A delta that does not show it changes nothing.
+    s.delta(s.inside.location, Scene::refetched(s.inside, s.inside.location));
+    QCOMPARE(s.current(), "lapsed " + jewel->id());
+
+    // Beta's delta shows it: it is current and selected there again.
+    s.delta(s.beta.location, s.betaWithJewel());
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    const QModelIndex now = s.view.selectionModel()->currentIndex();
+    QCOMPARE(now.data().toString(), jewel->PrettyName());
+    QCOMPARE(now.parent(), s.header(s.beta));
+    QVERIFY(s.view.selectionModel()->isSelected(now));
+
+    // The final snapshot and the terminal event keep it.
+    Items published = Scene::refetched(s.inside, s.inside.location);
+    const Items beta = s.betaWithJewel();
+    const Items alpha = s.alphaWithoutJewel();
+    published.insert(published.end(), alpha.begin(), alpha.end());
+    published.insert(published.end(), beta.begin(), beta.end());
+    s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+    s.tree.CloseSelectionIntent();
+    s.tree.EndRefresh();
+    QVERIFY(!s.tree.refreshOpen());
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.view.selectionModel()->currentIndex().parent(), s.header(s.beta));
+}
+
+void TreeViewControllerTest::intentClosesWhenTheRefreshEnds_data()
+{
+    QTest::addColumn<bool>("snapshot");
+    QTest::newRow("the final snapshot") << true;
+    QTest::newRow("a terminal failure, no snapshot") << false;
+}
+
+void TreeViewControllerTest::intentClosesWhenTheRefreshEnds()
+{
+    QFETCH(bool, snapshot);
+    Scene s;
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    s.delta(s.alpha.location, s.alphaWithoutJewel());
+    QCOMPARE(s.current(), "lapsed " + jewel->id());
+
+    // The refresh ends without the jewel, in the window's order for each.
+    if (snapshot) {
+        Items published = Scene::refetched(s.inside, s.inside.location);
+        const Items alpha = s.alphaWithoutJewel();
+        const Items beta = Scene::refetched(s.beta, s.beta.location);
+        published.insert(published.end(), alpha.begin(), alpha.end());
+        published.insert(published.end(), beta.begin(), beta.end());
+        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+        s.tree.CloseSelectionIntent();
+        s.tree.EndRefresh();
+    } else {
+        s.tree.EndRefresh();
+        s.tree.CloseSelectionIntent();
+    }
+    QCOMPARE(s.current(), QString("nothing"));
+
+    // A later refresh shows it again: it is not made current.
+    s.delta(s.beta.location, s.betaWithJewel());
+    QCOMPARE(s.current(), QString("nothing"));
+    QVERIFY(!s.view.selectionModel()->currentIndex().isValid());
+}
+
+// Every tab open, the view scrolled to `scrollTo` at its top, and `select`
+// current, before the reset.
+void TreeViewControllerTest::resetKeepsTheScrollPosition_data()
+{
+    QTest::addColumn<QString>("reset");
+    QTest::addColumn<QString>("expect");
+    // The top row is found again, though the rows above it changed: it is
+    // the top row again.
+    QTest::newRow("a refilter keeping the top row") << "refilter" << "same top row";
+    // The top row's item is filtered out while its tab stays: the raw
+    // scroll value is restored, and the tab's header is not scrolled to the
+    // top in its place (the R6-3 post-freeze amendment).
+    QTest::newRow("a refilter hiding the top row") << "filterTopRowOut" << "raw value";
+    // A mode switch never finds its top row: the raw value, then the
+    // current row, which was on screen, brought back on screen.
+    QTest::newRow("a mode switch") << "mode" << "current row on screen";
+    // The same switch under the refilter's policy keeps the raw value
+    // alone, which leaves the current row off screen.
+    QTest::newRow("a mode switch, refilter policy") << "modeRaw" << "current row off screen";
+}
+
+void TreeViewControllerTest::resetKeepsTheScrollPosition()
+{
+    QFETCH(QString, reset);
+    QFETCH(QString, expect);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    for (const ItemLocation &tab : {s.inside.location, s.alpha.location, s.beta.location}) {
+        s.view.expand(s.header(tab));
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(s.view.verticalScrollBar()->maximum() > 0, 2000);
+
+    // The jewel is current and on screen, two rows below the top row.
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    const QModelIndex jewelRow = s.row(jewel->id());
+    const QModelIndex top = s.view.indexAbove(s.view.indexAbove(jewelRow));
+    s.view.scrollTo(top, QAbstractItemView::PositionAtTop);
+    s.select(jewelRow);
+    QVERIFY(s.onScreen(jewelRow));
+    QString topBefore = s.topRow();
+    const int valueBefore = s.view.verticalScrollBar()->value();
+    QVERIFY(valueBefore > 0);
+
+    if (reset == "refilter") {
+        // The top row is the fifth item of the folder's tab, and beta's
+        // items, above it, are gone from what the search is given.
+        const QModelIndex insideTop = s.search->model().index(4, 0, s.header(s.inside));
+        s.view.scrollTo(insideTop, QAbstractItemView::PositionAtTop);
+        QCOMPARE(s.view.indexAt(QPoint(0, 0)), insideTop);
+        topBefore = s.topRow();
+        std::erase_if(s.published, [&](const auto &item) {
+            return LocationInventory::KeyFor(item->location())
+                   == LocationInventory::KeyFor(s.beta.location);
+        });
+        s.refilter();
+    } else if (reset == "filterTopRowOut") {
+        // The top row is alpha's first item, the one item "r" leaves out.
+        QCOMPARE(s.topRow(), QString("Sol Buckle Chain Belt"));
+        s.filterByName("r");
+    } else if (reset == "mode") {
+        s.switchMode(Search::ViewMode::ByItem);
+    } else {
+        s.switchMode(Search::ViewMode::ByItem,
+                     TreeViewController::LostScrollAnchor::RestoreRawScrollValue);
+    }
+    QCOMPARE(s.viewCurrent(), jewel->PrettyName());
+    const QModelIndex current = s.view.selectionModel()->currentIndex();
+    if (expect == "same top row") {
+        QCOMPARE(s.topRow(), topBefore);
+    } else if (expect == "raw value") {
+        QCOMPARE(s.view.verticalScrollBar()->value(),
+                 qMin(valueBefore, s.view.verticalScrollBar()->maximum()));
+    } else if (expect == "current row on screen") {
+        QVERIFY(s.onScreen(current));
+    } else {
+        QVERIFY(!s.onScreen(current));
+    }
+}
+
+void TreeViewControllerTest::expansionSurvivesAReset()
+{
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    // The user closes beta and the folder (alpha stays open).
+    s.view.collapse(s.header(s.beta));
+    s.view.collapse(s.header(s.folder.location));
+    // Whether a top-level header shows with this mark ("[+]" closed, "[-]"
+    // open); the tree adds a tab's price after its header.
+    const auto shows = [](const QStringList &transcript, const char *mark, const PayloadTab &tab) {
+        const QString start = QString("  ") + mark + " " + tab.location.GetHeader();
+        return std::any_of(transcript.begin(), transcript.end(), [&](const QString &line) {
+            return line.startsWith(start);
+        });
+    };
+    const QStringList before = viewTranscript(s.view, 1);
+    QVERIFY(shows(before, "[+]", s.folder));
+    QVERIFY(shows(before, "[+]", s.beta));
+
+    // A refilter keeps both.
+    s.refilter();
+    QStringList after = viewTranscript(s.view, 1);
+    QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+
+    // A filter opens every tab, but not the closed folder.
+    s.filterByName("Ring");
+    after = viewTranscript(s.view, 1);
+    QVERIFY(shows(after, "[+]", s.folder));
+    QVERIFY(shows(after, "[-]", s.beta));
+
+    // Clearing the filter brings back the tree as the user left it (#387).
+    s.filterByName("");
+    after = viewTranscript(s.view, 1);
+    QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+
+    // So does another search and back.
+    s.switchTo(*s.other);
+    s.switchTo(*s.search);
+    after = viewTranscript(s.view, 1);
+    QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
+}
+
+ACQ_TEST_MAIN(TreeViewControllerTest)
+
+#include "tst_treeviewcontroller.moc"

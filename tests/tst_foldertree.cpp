@@ -18,8 +18,6 @@
 #include <QFile>
 #include <QHeaderView>
 #include <QItemSelectionModel>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QScrollBar>
@@ -42,7 +40,6 @@
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
 #include "testsuite.h"
-#include "util/json_readers.h"
 #include "viewtranscript.h"
 
 class FolderTreeTest : public QObject
@@ -1623,40 +1620,12 @@ void FolderTreeTest::nestedScrollAnchorSurvivesRefilter()
 
 namespace {
 
-    // One stash reply from tests/fixtures/payloads, as a tab and its items.
-    struct PayloadTab
-    {
-        ItemLocation location;
-        Items items;
-    };
-
-    // `id`, when given, replaces the reply's own.
+    // One stash reply from tests/fixtures/payloads, built with the window
+    // tests' game data: two invented entries, which the Name filter does
+    // not use. `id`, when given, replaces the reply's own.
     PayloadTab payloadTab(const QString &file, const QString &id = {})
     {
-        QFile source(QFINDTESTDATA("fixtures/payloads/" + file));
-        if (!source.open(QIODevice::ReadOnly)) {
-            qFatal("payloadTab: cannot read %s", qPrintable(file));
-        }
-        QByteArray reply = source.readAll();
-        if (!id.isEmpty()) {
-            QJsonObject stash = QJsonDocument::fromJson(reply).object();
-            stash.insert("id", id);
-            reply = QJsonDocument(stash).toJson(QJsonDocument::Compact);
-        }
-        const auto stash = json::readStash(reply);
-        if (!stash) {
-            qFatal("payloadTab: %s does not read as a stash", qPrintable(file));
-        }
-        PayloadTab tab{ItemLocation(*stash), {}};
-        if (stash->items) {
-            for (const poe::Item &item : *stash->items) {
-                // The window tests' game data: two invented entries,
-                // which the Name filter does not use.
-                tab.items.push_back(
-                    std::make_shared<Item>(*MainWindowTestGameData(), item, tab.location));
-            }
-        }
-        return tab;
+        return readPayloadTab(file, *MainWindowTestGameData(), id);
     }
 
     // The scene of #371, in real replies: a folder with one tab in it, and

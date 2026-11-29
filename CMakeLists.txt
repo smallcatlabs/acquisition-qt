@@ -375,6 +375,7 @@ set(ACQ_CORE
     src/search.cpp
     src/search_tree.cpp
     src/search.h
+    src/searchviewstate.h
     src/sessionidentity.h
     src/visibleindex.cpp
     src/visibleindex.h
@@ -553,6 +554,8 @@ set(ACQ_UI
     src/ui/searchform.h
     src/ui/shophistorydialog.cpp
     src/ui/shophistorydialog.h
+    src/ui/treeviewcontroller.cpp
+    src/ui/treeviewcontroller.h
     src/ui/updateprompt.cpp
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp
