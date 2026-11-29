@@ -72,6 +72,10 @@ private slots:
     // A search in the background drives nothing: a change to its selection
     // draws nothing and shows the price editor nothing.
     void backgroundSearchSignalsNothing();
+    // With no search shown (before the first, or after the shown one was
+    // deleted), every command the window can give does nothing.
+    void commandsWithNoSearchShownDoNothing_data();
+    void commandsWithNoSearchShownDoNothing();
 };
 
 namespace {
@@ -799,6 +803,63 @@ void TreeViewControllerTest::backgroundSearchSignalsNothing()
     QCOMPARE(s.drawn, QStringList());
     QCOMPARE(s.settled, 0);
     QCOMPARE(s.current(), QString("nothing"));
+}
+
+void TreeViewControllerTest::commandsWithNoSearchShownDoNothing_data()
+{
+    QTest::addColumn<bool>("forgotten");
+    QTest::newRow("before the first search") << false;
+    QTest::newRow("after the shown search was deleted") << true;
+}
+
+void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
+{
+    QFETCH(bool, forgotten);
+    std::unique_ptr<Scene> scene;
+    QTreeView bare;
+    std::unique_ptr<TreeViewController> own;
+    TreeViewController *tree = nullptr;
+    PayloadTab alpha;
+    if (forgotten) {
+        scene = std::make_unique<Scene>();
+        alpha = scene->alpha;
+        scene->select(scene->row(alpha.items.front()->id()));
+        scene->tree.ForgetSearch();
+        scene->search.reset();
+        tree = &scene->tree;
+    } else {
+        alpha = readPayloadTab("stash-Hardcore-PremiumStash-3.json", emptyGameData());
+        own = std::make_unique<TreeViewController>(bare);
+        tree = own.get();
+    }
+    int drawn = 0;
+    int settled = 0;
+    QObject::connect(tree, &TreeViewController::currentRowChanged, [&] { ++drawn; });
+    QObject::connect(tree, &TreeViewController::selectionSettled, [&] { ++settled; });
+
+    bool reset = false;
+    bool applied = false;
+    tree->ResetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
+                     [&] { reset = true; });
+    tree->ShowModel();
+    QVERIFY(
+        !tree->ApplyTabDelta(alpha.location, alpha.items, [&](bool) { applied = true; }).processed);
+    QVERIFY(!tree->ApplyChildReconciliation(alpha.location, {}, [&](bool) { applied = true; })
+                 .processed);
+    tree->ReconcileFinalSnapshot(alpha.items, [&](bool) { applied = true; });
+    tree->CloseSelectionIntent();
+    tree->EndRefresh();
+    tree->ExpandAll();
+    tree->CollapseAll();
+    tree->LeaveSearch();
+
+    QVERIFY(!reset);
+    QVERIFY(!applied);
+    QVERIFY(!tree->refreshOpen());
+    QCOMPARE(tree->search(), nullptr);
+    QCOMPARE(describe(tree->currentRow()), QString("nothing"));
+    QCOMPARE(drawn, 0);
+    QCOMPARE(settled, 0);
 }
 
 ACQ_TEST_MAIN(TreeViewControllerTest)

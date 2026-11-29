@@ -108,6 +108,9 @@ void TreeViewController::ExpandInsertedBuckets(const std::vector<int> &bucket_ro
 
 void TreeViewController::ExpandAll()
 {
+    if (!m_search) {
+        return; // no search is shown
+    }
     // Every bucket header — folders, top-level and nested tabs, characters
     // (folder-tree D9) — and never an item row: expandToDepth(1) would
     // store expansion state for the items of every top-level tab.
@@ -156,6 +159,9 @@ void TreeViewController::ExpandAll()
 
 void TreeViewController::CollapseAll()
 {
+    if (!m_search) {
+        return; // no search is shown
+    }
     // There is no depth-based collapse method, so manuall looping
     // over rows can be much faster than collapseAll() under some
     // conditions, possibly beecause those funcitons check every
@@ -577,14 +583,20 @@ void TreeViewController::CloseSelectionIntent()
 {
     // A lapsed item that is not shown again is forgotten. The pane shows
     // nothing for either state, so it is not drawn.
+    if (!m_search) {
+        return; // no search is shown
+    }
     const auto *lapsed = std::get_if<LapsedItem>(&Row());
-    if (lapsed && m_search && !m_search->visibleItemById(lapsed->id)) {
+    if (lapsed && !m_search->visibleItemById(lapsed->id)) {
         SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
 }
 
 void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
 {
+    if (!m_search) {
+        return; // no search is shown
+    }
     bool current_on_screen = false;
     {
         // The view's signals are ignored until expansion is restored: the
@@ -667,7 +679,7 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
     // the current row moves current to a neighbor); those shifts are not
     // selections and must not overwrite the intent (R1-3) — the
     // application's own reconcile pass settles selection afterward.
-    if (m_phase == TreePhase::MovingRows) {
+    if ((m_phase == TreePhase::MovingRows) || !m_search) {
         return;
     }
     emit viewCurrentChanged();
@@ -811,6 +823,9 @@ void TreeViewController::ConnectSelectionModel()
 
 void TreeViewController::LeaveSearch()
 {
+    if (!m_search) {
+        return; // no search is shown
+    }
     SaveViewExpansion(*m_search);
     // Scroll is captured here too (R6-3): this is the last moment the
     // view still shows the outgoing search's model. When the dirty
@@ -876,6 +891,9 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
 
 void TreeViewController::ShowModel()
 {
+    if (!m_search) {
+        return; // no search is shown
+    }
     ItemsModel &model = m_search->model();
     m_view.setSortingEnabled(false);
     if (!ViewShowsSearch()) {
@@ -906,6 +924,9 @@ Search::DeltaApplication TreeViewController::ApplyTabDelta(const ItemLocation &l
                                                            const Items &items,
                                                            const RowsApplied &applied)
 {
+    if (!m_search) {
+        return {}; // no search is shown
+    }
     // The first delta opens the selection-intent window (R1-3).
     m_refresh_open = true;
     NoteCurrentRowSelection();
@@ -928,6 +949,9 @@ Search::DeltaApplication TreeViewController::ApplyChildReconciliation(
     const std::vector<FetchSourceKey> &expected,
     const RowsApplied &applied)
 {
+    if (!m_search) {
+        return {}; // no search is shown
+    }
     m_refresh_open = true; // the intent window covers every delta form
     NoteCurrentRowSelection();
     const SelectionCapture capture = CaptureSelection(TouchedBucket(parent));
@@ -944,6 +968,9 @@ Search::DeltaApplication TreeViewController::ApplyChildReconciliation(
 Search::SnapshotReconciliation TreeViewController::ReconcileFinalSnapshot(const Items &published,
                                                                           const RowsApplied &applied)
 {
+    if (!m_search) {
+        return {}; // no search is shown
+    }
     NoteCurrentRowSelection();
     const SelectionCapture capture = CaptureSelection(std::nullopt);
     const auto result = [&] {

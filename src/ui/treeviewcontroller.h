@@ -38,7 +38,9 @@ class TreeViewController : public QObject
 public:
     explicit TreeViewController(QTreeView &view, QObject *parent = nullptr);
 
-    // The search the tree shows.
+    // The search the tree shows. Until one is shown, and after the shown
+    // one is forgotten, there is none, and every command below does
+    // nothing.
     Search *search() const { return m_search; }
     // What is current in the tree.
     const CurrentRow &currentRow() const;
