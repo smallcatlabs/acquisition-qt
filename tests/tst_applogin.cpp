@@ -2906,7 +2906,14 @@ void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
     QCOMPARE(loginStateLabel(fixture).text(),
              QString("Logged out: restart Acquisition to log in again"));
     QVERIFY(QTest::qWaitFor([&] { return !fixture.dialogs.isEmpty(); }, 10000));
-    QCOMPARE(fixture.dialogs, QStringList{"Acquisition: Path of Exile has ended your login."});
+#ifdef Q_OS_MACOS
+    // A message box has no title on macOS: QMessageBox::setWindowTitle does
+    // nothing there, as Apple's guidelines ask.
+    const QString title;
+#else
+    const QString title = "Acquisition";
+#endif
+    QCOMPARE(fixture.dialogs, QStringList{title + ": Path of Exile has ended your login."});
 
     // The timer's refresh is not sent: it would only be refused.
     const QStringList before = fixture.apiRequests();
