@@ -48,6 +48,19 @@ struct LapsedItem
 
 using CurrentRow = std::variant<NothingCurrent, CurrentBucket, CurrentItem, LapsedItem>;
 
+// How a change of what is current is drawn.
+enum class CurrentRowDraw {
+    // A selection that may still move (the user's, or a reselection made
+    // for the user): an item is drawn once the selection settles, so a run
+    // of selections draws only the last.
+    WhenSettled,
+    // At once: a search switch, once its reset has settled.
+    Now,
+    // Only the current item's location line, from its tab's canonical
+    // metadata, which a delta can rename without replacing the item.
+    LocationLine,
+};
+
 // What remains when the current row leaves: an item is remembered by its id;
 // anything else leaves nothing.
 inline CurrentRow Lapse(const CurrentRow &row)

@@ -1299,42 +1299,15 @@ void MainWindow::NoteCurrentRowSelection()
     if (current && ViewShowsCurrentSearch()) {
         const QItemSelectionModel &selection = *ui->treeView->selectionModel();
         SetCurrentRow(CurrentItem{current->item, selection.isSelected(selection.currentIndex())},
-                      Draw::None);
+                      std::nullopt);
     }
 }
 
-void MainWindow::SetCurrentRow(CurrentRow next, Draw draw)
+void MainWindow::SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw)
 {
     m_current_row = std::move(next);
-    if (draw != Draw::None) {
-        DrawCurrentRow(draw);
-    }
-}
-
-void MainWindow::DrawCurrentRow(Draw draw)
-{
-    if (const auto *current = std::get_if<CurrentItem>(&m_current_row)) {
-        switch (draw) {
-        case Draw::WhenSettled:
-            ui->itemDetailsPanel->showItemLater(current->item);
-            break;
-        case Draw::Now:
-            ui->itemDetailsPanel->showItem(current->item);
-            break;
-        case Draw::LocationLine:
-            ui->itemDetailsPanel->updateLocation(*current->item);
-            break;
-        case Draw::None:
-            break;
-        }
-    } else if (const auto *bucket = std::get_if<CurrentBucket>(&m_current_row)) {
-        if (draw != Draw::LocationLine) {
-            ui->itemDetailsPanel->showBucket(bucket->location);
-        }
-    } else if (draw != Draw::LocationLine) {
-        // Nothing current, or only an intent: the pane says to select an
-        // item.
-        ui->itemDetailsPanel->clear();
+    if (draw) {
+        ui->itemDetailsPanel->showCurrentRow(m_current_row, *draw);
     }
 }
 
@@ -1371,7 +1344,7 @@ void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
             // the selected item's tab without replacing the item, and
             // the reset-reselect cycle that used to refresh the pane is
             // gone from the delta path.
-            DrawCurrentRow(Draw::LocationLine);
+            ui->itemDetailsPanel->showCurrentRow(m_current_row, CurrentRowDraw::LocationLine);
         } else {
             // The selected row left mid-refresh: the intent stays alive,
             // the visual selection lapses (R1-3). The view may have moved
@@ -1379,7 +1352,7 @@ void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
             // under the guard so it cannot overwrite the intent. The other
             // selected rows keep their selection (#282).
             ClearViewCurrentIndex();
-            SetCurrentRow(Lapse(m_current_row), Draw::WhenSettled);
+            SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
         }
     }
     if (const auto *bucket = std::get_if<CurrentBucket>(&m_current_row)) {
@@ -1394,11 +1367,11 @@ void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
             const ItemLocation &fresh = m_current_search->bucket(bucket_row).location();
             const bool rendered_changed = !fresh.RendersSameAs(bucket->location);
             if (rendered_changed) {
-                SetCurrentRow(CurrentBucket{fresh}, Draw::WhenSettled);
+                SetCurrentRow(CurrentBucket{fresh}, CurrentRowDraw::WhenSettled);
             }
         } else {
             ClearViewCurrentIndex();
-            SetCurrentRow(NothingCurrent{}, Draw::WhenSettled);
+            SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
     const auto *lapsed = std::get_if<LapsedItem>(&m_current_row);
@@ -1457,7 +1430,7 @@ void MainWindow::CloseSelectionIntent()
     // nothing for either state, so it is not drawn.
     const auto *lapsed = std::get_if<LapsedItem>(&m_current_row);
     if (lapsed && m_current_search && !m_current_search->visibleItemById(lapsed->id)) {
-        SetCurrentRow(NothingCurrent{}, Draw::None);
+        SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
 }
 
@@ -1777,21 +1750,21 @@ void MainWindow::OnCurrentItemChanged(const QModelIndex &current, const QModelIn
                 // the selected item's stable id. What was recorded of the
                 // selection stays until the next pass records it again.
                 SetCurrentRow(CurrentItem{bucket.item(item_row), RecordedSelection(m_current_row)},
-                              Draw::WhenSettled);
+                              CurrentRowDraw::WhenSettled);
             } else {
                 spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not have {} rows",
                              bucket_row,
                              item_row);
-                SetCurrentRow(Lapse(m_current_row), Draw::WhenSettled);
+                SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
             }
         } else {
             spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
-            SetCurrentRow(Lapse(m_current_row), Draw::WhenSettled);
+            SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
         }
     } else {
         // Clicked on a bucket
         SetCurrentRow(CurrentBucket{m_current_search->bucket(ref.bucket_row).location()},
-                      Draw::WhenSettled);
+                      CurrentRowDraw::WhenSettled);
     }
     UpdateCurrentBuyout();
 }
@@ -1826,7 +1799,7 @@ void MainWindow::ReselectCurrentItem()
             item = adopted;
             // Re-render the details panel from the replacement object, the
             // same deferred path a user selection takes.
-            SetCurrentRow(CurrentItem{item, current->selected}, Draw::WhenSettled);
+            SetCurrentRow(CurrentItem{item, current->selected}, CurrentRowDraw::WhenSettled);
         }
     }
 
@@ -1836,7 +1809,7 @@ void MainWindow::ReselectCurrentItem()
     if (!index.isValid()) {
         // The previously selected item is no longer in search results.
         spdlog::trace("MainWindow::ReselectCurrentItem() the previously selected item is gone");
-        SetCurrentRow(Lapse(m_current_row), Draw::WhenSettled);
+        SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
     } else {
         // Reselect the item in the updated layout: the current row and
         // selected again (#298), where it is.
@@ -1865,7 +1838,7 @@ void MainWindow::ReselectCurrentBucket(const ItemLocation &location)
     }
     // The previously selected bucket is no longer in the search results.
     spdlog::trace("MainWindow::ReselectCurrentBucket() the previously selected bucket is gone");
-    SetCurrentRow(NothingCurrent{}, Draw::WhenSettled);
+    SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
 }
 
 void MainWindow::OnDelayedSearchFormChange()
@@ -1925,7 +1898,7 @@ void MainWindow::OnTabChange(int index)
         // to the incoming search's saved selection (R1-3), whose current
         // row is shown selected again. It is drawn once the reset below has
         // settled.
-        SetCurrentRow(m_current_search->viewState().current_row, Draw::None);
+        SetCurrentRow(m_current_search->viewState().current_row, std::nullopt);
         m_current_search->SetRefreshReason(RefreshReason::TabChanged);
         m_search_form->loadFrom(*m_current_search);
         ModelViewRefresh();
@@ -1934,7 +1907,7 @@ void MainWindow::OnTabChange(int index)
         // pane's delay (superseding the deferred draw the reselection
         // started), and with nothing current the outgoing search's item is
         // cleared.
-        DrawCurrentRow(Draw::Now);
+        ui->itemDetailsPanel->showCurrentRow(m_current_row, CurrentRowDraw::Now);
     }
 }
 
@@ -1971,7 +1944,7 @@ void MainWindow::NewSearch()
     m_current_search = search.get();
     // Nothing is current in a new search; the pane is drawn once the reset
     // below has settled.
-    SetCurrentRow(NothingCurrent{}, Draw::None);
+    SetCurrentRow(NothingCurrent{}, std::nullopt);
     m_current_search->SetRefreshReason(RefreshReason::TabCreated);
 
     // this can't be done in ctor because it'll call OnSearchFormChange slot
@@ -1984,7 +1957,7 @@ void MainWindow::NewSearch()
     ModelViewRefresh();
     // Nothing is current in a new search: the outgoing search's item is
     // cleared. The reset has shown the price editor the empty selection.
-    DrawCurrentRow(Draw::Now);
+    ui->itemDetailsPanel->showCurrentRow(m_current_row, CurrentRowDraw::Now);
 }
 
 void MainWindow::OnImageFetched(const QString &url)

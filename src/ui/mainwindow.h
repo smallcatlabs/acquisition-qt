@@ -248,28 +248,11 @@ private:
     void SettleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
-    // How the details pane is shown a change of what is current.
-    enum class Draw {
-        // A selection that may still move (the user's, or a reselection
-        // made for the user): an item is drawn once the selection settles,
-        // so a run of selections draws only the last.
-        WhenSettled,
-        // At once: a search switch, once its reset has settled.
-        Now,
-        // Only the current item's location line, from its tab's canonical
-        // metadata, which a delta can rename without replacing the item.
-        LocationLine,
-        // Not drawn now: what the pane shows does not change (a selection
-        // recorded, a lapsed intent closed), or the caller draws it once a
-        // reset has settled (a search switch).
-        None,
-    };
-    // The one place what is current changes (#298). Everything the details
-    // pane shows about what is current is drawn from the result
-    // (DrawCurrentRow), never by the caller.
-    void SetCurrentRow(CurrentRow next, Draw draw);
-    // Shows the details pane what is current.
-    void DrawCurrentRow(Draw draw);
+    // The one place what is current changes (#298). The details pane draws
+    // the result as `draw` says; with none, what it shows does not change (a
+    // selection recorded, a lapsed intent closed), or a search switch draws
+    // it once its reset has settled.
+    void SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).

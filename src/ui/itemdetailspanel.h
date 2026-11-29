@@ -8,6 +8,8 @@
 
 #include <memory>
 
+#include "currentrow.h"
+
 class QSettings;
 
 class ImageCache;
@@ -55,6 +57,10 @@ public:
     // Draws `item`'s location line again, from the canonical metadata of its
     // tab, which a refresh can rename without replacing the item.
     void updateLocation(const Item &item);
+    // Shows what is current in the tree, drawn as `draw` says: an item, a
+    // bucket header's name, or that nothing is selected (also for an item
+    // that has left and is only remembered).
+    void showCurrentRow(const CurrentRow &row, CurrentRowDraw draw);
 
 signals:
     // The image of the item shown is wanted from the image cache.
