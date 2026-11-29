@@ -765,6 +765,19 @@ void Shop::OnStashIndexUpdated()
                       item.pretty_name,
                       item.location.GetHeader());
     }
+    // An item that cannot be linked is not posted (#521). As with the
+    // shortfall below, the user hears of it even when nothing needs
+    // posting: every time by hand, once per session automatically.
+    job.update.left_out_unlinked = job.rendered.unlinked.size();
+    if (!job.rendered.unlinked.empty()) {
+        Warn(Notice::ItemsWithoutTabNumber,
+             job.automatic,
+             QString("%1 priced item(s) were left out of your forum shop because their tab is "
+                     "not in pathofexile.com's list of your tabs, so they cannot be linked."
+                     "\n\n"
+                     "The log file names them.")
+                 .arg(job.rendered.unlinked.size()));
+    }
 
     // More pages than threads (#253): the pages that fit are posted and the
     // rest are not. Checked before the unchanged-hash exit, so the user

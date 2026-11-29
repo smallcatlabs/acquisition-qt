@@ -166,7 +166,8 @@ private:
         PageShortfall,
         SessionRejected,
         SubmissionFailed,
-        TemplateWithoutItems
+        TemplateWithoutItems,
+        ItemsWithoutTabNumber
     };
     void Warn(Notice notice, bool automatic, const QString &message, int detail = 0);
 

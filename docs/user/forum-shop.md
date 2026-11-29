@@ -59,6 +59,12 @@ These situations stop or limit a post, and Acquisition tells you about each:
   rest are not. A warning says how many more threads to add under
   **Shop → Forum shop thread…**. It appears each time you update by hand, and
   once per session when the shop updates automatically.
+- **An item's tab is not in pathofexile.com's list of your tabs.** A stash
+  item is linked by its tab's number in that list, which is read at each
+  update; an item whose tab it does not have cannot be linked, and is left
+  out of the post. A warning says how many items were left out, the log names
+  them, and the update's record counts them. It appears each time you update
+  by hand, and once per session when the shop updates automatically.
 - **Your prices could not be loaded.** If Acquisition could not read its price
   database at startup, it posts nothing and leaves your threads as they are,
   so a problem on your computer cannot blank your shop. Check the log, fix

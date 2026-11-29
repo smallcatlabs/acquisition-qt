@@ -212,6 +212,9 @@ private slots:
     void unchangedAutomaticUpdateIsRecorded();
     void unchangedShopIsRememberedWhenNoPostIs();
     void updateIsLoggedByLevel();
+    // #521: an item left out of a post because its tab has no number is
+    // counted, and the user is told.
+    void itemsWithoutATabNumberAreCountedAndWarnedOnce();
 };
 
 namespace {
@@ -2864,6 +2867,55 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
     QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand): 0 items posted to 1 thread; 0 added, 1 removed, 0 "
                      "repriced since the last post (1 item)."));
+}
+
+// A priced item whose tab pathofexile.com's list does not have cannot be
+// linked, and was left out of an automatic post with only an error in the
+// log. The update counts it, and the user is told, once per session for an
+// automatic update and each time for one by hand.
+void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto listed = std::make_shared<Item>(makeTestItem("item-listed"));
+    const auto unlisted = std::make_shared<Item>(
+        Item(emptyGameData(),
+             makeTestWireItemWithId("item-unlisted"),
+             makeTestStashLocation("stash00002", "New Tab", 3)));
+    fixture.itemsManager->OnItemsRefreshed({listed, unlisted},
+                                           {listed->location(), unlisted->location()},
+                                           false);
+    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(1));
+    fixture.buyoutFixture.manager->Set(*unlisted, makeChaosBuyout(2));
+    fixture.shop->SetAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, 0);
+    const ShopUpdate &first = fixture.shop->updates().back();
+    QCOMPARE(first.outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(first.listed, 1);
+    QCOMPARE(first.left_out_unlinked, 1);
+    QCOMPARE(ShopUpdateSummary(first),
+             QString("Shop update (automatic): 1 item posted to 1 thread; no earlier post recorded "
+                     "to compare with. 1 item was left out because their tab is not in "
+                     "pathofexile.com's list of your tabs."));
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY2(warnings.first().first().toString().contains("1 priced item(s)"),
+             qPrintable(warnings.first().first().toString()));
+
+    // The next automatic update leaves it out again, and does not say so
+    // again; one by hand does.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QCOMPARE(fixture.shop->updates().back().left_out_unlinked, 1);
+    QCOMPARE(warnings.count(), 1);
+    postByHand(fixture, 2);
+    QCOMPARE(warnings.count(), 2);
 }
 
 // Info: one line for each update and none for an item. Debug: one for each
