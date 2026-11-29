@@ -63,6 +63,7 @@
 #include "ui/mainwindowhelpers.h"
 #include "ui/searchform.h"
 #include "ui/shophistorydialog.h"
+#include "ui/treeviewcontroller.h"
 #include "ui/verticalscrollarea.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
@@ -324,21 +325,10 @@ void MainWindow::InitializeUi()
         emit UpdateCheckRequested();
     });
 
-    // The D2 materialization hooks (M3 S3): expanding a bucket sorts it
-    // first if its flag is invalid (keys built then resident — D1);
-    // collapsing evicts its keys while order and flag persist. Programmatic
-    // expansion (RestoreViewExpansion, expandToDepth) emits the same
-    // signals, so restored expansions sort exactly the restored buckets.
-    //
-    // The same signals maintain the search's set of user-collapsed folders
-    // (folder-tree D9): programmatic expansion follows the set, so only a
-    // user's collapse or expand changes it.
-    connect(ui->treeView, &QTreeView::expanded, this, [this](const QModelIndex &index) {
-        OnTreeExpansionChanged(index, true);
-    });
-    connect(ui->treeView, &QTreeView::collapsed, this, [this](const QModelIndex &index) {
-        OnTreeExpansionChanged(index, false);
-    });
+    // How the tree keeps its place: expansion (and with it the D2
+    // materialization hooks), scroll, and the selection. Made before the
+    // resize below connects to the same signals, so it hears them first.
+    m_tree = new TreeViewController(*ui->treeView, this);
 
     // Resize columns when a tab is expanded/collapsed. Programmatic expansion
     // (e.g. RestoreViewExpansion after a model reset) emits these signals once
@@ -484,97 +474,13 @@ void MainWindow::LoadSettings()
     ui->itemDetailsPanel->loadSettings();
 }
 
-void MainWindow::OnTreeExpansionChanged(const QModelIndex &index, bool expanded)
-{
-    auto *model = qobject_cast<ItemsModel *>(ui->treeView->model());
-    if (!model) {
-        return;
-    }
-    const ItemsModel::RowRef ref = model->Locate(index);
-    if (!ref.isBucket()) {
-        return;
-    }
-    if (ViewShowsCurrentSearch() && m_current_search->isFolderBucket(ref.bucket_row)) {
-        m_current_search->viewState()
-            .setFolderCollapsed(LocationInventory::KeyFor(
-                                    m_current_search->bucket(ref.bucket_row).location()),
-                                !expanded);
-    }
-    if (expanded) {
-        model->OnBucketExpanded(ref.bucket_row);
-    } else {
-        model->OnBucketCollapsed(ref.bucket_row);
-    }
-}
-
-void MainWindow::ExpandInsertedBuckets(const std::vector<int> &bucket_rows)
-{
-    // A folder inserted into any search expands unless its user collapsed
-    // it (folder-tree D9); a tab bucket inserted into a default-expanded
-    // search expands now (today's rule) — the expand signal materializes
-    // and sorts it (D2 rule 2).
-    const ItemsModel &model = m_current_search->model();
-    for (const int row : bucket_rows) {
-        if (m_current_search->isFolderBucket(row)) {
-            if (!m_current_search->viewState().folderCollapsed(
-                    LocationInventory::KeyFor(m_current_search->bucket(row).location()))) {
-                ui->treeView->expand(model.BucketIndex(row));
-            }
-        } else if (m_current_search->defaultExpanded()) {
-            ui->treeView->expand(model.BucketIndex(row));
-        }
-    }
-}
-
 void MainWindow::OnExpandAll()
 {
     spdlog::trace("MainWindow::OnExpandAll() entered");
-    // Every bucket header — folders, top-level and nested tabs, characters
-    // (folder-tree D9) — and never an item row: expandToDepth(1) would
-    // store expansion state for the items of every top-level tab.
-    //
-    // One pass for the top level, as before folders: expandToDepth(0) lays
-    // out every top-level header at once, where expanding them one at a
-    // time measured about three times slower on a 2,000-tab account. The
-    // nested tab headers follow one by one. expandToDepth() first drops
-    // every deeper expansion, so a nested tab that was already expanded is
-    // collapsed and expanded again here; its order and sorted flag persist
-    // through that (M3 D2 rule 3), so nothing re-sorts.
-    //
     // The expanded() signals emitted during this operation coalesce into a
-    // single deferred column resize. Folders leave the user-collapsed set.
+    // single deferred column resize.
     setCursor(Qt::WaitCursor);
-    ItemsModel &model = m_current_search->model();
-    const int bucket_count = static_cast<int>(m_current_search->buckets().size());
-    if (m_current_search->GetViewMode() == Search::ViewMode::ByTab) {
-        // Every tab is about to be materialized, so mark them all and
-        // establish their order in one pass first (as FilterItems does for
-        // a default-expanded search): the expansions below then find valid
-        // flags and sort nothing. Left to sort-on-expand, each nested tab's
-        // sort would leave the view a pending relayout that the next
-        // visible expansion performs — a full relayout per nested tab.
-        bool unsorted = false;
-        for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-            if (!m_current_search->isFolderBucket(bucket_row)) {
-                m_current_search->MarkBucketExpanded(bucket_row);
-                unsorted = unsorted || !m_current_search->bucket(bucket_row).sorted();
-            }
-        }
-        if (unsorted) {
-            model.Resort();
-        }
-    }
-    ui->treeView->expandToDepth(0);
-    for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-        if (m_current_search->isFolderBucket(bucket_row)) {
-            m_current_search->viewState()
-                .setFolderCollapsed(LocationInventory::KeyFor(
-                                        m_current_search->bucket(bucket_row).location()),
-                                    false);
-        } else if (m_current_search->parentBucketRow(bucket_row) >= 0) {
-            ui->treeView->expand(model.BucketIndex(bucket_row));
-        }
-    }
+    m_tree->ExpandAll();
     ScheduleResizeTreeColumns();
     unsetCursor();
 }
@@ -582,33 +488,10 @@ void MainWindow::OnExpandAll()
 void MainWindow::OnCollapseAll()
 {
     spdlog::trace("MainWindow::OnCollapseAll() entered");
-    // There is no depth-based collapse method, so manuall looping
-    // over rows can be much faster than collapseAll() under some
-    // conditions, possibly beecause those funcitons check every
-    // element in the tree, which in our case will include all items.
-    //
     // The collapsed() signals emitted during the loop coalesce into a
     // single deferred column resize.
-    //
-    // Every bucket header, folders included (folder-tree D9), in reverse
-    // tree order so a nested tab is collapsed while its folder still shows
-    // it. collapse() emits nothing for a header it cannot see, so the
-    // materialization mark and the user-collapsed folder set are synced
-    // explicitly (both idempotent).
     setCursor(Qt::WaitCursor);
-    ItemsModel &model = m_current_search->model();
-    const int bucket_count = static_cast<int>(m_current_search->buckets().size());
-    for (int bucket_row = bucket_count - 1; bucket_row >= 0; --bucket_row) {
-        ui->treeView->collapse(model.BucketIndex(bucket_row));
-        if (m_current_search->isFolderBucket(bucket_row)) {
-            m_current_search->viewState()
-                .setFolderCollapsed(LocationInventory::KeyFor(
-                                        m_current_search->bucket(bucket_row).location()),
-                                    true);
-        } else {
-            model.OnBucketCollapsed(bucket_row);
-        }
-    }
+    m_tree->CollapseAll();
     ScheduleResizeTreeColumns();
     unsetCursor();
 }
@@ -1063,6 +946,7 @@ void MainWindow::OnDeleteTabClicked(int index)
     m_search_form->unbind(*search);
     if (m_current_search == search.get()) {
         m_current_search = nullptr;
+        m_tree->setSearch(nullptr);
     }
     m_searches.erase(m_searches.begin() + index);
 
@@ -1143,7 +1027,7 @@ void MainWindow::FinishDeltaApplication(bool processed,
         m_current_search->setItemsDirty(true);
         return;
     }
-    ExpandInsertedBuckets(inserted_bucket_rows);
+    m_tree->ExpandInsertedBuckets(inserted_bucket_rows);
     // The caption renders the maintained count.
     for (size_t i = 0; i < m_searches.size(); ++i) {
         if (m_searches[i].get() == m_current_search) {
@@ -1443,90 +1327,6 @@ void MainWindow::OnSearchFormChange()
     ModelViewRefresh();
 }
 
-void MainWindow::SaveViewExpansion(Search &search)
-{
-    ++ModelProbes::instance().expansion_captures;
-    // Expansion is keyed by the stable (type, id) display key (M2 R6-3):
-    // header text mutates when a delta renames a tab, which would orphan a
-    // header-keyed save exactly when a restore (D6 user refilter, mode
-    // switch) needs it.
-    // Folders are not saved here: their state is the search's
-    // user-collapsed set, maintained from the view's signals (D9).
-    //
-    // A default-expanded view (a filter is active, or By Item) is not read:
-    // the keys saved from the unfiltered By Tab view are kept through it, so
-    // that view comes back as the user left it (#387). What the user opens
-    // or closes in a default-expanded view is therefore not carried over.
-    if (search.defaultExpanded()) {
-        return;
-    }
-    std::set<LocationInventory::Key> expanded;
-    const int bucket_count = static_cast<int>(search.buckets().size());
-    for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-        const QModelIndex index = search.model().BucketIndex(bucket_row);
-        if (index.isValid() && !search.isFolderBucket(bucket_row)
-            && ui->treeView->isExpanded(index)) {
-            expanded.emplace(LocationInventory::KeyFor(search.bucket(bucket_row).location()));
-        }
-    }
-    search.viewState().expanded_keys = std::move(expanded);
-}
-
-void MainWindow::RestoreViewExpansion(Search &search)
-{
-    ++ModelProbes::instance().expansion_restores;
-    // Folders follow the user-collapsed set (folder-tree D9, R3); tab
-    // buckets keep today's rule (A3) — every one expanded in a
-    // default-expanded search, the saved keys otherwise. Bucket headers
-    // only: nothing stores expansion state for item rows.
-    const bool default_expanded = search.defaultExpanded();
-    const auto &keys = search.viewState().expanded_keys;
-    const int bucket_count = static_cast<int>(search.buckets().size());
-    if (default_expanded) {
-        // One pass for the top level, as before folders: expandToDepth(0)
-        // lays out every top-level header at once (depth 0 — never an item
-        // row). Its expanded signals would clear the user-collapsed folder
-        // set, so the set is kept aside and restored, then folders in it
-        // collapse and nested tabs expand below.
-        const auto collapsed = search.viewState().collapsed_folder_keys;
-        ui->treeView->expandToDepth(0);
-        search.viewState().collapsed_folder_keys = collapsed;
-        for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-            const QModelIndex index = search.model().BucketIndex(bucket_row);
-            if (search.isFolderBucket(bucket_row)) {
-                if (search.viewState().folderCollapsed(
-                        LocationInventory::KeyFor(search.bucket(bucket_row).location()))) {
-                    ui->treeView->collapse(index);
-                }
-            } else if (search.parentBucketRow(bucket_row) >= 0) {
-                ui->treeView->expand(index);
-            }
-        }
-        return;
-    }
-    for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-        const QModelIndex index = search.model().BucketIndex(bucket_row);
-        const auto key = LocationInventory::KeyFor(search.bucket(bucket_row).location());
-        if (search.isFolderBucket(bucket_row)) {
-            if (search.viewState().folderCollapsed(key)) {
-                ui->treeView->collapse(index);
-            } else {
-                ui->treeView->expand(index);
-            }
-            continue;
-        }
-        if (keys.count(key) > 0) {
-            ui->treeView->expand(index);
-        } else {
-            ui->treeView->collapse(index);
-            // collapse() emits no signal for an already-collapsed row —
-            // the usual state after a reset — so sync the materialization
-            // mark explicitly (idempotent; evicts any stale keys).
-            search.model().OnBucketCollapsed(bucket_row);
-        }
-    }
-}
-
 void MainWindow::ModelViewRefresh()
 {
     spdlog::trace("MainWindow::ModelViewRefresh() entered");
@@ -1551,22 +1351,22 @@ void MainWindow::ResetSearchModel(LostScrollAnchor lost_anchor, const std::funct
         // model: during a tab switch it still shows the outgoing search,
         // whose state OnTabChange already saved.
         if (ViewShowsCurrentSearch()) {
-            SaveViewExpansion(*m_current_search);
-            SaveViewScroll(*m_current_search);
+            m_tree->SaveViewExpansion(*m_current_search);
+            m_tree->SaveViewScroll(*m_current_search);
             current_on_screen = CurrentRowOnScreen();
         }
         NoteCurrentRowSelection();
 
         reset();
 
-        RestoreViewExpansion(*m_current_search);
+        m_tree->RestoreViewExpansion(*m_current_search);
         ScheduleResizeTreeColumns();
     }
 
     // The reselection goes through the view as the user's selection does,
     // so that the current row and the price editor follow it.
     ReselectCurrentItem();
-    if (!RestoreViewScroll(*m_current_search)
+    if (!m_tree->RestoreViewScroll(*m_current_search)
         && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
         && !CurrentRowOnScreen()) {
         // The top row the scroll position was kept by is gone — always so
@@ -1658,65 +1458,6 @@ void MainWindow::ReconcileAfterPriceChange()
         return;
     }
     ReconcileWithPublishedItems();
-}
-
-void MainWindow::SaveViewScroll(Search &search)
-{
-    ++ModelProbes::instance().scroll_captures;
-    SearchViewState::ScrollAnchor anchor;
-    anchor.scrollbar_value = ui->treeView->verticalScrollBar()->value();
-    const QModelIndex top = ui->treeView->indexAt(QPoint(0, 0));
-    const ItemsModel::RowRef ref = search.model().Locate(top);
-    if (ref.isItem()) {
-        // The top row is an item: anchor on its bucket key and stable
-        // item id so the same item returns to the top after the reset.
-        const Bucket &bucket = search.bucket(ref.bucket_row);
-        anchor.bucket_key = LocationInventory::KeyFor(bucket.location());
-        if (bucket.has_item(ref.item_row)) {
-            anchor.item_id = bucket.item(ref.item_row)->id();
-        }
-    } else if (ref.isBucket()) {
-        // The top row is a bucket header; an empty item_id records that.
-        anchor.bucket_key = LocationInventory::KeyFor(search.bucket(ref.bucket_row).location());
-    }
-    search.viewState().scroll_anchor = std::move(anchor);
-}
-
-bool MainWindow::RestoreViewScroll(Search &search)
-{
-    ++ModelProbes::instance().scroll_restores;
-    const SearchViewState::ScrollAnchor &anchor = search.viewState().scroll_anchor;
-    if (anchor.bucket_key) {
-        const auto &buckets = search.buckets();
-        for (size_t row = 0; row < buckets.size(); ++row) {
-            const Bucket &bucket = buckets[row];
-            if (LocationInventory::KeyFor(bucket.location()) != *anchor.bucket_key) {
-                continue;
-            }
-            const QModelIndex bucket_index = search.model().BucketIndex(static_cast<int>(row));
-            if (anchor.item_id.isEmpty()) {
-                // The anchor was the bucket header itself.
-                ui->treeView->scrollTo(bucket_index, QAbstractItemView::PositionAtTop);
-                return true;
-            }
-            const auto &items = bucket.items();
-            for (size_t n = 0; n < items.size(); ++n) {
-                if (items[n]->id() == anchor.item_id) {
-                    ui->treeView->scrollTo(search.model().index(static_cast<int>(n),
-                                                                0,
-                                                                bucket_index),
-                                           QAbstractItemView::PositionAtTop);
-                    return true;
-                }
-            }
-            // The anchored item was removed: fall through to the raw value —
-            // never scroll the anchor's bucket header to the top (R6-3
-            // post-freeze amendment).
-            break;
-        }
-    }
-    ui->treeView->verticalScrollBar()->setValue(anchor.scrollbar_value);
-    return false;
 }
 
 void MainWindow::OnCurrentItemChanged(const QModelIndex &current, const QModelIndex &previous)
@@ -1876,13 +1617,13 @@ void MainWindow::OnTabChange(int index)
 {
     FlushPendingSearchFormChange();
     if (m_current_search) {
-        SaveViewExpansion(*m_current_search);
+        m_tree->SaveViewExpansion(*m_current_search);
         // Scroll is captured here too (R6-3): this is the last moment the
         // view still shows the outgoing search's model. When the dirty
         // search is reactivated, ModelViewRefresh's capture gate correctly
         // skips it (the view shows the other search), so THIS save is what
         // its restore replays.
-        SaveViewScroll(*m_current_search);
+        m_tree->SaveViewScroll(*m_current_search);
         m_current_search->viewState().current_row = RowKeptBySearch(m_current_row);
         // R2-4: residency is scoped to the active search. Deactivation
         // evicts every key vector; orders and flags persist, so a clean
@@ -1894,6 +1635,7 @@ void MainWindow::OnTabChange(int index)
         NewSearch();
     } else {
         m_current_search = m_searches[index].get();
+        m_tree->setSearch(m_current_search);
         // The intent follows the window's visible selection: it re-anchors
         // to the incoming search's saved selection (R1-3), whose current
         // row is shown selected again. It is drawn once the reset below has
@@ -1942,6 +1684,7 @@ void MainWindow::NewSearch()
                                            m_filter_catalog,
                                            &m_items_manager.locationInventory());
     m_current_search = search.get();
+    m_tree->setSearch(m_current_search);
     // Nothing is current in a new search; the pane is drawn once the reset
     // below has settled.
     SetCurrentRow(NothingCurrent{}, std::nullopt);
@@ -2010,7 +1753,7 @@ void MainWindow::ReconcileWithPublishedItems()
     }();
     // Buckets the reconciliation inserted expand by the same rules as a
     // delta's inserted buckets.
-    ExpandInsertedBuckets(result.inserted_bucket_rows);
+    m_tree->ExpandInsertedBuckets(result.inserted_bucket_rows);
     for (size_t i = 0; i < m_searches.size(); ++i) {
         if (m_searches[i].get() == m_current_search) {
             m_tab_bar->setTabText(static_cast<int>(i), m_current_search->GetCaption());

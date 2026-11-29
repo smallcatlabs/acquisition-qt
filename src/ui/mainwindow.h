@@ -57,6 +57,7 @@ class Search;
 class SearchForm;
 class Shop;
 class StashRepo;
+class TreeViewController;
 class UpdateChecker;
 
 struct Buyout;
@@ -196,13 +197,6 @@ private:
     // selection-intent pass. `model_changed` (any model operation, not
     // just item rows — S6 review round 1) gates the column resize, so a
     // metadata-only delta or a new empty bucket resizes too.
-    // The view's expanded/collapsed signals (folder-tree D9): the
-    // materialization hooks for bucket headers, and the user-collapsed
-    // folder set of the current search.
-    void OnTreeExpansionChanged(const QModelIndex &index, bool expanded);
-    // The view-side tail for buckets a delta or the snapshot inserted:
-    // folders by the user-collapsed set, tabs by the default-expanded rule.
-    void ExpandInsertedBuckets(const std::vector<int> &bucket_rows);
     // One delta's view of the selection (M3 R1-3 as amended, #282). The
     // current item follows R1-3's intent (below). Every other selected row
     // stays selected across a refresh while its item stays in its tab; an
@@ -295,14 +289,6 @@ private:
     void ReselectCurrentItem();
     void ReselectCurrentBucket(const ItemLocation &location);
     void FlushPendingSearchFormChange();
-    void SaveViewExpansion(Search &search);
-    void RestoreViewExpansion(Search &search);
-    // R6-3 scroll preservation: a top-row anchor (bucket stable key +
-    // item stable id) with the raw scrollbar value as the fallback when
-    // the anchored row no longer exists after the reset. Restoring returns
-    // whether the anchor was found.
-    void SaveViewScroll(Search &search);
-    bool RestoreViewScroll(Search &search);
     // Shows the price editor the selected rows, in the Idle phase only.
     void UpdateCurrentBuyout();
     void OnSelectionChanged();
@@ -388,6 +374,7 @@ private:
     TreePhase m_tree_phase{TreePhase::Idle};
     std::vector<std::unique_ptr<Search>> m_searches;
     Search *m_current_search;
+    TreeViewController *m_tree{nullptr};
     QTabBar *m_tab_bar;
     LogPanel *m_log_panel;
     std::unique_ptr<SearchForm> m_search_form;
