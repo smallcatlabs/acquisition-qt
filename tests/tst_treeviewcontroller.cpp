@@ -61,6 +61,10 @@ private slots:
     // item.
     void switchKeepsTheSelection_data();
     void switchKeepsTheSelection();
+    // Selected tab and folder headers are selected again after a search
+    // that refiltered while away is shown, as after the final snapshot.
+    void selectedHeadersSurvive_data();
+    void selectedHeadersSurvive();
     // A current row under a collapsed tab or folder comes back where it is,
     // nothing expanded (folder-tree D9), and the controller and the view
     // agree on it.
@@ -703,6 +707,47 @@ void TreeViewControllerTest::switchKeepsTheSelection()
         const QStringList after = viewTranscript(s.view, 1);
         QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
     }
+}
+
+void TreeViewControllerTest::selectedHeadersSurvive_data()
+{
+    QTest::addColumn<QString>("change");
+    QTest::newRow("a search that refiltered while away is shown") << "switch";
+    QTest::newRow("the final snapshot") << "snapshot";
+}
+
+void TreeViewControllerTest::selectedHeadersSurvive()
+{
+    QFETCH(QString, change);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    // Alpha's header is current; beta's and the folder's are selected too.
+    s.select(s.header(s.alpha));
+    for (const QModelIndex &header : {s.header(s.beta), s.header(s.folder)}) {
+        s.view.selectionModel()->select(header,
+                                        QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
+    const QStringList before = selectedNames(s.view);
+    QCOMPARE(before.size(), 3);
+
+    // Every tab's items arrive again as new objects.
+    Items published = Scene::refetched(s.inside, s.inside.location);
+    for (const PayloadTab *tab : {&s.alpha, &s.beta}) {
+        const Items items = Scene::refetched(*tab, tab->location);
+        published.insert(published.end(), items.begin(), items.end());
+    }
+    s.settled = 0;
+    if (change == "switch") {
+        s.switchTo(*s.other);
+        s.published = published;
+        s.search->setItemsDirty(true);
+        s.settled = 0;
+        s.switchTo(*s.search);
+    } else {
+        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+    }
+    QCOMPARE(selectedNames(s.view), before);
+    QCOMPARE(s.current(), "bucket " + s.alpha.location.GetHeader());
 }
 
 void TreeViewControllerTest::currentRowUnderACollapsedAncestorIsRestoredInPlace_data()

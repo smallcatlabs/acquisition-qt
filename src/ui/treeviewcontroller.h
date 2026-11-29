@@ -157,12 +157,20 @@ private:
         std::set<std::pair<QString, LocationInventory::Key>> items;
         // Whether the current row was selected.
         bool current_selected{false};
+        // The selected tab and folder headers, by stable key: kept only for
+        // a reset (a search shown again after refiltering, #298), which
+        // empties the selection. Row operations leave header rows where
+        // they are.
+        std::set<LocationInventory::Key> headers;
     };
     SelectionCapture CaptureSelection(std::optional<LocationInventory::Key> bucket) const;
     // The same, from a selection model of the shown search's model that the
     // view may not be using yet.
     SelectionCapture CaptureSelectionOf(const QItemSelectionModel &selection,
                                         std::optional<LocationInventory::Key> bucket) const;
+    // The selected header rows, by stable key.
+    std::set<LocationInventory::Key> CaptureSelectedHeaders(
+        const QItemSelectionModel &selection) const;
     // A search being shown again (ShowSearch): what its selection model held
     // as it was left, read in full only if its model is reset as it is
     // shown, and whether it was.

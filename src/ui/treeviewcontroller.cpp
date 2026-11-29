@@ -404,9 +404,32 @@ TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
     return capture;
 }
 
+std::set<LocationInventory::Key> TreeViewController::CaptureSelectedHeaders(
+    const QItemSelectionModel &selection) const
+{
+    // Header rows are at the top level, or under a folder; the ranges under
+    // a tab hold items only and are not read.
+    std::set<LocationInventory::Key> headers;
+    const ItemsModel &model = m_search->model();
+    for (const QItemSelectionRange &range : selection.selection()) {
+        const ItemsModel::RowRef parent = model.Locate(range.parent());
+        if (parent.isBucket() && !m_search->isFolderBucket(parent.bucket_row)) {
+            continue;
+        }
+        for (int row = range.top(); row <= range.bottom(); ++row) {
+            const ItemsModel::RowRef ref = model.Locate(model.index(row, 0, range.parent()));
+            if (ref.isBucket()) {
+                headers.insert(
+                    LocationInventory::KeyFor(m_search->bucket(ref.bucket_row).location()));
+            }
+        }
+    }
+    return headers;
+}
+
 void TreeViewController::RestoreSelection(const SelectionCapture &capture)
 {
-    if (capture.items.empty() || !ViewShowsSearch()) {
+    if ((capture.items.empty() && capture.headers.empty()) || !ViewShowsSearch()) {
         return;
     }
     std::vector<int> bucket_rows;
@@ -425,6 +448,9 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
     QItemSelectionModel &selection = *m_view.selectionModel();
     QItemSelection rows;
     auto &probes = ModelProbes::instance();
+    if (capture.items.empty()) {
+        bucket_rows.clear();
+    }
     for (const int bucket_row : bucket_rows) {
         const QModelIndex parent = model.BucketIndex(bucket_row);
         const Items &items = m_search->bucket(bucket_row).items();
@@ -437,6 +463,16 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
                 continue;
             }
             const QModelIndex index = model.index(static_cast<int>(row), 0, parent);
+            if (!selection.isSelected(index)) {
+                rows.select(index, index);
+            }
+        }
+    }
+    // The headers kept by their stable key (a search shown again after a
+    // reset, #298): those still shown are selected again.
+    for (const LocationInventory::Key &key : capture.headers) {
+        if (const int bucket_row = m_search->rowForKey(key); bucket_row >= 0) {
+            const QModelIndex index = model.BucketIndex(bucket_row);
             if (!selection.isSelected(index)) {
                 rows.select(index, index);
             }
@@ -874,6 +910,7 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
                                      if (!shown.reset) {
                                          const bool current_selected = shown.kept.current_selected;
                                          shown.kept = CaptureSelectionOf(selection, std::nullopt);
+                                         shown.kept.headers = CaptureSelectedHeaders(selection);
                                          shown.kept.current_selected = current_selected;
                                          shown.reset = true;
                                      }
