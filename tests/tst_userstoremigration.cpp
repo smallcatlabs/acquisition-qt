@@ -827,7 +827,15 @@ void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating_data()
 {
     QTest::addColumn<bool>("link");
     QTest::addColumn<int>("kind");
-    QTest::newRow("folder at -shm") << false << int(UserStoreError::Kind::NotWritable);
+    // What SQLite says of a folder in the -shm's way differs: a read-only
+    // database where the file is mapped (POSIX), a file it cannot open on
+    // Windows, where nothing restricts writing. Either way it is refused.
+#ifdef Q_OS_WIN
+    const UserStoreError::Kind blocked_by_folder = UserStoreError::Kind::Unreadable;
+#else
+    const UserStoreError::Kind blocked_by_folder = UserStoreError::Kind::NotWritable;
+#endif
+    QTest::newRow("folder at -shm") << false << int(blocked_by_folder);
     QTest::newRow("link at -shm") << true << int(UserStoreError::Kind::Unreadable);
 }
 
