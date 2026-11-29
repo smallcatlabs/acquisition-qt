@@ -360,13 +360,17 @@ ssh acq-win '
 This is the `release` preset without `ACQ_WERROR`, as in the pull-request
 job. Give a long run `-o ServerAliveInterval=30`. To run one suite, add
 `-R '^tst_search$'` to `ctest`, or run the executable, which on Windows is
-`build\release\acq_tests.exe` and needs Qt on the path:
+`build\release\acq_tests.exe` and needs Qt on the path. Without a console
+window, Qt Test on Windows sends its lines to the debugger instead of
+stdout; `QT_FORCE_STDERR_LOGGING`, which CTest sets for every test, keeps
+them on stdout (#534):
 
 ```sh
 ssh acq-win '
   Set-Location C:\src\acquisition-qt
   $env:PATH = "C:\Qt\6.11.3\msvc2022_64\bin;$env:PATH"
   $env:QT_QPA_PLATFORM = "offscreen"
+  $env:QT_FORCE_STDERR_LOGGING = "1"
   .\build\release\acq_tests.exe tst_search <function> -v2
 '
 ```

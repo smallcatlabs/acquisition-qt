@@ -48,7 +48,12 @@ target_link_libraries(acq_tests_guiless PRIVATE acq_testsupport_core)
 target_sources(acq_tests PRIVATE $<TARGET_OBJECTS:acq_tests_guiless>)
 
 function(_acq_test_environment out_var)
-    set(test_environment "QT_QPA_PLATFORM=offscreen")
+    # QT_FORCE_STDERR_LOGGING: on Windows, Qt Test sends its stdout lines
+    # (PASS, FAIL!, Totals) to OutputDebugString when the process has no
+    # console window, and a process ctest starts on a CI runner has none. The
+    # log then named a failed suite but not the function (#534). Set on every
+    # platform so that the environment is the same everywhere.
+    set(test_environment "QT_QPA_PLATFORM=offscreen" "QT_FORCE_STDERR_LOGGING=1")
     if(TARGET Qt6::QSQLiteDriverPlugin)
         list(APPEND test_environment
             "QT_PLUGIN_PATH=$<TARGET_FILE_DIR:Qt6::QSQLiteDriverPlugin>/..")
