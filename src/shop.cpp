@@ -348,7 +348,13 @@ namespace {
 
         // A saved edit answers with the thread's own page, which links to
         // view-thread/<id> (written "&#x2F;" in the breadcrumb). A notice,
-        // an empty reply, or any other page does not say either way.
+        // an empty reply, or any other page does not say either way. A
+        // notice such as "Permission Denied" is a refusal, but its heading
+        // is built as a thread page's is, so only its words could tell them
+        // apart, and pages are read by structure (#362). It is left not
+        // confirmed, quoted as the forum wrote it: it answers the POST only
+        // when the edit page just before it did not, and the next update
+        // reads the edit page first, which says what is wrong (#527).
         const QRegularExpression thread_link(
             QString(R"regex(view-thread(?:/|&#x2F;)%1(?![0-9]))regex")
                 .arg(QRegularExpression::escape(thread)));
@@ -1040,6 +1046,18 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         // content, so posting it twice does no harm.
         job.update.unconfirmed_thread = job.threads[job.requests_completed];
         m_last_hash.clear();
+        // The answer in HTTP terms, for whoever reads the log.
+        QString answered = (answer.status == 0) ? QString("no HTTP answer")
+                                                : QString("HTTP %1").arg(answer.status);
+        if (answer.error != QNetworkReply::NoError) {
+            answered += QString(" (%1)").arg(answer.error_string);
+        }
+        if (const ForumPage page = ReadPage(answer.body); !page.heading.isEmpty()) {
+            answered += QString(", page \"%1\"").arg(page.heading);
+        }
+        spdlog::warn("Shop: the POST to thread {} was not confirmed: {}",
+                     job.update.unconfirmed_thread,
+                     answered);
         FailActiveJob(Error(unknown->cause, unknown->reason));
         return;
     }

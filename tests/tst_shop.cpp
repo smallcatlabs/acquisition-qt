@@ -3024,6 +3024,9 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
     QTest::addColumn<QString>("expected");
     QTest::addColumn<QString>("notice");
     QTest::addColumn<QString>("warning");
+    // The log line that says, in HTTP terms, what the answer to the POST
+    // was; written only for a post that was not confirmed.
+    QTest::addColumn<QString>("logged");
     const QString unknown = "0 of 1 thread was confirmed updated; the post to thread 3445874 "
                             "may have been saved, so update the shop again later; the last "
                             "post recorded stays as it was.";
@@ -3045,8 +3048,9 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
                         int error,
                         const QByteArray &body,
                         const QString &expected,
-                        const QStringList &told) {
-        QTest::newRow(name) << status << error << body << expected << told[0] << told[1];
+                        const QStringList &told,
+                        const QString &logged = {}) {
+        QTest::newRow(name) << status << error << body << expected << told[0] << told[1] << logged;
     };
 
     const QString no_answer = "The forum did not answer (fake network error).";
@@ -3055,7 +3059,9 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
         int(QNetworkReply::OperationCanceledError),
         {},
         "Shop update (by hand) failed: " + no_answer + " " + unknown,
-        unconfirmed(no_answer));
+        unconfirmed(no_answer),
+        "Shop: the POST to thread 3445874 was not confirmed: no HTTP answer (fake network "
+        "error)");
     const QString unexpected = "The forum answered the post for thread 3445874 with a page "
                                "Acquisition did not expect.";
     row("unexpected page",
@@ -3063,7 +3069,23 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
         int(QNetworkReply::NoError),
         "<html>something else</html>",
         "Shop update (by hand) failed: " + unexpected + " " + unknown,
-        unconfirmed(unexpected));
+        unconfirmed(unexpected),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200");
+    // The forum's notice, answering the POST rather than the edit page
+    // before it, can only be told from the thread's own page by its words
+    // (#362): it is shown in them, and left not confirmed. The next update
+    // reads the edit page first, which says what is wrong.
+    const QString notice = "The forum answered the post for thread 3445874 with a page "
+                           "Acquisition did not expect. It said: \"Permission Denied: You don't "
+                           "have permission to access this area.\"";
+    row("notice page",
+        200,
+        int(QNetworkReply::NoError),
+        forumPage("permission-denied.html"),
+        "Shop update (by hand) failed: " + notice + " " + unknown,
+        unconfirmed(notice),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200, page \"Permission "
+        "Denied\"");
     // An error status from the server side may come from a gateway that
     // passed the post on and never heard the answer: unless the forum's own
     // page says it was not saved, the post may have been.
@@ -3079,7 +3101,10 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
             int(QNetworkReply::InternalServerError),
             code == 500 ? QByteArray() : gateway,
             "Shop update (by hand) failed: " + reason + " " + unknown,
-            unconfirmed(reason));
+            unconfirmed(reason),
+            QString("Shop: the POST to thread 3445874 was not confirmed: HTTP %1 (fake network "
+                    "error)")
+                .arg(code));
     }
     // The forum's 200 began and the connection closed before the page did.
     const QString cut_off = "The forum's answer to the post was cut off (fake network error).";
@@ -3088,7 +3113,8 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
         int(QNetworkReply::RemoteHostClosedError),
         {},
         "Shop update (by hand) failed: " + cut_off + " " + unknown,
-        unconfirmed(cut_off));
+        unconfirmed(cut_off),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200 (fake network error)");
 
     const QString not_saved = "No thread was updated; the last post recorded stays as it was.";
     const QString refused_500 = "The forum refused the post (HTTP 500).";
@@ -3135,6 +3161,8 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     QFETCH(QString, expected);
     QFETCH(QString, notice);
     QFETCH(QString, warning);
+    QFETCH(QString, logged);
+    LogCapture log;
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
@@ -3156,6 +3184,16 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     QCOMPARE(statuses.last().at(1).toString(), notice);
     QVERIFY(!warnings.isEmpty());
     QCOMPARE(warnings.last().first().toString(), warning);
+    const QStringList lines = log.text().split('\n');
+    const auto posts = std::count_if(lines.begin(), lines.end(), [](const QString &line) {
+        return line.startsWith("Shop: the POST to thread");
+    });
+    if (logged.isEmpty()) {
+        QCOMPARE(posts, 0);
+    } else {
+        QVERIFY2(lines.contains(logged), qPrintable(log.text()));
+        QCOMPARE(posts, 1);
+    }
 }
 
 // A post the forum did not confirm may be on the forum (#527): the next
