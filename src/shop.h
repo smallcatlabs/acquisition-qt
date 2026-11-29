@@ -19,6 +19,7 @@
 #include "refreshoutcome.h"
 #include "sessionidentity.h"
 #include "shoprender.h"
+#include "shopupdate.h"
 #include "util/programstate.h"
 
 class QSettings;
@@ -59,6 +60,12 @@ public:
     QStringList threads() const { return m_threads; }
     QString shop_template() const { return m_shop_template; }
 
+    // This session's updates, oldest first (#521): kept in memory for the
+    // update history; the log is the lasting record.
+    const std::vector<ShopUpdate> &updates() const { return m_updates; }
+    // The last post remembered from before this session.
+    const EarlierPost &earlierSessionPost() const { return m_earlier_session_post; }
+
     // Why a submission stopped. `message` is shown to the user for an
     // Error; for a rejected session it says which reply rejected it.
     struct Failure
@@ -98,6 +105,8 @@ signals:
     // Emitted when the automatic-update setting changes, whoever changed
     // it, so the menu item can follow it.
     void AutoUpdateChanged(bool enabled);
+    // An update was recorded: it is the last of updates().
+    void UpdateRecorded(const ShopUpdate &update);
 
 private:
     // One forum submission job (items-pipeline M2, D8/R2-1): its input is
@@ -127,6 +136,10 @@ private:
         // True for a submission started by a clean refresh rather than by
         // the user; it decides how often a standing warning is repeated.
         bool automatic{false};
+        // Once rendered: what the post lists, and the record of the update
+        // so far (#521). Recorded at the terminal exit.
+        ShopPost post;
+        ShopUpdate update;
     };
 
     // The postable items and every other render input but the stash index,
@@ -163,8 +176,18 @@ private:
 
     // The admission gate both submission paths ask first: the buyouts
     // loaded (fail-closed, #250), threads set, and a POESESSID present.
-    // False after telling the user why, by Warn's rule.
+    // False after telling the user why, by Warn's rule, and recording the
+    // refusal.
     bool ReadyToPost(bool automatic);
+
+    // Records an update (#521): one line at info, its changes at debug, the
+    // items of `posted` at trace; kept in updates() and announced.
+    void Record(ShopUpdate update, const ShopPost *posted = nullptr);
+    void RecordRefusal(bool automatic, const QString &reason);
+    // The post is now the last post: remembered with its hash, together,
+    // so the next update, in this session or a later one, is compared
+    // with it.
+    void Remember(const ShopJob &job);
 
     // The two terminal exits every submission converges on (M2 D8).
     // Success — including the unchanged-hash no-post — releases the job and
@@ -226,4 +249,9 @@ private:
     // making the forum observe every refresh generation.
     std::unique_ptr<ShopJob> m_active_job;
     std::unique_ptr<ShopJob> m_waiting_capture;
+
+    // The last post, as stored: what the next update is compared with.
+    RememberedShopPost m_last_post;
+    std::vector<ShopUpdate> m_updates;
+    EarlierPost m_earlier_session_post;
 };

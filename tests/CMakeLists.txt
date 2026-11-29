@@ -389,4 +389,6 @@ acq_add_scenario_test(tst_appsmoke
     pricedFilterFollowsPrices
     numberFieldsTakeACommaAndRefuseAPercent
     manualShopUpdatePostsTheUsersPrices
-    automaticShopUpdateWaitsForACleanRefresh)
+    automaticShopUpdateWaitsForACleanRefresh
+    shopUpdateSaysWhatAnUnreadableCacheDropped
+    shopUpdateSaysWhatAnUnloadedTabDropped)

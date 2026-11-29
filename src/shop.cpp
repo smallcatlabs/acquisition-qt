@@ -4,6 +4,7 @@
 #include "shop.h"
 
 #include <QClipboard>
+#include <QDateTime>
 #include <QGuiApplication>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -365,6 +366,12 @@ Shop::Shop(QSettings &settings,
     if (m_shop_template.isEmpty()) {
         m_shop_template = kShopTemplateItems;
     }
+    m_last_post = ReadShopPost(m_league_settings.shopLastPost());
+    m_earlier_session_post = DescribeEarlierPost(m_last_post);
+    if (std::holds_alternative<UnreadableShopPost>(m_last_post)) {
+        spdlog::warn("Shop: the record of the last post could not be read, so the next update "
+                     "is not compared with it");
+    }
 }
 
 void Shop::SetThread(const QStringList &threads)
@@ -476,10 +483,48 @@ void Shop::WarnIfTemplateHasNoItems(bool automatic)
          "Shop --> 'Edit Shop Template' menu item, and update the shop again.");
 }
 
+void Shop::Record(ShopUpdate update, const ShopPost *posted)
+{
+    update.time = QDateTime::currentDateTime();
+    spdlog::info("{}", ShopUpdateSummary(update));
+    if (spdlog::should_log(spdlog::level::debug)) {
+        for (const QString &line : ShopUpdateChangeLines(update)) {
+            spdlog::debug("Shop update: {}", line);
+        }
+    }
+    if (posted && spdlog::should_log(spdlog::level::trace)) {
+        for (const auto &item : posted->items) {
+            spdlog::trace("Shop update: {}", PostedItemLine(item));
+        }
+    }
+    m_updates.push_back(std::move(update));
+    emit UpdateRecorded(m_updates.back());
+}
+
+void Shop::RecordRefusal(bool automatic, const QString &reason)
+{
+    ShopUpdate update;
+    update.trigger = automatic ? ShopUpdate::Trigger::Automatic : ShopUpdate::Trigger::ByHand;
+    update.outcome = ShopUpdate::Outcome::Refused;
+    update.reason = reason;
+    Record(std::move(update));
+}
+
+void Shop::Remember(const ShopJob &job)
+{
+    if (!m_league_settings.setShopPost(job.rendered.hash, WriteShopPost(job.post))) {
+        spdlog::warn("Shop: the hash and the items of the posted shop could not be saved, so the "
+                     "next update posts it again, compared with the post before");
+        return;
+    }
+    m_last_post = job.post;
+}
+
 bool Shop::ReadyToPost(bool automatic)
 {
     if (!m_buyout_manager.BuyoutsLoaded()) {
         spdlog::error("Shop: not submitting the shop because the buyouts did not load.");
+        RecordRefusal(automatic, "your prices could not be loaded");
         Warn(Notice::BuyoutsNotLoaded,
              automatic,
              "Acquisition could not load your prices, so your forum shop was not "
@@ -490,6 +535,7 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_threads.empty()) {
         spdlog::error("Shop: cannot submit shops because shop threads are not set.");
+        RecordRefusal(automatic, "no forum threads are set");
         Warn(Notice::NoThreads,
              automatic,
              "No forum threads have been set."
@@ -499,6 +545,7 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_settings.value("session_id").toString().isEmpty()) {
         spdlog::error("Shop: cannot submit a shop because the POESESSID is not set");
+        RecordRefusal(automatic, "no POESESSID is set");
         Warn(Notice::NoSession,
              automatic,
              "Cannot update forum shop threads because POESESSID has not been set."
@@ -526,6 +573,7 @@ void Shop::SubmitAutomaticShop()
     // clean refresh generation.
     auto job = CaptureJob(false);
     job->automatic = true;
+    job->update.trigger = ShopUpdate::Trigger::Automatic;
     if (m_active_job) {
         spdlog::debug("Shop: a submission is active; holding the newest clean capture");
         m_waiting_capture = std::move(job);
@@ -543,6 +591,7 @@ void Shop::SubmitShopToForum(bool force)
     }
     if (m_active_job) {
         spdlog::warn("Shop: cannot submit shops because the last update is not finished.");
+        RecordRefusal(false, "an update is already running");
         Warn(Notice::Busy,
              false,
              "Your forum shop is already being updated. Try again when that update has "
@@ -646,6 +695,20 @@ void Shop::FailActiveJob(const Failure &failure)
     // recaptures the latest published state instead of retrying a possibly
     // stale snapshot or hammering an auth/network failure.
     const bool automatic = m_active_job && m_active_job->automatic;
+    std::optional<ShopUpdate> update;
+    if (m_active_job) {
+        // What it was to post is not what the threads hold: only the
+        // outcome and how far it got are recorded.
+        update.emplace();
+        update->trigger = m_active_job->update.trigger;
+        update->outcome = ShopUpdate::Outcome::Failed;
+        update->reason = failure.message;
+        update->threads = m_active_job->requests_completed;
+        update->threads_total = m_active_job->threads.size();
+        if (failure.kind == Failure::Kind::SessionRejected) {
+            update->reason = "Path of Exile rejected the POESESSID (" + failure.message + ")";
+        }
+    }
     m_active_job.reset();
     if (m_waiting_capture) {
         spdlog::debug("Shop: discarding the waiting automatic capture after a failed submission");
@@ -670,6 +733,9 @@ void Shop::FailActiveJob(const Failure &failure)
              "Your forum shop was not updated.\n\n" + failure.message,
              static_cast<int>(failure.cause));
         break;
+    }
+    if (update) {
+        Record(std::move(*update));
     }
 }
 
@@ -718,10 +784,29 @@ void Shop::OnStashIndexUpdated()
                  .arg(job.threads.size()));
     }
 
+    // The update's record: what the post lists, against the last post.
+    job.post = PostOfRenderedShop(job.rendered, job.threads.size(), 0);
+    job.update.listed = job.post.items.size();
+    job.update.threads_total = job.threads.size();
+    job.update.left_out_no_thread = job.rendered.listed.size() - job.post.items.size();
+    job.update.earlier = DescribeEarlierPost(m_last_post);
+    if (const auto *last = std::get_if<ShopPost>(&m_last_post)) {
+        job.update.changes = CompareShopPosts(*last, job.post);
+    }
+
     // Don't resubmit the shop if the data hasn't changed. The no-post case
     // is a SUCCESS terminal exit (M2 D8): it drains the waiting capture.
     if ((previous_hash == job.rendered.hash) && !job.force) {
         spdlog::trace("Shop: skipping update because the shop hash has not changed");
+        job.update.outcome = ShopUpdate::Outcome::Unchanged;
+        // The threads hold this shop (the hash is the last post's), so
+        // when nothing of the last post is remembered (it was posted by a
+        // version before #521, or its record cannot be read), this is.
+        if (!std::holds_alternative<ShopPost>(m_last_post)) {
+            job.post.posted_at = QDateTime::currentSecsSinceEpoch();
+            Remember(job);
+        }
+        Record(job.update);
         CompleteActiveJob();
         return;
     }
@@ -740,12 +825,13 @@ void Shop::SubmitSingleShop()
     if (job.requests_completed >= job.threads.size()) {
         spdlog::debug("Shop: updated {} threads", job.threads.size());
         emit StatusUpdate(ProgramState::Ready, "Shop threads updated");
-        // Not saved, the old hash differs from this one: the next update
-        // posts the same shop again.
-        if (!m_league_settings.setShopHash(job.rendered.hash)) {
-            spdlog::warn("Shop: the hash of the posted shop could not be saved, so the next "
-                         "update posts it again");
-        }
+        // It is now the last post. Not saved, the old hash differs from
+        // this one: the next update posts the same shop again.
+        job.post.posted_at = QDateTime::currentSecsSinceEpoch();
+        Remember(job);
+        job.update.outcome = ShopUpdate::Outcome::Posted;
+        job.update.threads = job.threads.size();
+        Record(job.update, &job.post);
         CompleteActiveJob();
         return;
     }
