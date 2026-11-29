@@ -11,6 +11,7 @@
 #include <expected>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -34,8 +35,8 @@ struct LeagueSettingsError
         // The file could not be opened, or a setting in it could not be
         // read.
         Unreadable,
-        // The file could not be created, moved to its current name, or
-        // given its tables.
+        // The file, or the folder it is in, cannot be written: it could not
+        // be created, renamed to its current name, or written.
         NotWritable,
     };
     Kind kind;
@@ -132,8 +133,12 @@ private:
     // Writes every value, in one transaction when there is more than one,
     // and holds them only once they are stored.
     bool write(std::initializer_list<std::pair<Key, QString>> values);
-    // Reads every setting through the open connection.
+    // Reads every setting, and the history's shape, through the open
+    // connection.
     std::expected<Values, QString> readAll();
+    // Makes the tables the file lacks and finds a file that cannot be
+    // written, in one transaction; why not, when it cannot.
+    std::optional<LeagueSettingsError::Kind> prepareForWrites(const QString &filename);
 
     QString m_filename;
     // Not a member by value: the header stays free of Qt SQL for its

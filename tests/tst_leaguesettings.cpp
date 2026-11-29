@@ -30,6 +30,9 @@ private slots:
     void folderThatCannotBeWrittenIsRefused();
     void oldFileIsReadAndRenamed();
     void unreadableOldFileIsRefusedAsItIs();
+    void fileThatCannotBeWrittenIsRefusedAsItIs();
+    void unreadableHistoryIsRefusedAsItIs();
+    void refusedSetupLeavesTheOldFileAsItWas();
 
     // #295: what is written, and what a failed write leaves.
     void writesAreStoredAsBefore();
@@ -255,6 +258,74 @@ void LeagueSettingsTest::unreadableOldFileIsRefusedAsItIs()
     QCOMPARE(settings.error().path, old_path);
     QCOMPARE(fileBytes(old_path), QByteArray(4096, 'x'));
     QVERIFY(!QFileInfo::exists(settingsPath(dir)));
+}
+
+// A file that cannot be written is refused at the open, not found by the
+// first setting that fails to save, and keeps its content.
+void LeagueSettingsTest::fileThatCannotBeWrittenIsRefusedAsItIs()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    {
+        TestDataStore store(settingsPath(dir));
+        QVERIFY(store.Set("shop", "123"));
+    }
+    QVERIFY(QFile::setPermissions(settingsPath(dir), QFile::ReadOwner));
+    {
+        QFile probe(settingsPath(dir));
+        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
+            QSKIP("the permissions cannot be enforced here (running as root?)");
+        }
+    }
+    const QStringList content = dumpSqliteContent(settingsPath(dir));
+
+    const auto settings = LeagueSettings::open(QDir(dir.path()), kScope);
+    QVERIFY(!settings);
+    QCOMPARE(settings.error().kind, LeagueSettingsError::Kind::NotWritable);
+    QCOMPARE(settings.error().path, settingsPath(dir));
+    QCOMPARE(settings.error().message(),
+             "The settings of this account for this league cannot be changed: Acquisition needs "
+             "permission to write the file and the folder it is in. The file is:\n"
+                 + QDir::toNativeSeparators(settingsPath(dir)));
+    QCOMPARE(dumpSqliteContent(settingsPath(dir)), content);
+}
+
+// The history is read at the open as far as its shape: a history that
+// cannot be read is refused then, not found by every later snapshot.
+void LeagueSettingsTest::unreadableHistoryIsRefusedAsItIs()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(runOnSqliteFile(settingsPath(dir),
+                            {"CREATE TABLE data(key TEXT PRIMARY KEY, value BLOB)",
+                             "CREATE TABLE currency(timestamp INTEGER PRIMARY KEY)"}));
+    const QStringList content = dumpSqliteContent(settingsPath(dir));
+
+    const auto settings = LeagueSettings::open(QDir(dir.path()), kScope);
+    QVERIFY(!settings);
+    QCOMPARE(settings.error().kind, LeagueSettingsError::Kind::Unreadable);
+    QCOMPARE(settings.error().path, settingsPath(dir));
+    QCOMPARE(dumpSqliteContent(settingsPath(dir)), content);
+}
+
+// A file from before account discriminators whose tables cannot be made (an
+// index holds the history table's name) is refused under its own name, with
+// nothing made in it: the tables are made together or not at all, and the
+// file is renamed only once they are.
+void LeagueSettingsTest::refusedSetupLeavesTheOldFileAsItWas()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString old_path = settingsPath(dir).chopped(5);
+    QVERIFY(
+        runOnSqliteFile(old_path, {"CREATE TABLE other(x)", "CREATE INDEX currency ON other(x)"}));
+    const QStringList content = dumpSqliteContent(old_path);
+
+    const auto settings = LeagueSettings::open(QDir(dir.path()), kScope);
+    QVERIFY(!settings);
+    QCOMPARE(settings.error().path, old_path);
+    QVERIFY(!QFileInfo::exists(settingsPath(dir)));
+    QCOMPARE(dumpSqliteContent(old_path), content);
 }
 
 // Each write stores what the release before LeagueSettings stored for it,

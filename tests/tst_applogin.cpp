@@ -125,6 +125,8 @@ private slots:
     void unreadableLeagueSettingsRefuseTheLogin();
     void missingLeagueSettingsAreCreatedAtLogin();
     void refusedStoreLeavesTheLeagueSettingsAlone();
+    void unwritableLeagueSettingsRefuseTheLogin();
+    void unreadableCurrencyHistoryRefusesTheLogin();
 
 private:
     std::shared_ptr<spdlog::logger> m_previous_logger;
@@ -3259,6 +3261,57 @@ void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
     const QStringList settings = dumpSqliteContent(leagueSettingsPath(fixture));
     QVERIFY2(settings.contains("row data: shop|123;456"), qPrintable(settings.join('\n')));
     checkLoginRefused(fixture, newerStoreMessage(fixture));
+    QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: league settings that cannot be written are found at the login, not
+// by the first shop edit or snapshot that fails to save. Login is refused
+// with what the user must do, and nothing is saved.
+void AppLoginTest::unwritableLeagueSettingsRefuseTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        {
+            TestDataStore settings(leagueSettingsPath(f));
+            if (!settings.Set("shop", "123")) {
+                qFatal("unwritableLeagueSettingsRefuseTheLogin: cannot write the settings");
+            }
+        }
+        QFile::setPermissions(leagueSettingsPath(f), QFile::ReadOwner | QFile::ReadUser);
+    });
+    {
+        // Root, and some file systems, write whatever the permissions say.
+        QFile probe(leagueSettingsPath(fixture));
+        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
+            QSKIP("the permissions cannot be enforced here (running as root?)");
+        }
+    }
+    const QStringList settings = dumpSqliteContent(leagueSettingsPath(fixture));
+    checkLoginRefused(fixture,
+                      "The settings of this account for this league cannot be changed: Acquisition "
+                      "needs permission to write the file and the folder it is in. The file is:\n"
+                          + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
+    QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a currency history that cannot be read refuses the login, as the
+// other settings do, before every snapshot and export fails.
+void AppLoginTest::unreadableCurrencyHistoryRefusesTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        if (!runOnSqliteFile(leagueSettingsPath(f),
+                             {"CREATE TABLE data(key TEXT PRIMARY KEY, value BLOB)",
+                              "CREATE TABLE currency(timestamp INTEGER PRIMARY KEY)"})) {
+            qFatal("unreadableCurrencyHistoryRefusesTheLogin: cannot write the settings");
+        }
+    });
+    const QStringList settings = dumpSqliteContent(leagueSettingsPath(fixture));
+    checkLoginRefused(fixture,
+                      "The settings of this account for this league (the forum shop, the Refresh "
+                      "Checked tabs and the currency) could not be opened or read; the log says "
+                      "why. The file is:\n"
+                          + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
     QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }

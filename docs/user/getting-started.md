@@ -87,7 +87,7 @@ on lines of its own; you can select it to copy it:
 | *The data for this account cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
 
 Login is refused in the same way when the settings Acquisition keeps for the
-account in the league you picked cannot be read: your forum shop's threads and
+account in the league you picked cannot be read or changed: your forum shop's threads and
 template, which tabs **Refresh Checked** fetches, and your currency ratios and
 history. They are in the per-league database in `data/` that the message names.
 They are read before anything else of the session is opened, so a refusal
@@ -97,7 +97,7 @@ played in Acquisition before has no settings yet; its file is made at login.
 | Message begins | Meaning |
 |---|---|
 | *The settings of this account for this league ... could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
-| *The settings of this account for this league could not be created* | Acquisition may not make the file in `data/`; give your user permission to change the folder, then log in again |
+| *The settings of this account for this league cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
 
 OAuth covers reading your stashes and characters. Posting to forum shop threads
 still needs a POESESSID cookie; see [Forum shop](forum-shop.md).

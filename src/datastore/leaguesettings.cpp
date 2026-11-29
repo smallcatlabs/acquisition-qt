@@ -12,6 +12,7 @@
 
 #include <optional>
 
+#include "datastore/datastore_utils.h"
 #include "datastore/sqlitedatastore.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
@@ -69,9 +70,9 @@ QString LeagueSettingsError::message() const
                        "log says why. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     case Kind::NotWritable:
-        return QString("The settings of this account for this league could not be created: "
+        return QString("The settings of this account for this league cannot be changed: "
                        "Acquisition needs permission to write the file and the folder it is in. "
-                       "The log says why. The file is:\n%1")
+                       "The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
     }
     return {};
@@ -111,11 +112,13 @@ LeagueSettings::~LeagueSettings()
     removeConnection(*m_db);
 }
 
-// Nothing in either file changes before every setting is read: a file that
-// cannot be read is refused as it is. Then the file of earlier versions is
-// brought into use as they do it: an old one from before account
-// discriminators is renamed, a missing one is created, and missing tables
-// are made.
+// The order is what keeps a refused file as it was (#295): every setting is
+// read, and the history's shape, before anything is changed. Then the
+// tables an earlier version gives the file are made, in one transaction
+// with a write that finds a file that cannot be written; it is committed
+// only when a table was made. A file from before account discriminators is
+// renamed last, once it is ready; a refusal before then leaves it under its
+// own name. A file this open created is removed when it refuses.
 std::expected<std::unique_ptr<LeagueSettings>, LeagueSettingsError> LeagueSettings::open(
     const QDir &data_dir, const SessionIdentity &scope)
 {
@@ -123,78 +126,125 @@ std::expected<std::unique_ptr<LeagueSettings>, LeagueSettingsError> LeagueSettin
     const QString filename = data_dir.absoluteFilePath(
         SqliteDataStore::MakeFilename(scope.account(), scope.league()));
     std::unique_ptr<LeagueSettings> settings(new LeagueSettings(filename));
-    if (!settings->m_db->isValid()) {
-        spdlog::error("LeagueSettings: no database connection: {}",
-                      settings->m_db->lastError().text());
+    QSqlDatabase &db = *settings->m_db;
+    if (!db.isValid()) {
+        spdlog::error("LeagueSettings: no database connection: {}", db.lastError().text());
         return std::unexpected(LeagueSettingsError{Kind::Unreadable, filename});
     }
 
-    std::optional<Values> values;
     // The name from before account discriminators: the file's own without
     // the discriminator.
     const QString old_filename = filename.chopped(5);
-    if (!QFileInfo::exists(filename) && QFileInfo::exists(old_filename)) {
-        if (!openConnection(*settings->m_db, old_filename)) {
-            return std::unexpected(LeagueSettingsError{Kind::Unreadable, old_filename});
+    const bool exists = QFileInfo::exists(filename);
+    const bool from_old = !exists && QFileInfo::exists(old_filename);
+    const bool created = !exists && !from_old;
+    const QString source = from_old ? old_filename : filename;
+    const auto refuse = [&](Kind kind, const QString &path) {
+        db.close();
+        if (created && QFileInfo::exists(filename) && !QFile::remove(filename)) {
+            spdlog::error("LeagueSettings: unable to remove {}", filename);
         }
-        auto read = settings->readAll();
-        settings->m_db->close();
-        if (!read) {
-            return std::unexpected(LeagueSettingsError{Kind::Unreadable, old_filename});
-        }
-        values = std::move(*read);
-        spdlog::warn("Renaming old data file with new account discriminator: {}", filename);
-        if (!QFile::rename(old_filename, filename)) {
-            spdlog::error("LeagueSettings: unable to rename {} to {}", old_filename, filename);
-            return std::unexpected(LeagueSettingsError{Kind::NotWritable, old_filename});
-        }
-    }
+        return std::unexpected(LeagueSettingsError{kind, path});
+    };
 
-    if (!QDir().mkpath(data_dir.absolutePath())) {
+    if (created && !QDir().mkpath(data_dir.absolutePath())) {
         spdlog::error("LeagueSettings: unable to create directory: {}", data_dir.absolutePath());
         return std::unexpected(LeagueSettingsError{Kind::NotWritable, filename});
     }
-    const bool existed = QFileInfo::exists(filename);
-    if (!openConnection(*settings->m_db, filename)) {
-        return std::unexpected(
-            LeagueSettingsError{existed ? Kind::Unreadable : Kind::NotWritable, filename});
+    if (!openConnection(db, source)) {
+        return refuse(ds::isWriteRestriction(db.lastError(), source) || created ? Kind::NotWritable
+                                                                                : Kind::Unreadable,
+                      source);
     }
+    auto values = settings->readAll();
     if (!values) {
-        auto read = settings->readAll();
-        if (!read) {
-            return std::unexpected(LeagueSettingsError{Kind::Unreadable, filename});
-        }
-        values = std::move(*read);
+        return refuse(Kind::Unreadable, source);
     }
-    // Every earlier version makes the tables it lacks; an existing file has
-    // them, and the statement changes nothing in it.
-    for (const auto &[table, fields] : kTables) {
-        QSqlQuery query(*settings->m_db);
-        if (!query.exec(QString("CREATE TABLE IF NOT EXISTS %1(%2)").arg(table, fields))) {
-            spdlog::error("LeagueSettings: failed to create {} in {}: {}",
-                          table,
-                          filename,
-                          query.lastError().text());
-            return std::unexpected(LeagueSettingsError{Kind::NotWritable, filename});
+    if (const auto failed = settings->prepareForWrites(source)) {
+        return refuse(*failed, source);
+    }
+    if (from_old) {
+        db.close();
+        spdlog::warn("Renaming old data file with new account discriminator: {}", filename);
+        if (!QFile::rename(old_filename, filename)) {
+            spdlog::error("LeagueSettings: unable to rename {} to {}", old_filename, filename);
+            return refuse(Kind::NotWritable, old_filename);
+        }
+        if (!openConnection(db, filename)) {
+            if (!QFile::rename(filename, old_filename)) {
+                spdlog::error("LeagueSettings: unable to rename {} back", filename);
+            }
+            return refuse(Kind::Unreadable, filename);
         }
     }
     settings->m_values = std::move(*values);
     return settings;
 }
 
+std::optional<LeagueSettingsError::Kind> LeagueSettings::prepareForWrites(const QString &filename)
+{
+    using Kind = LeagueSettingsError::Kind;
+    const auto failure = [&filename](const QSqlError &error) {
+        spdlog::error("LeagueSettings: {} cannot be prepared for writing: {}",
+                      filename,
+                      error.text());
+        return ds::isWriteRestriction(error, filename) ? Kind::NotWritable : Kind::Unreadable;
+    };
+    QSqlQuery q(*m_db);
+    if (!q.exec("BEGIN IMMEDIATE")) {
+        return failure(q.lastError());
+    }
+    bool ready = q.exec("SELECT count(*) FROM sqlite_master WHERE type = 'table' "
+                        "AND name IN ('data', 'currency')")
+                 && q.next();
+    const bool complete = ready && (q.value(0).toInt() == int(kTables.size()));
+    // Every earlier version makes the tables it lacks; in a file that has
+    // them the statements change nothing, and the user_version written back
+    // as it is finds a file that cannot be written.
+    for (const auto &[table, fields] : kTables) {
+        ready = ready && q.exec(QString("CREATE TABLE IF NOT EXISTS %1(%2)").arg(table, fields));
+    }
+    ready = ready && ds::writeBackUserVersion(q);
+    const QSqlError error = q.lastError();
+    q.finish();
+    QSqlQuery end(*m_db);
+    if (!ready) {
+        end.exec("ROLLBACK");
+        return failure(error);
+    }
+    if (!end.exec(complete ? "ROLLBACK" : "COMMIT")) {
+        const QSqlError ended = end.lastError();
+        QSqlQuery(*m_db).exec("ROLLBACK");
+        return failure(ended);
+    }
+    return std::nullopt;
+}
+
 std::expected<LeagueSettings::Values, QString> LeagueSettings::readAll()
 {
-    // A file without the key-value table holds no setting: every earlier
+    // A file without a table holds none of its settings: every earlier
     // version would make the table, empty, and read nothing from it.
     QSqlQuery query(*m_db);
-    if (!query.exec("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'data'")
-        || !query.next()) {
+    QStringList tables;
+    if (!query.exec("SELECT name FROM sqlite_master WHERE name IN ('data', 'currency')")) {
         const QString error = query.lastError().text();
         spdlog::error("LeagueSettings: cannot read the tables of {}: {}", m_filename, error);
         return std::unexpected(error);
     }
+    while (query.next()) {
+        tables << query.value(0).toString();
+    }
+    // The history is read only when it is exported, so here only its shape
+    // is: a history that cannot be read refuses the settings now, not every
+    // snapshot later.
+    if (tables.contains("currency")
+        && !query.exec("SELECT timestamp, value FROM currency LIMIT 0")) {
+        const QString error = query.lastError().text();
+        spdlog::error("LeagueSettings: cannot read the currency history: {}", error);
+        return std::unexpected(error);
+    }
     Values values;
-    if (query.value(0).toInt() == 0) {
+    if (!tables.contains("data")) {
         return values;
     }
     query.prepare("SELECT value FROM data WHERE key = ?");

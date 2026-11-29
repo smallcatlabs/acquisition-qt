@@ -11,6 +11,7 @@
 #include <optional>
 
 class QSqlDatabase;
+class QSqlError;
 class QSqlQuery;
 
 namespace ds {
@@ -33,5 +34,19 @@ namespace ds {
     QString queryFailure(const char *context, const QSqlQuery &q);
 
     QString summarizeVariant(const QVariant &v);
+
+    // True when SQLite's refusal is evidence that the file `filename` cannot
+    // be written: its read-only code, or a cannot-open while the file or its
+    // folder is in fact not writable by this process. Any other cannot-open
+    // (a folder at the file's name, a link SQLite will not follow) is no
+    // restriction the user can lift with permissions (#295).
+    bool isWriteRestriction(const QSqlError &error, const QString &filename);
+
+    // Writes the file's user_version back as it is, through `q`, inside the
+    // caller's write transaction, which the caller ends. SQLite opens a file
+    // it cannot write read-only without saying so, and even grants it a
+    // write lock; only a write is refused. False, with the error in
+    // q.lastError(), when the write is refused (#295).
+    bool writeBackUserVersion(QSqlQuery &q);
 
 } // namespace ds
