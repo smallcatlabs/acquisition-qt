@@ -280,21 +280,48 @@ namespace {
         QString reason;
     };
 
-    std::variant<Posted, RetryAfter, Shop::Failure> ClassifyPostReply(const ForumReply &reply,
-                                                                      const QString &thread)
+    // The forum's answer neither confirmed the post nor refused it (#527): it
+    // may have been saved. The shop goes on as for a failure, so the next
+    // update posts again, and the user is told what is known.
+    struct NotConfirmed
+    {
+        Cause cause{Cause::Unreachable};
+        QString reason;
+    };
+
+    using PostOutcome = std::variant<Posted, RetryAfter, NotConfirmed, Shop::Failure>;
+
+    PostOutcome ClassifyPostReply(const ForumReply &reply, const QString &thread)
     {
         if (reply.status == 401 || reply.status == 403) {
             return SessionRejected("the forum rejected the POST");
         }
+        const ForumPage page = ReadPage(reply.body);
         if (reply.error != QNetworkReply::NoError) {
+            // Only the forum's own answer says a post was not saved. No
+            // answer, a server-side error without the forum's page (a
+            // gateway may have passed the post on and never heard back), or
+            // a success whose reply was cut off: the post may have been
+            // saved.
             if (reply.status == 0) {
-                return Error(Cause::Unreachable,
-                             QString("The forum did not answer (%1).").arg(reply.error_string));
+                return NotConfirmed{Cause::Unreachable,
+                                    QString("The forum did not answer (%1).")
+                                        .arg(reply.error_string)};
+            }
+            if (!page.has_edit_form && (reply.status >= 500)) {
+                return NotConfirmed{Cause::SiteError,
+                                    QString("pathofexile.com answered the post with an error "
+                                            "(HTTP %1).")
+                                        .arg(reply.status)};
+            }
+            if (!page.has_edit_form && (reply.status >= 200) && (reply.status < 300)) {
+                return NotConfirmed{Cause::Unreachable,
+                                    QString("The forum's answer to the post was cut off (%1).")
+                                        .arg(reply.error_string)};
             }
             return Error(Cause::PostRefused,
                          QString("The forum refused the post (HTTP %1).").arg(reply.status));
         }
-        const ForumPage page = ReadPage(reply.body);
         if (IsLoginRequired(page)) {
             return SessionRejected("the forum answered the POST with its login page");
         }
@@ -321,8 +348,7 @@ namespace {
 
         // A saved edit answers with the thread's own page, which links to
         // view-thread/<id> (written "&#x2F;" in the breadcrumb). A notice,
-        // an empty reply, or any other page means the post was not seen to
-        // save.
+        // an empty reply, or any other page does not say either way.
         const QRegularExpression thread_link(
             QString(R"regex(view-thread(?:/|&#x2F;)%1(?![0-9]))regex")
                 .arg(QRegularExpression::escape(thread)));
@@ -330,14 +356,15 @@ namespace {
             return Posted{};
         }
         if (!page.heading.isEmpty()) {
-            return Error(Cause::UnexpectedPage,
-                         QString("The forum did not save the post for thread %1. It said: %2")
-                             .arg(thread, Quote(page)));
+            return NotConfirmed{Cause::UnexpectedPage,
+                                QString("The forum answered the post for thread %1 with a page "
+                                        "Acquisition did not expect. It said: %2")
+                                    .arg(thread, Quote(page))};
         }
-        return Error(Cause::UnexpectedPage,
-                     QString("The forum sent a page Acquisition did not expect, so the post "
-                             "for thread %1 may not have been saved.")
-                         .arg(thread));
+        return NotConfirmed{Cause::UnexpectedPage,
+                            QString("The forum answered the post for thread %1 with a page "
+                                    "Acquisition did not expect.")
+                                .arg(thread)};
     }
 
     // The first thread a list holds more than once, or an empty string.
@@ -740,6 +767,8 @@ void Shop::FailActiveJob(const Failure &failure)
     // recaptures the latest published state instead of retrying a possibly
     // stale snapshot or hammering an auth/network failure.
     const bool automatic = m_active_job && m_active_job->automatic;
+    // A thread whose post the forum neither confirmed nor refused (#527).
+    const QString unconfirmed = m_active_job ? m_active_job->update.unconfirmed_thread : QString();
     std::optional<ShopUpdate> update;
     if (m_active_job) {
         // What it was to post is not what the threads hold: only the
@@ -747,13 +776,10 @@ void Shop::FailActiveJob(const Failure &failure)
         update.emplace();
         update->trigger = m_active_job->update.trigger;
         update->outcome = ShopUpdate::Outcome::Failed;
-        // The job's own reason when it has one: what the record can
-        // establish, where the failure's message says more.
-        update->reason = m_active_job->update.reason.isEmpty() ? failure.message
-                                                               : m_active_job->update.reason;
+        update->reason = failure.message;
         update->threads = m_active_job->requests_completed;
         update->threads_total = m_active_job->threads.size();
-        update->unconfirmed_thread = m_active_job->update.unconfirmed_thread;
+        update->unconfirmed_thread = unconfirmed;
         if (failure.kind == Failure::Kind::SessionRejected) {
             update->reason = "Path of Exile rejected the POESESSID (" + failure.message + ")";
         }
@@ -775,6 +801,22 @@ void Shop::FailActiveJob(const Failure &failure)
         RejectPoeSession(failure.message);
         break;
     case Failure::Kind::Error:
+        if (!unconfirmed.isEmpty()) {
+            spdlog::error("Shop: the forum shop update was not confirmed; the post to thread {} "
+                          "may have been saved: {}",
+                          unconfirmed,
+                          failure.message);
+            emit StatusUpdate(ProgramState::Ready,
+                              "Forum shop update not confirmed: " + failure.message);
+            Warn(Notice::SubmissionFailed,
+                 automatic,
+                 QString("Acquisition could not confirm that your forum shop was updated.\n\n%1"
+                         "\n\nThe post to thread %2 may have been saved. Please update the shop "
+                         "again later.")
+                     .arg(failure.message, unconfirmed),
+                 static_cast<int>(failure.cause));
+            break;
+        }
         spdlog::error("Shop: the forum shop was not updated: {}", failure.message);
         emit StatusUpdate(ProgramState::Ready, "Forum shop not updated: " + failure.message);
         Warn(Notice::SubmissionFailed,
@@ -984,30 +1026,17 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
     const auto outcome = ClassifyPostReply(answer, job.threads[job.requests_completed]);
 
     if (const auto *failure = std::get_if<Failure>(&outcome)) {
-        // Only the forum's own answer says a post was not saved. No answer,
-        // a page that does not say, a server-side error without the
-        // forum's page (a gateway may have passed the post on and never
-        // heard back), or a success whose reply was cut off: the post may
-        // have been saved, and the record says so rather than count it
-        // either way. What the user is told and what the shop does next
-        // are the failure's, as before.
-        const bool refused_unread = (failure->cause == Cause::PostRefused)
-                                    && !ReadPage(answer.body).has_edit_form;
-        const bool server_error = refused_unread && (answer.status >= 500);
-        const bool cut_off = refused_unread && (answer.status >= 200) && (answer.status < 300);
-        if ((failure->cause == Cause::Unreachable) || (failure->cause == Cause::UnexpectedPage)
-            || server_error || cut_off) {
-            job.update.unconfirmed_thread = job.threads[job.requests_completed];
-        }
-        if (server_error) {
-            job.update.reason = QString("pathofexile.com answered the post with an error (HTTP "
-                                        "%1).")
-                                    .arg(answer.status);
-        } else if (cut_off) {
-            job.update.reason = QString("The forum's answer to the post was cut off (%1).")
-                                    .arg(answer.error_string);
-        }
         FailActiveJob(*failure);
+        return;
+    }
+
+    if (const auto *unknown = std::get_if<NotConfirmed>(&outcome)) {
+        // The post may have been saved: the record names the thread rather
+        // than count it either way, and the user is told so. Nothing is
+        // remembered, so the next update posts again; an edit replaces the
+        // thread's content, so posting it twice does no harm.
+        job.update.unconfirmed_thread = job.threads[job.requests_completed];
+        FailActiveJob(Error(unknown->cause, unknown->reason));
         return;
     }
 

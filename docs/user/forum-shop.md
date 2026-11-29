@@ -93,6 +93,14 @@ These situations stop or limit a post, and Acquisition tells you about each:
   session when the shop updates automatically. Threads already updated in
   that run keep their new content; the next update starts again from the
   first thread.
+- **The forum does not say whether it took the update.** Only the forum's own
+  answer says a post was not saved. When the site did not answer a post,
+  answered it with a server error, cut its answer off, or answered with a
+  page Acquisition does not recognise, the post may have been saved. The
+  status bar says "Forum shop update not confirmed" and why, and the message
+  names the thread. Please update the shop again later: the next update posts
+  every thread again, which replaces what the thread holds whether or not
+  the earlier post was saved.
 - **You are no longer logged in.** If the forum answers with its "Login
   Required" page, Acquisition clears the saved POESESSID and turns automatic
   updates off. Enter a new one to update again.
@@ -114,12 +122,8 @@ last post, and written to `log.txt` (see
   3 threads; 3 added, 58 removed, 4 repriced since the last post (212
   items).* An update that finds nothing changed says so; one that was refused
   or failed says why, and the post before it stays the last post. A failed
-  update says how many threads the forum confirmed were updated. Only the
-  forum's own answer says a post was not saved: when it did not answer a
-  post, answered with a page that does not say, its answer was cut off, or
-  the site answered with a server error, that thread's post may have been
-  saved, and the line names the thread so you can look at it before updating
-  again.
+  update says how many threads the forum confirmed were updated, and names a
+  thread whose post was not confirmed (see above).
 - At DEBUG, also one line for each item added, removed or repriced: its name,
   its price (the old and the new one for a repriced item) and its tab or
   character, e.g. *Shop update: removed "Viper Suit Loricated Ringmail", b/o
