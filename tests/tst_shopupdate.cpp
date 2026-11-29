@@ -361,7 +361,8 @@ void ShopUpdateTest::inferredLastPostIsSaidAsSuch()
 }
 
 // A post whose answer did not say whether it was saved is not counted as
-// updated, nor said not to be (#521 review): the user is sent to look.
+// updated, nor said not to be (#521 review): the user is asked to update again
+// later (#527).
 void ShopUpdateTest::unconfirmedThreadIsSaidToBeUnknown()
 {
     ShopUpdate failed;
@@ -374,15 +375,15 @@ void ShopUpdateTest::unconfirmedThreadIsSaidToBeUnknown()
     QCOMPARE(ShopUpdateSummary(failed),
              QString("Shop update (automatic) failed: The forum did not answer (Operation "
                      "canceled). 0 of 1 thread was confirmed updated; the post to thread 3445874 "
-                     "may have been saved, so look at that thread before updating again; the "
-                     "last post recorded stays as it was."));
+                     "may have been saved, so update the shop again later; the last post recorded "
+                     "stays as it was."));
     failed.threads = 2;
     failed.threads_total = 4;
     QCOMPARE(ShopUpdateSummary(failed),
              QString("Shop update (automatic) failed: The forum did not answer (Operation "
                      "canceled). 2 of 4 threads were confirmed updated; the post to thread "
-                     "3445874 may have been saved, so look at that thread before updating "
-                     "again; the last post recorded stays as it was."));
+                     "3445874 may have been saved, so update the shop again later; the last post "
+                     "recorded stays as it was."));
 }
 
 // A last post inferred from a matching hash has no posting time (#521

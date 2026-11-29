@@ -103,8 +103,8 @@ namespace {
                                                : "were");
         if (!update.unconfirmed_thread.isEmpty()) {
             return confirmed
-                   + QString("; the post to thread %1 may have been saved, so look at that thread "
-                             "before updating again")
+                   + QString("; the post to thread %1 may have been saved, so update the shop "
+                             "again later")
                          .arg(update.unconfirmed_thread);
         }
         if (update.threads == 0) {

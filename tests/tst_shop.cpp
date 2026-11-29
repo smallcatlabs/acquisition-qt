@@ -222,6 +222,8 @@ private slots:
     void failedPostIsWordedByWhatWasConfirmed_data();
     void failedPostIsWordedByWhatWasConfirmed();
     void failedPostCountsTheThreadsConfirmed();
+    void unconfirmedPostIsPostedAgain();
+    void unconfirmedPostWarnsApartFromASiteError();
     void updateIsLoggedByLevel();
     // #521: an item left out of a post because its tab has no number is
     // counted, and the user is told.
@@ -2664,11 +2666,15 @@ namespace {
         return ids;
     }
 
-    // The logged lines that start with `prefix`.
+    // The logged lines that start with `prefix`, without their line ends
+    // (spdlog ends a line with "\r\n" on Windows).
     QStringList logLines(const QString &text, const QString &prefix)
     {
         QStringList lines;
-        for (const QString &line : text.split('\n')) {
+        for (QString line : text.split('\n')) {
+            if (line.endsWith('\r')) {
+                line.chop(1);
+            }
             if (line.startsWith(prefix)) {
                 lines << line;
             }
@@ -2798,7 +2804,7 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
     QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
                      "error (HTTP 500). 0 of 1 thread was confirmed updated; the post to thread "
-                     "3445874 may have been saved, so look at that thread before updating again; "
+                     "3445874 may have been saved, so update the shop again later; "
                      "the last post recorded stays as it was."));
     QVERIFY(ShopUpdateChangeLines(fixture.shop->updates().back()).isEmpty());
 
@@ -3011,26 +3017,79 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
              QString(R"(repriced "Test Item", b/o 9 chaos to b/o 7 chaos, tab "Test Tab")"));
 }
 
-// A failure is worded by what the forum confirmed (#521 review): a POST whose
-// answer did not come, or was a page that does not say, may have been saved.
+// A failure is worded by what the forum confirmed (#521 review, #527): a POST
+// whose answer did not come, or was a page that does not say, may have been
+// saved. The record, the status bar and the warning all say so.
 void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
 {
     QTest::addColumn<int>("status");
     QTest::addColumn<int>("error");
     QTest::addColumn<QByteArray>("body");
     QTest::addColumn<QString>("expected");
+    QTest::addColumn<QString>("notice");
+    QTest::addColumn<QString>("warning");
+    // The log line that says, in HTTP terms, what the answer to the POST
+    // was; written only for a post that was not confirmed.
+    QTest::addColumn<QString>("logged");
     const QString unknown = "0 of 1 thread was confirmed updated; the post to thread 3445874 "
-                            "may have been saved, so look at that thread before updating again; "
-                            "the last post recorded stays as it was.";
-    QTest::newRow("no answer") << 0 << int(QNetworkReply::OperationCanceledError) << QByteArray()
-                               << "Shop update (by hand) failed: The forum did not answer "
-                                  "(fake network error). "
-                                      + unknown;
-    QTest::newRow("unexpected page")
-        << 200 << int(QNetworkReply::NoError) << QByteArray("<html>something else</html>")
-        << "Shop update (by hand) failed: The forum sent a page Acquisition did not expect, so "
-           "the post for thread 3445874 may not have been saved. "
-               + unknown;
+                            "may have been saved, so update the shop again later; the last "
+                            "post recorded stays as it was.";
+    // What an unconfirmed post shows: the reason in the status bar, and a
+    // warning that says what is known.
+    const auto unconfirmed = [](const QString &reason) {
+        return QStringList{"Forum shop update not confirmed: " + reason,
+                           "Acquisition could not confirm that your forum shop was updated.\n\n"
+                               + reason
+                               + "\n\nThe post to thread 3445874 may have been saved. Please "
+                                 "update the shop again later."};
+    };
+    const auto refused = [](const QString &reason) {
+        return QStringList{"Forum shop not updated: " + reason,
+                           "Your forum shop was not updated.\n\n" + reason};
+    };
+    const auto row = [](const char *name,
+                        int status,
+                        int error,
+                        const QByteArray &body,
+                        const QString &expected,
+                        const QStringList &told,
+                        const QString &logged = {}) {
+        QTest::newRow(name) << status << error << body << expected << told[0] << told[1] << logged;
+    };
+
+    const QString no_answer = "The forum did not answer (fake network error).";
+    row("no answer",
+        0,
+        int(QNetworkReply::OperationCanceledError),
+        {},
+        "Shop update (by hand) failed: " + no_answer + " " + unknown,
+        unconfirmed(no_answer),
+        "Shop: the POST to thread 3445874 was not confirmed: no HTTP answer (fake network "
+        "error)");
+    const QString unexpected = "The forum answered the post for thread 3445874 with a page "
+                               "Acquisition did not expect.";
+    row("unexpected page",
+        200,
+        int(QNetworkReply::NoError),
+        "<html>something else</html>",
+        "Shop update (by hand) failed: " + unexpected + " " + unknown,
+        unconfirmed(unexpected),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200");
+    // The forum's notice, answering the POST rather than the edit page
+    // before it, can only be told from the thread's own page by its words
+    // (#362): it is shown in them, and left not confirmed. The next update
+    // reads the edit page first, which says what is wrong.
+    const QString notice = "The forum answered the post for thread 3445874 with a page "
+                           "Acquisition did not expect. It said: \"Permission Denied: You don't "
+                           "have permission to access this area.\"";
+    row("notice page",
+        200,
+        int(QNetworkReply::NoError),
+        forumPage("permission-denied.html"),
+        "Shop update (by hand) failed: " + notice + " " + unknown,
+        unconfirmed(notice),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200, page \"Permission "
+        "Denied\"");
     // An error status from the server side may come from a gateway that
     // passed the post on and never heard the answer: unless the forum's own
     // page says it was not saved, the post may have been.
@@ -3038,40 +3097,64 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
                                "<h1>502 Bad Gateway</h1></center><hr><center>cloudflare</center>"
                                "</body></html>";
     for (const int code : {500, 502, 504}) {
-        QTest::addRow("HTTP %d", code)
-            << code << int(QNetworkReply::InternalServerError)
-            << (code == 500 ? QByteArray() : gateway)
-            << QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
-                       "error (HTTP %1). ")
-                       .arg(code)
-                   + unknown;
+        const QString reason = QString("pathofexile.com answered the post with an error (HTTP %1).")
+                                   .arg(code);
+        const QByteArray name = QString("HTTP %1").arg(code).toUtf8();
+        row(name.constData(),
+            code,
+            int(QNetworkReply::InternalServerError),
+            code == 500 ? QByteArray() : gateway,
+            "Shop update (by hand) failed: " + reason + " " + unknown,
+            unconfirmed(reason),
+            QString("Shop: the POST to thread 3445874 was not confirmed: HTTP %1 (fake network "
+                    "error)")
+                .arg(code));
     }
     // The forum's 200 began and the connection closed before the page did.
-    QTest::newRow("interrupted 200")
-        << 200 << int(QNetworkReply::RemoteHostClosedError) << QByteArray()
-        << "Shop update (by hand) failed: The forum's answer to the post was cut off (fake "
-           "network error). "
-               + unknown;
-    QTest::newRow("HTTP 500 with the forum's page")
-        << 500 << int(QNetworkReply::InternalServerError) << itemNotFoundPage()
-        << QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). No "
-                   "thread was updated; the last post recorded stays as it was.");
-    QTest::newRow("refused") << 400 << int(QNetworkReply::ProtocolInvalidOperationError)
-                             << QByteArray()
-                             << QString("Shop update (by hand) failed: The forum refused the post "
-                                        "(HTTP 400). No thread was updated; the last post "
-                                        "recorded stays as it was.");
-    QTest::newRow("not saved")
-        << 200 << int(QNetworkReply::NoError) << itemNotFoundPage()
-        << QString("Shop update (by hand) failed: The forum did not save the post for thread "
-                   "3445874. It said: \"%1\" No thread was updated; the last post recorded "
-                   "stays as it was.")
-               .arg(QString::fromUtf8(kItemNotFoundMessage));
-    QTest::newRow("session rejected")
-        << 403 << int(QNetworkReply::ContentAccessDenied) << QByteArray()
-        << QString("Shop update (by hand) failed: Path of Exile rejected the POESESSID (the "
-                   "forum rejected the POST). No thread was updated; the last post recorded "
-                   "stays as it was.");
+    const QString cut_off = "The forum's answer to the post was cut off (fake network error).";
+    row("interrupted 200",
+        200,
+        int(QNetworkReply::RemoteHostClosedError),
+        {},
+        "Shop update (by hand) failed: " + cut_off + " " + unknown,
+        unconfirmed(cut_off),
+        "Shop: the POST to thread 3445874 was not confirmed: HTTP 200 (fake network error)");
+
+    const QString not_saved = "No thread was updated; the last post recorded stays as it was.";
+    const QString refused_500 = "The forum refused the post (HTTP 500).";
+    row("HTTP 500 with the forum's page",
+        500,
+        int(QNetworkReply::InternalServerError),
+        itemNotFoundPage(),
+        "Shop update (by hand) failed: " + refused_500 + " " + not_saved,
+        refused(refused_500));
+    const QString refused_400 = "The forum refused the post (HTTP 400).";
+    row("refused",
+        400,
+        int(QNetworkReply::ProtocolInvalidOperationError),
+        {},
+        "Shop update (by hand) failed: " + refused_400 + " " + not_saved,
+        refused(refused_400));
+    const QString said = QString("The forum did not save the post for thread 3445874. It said: "
+                                 "\"%1\"")
+                             .arg(QString::fromUtf8(kItemNotFoundMessage));
+    row("not saved",
+        200,
+        int(QNetworkReply::NoError),
+        itemNotFoundPage(),
+        "Shop update (by hand) failed: " + said + " " + not_saved,
+        refused(said));
+    row("session rejected",
+        403,
+        int(QNetworkReply::ContentAccessDenied),
+        {},
+        "Shop update (by hand) failed: Path of Exile rejected the POESESSID (the forum rejected "
+        "the POST). "
+            + not_saved,
+        {"Forum shop not updated: Path of Exile rejected the POESESSID",
+         "Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled "
+         "automatic forum updates as a precaution.\n\nNormal stash and character updates are "
+         "unaffected."});
 }
 
 void ShopTest::failedPostIsWordedByWhatWasConfirmed()
@@ -3080,9 +3163,15 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     QFETCH(int, error);
     QFETCH(QByteArray, body);
     QFETCH(QString, expected);
+    QFETCH(QString, notice);
+    QFETCH(QString, warning);
+    QFETCH(QString, logged);
+    LogCapture log;
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
+    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
     fixture.shop->SubmitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
@@ -3095,6 +3184,79 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
     QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()), expected);
+    QVERIFY(!statuses.isEmpty());
+    QCOMPARE(statuses.last().at(1).toString(), notice);
+    QVERIFY(!warnings.isEmpty());
+    QCOMPARE(warnings.last().first().toString(), warning);
+    const QStringList posts = logLines(log.text(), "Shop: the POST to thread");
+    QCOMPARE(posts, logged.isEmpty() ? QStringList{} : QStringList{logged});
+}
+
+// A post the forum did not confirm may be on the forum (#527): the next
+// automatic update posts again even when the shop is back to the last
+// confirmed post's, and the stored hash is left as it was.
+void ShopTest::unconfirmedPostIsPostedAgain()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    fixture.shop->SetAutoUpdate(true);
+
+    // 9 is posted, and the post answers 502: the forum may hold the 9.
+    publishPricedItems(fixture, {{"item-a", 9}});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.networkManager->sent(3).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().unconfirmed_thread, QString(kThread));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+
+    // Back to the confirmed post's price: posted, not skipped as unchanged.
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(2, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), 5);
+    completeForumSubmission(fixture, 4);
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+}
+
+// An automatic update tells of a post that may have been saved even when a
+// site error before any post has used up its warning this session (#527).
+void ShopTest::unconfirmedPostWarnsApartFromASiteError()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->SetAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    // The edit page answers 502: nothing was posted.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(0).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY(warnings.last().first().toString().startsWith("Your forum shop was not updated."));
+
+    // The post answers 502: it may have been saved.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 3, 5000);
+    fixture.networkManager->sent(2).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(warnings.count(), 2);
+    QVERIFY(warnings.last().first().toString().startsWith(
+        "Acquisition could not confirm that your forum shop was updated."));
 }
 
 // Of two threads, the first confirmed and the second's post unanswered.
@@ -3114,8 +3276,8 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
     drainEvents();
     QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
                  .endsWith("1 of 2 threads was confirmed updated; the post to thread 1234567 may "
-                           "have been saved, so look at that thread before updating again; the "
-                           "last post recorded stays as it was."),
+                           "have been saved, so update the shop again later; the last post "
+                           "recorded stays as it was."),
              qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
 }
 
