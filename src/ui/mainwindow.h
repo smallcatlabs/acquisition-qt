@@ -374,7 +374,8 @@ private:
     // During an active refresh (first delta to the terminal outcome) a
     // removal keeps it and a later insertion re-adopts it; every
     // RefreshFinished outcome closes the window (R2-1). A user selection
-    // overwrites it at any time. Changed only by SetCurrentRow.
+    // overwrites it at any time. Changed only by SetCurrentRow, and the
+    // current item's recorded selection by NoteCurrentRowSelection.
     CurrentRow m_current_row;
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes
