@@ -305,6 +305,10 @@ private slots:
     // from it, at once or once the selection settles.
     void detailsPaneShowsWhatIsCurrent_data();
     void detailsPaneShowsWhatIsCurrent();
+    // #298: while the window moves rows, the view's current-row and
+    // selection signals are not the user's.
+    void viewSignalsWhileRowsMoveAreIgnored_data();
+    void viewSignalsWhileRowsMoveAreIgnored();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -7932,6 +7936,73 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     settle();
     QCOMPARE(shown(), expected);
     QCOMPARE(s.current(), expand(current));
+}
+
+// #298: while the window moves rows — a delta, the final snapshot, or a
+// model reset (a refilter, a view-mode switch) — the view's current-row
+// signals are Qt's bookkeeping, not the user's, and the window ignores
+// them: what is current, and so the details pane, stays what the user
+// chose. A current-row change made from inside the move (here by the test,
+// from the model's own signal) stands for any such signal; if the window
+// took it, the other row would end current. The selection it makes is
+// real and is kept, as any selection is; the price editor's side of the
+// same rule is pinned by the typed-price tests above
+// (refreshKeepingMultiSelectionLeavesTypedPricePending and others).
+void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored_data()
+{
+    QTest::addColumn<QString>("move");
+    QTest::newRow("a delta") << "delta";
+    QTest::newRow("the final snapshot") << "snapshot";
+    QTest::newRow("a refilter") << "refilter";
+    QTest::newRow("a view-mode switch") << "mode";
+}
+
+void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
+{
+    QFETCH(QString, move);
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    s.select(s.row("Item 34 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+
+    // From inside the move, the view is made current on another row.
+    int injected = 0;
+    const auto inject = [&] {
+        if (injected++ > 0) {
+            return;
+        }
+        const QModelIndex other = s.row("Item 36 Sword");
+        if (other.isValid()) {
+            s.tree->selectionModel()->setCurrentIndex(other,
+                                                      QItemSelectionModel::ClearAndSelect
+                                                          | QItemSelectionModel::Rows);
+        }
+    };
+    QAbstractItemModel *model = s.tree->model();
+    const auto hook = (move == "delta" || move == "snapshot")
+                          ? QObject::connect(model, &QAbstractItemModel::rowsInserted, inject)
+                          : QObject::connect(model, &QAbstractItemModel::modelReset, inject);
+
+    Items beta = s.betaItems();
+    beta.push_back(makeMainWindowItem("item-81", "Item 81", "Shield", s.beta));
+    if (move == "delta") {
+        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+    } else if (move == "snapshot") {
+        Items items = s.items;
+        items.push_back(beta.back());
+        s.fixture.itemsManager->OnItemsRefreshed(items, {s.alpha, s.beta}, false);
+    } else if (move == "refilter") {
+        s.filterByName("Item 3");
+    } else {
+        s.pickMode(1);
+    }
+    QObject::disconnect(hook);
+    QCOMPARE(injected, 1);
+
+    QTest::qWait(200); // past the details pane's timer
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    QVERIFY(s.nameLabel->isHidden());
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
 }
 
 ACQ_TEST_MAIN(MainWindowTest)

@@ -20,7 +20,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
-#include <QScopeGuard>
+#include <QScopedValueRollback>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSettings>
@@ -1093,9 +1093,10 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // The active search applies the delta now: bucket-scoped row
     // operations in By-Tab (D3), the flat sorted merge in By-Item (D4,
     // S5 — the D9 throttled fallback is gone).
-    m_applying_delta = true;
-    const auto result = m_current_search->ApplyTabDelta(location, items);
-    m_applying_delta = false;
+    const auto result = [&] {
+        const QScopedValueRollback moving(m_tree_phase, TreePhase::MovingRows);
+        return m_current_search->ApplyTabDelta(location, items);
+    }();
     FinishDeltaApplication(result.processed,
                            result.model_changed,
                            result.inserted_bucket_rows,
@@ -1119,9 +1120,10 @@ void MainWindow::OnChildrenReconciled(const ItemLocation &parent,
     m_refresh_active = true; // the intent window covers every delta form
     NoteCurrentRowSelection();
     const SelectionCapture capture = CaptureSelection(TouchedBucket(parent));
-    m_applying_delta = true;
-    const auto result = m_current_search->ApplyChildReconciliation(parent, expected);
-    m_applying_delta = false;
+    const auto result = [&] {
+        const QScopedValueRollback moving(m_tree_phase, TreePhase::MovingRows);
+        return m_current_search->ApplyChildReconciliation(parent, expected);
+    }();
     FinishDeltaApplication(result.processed,
                            result.model_changed,
                            result.inserted_bucket_rows,
@@ -1161,16 +1163,15 @@ void MainWindow::SettleSelection(const SelectionCapture *capture)
     // and the selection are both settled — not the lapse, the re-adoption
     // or the restore on the way — so a refresh that ends on the same rows
     // leaves a price being typed alone. Every selection change emitted in
-    // between is deferred with it.
-    m_defer_price_editor = true;
-    const auto show_price_editor = qScopeGuard([this] {
-        m_defer_price_editor = false;
-        UpdateCurrentBuyout();
-    });
-    ReconcileSelectionIntent(capture);
-    if (capture) {
-        RestoreSelection(*capture);
+    // between waits for it.
+    {
+        const QScopedValueRollback settling(m_tree_phase, TreePhase::Settling);
+        ReconcileSelectionIntent(capture);
+        if (capture) {
+            RestoreSelection(*capture);
+        }
     }
+    UpdateCurrentBuyout();
 }
 
 LocationInventory::Key MainWindow::TouchedBucket(const ItemLocation &location) const
@@ -1336,8 +1337,17 @@ void MainWindow::DrawCurrentRow(Draw draw)
     }
 }
 
+void MainWindow::ClearViewCurrentIndex()
+{
+    // Not a selection: the slots ignore it.
+    const QScopedValueRollback moving(m_tree_phase, TreePhase::MovingRows);
+    ui->treeView->selectionModel()->setCurrentIndex(QModelIndex(), QItemSelectionModel::NoUpdate);
+}
+
 void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
 {
+    // Only ever settling (SettleSelection): the price editor is shown the
+    // result afterwards, so nothing here shows it.
     if (!m_current_search) {
         return;
     }
@@ -1367,12 +1377,8 @@ void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
             // current to a neighbor when the row was removed — clear that
             // under the guard so it cannot overwrite the intent. The other
             // selected rows keep their selection (#282).
-            m_applying_delta = true;
-            ui->treeView->selectionModel()->setCurrentIndex(QModelIndex(),
-                                                            QItemSelectionModel::NoUpdate);
-            m_applying_delta = false;
+            ClearViewCurrentIndex();
             SetCurrentRow(Lapse(m_current_row), Draw::WhenSettled);
-            ResetBuyoutWidgets();
         }
     }
     if (const auto *bucket = std::get_if<CurrentBucket>(&m_current_row)) {
@@ -1388,15 +1394,10 @@ void MainWindow::ReconcileSelectionIntent(const SelectionCapture *capture)
             const bool rendered_changed = !fresh.RendersSameAs(bucket->location);
             if (rendered_changed) {
                 SetCurrentRow(CurrentBucket{fresh}, Draw::WhenSettled);
-                UpdateCurrentBuyout();
             }
         } else {
-            m_applying_delta = true;
-            ui->treeView->selectionModel()->setCurrentIndex(QModelIndex(),
-                                                            QItemSelectionModel::NoUpdate);
-            m_applying_delta = false;
+            ClearViewCurrentIndex();
             SetCurrentRow(NothingCurrent{}, Draw::WhenSettled);
-            ResetBuyoutWidgets();
         }
     }
     const auto *lapsed = std::get_if<LapsedItem>(&m_current_row);
@@ -1561,45 +1562,36 @@ void MainWindow::ModelViewRefresh()
 
 void MainWindow::ResetSearchModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
 {
-    // The view's signals are reconnected after the reset: it may hand the
-    // view a new selection model, and the empty selection a reset leaves is
-    // not shown to the price editor; it is shown the restored one (#298).
-    disconnect(m_current_item_conn);
-    disconnect(m_selection_conn);
-
-    m_buyout_manager.Save();
-
-    // Capture expansion and scroll immediately before every reset (M2
-    // R6-3) — including the refresh paths that used to restore without
-    // saving, which replayed stale state on every throttled tick. Capture
-    // only when the view is actually showing this search's model: during a
-    // tab switch it still shows the outgoing search, whose state OnTabChange
-    // already saved.
     bool current_on_screen = false;
-    if (ui->treeView->model() == &m_current_search->model()) {
-        SaveViewExpansion(*m_current_search);
-        SaveViewScroll(*m_current_search);
-        current_on_screen = CurrentRowOnScreen();
+    {
+        // The view's signals are ignored until expansion is restored: the
+        // empty selection a reset leaves is not the user's, and is not
+        // shown to the price editor; it is shown the restored one (#298).
+        const QScopedValueRollback moving(m_tree_phase, TreePhase::MovingRows);
+
+        m_buyout_manager.Save();
+
+        // Capture expansion and scroll immediately before every reset (M2
+        // R6-3) — including the refresh paths that used to restore without
+        // saving, which replayed stale state on every throttled tick.
+        // Capture only when the view is actually showing this search's
+        // model: during a tab switch it still shows the outgoing search,
+        // whose state OnTabChange already saved.
+        if (ui->treeView->model() == &m_current_search->model()) {
+            SaveViewExpansion(*m_current_search);
+            SaveViewScroll(*m_current_search);
+            current_on_screen = CurrentRowOnScreen();
+        }
+        NoteCurrentRowSelection();
+
+        reset();
+
+        RestoreViewExpansion(*m_current_search);
+        ScheduleResizeTreeColumns();
     }
-    NoteCurrentRowSelection();
 
-    reset();
-
-    RestoreViewExpansion(*m_current_search);
-    ScheduleResizeTreeColumns();
-
-    // This updates the item information when current item changes.
-    m_current_item_conn = connect(ui->treeView->selectionModel(),
-                                  &QItemSelectionModel::currentChanged,
-                                  this,
-                                  &MainWindow::OnCurrentItemChanged);
-    // The price editor shows the selected rows; a selection can change
-    // without the current row changing (a ctrl-click on it).
-    m_selection_conn = connect(ui->treeView->selectionModel(),
-                               &QItemSelectionModel::selectionChanged,
-                               this,
-                               &MainWindow::OnSelectionChanged);
-
+    // The reselection goes through the view as the user's selection does,
+    // so that the current row and the price editor follow it.
     ReselectCurrentItem();
     if (!RestoreViewScroll(*m_current_search)
         && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
@@ -1634,6 +1626,7 @@ void MainWindow::RefilterCurrentSearch()
         // the caller (QAbstractItemView docs); nothing else shares it.
         QItemSelectionModel *old_selection = ui->treeView->selectionModel();
         ui->treeView->setModel(&model);
+        ConnectSelectionModel();
         if (old_selection) {
             old_selection->deleteLater();
         }
@@ -1757,7 +1750,7 @@ void MainWindow::OnCurrentItemChanged(const QModelIndex &current, const QModelIn
     // the current row moves current to a neighbor); those shifts are not
     // selections and must not overwrite the intent (R1-3) — the
     // application's own reconcile pass settles selection afterward.
-    if (m_applying_delta) {
+    if (m_tree_phase == TreePhase::MovingRows) {
         return;
     }
     m_buyout_manager.Save();
@@ -1998,8 +1991,10 @@ void MainWindow::OnImageFetched(const QString &url)
 void MainWindow::UpdateCurrentBuyout()
 {
     spdlog::trace("MainWindow::UpdateCurrentBuyout() entered");
-    // The editor is shown the selected rows, and reads their price itself.
-    if (!m_defer_price_editor) {
+    // The editor is shown the selected rows, and reads their price itself,
+    // when the selection is the user's: rows that are moving are not shown
+    // to it, and settling shows it the result at its end.
+    if (m_tree_phase == TreePhase::Idle) {
         ui->buyoutPanel->showTargets(SelectedPriceTargets());
     }
 }
@@ -2008,23 +2003,34 @@ void MainWindow::OnSelectionChanged()
 {
     // Row operations shuffle the selection mid-delta; the reconcile pass
     // settles it and updates the editor afterwards.
-    if (!m_applying_delta) {
-        UpdateCurrentBuyout();
-    }
+    UpdateCurrentBuyout();
 }
 
-void MainWindow::ResetBuyoutWidgets()
+void MainWindow::ConnectSelectionModel()
 {
-    UpdateCurrentBuyout();
+    disconnect(m_current_item_conn);
+    disconnect(m_selection_conn);
+    // This updates the item information when current item changes.
+    m_current_item_conn = connect(ui->treeView->selectionModel(),
+                                  &QItemSelectionModel::currentChanged,
+                                  this,
+                                  &MainWindow::OnCurrentItemChanged);
+    // The price editor shows the selected rows; a selection can change
+    // without the current row changing (a ctrl-click on it).
+    m_selection_conn = connect(ui->treeView->selectionModel(),
+                               &QItemSelectionModel::selectionChanged,
+                               this,
+                               &MainWindow::OnSelectionChanged);
 }
 
 void MainWindow::ReconcileWithPublishedItems()
 {
     NoteCurrentRowSelection();
     const SelectionCapture capture = CaptureSelection(std::nullopt);
-    m_applying_delta = true;
-    const auto result = m_current_search->ReconcileFinalSnapshot(m_items_manager.items());
-    m_applying_delta = false;
+    const auto result = [&] {
+        const QScopedValueRollback moving(m_tree_phase, TreePhase::MovingRows);
+        return m_current_search->ReconcileFinalSnapshot(m_items_manager.items());
+    }();
     // Buckets the reconciliation inserted expand by the same rules as a
     // delta's inserted buckets.
     ExpandInsertedBuckets(result.inserted_bucket_rows);

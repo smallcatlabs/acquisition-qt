@@ -240,6 +240,8 @@ private:
     // R2-1's absence check, at either end of a refresh: an intent whose
     // item is not shown is forgotten.
     void CloseSelectionIntent();
+    // Leaves the view no current index, as the window's own move.
+    void ClearViewCurrentIndex();
     // Settles the current row (ReconcileSelectionIntent) and, after a
     // delta or the final snapshot, the selection (RestoreSelection), then
     // shows the price editor the result once. The only caller of both.
@@ -314,11 +316,14 @@ private:
     // whether the anchor was found.
     void SaveViewScroll(Search &search);
     bool RestoreViewScroll(Search &search);
+    // Shows the price editor the selected rows, in the Idle phase only.
     void UpdateCurrentBuyout();
     void OnSelectionChanged();
+    // Connects the two slots to the view's selection model, after the view
+    // was given a model and with it a new selection model.
+    void ConnectSelectionModel();
     // The selected rows that can take a price.
     PriceTargets SelectedPriceTargets() const;
-    void ResetBuyoutWidgets();
     void NewSearch();
     void InitializeRateLimitDialog();
     void InitializeLogging();
@@ -368,10 +373,29 @@ private:
     // overwrites it at any time. Changed only by SetCurrentRow.
     CurrentRow m_current_row;
     bool m_refresh_active{false};
-    // Row operations make the view shuffle its current index (Qt moves
-    // current off a removed row); while set, OnCurrentItemChanged ignores
-    // those shifts so they cannot overwrite the intent.
-    bool m_applying_delta{false};
+    // What the tree view's current-row and selection signals mean (#298).
+    // Entered for a span by a QScopedValueRollback, which restores the
+    // phase it interrupted.
+    enum class TreePhase {
+        // They are the user's, or a reselection made for the user: the
+        // current row follows them (OnCurrentItemChanged), and the price
+        // editor is shown the selection.
+        Idle,
+        // The window is moving rows (a delta, the final snapshot, a model
+        // reset, or clearing the view's current index when the current row
+        // lapses). Qt moves the current index off removed rows and empties
+        // the selection on a reset; those are not selections, and both
+        // slots ignore them, so they cannot overwrite the intent or reach
+        // the price editor.
+        MovingRows,
+        // The current row and the selection are settled after rows moved
+        // (SettleSelection): the current row follows the view as in Idle,
+        // since a re-adoption is made current through the view, and the
+        // price editor is shown the result once, at the end, so a refresh
+        // that ends on the same rows leaves a price being typed alone.
+        Settling,
+    };
+    TreePhase m_tree_phase{TreePhase::Idle};
     std::vector<std::unique_ptr<Search>> m_searches;
     Search *m_current_search;
     QTabBar *m_tab_bar;
@@ -387,11 +411,10 @@ private:
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
     QTimer m_delta_resize_debounce;
+    // The two slots' connections to the view's selection model, which the
+    // view replaces when it is given another search's model.
     QMetaObject::Connection m_current_item_conn;
     QMetaObject::Connection m_selection_conn;
-    // Set while SettleSelection settles the current row and the selection;
-    // the price editor is updated once at its end.
-    bool m_defer_price_editor{false};
     bool m_price_reconcile_deferred{false};
     RateLimitDialog *m_rate_limit_dialog;
     bool m_quitting;
