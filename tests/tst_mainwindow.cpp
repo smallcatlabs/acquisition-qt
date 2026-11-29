@@ -7788,40 +7788,43 @@ void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
 // the details pane is drawn from it alone. Each row is one kind of change
 // of that state; the pane must then show exactly what is current: an item's
 // name and location, a header's name, or "Select an item" for nothing and
-// for an item that left. `when` says whether the pane shows it at once
-// ("now") or only once the selection settles ("later": not yet drawn when
-// the change returns). In the expected text, {alpha}, {beta} and {renamed}
-// stand for the tabs' headers.
+// for an item that left. `interim` is what the pane shows when the change
+// returns: the same ({final}) when it is drawn at once; what it showed
+// before ({before}) when the item is drawn only once the selection
+// settles; nothing when the current item lapsed on the way. In the
+// expected text, {alpha}, {beta} and {renamed} stand for the tabs' headers.
 void MainWindowTest::detailsPaneShowsWhatIsCurrent_data()
 {
     QTest::addColumn<QString>("transition");
     QTest::addColumn<QString>("pane");
     QTest::addColumn<QString>("current");
-    QTest::addColumn<QString>("when");
+    QTest::addColumn<QString>("interim");
     const QString nothing = "name: Select an item";
     QTest::newRow("an item clicked") << "itemClicked" << "item: Item 34 @ {alpha}"
-                                     << "Item 34 Sword" << "later";
+                                     << "Item 34 Sword" << "{before}";
     QTest::newRow("a header clicked") << "headerClicked" << "name: {alpha}" << "{alpha row}"
-                                      << "now";
-    QTest::newRow("the item leaves mid-refresh") << "itemLeaves" << nothing << "" << "now";
+                                      << "{final}";
+    QTest::newRow("the item leaves mid-refresh") << "itemLeaves" << nothing << "" << "{final}";
     QTest::newRow("the item comes back elsewhere") << "itemReturns" << "item: Item 34 @ {beta}"
-                                                   << "Item 34 Sword" << "later";
-    QTest::newRow("the refresh ends without it") << "intentCloses" << nothing << "" << "now";
-    QTest::newRow("its tab's refresh replaces it")
-        << "itemReplaced" << "item: Item 34 Again @ {alpha}" << "Item 34 Again Sword" << "later";
+                                                   << "Item 34 Sword" << "{before}";
+    QTest::newRow("the refresh ends without it") << "intentCloses" << nothing << "" << "{final}";
+    QTest::newRow("its tab's refresh replaces it") << "itemReplaced"
+                                                   << "item: Item 34 Again @ {alpha}"
+                                                   << "Item 34 Again Sword" << nothing;
     QTest::newRow("the header's tab is renamed") << "headerRenamed" << "name: {renamed}"
-                                                 << "{renamed row}" << "now";
+                                                 << "{renamed row}" << "{final}";
     QTest::newRow("a refilter keeps the item") << "filterKeepsItem" << "item: Item 34 @ {alpha}"
-                                               << "Item 34 Sword" << "now";
-    QTest::newRow("a refilter hides the item") << "filterHidesItem" << nothing << "" << "now";
-    QTest::newRow("a refilter hides the header") << "filterHidesHeader" << nothing << "" << "now";
+                                               << "Item 34 Sword" << "{final}";
+    QTest::newRow("a refilter hides the item") << "filterHidesItem" << nothing << "" << "{final}";
+    QTest::newRow("a refilter hides the header") << "filterHidesHeader" << nothing << ""
+                                                 << "{final}";
     QTest::newRow("a mode switch keeps the item") << "modeKeepsItem" << "item: Item 34 @ {alpha}"
-                                                  << "Item 34 Sword" << "now";
+                                                  << "Item 34 Sword" << "{final}";
     QTest::newRow("a mode switch drops the header") << "modeDropsHeader" << nothing << ""
-                                                    << "now";
-    QTest::newRow("a new search") << "newSearch" << nothing << "" << "now";
+                                                    << "{final}";
+    QTest::newRow("a new search") << "newSearch" << nothing << "" << "{final}";
     QTest::newRow("back to the search") << "searchBack" << "item: Item 34 @ {alpha}"
-                                        << "Item 34 Sword" << "now";
+                                        << "Item 34 Sword" << "{final}";
 }
 
 void MainWindowTest::detailsPaneShowsWhatIsCurrent()
@@ -7829,7 +7832,7 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     QFETCH(QString, transition);
     QFETCH(QString, pane);
     QFETCH(QString, current);
-    QFETCH(QString, when);
+    QFETCH(QString, interim);
     ResetScene s;
     ScreenshotOnFailure screenshot{*s.fixture.window};
     auto *location = s.fixture.window->findChild<QLabel *>("locationLabel");
@@ -7926,13 +7929,10 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
         return text;
     };
     const QString expected = expand(pane);
-    if (when == "now") {
-        QCOMPARE(shown(), expected);
-    } else {
-        // Not drawn yet: the pane still shows what it showed before, or
-        // nothing if the change passed through a lapse.
-        QVERIFY2(shown() != expected, qPrintable(before + " -> " + shown()));
-    }
+    QString drawn = interim;
+    drawn.replace("{final}", expected);
+    drawn.replace("{before}", before);
+    QCOMPARE(shown(), expand(drawn));
     settle();
     QCOMPARE(shown(), expected);
     QCOMPARE(s.current(), expand(current));
@@ -7965,17 +7965,22 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     s.select(s.row("Item 34 Sword"));
     QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
 
-    // From inside the move, the view is made current on another row.
+    // From inside the move, the view is made current on another row, and
+    // is seen to be current there before the window settles anything.
     int injected = 0;
+    bool other_found = false;
+    bool other_current = false;
     const auto inject = [&] {
         if (injected++ > 0) {
             return;
         }
         const QModelIndex other = s.row("Item 36 Sword");
-        if (other.isValid()) {
+        other_found = other.isValid();
+        if (other_found) {
             s.tree->selectionModel()->setCurrentIndex(other,
                                                       QItemSelectionModel::ClearAndSelect
                                                           | QItemSelectionModel::Rows);
+            other_current = (s.tree->selectionModel()->currentIndex() == other);
         }
     };
     QAbstractItemModel *model = s.tree->model();
@@ -7998,6 +8003,8 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     }
     QObject::disconnect(hook);
     QCOMPARE(injected, 1);
+    QVERIFY(other_found);
+    QVERIFY(other_current);
 
     QTest::qWait(200); // past the details pane's timer
     QCOMPARE(s.current(), QString("Item 34 Sword"));
