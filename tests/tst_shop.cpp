@@ -2666,11 +2666,15 @@ namespace {
         return ids;
     }
 
-    // The logged lines that start with `prefix`.
+    // The logged lines that start with `prefix`, without their line ends
+    // (spdlog ends a line with "\r\n" on Windows).
     QStringList logLines(const QString &text, const QString &prefix)
     {
         QStringList lines;
-        for (const QString &line : text.split('\n')) {
+        for (QString line : text.split('\n')) {
+            if (line.endsWith('\r')) {
+                line.chop(1);
+            }
             if (line.startsWith(prefix)) {
                 lines << line;
             }
@@ -3184,16 +3188,8 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     QCOMPARE(statuses.last().at(1).toString(), notice);
     QVERIFY(!warnings.isEmpty());
     QCOMPARE(warnings.last().first().toString(), warning);
-    const QStringList lines = log.text().split('\n');
-    const auto posts = std::count_if(lines.begin(), lines.end(), [](const QString &line) {
-        return line.startsWith("Shop: the POST to thread");
-    });
-    if (logged.isEmpty()) {
-        QCOMPARE(posts, 0);
-    } else {
-        QVERIFY2(lines.contains(logged), qPrintable(log.text()));
-        QCOMPARE(posts, 1);
-    }
+    const QStringList posts = logLines(log.text(), "Shop: the POST to thread");
+    QCOMPARE(posts, logged.isEmpty() ? QStringList{} : QStringList{logged});
 }
 
 // A post the forum did not confirm may be on the forum (#527): the next
