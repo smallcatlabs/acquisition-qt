@@ -41,7 +41,7 @@ public:
     // The search the tree shows.
     Search *search() const { return m_search; }
     // What is current in the tree.
-    const CurrentRow &currentRow() const { return m_current_row; }
+    const CurrentRow &currentRow() const;
     // Whether a refresh holds the selection intent's window open (R1-3):
     // opened by the first delta, closed by EndRefresh.
     bool refreshOpen() const { return m_refresh_open; }
@@ -184,6 +184,14 @@ private:
     void SettleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
+    // What is current in the tree: the shown search's own (its view state),
+    // including the selection intent (M3 R1-3): the lapsed item's stable
+    // id, held independently of row existence. During an active refresh
+    // (first delta to the terminal outcome) a removal keeps it and a later
+    // insertion re-adopts it; every RefreshFinished outcome closes the
+    // window (R2-1). A user selection overwrites it at any time. Changed
+    // only by SetCurrentRow, and recorded by NoteCurrentRowSelection.
+    CurrentRow &Row();
     // The one place what is current changes (#298). The details pane draws
     // the result as `draw` says; with none, what it shows does not change (a
     // selection recorded, a lapsed intent closed), or a search switch draws
@@ -227,14 +235,6 @@ private:
 
     QTreeView &m_view;
     Search *m_search{nullptr};
-    // What is current in the tree, including the selection intent (M3
-    // R1-3): the lapsed item's stable id, held independently of row
-    // existence. During an active refresh (first delta to the terminal
-    // outcome) a removal keeps it and a later insertion re-adopts it; every
-    // RefreshFinished outcome closes the window (R2-1). A user selection
-    // overwrites it at any time. Changed only by SetCurrentRow, and the
-    // current item's recorded selection by NoteCurrentRowSelection.
-    CurrentRow m_current_row;
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes
     // first. A lapsed item is re-adopted only while it is open.

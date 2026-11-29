@@ -57,7 +57,7 @@ struct SearchViewState
     };
     ScrollAnchor scroll_anchor;
 
-    // What was current when another search was shown: an item or a bucket,
-    // never an intent.
+    // What is current in the search's tree: while another search is shown,
+    // an item or a bucket, never an intent.
     CurrentRow current_row;
 };

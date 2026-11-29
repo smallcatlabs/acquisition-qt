@@ -40,6 +40,17 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     });
 }
 
+CurrentRow &TreeViewController::Row()
+{
+    return m_search->viewState().current_row;
+}
+
+const CurrentRow &TreeViewController::currentRow() const
+{
+    static const CurrentRow nothing = NothingCurrent{};
+    return m_search ? m_search->viewState().current_row : nothing;
+}
+
 bool TreeViewController::ViewShowsSearch() const
 {
     return m_search && (m_view.model() == &m_search->model());
@@ -442,7 +453,7 @@ void TreeViewController::NoteCurrentRowSelection()
     //
     // The same item stays current and nothing is drawn, so the record is
     // made in place, not by setting the row again.
-    auto *current = std::get_if<CurrentItem>(&m_current_row);
+    auto *current = std::get_if<CurrentItem>(&Row());
     if (current && ViewShowsSearch()) {
         const QItemSelectionModel &selection = *m_view.selectionModel();
         current->selected = selection.isSelected(selection.currentIndex());
@@ -451,9 +462,9 @@ void TreeViewController::NoteCurrentRowSelection()
 
 void TreeViewController::SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw)
 {
-    m_current_row = std::move(next);
+    Row() = std::move(next);
     if (draw) {
-        emit currentRowChanged(m_current_row, *draw);
+        emit currentRowChanged(Row(), *draw);
     }
 }
 
@@ -471,7 +482,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
     if (!m_search) {
         return;
     }
-    if (const auto *current = std::get_if<CurrentItem>(&m_current_row)) {
+    if (const auto *current = std::get_if<CurrentItem>(&Row())) {
         const QModelIndex index = m_search->index(current->item);
         if (index.isValid()) {
             // The row survived (possibly moved). Qt's selection model can
@@ -490,7 +501,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             // the selected item's tab without replacing the item, and
             // the reset-reselect cycle that used to refresh the pane is
             // gone from the delta path.
-            emit currentRowChanged(m_current_row, CurrentRowDraw::LocationLine);
+            emit currentRowChanged(Row(), CurrentRowDraw::LocationLine);
         } else {
             // The selected row left mid-refresh: the intent stays alive,
             // the visual selection lapses (R1-3). The view may have moved
@@ -498,10 +509,10 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             // under the guard so it cannot overwrite the intent. The other
             // selected rows keep their selection (#282).
             ClearViewCurrentIndex();
-            SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
+            SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
         }
     }
-    if (const auto *bucket = std::get_if<CurrentBucket>(&m_current_row)) {
+    if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
         // A selected bucket header follows its stable key (S4 review
         // round 1): a metadata delta renames/moves/recolors it in place,
         // so the stored location and the details pane refresh here — the
@@ -520,7 +531,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
-    const auto *lapsed = std::get_if<LapsedItem>(&m_current_row);
+    const auto *lapsed = std::get_if<LapsedItem>(&Row());
     if (lapsed && m_refresh_open) {
         // Re-adoption through the global identity index: any delta
         // inserting an item with the intent's id — any bucket — restores
@@ -550,7 +561,7 @@ void TreeViewController::CloseSelectionIntent()
 {
     // A lapsed item that is not shown again is forgotten. The pane shows
     // nothing for either state, so it is not drawn.
-    const auto *lapsed = std::get_if<LapsedItem>(&m_current_row);
+    const auto *lapsed = std::get_if<LapsedItem>(&Row());
     if (lapsed && m_search && !m_search->visibleItemById(lapsed->id)) {
         SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
@@ -649,17 +660,17 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
                 // A selection wins at any time (R1-3): the intent follows
                 // the selected item's stable id. What was recorded of the
                 // selection stays until the next pass records it again.
-                SetCurrentRow(CurrentItem{bucket.item(item_row), RecordedSelection(m_current_row)},
+                SetCurrentRow(CurrentItem{bucket.item(item_row), RecordedSelection(Row())},
                               CurrentRowDraw::WhenSettled);
             } else {
                 spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not have {} rows",
                              bucket_row,
                              item_row);
-                SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
+                SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
             }
         } else {
             spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
-            SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
+            SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
         }
     } else {
         // Clicked on a bucket
@@ -675,13 +686,13 @@ void TreeViewController::ReselectCurrentItem()
     spdlog::trace("TreeViewController::ReselectCurrentItem() entered");
 
     // A bucket (stash tab header row) can be the current selection too (F43).
-    if (const auto *bucket = std::get_if<CurrentBucket>(&m_current_row)) {
+    if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
         // A copy: reselecting it changes what is current.
         const ItemLocation location = bucket->location;
         ReselectCurrentBucket(location);
         return;
     }
-    const auto *current = std::get_if<CurrentItem>(&m_current_row);
+    const auto *current = std::get_if<CurrentItem>(&Row());
     if (!current) {
         spdlog::trace("TreeViewController::ReselectCurrentItem() nothing was selected");
         return;
@@ -710,7 +721,7 @@ void TreeViewController::ReselectCurrentItem()
         // The previously selected item is no longer in search results.
         spdlog::trace(
             "TreeViewController::ReselectCurrentItem() the previously selected item is gone");
-        SetCurrentRow(Lapse(m_current_row), CurrentRowDraw::WhenSettled);
+        SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
     } else {
         // Reselect the item in the updated layout: the current row and
         // selected again (#298), where it is.
@@ -791,7 +802,7 @@ void TreeViewController::LeaveSearch()
     // (the view shows the other search), so THIS save is what its restore
     // replays.
     SaveViewScroll(*m_search);
-    m_search->viewState().current_row = RowKeptBySearch(m_current_row);
+    Row() = RowKeptBySearch(Row());
     // R2-4: residency is scoped to the active search. Deactivation
     // evicts every key vector; orders and flags persist, so a clean
     // search reactivates without a refilter and rehydrates lazily.
@@ -800,19 +811,17 @@ void TreeViewController::LeaveSearch()
 
 void TreeViewController::ShowSearch(Search &incoming, const std::function<void()> &activate)
 {
+    // What is current is the incoming search's own: its saved row, which
+    // the intent re-anchors to (R1-3), shown selected again. It is drawn
+    // once the reset below has settled.
     m_search = &incoming;
-    // The intent follows the window's visible selection: it re-anchors
-    // to the incoming search's saved selection (R1-3), whose current
-    // row is shown selected again. It is drawn once the reset below has
-    // settled.
-    SetCurrentRow(incoming.viewState().current_row, std::nullopt);
     activate();
     // The reselection showed a current tab header, and the price editor
     // the selection. A current item is drawn now rather than after the
     // pane's delay (superseding the deferred draw the reselection
     // started), and with nothing current the outgoing search's item is
     // cleared.
-    emit currentRowChanged(m_current_row, CurrentRowDraw::Now);
+    emit currentRowChanged(Row(), CurrentRowDraw::Now);
 }
 
 void TreeViewController::ShowModel()
