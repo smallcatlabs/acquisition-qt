@@ -135,6 +135,9 @@ struct ShopUpdate
     // Failed: the thread whose post the forum's answer did not confirm or
     // refuse, so it may have been saved; empty when there is none.
     QString unconfirmed_thread;
+    // Posted: the post could not be saved as the last post. This session
+    // compares with it, and the next update posts it again.
+    bool unsaved{false};
     // Posted or Unchanged: priced items not in the post because their tab
     // has no number in pathofexile.com's list of tabs, and items on pages
     // beyond the threads.

@@ -215,6 +215,7 @@ private slots:
     void unchangedAutomaticUpdateIsRecorded();
     void unchangedShopIsRememberedWhenNoPostIs();
     void swapAtTheSameSlotIsNotAChange();
+    void confirmedPostIsTheBaselineWhenItCannotBeSaved();
     void failedPostIsWordedByWhatWasConfirmed_data();
     void failedPostIsWordedByWhatWasConfirmed();
     void failedPostCountsTheThreadsConfirmed();
@@ -2804,7 +2805,8 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
 }
 
 // A post whose record cannot be written leaves neither the record nor the
-// hash: the next update posts again, compared with the post before.
+// hash: the next update posts again, compared with the post the forum
+// confirmed.
 void ShopTest::failedWriteRemembersNeitherPostNorHash()
 {
     ShopFixture fixture;
@@ -2821,8 +2823,9 @@ void ShopTest::failedWriteRemembersNeitherPostNorHash()
     QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), QString(""));
     QCOMPARE(fixture.buyoutFixture.leagueSettings->shopHash(), QString(""));
 
+    // The session compares with the post the forum confirmed (#521 review).
     postByHand(fixture, 1);
-    QCOMPARE(fixture.shop->updates().back().earlier.kind, EarlierPost::Kind::None);
+    QCOMPARE(fixture.shop->updates().back().earlier.kind, EarlierPost::Kind::Known);
 }
 
 // An automatic update that finds the last post's shop posts nothing, and
@@ -2950,6 +2953,61 @@ void ShopTest::swapAtTheSameSlotIsNotAChange()
                      "repriced since the last post (1 item)."));
 }
 
+// The forum confirmed a post that could not be saved as the last post (#521
+// review). The session compares with what the forum confirmed, and the next
+// update posts again, as a hash that could not be saved always made it.
+void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    fixture.shop->SetAutoUpdate(true);
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                             "WHEN NEW.key = 'shop_last_post' "
+                             "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
+    size_t request = 1;
+    const auto automatic = [&] {
+        const int sent = fixture.networkManager->count();
+        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.rateLimiter->resolve(request++, kStashIndexJson);
+        drainEvents();
+        if (fixture.networkManager->count() > sent) {
+            completeForumSubmission(fixture, sent);
+        }
+        return ShopUpdateSummary(fixture.shop->updates().back());
+    };
+
+    publishPricedItems(fixture, {{"item-a", 9}});
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+
+    // The same items: posted again, with nothing changed from the confirmed
+    // post.
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 0 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+
+    // Back to the price the stored hash was made from: the forum holds the
+    // newer post, so this goes out, as a change from it.
+    publishPricedItems(fixture, {{"item-a", 7}});
+    QCOMPARE(automatic(),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+                     "repriced since the last post (1 item). It could not be saved as the last "
+                     "post, so the next update posts it again; until then, this session compares "
+                     "with it."));
+    QCOMPARE(ShopUpdateChangeLines(fixture.shop->updates().back()).join('\n'),
+             QString(R"(repriced "Test Item", b/o 9 chaos to b/o 7 chaos, tab "Test Tab")"));
+}
+
 // A failure is worded by what the forum confirmed (#521 review): a POST whose
 // answer did not come, or was a page that does not say, may have been saved.
 void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
@@ -2985,6 +3043,12 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed_data()
                        .arg(code)
                    + unknown;
     }
+    // The forum's 200 began and the connection closed before the page did.
+    QTest::newRow("interrupted 200")
+        << 200 << int(QNetworkReply::RemoteHostClosedError) << QByteArray()
+        << "Shop update (by hand) failed: The forum's answer to the post was cut off (fake "
+           "network error). "
+               + unknown;
     QTest::newRow("HTTP 500 with the forum's page")
         << 500 << int(QNetworkReply::InternalServerError) << itemNotFoundPage()
         << QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). No "

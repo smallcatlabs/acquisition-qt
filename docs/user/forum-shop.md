@@ -108,9 +108,10 @@ last post, and written to `log.txt` (see
   or failed says why, and the post before it stays the last post. A failed
   update says how many threads the forum confirmed were updated. Only the
   forum's own answer says a post was not saved: when it did not answer a
-  post, answered with a page that does not say, or the site answered with a
-  server error, that thread's post may have been saved, and the line names
-  the thread so you can look at it before updating again.
+  post, answered with a page that does not say, its answer was cut off, or
+  the site answered with a server error, that thread's post may have been
+  saved, and the line names the thread so you can look at it before updating
+  again.
 - At DEBUG, also one line for each item added, removed or repriced: its name,
   its price (the old and the new one for a repriced item) and its tab or
   character, e.g. *Shop update: removed "Viper Suit Loricated Ringmail", b/o

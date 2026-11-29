@@ -298,6 +298,10 @@ QString ShopUpdateSummary(const ShopUpdate &update)
                         .arg(LastPost(update.earlier.items, update.earlier));
             break;
         }
+        if (update.unsaved) {
+            line += " It could not be saved as the last post, so the next update posts it again; "
+                    "until then, this session compares with it.";
+        }
         break;
     }
     if (update.left_out_unlinked > 0) {

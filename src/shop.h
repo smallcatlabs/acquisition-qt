@@ -188,7 +188,8 @@ private:
     // The post is now the last post: remembered with its hash, together,
     // so the next update, in this session or a later one, is compared
     // with it.
-    void Remember(const ShopJob &job);
+    // False when it could not be saved.
+    bool Remember(const ShopJob &job);
 
     // The two terminal exits every submission converges on (M2 D8).
     // Success — including the unchanged-hash no-post — releases the job and
@@ -251,8 +252,12 @@ private:
     std::unique_ptr<ShopJob> m_active_job;
     std::unique_ptr<ShopJob> m_waiting_capture;
 
-    // The last post, as stored: what the next update is compared with.
+    // The last post the forum confirmed, and its hash: what the next update
+    // is compared with. As stored, unless a confirmed post could not be
+    // saved: then that post, with no hash, so that the next update posts
+    // again.
     RememberedShopPost m_last_post;
+    QString m_last_hash;
     std::vector<ShopUpdate> m_updates;
     EarlierPost m_earlier_session_post;
 };
