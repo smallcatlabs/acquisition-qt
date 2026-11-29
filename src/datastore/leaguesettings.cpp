@@ -83,7 +83,7 @@ namespace {
     // The key each setting is stored under, as earlier versions stored it.
     QString keyName(std::size_t key)
     {
-        static const std::array<QString, 8> names{
+        static const std::array<QString, 9> names{
             "shop",                  // ShopThreads
             "shop_template",         // ShopTemplate
             "shop_hash",             // ShopHash
@@ -92,6 +92,7 @@ namespace {
             "currency_items",        // ExaltedCurrencyItems
             "currency_base",         // CurrencyBase
             "currency_last_value",   // CurrencyLastValue
+            "shop_last_post",        // ShopLastPost
         };
         return names.at(key);
     }
@@ -101,7 +102,7 @@ namespace {
 LeagueSettings::LeagueSettings(const QString &filename)
     : m_filename(filename)
 {
-    static_assert(kKeyCount == 8, "every key has a name in keyName()");
+    static_assert(kKeyCount == 9, "every key has a name in keyName()");
     const QString uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     m_db = std::make_unique<QSqlDatabase>(
         QSqlDatabase::addDatabase("QSQLITE", "LeagueSettings:" + uuid));
@@ -315,6 +316,11 @@ bool LeagueSettings::setShopTemplate(const QString &shop_template)
 bool LeagueSettings::setShopHash(const QString &hash)
 {
     return write({{Key::ShopHash, hash}});
+}
+
+bool LeagueSettings::setShopPost(const QString &hash, const QString &post)
+{
+    return write({{Key::ShopHash, hash}, {Key::ShopLastPost, post}});
 }
 
 bool LeagueSettings::setRefreshChecked(const QString &state)

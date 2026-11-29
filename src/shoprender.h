@@ -39,10 +39,20 @@ struct ShopRenderInput
     std::map<QString, unsigned int> tab_index;
 };
 
+// An item a rendered shop lists, and the page it is on.
+struct ListedItem
+{
+    ShopRenderItem item;
+    qsizetype page{0};
+};
+
 struct RenderedShop
 {
     // One forum post per page, each the template with "[items]" replaced.
     QStringList pages;
+    // The items the pages list, in the order they are written; none when
+    // the template has no "[items]".
+    std::vector<ListedItem> listed;
     // The MD5 of the pages, compared with the last posted shop's to skip
     // an unchanged post.
     QString hash;

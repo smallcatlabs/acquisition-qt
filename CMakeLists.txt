@@ -381,6 +381,8 @@ set(ACQ_CORE
     src/shop.h
     src/shoprender.cpp
     src/shoprender.h
+    src/shopupdate.cpp
+    src/shopupdate.h
     src/sourcekeyeditems.h
 )
 

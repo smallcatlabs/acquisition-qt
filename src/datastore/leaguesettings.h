@@ -48,7 +48,8 @@ struct LeagueSettingsError
 };
 
 // The settings a session keeps per account and league (#295, F22): the forum
-// shop's threads, template and last posted hash, the Refresh Checked boxes,
+// shop's threads, template, last posted hash and what that post listed
+// (#521), the Refresh Checked boxes,
 // and the currency ratios, last value and history. It is the only thing that
 // knows where and under which keys they are stored; the consumers (Shop,
 // BuyoutManager, CurrencyManager) parse and serialize the values.
@@ -86,6 +87,12 @@ public:
     [[nodiscard]] bool setShopThreads(const QString &threads);
     [[nodiscard]] bool setShopTemplate(const QString &shop_template);
     [[nodiscard]] bool setShopHash(const QString &hash);
+    // What the last post listed, as Shop writes it (WriteShopPost), so that
+    // the next update, in this session or a later one, is compared with it
+    // (#521). Stored with the post's hash, together or not at all: the two
+    // describe the same post.
+    const QString &shopLastPost() const { return value(Key::ShopLastPost); }
+    [[nodiscard]] bool setShopPost(const QString &hash, const QString &post);
 
     // The Refresh Checked boxes, as BuyoutManager serializes them.
     const QString &refreshChecked() const { return value(Key::RefreshChecked); }
@@ -122,6 +129,7 @@ private:
         ExaltedCurrencyItems,
         CurrencyBase,
         CurrencyLastValue,
+        ShopLastPost,
         Count,
     };
     static constexpr std::size_t kKeyCount = static_cast<std::size_t>(Key::Count);
