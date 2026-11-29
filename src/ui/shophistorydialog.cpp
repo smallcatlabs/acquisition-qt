@@ -6,12 +6,9 @@
 #include <QDateTime>
 #include <QHeaderView>
 #include <QPlainTextEdit>
-#include <QSignalBlocker>
 #include <QSplitter>
 #include <QTreeWidget>
 #include <QVBoxLayout>
-
-#include <optional>
 
 #include "shop.h"
 #include "shopupdate.h"
@@ -24,6 +21,13 @@ namespace {
     QString Time(const QDateTime &time)
     {
         return time.toString("yyyy-MM-dd HH:mm:ss");
+    }
+
+    // When the last post before the session was made, if that is known.
+    QString PostTime(const EarlierPost &earlier)
+    {
+        return earlier.posted_at ? Time(QDateTime::fromSecsSinceEpoch(*earlier.posted_at))
+                                 : QString("unknown");
     }
 
     QString Outcome(const ShopUpdate &update)
@@ -88,18 +92,12 @@ ShopHistoryDialog::ShopHistoryDialog(const Shop &shop, QWidget *parent)
     layout->addWidget(splitter);
 
     connect(m_rows, &QTreeWidget::currentItemChanged, this, &ShopHistoryDialog::ShowSelected);
-    connect(&m_shop, &Shop::UpdateRecorded, this, &ShopHistoryDialog::Rebuild);
-    Rebuild();
+    Fill();
+    connect(&m_shop, &Shop::UpdateRecorded, this, &ShopHistoryDialog::Prepend);
 }
 
-void ShopHistoryDialog::Rebuild()
+void ShopHistoryDialog::Fill()
 {
-    const QTreeWidgetItem *current = m_rows->currentItem();
-    const std::optional<int> selected = current
-                                            ? std::optional(current->data(0, Qt::UserRole).toInt())
-                                            : std::nullopt;
-    const QSignalBlocker blocker(m_rows);
-    m_rows->clear();
     const auto &updates = m_shop.updates();
     for (int i = int(updates.size()) - 1; i >= 0; --i) {
         auto *row = new QTreeWidgetItem(m_rows, Row(updates[size_t(i)]));
@@ -109,9 +107,7 @@ void ShopHistoryDialog::Rebuild()
     if (earlier.kind != EarlierPost::Kind::None) {
         const bool known = (earlier.kind == EarlierPost::Kind::Known);
         auto *row = new QTreeWidgetItem(m_rows,
-                                        QStringList{known ? Time(QDateTime::fromSecsSinceEpoch(
-                                                                earlier.posted_at))
-                                                          : QString(),
+                                        QStringList{known ? PostTime(earlier) : QString(),
                                                     "before this session",
                                                     known ? "last post" : "last post unreadable",
                                                     known ? QString::number(earlier.items)
@@ -121,14 +117,19 @@ void ShopHistoryDialog::Rebuild()
                                                     QString()});
         row->setData(0, Qt::UserRole, kEarlierPost);
     }
-    QTreeWidgetItem *select = m_rows->topLevelItem(0);
-    for (int i = 0; selected && (i < m_rows->topLevelItemCount()); ++i) {
-        if (m_rows->topLevelItem(i)->data(0, Qt::UserRole).toInt() == *selected) {
-            select = m_rows->topLevelItem(i);
-        }
+    m_rows->setCurrentItem(m_rows->topLevelItem(0));
+}
+
+void ShopHistoryDialog::Prepend(const ShopUpdate &update)
+{
+    // The rows listed stay as they are, and so does the selection: only
+    // the new update's row is made.
+    auto *row = new QTreeWidgetItem(Row(update));
+    row->setData(0, Qt::UserRole, int(m_shop.updates().size()) - 1);
+    m_rows->insertTopLevelItem(0, row);
+    if (!m_rows->currentItem()) {
+        m_rows->setCurrentItem(row);
     }
-    m_rows->setCurrentItem(select);
-    ShowSelected();
 }
 
 void ShopHistoryDialog::ShowSelected()
@@ -143,10 +144,11 @@ void ShopHistoryDialog::ShowSelected()
         const EarlierPost &earlier = m_shop.earlierSessionPost();
         m_detail->setPlainText(
             earlier.kind == EarlierPost::Kind::Known
-                ? QString("The last post before this session listed %1 %2, at %3.")
+                ? QString("The last post before this session listed %1 %2%3.")
                       .arg(earlier.items)
                       .arg(earlier.items == 1 ? "item" : "items")
-                      .arg(Time(QDateTime::fromSecsSinceEpoch(earlier.posted_at)))
+                      .arg(earlier.posted_at ? ", at " + PostTime(earlier)
+                                             : QString("; when it was posted is not known"))
                 : QString("The record of the last post before this session could not be read, "
                           "so the first update of this session was not compared with it."));
         return;

@@ -705,6 +705,7 @@ void Shop::FailActiveJob(const Failure &failure)
         update->reason = failure.message;
         update->threads = m_active_job->requests_completed;
         update->threads_total = m_active_job->threads.size();
+        update->unconfirmed_thread = m_active_job->update.unconfirmed_thread;
         if (failure.kind == Failure::Kind::SessionRejected) {
             update->reason = "Path of Exile rejected the POESESSID (" + failure.message + ")";
         }
@@ -811,12 +812,20 @@ void Shop::OnStashIndexUpdated()
     // is a SUCCESS terminal exit (M2 D8): it drains the waiting capture.
     if ((previous_hash == job.rendered.hash) && !job.force) {
         spdlog::trace("Shop: skipping update because the shop hash has not changed");
+        // What the history reports are changes to the shop as posted, and
+        // the threads hold this shop (the hash is the last post's): an
+        // item that took another's slot at its price changes no text (a
+        // link names a slot, T7), so nothing changed. The remembered post
+        // takes the items as they are now, keeping its time, so the swap is
+        // not reported later as an add and a remove. When nothing of the
+        // last post is remembered (posted by a version before #521, or its
+        // record cannot be read), this is remembered, with no time: when
+        // it was posted is not known.
         job.update.outcome = ShopUpdate::Outcome::Unchanged;
-        // The threads hold this shop (the hash is the last post's), so
-        // when nothing of the last post is remembered (it was posted by a
-        // version before #521, or its record cannot be read), this is.
-        if (!std::holds_alternative<ShopPost>(m_last_post)) {
-            job.post.posted_at = QDateTime::currentSecsSinceEpoch();
+        job.update.changes = {};
+        const auto *last = std::get_if<ShopPost>(&m_last_post);
+        if (!last || (last->items != job.post.items)) {
+            job.post.posted_at = last ? last->posted_at : std::nullopt;
             Remember(job);
         }
         Record(job.update);
@@ -920,6 +929,11 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
     const auto outcome = ClassifyPostReply(ReadReply(*reply), job.threads[job.requests_completed]);
 
     if (const auto *failure = std::get_if<Failure>(&outcome)) {
+        // No answer, or a page that does not say: the post may have been
+        // saved, and the record says so rather than count it either way.
+        if ((failure->cause == Cause::Unreachable) || (failure->cause == Cause::UnexpectedPage)) {
+            job.update.unconfirmed_thread = job.threads[job.requests_completed];
+        }
         FailActiveJob(*failure);
         return;
     }

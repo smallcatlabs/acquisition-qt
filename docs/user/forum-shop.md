@@ -105,7 +105,11 @@ last post, and written to `log.txt` (see
   items it listed. For example: *Shop update (automatic): 154 items posted to
   3 threads; 3 added, 58 removed, 4 repriced since the last post (212
   items).* An update that finds nothing changed says so; one that was refused
-  or failed says why, and the post before it stays the last post.
+  or failed says why, and the post before it stays the last post. A failed
+  update says how many threads the forum confirmed were updated; when the
+  forum did not answer a post, or answered with a page that does not say,
+  that thread's post may have been saved, and the line names the thread so
+  you can look at it before updating again.
 - At DEBUG, also one line for each item added, removed or repriced: its name,
   its price (the old and the new one for a repriced item) and its tab or
   character, e.g. *Shop update: removed "Viper Suit Loricated Ringmail", b/o
@@ -121,11 +125,16 @@ added, removed or repriced, with price and tab or character, whatever the
 logging level. The window follows new updates while it is open; the history
 itself lasts until Acquisition closes, and `log.txt` keeps it after that.
 
-An item that moved to another tab at the same price is not a change to what
-your shop offers, and is not listed. The last post is remembered across
-restarts, so the first update after Acquisition starts is compared with the
-last post of the run before. Until a post has been made with a version that
-remembers it, an update says there is no earlier post to compare with.
+Changes are changes to the shop as posted. An item that moved to another tab
+at the same price is not one, and is not listed; nor is an item that took
+another's place in the same stash slot at the same price, since the post
+links a slot and reads the same. The last post is remembered across restarts,
+so the first update after Acquisition starts is compared with the last post
+of the run before. Until a post has been made with a version that remembers
+it, an update says there is no earlier post to compare with. When an update
+finds your threads already hold the shop but nothing of the last post is
+remembered, it remembers that one, without a time: the log line and the
+history then say when it was posted is not known.
 
 **What the shop is made from.** The shop lists the priced items Acquisition
 holds at the time of the update. A tab whose items it does not hold — the

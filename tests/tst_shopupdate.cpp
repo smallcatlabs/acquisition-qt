@@ -41,6 +41,8 @@ private slots:
     void postAfterAnUnreadableRecordSaysSo();
     void unchangedUpdateIsSaid();
     void refusedAndFailedUpdatesAreSaid();
+    void unconfirmedThreadIsSaidToBeUnknown();
+    void postWithoutATimeIsSaidSo();
     void leftOutItemsAreCounted();
     void changeLinesNameItemPriceAndLocation();
 };
@@ -328,8 +330,58 @@ void ShopUpdateTest::refusedAndFailedUpdatesAreSaid()
     failed.threads = 1;
     QCOMPARE(ShopUpdateSummary(failed),
              QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). Try "
-                     "again. 1 of 2 threads was updated; the last post recorded stays as it "
-                     "was."));
+                     "again. 1 of 2 threads was confirmed updated and the other was not; the "
+                     "last post recorded stays as it was."));
+}
+
+// A post whose answer did not say whether it was saved is not counted as
+// updated, nor said not to be (#521 review): the user is sent to look.
+void ShopUpdateTest::unconfirmedThreadIsSaidToBeUnknown()
+{
+    ShopUpdate failed;
+    failed.trigger = ShopUpdate::Trigger::Automatic;
+    failed.outcome = ShopUpdate::Outcome::Failed;
+    failed.reason = "The forum did not answer (Operation canceled).";
+    failed.threads = 0;
+    failed.threads_total = 1;
+    failed.unconfirmed_thread = "3445874";
+    QCOMPARE(ShopUpdateSummary(failed),
+             QString("Shop update (automatic) failed: The forum did not answer (Operation "
+                     "canceled). 0 of 1 thread was confirmed updated; the post to thread 3445874 "
+                     "may have been saved, so look at that thread before updating again; the "
+                     "last post recorded stays as it was."));
+    failed.threads = 2;
+    failed.threads_total = 4;
+    QCOMPARE(ShopUpdateSummary(failed),
+             QString("Shop update (automatic) failed: The forum did not answer (Operation "
+                     "canceled). 2 of 4 threads were confirmed updated; the post to thread "
+                     "3445874 may have been saved, so look at that thread before updating "
+                     "again; the last post recorded stays as it was."));
+}
+
+// A last post inferred from a matching hash has no posting time (#521
+// review): it is stored without one, and said to be unknown.
+void ShopUpdateTest::postWithoutATimeIsSaidSo()
+{
+    const ShopPost untimed{std::nullopt, {posted("1", "Kept", "b/o 1 chaos")}};
+    const QString stored = WriteShopPost(untimed);
+    QVERIFY2(!stored.contains("posted_at"), qPrintable(stored));
+    const RememberedShopPost read = ReadShopPost(stored);
+    QVERIFY(std::holds_alternative<ShopPost>(read));
+    QCOMPARE(std::get<ShopPost>(read), untimed);
+    QCOMPARE(DescribeEarlierPost(read).posted_at, std::optional<qint64>());
+    QVERIFY(std::holds_alternative<UnreadableShopPost>(
+        ReadShopPost(R"({"version":1,"posted_at":"yesterday","tabs":[]})")));
+
+    ShopUpdate update = postedUpdate(ShopUpdate::Trigger::Automatic, 1, 1);
+    update.earlier = {EarlierPost::Kind::Known, std::nullopt, 1};
+    QCOMPARE(ShopUpdateSummary(update),
+             QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 0 "
+                     "repriced since the last post (1 item; when it was posted is not known)."));
+    update.outcome = ShopUpdate::Outcome::Unchanged;
+    QCOMPARE(ShopUpdateSummary(update),
+             QString("Shop update (automatic): nothing posted, the shop is unchanged since the "
+                     "last post (1 item; when it was posted is not known)."));
 }
 
 void ShopUpdateTest::leftOutItemsAreCounted()

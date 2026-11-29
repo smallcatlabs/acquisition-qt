@@ -7,6 +7,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <optional>
 #include <variant>
 #include <vector>
 
@@ -44,8 +45,9 @@ QString PostedLocation(const ItemLocation &location);
 // (LeagueSettings::shopLastPost).
 struct ShopPost
 {
-    // Seconds since the epoch.
-    qint64 posted_at{0};
+    // Seconds since the epoch. Not known for a post that was not seen to be
+    // made: one inferred from the threads holding the shop's hash.
+    std::optional<qint64> posted_at;
     std::vector<PostedItem> items;
 
     bool operator==(const ShopPost &) const = default;
@@ -53,7 +55,9 @@ struct ShopPost
 
 // The items a rendered shop lists on the pages posted to `threads` threads,
 // at `posted_at`.
-ShopPost PostOfRenderedShop(const RenderedShop &rendered, qsizetype threads, qint64 posted_at);
+ShopPost PostOfRenderedShop(const RenderedShop &rendered,
+                            qsizetype threads,
+                            std::optional<qint64> posted_at);
 
 // What is remembered of the last post: none was recorded (an install that has
 // never posted, or one that posted before #521), the stored value could not
@@ -92,8 +96,9 @@ struct EarlierPost
 {
     enum class Kind { None, Unreadable, Known };
     Kind kind{Kind::None};
-    // When Known: when it was posted, and how many items it listed.
-    qint64 posted_at{0};
+    // When Known: when it was posted, if that is known, and how many items
+    // it listed.
+    std::optional<qint64> posted_at;
     qsizetype items{0};
 };
 EarlierPost DescribeEarlierPost(const RememberedShopPost &remembered);
@@ -125,6 +130,9 @@ struct ShopUpdate
     // stopped, of `threads_total`.
     qsizetype threads{0};
     qsizetype threads_total{0};
+    // Failed: the thread whose post the forum's answer did not confirm or
+    // refuse, so it may have been saved; empty when there is none.
+    QString unconfirmed_thread;
     // Posted or Unchanged: priced items not in the post because their tab
     // has no number in pathofexile.com's list of tabs, and items on pages
     // beyond the threads.

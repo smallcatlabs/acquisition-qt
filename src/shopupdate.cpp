@@ -71,6 +71,36 @@ namespace {
         return items;
     }
 
+    // "the last post (212 items)", with a note when its time is not known.
+    QString LastPost(qsizetype items, const EarlierPost &earlier)
+    {
+        const bool untimed = (earlier.kind == EarlierPost::Kind::Known) && !earlier.posted_at;
+        return "the last post (" + Items(items)
+               + (untimed ? "; when it was posted is not known)" : ")");
+    }
+
+    // How far a failed update got, by what the forum confirmed.
+    QString ThreadsConfirmed(const ShopUpdate &update)
+    {
+        const QString confirmed = QString("%1 of %2 %3 confirmed updated")
+                                      .arg(update.threads)
+                                      .arg(Count(update.threads_total, "thread", "threads"))
+                                      .arg((update.threads == 1) || (update.threads_total == 1)
+                                               ? "was"
+                                               : "were");
+        if (!update.unconfirmed_thread.isEmpty()) {
+            return confirmed
+                   + QString("; the post to thread %1 may have been saved, so look at that thread "
+                             "before updating again")
+                         .arg(update.unconfirmed_thread);
+        }
+        if (update.threads == 0) {
+            return "No thread was updated";
+        }
+        const qsizetype others = update.threads_total - update.threads;
+        return confirmed + (others == 1 ? " and the other was not" : " and the others were not");
+    }
+
     QString Line(const char *what, const PostedItem &item)
     {
         return QString("%1 \"%2\", %3, %4").arg(what, item.name, item.price, item.location);
@@ -89,7 +119,9 @@ QString PostedLocation(const ItemLocation &location)
     return location.GetHeader();
 }
 
-ShopPost PostOfRenderedShop(const RenderedShop &rendered, qsizetype threads, qint64 posted_at)
+ShopPost PostOfRenderedShop(const RenderedShop &rendered,
+                            qsizetype threads,
+                            std::optional<qint64> posted_at)
 {
     ShopPost post;
     post.posted_at = posted_at;
@@ -103,7 +135,7 @@ ShopPost PostOfRenderedShop(const RenderedShop &rendered, qsizetype threads, qin
     return post;
 }
 
-// {"version":1,"posted_at":<seconds>,"tabs":[{"location":<name>,
+// {"version":1,"posted_at":<seconds, when known>,"tabs":[{"location":<name>,
 // "items":[[<id>,<name>,<price>],...]},...]}: each location is written
 // once, so the weight of a post is mostly its items' ids.
 QString WriteShopPost(const ShopPost &post)
@@ -116,9 +148,11 @@ QString WriteShopPost(const ShopPost &post)
     for (const auto &[location, items] : by_location) {
         tabs.append(QJsonObject{{"location", location}, {"items", items}});
     }
-    const QJsonObject stored{{"version", kStoredVersion},
-                             {"posted_at", post.posted_at},
-                             {"tabs", tabs}};
+    QJsonObject stored{{"version", kStoredVersion}, {"tabs", tabs}};
+    // A post whose time is not known has none: no date stands in for it.
+    if (post.posted_at) {
+        stored.insert("posted_at", *post.posted_at);
+    }
     return QString::fromUtf8(QJsonDocument(stored).toJson(QJsonDocument::Compact));
 }
 
@@ -130,11 +164,14 @@ RememberedShopPost ReadShopPost(const QString &stored)
     const QJsonDocument document = QJsonDocument::fromJson(stored.toUtf8());
     const QJsonObject object = document.object();
     if (!document.isObject() || (object.value("version").toInt() != kStoredVersion)
-        || !object.value("posted_at").isDouble() || !object.value("tabs").isArray()) {
+        || !object.value("tabs").isArray()
+        || (object.contains("posted_at") && !object.value("posted_at").isDouble())) {
         return UnreadableShopPost{};
     }
     ShopPost post;
-    post.posted_at = object.value("posted_at").toInteger();
+    if (object.contains("posted_at")) {
+        post.posted_at = object.value("posted_at").toInteger();
+    }
     for (const QJsonValue &tab : object.value("tabs").toArray()) {
         const QJsonValue location = tab.toObject().value("location");
         const QJsonValue items = tab.toObject().value("items");
@@ -203,18 +240,12 @@ QString ShopUpdateSummary(const ShopUpdate &update)
     switch (update.outcome) {
     case ShopUpdate::Outcome::Refused:
         return head + " refused: " + Sentence(update.reason) + " Nothing was posted.";
-    case ShopUpdate::Outcome::Failed: {
-        const QString threads = update.threads == 0
-                                    ? QString("No thread was updated")
-                                    : QString("%1 of %2 was updated")
-                                          .arg(update.threads)
-                                          .arg(Count(update.threads_total, "thread", "threads"));
-        return head + " failed: " + Sentence(update.reason) + " " + threads
+    case ShopUpdate::Outcome::Failed:
+        return head + " failed: " + Sentence(update.reason) + " " + ThreadsConfirmed(update)
                + "; the last post recorded stays as it was.";
-    }
     case ShopUpdate::Outcome::Unchanged:
-        line = head + ": nothing posted, the shop is unchanged since the last post ("
-               + Items(update.listed) + ").";
+        line = head + ": nothing posted, the shop is unchanged since "
+               + LastPost(update.listed, update.earlier) + ".";
         break;
     case ShopUpdate::Outcome::Posted:
         line = head + ": " + Items(update.listed) + " posted to "
@@ -228,11 +259,11 @@ QString ShopUpdateSummary(const ShopUpdate &update)
                     "compare with.";
             break;
         case EarlierPost::Kind::Known:
-            line += QString("%1 added, %2 removed, %3 repriced since the last post (%4).")
+            line += QString("%1 added, %2 removed, %3 repriced since %4.")
                         .arg(update.changes.added.size())
                         .arg(update.changes.removed.size())
                         .arg(update.changes.repriced.size())
-                        .arg(Items(update.earlier.items));
+                        .arg(LastPost(update.earlier.items, update.earlier));
             break;
         }
         break;

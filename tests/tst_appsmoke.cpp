@@ -1124,12 +1124,15 @@ void AppSmokeTest::shopUpdateHistoryListsTheSessionsUpdates()
                      .prepend("The last post before this session listed 1 item, at ")
                  + ".");
 
-    // An update while it is open is added at the top; the selection stays.
+    // An update while it is open is added at the top, and the rows already
+    // listed are left as they are, the selection with them.
+    const QTreeWidgetItem *newest = rows->topLevelItem(0);
     fixture.access().settings().setValue("session_id", "");
     update.trigger();
     QVERIFY(waitForUpdates(fixture, 3));
     QTRY_COMPARE(rows->topLevelItemCount(), 4);
     QCOMPARE(rows->topLevelItem(0)->text(2), QString("refused"));
+    QCOMPARE(rows->topLevelItem(1), newest);
     QCOMPARE(rows->currentItem(), rows->topLevelItem(3));
     rows->setCurrentItem(rows->topLevelItem(0));
     QCOMPARE(detail->toPlainText(),
