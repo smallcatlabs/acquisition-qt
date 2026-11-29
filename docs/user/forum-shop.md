@@ -98,9 +98,11 @@ These situations stop or limit a post, and Acquisition tells you about each:
   answered it with a server error, cut its answer off, or answered with a
   page Acquisition does not recognise, the post may have been saved. The
   status bar says "Forum shop update not confirmed" and why, and the message
-  names the thread. Please update the shop again later: the next update posts
-  every thread again, which replaces what the thread holds whether or not
-  the earlier post was saved.
+  names the thread. Please update the shop again later: until it is
+  confirmed, the next update, automatic or by hand, posts every thread
+  again, which replaces what the thread holds whether or not the earlier post
+  was saved. After a restart, only **Shop → Update forum shop(s)** is sure to
+  post again.
 - **You are no longer logged in.** If the forum answers with its "Login
   Required" page, Acquisition clears the saved POESESSID and turns automatic
   updates off. Enter a new one to update again.

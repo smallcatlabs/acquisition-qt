@@ -808,7 +808,7 @@ void Shop::FailActiveJob(const Failure &failure)
                           failure.message);
             emit StatusUpdate(ProgramState::Ready,
                               "Forum shop update not confirmed: " + failure.message);
-            Warn(Notice::SubmissionFailed,
+            Warn(Notice::PostNotConfirmed,
                  automatic,
                  QString("Acquisition could not confirm that your forum shop was updated.\n\n%1"
                          "\n\nThe post to thread %2 may have been saved. Please update the shop "
@@ -1032,10 +1032,14 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
 
     if (const auto *unknown = std::get_if<NotConfirmed>(&outcome)) {
         // The post may have been saved: the record names the thread rather
-        // than count it either way, and the user is told so. Nothing is
-        // remembered, so the next update posts again; an edit replaces the
-        // thread's content, so posting it twice does no harm.
+        // than count it either way, and the user is told so. The last
+        // confirmed post stays the last post, but its hash is forgotten for
+        // this session, as for a post that could not be saved: the forum
+        // may hold this post, so the next update posts again even if the
+        // shop is back to the confirmed one. An edit replaces the thread's
+        // content, so posting it twice does no harm.
         job.update.unconfirmed_thread = job.threads[job.requests_completed];
+        m_last_hash.clear();
         FailActiveJob(Error(unknown->cause, unknown->reason));
         return;
     }

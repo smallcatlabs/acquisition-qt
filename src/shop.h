@@ -168,6 +168,10 @@ private:
         PageShortfall,
         SessionRejected,
         SubmissionFailed,
+        // A post the forum neither confirmed nor refused (#527): apart from
+        // SubmissionFailed, so that an earlier failure of the same cause
+        // does not hide that a post may have been saved.
+        PostNotConfirmed,
         TemplateWithoutItems,
         ItemsWithoutTabNumber
     };
@@ -256,8 +260,8 @@ private:
 
     // The last post the forum confirmed, and its hash: what the next update
     // is compared with. As stored, unless a confirmed post could not be
-    // saved: then that post, with no hash, so that the next update posts
-    // again.
+    // saved, or a later post was not confirmed (#527): then that post, with
+    // no hash, so that the next update posts again.
     RememberedShopPost m_last_post;
     QString m_last_hash;
     std::vector<ShopUpdate> m_updates;

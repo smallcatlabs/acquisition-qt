@@ -222,6 +222,8 @@ private slots:
     void failedPostIsWordedByWhatWasConfirmed_data();
     void failedPostIsWordedByWhatWasConfirmed();
     void failedPostCountsTheThreadsConfirmed();
+    void unconfirmedPostIsPostedAgain();
+    void unconfirmedPostWarnsApartFromASiteError();
     void updateIsLoggedByLevel();
     // #521: an item left out of a post because its tab has no number is
     // counted, and the user is told.
@@ -3154,6 +3156,73 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     QCOMPARE(statuses.last().at(1).toString(), notice);
     QVERIFY(!warnings.isEmpty());
     QCOMPARE(warnings.last().first().toString(), warning);
+}
+
+// A post the forum did not confirm may be on the forum (#527): the next
+// automatic update posts again even when the shop is back to the last
+// confirmed post's, and the stored hash is left as it was.
+void ShopTest::unconfirmedPostIsPostedAgain()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    postByHand(fixture, 0);
+    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    fixture.shop->SetAutoUpdate(true);
+
+    // 9 is posted, and the post answers 502: the forum may hold the 9.
+    publishPricedItems(fixture, {{"item-a", 9}});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.networkManager->sent(3).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().unconfirmed_thread, QString(kThread));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+
+    // Back to the confirmed post's price: posted, not skipped as unchanged.
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(2, kStashIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), 5);
+    completeForumSubmission(fixture, 4);
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Posted);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+}
+
+// An automatic update tells of a post that may have been saved even when a
+// site error before any post has used up its warning this session (#527).
+void ShopTest::unconfirmedPostWarnsApartFromASiteError()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItems(fixture, {{"item-a", 7}});
+    fixture.shop->SetAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    // The edit page answers 502: nothing was posted.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(0).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY(warnings.last().first().toString().startsWith("Your forum shop was not updated."));
+
+    // The post answers 502: it may have been saved.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 3, 5000);
+    fixture.networkManager->sent(2).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
+    drainEvents();
+    QCOMPARE(warnings.count(), 2);
+    QVERIFY(warnings.last().first().toString().startsWith(
+        "Acquisition could not confirm that your forum shop was updated."));
 }
 
 // Of two threads, the first confirmed and the second's post unanswered.
