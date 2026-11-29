@@ -45,7 +45,8 @@ public:
     // Shows `item`'s details now; a null item shows that nothing is selected.
     void showItem(std::shared_ptr<Item> item);
     // Shows `item`'s details once the selection has settled: a run of
-    // selections draws only the last.
+    // selections draws only the last. The item shown already is not drawn
+    // again.
     void showItemLater(std::shared_ptr<Item> item);
     // Shows a bucket header's name in place of item details.
     void showBucket(const ItemLocation &location);

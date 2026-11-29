@@ -107,12 +107,20 @@ void ItemDetailsPanel::loadSettings()
 
 void ItemDetailsPanel::showItem(std::shared_ptr<Item> item)
 {
+    // A later show wins: a deferred one pending is not drawn as well.
+    m_delayed_update_current_item.stop();
     m_item = std::move(item);
     updateCurrentItem();
 }
 
 void ItemDetailsPanel::showItemLater(std::shared_ptr<Item> item)
 {
+    // The item shown already, or about to be: nothing new to draw. A model
+    // reset makes the same row current again (#298), which is not a new
+    // item; a replacement for it is another object and is drawn.
+    if (item && (item == m_item)) {
+        return;
+    }
     m_item = std::move(item);
     m_delayed_update_current_item.start();
 }

@@ -34,6 +34,8 @@ private slots:
     void initTestCase();
     void deferredItemsDrawOnlyTheLast();
     void clearDropsADeferredItem();
+    void shownItemSupersedesADeferredOne();
+    void theItemAlreadyShownIsNotDrawnAgain();
     void fetchedImageOfAnotherItemIsIgnored();
 
 private:
@@ -109,6 +111,42 @@ void ItemDetailsPanelTest::deferredItemsDrawOnlyTheLast()
     QVERIFY(p.name->isHidden());
     QTest::qWait(200);
     QCOMPARE(p.requested.count(), 1);
+}
+
+// A later show wins: an item shown at once replaces one deferred before it,
+// which is then not drawn as well (#298).
+// Asked to show, later, the item it shows already, the panel has nothing to
+// draw; after it was cleared, it has.
+void ItemDetailsPanelTest::theItemAlreadyShownIsNotDrawnAgain()
+{
+    Panel p(m_location);
+    const auto belt = item("Darkness Enthroned Stygian Vise");
+
+    p.panel.showItem(belt);
+    QCOMPARE(p.requested.count(), 1);
+    p.panel.showItemLater(belt);
+    QTest::qWait(200);
+    QCOMPARE(p.requested.count(), 1);
+
+    p.panel.clear();
+    p.panel.showItemLater(belt);
+    QTRY_COMPARE_WITH_TIMEOUT(p.requested.count(), 2, 1000);
+}
+
+void ItemDetailsPanelTest::shownItemSupersedesADeferredOne()
+{
+    Panel p(m_location);
+    QVERIFY(p.secondLine);
+    const auto belt = item("Darkness Enthroned Stygian Vise");
+    const auto map = item("Map of Venom (Tier 16)");
+
+    p.panel.showItemLater(belt);
+    p.panel.showItem(map);
+    QCOMPARE(p.requested.count(), 1);
+    QCOMPARE(p.secondLine->text(), map->typeLine());
+    QTest::qWait(200);
+    QCOMPARE(p.requested.count(), 1);
+    QCOMPARE(p.secondLine->text(), map->typeLine());
 }
 
 void ItemDetailsPanelTest::clearDropsADeferredItem()

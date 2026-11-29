@@ -245,19 +245,20 @@ void MainWindow::InitializeUi()
         // user collapsed under a filtered or By Item view).
         const auto mode = static_cast<Search::ViewMode>(n);
         if (mode != m_current_search->GetViewMode()) {
-            SaveViewExpansion(*m_current_search);
-            m_current_search->SetViewMode(mode);
-            if (m_current_search->itemsDirty()) {
-                // R1-7 fail-safe at a D6 boundary: a search left
-                // items-dirty (application was skipped) refilters NOW so
-                // the arriving mode never renders un-applied state.
-                // Unreachable in normal operation since S5 — the delta
-                // path applies immediately in both view modes.
-                m_current_search->SetRefreshReason(RefreshReason::ItemsChanged);
-                ModelViewRefresh();
-            } else {
-                RestoreViewExpansion(*m_current_search);
-            }
+            // The switch resets the model (D6), so it is captured and
+            // restored as a refilter is: the current row stays current.
+            ResetSearchModel(LostScrollAnchor::BringCurrentRowIntoView, [this, mode] {
+                m_current_search->SetViewMode(mode);
+                if (m_current_search->itemsDirty()) {
+                    // R1-7 fail-safe at a D6 boundary: a search left
+                    // items-dirty (application was skipped) refilters NOW
+                    // so the arriving mode never renders un-applied state.
+                    // Unreachable in normal operation since S5 — the delta
+                    // path applies immediately in both view modes.
+                    m_current_search->SetRefreshReason(RefreshReason::ItemsChanged);
+                    RefilterCurrentSearch();
+                }
+            });
         }
         // Restoring expansion schedules a resize via the expanded/collapsed
         // signals. Also schedule one here because column contents change
@@ -1503,9 +1504,16 @@ void MainWindow::RestoreViewExpansion(Search &search)
 void MainWindow::ModelViewRefresh()
 {
     spdlog::trace("MainWindow::ModelViewRefresh() entered");
+    ResetSearchModel(LostScrollAnchor::RestoreRawScrollValue, [this] { RefilterCurrentSearch(); });
+}
+
+void MainWindow::ResetSearchModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
+{
+    // The view's signals are reconnected after the reset: it may hand the
+    // view a new selection model, and the empty selection a reset leaves is
+    // not shown to the price editor; it is shown the restored one (#298).
     disconnect(m_current_item_conn);
     disconnect(m_selection_conn);
-    disconnect(m_model_reset_conn);
 
     m_buyout_manager.Save();
 
@@ -1515,14 +1523,57 @@ void MainWindow::ModelViewRefresh()
     // only when the view is actually showing this search's model: during a
     // tab switch it still shows the outgoing search, whose state OnTabChange
     // already saved.
-    ItemsModel &model = m_current_search->model();
-    if (ui->treeView->model() == &model) {
+    bool current_on_screen = false;
+    if (ui->treeView->model() == &m_current_search->model()) {
         SaveViewExpansion(*m_current_search);
         SaveViewScroll(*m_current_search);
+        current_on_screen = CurrentRowOnScreen();
     }
     NoteCurrentRowSelection();
 
-    spdlog::trace("MainWindow::ModelViewRefresh() activating current search");
+    reset();
+
+    RestoreViewExpansion(*m_current_search);
+    ScheduleResizeTreeColumns();
+
+    // This updates the item information when current item changes.
+    m_current_item_conn = connect(ui->treeView->selectionModel(),
+                                  &QItemSelectionModel::currentChanged,
+                                  this,
+                                  &MainWindow::OnCurrentItemChanged);
+    // The price editor shows the selected rows; a selection can change
+    // without the current row changing (a ctrl-click on it).
+    m_selection_conn = connect(ui->treeView->selectionModel(),
+                               &QItemSelectionModel::selectionChanged,
+                               this,
+                               &MainWindow::OnSelectionChanged);
+
+    ReselectCurrentItem();
+    if (!RestoreViewScroll(*m_current_search)
+        && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
+        && !CurrentRowOnScreen()) {
+        // The top row the scroll position was kept by is gone — always so
+        // across a view-mode switch, whose rows share no bucket — and the
+        // scroll bar's old value has moved the row the user is on off
+        // screen: it is brought back, without opening what holds it. A
+        // refilter keeps the raw value (M2 R6-3, M3 D6).
+        const bool expandable = ui->treeView->itemsExpandable();
+        ui->treeView->setItemsExpandable(false);
+        ui->treeView->scrollTo(ui->treeView->selectionModel()->currentIndex());
+        ui->treeView->setItemsExpandable(expandable);
+    }
+
+    // The intent pass runs on refilter paths too (S4 review round 1): an
+    // id that reappeared only in a refilter's fresh result re-adopts
+    // here — the contract covers the delta path and the refilter alike.
+    // It shows the price editor what is selected now.
+    SettleSelection(nullptr);
+}
+
+void MainWindow::RefilterCurrentSearch()
+{
+    spdlog::trace("MainWindow::RefilterCurrentSearch() activating current search");
+    ItemsModel &model = m_current_search->model();
     m_search_form->saveTo(*m_current_search);
     m_current_search->FilterItems(m_items_manager.items());
     ui->treeView->setSortingEnabled(false);
@@ -1543,26 +1594,6 @@ void MainWindow::ModelViewRefresh()
     // bucket's keys now, so no delta ever meets a keyless flat bucket
     // (D4 rule 1). No-op in By-Tab mode and when keys are resident.
     m_current_search->HydrateFlatBucketKeys();
-    RestoreViewExpansion(*m_current_search);
-    ScheduleResizeTreeColumns();
-
-    // This updates the item information when current item changes.
-    m_current_item_conn = connect(ui->treeView->selectionModel(),
-                                  &QItemSelectionModel::currentChanged,
-                                  this,
-                                  &MainWindow::OnCurrentItemChanged);
-    // The price editor shows the selected rows; a selection can change
-    // without the current row changing (a ctrl-click on it).
-    m_selection_conn = connect(ui->treeView->selectionModel(),
-                               &QItemSelectionModel::selectionChanged,
-                               this,
-                               &MainWindow::OnSelectionChanged);
-    // A model reset (a refilter, a view-mode switch) clears the selection
-    // without a signal; the editor is shown what is selected after it.
-    m_model_reset_conn = connect(&model,
-                                 &QAbstractItemModel::modelReset,
-                                 this,
-                                 &MainWindow::UpdateCurrentBuyout);
 
     ui->viewComboBox->setCurrentIndex(static_cast<int>(m_current_search->GetViewMode()));
 
@@ -1575,14 +1606,17 @@ void MainWindow::ModelViewRefresh()
             break;
         }
     }
+}
 
-    ReselectCurrentItem();
-    RestoreViewScroll(*m_current_search);
-
-    // The intent pass runs on refilter paths too (S4 review round 1): an
-    // id that reappeared only in a refilter's fresh result re-adopts
-    // here — the contract covers the delta path and the refilter alike.
-    SettleSelection(nullptr);
+bool MainWindow::CurrentRowOnScreen() const
+{
+    // By where the row is top to bottom: scrolled sideways, its current
+    // cell can be off an edge while the row is in view. A row under a
+    // collapsed parent has no rectangle.
+    const QModelIndex current = ui->treeView->selectionModel()->currentIndex();
+    const QRect row = ui->treeView->visualRect(current);
+    return current.isValid() && row.isValid() && (row.bottom() >= 0)
+           && (row.top() < ui->treeView->viewport()->height());
 }
 
 void MainWindow::ReconcileAfterPriceChange()
@@ -1626,7 +1660,7 @@ void MainWindow::SaveViewScroll(Search &search)
     search.setScrollAnchor(std::move(anchor));
 }
 
-void MainWindow::RestoreViewScroll(Search &search)
+bool MainWindow::RestoreViewScroll(Search &search)
 {
     ++ModelProbes::instance().scroll_restores;
     const Search::ScrollAnchor &anchor = search.scrollAnchor();
@@ -1641,7 +1675,7 @@ void MainWindow::RestoreViewScroll(Search &search)
             if (anchor.item_id.isEmpty()) {
                 // The anchor was the bucket header itself.
                 ui->treeView->scrollTo(bucket_index, QAbstractItemView::PositionAtTop);
-                return;
+                return true;
             }
             const auto &items = bucket.items();
             for (size_t n = 0; n < items.size(); ++n) {
@@ -1650,7 +1684,7 @@ void MainWindow::RestoreViewScroll(Search &search)
                                                                 0,
                                                                 bucket_index),
                                            QAbstractItemView::PositionAtTop);
-                    return;
+                    return true;
                 }
             }
             // The anchored item was removed: fall through to the raw value —
@@ -1660,6 +1694,7 @@ void MainWindow::RestoreViewScroll(Search &search)
         }
     }
     ui->treeView->verticalScrollBar()->setValue(anchor.scrollbar_value);
+    return false;
 }
 
 void MainWindow::OnCurrentItemChanged(const QModelIndex &current, const QModelIndex &previous)
@@ -1763,12 +1798,10 @@ void MainWindow::ReselectCurrentItem()
         m_current_bucket_location.reset();
         ui->itemDetailsPanel->clear();
     } else {
-        // Reselect the item in the updated layout.
+        // Reselect the item in the updated layout: the current row and
+        // selected again (#298), where it is.
         spdlog::trace("MainWindow::ReselectCurrentItem() reselecting the previous item");
-        ui->treeView->selectionModel()->select(index,
-                                               QItemSelectionModel::Current
-                                                   | QItemSelectionModel::Select
-                                                   | QItemSelectionModel::Rows);
+        SelectWithoutExpanding(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
     }
 }
 
@@ -1779,10 +1812,7 @@ void MainWindow::ReselectCurrentBucket()
         if (buckets[row].location() == *m_current_bucket_location) {
             spdlog::trace("MainWindow::ReselectCurrentBucket() reselecting the previous bucket");
             const QModelIndex index = m_current_search->model().BucketIndex(static_cast<int>(row));
-            ui->treeView->selectionModel()->select(index,
-                                                   QItemSelectionModel::Current
-                                                       | QItemSelectionModel::Select
-                                                       | QItemSelectionModel::Rows);
+            SelectWithoutExpanding(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
             return;
         }
     }
@@ -1842,14 +1872,13 @@ void MainWindow::OnTabChange(int index)
         m_current_search->SetRefreshReason(RefreshReason::TabChanged);
         m_search_form->loadFrom(*m_current_search);
         ModelViewRefresh();
-        ui->itemDetailsPanel->showItem(m_current_item);
-        if (m_current_bucket_location) {
-            ui->itemDetailsPanel->showBucket(*m_current_bucket_location);
-        }
-        if (m_current_item || m_current_bucket_location) {
-            UpdateCurrentBuyout();
-        } else {
-            ResetBuyoutWidgets();
+        // The reselection showed a current tab header, and the price editor
+        // the selection. A current item is drawn now rather than after the
+        // pane's delay (superseding the deferred draw the reselection
+        // started), and with nothing current the outgoing search's item is
+        // cleared.
+        if (!m_current_bucket_location) {
+            ui->itemDetailsPanel->showItem(m_current_item);
         }
     }
 }
@@ -1898,8 +1927,9 @@ void MainWindow::NewSearch()
 
     spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
     ModelViewRefresh();
+    // Nothing is current in a new search: the outgoing search's item is
+    // cleared. The reset has shown the price editor the empty selection.
     ui->itemDetailsPanel->showItem(m_current_item);
-    ResetBuyoutWidgets();
 }
 
 void MainWindow::OnImageFetched(const QString &url)

@@ -43,6 +43,7 @@
 #include "modelprobes.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "util/json_readers.h"
@@ -280,6 +281,26 @@ private slots:
     void deltaWorkIgnoresSelectionInOtherTabs();
     void byItemMultiSelectionSurvivesDelta();
     void currentItemLeavingKeepsOtherSelectedRows();
+
+    // #298: what a model reset under the tree keeps, before the tree's
+    // behaviour moves out of the window.
+    void searchSwitchCarriesOnlyTheCurrentRow_data();
+    void searchSwitchCarriesOnlyTheCurrentRow();
+    void refilterCarriesOnlyTheCurrentRow_data();
+    void refilterCarriesOnlyTheCurrentRow();
+    void refilterReselectsADeselectedCurrentRow();
+    void pickingTheShownViewModeChangesNothing();
+    void searchSwitchKeepsEachSearchsViewSettings();
+    void viewModeSwitchKeepsTheCurrentItem();
+    void viewModeSwitchKeepsARowScrolledSideways();
+    void viewModeSwitchDropsACurrentTabHeader();
+    void viewModeSwitchCarriesOnlyTheCurrentRow_data();
+    void viewModeSwitchCarriesOnlyTheCurrentRow();
+    void currentRowFollowsAMoveAfterAReset_data();
+    void currentRowFollowsAMoveAfterAReset();
+    void refilterHidingTheTopRowsTabRestoresTheRawScrollValue();
+    void returningToASearchDrawsItsItemOnce();
+    void resetKeepingTheCurrentItemDoesNotDrawItAgain();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -5935,13 +5956,16 @@ void MainWindowTest::newSearchClickCommitsToTheRowsTypedFor()
     QCOMPARE(fixture.buyoutFixture.manager->Get(*item).type, Buyout::BUYOUT_TYPE_BUYOUT);
 }
 
-// Switching the view mode resets the model, which clears the selection: the
-// editor is shown that, so a price being typed is committed to the row it
-// was typed for at once.
+// Switching the view mode keeps the current item selected (#298), so a price
+// being typed for it stays in the box, as through a refresh that keeps the
+// selection. A tab header has no row in By Item: the switch changes what is
+// selected, so a price typed for the tab is committed to it at once.
 void MainWindowTest::viewModeSwitchCommitsToTheRowsTypedFor()
 {
     MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
+    QVERIFY(tree);
     QVERIFY(viewCombo);
     const auto item = selectItemForPricing(fixture);
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
@@ -5949,8 +5973,23 @@ void MainWindowTest::viewModeSwitchCommitsToTheRowsTypedFor()
 
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
-
+    QVERIFY(fixture.buyoutFixture.manager->Get(*item).IsNull());
+    QCOMPARE(value->text(), QString("150"));
+    viewCombo->setCurrentIndex(0);
+    emit viewCombo->activated(0);
+    QCOMPARE(value->text(), QString("150"));
+    QTest::keyClick(value, Qt::Key_Return);
     QCOMPARE(fixture.buyoutFixture.manager->Get(*item).value, 150.0);
+
+    const ItemLocation tab = item->location();
+    tree->selectionModel()->setCurrentIndex(findBucket(*tree->model(), tab.GetHeader()),
+                                            QItemSelectionModel::ClearAndSelect
+                                                | QItemSelectionModel::Rows);
+    QVERIFY(value->text().isEmpty());
+    typePrice(fixture, "40");
+    viewCombo->setCurrentIndex(1);
+    emit viewCombo->activated(1);
+    QCOMPARE(fixture.buyoutFixture.manager->GetTab(tab).value, 40.0);
     QVERIFY(!value->isModified());
 }
 
@@ -6298,7 +6337,8 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
 
 // Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows a
 // price of the selected rows (A's), not that of C, which is current but no
-// longer selected.
+// longer selected. The details pane shows C, the current row: the two
+// disagree, a known limitation (#361 item 4), pinned for #298.
 void MainWindowTest::deselectedCurrentRowIsNotShown()
 {
     MainWindowFixture fixture;
@@ -6313,6 +6353,11 @@ void MainWindowTest::deselectedCurrentRowIsNotShown()
 
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QCOMPARE(value->text(), "3");
+    auto *firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
+    QVERIFY(firstLine);
+    QTRY_COMPARE_WITH_TIMEOUT(firstLine->text(), QString("Charlie"), 1000);
+    QTest::qWait(150); // past the details pane's timer: it stays on C
+    QCOMPARE(firstLine->text(), QString("Charlie"));
 }
 
 // Ctrl-clicking the only selected row leaves nothing selected (the row
@@ -7189,6 +7234,545 @@ void MainWindowTest::currentItemLeavingKeepsOtherSelectedRows()
     fixture.itemsManager->OnTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a2", "Second", "Sword", tabA)});
     QCOMPARE(selectedNames(*tree), QStringList({"Other Shield", "Second Sword"}));
+}
+
+namespace {
+
+    // #298: what the tree, the details pane and the price editor show when
+    // the model is reset under them (a view-mode switch, a refilter, a
+    // search-tab switch). Alpha holds the even-numbered items, swords, and
+    // is open; Beta the odd-numbered, shields, and is closed: forty each,
+    // enough that the tree scrolls, and By Item interleaves them, so a row's
+    // place on screen differs between the two modes. The window is shown, so
+    // the view lays rows out and scrolls. Items 34 and 02 are priced.
+    struct ResetScene
+    {
+        ResetScene()
+        {
+            tree = fixture.window->findChild<QTreeView *>("treeView");
+            viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
+            tabs = findSearchTabs(*fixture.window);
+            name = findNameFilter(*fixture.window);
+            nameLabel = fixture.window->findChild<QLabel *>("nameLabel");
+            firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
+            value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
+            if (!tree || !viewCombo || !tabs || !name || !nameLabel || !firstLine || !value) {
+                qFatal("ResetScene: a widget of the window was not found");
+            }
+            fixture.window->resize(900, 500);
+            fixture.window->show();
+            Items items = alphaItems(QString());
+            const Items shields = betaItems();
+            items.insert(items.end(), shields.begin(), shields.end());
+            fixture.itemsManager->OnItemsRefreshed(items, {alpha, beta}, false);
+            this->items = items;
+            auto &buyouts = *fixture.buyoutFixture.manager;
+            if (!buyouts.Set(*item("item-34"), makeChaosBuyout(5))
+                || !buyouts.Set(*item("item-02"), makeChaosBuyout(2))) {
+                qFatal("ResetScene: the prices were not stored");
+            }
+            tree->header()->setSortIndicator(0, Qt::AscendingOrder);
+            tree->expand(header(alpha));
+        }
+
+        // Alpha's items, as a refresh of the tab delivers them; `renamed34`,
+        // when given, is item 34's new name.
+        Items alphaItems(const QString &renamed34) const
+        {
+            Items items;
+            for (int n = 0; n < 80; n += 2) {
+                const QString number = QString("%1").arg(n, 2, 10, QChar('0'));
+                const QString name = ((n == 34) && !renamed34.isEmpty()) ? renamed34
+                                                                         : "Item " + number;
+                items.push_back(makeMainWindowItem("item-" + number, name, "Sword", alpha));
+            }
+            return items;
+        }
+        // Beta's items, as a refresh of the tab delivers them.
+        Items betaItems() const
+        {
+            Items items;
+            for (int n = 1; n < 80; n += 2) {
+                const QString number = QString("%1").arg(n, 2, 10, QChar('0'));
+                items.push_back(
+                    makeMainWindowItem("item-" + number, "Item " + number, "Shield", beta));
+            }
+            return items;
+        }
+        QModelIndex header(const ItemLocation &tab) const
+        {
+            return findBucket(*tree->model(), tab.GetHeader());
+        }
+        // The row of the item named `text`, in whichever bucket holds it.
+        QModelIndex row(const QString &text) const
+        {
+            const QAbstractItemModel &model = *tree->model();
+            for (int bucket = 0; bucket < model.rowCount(); ++bucket) {
+                const QModelIndex found = findItemRow(model, model.index(bucket, 0), text);
+                if (found.isValid()) {
+                    return found;
+                }
+            }
+            return QModelIndex();
+        }
+        std::shared_ptr<Item> item(const QString &id) const
+        {
+            for (const auto &candidate : items) {
+                if (candidate->id() == id) {
+                    return candidate;
+                }
+            }
+            return nullptr;
+        }
+        // Makes `index` current and the only selected row, scrolled to.
+        void select(const QModelIndex &index)
+        {
+            tree->scrollTo(index);
+            tree->selectionModel()->setCurrentIndex(index,
+                                                    QItemSelectionModel::ClearAndSelect
+                                                        | QItemSelectionModel::Rows);
+        }
+        void alsoSelect(const QModelIndex &index)
+        {
+            tree->selectionModel()->select(index,
+                                           QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        }
+        // A Ctrl-click on the current row: it stays current, unselected.
+        void deselectCurrent()
+        {
+            tree->selectionModel()->select(tree->selectionModel()->currentIndex(),
+                                           QItemSelectionModel::Deselect
+                                               | QItemSelectionModel::Rows);
+        }
+        // The mode picked from the view selector, as a user picks it.
+        void pickMode(int mode)
+        {
+            viewCombo->setCurrentIndex(mode);
+            emit viewCombo->activated(mode);
+        }
+        // A search-form change: the Name filter set to `text`.
+        void filterByName(const QString &text)
+        {
+            name->setText(text);
+            fixture.window->OnSearchFormChange();
+        }
+        // The tree's current row, by its text; empty when there is none.
+        QString current() const { return tree->selectionModel()->currentIndex().data().toString(); }
+        // Whether `index` is laid out inside the viewport, top to bottom.
+        bool onScreen(const QModelIndex &index) const
+        {
+            const QRect rect = tree->visualRect(index);
+            return rect.isValid() && (rect.top() >= 0)
+                   && (rect.bottom() < tree->viewport()->height());
+        }
+        QString topRow() const { return tree->indexAt(QPoint(0, 0)).data().toString(); }
+
+        MainWindowFixture fixture;
+        const ItemLocation alpha = makeTestStashLocation("stash-reset-a", "Alpha", 0);
+        const ItemLocation beta = makeTestStashLocation("stash-reset-b", "Beta", 1);
+        Items items;
+        QTreeView *tree = nullptr;
+        QComboBox *viewCombo = nullptr;
+        QTabBar *tabs = nullptr;
+        QLineEdit *name = nullptr;
+        QLabel *nameLabel = nullptr;
+        QLabel *firstLine = nullptr;
+        QLineEdit *value = nullptr;
+    };
+
+} // namespace
+
+// #298, will change: a search-tab switch and back carries the current row
+// alone. Each search will keep its own selection model, so the other
+// selected rows, and a current row the user deselected, will come back as
+// they were left. Today the other rows are dropped and a deselected current
+// row is selected again; the current row is current again (#298), and a
+// search made items-dirty in the background refilters and adopts the
+// current item's replacement.
+void MainWindowTest::searchSwitchCarriesOnlyTheCurrentRow_data()
+{
+    QTest::addColumn<bool>("dirty");
+    QTest::addColumn<bool>("deselected");
+    QTest::newRow("clean") << false << false;
+    QTest::newRow("items dirty") << true << false;
+    QTest::newRow("current row deselected") << false << true;
+}
+
+void MainWindowTest::searchSwitchCarriesOnlyTheCurrentRow()
+{
+    QFETCH(bool, dirty);
+    QFETCH(bool, deselected);
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    s.select(s.row("Item 34 Sword"));
+    s.alsoSelect(s.row("Item 02 Sword"));
+    if (deselected) {
+        s.deselectCurrent();
+    }
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    const QStringList before = viewTranscript(*s.tree, 1);
+
+    s.tabs->setCurrentIndex(1); // "+": Search 2
+    QCOMPARE(s.tabs->currentIndex(), 1);
+    if (dirty) {
+        s.fixture.itemsManager->OnTabRefreshed(s.alpha, s.alphaItems("Item 34b"));
+        s.fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    }
+    s.tabs->setCurrentIndex(0);
+
+    const QString item34 = dirty ? QString("Item 34b") : QString("Item 34");
+    QCOMPARE(selectedNames(*s.tree), QStringList({item34 + " Sword"}));
+    QCOMPARE(s.current(), item34 + " Sword");
+    const QStringList changes = viewTranscriptChanges(before,
+                                                      viewTranscript(*s.tree, 1),
+                                                      {"Item 34", "Item 02 Sword"});
+    QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), item34, 1000);
+    QVERIFY(s.nameLabel->isHidden());
+    if (!dirty) {
+        QCOMPARE(s.value->text(), QString("5"));
+    }
+}
+
+// #298: a refilter carries the current row alone (M3 D6). Preserved: the
+// current row stays selected and shown in the details pane and the price
+// editor when the filter keeps it, and all three are cleared when the filter
+// drops it. Today's behaviour, pinned so that a change to it is seen: the
+// other selected rows are dropped even when the filter keeps them. The kept
+// current row is the tree's current row again (#298).
+void MainWindowTest::refilterCarriesOnlyTheCurrentRow_data()
+{
+    QTest::addColumn<QString>("filter");
+    QTest::addColumn<bool>("currentKept");
+    QTest::newRow("keeps both rows") << "Item" << true;
+    QTest::newRow("filters out the other row") << "Item 3" << true;
+    QTest::newRow("filters out the current row") << "Item 0" << false;
+}
+
+void MainWindowTest::refilterCarriesOnlyTheCurrentRow()
+{
+    QFETCH(QString, filter);
+    QFETCH(bool, currentKept);
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    s.select(s.row("Item 34 Sword"));
+    s.alsoSelect(s.row("Item 02 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+
+    s.filterByName(filter);
+    QCOMPARE(s.row("Item 02 Sword").isValid(), filter != "Item 3");
+    QCOMPARE(s.row("Item 34 Sword").isValid(), currentKept);
+    QCOMPARE(s.current(), currentKept ? QString("Item 34 Sword") : QString());
+    if (currentKept) {
+        QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
+        QTest::qWait(150); // past the details pane's timer
+        QCOMPARE(s.firstLine->text(), QString("Item 34"));
+        QVERIFY(s.nameLabel->isHidden());
+        QCOMPARE(s.value->text(), QString("5"));
+        QVERIFY(s.value->isEnabled());
+    } else {
+        QCOMPARE(selectedNames(*s.tree), QStringList());
+        QVERIFY(!s.nameLabel->isHidden());
+        QCOMPARE(s.nameLabel->text(), QString("Select an item"));
+        QVERIFY(!s.value->isEnabled());
+    }
+}
+
+// #298, a known limitation (#361 item 5): a refilter selects again a
+// current row the user had deselected, and drops the rows that were
+// selected; the price editor then shows the current row's price.
+void MainWindowTest::refilterReselectsADeselectedCurrentRow()
+{
+    ResetScene s;
+    s.select(s.row("Item 34 Sword"));
+    s.alsoSelect(s.row("Item 02 Sword"));
+    s.deselectCurrent();
+    QCOMPARE(selectedNames(*s.tree), QStringList({"Item 02 Sword"}));
+    QCOMPARE(s.value->text(), QString("2"));
+
+    s.filterByName("Item");
+    QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    QCOMPARE(s.value->text(), QString("5"));
+}
+
+// #298, preserved: picking the view mode already shown (activated() fires
+// for it too) runs no reset and no restore, so a header the user collapsed
+// in By Item, where every header starts open, stays collapsed, and the
+// current row and the selection stay as they are.
+void MainWindowTest::pickingTheShownViewModeChangesNothing()
+{
+    ResetScene s;
+    s.pickMode(1);
+    s.select(s.row("Item 34 Sword"));
+    s.tree->collapse(s.tree->model()->index(0, 0));
+    QVERIFY(!s.tree->isExpanded(s.tree->model()->index(0, 0)));
+    const QStringList before = viewTranscript(*s.tree, 1);
+    QSignalSpy resets(s.tree->model(), &QAbstractItemModel::modelReset);
+
+    s.pickMode(1);
+    QCOMPARE(resets.count(), 0);
+    QCOMPARE(viewTranscript(*s.tree, 1), before);
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
+}
+
+// #298, preserved: each search keeps its view mode, its sort and its scroll
+// position through a switch to another search and back: the view selector,
+// the header's sort indicator and the top row follow the search shown.
+void MainWindowTest::searchSwitchKeepsEachSearchsViewSettings()
+{
+    ResetScene s;
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
+    s.tree->scrollTo(s.row("Item 20 Sword"), QAbstractItemView::PositionAtTop);
+    QCOMPARE(s.topRow(), QString("Item 20 Sword"));
+
+    s.tabs->setCurrentIndex(1); // "+": Search 2
+    s.pickMode(1);
+    s.tree->header()->setSortIndicator(0, Qt::DescendingOrder);
+    QCOMPARE(s.viewCombo->currentIndex(), 1);
+
+    s.tabs->setCurrentIndex(0);
+    QCOMPARE(s.viewCombo->currentIndex(), 0);
+    QCOMPARE(s.tree->header()->sortIndicatorSection(), 0);
+    QCOMPARE(s.tree->header()->sortIndicatorOrder(), Qt::AscendingOrder);
+    QCOMPARE(s.topRow(), QString("Item 20 Sword"));
+
+    s.tabs->setCurrentIndex(1);
+    QCOMPARE(s.viewCombo->currentIndex(), 1);
+    QCOMPARE(s.tree->header()->sortIndicatorOrder(), Qt::DescendingOrder);
+}
+
+// #298: switching the view mode keeps the current item. It is the tree's
+// current row and selected, on screen, the details pane shows it and the
+// price editor shows its price, in By Item and back in By Tab, where the
+// tree is as it was. Item 70 is far down Alpha, and further down By Item.
+void MainWindowTest::viewModeSwitchKeepsTheCurrentItem()
+{
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    QVERIFY(s.fixture.buyoutFixture.manager->Set(*s.item("item-70"), makeChaosBuyout(7)));
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
+    s.select(s.row("Item 70 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 70 Sword")));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 70"), 1000);
+    QCOMPARE(s.value->text(), QString("7"));
+    const QStringList before = viewTranscript(*s.tree, 1);
+
+    for (const int mode : {1, 0}) {
+        s.pickMode(mode);
+        QCOMPARE(s.current(), QString("Item 70 Sword"));
+        QCOMPARE(selectedNames(*s.tree), QStringList({"Item 70 Sword"}));
+        QVERIFY(s.onScreen(s.row("Item 70 Sword")));
+        QTest::qWait(150); // past the details pane's timer
+        QCOMPARE(s.firstLine->text(), QString("Item 70"));
+        QVERIFY(s.nameLabel->isHidden());
+        QCOMPARE(s.value->text(), QString("7"));
+        QVERIFY(s.value->isEnabled());
+    }
+    const QStringList changes = viewTranscriptChanges(before, viewTranscript(*s.tree, 1), {});
+    QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+}
+
+// #298: a row is on screen by where it is top to bottom. Scrolled sideways,
+// so that the current cell is off the left edge, the row is still in view
+// and is brought back into view after a switch.
+void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
+{
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
+    s.select(s.row("Item 70 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 70 Sword")));
+    QTest::qWait(150); // past the column resize the selection scheduled
+
+    // Wide enough that the first column leaves the viewport when scrolled.
+    s.tree->header()->setStretchLastSection(false);
+    s.tree->header()->setSectionResizeMode(QHeaderView::Fixed);
+    s.tree->header()->resizeSection(0, s.tree->viewport()->width() * 2);
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->horizontalScrollBar()->maximum() > 0, 2000);
+    s.tree->horizontalScrollBar()->setValue(s.tree->horizontalScrollBar()->maximum());
+    const QModelIndex current = s.tree->selectionModel()->currentIndex();
+    QVERIFY(!s.tree->visualRect(current).intersects(s.tree->viewport()->rect()));
+
+    s.pickMode(1);
+    QCOMPARE(s.current(), QString("Item 70 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 70 Sword")));
+}
+
+// #298: By Item has no tab headers, so a current tab header is gone after
+// a switch to it, as after a refilter that hides the tab
+// (ReselectCurrentBucket): nothing is current or selected, the details
+// pane and the price editor are cleared, and nothing comes back in By Tab.
+void MainWindowTest::viewModeSwitchDropsACurrentTabHeader()
+{
+    ResetScene s;
+    s.select(s.header(s.alpha));
+    QCOMPARE(s.nameLabel->text(), s.alpha.GetHeader());
+    const QStringList before = viewTranscript(*s.tree, 1);
+
+    s.pickMode(1);
+    QCOMPARE(s.current(), QString());
+    QCOMPARE(selectedNames(*s.tree), QStringList());
+    QVERIFY(!s.nameLabel->isHidden());
+    QCOMPARE(s.nameLabel->text(), QString("Select an item"));
+    QVERIFY(!s.value->isEnabled());
+
+    s.pickMode(0);
+    QCOMPARE(s.current(), QString());
+    QCOMPARE(selectedNames(*s.tree), QStringList());
+    QCOMPARE(s.nameLabel->text(), QString("Select an item"));
+    const QStringList changes = viewTranscriptChanges(before,
+                                                      viewTranscript(*s.tree, 1),
+                                                      {"\"Alpha\""});
+    QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+}
+
+// #298: a view-mode switch carries the current row alone, as a refilter
+// does (M3 D6; refilterCarriesOnlyTheCurrentRow): the other selected rows
+// are dropped, and a current row the user deselected is selected again,
+// the known limitation #361 item 5 of a refilter.
+void MainWindowTest::viewModeSwitchCarriesOnlyTheCurrentRow_data()
+{
+    QTest::addColumn<bool>("deselected");
+    QTest::newRow("multi-selection") << false;
+    QTest::newRow("current row deselected") << true;
+}
+
+void MainWindowTest::viewModeSwitchCarriesOnlyTheCurrentRow()
+{
+    QFETCH(bool, deselected);
+    ResetScene s;
+    s.select(s.row("Item 34 Sword"));
+    s.alsoSelect(s.row("Item 02 Sword"));
+    if (deselected) {
+        s.deselectCurrent();
+    }
+    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    const QStringList before = viewTranscript(*s.tree, 1);
+
+    for (const int mode : {1, 0}) {
+        s.pickMode(mode);
+        QCOMPARE(s.current(), QString("Item 34 Sword"));
+        QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
+        QCOMPARE(s.value->text(), QString("5"));
+    }
+    const QStringList changes = viewTranscriptChanges(before,
+                                                      viewTranscript(*s.tree, 1),
+                                                      {"Item 34 Sword", "Item 02 Sword"});
+    QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+}
+
+// #298: after a reset the tree's current row is the current item, so the
+// selection it has when a refresh then moves it to another tab is read from
+// it (M3 R1-3): the item is followed and comes back selected.
+void MainWindowTest::currentRowFollowsAMoveAfterAReset_data()
+{
+    QTest::addColumn<QString>("reset");
+    QTest::newRow("refilter") << "refilter";
+    QTest::newRow("view mode and back") << "view mode";
+    QTest::newRow("search switch and back") << "search switch";
+}
+
+void MainWindowTest::currentRowFollowsAMoveAfterAReset()
+{
+    QFETCH(QString, reset);
+    ResetScene s;
+    s.select(s.row("Item 34 Sword"));
+    if (reset == "refilter") {
+        s.filterByName("Item");
+    } else if (reset == "view mode") {
+        s.pickMode(1);
+        s.pickMode(0);
+    } else {
+        s.tabs->setCurrentIndex(1); // "+": Search 2
+        s.tabs->setCurrentIndex(0);
+    }
+    QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
+
+    // Item 34 leaves Alpha and arrives in Beta.
+    Items alpha = s.alphaItems(QString());
+    std::erase_if(alpha, [](const auto &item) { return item->id() == "item-34"; });
+    s.fixture.itemsManager->OnTabRefreshed(s.alpha, alpha);
+    Items beta = s.betaItems();
+    beta.push_back(makeMainWindowItem("item-34", "Item 34", "Shield", s.beta));
+    s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+
+    QCOMPARE(s.current(), QString("Item 34 Shield"));
+    QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Shield"}));
+}
+
+// M2 R6-3 and its post-freeze amendment, kept by M3 D6: when a refilter
+// hides the tab of the top row the scroll position was kept by, the scroll
+// bar's old value is restored, even when that leaves the current row, on
+// screen before, off screen; the view does not chase it (only a view-mode
+// switch does, viewModeSwitchKeepsTheCurrentItem). Unlike
+// scrollAndCaptureSurviveUserRefilter's fallback (the anchored item filtered
+// out of a tab that stays, no current row), the anchor's tab itself is gone
+// here, and a current row is on screen.
+void MainWindowTest::refilterHidingTheTopRowsTabRestoresTheRawScrollValue()
+{
+    ResetScene s;
+    ScreenshotOnFailure screenshot{*s.fixture.window};
+    s.tree->expand(s.header(s.beta));
+    QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
+    s.select(s.row("Item 05 Shield"));
+    s.tree->scrollTo(s.row("Item 76 Sword"), QAbstractItemView::PositionAtTop);
+    QCOMPARE(s.topRow(), QString("Item 76 Sword"));
+    QVERIFY(s.onScreen(s.row("Item 05 Shield")));
+    const int valueBefore = s.tree->verticalScrollBar()->value();
+
+    s.filterByName("Shield");
+    QVERIFY(!s.header(s.alpha).isValid());
+    QCOMPARE(s.current(), QString("Item 05 Shield"));
+    QCOMPARE(s.tree->verticalScrollBar()->value(),
+             qMin(valueBefore, s.tree->verticalScrollBar()->maximum()));
+    QVERIFY(!s.onScreen(s.row("Item 05 Shield")));
+}
+
+// #298: returning to a search whose current row is an item draws the item
+// in the details pane once, at once, so its image is requested once.
+void MainWindowTest::returningToASearchDrawsItsItemOnce()
+{
+    ResetScene s;
+    auto *panel = s.fixture.window->findChild<ItemDetailsPanel *>("itemDetailsPanel");
+    QVERIFY(panel);
+    s.select(s.row("Item 34 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+    s.tabs->setCurrentIndex(1); // "+": Search 2
+    QVERIFY(!s.nameLabel->isHidden());
+
+    QSignalSpy requested(panel, &ItemDetailsPanel::imageRequested);
+    s.tabs->setCurrentIndex(0);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
+    QVERIFY(s.nameLabel->isHidden());
+    QTest::qWait(200); // past the details pane's timer
+    QCOMPARE(requested.count(), 1);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
+}
+
+// #298: a refilter or a view-mode switch that keeps the current item makes
+// its row current again, which is not a new item to show: the details pane
+// is not drawn again and its image is not requested again.
+void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
+{
+    ResetScene s;
+    auto *panel = s.fixture.window->findChild<ItemDetailsPanel *>("itemDetailsPanel");
+    QVERIFY(panel);
+    s.select(s.row("Item 34 Sword"));
+    QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
+    QTest::qWait(200); // past the details pane's timer
+
+    QSignalSpy requested(panel, &ItemDetailsPanel::imageRequested);
+    s.filterByName("Item 3");
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    s.pickMode(1);
+    QCOMPARE(s.current(), QString("Item 34 Sword"));
+    QTest::qWait(200);
+    QCOMPARE(requested.count(), 0);
+    QCOMPARE(s.firstLine->text(), QString("Item 34"));
+    QVERIFY(s.nameLabel->isHidden());
 }
 
 ACQ_TEST_MAIN(MainWindowTest)

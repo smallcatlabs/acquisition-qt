@@ -27,8 +27,8 @@ typing it and to no others, when you:
 - press Enter;
 - choose a buyout type or currency (the price is saved once, with your choice);
 - select other rows, by any means: clicking a row, switching to another search
-  or opening a new one, closing the search, switching between *By Tab* and
-  *By Item*, or a search change;
+  or opening a new one, closing the search, or a switch between *By Tab* and
+  *By Item* or a search change that changes which rows are selected;
 - close Acquisition, update the forum shops by hand
   (*Shop > Update forum shop(s)*), or copy the shop to the clipboard
   (*Shop > Copy shop data to clipboard*).
@@ -39,7 +39,8 @@ cleared leaves the list, and the box then shows the rows still selected (see
 [Searching](searching.md)).
 
 Nothing else saves it: moving between the three controls, a message window
-appearing, or a refresh that keeps the same rows selected leaves it in the box.
+appearing, or a refresh, a switch between *By Tab* and *By Item* or a search
+change that keeps the same rows selected leaves it in the box.
 So you can select several rows, type one value and press Enter to price them
 all. A refresh that changes which rows are selected (one of them was sold, say)
 saves the value as typed so far, to the rows it was typed for; rows that are
