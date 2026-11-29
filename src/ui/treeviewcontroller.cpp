@@ -40,6 +40,15 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     });
 }
 
+QItemSelectionModel &TreeViewController::SelectionModelOf(Search &search)
+{
+    auto &selection = search.viewState().selection;
+    if (!selection) {
+        selection = std::make_unique<QItemSelectionModel>(&search.model());
+    }
+    return *selection;
+}
+
 CurrentRow &TreeViewController::Row()
 {
     return m_search->viewState().current_row;
@@ -340,13 +349,20 @@ LocationInventory::Key TreeViewController::TouchedBucket(const ItemLocation &loc
 TreeViewController::SelectionCapture TreeViewController::CaptureSelection(
     std::optional<LocationInventory::Key> bucket) const
 {
-    SelectionCapture capture;
-    capture.bucket = bucket;
     if (!ViewShowsSearch()) {
+        SelectionCapture capture;
+        capture.bucket = bucket;
         return capture;
     }
+    return CaptureSelectionOf(*m_view.selectionModel(), bucket);
+}
+
+TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
+    const QItemSelectionModel &selection, std::optional<LocationInventory::Key> bucket) const
+{
+    SelectionCapture capture;
+    capture.bucket = bucket;
     const ItemsModel &model = m_search->model();
-    const QItemSelectionModel &selection = *m_view.selectionModel();
     capture.current_selected = selection.isSelected(selection.currentIndex());
     QModelIndex only_parent;
     if (bucket) {
@@ -596,8 +612,19 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
     }
 
     // The reselection goes through the view as the user's selection does,
-    // so that the current row and the price editor follow it.
-    ReselectCurrentItem();
+    // so that the current row and the price editor follow it. A search
+    // shown again keeps its own selection model (#298): unless its model
+    // was reset, it still holds the current row and the selection, and
+    // nothing is made current; if it was, the current row follows its item
+    // and is selected only if it was.
+    const QItemSelectionModel::SelectionFlags reselect = QItemSelectionModel::Select
+                                                         | QItemSelectionModel::Rows;
+    if (!m_switch) {
+        ReselectCurrentItem(reselect);
+    } else if (m_switch->reset) {
+        ReselectCurrentItem(m_switch->kept.current_selected ? reselect
+                                                            : QItemSelectionModel::NoUpdate);
+    }
     if (!RestoreViewScroll(*m_search) && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView)
         && current_on_screen && !CurrentRowOnScreen()) {
         // The top row the scroll position was kept by is gone — always so
@@ -614,8 +641,10 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
     // The intent pass runs on refilter paths too (S4 review round 1): an
     // id that reappeared only in a refilter's fresh result re-adopts
     // here — the contract covers the delta path and the refilter alike.
-    // It shows the price editor what is selected now.
-    SettleSelection(nullptr);
+    // It shows the price editor what is selected now. A search shown again
+    // whose model was reset selects again the rows it kept that are still
+    // shown in their tab, as after a refresh (#298).
+    SettleSelection(m_switch ? &m_switch->kept : nullptr);
 }
 
 bool TreeViewController::CurrentRowOnScreen() const
@@ -680,7 +709,7 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
     ShowSelection();
 }
 
-void TreeViewController::ReselectCurrentItem()
+void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
 {
     ++ModelProbes::instance().reselects;
     spdlog::trace("TreeViewController::ReselectCurrentItem() entered");
@@ -689,7 +718,7 @@ void TreeViewController::ReselectCurrentItem()
     if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
         // A copy: reselecting it changes what is current.
         const ItemLocation location = bucket->location;
-        ReselectCurrentBucket(location);
+        ReselectCurrentBucket(location, flags);
         return;
     }
     const auto *current = std::get_if<CurrentItem>(&Row());
@@ -723,8 +752,8 @@ void TreeViewController::ReselectCurrentItem()
             "TreeViewController::ReselectCurrentItem() the previously selected item is gone");
         SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
     } else {
-        // Reselect the item in the updated layout: the current row and
-        // selected again (#298), where it is.
+        // Reselect the item in the updated layout: the current row again,
+        // selected as `flags` says (#298), where it is.
         //
         // The order matters. The replacement object is made current above,
         // before the view is touched; the view's currentChanged then makes
@@ -733,11 +762,12 @@ void TreeViewController::ReselectCurrentItem()
         // pane, asked to draw the object it was just given, draws it once
         // (resetKeepingTheCurrentItemDoesNotDrawItAgain).
         spdlog::trace("TreeViewController::ReselectCurrentItem() reselecting the previous item");
-        SelectWithoutExpanding(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        SelectWithoutExpanding(index, flags);
     }
 }
 
-void TreeViewController::ReselectCurrentBucket(const ItemLocation &location)
+void TreeViewController::ReselectCurrentBucket(const ItemLocation &location,
+                                               QItemSelectionModel::SelectionFlags flags)
 {
     const auto &buckets = m_search->buckets();
     for (size_t row = 0; row < buckets.size(); ++row) {
@@ -745,7 +775,7 @@ void TreeViewController::ReselectCurrentBucket(const ItemLocation &location)
             spdlog::trace(
                 "TreeViewController::ReselectCurrentBucket() reselecting the previous bucket");
             const QModelIndex index = m_search->model().BucketIndex(static_cast<int>(row));
-            SelectWithoutExpanding(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
+            SelectWithoutExpanding(index, flags);
             return;
         }
     }
@@ -779,20 +809,6 @@ void TreeViewController::ConnectSelectionModel()
                                &TreeViewController::OnSelectionChanged);
 }
 
-// What a search keeps of what is current while another is shown: an item
-// or a bucket, not an intent, and an item is shown selected again when the
-// search is (R1-3).
-static CurrentRow RowKeptBySearch(const CurrentRow &row)
-{
-    if (const auto *current = std::get_if<CurrentItem>(&row)) {
-        return CurrentItem{current->item, true};
-    }
-    if (std::holds_alternative<LapsedItem>(row)) {
-        return NothingCurrent{};
-    }
-    return row;
-}
-
 void TreeViewController::LeaveSearch()
 {
     SaveViewExpansion(*m_search);
@@ -802,7 +818,16 @@ void TreeViewController::LeaveSearch()
     // (the view shows the other search), so THIS save is what its restore
     // replays.
     SaveViewScroll(*m_search);
-    Row() = RowKeptBySearch(Row());
+    // The search keeps its current row and its selection, in its own
+    // selection model (#298). An intent belongs to the refresh window of
+    // the shown search (R1-3) and is not kept.
+    if (std::holds_alternative<LapsedItem>(Row())) {
+        Row() = NothingCurrent{};
+    }
+    // Its selection model no longer drives the details pane or the price
+    // editor.
+    disconnect(m_current_item_conn);
+    disconnect(m_selection_conn);
     // R2-4: residency is scoped to the active search. Deactivation
     // evicts every key vector; orders and flags persist, so a clean
     // search reactivates without a refilter and rehydrates lazily.
@@ -811,16 +836,41 @@ void TreeViewController::LeaveSearch()
 
 void TreeViewController::ShowSearch(Search &incoming, const std::function<void()> &activate)
 {
-    // What is current is the incoming search's own: its saved row, which
-    // the intent re-anchors to (R1-3), shown selected again. It is drawn
-    // once the reset below has settled.
+    // What is current is the incoming search's own, and so are its
+    // current index and selection, in its selection model (#298). It is
+    // drawn once the reset below has settled.
     m_search = &incoming;
+    const QItemSelectionModel &selection = SelectionModelOf(incoming);
+    SearchSwitch shown;
+    shown.kept.current_selected = selection.isSelected(selection.currentIndex());
+    // Recorded as NoteCurrentRowSelection records it, for a lapse.
+    if (auto *current = std::get_if<CurrentItem>(&Row())) {
+        current->selected = shown.kept.current_selected;
+    }
+    // A search that changed in the background refilters when it is shown
+    // (R1-7), which resets its model and empties its selection. Its model
+    // is as the user left it until then (a background search applies no
+    // delta), so the selection is read just before the reset, and only
+    // then.
+    const auto capture = connect(&incoming.model(),
+                                 &QAbstractItemModel::modelAboutToBeReset,
+                                 this,
+                                 [this, &selection, &shown] {
+                                     if (!shown.reset) {
+                                         const bool current_selected = shown.kept.current_selected;
+                                         shown.kept = CaptureSelectionOf(selection, std::nullopt);
+                                         shown.kept.current_selected = current_selected;
+                                         shown.reset = true;
+                                     }
+                                 });
+    m_switch = &shown;
     activate();
-    // The reselection showed a current tab header, and the price editor
-    // the selection. A current item is drawn now rather than after the
-    // pane's delay (superseding the deferred draw the reselection
-    // started), and with nothing current the outgoing search's item is
-    // cleared.
+    m_switch = nullptr;
+    disconnect(capture);
+    // The price editor has been shown the selection. A current item is
+    // drawn now rather than after the pane's delay (superseding any
+    // deferred draw a reselection started), and with nothing current the
+    // outgoing search's item is cleared.
     emit currentRowChanged(Row(), CurrentRowDraw::Now);
 }
 
@@ -829,15 +879,25 @@ void TreeViewController::ShowModel()
     ItemsModel &model = m_search->model();
     m_view.setSortingEnabled(false);
     if (!ViewShowsSearch()) {
-        // setModel() creates a new selection model and leaves the old one to
-        // the caller (QAbstractItemView docs); nothing else shares it.
-        QItemSelectionModel *old_selection = m_view.selectionModel();
+        // setModel() makes the view a selection model of its own, which it
+        // never deletes (QAbstractItemView docs). The search's own replaces
+        // it at once, and it is deleted; the outgoing search's stays with
+        // that search.
         m_view.setModel(&model);
-        ConnectSelectionModel();
-        if (old_selection) {
-            old_selection->deleteLater();
+        QItemSelectionModel *made = m_view.selectionModel();
+        // The view scrolls to the selection model's current row when given
+        // it, and scrolling expands the tabs and folders that hold the row:
+        // switched off for the call, so a row under a collapsed tab or
+        // folder comes back where it is (folder-tree D9).
+        const bool expandable = m_view.itemsExpandable();
+        m_view.setItemsExpandable(false);
+        m_view.setSelectionModel(&SelectionModelOf(*m_search));
+        m_view.setItemsExpandable(expandable);
+        if (made && (made != m_view.selectionModel())) {
+            delete made;
         }
     }
+    ConnectSelectionModel();
     m_view.header()->setSortIndicator(model.GetSortColumn(), model.GetSortOrder());
     m_view.setSortingEnabled(true);
 }

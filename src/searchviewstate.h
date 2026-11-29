@@ -3,8 +3,10 @@
 
 #pragma once
 
+#include <QItemSelectionModel>
 #include <QString>
 
+#include <memory>
 #include <optional>
 #include <set>
 
@@ -60,4 +62,12 @@ struct SearchViewState
     // What is current in the search's tree: while another search is shown,
     // an item or a bucket, never an intent.
     CurrentRow current_row;
+
+    // The search's own selection model (#298, ruled 2026-11-28): its
+    // selection and current index, kept while another search is shown, and
+    // given to the view when it is shown again. It is a selection model of
+    // the search's model, and the search declares this state after its
+    // model, so it is destroyed first; the view, if it shows the search
+    // then, is left without one until it is given another.
+    std::unique_ptr<QItemSelectionModel> selection;
 };

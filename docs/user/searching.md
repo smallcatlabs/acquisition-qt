@@ -8,6 +8,14 @@ From top to bottom:
   trailing **+** tab creates a new one. Tab captions show the search name and the
   number of matching items, e.g. `Rings [42]`. Right-click a tab for
   **Rename Tab** and **Delete Tab**; middle-click closes a tab.
+  Each search remembers the rows you selected in it and the row you were on:
+  switch to another search and back, and they are as you left them, a row
+  you had unselected still unselected, a tab or folder you had closed still
+  closed. If a refresh brought changes while the search was not shown, it is
+  filtered again when you come back: the rows you had selected that are
+  still in the same tab are selected again, the row you were on follows its
+  item, and an item that was sold or moved to another tab is no longer
+  selected.
 - **Search form.** Text fields, drop-downs, min/max ranges, and check boxes,
   grouped under *Offense*, *Defense*, *Sockets*, *Requirements*, *Misc*, and
   *Mods*. Searches update as you type.

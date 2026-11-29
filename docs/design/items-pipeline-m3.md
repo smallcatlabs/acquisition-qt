@@ -135,6 +135,13 @@ wins.
   refresh keeps it, a later delta showing the id re-adopts it, and
   every `RefreshFinished` outcome closes the window. Other selected
   rows stay selected while their item stays in its tab. (D3)
+- Each search keeps its own selection model for as long as it lives: shown
+  again, it has the selection and the current row it was left with, a
+  deselected current row included. A search that refilters on being shown
+  (items-dirty, R1-7) selects again the rows still shown in their tab, as
+  the final snapshot does, and its current row follows its item by id; an
+  intent is not kept across a switch. A user's refilter and a view-mode
+  switch still carry the current row alone (D6). (#298, ruled 2026-11-28)
 
 **Buyouts**
 
@@ -676,7 +683,9 @@ replace the rest of the selection, and the re-adopted row is selected
 only if it was selected when it last left (whether the current row is
 selected is recorded before every pass that can remove it — a delta,
 the final snapshot, a refilter — so the record describes the latest
-lapse; switching search tabs records it as selected). **Every other
+lapse; switching search tabs records it as selected — since #298,
+2026-11-28, a switch keeps each search's own selection instead: see
+"Current rules"). **Every other
 selected row stays selected across a refresh while its item stays
 where it is**: immediately
 before a delta, the items selected in the bucket it touches are read
