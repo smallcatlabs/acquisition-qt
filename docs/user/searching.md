@@ -10,8 +10,10 @@ From top to bottom:
   **Rename Tab** and **Delete Tab**; middle-click closes a tab.
   Each search remembers the rows you selected in it and the row you were on:
   switch to another search and back, and they are as you left them, a row
-  you had unselected still unselected, a tab or folder you had closed still
-  closed. If a refresh brought changes while the search was not shown, it is
+  you had unselected still unselected. Folders you closed stay closed; tabs
+  keep the state you left them in when no filter is active and the search
+  is in *By Tab* (with a filter, the tabs with a match are open again, as
+  below). If a refresh brought changes while the search was not shown, it is
   filtered again when you come back: the rows you had selected that are
   still in the same tab are selected again, the row you were on follows its
   item, and an item that was sold or moved to another tab is no longer
