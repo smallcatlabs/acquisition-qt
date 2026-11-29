@@ -972,7 +972,9 @@ void MainWindow::OnExportCurrency()
     if (file_name.isEmpty()) {
         return;
     }
-    m_currency_manager.ExportCurrency(file_name);
+    if (const auto exported = m_currency_manager.ExportCurrency(file_name); !exported) {
+        QMessageBox::warning(this, "Acquisition", exported.error());
+    }
 }
 
 #ifdef ACQ_LEGACY_IMPORT

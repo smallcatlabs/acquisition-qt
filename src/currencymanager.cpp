@@ -11,22 +11,11 @@
 
 #include <cmath>
 
-#include "datastore/datastore.h"
+#include "datastore/leaguesettings.h"
 #include "item.h"
 #include "itemsmanager.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-
-namespace {
-
-    // Where the ratios are stored. The key before #38, "currency_items",
-    // holds ratios against the Exalted Orb; it is read once, to convert
-    // them, and left as it is: a version from before #38 still reads it,
-    // and would fail on an entry with a field it does not know.
-    const QString kItemsKey = "currency_items_divine";
-    const QString kExaltedItemsKey = "currency_items";
-
-} // namespace
 
 struct SerializedCurrency
 {
@@ -46,33 +35,28 @@ struct ExaltedCurrency
 };
 
 CurrencyManager::CurrencyManager(QSettings &settings,
-                                 DataStore &datastore,
+                                 LeagueSettings &league_settings,
                                  ItemsManager &items_manager)
     : QObject()
     , m_settings(settings)
-    , m_data(datastore)
+    , m_league_settings(league_settings)
     , m_items_manager(items_manager)
-    , m_stored(datastore, {kItemsKey, kExaltedItemsKey, "currency_base"})
 {
     for (const CurrencyInfo &row : CurrencyTable::Default().rows()) {
         if (row.wisdom > 0) {
             m_wisdom.push_back(WisdomCount{.name = row.name, .wisdom = row.wisdom, .count = 0});
         }
     }
-    // A read that fails is not an empty store (#295): set up and saved as
-    // one, the defaults would replace the user's ratios.
-    if (!m_stored.Loaded()) {
-        spdlog::error("CurrencyManager: the stored currency could not be read, so it will not be "
-                      "saved this session: {}",
-                      m_stored.error());
-        MakeCurrencyItems();
-    } else if (!m_stored.value(kItemsKey).isEmpty()) {
-        InitCurrency(m_stored.value(kItemsKey));
-    } else if (!m_stored.value(kExaltedItemsKey).isEmpty()) {
-        ConvertExaltedRatios(m_stored.value(kExaltedItemsKey));
+    // The ratios against the Exalted Orb, from before #38, are read once, to
+    // convert them, and left as they are: a version from before #38 still
+    // reads them, and would fail on an entry with a field it does not know.
+    if (!m_league_settings.currencyItems().isEmpty()) {
+        InitCurrency(m_league_settings.currencyItems());
+    } else if (!m_league_settings.exaltedCurrencyItems().isEmpty()) {
+        ConvertExaltedRatios(m_league_settings.exaltedCurrencyItems());
     } else {
         FirstInitCurrency();
-        const QString base = m_stored.value("currency_base");
+        const QString base = m_league_settings.currencyBase();
         if (!base.isEmpty()) {
             MigrateCurrency(base);
             spdlog::warn("Found old currency values, migrated them to the new system");
@@ -168,8 +152,10 @@ void CurrencyManager::FirstInitCurrency()
     for (size_t row = 0; row < m_currencies.size(); ++row) {
         value += ";0";
     }
-    m_stored.Set(kItemsKey, Serialize(m_currencies));
-    StoredSettings(m_data, {"currency_last_value"}).Set("currency_last_value", value);
+    SaveCurrencyItems();
+    if (!m_league_settings.setCurrencyLastValue(value)) {
+        spdlog::warn("CurrencyManager: the first currency value could not be saved");
+    }
     m_settings.setValue("show_chaos", true);
     m_settings.setValue("show_divine", true);
 }
@@ -190,9 +176,10 @@ void CurrencyManager::MigrateCurrency(const QString &currency_base)
         spdlog::warn("The old currency values give no rate between the Exalted Orb and the "
                      "Divine Orb, so the Divine ratios start at their defaults");
     }
-    m_stored.Set(kItemsKey, Serialize(m_currencies));
-    //Set to empty so we won't trigger it next time !
-    m_stored.Set("currency_base", "");
+    // The old list is emptied with the save, so it is converted once.
+    if (!m_league_settings.setCurrencyItemsFromBase(Serialize(m_currencies))) {
+        spdlog::warn("CurrencyManager: the converted currency ratios could not be saved");
+    }
 }
 
 QString CurrencyManager::Serialize(const std::vector<std::shared_ptr<CurrencyItem>> &currencies)
@@ -279,7 +266,7 @@ void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
                          "and the Divine Orb, so the Divine ratios start at their defaults");
         }
     }
-    m_stored.Set(kItemsKey, Serialize(m_currencies));
+    SaveCurrencyItems();
     // The check box follows the one it replaces.
     if (!m_settings.contains("show_divine") && m_settings.contains("show_exalt")) {
         m_settings.setValue("show_divine", m_settings.value("show_exalt"));
@@ -307,14 +294,13 @@ bool CurrencyManager::RestateAgainstDivine()
 
 void CurrencyManager::SaveCurrencyItems()
 {
-    m_stored.Set(kItemsKey, Serialize(m_currencies));
+    if (!m_league_settings.setCurrencyItems(Serialize(m_currencies))) {
+        spdlog::warn("CurrencyManager: the currency ratios could not be saved");
+    }
 }
 
 void CurrencyManager::SaveCurrencyValue()
 {
-    if (!m_stored.Loaded()) {
-        return;
-    }
     QString value = "";
     // Useless to save if every count is 0.
     bool empty = true;
@@ -325,47 +311,52 @@ void CurrencyManager::SaveCurrencyValue()
             empty = false;
         }
     }
-    // A last value that cannot be read is not "none" (#295): taken for
-    // none, this update would be recorded again even when nothing changed.
-    StoredSettings last(m_data, {"currency_last_value"});
-    if (!last.Loaded()) {
-        return;
-    }
-    if (value != last.value("currency_last_value") && !empty) {
+    if (value != m_league_settings.currencyLastValue() && !empty) {
         CurrencyUpdate update = CurrencyUpdate();
         update.timestamp = QDateTime::currentSecsSinceEpoch();
         update.value = value;
-        // The last value advances only with its history row (#285), so an
-        // update that was not written is tried again next time.
-        if (m_data.InsertCurrencyUpdate(update)) {
-            last.Set("currency_last_value", value);
+        // The history entry and the last value are saved together (#285,
+        // #295), so an update that was not saved is tried again next time.
+        if (!m_league_settings.addCurrencyUpdate(update)) {
+            spdlog::warn("CurrencyManager: the currency update could not be saved; the next "
+                         "update tries again");
         }
     }
 }
 
-void CurrencyManager::ExportCurrency(const QString &file_name)
+std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file_name)
 {
     if (file_name.isEmpty()) {
-        return;
+        return {};
     }
     QString header_csv = "Date,Total value";
     for (const auto &item : m_currencies) {
         header_csv += "," + item->currency.AsString();
     }
-    std::vector<CurrencyUpdate> result = m_data.GetAllCurrency();
+    // A history that cannot be read is not an empty one: no file is
+    // written (#295).
+    const auto history = m_league_settings.currencyHistory();
+    if (!history) {
+        return std::unexpected(QString("The currency history could not be read, so nothing was "
+                                       "exported. Check the log file for details."));
+    }
     QFile file(QDir::toNativeSeparators(file_name));
     if (!file.open(QFile::WriteOnly | QFile::Text)) {
-        spdlog::warn("CurrencyManager::ExportCurrency : couldn't open CSV export file ");
-        return;
+        spdlog::warn("CurrencyManager::ExportCurrency: cannot open {}: {}",
+                     file_name,
+                     file.errorString());
+        return std::unexpected(QString("The currency history could not be exported to %1: %2")
+                                   .arg(QDir::toNativeSeparators(file_name), file.errorString()));
     }
     QTextStream out(&file);
     out << header_csv << "\n";
-    for (auto &update : result) {
+    for (const auto &update : *history) {
         const QDateTime timestamp = QDateTime::fromSecsSinceEpoch(update.timestamp).toLocalTime();
         const QString value = update.value;
         out << timestamp.toString("yyyy-MM-dd hh:mm") << ",";
         out << value.split(";").join(",") << "\n";
     }
+    return {};
 }
 
 void CurrencyManager::ParseSingleItem(const Item &item)

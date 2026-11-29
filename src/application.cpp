@@ -338,7 +338,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating currency manager");
-    currency_manager = std::make_unique<CurrencyManager>(settings, *data, *items_manager);
+    currency_manager = std::make_unique<CurrencyManager>(settings, *league_settings, *items_manager);
 
     // Prepare to show the main window now that everything is initialized.
     spdlog::trace("Application:creating main window");

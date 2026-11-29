@@ -6,16 +6,17 @@
 #include <QObject>
 #include <QString>
 
+#include <expected>
 #include <memory>
 #include <vector>
 
 #include "currency.h"
-#include "datastore/datastore.h"
 
 class QSettings;
 
 class Item;
 class ItemsManager;
+class LeagueSettings;
 
 struct CurrencyRatio
 {
@@ -58,7 +59,9 @@ class CurrencyManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit CurrencyManager(QSettings &settings, DataStore &datastore, ItemsManager &items_manager);
+    explicit CurrencyManager(QSettings &settings,
+                             LeagueSettings &league_settings,
+                             ItemsManager &items_manager);
     ~CurrencyManager();
     void ClearCurrency();
     // Called from CurrencyManager::Update.
@@ -68,7 +71,10 @@ public:
     double TotalChaosValue();
     int TotalWisdomValue();
     void Update();
-    void ExportCurrency(const QString &file_name);
+    // Writes the history to `file_name` as CSV. When the history cannot be
+    // read or the file written, nothing is written, and the error says why
+    // (#295).
+    std::expected<void, QString> ExportCurrency(const QString &file_name);
 
 signals:
     void Updated();
@@ -80,7 +86,10 @@ public slots:
 
 private:
     QSettings &m_settings;
-    DataStore &m_data;
+    // The ratios, the last value and the history, as stored (#295). A save
+    // that fails is logged; the ratios are saved again by the next edit and
+    // at exit, and an update not recorded is recorded by the next one.
+    LeagueSettings &m_league_settings;
     ItemsManager &m_items_manager;
 
     // One per choosable currency, in table order: the dialog's rows. The
@@ -94,12 +103,6 @@ private:
         int count;
     };
     std::vector<WisdomCount> m_wisdom;
-    // The ratios, and what earlier versions stored: the ratios against the
-    // Exalted Orb (#38) and the list from before the JSON format, either of
-    // which a first run with this version converts. When any could not be
-    // read (#295), the defaults stand in for this session and none is
-    // written.
-    StoredSettings m_stored;
     // A new item per choosable currency, with the default ratios.
     void MakeCurrencyItems();
     // Used only the first time we launch the app
