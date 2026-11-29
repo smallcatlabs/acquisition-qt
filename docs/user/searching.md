@@ -15,9 +15,10 @@ From top to bottom:
   is in *By Tab* (with a filter, the tabs with a match are open again, as
   below). If a refresh brought changes while the search was not shown, it is
   filtered again when you come back: the rows you had selected that are
-  still in the same tab are selected again, the row you were on follows its
-  item, and an item that was sold or moved to another tab is no longer
-  selected.
+  still in the same tab are selected again, and another selected item that
+  was sold or moved to another tab is no longer selected. The row you were
+  on follows its item, even to another tab, and is selected there if it
+  was, so check the selection before pricing several rows at once.
 - **Search form.** Text fields, drop-downs, min/max ranges, and check boxes,
   grouped under *Offense*, *Defense*, *Sockets*, *Requirements*, *Misc*, and
   *Mods*. Searches update as you type.
