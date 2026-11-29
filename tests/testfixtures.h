@@ -12,6 +12,7 @@
 #include "buyoutmanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "item.h"
@@ -75,6 +76,10 @@ public:
     }
 };
 
+// A manager over an in-memory buyout store, with the league settings of
+// `identity` in a temporary directory: `leagueSettings`, which the
+// application's types are given, and `data`, a test's own reads and writes of
+// the same file by key.
 class BuyoutManagerFixture
 {
 public:
@@ -82,11 +87,16 @@ public:
     ~BuyoutManagerFixture();
 
     // The per-league settings file.
-    QString settingsPath() const { return tempDir.filePath("acquisition.sqlite"); }
+    QString settingsPath() const;
+    // The settings opened again, as the next session reads them; a failed
+    // open stops the test program (qFatal).
+    std::unique_ptr<LeagueSettings> openSettings() const;
 
+    const SessionIdentity identity = makeTestIdentity("someone", "pc", "Standard");
     QTemporaryDir tempDir;
     QString connectionName;
     std::unique_ptr<TestDataStore> data;
+    std::unique_ptr<LeagueSettings> leagueSettings;
     std::optional<QSqlDatabase> db;
     std::unique_ptr<BuyoutRepo> repo;
     std::unique_ptr<BuyoutManager> manager;

@@ -1122,7 +1122,7 @@ void BuyoutManagerTest::failedReadOfRefreshChecksIsNotSavedOver()
     const QString connection = "refresh-checks-295";
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.settingsPath());
         QVERIFY(db.open());
     }
     const auto rename = [&](const char *from, const char *to) {
@@ -1171,7 +1171,7 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
     const QString connection = "refresh-checks-458";
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.settingsPath());
         QVERIFY(db.open());
     }
     const auto exec = [&](const char *sql) {

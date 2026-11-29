@@ -19,6 +19,13 @@ your stash directly. Acquisition writes and updates those threads for you.
    cookie, Acquisition warns you, clears it, and turns **Automatically update
    shop** off (the menu item is unchecked) until you enter a new one.
 
+The threads and the template (**Shop → Edit Shop Template**) are saved as soon
+as you set them, with the other settings Acquisition keeps for the account in
+that league. If one cannot be saved, a message says so and the shop keeps the
+threads or template it had: nothing is posted to a thread that would be
+forgotten at the next start. If those settings cannot be read when you log in,
+the login is refused (see [Logging in](getting-started.md#logging-in)).
+
 ## Publishing
 
 - **Shop → Update forum shop(s)** rewrites every configured thread with the
@@ -56,9 +63,6 @@ These situations stop or limit a post, and Acquisition tells you about each:
   database at startup, it posts nothing and leaves your threads as they are,
   so a problem on your computer cannot blank your shop. Check the log, fix
   the cause, and restart.
-- **Your shop's threads or template could not be read.** The same: nothing is
-  posted or copied, and a thread or template you set that session lasts
-  until you close Acquisition but is not saved, so the saved ones are kept.
 - **The site or the forum does not take the update.** The status bar says
   "Forum shop not updated" and why: the site did not answer, a thread could
   not be opened for editing, or the forum did not save the post. When the

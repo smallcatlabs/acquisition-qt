@@ -228,7 +228,7 @@ void CurrencyManagerTest::failedHistoryInsertKeepsLastValue()
     const QString connection = "currency-285e";
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.buyouts.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.buyouts.settingsPath());
         QVERIFY(db.open());
         QSqlQuery q(db);
         QVERIFY(q.exec("CREATE TRIGGER block_currency BEFORE INSERT ON currency "
@@ -427,7 +427,7 @@ void CurrencyManagerTest::failedReadLeavesTheStoredCurrencyAlone()
     };
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.buyouts.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.buyouts.settingsPath());
         QVERIFY(db.open());
     }
     rename("data", "data_hidden");
@@ -494,7 +494,7 @@ void CurrencyManagerTest::failedReadOfTheLastValueRecordsNoDuplicate()
     const QString connection = "currency-295l";
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.buyouts.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.buyouts.settingsPath());
         QVERIFY(db.open());
         QSqlQuery q(db);
         QVERIFY(q.exec("UPDATE currency SET timestamp = 1"));

@@ -333,7 +333,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   identity,
                                   network_manager,
                                   *api,
-                                  *data,
+                                  *league_settings,
                                   *items_manager,
                                   *buyout_manager);
 

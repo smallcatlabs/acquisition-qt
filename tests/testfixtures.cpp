@@ -158,6 +158,7 @@ BuyoutManagerFixture::BuyoutManagerFixture()
     : connectionName("buyout-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
     data = std::make_unique<TestDataStore>(settingsPath());
+    leagueSettings = openSettings();
 
     db.emplace(QSqlDatabase::addDatabase("QSQLITE", connectionName));
     db->setDatabaseName(":memory:");
@@ -173,6 +174,21 @@ BuyoutManagerFixture::BuyoutManagerFixture()
     manager = std::make_unique<BuyoutManager>(*data, *repo);
 }
 
+QString BuyoutManagerFixture::settingsPath() const
+{
+    return QDir(tempDir.path())
+        .filePath(SqliteDataStore::MakeFilename(identity.account(), identity.league()));
+}
+
+std::unique_ptr<LeagueSettings> BuyoutManagerFixture::openSettings() const
+{
+    auto settings = LeagueSettings::open(QDir(tempDir.path()), identity);
+    if (!settings) {
+        qFatal("BuyoutManagerFixture: %s", qPrintable(settings.error().message()));
+    }
+    return std::move(*settings);
+}
+
 BuyoutManagerFixture::~BuyoutManagerFixture()
 {
     manager.reset();
@@ -180,6 +196,7 @@ BuyoutManagerFixture::~BuyoutManagerFixture()
     db->close();
     db.reset();
     QSqlDatabase::removeDatabase(connectionName);
+    leagueSettings.reset();
     data.reset();
 }
 

@@ -75,7 +75,7 @@ public:
                                       identity,
                                       *networkManager,
                                       *api,
-                                      *buyoutFixture.data,
+                                      *buyoutFixture.leagueSettings,
                                       *itemsManager,
                                       *buyoutFixture.manager);
         imageCache = std::make_unique<ImageCache>(*networkManager, tempDir.filePath("cache"));
