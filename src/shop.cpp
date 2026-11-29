@@ -342,7 +342,8 @@ namespace {
 
     // The first thread a list holds more than once, or an empty string.
     // Each thread is given a page, so a thread listed twice would be posted
-    // and then overwritten (#526).
+    // and then overwritten (#526). Ids are compared as written: the forum
+    // treats a leading zero as part of the id, so 0123 is not 123.
     QString RepeatedThread(const QStringList &threads)
     {
         QSet<QString> seen;
