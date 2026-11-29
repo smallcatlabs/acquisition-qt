@@ -3,6 +3,7 @@
 #include <QTest>
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -30,6 +31,7 @@ private slots:
     void loadStoppedPartWaySaysSo();
     void unreadableStashListIsNotComplete();
     void unreadableTabAfterALoadedOneIsNotComplete();
+    void loadReadsPastAnOpenWriteTransaction();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -411,6 +413,61 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
     QVERIFY(result.tab_id_index.empty());
+}
+
+// #295: the cache load only reads. While the session's store holds a write
+// transaction open (a price being saved, a refresh writing a tab), the load
+// reads the committed snapshot at once: it takes no write lock, so it does
+// not wait out the busy timeout behind the writer.
+void WorkerParseTest::loadReadsPastAnOpenWriteTransaction()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString account = "worker-parse-account-writer";
+    const QString realm = "pc";
+    const QString league = "Worker Parse League";
+    const QString dataDir = dir.filePath("data");
+
+    poe::StashTab stash;
+    stash.id = "stash00001";
+    stash.name = "Committed Name";
+    stash.type = "PremiumStash";
+    stash.index = 0;
+    stash.items = std::vector<poe::Item>{makeTestWireItemWithId("worker-parse-writer-item")};
+
+    // The session's store, open for the whole test, as during a session.
+    const auto session = openTestUserStore(QDir(dataDir), account);
+    QVERIFY(session->stashes().saveStashList({stash}, realm, league));
+    QVERIFY(saveStashFixture(session->stashes(), stash, realm, league));
+
+    const QString connection = "worker-parse-writer";
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(QDir(dataDir).filePath("userstore-" + account + ".db"));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec("BEGIN IMMEDIATE"));
+        QVERIFY(q.exec("UPDATE stashes SET name = 'Uncommitted Name'"));
+
+        QElapsedTimer timer;
+        timer.start();
+        const CachedItems result = LoadCachedItems(emptyGameData(),
+                                                   QDir(dataDir),
+                                                   makeTestIdentity(account, realm, league),
+                                                   {});
+        const qint64 waited = timer.elapsed();
+
+        QVERIFY(q.exec("ROLLBACK"));
+        q.finish();
+        db.close();
+
+        QVERIFY2(waited < 2000, qPrintable(QString::number(waited) + " ms"));
+        QCOMPARE(result.status, CachedItems::Status::Complete);
+        QCOMPARE(result.tabs.size(), size_t(1));
+        QCOMPARE(result.tabs[0].tab_label(), QString("Committed Name"));
+        QCOMPARE(result.items.size(), size_t(1));
+    }
+    QSqlDatabase::removeDatabase(connection);
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerParseTest)

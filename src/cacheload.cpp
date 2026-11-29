@@ -68,7 +68,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
     }
 
     // A connection of our own: a database connection belongs to the thread
-    // that opened it. Only read here, though that is not enforced.
+    // that opened it. It is read-only (UserStoreReader).
     // A failed read is not an empty cache (#295).
     const auto unreadable = [](const QString &error) {
         spdlog::error("LoadCachedItems: could not read the cached items: {}", error);
@@ -76,11 +76,11 @@ CachedItems LoadCachedItems(const GameData &game_data,
     };
     // The session opened the store before it began, so this second
     // connection failing is a read of that store failing.
-    const auto opened = UserStore::open(data_dir, identity.account());
+    const auto opened = UserStoreReader::open(data_dir, identity.account());
     if (!opened) {
         return unreadable(opened.error().message());
     }
-    UserStore &userstore = **opened;
+    UserStoreReader &userstore = **opened;
     CachedItems result{.status = CachedItems::Status::Complete};
 
     const QString &realm = identity.realm();

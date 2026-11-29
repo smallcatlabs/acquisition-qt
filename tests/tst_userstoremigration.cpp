@@ -242,6 +242,9 @@ private slots:
     void unwritableStoreIsRefused_data();
     void unwritableStoreIsRefused();
     void storeOpensAgainByItsPath();
+    void walThatCannotBeSetLeavesAWritableStore();
+    void readerOnlyReads();
+    void readerRefusesAStoreTheSessionDidNotOpen();
 };
 
 void UserStoreMigrationTest::migratesVersion1ToCurrent()
@@ -746,20 +749,30 @@ void UserStoreMigrationTest::unwritableStoreIsRefused_data()
 {
     QTest::addColumn<QString>("journal");
     QTest::addColumn<bool>("read_only_file");
-    QTest::newRow("read-only file, WAL") << "WAL" << true;
-    QTest::newRow("read-only file, DELETE") << "DELETE" << true;
-    QTest::newRow("read-only folder, WAL") << "WAL" << false;
-    QTest::newRow("read-only folder, DELETE") << "DELETE" << false;
+    QTest::addColumn<bool>("older");
+    QTest::newRow("read-only file, WAL") << "WAL" << true << false;
+    QTest::newRow("read-only file, DELETE") << "DELETE" << true << false;
+    QTest::newRow("read-only folder, WAL") << "WAL" << false << false;
+    QTest::newRow("read-only folder, DELETE") << "DELETE" << false << false;
+    // An older store is found unwritable before its migration is tried: the
+    // user is told to fix permissions, not that the upgrade failed.
+    QTest::newRow("read-only file, version 1, DELETE") << "DELETE" << true << true;
+    QTest::newRow("read-only folder, version 1, DELETE") << "DELETE" << false << true;
 }
 
 void UserStoreMigrationTest::unwritableStoreIsRefused()
 {
     QFETCH(QString, journal);
     QFETCH(bool, read_only_file);
+    QFETCH(bool, older);
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    openTestUserStore(QDir(dir.path()), kAccount);
+    if (older) {
+        createVersion1Database(dir);
+    } else {
+        openTestUserStore(QDir(dir.path()), kAccount);
+    }
     runOnStore(dir, {"PRAGMA journal_mode=" + journal});
     const QStringList before = dumpSqliteContent(dbPath(dir));
 
@@ -790,6 +803,68 @@ void UserStoreMigrationTest::unwritableStoreIsRefused()
              qPrintable(store.error().message()));
 
     QFile::setPermissions(locked, permissions);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+}
+
+// WAL needs two files beside the store, -wal and -shm. When one of them
+// cannot be made (here a folder holds the -shm name), SQLite still switches
+// the file to WAL, and then refuses every write; nor can it switch back. So
+// WAL is set only where both can be made, and otherwise the store stays in
+// its rollback journal mode, with a warning: slower, as correct. Above all
+// an older store is not migrated and then refused (#295): the migration's
+// commit is the last point at which the open refuses.
+void UserStoreMigrationTest::walThatCannotBeSetLeavesAWritableStore()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    createVersion1Database(dir);
+    QVERIFY(QDir(dir.path()).mkdir(QFileInfo(dbPath(dir)).fileName() + "-shm"));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY2(store,
+             qPrintable(store ? QString()
+                              : store.error().message() + "; user_version is now "
+                                    + QString::number(readUserVersion(dir))));
+    QVERIFY(saveStashFixture((*store)->stashes(), makeTab("tab-rollback"), kRealm, kLeague));
+    QVERIFY((*store)->stashes().getStash("tab-rollback", kRealm, kLeague).value().has_value());
+    QCOMPARE(readUserVersion(dir), 3);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).first(), QString("journal_mode delete"));
+}
+
+// The cache load's connection reads what the session wrote, and its writes
+// are refused by SQLite: "the load only reads" is enforced.
+void UserStoreMigrationTest::readerOnlyReads()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto session = openTestUserStore(QDir(dir.path()), kAccount);
+    QVERIFY(saveStashFixture(session->stashes(), makeTab("tab-read"), kRealm, kLeague));
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto reader = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(reader);
+    QVERIFY((*reader)->stashes().getStash("tab-read", kRealm, kLeague).value().has_value());
+    QVERIFY(!saveStashFixture((*reader)->stashes(), makeTab("tab-written"), kRealm, kLeague));
+    QVERIFY(!(*reader)->stashes().getStash("tab-written", kRealm, kLeague).value().has_value());
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+}
+
+// A reader never migrates or creates: a store at another version, or none,
+// is Unreadable, and is left as it was.
+void UserStoreMigrationTest::readerRefusesAStoreTheSessionDidNotOpen()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto missing = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(!missing);
+    QCOMPARE(missing.error().kind, UserStoreError::Kind::Unreadable);
+    QVERIFY(!QFileInfo::exists(dbPath(dir)));
+
+    createVersion1Database(dir);
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+    const auto older = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(!older);
+    QCOMPARE(older.error().kind, UserStoreError::Kind::Unreadable);
     QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
 }
 
