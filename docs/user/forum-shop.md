@@ -12,7 +12,9 @@ your stash directly. Acquisition writes and updates those threads for you.
 2. **Shop → Forum shop thread…** — enter the thread number. Enter several,
    separated by commas, if you have more items than fit in one post; Acquisition
    spreads the items across them in order. The menu item shows the configured
-   numbers, e.g. *Forum shop thread... [1234567]*.
+   numbers, e.g. *Forum shop thread... [1234567]*. List each thread once:
+   a list that names a thread twice is refused with a message, and the
+   threads stay as they were.
 3. **Shop → Update shop POESESSID** — paste your `POESESSID` cookie from
    pathofexile.com. OAuth cannot edit forum posts, so this cookie is required.
    The same dialog is under **Settings → POESESSID**. If the site rejects the
@@ -65,6 +67,12 @@ These situations stop or limit a post, and Acquisition tells you about each:
   out of the post. A warning says how many items were left out, the log names
   them, and the update's record counts them. It appears each time you update
   by hand, and once per session when the shop updates automatically.
+- **A thread is listed twice.** Each thread holds a page of the shop, so a
+  thread listed twice would be posted and then overwritten. If the saved
+  threads name one twice (an earlier version allowed it), nothing is posted
+  until you list each thread once under **Shop → Forum shop thread…**. The
+  warning appears each time you update by hand, and once per session when
+  the shop updates automatically.
 - **Your prices could not be loaded.** If Acquisition could not read its price
   database at startup, it posts nothing and leaves your threads as they are,
   so a problem on your computer cannot blank your shop. Check the log, fix

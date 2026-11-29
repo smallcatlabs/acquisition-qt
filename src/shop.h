@@ -43,7 +43,8 @@ public:
                   ItemsManager &items_manager,
                   BuyoutManager &buyout_manager);
     // The threads and the template are saved at once (#295). When the save
-    // fails, the user is told, and the shop keeps what is saved.
+    // fails, the user is told, and the shop keeps what is saved. A list
+    // that holds a thread twice is refused the same way (#526).
     void SetThread(const QStringList &threads);
     void SetAutoUpdate(bool update);
     void SetShopTemplate(const QString &shop_template);
@@ -161,6 +162,7 @@ private:
     enum class Notice {
         BuyoutsNotLoaded,
         NoThreads,
+        RepeatedThread,
         NoSession,
         Busy,
         PageShortfall,
@@ -176,9 +178,9 @@ private:
     void WarnIfTemplateHasNoItems(bool automatic);
 
     // The admission gate both submission paths ask first: the buyouts
-    // loaded (fail-closed, #250), threads set, and a POESESSID present.
-    // False after telling the user why, by Warn's rule, and recording the
-    // refusal.
+    // loaded (fail-closed, #250), threads set and none listed twice (#526),
+    // and a POESESSID present. False after telling the user why, by Warn's
+    // rule, and recording the refusal.
     bool ReadyToPost(bool automatic);
 
     // Records an update (#521): one line at info, its changes at debug, the

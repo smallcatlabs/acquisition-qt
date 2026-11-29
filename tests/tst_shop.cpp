@@ -92,6 +92,9 @@ private slots:
     void freshDatastoreHasNoThreads();
     void settingAndClearingThreads();
     void threadsRoundTripThroughDatastore();
+    // #526: a thread listed twice is an error the user corrects.
+    void repeatedThreadIsNotSet();
+    void storedRepeatedThreadRefusesTheUpdate();
     void stashIndexFailureReleasesTheSubmitLock();
     void stashIndex403RejectsPoeSession();
     void stashIndexSuccessProceedsToShopSubmission();
@@ -3099,7 +3102,7 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetThread({kThread, kThread});
+    fixture.shop->SetThread({kThread, "1234567"});
     publishPricedItems(fixture, {{"item-a", 7}});
     fixture.shop->SubmitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -3110,10 +3113,51 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
     fixture.networkManager->sent(3).reply->finish({}, 0, QNetworkReply::TimeoutError, {});
     drainEvents();
     QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
-                 .endsWith("1 of 2 threads was confirmed updated; the post to thread 3445874 may "
+                 .endsWith("1 of 2 threads was confirmed updated; the post to thread 1234567 may "
                            "have been saved, so look at that thread before updating again; the "
                            "last post recorded stays as it was."),
              qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+}
+
+// #526: each thread is given a page, so a thread listed twice would be
+// posted and then overwritten. The list is refused and the user told; the
+// threads stay as they were.
+void ShopTest::repeatedThreadIsNotSet()
+{
+    ShopFixture fixture;
+    fixture.shop->SetThread({"123", "456"});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->SetThread({"123", "456", "123"});
+
+    QCOMPARE(fixture.shop->threads(), QStringList({"123", "456"}));
+    QCOMPARE(fixture.buyoutFixture.leagueSettings->shopThreads(), QString("123;456"));
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY2(warnings.at(0).at(0).toString().contains("123"),
+             qPrintable(warnings.at(0).at(0).toString()));
+}
+
+// #526: a list stored with a repeated thread (by an earlier version) is
+// not posted, by hand or automatically; the user is told why.
+void ShopTest::storedRepeatedThreadRefusesTheUpdate()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    QVERIFY(fixture.buyoutFixture.leagueSettings->setShopThreads(QString("%1;%1").arg(kThread)));
+    fixture.shop = fixture.makeShop();
+    publishPricedItems(fixture, {{"item-a", 7}});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->SubmitShopToForum(true);
+    drainEvents();
+
+    QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
+    QCOMPARE(fixture.networkManager->count(), 0);
+    QCOMPARE(warnings.count(), 1);
+    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+             QString("Shop update (by hand) refused: thread %1 is listed more than once. "
+                     "Nothing was posted.")
+                 .arg(kThread));
 }
 
 // A priced item whose tab pathofexile.com's list does not have cannot be
