@@ -38,6 +38,8 @@ class TreeViewController : public QObject
 public:
     explicit TreeViewController(QTreeView &view, QObject *parent = nullptr);
 
+    // The search the tree shows.
+    Search *search() const { return m_search; }
     // What is current in the tree.
     const CurrentRow &currentRow() const { return m_current_row; }
     // Whether a refresh holds the selection intent's window open (R1-3):

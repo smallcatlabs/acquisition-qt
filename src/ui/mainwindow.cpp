@@ -108,7 +108,6 @@ MainWindow::MainWindow(QSettings &settings,
     , m_filter_catalog(BuildFilterCatalog(buyout_manager, GameData{}))
     , ui(new Ui::MainWindow)
     , m_currency_dialog(nullptr)
-    , m_current_search(nullptr)
     , m_log_panel(nullptr)
     , m_search_count(0)
     , m_rate_limit_dialog(nullptr)
@@ -246,19 +245,19 @@ void MainWindow::InitializeUi()
         // save/restore must not run then (restore would force-expand rows the
         // user collapsed under a filtered or By Item view).
         const auto mode = static_cast<Search::ViewMode>(n);
-        if (mode != m_current_search->GetViewMode()) {
+        if (mode != CurrentSearch()->GetViewMode()) {
             // The switch resets the model (D6), so it is captured and
             // restored as a refilter is: the current row stays current.
             ResetSearchModel(TreeViewController::LostScrollAnchor::BringCurrentRowIntoView,
                              [this, mode] {
-                                 m_current_search->SetViewMode(mode);
-                                 if (m_current_search->itemsDirty()) {
+                                 CurrentSearch()->SetViewMode(mode);
+                                 if (CurrentSearch()->itemsDirty()) {
                                      // R1-7 fail-safe at a D6 boundary: a search left
                                      // items-dirty (application was skipped) refilters NOW
                                      // so the arriving mode never renders un-applied state.
                                      // Unreachable in normal operation since S5 — the delta
                                      // path applies immediately in both view modes.
-                                     m_current_search->SetRefreshReason(RefreshReason::ItemsChanged);
+                                     CurrentSearch()->SetRefreshReason(RefreshReason::ItemsChanged);
                                      RefilterCurrentSearch();
                                  }
                              });
@@ -518,7 +517,7 @@ void MainWindow::OnCheckAll()
     // Every bucket shown except folders: a folder id is never written
     // (D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
-    for (auto const &bucket : m_current_search->buckets()) {
+    for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
             m_buyout_manager.SetRefreshChecked(bucket.location(), true);
         }
@@ -529,7 +528,7 @@ void MainWindow::OnCheckAll()
 void MainWindow::OnUncheckAll()
 {
     spdlog::trace("MainWindow::OnUncheckAll() entered");
-    for (auto const &bucket : m_current_search->buckets()) {
+    for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
             m_buyout_manager.SetRefreshChecked(bucket.location(), false);
         }
@@ -542,22 +541,21 @@ void MainWindow::OnRefreshSelected()
     spdlog::trace("MainWindow::OnRefreshSelected()");
     // Get names of tabs to refresh
     std::vector<ItemLocation> locations;
-    const ItemsModel &model = m_current_search->model();
+    const ItemsModel &model = CurrentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
         // The By-Item header row names no tab.
-        if (const ItemLocation location = m_current_search->GetTabLocation(index);
+        if (const ItemLocation location = CurrentSearch()->GetTabLocation(index);
             location.IsValid()) {
             locations.push_back(location);
         }
         // Folder-tree R6 / A1: a folder row sends the folder (R9) and its
         // members present in this search whose refresh state is checked.
         const ItemsModel::RowRef ref = model.Locate(index);
-        if (ref.isBucket() && m_current_search->isFolderBucket(ref.bucket_row)) {
-            for (int n = 0; n < m_current_search->childBucketCount(ref.bucket_row); ++n) {
-                const ItemLocation &member
-                    = m_current_search->bucket(m_current_search->childBucketRow(ref.bucket_row, n))
-                          .location();
+        if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
+            for (int n = 0; n < CurrentSearch()->childBucketCount(ref.bucket_row); ++n) {
+                const int member_row = CurrentSearch()->childBucketRow(ref.bucket_row, n);
+                const ItemLocation &member = CurrentSearch()->bucket(member_row).location();
                 if (m_buyout_manager.GetRefreshChecked(member)) {
                     locations.push_back(member);
                 }
@@ -575,18 +573,18 @@ void MainWindow::OnRefreshSelected()
 void MainWindow::CheckSelected(bool value)
 {
     spdlog::trace("MainWindow::CheckSelected() entered");
-    ItemsModel &model = m_current_search->model();
+    ItemsModel &model = CurrentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
         // A folder row behaves as a click on its checkbox (D10).
         const ItemsModel::RowRef ref = model.Locate(index);
-        if (ref.isBucket() && m_current_search->isFolderBucket(ref.bucket_row)) {
+        if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
             model.setData(model.BucketIndex(ref.bucket_row),
                           value ? Qt::Checked : Qt::Unchecked,
                           Qt::CheckStateRole);
             continue;
         }
-        m_buyout_manager.SetRefreshChecked(m_current_search->GetTabLocation(index), value);
+        m_buyout_manager.SetRefreshChecked(CurrentSearch()->GetTabLocation(index), value);
     }
     static_cast<ItemsModel *>(ui->treeView->model())->refreshCheckStates();
 }
@@ -631,21 +629,21 @@ PriceTargets MainWindow::SelectedPriceTargets() const
     // location to price. The current row goes first when it is among them,
     // since the editor shows the first target's price.
     PriceTargets targets;
-    if (!m_current_search || !ui->treeView->selectionModel()) {
+    if (!CurrentSearch() || !ui->treeView->selectionModel()) {
         return targets;
     }
     const QItemSelectionModel &selection = *ui->treeView->selectionModel();
     const QModelIndex current = selection.currentIndex().siblingAtColumn(0);
     for (const auto &index : selection.selectedRows()) {
-        const ItemsModel::RowRef ref = m_current_search->model().Locate(index);
+        const ItemsModel::RowRef ref = CurrentSearch()->model().Locate(index);
         std::optional<PriceTarget> row;
         if (ref.isItem()) {
-            const Bucket &bucket = m_current_search->bucket(ref.bucket_row);
+            const Bucket &bucket = CurrentSearch()->bucket(ref.bucket_row);
             if (bucket.has_item(ref.item_row)) {
                 row = PriceTarget::ForItem(bucket.item(ref.item_row));
             }
-        } else if (ref.isBucket() && !m_current_search->isFolderBucket(ref.bucket_row)) {
-            const ItemLocation location = m_current_search->GetTabLocation(index);
+        } else if (ref.isBucket() && !CurrentSearch()->isFolderBucket(ref.bucket_row)) {
+            const ItemLocation location = CurrentSearch()->GetTabLocation(index);
             if (location.IsValid()) {
                 row = PriceTarget::ForLocation(location);
             }
@@ -696,8 +694,8 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // A tab locked or unlocked for refresh (#148) repaints its checkbox and
     // its folder's derived one (D10), and no other. Background searches
     // read the state when they are shown.
-    if (!changes.refresh_lock_ids.empty() && m_current_search) {
-        m_current_search->model().RepaintCheckStates(changes.refresh_lock_ids);
+    if (!changes.refresh_lock_ids.empty() && CurrentSearch()) {
+        CurrentSearch()->model().RepaintCheckStates(changes.refresh_lock_ids);
     }
     if (!changes.PricesChanged()) {
         return;
@@ -711,7 +709,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     for (const auto &search : m_searches) {
         if (search->UsesBuyoutDependentFilter()) {
             search->setItemsDirty(true);
-            if (search.get() == m_current_search) {
+            if (search.get() == CurrentSearch()) {
                 QMetaObject::invokeMethod(this,
                                           &MainWindow::ReconcileAfterPriceChange,
                                           Qt::QueuedConnection);
@@ -740,7 +738,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
             // affected materialized buckets: the exact reorder scope.
             resort_rows = search->InvalidateBuyoutOrder(changes, sort_column);
         }
-        if (search.get() == m_current_search) {
+        if (search.get() == CurrentSearch()) {
             if (auto &probes = ModelProbes::instance(); probes.enabled) {
                 ++probes.model_updates;
             }
@@ -960,15 +958,14 @@ void MainWindow::OnDeleteTabClicked(int index)
     // Delete the search.
     auto &search = m_searches[index];
     m_search_form->unbind(*search);
-    if (m_current_search == search.get()) {
-        m_current_search = nullptr;
+    if (CurrentSearch() == search.get()) {
         m_tree->ForgetSearch();
     }
     m_searches.erase(m_searches.begin() + index);
 
     // removeTab emits currentChanged synchronously, re-entering OnTabChange.
     // When the deleted search was current, FlushPendingSearchFormChange is a
-    // no-op because m_current_search is null, and the view receives its new
+    // no-op because CurrentSearch() is null, and the view receives its new
     // model before repaint can touch the destroyed search.
     m_tab_bar->removeTab(index);
 }
@@ -981,11 +978,11 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // Background searches keep M2 D9 rule 1 verbatim (R1-7): every delta
     // marks them items-dirty, and their next activation refilters.
     for (const auto &search : m_searches) {
-        if (search.get() != m_current_search) {
+        if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!m_current_search) {
+    if (!CurrentSearch()) {
         return;
     }
     // The active search applies the delta now: bucket-scoped row
@@ -997,7 +994,7 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     if (!result.processed) {
         // Fail-safe direction (R1-7): a skipped application leaves the
         // flag dirty; the next activation or the final snapshot pays.
-        m_current_search->setItemsDirty(true);
+        CurrentSearch()->setItemsDirty(true);
     }
 }
 
@@ -1008,11 +1005,11 @@ void MainWindow::OnChildrenReconciled(const ItemLocation &parent,
     // background searches keep rule 1, and the active By-Tab search
     // applies the erase as row removals scoped to the parent's bucket (D3).
     for (const auto &search : m_searches) {
-        if (search.get() != m_current_search) {
+        if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!m_current_search) {
+    if (!CurrentSearch()) {
         return;
     }
     const auto result = m_tree->ApplyChildReconciliation(parent,
@@ -1021,7 +1018,7 @@ void MainWindow::OnChildrenReconciled(const ItemLocation &parent,
                                                              OnDeltaApplied(model_changed);
                                                          });
     if (!result.processed) {
-        m_current_search->setItemsDirty(true);
+        CurrentSearch()->setItemsDirty(true);
     }
 }
 
@@ -1029,8 +1026,8 @@ void MainWindow::OnDeltaApplied(bool model_changed)
 {
     // The caption renders the maintained count.
     for (size_t i = 0; i < m_searches.size(); ++i) {
-        if (m_searches[i].get() == m_current_search) {
-            m_tab_bar->setTabText(static_cast<int>(i), m_current_search->GetCaption());
+        if (m_searches[i].get() == CurrentSearch()) {
+            m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
             break;
         }
     }
@@ -1058,8 +1055,8 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     // completed refresh's final snapshot has reconciled already; one that
     // ended without it reconciles now, against the published items the
     // applied deltas left, so the mark is honoured at once.
-    if (std::exchange(m_price_reconcile_deferred, false) && ViewShowsCurrentSearch()
-        && m_current_search->itemsDirty()) {
+    if (std::exchange(m_price_reconcile_deferred, false) && CurrentSearch()
+        && CurrentSearch()->itemsDirty()) {
         ReconcileWithPublishedItems();
     }
     m_tree->CloseSelectionIntent();
@@ -1070,7 +1067,7 @@ void MainWindow::OnSearchFormChange()
     spdlog::trace("MainWindow::OnSearchFormChange() entered");
     // ModelViewRefresh captures expansion and scroll itself now (R6-3): the
     // view is showing this search's model on the form-change path.
-    m_current_search->SetRefreshReason(RefreshReason::SearchFormChanged);
+    CurrentSearch()->SetRefreshReason(RefreshReason::SearchFormChanged);
     ModelViewRefresh();
 }
 
@@ -1091,32 +1088,27 @@ void MainWindow::ResetSearchModel(TreeViewController::LostScrollAnchor lost_anch
 void MainWindow::RefilterCurrentSearch()
 {
     spdlog::trace("MainWindow::RefilterCurrentSearch() activating current search");
-    m_search_form->saveTo(*m_current_search);
-    m_current_search->FilterItems(m_items_manager.items());
+    m_search_form->saveTo(*CurrentSearch());
+    CurrentSearch()->FilterItems(m_items_manager.items());
     m_tree->ShowModel();
     // The R3-1 eager carve-out (S5), with dirtiness already decided: a
     // dirty search refiltered above and the indicator pass's sort
     // supplied its keys; a clean By-Item activation hydrates the flat
     // bucket's keys now, so no delta ever meets a keyless flat bucket
     // (D4 rule 1). No-op in By-Tab mode and when keys are resident.
-    m_current_search->HydrateFlatBucketKeys();
+    CurrentSearch()->HydrateFlatBucketKeys();
 
-    ui->viewComboBox->setCurrentIndex(static_cast<int>(m_current_search->GetViewMode()));
+    ui->viewComboBox->setCurrentIndex(static_cast<int>(CurrentSearch()->GetViewMode()));
 
     // During a tab-switch flush the tab bar already points at the destination
-    // tab while m_current_search is still the outgoing search, so resolve the
+    // tab while CurrentSearch() is still the outgoing search, so resolve the
     // caption's tab from the search list rather than the bar (F41).
     for (size_t i = 0; i < m_searches.size(); ++i) {
-        if (m_searches[i].get() == m_current_search) {
-            m_tab_bar->setTabText(static_cast<int>(i), m_current_search->GetCaption());
+        if (m_searches[i].get() == CurrentSearch()) {
+            m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
             break;
         }
     }
-}
-
-bool MainWindow::ViewShowsCurrentSearch() const
-{
-    return m_current_search && (ui->treeView->model() == &m_current_search->model());
 }
 
 void MainWindow::ReconcileAfterPriceChange()
@@ -1124,7 +1116,7 @@ void MainWindow::ReconcileAfterPriceChange()
     // The mark is what coalesces: an earlier queued call, or the final
     // snapshot's reconciliation, decides every row and clears it, and a
     // later call then finds nothing to do.
-    if (!ViewShowsCurrentSearch() || !m_current_search->itemsDirty()) {
+    if (!CurrentSearch() || !CurrentSearch()->itemsDirty()) {
         return;
     }
     // While a refresh runs, its end decides: the final snapshot re-decides
@@ -1148,7 +1140,7 @@ void MainWindow::FlushPendingSearchFormChange()
     // edit was made. Apply it before the form is rebound, or the timer fires
     // against the wrong search and the edited one is left with stale buckets
     // and caption.
-    if (m_current_search && m_delayed_search_form_change.isActive()) {
+    if (CurrentSearch() && m_delayed_search_form_change.isActive()) {
         m_delayed_search_form_change.stop();
         OnSearchFormChange();
     }
@@ -1157,17 +1149,16 @@ void MainWindow::FlushPendingSearchFormChange()
 void MainWindow::OnTabChange(int index)
 {
     FlushPendingSearchFormChange();
-    if (m_current_search) {
+    if (CurrentSearch()) {
         m_tree->LeaveSearch();
     }
     if (static_cast<size_t>(index) == m_searches.size()) {
         // "+" clicked
         NewSearch();
     } else {
-        m_current_search = m_searches[index].get();
-        m_tree->ShowSearch(*m_current_search, [this] {
-            m_current_search->SetRefreshReason(RefreshReason::TabChanged);
-            m_search_form->loadFrom(*m_current_search);
+        m_tree->ShowSearch(*m_searches[index], [this] {
+            CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
+            m_search_form->loadFrom(*CurrentSearch());
             ModelViewRefresh();
         });
     }
@@ -1203,12 +1194,12 @@ void MainWindow::NewSearch()
                                            caption,
                                            m_filter_catalog,
                                            &m_items_manager.locationInventory());
-    m_current_search = search.get();
+    Search &shown = *search;
     // Nothing is current in a new search: the outgoing search's item is
     // cleared once the reset has shown the price editor the empty
     // selection.
-    m_tree->ShowSearch(*m_current_search, [this, &search] {
-        m_current_search->SetRefreshReason(RefreshReason::TabCreated);
+    m_tree->ShowSearch(shown, [this, &search] {
+        CurrentSearch()->SetRefreshReason(RefreshReason::TabCreated);
 
         // this can't be done in ctor because it'll call OnSearchFormChange slot
         // and remove all previous search data
@@ -1237,8 +1228,8 @@ void MainWindow::ReconcileWithPublishedItems()
 {
     m_tree->ReconcileFinalSnapshot(m_items_manager.items(), [this](bool model_changed) {
         for (size_t i = 0; i < m_searches.size(); ++i) {
-            if (m_searches[i].get() == m_current_search) {
-                m_tab_bar->setTabText(static_cast<int>(i), m_current_search->GetCaption());
+            if (m_searches[i].get() == CurrentSearch()) {
+                m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
                 break;
             }
         }
@@ -1261,18 +1252,18 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     // background search is flagged now and its own next activation
     // refilters — never an eager background refilter here.
     for (const auto &search : m_searches) {
-        if (search.get() != m_current_search) {
+        if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!m_current_search) {
+    if (!CurrentSearch()) {
         m_tree->EndRefresh();
         return;
     }
     if (initial_refresh) {
         // Initial population (D6): nothing to preserve — this is the one
         // refresh boundary where the reset path stays legitimate.
-        m_current_search->SetRefreshReason(RefreshReason::ItemsChanged);
+        CurrentSearch()->SetRefreshReason(RefreshReason::ItemsChanged);
         ModelViewRefresh();
         m_tree->EndRefresh();
         return;

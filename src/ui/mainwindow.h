@@ -205,10 +205,6 @@ private:
                           const std::function<void()> &reset);
     // ModelViewRefresh's reset: refilter, show the model, its sort and mode.
     void RefilterCurrentSearch();
-    // Whether the tree shows the current search's model. False only in the
-    // middle of a search switch, before the view is given the incoming
-    // search's model (F41).
-    bool ViewShowsCurrentSearch() const;
     // The active search re-decides every published item against its
     // filters, as row operations (R1-2): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
@@ -264,8 +260,11 @@ private:
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
     std::vector<std::unique_ptr<Search>> m_searches;
-    Search *m_current_search;
+    // The tree's place, and the search it shows.
     TreeViewController *m_tree{nullptr};
+    // The search the tree shows; null only while a shown search is being
+    // deleted.
+    Search *CurrentSearch() const { return m_tree->search(); }
     QTabBar *m_tab_bar;
     LogPanel *m_log_panel;
     std::unique_ptr<SearchForm> m_search_form;
