@@ -14,7 +14,6 @@
 #include <set>
 #include <utility>
 
-#include "datastore/datastore.h"
 #include "poe/types/website/webstashtab.h"
 #include "ratelimit/fetcherror.h"
 #include "refreshoutcome.h"
@@ -27,6 +26,7 @@ class QSettings;
 class Application;
 class BuyoutManager;
 class ItemsManager;
+class LeagueSettings;
 class NetworkManager;
 class PoeApiClient;
 
@@ -38,9 +38,11 @@ public:
                   const SessionIdentity &identity,
                   NetworkManager &network_manager,
                   PoeApiClient &api,
-                  DataStore &datastore,
+                  LeagueSettings &league_settings,
                   ItemsManager &items_manager,
                   BuyoutManager &buyout_manager);
+    // The threads and the template are saved at once (#295). When the save
+    // fails, the user is told, and the shop keeps what is saved.
     void SetThread(const QStringList &threads);
     void SetAutoUpdate(bool update);
     void SetShopTemplate(const QString &shop_template);
@@ -145,7 +147,6 @@ private:
     // refresh.
     enum class Notice {
         BuyoutsNotLoaded,
-        SettingsNotLoaded,
         NoThreads,
         NoSession,
         Busy,
@@ -161,8 +162,7 @@ private:
     void WarnIfTemplateHasNoItems(bool automatic);
 
     // The admission gate both submission paths ask first: the buyouts
-    // loaded (fail-closed, #250), the shop's own settings read (#295),
-    // threads set, and a POESESSID present.
+    // loaded (fail-closed, #250), threads set, and a POESESSID present.
     // False after telling the user why, by Warn's rule.
     bool ReadyToPost(bool automatic);
 
@@ -208,14 +208,13 @@ private:
     const SessionIdentity m_identity;
     NetworkManager &m_network_manager;
     PoeApiClient &m_api;
-    DataStore &m_datastore;
+    // The threads, template and posted hash as stored, read at login
+    // (#295).
+    LeagueSettings &m_league_settings;
     ItemsManager &m_items_manager;
     BuyoutManager &m_buyout_manager;
-    // The threads and template as stored. When either could not be read
-    // (#295), edits are kept for this session but not saved, and nothing is
-    // posted or copied.
-    StoredSettings m_stored;
 
+    // As saved: an edit whose save failed is not kept.
     QStringList m_threads;
     QString m_shop_template;
     bool m_auto_update;

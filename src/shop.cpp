@@ -20,7 +20,7 @@
 #include <variant>
 
 #include "buyoutmanager.h"
-#include "datastore/datastore.h"
+#include "datastore/leaguesettings.h"
 #include "item.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
@@ -344,33 +344,24 @@ Shop::Shop(QSettings &settings,
            const SessionIdentity &identity,
            NetworkManager &network_manager,
            PoeApiClient &api,
-           DataStore &datastore,
+           LeagueSettings &league_settings,
            ItemsManager &items_manager,
            BuyoutManager &buyout_manager)
     : m_settings(settings)
     , m_identity(identity)
     , m_network_manager(network_manager)
     , m_api(api)
-    , m_datastore(datastore)
+    , m_league_settings(league_settings)
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
-    , m_stored(datastore, {"shop", "shop_template"})
 {
     spdlog::debug("Shop: initializing");
     // SkipEmptyParts: an empty or missing "shop" key must load as no
     // threads, or the no-threads warning in SubmitShopToForum is
     // unreachable (F45).
-    //
-    // A read that fails is not an empty store (#295): the defaults stand in
-    // for this session, and nothing is written over what could not be read,
-    // in the store or on the forum.
-    if (!m_stored.Loaded()) {
-        spdlog::error("Shop: the shop's threads or template could not be read, so they will not "
-                      "be saved and the shop will not be posted this session");
-    }
-    m_threads = m_stored.value("shop").split(";", Qt::SkipEmptyParts);
+    m_threads = m_league_settings.shopThreads().split(";", Qt::SkipEmptyParts);
     m_auto_update = m_settings.value("shop_autoupdate").toBool();
-    m_shop_template = m_stored.value("shop_template");
+    m_shop_template = m_league_settings.shopTemplate();
     if (m_shop_template.isEmpty()) {
         m_shop_template = kShopTemplateItems;
     }
@@ -383,12 +374,16 @@ void Shop::SetThread(const QStringList &threads)
         return;
     }
     spdlog::debug("Shop: setting {} thread(s) to {}", threads.size(), threads.join(";"));
+    // The hash of what was posted is emptied with the threads, in the same
+    // write, so the next update posts to the new threads (#295).
+    if (!m_league_settings.setShopThreads(threads.join(";"))) {
+        spdlog::warn("Shop: the shop threads could not be saved; they stay {}", m_threads.join(";"));
+        emit UserWarning("Your forum shop threads could not be saved, so they are left as they "
+                         "were. Check the log file for details.");
+        return;
+    }
     m_threads = threads;
     DropWaitingCapture();
-    if (m_stored.Loaded()) {
-        m_stored.Set("shop", threads.join(";"));
-        m_datastore.Set(DataStore::ReplaceOnly::ShopHash, "");
-    }
 }
 
 void Shop::SetAutoUpdate(bool update)
@@ -412,8 +407,13 @@ void Shop::SetAutoUpdate(bool update)
 void Shop::SetShopTemplate(const QString &shop_template)
 {
     spdlog::debug("Shop: setting template to {}", shop_template);
+    if (!m_league_settings.setShopTemplate(shop_template)) {
+        spdlog::warn("Shop: the shop template could not be saved; it stays as it was");
+        emit UserWarning("Your shop template could not be saved, so it is left as it was. "
+                         "Check the log file for details.");
+        return;
+    }
     m_shop_template = shop_template;
-    m_stored.Set("shop_template", shop_template);
     DropWaitingCapture();
     if (!shop_template.contains(kShopTemplateItems)) {
         emit UserWarning("Your shop template does not contain [items], so no items will be "
@@ -484,15 +484,6 @@ bool Shop::ReadyToPost(bool automatic)
              automatic,
              "Acquisition could not load your prices, so your forum shop was not "
              "updated. Your shop threads have been left as they are."
-             "\n\n"
-             "Check the log file for details.");
-        return false;
-    }
-    if (!m_stored.Loaded()) {
-        Warn(Notice::SettingsNotLoaded,
-             automatic,
-             "Acquisition could not read your shop's threads and template, so your forum shop "
-             "was not updated. Your shop threads have been left as they are."
              "\n\n"
              "Check the log file for details.");
         return false;
@@ -699,7 +690,7 @@ void Shop::OnStashIndexUpdated()
 {
     ShopJob &job = *m_active_job;
     spdlog::debug("Shop: updating {} forum shop threads", job.threads.size());
-    const QString previous_hash = m_datastore.Get(DataStore::ReplaceOnly::ShopHash);
+    const QString previous_hash = m_league_settings.shopHash();
 
     // Every submission renders from its capture (M2 D8).
     job.rendered = RenderShop(job.input);
@@ -749,7 +740,12 @@ void Shop::SubmitSingleShop()
     if (job.requests_completed >= job.threads.size()) {
         spdlog::debug("Shop: updated {} threads", job.threads.size());
         emit StatusUpdate(ProgramState::Ready, "Shop threads updated");
-        m_datastore.Set(DataStore::ReplaceOnly::ShopHash, job.rendered.hash);
+        // Not saved, the old hash differs from this one: the next update
+        // posts the same shop again.
+        if (!m_league_settings.setShopHash(job.rendered.hash)) {
+            spdlog::warn("Shop: the hash of the posted shop could not be saved, so the next "
+                         "update posts it again");
+        }
         CompleteActiveJob();
         return;
     }
@@ -870,25 +866,13 @@ void Shop::CopyToClipboard()
     // shop_hash. A stash item's link carries its tab's number, which only
     // the legacy stash index gives, and that needs the POESESSID (N21). So
     // without one nothing is copied: a copy without its stash items would
-    // look like the whole shop. Nor is anything copied when the template
-    // could not be read (#295): the default would stand in for the user's.
+    // look like the whole shop.
     if (!m_buyout_manager.BuyoutsLoaded()) {
         spdlog::error("Shop: not copying the shop because the buyouts did not load.");
         emit StatusUpdate(ProgramState::Ready, "Shop not copied: your prices did not load");
         Warn(Notice::BuyoutsNotLoaded,
              false,
              "Acquisition could not load your prices, so your shop was not copied."
-             "\n\n"
-             "Check the log file for details.");
-        return;
-    }
-    if (!m_stored.Loaded()) {
-        emit StatusUpdate(ProgramState::Ready,
-                          "Shop not copied: your shop's template could not be read");
-        Warn(Notice::SettingsNotLoaded,
-             false,
-             "Acquisition could not read your shop's threads and template, so your shop was "
-             "not copied."
              "\n\n"
              "Check the log file for details.");
         return;

@@ -243,9 +243,9 @@ int main(int argc, char *argv[])
     RateLimiter limiter(network);
     FakePoeApiClient api(limiter);
     ItemsManager manager(settings, *bm.manager);
-    CurrencyManager currency(settings, *bm.data, manager);
+    CurrencyManager currency(settings, *bm.leagueSettings, manager);
     const SessionIdentity identity = makeTestIdentity(kAccount, kRealm, kLeague);
-    Shop shop(settings, identity, network, api, *bm.data, manager, *bm.manager);
+    Shop shop(settings, identity, network, api, *bm.leagueSettings, manager, *bm.manager);
     ImageCache image_cache(network, bm.tempDir.filePath("cache"));
     const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), kAccount);
     MainWindow window(settings,

@@ -90,10 +90,75 @@ QStringList dumpSqliteContent(const QString &path)
     return lines;
 }
 
+QStringList dumpStoredSettings(const QString &path)
+{
+    const QString connection = "settings-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QStringList lines;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(path);
+        if (!db.open()) {
+            lines << "(cannot open: " + db.lastError().text() + ")";
+        } else {
+            QSqlQuery q(db);
+            if (q.exec("SELECT key || '=' || quote(value) FROM data ORDER BY key")) {
+                while (q.next()) {
+                    lines << q.value(0).toString();
+                }
+            } else {
+                lines << "(data error: " + q.lastError().text() + ")";
+            }
+            if (q.exec("SELECT 'currency=' || quote(value) FROM currency ORDER BY timestamp")) {
+                while (q.next()) {
+                    lines << q.value(0).toString();
+                }
+            } else {
+                lines << "(currency error: " + q.lastError().text() + ")";
+            }
+            q.finish();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connection);
+    return lines;
+}
+
+bool runOnSqliteFile(const QString &path, const QStringList &statements)
+{
+    const QString connection = "run-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    bool ran = true;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(path);
+        if (!db.open()) {
+            qWarning("runOnSqliteFile: cannot open %s: %s",
+                     qPrintable(path),
+                     qPrintable(db.lastError().text()));
+            ran = false;
+        } else {
+            QSqlQuery q(db);
+            for (const QString &sql : statements) {
+                if (!q.exec(sql)) {
+                    qWarning("runOnSqliteFile: %s: %s",
+                             qPrintable(sql),
+                             qPrintable(q.lastError().text()));
+                    ran = false;
+                    break;
+                }
+            }
+            q.finish();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connection);
+    return ran;
+}
+
 BuyoutManagerFixture::BuyoutManagerFixture()
     : connectionName("buyout-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
-    data = std::make_unique<TestDataStore>(tempDir.filePath("acquisition.sqlite"));
+    data = std::make_unique<TestDataStore>(settingsPath());
+    leagueSettings = openSettings();
 
     db.emplace(QSqlDatabase::addDatabase("QSQLITE", connectionName));
     db->setDatabaseName(":memory:");
@@ -106,7 +171,22 @@ BuyoutManagerFixture::BuyoutManagerFixture()
         qFatal("Failed to create test buyout schema");
     }
 
-    manager = std::make_unique<BuyoutManager>(*data, *repo);
+    manager = std::make_unique<BuyoutManager>(*leagueSettings, *repo);
+}
+
+QString BuyoutManagerFixture::settingsPath() const
+{
+    return QDir(tempDir.path())
+        .filePath(SqliteDataStore::MakeFilename(identity.account(), identity.league()));
+}
+
+std::unique_ptr<LeagueSettings> BuyoutManagerFixture::openSettings() const
+{
+    auto settings = LeagueSettings::open(QDir(tempDir.path()), identity);
+    if (!settings) {
+        qFatal("BuyoutManagerFixture: %s", qPrintable(settings.error().message()));
+    }
+    return std::move(*settings);
 }
 
 BuyoutManagerFixture::~BuyoutManagerFixture()
@@ -116,6 +196,7 @@ BuyoutManagerFixture::~BuyoutManagerFixture()
     db->close();
     db.reset();
     QSqlDatabase::removeDatabase(connectionName);
+    leagueSettings.reset();
     data.reset();
 }
 

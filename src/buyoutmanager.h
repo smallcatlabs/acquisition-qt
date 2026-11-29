@@ -15,10 +15,10 @@
 
 #include "buyout.h"
 #include "datastore/buyoutrepo.h"
-#include "datastore/datastore.h"
 
 class Item;
 class ItemLocation;
+class LeagueSettings;
 
 // The affected scope of one outer buyout batch (items-pipeline-m3.md D1
 // rule 4 / R1-6): stable ids whose buyout lookup results changed. Item ids
@@ -108,7 +108,9 @@ class BuyoutManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit BuyoutManager(DataStore &data, BuyoutRepo &repo);
+    // The Refresh Checked boxes are read from `league_settings`, as they were
+    // at login, and saved there by Save().
+    explicit BuyoutManager(LeagueSettings &league_settings, BuyoutRepo &repo);
     ~BuyoutManager();
 
     // M3 S2 batching (the five R1-6 rules): batches nest, and only the
@@ -169,6 +171,9 @@ public:
     void SetStashTabLocations(const std::vector<ItemLocation> &tabs);
     const std::vector<ItemLocation> &GetStashTabLocations() const;
 
+    // Saves the Refresh Checked boxes when they changed since the last
+    // save. A save that fails is tried again by the next one (#458); the
+    // settings log why.
     void Save();
     void ReloadBuyouts();
 
@@ -204,7 +209,7 @@ private:
     QString Serialize(const std::unordered_map<QString, bool> &obj);
     void Deserialize(const QString &data, std::unordered_map<QString, bool> &obj);
 
-    DataStore &m_data;
+    LeagueSettings &m_league_settings;
     BuyoutRepo &m_repo;
 
     std::unordered_map<QString, Buyout> m_buyouts;
@@ -218,13 +223,11 @@ private:
         std::optional<Buyout> manual;
     };
     std::unordered_map<QString, TabPrices> m_tab_prices;
-    // Buyouts persist through direct BuyoutRepo calls, made only here. Refresh-check state is DataStore JSON
-    // in Save()/Load(); this split is intentional (see F22).
+    // Buyouts persist through direct BuyoutRepo calls, made only here; the
+    // refresh check state is one JSON value of the league settings, read in
+    // Load() and written in Save() (see F22).
     std::unordered_map<QString, bool> m_refresh_checked;
     std::set<QString> m_refresh_locked;
-    // The refresh check state as stored. When it could not be read (#295),
-    // the changes of this session are kept but never saved over it.
-    StoredSettings m_stored_checks;
     bool m_save_needed;
     bool m_loaded{false};
     std::vector<ItemLocation> m_tabs;

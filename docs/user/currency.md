@@ -16,8 +16,11 @@ many Alteration Orbs one Chaos buys); Acquisition does not fetch market rates.
 Totals at the bottom show **Total Chaos Orbs**, **Total Divine Orbs**, and
 **Total Scrolls of Wisdom**. The **show chaos ratio** and **show divine ratio**
 check boxes hide or reveal the ratio columns and are remembered between runs.
-If the saved ratios cannot be read when you log in, the defaults are shown and
-nothing is saved that session, so the saved ratios are kept; the log says why.
+The ratios and the history are saved for the account in that league. If they
+cannot be read when you log in, the login is refused (see
+[Logging in](getting-started.md#logging-in)). A ratio or a snapshot that
+cannot be saved is logged as a warning; the ratios are saved again at the next
+edit and when Acquisition closes, and the snapshot at the next refresh.
 
 Before version 0.18.12 the second pair of columns was in Exalted Orbs. The
 first time a league is opened with 0.18.12 or later, the ratios you entered
@@ -37,3 +40,5 @@ a `Total value` column, and one column per currency type. Each row is a snapshot
 taken at a refresh, so the file can be charted to see your wealth over time.
 `Total value` is in Divine Orbs; rows recorded before version 0.18.12 are in
 Exalted Orbs.
+If the history cannot be read, or the file cannot be written, nothing is
+written and a message says why.

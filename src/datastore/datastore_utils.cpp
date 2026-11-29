@@ -3,6 +3,7 @@
 
 #include "datastore/datastore_utils.h"
 
+#include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -98,4 +99,32 @@ QString ds::summarizeVariant(const QVariant &v)
     s.replace('\r', "\\r");
     s.replace('\t', "\\t");
     return s;
+}
+
+bool ds::isWriteRestriction(const QSqlError &error, const QString &filename)
+{
+    bool ok = false;
+    const int code = error.nativeErrorCode().toInt(&ok);
+    if (!ok) {
+        return false;
+    }
+    const int primary = code & 0xff;
+    if (primary == 8 /* SQLITE_READONLY */) {
+        return true;
+    }
+    if (primary != 14 /* SQLITE_CANTOPEN */) {
+        return false;
+    }
+    const QFileInfo file(filename);
+    const QFileInfo folder(file.absolutePath());
+    return (file.exists() && !file.isWritable()) || !folder.isWritable();
+}
+
+bool ds::writeBackUserVersion(QSqlQuery &q)
+{
+    if (!q.exec("PRAGMA user_version") || !q.next()) {
+        return false;
+    }
+    const int version = q.value(0).toInt();
+    return q.exec(QString("PRAGMA user_version=%1").arg(version));
 }

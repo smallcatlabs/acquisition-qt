@@ -25,17 +25,14 @@ class SqliteDataStoreTest : public QObject
 private slots:
     void openingDoesNotRebuildTheFile();
     void clearedTokenLeavesNoBytesInTheFile();
-
-    // #295: a failed read or write says so.
-    void readTellsAFailureFromAnAbsentKey();
 };
 
 namespace {
 
-    // #458: outside StoredSettings no key is read or written by name, so a
-    // caller that writes back what it read cannot skip the check for a
-    // failed read. The test store opens the names up, which shows the
-    // concept would see them.
+    // #458: no key of the global file is read or written by name, only the
+    // ReplaceOnly ones; the settings that are written back as they were read
+    // are LeagueSettings, which exist only read (#295). The test store opens
+    // the names up, which shows the concept would see them.
     template<typename Store>
     concept ReachesKeysByName = requires(Store &store, const QString &key) { store.Set(key, key); }
                                 || requires(Store &store, const QString &key) { store.Get(key); };
@@ -121,56 +118,6 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     const QByteArray bytes = file.readAll();
     QVERIFY(!bytes.contains(token.access_token.toLatin1()));
     QVERIFY(!bytes.contains(token.refresh_token.toLatin1()));
-}
-
-// #295, #458: StoredSettings tells a key that holds nothing from a read that
-// failed, which Get cannot, and writes nothing after one; Set says when it did
-// not write.
-void SqliteDataStoreTest::readTellsAFailureFromAnAbsentKey()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
-    TestDataStore store(filename);
-    QVERIFY(store.Set("present", "value"));
-
-    StoredSettings before(store, {"present", "absent"});
-    QVERIFY(before.Loaded());
-    QCOMPARE(before.value("present"), QString("value"));
-    QCOMPARE(before.value("absent"), QString());
-
-    // A second connection takes the table away.
-    const QString connection = "hide-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(filename);
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        QVERIFY(q.exec("ALTER TABLE data RENAME TO data_hidden"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
-
-    StoredSettings after(store, {"present"});
-    QVERIFY(!after.Loaded());
-    QVERIFY(!after.error().isEmpty());
-    QCOMPARE(store.Get("present", "default"), QString("default"));
-    QVERIFY(!store.Set("present", "other"));
-    QVERIFY(!before.Set("present", "other"));
-
-    // With the table back the store can write again; settings whose read
-    // failed still refuse to, and the stored value survives.
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(filename);
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        QVERIFY(q.exec("ALTER TABLE data_hidden RENAME TO data"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
-    QVERIFY(!after.Set("present", "other"));
-    QCOMPARE(store.Get("present"), QString("value"));
 }
 
 ACQ_TEST_GUILESS_MAIN(SqliteDataStoreTest)

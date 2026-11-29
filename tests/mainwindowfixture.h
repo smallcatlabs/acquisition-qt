@@ -69,13 +69,13 @@ public:
         api = std::make_unique<PoeApiClient>(*rateLimiter);
         itemsManager = std::make_unique<ItemsManager>(*settings, *buyoutFixture.manager);
         currencyManager = std::make_unique<CurrencyManager>(*settings,
-                                                            *buyoutFixture.data,
+                                                            *buyoutFixture.leagueSettings,
                                                             *itemsManager);
         shop = std::make_unique<Shop>(*settings,
                                       identity,
                                       *networkManager,
                                       *api,
-                                      *buyoutFixture.data,
+                                      *buyoutFixture.leagueSettings,
                                       *itemsManager,
                                       *buyoutFixture.manager);
         imageCache = std::make_unique<ImageCache>(*networkManager, tempDir.filePath("cache"));

@@ -17,6 +17,7 @@
 #include "currencymanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
@@ -84,7 +85,9 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     login().show();
 }
 
-void Application::InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store)
+void Application::InitUserSession(const SessionIdentity &identity,
+                                  std::unique_ptr<LeagueSettings> league_settings,
+                                  std::unique_ptr<UserStore> store)
 {
     // Owners (worker, hub) may only be destroyed after the event loop has
     // stopped: the coroutine-shutdown analysis in network-redesign.md
@@ -100,7 +103,10 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
                    "event loop is running (network-redesign.md shutdown invariant)");
     }
 
-    m_session = std::make_unique<Application::UserSession>(core(), identity, std::move(store));
+    m_session = std::make_unique<Application::UserSession>(core(),
+                                                           identity,
+                                                           std::move(league_settings),
+                                                           std::move(store));
 
     auto item_mgr = &items_manager();
     auto worker = &items_worker();
@@ -273,9 +279,11 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 
 Application::UserSession::UserSession(const Application::CoreServices &core,
                                       const SessionIdentity &login_identity,
+                                      std::unique_ptr<LeagueSettings> league,
                                       std::unique_ptr<UserStore> store)
     : identity(login_identity)
     , data_dir(core.dir.filePath("data"))
+    , league_settings(std::move(league))
     , userstore(std::move(store))
 {
     spdlog::trace("Application::UserSession::UserSession() entered");
@@ -290,11 +298,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     const QString &account = identity.account();
     spdlog::trace("Application::UserSession::UserSession() league = {}", identity.league());
     spdlog::trace("Application::UserSession::UserSession() account = {}", account);
-
-    const QString data_file = SqliteDataStore::MakeFilename(account, identity.league());
-    const QString data_path = data_dir.absoluteFilePath(data_file);
-    spdlog::trace("Application::UserSession::UserSession() data_path = {}", data_path);
-    data = std::make_unique<SqliteDataStore>(data_path);
 
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
     rate_limiter = std::make_unique<RateLimiter>(network_manager);
@@ -312,7 +315,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     api = std::make_unique<PoeApiClient>(*rate_limiter);
 
     spdlog::trace("Application::UserSession::UserSession() creating buyout manager");
-    buyout_manager = std::make_unique<BuyoutManager>(*data, userstore->buyouts());
+    buyout_manager = std::make_unique<BuyoutManager>(*league_settings, userstore->buyouts());
 
     spdlog::trace("Application::UserSession::UserSession() creating items manager");
     items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
@@ -325,12 +328,12 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   identity,
                                   network_manager,
                                   *api,
-                                  *data,
+                                  *league_settings,
                                   *items_manager,
                                   *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating currency manager");
-    currency_manager = std::make_unique<CurrencyManager>(settings, *data, *items_manager);
+    currency_manager = std::make_unique<CurrencyManager>(settings, *league_settings, *items_manager);
 
     // Prepare to show the main window now that everything is initialized.
     spdlog::trace("Application:creating main window");
@@ -353,11 +356,26 @@ void Application::OnLogin(const SessionIdentity &identity)
     spdlog::debug("Application: login initiated");
 
     // The session's stored data is opened before the session is built
-    // (#295): a session is never started on a store it cannot use, and one
+    // (#295): a session is never started on data it cannot use, and one
     // started cannot be ended while the event loop runs (InitUserSession).
     // The login dialog stays, says why, and the user can choose another
     // account or quit.
-    auto store = UserStore::open(QDir(m_data_dir.filePath("data")), identity.account());
+    //
+    // The league's settings are opened first. They refuse only before they
+    // change anything; what their open then does (a missing file created, an
+    // old one renamed) is what every version does, and stays when the user
+    // store refuses. The user store's open is last, because its last step
+    // (a migration's commit) changes the store for good, and nothing after
+    // it may refuse.
+    const QDir data_dir(m_data_dir.filePath("data"));
+    auto league_settings = LeagueSettings::open(data_dir, identity);
+    if (!league_settings) {
+        spdlog::error("Application: not starting the session: {}",
+                      league_settings.error().message());
+        login().RefuseLogin(league_settings.error().message());
+        return;
+    }
+    auto store = UserStore::open(data_dir, identity.account());
     if (!store) {
         spdlog::error("Application: not starting the session: {}", store.error().message());
         login().RefuseLogin(store.error().message());
@@ -367,7 +385,7 @@ void Application::OnLogin(const SessionIdentity &identity)
     // login.
     login().AcceptLogin(identity);
 
-    InitUserSession(identity, std::move(*store));
+    InitUserSession(identity, std::move(*league_settings), std::move(*store));
 
     // Look for an existing POESESSID. For some reason doing this in InitCoreServices
     // doesn't seem to work, even though that's where it logically belongs. Could possibly

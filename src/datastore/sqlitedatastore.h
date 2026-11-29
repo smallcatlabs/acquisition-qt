@@ -16,8 +16,6 @@ class SqliteDataStore : public DataStore
 public:
     SqliteDataStore(const QString &m_filename);
     ~SqliteDataStore();
-    bool InsertCurrencyUpdate(const CurrencyUpdate &update) override;
-    std::vector<CurrencyUpdate> GetAllCurrency() override;
     static QString MakeFilename(const QString &name, const QString &league);
 
 protected:

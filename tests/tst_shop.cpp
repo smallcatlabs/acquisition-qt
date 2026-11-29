@@ -56,15 +56,15 @@ public:
         shop = makeShop();
     }
 
-    // A fresh Shop over the same datastore, to exercise the constructor's
-    // thread-list load against whatever a previous Shop persisted.
-    std::unique_ptr<Shop> makeShop()
+    // A fresh Shop over `league_settings`, by default the fixture's.
+    std::unique_ptr<Shop> makeShop(LeagueSettings *league_settings = nullptr)
     {
         return std::make_unique<Shop>(*settings,
                                       identity,
                                       *networkManager,
                                       *api,
-                                      *buyoutFixture.data,
+                                      league_settings ? *league_settings
+                                                      : *buyoutFixture.leagueSettings,
                                       *itemsManager,
                                       *buyoutFixture.manager);
     }
@@ -195,8 +195,12 @@ private slots:
     void renderWritesNoEmptyPriceGroup();
 
     // #295: a failed read of the shop's settings is not an empty store.
-    void failedReadOfShopSettingsIsNotWrittenOver();
-    void failedReadOfShopSettingsCopiesNothing();
+
+    // #295: the shop's settings are written through LeagueSettings.
+    void storedShopSettingsAreUnchanged();
+    void failedSaveOfTheTemplateIsSaidAndNotKept();
+    void failedSaveOfTheThreadsIsSaidAndNotKept();
+    void threadsAndTheirHashAreSavedTogether();
 };
 
 namespace {
@@ -368,13 +372,13 @@ namespace {
     {
         StoreBackedShop(ShopFixture &fixture, const QDir &dir)
             : store(openTestUserStore(dir, "TESTER#1234"))
-            , buyouts(*fixture.buyoutFixture.data, store->buyouts())
+            , buyouts(*fixture.buyoutFixture.leagueSettings, store->buyouts())
             , items(*fixture.settings, buyouts)
             , shop(*fixture.settings,
                    fixture.identity,
                    *fixture.networkManager,
                    *fixture.api,
-                   *fixture.buyoutFixture.data,
+                   *fixture.buyoutFixture.leagueSettings,
                    items,
                    buyouts)
         {}
@@ -469,11 +473,13 @@ void ShopTest::threadsRoundTripThroughDatastore()
     ShopFixture fixture;
 
     fixture.shop->SetThread({"123", "456"});
-    const auto reloaded = fixture.makeShop();
+    const auto saved = fixture.buyoutFixture.openSettings();
+    const auto reloaded = fixture.makeShop(saved.get());
     QCOMPARE(reloaded->threads(), QStringList({"123", "456"}));
 
     fixture.shop->SetThread({});
-    const auto cleared = fixture.makeShop();
+    const auto saved_empty = fixture.buyoutFixture.openSettings();
+    const auto cleared = fixture.makeShop(saved_empty.get());
     QVERIFY(cleared->threads().isEmpty());
 }
 
@@ -1047,7 +1053,7 @@ namespace {
     void armTwoPageShop(ShopFixture &fixture)
     {
         armForSubmission(fixture);
-        fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
+        QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
 
         // Two priced items in one tab, and a template padded so that one item
         // fits a 50000-character post and two do not: two pages.
@@ -1107,8 +1113,7 @@ void ShopTest::morePagesThanThreadsWarnsWithoutReposting()
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.first().first().toString().contains("1 more"));
-    QVERIFY(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash)
-            != QString("previous-hash"));
+    QVERIFY(fixture.buyoutFixture.data->Get("shop_hash") != QString("previous-hash"));
 
     // A second manual submission of the same shop posts nothing, but the
     // shortfall is still there, so the user is told again.
@@ -1164,7 +1169,7 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
 
     armStoreBackedShop(fixture, backed);
     backed.shop.SetAutoUpdate(true);
-    fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
+    QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     const auto item = std::make_shared<Item>(makeTestItem("item-250"));
     backed.items.OnItemsRefreshed({item}, {item->location()}, false);
 
@@ -1188,8 +1193,7 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
     QCOMPARE(fixture.networkManager->count(), 0);
     QCOMPARE(warnings.count(), 3);
-    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash),
-             QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
 }
 
 // A healthy store with no prices is loaded, and an empty shop still posts
@@ -1887,7 +1891,7 @@ void ShopTest::everyFailureEndsInAStatusAndANotice()
     QVERIFY2(!lastStatus(statuses).startsWith("Sending"), qPrintable(lastStatus(statuses)));
     QCOMPARE(warnings.count(), 1);
     // Nothing was posted, so the next update posts again.
-    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash), QString());
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString());
 
     // The job is released: a new request starts a new stash index fetch.
     const size_t before = fixture.rateLimiter->futureCount();
@@ -2252,7 +2256,7 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     fixture.shop->SetThread({});
     // Setting threads forgets the posted hash; this one stands for a shop
     // posted earlier.
-    fixture.buyoutFixture.data->Set(DataStore::ReplaceOnly::ShopHash, "previous-hash");
+    QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     QApplication::clipboard()->setText("before");
     QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
     QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
@@ -2268,8 +2272,7 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     QCOMPARE(warnings.count(), 0);
     QVERIFY2(lastStatus(statuses).contains("2 pages"), qPrintable(lastStatus(statuses)));
     QCOMPARE(fixture.networkManager->count(), 0);
-    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash),
-             QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
 
     // Two pages, each what a submission posts to its thread.
     const QStringList pages = copied.split(kCopyPageSeparator);
@@ -2384,7 +2387,7 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 0);
-    const QString posted_hash = fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash);
+    const QString posted_hash = fixture.buyoutFixture.data->Get("shop_hash");
     QVERIFY(!posted_hash.isEmpty());
 
     // The price changes, and the shop is copied before it is posted again.
@@ -2394,7 +2397,7 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     drainEvents();
     const QString copied = QApplication::clipboard()->text();
     QVERIFY2(copied.contains(" 2 chaos"), qPrintable(copied));
-    QCOMPARE(fixture.buyoutFixture.data->Get(DataStore::ReplaceOnly::ShopHash), posted_hash);
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), posted_hash);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     // The next update, not forced, posts what was copied.
@@ -2509,97 +2512,86 @@ void ShopTest::renderWritesNoEmptyPriceGroup()
              QStringList{});
 }
 
+// #295: what the shop stores for an edit is what the release before
+// LeagueSettings stored, byte for byte: the threads ';'-joined (no threads
+// a NULL) with the hash emptied, and the template as typed.
+void ShopTest::storedShopSettingsAreUnchanged()
+{
+    ShopFixture fixture;
+    fixture.shop->SetThread({"123", "456"});
+    fixture.shop->SetShopTemplate("My shop: [items] ñ");
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+             (QStringList{"shop='123;456'", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
+
+    fixture.shop->SetThread({});
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+             (QStringList{"shop=NULL", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
+}
+
 namespace {
 
-    // #295: a Shop made while its settings cannot be read: a second connection
-    // hides the key-value table while the Shop is made, and restores it before
-    // anything is written. Null if the table could not be hidden.
-    std::unique_ptr<Shop> makeShopOverUnreadableSettings(ShopFixture &fixture)
-    {
-        const QString connection = "shop-settings-295";
-        {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-            db.setDatabaseName(fixture.buyoutFixture.tempDir.filePath("acquisition.sqlite"));
-            if (!db.open()) {
-                return nullptr;
-            }
-        }
-        const auto rename = [&](const char *from, const char *to) {
-            QSqlQuery q(QSqlDatabase::database(connection));
-            const bool renamed = q.exec(QString("ALTER TABLE %1 RENAME TO %2").arg(from, to));
-            if (!renamed) {
-                qWarning("tst_shop: %s", qPrintable(q.lastError().text()));
-            }
-            return renamed;
-        };
-        std::unique_ptr<Shop> shop;
-        if (rename("data", "data_hidden")) {
-            shop = fixture.makeShop();
-            if (!rename("data_hidden", "data")) {
-                shop.reset();
-            }
-        }
-        QSqlDatabase::database(connection).close();
-        QSqlDatabase::removeDatabase(connection);
-        return shop;
-    }
+    // Every write of a setting fails while it is in the file.
+    const QString kBlockSettings = "CREATE TRIGGER block_settings BEFORE INSERT ON data "
+                                   "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END";
 
 } // namespace
 
-// #295: when the shop's stored template and threads cannot be read, nothing
-// is written over them, in the store or on the forum: before, the default
-// template stood in, a template or thread edit saved over the stored one,
-// and an update posted the default template to the thread.
-void ShopTest::failedReadOfShopSettingsIsNotWrittenOver()
+// #295: a template whose save failed was kept and used for the session, and
+// lost at the next start without a word. The user is told, and the shop
+// keeps the template that is stored.
+void ShopTest::failedSaveOfTheTemplateIsSaidAndNotKept()
 {
     ShopFixture fixture;
-    armForSubmission(fixture);
-    publishPricedItem(fixture, "settings-295", 1);
-    fixture.shop->SetShopTemplate("My shop: [items]");
-    TestDataStore &store = *fixture.buyoutFixture.data;
-    const QString stored_template = store.Get("shop_template");
-    const QString stored_threads = store.Get("shop");
-    QCOMPARE(stored_template, QString("My shop: [items]"));
+    fixture.shop->SetShopTemplate("Before: [items]");
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(), {kBlockSettings}));
 
-    auto shop = makeShopOverUnreadableSettings(fixture);
-    QVERIFY(shop);
-    QSignalSpy warnings(shop.get(), &Shop::UserWarning);
+    fixture.shop->SetShopTemplate("After: [items]");
 
-    // Edits in this session, with the table back so a write would land.
-    shop->SetShopTemplate("[items]");
-    shop->SetThread({"999"});
-    QCOMPARE(store.Get("shop_template"), stored_template);
-    QCOMPARE(store.Get("shop"), stored_threads);
-
-    // Nothing is posted, and the user is told why.
-    shop->SubmitShopToForum(true);
-    QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
+    QCOMPARE(fixture.shop->shop_template(), QString("Before: [items]"));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_template"), QString("Before: [items]"));
     QCOMPARE(warnings.count(), 1);
-    QVERIFY2(warnings.first().first().toString().contains("could not read"),
+    QVERIFY2(warnings.first().first().toString().contains("could not be saved"),
              qPrintable(warnings.first().first().toString()));
 }
 
-// #295: a copy after a failed read of the shop's settings would render with
-// the default template instead of the user's, so nothing is copied and the
-// user is told why, as for a submission.
-void ShopTest::failedReadOfShopSettingsCopiesNothing()
+// #295: threads whose save failed were posted to for the session and lost at
+// the next start. The user is told, and the shop keeps the stored threads.
+void ShopTest::failedSaveOfTheThreadsIsSaidAndNotKept()
 {
     ShopFixture fixture;
-    armForSubmission(fixture);
-    publishPricedItem(fixture, "settings-295", 1);
-    fixture.shop->SetShopTemplate("My shop: [items]");
-    auto shop = makeShopOverUnreadableSettings(fixture);
-    QVERIFY(shop);
-    QApplication::clipboard()->setText("before");
-    QSignalSpy warnings(shop.get(), &Shop::UserWarning);
+    fixture.shop->SetThread({"123"});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(), {kBlockSettings}));
 
-    shop->CopyToClipboard();
-    drainEvents();
-    QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
-    QCOMPARE(QApplication::clipboard()->text(), QString("before"));
+    fixture.shop->SetThread({"999"});
+
+    QCOMPARE(fixture.shop->threads(), QStringList{"123"});
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop"), QString("123"));
     QCOMPARE(warnings.count(), 1);
-    QVERIFY2(warnings.first().first().toString().contains("could not read"),
+    QVERIFY2(warnings.first().first().toString().contains("could not be saved"),
              qPrintable(warnings.first().first().toString()));
+}
+
+// #295: the threads and the reset of the posted hash were two writes. When
+// only the first landed, the new threads kept the hash of what the old ones
+// were sent, and an unchanged shop was never posted to them. Now both are
+// saved or neither is.
+void ShopTest::threadsAndTheirHashAreSavedTogether()
+{
+    ShopFixture fixture;
+    fixture.shop->SetThread({"123"});
+    QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
+    QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
+                            {"CREATE TRIGGER block_hash BEFORE INSERT ON data "
+                             "WHEN NEW.key = 'shop_hash' "
+                             "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
+
+    fixture.shop->SetThread({"999"});
+
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop"), QString("123"));
+    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.shop->threads(), QStringList{"123"});
 }
 
 ACQ_TEST_MAIN(ShopTest)

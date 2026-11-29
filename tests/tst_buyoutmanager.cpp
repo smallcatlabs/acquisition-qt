@@ -25,11 +25,12 @@ private slots:
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
 
-    // #295: a failed read of the refresh check state is not an empty one.
-    void failedReadOfRefreshChecksIsNotSavedOver();
+    // #295: a stored state that cannot be parsed is replaced.
     void unparseableRefreshChecksAreReplaced();
     // #458: a save of the refresh check state that was not written is tried again.
     void failedSaveOfRefreshChecksIsRetried();
+    // #295: written through LeagueSettings, as before.
+    void storedRefreshChecksAreUnchanged();
     // #293 step 2: a tab's price is not copied onto its items.
     void tabPriceWritesOneRow();
     void inheritedRowIsIgnoredOnLoad();
@@ -1103,54 +1104,16 @@ void BuyoutManagerTest::priceNamedFolderStaysUnlocked()
     QVERIFY(!fixture.buyouts.manager->GetRefreshLocked(folder));
 }
 
-// #295: when the stored refresh check state cannot be read, nothing is
-// saved over it: before, the next check-box change saved a map holding only
-// that session's changes, and every other unchecked tab was checked again.
-void BuyoutManagerTest::failedReadOfRefreshChecksIsNotSavedOver()
-{
-    BuyoutManagerFixture fixture;
-    const ItemLocation unchecked = makeTestStashLocation("stash-295a", "Unchecked", 0);
-    const ItemLocation other = makeTestStashLocation("stash-295b", "Other", 1);
-    QVERIFY(fixture.manager->SetRefreshChecked(unchecked, false));
-    fixture.manager->Save();
-    const QString stored = fixture.data->Get("refresh_checked_state");
-    QVERIFY(stored.contains("stash-295a"));
-
-    // A second connection hides the table while a manager loads.
-    const QString connection = "refresh-checks-295";
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.tempDir.filePath("acquisition.sqlite"));
-        QVERIFY(db.open());
-    }
-    const auto rename = [&](const char *from, const char *to) {
-        QSqlQuery q(QSqlDatabase::database(connection));
-        QVERIFY2(q.exec(QString("ALTER TABLE %1 RENAME TO %2").arg(from, to)),
-                 qPrintable(q.lastError().text()));
-    };
-    rename("data", "data_hidden");
-    {
-        BuyoutManager manager(*fixture.data, *fixture.repo);
-        rename("data_hidden", "data");
-        // A change in this session, with the table back so a write would land.
-        QVERIFY(manager.SetRefreshChecked(other, false));
-        manager.Save();
-    }
-    QSqlDatabase::database(connection).close();
-    QSqlDatabase::removeDatabase(connection);
-
-    QCOMPARE(fixture.data->Get("refresh_checked_state"), stored);
-}
-
-// #295: unlike a failed read, a stored check state that is present but
-// cannot be parsed is replaced, as before #295.
+// #295: a stored check state that is present but cannot be parsed is
+// replaced, as before #295.
 void BuyoutManagerTest::unparseableRefreshChecksAreReplaced()
 {
     BuyoutManagerFixture fixture;
     const QString stored = R"({"stash-295c": "no"})";
     QVERIFY(fixture.data->Set("refresh_checked_state", stored));
     {
-        BuyoutManager manager(*fixture.data, *fixture.repo);
+        const auto settings = fixture.openSettings();
+        BuyoutManager manager(*settings, *fixture.repo);
         QVERIFY(manager.SetRefreshChecked(makeTestStashLocation("stash-295d", "D", 0), false));
         manager.Save();
     }
@@ -1169,7 +1132,7 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
     const QString connection = "refresh-checks-458";
     {
         QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(fixture.tempDir.filePath("acquisition.sqlite"));
+        db.setDatabaseName(fixture.settingsPath());
         QVERIFY(db.open());
     }
     const auto exec = [&](const char *sql) {
@@ -1261,6 +1224,17 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
     }
     QCOMPARE(batches.size(), std::size_t(1));
     QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "added"}));
+}
+
+// #295: what a check-box change stores is what the release before
+// LeagueSettings stored, byte for byte.
+void BuyoutManagerTest::storedRefreshChecksAreUnchanged()
+{
+    BuyoutManagerFixture fixture;
+    QVERIFY(fixture.manager->SetRefreshChecked(makeTestStashLocation("stash-bytes", "A", 0), false));
+    fixture.manager->Save();
+    QCOMPARE(dumpStoredSettings(fixture.settingsPath()),
+             QStringList{R"(refresh_checked_state='{"stash-bytes":false}')"});
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutManagerTest)

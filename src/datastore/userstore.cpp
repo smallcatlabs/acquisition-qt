@@ -39,30 +39,6 @@ constexpr const char *JOURNAL_MODE_PRAGMA = "PRAGMA journal_mode=WAL";
 
 namespace {
 
-    // True when SQLite's refusal is evidence that the store cannot be
-    // written: its read-only code, or a cannot-open while the file or its
-    // folder is in fact not writable by this process. Any other cannot-open
-    // (a folder at the file's name, a link SQLite will not follow) is no
-    // restriction the user can lift with permissions.
-    bool isNotWritableError(const QSqlError &error, const QString &filename)
-    {
-        bool ok = false;
-        const int code = error.nativeErrorCode().toInt(&ok);
-        if (!ok) {
-            return false;
-        }
-        const int primary = code & 0xff;
-        if (primary == 8 /* SQLITE_READONLY */) {
-            return true;
-        }
-        if (primary != 14 /* SQLITE_CANTOPEN */) {
-            return false;
-        }
-        const QFileInfo file(filename);
-        const QFileInfo folder(file.absolutePath());
-        return (file.exists() && !file.isWritable()) || !folder.isWritable();
-    }
-
     void applyConnectionPragmas(QSqlDatabase &db)
     {
         QSqlQuery q(db);
@@ -168,8 +144,8 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
                       m_db.connectionName(),
                       m_db.databaseName(),
                       m_db.lastError().text());
-        return isNotWritableError(m_db.lastError(), filename) ? Kind::NotWritable
-                                                              : Kind::Unreadable;
+        return ds::isWriteRestriction(m_db.lastError(), filename) ? Kind::NotWritable
+                                                                  : Kind::Unreadable;
     }
 
     // 2. Settings of this connection alone.
@@ -182,7 +158,8 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         // Not readable is not "fresh": treating it as version 0 would rebuild
         // the cache tables of a database we cannot see into. A WAL file whose
         // folder cannot be written cannot be read either.
-        return isNotWritableError(version_error, filename) ? Kind::NotWritable : Kind::Unreadable;
+        return ds::isWriteRestriction(version_error, filename) ? Kind::NotWritable
+                                                               : Kind::Unreadable;
     }
     spdlog::debug("UserStore: user_version is {}, schema version is {}", *version, SCHEMA_VERSION);
     if (*version > SCHEMA_VERSION) {
@@ -216,8 +193,7 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
     //    Nothing of this build's has been committed yet.
     {
         QSqlQuery q(m_db);
-        const bool written = q.exec("BEGIN IMMEDIATE")
-                             && q.exec(QString("PRAGMA user_version=%1").arg(*version));
+        const bool written = q.exec("BEGIN IMMEDIATE") && ds::writeBackUserVersion(q);
         const QSqlError error = q.lastError();
         QSqlQuery end(m_db);
         if (!end.exec("ROLLBACK") && written) {
@@ -226,7 +202,7 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         }
         if (!written) {
             spdlog::error("UserStore: the store cannot be written: {}", error.text());
-            return isNotWritableError(error, filename) ? Kind::NotWritable : Kind::Unreadable;
+            return ds::isWriteRestriction(error, filename) ? Kind::NotWritable : Kind::Unreadable;
         }
     }
 
@@ -347,8 +323,8 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
     if (!q.exec("BEGIN IMMEDIATE")) {
         spdlog::error("UserStore: migration could not acquire a write lock: {}",
                       q.lastError().text());
-        return isNotWritableError(q.lastError(), m_db.databaseName()) ? Kind::NotWritable
-                                                                      : Kind::MigrationFailed;
+        return ds::isWriteRestriction(q.lastError(), m_db.databaseName()) ? Kind::NotWritable
+                                                                          : Kind::MigrationFailed;
     }
 
     // Another connection might have migrated while we waited.

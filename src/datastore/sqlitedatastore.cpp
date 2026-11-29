@@ -20,23 +20,9 @@ SqliteDataStore::SqliteDataStore(const QString &filename)
         QDir().mkpath(dir.path());
     }
 
-    if (!QFile(filename).exists()) {
-        // If the file doesn't exist, it's possible there's an old data file from
-        // before the addition of account name discriminators. Look for one of those
-        // files and rename if it found.
-        const QString old_filename = m_filename.chopped(5);
-        if (QFile(old_filename).exists()) {
-            spdlog::warn("Renaming old data file with new account discriminator: {}", m_filename);
-            if (!QFile(old_filename).rename(m_filename)) {
-                spdlog::error("Unable to rename file: {}", old_filename);
-            }
-        }
-    }
-
     // Open the database and make sure tables are created if they don't exist.
-    // Old databases may also contain "tabs" and "items" tables from before
-    // the December 2025 move to StashRepo/CharacterRepo; they are ignored,
-    // and kept: such a file is valid input for the legacy buyout importer.
+    // The global file has always been given the per-league file's tables,
+    // and still is, so its schema does not change; only "data" is used.
     // The file is not vacuumed on open (#292): that rewrote all of it, on
     // the main thread at login, and reclaimed almost nothing.
     CreateTable("data", "key TEXT PRIMARY KEY, value BLOB");
@@ -137,45 +123,6 @@ bool SqliteDataStore::Write(const QString &key, const QString &value)
         return false;
     }
     return true;
-}
-
-bool SqliteDataStore::InsertCurrencyUpdate(const CurrencyUpdate &update)
-{
-    QSqlDatabase db = getThreadLocalDatabase();
-    QSqlQuery query(db);
-    // The key is a time in seconds, so two updates in the same second would
-    // collide; the later one replaces the earlier (#285).
-    query.prepare("INSERT OR REPLACE INTO currency (timestamp, value) VALUES (?, ?)");
-    query.bindValue(0, update.timestamp);
-    query.bindValue(1, update.value);
-    if (query.exec() == false) {
-        spdlog::error("Error inserting currency update: {}", query.lastError().text());
-        return false;
-    }
-    return true;
-}
-
-std::vector<CurrencyUpdate> SqliteDataStore::GetAllCurrency()
-{
-    QSqlDatabase db = getThreadLocalDatabase();
-    QSqlQuery query(db);
-    query.prepare("SELECT timestamp, value FROM currency ORDER BY timestamp ASC");
-    std::vector<CurrencyUpdate> result;
-    if (query.exec() == false) {
-        spdlog::error("Error getting currency updates: {}", query.lastError().text());
-        return {};
-    }
-    while (query.next()) {
-        CurrencyUpdate update = CurrencyUpdate();
-        update.timestamp = query.value(0).toLongLong();
-        update.value = query.value(1).toString();
-        result.push_back(update);
-    }
-    if (query.lastError().isValid()) {
-        spdlog::error("Error getting currency.");
-        return {};
-    }
-    return result;
 }
 
 QString SqliteDataStore::MakeFilename(const QString &username, const QString &league)

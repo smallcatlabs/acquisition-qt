@@ -86,6 +86,19 @@ on lines of its own; you can select it to copy it:
 | *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; its data was not changed, and the log says why |
 | *The data for this account cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
 
+Login is refused in the same way when the settings Acquisition keeps for the
+account in the league you picked cannot be read or changed: your forum shop's threads and
+template, which tabs **Refresh Checked** fetches, and your currency ratios and
+history. They are in the per-league database in `data/` that the message names.
+They are read before anything else of the session is opened, so a refusal
+changes neither that file nor the account's database. A league you have not
+played in Acquisition before has no settings yet; its file is made at login.
+
+| Message begins | Meaning |
+|---|---|
+| *The settings of this account for this league ... could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
+| *The settings of this account for this league cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
+
 OAuth covers reading your stashes and characters. Posting to forum shop threads
 still needs a POESESSID cookie; see [Forum shop](forum-shop.md).
 
@@ -137,8 +150,10 @@ Acquisition and copy its contents into
 `~/Library/Application Support/acquisition`.
 
 Inside it you will find `settings.ini`, `log.txt`, a `data/` folder with one
-SQLite database per account (`userstore-<account>.db`) plus the legacy
-per-league databases, and a `cache/` folder for item images.
+SQLite database per account (`userstore-<account>.db`), a database per account
+and league with that league's settings (the forum shop, **Refresh Checked** and
+the currency; its name is a hash of the two), and a `cache/` folder for item
+images.
 
 Earlier versions also kept a `network_cache/` folder of downloaded web
 replies, in the default directory even when `--data-dir` named another one.
