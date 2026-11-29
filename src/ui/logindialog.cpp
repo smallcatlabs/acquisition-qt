@@ -6,6 +6,7 @@
 
 #include <QDesktopServices>
 #include <QFile>
+#include <QLayout>
 #include <QMessageBox>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -73,6 +74,14 @@ LoginDialog::LoginDialog(QSettings &settings,
     // An error can quote the server (a refused login's description), so it
     // is shown as written, never rendered as rich text.
     ui->errorLabel->setTextFormat(Qt::PlainText);
+    // An error can name a file whose path is wider than the screen (#295).
+    // It wraps within the width the rest of the dialog takes, never widening
+    // it, and can be selected, so the path can be copied.
+    ui->errorLabel->setWordWrap(true);
+    ui->errorLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    QSizePolicy error_policy = ui->errorLabel->sizePolicy();
+    error_policy.setHorizontalPolicy(QSizePolicy::Ignored);
+    ui->errorLabel->setSizePolicy(error_policy);
 
     // Load saved settings.
     LoadSettings();
@@ -347,14 +356,9 @@ void LoginDialog::LoginWithOAuth()
                                  : "Please select a realm and a league before logging in.");
                 return;
             }
-            m_settings.setValue("account", identity->account());
-            m_settings.setValue("realm", identity->realm());
-            m_settings.setValue("league", identity->league());
-            // The session is this token's account's from here on. A browser
-            // login still waiting, started to authenticate as someone else,
-            // must not finish under it (#408).
-            m_oauth_manager.endLogin();
-            emit LoginComplete(*identity);
+            // Nothing is saved or ended yet: the application answers with
+            // AcceptLogin or RefuseLogin (#295).
+            emit LoginRequested(*identity);
         } else if (token.refresh_expiration && (now < *token.refresh_expiration)) {
             DisplayError("The OAuth token needs to be refreshed");
         } else {
@@ -371,7 +375,13 @@ void LoginDialog::OnOAuthAccessGranted(const OAuthToken &token)
     ui->authenticateLabel->setText("You are authenticated as \"" + token.username + "\"");
     ui->authenticateButton->setText("Re-authenticate (as someone else).");
     ui->authenticateButton->setEnabled(true);
+    // An error of the last attempt was about the account it was made as (a
+    // user store that cannot be used, #295): it is not shown beside another.
+    const bool another_account = m_current_token && (m_current_token->username != token.username);
     m_current_token = token;
+    if (another_account) {
+        ClearError();
+    }
     UpdateLoginButton();
 }
 
@@ -509,6 +519,22 @@ void LoginDialog::OnThemeChanged(const QString &theme)
     emit ChangeTheme(theme);
 }
 
+void LoginDialog::AcceptLogin(const SessionIdentity &identity)
+{
+    m_settings.setValue("account", identity.account());
+    m_settings.setValue("realm", identity.realm());
+    m_settings.setValue("league", identity.league());
+    // The session is this token's account's from here on. A browser login
+    // still waiting, started to authenticate as someone else, must not
+    // finish under it (#408).
+    m_oauth_manager.endLogin();
+}
+
+void LoginDialog::RefuseLogin(const QString &reason)
+{
+    DisplayError(reason);
+}
+
 void LoginDialog::DisplayError(const QString &error)
 {
     spdlog::error("LoginDialog: {}", error);
@@ -580,7 +606,14 @@ void LoginDialog::DisplayAuthenticationError(const QString &error)
 bool LoginDialog::event(QEvent *e)
 {
     if (e->type() == QEvent::LayoutRequest) {
-        setFixedSize(sizeHint());
+        // The width is what the widgets ask for, the error label aside; the
+        // height is what the layout needs at that width, wrapped lines
+        // included.
+        const QSize hint = sizeHint();
+        const int height = (layout() && layout()->hasHeightForWidth())
+                               ? qMax(hint.height(), layout()->totalHeightForWidth(hint.width()))
+                               : hint.height();
+        setFixedSize(hint.width(), height);
     }
     return QDialog::event(e);
 }

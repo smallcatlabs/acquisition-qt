@@ -61,7 +61,7 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
 
     // Connect signals from the login dialog.
     connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);
-    connect(&login(), &LoginDialog::LoginComplete, this, &Application::OnLogin);
+    connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);
 
     if (settings().value("realm").toString().isEmpty()) {
         settings().setValue("realm", "pc");
@@ -84,7 +84,7 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     login().show();
 }
 
-void Application::InitUserSession(const SessionIdentity &identity)
+void Application::InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store)
 {
     // Owners (worker, hub) may only be destroyed after the event loop has
     // stopped: the coroutine-shutdown analysis in network-redesign.md
@@ -100,7 +100,7 @@ void Application::InitUserSession(const SessionIdentity &identity)
                    "event loop is running (network-redesign.md shutdown invariant)");
     }
 
-    m_session = std::make_unique<Application::UserSession>(core(), identity);
+    m_session = std::make_unique<Application::UserSession>(core(), identity, std::move(store));
 
     auto item_mgr = &items_manager();
     auto worker = &items_worker();
@@ -272,9 +272,11 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 }
 
 Application::UserSession::UserSession(const Application::CoreServices &core,
-                                      const SessionIdentity &login_identity)
+                                      const SessionIdentity &login_identity,
+                                      std::unique_ptr<UserStore> store)
     : identity(login_identity)
     , data_dir(core.dir.filePath("data"))
+    , userstore(std::move(store))
 {
     spdlog::trace("Application::UserSession::UserSession() entered");
 
@@ -293,9 +295,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     const QString data_path = data_dir.absoluteFilePath(data_file);
     spdlog::trace("Application::UserSession::UserSession() data_path = {}", data_path);
     data = std::make_unique<SqliteDataStore>(data_path);
-
-    spdlog::trace("Application::UserSession::UserSession() creating user datastore");
-    userstore = std::make_unique<UserStore>(data_dir, account);
 
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
     rate_limiter = std::make_unique<RateLimiter>(network_manager);
@@ -353,7 +352,22 @@ void Application::OnLogin(const SessionIdentity &identity)
 {
     spdlog::debug("Application: login initiated");
 
-    InitUserSession(identity);
+    // The session's stored data is opened before the session is built
+    // (#295): a session is never started on a store it cannot use, and one
+    // started cannot be ended while the event loop runs (InitUserSession).
+    // The login dialog stays, says why, and the user can choose another
+    // account or quit.
+    auto store = UserStore::open(QDir(m_data_dir.filePath("data")), identity.account());
+    if (!store) {
+        spdlog::error("Application: not starting the session: {}", store.error().message());
+        login().RefuseLogin(store.error().message());
+        return;
+    }
+    // Nothing can refuse the session from here on: the dialog saves the
+    // login.
+    login().AcceptLogin(identity);
+
+    InitUserSession(identity, std::move(*store));
 
     // Look for an existing POESESSID. For some reason doing this in InitCoreServices
     // doesn't seem to work, even though that's where it logically belongs. Could possibly
@@ -368,11 +382,7 @@ void Application::OnLogin(const SessionIdentity &identity)
     // data, so the cache load starts once RePoE has it.
     const auto start_cache_load = [this] {
         auto &s = session();
-        s.cache_load = StartCacheLoad(*s.items_worker,
-                                      repoe().game_data(),
-                                      s.data_dir,
-                                      s.identity,
-                                      s.userstore->isUsable());
+        s.cache_load = StartCacheLoad(*s.items_worker, repoe().game_data(), s.data_dir, s.identity);
     };
     if (repoe().game_data()) {
         spdlog::debug("Application: RePoE data is available.");

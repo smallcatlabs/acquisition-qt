@@ -3,6 +3,7 @@
 #include <QTest>
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -25,11 +26,12 @@ private slots:
     void parsesCachedStashItems();
     void specialChildItemsKeyedByChildFetchId();
     void characterAlongsideSpecialChildLoads();
-    void unusableStoreLoadsNothingAndSaysSo();
+    void newerStoreLoadsNothingAndSaysSo();
     void loadStoppedBeforeItStartsSaysSo();
     void loadStoppedPartWaySaysSo();
     void unreadableStashListIsNotComplete();
     void unreadableTabAfterALoadedOneIsNotComplete();
+    void loadReadsPastAnOpenWriteTransaction();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -49,9 +51,9 @@ void WorkerParseTest::parsesCachedStashItems()
     stash.items = std::vector<poe::Item>{makeTestWireItemWithId("worker-parse-item")};
 
     {
-        UserStore store(QDir(dataDir), account);
-        QVERIFY(store.stashes().saveStashList({stash}, realm, league));
-        QVERIFY(saveStashFixture(store.stashes(), stash, realm, league));
+        const auto store = openTestUserStore(QDir(dataDir), account);
+        QVERIFY(store->stashes().saveStashList({stash}, realm, league));
+        QVERIFY(saveStashFixture(store->stashes(), stash, realm, league));
     }
 
     const CachedItems result = LoadCachedItems(emptyGameData(),
@@ -98,9 +100,9 @@ void WorkerParseTest::specialChildItemsKeyedByChildFetchId()
     child.items = std::vector<poe::Item>{makeTestWireItemWithId("child-item")};
 
     {
-        UserStore store(QDir(dataDir), account);
-        QVERIFY(store.stashes().saveStashList({parent, child}, realm, league));
-        QVERIFY(saveStashFixture(store.stashes(), child, realm, league));
+        const auto store = openTestUserStore(QDir(dataDir), account);
+        QVERIFY(store->stashes().saveStashList({parent, child}, realm, league));
+        QVERIFY(saveStashFixture(store->stashes(), child, realm, league));
     }
 
     const CachedItems result = LoadCachedItems(emptyGameData(),
@@ -156,11 +158,11 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
     character.inventory = std::vector<poe::Item>{makeTestWireItemWithId("character-item")};
 
     {
-        UserStore store(QDir(dataDir), account);
-        QVERIFY(store.stashes().saveStashList({parent, child}, realm, league));
-        QVERIFY(saveStashFixture(store.stashes(), child, realm, league));
-        QVERIFY(store.characters().saveCharacterList({character}));
-        QVERIFY(saveCharacterFixture(store.characters(), character));
+        const auto store = openTestUserStore(QDir(dataDir), account);
+        QVERIFY(store->stashes().saveStashList({parent, child}, realm, league));
+        QVERIFY(saveStashFixture(store->stashes(), child, realm, league));
+        QVERIFY(store->characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store->characters(), character));
     }
 
     const CachedItems result = LoadCachedItems(emptyGameData(),
@@ -189,9 +191,10 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
     QCOMPARE(result.items[1]->location().character(), character.name);
 }
 
-// A store the load cannot open (here: written by a newer build) gives an
-// empty result marked so, and the load leaves the file as it was.
-void WorkerParseTest::unusableStoreLoadsNothingAndSaysSo()
+// A store the load's own connection cannot open (here: written by a newer
+// build since the session opened it) is a read that failed (#295): an empty
+// result marked Unreadable, and the load leaves the file as it was.
+void WorkerParseTest::newerStoreLoadsNothingAndSaysSo()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -213,7 +216,7 @@ void WorkerParseTest::unusableStoreLoadsNothingAndSaysSo()
                                                data_dir,
                                                makeTestIdentity(account, "pc", "Standard"),
                                                {});
-    QCOMPARE(result.status, CachedItems::Status::StoreUnusable);
+    QCOMPARE(result.status, CachedItems::Status::Unreadable);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
 
@@ -248,10 +251,10 @@ namespace {
         second.index = 1;
         second.items = std::vector<poe::Item>{makeTestWireItemWithId("second-item")};
 
-        UserStore store(QDir(dataDir), identity.account());
-        if (!store.stashes().saveStashList({first, second}, identity.realm(), identity.league())
-            || !saveStashFixture(store.stashes(), first, identity.realm(), identity.league())
-            || !saveStashFixture(store.stashes(), second, identity.realm(), identity.league())) {
+        const auto store = openTestUserStore(QDir(dataDir), identity.account());
+        if (!store->stashes().saveStashList({first, second}, identity.realm(), identity.league())
+            || !saveStashFixture(store->stashes(), first, identity.realm(), identity.league())
+            || !saveStashFixture(store->stashes(), second, identity.realm(), identity.league())) {
             qFatal("seedTwoStashTabs: could not seed the store");
         }
         return identity;
@@ -384,11 +387,11 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
     character.inventory = std::vector<poe::Item>{makeTestWireItemWithId("character-item")};
 
     {
-        UserStore store(QDir(dataDir), identity.account());
-        QVERIFY(store.stashes().saveStashList({stash}, identity.realm(), identity.league()));
-        QVERIFY(saveStashFixture(store.stashes(), stash, identity.realm(), identity.league()));
-        QVERIFY(store.characters().saveCharacterList({character}));
-        QVERIFY(saveCharacterFixture(store.characters(), character));
+        const auto store = openTestUserStore(QDir(dataDir), identity.account());
+        QVERIFY(store->stashes().saveStashList({stash}, identity.realm(), identity.league()));
+        QVERIFY(saveStashFixture(store->stashes(), stash, identity.realm(), identity.league()));
+        QVERIFY(store->characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store->characters(), character));
     }
     alterStore(dataDir,
                identity.account(),
@@ -410,6 +413,61 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
     QVERIFY(result.tab_id_index.empty());
+}
+
+// #295: the cache load only reads. While the session's store holds a write
+// transaction open (a price being saved, a refresh writing a tab), the load
+// reads the committed snapshot at once: it takes no write lock, so it does
+// not wait out the busy timeout behind the writer.
+void WorkerParseTest::loadReadsPastAnOpenWriteTransaction()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString account = "worker-parse-account-writer";
+    const QString realm = "pc";
+    const QString league = "Worker Parse League";
+    const QString dataDir = dir.filePath("data");
+
+    poe::StashTab stash;
+    stash.id = "stash00001";
+    stash.name = "Committed Name";
+    stash.type = "PremiumStash";
+    stash.index = 0;
+    stash.items = std::vector<poe::Item>{makeTestWireItemWithId("worker-parse-writer-item")};
+
+    // The session's store, open for the whole test, as during a session.
+    const auto session = openTestUserStore(QDir(dataDir), account);
+    QVERIFY(session->stashes().saveStashList({stash}, realm, league));
+    QVERIFY(saveStashFixture(session->stashes(), stash, realm, league));
+
+    const QString connection = "worker-parse-writer";
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(QDir(dataDir).filePath("userstore-" + account + ".db"));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec("BEGIN IMMEDIATE"));
+        QVERIFY(q.exec("UPDATE stashes SET name = 'Uncommitted Name'"));
+
+        QElapsedTimer timer;
+        timer.start();
+        const CachedItems result = LoadCachedItems(emptyGameData(),
+                                                   QDir(dataDir),
+                                                   makeTestIdentity(account, realm, league),
+                                                   {});
+        const qint64 waited = timer.elapsed();
+
+        QVERIFY(q.exec("ROLLBACK"));
+        q.finish();
+        db.close();
+
+        QVERIFY2(waited < 2000, qPrintable(QString::number(waited) + " ms"));
+        QCOMPARE(result.status, CachedItems::Status::Complete);
+        QCOMPARE(result.tabs.size(), size_t(1));
+        QCOMPARE(result.tabs[0].tab_label(), QString("Committed Name"));
+        QCOMPARE(result.items.size(), size_t(1));
+    }
+    QSqlDatabase::removeDatabase(connection);
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerParseTest)

@@ -168,7 +168,6 @@ private slots:
     void updateUsesTheSessionIdentity();
 
     // #294: how the start-up cache load seeds the worker.
-    void unusableStoreSeedsAnEmptyResultAndSaysSo();
     void seedRefusesASecondLoad();
     void stoppedLoadSeedsNothing();
 
@@ -583,8 +582,7 @@ namespace {
             cache_load = StartCacheLoad(*worker,
                                         std::make_shared<const GameData>(),
                                         QDir(dataDir()),
-                                        identity,
-                                        true);
+                                        identity);
         }
 
         // Attach an ItemsManager wired the way Application does (M2 stage 2):
@@ -942,10 +940,10 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-1");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-1");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -1022,9 +1020,9 @@ void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"}));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-2");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-2");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
     }
 
     f.start();
@@ -1075,10 +1073,10 @@ void WorkerUpdateTest::partialUpdateDoesNotDuplicateCharacters()
         characterJson("charid0002", "CharTwo", QStringList{"c2-item"}));
     QVERIFY(char_1 && char_2);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-3");
-        QVERIFY(store.characters().saveCharacterList({*char_1, *char_2}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_2));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-3");
+        QVERIFY(store->characters().saveCharacterList({*char_1, *char_2}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_2));
     }
 
     f.start();
@@ -1146,10 +1144,10 @@ void WorkerUpdateTest::containerOnlyCharacterKeepsItsItemsAcrossACharacterList()
     const size_t guardian_items = (char_2.guardian ? char_2.guardian->size() : 0)
                                   + (char_2.wickerman ? char_2.wickerman->size() : 0);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-418a");
-        QVERIFY(store.characters().saveCharacterList({*char_1, char_2}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
-        QVERIFY(saveCharacterFixture(store.characters(), char_2));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-418a");
+        QVERIFY(store->characters().saveCharacterList({*char_1, char_2}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
+        QVERIFY(saveCharacterFixture(store->characters(), char_2));
     }
 
     f.start();
@@ -1177,9 +1175,9 @@ void WorkerUpdateTest::refreshSelectedOnAGuardianItemFetchesTheCharacter()
     const poe::Character character = containerOnlyCharacter("charid0002", "CharTwo");
     const size_t guardian_items = character.guardian->size();
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-418b");
-        QVERIFY(store.characters().saveCharacterList({character}));
-        QVERIFY(saveCharacterFixture(store.characters(), character));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-418b");
+        QVERIFY(store->characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store->characters(), character));
     }
 
     f.start();
@@ -1214,10 +1212,10 @@ void WorkerUpdateTest::renamedTabMetadataRefreshesWithoutFetch()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-4");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-4");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -1281,10 +1279,10 @@ void WorkerUpdateTest::vanishedMapChildItemsAreRemovedOnParentRefresh()
         stashJson("mapchild01", "Tier 1", 0, QStringList{"m1"}, "MapStash", "mapstash01"));
     QVERIFY(parent_tab && child_tab);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-5");
-        QVERIFY(store.stashes().saveStashList({*parent_tab}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *parent_tab, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *child_tab, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-5");
+        QVERIFY(store->stashes().saveStashList({*parent_tab}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *parent_tab, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *child_tab, kRealm, kLeague));
     }
 
     f.start();
@@ -1346,10 +1344,10 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-6");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-6");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -1405,9 +1403,9 @@ void WorkerUpdateTest::partialRefreshSkipsNeverFetchedTabs()
     const auto tab_n = json::readStash(stashJson("stashnnnn1", "New Tab", 1));
     QVERIFY(tab_a && tab_n);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-7");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_n}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-7");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_n}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
         // tab N: listed, never fetched.
     }
 
@@ -1463,10 +1461,10 @@ void WorkerUpdateTest::partialRefreshFetchesChildrenOfSelectedMapParent()
         stashJson("mapstash01", "Maps", 1, QStringList{"p1"}, "MapStash"));
     QVERIFY(tab_a && map_parent);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-8");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *map_parent}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *map_parent, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-8");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *map_parent}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *map_parent, kRealm, kLeague));
     }
 
     f.start();
@@ -1522,20 +1520,20 @@ void WorkerUpdateTest::datastoreFollowsServerDeletions()
         stashJson("mapchild01", "Tier 1", 0, QStringList{"m1"}, "MapStash", "mapstash01"));
     QVERIFY(tab_a && tab_b && map_parent && map_child);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-9");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b, *map_parent}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *map_parent, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *map_child, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-9");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b, *map_parent}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *map_parent, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *map_child, kRealm, kLeague));
     }
 
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "b1", "m1", "p1"}));
 
-    UserStore store(QDir(f.dataDir()), "worker-update-account-9");
-    connectPersistence(f.worker.get(), store);
+    const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-9");
+    connectPersistence(f.worker.get(), *store);
 
     // Server-side, Tab B was deleted; the fresh list omits it.
     f.worker->Update(TabSelection::All);
@@ -1549,7 +1547,7 @@ void WorkerUpdateTest::datastoreFollowsServerDeletions()
     QVERIFY(f.hasPendingStash("stashaaaa1"));
     QVERIFY(f.hasPendingStash("mapstash01"));
     // Tab B's row is gone at list receipt; the Map child row survives.
-    QCOMPARE(storedStashIds(store), QStringList({"mapchild01", "mapstash01", "stashaaaa1"}));
+    QCOMPARE(storedStashIds(*store), QStringList({"mapchild01", "mapstash01", "stashaaaa1"}));
 
     f.deliverCharacterList({});
     QCOMPARE(f.callCount(), size_t(4)); // the empty character list adds no content
@@ -1566,7 +1564,7 @@ void WorkerUpdateTest::datastoreFollowsServerDeletions()
                           "MapStash",
                           {},
                           {stashJson("mapchild02", "Tier 2", 0, {}, "MapStash", "mapstash01")})));
-    QCOMPARE(storedStashIds(store), QStringList({"mapstash01", "stashaaaa1"}));
+    QCOMPARE(storedStashIds(*store), QStringList({"mapstash01", "stashaaaa1"}));
 
     QCOMPARE(f.callCount(), size_t(5));
     QVERIFY(f.hasPendingStash("mapstash01", "mapchild02"));
@@ -1576,7 +1574,7 @@ void WorkerUpdateTest::datastoreFollowsServerDeletions()
         stashOf(stashJson("mapchild02", "Tier 2", 0, QStringList{"m2"}, "MapStash", "mapstash01")));
 
     QCOMPARE(f.refresh_count, 2);
-    QCOMPARE(storedStashIds(store), QStringList({"mapchild02", "mapstash01", "stashaaaa1"}));
+    QCOMPARE(storedStashIds(*store), QStringList({"mapchild02", "mapstash01", "stashaaaa1"}));
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "m2", "p1"}));
 }
 
@@ -1592,18 +1590,18 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
         characterJson("charid0002", "CharTwo", QStringList{"c2-item"}));
     QVERIFY(char_1 && char_2);
     {
-        UserStore store(QDir(f.dataDir()), "worker-update-account-10");
-        QVERIFY(store.characters().saveCharacterList({*char_1, *char_2}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_2));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-10");
+        QVERIFY(store->characters().saveCharacterList({*char_1, *char_2}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_2));
     }
 
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(f.last_items.size(), size_t(2));
 
-    UserStore store(QDir(f.dataDir()), "worker-update-account-10");
-    connectPersistence(f.worker.get(), store);
+    const auto store = openTestUserStore(QDir(f.dataDir()), "worker-update-account-10");
+    connectPersistence(f.worker.get(), *store);
 
     // Server-side, CharTwo was deleted; the fresh list omits it.
     f.worker->Update(TabSelection::Selected, {ItemLocation(*char_1)});
@@ -1611,7 +1609,7 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
 
     QStringList ids;
-    const auto characters = store.characters().getCharacterList(kRealm);
+    const auto characters = store->characters().getCharacterList(kRealm);
     QVERIFY(characters.has_value());
     for (const auto &character : *characters) {
         ids.append(character.id);
@@ -2192,10 +2190,10 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "wer1");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "wer1");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -2263,9 +2261,9 @@ void WorkerUpdateTest::listFailureWithSiblingContentInFlightTerminatesCleanly()
         characterJson("charid0001", "CharOne", QStringList{"c1"}));
     QVERIFY(char_1);
     {
-        UserStore store(QDir(f.dataDir()), "wer1-list");
-        QVERIFY(store.characters().saveCharacterList({*char_1}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "wer1-list");
+        QVERIFY(store->characters().saveCharacterList({*char_1}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
     }
 
     f.start();
@@ -2375,9 +2373,9 @@ void WorkerUpdateTest::readyChildCompletesInlineWithoutCorruptingParentBookkeepi
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"}));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "winit-child");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "winit-child");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
     }
 
     f.start();
@@ -2431,9 +2429,9 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"}));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "winit-child-err");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "winit-child-err");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
     }
 
     f.start();
@@ -2508,11 +2506,11 @@ void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
     const auto tab_c = json::readStash(stashJson("stashcccc1", "Tab C", 2, QStringList{"c1"}));
     QVERIFY(tab_a && tab_b && tab_c);
     {
-        UserStore store(QDir(f.dataDir()), "wmono");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b, *tab_c}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_c, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "wmono");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b, *tab_c}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_c, kRealm, kLeague));
     }
 
     f.start();
@@ -2566,11 +2564,11 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
         characterJson("charid0001", "CharOne", QStringList{"c1"}));
     QVERIFY(tab_a && char_1);
     {
-        UserStore store(QDir(f.dataDir()), "tabsonly");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(store.characters().saveCharacterList({*char_1}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "tabsonly");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(store->characters().saveCharacterList({*char_1}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
     }
 
     f.start();
@@ -2627,10 +2625,10 @@ void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b-old"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "widentity");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "widentity");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -2702,10 +2700,10 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
         characterJson("charid0002", "CharTwo", QStringList{"c2-old"}));
     QVERIFY(char_1 && char_2);
     {
-        UserStore store(QDir(f.dataDir()), "widentity-char");
-        QVERIFY(store.characters().saveCharacterList({*char_1, *char_2}));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_1));
-        QVERIFY(saveCharacterFixture(store.characters(), *char_2));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "widentity-char");
+        QVERIFY(store->characters().saveCharacterList({*char_1, *char_2}));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_1));
+        QVERIFY(saveCharacterFixture(store->characters(), *char_2));
     }
 
     f.start();
@@ -2771,9 +2769,9 @@ void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a-old"}));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "prefuse");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "prefuse");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
     }
 
     f.start();
@@ -2957,10 +2955,10 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b-old"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "papplied");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "papplied");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -2968,8 +2966,8 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-old", "b-old"}));
 
     // Persist replies the way Application does, so the datastore half is real.
-    UserStore store(QDir(f.dataDir()), "papplied");
-    connectPersistence(f.worker.get(), store);
+    const auto store = openTestUserStore(QDir(f.dataDir()), "papplied");
+    connectPersistence(f.worker.get(), *store);
 
     const std::vector<poe::StashTab> fresh = stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)});
@@ -2989,7 +2987,7 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     // Datastore half: A's applied reply persisted before the failure and the
     // abort did not roll it back.
     auto storedItemIds = [&](const QString &id) {
-        const auto stored = store.stashes().getStash(id, kRealm, kLeague).value();
+        const auto stored = store->stashes().getStash(id, kRealm, kLeague).value();
         QStringList ids;
         if (stored && stored->items) {
             for (const auto &item : *stored->items) {
@@ -3032,13 +3030,13 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b-old"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "delta-replacement");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
-        QVERIFY(store.characters().saveCharacterList(
+        const auto store = openTestUserStore(QDir(f.dataDir()), "delta-replacement");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
+        QVERIFY(store->characters().saveCharacterList(
             characterList({characterJson("charaaaa01", "TestChar")})));
-        QVERIFY(saveCharacterFixture(store.characters(),
+        QVERIFY(saveCharacterFixture(store->characters(),
                                      characterOf(characterJson("charaaaa01",
                                                                "TestChar",
                                                                QStringList{"c-old"}))));
@@ -3147,10 +3145,10 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
         stashJson("mapchild01", "Tier 1", 0, QStringList{"m1"}, "MapStash", "mapstash01"));
     QVERIFY(parent_tab && child_tab);
     {
-        UserStore store(QDir(f.dataDir()), "delta-reconcile");
-        QVERIFY(store.stashes().saveStashList({*parent_tab}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *parent_tab, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *child_tab, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "delta-reconcile");
+        QVERIFY(store->stashes().saveStashList({*parent_tab}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *parent_tab, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *child_tab, kRealm, kLeague));
     }
 
     f.start();
@@ -3221,10 +3219,10 @@ void WorkerUpdateTest::publishedStateIsSnapshotPlusAppliedDeltas()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b-old"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "published-state");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "published-state");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -3264,10 +3262,10 @@ void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "empty-delta");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "empty-delta");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -3311,11 +3309,11 @@ void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(parent_tab && child_tab && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "reconcile-ghosts");
-        QVERIFY(store.stashes().saveStashList({*parent_tab, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *parent_tab, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *child_tab, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "reconcile-ghosts");
+        QVERIFY(store->stashes().saveStashList({*parent_tab, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *parent_tab, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *child_tab, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -3363,10 +3361,10 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
         const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
         QVERIFY(tab_a && tab_b);
         {
-            UserStore store(QDir(f.dataDir()), account);
-            QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-            QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-            QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+            const auto store = openTestUserStore(QDir(f.dataDir()), account);
+            QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+            QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+            QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
         }
 
         f.start();
@@ -3437,10 +3435,10 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "scoped-failsafe");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "scoped-failsafe");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -3502,11 +3500,11 @@ void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
         stashJson("mapchild02", "Tier 2", 0, QStringList{"m2"}, "MapStash", "mapstash01"));
     QVERIFY(parent_tab && child_1 && child_2);
     {
-        UserStore store(QDir(f.dataDir()), "parent-mix");
-        QVERIFY(store.stashes().saveStashList({*parent_tab}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *parent_tab, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *child_1, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *child_2, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "parent-mix");
+        QVERIFY(store->stashes().saveStashList({*parent_tab}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *parent_tab, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *child_1, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *child_2, kRealm, kLeague));
     }
 
     f.start();
@@ -3710,10 +3708,10 @@ void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b-old"}));
     QVERIFY(tab_a && tab_b);
     {
-        UserStore store(QDir(f.dataDir()), "d5-skip");
-        QVERIFY(store.stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_a, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab_b, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "d5-skip");
+        QVERIFY(store->stashes().saveStashList({*tab_a, *tab_b}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_a, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab_b, kRealm, kLeague));
     }
 
     f.start();
@@ -3823,10 +3821,10 @@ void WorkerUpdateTest::folderItemsAreDiscardedWithWarning()
     QVERIFY(folder && member);
     member->folder = "folder0001";
     {
-        UserStore store(QDir(f.dataDir()), "folder-items-discarded");
-        QVERIFY(store.stashes().saveStashList({*folder, *member}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *folder, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *member, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "folder-items-discarded");
+        QVERIFY(store->stashes().saveStashList({*folder, *member}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *folder, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *member, kRealm, kLeague));
     }
 
     // Cached row.
@@ -3961,8 +3959,8 @@ void WorkerUpdateTest::checkedSelectionIncludesFoldersOfCheckedMembers()
     member_c->folder = "foldergggg";
     const std::vector<poe::StashTab> listed{*folder_f, *member_a, *folder_g, *member_c, *loose_d};
     {
-        UserStore store(QDir(f.dataDir()), "checked-folder-selection");
-        QVERIFY(store.stashes().saveStashList(listed, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "checked-folder-selection");
+        QVERIFY(store->stashes().saveStashList(listed, kRealm, kLeague));
     }
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
@@ -4124,11 +4122,11 @@ void WorkerUpdateTest::cacheLoadAndLiveRefreshBuildTheSameItems()
     const poe::Character character = characterOf(character_json);
 
     {
-        UserStore store(QDir(f.dataDir()), account);
-        QVERIFY(store.stashes().saveStashList({stash}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), stash, kRealm, kLeague));
-        QVERIFY(store.characters().saveCharacterList({character}));
-        QVERIFY(saveCharacterFixture(store.characters(), character));
+        const auto store = openTestUserStore(QDir(f.dataDir()), account);
+        QVERIFY(store->stashes().saveStashList({stash}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), stash, kRealm, kLeague));
+        QVERIFY(store->characters().saveCharacterList({character}));
+        QVERIFY(saveCharacterFixture(store->characters(), character));
     }
 
     // The cache load.
@@ -4205,9 +4203,9 @@ namespace {
         stash.type = "PremiumStash";
         stash.index = 0;
         {
-            UserStore store(QDir(bm.tempDir.filePath("data")), "status-text");
-            if (!store.stashes().saveStashList({stash}, kRealm, kLeague)
-                || !saveStashFixture(store.stashes(), stash, kRealm, kLeague)) {
+            const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), "status-text");
+            if (!store->stashes().saveStashList({stash}, kRealm, kLeague)
+                || !saveStashFixture(store->stashes(), stash, kRealm, kLeague)) {
                 qFatal("readyMessagesForFailure: could not seed the stash tab");
             }
         }
@@ -4238,8 +4236,7 @@ namespace {
         const std::jthread cache_load = StartCacheLoad(worker,
                                                        std::make_shared<const GameData>(),
                                                        QDir(bm.tempDir.filePath("data")),
-                                                       identity,
-                                                       true);
+                                                       identity);
         if (!QTest::qWaitFor([&] { return initial == 1; }, 10000)) {
             qFatal("readyMessagesForFailure: the cache load never finished");
         }
@@ -4421,8 +4418,8 @@ void WorkerUpdateTest::timerTickWhenIdleRefreshesCheckedTabs()
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "timer-idle");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "timer-idle");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
     }
     f.start();
     f.attachManager();
@@ -4449,8 +4446,8 @@ void WorkerUpdateTest::timerTickWithoutAnActiveLoginIsDropped()
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "timer-login");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "timer-login");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
     }
     f.start();
     f.attachManager();
@@ -4500,8 +4497,8 @@ void WorkerUpdateTest::refreshCheckedWithNothingCheckedIsRefused()
     const auto tab_a = json::readStash(stashJson("stashaaaa1", "Tab A", 0));
     QVERIFY(tab_a);
     {
-        UserStore store(QDir(f.dataDir()), "refuse-unchecked");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "refuse-unchecked");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
     }
     f.start();
     f.attachManager();
@@ -4541,8 +4538,8 @@ void WorkerUpdateTest::refreshSelectedOfAnUnlistedTabIsRefused()
     const auto gone = json::readStash(stashJson("stashgone1", "Gone", 1));
     QVERIFY(tab_a && gone);
     {
-        UserStore store(QDir(f.dataDir()), "refuse-unlisted");
-        QVERIFY(store.stashes().saveStashList({*tab_a}, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "refuse-unlisted");
+        QVERIFY(store->stashes().saveStashList({*tab_a}, kRealm, kLeague));
     }
     f.start();
     f.attachManager();
@@ -4627,30 +4624,6 @@ namespace {
 
 } // namespace
 
-// When the session's user store did not open, no load thread starts: the
-// worker is seeded with an empty result, says so on the status line, and is
-// ready for a refresh.
-void WorkerUpdateTest::unusableStoreSeedsAnEmptyResultAndSaysSo()
-{
-    BareWorker b;
-    std::jthread load = StartCacheLoad(b.worker,
-                                       std::make_shared<const GameData>(),
-                                       QDir(b.dataDir()),
-                                       b.identity,
-                                       false);
-    QVERIFY(!load.joinable());
-
-    QTRY_COMPARE_WITH_TIMEOUT(b.initial_refreshes, 1, 10000);
-    QCOMPARE(b.ready, QStringList{"Could not read the cached items; see the log"});
-
-    b.worker.Update(TabSelection::All);
-    QVERIFY(WorkerFixture::drainUntilIdle());
-    QVERIFY(b.api.hasPendingStashList(kRealm, kLeague));
-    b.api.resolveStashList(b.api.pendingStashList(kRealm, kLeague), {});
-    b.api.resolveCharacterList(b.api.pendingCharacterList(kRealm), {});
-    QVERIFY(WorkerFixture::drainUntilIdle());
-}
-
 // The worker starts from one cache load; a second is refused, and the
 // first one's snapshot stands.
 void WorkerUpdateTest::seedRefusesASecondLoad()
@@ -4675,9 +4648,9 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
     const auto tab = json::readStash(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"}));
     QVERIFY(tab);
     {
-        UserStore store(QDir(b.dataDir()), b.identity.account());
-        QVERIFY(store.stashes().saveStashList({*tab}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), *tab, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(b.dataDir()), b.identity.account());
+        QVERIFY(store->stashes().saveStashList({*tab}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), *tab, kRealm, kLeague));
     }
 
     // The load's first progress line, emitted on the load thread, stops it.
@@ -4701,8 +4674,7 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
     load = StartCacheLoad(b.worker,
                           std::make_shared<const GameData>(),
                           QDir(b.dataDir()),
-                          b.identity,
-                          true);
+                          b.identity);
     owner.store(&load);
     load.join();
     for (int i = 0; i < 20; ++i) {
@@ -4749,8 +4721,8 @@ void WorkerUpdateTest::uncheckedPricedTabIsStillRefreshed()
     const auto plain = json::readStash(stashJson("stashbbbb1", "Tab B", 1));
     QVERIFY(priced && plain);
     {
-        UserStore store(QDir(f.dataDir()), "priced-unchecked");
-        QVERIFY(store.stashes().saveStashList({*priced, *plain}, kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), "priced-unchecked");
+        QVERIFY(store->stashes().saveStashList({*priced, *plain}, kRealm, kLeague));
     }
     // Both unchecked before the tab's price is known: a locked tab's flag
     // cannot be written (#353).
@@ -4785,9 +4757,10 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices_data()
     // The tab list cannot be read: the store opens, the list query fails.
     QTest::newRow("unreadable") << "DROP TABLE stashes"
                                 << "Could not read the cached items; see the log";
-    // The store does not open: a newer build wrote it.
-    QTest::newRow("store unusable") << "PRAGMA user_version = 999"
-                                    << "Could not read the cached items; see the log";
+    // The load's own connection to the store does not open (here: a newer
+    // build wrote it since the session opened it).
+    QTest::newRow("store does not open") << "PRAGMA user_version = 999"
+                                         << "Could not read the cached items; see the log";
     // The load is Complete but the cache holds no tabs (a reset cache, as
     // the schema repair of F64 leaves it): no more a list of the account.
     QTest::newRow("empty cache") << "DELETE FROM stashes"
@@ -4804,9 +4777,9 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     const QByteArray tab_json = stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"});
     const ItemLocation tab(stashOf(tab_json));
     {
-        UserStore store(QDir(f.dataDir()), account);
-        QVERIFY(store.stashes().saveStashList({stashOf(tab_json)}, kRealm, kLeague));
-        QVERIFY(saveStashFixture(store.stashes(), stashOf(tab_json), kRealm, kLeague));
+        const auto store = openTestUserStore(QDir(f.dataDir()), account);
+        QVERIFY(store->stashes().saveStashList({stashOf(tab_json)}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), stashOf(tab_json), kRealm, kLeague));
     }
     const QString connection = "unloaded-seed-break";
     {
@@ -4859,9 +4832,9 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
     const ItemLocation stash_tab(stashOf(stash_json));
     {
         // The cache holds the character but not the stash tab.
-        UserStore store(QDir(f.dataDir()), account);
-        QVERIFY(store.characters().saveCharacterList({characterOf(character_json)}));
-        QVERIFY(saveCharacterFixture(store.characters(), characterOf(character_json)));
+        const auto store = openTestUserStore(QDir(f.dataDir()), account);
+        QVERIFY(store->characters().saveCharacterList({characterOf(character_json)}));
+        QVERIFY(saveCharacterFixture(store->characters(), characterOf(character_json)));
     }
     const Buyout price = makeChaosBuyout(7.0);
     QVERIFY(f.bm.manager->SetTab(stash_tab, price));

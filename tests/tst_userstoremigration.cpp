@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
+#include <QFile>
+#include <QFileInfo>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -226,10 +229,24 @@ private slots:
     void compositeKeyDatabaseIsRebuilt();
     void buyoutRowsSurviveTheRepairStep();
 
-    // #250/#257: the store reports whether it opened and migrated.
-    void healthyStoreIsUsable();
-    void newerSchemaIsNotUsableAndNotMigrated();
+    // #250/#257/#295: a store opens, or says why it cannot be used.
+    void healthyStoreOpens();
+    void newerSchemaIsRefusedAndNotMigrated();
     void newerSchemaReceivesNoPriceWrites();
+    void notADatabaseIsRefusedAsUnreadable();
+    void failedMigrationIsRefusedAndRolledBack();
+    void refusedStoreKeepsItsContent_data();
+    void refusedStoreKeepsItsContent();
+    void unfinishedNewerLogKeepsItsContent();
+    void hotJournalOfACurrentStoreIsRecovered();
+    void unwritableStoreIsRefused_data();
+    void unwritableStoreIsRefused();
+    void storeOpensAgainByItsPath();
+    void blockedWalIsRefusedBeforeMigrating_data();
+    void blockedWalIsRefusedBeforeMigrating();
+    void folderAtTheStoresNameIsUnreadable();
+    void readerOnlyReads();
+    void readerRefusesAStoreTheSessionDidNotOpen();
 };
 
 void UserStoreMigrationTest::migratesVersion1ToCurrent()
@@ -240,7 +257,7 @@ void UserStoreMigrationTest::migratesVersion1ToCurrent()
     QCOMPARE(readUserVersion(dir), 1);
 
     {
-        UserStore store(QDir(dir.path()), kAccount);
+        openTestUserStore(QDir(dir.path()), kAccount);
     }
 
     QCOMPARE(readUserVersion(dir), 3);
@@ -265,21 +282,21 @@ void UserStoreMigrationTest::staleRowsKeepMetadataButYieldNoJson()
     QVERIFY(dir.isValid());
     createVersion1Database(dir);
 
-    UserStore store(QDir(dir.path()), kAccount);
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
 
     // json_version is NULL on a migrated row, which never equals the current
     // payload version, so the cached json is treated as never fetched.
-    QVERIFY(!store.stashes().getStash("tab-a", kRealm, kLeague).value().has_value());
-    QVERIFY(!store.characters().getCharacter("Alice", kRealm).value().has_value());
+    QVERIFY(!store->stashes().getStash("tab-a", kRealm, kLeague).value().has_value());
+    QVERIFY(!store->characters().getCharacter("Alice", kRealm).value().has_value());
 
     // The scalar columns are untouched, so the tab and character still show
     // up in the lists that drive the UI - they are empty, not missing.
-    const auto stashes = store.stashes().getStashList(kRealm, kLeague).value();
+    const auto stashes = store->stashes().getStashList(kRealm, kLeague).value();
     QCOMPARE(stashes.size(), size_t(1));
     QCOMPARE(stashes[0].id, QString("tab-a"));
     QCOMPARE(stashes[0].name, QString("Tab A"));
 
-    const auto characters = store.characters().getCharacterList(kRealm, kLeague).value();
+    const auto characters = store->characters().getCharacterList(kRealm, kLeague).value();
     QCOMPARE(characters.size(), size_t(1));
     QCOMPARE(characters[0].name, QString("Alice"));
 }
@@ -290,7 +307,7 @@ void UserStoreMigrationTest::freshDatabaseGetsTheColumnWithoutAnAlter()
     QVERIFY(dir.isValid());
 
     {
-        UserStore store(QDir(dir.path()), kAccount);
+        openTestUserStore(QDir(dir.path()), kAccount);
     }
 
     QCOMPARE(readUserVersion(dir), 3);
@@ -303,10 +320,10 @@ void UserStoreMigrationTest::savedRowsRoundTripAtTheCurrentPayloadVersion()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
 
-    UserStore store(QDir(dir.path()), kAccount);
-    QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-b"), kRealm, kLeague));
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
+    QVERIFY(saveStashFixture(store->stashes(), makeTab("tab-b"), kRealm, kLeague));
 
-    const auto stash = store.stashes().getStash("tab-b", kRealm, kLeague).value();
+    const auto stash = store->stashes().getStash("tab-b", kRealm, kLeague).value();
     QVERIFY(stash.has_value());
     QCOMPARE(stash->name, QString("Tab tab-b"));
 
@@ -315,10 +332,10 @@ void UserStoreMigrationTest::savedRowsRoundTripAtTheCurrentPayloadVersion()
     character.name = "Bob";
     character.realm = kRealm;
     character.league = kLeague;
-    QVERIFY(store.characters().saveCharacterList({character}));
-    QVERIFY(saveCharacterFixture(store.characters(), character));
+    QVERIFY(store->characters().saveCharacterList({character}));
+    QVERIFY(saveCharacterFixture(store->characters(), character));
 
-    const auto reloaded = store.characters().getCharacter("Bob", kRealm).value();
+    const auto reloaded = store->characters().getCharacter("Bob", kRealm).value();
     QVERIFY(reloaded.has_value());
     QCOMPARE(reloaded->name, QString("Bob"));
 }
@@ -329,9 +346,9 @@ void UserStoreMigrationTest::aRowFromANewerPayloadVersionIsNotRead()
     QVERIFY(dir.isValid());
 
     {
-        UserStore store(QDir(dir.path()), kAccount);
-        QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-c"), kRealm, kLeague));
-        QVERIFY(store.stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
+        const auto store = openTestUserStore(QDir(dir.path()), kAccount);
+        QVERIFY(saveStashFixture(store->stashes(), makeTab("tab-c"), kRealm, kLeague));
+        QVERIFY(store->stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
     }
 
     // Simulate a downgrade: the row on disk was written by a build whose
@@ -349,8 +366,8 @@ void UserStoreMigrationTest::aRowFromANewerPayloadVersionIsNotRead()
     }
     QSqlDatabase::removeDatabase(connection);
 
-    UserStore store(QDir(dir.path()), kAccount);
-    QVERIFY(!store.stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
+    QVERIFY(!store->stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
 }
 
 void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()
@@ -360,14 +377,14 @@ void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()
     createCompositeKeyDatabase(dir);
     QCOMPARE(readUserVersion(dir), 1);
 
-    UserStore store(QDir(dir.path()), kAccount);
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
     QCOMPARE(readUserVersion(dir), 3);
 
     // The rebuilt tables must accept the ON CONFLICT(id) upserts, which the
     // composite-key schema rejected at prepare time. Saving the same id twice
     // exercises the conflict path itself, not just the insert.
-    QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-a"), kRealm, kLeague));
-    QVERIFY(saveStashFixture(store.stashes(), makeTab("tab-a"), kRealm, kLeague));
+    QVERIFY(saveStashFixture(store->stashes(), makeTab("tab-a"), kRealm, kLeague));
+    QVERIFY(saveStashFixture(store->stashes(), makeTab("tab-a"), kRealm, kLeague));
     QCOMPARE(rowCount(dir, "stashes"), 1);
 
     poe::Character character;
@@ -375,8 +392,8 @@ void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()
     character.name = "Alice";
     character.realm = kRealm;
     character.league = kLeague;
-    QVERIFY(store.characters().saveCharacterList({character}));
-    QVERIFY(store.characters().saveCharacterList({character}));
+    QVERIFY(store->characters().saveCharacterList({character}));
+    QVERIFY(store->characters().saveCharacterList({character}));
     QCOMPARE(rowCount(dir, "characters"), 1);
 
     // These alphas predate BuyoutRepo entirely.
@@ -414,53 +431,63 @@ void UserStoreMigrationTest::buyoutRowsSurviveTheRepairStep()
     }
     QSqlDatabase::removeDatabase(connection);
 
-    UserStore store(QDir(dir.path()), kAccount);
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
     QCOMPARE(readUserVersion(dir), 3);
 
-    const auto buyouts = store.buyouts().loadItemBuyouts().value();
+    const auto buyouts = store->buyouts().loadItemBuyouts().value();
     QCOMPARE(buyouts.size(), size_t(1));
     QVERIFY(buyouts.contains("item-a"));
     QCOMPARE(buyouts.at("item-a").value, 5.0);
 }
 
-void UserStoreMigrationTest::healthyStoreIsUsable()
+void UserStoreMigrationTest::healthyStoreOpens()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
 
-    {
-        UserStore fresh(QDir(dir.path()), kAccount);
-        QVERIFY(fresh.isUsable());
-    }
-    UserStore reopened(QDir(dir.path()), kAccount);
-    QVERIFY(reopened.isUsable());
+    QVERIFY(UserStore::open(QDir(dir.path()), kAccount).has_value());
+    QVERIFY(UserStore::open(QDir(dir.path()), kAccount).has_value());
 }
 
+namespace {
+
+    // Stamps the database with SCHEMA_VERSION + 1, as a newer build leaves
+    // it; the existing pins hard-code the current 3.
+    void stampNewerVersion(const QTemporaryDir &dir)
+    {
+        const QString connection = "newer-seed-"
+                                   + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(dbPath(dir));
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec("PRAGMA user_version=4"));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+} // namespace
+
 // #257: a database written by a newer build is not this build's to migrate
-// or use. Its shape must be left exactly as found: no buyout tables created,
-// no columns added, no version stamped.
-void UserStoreMigrationTest::newerSchemaIsNotUsableAndNotMigrated()
+// or use. It is refused as such (#295), and its shape is left exactly as
+// found: no buyout tables created, no columns added, no version stamped.
+void UserStoreMigrationTest::newerSchemaIsRefusedAndNotMigrated()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     createVersion1Database(dir);
+    stampNewerVersion(dir);
 
-    const QString connection = "newer-seed-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(dbPath(dir));
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        // SCHEMA_VERSION + 1; the existing pins hard-code the current 3.
-        QVERIFY(q.exec("PRAGMA user_version=4"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
-
-    {
-        UserStore store(QDir(dir.path()), kAccount);
-        QVERIFY(!store.isUsable());
-    }
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
+    QCOMPARE(store.error().path, dbPath(dir));
+    QVERIFY2(store.error().message().contains("newer version of Acquisition"),
+             qPrintable(store.error().message()));
+    QVERIFY2(store.error().message().contains(QDir::toNativeSeparators(dbPath(dir))),
+             qPrintable(store.error().message()));
 
     QCOMPARE(readUserVersion(dir), 4);
     QVERIFY(!hasTable(dir, "item_buyouts"));
@@ -470,47 +497,463 @@ void UserStoreMigrationTest::newerSchemaIsNotUsableAndNotMigrated()
     QCOMPARE(rowCount(dir, "characters"), 1);
 }
 
-// #257: prices edited while the store is unusable must not be written
-// into a database a newer build owns. The seed has buyout tables, so a
-// write that was attempted would succeed and leave a row behind.
+// #257: no price is written into a database a newer build owns. Since #295
+// that holds by construction: no store, so no BuyoutManager, is made on it.
+// The seed has buyout tables, so a write that was attempted would succeed
+// and leave a row behind.
 void UserStoreMigrationTest::newerSchemaReceivesNoPriceWrites()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    {
-        UserStore fresh(QDir(dir.path()), kAccount);
-        QVERIFY(fresh.isUsable());
-    }
-    const QString connection = "newer-seed-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(dbPath(dir));
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        // SCHEMA_VERSION + 1, as in newerSchemaIsNotUsableAndNotMigrated.
-        QVERIFY(q.exec("PRAGMA user_version=4"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
+    openTestUserStore(QDir(dir.path()), kAccount);
+    stampNewerVersion(dir);
 
-    {
-        UserStore store(QDir(dir.path()), kAccount);
-        QVERIFY(!store.isUsable());
-        SqliteDataStore data(dir.filePath("league-data"));
-        BuyoutManager manager(data, store.buyouts());
-        QVERIFY(!manager.BuyoutsLoaded());
-
-        const Item item = makeTestItem("item-257");
-        manager.Set(item, makeChaosBuyout(9.0));
-        manager.SetTab(item.location(), makeChaosBuyout(4.0));
-
-        QVERIFY(manager.Get(item).IsNull());
-        QVERIFY(manager.GetTab(item.location()).IsNull());
-    }
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
 
     QCOMPARE(readUserVersion(dir), 4);
     QCOMPARE(rowCount(dir, "item_buyouts"), 0);
     QCOMPARE(rowCount(dir, "location_buyouts"), 0);
+}
+
+// A file that is not a database cannot be read: refused as Unreadable, with
+// its path, and left as it was.
+void UserStoreMigrationTest::notADatabaseIsRefusedAsUnreadable()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QByteArray garbage(4096, 'x');
+    {
+        QFile file(dbPath(dir));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(garbage), garbage.size());
+    }
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::Unreadable);
+    QCOMPARE(store.error().path, dbPath(dir));
+    QVERIFY2(store.error().message().contains("could not be opened or read"),
+             qPrintable(store.error().message()));
+    QVERIFY2(store.error().message().contains(QDir::toNativeSeparators(dbPath(dir))),
+             qPrintable(store.error().message()));
+
+    QFile file(dbPath(dir));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(file.readAll(), garbage);
+}
+
+namespace {
+
+    // Runs `statements` on the store through a connection of the test's own.
+    void runOnStore(const QTemporaryDir &dir, const QStringList &statements)
+    {
+        const QString connection = "run-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(dbPath(dir));
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            for (const QString &sql : statements) {
+                QVERIFY2(q.exec(sql), qPrintable(sql + ": " + q.lastError().text()));
+            }
+            q.finish();
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+    // A version-1 database whose 1 -> 2 step cannot run: it already has the
+    // column that step adds, so the ALTER fails.
+    void createUnmigratableDatabase(const QTemporaryDir &dir)
+    {
+        createVersion1Database(dir);
+        runOnStore(dir, {"ALTER TABLE stashes ADD COLUMN json_version INTEGER"});
+    }
+
+} // namespace
+
+// A migration step that fails rolls back and the store is refused as
+// MigrationFailed, with nothing of this build's in it: its version, schema
+// and rows are as they were. (Its journal mode may be WAL: see
+// refusedStoreKeepsItsContent.)
+void UserStoreMigrationTest::failedMigrationIsRefusedAndRolledBack()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    createUnmigratableDatabase(dir);
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::MigrationFailed);
+    QCOMPARE(store.error().path, dbPath(dir));
+    QVERIFY2(store.error().message().contains("could not be updated"),
+             qPrintable(store.error().message()));
+
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
+    QCOMPARE(readUserVersion(dir), 1);
+    QVERIFY(!hasColumn(dir, "characters", "json_version"));
+    QVERIFY(!hasTable(dir, "item_buyouts"));
+}
+
+// #295: this build puts nothing of its own into a store it refuses: its
+// user_version, schema and every row are as they were, in whichever journal
+// mode it was left. A newer store is not touched at all, its journal mode
+// included. An older or current store may be left in WAL mode, which the
+// open sets before its write check so that a WAL which cannot be written is
+// refused (every version of Acquisition has switched its store to WAL on
+// open): its journal mode is compared for the NewerVersion rows only.
+// (SQLite's own housekeeping, such as checkpointing a WAL file when the
+// connection closes, may rewrite bytes without changing what the file
+// holds.)
+void UserStoreMigrationTest::refusedStoreKeepsItsContent_data()
+{
+    QTest::addColumn<QString>("journal");
+    QTest::addColumn<bool>("newer");
+    for (const char *journal : {"DELETE", "WAL", "TRUNCATE"}) {
+        QTest::addRow("newer, %s", journal) << QString(journal) << true;
+        QTest::addRow("migration fails, %s", journal) << QString(journal) << false;
+    }
+}
+
+void UserStoreMigrationTest::refusedStoreKeepsItsContent()
+{
+    QFETCH(QString, journal);
+    QFETCH(bool, newer);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    if (newer) {
+        openTestUserStore(QDir(dir.path()), kAccount);
+        runOnStore(dir,
+                   {"PRAGMA journal_mode=" + journal,
+                    "CREATE TABLE newer_build_table (x INTEGER)",
+                    "INSERT INTO newer_build_table VALUES (42)",
+                    "PRAGMA user_version=4"});
+    } else {
+        createUnmigratableDatabase(dir);
+        runOnStore(dir, {"PRAGMA journal_mode=" + journal});
+    }
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind,
+             newer ? UserStoreError::Kind::NewerVersion : UserStoreError::Kind::MigrationFailed);
+
+    const QStringList after = dumpSqliteContent(dbPath(dir));
+    if (newer) {
+        QCOMPARE(after, before);
+    } else {
+        QCOMPARE(after.mid(1), before.mid(1));
+    }
+}
+
+// #295: a newer build that stopped with transactions still in its WAL file
+// left content that is its own. Refusing the store loses none of it: read
+// afterwards, the store holds what a copy of the same files holds.
+void UserStoreMigrationTest::unfinishedNewerLogKeepsItsContent()
+{
+    QTemporaryDir source;
+    QVERIFY(source.isValid());
+    openTestUserStore(QDir(source.path()), kAccount);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QTemporaryDir copy;
+    QVERIFY(copy.isValid());
+    const QString connection = "unfinished-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    {
+        // A connection that stays open while its files are copied, as a
+        // build that was killed leaves them: the main file, and a WAL file
+        // holding committed transactions not yet checkpointed.
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(dbPath(source));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec("PRAGMA journal_mode=WAL"));
+        QVERIFY(q.exec("PRAGMA wal_autocheckpoint=0"));
+        QVERIFY(q.exec("PRAGMA user_version=4"));
+        QVERIFY(q.exec("CREATE TABLE newer_build_table (x INTEGER)"));
+        QVERIFY(q.exec("INSERT INTO newer_build_table VALUES (42)"));
+        for (const QTemporaryDir *target : {&dir, &copy}) {
+            QVERIFY(QFile::copy(dbPath(source), dbPath(*target)));
+            QVERIFY(QFile::copy(dbPath(source) + "-wal", dbPath(*target) + "-wal"));
+        }
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(connection);
+    const QStringList expected = dumpSqliteContent(dbPath(copy));
+    QVERIFY(expected.contains("row newer_build_table: 42"));
+    QVERIFY(expected.contains("user_version 4"));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
+
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), expected);
+}
+
+// A current store left in DELETE mode by a build that stopped mid-write
+// has a hot journal: its main file holds pages of a transaction that never
+// committed. Opening the store lets SQLite roll it back, as any program
+// that opens the file for writing does, and the store is used.
+void UserStoreMigrationTest::hotJournalOfACurrentStoreIsRecovered()
+{
+    QTemporaryDir source;
+    QVERIFY(source.isValid());
+    openTestUserStore(QDir(source.path()), kAccount);
+    runOnStore(source,
+               {"PRAGMA journal_mode=DELETE",
+                "CREATE TABLE filler (x BLOB)",
+                "INSERT INTO filler VALUES (randomblob(100))"});
+    const QStringList committed = dumpSqliteContent(dbPath(source));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString connection = "hot-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    {
+        // A transaction big enough, with a cache small enough, that its
+        // pages spill into the main file before it commits; the files are
+        // copied then, as a build that was killed leaves them.
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(dbPath(source));
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        QVERIFY(q.exec("PRAGMA cache_size=2"));
+        QVERIFY(q.exec("BEGIN"));
+        for (int i = 0; i < 200; ++i) {
+            QVERIFY(q.exec("INSERT INTO filler VALUES (randomblob(2000))"));
+        }
+        QVERIFY(QFileInfo::exists(dbPath(source) + "-journal"));
+        QVERIFY(QFile::copy(dbPath(source), dbPath(dir)));
+        QVERIFY(QFile::copy(dbPath(source) + "-journal", dbPath(dir) + "-journal"));
+        QVERIFY(q.exec("ROLLBACK"));
+        q.finish();
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(connection);
+    // The copied main file is not the committed one: rows of the
+    // transaction reached it.
+    QVERIFY(QFileInfo(dbPath(dir)).size() > QFileInfo(dbPath(source)).size());
+
+    {
+        const auto store = UserStore::open(QDir(dir.path()), kAccount);
+        QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    }
+    QVERIFY(!QFileInfo::exists(dbPath(dir) + "-journal"));
+    QStringList recovered = dumpSqliteContent(dbPath(dir));
+    // Opened, the store is in WAL mode; what it holds is the committed
+    // content.
+    QCOMPARE(recovered.takeFirst(), QString("journal_mode wal"));
+    QCOMPARE(recovered, committed.mid(1));
+}
+
+// A store that cannot be written is refused at the login, with its own
+// message: the user must give Acquisition permission to change it, which
+// the log cannot do for them. Found by asking SQLite for a write lock, not
+// by the first price that fails to save.
+void UserStoreMigrationTest::unwritableStoreIsRefused_data()
+{
+    QTest::addColumn<QString>("journal");
+    QTest::addColumn<bool>("read_only_file");
+    QTest::addColumn<bool>("older");
+    QTest::newRow("read-only file, WAL") << "WAL" << true << false;
+    QTest::newRow("read-only file, DELETE") << "DELETE" << true << false;
+    QTest::newRow("read-only folder, WAL") << "WAL" << false << false;
+    QTest::newRow("read-only folder, DELETE") << "DELETE" << false << false;
+    // An older store is found unwritable before its migration is tried: the
+    // user is told to fix permissions, not that the upgrade failed.
+    QTest::newRow("read-only file, version 1, DELETE") << "DELETE" << true << true;
+    QTest::newRow("read-only folder, version 1, DELETE") << "DELETE" << false << true;
+}
+
+void UserStoreMigrationTest::unwritableStoreIsRefused()
+{
+    QFETCH(QString, journal);
+    QFETCH(bool, read_only_file);
+    QFETCH(bool, older);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    if (older) {
+        createVersion1Database(dir);
+    } else {
+        openTestUserStore(QDir(dir.path()), kAccount);
+    }
+    runOnStore(dir, {"PRAGMA journal_mode=" + journal});
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const QString locked = read_only_file ? dbPath(dir) : dir.path();
+    const QFile::Permissions permissions = QFile::permissions(locked);
+    const QFile::Permissions read_only = read_only_file ? QFile::ReadOwner | QFile::ReadUser
+                                                        : QFile::ReadOwner | QFile::ExeOwner
+                                                              | QFile::ReadUser | QFile::ExeUser;
+    QVERIFY(QFile::setPermissions(locked, read_only));
+    const auto restore = qScopeGuard([&] { QFile::setPermissions(locked, permissions); });
+    // Root, and some file systems, write whatever the permissions say.
+    {
+        QFile probe(read_only_file ? dbPath(dir) : QDir(dir.path()).filePath("probe"));
+        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
+            probe.close();
+            if (!read_only_file) {
+                probe.remove();
+            }
+            QSKIP("the permissions cannot be enforced here (running as root?)");
+        }
+    }
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(int(store.error().kind), int(UserStoreError::Kind::NotWritable));
+    QCOMPARE(store.error().path, dbPath(dir));
+    QVERIFY2(store.error().message().contains("cannot be changed"),
+             qPrintable(store.error().message()));
+
+    QFile::setPermissions(locked, permissions);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+}
+
+// WAL needs a -shm file beside the store. When it cannot be made (a folder
+// holds the name) or opened (a symbolic link: SQLite does not follow one),
+// SQLite still switches the file to WAL and then refuses every write. The
+// open switches to WAL before its write check, so that check finds it, and
+// the store is refused before anything of this build's is committed: an
+// older store is not migrated, and its version, schema and rows are as they
+// were. A folder in the way is a write restriction; a link is not one the
+// user can fix with permissions, and is Unreadable.
+void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating_data()
+{
+    QTest::addColumn<bool>("link");
+    QTest::addColumn<int>("kind");
+    // What SQLite says of a folder in the -shm's way differs: a read-only
+    // database where the file is mapped (POSIX), a file it cannot open on
+    // Windows, where nothing restricts writing. Either way it is refused.
+#ifdef Q_OS_WIN
+    const UserStoreError::Kind blocked_by_folder = UserStoreError::Kind::Unreadable;
+#else
+    const UserStoreError::Kind blocked_by_folder = UserStoreError::Kind::NotWritable;
+#endif
+    QTest::newRow("folder at -shm") << false << int(blocked_by_folder);
+    QTest::newRow("link at -shm") << true << int(UserStoreError::Kind::Unreadable);
+}
+
+void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating()
+{
+    QFETCH(bool, link);
+    QFETCH(int, kind);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    createVersion1Database(dir);
+    const QString shm = dbPath(dir) + "-shm";
+    if (link) {
+#ifdef Q_OS_WIN
+        // QFile::link makes a shortcut file there, not a link SQLite meets
+        // at the name it opens.
+        QSKIP("a symbolic link at the name is a POSIX case");
+#endif
+        const QString target = QDir(dir.path()).filePath("shm-target");
+        {
+            QFile file(target);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        if (!QFile::link(target, shm)) {
+            QSKIP("symbolic links cannot be made here");
+        }
+    } else {
+        QVERIFY(QDir().mkdir(shm));
+    }
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY2(!store, "the store was accepted");
+    QCOMPARE(int(store.error().kind), kind);
+
+    // The store is left in WAL mode, so until what is in the -shm's way is
+    // gone no SQLite program can write it (with a link, nor read it); then
+    // it holds what it held.
+    if (link) {
+        QVERIFY(QFile::remove(shm));
+    } else {
+        QVERIFY(QDir().rmdir(shm));
+    }
+    QCOMPARE(readUserVersion(dir), 1);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
+}
+
+// A folder where the store's file should be gives SQLite's cannot-open with
+// every permission granted: it is no write restriction, and the user is not
+// told to fix permissions they have.
+void UserStoreMigrationTest::folderAtTheStoresNameIsUnreadable()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir().mkdir(dbPath(dir)));
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY(!store);
+    QCOMPARE(int(store.error().kind), int(UserStoreError::Kind::Unreadable));
+    QVERIFY(QFileInfo(dbPath(dir)).isDir());
+}
+
+// The cache load's connection reads what the session wrote, and its writes
+// are refused by SQLite: "the load only reads" is enforced.
+void UserStoreMigrationTest::readerOnlyReads()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto session = openTestUserStore(QDir(dir.path()), kAccount);
+    QVERIFY(saveStashFixture(session->stashes(), makeTab("tab-read"), kRealm, kLeague));
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto reader = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(reader);
+    QVERIFY((*reader)->stashes().getStash("tab-read", kRealm, kLeague).value().has_value());
+    QVERIFY(!saveStashFixture((*reader)->stashes(), makeTab("tab-written"), kRealm, kLeague));
+    QVERIFY(!(*reader)->stashes().getStash("tab-written", kRealm, kLeague).value().has_value());
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+}
+
+// A reader never migrates or creates: a store at another version, or none,
+// is Unreadable, and is left as it was.
+void UserStoreMigrationTest::readerRefusesAStoreTheSessionDidNotOpen()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto missing = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(!missing);
+    QCOMPARE(missing.error().kind, UserStoreError::Kind::Unreadable);
+    QVERIFY(!QFileInfo::exists(dbPath(dir)));
+
+    createVersion1Database(dir);
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+    const auto older = UserStoreReader::open(QDir(dir.path()), kAccount);
+    QVERIFY(!older);
+    QCOMPARE(older.error().kind, UserStoreError::Kind::Unreadable);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)), before);
+}
+
+// A store is opened by its path as the file system names it, the same way
+// each time: the second login opens the store the first one created, with
+// the '#' an account name carries.
+void UserStoreMigrationTest::storeOpensAgainByItsPath()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(!QFileInfo::exists(dbPath(dir)));
+    {
+        const auto first = UserStore::open(QDir(dir.path()), kAccount);
+        QVERIFY2(first, first ? "" : qPrintable(first.error().message()));
+        QVERIFY(saveStashFixture((*first)->stashes(), makeTab("tab-again"), kRealm, kLeague));
+    }
+    QVERIFY(QFileInfo::exists(dbPath(dir)));
+    const auto second = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY2(second, second ? "" : qPrintable(second.error().message()));
+    QVERIFY((*second)->stashes().getStash("tab-again", kRealm, kLeague).value().has_value());
+    QCOMPARE(readUserVersion(dir), 3);
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).first(), QString("journal_mode wal"));
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)

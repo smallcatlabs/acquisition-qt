@@ -1159,9 +1159,12 @@ void LegacyBuyoutImporterTest::importWritesNothingWhileBuyoutsAreNotLoaded()
                                   "Standard");
     QVERIFY(importer.createPlan(source_path, plan_path).success);
 
-    // A plan made earlier, applied in a session whose store is not usable.
-    destination.buyouts.repo->setStoreUsable(false);
+    // A plan made earlier, applied in a session whose buyouts could not be
+    // read. The table is back by the time the plan is applied.
+    QSqlQuery q(*destination.buyouts.db);
+    QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
     destination.buyouts.manager->ReloadBuyouts();
+    QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
     QVERIFY(!destination.buyouts.manager->BuyoutsLoaded());
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);

@@ -91,7 +91,10 @@ private:
 
     struct UserSession
     {
-        UserSession(const Application::CoreServices &core, const SessionIdentity &login_identity);
+        // A session is built only on a user store that opened (#295).
+        UserSession(const Application::CoreServices &core,
+                    const SessionIdentity &login_identity,
+                    std::unique_ptr<UserStore> store);
 
         const SessionIdentity identity;
         const QDir data_dir;
@@ -138,7 +141,7 @@ private:
     inline MainWindow &main_window() const { return *session().main_window; }
 
     void InitCoreServices(std::unique_ptr<NetworkManager> network_manager);
-    void InitUserSession(const SessionIdentity &identity);
+    void InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store);
 
     std::unique_ptr<CoreServices> m_core;
     std::unique_ptr<UserSession> m_session;

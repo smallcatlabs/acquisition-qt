@@ -63,9 +63,12 @@ that includes them; the status line says so.
 
 ### When prices cannot be saved
 
-If Acquisition cannot fully use its price database when you log in (for
-example, a newer version of Acquisition last wrote it, or the file cannot be
-opened or read), a warning says that prices cannot be saved in this session and
+If the account's database cannot be used at all (a newer version of
+Acquisition last wrote it, or it cannot be opened, read, updated or written),
+the login is refused and says why; see [Logging in](getting-started.md#logging-in).
+
+If the database opens but the prices in it cannot be read when you log in, a
+warning says that prices cannot be saved in this session and
 gives the location of the log file, which says why. Prices may still be shown,
 but for the rest of that session they are read-only: an edit is not saved, and
 the status line says *Price not saved*. Refreshes leave the stored prices alone,

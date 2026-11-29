@@ -30,12 +30,21 @@ public:
                          OAuthManager &oauth_manager,
                          DataStore &data_store);
     ~LoginDialog();
+
+    // The answers to LoginRequested (#295). Accepted, the identity is saved
+    // for "remember me" and the next launch (the session does not read it
+    // back from the settings), and a browser login still waiting is ended.
+    // Refused, nothing is saved or ended: `reason` is shown as the error of
+    // this attempt, and Login is offered again.
+    void AcceptLogin(const SessionIdentity &identity);
+    void RefuseLogin(const QString &reason);
 signals:
     void ChangeTheme(const QString &theme);
-    // The login is decided: the session runs as `identity` (#299). The
-    // settings are written too, for "remember me" and the next launch, but
-    // they are not how the session learns who it is.
-    void LoginComplete(const SessionIdentity &identity);
+    // Login was pressed with a complete identity (#299): a session as
+    // `identity` is asked for. The receiver answers before the emit returns,
+    // with AcceptLogin or RefuseLogin; until it accepts, nothing is saved
+    // and a waiting browser login goes on (#295).
+    void LoginRequested(const SessionIdentity &identity);
 private slots:
     void OnLeaguesReceived();
     void OnAuthenticateButtonClicked();

@@ -346,12 +346,12 @@ namespace {
                 stashes.push_back(stash);
                 locations.push_back(ItemLocation(stash));
             }
-            UserStore store(QDir(dataDir()), account_name);
-            if (!store.stashes().saveStashList(stashes, kRealm, kLeague)) {
+            const auto store = openTestUserStore(QDir(dataDir()), account_name);
+            if (!store->stashes().saveStashList(stashes, kRealm, kLeague)) {
                 qFatal("seedStashTabs: failed to persist the seed list");
             }
             for (const auto &stash : stashes) {
-                if (!saveStashFixture(store.stashes(), stash, kRealm, kLeague)) {
+                if (!saveStashFixture(store->stashes(), stash, kRealm, kLeague)) {
                     qFatal("seedStashTabs: failed to persist a seed tab");
                 }
             }
@@ -370,8 +370,7 @@ namespace {
             cache_load = StartCacheLoad(*worker,
                                         std::make_shared<const GameData>(),
                                         QDir(dataDir()),
-                                        makeTestIdentity(account_name, kRealm, kLeague),
-                                        true);
+                                        makeTestIdentity(account_name, kRealm, kLeague));
             QTRY_COMPARE_WITH_TIMEOUT(initial_refreshes, 1, 10000);
         }
 

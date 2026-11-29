@@ -5,8 +5,11 @@
 #include <string_view>
 
 #include <QSqlError>
+#include <QSqlQuery>
+#include <QSqlRecord>
 #include <QUuid>
 
+#include "datastore/userstore.h"
 #include "gamedata.h"
 #include "util/json_glaze.h"
 #include "util/json_writers.h"
@@ -20,6 +23,71 @@ SessionIdentity makeTestIdentity(const QString &account, const QString &realm, c
         qFatal("makeTestIdentity: every field of a session identity must be set");
     }
     return *identity;
+}
+
+std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account)
+{
+    auto store = UserStore::open(dir, account);
+    if (!store) {
+        qFatal("openTestUserStore: %s", qPrintable(store.error().message()));
+    }
+    return std::move(*store);
+}
+
+QStringList dumpSqliteContent(const QString &path)
+{
+    const QString connection = "dump-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QStringList lines;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(path);
+        if (!db.open()) {
+            lines << "(cannot open: " + db.lastError().text() + ")";
+        } else {
+            QSqlQuery q(db);
+            const auto scalar = [&q](const QString &sql) {
+                return (q.exec(sql) && q.next()) ? q.value(0).toString()
+                                                 : "(error: " + q.lastError().text() + ")";
+            };
+            lines << "journal_mode " + scalar("PRAGMA journal_mode");
+            lines << "user_version " + scalar("PRAGMA user_version");
+            QStringList tables;
+            if (q.exec("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name")) {
+                while (q.next()) {
+                    lines << QString("schema %1 %2 %3: %4")
+                                 .arg(q.value(0).toString(),
+                                      q.value(1).toString(),
+                                      q.value(2).toString(),
+                                      q.value(3).toString());
+                    if (q.value(0).toString() == "table") {
+                        tables << q.value(1).toString();
+                    }
+                }
+            } else {
+                lines << "(schema error: " + q.lastError().text() + ")";
+            }
+            for (const QString &table : tables) {
+                QStringList rows;
+                if (q.exec("SELECT * FROM \"" + table + "\"")) {
+                    while (q.next()) {
+                        QStringList values;
+                        for (int i = 0; i < q.record().count(); ++i) {
+                            values << q.value(i).toString();
+                        }
+                        rows << "row " + table + ": " + values.join('|');
+                    }
+                } else {
+                    rows << "(rows error in " + table + ": " + q.lastError().text() + ")";
+                }
+                rows.sort();
+                lines << rows;
+            }
+            q.finish();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connection);
+    return lines;
 }
 
 BuyoutManagerFixture::BuyoutManagerFixture()

@@ -3,6 +3,7 @@
 
 #include "datastore/userstore.h"
 
+#include <QFileInfo>
 #include <QSqlDriver>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -23,15 +24,111 @@ static constexpr int SCHEMA_VERSION = 3;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
+// Settings of the connection alone: none of them is written to the file.
 constexpr std::array CONNECTION_PRAGMAS{
     "PRAGMA busy_timeout=5000",
     "PRAGMA temp_store=MEMORY",
-    "PRAGMA journal_mode=WAL",
     "PRAGMA synchronous=NORMAL",
     "PRAGMA foreign_keys=OFF",
 };
 
-UserStore::UserStore(const QDir &dir, const QString &username)
+// Written into the file's header, so set only once the file is this build's:
+// after the version is judged, and before the write check, which then finds
+// a WAL that cannot be written (#295).
+constexpr const char *JOURNAL_MODE_PRAGMA = "PRAGMA journal_mode=WAL";
+
+namespace {
+
+    // True when SQLite's refusal is evidence that the store cannot be
+    // written: its read-only code, or a cannot-open while the file or its
+    // folder is in fact not writable by this process. Any other cannot-open
+    // (a folder at the file's name, a link SQLite will not follow) is no
+    // restriction the user can lift with permissions.
+    bool isNotWritableError(const QSqlError &error, const QString &filename)
+    {
+        bool ok = false;
+        const int code = error.nativeErrorCode().toInt(&ok);
+        if (!ok) {
+            return false;
+        }
+        const int primary = code & 0xff;
+        if (primary == 8 /* SQLITE_READONLY */) {
+            return true;
+        }
+        if (primary != 14 /* SQLITE_CANTOPEN */) {
+            return false;
+        }
+        const QFileInfo file(filename);
+        const QFileInfo folder(file.absolutePath());
+        return (file.exists() && !file.isWritable()) || !folder.isWritable();
+    }
+
+    void applyConnectionPragmas(QSqlDatabase &db)
+    {
+        QSqlQuery q(db);
+        for (const auto &pragma : CONNECTION_PRAGMAS) {
+            if (!q.exec(pragma)) {
+                spdlog::warn("UserStore: pragma failed: {} ({})", pragma, q.lastError().text());
+            }
+        }
+    }
+
+    // Closes a connection and removes it by name, once nothing uses it.
+    void removeConnection(QSqlDatabase &db)
+    {
+        if (db.isValid()) {
+            db.close();
+        }
+        const QString connection = db.connectionName();
+        db = QSqlDatabase();
+        if (QSqlDatabase::contains(connection)) {
+            QSqlDatabase::removeDatabase(connection);
+        }
+    }
+
+} // namespace
+
+QString UserStoreError::message() const
+{
+    switch (kind) {
+    case Kind::NewerVersion:
+        return QString("The data for this account was written by a newer version of "
+                       "Acquisition, which this version cannot use. Please run that version "
+                       "or a later one. The file is:\n%1")
+            .arg(QDir::toNativeSeparators(path));
+    case Kind::Unreadable:
+        return QString("The data for this account could not be opened or read; the log says "
+                       "why. The file is:\n%1")
+            .arg(QDir::toNativeSeparators(path));
+    case Kind::MigrationFailed:
+        return QString("The data for this account could not be updated for this version of "
+                       "Acquisition; the log says why. The file is:\n%1")
+            .arg(QDir::toNativeSeparators(path));
+    case Kind::NotWritable:
+        return QString("The data for this account cannot be changed: Acquisition needs "
+                       "permission to write the file and the folder it is in. The file is:\n%1")
+            .arg(QDir::toNativeSeparators(path));
+    }
+    return {};
+}
+
+std::expected<std::unique_ptr<UserStore>, UserStoreError> UserStore::open(const QDir &dir,
+                                                                          const QString &username)
+{
+    const QString filename = dir.absoluteFilePath("userstore-" + username + ".db");
+    std::unique_ptr<UserStore> store(new UserStore(username));
+    if (!QDir().mkpath(dir.absolutePath())) {
+        spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
+        return std::unexpected(UserStoreError{UserStoreError::Kind::Unreadable, filename});
+    }
+    if (const auto failed = store->openDatabase(filename)) {
+        spdlog::error("UserStore: the store for '{}' cannot be used", username);
+        return std::unexpected(UserStoreError{*failed, filename});
+    }
+    return store;
+}
+
+UserStore::UserStore(const QString &username)
 {
     const QString uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QString connection = "UserStore:" + username + ":" + uuid;
@@ -40,55 +137,52 @@ UserStore::UserStore(const QDir &dir, const QString &username)
     m_characters = std::make_unique<CharacterRepo>(m_db);
     m_stashes = std::make_unique<StashRepo>(m_db);
     m_buyouts = std::make_unique<BuyoutRepo>(m_db);
-
-    m_usable = open(dir, username);
-    if (!m_usable) {
-        spdlog::error("UserStore: the store for '{}' is not usable; prices will not be posted",
-                      username);
-    }
-    m_buyouts->setStoreUsable(m_usable);
 }
 
-bool UserStore::open(const QDir &dir, const QString &username)
+// The order is what keeps a refused store free of anything of this build's
+// (#295): a newer store is refused before anything is done to it; an older
+// or current one gets at most the WAL journal mode, which any version of
+// Acquisition sets on it, before the last check that can refuse it; the
+// migration's commit comes after every check. A store that cannot be
+// written is found here, not by the first price that fails to save. SQLite's own
+// housekeeping on a file opened for writing (replaying a hot journal,
+// checkpointing a WAL file on close) is let happen: it changes bytes, never
+// what the file holds.
+std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filename)
 {
+    using Kind = UserStoreError::Kind;
     if (!m_db.isValid()) {
         spdlog::error("UserStore: database is not valid: {}", m_db.lastError().text());
-        return false;
+        return Kind::Unreadable;
     }
 
-    QDir dataDir(dir);
-    if (!dataDir.mkpath(dir.absolutePath())) {
-        spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
-        return false;
-    }
-
-    const QString filename = dataDir.absoluteFilePath("userstore-" + username + ".db");
+    // 1. Open, by the file's own path, for reading and writing. A file that
+    //    does not exist is created; nothing is written to it yet.
     m_db.setDatabaseName(filename);
     m_db.setConnectOptions(QString("QSQLITE_BUSY_TIMEOUT=%1").arg(QSQLITE_BUSY_TIMEOUT));
     spdlog::debug("UserStore: created database connection '{}' to '{}'",
                   m_db.connectionName(),
                   m_db.databaseName());
-
     if (!m_db.open()) {
         spdlog::error("UserStore: error opening database connection '{}' to '{}': {}",
                       m_db.connectionName(),
                       m_db.databaseName(),
                       m_db.lastError().text());
-        return false;
+        return isNotWritableError(m_db.lastError(), filename) ? Kind::NotWritable
+                                                              : Kind::Unreadable;
     }
 
-    QSqlQuery q(m_db);
-    for (const auto &pragma : CONNECTION_PRAGMAS) {
-        if (!q.exec(pragma)) {
-            spdlog::warn("UserStore: pragma failed: {} ({})", pragma, q.lastError().text());
-        }
-    }
+    // 2. Settings of this connection alone.
+    applyConnectionPragmas(m_db);
 
-    const std::optional<int> version = userVersion();
+    // 3. Judge the version.
+    QSqlError version_error;
+    const std::optional<int> version = userVersion(&version_error);
     if (!version) {
         // Not readable is not "fresh": treating it as version 0 would rebuild
-        // the cache tables of a database we cannot see into.
-        return false;
+        // the cache tables of a database we cannot see into. A WAL file whose
+        // folder cannot be written cannot be read either.
+        return isNotWritableError(version_error, filename) ? Kind::NotWritable : Kind::Unreadable;
     }
     spdlog::debug("UserStore: user_version is {}, schema version is {}", *version, SCHEMA_VERSION);
     if (*version > SCHEMA_VERSION) {
@@ -97,13 +191,54 @@ bool UserStore::open(const QDir &dir, const QString &username)
         spdlog::error("UserStore: user_version {} is newer than this build's schema version {}",
                       *version,
                       SCHEMA_VERSION);
-        return false;
+        return Kind::NewerVersion;
     }
+
+    // 4. WAL, the journal mode every version of Acquisition has set on its
+    //    store, written into the file. Set before the write check, which is
+    //    what finds a WAL that cannot be written: SQLite reports WAL as set
+    //    even when its -shm cannot be made or opened, and then refuses every
+    //    write. Not set, it is a warning: in its rollback journal mode the
+    //    store is as correct, only slower.
+    {
+        QSqlQuery q(m_db);
+        if (!q.exec(JOURNAL_MODE_PRAGMA) || !q.next()) {
+            spdlog::warn("UserStore: could not set the journal mode: {}", q.lastError().text());
+        } else if (q.value(0).toString().compare("wal", Qt::CaseInsensitive) != 0) {
+            spdlog::warn("UserStore: the journal mode stayed {}", q.value(0).toString());
+        }
+    }
+
+    // 5. The store can be written, in the journal mode it is now in. SQLite
+    //    opens a file it cannot write read-only without saying so, and even
+    //    gives such a file a write lock; only a write is refused. So a write
+    //    is made, of the version the store already has, and rolled back.
+    //    Nothing of this build's has been committed yet.
+    {
+        QSqlQuery q(m_db);
+        const bool written = q.exec("BEGIN IMMEDIATE")
+                             && q.exec(QString("PRAGMA user_version=%1").arg(*version));
+        const QSqlError error = q.lastError();
+        QSqlQuery end(m_db);
+        if (!end.exec("ROLLBACK") && written) {
+            spdlog::error("UserStore: could not end the write check: {}", end.lastError().text());
+            return Kind::Unreadable;
+        }
+        if (!written) {
+            spdlog::error("UserStore: the store cannot be written: {}", error.text());
+            return isNotWritableError(error, filename) ? Kind::NotWritable : Kind::Unreadable;
+        }
+    }
+
+    // 6. Migrate an older store, in one transaction that rolls back whole.
+    //    Its commit is the last point at which the open refuses.
     if (*version < SCHEMA_VERSION) {
         spdlog::info("UserStore: migrating from user_version {} to {}", *version, SCHEMA_VERSION);
-        return migrate();
+        if (const auto failed = migrate()) {
+            return failed;
+        }
     }
-    return true;
+    return std::nullopt;
 }
 
 UserStore::~UserStore()
@@ -111,22 +246,55 @@ UserStore::~UserStore()
     m_buyouts = nullptr;
     m_characters = nullptr;
     m_stashes = nullptr;
+    removeConnection(m_db);
+}
 
-    // Close the database.
-    if (m_db.isValid()) {
-        m_db.close();
+std::expected<std::unique_ptr<UserStoreReader>, UserStoreError> UserStoreReader::open(
+    const QDir &dir, const QString &username)
+{
+    const QString filename = dir.absoluteFilePath("userstore-" + username + ".db");
+    const UserStoreError unreadable{UserStoreError::Kind::Unreadable, filename};
+    std::unique_ptr<UserStoreReader> reader(new UserStoreReader(username));
+    QSqlDatabase &db = reader->m_db;
+    // Read-only by SQLite's own flag: the connection cannot write, and it
+    // takes no write lock, so it reads past a writer in WAL mode.
+    db.setDatabaseName(filename);
+    db.setConnectOptions(
+        QString("QSQLITE_OPEN_READONLY;QSQLITE_BUSY_TIMEOUT=%1").arg(QSQLITE_BUSY_TIMEOUT));
+    if (!QFileInfo::exists(filename) || !db.open()) {
+        spdlog::error("UserStoreReader: error opening '{}': {}", filename, db.lastError().text());
+        return std::unexpected(unreadable);
     }
-
-    // Grab the connection name.
-    const QString connection = m_db.connectionName();
-
-    // Clear member variables.
-    m_db = QSqlDatabase();
-
-    // Remove the database connection.
-    if (QSqlDatabase::contains(connection)) {
-        QSqlDatabase::removeDatabase(connection);
+    applyConnectionPragmas(db);
+    // The session's open migrated the store; any other version means the
+    // file is not the store the session opened.
+    QSqlQuery q(db);
+    if (!q.exec("PRAGMA user_version") || !q.next()) {
+        spdlog::error("UserStoreReader: error reading user_version: {}", q.lastError().text());
+        return std::unexpected(unreadable);
     }
+    if (const int version = q.value(0).toInt(); version != SCHEMA_VERSION) {
+        spdlog::error("UserStoreReader: user_version is {}, not this build's {}",
+                      version,
+                      SCHEMA_VERSION);
+        return std::unexpected(unreadable);
+    }
+    return reader;
+}
+
+UserStoreReader::UserStoreReader(const QString &username)
+{
+    const QString uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    m_db = QSqlDatabase::addDatabase("QSQLITE", "UserStoreReader:" + username + ":" + uuid);
+    m_stashes = std::make_unique<StashRepo>(m_db);
+    m_characters = std::make_unique<CharacterRepo>(m_db);
+}
+
+UserStoreReader::~UserStoreReader()
+{
+    m_characters = nullptr;
+    m_stashes = nullptr;
+    removeConnection(m_db);
 }
 
 namespace {
@@ -157,42 +325,51 @@ namespace {
 
 } // namespace
 
-std::optional<int> UserStore::userVersion()
+std::optional<int> UserStore::userVersion(QSqlError *error)
 {
     QSqlQuery q(m_db);
     if (!q.exec("PRAGMA user_version") || !q.next()) {
         spdlog::error("UserStore: error getting user_version: {}", q.lastError().text());
+        if (error) {
+            *error = q.lastError();
+        }
         return std::nullopt;
     }
     return q.value(0).toInt();
 }
 
-bool UserStore::migrate()
+std::optional<UserStoreError::Kind> UserStore::migrate()
 {
+    using Kind = UserStoreError::Kind;
     QSqlQuery q(m_db);
 
     // Acquire a write lock so only one migrator proceeds.
     if (!q.exec("BEGIN IMMEDIATE")) {
         spdlog::error("UserStore: migration could not acquire a write lock: {}",
                       q.lastError().text());
-        return false;
+        return isNotWritableError(q.lastError(), m_db.databaseName()) ? Kind::NotWritable
+                                                                      : Kind::MigrationFailed;
     }
 
     // Another connection might have migrated while we waited.
     const std::optional<int> read_version = userVersion();
     if (!read_version) {
         m_db.rollback();
-        return false;
+        return Kind::Unreadable;
     }
     const int version = *read_version;
     if (version > SCHEMA_VERSION) {
         spdlog::error("UserStore: a newer build migrated to {} while waiting for the lock", version);
         m_db.rollback();
-        return false;
+        return Kind::NewerVersion;
     }
     if (version == SCHEMA_VERSION) {
         spdlog::debug("UserStore: migration occured while waiting for the lock");
-        return m_db.commit();
+        if (!m_db.commit()) {
+            spdlog::error("UserStore: error ending the migration: {}", m_db.lastError().text());
+            return Kind::MigrationFailed;
+        }
+        return std::nullopt;
     }
 
     // Two distinct cases, and they must not be mixed.
@@ -210,17 +387,17 @@ bool UserStore::migrate()
     if (version < 1) {
         if (!m_characters->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
         if (!m_stashes->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
         if (!m_buyouts->resetRepo()) {
             m_db.rollback();
-            return false;
+            return Kind::MigrationFailed;
         }
 
     } else {
@@ -241,7 +418,7 @@ bool UserStore::migrate()
                 if (!q.exec(sql)) {
                     ds::logQueryError("UserStore::migrate", q);
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
         }
@@ -263,19 +440,19 @@ bool UserStore::migrate()
                 spdlog::info("UserStore: rebuilding stashes (pre-alpha.7 primary key)");
                 if (!m_stashes->resetRepo()) {
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
             if (!primaryKeyIsId(m_db, "characters")) {
                 spdlog::info("UserStore: rebuilding characters (pre-alpha.7 primary key)");
                 if (!m_characters->resetRepo()) {
                     m_db.rollback();
-                    return false;
+                    return Kind::MigrationFailed;
                 }
             }
             if (!m_buyouts->ensureSchema()) {
                 m_db.rollback();
-                return false;
+                return Kind::MigrationFailed;
             }
         }
     }
@@ -284,15 +461,15 @@ bool UserStore::migrate()
     if (!q.exec(QString("PRAGMA user_version=%1").arg(SCHEMA_VERSION))) {
         spdlog::error("UserStore: error setting user_version: {}", q.lastError().text());
         m_db.rollback();
-        return false;
+        return Kind::MigrationFailed;
     }
 
     // Commit the transaction.
     if (!m_db.commit()) {
         spdlog::error("UserStore: error committing migration: {}", m_db.lastError().text());
-        return false;
+        return Kind::MigrationFailed;
     }
 
     spdlog::info("UserStore: migrated from version {} to {}", version, SCHEMA_VERSION);
-    return true;
+    return std::nullopt;
 }

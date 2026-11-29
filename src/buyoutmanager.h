@@ -172,8 +172,8 @@ public:
     void Save();
     void ReloadBuyouts();
 
-    // Did the buyouts load? False when the store was not usable or either
-    // read failed (#250): the maps then do not reflect the user's prices,
+    // Did the buyouts load? False when either read of the buyout tables
+    // failed (#250): the maps then do not reflect the user's prices,
     // nothing may post them to the forum, and Set()/SetTab() write nothing
     // (#257).
     bool BuyoutsLoaded() const { return m_loaded; }
@@ -196,8 +196,8 @@ private:
     // private so the D1 rule 4 enumeration has no public non-reporting
     // mutation of the lookup state (M3 S8 design review).
     void Load();
-    // Reads both buyout tables into the maps; returns whether the store was
-    // usable and both reads succeeded. A failed read leaves its map as is.
+    // Reads both buyout tables into the maps; returns whether both reads
+    // succeeded. A failed read leaves its map as is.
     bool LoadBuyouts();
     void EmitPendingChanges();
 

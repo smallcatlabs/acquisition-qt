@@ -33,6 +33,8 @@
 #include <QDesktopServices>
 #include <QHostAddress>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTcpSocket>
 #include <QUrlQuery>
 
@@ -114,6 +116,12 @@ private slots:
     void firstRunSavesTheLeagueOnlyOnceChosen();
     void apiRejectionRenewsTheLogin();
     void refusedRenewalEndsTheLoginInTheSession();
+    // #295: a login whose account data cannot be used.
+    void newerStoreInDeleteModeRefusesTheLogin();
+    void newerStoreInWalModeRefusesTheLogin();
+    void unreadableStoreRefusesTheLogin();
+    void unwritableStoreRefusesTheLogin();
+    void refusedStoreLeavesTheBrowserLoginWaiting();
 
 private:
     std::shared_ptr<spdlog::logger> m_previous_logger;
@@ -540,6 +548,10 @@ void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
     QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
     QCOMPARE(fixture.access().identity().realm(), QString(AppFixture::kRealm));
     QCOMPARE(fixture.access().identity().league(), QString(AppFixture::kLeague));
+    // The accepted login is saved for the next launch.
+    QCOMPARE(fixture.access().settings().value("account").toString(), QString(AppFixture::kAccount));
+    QCOMPARE(fixture.access().settings().value("realm").toString(), QString(AppFixture::kRealm));
+    QCOMPARE(fixture.access().settings().value("league").toString(), QString(AppFixture::kLeague));
     QVERIFY(!dialog.isVisible());
     QVERIFY(fixture.window().isVisible());
     // The session is that account's in that league: its cached tabs load.
@@ -2900,6 +2912,274 @@ void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
     QCOMPARE(fixture.network->unanswered(), QStringList());
     QCOMPARE(tokenPosts(fixture).size(), 2);
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+namespace {
+
+    QString userStorePath(const AppFixture &f)
+    {
+        return QDir(f.dir.filePath("data"))
+            .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount));
+    }
+
+    // Runs `statements` on the user store through a connection of the
+    // test's own.
+    void runOnUserStore(const AppFixture &f, const QStringList &statements)
+    {
+        const QString connection = "applogin-userstore";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(userStorePath(f));
+            if (!db.open()) {
+                qFatal("runOnUserStore: cannot open the user store");
+            }
+            QSqlQuery q(db);
+            for (const QString &sql : statements) {
+                if (!q.exec(sql)) {
+                    qFatal("runOnUserStore: %s failed", qPrintable(sql));
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+    QByteArray fileBytes(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("fileBytes: cannot read %s", qPrintable(path));
+        }
+        return file.readAll();
+    }
+
+    // Every setting, as the application holds them.
+    QVariantMap allSettings(const AppFixture &f)
+    {
+        QSettings &settings = f.access().settings();
+        QVariantMap all;
+        for (const QString &key : settings.allKeys()) {
+            all.insert(key, settings.value(key));
+        }
+        return all;
+    }
+
+    // Every request made to the API but the login dialog's league list.
+    QStringList apiRequestsBeyondLeagues(const AppFixture &fixture)
+    {
+        QStringList found;
+        for (const ScriptedNetwork::Request &request : fixture.network->requests()) {
+            if ((request.url.host() == "api.pathofexile.com")
+                && !request.url.path().startsWith("/leagues")) {
+                found << request.url.toString();
+            }
+        }
+        return found;
+    }
+
+    // A stored login, the last run another account's in another league, and
+    // the user's store for this account in the state `prepare` leaves it.
+    AppFixture refusedStoreFixture(const std::function<void(AppFixture &)> &prepare)
+    {
+        return AppFixture([prepare](AppFixture &f) {
+            storeToken(f, kStoredAccess, kStoredRefresh);
+            f.network->answer(kTokenUrl,
+                              tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
+            QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
+            settings.setValue("account", "PreviousAccount#1111");
+            settings.setValue("league", "Standard");
+            prepare(f);
+        });
+    }
+
+    // Picks the scene's league and presses Login, as the user does, on a
+    // store that cannot be used, and checks the refusal: no session, no
+    // request to the API, what the store holds (its journal mode, version,
+    // schema and rows) and the settings as they were before the press, and
+    // the dialog still up, saying `said`, with Login offered again.
+    void checkLoginRefused(AppFixture &fixture, const QString &said)
+    {
+        LoginDialog &dialog = fixture.access().login();
+        auto &league = child<QComboBox>(dialog, "leagueComboBox");
+        auto &login = child<QPushButton>(dialog, "loginButton");
+        auto &error = child<QLabel>(dialog, "errorLabel");
+        QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+        QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+        league.setCurrentIndex(league.findText(AppFixture::kLeague));
+        const QStringList content = dumpSqliteContent(userStorePath(fixture));
+        const QVariantMap settings = allSettings(fixture);
+
+        login.click();
+
+        QVERIFY(!fixture.access().hasSession());
+        QVERIFY(dialog.isVisible());
+        QVERIFY(!error.isHidden());
+        QCOMPARE(error.text(), said);
+        QCOMPARE(login.text(), QString("Login"));
+        QVERIFY(login.isEnabled());
+        QCOMPARE(allSettings(fixture), settings);
+        QCOMPARE(fixture.access().settings().value("account").toString(),
+                 QString("PreviousAccount#1111"));
+        // A session would ask for something once the limiter's spacing
+        // between sends had passed.
+        QTest::qWait(1000);
+        QCOMPARE(apiRequestsBeyondLeagues(fixture).join(' '), QString());
+        QCOMPARE(dumpSqliteContent(userStorePath(fixture)), content);
+        QCOMPARE(surprises(fixture), QString());
+    }
+
+    QString newerStoreMessage(const AppFixture &f)
+    {
+        return "The data for this account was written by a newer version of Acquisition, "
+               "which this version cannot use. Please run that version or a later one. The "
+               "file is:\n"
+               + QDir::toNativeSeparators(userStorePath(f));
+    }
+
+} // namespace
+
+namespace {
+
+    // #295: a store a newer build wrote, left in `journal` mode, is not this
+    // build's to read or write. Login is refused with what to do, nothing is
+    // saved or written, and closing the dialog then leaves no window, so the
+    // application quits.
+    void checkNewerStoreRefusesTheLogin(const QString &journal)
+    {
+        AppFixture fixture = refusedStoreFixture([journal](AppFixture &f) {
+            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 4"});
+        });
+        checkLoginRefused(fixture, newerStoreMessage(fixture));
+
+        // quitOnLastWindowClosed quits once no window is left; the signal
+        // itself comes only from exec().
+        QVERIFY(QApplication::quitOnLastWindowClosed());
+        QVERIFY(fixture.access().login().close());
+        QStringList visible;
+        for (const QWidget *window : QApplication::topLevelWidgets()) {
+            if (window->isVisible()) {
+                visible << window->metaObject()->className();
+            }
+        }
+        QCOMPARE(visible.join(' '), QString());
+        QVERIFY(!fixture.access().hasSession());
+        checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+    }
+
+} // namespace
+
+// The journal mode is written in the file's header, so a store left in
+// DELETE mode would change if it were opened for writing.
+void AppLoginTest::newerStoreInDeleteModeRefusesTheLogin()
+{
+    checkNewerStoreRefusesTheLogin("DELETE");
+}
+
+void AppLoginTest::newerStoreInWalModeRefusesTheLogin()
+{
+    checkNewerStoreRefusesTheLogin("WAL");
+}
+
+// #295: a store that is not a database at all cannot be opened. Login is
+// refused and points at the log, nothing is saved, and the file keeps every
+// byte.
+void AppLoginTest::unreadableStoreRefusesTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        QFile file(userStorePath(f));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+            || (file.write(QByteArray(4096, 'x')) != 4096)) {
+            qFatal("unreadableStoreRefusesTheLogin: cannot overwrite the store");
+        }
+    });
+    checkLoginRefused(fixture,
+                      "The data for this account could not be opened or read; the log says why. "
+                      "The file is:\n"
+                          + QDir::toNativeSeparators(userStorePath(fixture)));
+    QCOMPARE(fileBytes(userStorePath(fixture)), QByteArray(4096, 'x'));
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a store that cannot be written is found at the login, not by the
+// first price or refresh that fails to save. Login is refused with what the
+// user must do, and nothing is saved.
+void AppLoginTest::unwritableStoreRefusesTheLogin()
+{
+    AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        QFile::setPermissions(userStorePath(f), QFile::ReadOwner | QFile::ReadUser);
+    });
+    {
+        // Root, and some file systems, write whatever the permissions say.
+        QFile probe(userStorePath(fixture));
+        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
+            QSKIP("the permissions cannot be enforced here (running as root?)");
+        }
+    }
+    checkLoginRefused(fixture,
+                      "The data for this account cannot be changed: Acquisition needs permission "
+                      "to write the file and the folder it is in. The file is:\n"
+                          + QDir::toNativeSeparators(userStorePath(fixture)));
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #295: a Login refused for its account's data ends nothing: a browser
+// login the user started, as another account, is still waiting, and once it
+// is finished Login gives that account's session, whose data opens.
+void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        answerRefreshThenOtherAccount(f);
+        runOnUserStore(f, {"PRAGMA user_version = 4"});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    authenticate.click();
+    QCOMPARE(m_browser.opened.size(), 1);
+    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
+    QVERIFY(authorize);
+
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+    login.click();
+    QVERIFY(!fixture.access().hasSession());
+    QCOMPARE(error.text(), newerStoreMessage(fixture));
+    QCOMPARE(authenticate.text(), QString(kAuthenticating));
+
+    // The browser login is still waiting: its redirect is taken.
+    QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
+    QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor(
+        [&] {
+            return authenticated.text()
+                   == QString("You are authenticated as \"%1\"").arg(kOtherAccount);
+        },
+        10000));
+    // The refusal was of the other account's data: it is not shown beside
+    // this one.
+    QCOMPARE(error.text(), QString());
+
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().identity().account(), kOtherAccount);
+    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+    QVERIFY(!dialog.isVisible());
+
+    QCOMPARE(m_browser.opened.size(), 1);
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kCode,
+                         kOtherAccess,
+                         kOtherRefresh});
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppLoginTest)

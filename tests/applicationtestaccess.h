@@ -25,7 +25,7 @@ public:
     // True once the game data (RePoE) has been loaded, or given up on.
     bool gameDataLoaded() const { return m_app.repoe().IsInitialized(); }
 
-    // False until LoginDialog::LoginComplete has built the user session.
+    // False until LoginDialog::LoginRequested has built the user session.
     bool hasSession() const { return m_app.m_session != nullptr; }
 
     // Everything below needs a session.
