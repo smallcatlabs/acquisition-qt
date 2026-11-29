@@ -61,6 +61,11 @@ private slots:
     // item.
     void switchKeepsTheSelection_data();
     void switchKeepsTheSelection();
+    // During a refresh two tabs can briefly hold the same item (moved, its
+    // old tab not refreshed yet). A search shown again after refiltering
+    // keeps its current row in the current item's own tab, and one row
+    // selected stays one row.
+    void currentRowStaysInItsTabWhenItsIdIsShownTwice();
     // Selected tab and folder headers are selected again after a search
     // that refiltered while away is shown, as after the final snapshot.
     void selectedHeadersSurvive_data();
@@ -707,6 +712,35 @@ void TreeViewControllerTest::switchKeepsTheSelection()
         const QStringList after = viewTranscript(s.view, 1);
         QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));
     }
+}
+
+void TreeViewControllerTest::currentRowStaysInItsTabWhenItsIdIsShownTwice()
+{
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+
+    // While away, the jewel shows in beta too, whose items come first.
+    s.switchTo(*s.other);
+    Items published = s.betaWithJewel();
+    for (const PayloadTab *tab : {&s.alpha, &s.inside}) {
+        const Items items = Scene::refetched(*tab, tab->location);
+        published.insert(published.end(), items.begin(), items.end());
+    }
+    s.published = published;
+    s.search->setItemsDirty(true);
+    s.switchTo(*s.search);
+
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+    const QModelIndex current = s.view.selectionModel()->currentIndex();
+    QCOMPARE(current.data().toString(), jewel->PrettyName());
+    QCOMPARE(current.parent(), s.header(s.alpha));
+    const auto *row = std::get_if<CurrentItem>(&s.tree.currentRow());
+    QVERIFY(row);
+    QCOMPARE(LocationInventory::KeyFor(row->item->location()),
+             LocationInventory::KeyFor(s.alpha.location));
 }
 
 void TreeViewControllerTest::selectedHeadersSurvive_data()

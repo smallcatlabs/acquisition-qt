@@ -766,6 +766,25 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
     ShowSelection();
 }
 
+std::shared_ptr<Item> TreeViewController::OccurrenceInItsTab(const Item &item) const
+{
+    if (item.id().isEmpty()) {
+        return nullptr;
+    }
+    const int bucket_row = m_search->rowForKey(TouchedBucket(item.location()));
+    if (bucket_row < 0) {
+        return nullptr;
+    }
+    const auto tab = LocationInventory::KeyFor(item.location());
+    for (const auto &candidate : m_search->bucket(bucket_row).items()) {
+        if ((candidate->id() == item.id())
+            && (LocationInventory::KeyFor(candidate->location()) == tab)) {
+            return candidate;
+        }
+    }
+    return nullptr;
+}
+
 void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
 {
     ++ModelProbes::instance().reselects;
@@ -791,7 +810,16 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
     // what a streamed replacement invalidates. Items without a server id
     // fall back to pointer identity below.
     std::shared_ptr<Item> item = current->item;
-    if (const auto adopted = m_search->visibleItemById(item->id())) {
+    // A search shown again after refiltering (#298): during a refresh two
+    // tabs can hold the same id (an item moved, its old tab not refreshed
+    // yet). The occurrence in the item's own tab is preferred, as the
+    // selection restored after it is kept by (id, tab), so that the two
+    // are one row; the id is looked up across tabs only if it has left.
+    std::shared_ptr<Item> adopted = m_switch ? OccurrenceInItsTab(*item) : nullptr;
+    if (!adopted) {
+        adopted = m_search->visibleItemById(item->id());
+    }
+    if (adopted) {
         if (adopted != item) {
             item = adopted;
             // Re-render the details panel from the replacement object, the

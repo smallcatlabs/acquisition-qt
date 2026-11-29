@@ -228,6 +228,8 @@ private:
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
     void SelectWithoutExpanding(const QModelIndex &index, QItemSelectionModel::SelectionFlags flags);
+    // The shown item with `item`'s id in `item`'s own tab, or null.
+    std::shared_ptr<Item> OccurrenceInItsTab(const Item &item) const;
     // Makes the current row current again after a reset, applying `flags`
     // to the selection.
     void ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags);
