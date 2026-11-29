@@ -2,17 +2,21 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QCheckBox>
+#include <QDir>
 #include <QDoubleSpinBox>
+#include <QFile>
 #include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "currencymanager.h"
@@ -45,6 +49,7 @@ private slots:
     void storedMigrationIsUnchanged();
     void historyAndLastValueAreSavedTogether();
     void exportOfAnUnreadableHistoryWritesNothing();
+    void exportThatCannotBeSavedKeepsThePreviousFile();
 
     // #38: the dialog's second anchor is the Divine Orb.
     void dialogIsAnchoredOnDivine();
@@ -641,6 +646,42 @@ void CurrencyManagerTest::exportOfAnUnreadableHistoryWritesNothing()
              QString("The currency history could not be read, so nothing was exported. Check the "
                      "log file for details."));
     QVERIFY(!QFileInfo::exists(file_name));
+}
+
+// #295: an export opened its file, emptying the previous export, and said
+// nothing when the new one could not be written. It is written whole or
+// not at all, and a failure is said.
+void CurrencyManagerTest::exportThatCannotBeSavedKeepsThePreviousFile()
+{
+    CurrencyFixture fixture;
+    const auto currency_settings = fixture.buyouts.openSettings();
+    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const QString file_name = QDir(folder.path()).filePath("export.csv");
+    {
+        QFile previous(file_name);
+        QVERIFY(previous.open(QIODevice::WriteOnly));
+        QVERIFY(previous.write("previous export\n") > 0);
+    }
+    // The file stays writable; the folder, where the new export is made
+    // before it replaces the old one, does not.
+    QVERIFY(QFile::setPermissions(folder.path(), QFile::ReadOwner | QFile::ExeOwner));
+    const auto restore = qScopeGuard([&folder] {
+        QFile::setPermissions(folder.path(), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    });
+    if (QFileInfo(folder.path()).isWritable()) {
+        QSKIP("the permissions cannot be enforced here (running as root?)");
+    }
+
+    const auto exported = currency.ExportCurrency(file_name);
+
+    QVERIFY(!exported);
+    QVERIFY2(exported.error().startsWith("The currency history could not be exported to "),
+             qPrintable(exported.error()));
+    QFile previous(file_name);
+    QVERIFY(previous.open(QIODevice::ReadOnly));
+    QCOMPARE(previous.readAll(), QByteArray("previous export\n"));
 }
 
 ACQ_TEST_MAIN(CurrencyManagerTest)

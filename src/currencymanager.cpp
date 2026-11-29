@@ -6,6 +6,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QSaveFile>
 #include <QSettings>
 #include <QTextStream>
 
@@ -340,13 +341,18 @@ std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file
         return std::unexpected(QString("The currency history could not be read, so nothing was "
                                        "exported. Check the log file for details."));
     }
-    QFile file(QDir::toNativeSeparators(file_name));
-    if (!file.open(QFile::WriteOnly | QFile::Text)) {
-        spdlog::warn("CurrencyManager::ExportCurrency: cannot open {}: {}",
+    // Written whole or not at all: a previous export is replaced only once
+    // the new one is complete (#295).
+    QSaveFile file(QDir::toNativeSeparators(file_name));
+    const auto failed = [&file, &file_name] {
+        spdlog::warn("CurrencyManager::ExportCurrency: cannot write {}: {}",
                      file_name,
                      file.errorString());
         return std::unexpected(QString("The currency history could not be exported to %1: %2")
                                    .arg(QDir::toNativeSeparators(file_name), file.errorString()));
+    };
+    if (!file.open(QFile::WriteOnly | QFile::Text)) {
+        return failed();
     }
     QTextStream out(&file);
     out << header_csv << "\n";
@@ -355,6 +361,13 @@ std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file
         const QString value = update.value;
         out << timestamp.toString("yyyy-MM-dd hh:mm") << ",";
         out << value.split(";").join(",") << "\n";
+    }
+    out.flush();
+    if (out.status() != QTextStream::Ok) {
+        file.cancelWriting();
+    }
+    if (!file.commit()) {
+        return failed();
     }
     return {};
 }
