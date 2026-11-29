@@ -60,8 +60,10 @@ QStringList dumpStoredSettings(const QString &path);
 bool runOnSqliteFile(const QString &path, const QStringList &statements);
 
 // A store whose keys a test reads and writes by name, to set up what the
-// application finds and to check what it saved. The application itself
-// reaches a key only through StoredSettings or DataStore::ReplaceOnly (#458).
+// application finds and to check what it saved: a global file, or a
+// per-league settings file as the release before LeagueSettings wrote it.
+// The application itself reaches a key only through DataStore::ReplaceOnly
+// or LeagueSettings (#458, #295).
 class TestDataStore : public SqliteDataStore
 {
 public:

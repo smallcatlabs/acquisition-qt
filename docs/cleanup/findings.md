@@ -28,16 +28,38 @@ Rules of the register:
 
 ## Open findings
 
-### F22. Dual persistence paths in `BuyoutManager` — Confirmed; won't fix unless touched
+### F22. Per-league settings beside the user store — Confirmed; one type since #295, tables wait for a schema bump
 
 Tracked as issue #295.
 
-Buyouts persist through `BuyoutRepo` (signal-driven, newer) while
-`refresh_checked_state` persists through `DataStore` JSON serialization
-(older). Works, but the split is a trap for contributors. Decision (Phase 6
-spec upgrade, July 2026): nothing forces storage changes here, so
-unification was dropped; a comment at the `m_refresh_checked` declaration
-documents the split. Unify only if other work touches this storage anyway.
+Buyouts persist in the user store through `BuyoutRepo`. The settings a
+session keeps per account and league persist in the per-league key-value
+file of earlier versions (`data/<SqliteDataStore::MakeFilename(account,
+league)>`, tables `data(key, value)` and `currency(timestamp, value)`):
+the forum shop's threads, template and posted hash (`Shop`), the Refresh
+Checked boxes (`BuyoutManager`, `refresh_checked_state`), and the currency
+ratios, the older lists converted once, the last value and the history
+(`CurrencyManager`).
+
+Since #295 (November 2026) one type, `LeagueSettings`
+(`src/datastore/leaguesettings.h`), is all that knows those keys and that
+file. It exists only read: `LeagueSettings::open(data dir, SessionIdentity)`
+reads every setting at login or the login is refused
+(`Application::OnLogin`, before the user store opens), so no consumer has
+a "did my keys load" state. Its writes are `[[nodiscard]]`; the threads with
+the hash reset, the converted currency list with the old one emptied, and
+a history entry with the last value are each one transaction. Values are
+stored byte for byte as before (the byte tests in `tst_shop`,
+`tst_buyoutmanager`, `tst_currencymanager` and `tst_leaguesettings`), so a
+file stays readable by earlier versions. The global key-value file
+(`oauth_token`, `version`) stays `DataStore` / `SqliteDataStore`.
+
+Still to do, by ruling (Tom, November 28, 2026), in a release of its own:
+tables for these settings in the user store, keyed by game, realm and
+league, and the copy of each per-league file into them. The schema bump
+makes every older build refuse the user store, so it waits. The swap is
+behind `LeagueSettings` alone: its accessors and the scope it is opened
+with (`SessionIdentity`) stay.
 
 ### F66. Legacy stores key locations by bare id, ignoring the location type — Confirmed; contained by decision
 

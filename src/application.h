@@ -101,7 +101,6 @@ private:
 
         const SessionIdentity identity;
         const QDir data_dir;
-        std::unique_ptr<DataStore> data;
         // Before every consumer of them, so it outlives them.
         std::unique_ptr<LeagueSettings> league_settings;
         std::unique_ptr<UserStore> userstore;
@@ -135,7 +134,6 @@ private:
 
     UserSession &session() const;
 
-    inline DataStore &data() const { return *session().data; }
     inline UserStore &userstore() const { return *session().userstore; }
     inline RateLimiter &rate_limiter() const { return *session().rate_limiter; }
     inline BuyoutManager &buyout_manager() const { return *session().buyout_manager; }

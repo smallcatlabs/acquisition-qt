@@ -299,11 +299,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     spdlog::trace("Application::UserSession::UserSession() league = {}", identity.league());
     spdlog::trace("Application::UserSession::UserSession() account = {}", account);
 
-    const QString data_file = SqliteDataStore::MakeFilename(account, identity.league());
-    const QString data_path = data_dir.absoluteFilePath(data_file);
-    spdlog::trace("Application::UserSession::UserSession() data_path = {}", data_path);
-    data = std::make_unique<SqliteDataStore>(data_path);
-
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
     rate_limiter = std::make_unique<RateLimiter>(network_manager);
     if (settings.value("network_capture_enabled", false).toBool()) {
