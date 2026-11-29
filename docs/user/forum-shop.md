@@ -106,6 +106,15 @@ last post, and written to `log.txt` (see
   7 chaos, tab "Sale 3"*.
 - At TRACE, also one line for each item posted.
 
+**Shop → Update history…** lists the updates since Acquisition started, newest
+first: when, how each was started, its outcome (posted, unchanged, refused or
+failed), how many items the shop listed, and how many were added, removed and
+repriced. The oldest row is the last post from before this run, when one is
+remembered. Select an update to see its line from the log and every item it
+added, removed or repriced, with price and tab or character, whatever the
+logging level. The window follows new updates while it is open; the history
+itself lasts until Acquisition closes, and `log.txt` keeps it after that.
+
 An item that moved to another tab at the same price is not a change to what
 your shop offers, and is not listed. The last post is remembered across
 restarts, so the first update after Acquisition starts is compared with the
@@ -118,7 +127,8 @@ cached items could not be read at start-up, the tab was never fetched, or its
 cached copy could not be used — contributes nothing, and an update rewrites
 your threads without that tab's listings. Acquisition does not hold the
 update back for this: nothing tells a tab it has not loaded apart from items
-you sold or moved. The update's record is where it shows: a run of removals
+you sold or moved. The update's record, in the log and in **Shop → Update history…**, is where it
+shows: a run of removals
 from one tab you did not touch means that tab was not loaded. Refresh that
 tab, or all tabs, and the next update puts its listings back.
 

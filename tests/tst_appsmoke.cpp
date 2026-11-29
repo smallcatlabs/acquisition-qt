@@ -10,9 +10,11 @@
 #include <QClipboard>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
+#include <QPlainTextEdit>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QTreeWidget>
 #include <QUrlQuery>
 
 #include <mutex>
@@ -65,6 +67,9 @@ private slots:
     // be read, and when it holds nothing usable for one tab.
     void shopUpdateSaysWhatAnUnreadableCacheDropped();
     void shopUpdateSaysWhatAnUnloadedTabDropped();
+    // Shop > Update history...: this session's updates, newest first, and
+    // the last post from before it.
+    void shopUpdateHistoryListsTheSessionsUpdates();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -872,7 +877,7 @@ namespace {
     }
 
     // The earlier session's post, at 2026-11-27 12:00 UTC.
-    constexpr qint64 kEarlierPostTime = 1764244800;
+    constexpr qint64 kEarlierPostTime = 1795780800;
 
     // What an earlier session left (#521): the user priced the Viper Suit,
     // in the first tab, and posted a shop listing it, which is remembered as
@@ -1043,6 +1048,94 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnloadedTabDropped()
                           kViperAdded,
                           "(1 posted at trace)"}));
     QCOMPARE(surprisesBeyond(fixture, 0), QString());
+}
+
+namespace {
+
+    // The update history window's rows, without the time, as one text, and
+    // its detail for the selected row.
+    QString historyRows(const QTreeWidget &rows)
+    {
+        QStringList lines;
+        for (int i = 0; i < rows.topLevelItemCount(); ++i) {
+            QStringList cells;
+            for (int column = 1; column < rows.columnCount(); ++column) {
+                cells << rows.topLevelItem(i)->text(column);
+            }
+            lines << cells.join(" | ");
+        }
+        return lines.join('\n');
+    }
+
+} // namespace
+
+void AppSmokeTest::shopUpdateHistoryListsTheSessionsUpdates()
+{
+    AppFixture fixture([](AppFixture &f) { seedAnEarlierShop(f); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.serveForum();
+    fixture.tree().expandAll();
+
+    // Two updates by hand: the shop as the earlier session posted it, then
+    // with the Viper Suit repriced.
+    QAction &update = fixture.menuAction("Update forum shop(s)");
+    update.trigger();
+    QVERIFY(waitForUpdates(fixture, 1));
+    fixture.select("Viper Suit");
+    fixture.typePrice("9");
+    update.trigger();
+    QVERIFY(waitForUpdates(fixture, 2));
+
+    fixture.menuAction("Update history...").trigger();
+    auto *window = fixture.window().findChild<QDialog *>("shopUpdateHistory");
+    QVERIFY(window);
+    QVERIFY(window->isVisible());
+    auto *rows = window->findChild<QTreeWidget *>("shopUpdateRows");
+    auto *detail = window->findChild<QPlainTextEdit *>("shopUpdateDetail");
+    QVERIFY(rows && detail);
+    QCOMPARE(QStringList({rows->headerItem()->text(0),
+                          rows->headerItem()->text(1),
+                          rows->headerItem()->text(2),
+                          rows->headerItem()->text(3),
+                          rows->headerItem()->text(4),
+                          rows->headerItem()->text(5),
+                          rows->headerItem()->text(6)}),
+             QStringList({"Time", "Started", "Outcome", "Items", "Added", "Removed", "Repriced"}));
+    QCOMPARE(historyRows(*rows),
+             QString("by hand | posted to 1 thread | 1 | 0 | 0 | 1\n"
+                     "by hand | posted to 1 thread | 1 | 0 | 0 | 0\n"
+                     "before this session | last post | 1 |  |  | "));
+    // The earlier post is shown at the time it was posted.
+    QCOMPARE(rows->topLevelItem(2)->text(0),
+             QDateTime::fromSecsSinceEpoch(kEarlierPostTime).toString("yyyy-MM-dd HH:mm:ss"));
+    saveTestScreenshot(*window, "history");
+
+    // The newest is selected, and its detail is its changes.
+    QCOMPARE(detail->toPlainText(),
+             QString("Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 1 "
+                     "repriced since the last post (1 item).\n\n"
+                     R"(repriced "Viper Suit Loricated Ringmail", b/o 7 chaos to b/o 9 chaos, )"
+                     R"(tab "KB/CF Champ")"));
+    rows->setCurrentItem(rows->topLevelItem(2));
+    QCOMPARE(detail->toPlainText(),
+             QDateTime::fromSecsSinceEpoch(kEarlierPostTime)
+                     .toString("yyyy-MM-dd HH:mm:ss")
+                     .prepend("The last post before this session listed 1 item, at ")
+                 + ".");
+
+    // An update while it is open is added at the top; the selection stays.
+    fixture.access().settings().setValue("session_id", "");
+    update.trigger();
+    QVERIFY(waitForUpdates(fixture, 3));
+    QTRY_COMPARE(rows->topLevelItemCount(), 4);
+    QCOMPARE(rows->topLevelItem(0)->text(2), QString("refused"));
+    QCOMPARE(rows->currentItem(), rows->topLevelItem(3));
+    rows->setCurrentItem(rows->topLevelItem(0));
+    QCOMPARE(detail->toPlainText(),
+             QString("Shop update (by hand) refused: no POESESSID is set. Nothing was posted."));
+    window->close();
+    QCOMPARE(surprisesBeyond(fixture, 1), QString());
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)

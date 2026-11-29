@@ -550,6 +550,8 @@ set(ACQ_UI
     src/ui/searchcombobox.h
     src/ui/searchform.cpp
     src/ui/searchform.h
+    src/ui/shophistorydialog.cpp
+    src/ui/shophistorydialog.h
     src/ui/updateprompt.cpp
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp

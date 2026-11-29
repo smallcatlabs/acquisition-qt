@@ -41,6 +41,7 @@ class QVBoxLayout;
 class BuyoutManager;
 class CharacterRepo;
 class CurrencyDialog;
+class ShopHistoryDialog;
 class CurrencyManager;
 class GameData;
 class ImageCache;
@@ -165,6 +166,7 @@ private slots:
     void OnEditShopTemplate();
     void OnCopyShopToClipboard();
     void OnUpdateShops();
+    void OnShopUpdateHistory();
     void OnSetAutomaticShopUpdate();
     void OnShowPOESESSID();
 
@@ -330,6 +332,7 @@ private:
 
     Ui::MainWindow *ui;
     CurrencyDialog *m_currency_dialog;
+    ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
     std::shared_ptr<Item> m_current_item;
     std::optional<ItemLocation> m_current_bucket_location;

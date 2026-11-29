@@ -391,4 +391,5 @@ acq_add_scenario_test(tst_appsmoke
     manualShopUpdatePostsTheUsersPrices
     automaticShopUpdateWaitsForACleanRefresh
     shopUpdateSaysWhatAnUnreadableCacheDropped
-    shopUpdateSaysWhatAnUnloadedTabDropped)
+    shopUpdateSaysWhatAnUnloadedTabDropped
+    shopUpdateHistoryListsTheSessionsUpdates)
