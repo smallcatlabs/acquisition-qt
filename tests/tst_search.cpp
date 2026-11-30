@@ -840,7 +840,8 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
 }
 
 // #418: the real reply of character-2.json, whose guardian holds five
-// items. They show under the character's own row, among its items, both as
+// items. They show under the character's own row, among its items, each
+// name ending in " (Guardian)", both as
 // published and when the same reply arrives again as a refresh delta before
 // the final snapshot, which leaves the tree as it was.
 void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
@@ -867,8 +868,8 @@ void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
     const QStringList before = viewTranscript(view, 1);
     QCOMPARE(before.size(), qsizetype(1 + published.size()));
     QCOMPARE(before.front(), QString("  [-] ExampleCharacter2"));
-    for (const char *name :
-         {"        Cospri's Will Assassin's Garb", "        Leer Cast Festival Mask"}) {
+    for (const char *name : {"        Cospri's Will Assassin's Garb (Guardian)",
+                             "        Leer Cast Festival Mask (Guardian)"}) {
         QVERIFY2(before.contains(QString(name)), name);
     }
 

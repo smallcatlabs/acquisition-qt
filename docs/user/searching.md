@@ -42,9 +42,11 @@ From top to bottom:
   change to the search keeps the list scrolled where it was instead. A tab's own row is not in
   *By Item*, so switching there with a tab selected leaves nothing selected.
   A character's row also holds the items on its guardian and the parts
-  attached to its Wickerman. The item panel's location line tells them apart
-  from the character's own: *Name (Guardian)* or *Name (Wickerman)*. They
-  cannot be priced (see [Pricing](pricing.md)).
+  attached to its Wickerman. Their names in the list end in *(Guardian)* or
+  *(Wickerman)*, and the item panel's location line reads *Name (Guardian)*
+  or *Name (Wickerman)*, where Name is the character's. The **Guardian** and
+  **Wickerman** check boxes find them. They cannot be priced (see
+  [Pricing](pricing.md)).
   The check box on a tab or character controls whether it is included in
   **Refresh checked tabs**. A folder's check box covers the tabs shown under it
   in the current search: it is ticked when all of them are, empty when none
@@ -112,6 +114,7 @@ accepts. Check boxes match only when checked.
 | Flags | Alt. art | Alternate-art items |
 | | Priced | Items with an active buyout |
 | | Unidentified, Influenced, Crafted, Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated | The corresponding item flag |
+| | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
 | Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
 
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;

@@ -13,6 +13,7 @@
 #include "buyoutmanager.h"
 #include "influence.h"
 #include "itemconstants.h"
+#include "itemlocation.h"
 #include "modelprobes.h"
 #include "util/util.h"
 
@@ -90,6 +91,16 @@ QString NameColumn::name() const
 
 QVariant NameColumn::value(const Item &item) const
 {
+    // An item on a guardian or attached to the Wickerman sits in its
+    // character's row among the character's own (#418), so its name says so.
+    switch (item.location().container()) {
+    case ItemLocation::Container::None:
+        break;
+    case ItemLocation::Container::Guardian:
+        return item.PrettyName() + " (Guardian)";
+    case ItemLocation::Container::Wickerman:
+        return item.PrettyName() + " (Wickerman)";
+    }
     return item.PrettyName();
 }
 
