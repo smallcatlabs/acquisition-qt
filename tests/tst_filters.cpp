@@ -2,6 +2,8 @@
 
 #include <QTest>
 
+#include <QFile>
+
 #include <optional>
 
 #include "filters/fieldnumber.h"
@@ -9,10 +11,11 @@
 #include "filters/filterspec.h"
 #include "gamedata.h"
 #include "itemlocation.h"
+#include "itemsfromwire.h"
 #include "modlist.h"
-#include "poe/types/character.h"
 #include "testfixtures.h"
 #include "testsuite.h"
+#include "util/json_readers.h"
 
 class FiltersTest : public QObject
 {
@@ -30,6 +33,8 @@ private slots:
     void socketColorFilters();
     void booleanFilter();
     void booleanPredicates();
+    void containerFiltersSelectTheirItems_data();
+    void containerFiltersSelectTheirItems();
     void rarityFilter();
     void modsFilter();
     void valuelessModFilter();
@@ -162,35 +167,72 @@ void FiltersTest::tabFilter()
     QVERIFY(!MatchesFilter(*makeFilterItem("tab-miss", ""), *tab, state));
 }
 
-// An ordinary item on a character's guardian or attached to its Wickerman
-// (#418): where AppendWireItems puts the items of a character reply's
-// `guardian` and `wickerman` arrays.
-static std::shared_ptr<Item> makeContainerItem(const QString &id, ItemLocation::Container container)
+// The items of a real character reply (#418), as AppendWireItems makes them:
+// the character's own, and those of its `guardian` or `wickerman` array.
+static Items characterReplyItems(const QString &file)
 {
-    poe::Character character;
-    character.id = "character-418";
-    character.name = "Builder";
-    const QByteArray json = QString(R"json({
-        "baseType": "Test Item",
-        "frameType": 2,
-        "frameTypeId": "Rare",
-        "h": 1,
-        "icon": "https://web.poecdn.com/image/test.png",
-        "id": "%1",
-        "identified": true,
-        "ilvl": 1,
-        "name": "Alpha Bite",
-        "typeLine": "Test Item",
-        "verified": false,
-        "w": 1,
-        "x": 0,
-        "y": 0
-    })json")
-                                .arg(id)
-                                .toUtf8();
-    return std::make_shared<Item>(makeTestItem(emptyGameData(),
-                                               json.constData(),
-                                               ItemLocation(character).inContainer(container)));
+    QFile reply(QFINDTESTDATA("fixtures/payloads/" + file));
+    if (!reply.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    const auto character = json::readCharacter(reply.readAll());
+    if (!character) {
+        return {};
+    }
+    Items items;
+    AppendWireItems(emptyGameData(), *character, ItemLocation(*character), items);
+    return items;
+}
+
+// The first item of a real character reply in `container`.
+static std::shared_ptr<Item> containerItem(const QString &file, ItemLocation::Container container)
+{
+    for (const auto &item : characterReplyItems(file)) {
+        if (item->location().container() == container) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+// #418: on the real replies, the Guardian box selects exactly the five items
+// on character-2's guardian, and the Wickerman box exactly the two parts
+// attached to character-1's Wickerman: never the character's own gear.
+void FiltersTest::containerFiltersSelectTheirItems_data()
+{
+    QTest::addColumn<QString>("caption");
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<int>("container");
+    QTest::addColumn<int>("expected");
+    QTest::newRow("guardian") << "Guardian" << "character-2.json"
+                              << static_cast<int>(ItemLocation::Container::Guardian) << 5;
+    QTest::newRow("wickerman") << "Wickerman" << "character-1.json"
+                               << static_cast<int>(ItemLocation::Container::Wickerman) << 2;
+}
+
+void FiltersTest::containerFiltersSelectTheirItems()
+{
+    QFETCH(QString, caption);
+    QFETCH(QString, file);
+    QFETCH(int, container);
+    QFETCH(int, expected);
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *spec = findFilterSpec(catalog, caption);
+    QVERIFY(spec);
+
+    const Items items = characterReplyItems(file);
+    int selected = 0;
+    int own = 0;
+    for (const auto &item : items) {
+        const bool contained = static_cast<int>(item->location().container()) == container;
+        own += item->location().container() == ItemLocation::Container::None ? 1 : 0;
+        const bool matched = MatchesFilter(*item, *spec, BoolState{true});
+        QVERIFY2(matched == contained, qPrintable(item->PrettyName()));
+        selected += matched ? 1 : 0;
+    }
+    QCOMPARE(selected, expected);
+    QVERIFY(own > 0); // the character's own gear was there to be rejected
 }
 
 void FiltersTest::nameFilter()
@@ -573,8 +615,8 @@ void FiltersTest::booleanPredicates()
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
         {"Synthesized", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
         {"Mutated", makeFilterItem("mutated", R"json(, "mutated": true)json")},
-        {"Guardian", makeContainerItem("guardian", ItemLocation::Container::Guardian)},
-        {"Wickerman", makeContainerItem("wickerman", ItemLocation::Container::Wickerman)},
+        {"Guardian", containerItem("character-2.json", ItemLocation::Container::Guardian)},
+        {"Wickerman", containerItem("character-1.json", ItemLocation::Container::Wickerman)},
     };
 
     // The priced predicate reads the buyout manager rather than the item JSON.
