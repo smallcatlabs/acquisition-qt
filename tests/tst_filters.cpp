@@ -184,17 +184,6 @@ static Items characterReplyItems(const QString &file)
     return items;
 }
 
-// The first item of a real character reply in `container`.
-static std::shared_ptr<Item> containerItem(const QString &file, ItemLocation::Container container)
-{
-    for (const auto &item : characterReplyItems(file)) {
-        if (item->location().container() == container) {
-            return item;
-        }
-    }
-    return nullptr;
-}
-
 // #418: on the real replies, the Guardian box selects exactly the five items
 // on character-2's guardian, and the Wickerman box exactly the two parts
 // attached to character-1's Wickerman: never the character's own gear.
@@ -220,8 +209,15 @@ void FiltersTest::containerFiltersSelectTheirItems()
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const auto *spec = findFilterSpec(catalog, caption);
     QVERIFY(spec);
+    QVERIFY(std::holds_alternative<BoolPayload>(spec->payload));
+    QCOMPARE(spec->refreshMode, RefreshMode::Immediate);
+    QVERIFY(!IsActive(MakeDefaultState(*spec)));
 
+    // Membership alone is tested here, not in booleanPredicates' matrix: a
+    // guardian item can carry other flags too (character-2's Asenath's
+    // Gentle Touch is corrupted).
     const Items items = characterReplyItems(file);
+    QVERIFY(!items.empty());
     int selected = 0;
     int own = 0;
     for (const auto &item : items) {
@@ -615,14 +611,7 @@ void FiltersTest::booleanPredicates()
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
         {"Synthesized", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
         {"Mutated", makeFilterItem("mutated", R"json(, "mutated": true)json")},
-        {"Guardian", containerItem("character-2.json", ItemLocation::Container::Guardian)},
-        {"Wickerman", containerItem("character-1.json", ItemLocation::Container::Wickerman)},
     };
-
-    // An item read from a reply is missing if the reply could not be read.
-    for (const auto &current : cases) {
-        QVERIFY2(current.item, qPrintable(current.caption));
-    }
 
     // The priced predicate reads the buyout manager rather than the item JSON.
     const auto &pricedItem = cases.at(1).item;
