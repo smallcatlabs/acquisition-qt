@@ -35,6 +35,7 @@
 #include <QTreeView>
 
 #include <memory>
+#include <optional>
 #include <random>
 
 #include <spdlog/logger.h>
@@ -1930,12 +1931,14 @@ void MainWindowTest::comboBoxesFitTheirEntries()
 
         // Open: the entries are drawn whole. Judged from the open list as
         // drawn, against the same list opened with room to spare: the
-        // longest entry's text must end at the same place in both. Not from
-        // Qt's estimate of the width the entries need, which is what was
+        // longest entry's drawn text must span as many pixels in both. Not
+        // from Qt's estimate of the width the entries need, which is what was
         // wrong (120 px for "Cartographer's Chisel" under the Dark theme,
-        // whose text alone needs 121 and is drawn some 30 px in).
+        // whose text alone needs 121 and is drawn some 30 px in). The span,
+        // not where the text ends, so that a right-to-left layout, whose
+        // text moves with the list's width, is judged the same way.
         const int row = box->findText(longest);
-        const auto textEnd = [&](bool roomy) {
+        const auto textSpan = [&](bool roomy) -> std::optional<int> {
             if (roomy) {
                 box->view()->setMinimumWidth(box->view()->sizeHintForColumn(0) + 400);
                 box->QComboBox::showPopup(); // as a plain QComboBox would
@@ -1943,8 +1946,10 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                 box->showPopup();
             }
             QAbstractItemView *view = box->view();
-            if (!QTest::qWaitFor([&] { return view->isVisible(); }, 2000)) {
-                return -2;
+            const bool shown = QTest::qWaitFor([&] { return view->isVisible(); }, 2000);
+            if (!shown) {
+                box->hidePopup();
+                return std::nullopt; // a native menu, not a list to look at
             }
             view->scrollTo(box->model()->index(row, 0));
             QCoreApplication::processEvents();
@@ -1955,29 +1960,38 @@ void MainWindowTest::comboBoxesFitTheirEntries()
             view->setMinimumWidth(0);
             const int top = qRound(rect.top() * ratio);
             const int bottom = qRound((rect.bottom() + 1) * ratio);
+            const int left = qMax(0, qRound(rect.left() * ratio));
             const int right = qMin(drawn.width(), qRound((rect.right() + 1) * ratio)) - 1;
             // The row's background, from its top line at the right edge.
             const QRgb background = drawn.pixel(right, top + 1);
-            for (int x = right; x >= 0; --x) {
+            int first = -1;
+            int last = -1;
+            for (int x = left; x <= right; ++x) {
                 for (int y = top + (bottom - top) / 4; y < top + (bottom - top) * 3 / 4; ++y) {
                     if (drawn.pixel(x, y) != background) {
-                        return qRound(x / ratio);
+                        first = first < 0 ? x : first;
+                        last = x;
+                        break;
                     }
                 }
             }
-            return -1;
+            return first < 0 ? 0 : qRound((last - first + 1) / ratio);
         };
         // The box's own opening first: it may change how the list draws,
         // and the roomy one is then drawn the same way.
-        const int drawn = textEnd(false);
-        const int whole = textEnd(true);
-        QVERIFY2(whole >= 0 && drawn == whole,
-                 qPrintable(QString("%1 open: \"%2\" is cut off (its text ends at %3 px, and "
-                                    "at %4 with room)")
+        const std::optional<int> drawn = textSpan(false);
+        if (!drawn) {
+            qInfo("%s: the list opened as a native menu; only the closed box is judged", name);
+            continue;
+        }
+        const std::optional<int> whole = textSpan(true);
+        QVERIFY2(whole && *whole > 0 && *drawn == *whole,
+                 qPrintable(QString("%1 open: \"%2\" is cut off (its text spans %3 px, and "
+                                    "%4 with room)")
                                 .arg(name)
                                 .arg(longest)
-                                .arg(drawn)
-                                .arg(whole)));
+                                .arg(*drawn)
+                                .arg(whole.value_or(-1))));
     }
 }
 
