@@ -528,6 +528,8 @@ set(ACQ_UI
     src/ui/currencydialog.h
     src/ui/fieldvalidity.cpp
     src/ui/fieldvalidity.h
+    src/ui/fittedcombobox.cpp
+    src/ui/fittedcombobox.h
     src/ui/flowlayout.cpp
     src/ui/flowlayout.h
     src/ui/itemdetailspanel.cpp

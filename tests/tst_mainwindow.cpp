@@ -6,11 +6,13 @@
 
 #include <QAbstractItemModel>
 #include <QAbstractItemModelTester>
+#include <QAbstractItemView>
 #include <QAction>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
 #include <QFile>
+#include <QGuiApplication>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QItemSelectionModel>
@@ -18,17 +20,23 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QScreen>
 #include <QScrollBar>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyle>
+#include <QStyleOptionComboBox>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
 #include <QTreeView>
 
 #include <memory>
+#include <optional>
 #include <random>
 
 #include <spdlog/logger.h>
@@ -48,6 +56,14 @@
 #include "ui/itemtooltiptext.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
+
+// The themes' style sheets are resources of the static qdarkstyle library,
+// which main() makes available; a test does the same.
+static void initThemeResources()
+{
+    Q_INIT_RESOURCE(darkstyle);
+    Q_INIT_RESOURCE(lightstyle);
+}
 
 class MainWindowTest : public QObject
 {
@@ -120,6 +136,8 @@ private slots:
     void selectionSurvivesReplacementByStableIdentity();
     void containerItemSaysWhereItIs_data();
     void containerItemSaysWhereItIs();
+    void comboBoxesFitTheirEntries_data();
+    void comboBoxesFitTheirEntries();
     void scrollAndCaptureSurviveUserRefilter();
 
     // Items-pipeline M3, S0: the capture/restore half of the probe surface.
@@ -1849,6 +1867,143 @@ void MainWindowTest::containerItemSaysWhereItIs()
 
     QVERIFY(select(own));
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.GetHeader(), 2000);
+}
+
+// The price type, price currency and view boxes have room for their
+// longest entry, closed and open, under each theme. On macOS the Dark and
+// Light themes cut their text off (0.18.12-beta.1).
+void MainWindowTest::comboBoxesFitTheirEntries_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::comboBoxesFitTheirEntries()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    // Inside the screen, so that no list is cut short at its bottom edge.
+    const QRect screen = fixture.window->screen()->availableGeometry();
+    fixture.window->setGeometry(screen.x(), screen.y(), 760, 480);
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+
+    const bool nativeMenu = QGuiApplication::platformName() == "cocoa" && style.isEmpty();
+    for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
+        auto *box = fixture.window->findChild<QComboBox *>(name);
+        QVERIFY2(box, name);
+        QString longest;
+        int needed = 0;
+        for (int i = 0; i < box->count(); ++i) {
+            const int width = box->fontMetrics().horizontalAdvance(box->itemText(i));
+            if (width > needed) {
+                needed = width;
+                longest = box->itemText(i);
+            }
+        }
+
+        // Closed: the field the current text is drawn in.
+        QStyleOptionComboBox option;
+        option.initFrom(box);
+        option.editable = box->isEditable();
+        const int room = box->style()
+                             ->subControlRect(QStyle::CC_ComboBox,
+                                              &option,
+                                              QStyle::SC_ComboBoxEditField,
+                                              box)
+                             .width();
+        QVERIFY2(room >= needed,
+                 qPrintable(QString("%1: %2 px for \"%3\", which needs %4 (box %5 px wide)")
+                                .arg(name)
+                                .arg(room)
+                                .arg(longest)
+                                .arg(needed)
+                                .arg(box->width())));
+
+        // Open: the entries are drawn whole. Judged from the open list as
+        // drawn, against the same list opened with room to spare: the
+        // longest entry's drawn text must span as many pixels in both. Not
+        // from Qt's estimate of the width the entries need, which is what was
+        // wrong (120 px for "Cartographer's Chisel" under the Dark theme,
+        // whose text alone needs 121 and is drawn some 30 px in). The span,
+        // not where the text ends, so that a right-to-left layout, whose
+        // text moves with the list's width, is judged the same way.
+        const int row = box->findText(longest);
+        const auto textSpan = [&](bool roomy) -> std::optional<int> {
+            if (roomy) {
+                box->view()->setMinimumWidth(box->view()->sizeHintForColumn(0) + 400);
+                box->QComboBox::showPopup(); // as a plain QComboBox would
+            } else {
+                box->showPopup();
+            }
+            QAbstractItemView *view = box->view();
+            // Open and laid out at the width it was given.
+            const bool shown = QTest::qWaitFor(
+                [&] { return view->isVisible() && view->width() >= view->minimumWidth(); }, 2000);
+            if (!shown) {
+                box->hidePopup();
+                return std::nullopt;
+            }
+            view->scrollTo(box->model()->index(row, 0));
+            QCoreApplication::processEvents();
+            const QImage drawn = view->viewport()->grab().toImage();
+            const qreal ratio = drawn.devicePixelRatio();
+            const QRect rect = view->visualRect(box->model()->index(row, 0));
+            box->hidePopup();
+            view->setMinimumWidth(0);
+            const int top = qRound(rect.top() * ratio);
+            const int bottom = qRound((rect.bottom() + 1) * ratio);
+            const int left = qMax(0, qRound(rect.left() * ratio));
+            const int right = qMin(drawn.width(), qRound((rect.right() + 1) * ratio)) - 1;
+            // The row's background, from its top line at the right edge.
+            const QRgb background = drawn.pixel(right, top + 1);
+            int first = -1;
+            int last = -1;
+            for (int x = left; x <= right; ++x) {
+                for (int y = top + (bottom - top) / 4; y < top + (bottom - top) * 3 / 4; ++y) {
+                    if (drawn.pixel(x, y) != background) {
+                        first = first < 0 ? x : first;
+                        last = x;
+                        break;
+                    }
+                }
+            }
+            return first < 0 ? 0 : qRound((last - first + 1) / ratio);
+        };
+        // The box's own opening first: it may change how the list draws,
+        // and the roomy one is then drawn the same way.
+        if (nativeMenu) {
+            // macOS's own platform with its own style opens a native menu,
+            // which has no list to look at and can wait for the user to
+            // close it: only the closed box is judged, and it is not opened.
+            continue;
+        }
+        const std::optional<int> drawn = textSpan(false);
+        QVERIFY2(drawn, qPrintable(QString("%1: the list did not open").arg(name)));
+        const std::optional<int> whole = textSpan(true);
+        // A pixel either way is rounding, at a fractional scale where the
+        // text sits at another fraction of a pixel; text cut off loses more
+        // (13 px and up in the cases this was written for).
+        QVERIFY2(whole && *whole > 0 && *drawn >= *whole - 1,
+                 qPrintable(QString("%1 open: \"%2\" is cut off (its text spans %3 px, and "
+                                    "%4 with room)")
+                                .arg(name)
+                                .arg(longest)
+                                .arg(*drawn)
+                                .arg(whole.value_or(-1))));
+    }
 }
 
 // M2 R6-3, retargeted in M3 S5 (supersession map): the throttled reset
