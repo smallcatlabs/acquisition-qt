@@ -12,6 +12,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QFile>
+#include <QGuiApplication>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QItemSelectionModel>
@@ -1898,6 +1899,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     fixture.window->show();
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
 
+    const bool nativeMenu = QGuiApplication::platformName() == "cocoa" && style.isEmpty();
     for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
         auto *box = fixture.window->findChild<QComboBox *>(name);
         QVERIFY2(box, name);
@@ -1946,10 +1948,12 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                 box->showPopup();
             }
             QAbstractItemView *view = box->view();
-            const bool shown = QTest::qWaitFor([&] { return view->isVisible(); }, 2000);
+            // Open and laid out at the width it was given.
+            const bool shown = QTest::qWaitFor(
+                [&] { return view->isVisible() && view->width() >= view->minimumWidth(); }, 2000);
             if (!shown) {
                 box->hidePopup();
-                return std::nullopt; // a native menu, not a list to look at
+                return std::nullopt;
             }
             view->scrollTo(box->model()->index(row, 0));
             QCoreApplication::processEvents();
@@ -1981,7 +1985,10 @@ void MainWindowTest::comboBoxesFitTheirEntries()
         // and the roomy one is then drawn the same way.
         const std::optional<int> drawn = textSpan(false);
         if (!drawn) {
-            qInfo("%s: the list opened as a native menu; only the closed box is judged", name);
+            // macOS's own platform with its own style opens a native menu,
+            // which has no list to look at; there only the closed box is
+            // judged. Anywhere else the list must have opened.
+            QVERIFY2(nativeMenu, qPrintable(QString("%1: the list did not open").arg(name)));
             continue;
         }
         const std::optional<int> whole = textSpan(true);
