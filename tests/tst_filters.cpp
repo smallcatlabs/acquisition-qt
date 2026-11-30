@@ -619,6 +619,11 @@ void FiltersTest::booleanPredicates()
         {"Wickerman", containerItem("character-1.json", ItemLocation::Container::Wickerman)},
     };
 
+    // An item read from a reply is missing if the reply could not be read.
+    for (const auto &current : cases) {
+        QVERIFY2(current.item, qPrintable(current.caption));
+    }
+
     // The priced predicate reads the buyout manager rather than the item JSON.
     const auto &pricedItem = cases.at(1).item;
     buyoutFixture.manager->Set(*pricedItem, makeChaosBuyout(5.0));
