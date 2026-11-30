@@ -1983,16 +1983,19 @@ void MainWindowTest::comboBoxesFitTheirEntries()
         };
         // The box's own opening first: it may change how the list draws,
         // and the roomy one is then drawn the same way.
-        const std::optional<int> drawn = textSpan(false);
-        if (!drawn) {
+        if (nativeMenu) {
             // macOS's own platform with its own style opens a native menu,
-            // which has no list to look at; there only the closed box is
-            // judged. Anywhere else the list must have opened.
-            QVERIFY2(nativeMenu, qPrintable(QString("%1: the list did not open").arg(name)));
+            // which has no list to look at and can wait for the user to
+            // close it: only the closed box is judged, and it is not opened.
             continue;
         }
+        const std::optional<int> drawn = textSpan(false);
+        QVERIFY2(drawn, qPrintable(QString("%1: the list did not open").arg(name)));
         const std::optional<int> whole = textSpan(true);
-        QVERIFY2(whole && *whole > 0 && *drawn == *whole,
+        // A pixel either way is rounding, at a fractional scale where the
+        // text sits at another fraction of a pixel; text cut off loses more
+        // (13 px and up in the cases this was written for).
+        QVERIFY2(whole && *whole > 0 && *drawn >= *whole - 1,
                  qPrintable(QString("%1 open: \"%2\" is cut off (its text spans %3 px, and "
                                     "%4 with room)")
                                 .arg(name)
