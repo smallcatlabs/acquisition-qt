@@ -14,6 +14,7 @@
 #include "buyout.h"
 #include "currency.h"
 #include "ui/fieldvalidity.h"
+#include "ui/fittedcombobox.h"
 #include "ui/mainwindowhelpers.h"
 #include "ui/widgetutil.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -21,8 +22,8 @@
 
 BuyoutPanel::BuyoutPanel(QWidget *parent)
     : QWidget(parent)
-    , m_type(new QComboBox(this))
-    , m_currency(new QComboBox(this))
+    , m_type(new FittedComboBox(this))
+    , m_currency(new FittedComboBox(this))
     , m_value(new QLineEdit(this))
 {
     // The object names are the ones the controls had in mainwindow.ui.

@@ -53,7 +53,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="viewComboBox"/>
+             <widget class="FittedComboBox" name="viewComboBox"/>
             </item>
            </layout>
           </item>
@@ -398,6 +398,11 @@
  </widget>
  <layoutdefault spacing="6" margin="11"/>
  <customwidgets>
+  <customwidget>
+   <class>FittedComboBox</class>
+   <extends>QComboBox</extends>
+   <header>ui/fittedcombobox.h</header>
+  </customwidget>
   <customwidget>
    <class>BuyoutPanel</class>
    <extends>QWidget</extends>

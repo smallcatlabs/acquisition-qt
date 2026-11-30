@@ -6,6 +6,7 @@
 
 #include <QAbstractItemModel>
 #include <QAbstractItemModelTester>
+#include <QAbstractItemView>
 #include <QAction>
 #include <QCheckBox>
 #include <QClipboard>
@@ -19,10 +20,14 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QScreen>
 #include <QScrollBar>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyle>
+#include <QStyleOptionComboBox>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
@@ -48,6 +53,14 @@
 #include "ui/itemtooltiptext.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
+
+// The themes' style sheets are resources of the static qdarkstyle library,
+// which main() makes available; a test does the same.
+static void initThemeResources()
+{
+    Q_INIT_RESOURCE(darkstyle);
+    Q_INIT_RESOURCE(lightstyle);
+}
 
 class MainWindowTest : public QObject
 {
@@ -120,6 +133,8 @@ private slots:
     void selectionSurvivesReplacementByStableIdentity();
     void containerItemSaysWhereItIs_data();
     void containerItemSaysWhereItIs();
+    void comboBoxesFitTheirEntries_data();
+    void comboBoxesFitTheirEntries();
     void scrollAndCaptureSurviveUserRefilter();
 
     // Items-pipeline M3, S0: the capture/restore half of the probe surface.
@@ -1848,6 +1863,83 @@ void MainWindowTest::containerItemSaysWhereItIs()
 
     QVERIFY(select(own));
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.GetHeader(), 2000);
+}
+
+// The price type, price currency and view boxes have room for their
+// longest entry, closed and open, under each theme. On macOS the Dark and
+// Light themes cut their text off (0.18.12-beta.1).
+void MainWindowTest::comboBoxesFitTheirEntries_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::comboBoxesFitTheirEntries()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    // Inside the screen, so that no list is cut short at its bottom edge.
+    const QRect screen = fixture.window->screen()->availableGeometry();
+    fixture.window->setGeometry(screen.x(), screen.y(), 760, 480);
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+
+    for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
+        auto *box = fixture.window->findChild<QComboBox *>(name);
+        QVERIFY2(box, name);
+        QString longest;
+        int needed = 0;
+        for (int i = 0; i < box->count(); ++i) {
+            const int width = box->fontMetrics().horizontalAdvance(box->itemText(i));
+            if (width > needed) {
+                needed = width;
+                longest = box->itemText(i);
+            }
+        }
+
+        // Closed: the field the current text is drawn in.
+        QStyleOptionComboBox option;
+        option.initFrom(box);
+        option.editable = box->isEditable();
+        const int room = box->style()
+                             ->subControlRect(QStyle::CC_ComboBox,
+                                              &option,
+                                              QStyle::SC_ComboBoxEditField,
+                                              box)
+                             .width();
+        QVERIFY2(room >= needed,
+                 qPrintable(QString("%1: %2 px for \"%3\", which needs %4 (box %5 px wide)")
+                                .arg(name)
+                                .arg(room)
+                                .arg(longest)
+                                .arg(needed)
+                                .arg(box->width())));
+
+        // Open: the list shows each entry whole.
+        box->showPopup();
+        QAbstractItemView *view = box->view();
+        QTRY_VERIFY_WITH_TIMEOUT(view->isVisible(), 2000);
+        const int listRoom = view->viewport()->width();
+        const int listNeeded = view->sizeHintForColumn(0);
+        box->hidePopup();
+        QVERIFY2(listRoom >= listNeeded,
+                 qPrintable(QString("%1 open: %2 px for its entries, which need %3")
+                                .arg(name)
+                                .arg(listRoom)
+                                .arg(listNeeded)));
+    }
 }
 
 // M2 R6-3, retargeted in M3 S5 (supersession map): the throttled reset
