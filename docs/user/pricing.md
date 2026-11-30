@@ -189,7 +189,8 @@ version, say) is shown but not posted to the forum shop.
 ## Items that cannot be priced
 
 The items on a character's guardian and the parts attached to its Wickerman
-show under the character (see [Searching](searching.md)), but they cannot be
+show under the character, their names ending in *(Guardian)* or
+*(Wickerman)* (see [Searching](searching.md)), but they cannot be
 listed for sale where they are: a guardian's gear cannot be taken off it, and
 a Wickerman part has to be taken off before it can be listed. Such an item
 has no price at all, whatever its note, a price you set on it or its

@@ -8,7 +8,9 @@
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
 #include "gamedata.h"
+#include "itemlocation.h"
 #include "modlist.h"
+#include "poe/types/character.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 
@@ -158,6 +160,37 @@ void FiltersTest::tabFilter()
     QVERIFY(MatchesFilter(*makeFilterItem("tab-match", ""), *tab, state));
     state.query = "missing";
     QVERIFY(!MatchesFilter(*makeFilterItem("tab-miss", ""), *tab, state));
+}
+
+// An ordinary item on a character's guardian or attached to its Wickerman
+// (#418): where AppendWireItems puts the items of a character reply's
+// `guardian` and `wickerman` arrays.
+static std::shared_ptr<Item> makeContainerItem(const QString &id, ItemLocation::Container container)
+{
+    poe::Character character;
+    character.id = "character-418";
+    character.name = "Builder";
+    const QByteArray json = QString(R"json({
+        "baseType": "Test Item",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png",
+        "id": "%1",
+        "identified": true,
+        "ilvl": 1,
+        "name": "Alpha Bite",
+        "typeLine": "Test Item",
+        "verified": false,
+        "w": 1,
+        "x": 0,
+        "y": 0
+    })json")
+                                .arg(id)
+                                .toUtf8();
+    return std::make_shared<Item>(makeTestItem(emptyGameData(),
+                                               json.constData(),
+                                               ItemLocation(character).inContainer(container)));
 }
 
 void FiltersTest::nameFilter()
@@ -540,6 +573,8 @@ void FiltersTest::booleanPredicates()
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
         {"Synthesized", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
         {"Mutated", makeFilterItem("mutated", R"json(, "mutated": true)json")},
+        {"Guardian", makeContainerItem("guardian", ItemLocation::Container::Guardian)},
+        {"Wickerman", makeContainerItem("wickerman", ItemLocation::Container::Wickerman)},
     };
 
     // The priced predicate reads the buyout manager rather than the item JSON.

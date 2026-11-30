@@ -9,6 +9,7 @@
 #include "filters/filtermatchers.h"
 #include "gamedata.h"
 #include "item.h"
+#include "itemlocation.h"
 
 const QStringList &RarityChoices()
 {
@@ -220,6 +221,13 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     }));
     specs.push_back(boolean("Mutated", FilterGroup::MiscFlags2, [](const Item &item) {
         return item.mutated();
+    }));
+    // Items on a character's guardian or attached to its Wickerman (#418).
+    specs.push_back(boolean("Guardian", FilterGroup::MiscFlags2, [](const Item &item) {
+        return item.location().container() == ItemLocation::Container::Guardian;
+    }));
+    specs.push_back(boolean("Wickerman", FilterGroup::MiscFlags2, [](const Item &item) {
+        return item.location().container() == ItemLocation::Container::Wickerman;
     }));
     specs.push_back(FilterSpec{"Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
     return specs;
