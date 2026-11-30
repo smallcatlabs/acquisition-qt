@@ -19,6 +19,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScreen>
@@ -1927,18 +1928,56 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                                 .arg(needed)
                                 .arg(box->width())));
 
-        // Open: the list shows each entry whole.
-        box->showPopup();
-        QAbstractItemView *view = box->view();
-        QTRY_VERIFY_WITH_TIMEOUT(view->isVisible(), 2000);
-        const int listRoom = view->viewport()->width();
-        const int listNeeded = view->sizeHintForColumn(0);
-        box->hidePopup();
-        QVERIFY2(listRoom >= listNeeded,
-                 qPrintable(QString("%1 open: %2 px for its entries, which need %3")
+        // Open: the entries are drawn whole. Judged from the open list as
+        // drawn, against the same list opened with room to spare: the
+        // longest entry's text must end at the same place in both. Not from
+        // Qt's estimate of the width the entries need, which is what was
+        // wrong (120 px for "Cartographer's Chisel" under the Dark theme,
+        // whose text alone needs 121 and is drawn some 30 px in).
+        const int row = box->findText(longest);
+        const auto textEnd = [&](bool roomy) {
+            if (roomy) {
+                box->view()->setMinimumWidth(box->view()->sizeHintForColumn(0) + 400);
+                box->QComboBox::showPopup(); // as a plain QComboBox would
+            } else {
+                box->showPopup();
+            }
+            QAbstractItemView *view = box->view();
+            if (!QTest::qWaitFor([&] { return view->isVisible(); }, 2000)) {
+                return -2;
+            }
+            view->scrollTo(box->model()->index(row, 0));
+            QCoreApplication::processEvents();
+            const QImage drawn = view->viewport()->grab().toImage();
+            const qreal ratio = drawn.devicePixelRatio();
+            const QRect rect = view->visualRect(box->model()->index(row, 0));
+            box->hidePopup();
+            view->setMinimumWidth(0);
+            const int top = qRound(rect.top() * ratio);
+            const int bottom = qRound((rect.bottom() + 1) * ratio);
+            const int right = qMin(drawn.width(), qRound((rect.right() + 1) * ratio)) - 1;
+            // The row's background, from its top line at the right edge.
+            const QRgb background = drawn.pixel(right, top + 1);
+            for (int x = right; x >= 0; --x) {
+                for (int y = top + (bottom - top) / 4; y < top + (bottom - top) * 3 / 4; ++y) {
+                    if (drawn.pixel(x, y) != background) {
+                        return qRound(x / ratio);
+                    }
+                }
+            }
+            return -1;
+        };
+        // The box's own opening first: it may change how the list draws,
+        // and the roomy one is then drawn the same way.
+        const int drawn = textEnd(false);
+        const int whole = textEnd(true);
+        QVERIFY2(whole >= 0 && drawn == whole,
+                 qPrintable(QString("%1 open: \"%2\" is cut off (its text ends at %3 px, and "
+                                    "at %4 with room)")
                                 .arg(name)
-                                .arg(listRoom)
-                                .arg(listNeeded)));
+                                .arg(longest)
+                                .arg(drawn)
+                                .arg(whole)));
     }
 }
 
