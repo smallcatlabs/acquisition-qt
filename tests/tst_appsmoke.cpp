@@ -8,15 +8,18 @@
 
 #include <QAction>
 #include <QClipboard>
+#include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
+#include <algorithm>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -225,28 +228,44 @@ void AppSmokeTest::startsWithCachedItems()
     AppFixture fixture;
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     // The application's own switch for a slow load: 200 ms for each cached
-    // tab, so there is a while in which to be usable.
+    // tab, so there is a while in which to be usable. The worker reads it
+    // when the load starts, so it stays set until the items are in.
     qputenv("ACQ_PARSE_DELAY_MS", "200");
+    const auto unset = qScopeGuard([] { qunsetenv("ACQ_PARSE_DELAY_MS"); });
+    QElapsedTimer clock;
+    clock.start();
     fixture.logIn();
-    qunsetenv("ACQ_PARSE_DELAY_MS");
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(fixture.window().isVisible());
     QVERIFY(fixture.window().isEnabled());
 
-    // Usable while the items load: the event loop keeps turning with the
-    // tree still empty. A load that held the main thread would let the timer
-    // fire only once the items were already there.
-    int turns_while_empty = 0;
+    // Usable while the items load: the event loop never goes long without
+    // turning, from the login until the items are there. A load that held
+    // the main thread, in the login or after it, would show as one gap of
+    // nearly the whole load, 600 ms.
+    // The gap is measured, not the turns counted: how often a 10 ms timer
+    // fires is the platform's, and a CI Mac fires it every 100 ms at worst
+    // (#545).
+    qint64 last_turn = 0;
+    qint64 longest_gap = 0;
+    bool loaded = false;
     QTimer heartbeat;
     connect(&heartbeat, &QTimer::timeout, &heartbeat, [&] {
-        if (fixture.tree().model()->rowCount() == 0) {
-            ++turns_while_empty;
+        if (loaded) {
+            return;
         }
+        const qint64 now = clock.elapsed();
+        longest_gap = std::max(longest_gap, now - last_turn);
+        last_turn = now;
+        loaded = fixture.tree().model()->rowCount() == 3;
     });
     heartbeat.start(10);
-    QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
+    QTRY_VERIFY(loaded);
     heartbeat.stop();
-    QVERIFY2(turns_while_empty >= 10, qPrintable(QString::number(turns_while_empty)));
+    QVERIFY2(longest_gap < 300,
+             qPrintable(QString("the event loop stood still for %1 ms of a %2 ms load")
+                            .arg(longest_gap)
+                            .arg(last_turn)));
     fixture.tree().expandAll();
     fixture.select("KB/CF Champ");
     saveTestScreenshot(fixture.window(), "loaded");
