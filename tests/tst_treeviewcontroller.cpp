@@ -43,8 +43,8 @@ private slots:
     // and made current again where a later delta of the same refresh shows
     // it.
     void intentFollowsTheItemWithinARefresh();
-    // R2-1: every end of a refresh forgets an intent whose item is not
-    // shown, so a later refresh does not bring it back.
+    // R2-1: every end of a refresh forgets the intent, so a later refresh
+    // does not bring its item back.
     void intentClosesWhenTheRefreshEnds_data();
     void intentClosesWhenTheRefreshEnds();
     // #529: the intent belongs to a refresh. An item whose row leaves while
@@ -395,7 +395,6 @@ void TreeViewControllerTest::currentRowTransitions()
     } else if (transition == "intentCloses") {
         // As the terminal event, then a later refresh showing it again.
         s.tree.EndRefresh();
-        s.tree.CloseSelectionIntent();
         s.delta(s.beta.location, s.betaWithJewel());
     } else if (transition == "itemReplaced") {
         s.delta(s.alpha.location, Scene::refetched(s.alpha, s.alpha.location));
@@ -467,7 +466,6 @@ void TreeViewControllerTest::intentFollowsTheItemWithinARefresh()
     published.insert(published.end(), alpha.begin(), alpha.end());
     published.insert(published.end(), beta.begin(), beta.end());
     s.tree.ReconcileFinalSnapshot(published, [](bool) {});
-    s.tree.CloseSelectionIntent();
     s.tree.EndRefresh();
     QVERIFY(!s.tree.refreshOpen());
     QCOMPARE(s.current(), "item " + jewel->PrettyName());
@@ -476,14 +474,17 @@ void TreeViewControllerTest::intentFollowsTheItemWithinARefresh()
 
 void TreeViewControllerTest::intentClosesWhenTheRefreshEnds_data()
 {
-    QTest::addColumn<bool>("snapshot");
-    QTest::newRow("the final snapshot") << true;
-    QTest::newRow("a terminal failure, no snapshot") << false;
+    QTest::addColumn<QString>("end");
+    QTest::newRow("the final snapshot") << "snapshot";
+    QTest::newRow("a terminal failure, no snapshot") << "failure";
+    // A price change made during the refresh is reconciled at its end
+    // (#268), which can show the item again; the refresh has ended.
+    QTest::newRow("a terminal failure, then a reconciliation that shows it") << "failureShown";
 }
 
 void TreeViewControllerTest::intentClosesWhenTheRefreshEnds()
 {
-    QFETCH(bool, snapshot);
+    QFETCH(QString, end);
     Scene s;
     const std::shared_ptr<Item> jewel = s.alpha.items.front();
     s.select(s.row(jewel->id()));
@@ -491,18 +492,21 @@ void TreeViewControllerTest::intentClosesWhenTheRefreshEnds()
     QCOMPARE(s.current(), "lapsed " + jewel->id());
 
     // The refresh ends without the jewel, in the window's order for each.
-    if (snapshot) {
-        Items published = Scene::refetched(s.inside, s.inside.location);
-        const Items alpha = s.alphaWithoutJewel();
-        const Items beta = Scene::refetched(s.beta, s.beta.location);
-        published.insert(published.end(), alpha.begin(), alpha.end());
-        published.insert(published.end(), beta.begin(), beta.end());
+    Items published = Scene::refetched(s.inside, s.inside.location);
+    const Items alpha = s.alphaWithoutJewel();
+    const Items beta = (end == "failureShown") ? s.betaWithJewel()
+                                               : Scene::refetched(s.beta, s.beta.location);
+    published.insert(published.end(), alpha.begin(), alpha.end());
+    published.insert(published.end(), beta.begin(), beta.end());
+    if (end == "snapshot") {
         s.tree.ReconcileFinalSnapshot(published, [](bool) {});
-        s.tree.CloseSelectionIntent();
+        s.tree.EndRefresh();
+    } else if (end == "failure") {
         s.tree.EndRefresh();
     } else {
         s.tree.EndRefresh();
-        s.tree.CloseSelectionIntent();
+        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+        QVERIFY(s.row(jewel->id()).isValid());
     }
     QCOMPARE(s.current(), QString("nothing"));
 
@@ -1006,7 +1010,6 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
     QVERIFY(!tree->ApplyChildReconciliation(alpha.location, {}, [&](bool) { applied = true; })
                  .processed);
     tree->ReconcileFinalSnapshot(alpha.items, [&](bool) { applied = true; });
-    tree->CloseSelectionIntent();
     tree->EndRefresh();
     tree->ExpandAll();
     tree->CollapseAll();

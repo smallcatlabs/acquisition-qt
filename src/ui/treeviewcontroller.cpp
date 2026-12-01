@@ -599,8 +599,9 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
-    const auto *lapsed = std::get_if<LapsedItem>(&Row());
-    if (lapsed && m_refresh_open) {
+    // An item is lapsed only while a refresh is open (LapseCurrentRow,
+    // EndRefresh).
+    if (const auto *lapsed = std::get_if<LapsedItem>(&Row())) {
         // Re-adoption through the global identity index: any delta
         // inserting an item with the intent's id — any bucket — restores
         // the current row via the normal selection path. It leaves the
@@ -625,15 +626,15 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
     }
 }
 
-void TreeViewController::CloseSelectionIntent()
+void TreeViewController::EndRefresh()
 {
-    // A lapsed item that is not shown again is forgotten. The pane shows
-    // nothing for either state, so it is not drawn.
-    if (!m_search) {
-        return; // no search is shown
-    }
-    const auto *lapsed = std::get_if<LapsedItem>(&Row());
-    if (lapsed && !m_search->visibleItemById(lapsed->id)) {
+    m_refresh_open = false;
+    // The intent's window is closed (R2-1), and a lapsed item is forgotten
+    // with it. While the window was open, every pass that could show the
+    // item again made it current, so one still lapsed is not shown; and
+    // whatever shows it after this is not this refresh's to select. The
+    // pane shows nothing for either state, so it is not drawn.
+    if (m_search && std::holds_alternative<LapsedItem>(Row())) {
         SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
 }

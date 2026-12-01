@@ -1061,12 +1061,12 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     // R2-1: every terminal outcome closes the intent window. On success
     // the final snapshot's row reconciliation has already reselected or
     // cleared (R1-2, S6); on failure —
-    // which emits no final snapshot — the absence check runs here, so a
-    // stale intent can never survive one refresh and reselect an item in
-    // a later one. The immediate delta path keeps the current search's
-    // indexes fresh (S5: no fallback can leave them stale), so the check
-    // adjudicates honestly at the terminal event itself — the S4-era
-    // deferral machinery died with the seam.
+    // which emits no final snapshot — an item still lapsed is forgotten
+    // here, so a stale intent can never survive one refresh and reselect
+    // an item in a later one. The immediate delta path keeps the current
+    // search's indexes fresh (S5: no fallback can leave them stale), so
+    // an item the last delta did not make current again is not shown —
+    // the S4-era deferral machinery died with the seam.
     m_tree->EndRefresh();
     // A price change made during the refresh waited for its end (#268). A
     // completed refresh's final snapshot has reconciled already; one that
@@ -1076,7 +1076,6 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
         && CurrentSearch()->itemsDirty()) {
         ReconcileWithPublishedItems();
     }
-    m_tree->CloseSelectionIntent();
 }
 
 void MainWindow::OnSearchFormChange()
@@ -1293,7 +1292,6 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     // The success-boundary intent closure (R1-3): the intent pass above
     // adopted an id that reappeared only in the final snapshot; one whose
     // id is absent is cleared so it cannot reselect in a later refresh.
-    m_tree->CloseSelectionIntent();
     m_tree->EndRefresh();
 }
 

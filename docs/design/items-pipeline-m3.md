@@ -133,7 +133,9 @@ wins.
   (`Search::rowForSerial`). (D3; `folder-tree.md`)
 - Selection intent is the current item's stable id: a removal during a
   refresh keeps it, a later delta showing the id re-adopts it, and
-  every `RefreshFinished` outcome closes the window. Other selected
+  every `RefreshFinished` outcome closes the window and forgets it.
+  Outside a refresh a removal leaves nothing current and no intent
+  (`TreeViewController::LapseCurrentRow`, #529). Other selected
   rows stay selected while their item stays in its tab. (D3)
 - Each search keeps its own selection model for as long as it lives: shown
   again, it has the selection and the current row it was left with, a
