@@ -58,7 +58,9 @@ From top to bottom:
   [Logging in](getting-started.md#logging-in)). A change that cannot be saved
   is tried again at the next save, and the log says why.
   Right-click for **Refresh Selected**, **Check Selected**, **Uncheck Selected**,
-  **Check All**, **Uncheck All**, **Expand All**, and **Collapse All**. Check
+  **Check All**, **Uncheck All**, **Expand All**, **Collapse All**, and **Copy
+  for PoB**, which copies the item you right-clicked as **Copy for Path of
+  Building** in the item panel does (below). Check
   All and Uncheck All act on the tab and character rows shown, so they do
   nothing in *By Item*, whose only header is *All Items*. Tabs hidden by the
   current search keep their check state and are still refreshed by **Refresh

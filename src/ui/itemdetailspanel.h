@@ -22,6 +22,11 @@ namespace Ui {
     class ItemDetailsPanel;
 }
 
+// Copies an item to the clipboard as the game copies it, for Path of
+// Building and other tools that read the game's text. An item Path of
+// Building does not take is not copied.
+void CopyForPathOfBuilding(const Item &item);
+
 // The item details beside the item list: the current item's tooltip and
 // text, its image, its location line and minimap, and the Upload to imgur
 // and Copy for Path of Building buttons. The window decides what is current

@@ -88,6 +88,7 @@ private slots:
     void missingItemImageShowsNoImage();
     void relativeIconShowsFetchedImage();
     void itemDetailsFollowTheCurrentRow();
+    void contextMenuCopiesTheItemForPathOfBuilding();
     void itemDetailsTabIsASetting();
     void itemDetailsUploadToImgur();
     // Renegotiated in M3 S6 from `itemsRefreshRefiltersBackgroundSearches`
@@ -1194,6 +1195,64 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
 }
 
 // The tab the details open on (Tooltip, Text or Hide) is remembered.
+// The tree's context menu copies the item that was right-clicked, as the
+// details pane's button does, and only an item Path of Building takes.
+void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
+{
+    MainWindowFixture fixture;
+    auto &window = *fixture.window;
+    auto *tree = window.findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    // The context menu has no parent widget; it is found as AppFixture's
+    // menuAction finds it.
+    QAction *found = nullptr;
+    for (QWidget *widget : QApplication::allWidgets()) {
+        if (const auto *menu = qobject_cast<QMenu *>(widget)) {
+            for (QAction *action : menu->actions()) {
+                if (action->text() == "Copy for PoB") {
+                    found = action;
+                }
+            }
+        }
+    }
+    QVERIFY(found);
+    QAction &copy = *found;
+    QVERIFY(!copy.isEnabled());
+
+    ItemLocation location;
+    const Items items = publishCharacterTwo(fixture, location);
+    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    QVERIFY(bucket.isValid());
+    tree->expand(bucket);
+    // Shown, so that the rows are where a click lands.
+    window.resize(900, 500);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    const auto rightClick = [&](const QModelIndex &index) {
+        tree->scrollTo(index);
+        const QPoint at = tree->visualRect(index).center();
+        QTest::mouseClick(tree->viewport(), Qt::RightButton, Qt::NoModifier, at);
+    };
+
+    const auto belt = findPublishedItem(items, "Darkness Enthroned Stygian Vise");
+    QVERIFY(belt->Wearable());
+    rightClick(findItemRow(*tree->model(), bucket, belt->PrettyName()));
+    QVERIFY(copy.isEnabled());
+    QApplication::clipboard()->clear();
+    copy.trigger();
+    QCOMPARE(QApplication::clipboard()->text(), belt->GameText());
+
+    // A map: nothing for Path of Building.
+    const auto map = findPublishedItem(items, "Map of Venom (Tier 16)");
+    QVERIFY(!map->Wearable());
+    rightClick(findItemRow(*tree->model(), bucket, map->PrettyName()));
+    QVERIFY(!copy.isEnabled());
+
+    // A bucket header: no item.
+    rightClick(bucket);
+    QVERIFY(!copy.isEnabled());
+}
+
 void MainWindowTest::itemDetailsTabIsASetting()
 {
     MainWindowFixture fixture;
