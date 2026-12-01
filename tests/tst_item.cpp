@@ -3,8 +3,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
-#include <QSignalSpy>
-#include <QStringListModel>
 #include <QTest>
 
 #include <algorithm>
@@ -63,6 +61,9 @@ private slots:
     void ownTextNamesAreKnownToTheItem();
     void ownTextNamesJoinTheModList();
     void modNameListsAreTheirOwn();
+    // #541: what the Mods filter offers for what is typed.
+    void modNameMatchesHoldEveryWord();
+    void modNameMatchesRankWordStartsThenShortNames();
     // #430, ruling 7, in place of #419's list.
     void placeholderForANameGivesNoModName();
 };
@@ -864,42 +865,36 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
 }
 
 // #429: the Mods filter's list of names takes the own-text names of the
-// items it is given: each once, in its place in the order, and as inserted
-// rows, since a reset clears what the mod rows hold. Loading the game data
-// again starts the list over.
+// items it is given, each once. Loading the game data again starts the list
+// over.
 void ItemTest::ownTextNamesJoinTheModList()
 {
     const auto data = corpusStatTranslations();
     ModNameList names;
     names.SetGameData(*data);
-    QStringListModel &list = names.model();
-    const QStringList before = list.stringList();
-    QCOMPARE(before.count("+#% to Item Rarity"), 1);
+    const qsizetype before = names.size();
+    QCOMPARE(before, data->mod_names().size());
+    QVERIFY(names.contains("+#% to Item Rarity"));
     for (const QString &name : kOwnTextNames) {
-        QVERIFY2(!before.contains(name), qPrintable(name));
+        QVERIFY2(!names.contains(name), qPrintable(name));
     }
 
     const auto item = makeItemWithUnnamedLines(*data, "joins");
-    QSignalSpy resets(&list, &QAbstractItemModel::modelReset);
     names.AddOwnTextNames({item});
-
-    const QStringList after = list.stringList();
-    QCOMPARE(after.size(), before.size() + kOwnTextNames.size());
+    QCOMPARE(names.size(), before + kOwnTextNames.size());
     for (const QString &name : kOwnTextNames) {
-        QVERIFY2(after.count(name) == 1, qPrintable(name));
+        QVERIFY2(names.contains(name), qPrintable(name));
     }
-    QCOMPARE(after.count("+#% to Item Rarity"), 1);
-    QVERIFY(std::is_sorted(after.begin(), after.end(), [](const QString &a, const QString &b) {
-        return a.compare(b, Qt::CaseInsensitive) < 0;
-    }));
-    QCOMPARE(resets.count(), 0);
 
     // The same names again, from the same item and from another: nothing new.
     names.AddOwnTextNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
-    QCOMPARE(list.stringList(), after);
+    QCOMPARE(names.size(), before + kOwnTextNames.size());
 
     names.SetGameData(*data);
-    QCOMPARE(list.stringList(), before);
+    QCOMPARE(names.size(), before);
+    for (const QString &name : kOwnTextNames) {
+        QVERIFY2(!names.contains(name), qPrintable(name));
+    }
 }
 
 // #296: each list holds its own names. One that is given the game data and
@@ -914,24 +909,87 @@ void ItemTest::modNameListsAreTheirOwn()
     ModNameList second;
     first.SetGameData(*corpus);
     second.SetGameData(*other);
-    const QStringList secondBefore = second.model().stringList();
-    QVERIFY(secondBefore.contains("+# to maximum Life"));
-    QVERIFY(!secondBefore.contains("+#% to Item Rarity"));
+    const qsizetype secondBefore = second.size();
+    QVERIFY(second.contains("+# to maximum Life"));
+    QVERIFY(!second.contains("+#% to Item Rarity"));
 
     first.AddOwnTextNames({makeItemWithUnnamedLines(*corpus, "first-only")});
-    const QStringList firstNames = first.model().stringList();
-    QVERIFY(firstNames.contains("+#% to Item Rarity"));
+    const qsizetype firstAfter = first.size();
+    QVERIFY(first.contains("+#% to Item Rarity"));
     for (const QString &name : kOwnTextNames) {
-        QVERIFY2(firstNames.contains(name), qPrintable(name));
+        QVERIFY2(first.contains(name), qPrintable(name));
+        QVERIFY2(!second.contains(name), qPrintable(name));
     }
-    QCOMPARE(second.model().stringList(), secondBefore);
+    QCOMPARE(second.size(), secondBefore);
 
     // And the other way round: the second list's own-text name stays its own.
     second.AddOwnTextNames({makeItem(*other, "second-only", R"json(,
         "explicitMods": [{"description": "9% reduced Hiring Fee"}]
     )json")});
-    QVERIFY(second.model().stringList().contains("#% reduced Hiring Fee"));
-    QCOMPARE(first.model().stringList(), firstNames);
+    QVERIFY(second.contains("#% reduced Hiring Fee"));
+    QVERIFY(!first.contains("#% reduced Hiring Fee"));
+    QCOMPARE(first.size(), firstAfter);
+}
+
+// #541: a name is offered when it holds every typed word, in any order and
+// whatever their case, and a word may be part of a longer one. A query of
+// no words offers nothing. Names of the game data.
+void ItemTest::modNameMatchesHoldEveryWord()
+{
+    ModNameList names;
+    names.SetNames({"+# to maximum Life",
+                    "#% increased maximum Life",
+                    "#% less Life",
+                    "+# to maximum Mana",
+                    "#% increased Lifeforce"});
+
+    QCOMPARE(names.Matches("max LIFE", 50),
+             QStringList({"+# to maximum Life", "#% increased maximum Life"}));
+    QCOMPARE(names.Matches("life max", 50), names.Matches("max LIFE", 50));
+    QCOMPARE(names.Matches("  maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    QCOMPARE(names.Matches("ifefor", 50), QStringList({"#% increased Lifeforce"}));
+    QCOMPARE(names.Matches("max energy", 50), QStringList());
+    QCOMPARE(names.Matches("", 50), QStringList());
+    QCOMPARE(names.Matches("   ", 50), QStringList());
+}
+
+// #541: names whose every typed word starts a word of theirs come first,
+// then shorter names, then by name, case ignored and then not. A word
+// starts after any character that is not a letter or a digit, so "+#" and
+// "#%" are no part of one. The limit keeps the first names of that order.
+// Names of the game data; "Minions are Aggressive" holds "res" inside a
+// word, and is shorter than "#% increased Fire Resistance".
+void ItemTest::modNameMatchesRankWordStartsThenShortNames()
+{
+    ModNameList names;
+    names.SetNames({"#% increased Fire Resistance",
+                    "Minions are Aggressive",
+                    "+#% to Fire Resistance",
+                    "#% more Armour",
+                    "#% less Armour",
+                    "+# to Armour",
+                    "#% less maximum Life",
+                    "#% less Maximum Life",
+                    "#% increased Lifeforce",
+                    "+# to maximum Life",
+                    "#% less Life",
+                    "Cannot Leech Life"});
+
+    QCOMPARE(names.Matches("res", 50),
+             QStringList({"+#% to Fire Resistance",
+                          "#% increased Fire Resistance",
+                          "Minions are Aggressive"}));
+    QCOMPARE(names.Matches("armour", 50),
+             QStringList({"+# to Armour", "#% less Armour", "#% more Armour"}));
+    QCOMPARE(names.Matches("life", 50),
+             QStringList({"#% less Life",
+                          "Cannot Leech Life",
+                          "+# to maximum Life",
+                          "#% less Maximum Life",
+                          "#% less maximum Life",
+                          "#% increased Lifeforce"}));
+    QCOMPARE(names.Matches("life", 2), QStringList({"#% less Life", "Cannot Leech Life"}));
+    QCOMPARE(names.Matches("life", 0), QStringList());
 }
 
 // One rule in place of #419's list (#430, ruling 7): a stat translation
@@ -984,11 +1042,10 @@ void ItemTest::placeholderForANameGivesNoModName()
     const ModTable &table = item->mod_table();
     QCOMPARE(table.size(), expected.size());
     names.AddOwnTextNames({item});
-    const QStringList offered = names.model().stringList();
     for (const auto &[name, value] : expected) {
         QVERIFY2(table.contains(name), qPrintable(name));
         QCOMPARE(table.at(name), value);
-        QVERIFY2(offered.contains(name), qPrintable(name));
+        QVERIFY2(names.contains(name), qPrintable(name));
     }
 
     // The drop-down no longer offers a support gem that no loaded item has:

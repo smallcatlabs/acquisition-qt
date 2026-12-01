@@ -3,19 +3,27 @@
 ## The Mods filter
 
 The **Mods** section of the search form holds any number of rows. Each row is a
-searchable drop-down of modifier names plus optional **min** and **max** boxes.
-Click **Add mod** for another row and **X** to remove one. An item matches only
-if it has *every* listed mod, with each value inside its range.
+box for a modifier name plus optional **min** and **max** boxes. Click
+**Add mod** for another row and **X** to remove one. An item matches only if it
+has *every* listed mod, with each value inside its range.
 
-The drop-down filters as you type: every space-separated word you enter must
-appear somewhere in the mod name, case-insensitively, in any order. Typing
+As you type in a row's box, a list under it shows the mod names that match. A
+name matches when every space-separated word you type appears somewhere in it,
+case-insensitively, in any order; a word may be part of a longer one. Typing
 `total fire` shows `+#% total to Fire Resistance`; typing `socketed minion`
 shows `+# total to Level of Socketed Minion Gems`.
 
+The list shows the 50 best matches. Names in which your words start a word
+come first, then shorter names, so typing `max life` puts `+# to maximum Life`
+at the top. If the name you want is not in the list, type another word.
+
+The first name in the list is highlighted. The arrow keys move through the
+list without changing what you typed; **Enter** or **Tab**, or a click, puts the
+highlighted name in the box. **Esc** closes the list. A row filters by the text
+in its box, so you can also type a name yourself.
+
 The list is as wide as the names it shows, up to the edge of the screen, so a
-name wider than the search form can still be read. With more than a thousand
-names in the list, only the first thousand set the width; type more to narrow
-it.
+name wider than the search form can still be read.
 
 Mod names use `#` as the placeholder for the number, exactly as the trade site
 does. Unlike the trade site, Acquisition does **not** separate implicit,
@@ -28,7 +36,7 @@ pseudomods below when you need different mods added together.
 
 The game marks some words in its texts with square brackets, such as
 `[Onslaught]`. Acquisition shows the word without them, in the tooltip and in
-the drop-down alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
+the Mods filter's list alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
 shown and searched as `You gain Onslaught for # seconds on Kill`.
 
 Some mod names keep a number that is part of the mod's own text, such as
@@ -40,7 +48,7 @@ negative roll keeps its sign: `-22% to Lightning Resistance` is
 
 ### Lines the game data has no name for
 
-The names in the drop-down come from the game data Acquisition downloads.
+The names the Mods filter offers come from the game data Acquisition downloads.
 Some lines on your items fit none of them: a line that names a passive
 (`Allocates Watchtowers`), the wording a mod had in an older league, a mod
 from game data Acquisition does not load. Such a line is still searched,
@@ -52,7 +60,7 @@ under its own text with each number written `#`:
 | `Added Small Passive Skills grant: 12% increased Totem Damage` | `Added Small Passive Skills grant: #% increased Totem Damage` | 12 |
 | `Players have -9% to all maximum Resistances` | `Players have -#% to all maximum Resistances` | 9 |
 
-The drop-down offers these names too, for the items Acquisition has loaded:
+The Mods filter offers these names too, for the items Acquisition has loaded:
 once your tabs are loaded, typing `allocates` shows every `Allocates …` line
 on your items beside the game data's own names. A name stays in the list
 until you restart Acquisition, even if the item that had it is gone. A plus or minus sign before a number stays part of
@@ -63,12 +71,12 @@ gem, a timeless jewel's conqueror, a map's boss. Where the game data has a
 placeholder in that place, the line is filed under its own text:
 `Socketed Gems are Supported by Level 20 Spell Totem Support` is
 `Socketed Gems are Supported by Level # Spell Totem Support` with the value 20.
-The drop-down offers such names for the items you have loaded only; it does not
-list every support gem in the game.
+The Mods filter offers such names for the items you have loaded only; it does
+not list every support gem in the game.
 
 This does not apply to gems, currency items and divination cards. Their
 lines describe the item; they are shown in the tooltip and cannot be
-searched unless the drop-down has a name for them.
+searched unless the Mods filter has a name for them.
 
 Lines the game marks as desecrated are shown and searched like any other
 line. Lines the game marks as vestigial are shown in the item's
@@ -81,8 +89,8 @@ counts the line in its pseudo totals.
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
-mods** on the item. They appear in the same drop-down as ordinary mods and are
-always named `… total …`. They exist so you can search for "at least 100 total
+mods** on the item. The Mods filter offers them beside ordinary mods, and they
+are always named `… total …`. They exist so you can search for "at least 100 total
 elemental resistance" without enumerating every combination of single, dual, and
 all-resistance lines. The list mirrors the one poe.trade used.
 
@@ -133,5 +141,5 @@ Socketed Fire Gems`, `+# total to Level of Socketed Fire Gems` is 3.
 ### Where the list lives
 
 The authoritative list is `src/pseudomods.cpp` in the source tree. If you want
-another pseudomod, that file is the only place to add it — the drop-down and the
-per-item sums are both generated from it.
+another pseudomod, that file is the only place to add it — the Mods filter's
+names and the per-item sums are both generated from it.

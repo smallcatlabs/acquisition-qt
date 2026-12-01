@@ -3,39 +3,89 @@
 
 #include "modnamelist.h"
 
-#include <QStringList>
+#include <QRegularExpression>
 
 #include <algorithm>
+#include <tuple>
 
 #include "gamedata.h"
 #include "item.h"
 
+namespace {
+
+    // Whether `word` is in `text` where a word of it starts.
+    bool StartsAWord(const QString &text, const QString &word)
+    {
+        for (qsizetype at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
+            if (at == 0 || !text.at(at - 1).isLetterOrNumber()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+} // namespace
+
+void ModNameList::SetNames(const QStringList &names)
+{
+    m_names.clear();
+    for (const QString &name : names) {
+        m_names.try_emplace(name, name.toCaseFolded());
+    }
+}
+
 void ModNameList::SetGameData(const GameData &game_data)
 {
-    m_model.setStringList(game_data.mod_names());
+    SetNames(game_data.mod_names());
 }
 
 void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items)
 {
-    const auto before = [](const QString &a, const QString &b) {
-        return a.compare(b, Qt::CaseInsensitive) < 0;
-    };
     for (const auto &item : items) {
         for (const QString &name : item->own_text_mods()) {
-            int row = 0;
-            {
-                // The list is in this order (GameData::mod_names); names that
-                // differ only in case sit together. The copy shares the
-                // model's list, so it is gone before the model changes.
-                const QStringList list = m_model.stringList();
-                const auto [first, last] = std::equal_range(list.begin(), list.end(), name, before);
-                if (std::find(first, last, name) != last) {
-                    continue;
-                }
-                row = static_cast<int>(first - list.begin());
-            }
-            m_model.insertRows(row, 1);
-            m_model.setData(m_model.index(row), name);
+            m_names.try_emplace(name, name.toCaseFolded());
         }
     }
+}
+
+QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
+{
+    static const QRegularExpression space(QStringLiteral("\\s+"));
+    const QStringList words = query.toCaseFolded().split(space, Qt::SkipEmptyParts);
+    if (words.isEmpty()) {
+        return {};
+    }
+
+    struct Match
+    {
+        qsizetype inside; // words that start no word of the name
+        const QString *name;
+        const QString *folded;
+
+        // The order Matches promises (modnamelist.h), first smallest.
+        using Key = std::tuple<qsizetype, qsizetype, const QString &, const QString &>;
+        Key key() const { return {inside, name->size(), *folded, *name}; }
+    };
+    std::vector<Match> matches;
+    for (const auto &[name, folded] : m_names) {
+        const auto holds = [&folded](const QString &word) { return folded.contains(word); };
+        if (std::ranges::all_of(words, holds)) {
+            const auto inside = [&folded](const QString &word) {
+                return !StartsAWord(folded, word);
+            };
+            matches.push_back({std::ranges::count_if(words, inside), &name, &folded});
+        }
+    }
+
+    const auto end = matches.begin()
+                     + std::clamp<qsizetype>(limit, 0, static_cast<qsizetype>(matches.size()));
+    std::partial_sort(matches.begin(), end, matches.end(), [](const Match &a, const Match &b) {
+        return a.key() < b.key();
+    });
+    QStringList names;
+    names.reserve(end - matches.begin());
+    for (auto match = matches.begin(); match != end; ++match) {
+        names << *match->name;
+    }
+    return names;
 }

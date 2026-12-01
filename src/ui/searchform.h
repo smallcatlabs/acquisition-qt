@@ -12,6 +12,7 @@
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
 
+class ModNameList;
 class QAbstractItemModel;
 class QLayout;
 class QObject;
@@ -51,10 +52,10 @@ class SearchForm
 {
 public:
     // The Mods filter's rows offer the names in `modNames`, which outlives
-    // the form (ModNameList).
+    // the form.
     SearchForm(QVBoxLayout &layout,
                const FilterCatalog &catalog,
-               QAbstractItemModel &modNames,
+               const ModNameList &modNames,
                const FilterCallbacks &callbacks);
     ~SearchForm();
 
