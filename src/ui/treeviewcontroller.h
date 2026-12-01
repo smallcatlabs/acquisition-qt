@@ -97,11 +97,11 @@ public:
     // snapshot, and a price change with a price-dependent filter (#268).
     Search::SnapshotReconciliation ReconcileFinalSnapshot(const Items &published,
                                                           const RowsApplied &applied);
-    // Closes the intent's window: the final snapshot or the terminal event.
-    void EndRefresh() { m_refresh_open = false; }
-    // R2-1's absence check, at either end of a refresh: an intent whose
-    // item is not shown is forgotten.
-    void CloseSelectionIntent();
+    // Closes the intent's window: the final snapshot (after its
+    // reconciliation) or the terminal event. A lapsed item, which the
+    // refresh did not show again, is forgotten (R2-1), so that no later
+    // refresh selects it.
+    void EndRefresh();
 
     // Every bucket header, and never an item row (folder-tree D9).
     void ExpandAll();
@@ -224,6 +224,10 @@ private:
     // selection recorded, a lapsed intent closed), or a search switch draws
     // it once its reset has settled.
     void SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
+    // The current row has left the results. Every such change goes through
+    // this: while a refresh is open an item is remembered by its id (the
+    // intent, R1-3); outside a refresh nothing is current (#529).
+    void LapseCurrentRow();
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
@@ -269,7 +273,7 @@ private:
     Search *m_search{nullptr};
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes
-    // first. A lapsed item is re-adopted only while it is open.
+    // first. The current row is a LapsedItem only while it is open.
     bool m_refresh_open{false};
     TreePhase m_phase{TreePhase::Idle};
     // Set while ShowSearch shows a search, for the reset it causes.

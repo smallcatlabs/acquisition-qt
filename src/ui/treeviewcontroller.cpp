@@ -526,6 +526,15 @@ void TreeViewController::SetCurrentRow(CurrentRow next, std::optional<CurrentRow
     }
 }
 
+void TreeViewController::LapseCurrentRow()
+{
+    // The intent belongs to a refresh (R1-3): while one is open, an item
+    // is remembered by its id, to be made current again where a delta
+    // shows it. Outside a refresh a row that leaves is forgotten at once,
+    // so nothing waits for the next refresh to select it (#529).
+    SetCurrentRow(m_refresh_open ? Lapse(Row()) : NothingCurrent{}, CurrentRowDraw::WhenSettled);
+}
+
 void TreeViewController::ClearViewCurrentIndex()
 {
     // Not a selection: the slots ignore it.
@@ -561,13 +570,14 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             // gone from the delta path.
             emit currentRowChanged(Row(), CurrentRowDraw::LocationLine);
         } else {
-            // The selected row left mid-refresh: the intent stays alive,
-            // the visual selection lapses (R1-3). The view may have moved
-            // current to a neighbor when the row was removed — clear that
-            // under the guard so it cannot overwrite the intent. The other
+            // The selected row left. Mid-refresh the intent stays alive
+            // and the visual selection lapses (R1-3); outside a refresh
+            // nothing is current (#529). The view may have moved current
+            // to a neighbor when the row was removed — clear that under
+            // the guard so it cannot overwrite the intent. The other
             // selected rows keep their selection (#282).
             ClearViewCurrentIndex();
-            SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
+            LapseCurrentRow();
         }
     }
     if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
@@ -589,8 +599,9 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
-    const auto *lapsed = std::get_if<LapsedItem>(&Row());
-    if (lapsed && m_refresh_open) {
+    // An item is lapsed only while a refresh is open (LapseCurrentRow,
+    // EndRefresh).
+    if (const auto *lapsed = std::get_if<LapsedItem>(&Row())) {
         // Re-adoption through the global identity index: any delta
         // inserting an item with the intent's id — any bucket — restores
         // the current row via the normal selection path. It leaves the
@@ -615,15 +626,15 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
     }
 }
 
-void TreeViewController::CloseSelectionIntent()
+void TreeViewController::EndRefresh()
 {
-    // A lapsed item that is not shown again is forgotten. The pane shows
-    // nothing for either state, so it is not drawn.
-    if (!m_search) {
-        return; // no search is shown
-    }
-    const auto *lapsed = std::get_if<LapsedItem>(&Row());
-    if (lapsed && !m_search->visibleItemById(lapsed->id)) {
+    m_refresh_open = false;
+    // The intent's window is closed (R2-1), and a lapsed item is forgotten
+    // with it. While the window was open, every pass that could show the
+    // item again made it current, so one still lapsed is not shown; and
+    // whatever shows it after this is not this refresh's to select. The
+    // pane shows nothing for either state, so it is not drawn.
+    if (m_search && std::holds_alternative<LapsedItem>(Row())) {
         SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
 }
@@ -737,7 +748,7 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
     if (!ref.isBucket()) {
         // Clicked on an item. The warning branches drop the stored item or
         // bucket, so the panel clears rather than rendering stale state
-        // (F44); an intent is kept, as a lapse keeps it.
+        // (F44); a refresh's intent is kept, as a lapse keeps it.
         const int bucket_row = ref.bucket_row;
         if (ref.isItem()) {
             const Bucket &bucket = m_search->bucket(bucket_row);
@@ -752,11 +763,11 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
                 spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not have {} rows",
                              bucket_row,
                              item_row);
-                SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
+                LapseCurrentRow();
             }
         } else {
             spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
-            SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
+            LapseCurrentRow();
         }
     } else {
         // Clicked on a bucket
@@ -835,7 +846,7 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
         // The previously selected item is no longer in search results.
         spdlog::trace(
             "TreeViewController::ReselectCurrentItem() the previously selected item is gone");
-        SetCurrentRow(Lapse(Row()), CurrentRowDraw::WhenSettled);
+        LapseCurrentRow();
     } else {
         // Reselect the item in the updated layout: the current row again,
         // selected as `flags` says (#298), where it is.
