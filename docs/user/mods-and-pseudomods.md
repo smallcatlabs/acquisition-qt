@@ -18,9 +18,10 @@ come first, then shorter names, so typing `max life` puts `+# to maximum Life`
 at the top. If the name you want is not in the list, type another word.
 
 The first name in the list is highlighted. The arrow keys move through the
-list without changing what you typed; **Enter** or **Tab**, or a click, puts the
-highlighted name in the box. **Esc** closes the list. A row filters by the text
-in its box, so you can also type a name yourself.
+list without changing what you typed; **Enter**, or a click, puts the
+highlighted name in the box. **Esc** closes the list, and **Tab** or a click
+elsewhere leaves the box, both keeping what you typed. A row filters by the
+text in its box, so you can also type a name yourself.
 
 A row finds a mod whatever the case of its name. The game data spells a few
 mods two ways, such as `+#% Chance to Block Spell Damage while holding a Shield`

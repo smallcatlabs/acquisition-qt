@@ -719,6 +719,8 @@ void SearchFormTest::typingAModOffersTheBestNamesAtOnce()
 // typed while a name is highlighted, the list keeps its names, and the
 // search is not changed. Return puts the highlighted name in the box and
 // the search, and closes the list without opening it again on that name.
+// Tab chooses nothing: it closes the list and moves on, as leaving the box
+// does, and the row keeps what was typed.
 void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
 {
     SearchHarness harness(QStringList{"#% increased maximum Life",
@@ -759,6 +761,15 @@ void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
     QCOMPARE(heldMod(), "+# to maximum Life");
     QCOMPARE(harness.delayedChanges, changes + 1);
     QCOMPARE(offeredNames(box), QStringList());
+
+    box->selectAll();
+    typeInto(box, "max life");
+    QCOMPARE(highlightedName(box), "+# to maximum Life");
+    pressInList(box, Qt::Key_Tab);
+    QCOMPARE(offeredNames(box), QStringList());
+    QVERIFY(!box->hasFocus());
+    QCOMPARE(box->text(), "max life");
+    QCOMPARE(heldMod(), "max life");
 }
 
 // #541: the list shows the first OFFERED_NAMES names of their order, never
