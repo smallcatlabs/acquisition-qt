@@ -12,8 +12,7 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScreen>
-#include <QSignalSpy>
-#include <QTimer>
+#include <QStringListModel>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -50,14 +49,18 @@ private slots:
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
     void modsFormAdapterRoundTrip();
     void typingAModLogsNothingAtInfo();
-    void modsFormAdapterFreeTextPersistsAndRestoresIndex();
+    // #541: the row's list of names.
+    void typingAModOffersTheBestNamesAtOnce();
+    void movingThroughTheModListKeepsWhatWasTyped();
+    void modListOffersAtMostItsLimit();
+    void restoredModRowOpensNoList();
+    void modsFormAdapterFreeTextPersistsAndRestores();
     void modsFormAdapterBlankTextChoosesNoMod();
     void modsRowKeepsWhatItHoldsWhenNamesJoinTheList();
     void numberFieldsRejectTextThatIsNotANumber();
-    void modsFormAdapterDoesNotArmCompleterOnProgrammaticRows();
     void modsNameListIsAsWideAsItsLongestName();
     void modsNameListStopsAtTheScreenEdge();
-    void modsNameListMeasuresOnlyItsFirstRows();
+    void nameListMeasuresOnlyItsFirstRows();
     void modsFormAdapterRepacksRows();
     void modsFormAdapterDisconnectsOnDestruction();
     void searchFormUnbindsDeletedSearch();
@@ -136,10 +139,7 @@ static std::shared_ptr<const GameData> SearchFormTestGameData()
 struct SearchHarness
 {
     // The Mods filter offers `modNames`; this harness's list, no other's.
-    explicit SearchHarness(const QStringList &modNames = {})
-    {
-        modNameList.model().setStringList(modNames);
-    }
+    explicit SearchHarness(const QStringList &modNames = {}) { modNameList.SetNames(modNames); }
 
     BuyoutManagerFixture buyoutFixture;
     const std::shared_ptr<const GameData> gameData = SearchFormTestGameData();
@@ -155,7 +155,7 @@ struct SearchHarness
     };
     FilterCatalog catalog{BuildFilterCatalog(*buyoutFixture.manager, *gameData)};
     ModNameList modNameList;
-    SearchForm form{layout, catalog, modNameList.model(), callbacks};
+    SearchForm form{layout, catalog, modNameList, callbacks};
 
     template<typename Widget>
     Widget *findByLabel(const QString &labelText,
@@ -198,6 +198,89 @@ static std::shared_ptr<Item> makeFormItem(const QString &id,
                                 .arg(id, name)
                                 .toUtf8();
     return std::make_shared<Item>(makeTestItem(json.constData(), location));
+}
+
+// The text box of the first Mods row, and the completer that lists names
+// under it.
+static QLineEdit *modNameBox(QWidget &host)
+{
+    return host.findChild<QLineEdit *>("modsRowName");
+}
+
+static QCompleter *modNameCompleter(QLineEdit *box)
+{
+    return box ? box->findChild<QCompleter *>() : nullptr;
+}
+
+// The names the row's list shows, in order; none while it is closed.
+static QStringList offeredNames(QLineEdit *box)
+{
+    const QCompleter *completer = modNameCompleter(box);
+    if (!completer || !completer->popup()->isVisible()) {
+        return {};
+    }
+    const QAbstractItemModel *list = completer->popup()->model();
+    QStringList names;
+    for (int row = 0; row < list->rowCount(); ++row) {
+        names << list->index(row, 0).data().toString();
+    }
+    return names;
+}
+
+// The highlighted name of the row's list, if one is.
+static QString highlightedName(QLineEdit *box)
+{
+    const QModelIndexList highlighted
+        = modNameCompleter(box)->popup()->selectionModel()->selectedIndexes();
+    return highlighted.isEmpty() ? QString() : highlighted.first().data().toString();
+}
+
+// A key pressed while the row's list is open, which the list receives.
+static void pressInList(QLineEdit *box, Qt::Key key)
+{
+    QTest::keyClick(modNameCompleter(box)->popup(), key);
+}
+
+// Where the keyboard sends a key: to the row's list while it is open, which
+// passes keys other than its own on to the box, else to the box.
+static QWidget *keyReceiver(QLineEdit *box)
+{
+    QAbstractItemView *list = modNameCompleter(box)->popup();
+    return list->isVisible() ? static_cast<QWidget *>(list) : box;
+}
+
+// Types `text` as the keyboard does, into the box with the keyboard's focus,
+// as a click in it gives. The row's list closes on a key it passes on to a
+// box without the focus.
+static void typeInto(QLineEdit *box, const QString &text)
+{
+    if (!box->hasFocus()) {
+        QWidget *window = box->window();
+        window->show();
+        window->activateWindow();
+        (void) QTest::qWaitForWindowActive(window);
+        box->setFocus();
+    }
+    for (const QChar character : text) {
+        QTest::keyClick(keyReceiver(box), character.toLatin1());
+    }
+}
+
+// Chooses `name` as the user does: types it in place of what the box
+// holds, moves down the list to it and takes it with Return.
+static bool chooseModName(QLineEdit *box, const QString &name)
+{
+    box->selectAll();
+    typeInto(box, name);
+    const qsizetype offered = offeredNames(box).size();
+    for (qsizetype moves = 0; moves < offered && highlightedName(box) != name; ++moves) {
+        pressInList(box, Qt::Key_Down);
+    }
+    if (highlightedName(box) != name) {
+        return false;
+    }
+    pressInList(box, Qt::Key_Return);
+    return box->text() == name;
 }
 
 void SearchFormTest::filterStateRestoresAcrossTabSwitch()
@@ -555,11 +638,9 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    const int savedModIndex = modCombo->findText("Saved mod", Qt::MatchFixedString);
-    QVERIFY(savedModIndex >= 0);
-    modCombo->setCurrentIndex(savedModIndex);
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QVERIFY(chooseModName(box, "Saved mod"));
     QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "Saved mod");
 
     // Switch to B before the debounced refresh fires, then come back to A. The
@@ -594,15 +675,152 @@ void SearchFormTest::typingAModLogsNothingAtInfo()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    auto *timer = harness.host.findChild<QTimer *>("modsRowCompleterTimer");
-    QVERIFY(timer);
-    QTest::keyClicks(modCombo->lineEdit(), "max life");
-    QTRY_VERIFY_WITH_TIMEOUT(!timer->isActive(), 2000); // the list was filtered
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QTest::keyClicks(box, "max life");
+    QVERIFY(!offeredNames(box).isEmpty()); // the list was filtered
 
     logger->flush();
     QCOMPARE(QString::fromStdString(output.str()), QString());
+}
+
+// #541: the list follows what is typed at once, with no wait, and offers
+// the best names first (ModNameList::Matches), the first highlighted. A
+// box emptied offers nothing. Names of the game data.
+void SearchFormTest::typingAModOffersTheBestNamesAtOnce()
+{
+    SearchHarness harness(QStringList{"#% increased maximum Life",
+                                      "#% less Life",
+                                      "+# to maximum Life",
+                                      "+# to maximum Mana"});
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+
+    typeInto(box, "life");
+    QCOMPARE(offeredNames(box),
+             QStringList({"#% less Life", "+# to maximum Life", "#% increased maximum Life"}));
+    QCOMPARE(highlightedName(box), "#% less Life");
+
+    typeInto(box, " max");
+    QCOMPARE(offeredNames(box), QStringList({"+# to maximum Life", "#% increased maximum Life"}));
+    QCOMPARE(highlightedName(box), "+# to maximum Life");
+
+    for (int i = 0; i < 8; ++i) {
+        QTest::keyClick(keyReceiver(box), Qt::Key_Backspace);
+    }
+    QCOMPARE(box->text(), "");
+    QCOMPARE(offeredNames(box), QStringList());
+}
+
+// #541: moving through the list is not typing. The box keeps what was
+// typed while a name is highlighted, the list keeps its names, and the
+// search is not changed. Return puts the highlighted name in the box and
+// the search, and closes the list without opening it again on that name.
+// Tab chooses nothing: it closes the list and moves on, as leaving the box
+// does, and the row keeps what was typed.
+void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
+{
+    SearchHarness harness(QStringList{"#% increased maximum Life",
+                                      "#% less Life",
+                                      "+# to maximum Life",
+                                      "+# to maximum Mana"});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(search);
+    const auto heldMod = [&] {
+        return std::get<ModsState>(search.filterStateAt(modsIndex)).rows.front().mod;
+    };
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+
+    typeInto(box, "max life");
+    const QStringList offered = offeredNames(box);
+    QCOMPARE(offered, QStringList({"+# to maximum Life", "#% increased maximum Life"}));
+    const int changes = harness.delayedChanges;
+
+    pressInList(box, Qt::Key_Down);
+    QCOMPARE(highlightedName(box), "#% increased maximum Life");
+    QCOMPARE(box->text(), "max life");
+    QCOMPARE(offeredNames(box), offered);
+    pressInList(box, Qt::Key_Up);
+    QCOMPARE(highlightedName(box), "+# to maximum Life");
+    QCOMPARE(box->text(), "max life");
+    QCOMPARE(offeredNames(box), offered);
+    QCOMPARE(heldMod(), "max life");
+    QCOMPARE(harness.delayedChanges, changes);
+
+    pressInList(box, Qt::Key_Return);
+    QCOMPARE(box->text(), "+# to maximum Life");
+    QCOMPARE(heldMod(), "+# to maximum Life");
+    QCOMPARE(harness.delayedChanges, changes + 1);
+    QCOMPARE(offeredNames(box), QStringList());
+
+    box->selectAll();
+    typeInto(box, "max life");
+    QCOMPARE(highlightedName(box), "+# to maximum Life");
+    pressInList(box, Qt::Key_Tab);
+    QCOMPARE(offeredNames(box), QStringList());
+    QVERIFY(!box->hasFocus());
+    QCOMPARE(box->text(), "max life");
+    QCOMPARE(heldMod(), "max life");
+}
+
+// #541: the list shows the first OFFERED_NAMES names of their order, never
+// all that match.
+void SearchFormTest::modListOffersAtMostItsLimit()
+{
+    QStringList names;
+    for (int i = 0; i < ModsFilterForm::OFFERED_NAMES + 10; ++i) {
+        names << QString("Socketed %1").arg(i, 4, 10, QChar('0'));
+    }
+    SearchHarness harness(names);
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+
+    typeInto(box, "socketed");
+    const QStringList offered = offeredNames(box);
+    QCOMPARE(offered.size(), ModsFilterForm::OFFERED_NAMES);
+    QCOMPARE(offered.front(), "Socketed 0000");
+    QCOMPARE(offered.back(), names.at(ModsFilterForm::OFFERED_NAMES - 1));
+}
+
+// Adding a row and restoring one are not typing: neither opens a list, and
+// a restored row changes no search.
+void SearchFormTest::restoredModRowOpensNoList()
+{
+    SearchHarness harness(QStringList{"Default mod", "Saved mod"});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(searchA);
+
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(offeredNames(box), QStringList());
+
+    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
+    harness.immediateChanges = 0;
+    harness.delayedChanges = 0;
+    harness.form.loadFrom(searchA);
+    box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "Saved mod");
+    QCOMPARE(offeredNames(box), QStringList());
+    QCOMPARE(harness.immediateChanges, 0);
+    QCOMPARE(harness.delayedChanges, 0);
 }
 
 void SearchFormTest::modsFormAdapterRoundTrip()
@@ -638,10 +856,9 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     harness.form.loadFrom(searchB);
     QVERIFY(rowsContainer->isHidden());
     harness.form.loadFrom(searchA);
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    QCOMPARE(modCombo->currentText(), "");
-    QCOMPARE(modCombo->currentIndex(), -1);
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "");
     QVERIFY(!rowsContainer->isHidden());
 
     // F36(b): rebuilt rows show their state value rather than the model's first entry.
@@ -649,23 +866,19 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     harness.form.loadFrom(searchB);
     QVERIFY(rowsContainer->isHidden());
     harness.form.loadFrom(searchA);
-    modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    QCOMPARE(modCombo->currentText(), "Saved mod");
+    box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "Saved mod");
     QVERIFY(!rowsContainer->isHidden());
 
     // Row edits and deletes keep the existing delayed, not immediate, refresh path.
     harness.immediateChanges = 0;
     harness.delayedChanges = 0;
-    const int savedModIndex = modCombo->findText("Saved mod", Qt::MatchFixedString);
-    const int defaultModIndex = modCombo->findText("Default mod", Qt::MatchFixedString);
-    QVERIFY(savedModIndex >= 0);
-    QVERIFY(defaultModIndex >= 0);
-    QCOMPARE(modCombo->currentIndex(), savedModIndex);
-    modCombo->setCurrentIndex(defaultModIndex);
+    QVERIFY(chooseModName(box, "Default mod"));
     QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 1);
+    QVERIFY(harness.delayedChanges > 0);
     QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "Default mod");
+    const int delayedBeforeDelete = harness.delayedChanges;
 
     const auto buttons = harness.host.findChildren<QPushButton *>();
     const auto deleteButton = std::find_if(buttons.cbegin(),
@@ -676,7 +889,7 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     QVERIFY(deleteButton != buttons.cend());
     (*deleteButton)->click();
     QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 2);
+    QCOMPARE(harness.delayedChanges, delayedBeforeDelete + 1);
     QVERIFY(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.empty());
 
     // F36(c): row-container visibility is entirely derived from the current row count.
@@ -685,7 +898,7 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     QVERIFY(rowsContainer->isHidden());
 }
 
-void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestoresIndex()
+void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestores()
 {
     SearchHarness harness(QStringList{"First mod", "Saved mod"});
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
@@ -699,13 +912,10 @@ void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestoresIndex()
     QVERIFY(addButton);
     addButton->click();
 
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    QCOMPARE(modCombo->currentIndex(), -1);
-    auto *lineEdit = modCombo->lineEdit();
-    QVERIFY(lineEdit);
-    lineEdit->setFocus();
-    QTest::keyClicks(lineEdit, "Free typed mod");
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "");
+    QTest::keyClicks(box, "Free typed mod");
 
     const auto &typedState = std::get<ModsState>(searchA.filterStateAt(modsIndex));
     QCOMPARE(typedState.rows.size(), 1);
@@ -713,22 +923,17 @@ void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestoresIndex()
 
     harness.form.loadFrom(searchB);
     harness.form.loadFrom(searchA);
-    modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    QCOMPARE(modCombo->currentText(), "Free typed mod");
-    QCOMPARE(modCombo->currentIndex(), -1);
+    box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "Free typed mod");
 
     searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
     harness.form.loadFrom(searchA);
-    modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    const int savedModIndex = modCombo->findText("Saved mod", Qt::MatchFixedString);
-    const int firstModIndex = modCombo->findText("First mod", Qt::MatchFixedString);
-    QVERIFY(savedModIndex >= 0);
-    QVERIFY(firstModIndex >= 0);
-    QCOMPARE(modCombo->currentIndex(), savedModIndex);
+    box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->text(), "Saved mod");
 
-    modCombo->setCurrentIndex(firstModIndex);
+    QVERIFY(chooseModName(box, "First mod"));
     QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "First mod");
 }
 
@@ -757,9 +962,9 @@ static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QStrin
 }
 
 // #429: the own-text names of loaded items join the list while mod rows are
-// in use, and both names here sort ahead of what the list holds. A row keeps
-// what it holds, typed or chosen, and the search keeps its mod; the new
-// names can be chosen. No game data is loaded, so each line is its own name.
+// in use. A row keeps what it holds, typed or chosen, and the search keeps
+// its mod; the new names can be chosen. No game data is loaded, so each
+// line is its own name.
 void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 {
     SearchHarness harness(QStringList{"First mod", "Saved mod"});
@@ -775,31 +980,27 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    auto *lineEdit = modCombo->lineEdit();
-    QVERIFY(lineEdit);
-    lineEdit->setFocus();
-    QTest::keyClicks(lineEdit, "Free typed mod");
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QTest::keyClicks(box, "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
 
     harness.modNameList.AddOwnTextNames(
         {makeItemWithEnchant("typed", "Allocates [totem_ranged_notable2670|Watchtowers]")});
-    QCOMPARE(modCombo->currentText(), "Free typed mod");
+    QCOMPARE(box->text(), "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
-    const int joined = modCombo->findText("Allocates Watchtowers", Qt::MatchFixedString);
-    QVERIFY(joined >= 0);
+    QVERIFY(harness.modNameList.contains("Allocates Watchtowers"));
 
-    modCombo->setCurrentIndex(modCombo->findText("Saved mod", Qt::MatchFixedString));
+    QVERIFY(chooseModName(box, "Saved mod"));
     QCOMPARE(heldMod(), "Saved mod");
     harness.modNameList.AddOwnTextNames(
         {makeItemWithEnchant("chosen",
                              "Added Small Passive Skills grant: 12% increased Totem Damage")});
-    QCOMPARE(modCombo->currentText(), "Saved mod");
+    QCOMPARE(box->text(), "Saved mod");
     QCOMPARE(heldMod(), "Saved mod");
-    QCOMPARE(modCombo->count(), 4);
+    QCOMPARE(harness.modNameList.size(), 4);
 
-    modCombo->setCurrentIndex(modCombo->findText("Allocates Watchtowers", Qt::MatchFixedString));
+    QVERIFY(chooseModName(box, "Allocates Watchtowers"));
     QCOMPARE(heldMod(), "Allocates Watchtowers");
 }
 
@@ -817,11 +1018,8 @@ void SearchFormTest::modsFormAdapterBlankTextChoosesNoMod()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    auto *lineEdit = modCombo->lineEdit();
+    QLineEdit *lineEdit = modNameBox(harness.host);
     QVERIFY(lineEdit);
-    lineEdit->setFocus();
 
     QTest::keyClicks(lineEdit, "   ");
     {
@@ -860,14 +1058,14 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    modCombo->setEditText("First mod");
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    box->setText("First mod");
     QLineEdit *modMin = nullptr;
     for (auto *edit :
          harness.host.findChild<QWidget *>("modsRowsContainer")->findChildren<QLineEdit *>()) {
-        if (edit->parent() != modCombo) {
-            modMin = edit; // the min field is created before the max field
+        if (edit != box) {
+            modMin = edit; // the min field is laid out before the max field
             break;
         }
     }
@@ -912,39 +1110,6 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     QVERIFY(!marked(modMin));
 }
 
-void SearchFormTest::modsFormAdapterDoesNotArmCompleterOnProgrammaticRows()
-{
-    SearchHarness harness(QStringList{"Default mod", "Saved mod"});
-    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
-    QVERIFY(modsIndex >= 0);
-
-    Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
-    harness.form.saveTo(searchA);
-
-    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
-    QVERIFY(addButton);
-    addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    auto *timer = modCombo->findChild<QTimer *>("modsRowCompleterTimer");
-    QVERIFY(timer);
-    QVERIFY(!timer->isActive());
-    QSignalSpy blankRowTimeouts(timer, &QTimer::timeout);
-    QTest::qWait(timer->interval() + 75);
-    QCOMPARE(blankRowTimeouts.count(), 0);
-
-    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
-    harness.form.loadFrom(searchA);
-    modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    timer = modCombo->findChild<QTimer *>("modsRowCompleterTimer");
-    QVERIFY(timer);
-    QVERIFY(!timer->isActive());
-    QSignalSpy restoredRowTimeouts(timer, &QTimer::timeout);
-    QTest::qWait(timer->interval() + 75);
-    QCOMPARE(restoredRowTimeouts.count(), 0);
-}
-
 // The list a mods row opens, after typing `text` into the row of a form
 // `width` pixels wide. Null if the list did not open.
 static QAbstractItemView *openModsNameList(SearchHarness &harness, int width, const QString &text)
@@ -959,13 +1124,14 @@ static QAbstractItemView *openModsNameList(SearchHarness &harness, int width, co
         return nullptr;
     }
     addButton->click();
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    if (!modCombo || !modCombo->completer()) {
+    QLineEdit *box = modNameBox(harness.host);
+    QCompleter *completer = modNameCompleter(box);
+    if (!completer) {
         return nullptr;
     }
-    modCombo->setEditText(text);
-    QAbstractItemView *list = modCombo->completer()->popup();
-    return QTest::qWaitFor([list] { return list->isVisible(); }, 2000) ? list : nullptr;
+    QTest::keyClicks(box, text);
+    QAbstractItemView *list = completer->popup();
+    return list->isVisible() ? list : nullptr;
 }
 
 // #424. The names #421 added share their first 38 characters, and the filter
@@ -981,14 +1147,13 @@ void SearchFormTest::modsNameListIsAsWideAsItsLongestName()
     QAbstractItemView *list = openModsNameList(harness, 220, "Socketed");
     QVERIFY(list);
 
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
+    const QLineEdit *box = modNameBox(harness.host);
     QCOMPARE(list->model()->rowCount(), 2);
     const int longest = list->sizeHintForColumn(0);
     // The case is only this one if the names do not fit the box.
-    QVERIFY2(longest > modCombo->width(),
-             qPrintable(QString("the names need %1 and the box is %2 wide")
-                            .arg(longest)
-                            .arg(modCombo->width())));
+    QVERIFY2(longest > box->width(),
+             qPrintable(
+                 QString("the names need %1 and the box is %2 wide").arg(longest).arg(box->width())));
     QVERIFY2(list->viewport()->width() >= longest,
              qPrintable(QString("the names need %1 and the list shows %2")
                             .arg(longest)
@@ -1003,8 +1168,8 @@ void SearchFormTest::modsNameListStopsAtTheScreenEdge()
     QAbstractItemView *list = openModsNameList(harness, 220, "Socketed");
     QVERIFY(list);
 
-    auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-    const QRect screen = modCombo->screen()->availableGeometry();
+    const QLineEdit *box = modNameBox(harness.host);
+    const QRect screen = box->screen()->availableGeometry();
     QVERIFY(list->sizeHintForColumn(0) > screen.width());
     const QRect shown = list->frameGeometry();
     QVERIFY2(shown.right() <= screen.right(),
@@ -1012,24 +1177,31 @@ void SearchFormTest::modsNameListStopsAtTheScreenEdge()
                             .arg(shown.right())
                             .arg(screen.right())));
     // Still wider than the box: as wide as the screen allows.
-    QVERIFY(shown.width() > modCombo->width());
+    QVERIFY(shown.width() > box->width());
 }
 
-// One typed letter matches some 15,000 names, and measuring every one of
-// them held the list back by a quarter of a second. Only the first rows set
-// the width; a longer name further down is cut off until more is typed.
-void SearchFormTest::modsNameListMeasuresOnlyItsFirstRows()
+// A list of some 15,000 names took a quarter of a second to measure, a name
+// at a time. Only the first rows set the width; a longer name further down
+// is cut off until more is typed.
+void SearchFormTest::nameListMeasuresOnlyItsFirstRows()
 {
     QStringList names;
     for (int i = 0; i < SearchComboCompleter::MEASURED_ROWS; ++i) {
         names << QString("Socketed %1").arg(i, 4, 10, QChar('0'));
     }
-    // Sorts after the others, so it is the first row not measured.
     const QString last = "Socketed z, and a name much wider than the box and the others";
     names << last;
-    SearchHarness harness(names);
-    QAbstractItemView *list = openModsNameList(harness, 120, "Socketed");
-    QVERIFY(list);
+    QStringListModel model(names);
+    QLineEdit box;
+    box.resize(120, box.sizeHint().height());
+    box.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&box));
+    SearchComboCompleter completer(&model);
+    completer.setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    completer.setWidget(&box);
+    completer.complete();
+    QAbstractItemView *list = completer.popup();
+    QVERIFY(list->isVisible());
 
     const QAbstractItemModel *shown = list->model();
     QCOMPARE(shown->rowCount(), SearchComboCompleter::MEASURED_ROWS + 1);
@@ -1056,13 +1228,13 @@ void SearchFormTest::modsFormAdapterRepacksRows()
         harness.form.loadFrom(searchB);
         harness.form.loadFrom(searchA);
 
-        auto *modCombo = harness.host.findChild<QComboBox *>("modsRowCombo");
-        QVERIFY(modCombo);
+        QLineEdit *box = modNameBox(harness.host);
+        QVERIFY(box);
         auto *grid = static_cast<QGridLayout *>(rowsContainer->layout());
         QVERIFY(grid);
         const auto *topLeft = grid->itemAtPosition(0, 0);
         QVERIFY(topLeft);
-        QCOMPARE(topLeft->widget(), modCombo);
+        QCOMPARE(topLeft->widget(), box);
         QCOMPARE(grid->rowCount(), 2);
         QVERIFY(grid->itemAtPosition(2, 0) == nullptr);
     }
@@ -1084,7 +1256,7 @@ void SearchFormTest::modsFormAdapterDisconnectsOnDestruction()
     ModNameList modNames;
     {
         auto form = std::make_unique<ModsFilterForm>(&layout,
-                                                     modNames.model(),
+                                                     modNames,
                                                      callbacks,
                                                      RefreshMode::Debounced,
                                                      [&stateChanges] { ++stateChanges; });

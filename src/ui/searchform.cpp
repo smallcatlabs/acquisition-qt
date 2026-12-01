@@ -392,7 +392,7 @@ namespace {
 
 SearchForm::SearchForm(QVBoxLayout &layout,
                        const FilterCatalog &catalog,
-                       QAbstractItemModel &modNames,
+                       const ModNameList &modNames,
                        const FilterCallbacks &callbacks)
     : m_layout(layout)
     , m_catalog(catalog)

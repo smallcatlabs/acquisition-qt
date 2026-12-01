@@ -1190,7 +1190,7 @@ void MainWindow::InitializeSearchForm()
     };
     m_search_form = std::make_unique<SearchForm>(*m_search_form_layout,
                                                  m_filter_catalog,
-                                                 m_mod_names.model(),
+                                                 m_mod_names,
                                                  callbacks);
 }
 

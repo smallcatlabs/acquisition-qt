@@ -11,6 +11,7 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QCompleter>
 #include <QFile>
 #include <QGuiApplication>
 #include <QHeaderView>
@@ -868,24 +869,39 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
 // names the lines of a refresh's items are filed under where the game data has none, those of
 // the snapshot and those of a tab's delta. The window's game data has no
 // stat translations, so each line is its own name. A row in use keeps
-// what it holds as they join.
+// what it holds as they join; the other row is typed into to see what is
+// offered.
 void MainWindowTest::refreshedItemsNamesJoinTheModsList()
 {
     MainWindowFixture fixture;
     auto *addButton = fixture.window->findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    auto *modCombo = fixture.window->findChild<QComboBox *>("modsRowCombo");
-    QVERIFY(modCombo);
-    modCombo->setEditText("Free typed mod");
-    const auto offered = [modCombo](const QString &name) {
-        return modCombo->findText(name, Qt::MatchFixedString) >= 0;
+    addButton->click();
+    const auto boxes = fixture.window->findChildren<QLineEdit *>("modsRowName");
+    QCOMPARE(boxes.size(), 2);
+    QLineEdit *held = boxes.at(0);
+    QLineEdit *probe = boxes.at(1);
+    QTest::keyClicks(held, "Free typed mod");
+    const auto offered = [probe](const QString &name) {
+        probe->selectAll();
+        QTest::keyClicks(probe, name);
+        const QAbstractItemView *list = probe->findChild<QCompleter *>()->popup();
+        if (!list->isVisible()) {
+            return false;
+        }
+        for (int row = 0; row < list->model()->rowCount(); ++row) {
+            if (list->model()->index(row, 0).data().toString() == name) {
+                return true;
+            }
+        }
+        return false;
     };
     // Before any refresh, what the game data names (its pseudo-mods).
     const QStringList named = fixture.gameData->mod_names();
     QVERIFY(!named.isEmpty());
-    QCOMPARE(modCombo->count(), named.size());
     QVERIFY(offered(named.front()));
+    QVERIFY(offered(named.back()));
     QVERIFY(!offered("Allocates Watchtowers"));
 
     const ItemLocation tab = makeTestStashLocation();
@@ -924,7 +940,7 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     fixture.itemsManager->OnTabRefreshed(tab, {delta});
     QVERIFY(offered("#% reduced Hiring Fee"));
     QVERIFY(offered("Allocates Watchtowers"));
-    QCOMPARE(modCombo->currentText(), "Free typed mod");
+    QCOMPARE(held->text(), "Free typed mod");
 }
 
 void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()

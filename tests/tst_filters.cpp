@@ -39,6 +39,7 @@ private slots:
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
+    void modsRowFindsAModWhateverItsCase();
     void mapTierFromBaseType();
     // #270: number fields accept a number and nothing else.
     void fieldNumber_data();
@@ -813,6 +814,48 @@ void FiltersTest::unnamedLineFilter()
     QVERIFY(MatchesFilter(*item, *mods, state));
     state.rows = {ModRow{"Allocates Death Attunement", std::nullopt, std::nullopt}};
     QVERIFY(!MatchesFilter(*item, *mods, state));
+}
+
+// #541: a row names a mod whatever its case. The game data spells this mod
+// two ways, for two stats; a row with either spelling, or another, finds
+// the line, and its value is checked against the row's range.
+void FiltersTest::modsRowFindsAModWhateverItsCase()
+{
+    // The game data's two entries, of two stats, whose names differ only in
+    // case.
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% Chance to Block Spell Damage while holding a Shield"}],
+         "ids":["shield_spell_block_%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% chance to Block Spell Damage while holding a Shield"}],
+         "ids":["block_spells_chance_%_while_holding_shield"]}
+    ])json"}});
+    const auto item = makeFilterItem("shield",
+                                     R"json(,
+        "explicitMods": [{"description": "+7% Chance to Block Spell Damage while holding a Shield"}]
+    )json",
+                                     2,
+                                     "Rare",
+                                     kIcon,
+                                     "Test Item",
+                                     true,
+                                     *data);
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    for (const QString &name :
+         {QString("+#% Chance to Block Spell Damage while holding a Shield"),
+          QString("+#% chance to Block Spell Damage while holding a Shield"),
+          QString("+#% CHANCE TO BLOCK SPELL DAMAGE WHILE HOLDING A SHIELD")}) {
+        ModsState state;
+        state.rows.push_back(ModRow{name, 5.0, std::nullopt});
+        QVERIFY2(MatchesFilter(*item, *mods, state), qPrintable(name));
+        state.rows.back().min = 8.0;
+        QVERIFY2(!MatchesFilter(*item, *mods, state), qPrintable(name));
+    }
 }
 
 // #229: maps carry no "Map Tier" property; the tier is only in the base

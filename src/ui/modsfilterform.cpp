@@ -3,14 +3,11 @@
 
 #include "ui/modsfilterform.h"
 
-#include <QComboBox>
-#include <QCompleter>
+#include <QAbstractItemView>
 #include <QGridLayout>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QRegularExpression>
-#include <QSortFilterProxyModel>
-#include <QTimer>
+#include <QStringListModel>
 #include <QWidget>
 
 #include <algorithm>
@@ -18,52 +15,11 @@
 #include <utility>
 
 #include "filters/fieldnumber.h"
+#include "modnamelist.h"
 #include "ui/fieldvalidity.h"
 #include "ui/searchcombobox.h"
 
 namespace {
-
-    class TokenAndFilterProxy final : public QSortFilterProxyModel
-    {
-    public:
-        explicit TokenAndFilterProxy(QObject *parent = nullptr)
-            : QSortFilterProxyModel(parent)
-        {
-            setDynamicSortFilter(false);
-        }
-
-        void setQueryText(const QString &text)
-        {
-            beginFilterChange();
-            m_tokens = text.split(s_sep, Qt::SkipEmptyParts);
-            endFilterChange(QSortFilterProxyModel::Direction::Rows);
-        }
-
-    protected:
-        bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override
-        {
-            if (m_tokens.isEmpty()) {
-                return true;
-            }
-
-            const int column = filterKeyColumn() < 0 ? 0 : filterKeyColumn();
-            const QModelIndex index = sourceModel()->index(sourceRow, column, sourceParent);
-            const QString sourceText = sourceModel()->data(index, filterRole()).toString();
-
-            for (const QString &token : m_tokens) {
-                if (!sourceText.contains(token, Qt::CaseInsensitive)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-    private:
-        static const QRegularExpression s_sep;
-        QStringList m_tokens;
-    };
-
-    const QRegularExpression TokenAndFilterProxy::s_sep = QRegularExpression("\\s+");
 
     // Text that is not a number is no bound (#270), never a bound of 0.
     std::optional<double> parse(const QLineEdit *textbox)
@@ -73,62 +29,56 @@ namespace {
 
 } // namespace
 
+// A row's box offers, under it, the names that match what is typed
+// (ModNameList::Matches). The row changes the search only when the user
+// types or chooses a name; filling it from a saved search is neither.
 class ModsFilterForm::Row
 {
 public:
-    Row(QAbstractItemModel &modNames,
+    Row(const ModNameList &modNames,
         const ModRow &state,
         std::function<void()> onChanged,
-        std::function<void(Row &)> onDeleted,
-        std::function<bool()> isLoading)
-        : m_onChanged(std::move(onChanged))
+        std::function<void(Row &)> onDeleted)
+        : m_modNames(modNames)
+        , m_onChanged(std::move(onChanged))
         , m_onDeleted(std::move(onDeleted))
-        , m_isLoading(std::move(isLoading))
-        , m_modSelect(new QComboBox)
+        , m_modText(new QLineEdit)
         , m_minText(new QLineEdit)
         , m_maxText(new QLineEdit)
         , m_deleteButton(new QPushButton("X"))
-        , m_proxy(new TokenAndFilterProxy(m_modSelect))
-        , m_completer(new SearchComboCompleter(m_proxy, m_modSelect))
-        , m_timer(new QTimer(m_modSelect))
+        , m_completer(new SearchComboCompleter(m_modText))
+        , m_offered(new QStringListModel(m_completer))
     {
-        auto *baseModel = &modNames;
-
-        m_modSelect->setObjectName("modsRowCombo");
+        m_modText->setObjectName("modsRowName");
+        m_modText->setPlaceholderText("mod");
         MarkWhenNotANumber(*m_minText);
         MarkWhenNotANumber(*m_maxText);
-        m_modSelect->setEditable(true);
-        m_modSelect->setInsertPolicy(QComboBox::NoInsert);
-        m_modSelect->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-        m_modSelect->setModel(baseModel);
-
-        m_proxy->setSourceModel(baseModel);
-        m_proxy->setFilterRole(Qt::DisplayRole);
-        m_proxy->setFilterKeyColumn(0);
-        m_proxy->setSortCaseSensitivity(Qt::CaseSensitive);
-        m_proxy->sort(0);
-
-        m_completer->setCaseSensitivity(Qt::CaseSensitive);
-        m_completer->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
-
-        m_timer->setSingleShot(true);
-        m_timer->setInterval(350);
-        m_timer->setObjectName("modsRowCompleterTimer");
-
         restore(state);
-        m_modSelect->setCompleter(m_completer);
 
-        QObject::connect(m_modSelect, &QComboBox::editTextChanged, m_modSelect, [this] {
-            if (m_isLoading()) {
-                return;
-            }
+        // The completer shows the offered names as they are. It is given the
+        // box with setWidget, not QLineEdit::setCompleter: the box would then
+        // hand it what is typed, which it matches as the start of a name,
+        // making its own pick among the names, and would show each name the
+        // user moves to in place of what was typed.
+        m_completer->setModel(m_offered);
+        m_completer->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+        m_completer->setWidget(m_modText);
+
+        QObject::connect(m_modText, &QLineEdit::textEdited, m_modText, [this](const QString &text) {
+            m_offered->setStringList(m_modNames.Matches(text, OFFERED_NAMES));
+            m_completer->complete(); // closes the list when it is empty
+            // The first name is what Return takes, and is shown highlighted.
+            QAbstractItemView *list = m_completer->popup();
+            list->setCurrentIndex(list->model()->index(0, 0));
             m_onChanged();
-            m_timer->start();
         });
-        QObject::connect(m_timer, &QTimer::timeout, m_modSelect, [this] {
-            m_proxy->setQueryText(m_modSelect->currentText());
-            m_completer->complete();
-        });
+        QObject::connect(m_completer,
+                         qOverload<const QString &>(&QCompleter::activated),
+                         m_modText,
+                         [this](const QString &name) {
+                             m_modText->setText(name);
+                             m_onChanged();
+                         });
         QObject::connect(m_minText, &QLineEdit::textEdited, m_minText, [this] { m_onChanged(); });
         QObject::connect(m_maxText, &QLineEdit::textEdited, m_maxText, [this] { m_onChanged(); });
         QObject::connect(m_deleteButton, &QPushButton::clicked, m_deleteButton, [this] {
@@ -138,7 +88,7 @@ public:
 
     void addToLayout(QGridLayout *layout, int row)
     {
-        layout->addWidget(m_modSelect, row, 0, 1, kColumnCount);
+        layout->addWidget(m_modText, row, 0, 1, kColumnCount);
         layout->addWidget(m_minText, row + 1, kMinField);
         layout->addWidget(m_maxText, row + 1, kMaxField);
         layout->addWidget(m_deleteButton, row + 1, kDeleteButton);
@@ -146,12 +96,12 @@ public:
 
     void destroyWidgets(QGridLayout *layout)
     {
-        layout->removeWidget(m_modSelect);
+        layout->removeWidget(m_modText);
         layout->removeWidget(m_minText);
         layout->removeWidget(m_maxText);
         layout->removeWidget(m_deleteButton);
 
-        delete std::exchange(m_modSelect, nullptr);
+        delete std::exchange(m_modText, nullptr);
         delete std::exchange(m_minText, nullptr);
         delete std::exchange(m_maxText, nullptr);
         delete std::exchange(m_deleteButton, nullptr);
@@ -161,19 +111,13 @@ public:
     {
         // Surrounding whitespace is not part of a mod name: text that is
         // only whitespace chooses no mod (#271).
-        return {m_modSelect->currentText().trimmed(), parse(m_minText), parse(m_maxText)};
+        return {m_modText->text().trimmed(), parse(m_minText), parse(m_maxText)};
     }
 
 private:
     void restore(const ModRow &state)
     {
-        const int index = state.mod.isEmpty()
-                              ? -1
-                              : m_modSelect->findText(state.mod, Qt::MatchFixedString);
-        m_modSelect->setCurrentIndex(index);
-        if (index < 0) {
-            m_modSelect->setEditText(state.mod);
-        }
+        m_modText->setText(state.mod);
         if (state.min.has_value()) {
             m_minText->setText(QString::number(*state.min));
         }
@@ -184,20 +128,19 @@ private:
 
     enum LayoutColumn { kMinField, kMaxField, kDeleteButton, kColumnCount };
 
+    const ModNameList &m_modNames;
     std::function<void()> m_onChanged;
     std::function<void(Row &)> m_onDeleted;
-    std::function<bool()> m_isLoading;
-    QComboBox *m_modSelect = nullptr;
+    QLineEdit *m_modText = nullptr;
     QLineEdit *m_minText = nullptr;
     QLineEdit *m_maxText = nullptr;
     QPushButton *m_deleteButton = nullptr;
-    TokenAndFilterProxy *m_proxy = nullptr;
     SearchComboCompleter *m_completer = nullptr;
-    QTimer *m_timer = nullptr;
+    QStringListModel *m_offered = nullptr;
 };
 
 ModsFilterForm::ModsFilterForm(QLayout *parent,
-                               QAbstractItemModel &modNames,
+                               const ModNameList &modNames,
                                const FilterCallbacks &callbacks,
                                RefreshMode mode,
                                StateChangedCallback stateChanged)
@@ -252,13 +195,11 @@ void ModsFilterForm::loadFrom(const FilterState &state)
         return;
     }
 
-    m_loading = true;
     clearRows();
     for (const auto &row : modsState->rows) {
         addRow(row);
     }
     repackRows();
-    m_loading = false;
     updateRowContainerVisibility();
 }
 
@@ -273,8 +214,7 @@ void ModsFilterForm::addRow(const ModRow &state)
         m_modNames,
         state,
         [this] { onRowsChanged(); },
-        [this](Row &deletedRow) { deleteRow(deletedRow); },
-        [this] { return m_loading; });
+        [this](Row &deletedRow) { deleteRow(deletedRow); });
     m_rows.push_back(std::move(row));
 }
 
@@ -324,9 +264,6 @@ void ModsFilterForm::repackRows()
 
 void ModsFilterForm::onRowsChanged()
 {
-    if (m_loading) {
-        return;
-    }
     if (m_stateChanged) {
         m_stateChanged();
     }

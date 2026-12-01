@@ -11,7 +11,7 @@
 
 #include "ui/searchform.h"
 
-class QAbstractItemModel;
+class ModNameList;
 class QGridLayout;
 class QLayout;
 class QPushButton;
@@ -22,10 +22,13 @@ class ModsFilterForm final : public FilterFormAdapter
 public:
     using StateChangedCallback = std::function<void()>;
 
-    // A row's drop-down offers the names in `modNames`, which outlives the
-    // form (ModNameList).
+    // How many names a row's list shows at most: the best of those that
+    // match what is typed.
+    static constexpr qsizetype OFFERED_NAMES = 50;
+
+    // A row offers the names in `modNames`, which outlives the form.
     ModsFilterForm(QLayout *parent,
-                   QAbstractItemModel &modNames,
+                   const ModNameList &modNames,
                    const FilterCallbacks &callbacks,
                    RefreshMode mode,
                    StateChangedCallback stateChanged);
@@ -46,7 +49,7 @@ private:
     void onRowsChanged();
     void updateRowContainerVisibility();
 
-    QAbstractItemModel &m_modNames;
+    const ModNameList &m_modNames;
     const FilterCallbacks m_callbacks;
     const RefreshMode m_mode;
     const StateChangedCallback m_stateChanged;
@@ -55,5 +58,4 @@ private:
     QPushButton *m_addButton = nullptr;
     QMetaObject::Connection m_addButtonConnection;
     std::vector<std::unique_ptr<Row>> m_rows;
-    bool m_loading = false;
 };
