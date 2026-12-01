@@ -50,6 +50,8 @@ private slots:
     void pathOfBuildingTakesGearFlasksAndJewels();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
+    void copiedTextHasTheItemsProperties();
+    void copiedTextWritesAugmentedAndPatternedValues();
     void copiedTextPlacesInfluencesAsTheGameDoes();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
@@ -413,7 +415,7 @@ void ItemTest::resonatorSocketsExportAsResonators()
             {"group": 0, "attr": "DV", "sColour": "DV"},
             {"group": 1, "attr": "DV", "sColour": "DV"}
         ])json");
-    QVERIFY2(resonator->GameText().contains("\nSockets: DV-DV DV\n"),
+    QVERIFY2(resonator->GameText().contains("\nSockets: DV-DV DV \n"),
              qPrintable(resonator->GameText()));
 
     const auto gear = makeItem("gear", R"json(,
@@ -424,7 +426,7 @@ void ItemTest::resonatorSocketsExportAsResonators()
             {"group": 1, "attr": "G", "sColour": "W"},
             {"group": 2, "attr": "A", "sColour": "A"}
         ])json");
-    QVERIFY2(gear->GameText().contains("\nSockets: R-G B-W A\n"), qPrintable(gear->GameText()));
+    QVERIFY2(gear->GameText().contains("\nSockets: R-G B-W A \n"), qPrintable(gear->GameText()));
 }
 
 // #266: a mod flagged desecrated stays in the section of the array it
@@ -490,7 +492,7 @@ void ItemTest::colourOnlySocketsUseTheColourAlphabet()
     QCOMPARE(item->sockets().g, 1);
     QCOMPARE(item->sockets().b, 1);
     QCOMPARE(item->sockets().w, 1);
-    QVERIFY2(item->GameText().contains("\nSockets: R-G-B-W\n"), qPrintable(item->GameText()));
+    QVERIFY2(item->GameText().contains("\nSockets: R-G-B-W \n"), qPrintable(item->GameText()));
 }
 
 // The whole mod table of a real ring (lines from a forum page the
@@ -1148,6 +1150,132 @@ void ItemTest::copiedTextIsTheGamesOwnFormat()
                      "20% increased Flask Life Recovery rate\n"
                      "{ Suffix Modifier \"of the Veil\" }\n"
                      "Veiled Suffix"));
+}
+
+// The item's properties are a section of their own, as the game writes
+// them: a weapon's starts with its kind of weapon, and Awakened PoE Trade
+// reads the weapon's damage, crit and speed from it to search. A real bow,
+// as the stash API sent it, and the text the game copied for it, but for
+// the affix names and tiers, the reminder line and the roll range the API
+// does not send. The game ends the sockets line with a space.
+void ItemTest::copiedTextHasTheItemsProperties()
+{
+    const auto data = realItemClasses();
+    const QByteArray json = R"json({
+        "verified": false, "w": 2, "h": 4,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzYiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/6642f8922a/Bow6.png",
+        "league": "Standard",
+        "id": "29a94859e08e917c6a635f8b8a3d2a5f192d366f786ba84c57d743c0e0a14407",
+        "sockets": [
+            {"group": 0, "attr": "I", "sColour": "B"},
+            {"group": 1, "attr": "D", "sColour": "G"}
+        ],
+        "name": "Storm Thunder",
+        "typeLine": "Spine Bow",
+        "baseType": "Spine Bow",
+        "rarity": "Rare",
+        "ilvl": 79,
+        "identified": true,
+        "properties": [
+            {"name": "Bow", "values": [], "displayMode": 0},
+            {"name": "Physical Damage", "values": [["38-115", 0]], "displayMode": 0, "type": 9},
+            {"name": "Critical Strike Chance", "values": [["6.50%", 0]], "displayMode": 0, "type": 12},
+            {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13}
+        ],
+        "requirements": [
+            {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+            {"name": "Dex", "values": [["212", 0]], "displayMode": 1, "type": 64}
+        ],
+        "explicitMods": [
+            {"description": "+1 to Level of Socketed Bow Gems"},
+            {"description": "Attacks have 20% chance to cause Bleeding"},
+            {"description": "27% increased Damage with Bleeding"}
+        ],
+        "veiledMods": ["Prefix04", "Suffix05"],
+        "veiled": true,
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "x": 8, "y": 17,
+        "inventoryId": "Stash1",
+        "socketedItems": []
+    })json";
+    const auto bow = std::make_shared<Item>(
+        makeTestItem(*data, json.constData(), makeTestStashLocation()));
+
+    QCOMPARE(bow->GameText(),
+             QString("Item Class: Bows\n"
+                     "Rarity: Rare\n"
+                     "Storm Thunder\n"
+                     "Spine Bow\n"
+                     "--------\n"
+                     "Bow\n"
+                     "Physical Damage: 38-115\n"
+                     "Critical Strike Chance: 6.50%\n"
+                     "Attacks per Second: 1.40\n"
+                     "--------\n"
+                     "Requirements:\n"
+                     "Level: 64\n"
+                     "Dex: 212\n"
+                     "--------\n"
+                     "Sockets: B G \n"
+                     "--------\n"
+                     "Item Level: 79\n"
+                     "--------\n"
+                     "{ Explicit Modifier }\n"
+                     "+1 to Level of Socketed Bow Gems\n"
+                     "{ Explicit Modifier }\n"
+                     "Attacks have 20% chance to cause Bleeding\n"
+                     "{ Explicit Modifier }\n"
+                     "27% increased Damage with Bleeding\n"
+                     "{ Prefix Modifier \"Veiled\" }\n"
+                     "Veiled Prefix\n"
+                     "{ Suffix Modifier \"of the Veil\" }\n"
+                     "Veiled Suffix"));
+}
+
+// A property's values as the game writes them: one the game shows blue
+// (type 1) is followed by " (augmented)", also where the property's name
+// is a pattern the values are put into ("Lasts 7.20 (augmented) Seconds"
+// in a flask the game copied, in Path of Building's tests). The properties
+// of a real flask (character-2.json) and a real rune dagger
+// (stash-Covens-QuadStash-1.json).
+void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
+{
+    const auto flask = makeItem("flask", R"json(,
+        "properties": [
+            {"name": "Quality", "values": [["+28%", 1]], "displayMode": 0, "type": 6},
+            {"name": "Recovers {0} Life over {1} Seconds", "values": [["3674", 1], ["2", 0]], "displayMode": 3},
+            {"name": "Consumes {0} of {1} Charges on use", "values": [["15", 0], ["45", 0]], "displayMode": 3},
+            {"name": "Currently has {0} Charges", "values": [["45", 0]], "displayMode": 3}
+        ]
+    )json");
+    QVERIFY2(flask->GameText().contains("--------\n"
+                                        "Quality: +28% (augmented)\n"
+                                        "Recovers 3674 (augmented) Life over 2 Seconds\n"
+                                        "Consumes 15 of 45 Charges on use\n"
+                                        "Currently has 45 Charges\n"
+                                        "--------\n"),
+             qPrintable(flask->GameText()));
+
+    const auto dagger = makeItem("dagger", R"json(,
+        "properties": [
+            {"name": "Rune Dagger", "values": [], "displayMode": 0},
+            {"name": "Physical Damage", "values": [["10-86", 0]], "displayMode": 0, "type": 9},
+            {"name": "Elemental Damage", "values": [["55-123", 5]], "displayMode": 0, "type": 10},
+            {"name": "Critical Strike Chance", "values": [["8.50%", 0]], "displayMode": 0, "type": 12},
+            {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13},
+            {"name": "Weapon Range: {0} metre", "values": [["1", 0]], "displayMode": 3, "type": 14}
+        ]
+    )json");
+    QVERIFY2(dagger->GameText().contains("--------\n"
+                                         "Rune Dagger\n"
+                                         "Physical Damage: 10-86\n"
+                                         "Elemental Damage: 55-123\n"
+                                         "Critical Strike Chance: 8.50%\n"
+                                         "Attacks per Second: 1.40\n"
+                                         "Weapon Range: 1 metre\n"
+                                         "--------\n"),
+             qPrintable(dagger->GameText()));
 }
 
 // Where the game puts an item's influence lines, which Awakened PoE Trade

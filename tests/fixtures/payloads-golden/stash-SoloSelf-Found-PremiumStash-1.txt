@@ -23,7 +23,9 @@ path of building:
   Foulborn Goldrim
   Leather Cap
   --------
-  Sockets: G-G-G-G
+  Evasion Rating: 70 (augmented)
+  --------
+  Sockets: G-G-G-G 
   --------
   Item Level: 68
   --------

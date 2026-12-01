@@ -25,11 +25,13 @@ path of building:
   Dire Peak
   Eternal Burgonet
   --------
+  Armour: 500 (augmented)
+  --------
   Requirements:
   Level: 69
   Str: 138
   --------
-  Sockets: R
+  Sockets: R 
   --------
   Item Level: 77
   --------

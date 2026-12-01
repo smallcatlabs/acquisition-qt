@@ -18,6 +18,9 @@ path of building:
   Superior Eternal Life Flask
   --------
   Quality: +21% (augmented)
+  Recovers 2517 (augmented) Life over 2 Seconds
+  Consumes 15 of 45 Charges on use
+  Currently has 0 Charges
   --------
   Requirements:
   Level: 65

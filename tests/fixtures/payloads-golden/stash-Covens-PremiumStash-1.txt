@@ -20,11 +20,15 @@ path of building:
   Rarity: Unique
   Supreme Spiked Shield
   --------
+  Chance to Block: 24%
+  Evasion Rating: 263
+  Energy Shield: 54
+  --------
   Requirements:
   Dex: 85
   Int: 85
   --------
-  Sockets: W-B
+  Sockets: W-B 
   --------
   Item Level: 72
   --------
@@ -61,10 +65,12 @@ path of building:
   Rarity: Rare
   Eternal Burgonet
   --------
+  Armour: 411
+  --------
   Requirements:
   Strength: 138
   --------
-  Sockets: W
+  Sockets: W 
   --------
   Item Level: 72
   --------

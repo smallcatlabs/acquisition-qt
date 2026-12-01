@@ -138,12 +138,15 @@ path of building:
   Replica Volkuur's Guidance
   Zealot Gloves
   --------
+  Armour: 79
+  Energy Shield: 16
+  --------
   Requirements:
   Level: 43
   Str: 34
   Int: 34
   --------
-  Sockets: W
+  Sockets: W 
   --------
   Item Level: 85
   --------
@@ -255,11 +258,18 @@ path of building:
   Replica Frostbreath
   Ornate Mace
   --------
+  One Handed Mace
+  Physical Damage: 53-67
+  Chaos Damage: 53-73
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30 (augmented)
+  Weapon Range: 1.1 metres
+  --------
   Requirements:
   Level: 50
   Str: 161
   --------
-  Sockets: W-W
+  Sockets: W-W 
   --------
   Item Level: 86
   --------
@@ -319,11 +329,13 @@ path of building:
   Foulborn Rime Gaze
   Mind Cage
   --------
+  Energy Shield: 120 (augmented)
+  --------
   Requirements:
   Level: 65
   Int: 138
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 83
   --------
@@ -430,12 +442,18 @@ path of building:
   Rapture Hunger
   Shadow Axe
   --------
+  Two Handed Axe
+  Physical Damage: 100-153 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.43 (augmented)
+  Weapon Range: 1.3 metres
+  --------
   Requirements:
   Level: 33
   Str: 80
   Dex: 37
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 38
   --------
@@ -502,11 +520,18 @@ path of building:
   Honour Mangler
   Behemoth Mace
   --------
+  One Handed Mace
+  Physical Damage: 165-270 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.80 (augmented)
+  Weapon Range: 1.1 metres
+  Memory Strands: 70
+  --------
   Requirements:
   Level: 70
   Str: 220
   --------
-  Sockets: R-R-W
+  Sockets: R-R-W 
   --------
   Item Level: 85
   --------

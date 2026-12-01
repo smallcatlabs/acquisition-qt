@@ -25,13 +25,15 @@ path of building:
   Triumphant Lamellar
   --------
   Quality: +30% (augmented)
+  Armour: 1606 (augmented)
+  Evasion Rating: 2020 (augmented)
   --------
   Requirements:
   Level: 69
   Str: 95
   Dex: 162
   --------
-  Sockets: G-R-G-G-G-G
+  Sockets: G-R-G-G-G-G 
   --------
   Item Level: 86
   --------

@@ -32,6 +32,8 @@ path of building:
   Divine Crown
   --------
   Quality: +28% (augmented)
+  Armour: 1019 (augmented)
+  Energy Shield: 203 (augmented)
   --------
   Requirements:
   Level: 84
@@ -39,7 +41,7 @@ path of building:
   Dex: 138
   Int: 132
   --------
-  Sockets: G-G-G-R
+  Sockets: G-G-G-R 
   --------
   Item Level: 84
   --------

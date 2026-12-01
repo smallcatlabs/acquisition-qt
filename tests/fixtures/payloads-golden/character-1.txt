@@ -30,12 +30,18 @@ path of building:
   The Black Cane
   Royal Sceptre
   --------
+  Sceptre
+  Physical Damage: 34-80
+  Critical Strike Chance: 7.00%
+  Attacks per Second: 1.20
+  Weapon Range: 1.1 metres
+  --------
   Requirements:
   Level: 68
   Str: 95
   Int: 148
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 73
   --------
@@ -162,12 +168,18 @@ path of building:
   Rarity: Magic
   Crackling Lead Sceptre
   --------
+  Sceptre
+  Physical Damage: 38-57
+  Critical Strike Chance: 7.00%
+  Attacks per Second: 1.25
+  Weapon Range: 1.1 metres
+  --------
   Requirements:
   Level: 68
   Str: 95
   Int: 105
   --------
-  Sockets: W-W W
+  Sockets: W-W W 
   --------
   Item Level: 47
   --------
@@ -267,12 +279,18 @@ path of building:
   Rarity: Normal
   Boarding Axe
   --------
+  One Handed Axe
+  Physical Damage: 11-21
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  Weapon Range: 1.1 metres
+  --------
   Requirements:
   Level: 11
   Str: 28
   Dex: 19
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 15
 tooltip:
@@ -301,6 +319,10 @@ path of building:
   Item Class: Life Flasks
   Rarity: Normal
   Eternal Life Flask
+  --------
+  Recovers 2080 Life over 2 Seconds
+  Consumes 15 of 45 Charges on use
+  Currently has 45 Charges
   --------
   Requirements:
   Level: 65
@@ -331,6 +353,10 @@ path of building:
   Rarity: Normal
   Divine Life Flask
   --------
+  Recovers 2400 Life over 3.50 Seconds
+  Consumes 15 of 45 Charges on use
+  Currently has 45 Charges
+  --------
   Requirements:
   Level: 60
   --------
@@ -359,6 +385,10 @@ path of building:
   Item Class: Mana Flasks
   Rarity: Normal
   Eternal Mana Flask
+  --------
+  Recovers 1800 Mana over 7 Seconds
+  Consumes 8 of 42 Charges on use
+  Currently has 42 Charges
   --------
   Requirements:
   Level: 65
@@ -391,6 +421,10 @@ path of building:
   Item Class: Utility Flasks
   Rarity: Magic
   Medic's Quicksilver Flask of the Hare
+  --------
+  Lasts 6 Seconds
+  Consumes 30 of 60 Charges on use
+  Currently has 60 Charges
   --------
   Requirements:
   Level: 6
@@ -428,6 +462,10 @@ path of building:
   Item Class: Utility Flasks
   Rarity: Normal
   Quicksilver Flask
+  --------
+  Lasts 6 Seconds
+  Consumes 30 of 60 Charges on use
+  Currently has 60 Charges
   --------
   Requirements:
   Level: 4
@@ -471,13 +509,14 @@ path of building:
   Moonlit Circlet
   --------
   Quality: +20% (augmented)
+  Energy Shield: 279 (augmented)
   --------
   Requirements:
   Level: 73
   Str: 90
   Int: 170
   --------
-  Sockets: B-W W
+  Sockets: B-W W 
   --------
   Item Level: 81
   --------
@@ -665,7 +704,13 @@ path of building:
   Nycta's Lantern
   Crystal Sceptre
   --------
+  Sceptre
   Quality: +20% (augmented)
+  Physical Damage: 108-160 (augmented)
+  Elemental Damage: 83-162
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.25
+  Weapon Range: 1.1 metres
   --------
   Requirements:
   Level: 66
@@ -673,7 +718,7 @@ path of building:
   Dex: 64
   Int: 146
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 77
   --------
@@ -804,13 +849,14 @@ path of building:
   Spidersilk Robe
   --------
   Quality: +20% (augmented)
+  Energy Shield: 290 (augmented)
   --------
   Requirements:
   Level: 72
   Str: 70
   Int: 134
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 77
   --------
@@ -1144,6 +1190,7 @@ path of building:
   Sorcerer Boots
   --------
   Quality: +8% (augmented)
+  Energy Shield: 108 (augmented)
   --------
   Requirements:
   Level: 67
@@ -1151,7 +1198,7 @@ path of building:
   Dex: 79
   Int: 123
   --------
-  Sockets: B-B-B-W
+  Sockets: B-B-B-W 
   --------
   Item Level: 80
   --------
@@ -1297,12 +1344,13 @@ path of building:
   Conjurer Gloves
   --------
   Quality: +20% (augmented)
+  Energy Shield: 94 (augmented)
   --------
   Requirements:
   Level: 57
   Int: 79
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 75
   --------
@@ -1545,6 +1593,8 @@ path of building:
   Rarity: Unique
   Self-Flagellation
   Viridian Jewel
+  --------
+  Limited to: 1
   --------
   Item Level: 83
   --------

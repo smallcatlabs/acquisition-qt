@@ -32,12 +32,15 @@ path of building:
   Ghoul Mitts
   Hydrascale Gauntlets
   --------
+  Armour: 185 (augmented)
+  Evasion Rating: 202 (augmented)
+  --------
   Requirements:
   Level: 65
   Str: 45
   Dex: 45
   --------
-  Sockets: G R
+  Sockets: G R 
   --------
   Item Level: 82
   --------
@@ -98,12 +101,15 @@ path of building:
   Rage Shelter
   Triumphant Lamellar
   --------
+  Armour: 726 (augmented)
+  Evasion Rating: 736 (augmented)
+  --------
   Requirements:
   Level: 69
   Str: 95
   Dex: 116
   --------
-  Sockets: G-G G G
+  Sockets: G-G G G 
   --------
   Item Level: 85
   --------

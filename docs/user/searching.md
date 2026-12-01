@@ -79,9 +79,10 @@ From top to bottom:
   that names only its kind (implicit, crafted, fractured and so on): not its
   prefix or suffix side, affix name, tier or roll range. Awakened PoE Trade
   reads a crafted or fractured mod as an ordinary one. A veiled mod is
-  written as the game writes it. Of the item's properties only the quality
-  is written, not its defences, weapon damage or catalyst quality; the
-  item's note is not written either.
+  written as the game writes it. The item's properties are written as the
+  game writes them (a weapon's damage, critical strike chance and attacks
+  per second, armour, evasion and energy shield, quality), so Awakened PoE
+  Trade searches by them; the item's note is not written.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to

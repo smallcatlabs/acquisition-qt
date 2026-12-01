@@ -19,6 +19,8 @@ path of building:
   Grim Arbiter
   Searching Eye Jewel
   --------
+  Abyss
+  --------
   Requirements:
   Level: 48
   --------

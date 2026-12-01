@@ -28,12 +28,15 @@ path of building:
   The Three Dragons
   Golden Mask
   --------
+  Evasion Rating: 100
+  Energy Shield: 21
+  --------
   Requirements:
   Level: 35
   Dex: 40
   Int: 40
   --------
-  Sockets: W-W W
+  Sockets: W-W W 
   --------
   Item Level: 72
   --------
@@ -86,11 +89,13 @@ path of building:
   Starkonja's Head
   Silken Hood
   --------
+  Evasion Rating: 702 (augmented)
+  --------
   Requirements:
   Level: 60
   Dex: 138
   --------
-  Sockets: W-G-R
+  Sockets: W-G-R 
   --------
   Item Level: 74
   --------

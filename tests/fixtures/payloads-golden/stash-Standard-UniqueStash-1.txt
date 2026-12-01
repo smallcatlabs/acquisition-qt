@@ -32,11 +32,17 @@ path of building:
   Infractem
   Decimation Bow
   --------
+  Bow
+  Physical Damage: 131-278 (augmented)
+  Elemental Damage: 24-35
+  Critical Strike Chance: 7.50% (augmented)
+  Attacks per Second: 1.20
+  --------
   Requirements:
   Level: 53
   Dex: 170
   --------
-  Sockets: G-G
+  Sockets: G-G 
   --------
   Item Level: 86
   --------

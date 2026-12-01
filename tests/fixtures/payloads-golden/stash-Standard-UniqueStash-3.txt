@@ -17,6 +17,8 @@ path of building:
   Forbidden Flame
   Crimson Jewel
   --------
+  Limited to: 1
+  --------
   Requirements:
   Class:: Scion
   --------

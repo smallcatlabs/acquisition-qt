@@ -29,6 +29,8 @@ path of building:
   Skull Bond
   Cord Belt
   --------
+  Quality (Prefix Modifiers): +20% (augmented)
+  --------
   Requirements:
   Level: 45
   --------

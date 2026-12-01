@@ -19,6 +19,8 @@ path of building:
   Kaom's Heart
   Glorious Plate
   --------
+  Armour: 776
+  --------
   Requirements:
   Level: 68
   Str: 158

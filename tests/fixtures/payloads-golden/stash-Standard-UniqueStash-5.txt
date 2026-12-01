@@ -30,12 +30,19 @@ path of building:
   The Redblade
   Gladius
   --------
+  One Handed Sword
+  Physical Damage: 192-307 (augmented)
+  Elemental Damage: 4-6
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.35 (augmented)
+  Weapon Range: 1.1 metres
+  --------
   Requirements:
   Level: 60
   Str: 113
   Dex: 113
   --------
-  Sockets: R G
+  Sockets: R G 
   --------
   Item Level: 83
   --------

@@ -752,13 +752,38 @@ QString Item::GameText() const
     plate << m_typeLine;
     sections.push_back(plate);
 
-    // Of the properties, only the quality so far.
+    // The properties as the API lists them, which is the game's order: a
+    // weapon's kind ("Bow"), quality, damage, crit, speed, range; armour,
+    // evasion, energy shield, block; a flask's recovery and charges. A
+    // value the game shows blue (type 1) is followed by " (augmented)".
+    QStringList properties;
     for (const auto &property : m_text_properties) {
-        if (property.name == QStringLiteral("Quality") && !property.values.empty()) {
-            const auto &[value, type] = property.values[0];
-            const bool augmented = (type == 1);
-            sections.push_back({"Quality: " + value + (augmented ? " (augmented)" : "")});
+        const auto value = [](const ItemPropertyValue &v) {
+            return v.type == 1 ? v.str + " (augmented)" : v.str;
+        };
+        if (property.display_mode == 3) {
+            // "Lasts {0} Seconds": the values go in their places.
+            QString line = property.name;
+            for (size_t i = 0; i < property.values.size(); ++i) {
+                line.replace(QString("{%1}").arg(i), value(property.values[i]));
+            }
+            properties << line;
+            continue;
         }
+        QStringList values;
+        for (const auto &v : property.values) {
+            values << value(v);
+        }
+        if (values.isEmpty()) {
+            properties << property.name;
+        } else if (property.name.isEmpty()) {
+            properties << values.join(", ");
+        } else {
+            properties << property.name + ": " + values.join(", ");
+        }
+    }
+    if (!properties.isEmpty()) {
+        sections.push_back(properties);
     }
 
     if (!m_text_requirements.empty()) {
@@ -804,6 +829,7 @@ QString Item::GameText() const
             prev = socket;
             ++i;
         }
+        line += " "; // the game ends the line with a space: "Sockets: B G "
         sections.push_back({line});
     }
 

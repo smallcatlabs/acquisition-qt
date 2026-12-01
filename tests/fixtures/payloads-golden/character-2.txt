@@ -22,6 +22,9 @@ path of building:
   Impairing Eternal Life Flask of Thawing
   --------
   Quality: +28% (augmented)
+  Recovers 3674 (augmented) Life over 2 Seconds
+  Consumes 15 of 45 Charges on use
+  Currently has 45 Charges
   --------
   Requirements:
   Level: 65
@@ -79,13 +82,19 @@ path of building:
   Morbid Call
   Convoking Wand
   --------
+  Wand
+  Physical Damage: 28-52
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.50
+  Intangibility: 35%
+  --------
   Requirements:
   Level: 72
   Str: 95
   Dex: 66
   Int: 242
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 85
   --------
@@ -296,6 +305,10 @@ path of building:
   Rarity: Normal
   Ruby Flask
   --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
   Requirements:
   Level: 18
   --------
@@ -388,6 +401,10 @@ path of building:
   Rarity: Magic
   Abundant Quicksilver Flask of the Hare
   --------
+  Lasts 6 Seconds
+  Consumes 30 of 90 (augmented) Charges on use
+  Currently has 90 Charges
+  --------
   Requirements:
   Level: 49
   --------
@@ -430,7 +447,7 @@ path of building:
   Requirements:
   Level: 67
   --------
-  Sockets: A A
+  Sockets: A A 
   --------
   Item Level: 85
   --------
@@ -470,6 +487,9 @@ path of building:
   Rarity: Rare
   Ancient Orb
   Ghastly Eye Jewel
+  --------
+  Abyss
+  Intangibility: 9%
   --------
   Requirements:
   Level: 67
@@ -517,6 +537,9 @@ path of building:
   Rarity: Rare
   Foul Arbiter
   Ghastly Eye Jewel
+  --------
+  Abyss
+  Intangibility: 8%
   --------
   Requirements:
   Level: 60
@@ -568,11 +591,16 @@ path of building:
   Rarity: Normal
   Somatic Wand
   --------
+  Wand
+  Physical Damage: 9-18
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.60
+  --------
   Requirements:
   Level: 70
   Int: 155
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 15
   --------
@@ -682,12 +710,17 @@ path of building:
   Rarity: Normal
   Somatic Wand
   --------
+  Wand
+  Physical Damage: 9-18
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.60
+  --------
   Requirements:
   Level: 70
   Str: 98
   Int: 111
   --------
-  Sockets: W-W W
+  Sockets: W-W W 
   --------
   Item Level: 15
   --------
@@ -807,6 +840,10 @@ path of building:
   Rarity: Normal
   Topaz Flask
   --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
   Requirements:
   Level: 18
   --------
@@ -901,13 +938,14 @@ path of building:
   Spidersilk Robe
   --------
   Quality: +20% (augmented)
+  Energy Shield: 483 (augmented)
   --------
   Requirements:
   Level: 70
   Dex: 111
   Int: 134
   --------
-  Sockets: B-B-B-W-W-W
+  Sockets: B-B-B-W-W-W 
   --------
   Item Level: 84
   --------
@@ -1117,6 +1155,10 @@ path of building:
   Rarity: Normal
   Sapphire Flask
   --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
   Requirements:
   Level: 18
   --------
@@ -1168,12 +1210,14 @@ path of building:
   Fossilised Spirit Shield
   --------
   Quality: +20% (augmented)
+  Chance to Block: 22%
+  Energy Shield: 61 (augmented)
   --------
   Requirements:
   Level: 72
   Int: 159
   --------
-  Sockets: B-W-W
+  Sockets: B-W-W 
   --------
   Item Level: 85
   --------
@@ -1329,6 +1373,9 @@ path of building:
   Assassin's Boots
   --------
   Quality: +20% (augmented)
+  Evasion Rating: 158 (augmented)
+  Energy Shield: 32 (augmented)
+  Intangibility: 10%
   --------
   Requirements:
   Level: 70
@@ -1336,7 +1383,7 @@ path of building:
   Dex: 68
   Int: 98
   --------
-  Sockets: B-B-B-G
+  Sockets: B-B-B-G 
   --------
   Item Level: 85
   --------
@@ -1543,6 +1590,9 @@ path of building:
   Deicide Mask
   --------
   Quality: +20% (augmented)
+  Evasion Rating: 317 (augmented)
+  Energy Shield: 78 (augmented)
+  Intangibility: 75%
   --------
   Requirements:
   Level: 72
@@ -1550,7 +1600,7 @@ path of building:
   Dex: 73
   Int: 159
   --------
-  Sockets: B-B-R-B
+  Sockets: B-B-R-B 
   --------
   Item Level: 85
   --------
@@ -1745,6 +1795,9 @@ path of building:
   Murder Mitts
   --------
   Quality: +20% (augmented)
+  Evasion Rating: 241 (augmented)
+  Energy Shield: 64 (augmented)
+  Intangibility: 9%
   --------
   Requirements:
   Level: 70
@@ -1752,7 +1805,7 @@ path of building:
   Dex: 111
   Int: 98
   --------
-  Sockets: W-G-B-R
+  Sockets: W-G-B-R 
   --------
   Item Level: 85
   --------
@@ -2034,6 +2087,8 @@ path of building:
   Ancient Oculus
   Ghastly Eye Jewel
   --------
+  Abyss
+  --------
   Requirements:
   Level: 48
   --------
@@ -2136,6 +2191,8 @@ path of building:
   Pandemonium Hope
   Small Cluster Jewel
   --------
+  Intangibility: 6%
+  --------
   Requirements:
   Level: 62
   --------
@@ -2185,6 +2242,8 @@ path of building:
   Rarity: Rare
   Whispering Globe
   Ghastly Eye Jewel
+  --------
+  Abyss
   --------
   Requirements:
   Level: 52
@@ -2236,6 +2295,8 @@ path of building:
   Enthralling Gaze
   Ghastly Eye Jewel
   --------
+  Abyss
+  --------
   Requirements:
   Level: 60
   --------
@@ -2280,6 +2341,8 @@ path of building:
   Amanamu's Gaze
   Ghastly Eye Jewel
   --------
+  Abyss
+  --------
   Requirements:
   Level: 40
   --------
@@ -2317,6 +2380,9 @@ path of building:
   Rarity: Unique
   The Green Nightmare
   Viridian Jewel
+  --------
+  Limited to: 1
+  Radius: Large
   --------
   Item Level: 83
   --------
@@ -2360,11 +2426,13 @@ path of building:
   Cospri's Will
   Assassin's Garb
   --------
+  Evasion Rating: 1929 (augmented)
+  --------
   Requirements:
   Level: 68
   Dex: 183
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 85
   --------
@@ -2424,11 +2492,13 @@ path of building:
   Windscream
   Reinforced Greaves
   --------
+  Armour: 168 (augmented)
+  --------
   Requirements:
   Level: 33
   Str: 61
   --------
-  Sockets: W-W
+  Sockets: W-W 
   --------
   Item Level: 85
   --------
@@ -2484,12 +2554,13 @@ path of building:
   Silk Gloves
   --------
   Quality: +20% (augmented)
+  Energy Shield: 25 (augmented)
   --------
   Requirements:
   Level: 25
   Int: 39
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 80
   --------
@@ -2565,12 +2636,18 @@ path of building:
   Dying Breath
   Iron Staff
   --------
+  Warstaff
+  Physical Damage: 14-42
+  Critical Strike Chance: 7.60%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
   Requirements:
   Level: 13
   Str: 27
   Int: 27
   --------
-  Sockets: W-R-W-W W-W
+  Sockets: W-R-W-W W-W 
   --------
   Item Level: 83
   --------
@@ -2641,12 +2718,15 @@ path of building:
   Leer Cast
   Festival Mask
   --------
+  Evasion Rating: 78
+  Energy Shield: 17
+  --------
   Requirements:
   Level: 28
   Dex: 33
   Int: 33
   --------
-  Sockets: W
+  Sockets: W 
   --------
   Item Level: 85
   --------

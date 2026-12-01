@@ -53,12 +53,13 @@ path of building:
   Necromancer Circlet
   --------
   Quality: +20% (augmented)
+  Energy Shield: 237 (augmented)
   --------
   Requirements:
   Level: 54
   Int: 112
   --------
-  Sockets: G-G-R-B
+  Sockets: G-G-R-B 
   --------
   Item Level: 75
   --------

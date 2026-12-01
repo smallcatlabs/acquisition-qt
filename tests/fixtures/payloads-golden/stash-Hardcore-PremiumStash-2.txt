@@ -32,12 +32,14 @@ path of building:
   Crested Tower Shield
   --------
   Quality: +20% (augmented)
+  Chance to Block: 25%
+  Armour: 784 (augmented)
   --------
   Requirements:
   Level: 60
   Str: 132
   --------
-  Sockets: G-R-R
+  Sockets: G-R-R 
   --------
   Item Level: 72
   --------

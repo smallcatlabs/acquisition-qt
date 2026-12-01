@@ -31,13 +31,15 @@ path of building:
   Loricated Ringmail
   --------
   Quality: +20% (augmented)
+  Armour: 644 (augmented)
+  Energy Shield: 131 (augmented)
   --------
   Requirements:
   Level: 68
   Str: 108
   Int: 84
   --------
-  Sockets: B-B-R-B-R-R
+  Sockets: B-B-R-B-R-R 
   --------
   Item Level: 69
   --------
@@ -105,6 +107,8 @@ path of building:
   Rarity: Rare
   Hollow Vision
   Hypnotic Eye Jewel
+  --------
+  Abyss
   --------
   Requirements:
   Level: 28

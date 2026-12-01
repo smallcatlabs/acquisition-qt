@@ -31,12 +31,13 @@ path of building:
   Close Helmet
   --------
   Quality: +20% (augmented)
+  Armour: 244 (augmented)
   --------
   Requirements:
   Level: 60
   Str: 58
   --------
-  Sockets: G-R-R
+  Sockets: G-R-R 
   --------
   Item Level: 46
   --------

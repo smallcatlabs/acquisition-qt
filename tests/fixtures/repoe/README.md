@@ -37,5 +37,7 @@ Keys, in file order: `Metadata/Items/Rings/Ring4`,
 `Metadata/Items/Maps/MapKeyTier16`,
 `Metadata/Items/DivinationCards/DivinationCardTheDoctor`.
 
-`Metadata/Items/Belts/Belt6` (Studded Belt) was added later, cut the same
-way from the file as served on 2026-11-30, game version 3.30.0.6.
+`Metadata/Items/Belts/Belt6` (Studded Belt) and
+`Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow20` (Spine Bow) were added
+later, cut the same way from the file as served on 2026-11-30, game
+version 3.30.0.6.

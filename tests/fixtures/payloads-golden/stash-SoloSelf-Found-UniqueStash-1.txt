@@ -29,11 +29,16 @@ path of building:
   The Crimson Storm
   Steelwood Bow
   --------
+  Bow
+  Physical Damage: 104-154 (augmented)
+  Critical Strike Chance: 7.09% (augmented)
+  Attacks per Second: 1.40
+  --------
   Requirements:
   Level: 57
   Dex: 190
   --------
-  Sockets: G
+  Sockets: G 
   --------
   Item Level: 85
   --------

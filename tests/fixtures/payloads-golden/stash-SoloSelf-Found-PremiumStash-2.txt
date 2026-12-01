@@ -33,13 +33,15 @@ path of building:
   Carnal Mitts
   --------
   Quality: +20% (augmented)
+  Evasion Rating: 108 (augmented)
+  Energy Shield: 23 (augmented)
   --------
   Requirements:
   Level: 60
   Dex: 39
   Int: 39
   --------
-  Sockets: B-R-B-B
+  Sockets: B-R-B-B 
   --------
   Item Level: 61
   --------
@@ -111,13 +113,15 @@ path of building:
   Two-Toned Boots
   --------
   Quality: +20% (augmented)
+  Evasion Rating: 285 (augmented)
+  Energy Shield: 88 (augmented)
   --------
   Requirements:
   Level: 70
   Dex: 62
   Int: 62
   --------
-  Sockets: B-R-B-B
+  Sockets: B-R-B-B 
   --------
   Item Level: 73
   --------

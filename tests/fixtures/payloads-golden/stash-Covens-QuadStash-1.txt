@@ -49,11 +49,13 @@ path of building:
   Rarity: Magic
   Mazarine Mind Cage of Adamantite Skin
   --------
+  Energy Shield: 78
+  --------
   Requirements:
   Level: 65
   Int: 138
   --------
-  Sockets: W-W-W-W
+  Sockets: W-W-W-W 
   --------
   Item Level: 71
   --------
@@ -156,12 +158,19 @@ path of building:
   Rarity: Magic
   Polar Slaughter Knife
   --------
+  Rune Dagger
+  Physical Damage: 10-86
+  Elemental Damage: 55-123
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.40
+  Weapon Range: 1 metre
+  --------
   Requirements:
   Level: 58
   Dex: 81
   Int: 117
   --------
-  Sockets: W-W-W
+  Sockets: W-W-W 
   --------
   Item Level: 81
   --------
