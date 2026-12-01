@@ -14,6 +14,7 @@
 
 #include "buyout.h"
 #include "itemlocation.h"
+#include "modtable.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
 #include "poe/types/itemsocket.h"
@@ -61,7 +62,6 @@ struct ItemSocket
 class GameData;
 
 typedef std::vector<QString> ItemMods;
-typedef std::unordered_map<QString, double> ModTable;
 enum class UnnamedLine; // modlist.h
 
 class Item

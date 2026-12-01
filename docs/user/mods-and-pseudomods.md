@@ -22,6 +22,11 @@ list without changing what you typed; **Enter** or **Tab**, or a click, puts the
 highlighted name in the box. **Esc** closes the list. A row filters by the text
 in its box, so you can also type a name yourself.
 
+A row finds a mod whatever the case of its name. The game data spells a few
+mods two ways, such as `+#% Chance to Block Spell Damage while holding a Shield`
+and `+#% chance to Block Spell Damage while holding a Shield`; the list offers
+one of them, and a row of either finds both. On one item, their values add up.
+
 The list is as wide as the names it shows, up to the edge of the screen, so a
 name wider than the search form can still be read.
 

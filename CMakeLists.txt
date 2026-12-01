@@ -368,6 +368,7 @@ set(ACQ_CORE
     src/modlist.h
     src/modnamelist.cpp
     src/modnamelist.h
+    src/modtable.h
     src/pseudomods.cpp
     src/pseudomods.h
     src/refreshoutcome.h

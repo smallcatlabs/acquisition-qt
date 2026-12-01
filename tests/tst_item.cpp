@@ -64,6 +64,8 @@ private slots:
     // #541: what the Mods filter offers for what is typed.
     void modNameMatchesHoldEveryWord();
     void modNameMatchesRankWordStartsThenShortNames();
+    void modNameListHoldsCaseTwinsOnce();
+    void caseTwinLinesAreOneMod();
     // #430, ruling 7, in place of #419's list.
     void placeholderForANameGivesNoModName();
 };
@@ -954,7 +956,7 @@ void ItemTest::modNameMatchesHoldEveryWord()
 }
 
 // #541: names whose every typed word starts a word of theirs come first,
-// then shorter names, then by name, case ignored and then not. A word
+// then shorter names, then by name, case ignored. A word
 // starts after any character that is not a letter or a digit, so "+#" and
 // "#%" are no part of one. The limit keeps the first names of that order.
 // Names of the game data; "Minions are Aggressive" holds "res" inside a
@@ -968,8 +970,6 @@ void ItemTest::modNameMatchesRankWordStartsThenShortNames()
                     "#% more Armour",
                     "#% less Armour",
                     "+# to Armour",
-                    "#% less maximum Life",
-                    "#% less Maximum Life",
                     "#% increased Lifeforce",
                     "+# to maximum Life",
                     "#% less Life",
@@ -985,11 +985,54 @@ void ItemTest::modNameMatchesRankWordStartsThenShortNames()
              QStringList({"#% less Life",
                           "Cannot Leech Life",
                           "+# to maximum Life",
-                          "#% less Maximum Life",
-                          "#% less maximum Life",
                           "#% increased Lifeforce"}));
     QCOMPARE(names.Matches("life", 2), QStringList({"#% less Life", "Cannot Leech Life"}));
     QCOMPARE(names.Matches("life", 0), QStringList());
+}
+
+// #541: names that differ only in case are one name, offered once whatever
+// order they come in, spelled as the first of them in code-point order.
+// Names of the game data, of two stats.
+void ItemTest::modNameListHoldsCaseTwinsOnce()
+{
+    const QString upper = "+#% Chance to Block Spell Damage while holding a Shield";
+    const QString lower = "+#% chance to Block Spell Damage while holding a Shield";
+    for (const QStringList &given : {QStringList{upper, lower, "+# to maximum Life"},
+                                     QStringList{"+# to maximum Life", lower, upper}}) {
+        ModNameList names;
+        names.SetNames(given);
+        QCOMPARE(names.size(), 2);
+        QVERIFY(names.contains(upper));
+        QVERIFY(names.contains(lower));
+        QCOMPARE(names.Matches("block spell shield", 50), QStringList({upper}));
+    }
+}
+
+// #541: lines whose names differ only in case are one mod of the item, its
+// value their sum, as for one name met twice (#262), and found under either
+// spelling.
+void ItemTest::caseTwinLinesAreOneMod()
+{
+    // The game data's two entries, of two stats, whose names differ only in
+    // case.
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% Chance to Block Spell Damage while holding a Shield"}],
+         "ids":["shield_spell_block_%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% chance to Block Spell Damage while holding a Shield"}],
+         "ids":["block_spells_chance_%_while_holding_shield"]}
+    ])json"}});
+    const auto item = makeItem(*data, "shield-twins", R"json(,
+        "explicitMods": [
+            {"description": "+7% Chance to Block Spell Damage while holding a Shield"},
+            {"description": "+5% chance to Block Spell Damage while holding a Shield"}
+        ]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.size(), size_t(1));
+    QCOMPARE(table.at("+#% Chance to Block Spell Damage while holding a Shield"), 12.0);
+    QCOMPARE(table.at("+#% chance to Block Spell Damage while holding a Shield"), 12.0);
 }
 
 // One rule in place of #419's list (#430, ruling 7): a stat translation

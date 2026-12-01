@@ -26,11 +26,19 @@ namespace {
 
 } // namespace
 
+void ModNameList::Add(const QString &name)
+{
+    const auto [entry, added] = m_names.try_emplace(name.toCaseFolded(), name);
+    if (!added) {
+        entry->second = std::min(entry->second, name);
+    }
+}
+
 void ModNameList::SetNames(const QStringList &names)
 {
     m_names.clear();
     for (const QString &name : names) {
-        m_names.try_emplace(name, name.toCaseFolded());
+        Add(name);
     }
 }
 
@@ -43,7 +51,7 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
 {
     for (const auto &item : items) {
         for (const QString &name : item->own_text_mods()) {
-            m_names.try_emplace(name, name.toCaseFolded());
+            Add(name);
         }
     }
 }
@@ -63,11 +71,11 @@ QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
         const QString *folded;
 
         // The order Matches promises (modnamelist.h), first smallest.
-        using Key = std::tuple<qsizetype, qsizetype, const QString &, const QString &>;
-        Key key() const { return {inside, name->size(), *folded, *name}; }
+        using Key = std::tuple<qsizetype, qsizetype, const QString &>;
+        Key key() const { return {inside, name->size(), *folded}; }
     };
     std::vector<Match> matches;
-    for (const auto &[name, folded] : m_names) {
+    for (const auto &[folded, name] : m_names) {
         const auto holds = [&folded](const QString &word) { return folded.contains(word); };
         if (std::ranges::all_of(words, holds)) {
             const auto inside = [&folded](const QString &word) {

@@ -7,10 +7,9 @@
 #include <QStringList>
 #include <QStringView>
 
-#include <unordered_map>
+#include "modtable.h"
 
 class GameData;
-typedef std::unordered_map<QString, double> ModTable;
 
 // What becomes of a line that fits no mod name of the game data (#429).
 // Filed under its own text, each number is written "#" (a sign before it
