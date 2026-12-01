@@ -16,14 +16,26 @@ requirements: Dex 85, Int 85
 mod table:
   +#% chance to Suppress Spell Damage = 5
 path of building:
-  Rarity: UNIQUE
-  
+  Item Class: Shields
+  Rarity: Unique
   Supreme Spiked Shield
-  Unique ID: 65a525568f3755749650a339461b926119c13dbc75cc647a2966a1420b7ec94c
+  --------
+  Chance to Block: 24%
+  Evasion Rating: 263
+  Energy Shield: 54
+  --------
+  Requirements:
+  Dex: 85
+  Int: 85
+  --------
+  Sockets: W-B 
+  --------
   Item Level: 72
-  Sockets: W-B
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +5% chance to Suppress Spell Damage
+  --------
+  Unidentified
 tooltip:
   <center><font color='#fff'>Supreme Spiked Shield</font><hr>
   Chance to Block: <font color='#fff'>24%</font><br>
@@ -49,13 +61,20 @@ properties:
   Armour = 411 (number 411)
 requirements: Str 138
 path of building:
-  Rarity: RARE
-  
+  Item Class: Helmets
+  Rarity: Rare
   Eternal Burgonet
-  Unique ID: 0464516ca6f6c43a4f08188f59923d75c40afc8a5e3cfb3c69a436b4ba02619c
+  --------
+  Armour: 411
+  --------
+  Requirements:
+  Strength: 138
+  --------
+  Sockets: W 
+  --------
   Item Level: 72
-  Sockets: W
-  Implicits: 0
+  --------
+  Unidentified
 tooltip:
   <center><font color='#fff'>Eternal Burgonet</font><hr>
   Armour: <font color='#fff'>411</font><br>

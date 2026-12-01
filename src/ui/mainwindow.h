@@ -144,6 +144,9 @@ public slots:
     void ScheduleDeltaResizeTreeColumns();
     void OnExpandAll();
     void OnCollapseAll();
+    // The context menu's Copy for PoB: the current item, which a
+    // right-click makes the clicked row.
+    void OnCopyForPathOfBuilding();
     void OnCheckAll();
     void OnUncheckAll();
     void OnCheckSelected() { CheckSelected(true); }
@@ -273,6 +276,7 @@ private:
     QLabel *m_status_bar_label;
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;
+    QAction *m_copy_for_pob{nullptr}; // in m_context_menu
     QPushButton m_update_button;
     QLabel m_login_label;
     QTimer m_delayed_search_form_change;

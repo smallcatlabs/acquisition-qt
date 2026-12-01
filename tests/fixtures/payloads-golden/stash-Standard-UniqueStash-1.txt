@@ -27,21 +27,41 @@ mod table:
   Arrows Pierce all Targets = 0
   Cannot Leech Life = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Bows
+  Rarity: Unique
   Infractem
   Decimation Bow
-  Unique ID: 876064bb7f23d70ef2c1988f8f2710a2d495caf6a866a1a5f9af05c50fd00db1
+  --------
+  Bow
+  Physical Damage: 131-278 (augmented)
+  Elemental Damage: 24-35 (augmented)
+  Critical Strike Chance: 7.50% (augmented)
+  Attacks per Second: 1.20
+  --------
+  Requirements:
+  Level: 53
+  Dex: 170
+  --------
+  Sockets: G-G 
+  --------
   Item Level: 86
-  Sockets: G-G
-  LevelReq: 53
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   50% increased Critical Strike Chance
+  --------
+  { Unique Modifier }
   +25 to Dexterity
+  { Unique Modifier }
   77% increased Physical Damage
+  { Unique Modifier }
   Adds 30 to 41 Physical Damage
+  { Unique Modifier }
   10% increased Movement Speed
+  { Unique Modifier }
   +377 to Accuracy Rating
+  { Unique Modifier }
   Cannot Leech Life
+  { Unique Modifier }
   Arrows Pierce all Targets
 tooltip:
   <center><font color='#fff'>Infractem Decimation Bow</font><hr>

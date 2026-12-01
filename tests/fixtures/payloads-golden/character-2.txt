@@ -17,16 +17,25 @@ mod table:
   Grants Immunity to Chill for # seconds if used while Chilled\nGrants Immunity to Freeze for # seconds if used while Frozen = 15
   Removes #% of Life Recovered from Mana when used = 10
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Life Flasks
+  Rarity: Magic
   Impairing Eternal Life Flask of Thawing
-  Unique ID: 5fc2b5717f1a237751a507d1fe00b10a06dbc64ead7d9ff734713f6375683831
+  --------
+  Quality: +28% (augmented)
+  Recovers 3674 (augmented) Life over 2 Seconds
+  Consumes 15 of 45 Charges on use
+  Currently has 45 Charges
+  --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 80
-  Quality: 28
-  LevelReq: 65
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   38% increased Life Recovered
+  { Explicit Modifier }
   Removes 10% of Life Recovered from Mana when used
+  { Explicit Modifier }
   Grants Immunity to Chill for 15 seconds if used while Chilled
   Grants Immunity to Freeze for 15 seconds if used while Frozen
 tooltip:
@@ -68,23 +77,47 @@ mod table:
   Minions have +#% to Critical Strike Multiplier = 37
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
 path of building:
-  Rarity: RARE
+  Item Class: Wands
+  Rarity: Rare
   Morbid Call
   Convoking Wand
-  Unique ID: 38df52c22996d0de95743602667a06cd2a9e32859a1096d8d8e7ffa7110c67f8
+  --------
+  Wand
+  Physical Damage: 28-52
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.50
+  Intangibility: 35%
+  --------
+  Requirements:
+  Level: 72
+  Str: 95
+  Dex: 66
+  Int: 242
+  --------
+  Sockets: W-W-W 
+  --------
   Item Level: 85
-  Sockets: W-W-W
-  LevelReq: 72
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Minions deal 29% increased Damage
-  {fractured}Minions have +37% to Critical Strike Multiplier
+  --------
+  { Fractured Modifier }
+  Minions have +37% to Critical Strike Multiplier
+  { Explicit Modifier }
   +1 to Level of all Spell Skill Gems
+  { Explicit Modifier }
   +1 to Level of all Minion Skill Gems
+  { Explicit Modifier }
   Minions deal 24% increased Damage
+  { Explicit Modifier }
   Minions have 18% increased Attack Speed
+  { Explicit Modifier }
   Minions have 20% increased Cast Speed
-  {crafted}Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
+  { Master Crafted Modifier }
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
   Spells Triggered this way have 150% more Cost
+  --------
+  Fractured Item
 tooltip:
   <center><font color='#fff'>Morbid Call Convoking Wand</font><hr>
   Wand<br>
@@ -215,19 +248,30 @@ mod table:
   Minions have #% increased Attack and Cast Speed = 14
   Minions have +#% to all Elemental Resistances = 11
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Empyrean Nail
   Bone Ring
-  Unique ID: a2e31ca59d8ef5c406f002c45909925193cb0311a7c9fe903411af9d7a93567a
+  --------
+  Requirements:
+  Level: 35
+  --------
   Item Level: 59
-  LevelReq: 35
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Minions have +11% to all Elemental Resistances
+  --------
+  { Explicit Modifier }
   +31 to Intelligence
+  { Explicit Modifier }
   +61 to maximum Life
+  { Explicit Modifier }
   +30 to maximum Mana
+  { Explicit Modifier }
   +18% to Cold Resistance
+  { Explicit Modifier }
   Minions deal 27% increased Damage
+  { Explicit Modifier }
   Minions have 14% increased Attack and Cast Speed
 tooltip:
   <center><font color='#fff'>Empyrean Nail Bone Ring</font><hr>
@@ -257,14 +301,20 @@ requirements: Level 18
 mod table:
   Used when Charges reach full = 0
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Utility Flasks
+  Rarity: Normal
   Ruby Flask
-  Unique ID: c6372d98c1251b3e265b81b7b3d5ac3005c363f5b1b6368126efe48e5e6b5766
+  --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
+  Requirements:
+  Level: 18
+  --------
   Item Level: 85
-  LevelReq: 18
-  Implicits: 1
-  {crafted}Used when Charges reach full
+  --------
+  Used when Charges reach full (enchant)
 tooltip:
   <center><font color='#fff'>Ruby Flask</font><hr>
   Lasts <font color='#fff'>8</font> Seconds<br>
@@ -293,19 +343,30 @@ mod table:
   Minions have #% increased Attack and Cast Speed = 15
   Minions have +#% to all Elemental Resistances = 13
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Blood Spiral
   Bone Ring
-  Unique ID: 48d7d13f4c74587f278285cf8477ec7d5f0fde2d4a6e484e521cd9065d4066a8
+  --------
+  Requirements:
+  Level: 64
+  --------
   Item Level: 85
-  LevelReq: 64
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Minions have +13% to all Elemental Resistances
+  --------
+  { Explicit Modifier }
   +42 to Strength
+  { Explicit Modifier }
   +86 to maximum Life
+  { Explicit Modifier }
   +42 to maximum Mana
+  { Explicit Modifier }
   0.32% of Physical Attack Damage Leeched as Life
+  { Explicit Modifier }
   Minions deal 39% increased Damage
+  { Explicit Modifier }
   Minions have 15% increased Attack and Cast Speed
 tooltip:
   <center><font color='#fff'>Blood Spiral Bone Ring</font><hr>
@@ -336,14 +397,22 @@ mod table:
   #% increased Movement Speed during Effect = 6
   +# to Maximum Charges = 30
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Utility Flasks
+  Rarity: Magic
   Abundant Quicksilver Flask of the Hare
-  Unique ID: 4b4c974ebb9c646643d7614ada20596096dd17ffce040f77c7c6d1ec8ed339b5
+  --------
+  Lasts 6 Seconds
+  Consumes 30 of 90 (augmented) Charges on use
+  Currently has 90 Charges
+  --------
+  Requirements:
+  Level: 49
+  --------
   Item Level: 100
-  LevelReq: 49
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   +30 to Maximum Charges
+  { Explicit Modifier }
   6% increased Movement Speed during Effect
 tooltip:
   <center><font color='#fff'>Abundant Quicksilver Flask of the Hare</font><hr>
@@ -370,16 +439,24 @@ mod table:
   #% increased Effect of Socketed Abyss Jewels = 99
   Has 1 Abyssal Socket = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Belts
+  Rarity: Unique
   Darkness Enthroned
   Stygian Vise
-  Unique ID: e224da8d77076a2e6342002f5d000fec45ee8492cabb3dc9d25907a0275e5f49
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Sockets: A A 
+  --------
   Item Level: 85
-  Sockets: A A
-  LevelReq: 67
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Has 1 Abyssal Socket
+  --------
+  { Unique Modifier }
   Has 1 Abyssal Socket
+  { Unique Modifier }
   99% increased Effect of Socketed Abyss Jewels
 tooltip:
   <center><font color='#fff'>Darkness Enthroned Stygian Vise</font><hr>
@@ -406,16 +483,26 @@ mod table:
   Minions have #% chance to Poison Enemies on Hit = 13
   Regenerate # Mana per second = 1.2
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Ancient Orb
   Ghastly Eye Jewel
-  Unique ID: c792991605bd393c3c38b10cffb203191865f316f31274b766d287ce9bc42b28
+  --------
+  Abyss
+  Intangibility: 9%
+  --------
+  Requirements:
+  Level: 67
+  --------
   Item Level: 85
-  LevelReq: 67
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   Regenerate 1.2 Mana per second
+  { Explicit Modifier }
   Minions Regenerate 0.7% of Life per second
+  { Explicit Modifier }
   Minions have 13% chance to Poison Enemies on Hit
+  { Explicit Modifier }
   Minions deal 26 to 39 additional Chaos Damage
 tooltip:
   <center><font color='#fff'>Ancient Orb Ghastly Eye Jewel</font><hr>
@@ -446,17 +533,28 @@ mod table:
   Minions have #% increased Attack Speed = 6
   Minions have #% increased Cast Speed = 5
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Foul Arbiter
   Ghastly Eye Jewel
-  Unique ID: bde9461679e80bae362d5852fba3780484eeb0f30d0207b880a7f4d7d1d0f9c0
+  --------
+  Abyss
+  Intangibility: 8%
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 85
-  LevelReq: 60
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   +155 to Armour
+  { Explicit Modifier }
   +26 to maximum Life
+  { Explicit Modifier }
   Minions have 6% increased Attack Speed
+  { Explicit Modifier }
   Minions have 5% increased Cast Speed
+  { Explicit Modifier }
   Minions have 13% chance to Poison Enemies on Hit
 tooltip:
   <center><font color='#fff'>Foul Arbiter Ghastly Eye Jewel</font><hr>
@@ -489,14 +587,24 @@ requirements: Int 155, Level 70
 mod table:
   Cannot roll Caster Modifiers = 0
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Wands
+  Rarity: Normal
   Somatic Wand
-  Unique ID: a0ae817c6ea8c3271fa73ee41f51ef2c379726e62ad14bd4f023a286a3f36e30
+  --------
+  Wand
+  Physical Damage: 9-18
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Level: 70
+  Int: 155
+  --------
+  Sockets: W-W-W 
+  --------
   Item Level: 15
-  Sockets: W-W-W
-  LevelReq: 70
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Cannot roll Caster Modifiers
 tooltip:
   <center><font color='#fff'>Somatic Wand</font><hr>
@@ -598,14 +706,25 @@ requirements: Int 111, Level 70, Str 98
 mod table:
   Cannot roll Caster Modifiers = 0
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Wands
+  Rarity: Normal
   Somatic Wand
-  Unique ID: e4f942b62e87c99fac1af5faa8e48cd44f3897449a0ac1ad88e2b99952143fa3
+  --------
+  Wand
+  Physical Damage: 9-18
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Level: 70
+  Str: 98
+  Int: 111
+  --------
+  Sockets: W-W W 
+  --------
   Item Level: 15
-  Sockets: W-W W
-  LevelReq: 70
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Cannot roll Caster Modifiers
 tooltip:
   <center><font color='#fff'>Somatic Wand</font><hr>
@@ -717,14 +836,20 @@ requirements: Level 18
 mod table:
   Used when Charges reach full = 0
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Utility Flasks
+  Rarity: Normal
   Topaz Flask
-  Unique ID: 58b74632ea92552c2ea8d3630e5c9ec4f5b4a7e43316c1b77cc73d3ef371de54
+  --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
+  Requirements:
+  Level: 18
+  --------
   Item Level: 85
-  LevelReq: 18
-  Implicits: 1
-  {crafted}Used when Charges reach full
+  --------
+  Used when Charges reach full (enchant)
 tooltip:
   <center><font color='#fff'>Topaz Flask</font><hr>
   Lasts <font color='#fff'>8</font> Seconds<br>
@@ -753,17 +878,26 @@ mod table:
   +#% to Quality of all Skill Gems = 25
   Allocates Death Attunement = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Amulets
+  Rarity: Unique
   Ashes of the Stars
   Onyx Amulet
-  Unique ID: 64316f54054206aa42e60394896d117b778cae3c461094049bf166aafd0bf405
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 87
-  LevelReq: 60
-  Implicits: 2
-  {crafted}Allocates Death Attunement
+  --------
+  Allocates Death Attunement (enchant)
+  --------
+  { Implicit Modifier }
   +16 to all Attributes
+  --------
+  { Unique Modifier }
   6% increased Experience Gain of Gems
+  { Unique Modifier }
   +1 to Level of all Skill Gems
+  { Unique Modifier }
   +25% to Quality of all Skill Gems
 tooltip:
   <center><font color='#fff'>Ashes of the Stars Onyx Amulet</font><hr>
@@ -798,19 +932,32 @@ mod table:
   Skills gain a Base Life Cost equal to #% of Base Mana Cost = 100
   Socketed Gems are Supported by Level # Added Chaos Damage Support = 29
 path of building:
-  Rarity: UNIQUE
+  Item Class: Body Armours
+  Rarity: Unique
   The Covenant
   Spidersilk Robe
-  Unique ID: 3f75510025eb3d95351b141f36544691d23f959b9339445f35cba701f3243ab6
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 483 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Dex: 111
+  Int: 134
+  --------
+  Sockets: B-B-B-W-W-W 
+  --------
   Item Level: 84
-  Quality: 20
-  Sockets: B-B-B-W-W-W
-  LevelReq: 70
-  Implicits: 0
+  --------
+  { Unique Modifier }
   Socketed Gems are Supported by Level 29 Added Chaos Damage Support
+  { Unique Modifier }
   +25 to Intelligence
+  { Unique Modifier }
   247% increased Energy Shield
+  { Unique Modifier }
   10% increased maximum Life
+  { Unique Modifier }
   Skills gain a Base Life Cost equal to 100% of Base Mana Cost
 tooltip:
   <center><font color='#fff'>The Covenant Spidersilk Robe</font><hr>
@@ -1004,14 +1151,20 @@ requirements: Level 18
 mod table:
   Used when Charges reach full = 0
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Utility Flasks
+  Rarity: Normal
   Sapphire Flask
-  Unique ID: 20468d54c85a75536c9ada1ea5d6d3209c3dc57c88ff57f537b539337cde35de
+  --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 50 Charges
+  --------
+  Requirements:
+  Level: 18
+  --------
   Item Level: 85
-  LevelReq: 18
-  Implicits: 1
-  {crafted}Used when Charges reach full
+  --------
+  Used when Charges reach full (enchant)
 tooltip:
   <center><font color='#fff'>Sapphire Flask</font><hr>
   Lasts <font color='#fff'>8</font> Seconds<br>
@@ -1051,21 +1204,36 @@ mod table:
   +#% total to Lightning Resistance = 15
   Minions deal #% increased Damage = 5
 path of building:
-  Rarity: RARE
+  Item Class: Shields
+  Rarity: Rare
   Honour Mark
   Fossilised Spirit Shield
-  Unique ID: 79c836bda33e2f8a6c52f0b12e46e61a5ca4a2181320777e17b1162ed794e351
+  --------
+  Quality: +20% (augmented)
+  Chance to Block: 22%
+  Energy Shield: 61 (augmented)
+  --------
+  Requirements:
+  Level: 72
+  Int: 159
+  --------
+  Sockets: B-W-W 
+  --------
   Item Level: 85
-  Quality: 20
-  Sockets: B-W-W
-  LevelReq: 72
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Minions deal 5% increased Damage
+  --------
+  { Explicit Modifier }
   +35 to Dexterity and Intelligence
+  { Explicit Modifier }
   109% increased Spell Critical Strike Chance
+  { Explicit Modifier }
   +122 to maximum Life
+  { Explicit Modifier }
   +1 to Level of all Minion Skill Gems
-  {crafted}+15% to Lightning and Chaos Resistances
+  { Master Crafted Modifier }
+  +15% to Lightning and Chaos Resistances
 tooltip:
   <center><font color='#fff'>Honour Mark Fossilised Spirit Shield</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -1199,23 +1367,47 @@ mod table:
   +#% total to Chaos Resistance = 35
   Regenerate #% of Life per second per Endurance Charge = 0.2
 path of building:
-  Rarity: RARE
+  Item Class: Boots
+  Rarity: Rare
   Vengeance Goad
   Assassin's Boots
-  Unique ID: 4c522205b69e2ec941dd4bb4439e8b0dbcabc0d7467ae4c74a54a2fcbdcd3f1a
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 158 (augmented)
+  Energy Shield: 32 (augmented)
+  Intangibility: 10%
+  --------
+  Requirements:
+  Level: 70
+  Str: 155
+  Dex: 68
+  Int: 98
+  --------
+  Sockets: B-B-B-G 
+  --------
   Item Level: 85
-  Quality: 20
-  Sockets: B-B-B-G
-  LevelReq: 70
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   Regenerate 0.2% of Life per second per Endurance Charge
+  { Implicit Modifier }
   33% increased Effect of the Buff granted by your Stone Golems
-  {fractured}+12% chance to Suppress Spell Damage
+  --------
+  { Fractured Modifier }
+  +12% chance to Suppress Spell Damage
+  { Explicit Modifier }
   +51 to Dexterity
+  { Explicit Modifier }
   +69 to maximum Mana
+  { Explicit Modifier }
   +35% to Chaos Resistance
+  { Explicit Modifier }
   30% increased Movement Speed
-  {crafted}+70 to maximum Life
+  { Master Crafted Modifier }
+  +70 to maximum Life
+  --------
+  Fractured Item
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>Vengeance Goad Assassin's Boots</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -1392,24 +1584,49 @@ mod table:
   +#% total to Fire Resistance = 32
   +#% total to Lightning Resistance = 15
 path of building:
-  Rarity: RARE
+  Item Class: Helmets
+  Rarity: Rare
   Rune Guardian
   Deicide Mask
-  Unique ID: f1c9b37170fc6767636c420081f91b68e19c22cc5293518a6cf24d8cd270d16d
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 317 (augmented)
+  Energy Shield: 78 (augmented)
+  Intangibility: 75%
+  --------
+  Requirements:
+  Level: 72
+  Str: 100
+  Dex: 73
+  Int: 159
+  --------
+  Sockets: B-B-R-B 
+  --------
   Item Level: 85
-  Quality: 20
-  Sockets: B-B-R-B
-  LevelReq: 72
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   7% of Physical Damage from Hits taken as Cold Damage
+  { Implicit Modifier }
   +1% to maximum Lightning Resistance
-  {fractured}+135 to maximum Life
+  --------
+  { Fractured Modifier }
+  +135 to maximum Life
+  { Explicit Modifier }
   +9% chance to Suppress Spell Damage
+  { Explicit Modifier }
   21% increased Evasion and Energy Shield
+  { Explicit Modifier }
   +2 to Level of all Minion Skill Gems
+  { Explicit Modifier }
   +32% to Fire Resistance
+  { Explicit Modifier }
   11% increased Stun and Block Recovery
-  {crafted}+15% to Lightning and Chaos Resistances
+  { Master Crafted Modifier }
+  +15% to Lightning and Chaos Resistances
+  --------
+  Fractured Item
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>Rune Guardian Deicide Mask</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -1572,24 +1789,49 @@ mod table:
   +#% total to Chaos Resistance = 31
   Minions deal #% increased Damage = 39
 path of building:
-  Rarity: RARE
+  Item Class: Gloves
+  Rarity: Rare
   Apocalypse Grasp
   Murder Mitts
-  Unique ID: ac8b7aee8c5b06aeab7ac2fe0a2ac9b6069b4cfe0ba2add31c341877a6c4105c
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 241 (augmented)
+  Energy Shield: 64 (augmented)
+  Intangibility: 9%
+  --------
+  Requirements:
+  Level: 70
+  Str: 155
+  Dex: 111
+  Int: 98
+  --------
+  Sockets: W-G-B-R 
+  --------
   Item Level: 85
-  Quality: 20
-  Sockets: W-G-B-R
-  LevelReq: 70
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   +7% chance to Suppress Spell Damage
+  { Implicit Modifier }
   Minions deal 19% increased Damage
-  {fractured}+12% chance to Suppress Spell Damage
+  --------
+  { Fractured Modifier }
+  +12% chance to Suppress Spell Damage
+  { Explicit Modifier }
   +47 to Dexterity
+  { Explicit Modifier }
   +68 to Evasion Rating
+  { Explicit Modifier }
   +26 to maximum Energy Shield
+  { Explicit Modifier }
   +78 to maximum Life
+  { Explicit Modifier }
   +31% to Chaos Resistance
-  {crafted}Minions deal 20% increased Damage
+  { Master Crafted Modifier }
+  Minions deal 20% increased Damage
+  --------
+  Fractured Item
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>Apocalypse Grasp Murder Mitts</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -1840,17 +2082,27 @@ mod table:
   Minions have #% increased Cast Speed = 5
   Regenerate # Energy Shield per second = 19
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Ancient Oculus
   Ghastly Eye Jewel
-  Unique ID: 22a79aa005353a7e069cd07a07e77bdf2bcaba4be9d06eed482423ab80662805
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
   Item Level: 82
-  LevelReq: 48
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   +26 to maximum Life
+  { Explicit Modifier }
   Minions have 4% increased Attack Speed
+  { Explicit Modifier }
   Minions have 5% increased Cast Speed
+  { Explicit Modifier }
   Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
   Regenerate 19 Energy Shield per second
 tooltip:
   <center><font color='#fff'>Ancient Oculus Ghastly Eye Jewel</font><hr>
@@ -1881,19 +2133,27 @@ mod table:
   Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
   Adds # Passive Skills = 4
 path of building:
-  Rarity: RARE
+  Item Class: Jewels
+  Rarity: Rare
   Chimeric Solace
   Medium Cluster Jewel
-  Unique ID: 9adb0afe045716c3448d70f04134538714316ed671e7b3eeb8e8a39945b6bfab
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 83
-  LevelReq: 54
-  Implicits: 3
-  {crafted}Adds 4 Passive Skills
-  {crafted}1 Added Passive Skill is a Jewel Socket
-  {crafted}Added Small Passive Skills grant: Minions have 12% increased maximum Life
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life (enchant)
+  --------
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +4% to Chaos Resistance
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +3% to all Elemental Resistances
+  { Explicit Modifier }
   1 Added Passive Skill is Bodyguards
+  { Explicit Modifier }
   1 Added Passive Skill is Life from Death
 tooltip:
   <center><font color='#fff'>Chimeric Solace Medium Cluster Jewel</font><hr>
@@ -1926,18 +2186,28 @@ mod table:
   Added Small Passive Skills grant: #% increased Armour = 15
   Adds # Passive Skills = 2
 path of building:
-  Rarity: RARE
+  Item Class: Jewels
+  Rarity: Rare
   Pandemonium Hope
   Small Cluster Jewel
-  Unique ID: 07b2dbb4e038f808aa62ae34b8010cfcb9694490ec3644fcaa259edcadc59331
+  --------
+  Intangibility: 6%
+  --------
+  Requirements:
+  Level: 62
+  --------
   Item Level: 84
-  LevelReq: 62
-  Implicits: 2
-  {crafted}Adds 2 Passive Skills
-  {crafted}Added Small Passive Skills grant: 15% increased Armour
+  --------
+  Adds 2 Passive Skills (enchant)
+  Added Small Passive Skills grant: 15% increased Armour (enchant)
+  --------
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +5% to Chaos Resistance
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +5% to all Elemental Resistances
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +9 to Maximum Mana
+  { Explicit Modifier }
   1 Added Passive Skill is Enduring Composure
 tooltip:
   <center><font color='#fff'>Pandemonium Hope Small Cluster Jewel</font><hr>
@@ -1968,18 +2238,29 @@ mod table:
   Minions have #% chance to Poison Enemies on Hit = 14
   Minions have #% chance to Taunt on Hit with Attacks = 3
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Whispering Globe
   Ghastly Eye Jewel
-  Unique ID: b9e62812c0722d5c7ee554345777344a8a06ac43ea17b89d1d6813750f9d4505
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 52
+  --------
   Item Level: 85
-  LevelReq: 52
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   Minions deal 19% increased Damage if you've used a Minion Skill Recently
+  { Explicit Modifier }
   Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
   Minions have 3% chance to Taunt on Hit with Attacks
+  { Explicit Modifier }
   Minions deal 16 to 20 additional Chaos Damage
+  { Explicit Modifier }
   Minions Regenerate 33 Life per second
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Whispering Globe Ghastly Eye Jewel</font><hr>
@@ -2009,16 +2290,25 @@ mod table:
   Minions have #% chance to Poison Enemies on Hit = 14
   Minions have #% chance to Taunt on Hit with Attacks = 6
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Enthralling Gaze
   Ghastly Eye Jewel
-  Unique ID: a272bce63dfa2dec528312a2544e924a3319d19f0fe883eacb44bae5ff0dcdbf
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 76
-  LevelReq: 60
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
   Minions have 6% chance to Taunt on Hit with Attacks
+  { Explicit Modifier }
   Minions deal 18 to 24 additional Chaos Damage
+  { Explicit Modifier }
   Minions deal 2 to 36 additional Lightning Damage
 tooltip:
   <center><font color='#fff'>Enthralling Gaze Ghastly Eye Jewel</font><hr>
@@ -2046,14 +2336,21 @@ mod table:
   +# total to Strength = 10
   Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
 path of building:
-  Rarity: UNIQUE
+  Item Class: Abyss Jewels
+  Rarity: Unique
   Amanamu's Gaze
   Ghastly Eye Jewel
-  Unique ID: 2656ee6b3053592d4ea342b7af1feeb3d16ec8f348a8263ef0218c5de32c1ca2
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 40
+  --------
   Item Level: 85
-  LevelReq: 40
-  Implicits: 0
+  --------
+  { Unique Modifier }
   +10 to all Attributes
+  { Unique Modifier }
   Minions have +6% to Damage over Time Multiplier per
   Ghastly Eye Jewel affecting you, up to a maximum of +30%
 tooltip:
@@ -2079,13 +2376,19 @@ mod table:
   Gain #% of Cold Damage as Extra Chaos Damage = 9
   Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at #% of its value = 70
 path of building:
-  Rarity: UNIQUE
+  Item Class: Jewels
+  Rarity: Unique
   The Green Nightmare
   Viridian Jewel
-  Unique ID: 3310a103129f907b281c5aeb74354ec17713ca18ebf46e32648e54bafe26d10d
+  --------
+  Limited to: 1
+  Radius: Large
+  --------
   Item Level: 83
-  Implicits: 0
+  --------
+  { Unique Modifier }
   Gain 9% of Cold Damage as Extra Chaos Damage
+  { Unique Modifier }
   Passives granting Cold Resistance or all Elemental Resistances in Radius
   also grant Chance to Suppress Spell Damage at 70% of its value
 tooltip:
@@ -2118,19 +2421,33 @@ mod table:
   You can apply an additional Curse = 0
   Your Hexes can affect Hexproof Enemies = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Body Armours
+  Rarity: Unique
   Cospri's Will
   Assassin's Garb
-  Unique ID: a40a1017538fda205b7b26842602dec953ef66fed21aadd6d8030569358739da
+  --------
+  Evasion Rating: 1929 (augmented)
+  --------
+  Requirements:
+  Level: 68
+  Dex: 183
+  --------
+  Sockets: W-W-W 
+  --------
   Item Level: 85
-  Sockets: W-W-W
-  LevelReq: 68
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   3% increased Movement Speed
+  --------
+  { Unique Modifier }
   161% increased Evasion Rating
+  { Unique Modifier }
   +48% to Chaos Resistance
+  { Unique Modifier }
   You can apply an additional Curse
+  { Unique Modifier }
   Your Hexes can affect Hexproof Enemies
+  { Unique Modifier }
   Always Poison on Hit against Cursed Enemies
 tooltip:
   <center><font color='#fff'>Cospri's Will Assassin's Garb</font><hr>
@@ -2170,18 +2487,30 @@ mod table:
   +#% total to Lightning Resistance = 14
   You can apply an additional Curse = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Boots
+  Rarity: Unique
   Windscream
   Reinforced Greaves
-  Unique ID: 41f837f10fb61cd886c9c9a9ef2570a268ab52f6d53820d0656463c6f16ab325
+  --------
+  Armour: 168 (augmented)
+  --------
+  Requirements:
+  Level: 33
+  Str: 61
+  --------
+  Sockets: W-W 
+  --------
   Item Level: 85
-  Sockets: W-W
-  LevelReq: 33
-  Implicits: 0
+  --------
+  { Unique Modifier }
   51% increased Armour
+  { Unique Modifier }
   +14% to all Elemental Resistances
+  { Unique Modifier }
   20% increased Movement Speed
+  { Unique Modifier }
   You can apply an additional Curse
+  { Unique Modifier }
   50% increased Area of Effect of Hex Skills
 tooltip:
   <center><font color='#fff'>Windscream Reinforced Greaves</font><hr>
@@ -2219,25 +2548,42 @@ mod table:
   Enemies near corpses affected by your Curses are Blinded\nEnemies Killed near corpses affected by your Curses explode, dealing\n#% of their Life as Physical Damage = 3
   Non-Aura Curses you inflict are not removed from Dying Enemies = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Gloves
+  Rarity: Unique
   Asenath's Gentle Touch
   Silk Gloves
-  Unique ID: 27d38614191b43343d3dad140dfca01088c3c0a1a935835ddf140142fad9a5a8
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 25 (augmented)
+  --------
+  Requirements:
+  Level: 25
+  Int: 39
+  --------
+  Sockets: W-W-W-W 
+  --------
   Item Level: 80
-  Quality: 20
-  Sockets: W-W-W-W
-  LevelReq: 25
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   +2 to Level of Socketed AoE Gems
+  { Implicit Modifier }
   Curse Enemies with Enfeeble on Hit
+  --------
+  { Unique Modifier }
   +28 to Intelligence
+  { Unique Modifier }
   +70 to maximum Life
+  { Unique Modifier }
   +80 to maximum Mana
+  { Unique Modifier }
   Curse Enemies with Temporal Chains on Hit
+  { Unique Modifier }
   Non-Aura Curses you inflict are not removed from Dying Enemies
+  { Unique Modifier }
   Enemies near corpses affected by your Curses are Blinded
   Enemies Killed near corpses affected by your Curses explode, dealing
   3% of their Life as Physical Damage
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Asenath's Gentle Touch Silk Gloves</font><hr>
@@ -2285,22 +2631,44 @@ mod table:
   Allies within 7.5 metres gain #% increased Damage = 18
   Enemies within 7.5 metres have #% increased Effect of Curses on them = 18
 path of building:
-  Rarity: UNIQUE
+  Item Class: Warstaves
+  Rarity: Unique
   Dying Breath
   Iron Staff
-  Unique ID: 8ddf3c3ff7509f7f4bea05467cf926a1c57f95d27e0bc8beccb109a9bbb44027
+  --------
+  Warstaff
+  Physical Damage: 14-42
+  Critical Strike Chance: 7.60%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 13
+  Str: 27
+  Int: 27
+  --------
+  Sockets: W-R-W-W W-W 
+  --------
   Item Level: 83
-  Sockets: W-R-W-W W-W
-  LevelReq: 13
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +20% Chance to Block Attack Damage
+  --------
+  { Unique Modifier }
   18% increased Cast Speed
+  { Unique Modifier }
   18% increased maximum Mana
+  { Unique Modifier }
   18% increased Area of Effect of Aura Skills
+  { Unique Modifier }
   18% increased Area of Effect of Hex Skills
+  { Unique Modifier }
   Enemies within 7.5 metres have 18% increased Effect of Curses on them
+  { Unique Modifier }
   Allies within 7.5 metres gain 18% increased Damage
+  { Unique Modifier }
   18% increased effect of Non-Curse Auras from your Skills
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Dying Breath Iron Staff</font><hr>
@@ -2345,18 +2713,32 @@ mod table:
   +# total to Dexterity = 24
   You and Allies within 7.5 metres gain #% increased Damage = 50
 path of building:
-  Rarity: UNIQUE
+  Item Class: Helmets
+  Rarity: Unique
   Leer Cast
   Festival Mask
-  Unique ID: d7a870aec32a3072f10486a20fe01d3bb182be4e215941a7789fdd4c9b3f37ba
+  --------
+  Evasion Rating: 78
+  Energy Shield: 17
+  --------
+  Requirements:
+  Level: 28
+  Dex: 33
+  Int: 33
+  --------
+  Sockets: W 
+  --------
   Item Level: 85
-  Sockets: W
-  LevelReq: 28
-  Implicits: 0
+  --------
+  { Unique Modifier }
   +24 to Dexterity
+  { Unique Modifier }
   25% reduced Damage
+  { Unique Modifier }
   +70 to maximum Life
+  { Unique Modifier }
   +85 to maximum Mana
+  { Unique Modifier }
   You and Allies within 7.5 metres gain 50% increased Damage
 tooltip:
   <center><font color='#fff'>Leer Cast Festival Mask</font><hr>

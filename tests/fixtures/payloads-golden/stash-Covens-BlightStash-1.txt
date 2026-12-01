@@ -22,12 +22,14 @@ flags: identified, path of building item
 mod table:
   Grows four random Passive Skills when Anointed\nPassive Skills grown are influenced by Oils used when Anointing = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Jewels
+  Rarity: Unique
   Putrid Seed
   Mycelium Core
-  Unique ID: d64175814267a7752e69acf0c5466ed20ed49247164b4b8e077867dcced40efa
+  --------
   Item Level: 74
-  Implicits: 0
+  --------
+  { Unique Modifier }
   Grows four random Passive Skills when Anointed
   Passive Skills grown are influenced by Oils used when Anointing
 tooltip:

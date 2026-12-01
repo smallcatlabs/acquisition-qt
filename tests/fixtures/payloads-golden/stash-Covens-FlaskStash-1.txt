@@ -15,14 +15,23 @@ mod table:
   #% reduced Duration = 61
   Immunity to Freeze, Chill, Curses and Stuns during Effect = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Utility Flasks
+  Rarity: Unique
   Kiara's Determination
   Silver Flask
-  Unique ID: 362a674c03e318bb89b96283e177a0c1f94b60b60c8fb5d95ec9c64809264e23
+  --------
+  Lasts 2.30 (augmented) Seconds
+  Consumes 40 of 60 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 27
+  --------
   Item Level: 70
-  LevelReq: 27
-  Implicits: 0
+  --------
+  { Unique Modifier }
   61% reduced Duration
+  { Unique Modifier }
   Immunity to Freeze, Chill, Curses and Stuns during Effect
 tooltip:
   <center><font color='#fff'>Kiara's Determination Silver Flask</font><hr>
@@ -48,13 +57,18 @@ properties:
   Lasts {0} Seconds = 6.50 (number 6.5)
 requirements: Level 18
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Utility Flasks
+  Rarity: Normal
   Amethyst Flask
-  Unique ID: 5818e5971121cc2be63b0becad188abf32a95bb98374c4c1a51556c2f5a3d237
+  --------
+  Lasts 6.50 Seconds
+  Consumes 35 of 65 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 18
+  --------
   Item Level: 79
-  LevelReq: 18
-  Implicits: 0
 tooltip:
   <center><font color='#fff'>Amethyst Flask</font><hr>
   Lasts <font color='#fff'>6.50</font> Seconds<br>

@@ -20,19 +20,31 @@ mod table:
   +#% total to Cold Resistance = 24
   Adds # to # Cold Damage = 28
 path of building:
-  Rarity: UNIQUE
+  Item Class: Rings
+  Rarity: Unique
   Circle of Fear
   Synthesised Sapphire Ring
-  Unique ID: 787103ebf637fe36f379d16f9f1c7343308366b410ec3dd45ccaa0de983c6324
+  --------
+  Requirements:
+  Level: 52
+  --------
   Item Level: 83
-  LevelReq: 52
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   13% increased Lightning Damage
+  --------
+  { Unique Modifier }
   +28 to Dexterity
+  { Unique Modifier }
   Adds 23 to 33 Cold Damage
+  { Unique Modifier }
   +24% to Cold Resistance
+  { Unique Modifier }
   52% increased Cold Damage while affected by Herald of Ice
+  { Unique Modifier }
   +60% to Cold Resistance while affected by Herald of Ice
+  --------
+  Synthesised Item
 tooltip:
   <center><font color='#fff'>Circle of Fear Synthesised Sapphire Ring</font><hr>
   Requires Level <font color='#fff'>52</font><br>
@@ -68,20 +80,33 @@ mod table:
   Adds # to # Chaos Damage = 24
   Herald of Agony has #% increased Mana Reservation Efficiency = 31
 path of building:
-  Rarity: UNIQUE
+  Item Class: Rings
+  Rarity: Unique
   Circle of Nostalgia
   Synthesised Amethyst Ring
-  Unique ID: 31b82f1e21ee1fb6907178688603a554663767d3c6d3560f2062a5624bbb2aba
+  --------
+  Requirements:
+  Level: 52
+  --------
   Item Level: 83
-  LevelReq: 52
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   13% increased Lightning Damage
+  { Implicit Modifier }
   15% increased Evasion Rating
+  --------
+  { Unique Modifier }
   +18 to all Attributes
+  { Unique Modifier }
   Adds 20 to 28 Chaos Damage
+  { Unique Modifier }
   +20% to Chaos Resistance
+  { Unique Modifier }
   54% increased Chaos Damage while affected by Herald of Agony
+  { Unique Modifier }
   Herald of Agony has 31% increased Mana Reservation Efficiency
+  --------
+  Synthesised Item
 tooltip:
   <center><font color='#fff'>Circle of Nostalgia Synthesised Amethyst Ring</font><hr>
   Requires Level <font color='#fff'>52</font><br>

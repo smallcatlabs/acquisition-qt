@@ -26,22 +26,38 @@ mod table:
   +#% total to Fire Resistance = 35
   +#% total to Lightning Resistance = 58
 path of building:
-  Rarity: RARE
+  Item Class: Shields
+  Rarity: Rare
   Rapture Aegis
   Crested Tower Shield
-  Unique ID: f9fee6e224a0d0186da187266ebd88637d491764aa6d8ac98b2076931ccec570
+  --------
+  Quality: +20% (augmented)
+  Chance to Block: 25%
+  Armour: 784 (augmented)
+  --------
+  Requirements:
+  Level: 60
+  Str: 132
+  --------
+  Sockets: G-R-R 
+  --------
   Item Level: 72
-  Quality: 20
-  Sockets: G-R-R
-  LevelReq: 60
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +30 to maximum Life
+  --------
+  { Explicit Modifier }
   +89 to Armour
+  { Explicit Modifier }
   +108 to maximum Life
+  { Explicit Modifier }
   +15% to all Elemental Resistances
+  { Explicit Modifier }
   +20% to Fire Resistance
+  { Explicit Modifier }
   +43% to Lightning Resistance
-  {crafted}71% increased Armour
+  { Master Crafted Modifier }
+  71% increased Armour
 tooltip:
   <center><font color='#fff'>Rapture Aegis Crested Tower Shield</font><hr>
   Quality: <font color='#88f'>+20%</font><br>

@@ -58,7 +58,9 @@ From top to bottom:
   [Logging in](getting-started.md#logging-in)). A change that cannot be saved
   is tried again at the next save, and the log says why.
   Right-click for **Refresh Selected**, **Check Selected**, **Uncheck Selected**,
-  **Check All**, **Uncheck All**, **Expand All**, and **Collapse All**. Check
+  **Check All**, **Uncheck All**, **Expand All**, **Collapse All**, and **Copy
+  for PoB**, which copies the item you right-clicked as **Copy for Path of
+  Building** in the item panel does (below). Check
   All and Uncheck All act on the tab and character rows shown, so they do
   nothing in *By Item*, whose only header is *All Items*. Tabs hidden by the
   current search keep their check state and are still refreshed by **Refresh
@@ -71,7 +73,16 @@ From top to bottom:
 - **Item panel** on the right: the item's name, an in-game-style **Tooltip** tab,
   a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
-  copies the item in Path of Building's *Create custom* format.
+  copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted
+  into Path of Building or Awakened PoE Trade. The game's API does not say
+  everything the game's own copy does. Each mod is written under a header
+  that names only its kind (implicit, crafted, fractured and so on): not its
+  prefix or suffix side, affix name, tier or roll range. Awakened PoE Trade
+  reads a crafted or fractured mod as an ordinary one. A veiled mod is
+  written as the game writes it. The item's properties are written as the
+  game writes them (a weapon's damage, critical strike chance and attacks
+  per second, armour, evasion and energy shield, quality), so Awakened PoE
+  Trade searches by them; the item's note is not written.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to

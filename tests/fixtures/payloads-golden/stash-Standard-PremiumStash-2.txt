@@ -24,21 +24,37 @@ mod table:
   Allocates Watchtowers = 0
   Can be Anointed = 0
 path of building:
-  Rarity: RARE
+  Item Class: Belts
+  Rarity: Rare
   Skull Bond
   Cord Belt
-  Unique ID: 6be6b9832974a89ea8ead66e02af04228429feb1ef6580d1d60515fb87656048
+  --------
+  Quality (Prefix Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 45
+  --------
   Item Level: 78
-  LevelReq: 45
-  Implicits: 2
-  {crafted}Allocates Watchtowers
+  --------
+  Allocates Watchtowers (enchant)
+  --------
+  { Implicit Modifier }
   Can be Anointed
+  --------
+  { Explicit Modifier }
   8% reduced Enemy Stun Threshold
+  { Explicit Modifier }
   +288 to Armour
+  { Explicit Modifier }
   +1 to maximum Energy Shield
+  { Explicit Modifier }
   +152 to maximum Life
+  { Explicit Modifier }
   +25% to Chaos Resistance
-  {crafted}+32% to Cold Resistance
+  { Master Crafted Modifier }
+  +32% to Cold Resistance
+  --------
+  Split
 tooltip:
   <center><font color='#fff'>Skull Bond Cord Belt</font><hr>
   Quality (Prefix Modifiers): <font color='#88f'>+20%</font><br>

@@ -55,6 +55,10 @@ public:
     // filter offers.
     const QStringList &mod_names() const { return m_mod_names; }
 
+    // The name of a base type's item class, as the game writes it ("Belts",
+    // "One Hand Swords"); empty when it has none.
+    QString ItemClassName(const QString &base_type) const;
+
     // The category (the item class's name, in lower case) of a base type;
     // empty when it has none.
     QString ItemCategory(const QString &base_type) const;

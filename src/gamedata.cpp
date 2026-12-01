@@ -210,6 +210,11 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
 
 QString GameData::ItemCategory(const QString &base_type) const
 {
+    return ItemClassName(base_type).toLower();
+}
+
+QString GameData::ItemClassName(const QString &base_type) const
+{
     if (m_class_names.empty()) {
         spdlog::error("Item classes have not been initialized");
         return "";
@@ -224,11 +229,11 @@ QString GameData::ItemCategory(const QString &base_type) const
     if (item_class != m_base_type_classes.end()) {
         const auto name = m_class_names.find(item_class->second);
         if (name != m_class_names.end()) {
-            return name->second.toLower();
+            return name->second;
         }
     }
 
-    spdlog::trace("GameData::ItemCategory: could not categorize baseType: '{}'", base_type);
+    spdlog::trace("GameData::ItemClassName: could not categorize baseType: '{}'", base_type);
     return "";
 }
 

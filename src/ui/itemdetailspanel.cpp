@@ -272,22 +272,23 @@ void ItemDetailsPanel::uploadToImgur()
     connect(reply, &QNetworkReply::finished, this, &ItemDetailsPanel::onUploadFinished);
 }
 
+void CopyForPathOfBuilding(const Item &item)
+{
+    if (!item.Wearable()) {
+        spdlog::warn("{}, category: {}, should not have been exportable.",
+                     item.PrettyName(),
+                     item.category());
+        return;
+    }
+    QApplication::clipboard()->setText(item.GameText());
+    spdlog::info("{} was copied to your clipboard as the game copies it.", item.PrettyName());
+}
+
 void ItemDetailsPanel::copyForPathOfBuilding()
 {
-    if (m_item == nullptr) {
-        return;
+    if (m_item != nullptr) {
+        CopyForPathOfBuilding(*m_item);
     }
-    // if category isn't wearable, including flasks, don't do anything
-    if (!m_item->Wearable()) {
-        spdlog::warn("{}, category: {}, should not have been exportable.",
-                     m_item->PrettyName(),
-                     m_item->category());
-        return;
-    }
-
-    QApplication::clipboard()->setText(m_item->POBformat());
-    spdlog::info("{} was copied to your clipboard in Path of Building's \"Create custom\" format.",
-                 m_item->PrettyName());
 }
 
 void ItemDetailsPanel::onUploadFinished()

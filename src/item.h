@@ -175,7 +175,10 @@ public:
     // Whether Path of Building imports this item: decided by its item class
     // (see GameData::IsPathOfBuildingItemClass) when the item was built.
     bool Wearable() const { return m_wearable; }
-    QString POBformat() const;
+    // The item as the game's Ctrl+Alt+C copies it, which Path of Building
+    // and Awakened PoE Trade both read. The API sends no affix name, tier
+    // or roll range, so each mod's header says only where it sits.
+    QString GameText() const;
 
 private:
     void LoadInfluences(const poe::Item &item);
@@ -191,6 +194,7 @@ private:
     QString m_typeLine;
     QString m_baseType;
     QString m_category;
+    QString m_item_class; // as the game writes it: "Belts"
     bool m_identified{true};
     bool m_corrupted{false};
     bool m_crafted{false};
@@ -201,6 +205,10 @@ private:
     bool m_mutated{false};
     bool m_wearable{false};
     std::vector<INFLUENCE_TYPES> m_influenceList;
+    // Veiled affixes, by side. The API sends no text for them, only an id
+    // that names the side ("Suffix05").
+    unsigned char m_veiled_prefixes{0};
+    unsigned char m_veiled_suffixes{0};
     int m_w{0};
     int m_h{0};
     int m_frameType{-1};

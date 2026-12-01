@@ -25,19 +25,39 @@ mod table:
   Gain # Life per Enemy Killed = 100
   Has a Two Handed Sword Crucible Passive Skill Tree\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: One Hand Swords
+  Rarity: Unique
   The Redblade
   Gladius
-  Unique ID: 8afecd7f0d6bc29609cfdf70f8a23bfeccc48280c92b5c784492282e19100d86
+  --------
+  One Handed Sword
+  Physical Damage: 192-307 (augmented)
+  Elemental Damage: 4-6 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.35 (augmented)
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 60
+  Str: 113
+  Dex: 113
+  --------
+  Sockets: R G 
+  --------
   Item Level: 83
-  Sockets: R G
-  LevelReq: 60
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   40% increased Global Accuracy Rating
+  --------
+  { Unique Modifier }
   160% increased Physical Damage
+  { Unique Modifier }
   Adds 20 to 40 Physical Damage
+  { Unique Modifier }
   Gain 100 Life per Enemy Killed
+  { Unique Modifier }
   +483 to Accuracy Rating
+  { Unique Modifier }
   Has a Two Handed Sword Crucible Passive Skill Tree
   Crucible Passive Skill Tree is removed if this Modifier is removed
 tooltip:

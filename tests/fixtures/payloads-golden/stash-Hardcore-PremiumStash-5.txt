@@ -25,21 +25,34 @@ mod table:
   +#% total to Cold Resistance = 18
   +#% total to Fire Resistance = 26
 path of building:
-  Rarity: RARE
+  Item Class: Helmets
+  Rarity: Rare
   Dragon Crown
   Close Helmet
-  Unique ID: a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b
+  --------
+  Quality: +20% (augmented)
+  Armour: 244 (augmented)
+  --------
+  Requirements:
+  Level: 60
+  Str: 58
+  --------
+  Sockets: G-R-R 
+  --------
   Item Level: 46
-  Quality: 20
-  Sockets: G-R-R
-  LevelReq: 60
-  Implicits: 1
-  {crafted}24% increased Firestorm explosion Area of Effect
+  --------
+  24% increased Firestorm explosion Area of Effect (enchant)
+  --------
+  { Explicit Modifier }
   +100 to Accuracy Rating
+  { Explicit Modifier }
   +20 to maximum Life
+  { Explicit Modifier }
   +26% to Fire Resistance
+  { Explicit Modifier }
   +18% to Cold Resistance
-  {crafted}+73 to Armour
+  { Master Crafted Modifier }
+  +73 to Armour
 tooltip:
   <center><font color='#fff'>Dragon Crown Close Helmet</font><hr>
   Quality: <font color='#88f'>+20%</font><br>

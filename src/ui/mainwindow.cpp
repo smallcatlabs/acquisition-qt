@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "applybuyout.h"
@@ -305,6 +306,11 @@ void MainWindow::InitializeUi()
     m_context_menu.addSeparator();
     m_context_menu.addAction("Expand All", this, &MainWindow::OnExpandAll);
     m_context_menu.addAction("Collapse All", this, &MainWindow::OnCollapseAll);
+    m_context_menu.addSeparator();
+    m_copy_for_pob = m_context_menu.addAction("Copy for PoB",
+                                              this,
+                                              &MainWindow::OnCopyForPathOfBuilding);
+    m_copy_for_pob->setEnabled(false);
 
     connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [&](const QPoint &pos) {
         m_context_menu.popup(ui->treeView->viewport()->mapToGlobal(pos));
@@ -336,6 +342,10 @@ void MainWindow::InitializeUi()
             &TreeViewController::currentRowChanged,
             ui->itemDetailsPanel,
             &ItemDetailsPanel::showCurrentRow);
+    connect(m_tree, &TreeViewController::currentRowChanged, this, [this](const CurrentRow &row) {
+        const auto *current = std::get_if<CurrentItem>(&row);
+        m_copy_for_pob->setEnabled(current && current->item->Wearable());
+    });
     connect(m_tree, &TreeViewController::selectionSettled, this, &MainWindow::UpdateCurrentBuyout);
     connect(m_tree, &TreeViewController::viewCurrentChanged, this, [this] {
         m_buyout_manager.Save();
@@ -498,6 +508,13 @@ void MainWindow::OnExpandAll()
     m_tree->ExpandAll();
     ScheduleResizeTreeColumns();
     unsetCursor();
+}
+
+void MainWindow::OnCopyForPathOfBuilding()
+{
+    if (const auto *current = std::get_if<CurrentItem>(&m_tree->currentRow())) {
+        CopyForPathOfBuilding(*current->item);
+    }
 }
 
 void MainWindow::OnCollapseAll()
