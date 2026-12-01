@@ -50,12 +50,3 @@ See [BUILD.md](BUILD.md) for more detailed build and release packaging guidance.
 If you're having problems with Acquisition, please check the issues page: https://github.com/smallcatlabs/acquisition-qt/issues
 
 You can also contact me on Discord as gerwaric.
-
-## SAST Tools
-
-[PVS-Studio](https://pvs-studio.com/en/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source) - static analyzer for C, C++, C#, and Java code.
-
-<a href="https://scan.coverity.com/projects/gerwaric-acquisition">
-  <img alt="Coverity Scan Build Status"
-       src="https://scan.coverity.com/projects/31083/badge.svg"/>
-</a>
