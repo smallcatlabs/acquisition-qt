@@ -25,19 +25,32 @@ mod table:
   Each Summoned Phantasm grants you Phantasmal Might = 0
   Minions deal #% increased Damage = 48
 path of building:
-  Rarity: UNIQUE
+  Item Class: Sceptres
+  Rarity: Unique
   The Black Cane
   Royal Sceptre
-  Unique ID: f567596cb1b259e891fa10a858db20662a39d13d67f7d35466d78277b8b5b49b
-  Item Level: 73
+  --------
+  Requirements:
+  Level: 68
+  Str: 95
+  Int: 148
+  --------
   Sockets: W-W-W
-  LevelReq: 68
-  Implicits: 1
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
   24% increased Elemental Damage
+  --------
+  { Unique Modifier }
   +25 to Intelligence
+  { Unique Modifier }
   15% increased Cast Speed
+  { Unique Modifier }
   59% increased Mana Regeneration Rate
+  { Unique Modifier }
   Minions deal 48% increased Damage
+  { Unique Modifier }
   Each Summoned Phantasm grants you Phantasmal Might
 tooltip:
   <center><font color='#fff'>The Black Cane Royal Sceptre</font><hr>
@@ -145,15 +158,23 @@ mod table:
   #% increased Elemental Damage = 22
   Adds # to # Lightning Damage to Spells = 27
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Sceptres
+  Rarity: Magic
   Crackling Lead Sceptre
-  Unique ID: 826c1c7e89a52519614e2d1ed600ec75622c6031184f2c7a7b71f12fe7ab8e9f
-  Item Level: 47
+  --------
+  Requirements:
+  Level: 68
+  Str: 95
+  Int: 105
+  --------
   Sockets: W-W W
-  LevelReq: 68
-  Implicits: 1
+  --------
+  Item Level: 47
+  --------
+  { Implicit Modifier }
   22% increased Elemental Damage
+  --------
+  { Explicit Modifier }
   Adds 2 to 52 Lightning Damage to Spells
 tooltip:
   <center><font color='#fff'>Crackling Lead Sceptre</font><hr>
@@ -242,14 +263,18 @@ properties:
 dps: 24 (physical 24, elemental 0, chaos 0)
 requirements: Dex 19, Level 11, Str 28
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: One Hand Axes
+  Rarity: Normal
   Boarding Axe
-  Unique ID: 6d6bc16215aefd456052d8d17456c99745b59230e294208773318797553f4655
-  Item Level: 15
+  --------
+  Requirements:
+  Level: 11
+  Str: 28
+  Dex: 19
+  --------
   Sockets: W-W-W
-  LevelReq: 11
-  Implicits: 0
+  --------
+  Item Level: 15
 tooltip:
   <center><font color='#fff'>Boarding Axe</font><hr>
   One Handed Axe<br>
@@ -273,13 +298,14 @@ properties:
   Recovers {0} Life over {1} Seconds = 2080 (number 2080)
 requirements: Level 65
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Life Flasks
+  Rarity: Normal
   Eternal Life Flask
-  Unique ID: 6eb44ef49828efa1caf4fcc432ec77401c78f48b28458202dadb5d00cd3d03f8
+  --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 68
-  LevelReq: 65
-  Implicits: 0
 tooltip:
   <center><font color='#fff'>Eternal Life Flask</font><hr>
   Recovers <font color='#fff'>2080</font> Life over <font color='#fff'>2</font> Seconds<br>
@@ -301,13 +327,14 @@ properties:
   Recovers {0} Life over {1} Seconds = 2400 (number 2400)
 requirements: Level 60
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Life Flasks
+  Rarity: Normal
   Divine Life Flask
-  Unique ID: 82050b016b733b54b5c6cf4731a63d5c3a9316d0cc228759303605e45e14b1f8
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 61
-  LevelReq: 60
-  Implicits: 0
 tooltip:
   <center><font color='#fff'>Divine Life Flask</font><hr>
   Recovers <font color='#fff'>2400</font> Life over <font color='#fff'>3.50</font> Seconds<br>
@@ -329,13 +356,14 @@ properties:
   Recovers {0} Mana over {1} Seconds = 1800 (number 1800)
 requirements: Level 65
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Mana Flasks
+  Rarity: Normal
   Eternal Mana Flask
-  Unique ID: ac4835c95762b8338c844e61c770e1c5c7d627fd417827ff007d2b1c0ce5ce6d
+  --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 68
-  LevelReq: 65
-  Implicits: 0
 tooltip:
   <center><font color='#fff'>Eternal Mana Flask</font><hr>
   Recovers <font color='#fff'>1800</font> Mana over <font color='#fff'>7</font> Seconds<br>
@@ -360,14 +388,18 @@ mod table:
   #% chance to gain a Flask Charge when you deal a Critical Strike = 15
   #% increased Movement Speed during Effect = 8
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Utility Flasks
+  Rarity: Magic
   Medic's Quicksilver Flask of the Hare
-  Unique ID: 5b44c2f87758b5dcfc67689fcdc75d34e8c89cdecd248809d396747e6c85fe2c
+  --------
+  Requirements:
+  Level: 6
+  --------
   Item Level: 13
-  LevelReq: 6
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   15% chance to gain a Flask Charge when you deal a Critical Strike
+  { Explicit Modifier }
   8% increased Movement Speed during Effect
 tooltip:
   <center><font color='#fff'>Medic's Quicksilver Flask of the Hare</font><hr>
@@ -393,13 +425,14 @@ properties:
   Lasts {0} Seconds = 6 (number 6)
 requirements: Level 4
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Utility Flasks
+  Rarity: Normal
   Quicksilver Flask
-  Unique ID: b6b56f388e209fab055fe06dd279edd226a8c9f3397f3422e055cf9290cf1781
+  --------
+  Requirements:
+  Level: 4
+  --------
   Item Level: 4
-  LevelReq: 4
-  Implicits: 0
 tooltip:
   <center><font color='#fff'>Quicksilver Flask</font><hr>
   Lasts <font color='#fff'>6</font> Seconds<br>
@@ -432,21 +465,34 @@ mod table:
   +#% total Resistance = 21
   +#% total to Chaos Resistance = 21
 path of building:
-  Rarity: RARE
+  Item Class: Helmets
+  Rarity: Rare
   Demon Crown
   Moonlit Circlet
-  Unique ID: 1b68a1b7cae46b46d47d4d3ad1b1b0788a800f33cf15897c3932db9e3e261312
-  Item Level: 81
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 73
+  Str: 90
+  Int: 170
+  --------
   Sockets: B-W W
-  LevelReq: 73
-  Implicits: 0
+  --------
+  Item Level: 81
+  --------
+  { Explicit Modifier }
   +23 to Intelligence
+  { Explicit Modifier }
   +44 to maximum Energy Shield
+  { Explicit Modifier }
   71% increased Energy Shield
+  { Explicit Modifier }
   28% increased Energy Shield Recharge Rate
+  { Explicit Modifier }
   +21% to Chaos Resistance
-  {crafted}+61 to maximum Life
+  { Master Crafted Modifier }
+  +61 to maximum Life
 tooltip:
   <center><font color='#fff'>Demon Crown Moonlit Circlet</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -556,17 +602,26 @@ mod table:
   +#% total to Lightning Resistance = 22
   Regenerate # Life per second per Level = 3
 path of building:
-  Rarity: UNIQUE
+  Item Class: Rings
+  Rarity: Unique
   Kikazaru
   Topaz Ring
-  Unique ID: d32af85b9a9219ac2bb17e0309f5b01fbc128fbbb728d078633c877efcc56a6e
+  --------
+  Requirements:
+  Level: 20
+  --------
   Item Level: 22
-  LevelReq: 20
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +22% to Lightning Resistance
+  --------
+  { Unique Modifier }
   +13 to all Attributes
+  { Unique Modifier }
   39% increased Mana Regeneration Rate
+  { Unique Modifier }
   60% reduced Effect of Curses on you
+  { Unique Modifier }
   Regenerate 3 Life per second per Level
 tooltip:
   <center><font color='#fff'>Kikazaru Topaz Ring</font><hr>
@@ -605,19 +660,33 @@ mod table:
   Adds # to # Fire Damage = 122.5
   Battlemage = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Sceptres
+  Rarity: Unique
   Nycta's Lantern
   Crystal Sceptre
-  Unique ID: 895e4d923b6d50fdcc99733318011a7336469da48c3368d882ae869ba7273ceb
-  Item Level: 77
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 66
+  Str: 90
+  Dex: 64
+  Int: 146
+  --------
   Sockets: W-W-W
-  LevelReq: 66
-  Implicits: 1
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
   30% increased Elemental Damage
+  --------
+  { Unique Modifier }
   156% increased Physical Damage
+  { Unique Modifier }
   Adds 83 to 162 Fire Damage
+  { Unique Modifier }
   50% increased Light Radius
+  { Unique Modifier }
   Battlemage
 tooltip:
   <center><font color='#fff'>Nycta's Lantern Crystal Sceptre</font><hr>
@@ -729,19 +798,31 @@ mod table:
   Inflicts a random Hex on you when your Totems die = 0
   Socketed Gems are Supported by Level # Spell Totem Support = 20
 path of building:
-  Rarity: UNIQUE
+  Item Class: Body Armours
+  Rarity: Unique
   Soul Mantle
   Spidersilk Robe
-  Unique ID: 08933affe3eb149fce121f88eb58489f9539cf8fac8dad0bd0ceb2c4d8831ca7
-  Item Level: 77
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 72
+  Str: 70
+  Int: 134
+  --------
   Sockets: W-W-W-W
-  LevelReq: 72
-  Implicits: 0
+  --------
+  Item Level: 77
+  --------
+  { Unique Modifier }
   Socketed Gems are Supported by Level 20 Spell Totem Support
+  { Unique Modifier }
   21% increased Spell Damage
+  { Unique Modifier }
   114% increased Energy Shield
+  { Unique Modifier }
   22% increased Totem Life
+  { Unique Modifier }
   Inflicts a random Hex on you when your Totems die
 tooltip:
   <center><font color='#fff'>Soul Mantle Spidersilk Robe</font><hr>
@@ -879,19 +960,29 @@ mod table:
   +#% total to Fire Resistance = 40
   Regenerate # Life per second = 13.4
 path of building:
-  Rarity: RARE
+  Item Class: Belts
+  Rarity: Rare
   Phoenix Twine
   Chain Belt
-  Unique ID: 62eb82b213f46c06f2ce41f2d05b2ac49aa738df2329712795a0142e2e702bee
+  --------
+  Requirements:
+  Level: 57
+  --------
   Item Level: 74
-  LevelReq: 57
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +17 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
   +22 to maximum Life
+  { Explicit Modifier }
   Regenerate 13.4 Life per second
+  { Explicit Modifier }
   +40% to Fire Resistance
+  { Explicit Modifier }
   +45% to Cold Resistance
-  {crafted}+41 to maximum Mana
+  { Master Crafted Modifier }
+  +41 to maximum Mana
 tooltip:
   <center><font color='#fff'>Phoenix Twine Chain Belt</font><hr>
   Requires Level <font color='#fff'>57</font><br>
@@ -926,20 +1017,31 @@ mod table:
   +#% total to Fire Resistance = 44
   Adds # to # Lightning Damage to Attacks = 7.5
 path of building:
-  Rarity: RARE
+  Item Class: Amulets
+  Rarity: Rare
   Demon Beads
   Onyx Amulet
-  Unique ID: 1f490294ef3b185af4ce15ef6f2d7cecdc868a3a7d46705d5cac475a123d0fb7
+  --------
+  Requirements:
+  Level: 57
+  --------
   Item Level: 74
-  LevelReq: 57
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +16 to all Attributes
+  --------
+  { Explicit Modifier }
   +22 to all Attributes
+  { Explicit Modifier }
   25% increased Lightning Damage
+  { Explicit Modifier }
   Adds 1 to 14 Lightning Damage to Attacks
+  { Explicit Modifier }
   +20% to Item Rarity
+  { Explicit Modifier }
   +44% to Fire Resistance
-  {crafted}+55 to maximum Life
+  { Master Crafted Modifier }
+  +55 to maximum Life
 tooltip:
   <center><font color='#fff'>Demon Beads Onyx Amulet</font><hr>
   Requires Level <font color='#fff'>57</font><br>
@@ -974,19 +1076,30 @@ mod table:
   +#% total to Fire Resistance = -1
   +#% total to Lightning Resistance = 39
 path of building:
-  Rarity: UNIQUE
+  Item Class: Rings
+  Rarity: Unique
   Ventor's Gamble
   Gold Ring
-  Unique ID: bcf56b7b814ee8118dcf2240ce6f1cd774997188d4c2ea5d144df68e7fea5fb0
+  --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 73
-  LevelReq: 65
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +14% to Item Rarity
+  --------
+  { Unique Modifier }
   +53 to maximum Life
+  { Unique Modifier }
   +31% to Item Rarity
+  { Unique Modifier }
   -1% to Fire Resistance
+  { Unique Modifier }
   +49% to Cold Resistance
+  { Unique Modifier }
   +39% to Lightning Resistance
+  { Unique Modifier }
   2% increased Mana Reservation Efficiency of Skills
 tooltip:
   <center><font color='#fff'>Ventor's Gamble Gold Ring</font><hr>
@@ -1025,20 +1138,33 @@ mod table:
   +#% total to Fire Resistance = 41
   +#% total to Lightning Resistance = 42
 path of building:
-  Rarity: RARE
+  Item Class: Boots
+  Rarity: Rare
   Rapture Spark
   Sorcerer Boots
-  Unique ID: 84557be55802c42565278b15e4ed569d2eec1a76baefe1ac017dd56fdae08401
-  Item Level: 80
-  Quality: 8
+  --------
+  Quality: +8% (augmented)
+  --------
+  Requirements:
+  Level: 67
+  Str: 94
+  Dex: 79
+  Int: 123
+  --------
   Sockets: B-B-B-W
-  LevelReq: 67
-  Implicits: 0
+  --------
+  Item Level: 80
+  --------
+  { Explicit Modifier }
   82% increased Energy Shield
+  { Explicit Modifier }
   +41% to Fire Resistance
+  { Explicit Modifier }
   +42% to Lightning Resistance
+  { Explicit Modifier }
   30% increased Movement Speed
-  {crafted}+62 to maximum Life
+  { Master Crafted Modifier }
+  +62 to maximum Life
 tooltip:
   <center><font color='#fff'>Rapture Spark Sorcerer Boots</font><hr>
   Quality: <font color='#88f'>+8%</font><br>
@@ -1165,21 +1291,33 @@ mod table:
   +#% total to Chaos Resistance = 21
   +#% total to Cold Resistance = 42
 path of building:
-  Rarity: RARE
+  Item Class: Gloves
+  Rarity: Rare
   Spirit Caress
   Conjurer Gloves
-  Unique ID: 9b525dc58d0dcb0a5a000e43735864fee11eccc830b6eff0e5c4d629bb01094a
-  Item Level: 75
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 57
+  Int: 79
+  --------
   Sockets: W-W-W-W
-  LevelReq: 57
-  Implicits: 0
+  --------
+  Item Level: 75
+  --------
+  { Explicit Modifier }
   +20 to Intelligence
+  { Explicit Modifier }
   27% increased Energy Shield
+  { Explicit Modifier }
   +42% to Cold Resistance
+  { Explicit Modifier }
   +21% to Chaos Resistance
+  { Explicit Modifier }
   12% increased Stun and Block Recovery
-  {crafted}+18 to maximum Energy Shield
+  { Master Crafted Modifier }
+  +18 to maximum Energy Shield
 tooltip:
   <center><font color='#fff'>Spirit Caress Conjurer Gloves</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -1307,19 +1445,27 @@ mod table:
   Added Small Passive Skills grant: #% increased Totem Damage = 12
   Adds # Passive Skills = 4
 path of building:
-  Rarity: RARE
+  Item Class: Jewels
+  Rarity: Rare
   Honour Glimmer
   Medium Cluster Jewel
-  Unique ID: 00e0092a15e3cce3fa175633994cbb39771e522644c052df8ec18a3239f5fab8
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 68
-  LevelReq: 54
-  Implicits: 3
-  {crafted}Adds 4 Passive Skills
-  {crafted}1 Added Passive Skill is a Jewel Socket
-  {crafted}Added Small Passive Skills grant: 12% increased Totem Damage
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+  --------
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +2% to Cold Resistance
+  { Explicit Modifier }
   Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +8 to Maximum Mana
+  { Explicit Modifier }
   1 Added Passive Skill is Sleepless Sentries
 tooltip:
   <center><font color='#fff'>Honour Glimmer Medium Cluster Jewel</font><hr>
@@ -1350,18 +1496,25 @@ mod table:
   Added Small Passive Skills grant: #% increased Lightning Damage = 12
   Adds # Passive Skills = 9
 path of building:
-  Rarity: RARE
+  Item Class: Jewels
+  Rarity: Rare
   Viper Wound
   Large Cluster Jewel
-  Unique ID: e7b1f99e40ab788601d2d0b5e2894026c87d10c1421b770d33bf261f37c0fc6a
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 68
-  LevelReq: 54
-  Implicits: 3
-  {crafted}Adds 9 Passive Skills
-  {crafted}2 Added Passive Skills are Jewel Sockets
-  {crafted}Added Small Passive Skills grant: 12% increased Lightning Damage
+  --------
+  Adds 9 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: 12% increased Lightning Damage (enchant)
+  --------
+  { Explicit Modifier }
   Added Small Passive Skills also grant: 3% increased Damage
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +2% to all Elemental Resistances
+  { Explicit Modifier }
   1 Added Passive Skill is Prismatic Heart
 tooltip:
   <center><font color='#fff'>Viper Wound Large Cluster Jewel</font><hr>
@@ -1388,14 +1541,18 @@ mod table:
   #% increased Damage per Curse on you = 11
   An additional Curse can be applied to you = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Jewels
+  Rarity: Unique
   Self-Flagellation
   Viridian Jewel
-  Unique ID: 6b127f05d7f6ec0fbec3460e0914158102f123c1016a2e57319c2d51aef865eb
+  --------
   Item Level: 83
-  Implicits: 0
+  --------
+  { Unique Modifier }
   11% increased Damage per Curse on you
+  { Unique Modifier }
   An additional Curse can be applied to you
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Self-Flagellation Viridian Jewel</font><hr>

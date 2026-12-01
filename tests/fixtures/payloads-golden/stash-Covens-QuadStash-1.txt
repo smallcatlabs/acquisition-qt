@@ -13,13 +13,16 @@ mod table:
   +#% total to Fire Resistance = 16
   +#% total to Lightning Resistance = 16
 path of building:
-  Rarity: RARE
-  
+  Item Class: Rings
+  Rarity: Rare
   Fated Two-Stone Ring
-  Unique ID: 9f647f558ae6bea4bbe1c8ff5da183a6616683dfbd256fc147759ff29d43c84f
+  --------
   Item Level: 71
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +16% to Fire and Lightning Resistances
+  --------
+  Unidentified
 tooltip:
   <center><font color='#fff'>Fated Two-Stone Ring</font><hr>
   <font color='#88f'>+16% to Fire and Lightning Resistances</font><br>
@@ -42,15 +45,21 @@ mod table:
   #% increased Stun and Block Recovery = 23
   +# to maximum Mana = 62
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Helmets
+  Rarity: Magic
   Mazarine Mind Cage of Adamantite Skin
-  Unique ID: 3287d1b685c331291c729bef90e44415ba161d611a4d35029aa51fb7cc0c693d
-  Item Level: 71
+  --------
+  Requirements:
+  Level: 65
+  Int: 138
+  --------
   Sockets: W-W-W-W
-  LevelReq: 65
-  Implicits: 0
+  --------
+  Item Level: 71
+  --------
+  { Explicit Modifier }
   +62 to maximum Mana
+  { Explicit Modifier }
   23% increased Stun and Block Recovery
 tooltip:
   <center><font color='#fff'>Mazarine Mind Cage of Adamantite Skin</font><hr>
@@ -75,17 +84,27 @@ mod table:
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per Enemy Killed = 25
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Cataclysm Spiral
   Iron Ring
-  Unique ID: 6b8d74ec6f49522b787e37391b4dd48ddebbc93dbe4bfe34f05a82a32d4aa482
+  --------
+  Requirements:
+  Level: 32
+  --------
   Item Level: 72
-  LevelReq: 32
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   Adds 1 to 4 Physical Damage to Attacks
+  --------
+  { Explicit Modifier }
   +26 to Intelligence
+  { Explicit Modifier }
   Adds 1 to 2 Physical Damage to Attacks
+  { Explicit Modifier }
   Gain 25 Life per Enemy Killed
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
 tooltip:
   <center><font color='#fff'>Cataclysm Spiral Iron Ring</font><hr>
   Requires Level <font color='#fff'>32</font><br>
@@ -133,15 +152,23 @@ mod table:
   +#% total Critical Strike Chance for Spells = 45
   Adds # to # Cold Damage = 89
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Rune Daggers
+  Rarity: Magic
   Polar Slaughter Knife
-  Unique ID: bba723d7d2553606d04f04275ed4f11bb93d781bdf9974129c569a7a5d80c74d
-  Item Level: 81
+  --------
+  Requirements:
+  Level: 58
+  Dex: 81
+  Int: 117
+  --------
   Sockets: W-W-W
-  LevelReq: 58
-  Implicits: 1
+  --------
+  Item Level: 81
+  --------
+  { Implicit Modifier }
   45% increased Global Critical Strike Chance
+  --------
+  { Explicit Modifier }
   Adds 55 to 123 Cold Damage
 tooltip:
   <center><font color='#fff'>Polar Slaughter Knife</font><hr>
@@ -171,13 +198,16 @@ mod table:
   +# total to Intelligence = 10
   +# total to Strength = 10
 path of building:
-  Rarity: MAGIC
-  
+  Item Class: Amulets
+  Rarity: Magic
   Onyx Amulet
-  Unique ID: 4d95a7ae1d5a6d40e853303ba026336604b2dbf271871db3f8f9114e60753073
+  --------
   Item Level: 72
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +10 to all Attributes
+  --------
+  Unidentified
 tooltip:
   <center><font color='#fff'>Onyx Amulet</font><hr>
   <font color='#88f'>+10 to all Attributes</font><br>
@@ -200,18 +230,25 @@ mod table:
   Added Small Passive Skills grant: #% increased Projectile Damage = 10
   Adds # Passive Skills = 5
 path of building:
-  Rarity: RARE
+  Item Class: Jewels
+  Rarity: Rare
   Spirit Hope
   Medium Cluster Jewel
-  Unique ID: cdc81c575be74e320f3b5471eed7ffa0d8be7c8b80a519ba715780e09aaf474e
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 78
-  LevelReq: 54
-  Implicits: 3
-  {crafted}Adds 5 Passive Skills
-  {crafted}1 Added Passive Skill is a Jewel Socket
-  {crafted}Added Small Passive Skills grant: 10% increased Projectile Damage
+  --------
+  Adds 5 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 10% increased Projectile Damage (enchant)
+  --------
+  { Explicit Modifier }
   Added Small Passive Skills also grant: 2% increased Damage
+  { Explicit Modifier }
   Added Small Passive Skills also grant: +3% to all Elemental Resistances
+  { Explicit Modifier }
   1 Added Passive Skill is Streamlined
 tooltip:
   <center><font color='#fff'>Spirit Hope Medium Cluster Jewel</font><hr>

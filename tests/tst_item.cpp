@@ -49,6 +49,8 @@ private slots:
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
     void pathOfBuildingClassesMatchGameData();
+    void copiedTextIsTheGamesOwnFormat();
+    void copiedTextPlacesInfluencesAsTheGameDoes();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
@@ -411,8 +413,8 @@ void ItemTest::resonatorSocketsExportAsResonators()
             {"group": 0, "attr": "DV", "sColour": "DV"},
             {"group": 1, "attr": "DV", "sColour": "DV"}
         ])json");
-    QVERIFY2(resonator->POBformat().contains("\nSockets: DV-DV DV\n"),
-             qPrintable(resonator->POBformat()));
+    QVERIFY2(resonator->GameText().contains("\nSockets: DV-DV DV\n"),
+             qPrintable(resonator->GameText()));
 
     const auto gear = makeItem("gear", R"json(,
         "sockets": [
@@ -422,7 +424,7 @@ void ItemTest::resonatorSocketsExportAsResonators()
             {"group": 1, "attr": "G", "sColour": "W"},
             {"group": 2, "attr": "A", "sColour": "A"}
         ])json");
-    QVERIFY2(gear->POBformat().contains("\nSockets: R-G B-W A\n"), qPrintable(gear->POBformat()));
+    QVERIFY2(gear->GameText().contains("\nSockets: R-G B-W A\n"), qPrintable(gear->GameText()));
 }
 
 // #266: a mod flagged desecrated stays in the section of the array it
@@ -457,12 +459,17 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
              (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
     QCOMPARE(item->mod_table().at("+# to maximum Life"), 127.0);
 
-    const QString pob = item->POBformat();
-    // Path of Building has no word for the flag. The lines go with the
-    // implicits, where the game documents the flag.
-    QVERIFY2(pob.contains("\nImplicits: 3\n+12 to maximum Life\n+30 to maximum Life\n"
-                          "+5 to maximum Life\n+80 to maximum Life\n0.26% of Physical"),
-             qPrintable(pob));
+    const QString copied = item->GameText();
+    // The lines go with the implicits, where the game documents the flag,
+    // under the game's header for them.
+    QVERIFY2(copied.contains("\n--------\n"
+                             "{ Implicit Modifier }\n+12 to maximum Life\n"
+                             "{ Vestigial Implicit Modifier }\n+30 to maximum Life\n"
+                             "{ Vestigial Implicit Modifier }\n+5 to maximum Life\n"
+                             "--------\n"
+                             "{ Explicit Modifier }\n+80 to maximum Life\n"
+                             "{ Explicit Modifier }\n0.26% of Physical"),
+             qPrintable(copied));
 }
 
 // A socket's attribute ("S", "D", "I", "G") and its colour ("R", "G", "B",
@@ -483,7 +490,7 @@ void ItemTest::colourOnlySocketsUseTheColourAlphabet()
     QCOMPARE(item->sockets().g, 1);
     QCOMPARE(item->sockets().b, 1);
     QCOMPARE(item->sockets().w, 1);
-    QVERIFY2(item->POBformat().contains("\nSockets: R-G-B-W\n"), qPrintable(item->POBformat()));
+    QVERIFY2(item->GameText().contains("\nSockets: R-G-B-W\n"), qPrintable(item->GameText()));
 }
 
 // The whole mod table of a real ring (lines from a forum page the
@@ -1073,6 +1080,106 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
     QVERIFY(!makeItemOfBase(*data, "Chaos Orb", 5)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "Map (Tier 16)", 2)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "The Doctor", 6)->Wearable());
+}
+
+// The copied text is the one the game itself copies with Ctrl+Alt+C, so
+// Path of Building and Awakened PoE Trade both read it. The item is a real
+// belt: its record as the stash API sent it, and the text the game copied
+// for it. The game names each mod's affix and tier, and its rolls'
+// ranges; the API sends none of them, so each mod has a header that only
+// says where it sits. A veiled mod is the side the API names, under the
+// game's one name for it, which Awakened PoE Trade cannot do without.
+void ItemTest::copiedTextIsTheGamesOwnFormat()
+{
+    const auto data = realItemClasses();
+    const QByteArray json = R"json({
+        "verified": false, "w": 2, "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDYiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/7ae25523b2/Belt6.png",
+        "league": "Standard",
+        "id": "7840131a80c5e3c9aa4e76c2a15b69809679d074168f1d635814006304ba0bf4",
+        "name": "Wrath Bind",
+        "typeLine": "Studded Belt",
+        "baseType": "Studded Belt",
+        "rarity": "Rare",
+        "ilvl": 78,
+        "identified": true,
+        "requirements": [{"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}],
+        "implicitMods": [{"description": "26% increased Stun Duration on Enemies"}],
+        "explicitMods": [
+            {"description": "+25 to maximum Energy Shield"},
+            {"description": "Regenerate 38 Life per second"},
+            {"description": "+68 to maximum Mana"},
+            {"description": "31% increased Flask Charges gained"},
+            {"description": "20% increased Flask Life Recovery rate"}
+        ],
+        "veiledMods": ["Suffix05"],
+        "veiled": true,
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "x": 0, "y": 3,
+        "inventoryId": "Stash1"
+    })json";
+    const auto belt = std::make_shared<Item>(
+        makeTestItem(*data, json.constData(), makeTestStashLocation()));
+
+    QCOMPARE(belt->GameText(),
+             QString("Item Class: Belts\n"
+                     "Rarity: Rare\n"
+                     "Wrath Bind\n"
+                     "Studded Belt\n"
+                     "--------\n"
+                     "Requirements:\n"
+                     "Level: 60\n"
+                     "--------\n"
+                     "Item Level: 78\n"
+                     "--------\n"
+                     "{ Implicit Modifier }\n"
+                     "26% increased Stun Duration on Enemies\n"
+                     "--------\n"
+                     "{ Explicit Modifier }\n"
+                     "+25 to maximum Energy Shield\n"
+                     "{ Explicit Modifier }\n"
+                     "Regenerate 38 Life per second\n"
+                     "{ Explicit Modifier }\n"
+                     "+68 to maximum Mana\n"
+                     "{ Explicit Modifier }\n"
+                     "31% increased Flask Charges gained\n"
+                     "{ Explicit Modifier }\n"
+                     "20% increased Flask Life Recovery rate\n"
+                     "{ Suffix Modifier \"of the Veil\" }\n"
+                     "Veiled Suffix"));
+}
+
+// Where the game puts an item's influence lines, which Awakened PoE Trade
+// relies on: Shaper, Elder and the conquerors share a section, and the
+// eldritch lines are appended to the last section. A section of eldritch
+// lines alone is left empty once they are read, and that stops the reader.
+// The flags are as the API sends them (the boots in the payload corpus's
+// character-2.json carry searing, tangled and fractured).
+void ItemTest::copiedTextPlacesInfluencesAsTheGameDoes()
+{
+    const auto item = makeItem("influenced", R"json(,
+        "explicitMods": [{"description": "+55 to maximum Life"}],
+        "influences": {"shaper": true, "hunter": true},
+        "searing": true,
+        "tangled": true,
+        "fractured": true,
+        "synthesised": true,
+        "corrupted": true
+    )json");
+    const QString copied = item->GameText();
+    QVERIFY2(copied.endsWith("--------\n"
+                             "Corrupted\n"
+                             "--------\n"
+                             "Shaper Item\n"
+                             "Hunter Item\n"
+                             "--------\n"
+                             "Synthesised Item\n"
+                             "--------\n"
+                             "Fractured Item\n"
+                             "Searing Exarch Item\n"
+                             "Eater of Worlds Item"),
+             qPrintable(copied));
 }
 
 // #264: the rule's two parts against the game's own class list, so a

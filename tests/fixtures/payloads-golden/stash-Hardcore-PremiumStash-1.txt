@@ -25,20 +25,32 @@ mod table:
   +#% total to Fire Resistance = 10
   Regenerate # Life per second = 3.9
 path of building:
-  Rarity: RARE
+  Item Class: Body Armours
+  Rarity: Rare
   Viper Suit
   Loricated Ringmail
-  Unique ID: 70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc
-  Item Level: 69
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 68
+  Str: 108
+  Int: 84
+  --------
   Sockets: B-B-R-B-R-R
-  LevelReq: 68
-  Implicits: 0
+  --------
+  Item Level: 69
+  --------
+  { Explicit Modifier }
   65% increased Armour and Energy Shield
+  { Explicit Modifier }
   +124 to maximum Life
+  { Explicit Modifier }
   Regenerate 3.9 Life per second
+  { Explicit Modifier }
   +10% to Fire Resistance
-  {crafted}+11% to Cold and Chaos Resistances
+  { Master Crafted Modifier }
+  +11% to Cold and Chaos Resistances
 tooltip:
   <center><font color='#fff'>Viper Suit Loricated Ringmail</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -89,16 +101,23 @@ mod table:
   +# to maximum Life = 30
   +# total to Strength = 13
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Hollow Vision
   Hypnotic Eye Jewel
-  Unique ID: baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150
+  --------
+  Requirements:
+  Level: 28
+  --------
   Item Level: 72
-  LevelReq: 28
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   +13 to Strength
+  { Explicit Modifier }
   +30 to maximum Life
+  { Explicit Modifier }
   3% chance to Hinder Enemies on Hit with Spells
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Hollow Vision Hypnotic Eye Jewel</font><hr>

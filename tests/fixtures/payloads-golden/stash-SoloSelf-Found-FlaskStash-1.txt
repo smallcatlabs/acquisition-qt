@@ -13,14 +13,17 @@ properties:
   Recovers {0} Life over {1} Seconds = 2517 (number 2517)
 requirements: Level 65
 path of building:
-  Rarity: NORMAL
-  
+  Item Class: Life Flasks
+  Rarity: Normal
   Superior Eternal Life Flask
-  Unique ID: ff25dedf3e43cc977830da625d26ec826ef0fba8718fd6f024f88f7fedc6b3ef
+  --------
+  Quality: +21% (augmented)
+  --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 78
-  Quality: 21
-  LevelReq: 65
-  Implicits: 0
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Superior Eternal Life Flask</font><hr>

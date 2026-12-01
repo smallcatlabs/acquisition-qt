@@ -74,7 +74,8 @@ Lines the game marks as desecrated are shown and searched like any other
 line. Lines the game marks as vestigial are shown in the item's
 tooltip, in a block of their own after the implicits. They are searched
 and count towards pseudomods like any other line, and are written with
-the implicits in the Path of Building text. The trade site treats them
+the implicits, as the game writes them, in the text **Copy for Path of
+Building** copies. The trade site treats them
 the same way: it finds a vestigial item by such a line as an implicit and
 counts the line in its pseudo totals.
 

@@ -18,17 +18,23 @@ mod table:
   +#% total to Chaos Resistance = 67
   Reflects # Physical Damage to Melee Attackers = 4
 path of building:
-  Rarity: UNIQUE
+  Item Class: Helmets
+  Rarity: Unique
   Foulborn Goldrim
   Leather Cap
-  Unique ID: b8254f31af604c10830af0ff7503c4d08e68e66ffb239131f830e67764ae3de7
-  Item Level: 68
+  --------
   Sockets: G-G-G-G
-  Implicits: 0
+  --------
+  Item Level: 68
+  --------
+  { Unique Modifier }
   +47 to Evasion Rating
+  { Unique Modifier }
   10% increased Rarity of Items found
+  { Unique Modifier }
   Reflects 4 Physical Damage to Melee Attackers
-  {mutated}+67% to Chaos Resistance
+  { Foulborn Unique Modifier }
+  +67% to Chaos Resistance
 tooltip:
   <center><font color='#fff'>Foulborn Goldrim Leather Cap</font><hr>
   Evasion Rating: <font color='#88f'>70</font><br>

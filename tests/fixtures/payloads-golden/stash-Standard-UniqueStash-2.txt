@@ -21,21 +21,35 @@ mod table:
   Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant = 0
   Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Amulets
+  Rarity: Unique
   The Eternal Struggle
   Onyx Amulet
-  Unique ID: b520cd24862842b96b37a93f0fd1f655f64109b3a7d232656871417b54df9f66
+  --------
+  Requirements:
+  Level: 61
+  --------
   Item Level: 85
-  LevelReq: 61
-  Implicits: 2
+  --------
+  { Implicit Modifier }
   12% increased maximum Energy Shield
+  { Implicit Modifier }
   +1% to all maximum Resistances
+  --------
+  { Unique Modifier }
   +39 to Strength
+  { Unique Modifier }
   +27 to Dexterity
+  { Unique Modifier }
   +38 to Intelligence
+  { Unique Modifier }
   13% increased Global Defences
+  { Unique Modifier }
   Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant
+  { Unique Modifier }
   Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>The Eternal Struggle Onyx Amulet</font><hr>
   Requires Level <font color='#fff'>61</font><br>

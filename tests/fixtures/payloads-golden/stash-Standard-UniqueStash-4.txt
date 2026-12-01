@@ -47,21 +47,34 @@ mod table:
   Socketed Gems have #% increased Reservation Efficiency = 25
   Trigger Level # Feast of Flesh every 5 seconds = 15
 path of building:
-  Rarity: UNIQUE
+  Item Class: Helmets
+  Rarity: Unique
   The Devouring Diadem
   Necromancer Circlet
-  Unique ID: 09490f50f2c63a9b301e5fab7bed3a641f2e18fd59b04a247dbd1c986024d775
-  Item Level: 75
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 54
+  Int: 112
+  --------
   Sockets: G-G-R-B
-  LevelReq: 54
-  Implicits: 0
+  --------
+  Item Level: 75
+  --------
+  { Unique Modifier }
   +1 to Level of Socketed Gems
+  { Unique Modifier }
   Socketed Gems have 25% increased Reservation Efficiency
+  { Unique Modifier }
   Trigger Level 15 Feast of Flesh every 5 seconds
+  { Unique Modifier }
   214% increased Energy Shield
+  { Unique Modifier }
   10% chance for Energy Shield Recharge to start when you use a Skill
+  { Unique Modifier }
   +20% to Lightning and Chaos Resistances
+  { Unique Modifier }
   Eldritch Battery
 tooltip:
   <center><font color='#fff'>The Devouring Diadem Necromancer Circlet</font><hr>

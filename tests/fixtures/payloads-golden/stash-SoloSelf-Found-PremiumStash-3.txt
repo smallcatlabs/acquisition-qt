@@ -20,18 +20,29 @@ mod table:
   Curse Enemies with Flammability on Hit = 0
   Gain # Life per Enemy Killed = 4
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Doom Grip
   Two-Stone Ring
-  Unique ID: b38f729fb97d148810860d830a11075fa691b5f4fbab966b8c29d91b87f832c5
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 78
-  LevelReq: 60
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +13% to Fire and Lightning Resistances
+  --------
+  { Explicit Modifier }
   +23 to maximum Energy Shield
+  { Explicit Modifier }
   +9% to all Elemental Resistances
+  { Explicit Modifier }
   Gain 4 Life per Enemy Killed
+  { Explicit Modifier }
   Curse Enemies with Flammability on Hit
+  --------
+  Warlord Item
 tooltip:
   <center><font color='#fff'>Doom Grip Two-Stone Ring</font><hr>
   Requires Level <font color='#fff'>60</font><br>

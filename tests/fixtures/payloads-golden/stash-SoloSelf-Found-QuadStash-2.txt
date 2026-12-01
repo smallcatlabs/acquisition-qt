@@ -19,20 +19,33 @@ mod table:
   +#% total increased Physical Damage = 17
   You take #% reduced Extra Damage from Critical Strikes = 25
 path of building:
-  Rarity: RARE
+  Item Class: Belts
+  Rarity: Rare
   Glyph Bind
   Rustic Sash
-  Unique ID: 22efcda04f31c0abe91e5a2a9a7367efa981beacbf6781ab9d3442418c6bc929
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 76
-  LevelReq: 60
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   17% increased Global Physical Damage
+  --------
+  { Explicit Modifier }
   +17 to Strength
+  { Explicit Modifier }
   You take 25% reduced Extra Damage from Critical Strikes
+  { Explicit Modifier }
   14% reduced Enemy Stun Threshold
+  { Explicit Modifier }
   +5 to Armour
+  { Explicit Modifier }
   +43 to maximum Energy Shield
+  { Explicit Modifier }
   20% increased Mana Recovery rate
+  --------
+  Shaper Item
 tooltip:
   <center><font color='#fff'>Glyph Bind Rustic Sash</font><hr>
   Requires Level <font color='#fff'>60</font><br>

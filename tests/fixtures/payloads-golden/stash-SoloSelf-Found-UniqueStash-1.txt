@@ -24,21 +24,36 @@ mod table:
   Adds # to # Physical Damage against Bleeding Enemies = 133.5
   Enemies you inflict Bleeding on grant #% increased Flask Charges = 70
 path of building:
-  Rarity: UNIQUE
+  Item Class: Bows
+  Rarity: Unique
   The Crimson Storm
   Steelwood Bow
-  Unique ID: fa04c65ffab4dc8a55fff8c6b780972c21d6cb2ec958a42e73c260b22e30d27f
-  Item Level: 85
+  --------
+  Requirements:
+  Level: 57
+  Dex: 190
+  --------
   Sockets: G
-  LevelReq: 57
-  Implicits: 1
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
   6% increased Movement Speed
+  --------
+  { Unique Modifier }
   79% increased Physical Damage
+  { Unique Modifier }
   29% increased Critical Strike Chance
+  { Unique Modifier }
   50% chance to inflict Bleeding on Critical Strike with Attacks
+  { Unique Modifier }
   Enemies you inflict Bleeding on grant 70% increased Flask Charges
+  { Unique Modifier }
   Adds 116 to 151 Physical Damage against Bleeding Enemies
+  { Unique Modifier }
   50% chance to Maim Enemies on Critical Strike with Attacks
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
 tooltip:
   <center><font color='#fff'>The Crimson Storm Steelwood Bow</font><hr>
   Bow<br>

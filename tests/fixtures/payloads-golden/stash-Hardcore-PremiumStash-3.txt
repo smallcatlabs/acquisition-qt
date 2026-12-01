@@ -14,16 +14,23 @@ mod table:
   +# to Accuracy Rating = 112
   +#% total Attack Speed = 4
 path of building:
-  Rarity: RARE
+  Item Class: Abyss Jewels
+  Rarity: Rare
   Grim Arbiter
   Searching Eye Jewel
-  Unique ID: 77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0
+  --------
+  Requirements:
+  Level: 48
+  --------
   Item Level: 70
-  LevelReq: 48
-  Implicits: 0
+  --------
+  { Explicit Modifier }
   4% increased Attack Speed
+  { Explicit Modifier }
   +112 to Accuracy Rating
+  { Explicit Modifier }
   3 to 4 Added Physical Damage with Wand Attacks
+  { Explicit Modifier }
   4 to 34 Added Lightning Damage with Wand Attacks
 tooltip:
   <center><font color='#fff'>Grim Arbiter Searching Eye Jewel</font><hr>
@@ -55,18 +62,29 @@ mod table:
   +#% total Resistance = 33
   +#% total to Lightning Resistance = 33
 path of building:
-  Rarity: RARE
+  Item Class: Belts
+  Rarity: Rare
   Sol Buckle
   Chain Belt
-  Unique ID: 5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527
+  --------
+  Requirements:
+  Level: 64
+  --------
   Item Level: 80
-  LevelReq: 64
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +19 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
   +69 to maximum Life
+  { Explicit Modifier }
   +33% to Lightning Resistance
+  { Explicit Modifier }
   19% increased Flask Charges gained
+  { Explicit Modifier }
   33% increased Projectile Attack Damage during any Flask Effect
+  --------
+  Redeemer Item
 tooltip:
   <center><font color='#fff'>Sol Buckle Chain Belt</font><hr>
   Requires Level <font color='#fff'>64</font><br>
@@ -95,19 +113,31 @@ mod table:
   Adds # to # Cold Damage to Attacks = 12.5
   Gain # Mana per Enemy Killed = 3
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Hypnotic Finger
   Moonstone Ring
-  Unique ID: 23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565
+  --------
+  Requirements:
+  Level: 60
+  --------
   Item Level: 78
-  LevelReq: 60
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   +15 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
   Adds 9 to 16 Cold Damage to Attacks
+  { Explicit Modifier }
   +16% to Global Critical Strike Multiplier
+  { Explicit Modifier }
   +117 to Evasion Rating
+  { Explicit Modifier }
   Gain 3 Mana per Enemy Killed
+  { Explicit Modifier }
   6% increased Elemental Damage with Attack Skills
+  --------
+  Elder Item
 tooltip:
   <center><font color='#fff'>Hypnotic Finger Moonstone Ring</font><hr>
   Requires Level <font color='#fff'>60</font><br>

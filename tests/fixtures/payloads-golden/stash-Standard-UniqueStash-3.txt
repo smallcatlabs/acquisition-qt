@@ -12,13 +12,19 @@ requirements: Class: 0
 mod table:
   Allocates Elementalist if you have the matching modifier on Forbidden Flesh = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Jewels
+  Rarity: Unique
   Forbidden Flame
   Crimson Jewel
-  Unique ID: abcff07295e63b8dcd2143a4e739cae7b8cf4fbea074678d93036b52c75be8f6
+  --------
+  Requirements:
+  Class:: Scion
+  --------
   Item Level: 84
-  Implicits: 0
+  --------
+  { Unique Modifier }
   Allocates Elementalist if you have the matching modifier on Forbidden Flesh
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Forbidden Flame Crimson Jewel</font><hr>

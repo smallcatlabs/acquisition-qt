@@ -27,20 +27,34 @@ mod table:
   +#% total Resistance = 30
   +#% total to Cold Resistance = 30
 path of building:
-  Rarity: RARE
+  Item Class: Gloves
+  Rarity: Rare
   Ghoul Mitts
   Hydrascale Gauntlets
-  Unique ID: 7e9ba5949731502e3244b10f1d1036fc90881ab0d58f9dfa6d1a6f5186d8ae1f
-  Item Level: 82
+  --------
+  Requirements:
+  Level: 65
+  Str: 45
+  Dex: 45
+  --------
   Sockets: G R
-  LevelReq: 65
-  Implicits: 1
+  --------
+  Item Level: 82
+  --------
+  { Implicit Modifier }
   8% increased Attack Speed
+  --------
+  { Explicit Modifier }
   +55 to Strength
+  { Explicit Modifier }
   +46 to Dexterity
+  { Explicit Modifier }
   +64 to Armour
+  { Explicit Modifier }
   +81 to Evasion Rating
+  { Explicit Modifier }
   +30% to Cold Resistance
+  Searing Exarch Item
 tooltip:
   <center><font color='#fff'>Ghoul Mitts Hydrascale Gauntlets</font><hr>
   Armour: <font color='#88f'>185</font><br>
@@ -79,19 +93,32 @@ mod table:
   +#% total Resistance = 20
   +#% total to Lightning Resistance = 20
 path of building:
-  Rarity: RARE
+  Item Class: Body Armours
+  Rarity: Rare
   Rage Shelter
   Triumphant Lamellar
-  Unique ID: 43e001e777260221a421210cd3d81d5fc018fdbf2a7cd7c02b65c77646779981
-  Item Level: 85
+  --------
+  Requirements:
+  Level: 69
+  Str: 95
+  Dex: 116
+  --------
   Sockets: G-G G G
-  LevelReq: 69
-  Implicits: 0
-  {fractured}+267 to Armour
-  {fractured}+226 to Evasion Rating
+  --------
+  Item Level: 85
+  --------
+  { Fractured Modifier }
+  +267 to Armour
+  { Fractured Modifier }
+  +226 to Evasion Rating
+  { Explicit Modifier }
   +53 to Armour
+  { Explicit Modifier }
   +89 to maximum Life
+  { Explicit Modifier }
   +20% to Lightning Resistance
+  --------
+  Fractured Item
 tooltip:
   <center><font color='#fff'>Rage Shelter Triumphant Lamellar</font><hr>
   Armour: <font color='#88f'>726</font><br>

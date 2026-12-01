@@ -26,24 +26,46 @@ mod table:
   +#% total to Chaos Resistance = 35
   Regenerate # Life per second = 18.9
 path of building:
-  Rarity: RARE
+  Item Class: Helmets
+  Rarity: Rare
   Glyph Corona
   Divine Crown
-  Unique ID: 27a4277fad1e5d542ed7a408a8b82d285a0aa8897bb2dec1fce83d997726d9a3
-  Item Level: 84
-  Quality: 28
+  --------
+  Quality: +28% (augmented)
+  --------
+  Requirements:
+  Level: 84
+  Str: 155
+  Dex: 138
+  Int: 132
+  --------
   Sockets: G-G-G-R
-  LevelReq: 84
-  Implicits: 2
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
   6% of Physical Damage from Hits taken as Cold Damage
+  { Implicit Modifier }
   22% reduced Mana Cost of Attacks
+  --------
+  { Explicit Modifier }
   +26 to Intelligence
+  { Explicit Modifier }
   96% increased Armour and Energy Shield
+  { Explicit Modifier }
   +141 to maximum Life
+  { Explicit Modifier }
   Regenerate 18.9 Life per second
+  { Explicit Modifier }
   +35% to Chaos Resistance
-  {crafted}21% increased Armour and Energy Shield
-  {crafted}+15 to maximum Life
+  { Master Crafted Modifier }
+  21% increased Armour and Energy Shield
+  { Master Crafted Modifier }
+  +15 to maximum Life
+  --------
+  Split
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>Glyph Corona Divine Crown</font><hr>
   Quality: <font color='#88f'>+28%</font><br>

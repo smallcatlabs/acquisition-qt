@@ -1153,7 +1153,7 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
 
     QApplication::clipboard()->clear();
     pob->click();
-    QCOMPARE(QApplication::clipboard()->text(), belt->POBformat());
+    QCOMPARE(QApplication::clipboard()->text(), belt->GameText());
 
     // A magic map: one name line, and nothing for Path of Building.
     const auto map = findPublishedItem(items, "Map of Venom (Tier 16)");

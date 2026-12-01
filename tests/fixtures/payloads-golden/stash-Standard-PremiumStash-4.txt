@@ -14,16 +14,24 @@ mod table:
   +# to maximum Life = 500
   Has no Sockets = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Body Armours
+  Rarity: Unique
   Kaom's Heart
   Glorious Plate
-  Unique ID: 35a2758249431ccdbac0a8ea55512c60a788a3231f984f516b6dbe1654d799df
+  --------
+  Requirements:
+  Level: 68
+  Str: 158
+  --------
   Item Level: 74
-  LevelReq: 68
-  Implicits: 0
+  --------
+  { Unique Modifier }
   Has no Sockets
+  { Unique Modifier }
   25% increased Fire Damage
+  { Unique Modifier }
   +500 to maximum Life
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Kaom's Heart Glorious Plate</font><hr>

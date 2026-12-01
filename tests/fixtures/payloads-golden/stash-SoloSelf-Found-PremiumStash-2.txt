@@ -27,21 +27,36 @@ mod table:
   +#% total to Fire Resistance = 28
   Regenerate # Life per second = 34.3
 path of building:
-  Rarity: RARE
+  Item Class: Gloves
+  Rarity: Rare
   Ghoul Claw
   Carnal Mitts
-  Unique ID: f650822c69f69074d3293270a92604a87edd4765a4792369b081412d87d17eea
-  Item Level: 61
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 60
+  Dex: 39
+  Int: 39
+  --------
   Sockets: B-R-B-B
-  LevelReq: 60
-  Implicits: 1
+  --------
+  Item Level: 61
+  --------
+  { Implicit Modifier }
   8% increased Attack Speed
+  --------
+  { Explicit Modifier }
   +55 to maximum Life
+  { Explicit Modifier }
   Regenerate 34.3 Life per second
+  { Explicit Modifier }
   +28% to Fire Resistance
+  { Explicit Modifier }
   +27% to Cold Resistance
-  {crafted}+52 to maximum Mana
+  { Master Crafted Modifier }
+  +52 to maximum Mana
+  Searing Exarch Item
 tooltip:
   <center><font color='#fff'>Ghoul Claw Carnal Mitts</font><hr>
   Quality: <font color='#88f'>+20%</font><br>
@@ -90,24 +105,43 @@ mod table:
   +#% total to Lightning Resistance = 20
   Drops Scorched Ground while moving, lasting # seconds = 2
 path of building:
-  Rarity: RARE
+  Item Class: Boots
+  Rarity: Rare
   Grim Spur
   Two-Toned Boots
-  Unique ID: a5ceab9006daa7f81d5c2fa30b84ba8196e179c0f9b5ab58c112647b35f1ef9b
-  Item Level: 73
-  Quality: 20
+  --------
+  Quality: +20% (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Dex: 62
+  Int: 62
+  --------
   Sockets: B-R-B-B
-  LevelReq: 70
-  Implicits: 2
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
   6% increased Rallying Cry Buff Effect
+  { Implicit Modifier }
   Drops Scorched Ground while moving, lasting 2 seconds
+  --------
+  { Explicit Modifier }
   +40 to Dexterity
+  { Explicit Modifier }
   84% increased Evasion and Energy Shield
+  { Explicit Modifier }
   +13 to maximum Energy Shield
+  { Explicit Modifier }
   +28 to maximum Life
+  { Explicit Modifier }
   +44% to Cold Resistance
+  { Explicit Modifier }
   30% increased Movement Speed
-  {crafted}+20% to Fire and Lightning Resistances
+  { Master Crafted Modifier }
+  +20% to Fire and Lightning Resistances
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
   <center><font color='#fff'>Grim Spur Two-Toned Boots</font><hr>
   Quality: <font color='#88f'>+20%</font><br>

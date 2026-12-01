@@ -19,19 +19,31 @@ mod table:
   #% increased total Recovery per second from Life Leech = 100
   +# to maximum Life = 79
 path of building:
-  Rarity: UNIQUE
+  Item Class: Body Armours
+  Rarity: Unique
   Cherrubim's Maleficence
   Triumphant Lamellar
-  Unique ID: 13e42c3f72f166a44c26033757b0199fab5b63615420338859b6b0718e88ea6c
-  Item Level: 86
-  Quality: 30
+  --------
+  Quality: +30% (augmented)
+  --------
+  Requirements:
+  Level: 69
+  Str: 95
+  Dex: 162
+  --------
   Sockets: G-R-G-G-G-G
-  LevelReq: 69
-  Implicits: 0
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
   69% increased Chaos Damage
+  { Unique Modifier }
   184% increased Armour and Evasion
+  { Unique Modifier }
   +79 to maximum Life
+  { Unique Modifier }
   100% increased total Recovery per second from Life Leech
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Cherrubim's Maleficence Triumphant Lamellar</font><hr>

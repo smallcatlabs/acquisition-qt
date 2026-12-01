@@ -20,19 +20,31 @@ mod table:
   +# to maximum Fortification = 3
   +# total to Strength = 42
 path of building:
-  Rarity: RARE
+  Item Class: Helmets
+  Rarity: Rare
   Dire Peak
   Eternal Burgonet
-  Unique ID: 48767d984d12285573d6869ca6c50ca80885df42d503d5bdf181a0b7e8170d26
-  Item Level: 77
+  --------
+  Requirements:
+  Level: 69
+  Str: 138
+  --------
   Sockets: R
-  LevelReq: 69
-  Implicits: 0
+  --------
+  Item Level: 77
+  --------
+  { Explicit Modifier }
   +42 to Strength
+  { Explicit Modifier }
   34% increased Armour
+  { Explicit Modifier }
   15% increased Stun and Block Recovery
+  { Explicit Modifier }
   6% of Physical Damage from Hits taken as Lightning Damage
+  { Explicit Modifier }
   +3 to maximum Fortification
+  --------
+  Crusader Item
 tooltip:
   <center><font color='#fff'>Dire Peak Eternal Burgonet</font><hr>
   Armour: <font color='#88f'>500</font><br>
@@ -66,18 +78,29 @@ mod table:
   +#% total to Lightning Resistance = 30
   You and your Minions take #% reduced Reflected Elemental Damage = 33
 path of building:
-  Rarity: RARE
+  Item Class: Rings
+  Rarity: Rare
   Grim Knot
   Gold Ring
-  Unique ID: 4d00b6b4aa3a482416041f424e16f75e8050fa437764e456352f6c696796126a
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 73
-  LevelReq: 54
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   9% increased Rarity of Items found
+  --------
+  { Explicit Modifier }
   +11% to all Elemental Resistances
+  { Explicit Modifier }
   +19% to Lightning Resistance
+  { Explicit Modifier }
   0.4% of Physical Attack Damage Leeched as Mana
+  { Explicit Modifier }
   You and your Minions take 33% reduced Reflected Elemental Damage
+  --------
+  Hunter Item
 tooltip:
   <center><font color='#fff'>Grim Knot Gold Ring</font><hr>
   Requires Level <font color='#fff'>54</font><br>
@@ -106,18 +129,29 @@ mod table:
   +#% total increased Physical Damage = 16
   Reflects # Physical Damage to Melee Attackers = 1
 path of building:
-  Rarity: RARE
+  Item Class: Belts
+  Rarity: Rare
   Ambush Cord
   Rustic Sash
-  Unique ID: 89674cbe1d1ae679597b58653a4a52b64964358529236a15a07c939a3b718d4e
+  --------
+  Requirements:
+  Level: 54
+  --------
   Item Level: 69
-  LevelReq: 54
-  Implicits: 1
+  --------
+  { Implicit Modifier }
   16% increased Global Physical Damage
+  --------
+  { Explicit Modifier }
   +65 to maximum Life
+  { Explicit Modifier }
   20% increased Flask Mana Recovery rate
+  { Explicit Modifier }
   Reflects 1 Physical Damage to Melee Attackers
+  { Explicit Modifier }
   22% increased Melee Damage during any Flask Effect
+  --------
+  Elder Item
 tooltip:
   <center><font color='#fff'>Ambush Cord Rustic Sash</font><hr>
   Requires Level <font color='#fff'>54</font><br>

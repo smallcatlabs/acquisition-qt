@@ -287,7 +287,7 @@ namespace corpus {
 
         if (item.Wearable()) {
             out << "path of building:";
-            for (const QString &line : item.POBformat().split('\n')) {
+            for (const QString &line : item.GameText().split('\n')) {
                 out << "  " + oneLine(line);
             }
         }

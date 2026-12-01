@@ -71,7 +71,15 @@ From top to bottom:
 - **Item panel** on the right: the item's name, an in-game-style **Tooltip** tab,
   a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
-  copies the item in Path of Building's *Create custom* format.
+  copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted
+  into Path of Building or Awakened PoE Trade. The game's API does not say
+  everything the game's own copy does. Each mod is written under a header
+  that names only its kind (implicit, crafted, fractured and so on): not its
+  prefix or suffix side, affix name, tier or roll range. Awakened PoE Trade
+  reads a crafted or fractured mod as an ordinary one. A veiled mod is
+  written as the game writes it. Of the item's properties only the quality
+  is written, not its defences, weapon damage or catalyst quality; the
+  item's note is not written either.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to

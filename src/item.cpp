@@ -7,11 +7,11 @@
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
 #include <QString>
+#include <QStringList>
 
 #include <array>
 #include <optional>
 #include <set>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -130,6 +130,18 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     }
 
     LoadInfluences(item);
+
+    if (item.veiledMods) {
+        for (const QString &id : *item.veiledMods) {
+            if (id.startsWith(QStringLiteral("Prefix"))) {
+                ++m_veiled_prefixes;
+            } else if (id.startsWith(QStringLiteral("Suffix"))) {
+                ++m_veiled_suffixes;
+            } else {
+                spdlog::debug("Item: a veiled mod id names no side: {}", id);
+            }
+        }
+    }
 
     m_w = item.w;
     m_h = item.h;
@@ -596,21 +608,17 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
 
 void Item::CalculateCategories(const GameData &game_data)
 {
-    m_category = game_data.ItemCategory(m_baseType);
-    if (m_category.isEmpty() == false) {
-        return;
-    }
-    // If we didn't find a category on the first try, check to see if
-    // this might be a transfigured skill gem by looking for the base
-    // name and seeing if that's something we can categorize.
-    const auto indx = m_baseType.indexOf(" of ");
-    if (indx >= 0) {
-        const auto altBaseType = m_baseType.first(indx);
-        m_category = game_data.ItemCategory(altBaseType);
-        if (m_category.isEmpty() == false) {
-            return;
+    m_item_class = game_data.ItemClassName(m_baseType);
+    if (m_item_class.isEmpty()) {
+        // If we didn't find a category on the first try, check to see if
+        // this might be a transfigured skill gem by looking for the base
+        // name and seeing if that's something we can categorize.
+        const auto indx = m_baseType.indexOf(" of ");
+        if (indx >= 0) {
+            m_item_class = game_data.ItemClassName(m_baseType.first(indx));
         }
     }
+    m_category = m_item_class.toLower();
 }
 
 double Item::DPS() const
@@ -712,119 +720,202 @@ bool Item::operator<(const Item &rhs) const
     return std::tie(name, m_uid, m_hash) < std::tie(rhs_name, rhs.m_uid, rhs.m_hash);
 }
 
-QString Item::POBformat() const
+QString Item::GameText() const
 {
-    std::stringstream pob;
+    // The game's text is sections of lines, a line of dashes between them.
+    std::vector<QStringList> sections;
+
+    QStringList plate;
+    if (!m_item_class.isEmpty()) {
+        plate << "Item Class: " + m_item_class;
+    }
     // clang-format off
     switch (m_frameType) {
-    case  0: pob << "Rarity: NORMAL"; break;
-    case  1: pob << "Rarity: MAGIC"; break;
-    case  2: pob << "Rarity: RARE"; break;
-    case  3: pob << "Rarity: UNIQUE"; break;
+    case  0: plate << "Rarity: Normal"; break;
+    case  1: plate << "Rarity: Magic"; break;
+    case  2: plate << "Rarity: Rare"; break;
+    case  3: plate << "Rarity: Unique"; break;
     case  4: // gem
     case  5: // currency
     case  6: // divination card
     case  7: // quest
-    case  8: spdlog::error("Cannot build POB format: unsupported frameType: {}", m_frameType); break; // prophecy (legacy)
-    case  9: pob << "Rarity: UNIQUE"; break; // foil
-    case 10: pob << "Rarity: UNIQUE"; break; // supporter foil
-    case 11: spdlog::error("Cannot build POB format: unsupported frameType: {}", m_frameType); break; // necropolis
-    default: spdlog::error("Cannot build POB format: unrecognized frameType: {}", m_frameType); break;
+    case  8: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // prophecy (legacy)
+    case  9: plate << "Rarity: Unique"; break; // foil
+    case 10: plate << "Rarity: Unique"; break; // supporter foil
+    case 11: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // necropolis
+    default: spdlog::error("Cannot build the game's text: unrecognized frameType: {}", m_frameType); break;
     }
     // clang-format on
-    pob << "\n" << name().toStdString();
-    pob << "\n" << typeLine().toStdString();
-    pob << "\nUnique ID: " << m_uid.toStdString();
-    pob << "\nItem Level: " << m_ilvl;
+    if (!m_name.isEmpty()) {
+        plate << m_name;
+    }
+    plate << m_typeLine;
+    sections.push_back(plate);
 
-    const auto qual = m_properties.find(QStringLiteral("Quality"));
-    if (qual != m_properties.end()) {
-        QString quality = qual->second;
-        if (quality.startsWith("+")) {
-            quality.slice(1);
+    // Of the properties, only the quality so far.
+    for (const auto &property : m_text_properties) {
+        if (property.name == QStringLiteral("Quality") && !property.values.empty()) {
+            const auto &[value, type] = property.values[0];
+            const bool augmented = (type == 1);
+            sections.push_back({"Quality: " + value + (augmented ? " (augmented)" : "")});
         }
-        if (quality.endsWith("%")) {
-            quality.chop(1);
-        }
-        pob << "\nQuality: " << quality.toInt();
     }
 
-    const auto &sockets = text_sockets();
-    if (sockets.size() > 0) {
-        pob << "\nSockets: ";
+    if (!m_text_requirements.empty()) {
+        QStringList requirements{QStringLiteral("Requirements:")};
+        for (const auto &requirement : m_text_requirements) {
+            requirements << requirement.name + ": " + requirement.value.str;
+        }
+        sections.push_back(requirements);
+    }
+
+    if (!m_text_sockets.empty()) {
+        QString line = QStringLiteral("Sockets: ");
         ItemSocket prev = {255, SocketKind::Unknown};
         size_t i = 0;
-        for (const auto &socket : sockets) {
+        for (const auto &socket : m_text_sockets) {
             bool link = socket.group == prev.group;
             if (i > 0) {
-                pob << (link ? "-" : " ");
+                line += (link ? "-" : " ");
             }
             switch (socket.kind) {
             case SocketKind::Red:
-                pob << "R";
+                line += "R";
                 break;
             case SocketKind::Green:
-                pob << "G";
+                line += "G";
                 break;
             case SocketKind::Blue:
-                pob << "B";
+                line += "B";
                 break;
             case SocketKind::White:
-                pob << "W";
+                line += "W";
                 break;
             case SocketKind::Abyss:
-                pob << "A";
+                line += "A";
                 break;
             case SocketKind::Resonator:
-                pob << "DV";
+                line += "DV";
                 break;
             case SocketKind::Unknown:
-                pob << "?";
+                line += "?";
                 break;
             }
             prev = socket;
             ++i;
         }
+        sections.push_back({line});
     }
 
-    const auto lvl = m_requirements.find(QStringLiteral("Level"));
-    if (lvl != m_requirements.end()) {
-        pob << "\nLevelReq: " << lvl->second;
+    sections.push_back({QString("Item Level: %1").arg(m_ilvl)});
+
+    // Each mod has a header line in braces, which the readers need to
+    // see the lines below it as mods. The game names the affix's side,
+    // name and tier; the API sends none of them, so the header names only
+    // the kind of mod. The words are the game's where it has words for
+    // the kind without the side.
+    const auto modLines = [this](const char *section, const QString &header) {
+        QStringList lines;
+        for (const auto &mod : m_text_mods.at(section)) {
+            lines << header << mod;
+        }
+        return lines;
+    };
+
+    QStringList enchants;
+    for (const auto &mod : m_text_mods.at("enchantMods")) {
+        enchants << mod + " (enchant)";
+    }
+    if (!enchants.isEmpty()) {
+        sections.push_back(enchants);
     }
 
-    // Path of Building has no word for a vestigial line. It is written
-    // with the implicits, where the game documents the flag (#360).
-    const auto &implicitMods = m_text_mods.at("implicitMods");
-    const auto &enchantMods = m_text_mods.at("enchantMods");
-    const auto &vestigialMods = m_text_mods.at("vestigialMods");
-    pob << "\nImplicits: " << (implicitMods.size() + enchantMods.size() + vestigialMods.size());
-    for (const auto &mod : enchantMods) {
-        pob << "\n{crafted}" << mod.toStdString();
-    }
-    for (const auto &mod : implicitMods) {
-        pob << "\n" << mod.toStdString();
-    }
-    for (const auto &mod : vestigialMods) {
-        pob << "\n" << mod.toStdString();
+    // A vestigial line is written with the implicits, where the game
+    // documents the flag (#360).
+    const QStringList implicits = modLines("implicitMods", "{ Implicit Modifier }")
+                                  + modLines("vestigialMods", "{ Vestigial Implicit Modifier }");
+    if (!implicits.isEmpty()) {
+        sections.push_back(implicits);
     }
 
-    using mod_pair = std::pair<const char *, const char *>;
-    const std::array<mod_pair, 4> mod_sets{{
-        {"fracturedMods", "{fractured}"},
-        {"explicitMods", ""},
-        {"craftedMods", "{crafted}"},
-        {"mutatedMods", "{mutated}"},
-    }};
-    for (const auto &[name, tag] : mod_sets) {
-        const auto mods = m_text_mods.at(name);
-        for (const auto &mod : mods) {
-            pob << "\n" << tag << mod.toStdString();
+    const bool unique = (m_frameType == 3 || m_frameType == 9 || m_frameType == 10);
+    QStringList explicits = modLines("fracturedMods", "{ Fractured Modifier }")
+                            + modLines("explicitMods",
+                                       unique ? "{ Unique Modifier }" : "{ Explicit Modifier }")
+                            + modLines("craftedMods", "{ Master Crafted Modifier }")
+                            + modLines("mutatedMods", "{ Foulborn Unique Modifier }");
+    // A veiled mod has one name on each side, which the game writes and
+    // Awakened PoE Trade reads the mod by.
+    for (int i = 0; i < m_veiled_prefixes; ++i) {
+        explicits << R"({ Prefix Modifier "Veiled" })" << "Veiled Prefix";
+    }
+    for (int i = 0; i < m_veiled_suffixes; ++i) {
+        explicits << R"({ Suffix Modifier "of the Veil" })" << "Veiled Suffix";
+    }
+    if (!explicits.isEmpty()) {
+        sections.push_back(explicits);
+    }
+
+    if (!m_identified) {
+        sections.push_back({QStringLiteral("Unidentified")});
+    }
+    if (m_split) {
+        sections.push_back({QStringLiteral("Split")});
+    }
+    if (m_corrupted) {
+        sections.push_back({QStringLiteral("Corrupted")});
+    }
+
+    // Shaper, Elder and the conquerors share a section. The eldritch lines
+    // have none of their own: the game appends them to the last section.
+    QStringList influences;
+    QStringList eldritch;
+    for (const INFLUENCE_TYPES influence : m_influenceList) {
+        switch (influence) {
+        case SHAPER:
+            influences << "Shaper Item";
+            break;
+        case ELDER:
+            influences << "Elder Item";
+            break;
+        case CRUSADER:
+            influences << "Crusader Item";
+            break;
+        case REDEEMER:
+            influences << "Redeemer Item";
+            break;
+        case HUNTER:
+            influences << "Hunter Item";
+            break;
+        case WARLORD:
+            influences << "Warlord Item";
+            break;
+        case SEARING_EXARCH:
+            eldritch << "Searing Exarch Item";
+            break;
+        case EATER_OF_WORLDS:
+            eldritch << "Eater of Worlds Item";
+            break;
+        case NONE:
+        case SYNTHESISED: // m_synthesized
+        case FRACTURED:   // m_fractured
+            break;
         }
     }
-
-    if (m_corrupted) {
-        pob << "\nCorrupted";
+    if (!influences.isEmpty()) {
+        sections.push_back(influences);
     }
+    if (m_synthesized) {
+        sections.push_back({QStringLiteral("Synthesised Item")});
+    }
+    if (m_fractured) {
+        sections.push_back({QStringLiteral("Fractured Item")});
+    }
+    sections.back() << eldritch;
 
-    return QString::fromStdString(pob.str());
+    QStringList text;
+    for (const QStringList &section : sections) {
+        text << section.join('\n');
+    }
+    return text.join(QStringLiteral("\n--------\n"));
 }

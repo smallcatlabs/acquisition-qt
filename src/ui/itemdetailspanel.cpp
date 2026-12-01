@@ -285,9 +285,8 @@ void ItemDetailsPanel::copyForPathOfBuilding()
         return;
     }
 
-    QApplication::clipboard()->setText(m_item->POBformat());
-    spdlog::info("{} was copied to your clipboard in Path of Building's \"Create custom\" format.",
-                 m_item->PrettyName());
+    QApplication::clipboard()->setText(m_item->GameText());
+    spdlog::info("{} was copied to your clipboard as the game copies it.", m_item->PrettyName());
 }
 
 void ItemDetailsPanel::onUploadFinished()

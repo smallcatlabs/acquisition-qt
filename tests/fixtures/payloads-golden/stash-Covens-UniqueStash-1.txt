@@ -23,17 +23,27 @@ mod table:
   Your Fire Damage can Shock but not Ignite = 0
   Your Lightning Damage can Freeze but not Shock = 0
 path of building:
-  Rarity: UNIQUE
+  Item Class: Helmets
+  Rarity: Unique
   The Three Dragons
   Golden Mask
-  Unique ID: 5b9b6b0c142d3a09691d16ebaf18f96dee7b9108fcf0d59726701217d1f95cee
-  Item Level: 72
+  --------
+  Requirements:
+  Level: 35
+  Dex: 40
+  Int: 40
+  --------
   Sockets: W-W W
-  LevelReq: 35
-  Implicits: 0
+  --------
+  Item Level: 72
+  --------
+  { Unique Modifier }
   +26% to all Elemental Resistances
+  { Unique Modifier }
   Your Fire Damage can Shock but not Ignite
+  { Unique Modifier }
   Your Cold Damage can Ignite but not Freeze or Chill
+  { Unique Modifier }
   Your Lightning Damage can Freeze but not Shock
 tooltip:
   <center><font color='#fff'>The Three Dragons Golden Mask</font><hr>
@@ -71,20 +81,32 @@ mod table:
   +#% total Attack Speed = 10
   +#% total Critical Strike Chance for Spells = 25
 path of building:
-  Rarity: UNIQUE
+  Item Class: Helmets
+  Rarity: Unique
   Starkonja's Head
   Silken Hood
-  Unique ID: 37a8071805be4b795ba462ab0124923eb8d135b3fb9aff6e5abade1b82f92e41
-  Item Level: 74
+  --------
+  Requirements:
+  Level: 60
+  Dex: 138
+  --------
   Sockets: W-G-R
-  LevelReq: 60
-  Implicits: 0
+  --------
+  Item Level: 74
+  --------
+  { Unique Modifier }
   +50 to Dexterity
+  { Unique Modifier }
   50% reduced Damage when on Low Life
+  { Unique Modifier }
   10% increased Attack Speed
+  { Unique Modifier }
   25% increased Global Critical Strike Chance
+  { Unique Modifier }
   100% increased Evasion Rating
+  { Unique Modifier }
   +95 to maximum Life
+  { Unique Modifier }
   150% increased Global Evasion Rating when on Low Life
 tooltip:
   <center><font color='#fff'>Starkonja's Head Silken Hood</font><hr>
