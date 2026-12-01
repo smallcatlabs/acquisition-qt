@@ -36,7 +36,9 @@ From top to bottom:
   remembered once the filter is gone (a folder you collapse is). Switching to
   *By Item* and back keeps the open tabs too. The item you are on stays
   selected through a switch, and through a change to the search that still
-  shows it; the other selected rows are let go. After a switch between
+  shows it; the other selected rows are let go. A change to the search that
+  hides the item leaves no row current, and a later refresh does not select
+  the item again. After a switch between
   *By Tab* and *By Item* the item is scrolled back into view if it was in
   view, unless its tab or folder is closed: a switch does not open one. A
   change to the search keeps the list scrolled where it was instead. A tab's own row is not in

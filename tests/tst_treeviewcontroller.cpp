@@ -47,6 +47,13 @@ private slots:
     // shown, so a later refresh does not bring it back.
     void intentClosesWhenTheRefreshEnds_data();
     void intentClosesWhenTheRefreshEnds();
+    // #529: the intent belongs to a refresh. An item whose row leaves while
+    // none runs is not remembered, so the next refresh does not make it
+    // current again.
+    void itemThatLeavesOutsideARefreshIsNotRemembered_data();
+    void itemThatLeavesOutsideARefreshIsNotRemembered();
+    // Within a refresh a refilter keeps the intent, as a delta does.
+    void refilterWithinARefreshKeepsTheIntent();
     // M2 R6-3 and M3 D6: where a reset leaves the scroll position, by the
     // reset's LostScrollAnchor policy.
     void resetKeepsTheScrollPosition_data();
@@ -324,10 +331,9 @@ void TreeViewControllerTest::currentRowTransitions_data()
     QTest::newRow("a refilter keeps the item")
         << "filterKeepsItem" << QStringList{"later: item {x}", "location: item {x}"} << "item {x}"
         << 1;
-    // Outside a refresh the item is still remembered (reported with #298:
-    // a later refresh can bring it back).
+    // Outside a refresh the item is not remembered (#529).
     QTest::newRow("a refilter hides the item")
-        << "filterHidesItem" << QStringList{"later: lapsed {id}"} << "lapsed {id}" << 1;
+        << "filterHidesItem" << QStringList{"later: nothing"} << "nothing" << 1;
     QTest::newRow("a refilter hides the header")
         << "filterHidesHeader" << QStringList{"later: nothing"} << "nothing" << 1;
     QTest::newRow("a mode switch keeps the item")
@@ -504,6 +510,79 @@ void TreeViewControllerTest::intentClosesWhenTheRefreshEnds()
     s.delta(s.beta.location, s.betaWithJewel());
     QCOMPARE(s.current(), QString("nothing"));
     QVERIFY(!s.view.selectionModel()->currentIndex().isValid());
+}
+
+void TreeViewControllerTest::itemThatLeavesOutsideARefreshIsNotRemembered_data()
+{
+    QTest::addColumn<QString>("leaves");
+    // The steps of #529: a filter hides the item, and is cleared.
+    QTest::newRow("a refilter hides it, and another shows it") << "refilter";
+    // A price change with a filter that depends on prices (#268; recorded
+    // on #361): the reconciliation removes the row, and another shows it.
+    QTest::newRow("a reconciliation removes it, and another shows it") << "reconciliation";
+}
+
+void TreeViewControllerTest::itemThatLeavesOutsideARefreshIsNotRemembered()
+{
+    QFETCH(QString, leaves);
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QVERIFY(!s.tree.refreshOpen());
+
+    // The jewel's row leaves, and nothing is current.
+    if (leaves == "refilter") {
+        s.filterByName("Buckle");
+    } else {
+        Items without = s.published;
+        std::erase(without, jewel);
+        s.tree.ReconcileFinalSnapshot(without, [](bool) {});
+    }
+    QVERIFY(!s.row(jewel->id()).isValid());
+    QCOMPARE(s.current(), QString("nothing"));
+
+    // Its row is shown again: nothing is current, as no row was chosen.
+    if (leaves == "refilter") {
+        s.filterByName("");
+    } else {
+        s.tree.ReconcileFinalSnapshot(s.published, [](bool) {});
+    }
+    QVERIFY(s.row(jewel->id()).isValid());
+    QCOMPARE(s.current(), QString("nothing"));
+    QVERIFY(!s.view.selectionModel()->currentIndex().isValid());
+
+    // The next refresh's first delta, to another tab, leaves it so.
+    s.delta(s.beta.location, Scene::refetched(s.beta, s.beta.location));
+    QVERIFY(s.tree.refreshOpen());
+    QCOMPARE(s.current(), QString("nothing"));
+    QVERIFY(!s.view.selectionModel()->currentIndex().isValid());
+    QVERIFY(!s.view.selectionModel()->isSelected(s.row(jewel->id())));
+}
+
+void TreeViewControllerTest::refilterWithinARefreshKeepsTheIntent()
+{
+    Scene s;
+    ScreenshotOnFailure screenshot{s.view};
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.select(s.row(jewel->id()));
+    // A delta to another tab opens the refresh; the jewel stays current.
+    s.delta(s.beta.location, Scene::refetched(s.beta, s.beta.location));
+    QVERIFY(s.tree.refreshOpen());
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+
+    // A filter hides it: it is remembered, as when a delta removes it.
+    s.filterByName("Buckle");
+    QCOMPARE(s.current(), "lapsed " + jewel->id());
+
+    // The filter is cleared within the refresh: it is current and selected
+    // again.
+    s.filterByName("");
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    const QModelIndex now = s.view.selectionModel()->currentIndex();
+    QCOMPARE(now.data().toString(), jewel->PrettyName());
+    QVERIFY(s.view.selectionModel()->isSelected(now));
 }
 
 // Every tab open, the view scrolled to `scrollTo` at its top, and `select`

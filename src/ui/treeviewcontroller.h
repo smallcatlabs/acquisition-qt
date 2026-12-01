@@ -224,6 +224,10 @@ private:
     // selection recorded, a lapsed intent closed), or a search switch draws
     // it once its reset has settled.
     void SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
+    // The current row has left the results. Every such change goes through
+    // this: while a refresh is open an item is remembered by its id (the
+    // intent, R1-3); outside a refresh nothing is current (#529).
+    void LapseCurrentRow();
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
