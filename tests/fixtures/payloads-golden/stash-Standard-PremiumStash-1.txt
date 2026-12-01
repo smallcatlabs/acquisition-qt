@@ -260,7 +260,7 @@ path of building:
   --------
   One Handed Mace
   Physical Damage: 53-67
-  Chaos Damage: 53-73
+  Chaos Damage: 53-73 (augmented)
   Critical Strike Chance: 5.00%
   Attacks per Second: 1.30 (augmented)
   Weapon Range: 1.1 metres

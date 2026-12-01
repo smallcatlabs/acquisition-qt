@@ -34,7 +34,7 @@ path of building:
   --------
   Bow
   Physical Damage: 131-278 (augmented)
-  Elemental Damage: 24-35
+  Elemental Damage: 24-35 (augmented)
   Critical Strike Chance: 7.50% (augmented)
   Attacks per Second: 1.20
   --------

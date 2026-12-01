@@ -32,7 +32,7 @@ path of building:
   --------
   One Handed Sword
   Physical Damage: 192-307 (augmented)
-  Elemental Damage: 4-6
+  Elemental Damage: 4-6 (augmented)
   Critical Strike Chance: 5.00%
   Attacks per Second: 1.35 (augmented)
   Weapon Range: 1.1 metres

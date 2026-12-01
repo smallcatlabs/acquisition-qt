@@ -1236,9 +1236,11 @@ void ItemTest::copiedTextHasTheItemsProperties()
 // A property's values as the game writes them: one the game shows blue
 // (type 1) is followed by " (augmented)", also where the property's name
 // is a pattern the values are put into ("Lasts 7.20 (augmented) Seconds"
-// in a flask the game copied, in Path of Building's tests). The properties
-// of a real flask (character-2.json) and a real rune dagger
-// (stash-Covens-QuadStash-1.json).
+// in a flask the game copied, in Path of Building's tests), and so is an
+// elemental damage value, which the game shows in its element's colour
+// ("Elemental Damage: 38-71 (augmented), 57-108 (augmented)" in a rune
+// dagger the game copied). The properties of a real flask
+// (character-2.json) and a real rune dagger (stash-Covens-QuadStash-1.json).
 void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
 {
     const auto flask = makeItem("flask", R"json(,
@@ -1270,7 +1272,7 @@ void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
     QVERIFY2(dagger->GameText().contains("--------\n"
                                          "Rune Dagger\n"
                                          "Physical Damage: 10-86\n"
-                                         "Elemental Damage: 55-123\n"
+                                         "Elemental Damage: 55-123 (augmented)\n"
                                          "Critical Strike Chance: 8.50%\n"
                                          "Attacks per Second: 1.40\n"
                                          "Weapon Range: 1 metre\n"

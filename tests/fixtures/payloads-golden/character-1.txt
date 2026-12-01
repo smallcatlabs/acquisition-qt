@@ -707,7 +707,7 @@ path of building:
   Sceptre
   Quality: +20% (augmented)
   Physical Damage: 108-160 (augmented)
-  Elemental Damage: 83-162
+  Elemental Damage: 83-162 (augmented)
   Critical Strike Chance: 8.00%
   Attacks per Second: 1.25
   Weapon Range: 1.1 metres

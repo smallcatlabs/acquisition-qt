@@ -755,11 +755,14 @@ QString Item::GameText() const
     // The properties as the API lists them, which is the game's order: a
     // weapon's kind ("Bow"), quality, damage, crit, speed, range; armour,
     // evasion, energy shield, block; a flask's recovery and charges. A
-    // value the game shows blue (type 1) is followed by " (augmented)".
+    // value the game shows blue (type 1) is followed by " (augmented)", and
+    // so is a damage value in its element's colour: fire 4 and cold 5 as a
+    // copy from the game shows, lightning 6 and chaos 7 taken to be alike.
     QStringList properties;
     for (const auto &property : m_text_properties) {
         const auto value = [](const ItemPropertyValue &v) {
-            return v.type == 1 ? v.str + " (augmented)" : v.str;
+            const bool augmented = v.type == 1 || (v.type >= 4 && v.type <= 7);
+            return augmented ? v.str + " (augmented)" : v.str;
         };
         if (property.display_mode == 3) {
             // "Lasts {0} Seconds": the values go in their places.

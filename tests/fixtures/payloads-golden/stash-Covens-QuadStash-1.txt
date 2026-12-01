@@ -160,7 +160,7 @@ path of building:
   --------
   Rune Dagger
   Physical Damage: 10-86
-  Elemental Damage: 55-123
+  Elemental Damage: 55-123 (augmented)
   Critical Strike Chance: 8.50%
   Attacks per Second: 1.40
   Weapon Range: 1 metre
