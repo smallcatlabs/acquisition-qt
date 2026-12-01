@@ -82,7 +82,11 @@ From top to bottom:
   written as the game writes it. The item's properties are written as the
   game writes them (a weapon's damage, critical strike chance and attacks
   per second, armour, evasion and energy shield, quality), so Awakened PoE
-  Trade searches by them; the item's note is not written.
+  Trade searches by them. So are a flask's utility mod, an item's scourge
+  mods (without their reminder text), *Mirrored*, *Twice Corrupted*,
+  *Scourged*, a foil's *Foil Unique* line and the item's note. Path of
+  Building reads a twice-corrupted item as not corrupted, from the game's
+  own copy too. The flavour text is not written.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to

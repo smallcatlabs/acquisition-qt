@@ -425,6 +425,7 @@ path of building:
   Lasts 6 Seconds
   Consumes 30 of 60 Charges on use
   Currently has 60 Charges
+  40% increased Movement Speed
   --------
   Requirements:
   Level: 6
@@ -466,6 +467,7 @@ path of building:
   Lasts 6 Seconds
   Consumes 30 of 60 Charges on use
   Currently has 60 Charges
+  40% increased Movement Speed
   --------
   Requirements:
   Level: 4

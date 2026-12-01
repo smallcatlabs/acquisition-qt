@@ -23,6 +23,7 @@ path of building:
   Lasts 2.30 (augmented) Seconds
   Consumes 40 of 60 Charges on use
   Currently has 0 Charges
+  Onslaught
   --------
   Requirements:
   Level: 27
@@ -64,6 +65,7 @@ path of building:
   Lasts 6.50 Seconds
   Consumes 35 of 65 Charges on use
   Currently has 0 Charges
+  +35% to Chaos Resistance
   --------
   Requirements:
   Level: 18

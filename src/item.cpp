@@ -115,6 +115,20 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         // A double-corrupted item is corrupted for every purpose that reads
         // corrupted(), whether or not GGG also sends "corrupted" with it.
         m_corrupted = true;
+        m_double_corrupted = true;
+    }
+    m_mirrored = item.duplicated.value_or(false);
+    m_scourged = item.scourged.has_value();
+    m_foil_variation = item.foilVariation.value_or(0);
+    if (item.utilityMods) {
+        for (const auto &mod : *item.utilityMods) {
+            m_utility_mods.push_back(Util::WithoutMarkup(mod));
+        }
+    }
+    if (item.scourgeMods) {
+        for (const auto &mod : *item.scourgeMods) {
+            m_scourge_mods.push_back(Util::WithoutMarkup(mod));
+        }
     }
     if (item.fractured) {
         m_fractured = *item.fractured;
@@ -785,6 +799,10 @@ QString Item::GameText() const
             properties << property.name + ": " + values.join(", ");
         }
     }
+    // A flask's utility mod ends the section, after its charges.
+    for (const auto &mod : m_utility_mods) {
+        properties << mod;
+    }
     if (!properties.isEmpty()) {
         sections.push_back(properties);
     }
@@ -837,6 +855,16 @@ QString Item::GameText() const
     }
 
     sections.push_back({QString("Item Level: %1").arg(m_ilvl)});
+
+    // The game also writes a scourge mod's reminder text, which the API
+    // does not send.
+    QStringList scourge;
+    for (const auto &mod : m_scourge_mods) {
+        scourge << mod + " (scourge)";
+    }
+    if (!scourge.isEmpty()) {
+        sections.push_back(scourge);
+    }
 
     // Each mod has a header line in braces, which the readers need to
     // see the lines below it as mods. The game names the affix's side,
@@ -891,8 +919,16 @@ QString Item::GameText() const
     if (m_split) {
         sections.push_back({QStringLiteral("Split")});
     }
-    if (m_corrupted) {
+    if (m_mirrored) {
+        sections.push_back({QStringLiteral("Mirrored")});
+    }
+    if (m_double_corrupted) {
+        sections.push_back({QStringLiteral("Twice Corrupted")});
+    } else if (m_corrupted) {
         sections.push_back({QStringLiteral("Corrupted")});
+    }
+    if (m_scourged) {
+        sections.push_back({QStringLiteral("Scourged")});
     }
 
     // Shaper, Elder and the conquerors share a section. The eldritch lines
@@ -941,6 +977,36 @@ QString Item::GameText() const
         sections.push_back({QStringLiteral("Fractured Item")});
     }
     sections.back() << eldritch;
+
+    // A foil names its variation, foilVariation 1 to 12 as Path of
+    // Building's account import names them; a foil the API names none for
+    // is "Foil Unique" alone, the line Awakened PoE Trade reads.
+    if (m_frameType == 9 || m_frameType == 10) {
+        static const std::array<const char *, 12> kFoils = {"Amethyst",
+                                                            "Verdant",
+                                                            "Ruby",
+                                                            "Cobalt",
+                                                            "Sunset",
+                                                            "Aureate",
+                                                            "Celestial Quartz",
+                                                            "Celestial Ruby",
+                                                            "Celestial Emerald",
+                                                            "Celestial Aureate",
+                                                            "Celestial Pearl",
+                                                            "Celestial Amethyst"};
+        QString foil = QStringLiteral("Foil Unique");
+        if (m_foil_variation >= 1 && m_foil_variation <= static_cast<int>(kFoils.size())) {
+            foil += QString(" (%1)").arg(kFoils[static_cast<size_t>(m_foil_variation - 1)]);
+        } else if (m_foil_variation != 0) {
+            spdlog::debug("Item: no name for foilVariation {}", m_foil_variation);
+        }
+        sections.push_back({foil});
+    }
+
+    // The note is the last section.
+    if (!m_note.isEmpty()) {
+        sections.push_back({"Note: " + m_note});
+    }
 
     QStringList text;
     for (const QStringList &section : sections) {

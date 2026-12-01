@@ -53,6 +53,8 @@ path of building:
   +18% to Cold Resistance
   { Master Crafted Modifier }
   +73 to Armour
+  --------
+  Note: ~price 3 chaos
 tooltip:
   <center><font color='#fff'>Dragon Crown Close Helmet</font><hr>
   Quality: <font color='#88f'>+20%</font><br>

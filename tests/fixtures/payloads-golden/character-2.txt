@@ -308,6 +308,8 @@ path of building:
   Lasts 8 Seconds
   Consumes 20 of 50 Charges on use
   Currently has 50 Charges
+  +5% to maximum Fire Resistance
+  +40% to Fire Resistance
   --------
   Requirements:
   Level: 18
@@ -404,6 +406,7 @@ path of building:
   Lasts 6 Seconds
   Consumes 30 of 90 (augmented) Charges on use
   Currently has 90 Charges
+  40% increased Movement Speed
   --------
   Requirements:
   Level: 49
@@ -843,6 +846,8 @@ path of building:
   Lasts 8 Seconds
   Consumes 20 of 50 Charges on use
   Currently has 50 Charges
+  +5% to maximum Lightning Resistance
+  +40% to Lightning Resistance
   --------
   Requirements:
   Level: 18
@@ -1158,6 +1163,8 @@ path of building:
   Lasts 8 Seconds
   Consumes 20 of 50 Charges on use
   Currently has 50 Charges
+  +5% to maximum Cold Resistance
+  +40% to Cold Resistance
   --------
   Requirements:
   Level: 18
