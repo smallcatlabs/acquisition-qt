@@ -27,6 +27,8 @@ path of building:
   --------
   Item Level: 78
   --------
+  Mirrored
+  --------
   Corrupted
 tooltip:
   <center><font color='#fff'>Superior Eternal Life Flask</font><hr>

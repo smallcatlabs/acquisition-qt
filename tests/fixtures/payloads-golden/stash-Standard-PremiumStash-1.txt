@@ -380,6 +380,8 @@ path of building:
   --------
   { Unique Modifier }
   Reflects opposite Ring
+  --------
+  Mirrored
 tooltip:
   <center><font color='#fff'>Kalandra's Touch Ring</font><hr>
   <font color='#88f'>Reflects opposite Ring</font></center>

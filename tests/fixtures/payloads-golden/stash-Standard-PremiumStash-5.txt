@@ -37,6 +37,9 @@ path of building:
   --------
   Item Level: 86
   --------
+  +46 Dexterity Requirement (scourge)
+  +20% to Fire Resistance (scourge)
+  --------
   { Unique Modifier }
   69% increased Chaos Damage
   { Unique Modifier }
@@ -47,6 +50,8 @@ path of building:
   100% increased total Recovery per second from Life Leech
   --------
   Corrupted
+  --------
+  Scourged
 tooltip:
   <center><font color='#fff'>Cherrubim's Maleficence Triumphant Lamellar</font><hr>
   Quality: <font color='#88f'>+30%</font><br>

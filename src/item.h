@@ -204,6 +204,11 @@ private:
     bool m_synthesized{false};
     bool m_mutated{false};
     bool m_wearable{false};
+    // What only the game's copy of the item writes (GameText): the API's
+    // doubleCorrupted (corrupted() is true too), duplicated and scourged.
+    bool m_double_corrupted{false};
+    bool m_mirrored{false};
+    bool m_scourged{false};
     std::vector<INFLUENCE_TYPES> m_influenceList;
     // Veiled affixes, by side. The API sends no text for them, only an id
     // that names the side ("Suffix05").
@@ -212,6 +217,7 @@ private:
     int m_w{0};
     int m_h{0};
     int m_frameType{-1};
+    int m_foil_variation{0}; // the API's foilVariation; 0 when it sends none
     QString m_icon;
     std::map<QString, QString> m_properties;
     std::map<QString, double> m_numeric_properties;
@@ -229,6 +235,10 @@ private:
     std::vector<ItemRequirement> m_text_requirements;
     std::map<QString, ItemMods> m_text_mods;
     std::vector<ItemSocket> m_text_sockets;
+    // A flask's utility mods and an item's scourge mods, which only the
+    // game's copy of the item writes.
+    std::vector<QString> m_utility_mods;
+    std::vector<QString> m_scourge_mods;
     QString m_note;
     ModTable m_mod_table;
     std::vector<QString> m_own_text_mods;

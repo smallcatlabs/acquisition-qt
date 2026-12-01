@@ -27,6 +27,9 @@ path of building:
   --------
   Item Level: 74
   --------
+  17% reduced Attribute Requirements (scourge)
+  -27% to Fire Resistance (scourge)
+  --------
   { Unique Modifier }
   Has no Sockets
   { Unique Modifier }
@@ -35,6 +38,8 @@ path of building:
   +500 to maximum Life
   --------
   Corrupted
+  --------
+  Scourged
 tooltip:
   <center><font color='#fff'>Kaom's Heart Glorious Plate</font><hr>
   Armour: <font color='#fff'>776</font><br>

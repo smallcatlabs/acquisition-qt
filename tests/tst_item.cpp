@@ -53,6 +53,11 @@ private slots:
     void copiedTextHasTheItemsProperties();
     void copiedTextWritesAugmentedAndPatternedValues();
     void copiedTextPlacesInfluencesAsTheGameDoes();
+    void copiedTextWritesMirroredAndTheNote();
+    void copiedTextWritesTwiceCorrupted();
+    void copiedTextWritesTheFoil();
+    void copiedTextWritesAFlasksUtilityMods();
+    void copiedTextWritesScourgeLines();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
@@ -1309,6 +1314,144 @@ void ItemTest::copiedTextPlacesInfluencesAsTheGameDoes()
                              "Fractured Item\n"
                              "Searing Exarch Item\n"
                              "Eater of Worlds Item"),
+             qPrintable(copied));
+}
+
+// #550: the fields below are a real item's as the stash API sent them, and
+// the lines expected are those the game copied for the same item.
+
+// A mirrored ring with a note: "Mirrored" is a section after the mods, and
+// the note is the last section.
+void ItemTest::copiedTextWritesMirroredAndTheNote()
+{
+    const auto ring = makeItem("mirrored", R"json(,
+        "explicitMods": [
+            {"description": "Adds 7 to 12 Physical Damage to Attacks against you"},
+            {"description": "-633 to Accuracy Rating"},
+            {"description": "+60 to maximum Energy Shield"},
+            {"description": "+64% to Cold Resistance"}
+        ],
+        "duplicated": true,
+        "note": "~price 5 chaos"
+    )json");
+    const QString copied = ring->GameText();
+    QVERIFY2(copied.endsWith("{ Explicit Modifier }\n"
+                             "+64% to Cold Resistance\n"
+                             "--------\n"
+                             "Mirrored\n"
+                             "--------\n"
+                             "Note: ~price 5 chaos"),
+             qPrintable(copied));
+}
+
+// A twice-corrupted unique shield: the game writes "Twice Corrupted" where
+// it writes "Corrupted" for an item corrupted once, and not "Corrupted".
+void ItemTest::copiedTextWritesTwiceCorrupted()
+{
+    const auto shield = makeItemOfFrame(emptyGameData(), "twice", poe::FrameType::Unique, R"json(,
+        "explicitMods": [{"description": "You take 20% of Damage from Blocked Hits"}],
+        "corrupted": true,
+        "doubleCorrupted": true
+    )json");
+    const QString copied = shield->GameText();
+    QVERIFY2(copied.endsWith("{ Unique Modifier }\n"
+                             "You take 20% of Damage from Blocked Hits\n"
+                             "--------\n"
+                             "Twice Corrupted"),
+             qPrintable(copied));
+    QVERIFY2(!copied.contains("\nCorrupted"), qPrintable(copied));
+    QVERIFY(shield->corrupted());
+}
+
+// A foil unique: "Foil Unique" and the variation's name, the names Path of
+// Building's account import gives foilVariation 1 to 12, as the last
+// section but for the note. A foil the API names no variation for is
+// "Foil Unique" alone, the line Awakened PoE Trade reads.
+void ItemTest::copiedTextWritesTheFoil()
+{
+    const auto belt = makeItemOfFrame(emptyGameData(), "foil", poe::FrameType::SupporterFoil, R"json(,
+        "explicitMods": [{"description": "-2 Physical Damage taken from Attack Hits"}],
+        "foilVariation": 7,
+        "isRelic": true
+    )json");
+    QVERIFY2(belt->GameText().endsWith("{ Unique Modifier }\n"
+                                       "-2 Physical Damage taken from Attack Hits\n"
+                                       "--------\n"
+                                       "Foil Unique (Celestial Quartz)"),
+             qPrintable(belt->GameText()));
+
+    const auto plain = makeItemOfFrame(emptyGameData(), "relic", poe::FrameType::Foil, R"json(,
+        "explicitMods": [{"description": "-2 Physical Damage taken from Attack Hits"}],
+        "note": "~price 1 divine"
+    )json");
+    QVERIFY2(plain->GameText().endsWith("--------\n"
+                                        "Foil Unique\n"
+                                        "--------\n"
+                                        "Note: ~price 1 divine"),
+             qPrintable(plain->GameText()));
+
+    const auto twelfth = makeItemOfFrame(emptyGameData(),
+                                         "amethyst",
+                                         poe::FrameType::SupporterFoil,
+                                         R"json(,
+        "foilVariation": 12,
+        "explicitMods": [{"description": "+30 to all Attributes"}]
+    )json");
+    QVERIFY2(twelfth->GameText().endsWith("--------\nFoil Unique (Celestial Amethyst)"),
+             qPrintable(twelfth->GameText()));
+}
+
+// A utility flask's own mod ends the property section, after the charges.
+void ItemTest::copiedTextWritesAFlasksUtilityMods()
+{
+    const auto flask = makeItemOfFrame(emptyGameData(), "granite", poe::FrameType::Magic, R"json(,
+        "properties": [
+            {"name": "Quality", "values": [["+24%", 1]], "displayMode": 0, "type": 6},
+            {"name": "Lasts {0} Seconds", "values": [["7.40", 1]], "displayMode": 3},
+            {"name": "Consumes {0} of {1} Charges on use", "values": [["23", 1], ["60", 0]], "displayMode": 3},
+            {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+        ],
+        "utilityMods": ["+1500 to Armour"],
+        "enchantMods": ["Used when Charges reach full"]
+    )json");
+    QVERIFY2(flask->GameText().contains("--------\n"
+                                        "Quality: +24% (augmented)\n"
+                                        "Lasts 7.40 (augmented) Seconds\n"
+                                        "Consumes 23 (augmented) of 60 Charges on use\n"
+                                        "Currently has 0 Charges\n"
+                                        "+1500 to Armour\n"
+                                        "--------\n"),
+             qPrintable(flask->GameText()));
+}
+
+// Scourged boots: each scourge mod ends " (scourge)", in a section of their
+// own after the item level, and "Scourged" is the last section, after
+// "Corrupted". The game also writes a scourge mod's reminder text, which
+// the API does not send.
+void ItemTest::copiedTextWritesScourgeLines()
+{
+    const auto boots = makeItem("scourged", R"json(,
+        "explicitMods": [{"description": "+12 to Intelligence"}],
+        "scourgeMods": [
+            "+1 to maximum number of Raised Zombies",
+            "53% reduced Effect of Non-Damaging Ailments"
+        ],
+        "scourged": {"tier": 3},
+        "corrupted": true
+    )json");
+    const QString copied = boots->GameText();
+    QVERIFY2(copied.contains("Item Level: 84\n"
+                             "--------\n"
+                             "+1 to maximum number of Raised Zombies (scourge)\n"
+                             "53% reduced Effect of Non-Damaging Ailments (scourge)\n"
+                             "--------\n"
+                             "{ Explicit Modifier }\n"),
+             qPrintable(copied));
+    QVERIFY2(copied.endsWith("+12 to Intelligence\n"
+                             "--------\n"
+                             "Corrupted\n"
+                             "--------\n"
+                             "Scourged"),
              qPrintable(copied));
 }
 

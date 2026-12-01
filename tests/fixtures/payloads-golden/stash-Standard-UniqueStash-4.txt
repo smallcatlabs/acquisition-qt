@@ -77,6 +77,8 @@ path of building:
   +20% to Lightning and Chaos Resistances
   { Unique Modifier }
   Eldritch Battery
+  --------
+  Foil Unique (Sunset)
 tooltip:
   <center><font color='#fff'>The Devouring Diadem Necromancer Circlet</font><hr>
   Quality: <font color='#88f'>+20%</font><br>

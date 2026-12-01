@@ -28,6 +28,8 @@ path of building:
   Allocates Elementalist if you have the matching modifier on Forbidden Flesh
   --------
   Corrupted
+  --------
+  Foil Unique (Celestial Aureate)
 tooltip:
   <center><font color='#fff'>Forbidden Flame Crimson Jewel</font><hr>
   Limited to: <font color='#fff'>1</font><br>
