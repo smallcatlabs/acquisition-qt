@@ -87,13 +87,20 @@ reporting on** leaves the box ticked.
 ## Files and where to find them
 
 See [Getting started](getting-started.md#where-your-data-lives) for the data
-directory. Deleting `data/` forces a full re-download and loses your buyouts;
-deleting `cache/` only loses cached item images; `settings.ini` holds the
-options from the login window and the menus. A leftover `network_cache/` from
+directory. Deleting `data/` forces a full re-download and loses your buyouts,
+your stored login and each league's settings (the forum shop, the tabs
+**Refresh checked tabs** fetches, and the currency); deleting `cache/` only
+loses cached item images; `settings.ini` holds the options from the login
+window and the menus. A leftover `network_cache/` from
 an earlier version is safe to delete. `settings.ini` and `data/` also hold your
 sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
 sharing either.
+
+A version of Acquisition other than the one that last used the data directory
+first copies the files in `data/` into `data-backup-<that version>/` beside it
+(adding `-1`, `-2` and so on if that folder exists), and never deletes these
+copies. Each holds your data as that version left it.
 
 ## Common problems
 
