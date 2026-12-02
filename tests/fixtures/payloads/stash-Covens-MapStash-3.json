@@ -1,13 +1,13 @@
 {
- "id": "4259f33ad9",
+ "id": "0cd8dd31ab",
  "parent": "8600326411",
  "name": "1",
  "type": "MapStash",
  "metadata": {
-  "items": 14,
+  "items": 9,
   "map": {
-   "section": "tier3",
-   "name": "Map (Tier 3)",
+   "section": "tier14",
+   "name": "Map (Tier 14)",
    "index": 0
   }
  },
@@ -16,16 +16,77 @@
    "verified": false,
    "w": 1,
    "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MjQsIm10IjowLCJtbSI6dHJ1ZX1d/3dab6042be/MapNumbers3.png",
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MH1d/e8c094db28/MapNumbers14.png",
    "league": "Covens",
-   "id": "2d6aa475e6d601322336732edab302529c960ae00eafbaae145f73605d46148e",
-   "memoryItem": true,
-   "name": "Foul Incitement",
-   "typeLine": "Map (Tier 3)",
-   "baseType": "Map (Tier 3)",
-   "rarity": "Rare",
-   "ilvl": 70,
+   "id": "5d7552c2a36a1de1b4b6096fd92e8261b9af21c0bb54314b36d40545b38b4bed",
+   "name": "",
+   "typeLine": "Impaling Map (Tier 14)",
+   "baseType": "Map (Tier 14)",
+   "rarity": "Magic",
+   "ilvl": 82,
    "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+16%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+9%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    },
+    {
+     "name": "Monster Pack Size",
+     "values": [
+      [
+       "+6%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 4
+    }
+   ],
+   "monsterLevel": 81,
+   "explicitMods": [
+    {
+     "description": "Monsters' Attacks have 60% chance to Impale on Hit"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 5,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MH1d/e8c094db28/MapNumbers14.png",
+   "league": "Covens",
+   "id": "5c174be592fc2e81fcf5d548e3d49c5a3af8ac1800be815f49d925abb0d74afb",
+   "name": "Vortex Choice",
+   "typeLine": "Map (Tier 14)",
+   "baseType": "Map (Tier 14)",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
    "properties": [
     {
      "name": "[AtlasDropScaling|Atlas Drops]",
@@ -42,7 +103,7 @@
      "name": "Item Rarity",
      "values": [
       [
-       "+49%",
+       "+32%",
        1
       ]
      ],
@@ -59,20 +120,83 @@
      ],
      "displayMode": 0,
      "type": 4
+    }
+   ],
+   "monsterLevel": 81,
+   "explicitMods": [
+    {
+     "description": "Players cannot inflict Exposure"
     },
     {
-     "name": "More Currency",
+     "description": "Unique Bosses are Possessed"
+    },
+    {
+     "description": "Area is inhabited by Cultists of Kitava"
+    },
+    {
+     "description": "Area contains a buried Pandemonium Sentinel",
+     "flags": {
+      "rareonly": true
+     }
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 2,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MCwibW0iOnRydWV9XQ/d2f64406ad/MapNumbers14.png",
+   "league": "Covens",
+   "id": "2435f010e470befbd6990c21455603bc43fa34463ef0e08a0f076c102817c5d8",
+   "memoryItem": true,
+   "name": "Enthralling Hustle",
+   "typeLine": "Map (Tier 14)",
+   "baseType": "Map (Tier 14)",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
      "values": [
       [
-       "+94%",
+       "+61%",
        1
       ]
      ],
      "displayMode": 0,
-     "type": 90
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+71%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    },
+    {
+     "name": "Monster Pack Size",
+     "values": [
+      [
+       "+22%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 4
     }
    ],
-   "monsterLevel": 70,
+   "monsterLevel": 81,
    "implicitMods": [
     {
      "description": "Area is Influenced by the Originator's Memories"
@@ -80,29 +204,32 @@
    ],
    "explicitMods": [
     {
-     "description": "Players are Cursed with Vulnerability"
+     "description": "Players are Cursed with Elemental Weakness"
     },
     {
-     "description": "Monsters cannot be Stunned"
+     "description": "27% increased Monster Movement Speed"
     },
     {
-     "description": "Monsters' Action Speed cannot be modified to below Base Value"
+     "description": "42% increased Monster Attack Speed"
     },
     {
-     "description": "Monsters' Movement Speed cannot be modified to below Base Value"
+     "description": "39% increased Monster Cast Speed"
     },
     {
-     "description": "Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech"
+     "description": "Auras from Player Skills which affect Allies also affect Enemies"
     },
     {
-     "description": "Players are assaulted by Bloodstained Sawblades"
+     "description": "Area contains a buried Apex Sentinel",
+     "flags": {
+      "rareonly": true
+     }
     }
    ],
    "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
    "frameType": 2,
    "frameTypeId": "Rare",
    "x": 1,
-   "y": 5,
+   "y": 1,
    "inventoryId": "Stash1"
   }
  ]

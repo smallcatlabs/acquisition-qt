@@ -1,22 +1,103 @@
 1 item(s)
 
-=== Warlord
-id: 438f6384103a0ee4eda3735d59386bd556fc86e9375ce70748e2a05dc39f6846
-location: #84, "X (Remove-only)"
-forum code: [linkItem location="Stash1" league="Corpus" x="7" y="10" realm="pc"]
-frame type 5, category 'corpses', item level 83, 3x2, count 1
-flags: identified
+=== Ixchel's Temptation Gold Ring
+id: 1c279a71774a69311cdbfe9cecb86c9004a933ebf764c6c4b6412f2b99c7fb33
+location: #56, "Corrupted Uniques (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
+frame type 3, category 'rings', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
 properties:
-  Corpse Level = 83 (number 83)
-  Monster Category = Humanoid
+  Quality (Caster Modifiers) = +182% (number 182)
+number without a property: Quality = 182
+requirements: Level 20
+mod table:
+  #% increased Attack and Cast Speed = 16
+  +# to Armour = 98
+  +# to Evasion Rating = 98
+  +# to all Attributes = 13
+  +# to maximum Energy Shield = 33
+  +# to maximum Life = 27
+  +# to maximum Mana = 21
+  +# total to Dexterity = 13
+  +# total to Intelligence = 13
+  +# total to Strength = 13
+  +#% to Global Critical Strike Multiplier = 19
+  +#% to Item Rarity = 14
+  +#% to all Elemental Resistances = 10
+  +#% total Elemental Resistance = 30
+  +#% total Resistance = 30
+  +#% total to Cold Resistance = 10
+  +#% total to Fire Resistance = 10
+  +#% total to Lightning Resistance = 10
+  Adds # to # Chaos Damage to Attacks = 13.5
+  Adds # to # Fire Damage to Spells = 43.5
+  Maximum Quality is #% = 200
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Ixchel's Temptation
+  Gold Ring
+  --------
+  Quality (Caster Modifiers): +182% (augmented)
+  --------
+  Requirements:
+  Level: 20
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +14% to Item Rarity
+  --------
+  { Unique Modifier }
+  +13 to all Attributes
+  { Unique Modifier }
+  Adds 10 to 17 Chaos Damage to Attacks
+  { Unique Modifier }
+  Adds 28 to 59 Fire Damage to Spells
+  { Unique Modifier }
+  +19% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  +98 to Armour
+  { Unique Modifier }
+  +98 to Evasion Rating
+  { Unique Modifier }
+  +33 to maximum Energy Shield
+  { Unique Modifier }
+  +27 to maximum Life
+  { Unique Modifier }
+  +21 to maximum Mana
+  { Unique Modifier }
+  +10% to all Elemental Resistances
+  { Unique Modifier }
+  16% increased Attack and Cast Speed
+  { Unique Modifier }
+  Maximum Quality is 200%
+  --------
+  Corrupted
 tooltip:
-  <center><font color='#fff'>Warlord</font><hr>
-  Corpse Level: <font color='#fff'>83</font><br>
-  Monster Category: <font color='#fff'>Humanoid</font><br>
+  <center><font color='#fff'>Ixchel's Temptation Gold Ring</font><hr>
+  Quality (Caster Modifiers): <font color='#88f'>+182%</font><br>
   <hr>
-  <font color='#88f'>Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality</font></center>
-hash: c0ee631a3ca25792de37f320e73abe5c
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+14% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+13 to all Attributes<br>
+  Adds 10 to 17 Chaos Damage to Attacks<br>
+  Adds 28 to 59 Fire Damage to Spells<br>
+  +19% to Global Critical Strike Multiplier<br>
+  +98 to Armour<br>
+  +98 to Evasion Rating<br>
+  +33 to maximum Energy Shield<br>
+  +27 to maximum Life<br>
+  +21 to maximum Mana<br>
+  +10% to all Elemental Resistances<br>
+  16% increased Attack and Cast Speed<br>
+  Maximum Quality is 200%</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 4661073bb98a017d5c33f43a75db584b
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="7" y="10" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"][/spoiler][/spoiler]

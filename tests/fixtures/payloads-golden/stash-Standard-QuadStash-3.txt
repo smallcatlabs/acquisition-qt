@@ -1,0 +1,24 @@
+1 item(s)
+
+=== Contract: Laboratory
+id: 51446654ed4552871960aacfdce5a895ec8019955b4fbdd14c618bdc2aeaf715
+location: #64, "Heist"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
+frame type 0, category 'contracts', item level 84, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 83 (number 83)
+  Client = Aline Koltz
+  Heist Target: {0} ({1}) = Abberathine Horns
+  Requires {1} (Level {0}) = 4 (number 4)
+tooltip:
+  <center><font color='#fff'>Contract: Laboratory</font><hr>
+  Client: <font color='#fff'>Aline Koltz</font><br>
+  Heist Target: <font color='#fff'>Abberathine Horns</font> (<font color='#fff'>Moderate Value</font>)<br>
+  Area Level: <font color='#fff'>83</font><br>
+  Requires <font color='#fff'>Counter-Thaumaturgy</font> (Level <font color='#fff'>4</font>)</center>
+hash: d9471b5122204c11a8b3c2c8dd832597
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"][/spoiler][/spoiler]

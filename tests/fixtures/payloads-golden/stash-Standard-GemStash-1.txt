@@ -2,7 +2,7 @@
 
 === Frozen Legion
 id: 7526c8827480afb86b65c3a5099aa47e1b578e6bceccaca6117849cc25ad4557
-location: #161, "Gems 1 (Remove-only)"
+location: #176, "Gems 1 (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="4" y="1" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
@@ -27,7 +27,7 @@ hash: ffce87a5b5b65cc49b52d43805df9cda
 
 === Awakened Added Chaos Damage Support
 id: 7d095976e6706beeb54561390130211aafb8e667a466d672b8be0f6c3471b124
-location: #161, "Gems 1 (Remove-only)"
+location: #176, "Gems 1 (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="31" y="0" realm="pc"]
 frame type 4, category 'support gems', item level 0, 1x1, count 1
 flags: identified

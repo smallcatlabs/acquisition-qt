@@ -1,0 +1,257 @@
+7 item(s)
+
+=== Incandescent Heart Saintly Chainmail
+id: 712edaf42cac43973e339c9fbaa66af30ad1ccb3f507fd0c45280b359008d260
+location: #107, "Lightning Conduit (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 10, category 'body armours', item level 75, 2x3, count 1
+flags: identified, corrupted, path of building item
+sockets: B-B-B-B-B-B (6 sockets, 6 linked; r0 g0 b6 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b6 w0
+properties:
+  Armour = 1767 (number 1767)
+  Energy Shield = 421 (number 421)
+  Quality = 20 (number 20)
+requirements: Int 159, Level 80, Str 99
+mod table:
+  #% increased Armour and Energy Shield = 225
+  #% increased Light Radius = 21
+  #% of Attack Damage Leeched as Life = 0.87
+  #% of Elemental Damage from Hits taken as Chaos Damage = 25
+  +# to Level of Socketed AoE Gems = 2
+  +# to maximum Life = 88
+  Gain #% of Elemental Damage as Extra Chaos Damage = 17
+  Light Radius is based on Energy Shield instead of Life = 0
+path of building:
+  Item Class: Body Armours
+  Rarity: Unique
+  Incandescent Heart
+  Saintly Chainmail
+  --------
+  Quality: +20% (augmented)
+  Armour: 1767 (augmented)
+  Energy Shield: 421 (augmented)
+  --------
+  Requirements:
+  Level: 80
+  Str: 99
+  Int: 159
+  --------
+  Sockets: B-B-B-B-B-B 
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  +2 to Level of Socketed AoE Gems
+  --------
+  { Unique Modifier }
+  225% increased Armour and Energy Shield
+  { Unique Modifier }
+  +88 to maximum Life
+  { Unique Modifier }
+  0.87% of Attack Damage Leeched as Life
+  { Unique Modifier }
+  Gain 17% of Elemental Damage as Extra Chaos Damage
+  { Unique Modifier }
+  25% of Elemental Damage from Hits taken as Chaos Damage
+  { Unique Modifier }
+  21% increased Light Radius
+  { Unique Modifier }
+  Light Radius is based on Energy Shield instead of Life
+  --------
+  Corrupted
+  --------
+  Foil Unique (Amethyst)
+tooltip:
+  <center><font color='#fff'>Incandescent Heart Saintly Chainmail</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>1767</font><br>
+  Energy Shield: <font color='#88f'>421</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Str <font color='#fff'>99</font>, Int <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>+2 to Level of Socketed AoE Gems</font><br>
+  <hr>
+  <font color='#88f'>225% increased Armour and Energy Shield<br>
+  +88 to maximum Life<br>
+  0.87% of Attack Damage Leeched as Life<br>
+  Gain 17% of Elemental Damage as Extra Chaos Damage<br>
+  25% of Elemental Damage from Hits taken as Chaos Damage<br>
+  21% increased Light Radius<br>
+  Light Radius is based on Energy Shield instead of Life</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 21701a995c55f7f858724f3df16a217b
+
+=== Lightning Conduit
+id: 80a0d34099405f07206427930b20d46b842bd614becda31fd0414adc665db8bc
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 0.50 sec
+  Cost = 21 Mana
+  Critical Strike Chance = 6.00% (number 6)
+  Effectiveness of Added Damage = 170% (number 170)
+  Level = 21 (number 21)
+  Quality = 20 (number 20)
+requirements: Int 159, Level 72
+mod table:
+  Cannot inflict Shock = 0
+  Deals # to # Lightning Damage = 1087.5
+tooltip:
+  <center><font color='#fff'>Lightning Conduit</font><hr>
+  Spell, AoE, Lightning<br>
+  Level: <font color='#fff'>21 (Max)</font><br>
+  Cost: <font color='#fff'>21 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>170%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Int <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>Deals 544 to 1631 Lightning Damage<br>
+  Cannot inflict Shock<br>
+  This Spell's Cast Time is added to its Cooldown if Triggered<br>
+  Base radius is 6 metres<br>
+  24% more Damage with Hits per 5% Shock Effect on Enemy</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 49f4b91987964dad2d379ef953e8968b
+
+=== Awakened Added Lightning Damage Support
+id: c9f2e89a40455fbe7e51167fda7756b20083c12359f944f9e59a6483cf0f2002
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 5 (number 5)
+  Quality = 20 (number 20)
+requirements: Int 126, Level 80
+mod table:
+  +# to Level of Supported Lightning Skill Gems = 1
+tooltip:
+  <center><font color='#fff'>Awakened Added Lightning Damage Support</font><hr>
+  Lightning, Support<br>
+  Level: <font color='#fff'>5 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Int <font color='#fff'>126</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Supported Lightning Skill Gems<br>
+  Supported Skills have 24 to 449 added Lightning Damage<br>
+  Supported Skills deal 10% increased Lightning Damage</font></center>
+hash: d14ce392ec279c38e031ae8f4c760bdc
+
+=== Awakened Lightning Penetration Support
+id: 5072f39d16b9b5e7b703589d258835e217b63e46a504f85e6b8845a63ac78443
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 5 (number 5)
+  Quality = 20 (number 20)
+requirements: Int 126, Level 80
+tooltip:
+  <center><font color='#fff'>Awakened Lightning Penetration Support</font><hr>
+  Lightning, Support<br>
+  Level: <font color='#fff'>5 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Int <font color='#fff'>126</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills Penetrate 39% Lightning Resistance<br>
+  Supported Skills have 10% chance to inflict Lightning Exposure on Hit<br>
+  Supported Skills deal 10% increased Lightning Damage</font></center>
+hash: baa4026f812d75872fb78bd204385554
+
+=== Arcane Surge Support
+id: f0c410a63ffc9bb3b68e13a50fdf98a24f66bf13ce160300cf3339a98a252bf4
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 17 (number 17)
+requirements: Int 96, Level 60
+tooltip:
+  <center><font color='#fff'>Arcane Surge Support</font><hr>
+  Arcane, Support, Spell, Duration<br>
+  Level: <font color='#fff'>17</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Int <font color='#fff'>96</font><br>
+  <hr>
+  <font color='#88f'>Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill<br>
+  Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate<br>
+  Arcane Surge lasts 4 seconds<br>
+  Supported Skills deal 31% more Spell Damage while you have Arcane Surge</font></center>
+hash: 8d8f5e9b97b36d0292883f861cb43748
+
+=== Increased Critical Damage Support
+id: f9398f229f4e2904b5f3d91715842cee7f037d1a3488bf5ebeb55306e319520b
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 16 (number 16)
+requirements: Int 99, Level 62
+tooltip:
+  <center><font color='#fff'>Increased Critical Damage Support</font><hr>
+  Critical, Support<br>
+  Level: <font color='#fff'>16</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>62</font>, Int <font color='#fff'>99</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have +130% to Critical Strike Multiplier</font></center>
+hash: d5e8259a08c5ccbe02b95fa37383fd40
+
+=== Awakened Elemental Focus Support
+id: 3a43406e00ca64d481764ff4a63b0947c96ac45becdc8536679d8ffd29663dde
+location: #107, "Lightning Conduit (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 5 (number 5)
+  Quality = 20 (number 20)
+requirements: Int 126, Level 80
+mod table:
+  +# to Level of Supported Elemental Skill Gems = 1
+tooltip:
+  <center><font color='#fff'>Awakened Elemental Focus Support</font><hr>
+  Support<br>
+  Level: <font color='#fff'>5 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Int <font color='#fff'>126</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills deal 39% more Elemental Damage<br>
+  Supported Skills cannot inflict Elemental Ailments<br>
+  Supported Skills deal 10% increased Elemental Damage<br>
+  +1 to Level of Supported Elemental Skill Gems</font></center>
+hash: a8b3edade1a4ee04278c1ee679fa154f
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"][/spoiler][/spoiler]

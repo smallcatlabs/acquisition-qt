@@ -1,65 +1,74 @@
 1 item(s)
 
-=== Glyph Bind Rustic Sash
-id: 22efcda04f31c0abe91e5a2a9a7367efa981beacbf6781ab9d3442418c6bc929
-location: #49, "Belts"
-forum code: [linkItem location="Stash1" league="Corpus" x="2" y="20" realm="pc"]
-frame type 2, category 'belts', item level 76, 2x1, count 1
-flags: identified, path of building item
-influence: shaper, shaper
-requirements: Level 60
+=== Viper Cowl Synthesised Solaris Circlet
+id: e1fba90594c07afe5cdd78ca1b0ce71815566edfef1a7a50850ed6c2f7e4d581
+location: #54, "Boots, Helms"
+forum code: [linkItem location="Stash1" league="Corpus" x="19" y="16" realm="pc"]
+frame type 2, category 'helmets', item level 81, 2x2, count 1
+flags: identified, synthesized, path of building item
+influence: synthesised, synthesised
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Energy Shield = 67 (number 67)
+requirements: Int 122, Level 59
 mod table:
-  #% increased Global Physical Damage = 17
-  #% increased Mana Recovery rate = 20
-  #% reduced Enemy Stun Threshold = 14
-  +# to Armour = 5
-  +# to Strength = 17
-  +# to maximum Energy Shield = 43
-  +# total to Strength = 17
-  +#% total increased Physical Damage = 17
-  You take #% reduced Extra Damage from Critical Strikes = 25
+  +# to maximum Life = 19
+  +# to maximum Mana = 36
+  +#% to Cold Resistance = 52
+  +#% to Fire Resistance = 35
+  +#% to Lightning Resistance = 38
+  +#% total Elemental Resistance = 125
+  +#% total Resistance = 125
+  +#% total to Cold Resistance = 52
+  +#% total to Fire Resistance = 35
+  +#% total to Lightning Resistance = 38
 path of building:
-  Item Class: Belts
+  Item Class: Helmets
   Rarity: Rare
-  Glyph Bind
-  Rustic Sash
+  Viper Cowl
+  Synthesised Solaris Circlet
+  --------
+  Energy Shield: 67
   --------
   Requirements:
-  Level: 60
+  Level: 59
+  Int: 122
   --------
-  Item Level: 76
+  Sockets: B 
+  --------
+  Item Level: 81
   --------
   { Implicit Modifier }
-  17% increased Global Physical Damage
+  +10% to Cold Resistance
   --------
   { Explicit Modifier }
-  +17 to Strength
+  +19 to maximum Life
   { Explicit Modifier }
-  You take 25% reduced Extra Damage from Critical Strikes
+  +36 to maximum Mana
   { Explicit Modifier }
-  14% reduced Enemy Stun Threshold
+  +35% to Fire Resistance
   { Explicit Modifier }
-  +5 to Armour
+  +42% to Cold Resistance
   { Explicit Modifier }
-  +43 to maximum Energy Shield
-  { Explicit Modifier }
-  20% increased Mana Recovery rate
+  +38% to Lightning Resistance
   --------
-  Shaper Item
+  Synthesised Item
 tooltip:
-  <center><font color='#fff'>Glyph Bind Rustic Sash</font><hr>
-  Requires Level <font color='#fff'>60</font><br>
+  <center><font color='#fff'>Viper Cowl Synthesised Solaris Circlet</font><hr>
+  Energy Shield: <font color='#fff'>67</font><br>
   <hr>
-  <font color='#88f'>17% increased Global Physical Damage</font><br>
+  Requires Level <font color='#fff'>59</font>, Int <font color='#fff'>122</font><br>
   <hr>
-  <font color='#88f'>+17 to Strength<br>
-  You take 25% reduced Extra Damage from Critical Strikes<br>
-  14% reduced Enemy Stun Threshold<br>
-  +5 to Armour<br>
-  +43 to maximum Energy Shield<br>
-  20% increased Mana Recovery rate</font></center>
-hash: e838dd3345f36d052a7a01b216b72061
+  <font color='#88f'>+10% to Cold Resistance</font><br>
+  <hr>
+  <font color='#88f'>+19 to maximum Life<br>
+  +36 to maximum Mana<br>
+  +35% to Fire Resistance<br>
+  +42% to Cold Resistance<br>
+  +38% to Lightning Resistance</font></center>
+hash: 4027e4175c073cbf051cbd50824038fe
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="2" y="20" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="19" y="16" realm="pc"][/spoiler][/spoiler]

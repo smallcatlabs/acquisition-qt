@@ -1,40 +1,210 @@
-2 item(s)
+3 item(s)
 
-=== Lavish Wombgift
-id: b55db0cab4c31139545460577e0e350b91a8581ca09de3125910e81761856c3d
-location: #1, "Keepers (Remove-only)"
-forum code: [linkItem location="Stash1" league="Corpus" x="3" y="0" realm="pc"]
-frame type 5, category 'wombgifts', item level 83, 1x1, count 1
-flags: identified
+=== Dawnbreaker Colossal Tower Shield
+id: dc3547d274d7e14858d1968db4956e7cc5f1a7bfdf883e309a24b54fa5220bbc
+location: #93, "Mercenary Items (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'shields', item level 85, 2x4, count 1
+flags: identified, path of building item
+sockets: G R (2 sockets, 1 linked; r1 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r1 g0 b0 w0
 properties:
-  Item Level = 83 (number 83)
-  Requires {0} Hiveblood = 1583 (number 1583)
+  Armour = 2125 (number 2125)
+  Chance to Block = 46% (number 46)
+  Quality = 19 (number 19)
+requirements: Level 67, Str 159
+mod table:
+  #% increased Armour = 220
+  #% of Cold Damage taken as Fire Damage = 17
+  #% of Lightning Damage taken as Fire Damage = 20
+  #% of Physical Damage taken as Fire Damage = 15
+  +# to maximum Life = 17
+  +#% Chance to Block = 23
+  +#% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently = -1
+  Scorch Enemies in Close Range when you Block = 0
+path of building:
+  Item Class: Shields
+  Rarity: Unique
+  Dawnbreaker
+  Colossal Tower Shield
+  --------
+  Quality: +19% (augmented)
+  Chance to Block: 46% (augmented)
+  Armour: 2125 (augmented)
+  --------
+  Requirements:
+  Level: 67
+  Str: 159
+  --------
+  Sockets: G R 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +17 to maximum Life
+  --------
+  { Unique Modifier }
+  220% increased Armour
+  { Unique Modifier }
+  +23% Chance to Block
+  { Unique Modifier }
+  -1% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently
+  { Unique Modifier }
+  17% of Cold Damage taken as Fire Damage
+  { Unique Modifier }
+  20% of Lightning Damage taken as Fire Damage
+  { Unique Modifier }
+  15% of Physical Damage taken as Fire Damage
+  { Unique Modifier }
+  Scorch Enemies in Close Range when you Block
 tooltip:
-  <center><font color='#fff'>Lavish Wombgift</font><hr>
-  Item Level: <font color='#fff'>83</font><br>
-  Requires <font color='#fff'>1583</font> Hiveblood<br>
+  <center><font color='#fff'>Dawnbreaker Colossal Tower Shield</font><hr>
+  Quality: <font color='#88f'>+19%</font><br>
+  Chance to Block: <font color='#88f'>46%</font><br>
+  Armour: <font color='#88f'>2125</font><br>
   <hr>
-  <font color='#88f'>Can grow into a Currency item on the Genesis Tree</font></center>
-hash: 888e90ca83003f45684d74a8ebeff368
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>+17 to maximum Life</font><br>
+  <hr>
+  <font color='#88f'>220% increased Armour<br>
+  +23% Chance to Block<br>
+  -1% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently<br>
+  17% of Cold Damage taken as Fire Damage<br>
+  20% of Lightning Damage taken as Fire Damage<br>
+  15% of Physical Damage taken as Fire Damage<br>
+  Scorch Enemies in Close Range when you Block</font></center>
+hash: 4e8b823de6cd1e503759e7e185249cf7
 
-=== Provisioning Wombgift
-id: ca3c0823d22f4c8655a6f12349148d8dd4251e153f3e6ee3562ca076cfa6879b
-location: #1, "Keepers (Remove-only)"
-forum code: [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"]
-frame type 5, category 'wombgifts', item level 83, 1x1, count 1
-flags: identified
-properties:
-  Item Level = 83 (number 83)
-  Requires {0} Hiveblood = 1239 (number 1239)
+=== Winterheart Gold Amulet
+id: 9e32eeebfcc0baf1bbedd9c33c8ecb3fd53712fc67e55f6a741dbe401663b40e
+location: #93, "Mercenary Items (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"]
+frame type 3, category 'amulets', item level 73, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 42
+mod table:
+  +# to Dexterity = 20
+  +# to maximum Life = 59
+  +# total to Dexterity = 20
+  +#% to Cold Resistance = 75
+  +#% to Item Rarity = 20
+  +#% total Elemental Resistance = 75
+  +#% total Resistance = 75
+  +#% total to Cold Resistance = 75
+  Cannot be Chilled = 0
+  Regenerate #% of Life per second while Frozen = 10
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  Winterheart
+  Gold Amulet
+  --------
+  Requirements:
+  Level: 42
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
+  +20% to Item Rarity
+  --------
+  { Unique Modifier }
+  +20 to Dexterity
+  { Unique Modifier }
+  +59 to maximum Life
+  { Unique Modifier }
+  +75% to Cold Resistance
+  { Unique Modifier }
+  Cannot be Chilled
+  { Unique Modifier }
+  Regenerate 10% of Life per second while Frozen
 tooltip:
-  <center><font color='#fff'>Provisioning Wombgift</font><hr>
-  Item Level: <font color='#fff'>83</font><br>
-  Requires <font color='#fff'>1239</font> Hiveblood<br>
+  <center><font color='#fff'>Winterheart Gold Amulet</font><hr>
+  Requires Level <font color='#fff'>42</font><br>
   <hr>
-  <font color='#88f'>Can grow into an Armour or Jewellery item on the Genesis Tree</font></center>
-hash: e2538c0fa5e17bb447244c098e422f54
+  <font color='#88f'>+20% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+20 to Dexterity<br>
+  +59 to maximum Life<br>
+  +75% to Cold Resistance<br>
+  Cannot be Chilled<br>
+  Regenerate 10% of Life per second while Frozen</font></center>
+hash: a7dc59cdf886f761f99aab638da8bb82
+
+=== Piscator's Vigil Imbued Wand
+id: 1a86b836a1f2193110dd84c13df6e2da04750204db6ac1485d1c2bd397d880a1
+location: #93, "Mercenary Items (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
+frame type 3, category 'wands', item level 77, 1x3, count 1
+flags: identified, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.76 (number 1.76)
+  Critical Strike Chance = 10.00% (number 10)
+requirements: Int 188, Level 59
+mod table:
+  #% increased Attack Speed = 10
+  #% increased Critical Strike Chance = 25
+  #% increased Spell Damage = 37
+  +# to Accuracy Rating = 399
+  +#% total Attack Speed = 10
+  Attacks with this Weapon have #% increased Elemental Damage = 105
+  Damage with Weapons Penetrates #% Elemental Resistances = 5
+  No Physical Damage = 0
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Piscator's Vigil
+  Imbued Wand
+  --------
+  Wand
+  Critical Strike Chance: 10.00% (augmented)
+  Attacks per Second: 1.76 (augmented)
+  --------
+  Requirements:
+  Level: 59
+  Int: 188
+  --------
+  Sockets: G 
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  37% increased Spell Damage
+  --------
+  { Unique Modifier }
+  No Physical Damage
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  25% increased Critical Strike Chance
+  { Unique Modifier }
+  +399 to Accuracy Rating
+  { Unique Modifier }
+  Attacks with this Weapon have 105% increased Elemental Damage
+  { Unique Modifier }
+  Damage with Weapons Penetrates 5% Elemental Resistances
+tooltip:
+  <center><font color='#fff'>Piscator's Vigil Imbued Wand</font><hr>
+  Wand<br>
+  Critical Strike Chance: <font color='#88f'>10.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.76</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Int <font color='#fff'>188</font><br>
+  <hr>
+  <font color='#88f'>37% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>No Physical Damage<br>
+  10% increased Attack Speed<br>
+  25% increased Critical Strike Chance<br>
+  +399 to Accuracy Rating<br>
+  Attacks with this Weapon have 105% increased Elemental Damage<br>
+  Damage with Weapons Penetrates 5% Elemental Resistances</font></center>
+hash: 04964cff2ebc7143af6870b118780619
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="3" y="0" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"][/spoiler][/spoiler]

@@ -115,64 +115,6 @@
    "x": 6,
    "y": 6,
    "inventoryId": "Stash1"
-  },
-  {
-   "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvTW9vbnN0b25lUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/6dbab29358/MoonstoneRing.png",
-   "league": "Hardcore",
-   "id": "23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565",
-   "influences": {
-    "elder": true
-   },
-   "elder": true,
-   "name": "Hypnotic Finger",
-   "typeLine": "Moonstone Ring",
-   "baseType": "Moonstone Ring",
-   "rarity": "Rare",
-   "ilvl": 78,
-   "identified": true,
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "60",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "+15 to maximum Energy Shield"
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "Adds 9 to 16 Cold Damage to Attacks"
-    },
-    {
-     "description": "+16% to Global Critical Strike Multiplier"
-    },
-    {
-     "description": "+117 to Evasion Rating"
-    },
-    {
-     "description": "Gain 3 Mana per Enemy Killed"
-    },
-    {
-     "description": "6% increased Elemental Damage with Attack Skills"
-    }
-   ],
-   "frameType": 2,
-   "frameTypeId": "Rare",
-   "x": 6,
-   "y": 10,
-   "inventoryId": "Stash1"
   }
  ]
 }

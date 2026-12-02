@@ -1,134 +1,157 @@
 2 item(s)
 
-=== The Three Dragons Golden Mask
-id: 5b9b6b0c142d3a09691d16ebaf18f96dee7b9108fcf0d59726701217d1f95cee
+=== Wideswing Poleaxe
+id: 42a40b5acc993bc13308c6f65e1811c7fedecf7789646d8ef8c1cf8a580b0882
 location: #1, ""
-forum code: [linkItem location="Stash1" league="Corpus" x="52" y="0" realm="pc"]
-frame type 3, category 'helmets', item level 72, 2x2, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="12" y="0" realm="pc"]
+frame type 3, category 'two hand axes', item level 75, 2x4, count 1
 flags: identified, path of building item
-sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
+sockets: G-W-W-G (4 sockets, 4 linked; r0 g2 b0 w2)
+socket groups: r0 g0 b0 w0; r0 g2 b0 w2
 properties:
-  Energy Shield = 21 (number 21)
-  Evasion Rating = 100 (number 100)
-requirements: Dex 40, Int 40, Level 35
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 67-99
+  Weapon Range: {0} metres = 1.5 (number 1.5)
+dps: 107.9 (physical 107.9, elemental 0, chaos 0)
+requirements: Dex 25, Level 18, Str 44
 mod table:
-  +#% to all Elemental Resistances = 26
-  +#% total Elemental Resistance = 78
-  +#% total Resistance = 78
-  +#% total to Cold Resistance = 26
-  +#% total to Fire Resistance = 26
-  +#% total to Lightning Resistance = 26
-  Your Cold Damage can Ignite but not Freeze or Chill = 0
-  Your Fire Damage can Shock but not Ignite = 0
-  Your Lightning Damage can Freeze but not Shock = 0
+  #% increased Physical Damage = 130
+  +# metres to Weapon Range = 0.2
+  +# to Accuracy Rating = 133
+  +# to Strength = 10
+  +# total to Strength = 10
+  +#% total increased Physical Damage = 130
+  Gain # Mana per Enemy Killed = 10
+  Socketed Gems are Supported by Level # Increased Area of Effect Support = 20
 path of building:
-  Item Class: Helmets
+  Item Class: Two Hand Axes
   Rarity: Unique
-  The Three Dragons
-  Golden Mask
+  Wideswing
+  Poleaxe
   --------
-  Evasion Rating: 100
-  Energy Shield: 21
+  Two Handed Axe
+  Physical Damage: 67-99 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.5 (augmented) metres
   --------
   Requirements:
-  Level: 35
-  Dex: 40
-  Int: 40
+  Level: 18
+  Str: 44
+  Dex: 25
   --------
-  Sockets: W-W W 
+  Sockets: G-W-W-G 
   --------
-  Item Level: 72
+  Item Level: 75
   --------
   { Unique Modifier }
-  +26% to all Elemental Resistances
+  Socketed Gems are Supported by Level 20 Increased Area of Effect Support
   { Unique Modifier }
-  Your Fire Damage can Shock but not Ignite
+  +10 to Strength
   { Unique Modifier }
-  Your Cold Damage can Ignite but not Freeze or Chill
+  130% increased Physical Damage
   { Unique Modifier }
-  Your Lightning Damage can Freeze but not Shock
+  Gain 10 Mana per Enemy Killed
+  { Unique Modifier }
+  +133 to Accuracy Rating
+  { Unique Modifier }
+  +0.2 metres to Weapon Range
 tooltip:
-  <center><font color='#fff'>The Three Dragons Golden Mask</font><hr>
-  Evasion Rating: <font color='#fff'>100</font><br>
-  Energy Shield: <font color='#fff'>21</font><br>
+  <center><font color='#fff'>Wideswing Poleaxe</font><hr>
+  Two Handed Axe<br>
+  Physical Damage: <font color='#88f'>67-99</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#88f'>1.5</font> metres<br>
   <hr>
-  Requires Level <font color='#fff'>35</font>, Dex <font color='#fff'>40</font>, Int <font color='#fff'>40</font><br>
+  Requires Level <font color='#fff'>18</font>, Str <font color='#fff'>44</font>, Dex <font color='#fff'>25</font><br>
   <hr>
-  <font color='#88f'>+26% to all Elemental Resistances<br>
-  Your Fire Damage can Shock but not Ignite<br>
-  Your Cold Damage can Ignite but not Freeze or Chill<br>
-  Your Lightning Damage can Freeze but not Shock</font></center>
-hash: 04821848f339c838bba41821b0d6a954
+  <font color='#88f'>Socketed Gems are Supported by Level 20 Increased Area of Effect Support<br>
+  +10 to Strength<br>
+  130% increased Physical Damage<br>
+  Gain 10 Mana per Enemy Killed<br>
+  +133 to Accuracy Rating<br>
+  +0.2 metres to Weapon Range</font></center>
+hash: 4f89501821ee4096536decdd061a51f0
 
-=== Starkonja's Head Silken Hood
-id: 37a8071805be4b795ba462ab0124923eb8d135b3fb9aff6e5abade1b82f92e41
+=== Limbsplit Woodsplitter
+id: ecd26cc1730cfd8cd8d9648f8893ed85863d7909aa391fed241d354ef4178c91
 location: #1, ""
-forum code: [linkItem location="Stash1" league="Corpus" x="30" y="0" realm="pc"]
-frame type 3, category 'helmets', item level 74, 2x2, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
+frame type 3, category 'two hand axes', item level 83, 2x4, count 1
 flags: identified, path of building item
-sockets: W-G-R (3 sockets, 3 linked; r1 g1 b0 w1)
-socket groups: r0 g0 b0 w0; r1 g1 b0 w1
+sockets: W (1 sockets, 1 linked; r0 g0 b0 w1)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w1
 properties:
-  Evasion Rating = 702 (number 702)
-requirements: Dex 138, Level 60
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 47-97
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 93.6 (physical 93.6, elemental 0, chaos 0)
+requirements: Dex 17, Level 13, Str 36
 mod table:
-  #% increased Attack Speed = 10
-  #% increased Evasion Rating = 100
-  #% increased Global Critical Strike Chance = 25
-  #% increased Global Evasion Rating when on Low Life = 150
-  #% reduced Damage when on Low Life = 50
-  +# to Dexterity = 50
-  +# to maximum Life = 95
-  +# total to Dexterity = 50
-  +#% total Attack Speed = 10
-  +#% total Critical Strike Chance for Spells = 25
+  #% increased Physical Damage = 97
+  +# to Level of Socketed Strength Gems = 1
+  +# to Strength = 19
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Strength = 19
+  +#% total increased Physical Damage = 97
+  Adds # to # Physical Damage = 7.5
+  Culling Strike = 0
+  Trigger Level # Gore Shockwave on Melee Hit if you have at least 150 Strength = 1
 path of building:
-  Item Class: Helmets
+  Item Class: Two Hand Axes
   Rarity: Unique
-  Starkonja's Head
-  Silken Hood
+  Limbsplit
+  Woodsplitter
   --------
-  Evasion Rating: 702 (augmented)
+  Two Handed Axe
+  Physical Damage: 47-97 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
   --------
   Requirements:
-  Level: 60
-  Dex: 138
+  Level: 13
+  Str: 36
+  Dex: 17
   --------
-  Sockets: W-G-R 
+  Sockets: W 
   --------
-  Item Level: 74
+  Item Level: 83
   --------
   { Unique Modifier }
-  +50 to Dexterity
+  +1 to Level of Socketed Strength Gems
   { Unique Modifier }
-  50% reduced Damage when on Low Life
+  Trigger Level 1 Gore Shockwave on Melee Hit if you have at least 150 Strength
   { Unique Modifier }
-  10% increased Attack Speed
+  +19 to Strength
   { Unique Modifier }
-  25% increased Global Critical Strike Chance
+  97% increased Physical Damage
   { Unique Modifier }
-  100% increased Evasion Rating
+  Adds 5 to 10 Physical Damage
   { Unique Modifier }
-  +95 to maximum Life
-  { Unique Modifier }
-  150% increased Global Evasion Rating when on Low Life
+  Culling Strike
 tooltip:
-  <center><font color='#fff'>Starkonja's Head Silken Hood</font><hr>
-  Evasion Rating: <font color='#88f'>702</font><br>
+  <center><font color='#fff'>Limbsplit Woodsplitter</font><hr>
+  Two Handed Axe<br>
+  Physical Damage: <font color='#88f'>47-97</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
   <hr>
-  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>13</font>, Str <font color='#fff'>36</font>, Dex <font color='#fff'>17</font><br>
   <hr>
-  <font color='#88f'>+50 to Dexterity<br>
-  50% reduced Damage when on Low Life<br>
-  10% increased Attack Speed<br>
-  25% increased Global Critical Strike Chance<br>
-  100% increased Evasion Rating<br>
-  +95 to maximum Life<br>
-  150% increased Global Evasion Rating when on Low Life</font></center>
-hash: da92431e077195db7b74687e86ec2709
+  <font color='#88f'>+1 to Level of Socketed Strength Gems<br>
+  Trigger Level 1 Gore Shockwave on Melee Hit if you have at least 150 Strength<br>
+  +19 to Strength<br>
+  97% increased Physical Damage<br>
+  Adds 5 to 10 Physical Damage<br>
+  Culling Strike</font></center>
+hash: 395e8f606874b851cee5d913973d2f5a
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="30" y="0" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="52" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="12" y="0" realm="pc"][/spoiler][/spoiler]

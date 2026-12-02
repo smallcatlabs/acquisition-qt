@@ -1,0 +1,58 @@
+1 item(s)
+
+=== Ancient Refuge Valdo Map
+id: 3deb7ab429379f1df4017fb3d15274b7bfa3832005f13c5b09da1dec43e1aa56
+location: #152, "~price 60 chaos (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"]
+frame type 10, category 'maps', item level 100, 1x1, count 1
+flags: identified
+properties:
+   = Chance for dropped Maps to convert to:
+  Atlas Drops = +130% (number 130)
+  Conqueror Map = 16% (number 16)
+  Elder Map = 9% (number 9)
+  Item Quantity = +20% (number 20)
+  Map Area = Burial Chambers
+  Monster Pack Size = +14% (number 14)
+  Quality (Quantity) = +20% (number 20)
+  Reward = Foil Ventor's Gamble
+  Shaper Map = 9% (number 9)
+  Threads = 22% (number 22)
+  Unique Map = 5% (number 5)
+number without a property: Quality = 20
+mod table:
+  Area contains The Feared = 0
+  Maximum number of Players in Area is one = 0
+  Monsters can only be Damaged while within # metres of a Player\nPlayers' modifiers to Light Radius also apply to this range = 2
+  Monsters inflict Petrification for # seconds on hit = 4
+  Players deal #% less Damage per Equipped Item = 10
+  Players who Die in area are sent to the Void = 0
+  Players' Minions deal #% less Damage per Item Equipped by their Master = 10
+tooltip:
+  <center><font color='#fff'>Ancient Refuge Valdo Map</font><hr>
+  Map Area: <font color='#fff'>Burial Chambers</font><br>
+  Reward: <font color='#fff'>Foil Ventor's Gamble</font><br>
+  Item Quantity: <font color='#88f'>+20%</font><br>
+  Atlas Drops: <font color='#88f'>+130%</font><br>
+  Monster Pack Size: <font color='#88f'>+14%</font><br>
+  Quality (Quantity): <font color='#88f'>+20%</font><br>
+  <br>
+  <font color='#fff'>Chance for dropped Maps to convert to:</font><br>
+  Shaper Map: <font color='#88f'>9%</font><br>
+  Elder Map: <font color='#88f'>9%</font><br>
+  Conqueror Map: <font color='#88f'>16%</font><br>
+  Unique Map: <font color='#88f'>5%</font><br>
+  Threads: <font color='#88f'>22%</font><br>
+  <hr>
+  <font color='#88f'>Monsters inflict Petrification for 4 seconds on hit<br>
+  Monsters can only be Damaged while within 2 metres of a Player\nPlayers' modifiers to Light Radius also apply to this range<br>
+  Area contains The Feared<br>
+  Players deal 10% less Damage per Equipped Item<br>
+  Players' Minions deal 10% less Damage per Item Equipped by their Master<br>
+  Players who Die in area are sent to the Void<br>
+  Maximum number of Players in Area is one</font></center>
+hash: 1ae7b9691e96d37a319469259a6d7cfa
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"][/spoiler][/spoiler]

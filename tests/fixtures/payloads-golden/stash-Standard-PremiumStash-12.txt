@@ -1,0 +1,66 @@
+1 item(s)
+
+=== Meginord's Girdle Heavy Belt
+id: 92c7fd42a7bc3fabf94050ade555a7652b2ae938641e2e668004f9539e0e85a1
+location: #149, "Facebreaker Totems (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
+frame type 3, category 'belts', item level 80, 2x1, count 1
+flags: identified, path of building item
+properties:
+  Quality (Physical and Chaos Damage Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 8
+mod table:
+  #% increased Flask Life Recovery rate = 25
+  #% increased maximum Life = 10
+  +# to Strength = 60
+  +# total to Strength = 60
+  +#% to Cold Resistance = 15
+  +#% total Elemental Resistance = 15
+  +#% total Resistance = 15
+  +#% total to Cold Resistance = 15
+  Adds # to # Physical Damage to Attacks = 18
+path of building:
+  Item Class: Belts
+  Rarity: Unique
+  Meginord's Girdle
+  Heavy Belt
+  --------
+  Quality (Physical and Chaos Damage Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 8
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  +35 to Strength
+  --------
+  { Unique Modifier }
+  +25 to Strength
+  { Unique Modifier }
+  Adds 12 to 24 Physical Damage to Attacks
+  { Unique Modifier }
+  10% increased maximum Life
+  { Unique Modifier }
+  +15% to Cold Resistance
+  { Unique Modifier }
+  25% increased Flask Life Recovery rate
+tooltip:
+  <center><font color='#fff'>Meginord's Girdle Heavy Belt</font><hr>
+  Quality (Physical and Chaos Damage Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>8</font><br>
+  <hr>
+  <font color='#88f'>+35 to Strength</font><br>
+  <hr>
+  <font color='#88f'>+25 to Strength<br>
+  Adds 12 to 24 Physical Damage to Attacks<br>
+  10% increased maximum Life<br>
+  +15% to Cold Resistance<br>
+  25% increased Flask Life Recovery rate</font></center>
+hash: 93e7ac5f3534265ec797a5d45ae6f2fe
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"][/spoiler][/spoiler]

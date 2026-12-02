@@ -1,0 +1,110 @@
+2 item(s)
+
+=== Viper Heart Amber Amulet
+id: 5a99b2687ffe493470cc83687325566fca3d91cbd1eb79d71b9b0b34598963c3
+location: #1, "Dump Tab"
+forum code: [linkItem location="Stash1" league="Corpus" x="22" y="9" realm="pc"]
+frame type 2, category 'amulets', item level 81, 1x1, count 1
+flags: identified, enchanted, path of building item
+properties:
+  Quality (Resistance Modifiers) = +10% (number 10)
+number without a property: Quality = 10
+requirements: Level 39
+mod table:
+  +# to Strength = 25
+  +# to maximum Life = 14
+  +# total to Strength = 25
+  +#% to Fire Resistance = 33
+  +#% to Lightning Resistance = 33
+  +#% to all Elemental Resistances = 12
+  +#% total Elemental Resistance = 102
+  +#% total Resistance = 102
+  +#% total to Cold Resistance = 12
+  +#% total to Fire Resistance = 45
+  +#% total to Lightning Resistance = 45
+  Allocates Arcane Potency = 0
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Viper Heart
+  Amber Amulet
+  --------
+  Quality (Resistance Modifiers): +10% (augmented)
+  --------
+  Requirements:
+  Level: 39
+  --------
+  Item Level: 81
+  --------
+  Allocates Arcane Potency (enchant)
+  --------
+  { Implicit Modifier }
+  +25 to Strength
+  --------
+  { Explicit Modifier }
+  +14 to maximum Life
+  { Explicit Modifier }
+  +12% to all Elemental Resistances
+  { Explicit Modifier }
+  +33% to Fire Resistance
+  { Explicit Modifier }
+  +33% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Viper Heart Amber Amulet</font><hr>
+  Quality (Resistance Modifiers): <font color='#88f'>+10%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>39</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Arcane Potency</font><br>
+  <hr>
+  <font color='#88f'>+25 to Strength</font><br>
+  <hr>
+  <font color='#88f'>+14 to maximum Life<br>
+  +12% to all Elemental Resistances<br>
+  +33% to Fire Resistance<br>
+  +33% to Lightning Resistance</font></center>
+hash: 45d0ecc643e349729ec033f0e912bbdd
+
+=== Antagonist's Blueprint: Smuggler's Den of Proximity
+id: c0f7ba710240a2ab01593e8ee0fa4a7e74736b8c0a687a7a392e52bad5b6bb77
+location: #1, "Dump Tab"
+forum code: [linkItem location="Stash1" league="Corpus" x="17" y="8" realm="pc"]
+frame type 1, category 'blueprints', item level 83, 1x1, count 1
+flags: identified
+properties:
+  Alert Level Reduction = +5% (number 5)
+  Area Level = 83 (number 83)
+  Escape Routes Revealed = 1/6
+  Item Quantity = +13% (number 13)
+  Item Rarity = +8% (number 8)
+  Maximum Alive Reinforcements = +5% (number 5)
+  Requires {1} (Level {0}) = 5 (number 5)
+  Reward Rooms Revealed = 3/21
+  Time Before Lockdown = +5% (number 5)
+  Wings Revealed = 1/3
+mod table:
+  #% increased number of Rare Monsters = 23
+  No Travel Cost = 0
+tooltip:
+  <center><font color='#fff'>Antagonist's Blueprint: Smuggler's Den of Proximity</font><hr>
+  Area Level: <font color='#fff'>83</font><br>
+  Wings Revealed: <font color='#fff'>1/3</font><br>
+  Escape Routes Revealed: <font color='#fff'>1/6</font><br>
+  Reward Rooms Revealed: <font color='#fff'>3/21</font><br>
+  Requires <font color='#fff'>Brute Force</font> (Level <font color='#fff'>2</font>)<br>
+  Requires <font color='#fff'>Perception</font> (Level <font color='#fff'>2</font>)<br>
+  Requires <font color='#fff'>Demolition</font> (Level <font color='#fff'>5</font>)<br>
+  Item Quantity: <font color='#88f'>+13%</font><br>
+  Item Rarity: <font color='#88f'>+8%</font><br>
+  Alert Level Reduction: <font color='#88f'>+5%</font><br>
+  Time Before Lockdown: <font color='#88f'>+5%</font><br>
+  Maximum Alive Reinforcements: <font color='#88f'>+5%</font><br>
+  <hr>
+  <font color='#88f'>23% increased number of Rare Monsters<br>
+  No Travel Cost</font></center>
+hash: 25174757d3ff09a9c25bbb463d20dbdb
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="17" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="22" y="9" realm="pc"][/spoiler][/spoiler]

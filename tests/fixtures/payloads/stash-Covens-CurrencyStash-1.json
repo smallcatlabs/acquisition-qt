@@ -1357,8 +1357,47 @@
    "verified": false,
    "w": 1,
    "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2FjcmVkT3JiIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f5a07465c5/SacredOrb.png",
+   "stackSize": 2,
+   "maxStackSize": 10000,
+   "league": "Covens",
+   "id": "839d84726b1140b5a58e9efe723e2973712cc768ba6a327e4d2dca0333f46a3f",
+   "name": "",
+   "typeLine": "Sacred Orb",
+   "baseType": "Sacred Orb",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "2/10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Randomises the numeric values of base defences on an armour"
+    }
+   ],
+   "descrText": "Right click this item then left click an armour to apply it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 76,
+   "y": 0,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUmVncmV0T3JiIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/a2ebb4b5a3/RegretOrb.png",
-   "stackSize": 11,
+   "stackSize": 80,
    "maxStackSize": 10000,
    "league": "Covens",
    "id": "5ac440867cdd50c548c4dae9d8ea475cfd8b2a4ecb10eff7e32ac40c8416f9f7",
@@ -1372,7 +1411,7 @@
      "name": "Stack Size",
      "values": [
       [
-       "11/40",
+       "80/40",
        0
       ]
      ],
@@ -1389,45 +1428,6 @@
    "frameType": 5,
    "frameTypeId": "Currency",
    "x": 70,
-   "y": 0,
-   "inventoryId": "Stash1"
-  },
-  {
-   "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/962aa0e620/Deck.png",
-   "stackSize": 10,
-   "maxStackSize": 10000,
-   "league": "Covens",
-   "id": "6d00b115999996dc9fa74472486db6f02a21a07a05541d6097c189bca11f7331",
-   "name": "",
-   "typeLine": "Stacked Deck",
-   "baseType": "Stacked Deck",
-   "ilvl": 0,
-   "identified": true,
-   "properties": [
-    {
-     "name": "Stack Size",
-     "values": [
-      [
-       "10/20",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 32
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "A stack of unknown divination cards"
-    }
-   ],
-   "descrText": "Right click to take a divination card out of the deck.  \n Hold Ctrl + Right Click to repeatedly move a card from the stack into your inventory.",
-   "frameType": 5,
-   "frameTypeId": "Currency",
-   "x": 105,
    "y": 0,
    "inventoryId": "Stash1"
   }

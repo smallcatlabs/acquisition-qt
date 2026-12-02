@@ -1,0 +1,64 @@
+{
+ "id": "8dcd37fba4",
+ "name": "Veiled Gear (Remove-only)",
+ "type": "QuadStash",
+ "index": 78,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDUiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/a513a7e6b4/Belt5.png",
+   "league": "Solo Self-Found",
+   "id": "3060a127f5c6a9cbd2b72bffc6a06fba638dcbc6b8a7fc0863626b6685aacf06",
+   "name": "Beast Shackle",
+   "typeLine": "Heavy Belt",
+   "baseType": "Heavy Belt",
+   "rarity": "Rare",
+   "ilvl": 84,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "55",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+31 to Strength"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+64 to maximum Mana"
+    },
+    {
+     "description": "+32% to Cold Resistance"
+    },
+    {
+     "description": "34% increased Flask Life Recovery rate"
+    }
+   ],
+   "veiledMods": [
+    "Prefix05"
+   ],
+   "veiled": true,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 21,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "f009df35d3",
+ "name": "Gear (Remove-only)",
+ "type": "QuadStash",
+ "index": 146,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQnVja2xlZEJlbHRVbmlxdWUyIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlbGljIjo3fV0/c64aa4eaa0/BuckledBeltUnique2.png",
+   "league": "Standard",
+   "id": "8ee14818d1ce0aaea746811802c182bdf10b25a3d4ed8afbb341b47fa200e4fb",
+   "isRelic": true,
+   "foilVariation": 7,
+   "name": "Perandus Blazon",
+   "typeLine": "Cloth Belt",
+   "baseType": "Cloth Belt",
+   "rarity": "Unique",
+   "ilvl": 84,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "21% increased Stun and Block Recovery"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+30 to all Attributes"
+    },
+    {
+     "description": "+11% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "+20% to Fire Resistance"
+    },
+    {
+     "description": "20% increased Flask Effect Duration"
+    },
+    {
+     "description": "-2 Physical Damage taken from Attack Hits"
+    }
+   ],
+   "flavourText": [
+    "A large enough debt turns even a friend\r",
+    "into an enemy, and the Perandus family\r",
+    "had more debtors than anyone."
+   ],
+   "frameType": 10,
+   "frameTypeId": "SupporterFoil",
+   "x": 0,
+   "y": 10,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

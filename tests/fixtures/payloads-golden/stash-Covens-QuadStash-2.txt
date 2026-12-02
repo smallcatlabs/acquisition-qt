@@ -1,0 +1,123 @@
+2 item(s)
+
+=== Brood Guardian Legion Plate
+id: 7c66a7c73ce1d0b071ae677c6f3d2ec795f8d4686bfa80c4ec386c0ce4eadfe7
+location: #19, "Influenced Items"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: identified, path of building item
+influence: shaper, shaper
+sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w2
+properties:
+  Armour = 1424 (number 1424)
+requirements: Level 78, Str 254
+mod table:
+  #% additional Physical Damage Reduction = 6
+  +# to Armour = 362
+  +#% to Cold Resistance = 10
+  +#% total Elemental Resistance = 10
+  +#% total Resistance = 10
+  +#% total to Cold Resistance = 10
+  Regenerate # Life per second = 73.4
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Brood Guardian
+  Legion Plate
+  --------
+  Armour: 1424 (augmented)
+  --------
+  Requirements:
+  Level: 78
+  Str: 254
+  --------
+  Sockets: W-W 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +362 to Armour
+  { Explicit Modifier }
+  Regenerate 73.4 Life per second
+  { Explicit Modifier }
+  +10% to Cold Resistance
+  { Explicit Modifier }
+  6% additional Physical Damage Reduction
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Brood Guardian Legion Plate</font><hr>
+  Armour: <font color='#88f'>1424</font><br>
+  <hr>
+  Requires Level <font color='#fff'>78</font>, Str <font color='#fff'>254</font><br>
+  <hr>
+  <font color='#88f'>+362 to Armour<br>
+  Regenerate 73.4 Life per second<br>
+  +10% to Cold Resistance<br>
+  6% additional Physical Damage Reduction</font></center>
+hash: c6bbada1ffab105d4fd7788e2f1a2beb
+
+=== Apocalypse Sanctuary Nightweave Robe
+id: 629ac286a242ca073683d4c2f97533ec2f8c5dd5c8a188d34f2bb455d31e89b2
+location: #19, "Influenced Items"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
+properties:
+  Energy Shield = 263 (number 263)
+requirements: Int 254, Level 78
+mod table:
+  #% increased maximum Life = 10
+  +# to maximum Energy Shield = 12
+  +# to maximum Life = 167
+  +# to maximum Mana = 18
+  Regenerate # Life per second = 60
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Apocalypse Sanctuary
+  Nightweave Robe
+  --------
+  Energy Shield: 263 (augmented)
+  --------
+  Requirements:
+  Level: 78
+  Int: 254
+  --------
+  Sockets: W-W W 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +12 to maximum Energy Shield
+  { Explicit Modifier }
+  +167 to maximum Life
+  { Explicit Modifier }
+  10% increased maximum Life
+  { Explicit Modifier }
+  Regenerate 60 Life per second
+  { Explicit Modifier }
+  +18 to maximum Mana
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Apocalypse Sanctuary Nightweave Robe</font><hr>
+  Energy Shield: <font color='#88f'>263</font><br>
+  <hr>
+  Requires Level <font color='#fff'>78</font>, Int <font color='#fff'>254</font><br>
+  <hr>
+  <font color='#88f'>+12 to maximum Energy Shield<br>
+  +167 to maximum Life<br>
+  10% increased maximum Life<br>
+  Regenerate 60 Life per second<br>
+  +18 to maximum Mana</font></center>
+hash: 27d35d78e9a33f5c665e58f5e58d3eee
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"][/spoiler][/spoiler]

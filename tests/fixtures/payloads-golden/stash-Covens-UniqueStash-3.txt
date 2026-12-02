@@ -1,0 +1,163 @@
+2 item(s)
+
+=== Jorrhast's Blacksteel Steelhead
+id: c75edf79d9a81a81d4bd523722201fb75068da7d6c13457df85223012826eeb4
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="46" y="0" realm="pc"]
+frame type 3, category 'two hand maces', item level 71, 2x4, count 1
+flags: identified, path of building item
+sockets: R R (2 sockets, 1 linked; r2 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Attacks per Second = 1.43 (number 1.43)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 156-234
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 278.85 (physical 278.85, elemental 0, chaos 0)
+requirements: Level 44, Str 143
+mod table:
+  #% chance to Trigger Level 20 Animate Weapon on Kill = 25
+  #% increased Attack Speed = 10
+  #% increased Cast Speed = 9
+  #% increased Physical Damage = 189
+  #% increased Stun Duration on Enemies = 45
+  #% less Animate Weapon Duration = 30
+  +#% total Attack Speed = 10
+  +#% total Cast Speed = 9
+  +#% total increased Physical Damage = 189
+  Weapons you Animate create an additional copy = 0
+path of building:
+  Item Class: Two Hand Maces
+  Rarity: Unique
+  Jorrhast's Blacksteel
+  Steelhead
+  --------
+  Two Handed Mace
+  Physical Damage: 156-234 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.43 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 44
+  Str: 143
+  --------
+  Sockets: R R 
+  --------
+  Item Level: 71
+  --------
+  { Implicit Modifier }
+  45% increased Stun Duration on Enemies
+  --------
+  { Unique Modifier }
+  25% chance to Trigger Level 20 Animate Weapon on Kill
+  { Unique Modifier }
+  189% increased Physical Damage
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  9% increased Cast Speed
+  { Unique Modifier }
+  30% less Animate Weapon Duration
+  { Unique Modifier }
+  Weapons you Animate create an additional copy
+tooltip:
+  <center><font color='#fff'>Jorrhast's Blacksteel Steelhead</font><hr>
+  Two Handed Mace<br>
+  Physical Damage: <font color='#88f'>156-234</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.43</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>44</font>, Str <font color='#fff'>143</font><br>
+  <hr>
+  <font color='#88f'>45% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#88f'>25% chance to Trigger Level 20 Animate Weapon on Kill<br>
+  189% increased Physical Damage<br>
+  10% increased Attack Speed<br>
+  9% increased Cast Speed<br>
+  30% less Animate Weapon Duration<br>
+  Weapons you Animate create an additional copy</font></center>
+hash: 8f065224caeaa8711e126b3ecde2aad8
+
+=== Balefire Opal Sceptre
+id: 75d2a81b8d8968486c3106d15a6ac1e52b1fc4d11fa6403907ba6f34d14cff41
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="70" y="0" realm="pc"]
+frame type 3, category 'sceptres', item level 64, 2x3, count 1
+flags: identified, path of building item
+sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
+properties:
+  Attacks per Second = 1.25 (number 1.25)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 49-73
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 76.25 (physical 76.25, elemental 0, chaos 0)
+requirements: Int 131, Level 60, Str 95
+mod table:
+  #% increased Cast Speed = 13
+  #% increased Elemental Damage = 40
+  #% increased Scorching Ray beam length = 10
+  +#% total Cast Speed = 13
+  Grants Level # Scorching Ray = 25
+  Recover #% of Life on Kill = 1
+  Recover #% of Mana on Kill = 1
+path of building:
+  Item Class: Sceptres
+  Rarity: Unique
+  Balefire
+  Opal Sceptre
+  --------
+  Sceptre
+  Physical Damage: 49-73
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.25
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 60
+  Str: 95
+  Int: 131
+  --------
+  Sockets: W-W W 
+  --------
+  Item Level: 64
+  --------
+  { Implicit Modifier }
+  40% increased Elemental Damage
+  --------
+  { Unique Modifier }
+  Grants Level 25 Scorching Ray
+  { Unique Modifier }
+  13% increased Cast Speed
+  { Unique Modifier }
+  Recover 1% of Life on Kill
+  { Unique Modifier }
+  Recover 1% of Mana on Kill
+  { Unique Modifier }
+  10% increased Scorching Ray beam length
+tooltip:
+  <center><font color='#fff'>Balefire Opal Sceptre</font><hr>
+  Sceptre<br>
+  Physical Damage: <font color='#fff'>49-73</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.25</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Str <font color='#fff'>95</font>, Int <font color='#fff'>131</font><br>
+  <hr>
+  <font color='#88f'>40% increased Elemental Damage</font><br>
+  <hr>
+  <font color='#88f'>Grants Level 25 Scorching Ray<br>
+  13% increased Cast Speed<br>
+  Recover 1% of Life on Kill<br>
+  Recover 1% of Mana on Kill<br>
+  10% increased Scorching Ray beam length</font></center>
+hash: 9b0715c7108aea1e6e219363ba9678ba
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="70" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="46" y="0" realm="pc"][/spoiler][/spoiler]

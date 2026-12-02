@@ -1,0 +1,64 @@
+1 item(s)
+
+=== Perandus Blazon Cloth Belt
+id: 8ee14818d1ce0aaea746811802c182bdf10b25a3d4ed8afbb341b47fa200e4fb
+location: #147, "Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="10" realm="pc"]
+frame type 10, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 16
+mod table:
+  #% increased Flask Effect Duration = 20
+  #% increased Stun and Block Recovery = 21
+  +# Physical Damage taken from Attack Hits = -2
+  +# to all Attributes = 30
+  +# total to Dexterity = 30
+  +# total to Intelligence = 30
+  +# total to Strength = 30
+  +#% to Fire Resistance = 20
+  +#% to Item Rarity = 11
+  +#% total Elemental Resistance = 20
+  +#% total Resistance = 20
+  +#% total to Fire Resistance = 20
+path of building:
+  Item Class: Belts
+  Rarity: Unique
+  Perandus Blazon
+  Cloth Belt
+  --------
+  Requirements:
+  Level: 16
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  21% increased Stun and Block Recovery
+  --------
+  { Unique Modifier }
+  +30 to all Attributes
+  { Unique Modifier }
+  +11% to Item Rarity
+  { Unique Modifier }
+  +20% to Fire Resistance
+  { Unique Modifier }
+  20% increased Flask Effect Duration
+  { Unique Modifier }
+  -2 Physical Damage taken from Attack Hits
+  --------
+  Foil Unique (Celestial Quartz)
+tooltip:
+  <center><font color='#fff'>Perandus Blazon Cloth Belt</font><hr>
+  Requires Level <font color='#fff'>16</font><br>
+  <hr>
+  <font color='#88f'>21% increased Stun and Block Recovery</font><br>
+  <hr>
+  <font color='#88f'>+30 to all Attributes<br>
+  +11% to Item Rarity<br>
+  +20% to Fire Resistance<br>
+  20% increased Flask Effect Duration<br>
+  -2 Physical Damage taken from Attack Hits</font></center>
+hash: ed1de0b7c86f067f63451a8211d37141
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="10" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,26 @@
+1 item(s)
+
+=== Contract: Breaking the Unbreakable Preventative Contract
+id: 7ca878f3d8649ef3f3497af84d6cda2d83e8c839d5291b9f6589ad48cd285418
+location: #323, "Contracts / Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
+frame type 3, category 'contracts', item level 82, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 80 (number 80)
+  Client = Isla
+  Heist Target: {0} = Destroy "The Unbreakable"
+  Requires {0} = Isla, the Engineer
+  Requires {1} (Level {0}) = 3 (number 3)
+tooltip:
+  <center><font color='#fff'>Contract: Breaking the Unbreakable Preventative Contract</font><hr>
+  Client: <font color='#fff'>Isla</font><br>
+  Heist Target: <font color='#fff'>Destroy "The Unbreakable"</font><br>
+  Area Level: <font color='#fff'>80</font><br>
+  Requires <font color='#fff'>Engineering</font> (Level <font color='#fff'>3</font>)<br>
+  Requires <font color='#fff'>Isla, the Engineer</font></center>
+hash: 5eba827fd3686c19d22848aa5f5f8635
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"][/spoiler][/spoiler]

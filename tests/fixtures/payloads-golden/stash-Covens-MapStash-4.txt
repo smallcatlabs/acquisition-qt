@@ -1,33 +1,74 @@
-1 item(s)
+2 item(s)
 
-=== Malevolent Progression Map (Tier 6)
-id: 1dac6eed8d86f0569b5b604e483b84ba496da89012d58e85980ef1093d1a83a1
+=== Foul Incitement Map (Tier 3)
+id: 2d6aa475e6d601322336732edab302529c960ae00eafbaae145f73605d46148e
 location: #1, "1"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
-frame type 2, category 'maps', item level 74, 1x1, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"]
+frame type 2, category 'maps', item level 70, 1x1, count 1
 flags: identified
 properties:
-  Atlas Drops = +58% (number 58)
-  Item Rarity = +35% (number 35)
-  Monster Pack Size = +22% (number 22)
-number without a property: Map Tier = 6
+  Atlas Drops = +55% (number 55)
+  Item Rarity = +49% (number 49)
+  Monster Pack Size = +21% (number 21)
+  More Currency = +94% (number 94)
+number without a property: Map Tier = 3
 mod table:
-  #% increased Monster Damage = 19
-  Area contains a Mirror of Delirium = 0
-  Monsters gain a Power Charge on Hit = 0
-  Players have #% less Accuracy Rating = 20
+  Area is Influenced by the Originator's Memories = 0
+  Monsters cannot be Stunned = 0
+  Monsters' Action Speed cannot be modified to below Base Value = 0
+  Monsters' Movement Speed cannot be modified to below Base Value = 0
+  Players are Cursed with Vulnerability = 0
+  Players are assaulted by Bloodstained Sawblades = 0
+  Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech = 52
 tooltip:
-  <center><font color='#fff'>Malevolent Progression Map (Tier 6)</font><hr>
-  Atlas Drops: <font color='#88f'>+58%</font><br>
-  Item Rarity: <font color='#88f'>+35%</font><br>
-  Monster Pack Size: <font color='#88f'>+22%</font><br>
+  <center><font color='#fff'>Foul Incitement Map (Tier 3)</font><hr>
+  Atlas Drops: <font color='#88f'>+55%</font><br>
+  Item Rarity: <font color='#88f'>+49%</font><br>
+  Monster Pack Size: <font color='#88f'>+21%</font><br>
+  More Currency: <font color='#88f'>+94%</font><br>
   <hr>
-  <font color='#88f'>19% increased Monster Damage<br>
-  Monsters gain a Power Charge on Hit<br>
-  Players have 20% less Accuracy Rating<br>
-  Area contains a Mirror of Delirium</font></center>
-hash: 8950304f6d4fe66509d06aee533fde1c
+  <font color='#88f'>Area is Influenced by the Originator's Memories</font><br>
+  <hr>
+  <font color='#88f'>Players are Cursed with Vulnerability<br>
+  Monsters cannot be Stunned<br>
+  Monsters' Action Speed cannot be modified to below Base Value<br>
+  Monsters' Movement Speed cannot be modified to below Base Value<br>
+  Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech<br>
+  Players are assaulted by Bloodstained Sawblades</font></center>
+hash: ec35c0eb600844272fbe62236e4d9302
+
+=== Savage Map of Frenzy (Tier 3)
+id: f06190786109209e5dc46bdfec3a364253d855e89dc936265275768a57571d77
+location: #1, "1"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
+frame type 1, category 'maps', item level 70, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +32% (number 32)
+  Item Rarity = +64% (number 64)
+  Monster Pack Size = +12% (number 12)
+  More Maps = +35% (number 35)
+number without a property: Map Tier = 3
+mod table:
+  #% increased Monster Damage = 32
+  Area is Influenced by the Originator's Memories = 0
+  Monsters gain a Frenzy Charge on Hit = 0
+  Monsters have +# to Maximum Frenzy Charges = 1
+tooltip:
+  <center><font color='#fff'>Savage Map of Frenzy (Tier 3)</font><hr>
+  Atlas Drops: <font color='#88f'>+32%</font><br>
+  Item Rarity: <font color='#88f'>+64%</font><br>
+  Monster Pack Size: <font color='#88f'>+12%</font><br>
+  More Maps: <font color='#88f'>+35%</font><br>
+  <hr>
+  <font color='#88f'>Area is Influenced by the Originator's Memories</font><br>
+  <hr>
+  <font color='#88f'>32% increased Monster Damage<br>
+  Monsters have +1 to Maximum Frenzy Charges<br>
+  Monsters gain a Frenzy Charge on Hit</font></center>
+hash: e0d6ac6430bc9432d0f32e0b21367a56
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"][/spoiler][/spoiler]

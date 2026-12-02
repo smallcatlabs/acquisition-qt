@@ -1,8 +1,8 @@
 {
- "id": "e8008b3f15",
- "name": "Belts",
+ "id": "e3dcdc15b2",
+ "name": "Boots, Helms",
  "type": "QuadStash",
- "index": 48,
+ "index": 53,
  "metadata": {
   "colour": "638000",
   "layout": true
@@ -11,63 +11,89 @@
   {
    "verified": false,
    "w": 2,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDEiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/6b67d971e8/Belt1.png",
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDkiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/43f4d60c64/HelmetInt9.png",
    "league": "Solo Self-Found",
-   "id": "22efcda04f31c0abe91e5a2a9a7367efa981beacbf6781ab9d3442418c6bc929",
-   "influences": {
-    "shaper": true
-   },
-   "shaper": true,
-   "name": "Glyph Bind",
-   "typeLine": "Rustic Sash",
-   "baseType": "Rustic Sash",
+   "id": "e1fba90594c07afe5cdd78ca1b0ce71815566edfef1a7a50850ed6c2f7e4d581",
+   "synthesised": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Viper Cowl",
+   "typeLine": "Synthesised Solaris Circlet",
+   "baseType": "Solaris Circlet",
    "rarity": "Rare",
-   "ilvl": 76,
+   "ilvl": 81,
    "identified": true,
+   "properties": [
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "60",
+       "59",
        0
       ]
      ],
      "displayMode": 0,
      "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "122",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
     }
    ],
    "implicitMods": [
     {
-     "description": "17% increased Global Physical Damage"
+     "description": "+10% to Cold Resistance"
     }
    ],
    "explicitMods": [
     {
-     "description": "+17 to Strength"
+     "description": "+19 to maximum Life"
     },
     {
-     "description": "You take 25% reduced Extra Damage from Critical Strikes"
+     "description": "+36 to maximum Mana"
     },
     {
-     "description": "14% reduced Enemy Stun Threshold"
+     "description": "+35% to Fire Resistance"
     },
     {
-     "description": "+5 to Armour"
+     "description": "+42% to Cold Resistance"
     },
     {
-     "description": "+43 to maximum Energy Shield"
-    },
-    {
-     "description": "20% increased Mana Recovery rate"
+     "description": "+38% to Lightning Resistance"
     }
    ],
    "frameType": 2,
    "frameTypeId": "Rare",
-   "x": 2,
-   "y": 20,
-   "inventoryId": "Stash1"
+   "x": 19,
+   "y": 16,
+   "inventoryId": "Stash1",
+   "socketedItems": []
   }
  ]
 }

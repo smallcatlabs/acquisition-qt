@@ -4,35 +4,35 @@
 id: 7cf925297691a191b9fd1d6501864613fc1682b7a0b96ec521dd3449a8056cf8
 location: #11, "Fragments"
 forum code: [linkItem location="Stash1" league="Corpus" x="20" y="1" realm="pc"]
-frame type 0, category 'map fragments', item level 0, 1x1, count 7
+frame type 0, category 'map fragments', item level 0, 1x1, count 82
 flags: identified
 properties:
-  Stack Size = 7/100
+  Stack Size = 82/100
 mod table:
   Threads an Expedition Encounter into an Area = 0
 tooltip:
   <center><font color='#fff'>Expedition Thread</font><hr>
-  Stack Size: <font color='#fff'>7/100</font><br>
+  Stack Size: <font color='#fff'>82/100</font><br>
   <hr>
   <font color='#88f'>Threads an Expedition Encounter into an Area</font></center>
-hash: 1ce3e82febe9536714c2d66ae047cd75
+hash: 2862daf7b76443f3a349c7cd0c7908ab
 
 === Breach Thread
 id: b300a5fc34c592c0ad9d9271c21835342be892b8c2788382f8b92f3da964c9b6
 location: #11, "Fragments"
 forum code: [linkItem location="Stash1" league="Corpus" x="21" y="1" realm="pc"]
-frame type 0, category 'map fragments', item level 0, 1x1, count 7
+frame type 0, category 'map fragments', item level 0, 1x1, count 37
 flags: identified
 properties:
-  Stack Size = 7/100
+  Stack Size = 37/100
 mod table:
   Threads Breaches into an Area = 0
 tooltip:
   <center><font color='#fff'>Breach Thread</font><hr>
-  Stack Size: <font color='#fff'>7/100</font><br>
+  Stack Size: <font color='#fff'>37/100</font><br>
   <hr>
   <font color='#88f'>Threads Breaches into an Area</font></center>
-hash: 360643e121ac209c4ec8767a35054bcd
+hash: 1784ee23948200d6b93b44c8bbf70a1c
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -3257,7 +3257,7 @@
    "w": 1,
    "h": 1,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9FeHBlZGl0aW9uVGhyZWFkIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/cfcbadae1b/ExpeditionThread.png",
-   "stackSize": 7,
+   "stackSize": 82,
    "maxStackSize": 20000,
    "league": "Covens",
    "id": "7cf925297691a191b9fd1d6501864613fc1682b7a0b96ec521dd3449a8056cf8",
@@ -3271,7 +3271,7 @@
      "name": "Stack Size",
      "values": [
       [
-       "7/100",
+       "82/100",
        0
       ]
      ],
@@ -3296,7 +3296,7 @@
    "w": 1,
    "h": 1,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CcmVhY2hUaHJlYWQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9c536a1c67/BreachThread.png",
-   "stackSize": 7,
+   "stackSize": 37,
    "maxStackSize": 20000,
    "league": "Covens",
    "id": "b300a5fc34c592c0ad9d9271c21835342be892b8c2788382f8b92f3da964c9b6",
@@ -3310,7 +3310,7 @@
      "name": "Stack Size",
      "values": [
       [
-       "7/100",
+       "37/100",
        0
       ]
      ],

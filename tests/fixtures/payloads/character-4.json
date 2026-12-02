@@ -1,0 +1,1796 @@
+{
+ "id": "380692c638675c67bd16c769f671a2ab2b1531e4183e119cd5527cf74aacf1bf",
+ "name": "ExampleCharacter4",
+ "realm": "pc",
+ "class": "Hierophant",
+ "league": "Covens",
+ "level": 91,
+ "experience": 2109298305,
+ "equipment": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9UaGVCbGFja0NhbmUiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/b2aa96460e/TheBlackCane.png",
+   "league": "Covens",
+   "id": "f567596cb1b259e891fa10a858db20662a39d13d67f7d35466d78277b8b5b49b",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "The Black Cane",
+   "typeLine": "Royal Sceptre",
+   "baseType": "Royal Sceptre",
+   "rarity": "Unique",
+   "ilvl": 73,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Sceptre",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "34-80",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "7.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "98",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "24% increased Elemental Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+25 to Intelligence"
+    },
+    {
+     "description": "15% increased Cast Speed"
+    },
+    {
+     "description": "59% increased Mana Regeneration Rate"
+    },
+    {
+     "description": "Minions deal 48% increased Damage"
+    },
+    {
+     "description": "Each Summoned Phantasm grants you Phantasmal Might"
+    }
+   ],
+   "flavourText": [
+    "Lead the army of the damned from the front."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9IZXJhbGRPZkxpZ2h0IEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/26b726b416/HeraldOfLight%20Gem.png",
+     "support": false,
+     "league": "Covens",
+     "id": "7390e694dbeff0e38721f7f32e6f6a2895e2834ac0a4bb8025d50beb541804aa",
+     "name": "",
+     "typeLine": "Herald of Purity",
+     "baseType": "Herald of Purity",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Herald, Minion, Duration, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "25% Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Grants a buff which lets you deal more physical damage. When you kill an enemy while you have this buff, this skill will summon a Sentinel of Purity, or refresh the duration and life of an existing one instead if you have the maximum number of them. The Sentinels of Purity have a single-target melee attack and an area melee attack.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 12.00 seconds"
+      },
+      {
+       "description": "Maximum 4 Summoned Sentinels of Purity"
+      },
+      {
+       "description": "Minions have 38% more Maximum Life"
+      },
+      {
+       "description": "Summon a Sentinel of Purity when you Kill an Enemy"
+      },
+      {
+       "description": "20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy"
+      },
+      {
+       "description": "Buff grants 12% more Physical Damage"
+      },
+      {
+       "description": "Minions deal 95% more Physical Damage"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Gcm9zdGJsaW5rU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/03a84470ab/FrostblinkSkillGem.png",
+     "support": false,
+     "league": "Covens",
+     "id": "5d659875816c3d43cbc0e136b6a82ede5d0628de5400c7b08d933df171fd49f2",
+     "name": "",
+     "typeLine": "Frostblink",
+     "baseType": "Frostblink",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Movement, Duration, Cold, Travel, Blink, AoE",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "22 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "2.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "7.50%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "250%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Teleport to a location, damaging enemies and leaving Chilled ground in an area at both ends of the teleport. Shares a cooldown with other Blink skills.",
+     "explicitMods": [
+      {
+       "description": "Deals 1144 to 1716 Cold Damage"
+      },
+      {
+       "description": "Base duration is 3.00 seconds"
+      },
+      {
+       "description": "+0.3 metres to radius"
+      },
+      {
+       "description": "19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area"
+      },
+      {
+       "description": "38% increased maximum travel distance"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "I"
+    }
+   ]
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kQXhlcy9PbmVIYW5kQXhlMyIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/126bb32028/OneHandAxe3.png",
+   "league": "Covens",
+   "id": "6d6bc16215aefd456052d8d17456c99745b59230e294208773318797553f4655",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "",
+   "typeLine": "Boarding Axe",
+   "baseType": "Boarding Axe",
+   "rarity": "Normal",
+   "ilvl": 15,
+   "identified": true,
+   "properties": [
+    {
+     "name": "One Handed Axe",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "11-21",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "94",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand2",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BbmltYXRlV2VhcG9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/88b5357c1c/AnimateWeapon.png",
+     "support": false,
+     "league": "Covens",
+     "id": "b0108cd93140ec6628b77b89be3ffbe627002af4212e8817abff0729f4365230",
+     "name": "",
+     "typeLine": "Animate Weapon",
+     "baseType": "Animate Weapon",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Duration, Minion, Spell, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "15 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "67",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "94",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "65",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "69985946/242081178",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.29,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Animates a Melee Weapon Item or Lingering Blade to fight by your side. You cannot animate unidentified Weapons. Will not animate weapons with 6 sockets. Cannot be used by Traps or Mines.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 40.00 seconds"
+      },
+      {
+       "description": "Maximum 14 Animated Weapons"
+      },
+      {
+       "description": "Can use Items requiring up to Level 82"
+      },
+      {
+       "description": "Minions' Attacks deal 115 to 173 additional Physical Damage"
+      },
+      {
+       "description": "Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage"
+      },
+      {
+       "description": "Minions deal 36% more Damage"
+      },
+      {
+       "description": "Minions have 36% more Attack Speed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BbmltYXRlV2VhcG9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/88b5357c1c/AnimateWeapon.png",
+     "support": false,
+     "league": "Covens",
+     "id": "988d101328fb25ba526bb5c989953f2de511fb29848b666d9594f42f8554c3b7",
+     "name": "",
+     "typeLine": "Animate Weapon",
+     "baseType": "Animate Weapon",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Duration, Minion, Spell, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "15 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "67",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "94",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "65",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "69985946/242081178",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.29,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Animates a Melee Weapon Item or Lingering Blade to fight by your side. You cannot animate unidentified Weapons. Will not animate weapons with 6 sockets. Cannot be used by Traps or Mines.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 40.00 seconds"
+      },
+      {
+       "description": "Maximum 14 Animated Weapons"
+      },
+      {
+       "description": "Can use Items requiring up to Level 82"
+      },
+      {
+       "description": "Minions' Attacks deal 115 to 173 additional Physical Damage"
+      },
+      {
+       "description": "Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage"
+      },
+      {
+       "description": "Minions deal 36% more Damage"
+      },
+      {
+       "description": "Minions have 36% more Attack Speed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BbmltYXRlV2VhcG9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/88b5357c1c/AnimateWeapon.png",
+     "support": false,
+     "league": "Covens",
+     "id": "d53e15b10427d0dedbe02844f7f7011c339ef81313f487cd1d6318dd87062b95",
+     "name": "",
+     "typeLine": "Animate Weapon",
+     "baseType": "Animate Weapon",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Duration, Minion, Spell, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "15 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "67",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "94",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "65",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "69985946/242081178",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.29,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Animates a Melee Weapon Item or Lingering Blade to fight by your side. You cannot animate unidentified Weapons. Will not animate weapons with 6 sockets. Cannot be used by Traps or Mines.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 40.00 seconds"
+      },
+      {
+       "description": "Maximum 14 Animated Weapons"
+      },
+      {
+       "description": "Can use Items requiring up to Level 82"
+      },
+      {
+       "description": "Minions' Attacks deal 115 to 173 additional Physical Damage"
+      },
+      {
+       "description": "Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage"
+      },
+      {
+       "description": "Minions deal 36% more Damage"
+      },
+      {
+       "description": "Minions have 36% more Attack Speed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    }
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJZGVudGlmaWNhdGlvbiIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/3a1e615322/CurrencyIdentification.png",
+   "stackSize": 39,
+   "maxStackSize": 40,
+   "league": "Covens",
+   "id": "be485d8dcdc7e22f59c216febc385eb3d6560e6fbdc37b075b5397875ae33b2c",
+   "name": "",
+   "typeLine": "Scroll of Wisdom",
+   "baseType": "Scroll of Wisdom",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "39/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Identifies an item"
+    }
+   ],
+   "descrText": "Right click this item then left click an unidentified item to apply it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 11,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lQb3J0YWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/a55c72f398/CurrencyPortal.png",
+   "stackSize": 34,
+   "maxStackSize": 40,
+   "league": "Covens",
+   "id": "996f3f95d27b641bb75dd2600d10d067b38ac6b22cd92198ad4788d84545da20",
+   "name": "",
+   "typeLine": "Portal Scroll",
+   "baseType": "Portal Scroll",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "34/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Creates a portal to town"
+    }
+   ],
+   "descrText": "Right click on this item to use it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  }
+ ],
+ "jewels": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "1503a2073de93580c3dbcde830a0f36a95bbfe769eccc07c59bf527262e60437",
+   "name": "",
+   "typeLine": "Notable Medium Cluster Jewel of Banishment",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Magic",
+   "ilvl": 73,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 12% increased Totem Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +4% to Chaos Resistance"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_ancestral_echo|Ancestral Echo]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 23,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "00e0092a15e3cce3fa175633994cbb39771e522644c052df8ec18a3239f5fab8",
+   "name": "Honour Glimmer",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 68,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 12% increased Totem Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +2% to Cold Resistance"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +8 to Maximum Mana"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_sleepless_sentries|Sleepless Sentries]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 21,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  }
+ ],
+ "wickerman": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvVmlzY2VyYS9BY3Q1L1Zpc2NlcmFNYXRyaWFyY2hzQ2F1bGRyb24iLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/72dd1133ea/VisceraMatriarchsCauldron.png",
+   "league": "Covens",
+   "id": "aa78e0017ccb24ccb5f6997f18ae1dd36a9ce807d9887c3ecd4a3a5424e39a31",
+   "name": "",
+   "typeLine": "Flaming Furnace",
+   "baseType": "Flaming Furnace",
+   "rarity": "Normal",
+   "ilvl": 75,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Torso",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "18% chance to inflict Fire Exposure on Hit"
+    }
+   ],
+   "descrText": "Take this to the Wickerman in a town or hideout to attach it.",
+   "frameType": 15,
+   "frameTypeId": "Viscera",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "VisceraBody"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvVmlzY2VyYS9BY3Q4L1Zpc2NlcmFZdWd1bE1hdyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/4e7e716ec5/VisceraYugulMaw.png",
+   "league": "Covens",
+   "id": "aa43aed308060afa99b49ef4d04229b15e70dba4e4998bc675ed00b07cd17fe9",
+   "name": "",
+   "typeLine": "Terrifying Maw",
+   "baseType": "Terrifying Maw",
+   "rarity": "Normal",
+   "ilvl": 75,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Head",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "50% reduced Effect of Curses on you"
+    }
+   ],
+   "descrText": "Take this to the Wickerman in a town or hideout to attach it.",
+   "frameType": 15,
+   "frameTypeId": "Viscera",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "VisceraHead"
+  }
+ ],
+ "passives": {
+  "hashes": [
+   240,
+   1031,
+   1105,
+   1203,
+   2292,
+   4184,
+   4300,
+   4367,
+   4397,
+   5743,
+   5875,
+   6237,
+   6764,
+   7444,
+   7555,
+   7938,
+   7960,
+   8135,
+   8948,
+   9386,
+   9432,
+   9788,
+   10115,
+   11128,
+   11190,
+   11420,
+   12125,
+   12189,
+   12379,
+   12913,
+   13009,
+   13164,
+   13573,
+   14021,
+   14057,
+   14151,
+   14870,
+   14936,
+   17735,
+   17821,
+   18174,
+   18865,
+   19635,
+   20987,
+   21330,
+   21958,
+   22088,
+   22472,
+   22637,
+   24362,
+   25651,
+   26270,
+   26714,
+   27203,
+   27415,
+   27564,
+   27659,
+   27929,
+   29061,
+   30225,
+   31875,
+   32431,
+   33755,
+   34098,
+   34157,
+   34434,
+   34487,
+   35910,
+   36121,
+   36678,
+   37671,
+   39648,
+   39743,
+   40510,
+   41251,
+   41472,
+   41970,
+   43000,
+   44183,
+   44184,
+   44529,
+   44797,
+   44948,
+   48362,
+   49254,
+   50826,
+   51108,
+   52502,
+   54144,
+   54657,
+   55247,
+   55332,
+   55647,
+   55993,
+   56716,
+   57167,
+   57362,
+   57457,
+   58218,
+   58402,
+   60388,
+   60398,
+   60472,
+   61320,
+   63425,
+   63635,
+   63799,
+   63965,
+   64210
+  ],
+  "hashes_ex": [
+   0,
+   1,
+   5,
+   7,
+   9,
+   10,
+   11,
+   12,
+   13,
+   16,
+   30,
+   32,
+   33
+  ],
+  "mastery_effects": {
+   "240": 53046,
+   "44948": 59064,
+   "34487": 16950,
+   "12125": 47642
+  },
+  "skill_overrides": {},
+  "bandit_choice": "Eramir",
+  "pantheon_major": "TheBrineKing",
+  "pantheon_minor": "Ryslatha",
+  "jewel_data": {
+   "23": {
+    "type": "JewelPassiveTreeExpansionMedium",
+    "subgraph": {
+     "groups": {
+      "expansion_23": {
+       "proxy": "13201",
+       "nodes": [
+        "1030",
+        "30",
+        "32",
+        "33",
+        "35"
+       ],
+       "x": -4302.55,
+       "y": -8983.51,
+       "orbits": [
+        2
+       ]
+      }
+     },
+     "nodes": {
+      "1030": {
+       "skill": "16808",
+       "name": "Totem Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryTotem.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_23",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "30": {
+       "skill": "2311",
+       "name": "Small Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 0,
+        "index": 0,
+        "proxy": "7956",
+        "parent": "9408"
+       },
+       "stats": [],
+       "group": "expansion_23",
+       "orbit": 2,
+       "orbitIndex": 1,
+       "out": [
+        "32"
+       ],
+       "in": [
+        "35"
+       ]
+      },
+      "32": {
+       "skill": "31440",
+       "name": "Ancestral Echo",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNotable.png",
+       "isNotable": true,
+       "stats": [
+        "20% increased Totem Placement speed",
+        "10% increased Attack and Cast Speed if you've summoned a Totem Recently"
+       ],
+       "reminderText": [
+        "(Recently refers to the past 4 seconds)"
+       ],
+       "group": "expansion_23",
+       "orbit": 2,
+       "orbitIndex": 5,
+       "out": [
+        "33"
+       ],
+       "in": [
+        "30"
+       ]
+      },
+      "33": {
+       "skill": "46909",
+       "name": "Totem Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNode.png",
+       "stats": [
+        "12% increased Totem Damage",
+        "+4% to Chaos Resistance"
+       ],
+       "group": "expansion_23",
+       "orbit": 2,
+       "orbitIndex": 9,
+       "out": [
+        "35",
+        "32"
+       ],
+       "in": [
+        "9408"
+       ]
+      },
+      "35": {
+       "skill": "46909",
+       "name": "Totem Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNode.png",
+       "stats": [
+        "12% increased Totem Damage",
+        "+4% to Chaos Resistance"
+       ],
+       "group": "expansion_23",
+       "orbit": 2,
+       "orbitIndex": 13,
+       "out": [
+        "30"
+       ],
+       "in": [
+        "33"
+       ]
+      }
+     }
+    }
+   },
+   "21": {
+    "type": "JewelPassiveTreeExpansionMedium",
+    "subgraph": {
+     "groups": {
+      "expansion_21": {
+       "proxy": "55706",
+       "nodes": [
+        "1012",
+        "12",
+        "13",
+        "15",
+        "16"
+       ],
+       "x": -5519.05,
+       "y": -8281.17,
+       "orbits": [
+        2
+       ]
+      }
+     },
+     "nodes": {
+      "1012": {
+       "skill": "16808",
+       "name": "Totem Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryTotem.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_21",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "12": {
+       "skill": "57383",
+       "name": "Sleepless Sentries",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNotable.png",
+       "isNotable": true,
+       "stats": [
+        "20% increased Totem Duration",
+        "You have [Onslaught] if you've Summoned a Totem Recently"
+       ],
+       "reminderText": [
+        "(Recently refers to the past 4 seconds)"
+       ],
+       "group": "expansion_21",
+       "orbit": 2,
+       "orbitIndex": 0,
+       "out": [
+        "13"
+       ],
+       "in": [
+        "16"
+       ]
+      },
+      "13": {
+       "skill": "46909",
+       "name": "Totem Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNode.png",
+       "stats": [
+        "12% increased Totem Damage",
+        "+8 to maximum Mana",
+        "5% increased Mana Regeneration Rate",
+        "+2% to Cold Resistance"
+       ],
+       "group": "expansion_21",
+       "orbit": 2,
+       "orbitIndex": 4,
+       "out": [
+        "15",
+        "12"
+       ],
+       "in": [
+        "29712"
+       ]
+      },
+      "15": {
+       "skill": "46909",
+       "name": "Totem Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/TotemDmgNode.png",
+       "stats": [
+        "12% increased Totem Damage",
+        "+8 to maximum Mana",
+        "5% increased Mana Regeneration Rate",
+        "+2% to Cold Resistance"
+       ],
+       "group": "expansion_21",
+       "orbit": 2,
+       "orbitIndex": 8,
+       "out": [
+        "16"
+       ],
+       "in": [
+        "13"
+       ]
+      },
+      "16": {
+       "skill": "12613",
+       "name": "Small Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 0,
+        "index": 0,
+        "proxy": "40114",
+        "parent": "29712"
+       },
+       "stats": [],
+       "group": "expansion_21",
+       "orbit": 2,
+       "orbitIndex": 12,
+       "out": [
+        "12"
+       ],
+       "in": [
+        "15"
+       ]
+      }
+     }
+    }
+   },
+   "11": {
+    "type": "JewelPassiveTreeExpansionLarge",
+    "subgraph": {
+     "groups": {
+      "expansion_11": {
+       "proxy": "43989",
+       "nodes": [
+        "0",
+        "1",
+        "10",
+        "1000",
+        "11",
+        "2",
+        "3",
+        "5",
+        "7",
+        "9"
+       ],
+       "x": -4708.05,
+       "y": -8281.17,
+       "orbits": [
+        3
+       ]
+      }
+     },
+     "nodes": {
+      "0": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 0,
+       "out": [
+        "1"
+       ],
+       "in": [
+        "11"
+       ]
+      },
+      "1": {
+       "skill": "9408",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 2,
+        "proxy": "13201",
+        "parent": "7960"
+       },
+       "stats": [],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 1,
+       "out": [
+        "2"
+       ],
+       "in": [
+        "0"
+       ]
+      },
+      "10": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 13,
+       "out": [
+        "11"
+       ],
+       "in": [
+        "9"
+       ]
+      },
+      "1000": {
+       "skill": "15015",
+       "name": "Lightning Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryGroupLightning.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_11",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "11": {
+       "skill": "17050",
+       "name": "Prismatic Heart",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedElementalDamage.png",
+       "isNotable": true,
+       "stats": [
+        "+10% to all Elemental Resistances",
+        "30% increased Elemental Damage"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 15,
+       "out": [
+        "0"
+       ],
+       "in": [
+        "10"
+       ]
+      },
+      "2": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 3,
+       "out": [
+        "3"
+       ],
+       "in": [
+        "1"
+       ]
+      },
+      "3": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 4,
+       "out": [
+        "5"
+       ],
+       "in": [
+        "2"
+       ]
+      },
+      "5": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 7,
+       "out": [
+        "7",
+        "3"
+       ],
+       "in": [
+        "7960"
+       ]
+      },
+      "7": {
+       "skill": "49817",
+       "name": "Lightning Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/LightningDamagenode.png",
+       "stats": [
+        "3% increased Damage",
+        "12% increased Lightning Damage",
+        "+2% to all Elemental Resistances"
+       ],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 9,
+       "out": [
+        "9"
+       ],
+       "in": [
+        "5"
+       ]
+      },
+      "9": {
+       "skill": "29712",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 0,
+        "proxy": "55706",
+        "parent": "7960"
+       },
+       "stats": [],
+       "group": "expansion_11",
+       "orbit": 3,
+       "orbitIndex": 12,
+       "out": [
+        "10"
+       ],
+       "in": [
+        "7"
+       ]
+      }
+     }
+    }
+   },
+   "24": {
+    "type": "JewelDex"
+   }
+  },
+  "alternate_ascendancy": "Farrul"
+ },
+ "metadata": {
+  "version": "3.30.0d"
+ }
+}

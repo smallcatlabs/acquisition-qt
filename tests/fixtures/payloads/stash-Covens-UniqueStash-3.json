@@ -1,0 +1,298 @@
+{
+ "id": "616fe5fcc3",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 7
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvSm9ycmhhc3RzQmxhY2tzdGVlbCIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/a1ee3a6a3c/JorrhastsBlacksteel.png",
+   "league": "Covens",
+   "id": "c75edf79d9a81a81d4bd523722201fb75068da7d6c13457df85223012826eeb4",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Jorrhast's Blacksteel",
+   "typeLine": "Steelhead",
+   "baseType": "Steelhead",
+   "rarity": "Unique",
+   "ilvl": 71,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Two Handed Mace",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "156-234",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.43",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "44",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "143",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "45% increased Stun Duration on Enemies"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "25% chance to Trigger Level 20 [TriggeredAnimateWeapon::20|Animate Weapon] on Kill"
+    },
+    {
+     "description": "189% increased Physical Damage"
+    },
+    {
+     "description": "10% increased Attack Speed"
+    },
+    {
+     "description": "9% increased Cast Speed"
+    },
+    {
+     "description": "30% less Animate Weapon Duration"
+    },
+    {
+     "description": "Weapons you Animate create an additional copy"
+    }
+   ],
+   "flavourText": [
+    "His flesh had long turned to dust,\r",
+    "but his vengeance lived on\r",
+    "in every scrap of iron he touched."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 46,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9CYWVsZmlyZSIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/082c0ee423/Baelfire.png",
+   "league": "Covens",
+   "id": "75d2a81b8d8968486c3106d15a6ac1e52b1fc4d11fa6403907ba6f34d14cff41",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 1,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Balefire",
+   "typeLine": "Opal Sceptre",
+   "baseType": "Opal Sceptre",
+   "rarity": "Unique",
+   "ilvl": 64,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Sceptre",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "49-73",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.25",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "131",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "40% increased Elemental Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Grants Level 25 [ScorchingRayDivineUnique::25|Scorching Ray]"
+    },
+    {
+     "description": "13% increased Cast Speed"
+    },
+    {
+     "description": "Recover 1% of Life on Kill"
+    },
+    {
+     "description": "Recover 1% of Mana on Kill"
+    },
+    {
+     "description": "10% increased Scorching Ray beam length"
+    }
+   ],
+   "flavourText": [
+    "After the fires swept down from the sky and swallowed the city,\r",
+    "all that lingered, as if locked in time,\r",
+    "was a memory of that which was gone, a whisper of deeds undone."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 70,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

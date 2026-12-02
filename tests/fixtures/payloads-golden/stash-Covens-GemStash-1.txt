@@ -1,69 +1,114 @@
-3 item(s)
+4 item(s)
 
-=== Ice Spear of Splitting
-id: 7ca35da9e35e007358375f74067658385cf44d925fb573e5894f48b928bd57b9
+=== Storm Burst
+id: 1eb9114f384a3da9e7e7df03d536881d1e9b49da657c818e09d700dd9458766f
 location: #10, "Gems"
-forum code: [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = 0.70 sec
-  Cost = 9 Mana
-  Critical Strike Chance = 7.50% (number 7.5)
-  Effectiveness of Added Damage = 330% (number 330)
-  Level = 2 (number 2)
-requirements: Int 39, Level 15
-mod table:
-  Deals # to # Cold Damage = 90
-  Second form has #% more Projectile Speed = 300
-tooltip:
-  <center><font color='#fff'>Ice Spear of Splitting</font><hr>
-  Spell, Projectile, Cold<br>
-  Level: <font color='#fff'>2</font><br>
-  Cost: <font color='#fff'>9 Mana</font><br>
-  Cast Time: <font color='#fff'>0.70 sec</font><br>
-  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>330%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>15</font>, Int <font color='#fff'>39</font><br>
-  <hr>
-  <font color='#88f'>Deals 72 to 108 Cold Damage<br>
-  Modifiers to number of Projectiles instead apply to\nthe number of targets Projectile Splits towards<br>
-  Projectiles Split towards 4 targets<br>
-  Second form has 300% more Projectile Speed<br>
-  Projectiles can Split from hitting terrain</font></center>
-hash: 09c21f8fefad75f9f1df5b2c437b8f28
-
-=== Lightning Tendrils
-id: e4748ff1f1c6fc953b28263766030306512170b3d5dccd9d738e9b187d030493
-location: #10, "Gems"
-forum code: [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"]
+forum code: [linkItem location="Stash1" league="Corpus" x="62" y="1" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
   Cast Time = 0.20 sec
-  Cost = 1 Mana
+  Cost = 2 Mana
   Critical Strike Chance = 6.00% (number 6)
-  Effectiveness of Added Damage = 80% (number 80)
+  Effectiveness of Added Damage = 45% (number 45)
   Level = 1 (number 1)
-requirements: Level 1
+  Quality = 20 (number 20)
+requirements: Int 21, Level 12, Str 14
 mod table:
-  Deals # to # Lightning Damage = 3.5
+  #% of Physical Damage Converted to Lightning Damage = 50
+  Deals # to # Physical Damage = 7
 tooltip:
-  <center><font color='#fff'>Lightning Tendrils</font><hr>
-  Critical, Spell, AoE, Lightning, Channelling<br>
+  <center><font color='#fff'>Storm Burst</font><hr>
+  AoE, Spell, Lightning, Channelling, Duration, Physical<br>
   Level: <font color='#fff'>1</font><br>
-  Cost: <font color='#fff'>1 Mana</font><br>
+  Cost: <font color='#fff'>2 Mana</font><br>
   Cast Time: <font color='#fff'>0.20 sec</font><br>
   Critical Strike Chance: <font color='#fff'>6.00%</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>80%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>45%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
   <hr>
-  Requires Level <font color='#fff'>1</font><br>
+  Requires Level <font color='#fff'>12</font>, Str <font color='#fff'>14</font>, Int <font color='#fff'>21</font><br>
   <hr>
-  <font color='#88f'>Deals 1 to 6 Lightning Damage<br>
-  Releases a Stronger Pulse every 3 Pulses\nStronger Pulses always Critically Strike<br>
-  Base radius is 2.6 metres</font></center>
-hash: 6c01887c09754de242389f91c88b5a41
+  <font color='#88f'>Deals 6 to 8 Physical Damage<br>
+  50% of Physical Damage Converted to Lightning Damage<br>
+  Base duration is 1.60 seconds<br>
+  Orbs jump every 0.4 seconds<br>
+  Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
+hash: 99cec5c03d00e9a08118cb596a1062b6
+
+=== Storm Burst
+id: 0b8f1d2bbee10fb824a5046ac7551149fdbdad95fe0fc9f2c2e08296b80422b8
+location: #10, "Gems"
+forum code: [linkItem location="Stash1" league="Corpus" x="56" y="1" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.20 sec
+  Cost = 2 Mana
+  Critical Strike Chance = 6.00% (number 6)
+  Effectiveness of Added Damage = 45% (number 45)
+  Level = 1 (number 1)
+  Quality = 20 (number 20)
+requirements: Int 21, Level 12, Str 14
+mod table:
+  #% of Physical Damage Converted to Lightning Damage = 50
+  Deals # to # Physical Damage = 7
+tooltip:
+  <center><font color='#fff'>Storm Burst</font><hr>
+  AoE, Spell, Lightning, Channelling, Duration, Physical<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>2 Mana</font><br>
+  Cast Time: <font color='#fff'>0.20 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>45%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>12</font>, Str <font color='#fff'>14</font>, Int <font color='#fff'>21</font><br>
+  <hr>
+  <font color='#88f'>Deals 6 to 8 Physical Damage<br>
+  50% of Physical Damage Converted to Lightning Damage<br>
+  Base duration is 1.60 seconds<br>
+  Orbs jump every 0.4 seconds<br>
+  Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
+hash: 99cec5c03d00e9a08118cb596a1062b6
+
+=== Vaal Flameblast
+id: caf56898903927675d4ccf9c788f193b6b43ae0707b1cce05bb3420055ef29ea
+location: #10, "Gems"
+forum code: [linkItem location="Stash1" league="Corpus" x="54" y="1" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 0.20 sec
+  Cost = 3 Mana
+  Critical Strike Chance = 5.00% (number 5)
+  Effectiveness of Added Damage = 120% (number 120)
+  Level = 1 (number 1)
+  Quality = 20 (number 20)
+requirements: Int 67, Level 28
+mod table:
+  Deals # to # Fire Damage = 41.5
+tooltip:
+  <center><font color='#fff'>Vaal Flameblast</font><hr>
+  Spell, AoE, Vaal, Fire, Channelling<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>3 Mana</font><br>
+  Cast Time: <font color='#fff'>0.20 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>28</font>, Int <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#88f'>Deals 33 to 50 Fire Damage<br>
+  50% chance to Ignite enemies<br>
+  165% more Spell Damage for each stage<br>
+  60% more Damage with Ailments for each stage<br>
+  11 maximum Stages<br>
+  +0.4 metres to radius per Stage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: f7e95b9c0317b33d170ceea7b0b7fcca
 
 === Clarity
 id: 49da23ac279008714a166648789081933a184d3c7422481440c6a0b715c5d226
@@ -94,5 +139,6 @@ hash: 1dd8ef904d003095b48685aa880e7e6f
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
   [linkItem location="Stash1" league="Corpus" x="6" y="1" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="56" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="62" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="54" y="1" realm="pc"][/spoiler][/spoiler]

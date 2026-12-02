@@ -532,7 +532,7 @@
    "w": 1,
    "h": 1,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1R1cmJ1bGVudENhdGFseXN0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/fc41fe8950/TurbulentCatalyst.png",
-   "stackSize": 1,
+   "stackSize": 17,
    "maxStackSize": 10000,
    "league": "Covens",
    "id": "1b5710f998a7bc537b1a40cbea9d1a81c26830b50fd7eba129153e4ee870b77c",
@@ -546,7 +546,7 @@
      "name": "Stack Size",
      "values": [
       [
-       "1/20",
+       "17/20",
        0
       ]
      ],
@@ -563,6 +563,45 @@
    "frameType": 5,
    "frameTypeId": "Currency",
    "x": 3,
+   "y": 0,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlQcmVmaXhDYXRhbHlzdCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/22746bac67/QualityPrefixCatalyst.png",
+   "stackSize": 4,
+   "maxStackSize": 10000,
+   "league": "Covens",
+   "id": "3ed7893d69b8123578273a7cba9edc5592d0d1bcd27400c7fd07ebe49062a0b7",
+   "name": "",
+   "typeLine": "Sinistral Catalyst",
+   "baseType": "Sinistral Catalyst",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "4/20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds quality that enhances Prefix modifiers on a ring, amulet or belt\r\nReplaces other quality types"
+    }
+   ],
+   "descrText": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 62,
    "y": 0,
    "inventoryId": "Stash1"
   }

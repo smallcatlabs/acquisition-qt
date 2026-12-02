@@ -1,0 +1,46 @@
+2 item(s)
+
+=== Blood-filled Vessel
+id: 566dba966f84fda964dff785751b803c48462226beee1a4d9491cf579307039b
+location: #99, "X (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="8" realm="pc"]
+frame type 0, category 'map fragments', item level 0, 1x1, count 1
+flags: identified
+properties:
+  From = Armoury
+  Monster Level = 83 (number 83)
+  Monsters:\n{0} = Warmonger
+  {0} Other Monsters = 150 (number 150)
+mod table:
+  Rituals have #% improved Favour Rewards\nRituals spawn Monsters #% faster\nRituals have #% more maximum monsters alive = 20
+tooltip:
+  <center><font color='#fff'>Blood-filled Vessel</font><hr>
+  Monsters:\n<font color='#fff'>Warmonger</font><br>
+  <font color='#fff'>150</font> Other Monsters<br>
+  Monster Level: <font color='#fff'>83</font><br>
+  From: <font color='#fff'>Armoury</font><br>
+  <hr>
+  <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
+hash: 7abc64be54c5b53b80fe67c108d9e7e9
+
+=== Warlord
+id: 438f6384103a0ee4eda3735d59386bd556fc86e9375ce70748e2a05dc39f6846
+location: #99, "X (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="7" y="10" realm="pc"]
+frame type 5, category 'corpses', item level 83, 3x2, count 1
+flags: identified
+properties:
+  Corpse Level = 83 (number 83)
+  Monster Category = Humanoid
+tooltip:
+  <center><font color='#fff'>Warlord</font><hr>
+  Corpse Level: <font color='#fff'>83</font><br>
+  Monster Category: <font color='#fff'>Humanoid</font><br>
+  <hr>
+  <font color='#88f'>Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality</font></center>
+hash: c0ee631a3ca25792de37f320e73abe5c
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="7" y="10" realm="pc"][/spoiler][/spoiler]

@@ -1,34 +1,4 @@
-7 item(s)
-
-=== Fated Two-Stone Ring
-id: 9f647f558ae6bea4bbe1c8ff5da183a6616683dfbd256fc147759ff29d43c84f
-location: #1, "Dump Tab"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 71, 1x1, count 1
-flags: path of building item
-mod table:
-  +#% to Fire and Lightning Resistances = 16
-  +#% total Elemental Resistance = 32
-  +#% total Resistance = 32
-  +#% total to Fire Resistance = 16
-  +#% total to Lightning Resistance = 16
-path of building:
-  Item Class: Rings
-  Rarity: Rare
-  Fated Two-Stone Ring
-  --------
-  Item Level: 71
-  --------
-  { Implicit Modifier }
-  +16% to Fire and Lightning Resistances
-  --------
-  Unidentified
-tooltip:
-  <center><font color='#fff'>Fated Two-Stone Ring</font><hr>
-  <font color='#88f'>+16% to Fire and Lightning Resistances</font><br>
-  <hr>
-  <font color='#d20000'>Unidentified</font></center>
-hash: 3f6815682995abf94e7743a80b2fd038
+8 item(s)
 
 === Mazarine Mind Cage of Adamantite Skin
 id: 3287d1b685c331291c729bef90e44415ba161d611a4d35029aa51fb7cc0c693d
@@ -118,20 +88,82 @@ tooltip:
   Gain 25 Life per Enemy Killed</font></center>
 hash: 7544b2b13ee0d9e796baa852ed861a04
 
-=== Chitinous Leg
-id: df6b3a2482f75fd0fe08dee55f5317b9e4d767599ead5e83db00ef31e8f8cf8a
+=== The Oppressor Elegant Round Shield
+id: a7d48a8763ffd31fc01da4b0bd42b481c9f1483eb613bb37bf1a12fabd1a2b21
 location: #1, "Dump Tab"
-forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
-frame type 15, category 'viscera', item level 71, 2x2, count 1
-flags: identified
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="18" realm="pc"]
+frame type 3, category 'shields', item level 80, 2x3, count 1
+flags: identified, corrupted, path of building item
+sockets: W W (2 sockets, 1 linked; r0 g0 b0 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w1; r0 g0 b0 w1
+properties:
+  Armour = 504 (number 504)
+  Chance to Block = 37% (number 37)
+  Evasion Rating = 504 (number 504)
+requirements: Dex 85, Level 70, Str 85
 mod table:
-  Corpses you Spawn have #% increased Maximum Life = 8
+  #% increased Armour and Evasion = 223
+  #% increased maximum Energy Shield = 4
+  +#% Chance to Block = 12
+  +#% chance to Suppress Spell Damage = 31
+  +#% to amount of Suppressed Spell Damage Prevented = -10
+  You take #% of Damage from Blocked Hits = 20
+  You take #% reduced Extra Damage from Critical Strikes = 30
+path of building:
+  Item Class: Shields
+  Rarity: Unique
+  The Oppressor
+  Elegant Round Shield
+  --------
+  Chance to Block: 37% (augmented)
+  Armour: 504 (augmented)
+  Evasion Rating: 504 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 85
+  Dex: 85
+  --------
+  Sockets: W W 
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  You take 30% reduced Extra Damage from Critical Strikes
+  { Implicit Modifier }
+  4% increased maximum Energy Shield
+  --------
+  { Unique Modifier }
+  -10% to amount of Suppressed Spell Damage Prevented
+  { Unique Modifier }
+  +31% chance to Suppress Spell Damage
+  { Unique Modifier }
+  223% increased Armour and Evasion
+  { Unique Modifier }
+  +12% Chance to Block
+  { Unique Modifier }
+  You take 20% of Damage from Blocked Hits
+  --------
+  Twice Corrupted
 tooltip:
-  <center><font color='#fff'>Chitinous Leg</font><hr>
-  Lower Limb<br>
+  <center><font color='#fff'>The Oppressor Elegant Round Shield</font><hr>
+  Chance to Block: <font color='#88f'>37%</font><br>
+  Armour: <font color='#88f'>504</font><br>
+  Evasion Rating: <font color='#88f'>504</font><br>
   <hr>
-  <font color='#88f'>Corpses you Spawn have 8% increased Maximum Life</font></center>
-hash: 62122fc2ee9db662b1252f195590877e
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>85</font>, Dex <font color='#fff'>85</font><br>
+  <hr>
+  <font color='#88f'>You take 30% reduced Extra Damage from Critical Strikes<br>
+  4% increased maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>-10% to amount of Suppressed Spell Damage Prevented<br>
+  +31% chance to Suppress Spell Damage<br>
+  223% increased Armour and Evasion<br>
+  +12% Chance to Block<br>
+  You take 20% of Damage from Blocked Hits</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 572f74759ca8ec29d612e18e79be8499
 
 === Polar Slaughter Knife
 id: bba723d7d2553606d04f04275ed4f11bb93d781bdf9974129c569a7a5d80c74d
@@ -195,6 +227,46 @@ tooltip:
   <font color='#88f'>Adds 55 to 123 Cold Damage</font></center>
 hash: df15afd5dbd72816522395a0c5a3aef5
 
+=== Notable Small Cluster Jewel of the Crystal
+id: b61eaedaf3b9f290b017ac35010c3f6667f65120b1d8290f59dc0e1f1b7d6bac
+location: #1, "Dump Tab"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="15" realm="pc"]
+frame type 1, category 'jewels', item level 73, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  1 Added Passive Skill is Heart of Iron = 0
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
+  Added Small Passive Skills grant: #% increased Armour = 15
+  Adds # Passive Skills = 2
+path of building:
+  Item Class: Jewels
+  Rarity: Magic
+  Notable Small Cluster Jewel of the Crystal
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 73
+  --------
+  Adds 2 Passive Skills (enchant)
+  Added Small Passive Skills grant: 15% increased Armour (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to all Elemental Resistances
+  { Explicit Modifier }
+  1 Added Passive Skill is Heart of Iron
+tooltip:
+  <center><font color='#fff'>Notable Small Cluster Jewel of the Crystal</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 2 Passive Skills<br>
+  Added Small Passive Skills grant: 15% increased Armour</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
+  1 Added Passive Skill is Heart of Iron</font></center>
+hash: 7f1acb78742e6ad89c24c278189c9225
+
 === Onyx Amulet
 id: 4d95a7ae1d5a6d40e853303ba026336604b2dbf271871db3f8f9114e60753073
 location: #1, "Dump Tab"
@@ -224,60 +296,91 @@ tooltip:
   <font color='#d20000'>Unidentified</font></center>
 hash: 3067acde803bfe268bbe99cc22d23190
 
-=== Spirit Hope Medium Cluster Jewel
-id: cdc81c575be74e320f3b5471eed7ffa0d8be7c8b80a519ba715780e09aaf474e
+=== Plague Ichor Viridian Jewel
+id: 08b40e20cead840f0a7db50f5f73a5fad2231f7d75cbb5c0e28a759d27fae0b2
 location: #1, "Dump Tab"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="12" realm="pc"]
-frame type 2, category 'jewels', item level 78, 1x1, count 1
-flags: identified, enchanted, path of building item
-requirements: Level 54
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"]
+frame type 2, category 'jewels', item level 83, 1x1, count 1
+flags: identified, corrupted, path of building item
 mod table:
-  1 Added Passive Skill is Streamlined = 0
-  1 Added Passive Skill is a Jewel Socket = 0
-  Added Small Passive Skills also grant: #% increased Damage = 2
-  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
-  Added Small Passive Skills grant: #% increased Projectile Damage = 10
-  Adds # Passive Skills = 5
+  #% increased Global Critical Strike Chance = 8
+  #% increased Melee Damage = 10
+  #% reduced Effect of Chill on you = 22
+  +#% to Critical Strike Multiplier with Two Handed Melee Weapons = 15
+  +#% to all Elemental Resistances = 8
+  +#% total Critical Strike Chance for Spells = 8
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Cold Resistance = 8
+  +#% total to Fire Resistance = 8
+  +#% total to Lightning Resistance = 8
 path of building:
   Item Class: Jewels
   Rarity: Rare
-  Spirit Hope
+  Plague Ichor
+  Viridian Jewel
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  8% increased Global Critical Strike Chance
+  { Implicit Modifier }
+  22% reduced Effect of Chill on you
+  --------
+  { Explicit Modifier }
+  10% increased Melee Damage
+  { Explicit Modifier }
+  +15% to Critical Strike Multiplier with Two Handed Melee Weapons
+  { Explicit Modifier }
+  +8% to all Elemental Resistances
+  --------
+  Twice Corrupted
+tooltip:
+  <center><font color='#fff'>Plague Ichor Viridian Jewel</font><hr>
+  <font color='#88f'>8% increased Global Critical Strike Chance<br>
+  22% reduced Effect of Chill on you</font><br>
+  <hr>
+  <font color='#88f'>10% increased Melee Damage<br>
+  +15% to Critical Strike Multiplier with Two Handed Melee Weapons<br>
+  +8% to all Elemental Resistances</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 25478b6ee5688d77b453ce560bda3058
+
+=== Medium Cluster Jewel
+id: dd84e1b0910b5aa0f3e0ec98e56b97378457da76f321a18022acacc120c84ff8
+location: #1, "Dump Tab"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="4" realm="pc"]
+frame type 0, category 'jewels', item level 83, 1x1, count 1
+flags: identified, enchanted, path of building item
+mod table:
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills grant: Channelling Skills deal #% increased Damage = 12
+  Adds # Passive Skills = 5
+path of building:
+  Item Class: Jewels
+  Rarity: Normal
   Medium Cluster Jewel
   --------
-  Requirements:
-  Level: 54
-  --------
-  Item Level: 78
+  Item Level: 83
   --------
   Adds 5 Passive Skills (enchant)
   1 Added Passive Skill is a Jewel Socket (enchant)
-  Added Small Passive Skills grant: 10% increased Projectile Damage (enchant)
-  --------
-  { Explicit Modifier }
-  Added Small Passive Skills also grant: 2% increased Damage
-  { Explicit Modifier }
-  Added Small Passive Skills also grant: +3% to all Elemental Resistances
-  { Explicit Modifier }
-  1 Added Passive Skill is Streamlined
+  Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage (enchant)
 tooltip:
-  <center><font color='#fff'>Spirit Hope Medium Cluster Jewel</font><hr>
-  Requires Level <font color='#fff'>54</font><br>
-  <hr>
+  <center><font color='#fff'>Medium Cluster Jewel</font><hr>
   <font color='#b4b4ff'>Adds 5 Passive Skills<br>
   1 Added Passive Skill is a Jewel Socket<br>
-  Added Small Passive Skills grant: 10% increased Projectile Damage</font><br>
-  <hr>
-  <font color='#88f'>Added Small Passive Skills also grant: 2% increased Damage<br>
-  Added Small Passive Skills also grant: +3% to all Elemental Resistances<br>
-  1 Added Passive Skill is Streamlined</font></center>
-hash: 81d4566a79ae3a774d6c535aa0abc3ac
+  Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage</font></center>
+hash: 647589a12c03fcbd880c0005ee5fa393
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
   [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="15" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="12" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="0" y="18" realm="pc"][/spoiler][/spoiler]

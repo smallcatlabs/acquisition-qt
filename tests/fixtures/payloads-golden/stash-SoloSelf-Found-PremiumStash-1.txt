@@ -1,52 +1,223 @@
-1 item(s)
+3 item(s)
 
-=== Foulborn Goldrim Leather Cap
-id: b8254f31af604c10830af0ff7503c4d08e68e66ffb239131f830e67764ae3de7
-location: #28, "Foulborn Uniques (Remove-only)"
-forum code: [linkItem location="Stash1" league="Corpus" x="10" y="0" realm="pc"]
-frame type 3, category 'helmets', item level 68, 2x2, count 1
-flags: identified, mutated, path of building item
-sockets: G-G-G-G (4 sockets, 4 linked; r0 g4 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g4 b0 w0
+=== Ghoul Claw Carnal Mitts
+id: f650822c69f69074d3293270a92604a87edd4765a4792369b081412d87d17eea
+location: #32, "Ice Nova"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="1" realm="pc"]
+frame type 2, category 'gloves', item level 61, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: searing exarch, searing exarch
+sockets: B-R-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
-  Evasion Rating = 70 (number 70)
+  Energy Shield = 23 (number 23)
+  Evasion Rating = 108 (number 108)
+  Quality = 20 (number 20)
+requirements: Dex 39, Int 39, Level 60
 mod table:
-  #% increased Rarity of Items found = 10
-  +# to Evasion Rating = 47
-  +#% to Chaos Resistance = 67
-  +#% total Resistance = 67
-  +#% total to Chaos Resistance = 67
-  Reflects # Physical Damage to Melee Attackers = 4
+  #% increased Attack Speed = 8
+  +# to maximum Life = 55
+  +# to maximum Mana = 52
+  +#% to Cold Resistance = 27
+  +#% to Fire Resistance = 28
+  +#% total Attack Speed = 8
+  +#% total Elemental Resistance = 55
+  +#% total Resistance = 55
+  +#% total to Cold Resistance = 27
+  +#% total to Fire Resistance = 28
+  Regenerate # Life per second = 34.3
 path of building:
-  Item Class: Helmets
-  Rarity: Unique
-  Foulborn Goldrim
-  Leather Cap
+  Item Class: Gloves
+  Rarity: Rare
+  Ghoul Claw
+  Carnal Mitts
   --------
-  Evasion Rating: 70 (augmented)
+  Quality: +20% (augmented)
+  Evasion Rating: 108 (augmented)
+  Energy Shield: 23 (augmented)
   --------
-  Sockets: G-G-G-G 
+  Requirements:
+  Level: 60
+  Dex: 39
+  Int: 39
   --------
-  Item Level: 68
+  Sockets: B-R-B-B 
   --------
-  { Unique Modifier }
-  +47 to Evasion Rating
-  { Unique Modifier }
-  10% increased Rarity of Items found
-  { Unique Modifier }
-  Reflects 4 Physical Damage to Melee Attackers
-  { Foulborn Unique Modifier }
-  +67% to Chaos Resistance
+  Item Level: 61
+  --------
+  { Implicit Modifier }
+  8% increased Attack Speed
+  --------
+  { Explicit Modifier }
+  +55 to maximum Life
+  { Explicit Modifier }
+  Regenerate 34.3 Life per second
+  { Explicit Modifier }
+  +28% to Fire Resistance
+  { Explicit Modifier }
+  +27% to Cold Resistance
+  { Master Crafted Modifier }
+  +52 to maximum Mana
+  Searing Exarch Item
 tooltip:
-  <center><font color='#fff'>Foulborn Goldrim Leather Cap</font><hr>
-  Evasion Rating: <font color='#88f'>70</font><br>
+  <center><font color='#fff'>Ghoul Claw Carnal Mitts</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>108</font><br>
+  Energy Shield: <font color='#88f'>23</font><br>
   <hr>
-  <font color='#88f'>+47 to Evasion Rating<br>
-  10% increased Rarity of Items found<br>
-  Reflects 4 Physical Damage to Melee Attackers</font><br>
-  <font color='#cd2285'>+67% to Chaos Resistance</font></center>
-hash: fb0b571456ed84b8869dc43d4afe3554
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>39</font>, Int <font color='#fff'>39</font><br>
+  <hr>
+  <font color='#88f'>8% increased Attack Speed</font><br>
+  <hr>
+  <font color='#88f'>+55 to maximum Life<br>
+  Regenerate 34.3 Life per second<br>
+  +28% to Fire Resistance<br>
+  +27% to Cold Resistance</font><br>
+  <font color='#b4b4ff'>+52 to maximum Mana</font></center>
+hash: 1d954da00a30c6d2d01d661667ced064
+
+=== Grim Spur Two-Toned Boots
+id: a5ceab9006daa7f81d5c2fa30b84ba8196e179c0f9b5ab58c112647b35f1ef9b
+location: #32, "Ice Nova"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="1" realm="pc"]
+frame type 2, category 'boots', item level 73, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: searing exarch, eater of worlds
+sockets: B-R-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b3 w0
+properties:
+  Energy Shield = 88 (number 88)
+  Evasion Rating = 285 (number 285)
+  Quality = 20 (number 20)
+requirements: Dex 62, Int 62, Level 70
+mod table:
+  #% increased Evasion and Energy Shield = 84
+  #% increased Movement Speed = 30
+  #% increased Rallying Cry Buff Effect = 6
+  +# to Dexterity = 40
+  +# to maximum Energy Shield = 13
+  +# to maximum Life = 28
+  +# total to Dexterity = 40
+  +#% to Cold Resistance = 44
+  +#% to Fire and Lightning Resistances = 20
+  +#% total Elemental Resistance = 84
+  +#% total Resistance = 84
+  +#% total to Cold Resistance = 44
+  +#% total to Fire Resistance = 20
+  +#% total to Lightning Resistance = 20
+  Drops Scorched Ground while moving, lasting # seconds = 2
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Grim Spur
+  Two-Toned Boots
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 285 (augmented)
+  Energy Shield: 88 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Dex: 62
+  Int: 62
+  --------
+  Sockets: B-R-B-B 
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
+  6% increased Rallying Cry Buff Effect
+  { Implicit Modifier }
+  Drops Scorched Ground while moving, lasting 2 seconds
+  --------
+  { Explicit Modifier }
+  +40 to Dexterity
+  { Explicit Modifier }
+  84% increased Evasion and Energy Shield
+  { Explicit Modifier }
+  +13 to maximum Energy Shield
+  { Explicit Modifier }
+  +28 to maximum Life
+  { Explicit Modifier }
+  +44% to Cold Resistance
+  { Explicit Modifier }
+  30% increased Movement Speed
+  { Master Crafted Modifier }
+  +20% to Fire and Lightning Resistances
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Grim Spur Two-Toned Boots</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>285</font><br>
+  Energy Shield: <font color='#88f'>88</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>62</font>, Int <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>6% increased Rallying Cry Buff Effect<br>
+  Drops Scorched Ground while moving, lasting 2 seconds</font><br>
+  <hr>
+  <font color='#88f'>+40 to Dexterity<br>
+  84% increased Evasion and Energy Shield<br>
+  +13 to maximum Energy Shield<br>
+  +28 to maximum Life<br>
+  +44% to Cold Resistance<br>
+  30% increased Movement Speed</font><br>
+  <font color='#b4b4ff'>+20% to Fire and Lightning Resistances</font></center>
+hash: bba79dc074f959e98c0dc7a779542b6f
+
+=== Corruption Loop Synthesised Bone Ring
+id: ad892c21dfe8a26d5de2626e64dfecedfd95570bf7dde81e0279d24172212c92
+location: #32, "Ice Nova"
+forum code: [linkItem location="Stash1" league="Corpus" x="7" y="5" realm="pc"]
+frame type 2, category 'rings', item level 83, 1x1, count 1
+flags: identified, synthesized, path of building item
+influence: synthesised, synthesised
+requirements: Level 48
+mod table:
+  #% increased Lightning Damage = 15
+  +# to maximum Mana = 57
+  Adds # to # Lightning Damage to Attacks = 14
+  Gain # Life per Enemy Killed = 4
+  Gain #% of Physical Damage as Extra Fire Damage = 5
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Corruption Loop
+  Synthesised Bone Ring
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  Gain 5% of Physical Damage as Extra Fire Damage
+  --------
+  { Explicit Modifier }
+  15% increased Lightning Damage
+  { Explicit Modifier }
+  Adds 1 to 27 Lightning Damage to Attacks
+  { Explicit Modifier }
+  +57 to maximum Mana
+  { Explicit Modifier }
+  Gain 4 Life per Enemy Killed
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Corruption Loop Synthesised Bone Ring</font><hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Gain 5% of Physical Damage as Extra Fire Damage</font><br>
+  <hr>
+  <font color='#88f'>15% increased Lightning Damage<br>
+  Adds 1 to 27 Lightning Damage to Attacks<br>
+  +57 to maximum Mana<br>
+  Gain 4 Life per Enemy Killed</font></center>
+hash: 5dbb267ac21ea46da1df7f1873b26259
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="10" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="7" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="1" realm="pc"][/spoiler][/spoiler]

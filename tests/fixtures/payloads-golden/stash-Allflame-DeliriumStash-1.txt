@@ -1,0 +1,36 @@
+2 item(s)
+
+=== Jeweller's Delirium Orb
+id: fdcc6ef8b0546723cbb51bb91c1e54d657c0f357307ed9c865b45ded261fe865
+location: #5, "Delirium"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stack Size = 1/10
+tooltip:
+  <center><font color='#fff'>Jeweller's Delirium Orb</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  <hr>
+  <font color='#88f'>Modifies a Map item adding layers of Delirium with the Trinkets reward type</font></center>
+hash: 53c0f163226cf72229e1a7e050420864
+
+=== Armoursmith's Delirium Orb
+id: 8d55fe0c18407bbe303404be6933c89d01dd4e9da10d9d62feec118253af52a3
+location: #5, "Delirium"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 3
+flags: identified
+properties:
+  Stack Size = 3/10
+tooltip:
+  <center><font color='#fff'>Armoursmith's Delirium Orb</font><hr>
+  Stack Size: <font color='#fff'>3/10</font><br>
+  <hr>
+  <font color='#88f'>Modifies a Map item adding layers of Delirium with the Armour reward type</font></center>
+hash: 7902364caa65b8d8bcc260a30d812a01
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"][/spoiler][/spoiler]

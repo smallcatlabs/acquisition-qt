@@ -10,6 +10,84 @@
   {
    "verified": false,
    "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQWJ5c3NCZWx0IiwidyI6MiwiaCI6MSwic2NhbGUiOjF9XQ/973fb5fe7a/AbyssBelt.png",
+   "league": "Hardcore",
+   "id": "384275a924a63e332bbc9711843578b132333d1c3e476bccf46d1a40d540cdb5",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "A",
+     "sColour": "A"
+    }
+   ],
+   "name": "Maelström Trap",
+   "typeLine": "Stygian Vise",
+   "baseType": "Stygian Vise",
+   "rarity": "Rare",
+   "ilvl": 77,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality (Life and Mana Modifiers)",
+     "values": [
+      [
+       "+1%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "43",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Has 1 Abyssal Socket"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+84 to maximum Life"
+    },
+    {
+     "description": "Regenerate 17.6 Life per second"
+    },
+    {
+     "description": "+48 to maximum Mana"
+    },
+    {
+     "description": "+26% to Fire Resistance"
+    },
+    {
+     "description": "+19% to Cold Resistance"
+    },
+    {
+     "description": "11% increased Flask Life Recovery rate"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 6,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
    "h": 3,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5U3RySW50MUIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/61293d71af/BodyStrInt1B.png",
    "league": "Hardcore",

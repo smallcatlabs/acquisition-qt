@@ -1,0 +1,194 @@
+{
+ "id": "e7b1553f56",
+ "name": "Influenced Items",
+ "type": "QuadStash",
+ "index": 18,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5U3RyMkMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/429eee131d/BodyStr2C.png",
+   "league": "Covens",
+   "id": "7c66a7c73ce1d0b071ae677c6f3d2ec795f8d4686bfa80c4ec386c0ce4eadfe7",
+   "influences": {
+    "shaper": true
+   },
+   "shaper": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Brood Guardian",
+   "typeLine": "Legion Plate",
+   "baseType": "Legion Plate",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "1424",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "78",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "254",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+362 to Armour"
+    },
+    {
+     "description": "Regenerate 73.4 Life per second"
+    },
+    {
+     "description": "+10% to Cold Resistance"
+    },
+    {
+     "description": "6% additional Physical Damage Reduction"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 21,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5SW50MkMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/8b200fbbb5/BodyInt2C.png",
+   "league": "Covens",
+   "id": "629ac286a242ca073683d4c2f97533ec2f8c5dd5c8a188d34f2bb455d31e89b2",
+   "influences": {
+    "elder": true
+   },
+   "elder": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 1,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Apocalypse Sanctuary",
+   "typeLine": "Nightweave Robe",
+   "baseType": "Nightweave Robe",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "263",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "78",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "254",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+12 to maximum Energy Shield"
+    },
+    {
+     "description": "+167 to maximum Life"
+    },
+    {
+     "description": "10% increased maximum Life"
+    },
+    {
+     "description": "Regenerate 60 Life per second"
+    },
+    {
+     "description": "+18 to maximum Mana"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 6,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

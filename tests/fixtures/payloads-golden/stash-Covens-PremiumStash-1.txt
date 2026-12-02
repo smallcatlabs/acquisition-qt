@@ -1,90 +1,201 @@
-2 item(s)
+5 item(s)
 
-=== Supreme Spiked Shield
-id: 65a525568f3755749650a339461b926119c13dbc75cc647a2966a1420b7ec94c
+=== Blazing Skull
+id: 66fc8c0f9365149667908bd66effffd59df15bd977862b62a0f8a4fe9de06a79
 location: #17, "Special Gear"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 3, category 'shields', item level 72, 2x2, count 1
-flags: path of building item
-sockets: W-B (2 sockets, 2 linked; r0 g0 b1 w1)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w1
-properties:
-  Chance to Block = 24% (number 24)
-  Energy Shield = 54 (number 54)
-  Evasion Rating = 263 (number 263)
-requirements: Dex 85, Int 85
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
+frame type 15, category 'viscera', item level 76, 2x2, count 1
+flags: identified
 mod table:
-  +#% chance to Suppress Spell Damage = 5
+  #% increased Damage with Hits against Rare monsters = 49
+tooltip:
+  <center><font color='#fff'>Blazing Skull</font><hr>
+  Head<br>
+  <hr>
+  <font color='#88f'>49% increased Damage with Hits against Rare monsters</font></center>
+hash: 5737756ed627f77c6cc305e64151502c
+
+=== Chitinous Leg
+id: df6b3a2482f75fd0fe08dee55f5317b9e4d767599ead5e83db00ef31e8f8cf8a
+location: #17, "Special Gear"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="10" realm="pc"]
+frame type 15, category 'viscera', item level 71, 2x2, count 1
+flags: identified
+mod table:
+  Corpses you Spawn have #% increased Maximum Life = 8
+tooltip:
+  <center><font color='#fff'>Chitinous Leg</font><hr>
+  Lower Limb<br>
+  <hr>
+  <font color='#88f'>Corpses you Spawn have 8% increased Maximum Life</font></center>
+hash: a7fffab351ad584a7b085c740a6e33d5
+
+=== Greater Justicar's Helm
+id: 24a150249db34b236c49cd97bc16e46cf00b553715bd6883db52a05e2599d5fb
+location: #17, "Special Gear"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 15, category '', item level 73, 2x2, count 1
+flags: identified
+mod table:
+  #% of Damage taken from Stunning Hits is Recovered as Life = 13
+tooltip:
+  <center><font color='#fff'>Greater Justicar's Helm</font><hr>
+  Head<br>
+  <hr>
+  <font color='#88f'>13% of Damage taken from Stunning Hits is Recovered as Life</font></center>
+hash: 82bba2304d3793f2a54d0e10d738958e
+
+=== Martyr Boots of the Lightning
+id: a56553dd3376bf2ce94ff3480d564978aa2f04075dd902a2310bf0baafa21fc9
+location: #17, "Special Gear"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="3" realm="pc"]
+frame type 1, category 'boots', item level 82, 2x2, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: W-W-R-W (4 sockets, 4 linked; r1 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w3
+properties:
+  Armour = 187 (number 187)
+  Energy Shield = 38 (number 38)
+requirements: Int 85, Level 78, Str 85
+mod table:
+  +#% to Lightning Resistance = 45
+  +#% total Elemental Resistance = 45
+  +#% total Resistance = 45
+  +#% total to Lightning Resistance = 45
 path of building:
-  Item Class: Shields
-  Rarity: Unique
-  Supreme Spiked Shield
+  Item Class: Boots
+  Rarity: Magic
+  Martyr Boots of the Lightning
   --------
-  Chance to Block: 24%
-  Evasion Rating: 263
-  Energy Shield: 54
+  Armour: 187
+  Energy Shield: 38
   --------
   Requirements:
-  Dex: 85
+  Level: 78
+  Str: 85
   Int: 85
   --------
-  Sockets: W-B 
+  Sockets: W-W-R-W 
   --------
-  Item Level: 72
+  Item Level: 82
   --------
-  { Implicit Modifier }
-  +5% chance to Suppress Spell Damage
+  { Fractured Modifier }
+  +45% to Lightning Resistance
   --------
-  Unidentified
+  Fractured Item
 tooltip:
-  <center><font color='#fff'>Supreme Spiked Shield</font><hr>
-  Chance to Block: <font color='#fff'>24%</font><br>
-  Evasion Rating: <font color='#fff'>263</font><br>
-  Energy Shield: <font color='#fff'>54</font><br>
+  <center><font color='#fff'>Martyr Boots of the Lightning</font><hr>
+  Armour: <font color='#fff'>187</font><br>
+  Energy Shield: <font color='#fff'>38</font><br>
   <hr>
-  Requires Dex <font color='#fff'>85</font>, Int <font color='#fff'>85</font><br>
+  Requires Level <font color='#fff'>78</font>, Str <font color='#fff'>85</font>, Int <font color='#fff'>85</font><br>
   <hr>
-  <font color='#88f'>+5% chance to Suppress Spell Damage</font><br>
-  <hr>
-  <font color='#d20000'>Unidentified</font></center>
-hash: 450b012da01f1757c1116221b6d19133
+  <font color='#a29162'>+45% to Lightning Resistance</font></center>
+hash: e0be193344d24bbd10d7bbf6c2a71e6f
 
-=== Eternal Burgonet
-id: 0464516ca6f6c43a4f08188f59923d75c40afc8a5e3cfb3c69a436b4ba02619c
+=== Ixchel's Temptation Gold Ring
+id: cae658862980d141cf9f47a297c8d2d5dde6bf74223eca1a509ab9cd6926b00a
 location: #17, "Special Gear"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
-frame type 2, category 'helmets', item level 72, 2x2, count 1
-flags: path of building item
-sockets: W (1 sockets, 1 linked; r0 g0 b0 w1)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w1
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
+frame type 3, category 'rings', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
 properties:
-  Armour = 411 (number 411)
-requirements: Str 138
+  Quality (Attack Modifiers) = +115% (number 115)
+number without a property: Quality = 115
+requirements: Level 20
+mod table:
+  #% increased Attack and Cast Speed = 17
+  +# to Armour = 84
+  +# to Evasion Rating = 85
+  +# to all Attributes = 13
+  +# to maximum Energy Shield = 34
+  +# to maximum Life = 26
+  +# to maximum Mana = 20
+  +# total to Dexterity = 13
+  +# total to Intelligence = 13
+  +# total to Strength = 13
+  +#% to Global Critical Strike Multiplier = 15
+  +#% to Item Rarity = 12
+  +#% to all Elemental Resistances = 8
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Cold Resistance = 8
+  +#% total to Fire Resistance = 8
+  +#% total to Lightning Resistance = 8
+  Adds # to # Chaos Damage to Attacks = 28.5
+  Adds # to # Fire Damage to Spells = 15
+  Maximum Quality is #% = 200
 path of building:
-  Item Class: Helmets
-  Rarity: Rare
-  Eternal Burgonet
+  Item Class: Rings
+  Rarity: Unique
+  Ixchel's Temptation
+  Gold Ring
   --------
-  Armour: 411
+  Quality (Attack Modifiers): +115% (augmented)
   --------
   Requirements:
-  Strength: 138
+  Level: 20
   --------
-  Sockets: W 
+  Item Level: 85
   --------
-  Item Level: 72
+  { Implicit Modifier }
+  +12% to Item Rarity
   --------
-  Unidentified
+  { Unique Modifier }
+  +13 to all Attributes
+  { Unique Modifier }
+  Adds 19 to 38 Chaos Damage to Attacks
+  { Unique Modifier }
+  Adds 9 to 21 Fire Damage to Spells
+  { Unique Modifier }
+  +15% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  +84 to Armour
+  { Unique Modifier }
+  +85 to Evasion Rating
+  { Unique Modifier }
+  +34 to maximum Energy Shield
+  { Unique Modifier }
+  +26 to maximum Life
+  { Unique Modifier }
+  +20 to maximum Mana
+  { Unique Modifier }
+  +8% to all Elemental Resistances
+  { Unique Modifier }
+  17% increased Attack and Cast Speed
+  { Unique Modifier }
+  Maximum Quality is 200%
+  --------
+  Corrupted
 tooltip:
-  <center><font color='#fff'>Eternal Burgonet</font><hr>
-  Armour: <font color='#fff'>411</font><br>
+  <center><font color='#fff'>Ixchel's Temptation Gold Ring</font><hr>
+  Quality (Attack Modifiers): <font color='#88f'>+115%</font><br>
   <hr>
-  Requires Strength <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>20</font><br>
   <hr>
-  <font color='#d20000'>Unidentified</font></center>
-hash: 42ee149e87ca6ffab3a8684e0c733938
+  <font color='#88f'>+12% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+13 to all Attributes<br>
+  Adds 19 to 38 Chaos Damage to Attacks<br>
+  Adds 9 to 21 Fire Damage to Spells<br>
+  +15% to Global Critical Strike Multiplier<br>
+  +84 to Armour<br>
+  +85 to Evasion Rating<br>
+  +34 to maximum Energy Shield<br>
+  +26 to maximum Life<br>
+  +20 to maximum Mana<br>
+  +8% to all Elemental Resistances<br>
+  17% increased Attack and Cast Speed<br>
+  Maximum Quality is 200%</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: b375efe9999559a99af1bba8c6dba679
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="10" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="3" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,58 @@
+1 item(s)
+
+=== Entropy Tether Leather Belt
+id: cbc3ca72f1290923bfa794e03992fd4e35235f90083d1fd017b5c0ae013bf13e
+location: #26, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 85, 2x1, count 1
+flags: identified, path of building item
+influence: elder, elder
+requirements: Level 60
+mod table:
+  #% increased Attributes = 10
+  +# to maximum Energy Shield = 39
+  +# to maximum Life = 28
+  +# to maximum Mana = 63
+  +#% to Cold Resistance = 24
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Cold Resistance = 24
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Entropy Tether
+  Leather Belt
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +28 to maximum Life
+  --------
+  { Explicit Modifier }
+  10% increased Attributes
+  { Explicit Modifier }
+  +39 to maximum Energy Shield
+  { Explicit Modifier }
+  +63 to maximum Mana
+  { Explicit Modifier }
+  +24% to Cold Resistance
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Entropy Tether Leather Belt</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+28 to maximum Life</font><br>
+  <hr>
+  <font color='#88f'>10% increased Attributes<br>
+  +39 to maximum Energy Shield<br>
+  +63 to maximum Mana<br>
+  +24% to Cold Resistance</font></center>
+hash: 210775e66aa5574a91b838d482c6dd9f
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

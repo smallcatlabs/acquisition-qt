@@ -1,0 +1,324 @@
+{
+ "id": "6e89af549dc0c09e21f82831e6629335da65e93453feae0fd886e6de2798439a",
+ "name": "ExampleCharacter6",
+ "realm": "pc",
+ "class": "Hierophant",
+ "league": "Standard",
+ "level": 93,
+ "experience": 2590397542,
+ "equipment": [],
+ "inventory": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvR2VuZXJpY05QQ1F1ZXN0Q29udHJhY3QiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/129479da02/GenericNPCQuestContract.png",
+   "league": "Standard",
+   "id": "77394d6ba417dc82f11ace254ccfcf2aa14d47b01861a3f30b8897ffc7f2d5a9",
+   "name": "",
+   "typeLine": "Contract: Follow the Paper Trail",
+   "baseType": "Contract: Follow the Paper Trail",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Client",
+     "values": [
+      [
+       "Whakano",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Heist Target: {0}",
+     "values": [
+      [
+       "Slaver's Records",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 47
+    },
+    {
+     "name": "Area Level",
+     "values": [
+      [
+       "81",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 34
+    },
+    {
+     "name": "Requires {1} (Level {0})",
+     "values": [
+      [
+       "2",
+       0
+      ],
+      [
+       "Lockpicking",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 38
+    }
+   ],
+   "flavourText": [
+    "\"Selfishness and hate fuel these kidnappings. \r",
+    "It's time we find who is leading them.\""
+   ],
+   "frameType": 7,
+   "frameTypeId": "Quest",
+   "x": 10,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  }
+ ],
+ "jewels": [],
+ "passives": {
+  "hashes": [
+   1031,
+   1105,
+   1203,
+   1346,
+   4184,
+   4300,
+   4367,
+   4397,
+   4854,
+   4977,
+   5230,
+   5743,
+   5875,
+   5972,
+   6237,
+   7388,
+   7444,
+   7938,
+   7960,
+   8135,
+   8833,
+   8948,
+   9432,
+   9788,
+   10115,
+   11128,
+   11420,
+   11551,
+   12125,
+   12189,
+   13009,
+   13164,
+   14151,
+   14870,
+   14936,
+   16123,
+   16790,
+   17735,
+   17821,
+   19501,
+   19635,
+   20142,
+   20987,
+   21330,
+   21958,
+   22090,
+   22315,
+   22637,
+   22702,
+   23215,
+   24229,
+   24362,
+   25651,
+   26196,
+   26270,
+   26608,
+   26714,
+   27163,
+   27564,
+   27659,
+   29061,
+   31520,
+   31875,
+   32455,
+   33435,
+   33755,
+   33779,
+   34098,
+   34157,
+   34171,
+   34434,
+   34487,
+   36412,
+   36452,
+   36634,
+   36678,
+   37671,
+   38176,
+   39648,
+   40366,
+   40510,
+   40609,
+   41251,
+   41472,
+   41970,
+   42760,
+   43000,
+   44184,
+   44529,
+   44562,
+   44797,
+   44799,
+   44955,
+   45366,
+   46340,
+   46842,
+   48362,
+   48514,
+   49254,
+   52502,
+   53188,
+   53493,
+   53957,
+   54657,
+   54694,
+   54954,
+   55993,
+   56029,
+   58218,
+   58763,
+   60388,
+   60398,
+   60472,
+   63398,
+   63635,
+   63963,
+   63965,
+   64210,
+   65159
+  ],
+  "hashes_ex": [],
+  "mastery_effects": {
+   "53188": 64642,
+   "34487": 12747,
+   "5230": 65233,
+   "26608": 32279,
+   "16123": 2987,
+   "12125": 47642
+  },
+  "skill_overrides": {
+   "26270": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "64210": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "7444": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "42760": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "46340": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "60398": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "40366": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "17735": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "4397": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "7938": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   },
+   "36678": {
+    "name": "Tattoo of the Hinekora Deathwarden",
+    "icon": "Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/HinekoraTribePassiveBG.png",
+    "isTattoo": true,
+    "stats": [
+     "6% reduced Effect of Curses on you"
+    ]
+   }
+  },
+  "bandit_choice": "Kraityn",
+  "pantheon_major": "TheBrineKing",
+  "pantheon_minor": "Yugul",
+  "jewel_data": {}
+ },
+ "metadata": {
+  "version": "3.30.0e"
+ }
+}

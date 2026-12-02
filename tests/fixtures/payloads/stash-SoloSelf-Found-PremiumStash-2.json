@@ -1,83 +1,28 @@
 {
- "id": "2e12a4def8",
- "name": "Ice Nova",
+ "id": "5834ef6d84",
+ "name": "Endgame Bases",
  "type": "PremiumStash",
- "index": 31,
+ "index": 50,
  "metadata": {
   "colour": "638000"
  },
  "items": [
   {
    "verified": false,
-   "w": 2,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzRGV4SW50MyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzZWFyaW5nIjp0cnVlfV0/bfe2614360/GlovesDexInt3.png",
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/8878077651/TopazRuby.png",
    "league": "Solo Self-Found",
-   "id": "f650822c69f69074d3293270a92604a87edd4765a4792369b081412d87d17eea",
-   "searing": true,
-   "sockets": [
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    },
-    {
-     "group": 0,
-     "attr": "S",
-     "sColour": "R"
-    },
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    },
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    }
-   ],
-   "name": "Ghoul Claw",
-   "typeLine": "Carnal Mitts",
-   "baseType": "Carnal Mitts",
+   "id": "b38f729fb97d148810860d830a11075fa691b5f4fbab966b8c29d91b87f832c5",
+   "influences": {
+    "warlord": true
+   },
+   "name": "Doom Grip",
+   "typeLine": "Two-Stone Ring",
+   "baseType": "Two-Stone Ring",
    "rarity": "Rare",
-   "ilvl": 61,
+   "ilvl": 78,
    "identified": true,
-   "properties": [
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "Evasion Rating",
-     "values": [
-      [
-       "108",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 17
-    },
-    {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "23",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
-    }
-   ],
    "requirements": [
     {
      "name": "Level",
@@ -89,209 +34,32 @@
      ],
      "displayMode": 0,
      "type": 62
-    },
-    {
-     "name": "Dex",
-     "values": [
-      [
-       "39",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Int",
-     "values": [
-      [
-       "39",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
     }
    ],
    "implicitMods": [
     {
-     "description": "8% increased Attack Speed"
+     "description": "+13% to Fire and Lightning Resistances"
     }
    ],
    "explicitMods": [
     {
-     "description": "+55 to maximum Life"
+     "description": "+23 to maximum Energy Shield"
     },
     {
-     "description": "Regenerate 34.3 Life per second"
+     "description": "+9% to all Elemental Resistances"
     },
     {
-     "description": "+28% to Fire Resistance"
+     "description": "Gain 4 Life per Enemy Killed"
     },
     {
-     "description": "+27% to Cold Resistance"
-    },
-    {
-     "description": "+52 to maximum Mana",
-     "flags": {
-      "crafted": true
-     }
+     "description": "Curse Enemies with Flammability on Hit"
     }
    ],
    "frameType": 2,
    "frameTypeId": "Rare",
-   "x": 9,
+   "x": 3,
    "y": 1,
-   "inventoryId": "Stash1",
-   "socketedItems": []
-  },
-  {
-   "verified": false,
-   "w": 2,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Ud29Ub25lZEJvb3RzIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNlYXJpbmciOnRydWUsInRhbmdsZWQiOnRydWV9XQ/79153b71ea/TwoTonedBoots.png",
-   "league": "Solo Self-Found",
-   "id": "a5ceab9006daa7f81d5c2fa30b84ba8196e179c0f9b5ab58c112647b35f1ef9b",
-   "searing": true,
-   "tangled": true,
-   "sockets": [
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    },
-    {
-     "group": 0,
-     "attr": "S",
-     "sColour": "R"
-    },
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    },
-    {
-     "group": 0,
-     "attr": "I",
-     "sColour": "B"
-    }
-   ],
-   "name": "Grim Spur",
-   "typeLine": "Two-Toned Boots",
-   "baseType": "Two-Toned Boots",
-   "rarity": "Rare",
-   "ilvl": 73,
-   "identified": true,
-   "properties": [
-    {
-     "name": "Quality",
-     "values": [
-      [
-       "+20%",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 6
-    },
-    {
-     "name": "Evasion Rating",
-     "values": [
-      [
-       "285",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 17
-    },
-    {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "88",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
-    }
-   ],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "70",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    },
-    {
-     "name": "Dex",
-     "values": [
-      [
-       "62",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Int",
-     "values": [
-      [
-       "62",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
-    }
-   ],
-   "implicitMods": [
-    {
-     "description": "6% increased Rallying Cry Buff Effect"
-    },
-    {
-     "description": "Drops Scorched Ground while moving, lasting 2 seconds"
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "+40 to Dexterity"
-    },
-    {
-     "description": "84% increased Evasion and Energy Shield"
-    },
-    {
-     "description": "+13 to maximum Energy Shield"
-    },
-    {
-     "description": "+28 to maximum Life"
-    },
-    {
-     "description": "+44% to Cold Resistance"
-    },
-    {
-     "description": "30% increased Movement Speed"
-    },
-    {
-     "description": "+20% to Fire and Lightning Resistances",
-     "flags": {
-      "crafted": true
-     }
-    }
-   ],
-   "frameType": 2,
-   "frameTypeId": "Rare",
-   "x": 4,
-   "y": 1,
-   "inventoryId": "Stash1",
-   "socketedItems": []
+   "inventoryId": "Stash1"
   }
  ]
 }

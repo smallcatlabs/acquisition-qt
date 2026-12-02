@@ -1,0 +1,778 @@
+{
+ "id": "851c113954",
+ "name": "Lightning Conduit (Remove-only)",
+ "type": "PremiumStash",
+ "index": 106,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9JbGx1bWluYXRpcyIsInciOjIsImgiOjMsInNjYWxlIjoxLCJyZWxpYyI6MX1d/409bcf28bb/Illuminatis.png",
+   "league": "Standard",
+   "id": "712edaf42cac43973e339c9fbaa66af30ad1ccb3f507fd0c45280b359008d260",
+   "isRelic": true,
+   "foilVariation": 1,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Incandescent Heart",
+   "typeLine": "Saintly Chainmail",
+   "baseType": "Saintly Chainmail",
+   "rarity": "Unique",
+   "ilvl": 75,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "1767",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "421",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "80",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "99",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "159",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+2 to Level of Socketed AoE Gems"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "225% increased Armour and Energy Shield"
+    },
+    {
+     "description": "+88 to maximum Life"
+    },
+    {
+     "description": "0.87% of Attack Damage Leeched as Life"
+    },
+    {
+     "description": "Gain 17% of Elemental Damage as Extra Chaos Damage"
+    },
+    {
+     "description": "25% of Elemental Damage from Hits taken as Chaos Damage"
+    },
+    {
+     "description": "21% increased Light Radius"
+    },
+    {
+     "description": "Light Radius is based on Energy Shield instead of Life"
+    }
+   ],
+   "flavourText": [
+    "Only light may banish the shadows from this land\r",
+    "And the black lies wrapped around your heart"
+   ],
+   "frameType": 10,
+   "frameTypeId": "SupporterFoil",
+   "x": 5,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9FbmVyZ3lSZWxlYXNlU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/e294801b16/EnergyReleaseSkillGem.png",
+     "support": false,
+     "league": "Standard",
+     "id": "80a0d34099405f07206427930b20d46b842bd614becda31fd0414adc665db8bc",
+     "name": "",
+     "typeLine": "Lightning Conduit",
+     "baseType": "Lightning Conduit",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Lightning",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "21 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "21 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.50 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "6.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "170%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "72",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "159",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Lightning strikes all Shocked enemies around a targeted location, then removes Shock from those enemies. Shocks cannot expire on enemies in range while casting this spell. Cannot be supported by Spell Cascade or Unleash.",
+     "explicitMods": [
+      {
+       "description": "Deals 544 to 1631 Lightning Damage"
+      },
+      {
+       "description": "Cannot inflict Shock"
+      },
+      {
+       "description": "This Spell's Cast Time is added to its Cooldown if Triggered"
+      },
+      {
+       "description": "Base radius is 6 metres"
+      },
+      {
+       "description": "24% more Damage with Hits per 5% Shock Effect on Enemy"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N1cHBvcnRQbHVzL0FkZGVkTGlnaHRuaW5nRGFtYWdlUGx1cyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/12f4edd322/AddedLightningDamagePlus.png",
+     "support": true,
+     "league": "Standard",
+     "id": "c9f2e89a40455fbe7e51167fda7756b20083c12359f944f9e59a6483cf0f2002",
+     "name": "",
+     "typeLine": "Awakened Added Lightning Damage Support",
+     "baseType": "Awakened Added Lightning Damage Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Lightning, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "5 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "80",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "126",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any skill that hits enemies.",
+     "explicitMods": [
+      {
+       "description": "+1 to Level of Supported Lightning Skill Gems"
+      },
+      {
+       "description": "Supported Skills have 24 to 449 added Lightning Damage"
+      },
+      {
+       "description": "Supported Skills deal 10% increased Lightning Damage"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N1cHBvcnRQbHVzL0xpZ2h0bmluZ1BlbmV0cmF0aW9uUGx1cyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/163f40e5e5/LightningPenetrationPlus.png",
+     "support": true,
+     "league": "Standard",
+     "id": "5072f39d16b9b5e7b703589d258835e217b63e46a504f85e6b8845a63ac78443",
+     "name": "",
+     "typeLine": "Awakened Lightning Penetration Support",
+     "baseType": "Awakened Lightning Penetration Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Lightning, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "5 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "80",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "126",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any skill that hits enemies, making those hits penetrate enemy lightning resistance.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills Penetrate 39% Lightning Resistance"
+      },
+      {
+       "description": "Supported Skills have 10% chance to inflict Lightning Exposure on Hit"
+      },
+      {
+       "description": "Supported Skills deal 10% increased Lightning Damage"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0FyY2FuZVN1cmdlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/d3d0499c29/ArcaneSurge.png",
+     "support": true,
+     "league": "Standard",
+     "id": "f0c410a63ffc9bb3b68e13a50fdf98a24f66bf13ce160300cf3339a98a252bf4",
+     "name": "",
+     "typeLine": "Arcane Surge Support",
+     "baseType": "Arcane Surge Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Arcane, Support, Spell, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "17",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "60",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "96",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "3870013/27792735",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.14,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Each supported spell will track how much mana you spend on it, granting a buff when the total mana spent reaches a threshold. Cannot support skills used by totems, traps, mines or skills with a reservation.",
+     "explicitMods": [
+      {
+       "description": "Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill"
+      },
+      {
+       "description": "Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate"
+      },
+      {
+       "description": "Arcane Surge lasts 4 seconds"
+      },
+      {
+       "description": "Supported Skills deal 31% more Spell Damage while you have Arcane Surge"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 3,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0luY3JlYXNlZENyaXRpY2FsRGFtYWdlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/74164474d1/IncreasedCriticalDamage.png",
+     "support": true,
+     "league": "Standard",
+     "id": "f9398f229f4e2904b5f3d91715842cee7f037d1a3488bf5ebeb55306e319520b",
+     "name": "",
+     "typeLine": "Increased Critical Damage Support",
+     "baseType": "Increased Critical Damage Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Critical, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "16",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "62",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "99",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "5710939/15256013",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.37,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Supports any skill that hits enemies.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills have +130% to Critical Strike Multiplier"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 4,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N1cHBvcnRQbHVzL0VsZW1lbnRhbEZvY3VzUGx1cyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/a84d493e28/ElementalFocusPlus.png",
+     "support": true,
+     "league": "Standard",
+     "id": "3a43406e00ca64d481764ff4a63b0947c96ac45becdc8536679d8ffd29663dde",
+     "name": "",
+     "typeLine": "Awakened Elemental Focus Support",
+     "baseType": "Awakened Elemental Focus Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "5 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "80",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "126",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any skill that hits or burns enemies, or inflicts elemental ailments.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills deal 39% more Elemental Damage"
+      },
+      {
+       "description": "Supported Skills cannot inflict Elemental Ailments"
+      },
+      {
+       "description": "Supported Skills deal 10% increased Elemental Damage"
+      },
+      {
+       "description": "+1 to Level of Supported Elemental Skill Gems"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 5,
+     "colour": "I"
+    }
+   ]
+  }
+ ]
+}

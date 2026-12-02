@@ -1,228 +1,183 @@
-items, with those socketed in others: 209
-items without a category: 0
-mod lines read into mod tables: 811
-mod lines that reach no mod name: 232, 198 of them different
+items, with those socketed in others: 201
+items without a category: 4
+  Blighted Map (Tier 1)
+  Blighted Map (Tier 11)
+  Farric Lynx Alpha
+  Greater Justicar's Helm
+mod lines read into mod tables: 853
+mod lines that reach no mod name: 182, 138 of them different
   
   +0.2 metres to radius
   +0.3 metres to radius
   +0.4 metres to radius
-  +0.55 seconds to Attack Time
-  +0.6 metres to radius
-  +0.9 metres to radius
+  +0.4 metres to radius per Stage
   +1 metre to radius
-  +1.7 metres to radius
-  +1.9 metres to radius
+  +1.8 metres to radius
   10% increased Effect of Curse
   10% increased Effect of Offering
   100% more Damage with Hits at Maximum Charge Distance
-  15% more Damage with Hits and Ailments for each remaining Chain
-  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area
-  2% increased Volley frequency per 100 maximum Mana
-  20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, Hit a Rare or Unique Enemy
+  11 maximum Stages
+  165% more Spell Damage for each stage
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area
   20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy
   20% increased Area of Effect per 0.1 metre additional Melee Strike Range
   20% increased Buff Effect
-  21% less Area Damage
-  25% chance to Summon a Sentinel of Absolution on Hitting a Rare or Unique Enemy
+  24% more Damage with Hits per 5% Shock Effect on Enemy
   252 to 378 Base Off Hand Physical Damage
   30% increased Hit Rate for each blade
   30% more Damage for each blade
   34% increased Effect of Chill inflicted with Supported Skills
-  36% increased maximum travel distance
-  5 Blades fall per Volley, which will then Linger in the ground
-  55% more Minion Movement Speed
-  68% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow
+  38% increased maximum travel distance
+  50% chance to Ignite enemies
+  60% more Damage with Ailments for each stage
   7% more Attack Damage per Frenzy Charge
-  70% of Damage from Hits is taken from the Buff before Life or Energy Shield\nBuff can take 2209 Damage
   75% increased Stun Threshold reduction on enemies at Maximum charge distance
-  75% of Damage from Hits is taken from Buff before your Life or Energy Shield\nBuff can take Damage equal to Mana Spent by this Skill's effect
-  79% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow
   8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
-  <currencyitem>{20x Orb of Fusing}
-  <currencyitem>{5x Currency}
-  <gemitem>{Portal}\r\n<default>{Quality:} <augmented>{+1-20%}
-  A Volley of blades falls every 0.7 seconds
-  A stack of unknown divination cards
+  <gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}
+  <uniqueitem>{Lightning Coil}
+  <uniqueitem>{Staff}
   Additional 1.00 seconds Base Duration per extra corpse Consumed
   Adds an incubated Map item to an equippable item\r\nItem drops after killing 3050 monsters
   Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types
-  Amulet: (30-34)% increased Global Critical Strike Chance
-  Animated Lingering Blades become Bows
-  Animated Lingering Blades deal 17 to 80 Added Attack Physical Damage
-  Aura grants 10 to 195 added Lightning Damage
-  Aura grants 19% chance to Shock
-  Base Aura radius is 4.2 metres
-  Base Blade radius is 1 metre
-  Base Volley radius is 2.5 metres
-  Base duration is 1.50 seconds
-  Base duration is 11.40 seconds
+  Adds quality that enhances Prefix modifiers on a ring, amulet or belt\r\nReplaces other quality types
+  Amulet: (9-12)% increased Cast Speed
+  Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage
+  Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate
+  Arcane Surge lasts 4 seconds
+  Base Aura radius is 2.8 metres
+  Base duration is 1.60 seconds
   Base duration is 11.80 seconds
   Base duration is 12.00 seconds
-  Base duration is 2.00 seconds
   Base duration is 3.00 seconds
   Base duration is 4.00 seconds
   Base duration is 40.00 seconds
   Base duration is 5.00 seconds
-  Base duration is 6.00 seconds
-  Base radius is 1.5 metres
-  Base radius is 2.1 metres
-  Base radius is 2.6 metres
-  Base secondary duration is 15.00 seconds
-  Beam deals 250% more Damage with Hits per Stage after the first\nBeam deals 105% more Damage with Ailments per Stage after the first
-  Belt: (24-27)% increased Flask Life Recovery rate
-  Belt: (26-30)% increased Stun Duration on Enemies
-  Boots: (21-25)% chance to Avoid Elemental Ailments
-  Boots: (61-75) to maximum Life
+  Base radius is 6 metres
+  Belt: (11-13)% increased Trap and Mine Throwing Speed
+  Body Armour: (26-30)% increased Totem Placement speed
+  Boots: 25% increased Movement Speed
   Buff grants 12% more Physical Damage
-  Buff grants Added Lightning Damage equal to 10% of Mana Spent by this Skill's effect
-  Buff grants Immunity to Bleeding
-  Can grow into a Currency item on the Genesis Tree
-  Can grow into an Armour or Jewellery item on the Genesis Tree
   Can have up to 10 active spinning blades
-  Can use Items requiring up to Level 100
-  Chains +4 Times
+  Can use Items requiring up to Level 82
   Choking Miasma
   Consumes one Cooldown Use per Statue Summoned
   Creates a portal to the Rogue Harbour from a Town or Hideout\nUsed as Currency for services in the Rogue Harbour
   Creates a portal to town
-  Cursed enemies have -28% to Elemental Resistances
   Cursed enemies have -30% to Chaos Resistance
-  Damages 5 nearby Enemies when you gain Stages
-  Damaging Hits always Stun Enemies that are on Full Life
+  Deals 294 Base Chaos Damage per second
   Deals 8.2 Base Chaos Damage per second
-  Each Supported Spell will Trigger when its Cooldown is over
   Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect
   Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect
+  Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration
   Gain 1 Momentum when you Use a Supported Skill\nGain 1 Momentum every 0.51 seconds while Channelling a Supported Skill\nLose all Momentum if you Move
-  Gloves: (18-20)% increased Global Critical Strike Chance
-  Gloves: (61-75) to maximum Life
+  Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill
+  Gloves: (11-13)% increased Attack Speed
   Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you
   Grants Minions +34% Chance to Block Spell Damage
   Grants Minions +35% Chance to Block Attack Damage
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently
   Grants an atlas passive skill refund point
-  Helmet: (61-75) to maximum Life
+  Helmet: (21-25)% increased Warcry Speed
   Hindering Flasks
   Identifies an item
+  Kill Enemies that have 10% Life or lower when Hit by Supported Skills
   Less Cooldown Recovery
-  Lightning strikes 1 target within 5 metres
   Maximum 1 Summoned Golem
-  Maximum 10 Summoned Phantasm
-  Maximum 16 Animated Weapons
-  Maximum 2 Raised Spectres
-  Maximum 3 Summoned Sentinels of Absolution
+  Maximum 14 Animated Weapons
   Maximum 4 Summoned Sentinels of Purity
-  Maximum 40 Lingering Blades can be left in the ground at a time
-  Maximum 7 Raised Zombies
   Maximum of 10 corpses allowed
-  Minion Movement Speed is Capped
-  Minion deals 40% more Damage
-  Minions deal 90% more Physical Damage
-  Minions from Supported Skills are Aggressive
-  Minions from Supported Skills deal 10% increased Damage
-  Minions from Supported Skills deal 38% more Damage
-  Minions from Supported Skills deal 39% more Damage
-  Minions from Supported Skills have 25% less Maximum Life
-  Minions from Supported Skills have 44% chance to grant Feeding Frenzy to you on Hit
-  Minions have 38% more Attack Speed
-  Minions' Attacks deal 126 to 184 additional Physical Damage
-  Modifiers to number of Projectiles instead apply to\nthe number of targets Projectile Splits towards
+  Melee Weapon: (23-25)% increased Attack Speed
+  Minions deal 95% more Physical Damage
+  Minions have 36% more Attack Speed
+  Minions' Attacks deal 115 to 173 additional Physical Damage
+  Modifies a Map item adding layers of Delirium with the Armour reward type
+  Modifies a Map item adding layers of Delirium with the Trinkets reward type
   More Attack modifiers\r\nFewer Caster modifiers
-  Other Armour: (130-144) to maximum Life
-  Other Armour: (5-6)% increased Mana Reservation Efficiency of Skills
-  Other Jewellery: Regenerate (24.1-32) Life per second
-  Phantasms last 15 seconds
-  Projectiles Split towards 4 targets
-  Projectiles can Split from hitting terrain
-  Projectiles from Supported Skills Pierce 4 additional Targets
-  Quiver: (0.9-1.1)% of Physical Attack Damage Leeched as Life
-  Quiver: (30-34)% increased Global Critical Strike Chance
-  Raised Spectres are Level 70
-  Raised Spectres are Level 72
+  One Handed Weapon: Damage Penetrates 6% Fire Resistance
+  Orbs jump every 0.4 seconds
+  Other Armour: (23-25)% increased Stun and Block Recovery
+  Other Item: (33-37) to Strength
+  Quiver: (8-9)% increased Attack Speed
+  Randomises the numeric values of base defences on an armour
+  Ranged Weapon: (13-14)% increased Attack Speed
   Razor Dance III
-  Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Trinkets
   Reforges a rare item with new random modifiers
-  Releases a Stronger Pulse every 3 Pulses\nStronger Pulses always Critically Strike
-  Ring: (18-20)% increased Global Critical Strike Chance
-  Shield: (100-114) to maximum Life
-  Shield: (58-63)% increased Chance to Block
+  Ring: (9-12)% increased Cast Speed
+  Spawned corpses are Level 70
   Spawned corpses' level matches the area level, up to a maximum of Level 20
+  Spawned corpses' level matches the area level, up to a maximum of Level 80
   Spawns 5 corpses
-  Spends 62% of current Mana
   Stalking Ruin
   Strength's Damage bonus applies to all Spell Damage as well for Supported Skills
   Summon a Sentinel of Purity when you Kill an Enemy
-  Supported Skills Penetrate 32% Lightning Resistance
-  Supported Skills Summon two Totems instead of one
-  Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills
-  Supported Skills deal 10% increased Chaos Damage
+  Supported Channelling Skills deal 10% increased Damage
+  Supported Skills Penetrate 39% Lightning Resistance
+  Supported Skills cannot inflict Elemental Ailments
   Supported Skills deal 10% increased Cold Damage
-  Supported Skills deal 10% increased Projectile Damage
-  Supported Skills deal 10% increased Spell Damage
-  Supported Skills deal 19% more Projectile Damage
-  Supported Skills deal 23% less Damage
-  Supported Skills deal 26% less Damage when Reoccurring
-  Supported Skills deal 34% more Chaos Damage
+  Supported Skills deal 10% increased Elemental Damage
+  Supported Skills deal 10% increased Lightning Damage
+  Supported Skills deal 26% more Damage
+  Supported Skills deal 31% more Spell Damage while you have Arcane Surge
   Supported Skills deal 36% increased Spell Damage
-  Supported Skills deal 39% more Spell Damage
+  Supported Skills deal 38% increased Damage
+  Supported Skills deal 39% more Elemental Damage
   Supported Skills deal 9% more Cold Damage
-  Supported Skills deal no Elemental Damage
-  Supported Skills have +2 to maximum number of Summoned Totems
-  Supported Skills have 11% increased Minion Movement Speed
+  Supported Skills have +130% to Critical Strike Multiplier
+  Supported Skills have 10% chance to inflict Lightning Exposure on Hit
   Supported Skills have 189 to 284 added Chaos Damage
-  Supported Skills have 19 to 358 added Lightning Damage
   Supported Skills have 20% increased Attack Speed per Momentum
-  Supported Skills have 20% increased Minion maximum Life
-  Supported Skills have 24% increased Aura effect
-  Supported Skills have 35% increased Attack Speed
-  Supported Skills have 36% more Skill Effect Duration
-  Supported Skills have 38% increased Cast Speed
-  Supported Skills have 39% increased Cast Speed
-  Supported Skills have 49% more Minion maximum Life
-  Supported Skills have 50% increased Attack Speed
+  Supported Skills have 24 to 449 added Lightning Damage
   Supported Skills have 54% increased Attack Speed
-  Supported Skills have 80% less Critical Strike Chance
-  Supported Skills have 9% increased Aura effect
-  Supported Skills have no Reservation
-  Supported Spells gain a Seal every 0.71 seconds, to a maximum of 3 Seals\nSupported Spells are Unsealed when cast, and their effects Reoccur for each Seal lost
+  Supported Triggered Spells deal 10% increased Damage
+  Supported Triggered Spells deal 20% less Damage
   Swiftness grants 15% increased Movement Speed per Momentum lost
-  This Skill's Cooldown does not recover during its effect
-  This Spell and Minions Convert 50% of Physical Damage to Lightning Damage
+  This Spell's Cast Time is added to its Cooldown if Triggered
+  Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills
+  Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance
   Upgrades a normal item to a rare item
   Upgrades a normal item to rare or reforges a rare item, guaranteeing one property
   Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality
-  Weapon: (25-29)% increased Critical Strike Chance
-  Weapon: (3.3-3.6)% of Physical Attack Damage Leeched as Life
   When you reach 5 Momentum, lose all Momentum and gain\nSwiftness for 2.0 seconds
+  While Channelling a Supported Skill, take 14% less Damage from Hits
+  While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits
+  While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura
   You and nearby Allies Regenerate 10.4 Mana per second
-  You and nearby allies are Immune to all Elemental Ailments
-  You and nearby allies deal 13 to 215 additional Lightning Damage with Attacks
-  You and nearby allies deal 20% more Spell Lightning Damage
-  You and nearby allies gain +39% to all Elemental Resistances
-  Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you
-mod lines filed under their own text: 20, 20 of them different
-  10% increased Rarity of Items found
+  You and nearby allies gain 49% more Armour
+  You and nearby allies gain 930 additional Armour
+mod lines filed under their own text: 36, 31 of them different
   14% increased Rogue's Marker value of primary Heist Target
+  25% chance to Blind Enemies on Hit with Melee Weapons
+  29% chance to inflict a Grasping Vine on Melee Weapon Hit
+  30% increased Dead Man's Sulphur found in this Area
+  35% increased Effect of Blind from Melee Weapons
   8% increased Job Experience gain
-  9% increased Rarity of Items found
   9% reduced Hiring Fee
-  Added Small Passive Skills grant: 10% increased Projectile Damage
-  Added Small Passive Skills grant: 12% increased Lightning Damage
   Added Small Passive Skills grant: 12% increased Totem Damage
   Added Small Passive Skills grant: 15% increased Armour
+  Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage
+  Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage
   Added Small Passive Skills grant: Minions have 12% increased maximum Life
-  Allocates Death Attunement
-  Allocates Elementalist if you have the matching modifier on Forbidden Flesh
+  Allocates Arcane Potency
   Allocates Watchtowers
+  Delirium Reward Type: Armour
+  Delirium Reward Type: Currency
+  Delirium Reward Type: Jewellery
+  Delirium Reward Type: Threads
   Gain 18 Resolve when you kill a Boss
-  Players have -9% to all maximum Resistances
-  Socketed Gems are Supported by Level 20 Spell Totem Support
+  Grants Level 25 Scorching Ray
+  Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds
+  Players have -10% to all maximum Resistances
+  Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive
+  Socketed Gems are Supported by Level 20 Fortify Support
+  Socketed Gems are Supported by Level 20 Increased Area of Effect Support
   Socketed Gems are Supported by Level 25 Frigid Bond Support
-  Socketed Gems are Supported by Level 29 Added Chaos Damage Support
+  Spectral Swipe
+  The Merchant has 2 additional Choices
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
-properties with a value: 487
-properties whose value is not one number: 135
+  Tiger Prey
+properties with a value: 485
+properties whose value is not one number: 147
   
   Any Heist member can equip this item.
   Attack Damage
@@ -232,17 +187,30 @@ properties whose value is not one number: 135
   Cast Time
   Challenge
   Chaos Damage
+  Client
   Cooldown Time
   Cost
+  Escape Routes Revealed
+  Family
+  From
+  Genus
+  Group
+  Heist Target: {0}
+  Heist Target: {0} ({1})
   Map Area
   Minor Afflictions
   Minor Boons
   Monster Category
+  Monsters:\n{0}
   Original Unique
   Physical Damage
   Radius
   Requires Sacrifice: {0} {1}
+  Requires {0}
   Reservation
   Reward
+  Reward Rooms Revealed
   Reward: {0}
   Stack Size
+  This item can be equipped by:\n{0}
+  Wings Revealed

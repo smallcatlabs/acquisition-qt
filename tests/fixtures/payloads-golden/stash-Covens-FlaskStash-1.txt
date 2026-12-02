@@ -1,4 +1,61 @@
-2 item(s)
+4 item(s)
+
+=== Dreadmaidens' Sacrament Basalt Flask
+id: 2f3ff4c654b7558c58a376afa776e35f488ba39cd3ca379f708deddd3f804306
+location: #9, "Flasks"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
+frame type 3, category 'utility flasks', item level 79, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 40 (number 40)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 8 (number 8)
+requirements: Level 36
+mod table:
+  #% chance for a damaging Retaliation skill to\nbecome usable for every 100 life removed this way = 4
+  Gain # Charges when you are Hit by an Enemy = 4
+  Removes #% of Life when Used = 18
+  Taunts Enemies within # metres on use = 3
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Unique
+  Dreadmaidens' Sacrament
+  Basalt Flask
+  --------
+  Lasts 8 Seconds
+  Consumes 40 of 60 Charges on use
+  Currently has 0 Charges
+  20% more Armour
+  --------
+  Requirements:
+  Level: 36
+  --------
+  Item Level: 79
+  --------
+  { Implicit Modifier }
+  Taunts Enemies within 3 metres on use
+  --------
+  { Unique Modifier }
+  Gain 4 Charges when you are Hit by an Enemy
+  { Unique Modifier }
+  Removes 18% of Life when Used
+  { Unique Modifier }
+  4% chance for a damaging Retaliation skill to
+  become usable for every 100 life removed this way
+tooltip:
+  <center><font color='#fff'>Dreadmaidens' Sacrament Basalt Flask</font><hr>
+  Lasts <font color='#fff'>8</font> Seconds<br>
+  Consumes <font color='#fff'>40</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>36</font><br>
+  <hr>
+  <font color='#88f'>Taunts Enemies within 3 metres on use</font><br>
+  <hr>
+  <font color='#88f'>Gain 4 Charges when you are Hit by an Enemy<br>
+  Removes 18% of Life when Used<br>
+  4% chance for a damaging Retaliation skill to\nbecome usable for every 100 life removed this way</font></center>
+hash: 733c3cd5974920e80764f71997f16f86
 
 === Kiara's Determination Silver Flask
 id: 362a674c03e318bb89b96283e177a0c1f94b60b60c8fb5d95ec9c64809264e23
@@ -46,41 +103,98 @@ tooltip:
   Immunity to Freeze, Chill, Curses and Stuns during Effect</font></center>
 hash: 22d3cd9f1ed3e4eb29ea4da3eaeb783d
 
-=== Amethyst Flask
-id: 5818e5971121cc2be63b0becad188abf32a95bb98374c4c1a51556c2f5a3d237
+=== Thickened Eternal Life Flask
+id: f3aa608b3863f3bbdd0b36f9c30918517de3f26ecae9e45ed233c9f20430a73b
 location: #9, "Flasks"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
-frame type 0, category 'utility flasks', item level 79, 1x2, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 1, category 'life flasks', item level 67, 1x2, count 1
 flags: identified, path of building item
 properties:
-  Consumes {0} of {1} Charges on use = 35 (number 35)
+  Consumes {0} of {1} Charges on use = 15 (number 15)
   Currently has {0} Charges = 0 (number 0)
-  Lasts {0} Seconds = 6.50 (number 6.5)
-requirements: Level 18
+  Recovers {0} Life over {1} Seconds = 2080 (number 2080)
+requirements: Level 65
+mod table:
+  #% increased Recovery rate = 50
 path of building:
-  Item Class: Utility Flasks
-  Rarity: Normal
-  Amethyst Flask
+  Item Class: Life Flasks
+  Rarity: Magic
+  Thickened Eternal Life Flask
   --------
-  Lasts 6.50 Seconds
-  Consumes 35 of 65 Charges on use
+  Recovers 2080 Life over 1.30 (augmented) Seconds
+  Consumes 15 of 45 Charges on use
   Currently has 0 Charges
-  +35% to Chaos Resistance
   --------
   Requirements:
-  Level: 18
+  Level: 65
   --------
-  Item Level: 79
+  Item Level: 67
+  --------
+  { Explicit Modifier }
+  50% increased Recovery rate
 tooltip:
-  <center><font color='#fff'>Amethyst Flask</font><hr>
-  Lasts <font color='#fff'>6.50</font> Seconds<br>
-  Consumes <font color='#fff'>35</font> of <font color='#fff'>65</font> Charges on use<br>
+  <center><font color='#fff'>Thickened Eternal Life Flask</font><hr>
+  Recovers <font color='#fff'>2080</font> Life over <font color='#88f'>1.30</font> Seconds<br>
+  Consumes <font color='#fff'>15</font> of <font color='#fff'>45</font> Charges on use<br>
   Currently has <font color='#fff'>0</font> Charges<br>
   <hr>
-  Requires Level <font color='#fff'>18</font></center>
-hash: 8d3febffdebbf435a5b09ffd8006d73e
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>50% increased Recovery rate</font></center>
+hash: 1363464a3e9fed9798c7208229e552e1
+
+=== Lavianga's Spirit Sanctified Mana Flask
+id: 77b7cb97eb0823919f4b55d4c3689bed2eb584faf9111fc9015784d4e1aabbf6
+location: #9, "Flasks"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="0" realm="pc"]
+frame type 3, category 'mana flasks', item level 80, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 7 (number 7)
+  Currently has {0} Charges = 0 (number 0)
+  Recovers {0} Mana over {1} Seconds = 1650 (number 1650)
+requirements: Level 50
+mod table:
+  #% increased Amount Recovered = 50
+  #% increased Recovery rate = 100
+  Skills Cost no Mana during Effect = 0
+path of building:
+  Item Class: Mana Flasks
+  Rarity: Unique
+  Lavianga's Spirit
+  Sanctified Mana Flask
+  --------
+  Recovers 1650 (augmented) Mana over 3.30 (augmented) Seconds
+  Consumes 7 of 35 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 50
+  --------
+  Item Level: 80
+  --------
+  { Unique Modifier }
+  50% increased Amount Recovered
+  { Unique Modifier }
+  100% increased Recovery rate
+  { Unique Modifier }
+  Skills Cost no Mana during Effect
+tooltip:
+  <center><font color='#fff'>Lavianga's Spirit Sanctified Mana Flask</font><hr>
+  Recovers <font color='#88f'>1650</font> Mana over <font color='#88f'>3.30</font> Seconds<br>
+  Consumes <font color='#fff'>7</font> of <font color='#fff'>35</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>50</font><br>
+  <hr>
+  <font color='#88f'>50% increased Amount Recovered<br>
+  100% increased Recovery rate<br>
+  Skills Cost no Mana during Effect</font></center>
+hash: 89bc2bbf136bdf26a7a7d9f6674bf6ce
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"][/spoiler][/spoiler]

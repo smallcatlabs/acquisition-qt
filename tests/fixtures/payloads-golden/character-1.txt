@@ -1,1692 +1,541 @@
-44 item(s)
+12 item(s)
 
-=== The Black Cane Royal Sceptre
-id: f567596cb1b259e891fa10a858db20662a39d13d67f7d35466d78277b8b5b49b
-location: ExampleCharacter1
-forum code: [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 3, category 'sceptres', item level 73, 2x3, count 1
-flags: identified, path of building item
-sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
-properties:
-  Attacks per Second = 1.20 (number 1.2)
-  Critical Strike Chance = 7.00% (number 7)
-  Physical Damage = 34-80
-  Weapon Range: {0} metres = 1.1 (number 1.1)
-dps: 68.4 (physical 68.4, elemental 0, chaos 0)
-requirements: Int 148, Level 68, Str 95
-mod table:
-  #% increased Cast Speed = 15
-  #% increased Elemental Damage = 24
-  #% increased Mana Regeneration Rate = 59
-  +# to Intelligence = 25
-  +# total to Intelligence = 25
-  +#% total Cast Speed = 15
-  Each Summoned Phantasm grants you Phantasmal Might = 0
-  Minions deal #% increased Damage = 48
-path of building:
-  Item Class: Sceptres
-  Rarity: Unique
-  The Black Cane
-  Royal Sceptre
-  --------
-  Sceptre
-  Physical Damage: 34-80
-  Critical Strike Chance: 7.00%
-  Attacks per Second: 1.20
-  Weapon Range: 1.1 metres
-  --------
-  Requirements:
-  Level: 68
-  Str: 95
-  Int: 148
-  --------
-  Sockets: W-W-W 
-  --------
-  Item Level: 73
-  --------
-  { Implicit Modifier }
-  24% increased Elemental Damage
-  --------
-  { Unique Modifier }
-  +25 to Intelligence
-  { Unique Modifier }
-  15% increased Cast Speed
-  { Unique Modifier }
-  59% increased Mana Regeneration Rate
-  { Unique Modifier }
-  Minions deal 48% increased Damage
-  { Unique Modifier }
-  Each Summoned Phantasm grants you Phantasmal Might
-tooltip:
-  <center><font color='#fff'>The Black Cane Royal Sceptre</font><hr>
-  Sceptre<br>
-  Physical Damage: <font color='#fff'>34-80</font><br>
-  Critical Strike Chance: <font color='#fff'>7.00%</font><br>
-  Attacks per Second: <font color='#fff'>1.20</font><br>
-  Weapon Range: <font color='#fff'>1.1</font> metres<br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Int <font color='#fff'>148</font><br>
-  <hr>
-  <font color='#88f'>24% increased Elemental Damage</font><br>
-  <hr>
-  <font color='#88f'>+25 to Intelligence<br>
-  15% increased Cast Speed<br>
-  59% increased Mana Regeneration Rate<br>
-  Minions deal 48% increased Damage<br>
-  Each Summoned Phantasm grants you Phantasmal Might</font></center>
-hash: 0e09abdb9ee1f0cb32259949c32db3dc
-
-=== Herald of Purity
-id: 7390e694dbeff0e38721f7f32e6f6a2895e2834ac0a4bb8025d50beb541804aa
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = Instant
-  Cooldown Time = 1.00 sec
-  Level = 19 (number 19)
-  Reservation = 25% Mana
-requirements: Int 66, Level 68, Str 95
-mod table:
-  Minions have #% more Maximum Life = 36
-tooltip:
-  <center><font color='#fff'>Herald of Purity</font><hr>
-  Spell, Herald, Minion, Duration, Physical<br>
-  Level: <font color='#fff'>19</font><br>
-  Reservation: <font color='#fff'>25% Mana</font><br>
-  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
-  Cast Time: <font color='#fff'>Instant</font><br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Int <font color='#fff'>66</font><br>
-  <hr>
-  <font color='#88f'>Base duration is 12.00 seconds<br>
-  Maximum 4 Summoned Sentinels of Purity<br>
-  Minions have 36% more Maximum Life<br>
-  Summon a Sentinel of Purity when you Kill an Enemy<br>
-  20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy<br>
-  Buff grants 12% more Physical Damage<br>
-  Minions deal 90% more Physical Damage</font></center>
-hash: df4b10cf673298c8e75da62bc29fde17
-
-=== Frostblink
-id: 5d659875816c3d43cbc0e136b6a82ede5d0628de5400c7b08d933df171fd49f2
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = Instant
-  Cooldown Time = 2.65 sec
-  Cost = 22 Mana
-  Critical Strike Chance = 7.50% (number 7.5)
-  Effectiveness of Added Damage = 250% (number 250)
-  Level = 19 (number 19)
-requirements: Int 148, Level 67
-mod table:
-  Deals # to # Cold Damage = 1197.5
-tooltip:
-  <center><font color='#fff'>Frostblink</font><hr>
-  Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
-  Level: <font color='#fff'>19</font><br>
-  Cost: <font color='#fff'>22 Mana</font><br>
-  Cooldown Time: <font color='#fff'>2.65 sec</font><br>
-  Cast Time: <font color='#fff'>Instant</font><br>
-  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>250%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>67</font>, Int <font color='#fff'>148</font><br>
-  <hr>
-  <font color='#88f'>Deals 958 to 1437 Cold Damage<br>
-  Base duration is 3.00 seconds<br>
-  +0.3 metres to radius<br>
-  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
-  36% increased maximum travel distance</font></center>
-hash: 0c2f76c0ac6de1c09787775992fdc4cb
-
-=== Crackling Lead Sceptre
-id: 826c1c7e89a52519614e2d1ed600ec75622c6031184f2c7a7b71f12fe7ab8e9f
-location: ExampleCharacter1
-forum code: [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 1, category 'sceptres', item level 47, 2x3, count 1
-flags: identified, path of building item
-sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
-properties:
-  Attacks per Second = 1.25 (number 1.25)
-  Critical Strike Chance = 7.00% (number 7)
-  Physical Damage = 38-57
-  Weapon Range: {0} metres = 1.1 (number 1.1)
-dps: 59.375 (physical 59.375, elemental 0, chaos 0)
-requirements: Int 105, Level 68, Str 95
-mod table:
-  #% increased Elemental Damage = 22
-  Adds # to # Lightning Damage to Spells = 27
-path of building:
-  Item Class: Sceptres
-  Rarity: Magic
-  Crackling Lead Sceptre
-  --------
-  Sceptre
-  Physical Damage: 38-57
-  Critical Strike Chance: 7.00%
-  Attacks per Second: 1.25
-  Weapon Range: 1.1 metres
-  --------
-  Requirements:
-  Level: 68
-  Str: 95
-  Int: 105
-  --------
-  Sockets: W-W W 
-  --------
-  Item Level: 47
-  --------
-  { Implicit Modifier }
-  22% increased Elemental Damage
-  --------
-  { Explicit Modifier }
-  Adds 2 to 52 Lightning Damage to Spells
-tooltip:
-  <center><font color='#fff'>Crackling Lead Sceptre</font><hr>
-  Sceptre<br>
-  Physical Damage: <font color='#fff'>38-57</font><br>
-  Critical Strike Chance: <font color='#fff'>7.00%</font><br>
-  Attacks per Second: <font color='#fff'>1.25</font><br>
-  Weapon Range: <font color='#fff'>1.1</font> metres<br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Int <font color='#fff'>105</font><br>
-  <hr>
-  <font color='#88f'>22% increased Elemental Damage</font><br>
-  <hr>
-  <font color='#88f'>Adds 2 to 52 Lightning Damage to Spells</font></center>
-hash: bd64746c94acc3b7adb7ad932700e67f
-
-=== Lightning Penetration Support
-id: 97646a813855f3acc9e5ea9e61ba9295c304824f33776658f2da47ee65e1c45d
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 130% (number 130)
-  Level = 18 (number 18)
-requirements: Int 105, Level 66
-tooltip:
-  <center><font color='#fff'>Lightning Penetration Support</font><hr>
-  Lightning, Support<br>
-  Level: <font color='#fff'>18</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Int <font color='#fff'>105</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills Penetrate 32% Lightning Resistance</font></center>
-hash: 7a25952f48df29794a7c0178b88c6d92
-
-=== Absolution
-id: ec65fec6d46dd19069b72ed127982fa7b4205557efa993007b38699cd949351a
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = 0.65 sec
-  Cost = 26 Mana
-  Critical Strike Chance = 6.00% (number 6)
-  Effectiveness of Added Damage = 200% (number 200)
-  Level = 19 (number 19)
-requirements: Int 66, Level 68, Str 95
-mod table:
-  Deals # to # Physical Damage = 977.5
-tooltip:
-  <center><font color='#fff'>Absolution</font><hr>
-  Spell, Minion, Duration, Physical, Lightning, AoE<br>
-  Level: <font color='#fff'>19</font><br>
-  Cost: <font color='#fff'>26 Mana</font><br>
-  Cast Time: <font color='#fff'>0.65 sec</font><br>
-  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>200%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Int <font color='#fff'>66</font><br>
-  <hr>
-  <font color='#88f'>Deals 782 to 1173 Physical Damage<br>
-  Base duration is 3.00 seconds<br>
-  Base secondary duration is 15.00 seconds<br>
-  Maximum 3 Summoned Sentinels of Absolution<br>
-  +0.6 metres to radius<br>
-  25% chance to Summon a Sentinel of Absolution on Hitting a Rare or Unique Enemy<br>
-  This Spell and Minions Convert 50% of Physical Damage to Lightning Damage</font></center>
-hash: a441b93670035d873449b70990a54096
-
-=== Boarding Axe
-id: 6d6bc16215aefd456052d8d17456c99745b59230e294208773318797553f4655
-location: ExampleCharacter1
-forum code: [linkItem location="Offhand2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 0, category 'one hand axes', item level 15, 2x3, count 1
-flags: identified, path of building item
-sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
-properties:
-  Attacks per Second = 1.50 (number 1.5)
-  Critical Strike Chance = 5.00% (number 5)
-  Physical Damage = 11-21
-  Weapon Range: {0} metres = 1.1 (number 1.1)
-dps: 24 (physical 24, elemental 0, chaos 0)
-requirements: Dex 19, Level 11, Str 28
-path of building:
-  Item Class: One Hand Axes
-  Rarity: Normal
-  Boarding Axe
-  --------
-  One Handed Axe
-  Physical Damage: 11-21
-  Critical Strike Chance: 5.00%
-  Attacks per Second: 1.50
-  Weapon Range: 1.1 metres
-  --------
-  Requirements:
-  Level: 11
-  Str: 28
-  Dex: 19
-  --------
-  Sockets: W-W-W 
-  --------
-  Item Level: 15
-tooltip:
-  <center><font color='#fff'>Boarding Axe</font><hr>
-  One Handed Axe<br>
-  Physical Damage: <font color='#fff'>11-21</font><br>
-  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
-  Attacks per Second: <font color='#fff'>1.50</font><br>
-  Weapon Range: <font color='#fff'>1.1</font> metres<br>
-  <hr>
-  Requires Level <font color='#fff'>11</font>, Str <font color='#fff'>28</font>, Dex <font color='#fff'>19</font></center>
-hash: d4f9c580bf4917963160c32198e10815
-
-=== Eternal Life Flask
-id: 6eb44ef49828efa1caf4fcc432ec77401c78f48b28458202dadb5d00cd3d03f8
-location: ExampleCharacter1
-forum code: [linkItem location="Flask" character="ExampleCharacter1" x="1" y="0" realm="pc"]
-frame type 0, category 'life flasks', item level 68, 1x2, count 1
-flags: identified, path of building item
-properties:
-  Consumes {0} of {1} Charges on use = 15 (number 15)
-  Currently has {0} Charges = 45 (number 45)
-  Recovers {0} Life over {1} Seconds = 2080 (number 2080)
-requirements: Level 65
-path of building:
-  Item Class: Life Flasks
-  Rarity: Normal
-  Eternal Life Flask
-  --------
-  Recovers 2080 Life over 2 Seconds
-  Consumes 15 of 45 Charges on use
-  Currently has 45 Charges
-  --------
-  Requirements:
-  Level: 65
-  --------
-  Item Level: 68
-tooltip:
-  <center><font color='#fff'>Eternal Life Flask</font><hr>
-  Recovers <font color='#fff'>2080</font> Life over <font color='#fff'>2</font> Seconds<br>
-  Consumes <font color='#fff'>15</font> of <font color='#fff'>45</font> Charges on use<br>
-  Currently has <font color='#fff'>45</font> Charges<br>
-  <hr>
-  Requires Level <font color='#fff'>65</font></center>
-hash: e14444d1bf49c85195df24d09ae18a7d
-
-=== Divine Life Flask
-id: 82050b016b733b54b5c6cf4731a63d5c3a9316d0cc228759303605e45e14b1f8
+=== Impairing Eternal Life Flask of Thawing
+id: 5fc2b5717f1a237751a507d1fe00b10a06dbc64ead7d9ff734713f6375683831
 location: ExampleCharacter1
 forum code: [linkItem location="Flask" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 0, category 'life flasks', item level 61, 1x2, count 1
+frame type 1, category 'life flasks', item level 80, 1x2, count 1
 flags: identified, path of building item
 properties:
   Consumes {0} of {1} Charges on use = 15 (number 15)
   Currently has {0} Charges = 45 (number 45)
-  Recovers {0} Life over {1} Seconds = 2400 (number 2400)
-requirements: Level 60
+  Quality = 28 (number 28)
+  Recovers {0} Life over {1} Seconds = 3674 (number 3674)
+requirements: Level 65
+mod table:
+  #% increased Life Recovered = 38
+  Grants Immunity to Chill for # seconds if used while Chilled\nGrants Immunity to Freeze for # seconds if used while Frozen = 15
+  Removes #% of Life Recovered from Mana when used = 10
 path of building:
   Item Class: Life Flasks
-  Rarity: Normal
-  Divine Life Flask
+  Rarity: Magic
+  Impairing Eternal Life Flask of Thawing
   --------
-  Recovers 2400 Life over 3.50 Seconds
+  Quality: +28% (augmented)
+  Recovers 3674 (augmented) Life over 2 Seconds
   Consumes 15 of 45 Charges on use
   Currently has 45 Charges
   --------
   Requirements:
-  Level: 60
-  --------
-  Item Level: 61
-tooltip:
-  <center><font color='#fff'>Divine Life Flask</font><hr>
-  Recovers <font color='#fff'>2400</font> Life over <font color='#fff'>3.50</font> Seconds<br>
-  Consumes <font color='#fff'>15</font> of <font color='#fff'>45</font> Charges on use<br>
-  Currently has <font color='#fff'>45</font> Charges<br>
-  <hr>
-  Requires Level <font color='#fff'>60</font></center>
-hash: ed9bd7d2550f5331e8a2da91aafc3f13
-
-=== Eternal Mana Flask
-id: ac4835c95762b8338c844e61c770e1c5c7d627fd417827ff007d2b1c0ce5ce6d
-location: ExampleCharacter1
-forum code: [linkItem location="Flask" character="ExampleCharacter1" x="2" y="0" realm="pc"]
-frame type 0, category 'mana flasks', item level 68, 1x2, count 1
-flags: identified, path of building item
-properties:
-  Consumes {0} of {1} Charges on use = 8 (number 8)
-  Currently has {0} Charges = 42 (number 42)
-  Recovers {0} Mana over {1} Seconds = 1800 (number 1800)
-requirements: Level 65
-path of building:
-  Item Class: Mana Flasks
-  Rarity: Normal
-  Eternal Mana Flask
-  --------
-  Recovers 1800 Mana over 7 Seconds
-  Consumes 8 of 42 Charges on use
-  Currently has 42 Charges
-  --------
-  Requirements:
   Level: 65
-  --------
-  Item Level: 68
-tooltip:
-  <center><font color='#fff'>Eternal Mana Flask</font><hr>
-  Recovers <font color='#fff'>1800</font> Mana over <font color='#fff'>7</font> Seconds<br>
-  Consumes <font color='#fff'>8</font> of <font color='#fff'>42</font> Charges on use<br>
-  Currently has <font color='#fff'>42</font> Charges<br>
-  <hr>
-  Requires Level <font color='#fff'>65</font></center>
-hash: e46a620b7a85b8d2245869bcdf9c6537
-
-=== Medic's Quicksilver Flask of the Hare
-id: 5b44c2f87758b5dcfc67689fcdc75d34e8c89cdecd248809d396747e6c85fe2c
-location: ExampleCharacter1
-forum code: [linkItem location="Flask" character="ExampleCharacter1" x="3" y="0" realm="pc"]
-frame type 1, category 'utility flasks', item level 13, 1x2, count 1
-flags: identified, path of building item
-properties:
-  Consumes {0} of {1} Charges on use = 30 (number 30)
-  Currently has {0} Charges = 60 (number 60)
-  Lasts {0} Seconds = 6 (number 6)
-requirements: Level 6
-mod table:
-  #% chance to gain a Flask Charge when you deal a Critical Strike = 15
-  #% increased Movement Speed during Effect = 8
-path of building:
-  Item Class: Utility Flasks
-  Rarity: Magic
-  Medic's Quicksilver Flask of the Hare
-  --------
-  Lasts 6 Seconds
-  Consumes 30 of 60 Charges on use
-  Currently has 60 Charges
-  40% increased Movement Speed
-  --------
-  Requirements:
-  Level: 6
-  --------
-  Item Level: 13
-  --------
-  { Explicit Modifier }
-  15% chance to gain a Flask Charge when you deal a Critical Strike
-  { Explicit Modifier }
-  8% increased Movement Speed during Effect
-tooltip:
-  <center><font color='#fff'>Medic's Quicksilver Flask of the Hare</font><hr>
-  Lasts <font color='#fff'>6</font> Seconds<br>
-  Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
-  Currently has <font color='#fff'>60</font> Charges<br>
-  <hr>
-  Requires Level <font color='#fff'>6</font><br>
-  <hr>
-  <font color='#88f'>15% chance to gain a Flask Charge when you deal a Critical Strike<br>
-  8% increased Movement Speed during Effect</font></center>
-hash: a5ee862e5a68f08b9c3869f19f6ab2b4
-
-=== Quicksilver Flask
-id: b6b56f388e209fab055fe06dd279edd226a8c9f3397f3422e055cf9290cf1781
-location: ExampleCharacter1
-forum code: [linkItem location="Flask" character="ExampleCharacter1" x="4" y="0" realm="pc"]
-frame type 0, category 'utility flasks', item level 4, 1x2, count 1
-flags: identified, path of building item
-properties:
-  Consumes {0} of {1} Charges on use = 30 (number 30)
-  Currently has {0} Charges = 60 (number 60)
-  Lasts {0} Seconds = 6 (number 6)
-requirements: Level 4
-path of building:
-  Item Class: Utility Flasks
-  Rarity: Normal
-  Quicksilver Flask
-  --------
-  Lasts 6 Seconds
-  Consumes 30 of 60 Charges on use
-  Currently has 60 Charges
-  40% increased Movement Speed
-  --------
-  Requirements:
-  Level: 4
-  --------
-  Item Level: 4
-tooltip:
-  <center><font color='#fff'>Quicksilver Flask</font><hr>
-  Lasts <font color='#fff'>6</font> Seconds<br>
-  Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
-  Currently has <font color='#fff'>60</font> Charges<br>
-  <hr>
-  Requires Level <font color='#fff'>4</font></center>
-hash: 682d022042f0152b873141b08e964084
-
-=== Demon Crown Moonlit Circlet
-id: 1b68a1b7cae46b46d47d4d3ad1b1b0788a800f33cf15897c3932db9e3e261312
-location: ExampleCharacter1
-forum code: [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 2, category 'helmets', item level 81, 2x2, count 1
-flags: identified, crafted, path of building item
-sockets: B-W W (3 sockets, 2 linked; r0 g0 b1 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w1; r0 g0 b0 w1
-properties:
-  Energy Shield = 279 (number 279)
-  Quality = 20 (number 20)
-requirements: Int 170, Level 73, Str 90
-mod table:
-  #% increased Energy Shield = 71
-  #% increased Energy Shield Recharge Rate = 28
-  +# to Intelligence = 23
-  +# to maximum Energy Shield = 44
-  +# to maximum Life = 61
-  +# total to Intelligence = 23
-  +#% to Chaos Resistance = 21
-  +#% total Resistance = 21
-  +#% total to Chaos Resistance = 21
-path of building:
-  Item Class: Helmets
-  Rarity: Rare
-  Demon Crown
-  Moonlit Circlet
-  --------
-  Quality: +20% (augmented)
-  Energy Shield: 279 (augmented)
-  --------
-  Requirements:
-  Level: 73
-  Str: 90
-  Int: 170
-  --------
-  Sockets: B-W W 
-  --------
-  Item Level: 81
-  --------
-  { Explicit Modifier }
-  +23 to Intelligence
-  { Explicit Modifier }
-  +44 to maximum Energy Shield
-  { Explicit Modifier }
-  71% increased Energy Shield
-  { Explicit Modifier }
-  28% increased Energy Shield Recharge Rate
-  { Explicit Modifier }
-  +21% to Chaos Resistance
-  { Master Crafted Modifier }
-  +61 to maximum Life
-tooltip:
-  <center><font color='#fff'>Demon Crown Moonlit Circlet</font><hr>
-  Quality: <font color='#88f'>+20%</font><br>
-  Energy Shield: <font color='#88f'>279</font><br>
-  <hr>
-  Requires Level <font color='#fff'>73</font>, Str <font color='#fff'>90</font>, Int <font color='#fff'>170</font><br>
-  <hr>
-  <font color='#88f'>+23 to Intelligence<br>
-  +44 to maximum Energy Shield<br>
-  71% increased Energy Shield<br>
-  28% increased Energy Shield Recharge Rate<br>
-  +21% to Chaos Resistance</font><br>
-  <font color='#b4b4ff'>+61 to maximum Life</font></center>
-hash: f847e322e03a00f16a8214c47d8e9784
-
-=== Wrath
-id: 23dab5dd6533af699d478d3f3056071c6c588eb7d671ab9e82134f4c17425eb1
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = Instant
-  Cooldown Time = 1.20 sec
-  Level = 18 (number 18)
-  Reservation = 50% Mana
-requirements: Int 146, Level 66
-tooltip:
-  <center><font color='#fff'>Wrath</font><hr>
-  Aura, Spell, AoE, Lightning<br>
-  Level: <font color='#fff'>18</font><br>
-  Reservation: <font color='#fff'>50% Mana</font><br>
-  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
-  Cast Time: <font color='#fff'>Instant</font><br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Int <font color='#fff'>146</font><br>
-  <hr>
-  <font color='#88f'>+1.7 metres to radius<br>
-  You and nearby allies deal 13 to 215 additional Lightning Damage with Attacks<br>
-  You and nearby allies deal 20% more Spell Lightning Damage</font></center>
-hash: 34cdaadb94c4fe66dc23ba8c37444148
-
-=== Eternal Blessing Support
-id: 3a67a9e60caf49d7fb1713aa468b99f71f5e4ce06c59b39d7ba1c3b90bd9705a
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Level = 10 (number 10)
-requirements: Level 56, Str 90
-tooltip:
-  <center><font color='#fff'>Eternal Blessing Support</font><hr>
-  Support, Aura, Blessing<br>
-  Level: <font color='#fff'>10</font><br>
-  <hr>
-  Requires Level <font color='#fff'>56</font>, Str <font color='#fff'>90</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills have 9% increased Aura effect<br>
-  Supported Skills have no Reservation<br>
-  Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills<br>
-  Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you</font></center>
-hash: 4cc72236c3ea00c4969564f44fff174f
-
-=== Elemental Weakness
-id: 8102a3cc59f33e44cad63d3cc553d5bed590321cb11e2e0c215331db8fb02c4d
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = 0.50 sec
-  Cost = 31 Mana
-  Level = 18 (number 18)
-requirements: Int 146, Level 66
-tooltip:
-  <center><font color='#fff'>Elemental Weakness</font><hr>
-  Spell, AoE, Duration, Curse, Hex<br>
-  Level: <font color='#fff'>18</font><br>
-  Cost: <font color='#fff'>31 Mana</font><br>
-  Cast Time: <font color='#fff'>0.50 sec</font><br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Int <font color='#fff'>146</font><br>
-  <hr>
-  <font color='#88f'>Base duration is 11.40 seconds<br>
-  +0.9 metres to radius<br>
-  Cursed enemies have -28% to Elemental Resistances</font></center>
-hash: 68fc07f73eede0841c474510dc7263df
-
-=== Kikazaru Topaz Ring
-id: d32af85b9a9219ac2bb17e0309f5b01fbc128fbbb728d078633c877efcc56a6e
-location: ExampleCharacter1
-forum code: [linkItem location="Ring" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 3, category 'rings', item level 22, 1x1, count 1
-flags: identified, path of building item
-requirements: Level 20
-mod table:
-  #% increased Mana Regeneration Rate = 39
-  #% reduced Effect of Curses on you = 60
-  +# to all Attributes = 13
-  +# total to Dexterity = 13
-  +# total to Intelligence = 13
-  +# total to Strength = 13
-  +#% to Lightning Resistance = 22
-  +#% total Elemental Resistance = 22
-  +#% total Resistance = 22
-  +#% total to Lightning Resistance = 22
-  Regenerate # Life per second per Level = 3
-path of building:
-  Item Class: Rings
-  Rarity: Unique
-  Kikazaru
-  Topaz Ring
-  --------
-  Requirements:
-  Level: 20
-  --------
-  Item Level: 22
-  --------
-  { Implicit Modifier }
-  +22% to Lightning Resistance
-  --------
-  { Unique Modifier }
-  +13 to all Attributes
-  { Unique Modifier }
-  39% increased Mana Regeneration Rate
-  { Unique Modifier }
-  60% reduced Effect of Curses on you
-  { Unique Modifier }
-  Regenerate 3 Life per second per Level
-tooltip:
-  <center><font color='#fff'>Kikazaru Topaz Ring</font><hr>
-  Requires Level <font color='#fff'>20</font><br>
-  <hr>
-  <font color='#88f'>+22% to Lightning Resistance</font><br>
-  <hr>
-  <font color='#88f'>+13 to all Attributes<br>
-  39% increased Mana Regeneration Rate<br>
-  60% reduced Effect of Curses on you<br>
-  Regenerate 3 Life per second per Level</font></center>
-hash: e4a90b560cda67f753306d9cb12329f6
-
-=== Nycta's Lantern Crystal Sceptre
-id: 895e4d923b6d50fdcc99733318011a7336469da48c3368d882ae869ba7273ceb
-location: ExampleCharacter1
-forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 3, category 'sceptres', item level 77, 2x3, count 1
-flags: identified, path of building item
-sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
-properties:
-  Attacks per Second = 1.25 (number 1.25)
-  Critical Strike Chance = 8.00% (number 8)
-  Physical Damage = 108-160
-  Quality = 20 (number 20)
-  Weapon Range: {0} metres = 1.1 (number 1.1)
-elemental damage: 83-162 (type 4)
-dps: 320.625 (physical 167.5, elemental 153.125, chaos 0)
-requirements: Dex 64, Int 146, Level 66, Str 90
-mod table:
-  #% increased Elemental Damage = 30
-  #% increased Light Radius = 50
-  #% increased Physical Damage = 156
-  +#% total increased Physical Damage = 156
-  Adds # to # Fire Damage = 122.5
-  Battlemage = 0
-path of building:
-  Item Class: Sceptres
-  Rarity: Unique
-  Nycta's Lantern
-  Crystal Sceptre
-  --------
-  Sceptre
-  Quality: +20% (augmented)
-  Physical Damage: 108-160 (augmented)
-  Elemental Damage: 83-162 (augmented)
-  Critical Strike Chance: 8.00%
-  Attacks per Second: 1.25
-  Weapon Range: 1.1 metres
-  --------
-  Requirements:
-  Level: 66
-  Str: 90
-  Dex: 64
-  Int: 146
-  --------
-  Sockets: W-W-W 
-  --------
-  Item Level: 77
-  --------
-  { Implicit Modifier }
-  30% increased Elemental Damage
-  --------
-  { Unique Modifier }
-  156% increased Physical Damage
-  { Unique Modifier }
-  Adds 83 to 162 Fire Damage
-  { Unique Modifier }
-  50% increased Light Radius
-  { Unique Modifier }
-  Battlemage
-tooltip:
-  <center><font color='#fff'>Nycta's Lantern Crystal Sceptre</font><hr>
-  Sceptre<br>
-  Quality: <font color='#88f'>+20%</font><br>
-  Physical Damage: <font color='#88f'>108-160</font><br>
-  Elemental Damage: <font color='#960000'>83-162</font><br>
-  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
-  Attacks per Second: <font color='#fff'>1.25</font><br>
-  Weapon Range: <font color='#fff'>1.1</font> metres<br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Str <font color='#fff'>90</font>, Dex <font color='#fff'>64</font>, Int <font color='#fff'>146</font><br>
-  <hr>
-  <font color='#88f'>30% increased Elemental Damage</font><br>
-  <hr>
-  <font color='#88f'>156% increased Physical Damage<br>
-  Adds 83 to 162 Fire Damage<br>
-  50% increased Light Radius<br>
-  Battlemage</font></center>
-hash: ca2885ae9be55e7dd6afacbfe92f4c42
-
-=== Arcane Cloak
-id: 76f92d6b6a6c1d076f6027ed7e925536921a5b725b136299713bcd0e7b1237b1
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = Instant
-  Cooldown Time = 4.00 sec
-  Level = 18 (number 18)
-requirements: Int 146, Level 66
-tooltip:
-  <center><font color='#fff'>Arcane Cloak</font><hr>
-  Spell, Duration, Guard, Lightning, Arcane<br>
-  Level: <font color='#fff'>18</font><br>
-  Cooldown Time: <font color='#fff'>4.00 sec</font><br>
-  Cast Time: <font color='#fff'>Instant</font><br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Int <font color='#fff'>146</font><br>
-  <hr>
-  <font color='#88f'>Base duration is 3.00 seconds<br>
-  Spends 62% of current Mana<br>
-  75% of Damage from Hits is taken from Buff before your Life or Energy Shield\nBuff can take Damage equal to Mana Spent by this Skill's effect<br>
-  Buff grants Added Lightning Damage equal to 10% of Mana Spent by this Skill's effect<br>
-  This Skill's Cooldown does not recover during its effect</font></center>
-hash: f6cc515fb7ed128c5fe4a18347c93ab1
-
-=== More Duration Support
-id: f0ac2f6e3c50d2da27b5e7301025c60eeb11661886704eb518f3c811aabb264e
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 130% (number 130)
-  Level = 13 (number 13)
-requirements: Level 56, Str 90
-tooltip:
-  <center><font color='#fff'>More Duration Support</font><hr>
-  Support, Duration<br>
-  Level: <font color='#fff'>13</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>56</font>, Str <font color='#fff'>90</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills have 36% more Skill Effect Duration</font></center>
-hash: 94678b917ca980f9fef59bd2f6487b33
-
-=== Automation
-id: b1d035ae83504b331d03cb0148a13e7d0bd1fa54f5e53c6c05bf76177d622735
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cast Time = Instant
-  Cooldown Time = 0.60 sec
-  Level = 18 (number 18)
-requirements: Dex 64, Int 92, Level 66
-tooltip:
-  <center><font color='#fff'>Automation</font><hr>
-  Trigger, Spell<br>
-  Level: <font color='#fff'>18</font><br>
-  Cooldown Time: <font color='#fff'>0.60 sec</font><br>
-  Cast Time: <font color='#fff'>Instant</font><br>
-  <hr>
-  Requires Level <font color='#fff'>66</font>, Dex <font color='#fff'>64</font>, Int <font color='#fff'>92</font><br>
-  <hr>
-  <font color='#88f'>Each Supported Spell will Trigger when its Cooldown is over</font></center>
-hash: a836f925d4dc1588cb5bd67942e2431d
-
-=== Soul Mantle Spidersilk Robe
-id: 08933affe3eb149fce121f88eb58489f9539cf8fac8dad0bd0ceb2c4d8831ca7
-location: ExampleCharacter1
-forum code: [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 3, category 'body armours', item level 77, 2x3, count 1
-flags: identified, path of building item
-sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
-properties:
-  Energy Shield = 290 (number 290)
-  Quality = 20 (number 20)
-requirements: Int 134, Level 72, Str 70
-mod table:
-  #% increased Energy Shield = 114
-  #% increased Spell Damage = 21
-  #% increased Totem Life = 22
-  Inflicts a random Hex on you when your Totems die = 0
-  Socketed Gems are Supported by Level # Spell Totem Support = 20
-path of building:
-  Item Class: Body Armours
-  Rarity: Unique
-  Soul Mantle
-  Spidersilk Robe
-  --------
-  Quality: +20% (augmented)
-  Energy Shield: 290 (augmented)
-  --------
-  Requirements:
-  Level: 72
-  Str: 70
-  Int: 134
-  --------
-  Sockets: W-W-W-W 
-  --------
-  Item Level: 77
-  --------
-  { Unique Modifier }
-  Socketed Gems are Supported by Level 20 Spell Totem Support
-  { Unique Modifier }
-  21% increased Spell Damage
-  { Unique Modifier }
-  114% increased Energy Shield
-  { Unique Modifier }
-  22% increased Totem Life
-  { Unique Modifier }
-  Inflicts a random Hex on you when your Totems die
-tooltip:
-  <center><font color='#fff'>Soul Mantle Spidersilk Robe</font><hr>
-  Quality: <font color='#88f'>+20%</font><br>
-  Energy Shield: <font color='#88f'>290</font><br>
-  <hr>
-  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>70</font>, Int <font color='#fff'>134</font><br>
-  <hr>
-  <font color='#88f'>Socketed Gems are Supported by Level 20 Spell Totem Support<br>
-  21% increased Spell Damage<br>
-  114% increased Energy Shield<br>
-  22% increased Totem Life<br>
-  Inflicts a random Hex on you when your Totems die</font></center>
-hash: e9af420d17c973ff8a58d04c7c5e070a
-
-=== Divine Ire
-id: 37d30ee6dee2008505c015205f2bfde3f3a547039a6a1d3ff7176430298189f2
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified, corrupted
-properties:
-  Cast Time = 0.22 sec
-  Cost = 5 Mana
-  Critical Strike Chance = 6.00% (number 6)
-  Effectiveness of Added Damage = 75% (number 75)
-  Level = 21 (number 21)
-requirements: Int 100, Level 72, Str 70
-mod table:
-  #% of Physical Damage Converted to Lightning Damage = 50
-  Deals # to # Physical Damage = 452.5
-tooltip:
-  <center><font color='#fff'>Divine Ire</font><hr>
-  Lightning, Spell, AoE, Channelling, Physical<br>
-  Level: <font color='#fff'>21 (Max)</font><br>
-  Cost: <font color='#fff'>5 Mana</font><br>
-  Cast Time: <font color='#fff'>0.22 sec</font><br>
-  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>75%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>70</font>, Int <font color='#fff'>100</font><br>
-  <hr>
-  <font color='#88f'>Deals 362 to 543 Physical Damage<br>
-  50% of Physical Damage Converted to Lightning Damage<br>
-  Damages 5 nearby Enemies when you gain Stages<br>
-  Beam deals 250% more Damage with Hits per Stage after the first\nBeam deals 105% more Damage with Ailments per Stage after the first</font><br>
-  <hr>
-  <font color='#d20000'>Corrupted</font></center>
-hash: 5c03752630782be9a87ffef2eeee1a5b
-
-=== Faster Casting Support
-id: 001a36d9ab51f0c3334676f886005484b103583192a44ad875ed89a235d9ab9a
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 110% (number 110)
-  Level = 19 (number 19)
-requirements: Int 108, Level 68
-tooltip:
-  <center><font color='#fff'>Faster Casting Support</font><hr>
-  Support, Spell<br>
-  Level: <font color='#fff'>19</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>108</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills have 38% increased Cast Speed</font></center>
-hash: 8f96316ff99ab3e8a393d8d4812e5fe9
-
-=== Multiple Totems Support
-id: dfde0197f75254af0f32a06df10216453d27d37d964008c34e074f59f021c672
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 140% (number 140)
-  Level = 18 (number 18)
-requirements: Int 47, Level 68, Str 68
-tooltip:
-  <center><font color='#fff'>Multiple Totems Support</font><hr>
-  Totem, Support<br>
-  Level: <font color='#fff'>18</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>47</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills have +2 to maximum number of Summoned Totems<br>
-  Supported Skills Summon two Totems instead of one<br>
-  Supported Skills deal 23% less Damage</font></center>
-hash: 394de81609579becb32dfb8ecbb79598
-
-=== Summon Phantasm Support
-id: 137475b1575fb2fed66b9f9cf03348fab731ee5145d11e5a8aa3acc43442672f
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 120% (number 120)
-  Level = 19 (number 19)
-requirements: Int 106, Level 67
-tooltip:
-  <center><font color='#fff'>Summon Phantasm Support</font><hr>
-  Support, Minion<br>
-  Level: <font color='#fff'>19</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>67</font>, Int <font color='#fff'>106</font><br>
-  <hr>
-  <font color='#88f'>68% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow<br>
-  Maximum 10 Summoned Phantasm<br>
-  20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, Hit a Rare or Unique Enemy<br>
-  Phantasms last 15 seconds</font></center>
-hash: 4e64d5cbdd04a194e9b9b4f056542f5f
-
-=== Phoenix Twine Chain Belt
-id: 62eb82b213f46c06f2ce41f2d05b2ac49aa738df2329712795a0142e2e702bee
-location: ExampleCharacter1
-forum code: [linkItem location="Belt" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 74, 2x1, count 1
-flags: identified, crafted, path of building item
-requirements: Level 57
-mod table:
-  +# to maximum Energy Shield = 17
-  +# to maximum Life = 22
-  +# to maximum Mana = 41
-  +#% to Cold Resistance = 45
-  +#% to Fire Resistance = 40
-  +#% total Elemental Resistance = 85
-  +#% total Resistance = 85
-  +#% total to Cold Resistance = 45
-  +#% total to Fire Resistance = 40
-  Regenerate # Life per second = 13.4
-path of building:
-  Item Class: Belts
-  Rarity: Rare
-  Phoenix Twine
-  Chain Belt
-  --------
-  Requirements:
-  Level: 57
-  --------
-  Item Level: 74
-  --------
-  { Implicit Modifier }
-  +17 to maximum Energy Shield
-  --------
-  { Explicit Modifier }
-  +22 to maximum Life
-  { Explicit Modifier }
-  Regenerate 13.4 Life per second
-  { Explicit Modifier }
-  +40% to Fire Resistance
-  { Explicit Modifier }
-  +45% to Cold Resistance
-  { Master Crafted Modifier }
-  +41 to maximum Mana
-tooltip:
-  <center><font color='#fff'>Phoenix Twine Chain Belt</font><hr>
-  Requires Level <font color='#fff'>57</font><br>
-  <hr>
-  <font color='#88f'>+17 to maximum Energy Shield</font><br>
-  <hr>
-  <font color='#88f'>+22 to maximum Life<br>
-  Regenerate 13.4 Life per second<br>
-  +40% to Fire Resistance<br>
-  +45% to Cold Resistance</font><br>
-  <font color='#b4b4ff'>+41 to maximum Mana</font></center>
-hash: 821336a0c470af1e91b703cda5b29d95
-
-=== Demon Beads Onyx Amulet
-id: 1f490294ef3b185af4ce15ef6f2d7cecdc868a3a7d46705d5cac475a123d0fb7
-location: ExampleCharacter1
-forum code: [linkItem location="Amulet" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 2, category 'amulets', item level 74, 1x1, count 1
-flags: identified, crafted, path of building item
-requirements: Level 57
-mod table:
-  #% increased Lightning Damage = 25
-  +# to all Attributes = 38
-  +# to maximum Life = 55
-  +# total to Dexterity = 38
-  +# total to Intelligence = 38
-  +# total to Strength = 38
-  +#% to Fire Resistance = 44
-  +#% to Item Rarity = 20
-  +#% total Elemental Resistance = 44
-  +#% total Resistance = 44
-  +#% total to Fire Resistance = 44
-  Adds # to # Lightning Damage to Attacks = 7.5
-path of building:
-  Item Class: Amulets
-  Rarity: Rare
-  Demon Beads
-  Onyx Amulet
-  --------
-  Requirements:
-  Level: 57
-  --------
-  Item Level: 74
-  --------
-  { Implicit Modifier }
-  +16 to all Attributes
-  --------
-  { Explicit Modifier }
-  +22 to all Attributes
-  { Explicit Modifier }
-  25% increased Lightning Damage
-  { Explicit Modifier }
-  Adds 1 to 14 Lightning Damage to Attacks
-  { Explicit Modifier }
-  +20% to Item Rarity
-  { Explicit Modifier }
-  +44% to Fire Resistance
-  { Master Crafted Modifier }
-  +55 to maximum Life
-tooltip:
-  <center><font color='#fff'>Demon Beads Onyx Amulet</font><hr>
-  Requires Level <font color='#fff'>57</font><br>
-  <hr>
-  <font color='#88f'>+16 to all Attributes</font><br>
-  <hr>
-  <font color='#88f'>+22 to all Attributes<br>
-  25% increased Lightning Damage<br>
-  Adds 1 to 14 Lightning Damage to Attacks<br>
-  +20% to Item Rarity<br>
-  +44% to Fire Resistance</font><br>
-  <font color='#b4b4ff'>+55 to maximum Life</font></center>
-hash: 882e72d0903309baaca233a901786064
-
-=== Ventor's Gamble Gold Ring
-id: bcf56b7b814ee8118dcf2240ce6f1cd774997188d4c2ea5d144df68e7fea5fb0
-location: ExampleCharacter1
-forum code: [linkItem location="Ring2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 3, category 'rings', item level 73, 1x1, count 1
-flags: identified, path of building item
-requirements: Level 65
-mod table:
-  #% increased Mana Reservation Efficiency of Skills = 2
-  +# to maximum Life = 53
-  +#% to Cold Resistance = 49
-  +#% to Fire Resistance = -1
-  +#% to Item Rarity = 45
-  +#% to Lightning Resistance = 39
-  +#% total Elemental Resistance = 87
-  +#% total Resistance = 87
-  +#% total to Cold Resistance = 49
-  +#% total to Fire Resistance = -1
-  +#% total to Lightning Resistance = 39
-path of building:
-  Item Class: Rings
-  Rarity: Unique
-  Ventor's Gamble
-  Gold Ring
-  --------
-  Requirements:
-  Level: 65
-  --------
-  Item Level: 73
-  --------
-  { Implicit Modifier }
-  +14% to Item Rarity
-  --------
-  { Unique Modifier }
-  +53 to maximum Life
-  { Unique Modifier }
-  +31% to Item Rarity
-  { Unique Modifier }
-  -1% to Fire Resistance
-  { Unique Modifier }
-  +49% to Cold Resistance
-  { Unique Modifier }
-  +39% to Lightning Resistance
-  { Unique Modifier }
-  2% increased Mana Reservation Efficiency of Skills
-tooltip:
-  <center><font color='#fff'>Ventor's Gamble Gold Ring</font><hr>
-  Requires Level <font color='#fff'>65</font><br>
-  <hr>
-  <font color='#88f'>+14% to Item Rarity</font><br>
-  <hr>
-  <font color='#88f'>+53 to maximum Life<br>
-  +31% to Item Rarity<br>
-  -1% to Fire Resistance<br>
-  +49% to Cold Resistance<br>
-  +39% to Lightning Resistance<br>
-  2% increased Mana Reservation Efficiency of Skills</font></center>
-hash: a7b5b68e6d48e9b6ecfb170f34a839c0
-
-=== Rapture Spark Sorcerer Boots
-id: 84557be55802c42565278b15e4ed569d2eec1a76baefe1ac017dd56fdae08401
-location: ExampleCharacter1
-forum code: [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 2, category 'boots', item level 80, 2x2, count 1
-flags: identified, crafted, path of building item
-sockets: B-B-B-W (4 sockets, 4 linked; r0 g0 b3 w1)
-socket groups: r0 g0 b0 w0; r0 g0 b3 w1
-properties:
-  Energy Shield = 108 (number 108)
-  Quality = 8 (number 8)
-requirements: Dex 79, Int 123, Level 67, Str 94
-mod table:
-  #% increased Energy Shield = 82
-  #% increased Movement Speed = 30
-  +# to maximum Life = 62
-  +#% to Fire Resistance = 41
-  +#% to Lightning Resistance = 42
-  +#% total Elemental Resistance = 83
-  +#% total Resistance = 83
-  +#% total to Fire Resistance = 41
-  +#% total to Lightning Resistance = 42
-path of building:
-  Item Class: Boots
-  Rarity: Rare
-  Rapture Spark
-  Sorcerer Boots
-  --------
-  Quality: +8% (augmented)
-  Energy Shield: 108 (augmented)
-  --------
-  Requirements:
-  Level: 67
-  Str: 94
-  Dex: 79
-  Int: 123
-  --------
-  Sockets: B-B-B-W 
   --------
   Item Level: 80
   --------
   { Explicit Modifier }
-  82% increased Energy Shield
+  38% increased Life Recovered
   { Explicit Modifier }
-  +41% to Fire Resistance
+  Removes 10% of Life Recovered from Mana when used
   { Explicit Modifier }
-  +42% to Lightning Resistance
-  { Explicit Modifier }
-  30% increased Movement Speed
-  { Master Crafted Modifier }
-  +62 to maximum Life
+  Grants Immunity to Chill for 15 seconds if used while Chilled
+  Grants Immunity to Freeze for 15 seconds if used while Frozen
 tooltip:
-  <center><font color='#fff'>Rapture Spark Sorcerer Boots</font><hr>
-  Quality: <font color='#88f'>+8%</font><br>
-  Energy Shield: <font color='#88f'>108</font><br>
+  <center><font color='#fff'>Impairing Eternal Life Flask of Thawing</font><hr>
+  Quality: <font color='#88f'>+28%</font><br>
+  Recovers <font color='#88f'>3674</font> Life over <font color='#fff'>2</font> Seconds<br>
+  Consumes <font color='#fff'>15</font> of <font color='#fff'>45</font> Charges on use<br>
+  Currently has <font color='#fff'>45</font> Charges<br>
   <hr>
-  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>94</font>, Dex <font color='#fff'>79</font>, Int <font color='#fff'>123</font><br>
+  Requires Level <font color='#fff'>65</font><br>
   <hr>
-  <font color='#88f'>82% increased Energy Shield<br>
-  +41% to Fire Resistance<br>
-  +42% to Lightning Resistance<br>
-  30% increased Movement Speed</font><br>
-  <font color='#b4b4ff'>+62 to maximum Life</font></center>
-hash: d62b632cbc3ce0ca0688d7ea4c3a6b8a
+  <font color='#88f'>38% increased Life Recovered<br>
+  Removes 10% of Life Recovered from Mana when used<br>
+  Grants Immunity to Chill for 15 seconds if used while Chilled\nGrants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
+hash: 839ff41bb2e017e78345d3325b5938bc
 
-=== Leap Slam
-id: 4982b7033e9650806f96b2347853c23aa8d9f5eb197bce89fdda186351b17b06
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Attack Damage = 195.4% of base
-  Cost = 8 Mana
-  Effectiveness of Added Damage = 195% (number 195)
-  Level = 9 (number 9)
-requirements: Level 39, Str 90
-mod table:
-  #% increased Stun Duration against Enemies that are on Full Life = 28
-tooltip:
-  <center><font color='#fff'>Leap Slam</font><hr>
-  Attack, AoE, Melee, Movement, Travel, Slam<br>
-  Level: <font color='#fff'>9</font><br>
-  Cost: <font color='#fff'>8 Mana</font><br>
-  Attack Damage: <font color='#fff'>195.4% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>195%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>39</font>, Str <font color='#fff'>90</font><br>
-  <hr>
-  <font color='#88f'>28% increased Stun Duration against Enemies that are on Full Life<br>
-  +0.55 seconds to Attack Time<br>
-  Base radius is 1.5 metres<br>
-  Damaging Hits always Stun Enemies that are on Full Life</font></center>
-hash: 2e0c944c619d184d2bfd7ab4242110e7
-
-=== Faster Attacks Support
-id: 2796dd8360b3f8f44c058a4ea6b820a9076a4fe59d197925a111b24754389c55
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Cost & Reservation Multiplier = 110% (number 110)
-  Level = 13 (number 13)
-requirements: Dex 79, Level 49
-tooltip:
-  <center><font color='#fff'>Faster Attacks Support</font><hr>
-  Attack, Support<br>
-  Level: <font color='#fff'>13</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>49</font>, Dex <font color='#fff'>79</font><br>
-  <hr>
-  <font color='#88f'>Supported Skills have 35% increased Attack Speed</font></center>
-hash: 94c20f654699edbd85a0ddfd36c57ecf
-
-=== Smite
-id: 80ac615d4391a044c0b85c336ea61d1588bac3731a5808fa4ad44223f00680f6
-location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'skill gems', item level 0, 1x1, count 1
-flags: identified
-properties:
-  Attack Damage = 469.8% of base
-  Attack Speed = 85% of base
-  Cost = 12 Mana
-  Effectiveness of Added Damage = 469% (number 469)
-  Level = 19 (number 19)
-requirements: Int 65, Level 67, Str 94
-mod table:
-  #% of Physical Damage Converted to Lightning Damage = 50
-tooltip:
-  <center><font color='#fff'>Smite</font><hr>
-  Lightning, Melee, Attack, AoE, Duration, Strike, Aura<br>
-  Level: <font color='#fff'>19</font><br>
-  Cost: <font color='#fff'>12 Mana</font><br>
-  Attack Speed: <font color='#fff'>85% of base</font><br>
-  Attack Damage: <font color='#fff'>469.8% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>469%</font><br>
-  <hr>
-  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>94</font>, Int <font color='#fff'>65</font><br>
-  <hr>
-  <font color='#88f'>50% of Physical Damage Converted to Lightning Damage<br>
-  Base duration is 4.00 seconds<br>
-  21% less Area Damage<br>
-  Base radius is 2.1 metres<br>
-  Base Aura radius is 4.2 metres<br>
-  Lightning strikes 1 target within 5 metres<br>
-  Aura grants 10 to 195 added Lightning Damage<br>
-  Aura grants 19% chance to Shock</font></center>
-hash: 09df5e3360fa31b90d7d4ed3b7801d07
-
-=== Spirit Caress Conjurer Gloves
-id: 9b525dc58d0dcb0a5a000e43735864fee11eccc830b6eff0e5c4d629bb01094a
+=== Morbid Call Convoking Wand
+id: 38df52c22996d0de95743602667a06cd2a9e32859a1096d8d8e7ffa7110c67f8
 location: ExampleCharacter1
-forum code: [linkItem location="Gloves" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 2, category 'gloves', item level 75, 2x2, count 1
-flags: identified, crafted, path of building item
-sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
+forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+frame type 2, category 'wands', item level 85, 1x3, count 1
+flags: identified, crafted, fractured, path of building item
+influence: fractured, fractured
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
-  Energy Shield = 94 (number 94)
-  Quality = 20 (number 20)
-requirements: Int 79, Level 57
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 8.00% (number 8)
+  Intangibility = 35% (number 35)
+  Physical Damage = 28-52
+dps: 60 (physical 60, elemental 0, chaos 0)
+requirements: Dex 66, Int 242, Level 72, Str 95
 mod table:
-  #% increased Energy Shield = 27
-  #% increased Stun and Block Recovery = 12
-  +# to Intelligence = 20
-  +# to maximum Energy Shield = 18
-  +# total to Intelligence = 20
-  +#% to Chaos Resistance = 21
-  +#% to Cold Resistance = 42
-  +#% total Elemental Resistance = 42
-  +#% total Resistance = 63
-  +#% total to Chaos Resistance = 21
-  +#% total to Cold Resistance = 42
+  +# to Level of all Minion Skill Gems = 1
+  +# to Level of all Spell Skill Gems = 1
+  Minions deal #% increased Damage = 53
+  Minions have #% increased Attack Speed = 18
+  Minions have #% increased Cast Speed = 20
+  Minions have +#% to Critical Strike Multiplier = 37
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
 path of building:
-  Item Class: Gloves
+  Item Class: Wands
   Rarity: Rare
-  Spirit Caress
-  Conjurer Gloves
+  Morbid Call
+  Convoking Wand
   --------
-  Quality: +20% (augmented)
-  Energy Shield: 94 (augmented)
+  Wand
+  Physical Damage: 28-52
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.50
+  Intangibility: 35%
   --------
   Requirements:
-  Level: 57
-  Int: 79
+  Level: 72
+  Str: 95
+  Dex: 66
+  Int: 242
   --------
-  Sockets: W-W-W-W 
+  Sockets: W-W-W 
   --------
-  Item Level: 75
+  Item Level: 85
   --------
+  { Implicit Modifier }
+  Minions deal 29% increased Damage
+  --------
+  { Fractured Modifier }
+  Minions have +37% to Critical Strike Multiplier
   { Explicit Modifier }
-  +20 to Intelligence
+  +1 to Level of all Spell Skill Gems
   { Explicit Modifier }
-  27% increased Energy Shield
+  +1 to Level of all Minion Skill Gems
   { Explicit Modifier }
-  +42% to Cold Resistance
+  Minions deal 24% increased Damage
   { Explicit Modifier }
-  +21% to Chaos Resistance
+  Minions have 18% increased Attack Speed
   { Explicit Modifier }
-  12% increased Stun and Block Recovery
+  Minions have 20% increased Cast Speed
   { Master Crafted Modifier }
-  +18 to maximum Energy Shield
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
+  Spells Triggered this way have 150% more Cost
+  --------
+  Fractured Item
 tooltip:
-  <center><font color='#fff'>Spirit Caress Conjurer Gloves</font><hr>
-  Quality: <font color='#88f'>+20%</font><br>
-  Energy Shield: <font color='#88f'>94</font><br>
+  <center><font color='#fff'>Morbid Call Convoking Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>28-52</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Intangibility: <font color='#fff'>35%</font><br>
   <hr>
-  Requires Level <font color='#fff'>57</font>, Int <font color='#fff'>79</font><br>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>95</font>, Dex <font color='#fff'>66</font>, Int <font color='#fff'>242</font><br>
   <hr>
-  <font color='#88f'>+20 to Intelligence<br>
-  27% increased Energy Shield<br>
-  +42% to Cold Resistance<br>
-  +21% to Chaos Resistance<br>
-  12% increased Stun and Block Recovery</font><br>
-  <font color='#b4b4ff'>+18 to maximum Energy Shield</font></center>
-hash: d710d09e98b50d771754bfdc4cea1ffc
+  <font color='#88f'>Minions deal 29% increased Damage</font><br>
+  <hr>
+  <font color='#a29162'>Minions have +37% to Critical Strike Multiplier</font><br>
+  <font color='#88f'>+1 to Level of all Spell Skill Gems<br>
+  +1 to Level of all Minion Skill Gems<br>
+  Minions deal 24% increased Damage<br>
+  Minions have 18% increased Attack Speed<br>
+  Minions have 20% increased Cast Speed</font><br>
+  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost</font></center>
+hash: f6359c91e47a086009435234cc778bbd
 
-=== Enhance Support
-id: cc7cf4b0a908ad9f3ad70dd79fa5a6b258f584fa04a9a56bec309289a97d677f
+=== Desecrate
+id: fa4864afbc6bbd23bc2a8da81cec3008ebdd367e6f491ad9da9b55d306a70ab8
 location: ExampleCharacter1 (socketed)
-forum code: [linkItem location="Gloves" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-frame type 4, category 'support gems', item level 0, 1x1, count 1
+forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Cost & Reservation Multiplier = 120% (number 120)
+  Cast Time = 0.60 sec
+  Cost = 11 Mana
   Level = 1 (number 1)
-  Quality = 6 (number 6)
-requirements: Level 1
-mod table:
-  This Gem gains #% increased Experience = 30
+requirements: Dex 26, Int 18, Level 16
 tooltip:
-  <center><font color='#fff'>Enhance Support</font><hr>
-  Exceptional, Support<br>
+  <center><font color='#fff'>Desecrate</font><hr>
+  Spell, AoE, Duration, Chaos<br>
   Level: <font color='#fff'>1</font><br>
-  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
-  Quality: <font color='#88f'>+6%</font><br>
+  Cost: <font color='#fff'>11 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
   <hr>
-  Requires Level <font color='#fff'>1</font><br>
+  Requires Level <font color='#fff'>16</font>, Dex <font color='#fff'>26</font>, Int <font color='#fff'>18</font><br>
   <hr>
-  <font color='#88f'>This Gem gains 30% increased Experience</font></center>
-hash: 95dde1604bd5b8e7dd05f9f18b66d2fc
+  <font color='#88f'>Deals 8.2 Base Chaos Damage per second<br>
+  Base duration is 4.00 seconds<br>
+  Spawns 5 corpses<br>
+  Spawned corpses' level matches the area level, up to a maximum of Level 20<br>
+  Maximum of 10 corpses allowed</font></center>
+hash: 6e5b1abc43de3ca327bed64f0edcabeb
 
-=== Scroll of Wisdom
-id: 92cde7aea21cbf44fe0701738c906dbdaaecab8340c6428bbb8214e7819813a7
-location: ExampleCharacter1
-forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="11" y="4" realm="pc"]
-frame type 5, category 'stackable currency', item level 0, 1x1, count 21
+=== Bone Offering
+id: c7bad3360113ec1bb6e249ad9a8a1cb3bd95cfb48bd2223d11b7c464194ab4b0
+location: ExampleCharacter1 (socketed)
+forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Stack Size = 21/40
+  Cast Time = 1.00 sec
+  Cost = 33 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70
 tooltip:
-  <center><font color='#fff'>Scroll of Wisdom</font><hr>
-  Stack Size: <font color='#fff'>21/40</font><br>
+  <center><font color='#fff'>Bone Offering</font><hr>
+  Minion, Spell, Duration<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>33 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
   <hr>
-  <font color='#88f'>Identifies an item</font></center>
-hash: 176d4b90fb2609d4e6d4d9ac9c80c6d2
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 5.00 seconds<br>
+  Additional 1.00 seconds Base Duration per extra corpse Consumed<br>
+  Grants Minions +35% Chance to Block Attack Damage<br>
+  Grants Minions +34% Chance to Block Spell Damage<br>
+  10% increased Effect of Offering<br>
+  Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
+hash: e789af52f2b622f3fabac71e274e6145
 
-=== Portal Scroll
-id: dba0da34b3ff15589a51c165dd0f2e44c60bca1403f58600d2bc554746c274fa
-location: ExampleCharacter1
-forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="0" y="4" realm="pc"]
-frame type 5, category 'stackable currency', item level 0, 1x1, count 9
+=== Summon Stone Golem of Safeguarding
+id: cc0cdab7a45b76aed208d18308119723d90019f8ecb3df3079c46935c230503f
+location: ExampleCharacter1 (socketed)
+forum code: [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Stack Size = 9/40
-tooltip:
-  <center><font color='#fff'>Portal Scroll</font><hr>
-  Stack Size: <font color='#fff'>9/40</font><br>
-  <hr>
-  <font color='#88f'>Creates a portal to town</font></center>
-hash: 69f151c940c0090e1e68e54049c254db
-
-=== Pain Abyss Map (Tier 6)
-id: da9fb4e04f8599315d204437c5f3549ca115b9b5915624651c5fad93a4d5fa99
-location: ExampleCharacter1
-forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="10" y="2" realm="pc"]
-frame type 2, category 'maps', item level 73, 1x1, count 1
-flags: identified
-properties:
-  Atlas Drops = +52% (number 52)
-  Item Rarity = +32% (number 32)
-  Monster Pack Size = +20% (number 20)
-number without a property: Map Tier = 6
+  Cast Time = 1.00 sec
+  Cooldown Time = 15.00 sec
+  Cost = 52 Mana
+  Level = 18 (number 18)
+  Quality = 20 (number 20)
+requirements: Dex 66, Level 68, Str 95
 mod table:
-  #% more Monster Life = 20
-  Area contains the Viridian Wildwood = 0
-  Monsters cannot be Stunned = 0
-  Players are Cursed with Elemental Weakness = 0
-  Players have #% less Cooldown Recovery Rate = 30
+  Minions have #% less Maximum Life = 50
 tooltip:
-  <center><font color='#fff'>Pain Abyss Map (Tier 6)</font><hr>
-  Atlas Drops: <font color='#88f'>+52%</font><br>
-  Item Rarity: <font color='#88f'>+32%</font><br>
-  Monster Pack Size: <font color='#88f'>+20%</font><br>
+  <center><font color='#fff'>Summon Stone Golem of Safeguarding</font><hr>
+  Minion, Spell, Golem, Physical<br>
+  Level: <font color='#fff'>18</font><br>
+  Cost: <font color='#fff'>52 Mana</font><br>
+  Cooldown Time: <font color='#fff'>15.00 sec</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
   <hr>
-  <font color='#88f'>Players are Cursed with Elemental Weakness<br>
-  20% more Monster Life<br>
-  Monsters cannot be Stunned<br>
-  Players have 30% less Cooldown Recovery Rate<br>
-  Area contains the Viridian Wildwood</font></center>
-hash: 95ff28313f1d0ae74a5ffef9af93dbc9
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Dex <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>Maximum 1 Summoned Golem<br>
+  Minions have 50% less Maximum Life<br>
+  Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you<br>
+  20% increased Buff Effect</font></center>
+hash: 81c28ecc2b8fa4a88c590f3b7fd073e4
 
-=== Polaric Invitation
-id: d6f63cc4d121909bdfe634b51004a153eb004567892d8552dc1a9268b0f8e0ba
+=== Ceremonial Map of Miring (Tier 16)
+id: 3605b6c05d6d978224d0a015aa19db5ac9cb49d780b5cdd5a61ce2a704dcf5f4
 location: ExampleCharacter1
-forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="9" y="0" realm="pc"]
-frame type 7, category 'quest items', item level 0, 1x1, count 1
+forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="2" y="0" realm="pc"]
+frame type 1, category 'maps', item level 83, 1x1, count 1
 flags: identified
+properties:
+  Atlas Drops = +23% (number 23)
+  Item Rarity = +14% (number 14)
+  Monster Pack Size = +9% (number 9)
+number without a property: Map Tier = 16
+mod table:
+  Area contains many Totems = 0
+  Monsters have #% increased Accuracy Rating = 50
+  Players have +#% to amount of Suppressed Spell Damage Prevented = -20
 tooltip:
-  <center><font color='#fff'>Polaric Invitation</font><hr>
-  </center>
-hash: 0a62335e15b9692f1c8e96195d3677b4
+  <center><font color='#fff'>Ceremonial Map of Miring (Tier 16)</font><hr>
+  Atlas Drops: <font color='#88f'>+23%</font><br>
+  Item Rarity: <font color='#88f'>+14%</font><br>
+  Monster Pack Size: <font color='#88f'>+9%</font><br>
+  <hr>
+  <font color='#88f'>Area contains many Totems<br>
+  Monsters have 50% increased Accuracy Rating<br>
+  Players have -20% to amount of Suppressed Spell Damage Prevented</font></center>
+hash: 71934df798f06de026aaa4d76fb767b4
 
-=== Honour Glimmer Medium Cluster Jewel
-id: 00e0092a15e3cce3fa175633994cbb39771e522644c052df8ec18a3239f5fab8
+=== Foul Solitude Map (Tier 16)
+id: 36ebc9dba3400e615859585efeed9b218a1a0b5ad432d41eb8f0ca4984be2383
 location: ExampleCharacter1
-forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="21" y="0" realm="pc"]
-frame type 2, category 'jewels', item level 68, 1x1, count 1
+forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="1" y="2" realm="pc"]
+frame type 2, category 'maps', item level 85, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +87% (number 87)
+  Item Rarity = +50% (number 50)
+  Monster Pack Size = +33% (number 33)
+number without a property: Map Tier = 16
+mod table:
+  +#% to Monster Critical Strike Multiplier = 44
+  Area contains many Totems = 0
+  Area has patches of Shocked Ground which increase Damage taken by #% = 50
+  Monsters fire # additional Projectiles = 2
+  Monsters have #% increased Critical Strike Chance = 396
+  Players cannot Regenerate Life, Mana or Energy Shield = 0
+  Unique Bosses are Possessed = 0
+tooltip:
+  <center><font color='#fff'>Foul Solitude Map (Tier 16)</font><hr>
+  Atlas Drops: <font color='#88f'>+87%</font><br>
+  Item Rarity: <font color='#88f'>+50%</font><br>
+  Monster Pack Size: <font color='#88f'>+33%</font><br>
+  <hr>
+  <font color='#88f'>Area has patches of Shocked Ground which increase Damage taken by 50%<br>
+  Area contains many Totems<br>
+  Monsters have 396% increased Critical Strike Chance<br>
+  +44% to Monster Critical Strike Multiplier<br>
+  Monsters fire 2 additional Projectiles<br>
+  Unique Bosses are Possessed<br>
+  Players cannot Regenerate Life, Mana or Energy Shield</font></center>
+hash: 590e8e10de31c7a150cb621d24828208
+
+=== Enshrouded Boots
+id: 75efc079ebeef2688ceb3cd4ada82c1e55595e22c98bf324410d7f04f15f9dd4
+location: ExampleCharacter1
+forum code: [linkItem location="MainInventory" character="ExampleCharacter1" x="10" y="1" realm="pc"]
+frame type 14, category 'enshrouded items', item level 85, 2x2, count 1
+flags: identified
+properties:
+  Original Unique = Victario's Flight
+tooltip:
+  <center><font color='#fff'>Enshrouded Boots</font><hr>
+  Original Unique: <font color='#fff'>Victario's Flight</font></center>
+hash: 44c1a8df02ceb2aa61951a9d374e863b
+
+=== Ancient Oculus Ghastly Eye Jewel
+id: 22a79aa005353a7e069cd07a07e77bdf2bcaba4be9d06eed482423ab80662805
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="18" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 82, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 48
+mod table:
+  +# to maximum Life = 26
+  Minions have #% chance to Poison Enemies on Hit = 14
+  Minions have #% increased Attack Speed = 4
+  Minions have #% increased Cast Speed = 5
+  Regenerate # Energy Shield per second = 19
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Ancient Oculus
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 82
+  --------
+  { Explicit Modifier }
+  +26 to maximum Life
+  { Explicit Modifier }
+  Minions have 4% increased Attack Speed
+  { Explicit Modifier }
+  Minions have 5% increased Cast Speed
+  { Explicit Modifier }
+  Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Regenerate 19 Energy Shield per second
+tooltip:
+  <center><font color='#fff'>Ancient Oculus Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>+26 to maximum Life<br>
+  Minions have 4% increased Attack Speed<br>
+  Minions have 5% increased Cast Speed<br>
+  Minions have 14% chance to Poison Enemies on Hit<br>
+  Regenerate 19 Energy Shield per second</font></center>
+hash: f689bf7644d5769e5eb7cd0a5d01ec2c
+
+=== Chimeric Solace Medium Cluster Jewel
+id: 9adb0afe045716c3448d70f04134538714316ed671e7b3eeb8e8a39945b6bfab
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="13" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 83, 1x1, count 1
 flags: identified, enchanted, path of building item
 requirements: Level 54
 mod table:
-  1 Added Passive Skill is Sleepless Sentries = 0
+  1 Added Passive Skill is Bodyguards = 0
+  1 Added Passive Skill is Life from Death = 0
   1 Added Passive Skill is a Jewel Socket = 0
-  Added Small Passive Skills also grant: #% increased Mana Regeneration Rate = 5
-  Added Small Passive Skills also grant: +# to Maximum Mana = 8
-  Added Small Passive Skills also grant: +#% to Cold Resistance = 2
-  Added Small Passive Skills grant: #% increased Totem Damage = 12
+  Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
+  Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
   Adds # Passive Skills = 4
 path of building:
   Item Class: Jewels
   Rarity: Rare
-  Honour Glimmer
+  Chimeric Solace
   Medium Cluster Jewel
   --------
   Requirements:
   Level: 54
   --------
-  Item Level: 68
+  Item Level: 83
   --------
   Adds 4 Passive Skills (enchant)
   1 Added Passive Skill is a Jewel Socket (enchant)
-  Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life (enchant)
   --------
   { Explicit Modifier }
-  Added Small Passive Skills also grant: +2% to Cold Resistance
+  Added Small Passive Skills also grant: +4% to Chaos Resistance
   { Explicit Modifier }
-  Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate
+  Added Small Passive Skills also grant: +3% to all Elemental Resistances
   { Explicit Modifier }
-  Added Small Passive Skills also grant: +8 to Maximum Mana
+  1 Added Passive Skill is Bodyguards
   { Explicit Modifier }
-  1 Added Passive Skill is Sleepless Sentries
+  1 Added Passive Skill is Life from Death
 tooltip:
-  <center><font color='#fff'>Honour Glimmer Medium Cluster Jewel</font><hr>
+  <center><font color='#fff'>Chimeric Solace Medium Cluster Jewel</font><hr>
   Requires Level <font color='#fff'>54</font><br>
   <hr>
   <font color='#b4b4ff'>Adds 4 Passive Skills<br>
   1 Added Passive Skill is a Jewel Socket<br>
-  Added Small Passive Skills grant: 12% increased Totem Damage</font><br>
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life</font><br>
   <hr>
-  <font color='#88f'>Added Small Passive Skills also grant: +2% to Cold Resistance<br>
-  Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate<br>
-  Added Small Passive Skills also grant: +8 to Maximum Mana<br>
-  1 Added Passive Skill is Sleepless Sentries</font></center>
-hash: cfdbbd108075715a6ffdd68bef14fd65
+  <font color='#88f'>Added Small Passive Skills also grant: +4% to Chaos Resistance<br>
+  Added Small Passive Skills also grant: +3% to all Elemental Resistances<br>
+  1 Added Passive Skill is Bodyguards<br>
+  1 Added Passive Skill is Life from Death</font></center>
+hash: f398f915d26f94413c5ee899b7153c28
 
-=== Viper Wound Large Cluster Jewel
-id: e7b1f99e40ab788601d2d0b5e2894026c87d10c1421b770d33bf261f37c0fc6a
+=== Cospri's Will Assassin's Garb
+id: a40a1017538fda205b7b26842602dec953ef66fed21aadd6d8030569358739da
 location: ExampleCharacter1
-forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="11" y="0" realm="pc"]
-frame type 2, category 'jewels', item level 68, 1x1, count 1
-flags: identified, enchanted, path of building item
-requirements: Level 54
+forum code: 
+frame type 3, category 'body armours', item level 85, 2x3, count 1
+flags: identified, path of building item
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w3
+properties:
+  Evasion Rating = 1929 (number 1929)
+requirements: Dex 183, Level 68
 mod table:
-  # Added Passive Skills are Jewel Sockets = 2
-  1 Added Passive Skill is Prismatic Heart = 0
-  Added Small Passive Skills also grant: #% increased Damage = 3
-  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
-  Added Small Passive Skills grant: #% increased Lightning Damage = 12
-  Adds # Passive Skills = 9
+  #% increased Evasion Rating = 161
+  #% increased Movement Speed = 3
+  +#% to Chaos Resistance = 48
+  +#% total Resistance = 48
+  +#% total to Chaos Resistance = 48
+  Always Poison on Hit against Cursed Enemies = 0
+  You can apply an additional Curse = 0
+  Your Hexes can affect Hexproof Enemies = 0
 path of building:
-  Item Class: Jewels
-  Rarity: Rare
-  Viper Wound
-  Large Cluster Jewel
+  Item Class: Body Armours
+  Rarity: Unique
+  Cospri's Will
+  Assassin's Garb
+  --------
+  Evasion Rating: 1929 (augmented)
   --------
   Requirements:
-  Level: 54
+  Level: 68
+  Dex: 183
   --------
-  Item Level: 68
+  Sockets: W-W-W 
   --------
-  Adds 9 Passive Skills (enchant)
-  2 Added Passive Skills are Jewel Sockets (enchant)
-  Added Small Passive Skills grant: 12% increased Lightning Damage (enchant)
+  Item Level: 85
   --------
-  { Explicit Modifier }
-  Added Small Passive Skills also grant: 3% increased Damage
-  { Explicit Modifier }
-  Added Small Passive Skills also grant: +2% to all Elemental Resistances
-  { Explicit Modifier }
-  1 Added Passive Skill is Prismatic Heart
+  { Implicit Modifier }
+  3% increased Movement Speed
+  --------
+  { Unique Modifier }
+  161% increased Evasion Rating
+  { Unique Modifier }
+  +48% to Chaos Resistance
+  { Unique Modifier }
+  You can apply an additional Curse
+  { Unique Modifier }
+  Your Hexes can affect Hexproof Enemies
+  { Unique Modifier }
+  Always Poison on Hit against Cursed Enemies
 tooltip:
-  <center><font color='#fff'>Viper Wound Large Cluster Jewel</font><hr>
-  Requires Level <font color='#fff'>54</font><br>
+  <center><font color='#fff'>Cospri's Will Assassin's Garb</font><hr>
+  Evasion Rating: <font color='#88f'>1929</font><br>
   <hr>
-  <font color='#b4b4ff'>Adds 9 Passive Skills<br>
-  2 Added Passive Skills are Jewel Sockets<br>
-  Added Small Passive Skills grant: 12% increased Lightning Damage</font><br>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>183</font><br>
   <hr>
-  <font color='#88f'>Added Small Passive Skills also grant: 3% increased Damage<br>
-  Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
-  1 Added Passive Skill is Prismatic Heart</font></center>
-hash: d012b40a4a96fc6cc90b312e3c7d34c8
+  <font color='#88f'>3% increased Movement Speed</font><br>
+  <hr>
+  <font color='#88f'>161% increased Evasion Rating<br>
+  +48% to Chaos Resistance<br>
+  You can apply an additional Curse<br>
+  Your Hexes can affect Hexproof Enemies<br>
+  Always Poison on Hit against Cursed Enemies</font></center>
+hash: 8bad41f17227a6bcc0842c95ac0b386d
 
-=== Self-Flagellation Viridian Jewel
-id: 6b127f05d7f6ec0fbec3460e0914158102f123c1016a2e57319c2d51aef865eb
+=== Windscream Reinforced Greaves
+id: 41f837f10fb61cd886c9c9a9ef2570a268ab52f6d53820d0656463c6f16ab325
 location: ExampleCharacter1
-forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="24" y="0" realm="pc"]
-frame type 3, category 'jewels', item level 83, 1x1, count 1
-flags: identified, corrupted, path of building item
+forum code: 
+frame type 3, category 'boots', item level 85, 2x2, count 1
+flags: identified, path of building item
+sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
-  Limited to = 1 (number 1)
+  Armour = 168 (number 168)
+requirements: Level 33, Str 61
 mod table:
-  #% increased Damage per Curse on you = 11
-  An additional Curse can be applied to you = 0
+  #% increased Area of Effect of Hex Skills = 50
+  #% increased Armour = 51
+  #% increased Movement Speed = 20
+  +#% to all Elemental Resistances = 14
+  +#% total Elemental Resistance = 42
+  +#% total Resistance = 42
+  +#% total to Cold Resistance = 14
+  +#% total to Fire Resistance = 14
+  +#% total to Lightning Resistance = 14
+  You can apply an additional Curse = 0
 path of building:
-  Item Class: Jewels
+  Item Class: Boots
   Rarity: Unique
-  Self-Flagellation
-  Viridian Jewel
+  Windscream
+  Reinforced Greaves
   --------
-  Limited to: 1
+  Armour: 168 (augmented)
   --------
-  Item Level: 83
+  Requirements:
+  Level: 33
+  Str: 61
+  --------
+  Sockets: W-W 
+  --------
+  Item Level: 85
   --------
   { Unique Modifier }
-  11% increased Damage per Curse on you
+  51% increased Armour
   { Unique Modifier }
-  An additional Curse can be applied to you
-  --------
-  Corrupted
+  +14% to all Elemental Resistances
+  { Unique Modifier }
+  20% increased Movement Speed
+  { Unique Modifier }
+  You can apply an additional Curse
+  { Unique Modifier }
+  50% increased Area of Effect of Hex Skills
 tooltip:
-  <center><font color='#fff'>Self-Flagellation Viridian Jewel</font><hr>
-  Limited to: <font color='#fff'>1</font><br>
+  <center><font color='#fff'>Windscream Reinforced Greaves</font><hr>
+  Armour: <font color='#88f'>168</font><br>
   <hr>
-  <font color='#88f'>11% increased Damage per Curse on you<br>
-  An additional Curse can be applied to you</font><br>
+  Requires Level <font color='#fff'>33</font>, Str <font color='#fff'>61</font><br>
   <hr>
-  <font color='#d20000'>Corrupted</font></center>
-hash: 9d66355509942bb99116bc8675e5eb4b
-
-=== Flaming Furnace
-id: aa78e0017ccb24ccb5f6997f18ae1dd36a9ce807d9887c3ecd4a3a5424e39a31
-location: ExampleCharacter1
-forum code: 
-frame type 15, category 'viscera', item level 75, 2x2, count 1
-flags: identified
-mod table:
-  #% chance to inflict Fire Exposure on Hit = 18
-tooltip:
-  <center><font color='#fff'>Flaming Furnace</font><hr>
-  Torso<br>
-  <hr>
-  <font color='#88f'>18% chance to inflict Fire Exposure on Hit</font></center>
-hash: 02ec72283fe3da58903dd4c510130fb6
-
-=== Terrifying Maw
-id: aa43aed308060afa99b49ef4d04229b15e70dba4e4998bc675ed00b07cd17fe9
-location: ExampleCharacter1
-forum code: 
-frame type 15, category 'viscera', item level 75, 2x2, count 1
-flags: identified
-mod table:
-  #% reduced Effect of Curses on you = 50
-tooltip:
-  <center><font color='#fff'>Terrifying Maw</font><hr>
-  Head<br>
-  <hr>
-  <font color='#88f'>50% reduced Effect of Curses on you</font></center>
-hash: b00482c6848643be466b1cb9af4e523b
+  <font color='#88f'>51% increased Armour<br>
+  +14% to all Elemental Resistances<br>
+  20% increased Movement Speed<br>
+  You can apply an additional Curse<br>
+  50% increased Area of Effect of Hex Skills</font></center>
+hash: 7f994207e4e3d3662b67fba75d09d304
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="18" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter1" x="2" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="13" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Offhand2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Amulet" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter1" x="10" y="1" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter1" x="1" y="2" realm="pc"]
   [linkItem location="Flask" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Gloves" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Flask" character="ExampleCharacter1" x="1" y="0" realm="pc"]
-  [linkItem location="Flask" character="ExampleCharacter1" x="2" y="0" realm="pc"]
-  [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="21" y="0" realm="pc"]
-  [linkItem location="Ring" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Weapon2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Flask" character="ExampleCharacter1" x="3" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="MainInventory" character="ExampleCharacter1" x="10" y="2" realm="pc"]
-  [linkItem location="Belt" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="MainInventory" character="ExampleCharacter1" x="9" y="0" realm="pc"]
-  [linkItem location="MainInventory" character="ExampleCharacter1" x="0" y="4" realm="pc"]
-  [linkItem location="Flask" character="ExampleCharacter1" x="4" y="0" realm="pc"]
-  [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="MainInventory" character="ExampleCharacter1" x="11" y="4" realm="pc"]
-  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="24" y="0" realm="pc"]
-  [linkItem location="Boots" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Gloves" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="BodyArmour" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Offhand" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Ring2" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="11" y="0" realm="pc"]
-  [linkItem location="Helm" character="ExampleCharacter1" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"][/spoiler][/spoiler]

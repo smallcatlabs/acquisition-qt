@@ -1,8 +1,8 @@
 {
- "id": "c0500ca76c",
- "name": "Foulborn Uniques (Remove-only)",
+ "id": "2e12a4def8",
+ "name": "Ice Nova",
  "type": "PremiumStash",
- "index": 27,
+ "index": 31,
  "metadata": {
   "colour": "638000"
  },
@@ -11,77 +11,339 @@
    "verified": false,
    "w": 2,
    "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldERleFVuaXF1ZTIiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwibXV0YXRlZCI6dHJ1ZX1d/0704e687eb/HelmetDexUnique2.png",
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzRGV4SW50MyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzZWFyaW5nIjp0cnVlfV0/bfe2614360/GlovesDexInt3.png",
    "league": "Solo Self-Found",
-   "id": "b8254f31af604c10830af0ff7503c4d08e68e66ffb239131f830e67764ae3de7",
-   "mutated": true,
+   "id": "f650822c69f69074d3293270a92604a87edd4765a4792369b081412d87d17eea",
+   "searing": true,
    "sockets": [
     {
      "group": 0,
-     "attr": "D",
-     "sColour": "G"
+     "attr": "I",
+     "sColour": "B"
     },
     {
      "group": 0,
-     "attr": "D",
-     "sColour": "G"
+     "attr": "S",
+     "sColour": "R"
     },
     {
      "group": 0,
-     "attr": "D",
-     "sColour": "G"
+     "attr": "I",
+     "sColour": "B"
     },
     {
      "group": 0,
-     "attr": "D",
-     "sColour": "G"
+     "attr": "I",
+     "sColour": "B"
     }
    ],
-   "name": "Foulborn Goldrim",
-   "typeLine": "Leather Cap",
-   "baseType": "Leather Cap",
-   "rarity": "Unique",
-   "ilvl": 68,
+   "name": "Ghoul Claw",
+   "typeLine": "Carnal Mitts",
+   "baseType": "Carnal Mitts",
+   "rarity": "Rare",
+   "ilvl": 61,
    "identified": true,
    "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
     {
      "name": "Evasion Rating",
      "values": [
       [
-       "70",
+       "108",
        1
       ]
      ],
      "displayMode": 0,
      "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "23",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "39",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "39",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "8% increased Attack Speed"
     }
    ],
    "explicitMods": [
     {
-     "description": "+47 to Evasion Rating"
+     "description": "+55 to maximum Life"
     },
     {
-     "description": "10% increased Rarity of Items found"
+     "description": "Regenerate 34.3 Life per second"
     },
     {
-     "description": "Reflects 4 Physical Damage to Melee Attackers"
+     "description": "+28% to Fire Resistance"
     },
     {
-     "description": "+67% to Chaos Resistance",
+     "description": "+27% to Cold Resistance"
+    },
+    {
+     "description": "+52 to maximum Mana",
      "flags": {
-      "mutated": true
+      "crafted": true
      }
     }
    ],
-   "flavourText": [
-    "No metal slips as easily through the fingers as gold."
-   ],
-   "frameType": 3,
-   "frameTypeId": "Unique",
-   "x": 10,
-   "y": 0,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 1,
    "inventoryId": "Stash1",
    "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Ud29Ub25lZEJvb3RzIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNlYXJpbmciOnRydWUsInRhbmdsZWQiOnRydWV9XQ/79153b71ea/TwoTonedBoots.png",
+   "league": "Solo Self-Found",
+   "id": "a5ceab9006daa7f81d5c2fa30b84ba8196e179c0f9b5ab58c112647b35f1ef9b",
+   "searing": true,
+   "tangled": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Grim Spur",
+   "typeLine": "Two-Toned Boots",
+   "baseType": "Two-Toned Boots",
+   "rarity": "Rare",
+   "ilvl": 73,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "285",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "88",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "6% increased Rallying Cry Buff Effect"
+    },
+    {
+     "description": "Drops Scorched Ground while moving, lasting 2 seconds"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+40 to Dexterity"
+    },
+    {
+     "description": "84% increased Evasion and Energy Shield"
+    },
+    {
+     "description": "+13 to maximum Energy Shield"
+    },
+    {
+     "description": "+28 to maximum Life"
+    },
+    {
+     "description": "+44% to Cold Resistance"
+    },
+    {
+     "description": "30% increased Movement Speed"
+    },
+    {
+     "description": "+20% to Fire and Lightning Resistances",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 4,
+   "y": 1,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQm9uZVJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/3b1d182c56/BoneRing.png",
+   "league": "Solo Self-Found",
+   "id": "ad892c21dfe8a26d5de2626e64dfecedfd95570bf7dde81e0279d24172212c92",
+   "synthesised": true,
+   "name": "Corruption Loop",
+   "typeLine": "Synthesised Bone Ring",
+   "baseType": "Bone Ring",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Gain 5% of Physical Damage as Extra Fire Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "15% increased Lightning Damage"
+    },
+    {
+     "description": "Adds 1 to 27 Lightning Damage to Attacks"
+    },
+    {
+     "description": "+57 to maximum Mana"
+    },
+    {
+     "description": "Gain 4 Life per Enemy Killed"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 7,
+   "y": 5,
+   "inventoryId": "Stash1"
   }
  ]
 }

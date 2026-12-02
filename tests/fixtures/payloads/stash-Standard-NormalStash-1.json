@@ -1,105 +1,306 @@
 {
- "id": "592192994e",
- "name": "Keepers (Remove-only)",
+ "id": "fa2a14e462",
+ "name": "Mercenary Items (Remove-only)",
  "type": "NormalStash",
- "index": 0,
+ "index": 92,
  "metadata": {
   "colour": "7c5436"
  },
  "items": [
   {
    "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9CcmVhY2hGcnVpdDIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/987d6835e4/BreachFruit2.png",
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1N1cGVyaGVhdGVkU2hpZWxkIiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/59e3552a9b/SuperheatedShield.png",
    "league": "Standard",
-   "id": "b55db0cab4c31139545460577e0e350b91a8581ca09de3125910e81761856c3d",
-   "name": "",
-   "typeLine": "Lavish Wombgift",
-   "baseType": "Lavish Wombgift",
-   "ilvl": 83,
+   "id": "dc3547d274d7e14858d1968db4956e7cc5f1a7bfdf883e309a24b54fa5220bbc",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Dawnbreaker",
+   "typeLine": "Colossal Tower Shield",
+   "baseType": "Colossal Tower Shield",
+   "rarity": "Unique",
+   "ilvl": 85,
    "identified": true,
    "properties": [
     {
-     "name": "Item Level",
+     "name": "Quality",
      "values": [
       [
-       "83",
+       "+19%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Chance to Block",
+     "values": [
+      [
+       "46%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "2125",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
        0
       ]
      ],
      "displayMode": 0,
-     "type": 78
+     "type": 62
     },
     {
-     "name": "Requires {0} Hiveblood",
+     "name": "Str",
      "values": [
       [
-       "1583",
+       "159",
        0
       ]
      ],
-     "displayMode": 3
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+17 to maximum Life"
     }
    ],
    "explicitMods": [
     {
-     "description": "Can grow into a Currency item on the Genesis Tree"
+     "description": "220% increased Armour"
+    },
+    {
+     "description": "+23% Chance to Block"
+    },
+    {
+     "description": "-1% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently"
+    },
+    {
+     "description": "17% of Cold Damage taken as Fire Damage"
+    },
+    {
+     "description": "20% of Lightning Damage taken as Fire Damage"
+    },
+    {
+     "description": "15% of Physical Damage taken as Fire Damage"
+    },
+    {
+     "description": "Scorch Enemies in Close Range when you Block"
     }
    ],
-   "descrText": "Place this item into an allocated currency item womb on the Genesis Tree. Right click to retrieve from the Genesis Tree.",
-   "frameType": 5,
-   "frameTypeId": "Currency",
-   "x": 3,
+   "flavourText": [
+    "\"The newcomers warn of doom and death beyond mortal ken.\r",
+    "I ask, why should we fear the fire when we serve the Lord of Light?\"\r",
+    "- Maxarius, the first High Templar"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9XaW50ZXJIZWFydEFMVCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/ff8c8c67f2/WinterHeartALT.png",
+   "league": "Standard",
+   "id": "9e32eeebfcc0baf1bbedd9c33c8ecb3fd53712fc67e55f6a741dbe401663b40e",
+   "name": "Winterheart",
+   "typeLine": "Gold Amulet",
+   "baseType": "Gold Amulet",
+   "rarity": "Unique",
+   "ilvl": 73,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "42",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+20% to [PlayerItemRarity|Item Rarity]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+20 to Dexterity"
+    },
+    {
+     "description": "+59 to maximum Life"
+    },
+    {
+     "description": "+75% to Cold Resistance"
+    },
+    {
+     "description": "Cannot be Chilled"
+    },
+    {
+     "description": "Regenerate 10% of Life per second while Frozen"
+    }
+   ],
+   "flavourText": [
+    "Those who dwell in the deep freeze\r",
+    "enjoy a special kind of madness."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 11,
    "y": 0,
    "inventoryId": "Stash1"
   },
   {
    "verified": false,
    "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9CcmVhY2hGcnVpdDEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ce4bc605b5/BreachFruit1.png",
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9QaXNjYXRvcnNWaWdpbCIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/332f80f7ac/PiscatorsVigil.png",
    "league": "Standard",
-   "id": "ca3c0823d22f4c8655a6f12349148d8dd4251e153f3e6ee3562ca076cfa6879b",
-   "name": "",
-   "typeLine": "Provisioning Wombgift",
-   "baseType": "Provisioning Wombgift",
-   "ilvl": 83,
+   "id": "1a86b836a1f2193110dd84c13df6e2da04750204db6ac1485d1c2bd397d880a1",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Piscator's Vigil",
+   "typeLine": "Imbued Wand",
+   "baseType": "Imbued Wand",
+   "rarity": "Unique",
+   "ilvl": 77,
    "identified": true,
    "properties": [
     {
-     "name": "Item Level",
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Critical Strike Chance",
      "values": [
       [
-       "83",
+       "10.00%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.76",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
        0
       ]
      ],
      "displayMode": 0,
-     "type": 78
+     "type": 62
     },
     {
-     "name": "Requires {0} Hiveblood",
+     "name": "Int",
      "values": [
       [
-       "1239",
+       "188",
        0
       ]
      ],
-     "displayMode": 3
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "37% increased Spell Damage"
     }
    ],
    "explicitMods": [
     {
-     "description": "Can grow into an Armour or Jewellery item on the Genesis Tree"
+     "description": "No Physical Damage"
+    },
+    {
+     "description": "10% increased Attack Speed"
+    },
+    {
+     "description": "25% increased Critical Strike Chance"
+    },
+    {
+     "description": "+399 to Accuracy Rating"
+    },
+    {
+     "description": "Attacks with this Weapon have 105% increased Elemental Damage"
+    },
+    {
+     "description": "Damage with Weapons Penetrates 5% Elemental Resistances"
     }
    ],
-   "descrText": "Place this item into an allocated equipment item womb on the Genesis Tree. Right click to retrieve from the Genesis Tree.",
-   "frameType": 5,
-   "frameTypeId": "Currency",
-   "x": 9,
+   "flavourText": [
+    "\"Stone still, amidst the reeds,\r",
+    "breath fogging in the iron cold air. \r",
+    "he sits, he waits, he watches. \r",
+    "A piscatorial vigil, sat by the river, \r",
+    "his cathedral, his patience his unanswered prayer.\"\r",
+    "- Jojoba Mansell, bard, angler, adventurer"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 8,
    "y": 0,
-   "inventoryId": "Stash1"
+   "inventoryId": "Stash1",
+   "socketedItems": []
   }
  ]
 }

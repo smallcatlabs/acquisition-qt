@@ -1,0 +1,86 @@
+1 item(s)
+
+=== Goblinedge Ambusher
+id: 63c95589ee91cdc3d95b18ab7a54fa8a0c5451a48c1520676930a003aee9acb5
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="24" y="0" realm="pc"]
+frame type 3, category 'daggers', item level 79, 1x3, count 1
+flags: identified, path of building item
+sockets: B-W W (3 sockets, 2 linked; r0 g0 b1 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w1; r0 g0 b0 w1
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 8.30% (number 8.3)
+  Physical Damage = 62-241
+  Weapon Range: {0} metre = 1 (number 1)
+dps: 227.25 (physical 227.25, elemental 0, chaos 0)
+requirements: Dex 113, Int 113, Level 60
+mod table:
+  #% increased Attack Speed if you haven't gained a Frenzy Charge Recently = 23
+  #% increased Critical Strike Chance if you haven't gained a Power Charge Recently = 66
+  #% increased Global Critical Strike Chance = 40
+  #% increased Physical Damage = 226
+  +# seconds to Duration of Frenzy and Power Charges on Culling Strike = 3
+  +#% total Critical Strike Chance for Spells = 40
+  +#% total increased Physical Damage = 226
+  Gain # Life on Culling Strike = 144
+  Gain # Mana on Culling Strike = 18
+path of building:
+  Item Class: Daggers
+  Rarity: Unique
+  Goblinedge
+  Ambusher
+  --------
+  Dagger
+  Physical Damage: 62-241 (augmented)
+  Critical Strike Chance: 8.30%
+  Attacks per Second: 1.50
+  Weapon Range: 1 metre
+  --------
+  Requirements:
+  Level: 60
+  Dex: 113
+  Int: 113
+  --------
+  Sockets: B-W W 
+  --------
+  Item Level: 79
+  --------
+  { Implicit Modifier }
+  40% increased Global Critical Strike Chance
+  --------
+  { Unique Modifier }
+  226% increased Physical Damage
+  { Unique Modifier }
+  23% increased Attack Speed if you haven't gained a Frenzy Charge Recently
+  { Unique Modifier }
+  66% increased Critical Strike Chance if you haven't gained a Power Charge Recently
+  { Unique Modifier }
+  +3 seconds to Duration of Frenzy and Power Charges on Culling Strike
+  { Unique Modifier }
+  Gain 144 Life on Culling Strike
+  { Unique Modifier }
+  Gain 18 Mana on Culling Strike
+tooltip:
+  <center><font color='#fff'>Goblinedge Ambusher</font><hr>
+  Dagger<br>
+  Physical Damage: <font color='#88f'>62-241</font><br>
+  Critical Strike Chance: <font color='#fff'>8.30%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1</font> metre<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>40% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>226% increased Physical Damage<br>
+  23% increased Attack Speed if you haven't gained a Frenzy Charge Recently<br>
+  66% increased Critical Strike Chance if you haven't gained a Power Charge Recently<br>
+  +3 seconds to Duration of Frenzy and Power Charges on Culling Strike<br>
+  Gain 144 Life on Culling Strike<br>
+  Gain 18 Mana on Culling Strike</font></center>
+hash: d620a2d1e9f076090bea74ee67fbb840
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="24" y="0" realm="pc"][/spoiler][/spoiler]

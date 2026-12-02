@@ -31,6 +31,14 @@
     }
    ],
    "layout": {
+    "62,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "56,1": {
+     "filter": "I",
+     "section": 3
+    },
     "8,0": {
      "filter": "I",
      "section": 2
@@ -43,19 +51,55 @@
      "filter": "I",
      "section": 3
     },
+    "32,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "32,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "30,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "33,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "31,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "34,0": {
+     "filter": "I",
+     "section": 3
+    },
     "18,1": {
      "filter": "D",
+     "section": 3
+    },
+    "30,0": {
+     "filter": "I",
      "section": 3
     },
     "17,1": {
      "filter": "I",
      "section": 3
     },
-    "12,1": {
+    "33,1": {
      "filter": "D",
      "section": 3
     },
     "18,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "58,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "40,0": {
      "filter": "D",
      "section": 3
     },
@@ -79,6 +123,14 @@
      "filter": "D",
      "section": 3
     },
+    "59,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "60,0": {
+     "filter": "D",
+     "section": 3
+    },
     "14,0": {
      "filter": "S",
      "section": 2
@@ -86,6 +138,10 @@
     "1,1": {
      "filter": "G",
      "section": 3
+    },
+    "41,0": {
+     "filter": "I",
+     "section": 2
     },
     "14,1": {
      "filter": "S",
@@ -95,6 +151,10 @@
      "filter": "D",
      "section": 3
     },
+    "56,0": {
+     "filter": "D",
+     "section": 0
+    },
     "7,1": {
      "filter": "I",
      "section": 2
@@ -103,12 +163,24 @@
      "filter": "S",
      "section": 2
     },
+    "22,0": {
+     "filter": "G",
+     "section": 3
+    },
     "12,0": {
      "filter": "I",
      "section": 3
     },
+    "49,1": {
+     "filter": "D",
+     "section": 3
+    },
     "24,0": {
      "filter": "S",
+     "section": 3
+    },
+    "49,0": {
+     "filter": "I",
      "section": 3
     },
     "24,1": {
@@ -119,17 +191,113 @@
      "filter": "I",
      "section": 3
     },
+    "48,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "43,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "50,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "43,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "50,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "42,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "42,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "44,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "45,1": {
+     "filter": "I",
+     "section": 3
+    },
     "6,0": {
      "filter": "I",
      "section": 2
+    },
+    "44,0": {
+     "filter": "D",
+     "section": 3
     },
     "0,0": {
      "filter": "S",
      "section": 2
     },
+    "47,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "46,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "28,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "47,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "29,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "41,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "27,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "45,0": {
+     "filter": "D",
+     "section": 3
+    },
     "8,1": {
      "filter": "I",
      "section": 2
+    },
+    "46,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "28,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "48,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "26,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "27,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "29,0": {
+     "filter": "D",
+     "section": 3
     },
     "3,1": {
      "filter": "I",
@@ -155,7 +323,63 @@
      "filter": "I",
      "section": 2
     },
+    "51,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "54,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "54,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "39,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "51,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "61,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "53,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "52,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "53,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "52,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "35,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "36,1": {
+     "filter": "S",
+     "section": 3
+    },
     "19,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "37,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "38,0": {
      "filter": "I",
      "section": 3
     },
@@ -163,13 +387,45 @@
      "filter": "I",
      "section": 3
     },
+    "34,1": {
+     "filter": "I",
+     "section": 3
+    },
     "13,0": {
      "filter": "S",
+     "section": 3
+    },
+    "37,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "35,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "36,0": {
+     "filter": "I",
      "section": 3
     },
     "6,1": {
      "filter": "I",
      "section": 2
+    },
+    "57,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "40,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "58,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "57,0": {
+     "filter": "I",
+     "section": 3
     },
     "22,1": {
      "filter": "D",
@@ -191,6 +447,10 @@
      "filter": "S",
      "section": 3
     },
+    "38,1": {
+     "filter": "I",
+     "section": 3
+    },
     "21,0": {
      "filter": "I",
      "section": 3
@@ -199,9 +459,17 @@
      "filter": "D",
      "section": 3
     },
-    "22,0": {
-     "filter": "I",
+    "55,1": {
+     "filter": "D",
      "section": 3
+    },
+    "55,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "60,1": {
+     "filter": "S",
+     "section": 2
     },
     "4,0": {
      "filter": "S",
@@ -211,13 +479,29 @@
      "filter": "I",
      "section": 2
     },
+    "59,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "61,1": {
+     "filter": "S",
+     "section": 3
+    },
     "1,0": {
      "filter": "I",
      "section": 2
     },
+    "62,0": {
+     "filter": "D",
+     "section": 3
+    },
     "3,0": {
      "filter": "I",
      "section": 2
+    },
+    "39,1": {
+     "filter": "I",
+     "section": 3
     },
     "11,1": {
      "filter": "I",
@@ -234,6 +518,178 @@
     "10,0": {
      "filter": "S",
      "section": 3
+    },
+    "12,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "31,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "64,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "63,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "25,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "69,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "26,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "71,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "74,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "73,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "73,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "74,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "70,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "70,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "79,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "72,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "71,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "72,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "75,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "76,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "81,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "77,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "68,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "77,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "81,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "76,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "75,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "78,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "79,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "78,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "82,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "80,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "80,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "67,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "66,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "67,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "64,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "65,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "65,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "66,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "63,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "68,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "69,1": {
+     "filter": "I",
+     "section": 2
     }
    },
    "scale": 0.6085192697768763
@@ -244,152 +700,18 @@
    "verified": false,
    "w": 1,
    "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9JY2VTcGVhciIsInciOjEsImgiOjEsInNjYWxlIjoxLCJnZCI6MTN9XQ/1cd4d303ae/IceSpear.png",
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdG9ybUJ1cnN0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/242bf124f5/StormBurst.png",
    "support": false,
    "league": "Covens",
-   "id": "7ca35da9e35e007358375f74067658385cf44d925fb573e5894f48b928bd57b9",
+   "id": "1eb9114f384a3da9e7e7df03d536881d1e9b49da657c818e09d700dd9458766f",
    "name": "",
-   "typeLine": "Ice Spear of Splitting",
-   "baseType": "Ice Spear of Splitting",
+   "typeLine": "Storm Burst",
+   "baseType": "Storm Burst",
    "ilvl": 0,
    "identified": true,
    "properties": [
     {
-     "name": "Spell, Projectile, Cold",
-     "values": [],
-     "displayMode": 0
-    },
-    {
-     "name": "Level",
-     "values": [
-      [
-       "2",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 5
-    },
-    {
-     "name": "Cost",
-     "values": [
-      [
-       "9 Mana",
-       0
-      ]
-     ],
-     "displayMode": 0
-    },
-    {
-     "name": "Cast Time",
-     "values": [
-      [
-       "0.70 sec",
-       0
-      ]
-     ],
-     "displayMode": 0
-    },
-    {
-     "name": "Critical Strike Chance",
-     "values": [
-      [
-       "7.50%",
-       0
-      ]
-     ],
-     "displayMode": 0
-    },
-    {
-     "name": "Effectiveness of Added Damage",
-     "values": [
-      [
-       "330%",
-       0
-      ]
-     ],
-     "displayMode": 0
-    }
-   ],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "15",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    },
-    {
-     "name": "Int",
-     "values": [
-      [
-       "39",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
-    }
-   ],
-   "additionalProperties": [
-    {
-     "name": "Experience",
-     "values": [
-      [
-       "18402/41517",
-       0
-      ]
-     ],
-     "displayMode": 2,
-     "progress": 0.44,
-     "type": 20
-    }
-   ],
-   "secDescrText": "Launches a shard of ice that splits on hitting terrain or enemies. After splitting, the projectiles are in second form, which moves much faster and pierces through enemies.",
-   "explicitMods": [
-    {
-     "description": "Deals 72 to 108 Cold Damage"
-    },
-    {
-     "description": "Modifiers to number of Projectiles instead apply to\nthe number of targets Projectile Splits towards"
-    },
-    {
-     "description": "Projectiles Split towards 4 targets"
-    },
-    {
-     "description": "Second form has 300% more Projectile Speed"
-    },
-    {
-     "description": "Projectiles can Split from hitting terrain"
-    }
-   ],
-   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
-   "frameType": 4,
-   "frameTypeId": "Gem",
-   "x": 8,
-   "y": 0,
-   "inventoryId": "Stash1"
-  },
-  {
-   "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9MaWdodGVuaW5nVG91Y2giLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/7304d6b566/LighteningTouch.png",
-   "support": false,
-   "league": "Covens",
-   "id": "e4748ff1f1c6fc953b28263766030306512170b3d5dccd9d738e9b187d030493",
-   "name": "",
-   "typeLine": "Lightning Tendrils",
-   "baseType": "Lightning Tendrils",
-   "ilvl": 0,
-   "identified": true,
-   "properties": [
-    {
-     "name": "Critical, Spell, AoE, Lightning, Channelling",
+     "name": "AoE, Spell, Lightning, Channelling, Duration, Physical",
      "values": [],
      "displayMode": 0
     },
@@ -408,7 +730,7 @@
      "name": "Cost",
      "values": [
       [
-       "1 Mana",
+       "2 Mana",
        0
       ]
      ],
@@ -438,14 +760,117 @@
      "name": "Effectiveness of Added Damage",
      "values": [
       [
-       "80%",
+       "45%",
        0
       ]
      ],
      "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
     }
    ],
    "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "21",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "additionalProperties": [
+    {
+     "name": "Experience",
+     "values": [
+      [
+       "1/15249",
+       0
+      ]
+     ],
+     "displayMode": 2,
+     "progress": 0,
+     "type": 20
+    }
+   ],
+   "secDescrText": "Unleash orbs of energy while you channel that repeatedly jump towards the targeted location until their duration expires, dealing damage in a small area after each jump. When you stop channelling, all remaining orbs explode, dealing higher damage in a larger area.",
+   "explicitMods": [
+    {
+     "description": "Deals 6 to 8 Physical Damage"
+    },
+    {
+     "description": "50% of Physical Damage Converted to Lightning Damage"
+    },
+    {
+     "description": "Base duration is 1.60 seconds"
+    },
+    {
+     "description": "Orbs jump every 0.4 seconds"
+    },
+    {
+     "description": "Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 62,
+   "y": 1,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdG9ybUJ1cnN0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/242bf124f5/StormBurst.png",
+   "support": false,
+   "league": "Covens",
+   "id": "0b8f1d2bbee10fb824a5046ac7551149fdbdad95fe0fc9f2c2e08296b80422b8",
+   "name": "",
+   "typeLine": "Storm Burst",
+   "baseType": "Storm Burst",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "AoE, Spell, Lightning, Channelling, Duration, Physical",
+     "values": [],
+     "displayMode": 0
+    },
     {
      "name": "Level",
      "values": [
@@ -455,7 +880,93 @@
       ]
      ],
      "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "2 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.20 sec",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "6.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "45%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
      "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "21",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
     }
    ],
    "additionalProperties": [
@@ -463,33 +974,263 @@
      "name": "Experience",
      "values": [
       [
-       "1/70",
+       "1/15249",
        0
       ]
      ],
      "displayMode": 2,
-     "progress": 0.01,
+     "progress": 0,
      "type": 20
     }
    ],
-   "secDescrText": "While you channel this skill, it releases pulses of electrical energy, dealing lightning damage in a semicircular area in front of you.",
+   "secDescrText": "Unleash orbs of energy while you channel that repeatedly jump towards the targeted location until their duration expires, dealing damage in a small area after each jump. When you stop channelling, all remaining orbs explode, dealing higher damage in a larger area.",
    "explicitMods": [
     {
-     "description": "Deals 1 to 6 Lightning Damage"
+     "description": "Deals 6 to 8 Physical Damage"
     },
     {
-     "description": "Releases a Stronger Pulse every 3 Pulses\nStronger Pulses always Critically Strike"
+     "description": "50% of Physical Damage Converted to Lightning Damage"
     },
     {
-     "description": "Base radius is 2.6 metres"
+     "description": "Base duration is 1.60 seconds"
+    },
+    {
+     "description": "Orbs jump every 0.4 seconds"
+    },
+    {
+     "description": "Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration"
     }
    ],
    "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
    "frameType": 4,
    "frameTypeId": "Gem",
-   "x": 9,
-   "y": 0,
+   "x": 56,
+   "y": 1,
    "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WYWFsR2Vtcy9WYWFsQ2hhcmdlZEJsYXN0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/30f8fb7bf0/VaalChargedBlast.png",
+   "support": false,
+   "league": "Covens",
+   "id": "caf56898903927675d4ccf9c788f193b6b43ae0707b1cce05bb3420055ef29ea",
+   "name": "",
+   "typeLine": "Vaal Flameblast",
+   "baseType": "Vaal Flameblast",
+   "ilvl": 0,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Spell, AoE, Vaal, Fire, Channelling",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "3 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.20 sec",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "120%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "additionalProperties": [
+    {
+     "name": "Experience",
+     "values": [
+      [
+       "1/199345",
+       0
+      ]
+     ],
+     "displayMode": 2,
+     "progress": 0,
+     "type": 20
+    }
+   ],
+   "secDescrText": "Channels to build up a large explosion, which is released when you stop using the skill. The longer you channel, the larger the area of effect and damage of the explosion.",
+   "explicitMods": [
+    {
+     "description": "Deals 33 to 50 Fire Damage"
+    },
+    {
+     "description": "50% chance to Ignite enemies"
+    },
+    {
+     "description": "165% more Spell Damage for each stage"
+    },
+    {
+     "description": "60% more Damage with Ailments for each stage"
+    },
+    {
+     "description": "11 maximum Stages"
+    },
+    {
+     "description": "+0.4 metres to radius per Stage"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 54,
+   "y": 1,
+   "inventoryId": "Stash1",
+   "hybrid": {
+    "isVaalGem": true,
+    "baseTypeName": "Flameblast",
+    "properties": [
+     {
+      "name": "Souls Per Use",
+      "values": [
+       [
+        "30",
+        0
+       ]
+      ],
+      "displayMode": 0
+     },
+     {
+      "name": "Can Store {0} Use",
+      "values": [
+       [
+        "1",
+        0
+       ]
+      ],
+      "displayMode": 3
+     },
+     {
+      "name": "Soul Gain Prevention",
+      "values": [
+       [
+        "3 sec",
+        0
+       ]
+      ],
+      "displayMode": 0
+     },
+     {
+      "name": "Cast Time",
+      "values": [
+       [
+        "0.50 sec",
+        0
+       ]
+      ],
+      "displayMode": 0
+     },
+     {
+      "name": "Critical Strike Chance",
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ],
+      "displayMode": 0
+     },
+     {
+      "name": "Effectiveness of Added Damage",
+      "values": [
+       [
+        "90%",
+        0
+       ]
+      ],
+      "displayMode": 0
+     }
+    ],
+    "explicitMods": [
+     "Deals 34 to 51 Fire Damage",
+     "50% chance to Ignite enemies",
+     "200% more Spell Damage for each stage",
+     "110% more Damage with Ailments for each stage",
+     "20% increased Damage",
+     "-0.2 metres to radius per Stage"
+    ],
+    "secDescrText": "Targets an area and builds up stages in that area based on cast speed. It explodes every 3 stages, until it reaches a maximum of 15. As it gains more stages, the area gets smaller but the damage gets higher."
+   }
   },
   {
    "verified": false,

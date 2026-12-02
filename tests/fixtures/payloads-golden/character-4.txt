@@ -1,0 +1,454 @@
+13 item(s)
+
+=== The Black Cane Royal Sceptre
+id: f567596cb1b259e891fa10a858db20662a39d13d67f7d35466d78277b8b5b49b
+location: ExampleCharacter4
+forum code: [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 3, category 'sceptres', item level 73, 2x3, count 1
+flags: identified, path of building item
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w3
+properties:
+  Attacks per Second = 1.20 (number 1.2)
+  Critical Strike Chance = 7.00% (number 7)
+  Physical Damage = 34-80
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 68.4 (physical 68.4, elemental 0, chaos 0)
+requirements: Int 155, Level 70, Str 98
+mod table:
+  #% increased Cast Speed = 15
+  #% increased Elemental Damage = 24
+  #% increased Mana Regeneration Rate = 59
+  +# to Intelligence = 25
+  +# total to Intelligence = 25
+  +#% total Cast Speed = 15
+  Each Summoned Phantasm grants you Phantasmal Might = 0
+  Minions deal #% increased Damage = 48
+path of building:
+  Item Class: Sceptres
+  Rarity: Unique
+  The Black Cane
+  Royal Sceptre
+  --------
+  Sceptre
+  Physical Damage: 34-80
+  Critical Strike Chance: 7.00%
+  Attacks per Second: 1.20
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 70
+  Str: 98
+  Int: 155
+  --------
+  Sockets: W-W-W 
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
+  24% increased Elemental Damage
+  --------
+  { Unique Modifier }
+  +25 to Intelligence
+  { Unique Modifier }
+  15% increased Cast Speed
+  { Unique Modifier }
+  59% increased Mana Regeneration Rate
+  { Unique Modifier }
+  Minions deal 48% increased Damage
+  { Unique Modifier }
+  Each Summoned Phantasm grants you Phantasmal Might
+tooltip:
+  <center><font color='#fff'>The Black Cane Royal Sceptre</font><hr>
+  Sceptre<br>
+  Physical Damage: <font color='#fff'>34-80</font><br>
+  Critical Strike Chance: <font color='#fff'>7.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.20</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>24% increased Elemental Damage</font><br>
+  <hr>
+  <font color='#88f'>+25 to Intelligence<br>
+  15% increased Cast Speed<br>
+  59% increased Mana Regeneration Rate<br>
+  Minions deal 48% increased Damage<br>
+  Each Summoned Phantasm grants you Phantasmal Might</font></center>
+hash: 59764def2c8d882fc54378498c60eed5
+
+=== Herald of Purity
+id: 7390e694dbeff0e38721f7f32e6f6a2895e2834ac0a4bb8025d50beb541804aa
+location: ExampleCharacter4 (socketed)
+forum code: [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Level = 20 (number 20)
+  Reservation = 25% Mana
+requirements: Int 68, Level 70, Str 98
+mod table:
+  Minions have #% more Maximum Life = 38
+tooltip:
+  <center><font color='#fff'>Herald of Purity</font><hr>
+  Spell, Herald, Minion, Duration, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 12.00 seconds<br>
+  Maximum 4 Summoned Sentinels of Purity<br>
+  Minions have 38% more Maximum Life<br>
+  Summon a Sentinel of Purity when you Kill an Enemy<br>
+  20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy<br>
+  Buff grants 12% more Physical Damage<br>
+  Minions deal 95% more Physical Damage</font></center>
+hash: b54302574cdef58581ba4f395e153193
+
+=== Frostblink
+id: 5d659875816c3d43cbc0e136b6a82ede5d0628de5400c7b08d933df171fd49f2
+location: ExampleCharacter4 (socketed)
+forum code: [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.60 sec
+  Cost = 22 Mana
+  Critical Strike Chance = 7.50% (number 7.5)
+  Effectiveness of Added Damage = 250% (number 250)
+  Level = 20 (number 20)
+requirements: Int 155, Level 70
+mod table:
+  Deals # to # Cold Damage = 1430
+tooltip:
+  <center><font color='#fff'>Frostblink</font><hr>
+  Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>22 Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.60 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>250%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Deals 1144 to 1716 Cold Damage<br>
+  Base duration is 3.00 seconds<br>
+  +0.3 metres to radius<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  38% increased maximum travel distance</font></center>
+hash: 30adff53414185325821fd04d764c0d9
+
+=== Boarding Axe
+id: 6d6bc16215aefd456052d8d17456c99745b59230e294208773318797553f4655
+location: ExampleCharacter4
+forum code: [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 0, category 'one hand axes', item level 15, 2x3, count 1
+flags: identified, path of building item
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w3
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 11-21
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 24 (physical 24, elemental 0, chaos 0)
+requirements: Dex 94, Int 65, Level 67, Str 28
+path of building:
+  Item Class: One Hand Axes
+  Rarity: Normal
+  Boarding Axe
+  --------
+  One Handed Axe
+  Physical Damage: 11-21
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 67
+  Str: 28
+  Dex: 94
+  Int: 65
+  --------
+  Sockets: W-W-W 
+  --------
+  Item Level: 15
+tooltip:
+  <center><font color='#fff'>Boarding Axe</font><hr>
+  One Handed Axe<br>
+  Physical Damage: <font color='#fff'>11-21</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>28</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font></center>
+hash: 8ccd035b6b469e942312b9eaae71ad0f
+
+=== Animate Weapon
+id: b0108cd93140ec6628b77b89be3ffbe627002af4212e8817abff0729f4365230
+location: ExampleCharacter4 (socketed)
+forum code: [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.60 sec
+  Cost = 15 Mana
+  Level = 19 (number 19)
+requirements: Dex 94, Int 65, Level 67
+mod table:
+  Minions deal #% more Damage = 36
+tooltip:
+  <center><font color='#fff'>Animate Weapon</font><hr>
+  Duration, Minion, Spell, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>15 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 40.00 seconds<br>
+  Maximum 14 Animated Weapons<br>
+  Can use Items requiring up to Level 82<br>
+  Minions' Attacks deal 115 to 173 additional Physical Damage<br>
+  Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
+  Minions deal 36% more Damage<br>
+  Minions have 36% more Attack Speed</font></center>
+hash: 87cbe690d7aecb2bcf27f41239b70194
+
+=== Animate Weapon
+id: 988d101328fb25ba526bb5c989953f2de511fb29848b666d9594f42f8554c3b7
+location: ExampleCharacter4 (socketed)
+forum code: [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.60 sec
+  Cost = 15 Mana
+  Level = 19 (number 19)
+requirements: Dex 94, Int 65, Level 67
+mod table:
+  Minions deal #% more Damage = 36
+tooltip:
+  <center><font color='#fff'>Animate Weapon</font><hr>
+  Duration, Minion, Spell, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>15 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 40.00 seconds<br>
+  Maximum 14 Animated Weapons<br>
+  Can use Items requiring up to Level 82<br>
+  Minions' Attacks deal 115 to 173 additional Physical Damage<br>
+  Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
+  Minions deal 36% more Damage<br>
+  Minions have 36% more Attack Speed</font></center>
+hash: 87cbe690d7aecb2bcf27f41239b70194
+
+=== Animate Weapon
+id: d53e15b10427d0dedbe02844f7f7011c339ef81313f487cd1d6318dd87062b95
+location: ExampleCharacter4 (socketed)
+forum code: [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.60 sec
+  Cost = 15 Mana
+  Level = 19 (number 19)
+requirements: Dex 94, Int 65, Level 67
+mod table:
+  Minions deal #% more Damage = 36
+tooltip:
+  <center><font color='#fff'>Animate Weapon</font><hr>
+  Duration, Minion, Spell, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>15 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 40.00 seconds<br>
+  Maximum 14 Animated Weapons<br>
+  Can use Items requiring up to Level 82<br>
+  Minions' Attacks deal 115 to 173 additional Physical Damage<br>
+  Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
+  Minions deal 36% more Damage<br>
+  Minions have 36% more Attack Speed</font></center>
+hash: 87cbe690d7aecb2bcf27f41239b70194
+
+=== Scroll of Wisdom
+id: be485d8dcdc7e22f59c216febc385eb3d6560e6fbdc37b075b5397875ae33b2c
+location: ExampleCharacter4
+forum code: [linkItem location="MainInventory" character="ExampleCharacter4" x="11" y="4" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 39
+flags: identified
+properties:
+  Stack Size = 39/40
+tooltip:
+  <center><font color='#fff'>Scroll of Wisdom</font><hr>
+  Stack Size: <font color='#fff'>39/40</font><br>
+  <hr>
+  <font color='#88f'>Identifies an item</font></center>
+hash: 9be16664640f74d59c2add7019c600f1
+
+=== Portal Scroll
+id: 996f3f95d27b641bb75dd2600d10d067b38ac6b22cd92198ad4788d84545da20
+location: ExampleCharacter4
+forum code: [linkItem location="MainInventory" character="ExampleCharacter4" x="0" y="4" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 34
+flags: identified
+properties:
+  Stack Size = 34/40
+tooltip:
+  <center><font color='#fff'>Portal Scroll</font><hr>
+  Stack Size: <font color='#fff'>34/40</font><br>
+  <hr>
+  <font color='#88f'>Creates a portal to town</font></center>
+hash: 4ef81c794bcbf93571aaf9de4a38f144
+
+=== Notable Medium Cluster Jewel of Banishment
+id: 1503a2073de93580c3dbcde830a0f36a95bbfe769eccc07c59bf527262e60437
+location: ExampleCharacter4
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter4" x="23" y="0" realm="pc"]
+frame type 1, category 'jewels', item level 73, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  1 Added Passive Skill is Ancestral Echo = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
+  Added Small Passive Skills grant: #% increased Totem Damage = 12
+  Adds # Passive Skills = 4
+path of building:
+  Item Class: Jewels
+  Rarity: Magic
+  Notable Medium Cluster Jewel of Banishment
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 73
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +4% to Chaos Resistance
+  { Explicit Modifier }
+  1 Added Passive Skill is Ancestral Echo
+tooltip:
+  <center><font color='#fff'>Notable Medium Cluster Jewel of Banishment</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: 12% increased Totem Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +4% to Chaos Resistance<br>
+  1 Added Passive Skill is Ancestral Echo</font></center>
+hash: df877c8970184e8d151da2a67112e2d9
+
+=== Honour Glimmer Medium Cluster Jewel
+id: 00e0092a15e3cce3fa175633994cbb39771e522644c052df8ec18a3239f5fab8
+location: ExampleCharacter4
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter4" x="21" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 68, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  1 Added Passive Skill is Sleepless Sentries = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: #% increased Mana Regeneration Rate = 5
+  Added Small Passive Skills also grant: +# to Maximum Mana = 8
+  Added Small Passive Skills also grant: +#% to Cold Resistance = 2
+  Added Small Passive Skills grant: #% increased Totem Damage = 12
+  Adds # Passive Skills = 4
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Honour Glimmer
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 68
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to Cold Resistance
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +8 to Maximum Mana
+  { Explicit Modifier }
+  1 Added Passive Skill is Sleepless Sentries
+tooltip:
+  <center><font color='#fff'>Honour Glimmer Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: 12% increased Totem Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +2% to Cold Resistance<br>
+  Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate<br>
+  Added Small Passive Skills also grant: +8 to Maximum Mana<br>
+  1 Added Passive Skill is Sleepless Sentries</font></center>
+hash: c84738df3edd4fd01513cb0f4de81496
+
+=== Flaming Furnace
+id: aa78e0017ccb24ccb5f6997f18ae1dd36a9ce807d9887c3ecd4a3a5424e39a31
+location: ExampleCharacter4
+forum code: 
+frame type 15, category 'viscera', item level 75, 2x2, count 1
+flags: identified
+mod table:
+  #% chance to inflict Fire Exposure on Hit = 18
+tooltip:
+  <center><font color='#fff'>Flaming Furnace</font><hr>
+  Torso<br>
+  <hr>
+  <font color='#88f'>18% chance to inflict Fire Exposure on Hit</font></center>
+hash: ddecb06120590a7585d3c60725017214
+
+=== Terrifying Maw
+id: aa43aed308060afa99b49ef4d04229b15e70dba4e4998bc675ed00b07cd17fe9
+location: ExampleCharacter4
+forum code: 
+frame type 15, category 'viscera', item level 75, 2x2, count 1
+flags: identified
+mod table:
+  #% reduced Effect of Curses on you = 50
+tooltip:
+  <center><font color='#fff'>Terrifying Maw</font><hr>
+  Head<br>
+  <hr>
+  <font color='#88f'>50% reduced Effect of Curses on you</font></center>
+hash: fc34a60ddbe6f4adb6acd3e33c5c3ce3
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter4" x="21" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter4" x="23" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter4" x="0" y="4" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter4" x="11" y="4" realm="pc"]
+  [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"][/spoiler][/spoiler]
