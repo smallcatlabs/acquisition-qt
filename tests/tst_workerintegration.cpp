@@ -104,11 +104,6 @@ namespace {
     constexpr auto kGateSpacing = RateLimit::Gate::MIN_SEND_SPACING; // 250ms
     constexpr int kNormalBufferMsec = 100;
 
-    QByteArray rfcDateNow()
-    {
-        return QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8();
-    }
-
     // The rate-limit headers that establish a single-rule policy from a HEAD
     // probe (identical shape to tst_ratelimiter's helper). limit/state are the
     // "hits:period:restriction" triples the parser reads.
@@ -122,7 +117,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", limit},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 

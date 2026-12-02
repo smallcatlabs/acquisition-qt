@@ -572,7 +572,7 @@ private:
                     {"X-Rate-Limit-Rules", "Account"},
                     {"X-Rate-Limit-Account", "30:10:60"},
                     {"X-Rate-Limit-Account-State", "1:10:0"},
-                    {"Date", QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8()},
+                    {"Date", httpDateNow()},
                 }};
     }
 

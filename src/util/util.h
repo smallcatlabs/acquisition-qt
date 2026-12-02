@@ -78,8 +78,6 @@ namespace Util {
     // percent-encoded as UTF-8, joined with '=' and '&'.
     QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields);
 
-    QByteArray FixTimezone(const QByteArray &rfc2822_date);
-
     // Convert Q_ENUM and Q_ENUM_NS objects to their string value.
     template<typename T>
     QString toString(const T &value)

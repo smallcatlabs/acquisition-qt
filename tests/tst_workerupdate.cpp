@@ -4159,7 +4159,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", "10:60:60"},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8()},
+            {"Date", httpDateNow()},
         };
     }
 

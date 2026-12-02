@@ -247,29 +247,3 @@ QColor Util::recommendedForegroundTextColor(const QColor &backgroundColor)
 
     return (L > 0.5f) ? QColor(QColorConstants::Black) : QColor(QColorConstants::White);
 }
-
-// Obsolete timezones are allowed by RFC2822, but they aren't parsed by
-// QT 6.5.3 so we have to fix them manually.
-QByteArray Util::FixTimezone(const QByteArray &rfc2822_date)
-{
-    constexpr const std::array<std::pair<const char *, const char *>, 10> OBSOLETE_ZONES{
-        {{"GMT", "+0000"},
-         {"UT", "+0000"},
-         {"EST", "-0005"},
-         {"EDT", "-0004"},
-         {"CST", "-0006"},
-         {"CDT", "-0005"},
-         {"MST", "-0007"},
-         {"MDT", "-0006"},
-         {"PST", "-0008"},
-         {"PDT", "-0007"}}};
-    for (auto &pair : OBSOLETE_ZONES) {
-        const QByteArray &zone = pair.first;
-        const QByteArray &offset = pair.second;
-        if (rfc2822_date.endsWith(zone)) {
-            const int k = rfc2822_date.length() - zone.length();
-            return rfc2822_date.left(k) + offset;
-        }
-    }
-    return rfc2822_date;
-}

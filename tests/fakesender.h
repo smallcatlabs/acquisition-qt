@@ -3,7 +3,9 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QElapsedTimer>
+#include <QHttpHeaders>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
@@ -13,6 +15,15 @@
 #include <vector>
 
 #include "ratelimit/ratelimitmanager.h"
+
+// The Date header of a reply made now: an HTTP-date, which is always in GMT
+// (RFC 9110, 5.6.7), as a server writes it.
+inline QByteArray httpDateNow()
+{
+    QHttpHeaders headers;
+    headers.setDateTimeValue(QHttpHeaders::WellKnownHeader::Date, QDateTime::currentDateTimeUtc());
+    return headers.value(QHttpHeaders::WellKnownHeader::Date).toByteArray();
+}
 
 // A QNetworkReply that starts out in flight, unlike FakeNetworkReply
 // (fakenetwork.h) which is born finished. RateLimitManager connects to
