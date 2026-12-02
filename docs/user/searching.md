@@ -152,4 +152,6 @@ Name · Price · Last Update · Q (quality) · Stack · Corr · Mast (crafted) �
 Inf (S/E/H/W/C/R for the six influences) · PD · ED (three elemental columns) ·
 CD · APS · DPS · pDPS · eDPS · cDPS · Crit · Ar · Ev · ES · B · Lvl · ilvl.
 
-Click a column header to sort. *Last Update* is when the price was last changed.
+Click a column header to sort. *Last Update* is when the price was last changed,
+written as the largest unit of which a whole one has passed (`3 months ago`,
+`1 day ago`), a month being 30 days and a year 365.
