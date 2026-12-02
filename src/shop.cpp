@@ -254,7 +254,7 @@ namespace {
                              .arg(thread, Quote(page)));
         }
         EditForm form;
-        form.hash = Util::GetCsrfToken(reply.body, "hash");
+        form.hash = Util::GetCsrfToken(reply.body);
         form.title = Util::FindTextBetween(QString::fromUtf8(reply.body),
                                            "<input type=\"text\" name=\"title\" id=\"title\" "
                                            "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "

@@ -37,7 +37,7 @@ double Util::AverageDamage(const QString &s)
     }
 }
 
-QString Util::GetCsrfToken(const QByteArray &page, const QString &name)
+QString Util::GetCsrfToken(const QByteArray &page)
 {
     // As of October 2023, the CSRF token can appear in one of two ways:
     //  name="hash" value="..."
@@ -46,13 +46,13 @@ QString Util::GetCsrfToken(const QByteArray &page, const QString &name)
     //
     // clang-format off
     static const QString expr = QString(R"regex(
-		name="%1"
+		name="hash"
 		\s+
 		(?:
 			class=".*?"
 			\s+
 		)?
-		value="(.*?)")regex").simplified().arg(name);
+		value="(.*?)")regex").simplified();
     // clang-format on
     static const QRegularExpression re(expr,
                                        QRegularExpression::CaseInsensitiveOption

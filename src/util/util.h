@@ -41,7 +41,8 @@ namespace Util {
 
     QString Md5(const QString &value);
     double AverageDamage(const QString &s);
-    QString GetCsrfToken(const QByteArray &page, const QString &name);
+    // The forum's CSRF token: the value of the form field named "hash".
+    QString GetCsrfToken(const QByteArray &page);
     QString FindTextBetween(const QString &page, const QString &left, const QString &right);
 
     void GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b);
