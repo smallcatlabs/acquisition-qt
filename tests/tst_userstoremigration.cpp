@@ -8,6 +8,7 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QSqlRecord>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUuid>
@@ -1280,8 +1281,8 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
 // each buyout table of a store a release left is read back as it was written
 // once the store is opened, whatever steps the open runs. The rows are as
 // the application writes them (last_update is the text Qt binds a QDateTime
-// as). What must survive is the price, every field of it, and not the row's
-// layout: a later step may add a column.
+// as). What must survive is every column a price was written in, and not the
+// row's layout: a later step may add a column.
 void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices_data()
 {
     everyShippedStoreOpensToTheFreshShape_data();
@@ -1305,9 +1306,47 @@ void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
                 "INSERT INTO location_buyouts (location_id, location_type, currency, inherited,"
                 " last_update, source, type, value) VALUES ('tab-a', 'stash', 'divine', 0,"
                 " '2026-07-01T12:00:00.000', 'manual', 'price', 2.0)"});
+    // The seeded rows by the columns they were seeded in, so that a column
+    // a later step adds is none of them. Empty when a query fails.
+    const auto seeded = [&dir] {
+        QStringList rows;
+        const QString connection = "prices-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(dbPath(dir));
+            if (db.open()) {
+                for (const char *sql :
+                     {"SELECT 'item', item_id, location_id, location_type, currency, inherited,"
+                      " last_update, source, type, value FROM item_buyouts",
+                      "SELECT 'location', location_id, location_type, currency, inherited,"
+                      " last_update, source, type, value FROM location_buyouts"}) {
+                    QSqlQuery q(db);
+                    if (!q.exec(sql)) {
+                        rows.clear();
+                        break;
+                    }
+                    while (q.next()) {
+                        QStringList fields;
+                        for (int i = 0; i < q.record().count(); ++i) {
+                            fields << q.value(i).toString();
+                        }
+                        rows << fields.join(" | ");
+                    }
+                }
+                db.close();
+            }
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return rows;
+    };
+    const QStringList before = seeded();
+    QCOMPARE(before.size(), 2);
+
     const auto store = UserStore::open(QDir(dir.path()), kAccount);
     QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    QCOMPARE(seeded(), before);
 
+    // And the repository reads them as the user's prices.
     const QDateTime written(QDate(2026, 7, 1), QTime(12, 0));
     const auto items = (*store)->buyouts().loadItemBuyouts();
     QVERIFY(items);
