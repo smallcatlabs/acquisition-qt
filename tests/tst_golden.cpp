@@ -184,7 +184,17 @@ void GoldenTest::everyGoldenFileHasItsPayload()
         expected << goldenName(name);
     }
     expected.sort();
-    QStringList found = fixtureDir("payloads-golden").entryList({"*.txt"}, QDir::Files);
+    QDir golden = fixtureDir("payloads-golden");
+    if (updating()) {
+        // A sample written again has other files: theirs were written above,
+        // and the golden files of those it no longer has go.
+        for (const QString &name : golden.entryList({"*.txt"}, QDir::Files)) {
+            if (!expected.contains(name)) {
+                QVERIFY2(golden.remove(name), qPrintable(name));
+            }
+        }
+    }
+    QStringList found = golden.entryList({"*.txt"}, QDir::Files);
     found.sort();
     QCOMPARE(found, expected);
 }
