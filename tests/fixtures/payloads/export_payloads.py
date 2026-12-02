@@ -16,16 +16,31 @@ the store with the newest league first. Only stores copied out of, or
 created outside, the platform's application-data location: never point this
 at a real Acquisition data directory.
 
-What is kept (maintainer's ruling, 2026-11-14):
+What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
   - one stash tab of each type, and of each role a type appears in (a parent
-    with children, a child, a tab inside a folder, a plain tab);
+    with children, a child, a tab inside a folder, a plain tab), with its
+    first HOME_ITEMS items;
+  - a tab whose own keys, those outside its items, are not in the sample yet;
   - items so that every frame type appears FRAME_QUOTA times, every flag that
-    is set on some item FLAG_QUOTA times, every key an item carries, at any
-    depth, once, and CURRENCY_QUOTA different
-    currencies; an item stays in the tab it was found in;
-  - characters: one from the first store, and the one elsewhere that adds
-    the most frame types, features and sections not covered yet; their
-    inventories are cut to INVENTORY_ITEMS items plus any that add coverage.
+    is set on some item FLAG_QUOTA times, and each of these once: a key an
+    item carries, at any depth; a property name on gear or a flask
+    (PROPERTY_FRAMES; a gem's tag list and a currency's stack size are not
+    coverage); a section of a character that holds an item; an item that
+    holds others, in a stash and on a character. Also CURRENCY_QUOTA
+    different currencies. An item stays in the tab or the section it was
+    found in;
+  - characters, while one adds any of that or a key of its own: each time
+    the one that adds the most, with the first HOME_ITEMS items of each of
+    its sections and those that add coverage.
+So nothing the stores hold is missing from the sample, and that is measured:
+the script counts what it wrote against what the stores hold, and README.md
+says what is missing ("none").
+
+The whole sample is written again on every run, with other tabs, items and
+characters if the stores or these rules changed. That is why no test names a
+file written here: a test that asserts on a reply reads a scene
+(tests/fixtures/scenes/README.md).
+
 What is changed: character names and account names, and nothing else, except
 that a reply is written back out by a JSON library after items are removed
 from its lists, so the spelling of a number can differ (20.00 becomes 20.0).
@@ -42,10 +57,23 @@ FRAME_QUOTA = 3
 FLAG_QUOTA = 2
 CURRENCY_QUOTA = 8
 CURRENCY_FRAME = 5
-HOME_ITEMS = 2  # items kept in a tab chosen for its type, whatever they add
+PROPERTY_FRAMES = (0, 1, 2, 3, 9, 10)  # gear and flasks: Normal, Magic, Rare, Unique, Foil
+HOME_ITEMS = 2  # items kept, whatever they add, in a tab chosen for its type
+# and in each section of a character
 CHILD_DESCRIPTORS = 3  # entries kept in a parent tab's `children` list
-INVENTORY_ITEMS = 3  # items kept from a character's inventory
-ITEM_SECTIONS = ("equipment", "inventory", "rucksack", "jewels", "guardian", "wickerman", "skills")
+# The lists of items in a reply, by its kind.
+ITEM_LISTS = {
+    "stash": ("items",),
+    "character": (
+        "equipment",
+        "inventory",
+        "rucksack",
+        "jewels",
+        "guardian",
+        "wickerman",
+        "skills",
+    ),
+}
 
 OUT = pathlib.Path(__file__).resolve().parent
 
@@ -66,8 +94,9 @@ def role_of(reply):
 
 
 def key_paths(value, prefix):
-    """Every key below `value`, as a path; list positions and numeric keys
-    (indexes, not names) are not part of it."""
+    """Every key below `value`, as a path. List positions are not part of it,
+    and a key with a digit in it is data, not a name (a node's hash, a layout
+    cell "100,1", a jewel's group "expansion_12"): each of those is "#"."""
     if isinstance(value, list):
         for member in value:
             yield from key_paths(member, prefix)
@@ -75,33 +104,74 @@ def key_paths(value, prefix):
         for key, member in value.items():
             if key == "socketedItems":
                 continue  # items in their own right
-            path = prefix + ("#" if key.isdigit() else key)
+            path = prefix + ("#" if any(c.isdigit() for c in key) else key)
             yield path
             yield from key_paths(member, path + ".")
 
 
-def features(item):
-    """What an item contributes to coverage."""
+def features(item, section=None):
+    """What an item contributes to coverage; `section` is the character's
+    section it is in, if it is in one."""
     found = [("frame", item.get("frameType"))]
     found += [("flag", key) for key, value in item.items() if value is True]
     found += [("key", path) for path in set(key_paths(item, ""))]
     if item.get("frameType") == CURRENCY_FRAME:
         found.append(("currency", item.get("typeLine")))
+    if item.get("frameType") in PROPERTY_FRAMES:
+        found += [("property", prop.get("name")) for prop in item.get("properties") or []]
+    if section:
+        found.append(("section", section))
+    if item.get("socketedItems"):
+        found.append(("holder", "on a character" if section else "in a stash"))
     return found
 
 
+def reply_features(kind, reply):
+    """What a reply contributes outside its items: its own keys."""
+    outside = {key: value for key, value in reply.items() if key not in ITEM_LISTS[kind]}
+    return [(kind + " key", path) for path in set(key_paths(outside, ""))]
+
+
+def placed_items(kind, reply):
+    """A reply's items, each with the character's section it is in (None in
+    a stash)."""
+    for name in ITEM_LISTS[kind]:
+        for item in reply.get(name) or []:
+            yield (name if kind == "character" else None), item
+
+
+def census(replies):
+    """How often each feature occurs in these (kind, reply) pairs, in the
+    replies themselves and in all their items, socketed ones included."""
+    count = collections.Counter()
+
+    def add(item, section):
+        count.update(features(item, section))
+        for child in item.get("socketedItems", []):
+            add(child, None)
+
+    for kind, reply in replies:
+        count.update(reply_features(kind, reply))
+        for section, item in placed_items(kind, reply):
+            add(item, section)
+    return count
+
+
 class Coverage:
+    """What the sample holds so far, to choose by. What it holds in the end
+    is counted again from the files (census)."""
+
     def __init__(self):
         self.count = collections.Counter()
         self.currencies = set()
 
-    def wants(self, item):
-        for kind, value in features(item):
+    def wants(self, item, section=None):
+        for kind, value in features(item, section):
             if kind == "frame" and self.count[(kind, value)] < FRAME_QUOTA:
                 return True
             if kind == "flag" and self.count[(kind, value)] < FLAG_QUOTA:
                 return True
-            if kind == "key" and self.count[(kind, value)] < 1:
+            if kind in ("key", "property", "section", "holder") and not self.count[(kind, value)]:
                 return True
             if (
                 kind == "currency"
@@ -111,21 +181,25 @@ class Coverage:
                 return True
         return any(self.wants(child) for child in item.get("socketedItems", []))
 
-    def gain(self, items):
-        """The features these items would cover for the first time."""
-        new = set()
-        for item in items:
-            new |= {feature for feature in features(item) if not self.count[feature]}
-            new |= self.gain(item.get("socketedItems", []))
-        return new
+    def gain(self, kind, reply):
+        """The features this reply and its items would cover for the first
+        time. A currency is not one: only so many are kept."""
+        return {
+            feature
+            for feature in census([(kind, reply)])
+            if feature[0] != "currency" and not self.count[feature]
+        }
 
-    def take(self, item):
-        for kind, value in features(item):
+    def take(self, item, section=None):
+        for kind, value in features(item, section):
             self.count[(kind, value)] += 1
             if kind == "currency":
                 self.currencies.add(value)
         for child in item.get("socketedItems", []):
             self.take(child)
+
+    def take_reply(self, kind, reply):
+        self.count.update(reply_features(kind, reply))
 
 
 def main(store_paths):
@@ -156,7 +230,9 @@ def main(store_paths):
     replies = {}  # id(reply) -> (league, reply)
 
     def keep(league, reply, position):
-        replies[id(reply)] = (league, reply)
+        if id(reply) not in replies:
+            replies[id(reply)] = (league, reply)
+            coverage.take_reply("stash", reply)
         positions = kept.setdefault(id(reply), [])
         if position is not None and position not in positions:
             positions.append(position)
@@ -174,7 +250,12 @@ def main(store_paths):
         for position in range(min(HOME_ITEMS, len(reply.get("items", [])))):
             keep(league, reply, position)
 
-    # 2. Items that add coverage: first from the tabs already chosen, then
+    # 2. Tabs whose own keys add coverage, whatever they hold.
+    for _, league, reply in stashes:
+        if any(not coverage.count[feature] for feature in reply_features("stash", reply)):
+            keep(league, reply, None)
+
+    # 3. Items that add coverage: first from the tabs already chosen, then
     #    from any tab, so that as few tabs as possible are added.
     chosen = [value for value in replies.values()]
     for candidates in (chosen, [(league, reply) for _, league, reply in stashes]):
@@ -183,53 +264,39 @@ def main(store_paths):
                 if coverage.wants(item):
                     keep(league, reply, position)
 
-    # 3. Characters, each trimmed and counted as it is picked: the first
-    #    store's first, then the one that adds the most frame types, and
-    #    after that the most features and sections, not covered yet.
-    def character_items(reply):
-        return [item for section in ITEM_SECTIONS for item in reply.get(section) or []]
-
-    def trimmed(reply, number):
+    # 4. Characters, while one adds coverage: each time the one that adds the
+    #    most, cut section by section and counted as it is picked.
+    def cut(reply, number):
         out = dict(reply)
         out["name"] = f"ExampleCharacter{number}"
-        for item in character_items({**out, "inventory": []}):
-            coverage.take(item)
-        inventory = []
-        for position, item in enumerate(out.get("inventory") or []):
-            if position < INVENTORY_ITEMS or coverage.wants(item):
-                inventory.append(item)
-                coverage.take(item)
-        if "inventory" in out:
-            out["inventory"] = inventory
+        coverage.take_reply("character", reply)
+        for section in ITEM_LISTS["character"]:
+            if not isinstance(reply.get(section), list):
+                continue
+            out[section] = []
+            for position, item in enumerate(reply[section]):
+                if position < HOME_ITEMS or coverage.wants(item, section):
+                    out[section].append(item)
+                    coverage.take(item, section)
         return out
 
     picked = []
-    sections = set()
     remaining = [reply for _, reply in characters]
-    first_store = [reply for index, reply in characters if index == 0]
-    if first_store:
-        picked.append(trimmed(first_store[0], 1))
-        sections = {key for key in first_store[0] if first_store[0][key]}
-        remaining = [reply for reply in remaining if reply is not first_store[0]]
-    if remaining:
-
-        def adds(reply):
-            gain = coverage.gain(character_items(reply))
-            # A frame type seen nowhere else outweighs everything.
-            return (
-                sum(1 for kind, _ in gain if kind == "frame"),
-                len(gain) + len({key for key in reply if reply[key]} - sections),
-            )
-
-        best = max(remaining, key=adds)
-        picked.append(trimmed(best, len(picked) + 1))
+    while remaining:
+        best = max(remaining, key=lambda reply: len(coverage.gain("character", reply)))
+        if not coverage.gain("character", best):
+            break
+        picked.append(cut(best, len(picked) + 1))
+        remaining = [reply for reply in remaining if reply is not best]
 
     for old in OUT.glob("*.json"):
         old.unlink()
     rows = []
+    written = []  # (kind, reply) as written
     serial = collections.Counter()
 
-    def write(name, reply):
+    def write(name, kind, reply):
+        written.append((kind, reply))
         text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
         (OUT / name).write_text(text, encoding="utf-8")
         return len(text.encode("utf-8"))
@@ -241,19 +308,31 @@ def main(store_paths):
         if "items" in reply:
             out["items"] = [reply["items"][p] for p in sorted(kept[id(reply)])]
         if "children" in reply:
+            # The children that are in the sample, then others up to
+            # CHILD_DESCRIPTORS, then any whose keys differ from all of those.
             mine = [c for c in reply["children"] if c["id"] in kept_ids]
             others = [c for c in reply["children"] if c["id"] not in kept_ids]
-            out["children"] = (mine + others)[: max(CHILD_DESCRIPTORS, len(mine))]
+            out["children"] = []
+            shapes = set()
+            for child in mine + others:
+                shape = frozenset(key_paths(child, ""))
+                if (
+                    len(out["children"]) < max(CHILD_DESCRIPTORS, len(mine))
+                    or shape not in shapes
+                ):
+                    out["children"].append(child)
+                    shapes.add(shape)
         slot = f"{league}-{reply['type']}".replace(" ", "")
         serial[slot] += 1
         name = f"stash-{slot}-{serial[slot]}.json"
-        size = write(name, out)
+        size = write(name, "stash", out)
         rows.append((name, league, reply["type"], role_of(reply), len(out.get("items", [])), total, size))
 
     for number, out in enumerate(picked, start=1):
         name = f"character-{number}.json"
-        size = write(name, out)
-        rows.append((name, out.get("league", ""), "character", "", len(character_items(out)), "", size))
+        size = write(name, "character", out)
+        items = sum(1 for _ in placed_items("character", out))
+        rows.append((name, out.get("league", ""), "character", "", items, "", size))
 
     # The scrub is checked, not assumed: no name may survive anywhere.
     leaks = []
@@ -269,22 +348,26 @@ def main(store_paths):
             + " (the files were written; do not commit them)"
         )
 
-    # Measured, not assumed: what the stores hold that the sample does not.
-    def all_items(items):
-        for item in items:
-            yield item
-            yield from all_items(item.get("socketedItems", []))
-
-    everything = [item for _, _, reply in stashes for item in all_items(reply.get("items", []))]
-    everything += [item for _, reply in characters for item in all_items(character_items(reply))]
+    # Measured, not assumed: what the stores hold that the files just
+    # written do not. Currencies are left out: only so many are kept.
+    held = census([("stash", reply) for _, _, reply in stashes])
+    held += census([("character", reply) for _, reply in characters])
+    sample = census(written)
     missing = sorted(
-        {
-            f"{kind} {value}"
-            for item in everything
-            for kind, value in features(item)
-            if kind != "currency" and not coverage.count[(kind, value)]
-        }
+        f"{kind} {value}"
+        for kind, value in held
+        if kind != "currency" and not sample[(kind, value)]
     )
+
+    def listed(kind):
+        return ", ".join(
+            f"{value} ×{n}"
+            for (found, value), n in sorted(sample.items(), key=lambda entry: str(entry[0]))
+            if found == kind
+        )
+
+    def distinct(kind):
+        return sum(1 for found, _ in sample if found == kind)
 
     rows.sort()
     lines = [
@@ -294,34 +377,39 @@ def main(store_paths):
         "The script's header says what is kept and what is changed. Each file is the",
         "`stash` or `character` object of one reply, with items removed from its lists.",
         "",
+        "Every run writes the whole sample again, so no test names a file here: a test",
+        "that asserts on a reply reads a scene (`../scenes/README.md`).",
+        "",
         "| File | League | Type | Role | Items kept | Items in the reply | Bytes |",
         "|---|---|---|---|---|---|---|",
     ]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
     lines += [
         "",
-        "Coverage of the items kept:",
+        "What the sample holds, counted from the files:",
         "",
-        "- frame types: "
-        + ", ".join(
-            f"{value} ×{n}"
-            for (kind, value), n in sorted(coverage.count.items(), key=lambda kv: str(kv[0]))
-            if kind == "frame"
-        ),
-        "- flags: "
-        + ", ".join(
-            f"{value} ×{n}" for (kind, value), n in sorted(coverage.count.items()) if kind == "flag"
-        ),
-        "- currencies: " + ", ".join(sorted(coverage.currencies)),
-        "- frame types, flags and keys found on some item in the stores and on none in the "
-        f"sample: {', '.join(missing) if missing else 'none'}",
-        f"- distinct item keys, at any depth: "
-        f"{sum(1 for kind, _ in coverage.count if kind == 'key')}",
+        "- frame types: " + listed("frame"),
+        "- flags: " + listed("flag"),
+        "- sections of a character that hold an item: " + listed("section"),
+        "- items that hold others: " + listed("holder"),
+        "- currencies: " + ", ".join(sorted(value for kind, value in sample if kind == "currency")),
+        f"- distinct item keys, at any depth: {distinct('key')}",
+        f"- distinct property names on gear and flasks: {distinct('property')}",
+        f"- distinct keys of a stash outside its items: {distinct('stash key')}",
+        f"- distinct keys of a character outside its items: {distinct('character key')}",
+        "- found in the stores and not in the sample (currencies aside): "
+        + (", ".join(missing) if missing else "none"),
         "",
     ]
     (OUT / "README.md").write_text("\n".join(lines), encoding="utf-8")
     total = sum(row[-1] for row in rows)
-    print(f"{len(rows)} files, {total} bytes, {len(names)} names checked, {len(missing)} features missing")
+    print(f"{len(rows)} files, {total} bytes, {len(names)} names checked")
+    if missing:
+        sys.exit(
+            "the stores hold what the sample does not: "
+            + ", ".join(missing)
+            + " (the files were written; do not commit them)"
+        )
 
 
 if __name__ == "__main__":

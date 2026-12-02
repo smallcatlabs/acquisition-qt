@@ -265,9 +265,29 @@ replaced:
   of both directories strictly, so a key the wire types do not name fails
   there, and `tst_golden` (below) pins what the sample's items become.
 
-A re-export chooses the sample's tabs, items and characters again. That is
-why no test names one of its files, which the `payloads_boundary` test
-checks.
+A re-export chooses the sample's tabs, items and characters again, and what
+is made from the sample is written again with it: the game-data excerpt in
+`tests/fixtures/payloads-repoe` and the golden files. That is why no test
+names a file of the sample, and why only `tst_golden` and the corpus tools
+read the excerpt; the `payloads_boundary` test checks both. A test that
+needs an entry of the game data reads `tests/fixtures/repoe`.
+
+To sample again, after a refresh on a new game version or a change to what
+the script keeps (its header says what that is), run these three in order.
+The stores are copies made outside the platform's application-data
+location; `<repoe-dir>` is a directory of the RePoE files of the same game
+version.
+
+```sh
+python3 -I tests/fixtures/payloads/export_payloads.py <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_gamedata <repoe-dir> tests/fixtures/payloads tests/fixtures/payloads-repoe
+QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_golden
+```
+
+The first stops with an error if a character or account name survives in a
+file, or if the stores hold a frame type, flag, key or property name that
+the files it wrote do not. No other file changes, and no test has to: if one
+fails afterwards, it depends on the sample and that is the defect.
 
 ### Golden files
 
