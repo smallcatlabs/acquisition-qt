@@ -58,8 +58,8 @@ Still to do (#536): tables for these settings in the user store, keyed by
 game, realm and league (`SCHEMA_VERSION` 4), and the copy of each
 per-league file into them, after which the file is importer input only.
 The schema bump makes every older build refuse the user store, so by
-ruling (Tom, November 28, 2026) it does not ride with a pre-release; which
-release carries it is the decision #536 waits on. The swap is behind
+ruling (Tom, November 28, 2026) it goes in a release of its own and does
+not ride with a pre-release; which release is the decision #536 waits on. The swap is behind
 `LeagueSettings` alone: its accessors and the scope it is opened with
 (`SessionIdentity`) stay. The file's name hashes account and league only,
 with no realm or game: one account's sessions on two realms with a league
