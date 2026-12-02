@@ -179,9 +179,13 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     if (item.id) {
         m_uid = *item.id;
     }
+    m_stacks = item.maxStackSize.has_value();
     if (item.note) {
         m_note = *item.note;
-        m_note_price = ParseGamePrice(m_note);
+        const Buyout noted = ParseGamePrice(m_note);
+        if (!noted.IsRatio() || m_stacks) {
+            m_note_price = noted;
+        }
     }
 
     if (item.properties) {

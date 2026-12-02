@@ -190,7 +190,7 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
     if (price.source != PriceSource::None) {
         return price;
     }
-    EffectivePrice tab = EffectiveTab(item.location());
+    EffectivePrice tab = EffectiveTab(item.location(), item.Stacks());
     if (tab.buyout.IsActive()) {
         tab.buyout.inherited = true;
         return tab;
@@ -200,13 +200,20 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
 
 EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location) const
 {
+    return EffectiveTab(location, true);
+}
+
+EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by_the_lot) const
+{
     // The tab name's price; else the price set on the tab in Acquisition.
+    // A name that is a ratio prices the tab, and of its items those sold by
+    // the lot (Item::Stacks); for the others it is no price.
     const auto it = m_tab_prices.find(location.id());
     if (it == m_tab_prices.end()) {
         return EffectivePrice{};
     }
     const TabPrices &prices = it->second;
-    if (prices.named) {
+    if (prices.named && (by_the_lot || !prices.named->IsRatio())) {
         return EffectivePrice{.buyout = *prices.named, .source = PriceSource::TabName};
     }
     if (!prices.manual) {

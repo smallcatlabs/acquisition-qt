@@ -77,6 +77,9 @@ public:
     QString AmountAsText() const;
     // What one item costs: the value, or for a ratio the value over its lot.
     double UnitValue() const;
+    // The price is a ratio, for a lot of the item. Such a price is one only
+    // of an item that stacks (Item::Stacks).
+    bool IsRatio() const { return m_lot.has_value(); }
     const QString &BuyoutTypeAsTag() const;
     const QString &BuyoutTypeAsPrefix() const;
     const QString &BuyoutSourceAsTag() const;

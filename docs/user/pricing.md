@@ -216,7 +216,11 @@ writes it: `~price 22/10 chaos` asks 22 Chaos Orbs for 10 of the item, and
 `~b/o 5000/2 chaos` 5000 for 2. A ratio is read like any other price set in
 the game, as this section describes, and is shown as written
 (`price 22/10 chaos`); the *Price* column sorts it by what one item costs (2.2
-chaos here). A ratio cannot be typed as a price in Acquisition.
+chaos here). A ratio prices only an item that stacks, such as currency: for
+any other item the trade site lists nothing, and Acquisition reads the ratio
+as no price. Such an item keeps the price you set in Acquisition, and in a tab
+named with a ratio it is not priced by the name. A ratio cannot be typed as a
+price in Acquisition.
 An item's note wins over the item's price set in Acquisition and
 over its tab's price. A tab's name prices
 only the items in it that have no price of their own: an item you priced in
