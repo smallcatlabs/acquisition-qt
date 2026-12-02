@@ -9,10 +9,12 @@ chooses its tabs, items and characters again, so a test that named one of its
 files would break for no reason of its own. The rules, which the
 `payloads_boundary` test checks (`cmake/payloads_boundary.cmake`):
 
-- No source under `tests/` names a file of the sample.
+- A reply file that a source under `tests/` names, `stash-<...>.json` or
+  `character-<...>.json`, is a scene. So no test names a file of the sample.
 - A scene is called `stash-<what>.json` or `character-<what>.json`, in lower
-  case, never ending in a number. `tst_payloads` finds it by those patterns
-  and reads it strictly, as it reads the sample.
+  case letters and hyphens. `tst_payloads` finds it by those patterns and
+  reads it strictly, as it reads the sample; the export script ends a name
+  in a number, so it can never write a file of a scene's name.
 - Every scene is named by a test. One that nothing reads is deleted.
 
 Nothing writes these files. To add a scene, copy a file of the sample (its
