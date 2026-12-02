@@ -64,14 +64,16 @@ wins.
   right after `SourceKeyedItems::ReplaceSource` and before the counter
   increment. An empty delta empties the source; it never deletes a
   tab. (D3)
-- Each top-level parent reply emits one `ChildrenReconciled` with the
-  authoritative expected set (the parent plus its listed children).
-  Each consumer erases, from its own baseline, items under the
+- Every top-level stash reply (`fetch_id == id`) emits one
+  `ChildrenReconciled` with the authoritative expected set: its own
+  source plus the listed children it fetches, none when child fetching
+  is off. Each consumer erases, from its own baseline, items under the
   parent's id whose key is outside the set. (D3)
 - The cached load publishes one `ItemsRefreshed(..., true)` from
   `ItemsManagerWorker::Seed` and does not stream. (D3)
-- Per-reply work stays O(delta): no whole-collection scan, and no call
-  to `ItemsManager::items()` or `SourceKeyedItems::Flat()`. (D3, D8)
+- Per-reply work is O(delta + sources), never O(items): the child
+  reconciliation walks the bucket index, and nothing calls
+  `ItemsManager::items()` or `SourceKeyedItems::Flat()`. (D3, D8)
 
 **Terminal event and failures**
 
@@ -82,7 +84,8 @@ wins.
   of it follows. The ordering is the identity, so signals carry no
   update id. (D4)
 - `Update()` inside the terminal fan-out is refused
-  (`m_delivering_terminal`); a chained restart is queued. (D4)
+  (`m_delivering_terminal`); an observer that chains a restart queues
+  it. (D4)
 - `FailedRefresh` carries the first terminal error
   (`RecordFirstError`), reset at the next accepted update. (D4)
 - No rollback: applied deltas stay in worker memory, the published
