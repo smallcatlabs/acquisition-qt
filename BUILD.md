@@ -285,9 +285,11 @@ QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_go
 ```
 
 The first stops with an error if a character or account name survives in a
-file, or if the stores hold a frame type, flag, key or property name that
-the files it wrote do not. No other file changes, and no test has to: if one
-fails afterwards, it depends on the sample and that is the defect.
+file, or if the files it wrote lack a frame type, flag, key or property
+name that the stores hold more of. No other file changes. If `tst_payloads`
+then fails its strict read, the API sends a key the wire types do not name,
+and they are what changes (`src/poe/types`). If any other test fails, it
+depends on a particular file or item of the sample, and that is the defect.
 
 ### Golden files
 

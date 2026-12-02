@@ -103,4 +103,4 @@ What the sample holds, counted from the files:
 - distinct property names on gear and flasks: 97
 - distinct keys of a stash outside its items: 59
 - distinct keys of a character outside its items: 65
-- less in the sample than its quota and the stores allow: none
+- lacking in the sample, though the stores hold more: none

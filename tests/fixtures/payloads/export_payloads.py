@@ -35,7 +35,7 @@ What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
     its sections and those that add coverage.
 So nothing the stores hold is missing from the sample, and that is measured:
 the script counts what it wrote against what the stores hold, README.md says
-what is short ("none"), and the script stops with an error if anything is.
+what is lacking ("none"), and the script stops with an error if anything is.
 
 A frame type is the item's `frameTypeId`; the API reference calls the number
 in `frameType` deprecated. An item without the id stops the script.
@@ -166,21 +166,15 @@ def distinct(count, kind):
     return sum(1 for found, _ in count if found == kind)
 
 
-def quota(kind):
-    """How often the sample holds a feature of this kind, if the stores hold
-    it that often. Currencies have a quota of their own: so many different
-    ones."""
-    return {"frame": FRAME_QUOTA, "flag": FLAG_QUOTA}.get(kind, 1)
-
-
-def short(count, feature, held=None):
-    """Whether `count` holds less of the feature than its quota asks for;
-    with `held`, less than the stores can give."""
+def lacking(count, feature):
+    """How many more of the feature the sample wants, where `count` is what
+    it holds: up to FRAME_QUOTA of a frame type, FLAG_QUOTA of a flag, one of
+    anything else, and one of a currency while it has fewer than
+    CURRENCY_QUOTA different ones."""
     kind, _ = feature
     if kind == "currency":
-        return not count[feature] and distinct(count, "currency") < CURRENCY_QUOTA
-    wanted = quota(kind) if held is None else min(quota(kind), held[feature])
-    return count[feature] < wanted
+        return int(not count[feature] and distinct(count, "currency") < CURRENCY_QUOTA)
+    return max(0, {"frame": FRAME_QUOTA, "flag": FLAG_QUOTA}.get(kind, 1) - count[feature])
 
 
 class Coverage:
@@ -191,17 +185,15 @@ class Coverage:
         self.count = collections.Counter()
 
     def wants(self, item, section=None):
-        if any(short(self.count, feature) for feature in features(item, section)):
+        if any(lacking(self.count, feature) for feature in features(item, section)):
             return True
         return any(self.wants(child) for child in item.get("socketedItems", []))
 
     def gain(self, kind, reply):
-        """How far this reply and its items would bring the sample towards
-        its quotas. A currency does not count: only so many are kept."""
+        """How much of what the sample lacks this reply and its items hold."""
         return sum(
-            min(n, quota(feature[0]) - self.count[feature])
+            min(n, lacking(self.count, feature))
             for feature, n in census([(kind, reply)]).items()
-            if feature[0] != "currency" and short(self.count, feature)
         )
 
     def take(self, item, section=None):
@@ -263,7 +255,7 @@ def main(store_paths):
 
     # 2. Tabs whose own keys add coverage, whatever they hold.
     for _, league, reply in stashes:
-        if any(short(coverage.count, feature) for feature in reply_features("stash", reply)):
+        if any(lacking(coverage.count, feature) for feature in reply_features("stash", reply)):
             keep(league, reply, None)
 
     # 3. Items that add coverage: first from the tabs already chosen, then
@@ -359,19 +351,16 @@ def main(store_paths):
             + " (the files were written; do not commit them)"
         )
 
-    # Measured, not assumed: what the files just written hold less of than
-    # the quotas ask for and the stores can give.
+    # Measured, not assumed: what the files just written lack and the stores
+    # hold more of.
     held = census([("stash", reply) for _, _, reply in stashes])
     held += census([("character", reply) for _, reply in characters])
     sample = census(written)
     missing = sorted(
-        f"{kind} {value} ({sample[(kind, value)]} of {min(quota(kind), held[(kind, value)])})"
-        for kind, value in held
-        if kind != "currency" and short(sample, (kind, value), held)
+        f"{kind} {value} ({sample[(kind, value)]} of {n} in the stores)"
+        for (kind, value), n in held.items()
+        if lacking(sample, (kind, value)) and sample[(kind, value)] < n
     )
-    currencies = (distinct(sample, "currency"), distinct(held, "currency"))
-    if currencies[0] < min(CURRENCY_QUOTA, currencies[1]):
-        missing.append(f"currencies ({currencies[0]} of {min(CURRENCY_QUOTA, currencies[1])})")
 
     def listed(kind):
         return ", ".join(
@@ -408,7 +397,7 @@ def main(store_paths):
         f"- distinct property names on gear and flasks: {distinct(sample, 'property')}",
         f"- distinct keys of a stash outside its items: {distinct(sample, 'stash key')}",
         f"- distinct keys of a character outside its items: {distinct(sample, 'character key')}",
-        "- less in the sample than its quota and the stores allow: "
+        "- lacking in the sample, though the stores hold more: "
         + (", ".join(missing) if missing else "none"),
         "",
     ]
@@ -417,7 +406,7 @@ def main(store_paths):
     print(f"{len(rows)} files, {total} bytes, {len(names)} names checked")
     if missing:
         sys.exit(
-            "the sample holds less than its quotas ask and the stores allow: "
+            "the sample lacks what the stores hold more of: "
             + ", ".join(missing)
             + " (the files were written; do not commit them)"
         )
