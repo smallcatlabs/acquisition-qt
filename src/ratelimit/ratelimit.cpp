@@ -6,7 +6,6 @@
 #include <QNetworkReply>
 
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 using namespace RateLimit;
 
@@ -38,16 +37,23 @@ QByteArray RateLimit::ParseRateLimitPolicy(QNetworkReply *const reply)
     return ParseHeader(reply, "X-Rate-Limit-Policy");
 }
 
-// Return the date from the HTTP reply headers. Date is optional: a reply
-// without one (a transport failure has no headers at all) yields an invalid
-// date without logging; only a Date that is present but unparseable is an
-// error.
+// Return the date from the HTTP reply headers, in local time. It is an
+// HTTP-date, which is always in GMT (RFC 9110, 5.6.7): a zone Qt's RFC 2822
+// reader does not know by name, so it is given the offset. Date is optional:
+// a reply without one (a transport failure has no headers at all) yields an
+// invalid date without logging; only a Date that is present but unparseable
+// is an error.
 QDateTime RateLimit::ParseDate(QNetworkReply *const reply)
 {
     if (!reply->hasRawHeader("Date")) {
         return QDateTime();
     }
-    const QString timestamp = QString(Util::FixTimezone(ParseHeader(reply, "Date")));
+    QByteArray header = ParseHeader(reply, "Date");
+    if (header.endsWith("GMT")) {
+        header.chop(3);
+        header += "+0000";
+    }
+    const QString timestamp = QString(header);
     const QDateTime date = QDateTime::fromString(timestamp, Qt::RFC2822Date).toLocalTime();
     if (!date.isValid()) {
         spdlog::error("invalid date parsed from {}", timestamp);
