@@ -37,9 +37,7 @@ bool Buyout::IsValid() const
     case BUYOUT_TYPE_BUYOUT:
     case BUYOUT_TYPE_FIXED:
     case BUYOUT_TYPE_CURRENT_OFFER:
-        // A lot of no items prices nothing.
-        return (currency != Currency::CURRENCY_NONE) && (source != BUYOUT_SOURCE_NONE)
-               && (!m_lot || (*m_lot > 0));
+        return (currency != Currency::CURRENCY_NONE) && (source != BUYOUT_SOURCE_NONE);
     default:
         spdlog::error("Invalid buyout type: {}", static_cast<int>(type));
         return false;
@@ -200,7 +198,6 @@ Buyout ParseGamePrice(const QString &text)
     static const std::map<QString, Buyout::BuyoutType> types = {
         {"~gb/o", Buyout::BUYOUT_TYPE_BUYOUT},
         {"~b/o", Buyout::BUYOUT_TYPE_BUYOUT},
-        {"~c/o", Buyout::BUYOUT_TYPE_CURRENT_OFFER},
         {"~price", Buyout::BUYOUT_TYPE_FIXED},
     };
     if (text.isEmpty()) {
@@ -210,9 +207,25 @@ Buyout ParseGamePrice(const QString &text)
     if (!m.hasMatch()) {
         return Buyout();
     }
+    // Text written as a price that is none (#568), said in the log so that
+    // the note or the name can be found and corrected in the game.
+    const auto refused = [&m](const char *why) {
+        spdlog::error("The game's price text '{}' is not read as a price: {}", m.captured(0), why);
+        return Buyout();
+    };
+    if (m.captured(1) == "~c/o") {
+        return refused("the trade site ignores '~c/o' (current offer)");
+    }
+    // Any other word is not a price's tag, and its text not a price.
     const auto type = types.find(m.captured(1));
+    if (type == types.end()) {
+        return Buyout();
+    }
+    if ((m.captured(2).toDouble() <= 0) || (m.hasCaptured(3) && (m.captured(3).toDouble() <= 0))) {
+        return refused("an amount of zero asks nothing");
+    }
     Buyout parsed;
-    parsed.type = (type != types.end()) ? type->second : Buyout::BUYOUT_TYPE_INHERIT;
+    parsed.type = type->second;
     parsed.value = m.captured(2).toDouble();
     if (m.hasCaptured(3)) {
         parsed.m_lot = m.captured(3).toDouble();

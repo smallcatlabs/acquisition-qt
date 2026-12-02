@@ -104,7 +104,9 @@ private:
 // divine", or a ratio, "~price 22/10 chaos", anything before or after it
 // tolerated. An active buyout with the game's source, and no date (the game
 // does not say when it was set); an inactive, null buyout when the text
-// names no price this build can read.
+// names no price this build can read. "~c/o", which the trade site ignores
+// (trade-ground-truth T18), and an amount of zero are no price either, and
+// each is an error in the log (#568).
 Buyout ParseGamePrice(const QString &text);
 
 using BuyoutType = Buyout::BuyoutType;
