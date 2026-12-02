@@ -166,6 +166,13 @@ public:
     // buyout when the note sets none (ParseGamePrice returns an active price
     // or a null one), so a type other than inherit means the note prices it.
     const Buyout &note_price() const { return m_note_price; }
+    // The reply gave the item a maximum stack size. A ratio prices a lot, so
+    // only on such an item is it a price: on any other the trade site lists
+    // nothing (trade-ground-truth T19; for a tab's name, T11). The site's
+    // own list of what its bulk exchange takes (T33) is on no surface the
+    // application may read, and is narrower than this: an item that stacks
+    // and is not on it is still read as priced by its ratio (#563).
+    bool Stacks() const { return m_stacks; }
     bool HasNotePrice() const { return m_note_price.type != Buyout::BUYOUT_TYPE_INHERIT; }
     const QString &category() const { return m_category; }
     int count() const { return m_count; }
@@ -203,6 +210,7 @@ private:
     bool m_synthesized{false};
     bool m_mutated{false};
     bool m_wearable{false};
+    bool m_stacks{false};
     // What only the game's copy of the item writes (GameText): the API's
     // doubleCorrupted (corrupted() is true too), duplicated and scourged.
     bool m_double_corrupted{false};

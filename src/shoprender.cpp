@@ -35,7 +35,7 @@ namespace {
         // added before the number: T22's title is " ~price 321 divine".
         out += "[spoiler=\"" + bo.BuyoutTypeAsPrefix();
         if (bo.IsPriced()) {
-            out += QString::number(bo.value, 'g', 15) + " " + bo.CurrencyAsWord();
+            out += bo.AmountAsText() + " " + bo.CurrencyAsWord();
         }
         out += "\"]";
         return out;

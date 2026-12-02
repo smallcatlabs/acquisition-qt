@@ -25,6 +25,8 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "applybuyout.h"
+#include "column.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"

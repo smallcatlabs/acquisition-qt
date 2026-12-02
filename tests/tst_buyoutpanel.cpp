@@ -26,6 +26,7 @@ private slots:
     void enterAgainCommitsNothingMore();
     void showingAPriceCommitsNothing();
     void textThatIsNotAPriceCommitsNothingAndShows();
+    void shownPriceIsNeverMarked();
     void comboChoiceCommitsAtOnce();
     void sameTargetsKeepTheTypedValue();
     void otherTargetsCommitTheTypedValueToTheOldOnes();
@@ -69,7 +70,13 @@ namespace {
                     return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
                 }
                 const auto it = prices.find(target.item->id());
-                return EffectivePrice{.buyout = (it != prices.end()) ? it->second : Buyout()};
+                if (it == prices.end()) {
+                    return EffectivePrice{};
+                }
+                // A price the game set is an item's note, and locks it.
+                return EffectivePrice{.buyout = it->second,
+                                      .source = it->second.IsGameSet() ? PriceSource::Note
+                                                                       : PriceSource::None};
             });
             QObject::connect(&panel,
                              &BuyoutPanel::committed,
@@ -174,6 +181,31 @@ void BuyoutPanelTest::textThatIsNotAPriceCommitsNothingAndShows()
     p.value->clear();
     QTest::keyClicks(p.value, "79");
     QVERIFY(p.value->toolTip().isEmpty());
+}
+
+// #563: the mark says that what the user typed is not a price; a price
+// the panel shows is never marked. A ratio the game wrote is shown as
+// written, though it could not be typed, and a mark left by typed text
+// goes when other rows are shown.
+void BuyoutPanelTest::shownPriceIsNeverMarked()
+{
+    Panel p;
+    // The text is from a real store (#563).
+    p.prices["item-d"] = ParseGamePrice("~price 22/10 chaos");
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.value->text(), QString("22/10"));
+    QVERIFY(!p.value->isEnabled());
+    QVERIFY2(p.value->toolTip().isEmpty(), qPrintable(p.value->toolTip()));
+    QCOMPARE(p.value->styleSheet(), QString());
+
+    p.panel.showTargets(items({"item-a"}));
+    p.value->clear();
+    QTest::keyClicks(p.value, "abc");
+    QVERIFY(!p.value->toolTip().isEmpty());
+    p.panel.showTargets(items({"item-b"}));
+    QCOMPARE(p.value->text(), QString("12"));
+    QVERIFY2(p.value->toolTip().isEmpty(), qPrintable(p.value->toolTip()));
+    QCOMPARE(p.value->styleSheet(), QString());
 }
 
 // The type and currency are choices, not typing: they commit when chosen,

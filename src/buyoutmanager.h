@@ -194,6 +194,9 @@ signals:
     void BuyoutsChanged(const BuyoutChangeSet &changes);
 
 private:
+    // The tab's price for one of its items: `by_the_lot` says the item
+    // stacks, so a name that is a ratio prices it.
+    EffectivePrice EffectiveTab(const ItemLocation &location, bool by_the_lot) const;
     // The single M3 choke point (D1 rule 4, R1-6): every mutation of the
     // buyout lookup state (m_buyouts / m_tab_prices) reports here — item
     // and tab set-and-clear, the tab-name prices of a snapshot's tab list,
