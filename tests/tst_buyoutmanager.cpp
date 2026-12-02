@@ -5,6 +5,11 @@
 #include <QSqlQuery>
 #include <QTest>
 
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
+
+#include <sstream>
+
 #include "applybuyout.h"
 #include "itemsmanager.h"
 #include "shoprender.h"
@@ -23,6 +28,8 @@ private slots:
     void notesReadHyphenatedAndCapitalisedWords();
     void wordBeforeAHyphenStillReads();
     void ratioIsReadAsWritten();
+    void textTheGameDoesNotPriceByIsNoPrice_data();
+    void textTheGameDoesNotPriceByIsNoPrice();
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
 
@@ -134,6 +141,36 @@ namespace {
         return std::make_shared<Item>(makeTestItem(json.constData(), location));
     }
 
+    // Swaps the default logger for one writing to a string, the way
+    // tst_securitylogging does (F42: the default logger is replaced, its
+    // sinks are never touched), and restores the previous one.
+    class LogCapture
+    {
+    public:
+        explicit LogCapture(spdlog::level::level_enum level)
+            : m_previous(spdlog::default_logger())
+        {
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
+            auto logger = std::make_shared<spdlog::logger>("price-text-log-capture", sink);
+            logger->set_level(level);
+            logger->set_pattern("%v");
+            spdlog::set_default_logger(std::move(logger));
+        }
+        ~LogCapture() { spdlog::set_default_logger(std::move(m_previous)); }
+        LogCapture(const LogCapture &) = delete;
+        LogCapture &operator=(const LogCapture &) = delete;
+
+        QString text() const
+        {
+            spdlog::default_logger()->flush();
+            return QString::fromStdString(m_output.str());
+        }
+
+    private:
+        std::ostringstream m_output;
+        std::shared_ptr<spdlog::logger> m_previous;
+    };
+
 } // namespace
 
 void BuyoutManagerTest::stringToBuyout()
@@ -154,11 +191,6 @@ void BuyoutManagerTest::stringToBuyout()
     QCOMPARE(fusing.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(fusing.value, 20.0);
     QCOMPARE(fusing.currency, Currency::CURRENCY_ORB_OF_FUSING);
-
-    const Buyout currentOffer = ParseGamePrice("~c/o 3 chaos");
-    QCOMPARE(currentOffer.type, Buyout::BUYOUT_TYPE_CURRENT_OFFER);
-    QCOMPARE(currentOffer.value, 3.0);
-    QCOMPARE(currentOffer.currency, Currency::CURRENCY_CHAOS_ORB);
 
     QVERIFY(ParseGamePrice("not a buyout").IsNull());
     // A type word the trade site does not know: no price, and a null one,
@@ -233,8 +265,48 @@ void BuyoutManagerTest::ratioIsReadAsWritten()
     QVERIFY(name != ParseGamePrice("~b/o 5000/4 chaos"));
     QVERIFY(ParseGamePrice("~price 3/1 chaos") != ParseGamePrice("~price 3 chaos"));
     QCOMPARE(ParseGamePrice("~price 3/1 chaos").AsText(), QString("price 3/1 chaos"));
-    // A lot of no items is no price.
-    QVERIFY(ParseGamePrice("~price 5/0 chaos").IsNull());
+}
+
+// #568: "~c/o" is a tag the trade site ignores (trade-ground-truth T18:
+// "~c/o 5 chaos" lists the item with no price), and an amount of zero asks
+// nothing. Neither is a price the game set: read as one, it would lock the
+// item and keep its price set in Acquisition off the forum. Each is refused
+// with an error in the log that names the text. The item is a real one
+// (stash-priced-by-note.json), its note changed.
+void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::newRow("current offer") << "~c/o 5 chaos";
+    QTest::newRow("current offer, as a ratio") << "~c/o 22/10 chaos";
+    QTest::newRow("zero") << "~price 0 chaos";
+    QTest::newRow("zero, with decimals") << "~b/o 0.00 divine";
+    QTest::newRow("zero for a lot") << "~price 0/10 chaos";
+    QTest::newRow("a lot of none") << "~price 5/0 chaos";
+}
+
+void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice()
+{
+    QFETCH(QString, text);
+
+    QString logged;
+    {
+        const LogCapture log(spdlog::level::err);
+        QVERIFY(ParseGamePrice(text).IsNull());
+        logged = log.text();
+    }
+    QVERIFY2(logged.contains(text), qPrintable(logged));
+
+    PricingFixture fixture;
+    BuyoutManager &manager = *fixture.buyouts.manager;
+    SceneTab scene = readSceneTab("stash-priced-by-note.json", emptyGameData());
+    QVERIFY(!scene.wire.empty());
+    scene.wire.front().note = text;
+    const auto item = std::make_shared<Item>(emptyGameData(), scene.wire.front(), scene.location);
+    QVERIFY(!item->HasNotePrice());
+    fixture.items.OnItemsRefreshed({item}, {scene.location}, false);
+    QVERIFY(manager.Set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualItem);
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t(1));
 }
 
 // A row whose currency tag this build does not know (written by a newer

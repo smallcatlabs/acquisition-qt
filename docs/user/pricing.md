@@ -221,6 +221,11 @@ any other item the trade site lists nothing, and Acquisition reads the ratio
 as no price. Such an item keeps the price you set in Acquisition, and in a tab
 named with a ratio it is not priced by the name. A ratio cannot be typed as a
 price in Acquisition.
+Two texts are not read as prices set in the game: one tagged `~c/o`, which the
+trade site ignores, and one whose amount is zero. The item or tab is then
+priced as if the text were not there, and each time Acquisition reads the text
+it writes an error to the log naming it, so you can find and correct it in
+the game.
 An item's note wins over the item's price set in Acquisition and
 over its tab's price. A tab's name prices
 only the items in it that have no price of their own: an item you priced in
