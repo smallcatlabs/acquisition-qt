@@ -24,9 +24,10 @@ What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
   - items so that every frame type appears FRAME_QUOTA times, every flag that
     is set on some item FLAG_QUOTA times (each as often as the stores hold
     it, if that is less), and each of these once: a key an
-    item carries, at any depth; a property name on an item with a rarity
-    (PROPERTY_FRAMES: gear, flasks, jewels, maps, contracts; a gem's tag list
-    and a currency's stack size are not coverage); a section of a character
+    item carries, at any depth; a property name on an item whose frame is
+    a rarity's (PROPERTY_FRAMES, as ruled: that is gear, flasks, jewels and
+    maps, and leaves out a gem's tag list and a currency's stack size; it
+    goes by the frame, not by the item's `rarity`); a section of a character
     that holds an item; an item that
     holds others, in a stash and on a character. Also CURRENCY_QUOTA
     different currencies. An item stays in the tab or the section it was
@@ -66,7 +67,7 @@ FRAME_QUOTA = 3
 FLAG_QUOTA = 2
 CURRENCY_QUOTA = 8
 CURRENCY_FRAME = "Currency"
-# The frames of items with a rarity: gear, flasks, jewels, maps, contracts.
+# The frames named after a rarity: gear, flasks, jewels, maps and the like.
 PROPERTY_FRAMES = ("Normal", "Magic", "Rare", "Unique", "Foil", "SupporterFoil")
 HOME_ITEMS = 2  # items kept, whatever they add, in a tab chosen for its type
 # and in each section of a character
@@ -398,9 +399,9 @@ def main(store_paths):
         ):
             characters.append(json.loads(text))
 
+    sample = choose(stashes, characters)
     for old in OUT.glob("*.json"):
         old.unlink()
-    sample = choose(stashes, characters)
     rows = []
     serial = collections.Counter()
     for kind, league, reply, total in sample:
@@ -472,7 +473,7 @@ def main(store_paths):
         "- items that hold others: " + listed("holder"),
         "- currencies: " + ", ".join(sorted(value for kind, value in sample if kind == "currency")),
         f"- distinct item keys, at any depth: {distinct(sample, 'key')}",
-        f"- distinct property names on items with a rarity: {distinct(sample, 'property')}",
+        f"- distinct property names on items of a rarity's frame: {distinct(sample, 'property')}",
         f"- distinct keys of a stash outside its items: {distinct(sample, 'stash key')}",
         f"- distinct keys of a character outside its items: {distinct(sample, 'character key')}",
         "- keys counted as one, being data (a digit in them): "
@@ -497,5 +498,6 @@ def main(store_paths):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         check_choosing()
-        sys.exit(__doc__)
+        print("The choosing passes its check. To export, name the stores:\n\n" + __doc__)
+        sys.exit(0)
     main(sys.argv[1:])
