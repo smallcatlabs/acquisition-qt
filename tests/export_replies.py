@@ -27,8 +27,8 @@ spelling of a number can differ (20.00 becomes 20.0). Notes, tab names and
 item ids are the account's own and stay.
 
 The scrub is checked, not assumed: the files are read back, and if a
-character's name or the account's is found in one, in any spelling of upper
-and lower case, the script says which files and fails. A character's names
+character's name or the account's is found in one or in its file name, in
+any spelling of upper and lower case, the script says which files and fails. A character's names
 are the one the store lists and the one its stored reply carries, which
 differ after a rename until the character is fetched again. Nothing of such a
 file goes into the repository until the place is found.
@@ -58,14 +58,23 @@ def platform_data_roots():
     return [pathlib.Path(root).resolve() for root in found if root]
 
 
+def under(path, root):
+    """Whether `path` is `root` or inside it; both with their symbolic links
+    resolved. Without regard to case, as the live guards compare: a volume
+    may not tell upper case from lower, and refusing a directory that only
+    looks like a forbidden one costs nothing."""
+    parts = [part.lower() for part in path.parts]
+    root_parts = [part.lower() for part in root.parts]
+    return parts[: len(root_parts)] == root_parts
+
+
 def refuse_platform_data(path):
-    """Stops if `path`, with its symbolic links resolved, is such a directory
-    or inside one. Compared without regard to case, as the live guards do."""
+    """`path` with its symbolic links resolved; stops if that is under one of
+    the platform's data directories. The resolved path is the only one used
+    afterwards: what is checked is what is opened."""
     resolved = pathlib.Path(path).resolve()
-    parts = [part.lower() for part in resolved.parts]
     for root in platform_data_roots():
-        root_parts = [part.lower() for part in root.parts]
-        if parts[: len(root_parts)] == root_parts:
+        if under(resolved, root):
             sys.exit(
                 f"{path} is under {root}, where real Acquisition data lives:"
                 " nothing there is read or written; work on a copy made elsewhere"
@@ -74,23 +83,26 @@ def refuse_platform_data(path):
 
 
 def open_store(path):
-    # '#' in an account name would start a URI fragment.
-    return sqlite3.connect("file:" + str(path).replace("#", "%23") + "?mode=ro", uri=True)
+    # Read-only needs a URI, and as_uri() writes one for exactly this path:
+    # a '#' in an account name, or a '%' or '?' in a directory's, is escaped.
+    return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
 
 
 def main(out, store_paths):
     # Every refusal comes before a store is opened or a file is written.
     out = refuse_platform_data(out)
-    if out == REPOSITORY or REPOSITORY in out.parents:
+    if under(out, REPOSITORY):
         sys.exit(f"{out} is inside the repository: the replies of a store are not committed")
     if out.exists() and any(out.iterdir()):
         sys.exit(f"{out} is not empty: files of an earlier export would pass for this one's")
     stores = []  # (path, account)
-    for path in store_paths:
-        account = re.fullmatch(r"userstore-(.*)\.db", pathlib.Path(path).name)
+    for given in store_paths:
+        path = refuse_platform_data(given)
+        # The account is in the name of the file that is opened, not in the
+        # name of a link to it.
+        account = re.fullmatch(r"userstore-(.*)\.db", path.name)
         if not account:
-            sys.exit(f"not a user store file name: {pathlib.Path(path).name}")
-        path = refuse_platform_data(path)
+            sys.exit(f"not a user store file name: {path.name}")
         if not path.is_file():
             sys.exit(f"there is no such store: {path}")
         stores.append((path, account.group(1)))
@@ -131,7 +143,9 @@ def main(out, store_paths):
         sys.exit(f"{sum(serial.values())} replies were written and {len(written)} files are there")
     leaks = []
     for path in written:
-        text = path.read_text(encoding="utf-8").lower()
+        # The file's name too: it carries the league's, which an account
+        # can choose for a private league.
+        text = (path.name + "\n" + path.read_text(encoding="utf-8")).lower()
         found = sum(text.count(name.lower()) for name in names)
         if found:
             leaks.append(f"{path.name} ({found})")
