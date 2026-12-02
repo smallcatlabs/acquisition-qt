@@ -37,7 +37,9 @@ bool Buyout::IsValid() const
     case BUYOUT_TYPE_BUYOUT:
     case BUYOUT_TYPE_FIXED:
     case BUYOUT_TYPE_CURRENT_OFFER:
-        return (currency != Currency::CURRENCY_NONE) && (source != BUYOUT_SOURCE_NONE);
+        // A lot of no items prices nothing.
+        return (currency != Currency::CURRENCY_NONE) && (source != BUYOUT_SOURCE_NONE)
+               && (!m_lot || (*m_lot > 0));
     default:
         spdlog::error("Invalid buyout type: {}", static_cast<int>(type));
         return false;
@@ -108,12 +110,23 @@ BuyoutType Buyout::IndexAsBuyoutType(int index)
 QString Buyout::AsText() const
 {
     if (IsPriced()) {
-        // 'g' with wide precision: QString::number(double) defaults to six
-        // significant digits, turning large prices into scientific notation.
-        return BuyoutTypeAsTag() + " " + QString::number(value, 'g', 15) + " " + CurrencyAsWord();
+        return BuyoutTypeAsTag() + " " + AmountAsText() + " " + CurrencyAsWord();
     } else {
         return BuyoutTypeAsTag();
     }
+}
+
+QString Buyout::AmountAsText() const
+{
+    // 'g' with wide precision: QString::number(double) defaults to six
+    // significant digits, turning large prices into scientific notation.
+    const auto number = [](double n) { return QString::number(n, 'g', 15); };
+    return m_lot ? number(value) + "/" + number(*m_lot) : number(value);
+}
+
+double Buyout::UnitValue() const
+{
+    return m_lot ? value / *m_lot : value;
 }
 
 const QString &Buyout::BuyoutTypeAsTag() const
@@ -168,8 +181,8 @@ const QString &Buyout::CurrencyAsWord() const
 bool Buyout::operator==(const Buyout &o) const
 {
     static const double eps = 1e-6;
-    return std::fabs(o.value - value) < eps && o.type == type && o.currency == currency
-           && o.inherited == inherited && o.source == source;
+    return std::fabs(o.value - value) < eps && o.m_lot == m_lot && o.type == type
+           && o.currency == currency && o.inherited == inherited && o.source == source;
 }
 
 bool Buyout::operator!=(const Buyout &o) const
@@ -179,9 +192,11 @@ bool Buyout::operator!=(const Buyout &o) const
 
 Buyout ParseGamePrice(const QString &text)
 {
-    // The currency word may be hyphenated (offer-gift) and is read through
-    // the currency table, in any case (#273).
-    static const QRegularExpression exp("(~\\S+)\\s+(\\d+\\.?\\d*)\\s+([\\w-]+)");
+    // The amount may be a ratio, "22/10" (#563). The currency word may be
+    // hyphenated (offer-gift) and is read through the currency table, in any
+    // case (#273).
+    static const QRegularExpression exp(
+        "(~\\S+)\\s+(\\d+\\.?\\d*)(?:/(\\d+\\.?\\d*))?\\s+([\\w-]+)");
     static const std::map<QString, Buyout::BuyoutType> types = {
         {"~gb/o", Buyout::BUYOUT_TYPE_BUYOUT},
         {"~b/o", Buyout::BUYOUT_TYPE_BUYOUT},
@@ -199,7 +214,10 @@ Buyout ParseGamePrice(const QString &text)
     Buyout parsed;
     parsed.type = (type != types.end()) ? type->second : Buyout::BUYOUT_TYPE_INHERIT;
     parsed.value = m.captured(2).toDouble();
-    parsed.currency = Currency::FromWord(m.captured(3));
+    if (m.hasCaptured(3)) {
+        parsed.m_lot = m.captured(3).toDouble();
+    }
+    parsed.currency = Currency::FromWord(m.captured(4));
     parsed.source = Buyout::BUYOUT_SOURCE_GAME;
     return parsed.IsActive() ? parsed : Buyout();
 }

@@ -22,7 +22,7 @@ struct ItemSortKey
     // built by the same column, so the variant index never decides an
     // ordering between items.
     using BaseHead = std::tuple<double, QString, double, QString>; // Column::multivalue
-    using PriceHead = std::tuple<int, double>;                     // (currency rank, value)
+    using PriceHead = std::tuple<int, double>;                     // (currency rank, unit value)
     using DateHead = std::tuple<QDateTime>;                        // (last_update)
     using Suffix = std::tuple<QString, QString, QString>;          // (PrettyName, uid, hash)
 

@@ -22,6 +22,7 @@ private slots:
     // #273: every word the game writes, hyphenated or not, in any case.
     void notesReadHyphenatedAndCapitalisedWords();
     void wordBeforeAHyphenStillReads();
+    void ratioIsReadAsWritten();
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
 
@@ -207,6 +208,33 @@ void BuyoutManagerTest::wordBeforeAHyphenStillReads()
 
     const Buyout gift = ParseGamePrice("~price 3 offer-gift");
     QCOMPARE(gift.currency.AsString(), QString("Gift to the Goddess"));
+}
+
+// #563: a ratio is a price, its two numbers kept as the game wrote them:
+// the first is what is asked, the second the lot it buys, and the pair is
+// never reduced (trade-ground-truth T2). Both texts are from a real store.
+void BuyoutManagerTest::ratioIsReadAsWritten()
+{
+    const Buyout note = ParseGamePrice("~price 22/10 chaos");
+    QVERIFY(note.IsActive());
+    QCOMPARE(note.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(note.value, 22.0);
+    QCOMPARE(note.currency, Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(note.source, Buyout::BUYOUT_SOURCE_GAME);
+    QCOMPARE(note.AsText(), QString("price 22/10 chaos"));
+
+    const Buyout name = ParseGamePrice("~b/o 5000/2 chaos");
+    QVERIFY(name.IsActive());
+    QCOMPARE(name.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(name.AsText(), QString("b/o 5000/2 chaos"));
+
+    // The lot is part of the price: a tab renamed from one lot to another
+    // has a new price, and 3 for a lot of 1 is not 3 (T2).
+    QVERIFY(name != ParseGamePrice("~b/o 5000/4 chaos"));
+    QVERIFY(ParseGamePrice("~price 3/1 chaos") != ParseGamePrice("~price 3 chaos"));
+    QCOMPARE(ParseGamePrice("~price 3/1 chaos").AsText(), QString("price 3/1 chaos"));
+    // A lot of no items is no price.
+    QVERIFY(ParseGamePrice("~price 5/0 chaos").IsNull());
 }
 
 // A row whose currency tag this build does not know (written by a newer

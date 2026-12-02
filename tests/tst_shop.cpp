@@ -25,6 +25,8 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "applybuyout.h"
+#include "column.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
@@ -168,6 +170,7 @@ private slots:
     void renderShopNeverPostsAGamePrice();
     void renderShopIgnoresInputOrder();
     void captureNeverTakesANoteOrTabNamePrice();
+    void ratioInANoteOrATabNameIsAGamePrice();
 
     // #258: one failure exit, and a bounded conversation with the forum.
     void everyFailureEndsInAStatusAndANotice_data();
@@ -1729,6 +1732,56 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
     QVERIFY2(pages.contains(" 1 chaos"), qPrintable(pages));
     QVERIFY2(pages.contains(" 2 chaos"), qPrintable(pages));
     QVERIFY2(!pages.contains("divine"), qPrintable(pages));
+}
+
+// #563: a ratio in an item's note or a tab's name is a price the game set,
+// as any other is: the noted item is locked, the row shows the ratio as the
+// game wrote it, and the prices set in Acquisition under it are kept but
+// never posted.
+void ShopTest::ratioInANoteOrATabNameIsAGamePrice()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    BuyoutManager &manager = *fixture.buyoutFixture.manager;
+    // Both texts are from a real store (#563); the replies around them are
+    // the scenes'.
+    SceneTab noted = readSceneTab("stash-priced-by-note.json", emptyGameData());
+    noted.wire.front().note = "~price 22/10 chaos";
+    const auto crown = std::make_shared<Item>(emptyGameData(), noted.wire.front(), noted.location);
+    const SceneTab named = readSceneTab("stash-priced-by-name.json",
+                                        emptyGameData(),
+                                        {},
+                                        "~b/o 5000/2 chaos");
+    QVERIFY(manager.SetTab(named.location, makeChaosBuyout(3)));
+    Items items = named.items;
+    items.push_back(crown);
+    fixture.itemsManager->OnItemsRefreshed(items, {noted.location, named.location}, false);
+    QVERIFY(manager.Set(*crown, makeChaosBuyout(7)));
+
+    const PriceColumn price(manager);
+    QCOMPARE(price.value(*crown).toString(), QString("price 22/10 chaos"));
+    for (const auto &item : named.items) {
+        QCOMPARE(price.value(*item).toString(), QString("b/o 5000/2 chaos"));
+    }
+    // The column orders a ratio by what one item costs: 22 chaos for 10.
+    const auto head = std::get<ItemSortKey::PriceHead>(price.key(*crown).head);
+    QCOMPARE(std::get<1>(head), 2.2);
+
+    // Nothing is posted: neither the item's price nor the tab's.
+    const char *index = R"({"tabs":[{"n":"~b/o 5000/2 chaos","i":0,"id":"841d47b994"},)"
+                        R"({"n":"Market","i":1,"id":"11ecbfa123"}]})";
+    QCOMPARE(copiedPages(fixture, index, 0), QStringList());
+
+    // The price editor refuses the noted item; its own price is kept.
+    BuyoutTargets targets;
+    targets.items.push_back(crown.get());
+    const ApplyBuyoutResult edit = ApplyBuyout(manager,
+                                               *fixture.itemsManager,
+                                               targets,
+                                               makeChaosBuyout(9));
+    QCOMPARE(edit.locked, 1);
+    QCOMPARE(edit.applied, 0);
+    QCOMPARE(manager.Get(*crown).AsText(), QString("b/o 7 chaos"));
 }
 
 // AGENTS.md: prices set in the game are never posted to the forum. The

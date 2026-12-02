@@ -119,7 +119,7 @@ void BuyoutPanel::redraw(const Buyout &buyout, bool editable)
     m_type->setEnabled(editable);
     if (buyout.IsPriced()) {
         m_currency->setCurrentIndex(m_currency->findData(buyout.currency.AsTag()));
-        m_value->setText(QString::number(buyout.value, 'g', 15));
+        m_value->setText(buyout.AmountAsText());
     } else {
         m_value->setText("");
     }

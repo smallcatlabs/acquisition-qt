@@ -211,7 +211,13 @@ as `~b/o 5 chaos` or `~price 1 divine`, naming the currency by one of its note
 words (see *Currencies*), Acquisition shows it as a buyout with source *game*.
 Game-sourced prices are **locked**: you cannot change them in Acquisition, and
 they are never posted to the forum shop. Edit the tab name or item note in the
-game instead. An item's note wins over the item's price set in Acquisition and
+game instead. The price may be a ratio, as the trade site's bulk exchange
+writes it: `~price 22/10 chaos` asks 22 Chaos Orbs for 10 of the item, and
+`~b/o 5000/2 chaos` 5000 for 2. A ratio is read like any other price set in
+the game, as this section describes, and is shown as written
+(`price 22/10 chaos`); the *Price* column sorts it by what one item costs (2.2
+chaos here). A ratio cannot be typed as a price in Acquisition.
+An item's note wins over the item's price set in Acquisition and
 over its tab's price. A tab's name prices
 only the items in it that have no price of their own: an item you priced in
 Acquisition keeps that price, which you can still change and which the forum
