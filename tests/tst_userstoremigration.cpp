@@ -11,6 +11,8 @@
 #include <QTest>
 #include <QUuid>
 
+#include <utility>
+
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
@@ -228,6 +230,8 @@ private slots:
     void aRowFromANewerPayloadVersionIsNotRead();
     void compositeKeyDatabaseIsRebuilt();
     void buyoutRowsSurviveTheRepairStep();
+    void everyShippedStoreOpensToTheFreshShape_data();
+    void everyShippedStoreOpensToTheFreshShape();
 
     // #250/#257/#295: a store opens, or says why it cannot be used.
     void healthyStoreOpens();
@@ -954,6 +958,343 @@ void UserStoreMigrationTest::storeOpensAgainByItsPath()
     QVERIFY((*second)->stashes().getStash("tab-again", kRealm, kLeague).value().has_value());
     QCOMPARE(readUserVersion(dir), 3);
     QCOMPARE(dumpSqliteContent(dbPath(dir)).first(), QString("journal_mode wal"));
+}
+
+namespace {
+
+    // The tables of every store a released build left, frozen as the text
+    // that build ran: not produced by the repos, or the test below would
+    // compare this build with itself. Each comes from `git show <tag>:<file>`.
+    //
+    // When everyShippedStoreOpensToTheFreshShape fails, a table's DDL changed
+    // and stores already stamped with SCHEMA_VERSION will not get the change.
+    // Add a step to UserStore::migrate that makes it, bump SCHEMA_VERSION, and
+    // append the new tables here as a new entry with a row of their own.
+    // Never edit an entry: each is what users' files hold.
+
+    // v0.16.0-alpha.1, src/datastore/userstore.cpp; stamped user_version 1.
+    const QStringList kAlpha1Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT NOT NULL,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       INTEGER NOT NULL,
+    json_fetched_at INTEGER,
+    json_data       TEXT,
+    PRIMARY KEY (realm, id)
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    id              TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL DEFAULT 0 CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL DEFAULT 0 CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       INTEGER NOT NULL,
+    json_fetched_at INTEGER,
+    json_data       TEXT,
+    PRIMARY KEY (realm, league, id)
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+    };
+
+    // v0.16.0-alpha.2 through alpha.5, src/datastore/characterrepo.cpp and
+    // stashrepo.cpp; stamped user_version 1. (alpha.6 created nothing: the
+    // CHECK of its `buyouts` table named a column that does not exist, so its
+    // migration rolled back and left a new file at version 0.)
+    const QStringList kAlpha2Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT NOT NULL,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    PRIMARY KEY (realm, id)
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    id              TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL DEFAULT 0 CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL DEFAULT 0 CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    PRIMARY KEY (realm, league, id)
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+    };
+
+    // v0.16.0-alpha.7 through v0.17.1, src/datastore/characterrepo.cpp,
+    // stashrepo.cpp and buyoutrepo.cpp; stamped user_version 1.
+    const QStringList kAlpha7Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    id              TEXT PRIMARY KEY,
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+        R"(CREATE TABLE IF NOT EXISTS item_buyouts (
+    item_id         TEXT PRIMARY KEY,
+    location_id     TEXT NOT NULL,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+        R"(CREATE TABLE IF NOT EXISTS location_buyouts (
+    location_id     TEXT PRIMARY KEY,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+    };
+
+    // v0.18.0-alpha.1's 1 -> 2 step, src/datastore/userstore.cpp, run on
+    // every version-1 store, whatever its primary keys.
+    const QStringList kVersion2Step{
+        "ALTER TABLE stashes ADD COLUMN json_version INTEGER",
+        "ALTER TABLE characters ADD COLUMN json_version INTEGER",
+    };
+
+    // v0.18.0-alpha.1 (stamped user_version 2) through today (stamped 3 since
+    // v0.18.0-alpha.2, whose 2 -> 3 step changed no DDL),
+    // src/datastore/characterrepo.cpp, stashrepo.cpp and buyoutrepo.cpp.
+    const QStringList kVersion2Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    json_version    INTEGER
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    id              TEXT PRIMARY KEY,
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    json_version    INTEGER
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+        R"(CREATE TABLE IF NOT EXISTS item_buyouts (
+    item_id         TEXT PRIMARY KEY,
+    location_id     TEXT NOT NULL,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+        R"(CREATE TABLE IF NOT EXISTS location_buyouts (
+    location_id     TEXT PRIMARY KEY,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+    };
+
+    // What SQLite reports of a store's tables, a line for each table, column
+    // and index, sorted. A column is its name, declared type, NOT NULL,
+    // default and place in the primary key; an index is its name, columns,
+    // uniqueness and origin. Column order is left out: no statement in
+    // src/datastore/ reads or writes a table by position (none selects *, and
+    // every INSERT names its columns), and ALTER TABLE puts a column last
+    // where a CREATE may put it anywhere. SQLite reports no CHECK, so none is
+    // compared.
+    QStringList storeShape(const QString &path)
+    {
+        QStringList lines;
+        const QString connection = "shape-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(path);
+            if (!db.open()) {
+                lines << "(cannot open: " + db.lastError().text() + ")";
+            }
+            QSqlQuery q(db);
+            // A query that fails is a line of its own, never a shape with
+            // something missing.
+            const auto run = [&q, &lines](const QString &sql) {
+                if (!q.exec(sql)) {
+                    lines << "(" + sql + ": " + q.lastError().text() + ")";
+                }
+            };
+            QStringList tables;
+            run("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*'");
+            while (q.next()) {
+                tables << q.value(0).toString();
+            }
+            for (const QString &table : tables) {
+                lines << "table " + table;
+                run(QString("PRAGMA table_info(\"%1\")").arg(table));
+                while (q.next()) {
+                    lines << QString("table %1 column %2 %3%4, default %5, primary key %6")
+                                 .arg(table,
+                                      q.value("name").toString(),
+                                      q.value("type").toString(),
+                                      q.value("notnull").toBool() ? " NOT NULL" : "",
+                                      q.value("dflt_value").isNull()
+                                          ? "none"
+                                          : q.value("dflt_value").toString(),
+                                      q.value("pk").toString());
+                }
+                QList<std::pair<QString, QString>> indexes;
+                run(QString("PRAGMA index_list(\"%1\")").arg(table));
+                while (q.next()) {
+                    indexes.append({q.value("name").toString(),
+                                    QString("%1, origin %2")
+                                        .arg(q.value("unique").toBool() ? "unique" : "not unique",
+                                             q.value("origin").toString())});
+                }
+                for (const auto &[index, traits] : indexes) {
+                    QStringList columns;
+                    run(QString("PRAGMA index_info(\"%1\")").arg(index));
+                    while (q.next()) {
+                        columns << q.value("name").toString();
+                    }
+                    lines << QString("table %1 index %2 (%3), %4")
+                                 .arg(table, index, columns.join(", "), traits);
+                }
+            }
+            q.finish();
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+        lines.sort();
+        return lines;
+    }
+
+} // namespace
+
+// #573: every store a released build could have left has, once opened, the
+// shape of a store this build creates. That is what "a change to a table's
+// DDL bumps SCHEMA_VERSION" is for: CREATE TABLE IF NOT EXISTS keeps whatever
+// shape a table already has, so a DDL change with no migration step reaches
+// new files only, and an existing store's statements fail on the old shape
+// (F64). The stores are each release's own tables at the version it stamped,
+// and, as v0.18.0-alpha.1 left them, each version-1 store after that
+// release's 1 -> 2 step. A later release's step on any of them leaves the
+// fresh shape, which is what this test holds.
+void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape_data()
+{
+    QTest::addColumn<QStringList>("statements");
+    QTest::addColumn<int>("version");
+    const auto version1 = [](const char *release, const QStringList &tables) {
+        QTest::addRow("%s", release) << tables << 1;
+        QTest::addRow("%s, then v0.18.0-alpha.1", release) << tables + kVersion2Step << 2;
+    };
+    version1("v0.16.0-alpha.1", kAlpha1Tables);
+    version1("v0.16.0-alpha.2 to alpha.5", kAlpha2Tables);
+    version1("v0.16.0-alpha.7 to v0.17.1", kAlpha7Tables);
+    QTest::newRow("v0.18.0-alpha.1") << kVersion2Tables << 2;
+    QTest::newRow("v0.18.0-alpha.2 to today") << kVersion2Tables << 3;
+}
+
+void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
+{
+    QFETCH(QStringList, statements);
+    QFETCH(int, version);
+
+    QTemporaryDir fresh_dir;
+    QVERIFY(fresh_dir.isValid());
+    openTestUserStore(QDir(fresh_dir.path()), kAccount);
+    const QStringList fresh = storeShape(dbPath(fresh_dir));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(dir, statements + QStringList{QString("PRAGMA user_version=%1").arg(version)});
+    {
+        const auto store = UserStore::open(QDir(dir.path()), kAccount);
+        QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    }
+    const QStringList opened = storeShape(dbPath(dir));
+
+    QStringList differences;
+    for (const QString &line : fresh) {
+        if (!opened.contains(line)) {
+            differences << "only in a fresh store:  " + line;
+        }
+    }
+    for (const QString &line : opened) {
+        if (!fresh.contains(line)) {
+            differences << "only in the opened one: " + line;
+        }
+    }
+    QVERIFY2(differences.isEmpty(),
+             qPrintable("the store, opened, differs from a fresh one:\n    "
+                        + differences.join("\n    ")));
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
