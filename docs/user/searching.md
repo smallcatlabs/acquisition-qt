@@ -157,4 +157,6 @@ Crit · Ar · Ev · ES · B · Lvl · ilvl.
 *Inf* shows up to two symbols: the item's influences, and the marks of a
 synthesised, fractured or eldritch item. It sorts by the six influences only.
 
-Click a column header to sort. *Last Update* is when the price was last changed.
+Click a column header to sort. *Last Update* is when the price was last changed,
+written as the largest unit of which a whole one has passed (`3 months ago`,
+`1 day ago`), a month being 30 days and a year 365.

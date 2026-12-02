@@ -15,6 +15,8 @@
 #include <QTextDocument>
 #include <QUrl>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "poe/types/stashtab.h"
@@ -161,55 +163,40 @@ bool Util::MatchMod(const char *const match, const char *const mod, double *outp
     return true;
 }
 
-QString Util::TimeAgoInWords(const QDateTime &buyout_time)
+QString Util::TimeAgoInWords(const QDateTime &then)
 {
-    const QDateTime current_date = QDateTime::currentDateTime();
-    const qint64 secs = buyout_time.secsTo(current_date);
-    const qint64 days = secs / 60 / 60 / 24;
-    const qint64 hours = (secs / 60 / 60) % 24;
-    const qint64 minutes = (secs / 60) % 60;
+    return TimeAgoInWords(then, QDateTime::currentDateTime());
+}
 
-    // YEARS
-    if (days > 365) {
-        int years = (days / 365);
-        if (days % 365 != 0) {
-            years++;
-        }
-        return QString("%1 %2 ago").arg(years).arg(years == 1 ? "year" : "years");
+QString Util::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
+{
+    struct Unit
+    {
+        qint64 seconds;
+        const char *one;
+        const char *many;
+    };
+    constexpr qint64 DAY = 24 * 60 * 60;
+    static constexpr std::array<Unit, 6> UNITS{{{365 * DAY, "year", "years"},
+                                                {30 * DAY, "month", "months"},
+                                                {DAY, "day", "days"},
+                                                {60 * 60, "hour", "hours"},
+                                                {60, "minute", "minutes"},
+                                                {1, "second", "seconds"}}};
+
+    const qint64 secs = then.secsTo(now);
+    // A time still to come is "just now" too.
+    if (secs < 5) {
+        return "just now";
     }
-
-    // MONTHS
-    if (days > 30) {
-        int months = (days / 365);
-        if (days % 30 != 0) {
-            months++;
-        }
-        return QString("%1 %2 ago").arg(months).arg(months == 1 ? "month" : "months");
-    }
-
-    // DAYS
-    if (days > 0) {
-        return QString("%1 %2 ago").arg(days).arg(days == 1 ? "day" : "days");
-    }
-
-    // HOURS
-    if (hours > 0) {
-        return QString("%1 %2 ago").arg(hours).arg(hours == 1 ? "hour" : "hours");
-    }
-
-    //MINUTES
-    if (minutes > 0) {
-        return QString("%1 %2 ago").arg(minutes).arg(minutes == 1 ? "minute" : "minutes");
-    }
-
-    // SECONDS
-    if (secs > 5) {
-        return QString("%1 %2 ago").arg(secs).arg("seconds");
-    } else if (secs < 5) {
-        return QString("just now");
-    }
-
-    return "";
+    // The largest unit of which at least one whole one has passed: the last
+    // unit is a second, so there is one.
+    const Unit &unit = *std::ranges::find_if(UNITS,
+                                             [secs](const Unit &u) { return secs >= u.seconds; });
+    // Counted whole: 366 days is "1 year ago". To round up instead, count
+    // (secs + unit.seconds - 1) / unit.seconds.
+    const qint64 count = secs / unit.seconds;
+    return QString("%1 %2 ago").arg(count).arg(count == 1 ? unit.one : unit.many);
 }
 
 QString Util::WithoutMarkup(const QString &text)
