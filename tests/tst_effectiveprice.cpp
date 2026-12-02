@@ -318,10 +318,10 @@ void EffectivePriceTest::readersAgree()
     checkReaders(f, item, tab, e, m_start);
 }
 
-// Rows no pass would leave as they are, read as they are found on load:
-// a stored "inherit" row; a game row of type inherit (an older build or a
-// legacy import can hold one); an inherited copy whose tab no longer has a
-// price (left behind, say, by an item absent when the tab was cleared).
+// Rows an older build may have left in the store, as they read on load: a
+// stored "inherit" row; a game row of type inherit; an inherited copy whose
+// tab no longer has a price (left behind, say, by an item absent when the
+// tab was cleared).
 void EffectivePriceTest::seededRowsReadAsBefore_data()
 {
     const int nokey = Currency().SortKey();
@@ -379,9 +379,8 @@ void EffectivePriceTest::seededRowsReadAsBefore()
 // The copy is ignored; the item shows the tab's price, with its value,
 // date and provenance, is posted with it, and keeps the tab refresh-locked.
 // Beside it, an item's own row of type "inherit" reveals the tab's price
-// (it is no price of its own), and a game row of type "inherit" hides it
-// (a price the game set, though empty) until a refresh clears that row,
-// as a game price whose note has gone is cleared.
+// (it is no price of its own), and so does a game row of type "inherit",
+// which is not loaded at all.
 void EffectivePriceTest::upgradeKeepsTheTabPrice_data()
 {
     QTest::addColumn<QString>("type");

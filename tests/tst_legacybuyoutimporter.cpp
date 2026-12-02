@@ -870,8 +870,8 @@ void LegacyBuyoutImporterTest::importedInheritedBuyoutsLoseTheFlag()
     QVERIFY(importer.createPlan(source_path, plan_path).success);
 
     // The character item's legacy buyout is inherited and prefilled skip;
-    // flipping it to import must strip the flag so PropagateTabBuyouts
-    // cannot destroy the recovered price on the next refresh (R2-2).
+    // flipping it to import must strip the flag, because a row marked
+    // inherited is never loaded (#293): the recovered price would be lost.
     editPlanRow(plan_path, "item_id", "item-character", {{"action", "import"}});
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);

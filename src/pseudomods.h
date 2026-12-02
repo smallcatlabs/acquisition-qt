@@ -14,9 +14,10 @@ using PseudoModMap = std::unordered_map<QString, std::vector<QString>>;
 class PseudoModManager
 {
 public:
-    // These are just summed, and the mod named as the first element of a vector is generated with value equaling the sum.
-    // Both implicit and explicit fields are considered.
-    // This is pretty much the same list as poe.trade uses
+    // Key: a pseudo-mod; value: the mods whose values it sums. A mod listed
+    // n times is counted n times (an all-elemental line counts three times
+    // toward the total elemental resistance). Lines of every section of an
+    // item feed the sums. The list follows the one poe.trade used.
     static const PseudoModMap SUMMING_MODS;
     static const PseudoModMap SUMMING_MODS_LOOKUP;
 

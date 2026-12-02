@@ -52,10 +52,10 @@ static QString fixup_name(const QString &name)
 
 // True the first time this message is reported in this process.
 //
-// The callers below are probes into GGG's data: they fire per item, so a
-// single wrong assumption becomes one log line per item — tens of thousands
-// on a large account, in the UI panel (whose sink is at warn), burying
-// everything that matters. Callers warn on the first report and drop to
+// The caller below (probe_flags) is a probe into GGG's data: it fires per
+// item, so a single wrong assumption becomes one log line per item — tens of
+// thousands on a large account, in the UI panel (whose sink is at warn),
+// burying everything that matters. It warns on the first report and drops to
 // debug afterwards.
 //
 // Those follow-ups are recorded only when the logging level is debug or
@@ -70,11 +70,8 @@ static QString fixup_name(const QString &name)
 // this happen at all", and re-arming every refresh would only slow the flood
 // down. A restart re-arms them.
 //
-// Keyed on the message alone, which is a literal at every call site. Note
-// that the mods probes share their message text between the implicit and
-// explicit paths, so whichever reports a given combination first suppresses
-// the other's warn for it; the second path still logs at debug. Key on the
-// caller's prefix too if that ever matters.
+// Keyed on the message, which names the section (implicit or explicit) and
+// the flags.
 //
 // Item is constructed on the cache-load thread (src/cacheload.cpp) and on the
 // main thread during a refresh, so the lock is not optional. It is only ever

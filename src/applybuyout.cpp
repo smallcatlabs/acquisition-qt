@@ -141,7 +141,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     for (const Item *item : targets.items) {
         const EffectivePrice effective = buyouts.Effective(*item);
         // Only the price in force decides: an item's own price wins over its
-        // tab's name (T12, #365), and a note wins over both (T29).
+        // tab's name (T12, #365), and a note wins over both (PriceSource).
         if (!effective.Editable()) {
             // Why, for the message: it cannot be listed where it is (#418),
             // or the game priced it.

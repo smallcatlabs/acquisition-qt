@@ -182,7 +182,9 @@ QString ItemLocation::GetLegacyHash() const
     };
     switch (m_type) {
     case ItemLocationType::STASH:
-        return "stash:" + m_tab_label; // TODO: tab labels are not guaranteed unique
+        // Tab labels are not unique; in the hash's one remaining use, the
+        // last sort tie-break, a collision costs nothing (F51).
+        return "stash:" + m_tab_label;
     case ItemLocationType::CHARACTER:
         return "character:" + m_character;
     default:
