@@ -372,7 +372,7 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             return Kind::MigrationFailed;
         }
 
-        if (!m_buyouts->resetRepo()) {
+        if (!m_buyouts->ensureSchema()) {
             m_db.rollback();
             return Kind::MigrationFailed;
         }
