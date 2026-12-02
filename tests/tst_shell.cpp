@@ -326,8 +326,13 @@ void ShellTest::theWindowOffersTheLogLevelsItReads()
 {
     const auto level = spdlog::get_level();
     const auto restore = qScopeGuard([level] { spdlog::set_level(level); });
-    // No name parses to this fallback.
-    const auto unread = spdlog::level::n_levels;
+    // A name is read as a level when it parses to it and not to the
+    // fallback, which here is another level.
+    const auto reads = [](const QString &name, spdlog::level::level_enum level) {
+        const auto other = (level == spdlog::level::off) ? spdlog::level::trace
+                                                         : spdlog::level::off;
+        return logging::parseLevel(name, other) == level;
+    };
 
     QStringList menu_names;
     {
@@ -338,10 +343,9 @@ void ShellTest::theWindowOffersTheLogLevelsItReads()
             menu_names << action->text();
             action->trigger();
             QVERIFY(action->isChecked());
-            const auto offered = logging::parseLevel(action->text(), unread);
-            QCOMPARE(int(spdlog::get_level()), int(offered));
+            QVERIFY2(reads(action->text(), spdlog::get_level()), qPrintable(action->text()));
             const QString stored = fixture.settings->value("log_level").toString();
-            QCOMPARE(int(logging::parseLevel(stored, unread)), int(offered));
+            QVERIFY2(reads(stored, spdlog::get_level()), qPrintable(stored));
         }
     }
     QCOMPARE(menu_names, QStringList({"OFF", "FATAL", "ERROR", "WARN", "INFO", "DEBUG", "TRACE"}));
@@ -355,10 +359,9 @@ void ShellTest::theWindowOffersTheLogLevelsItReads()
     for (int i = 0; i < levels->count(); ++i) {
         dialog_names << levels->itemText(i);
         levels->setCurrentIndex(i);
-        const auto offered = logging::parseLevel(levels->itemText(i), unread);
-        QCOMPARE(int(spdlog::get_level()), int(offered));
+        QVERIFY2(reads(levels->itemText(i), spdlog::get_level()), qPrintable(levels->itemText(i)));
         const QString stored = services.settings.value("log_level").toString();
-        QCOMPARE(int(logging::parseLevel(stored, unread)), int(offered));
+        QVERIFY2(reads(stored, spdlog::get_level()), qPrintable(stored));
     }
     QCOMPARE(dialog_names, menu_names);
 }
