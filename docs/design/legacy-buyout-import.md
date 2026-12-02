@@ -64,9 +64,10 @@ interface, and we make no compatibility promises beyond the import flow.
 
 ## Prefill defaults (replacing hardcoded policy)
 
-- Prices set in the game (`source` game) → `skip` (reason `game`): the
-  game is read again at the next refresh. Apply refuses them even when
-  the user flips the row to `import` (#293).
+- Prices set in the game (`source` game) → `skip`, with reason `game`
+  unless the row is already orphaned or needs attention: the game is
+  read again at the next refresh. Apply refuses them even when the
+  user flips the row to `import` (#293).
 - Inherited legacy buyouts → `skip` (reason `inherited`): they were
   derived from tab buyouts, which import separately (R1-5).
 - Target already has a MANUAL row → `skip` (reason `existing-manual`):

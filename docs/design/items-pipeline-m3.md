@@ -79,13 +79,11 @@ wins.
   collection at the next mode switch (`Search::SetViewMode`, a D6
   rebuild boundary). Rules below marked "In By-Tab" do not bind the
   By-Item flat bucket, which D4 governs. (D4, D6)
-- Folder rows (By-Tab, `folder-tree.md`): the rules below hold for tab
-  buckets, nested or not. A folder row holds no items and is never
-  materialized. It is expanded in every search unless the user
-  collapsed it. In a filtered search it is present while one of its
-  members is, and it is empty when none is. A tab expanded inside a
-  collapsed folder keeps its keys and its order. (`folder-tree.md` D2,
-  D7, D9, A3)
+- Folder rows (By-Tab): the rules below hold for tab buckets, nested
+  or not. A folder row holds no items and is never materialized
+  (`folder-tree.md` D9). When a folder row is present, how it is
+  expanded, and what a collapsed folder does to the tabs inside it are
+  `folder-tree.md`'s D2, D7 and A3, and are not restated here.
 
 **Keys and sorting**
 
