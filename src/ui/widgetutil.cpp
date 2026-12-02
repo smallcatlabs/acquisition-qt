@@ -6,19 +6,33 @@
 #include <QComboBox>
 #include <QFontMetrics>
 #include <QLineEdit>
+#include <QListView>
+#include <QStandardItemModel>
 #include <QString>
 #include <QStringList>
 
 #include <array>
 #include <vector>
 
+#include "buyout.h"
 #include "currency.h"
 
 void Util::PopulateBuyoutTypeComboBox(QComboBox *combobox)
 {
+    // In the order of Buyout::BuyoutType: an entry's index is its type.
     combobox->addItems(QStringList(
         {"[Ignore]", "Buyout", "Fixed price", "Current Offer", "No price", "[Inherit]"}));
-    combobox->setCurrentIndex(5);
+    // Current Offer is retired (#568). Its entry stays, so that a price
+    // stored with it is shown as what it is; it is not listed, and cannot
+    // be chosen.
+    const int retired = Buyout::BUYOUT_TYPE_CURRENT_OFFER;
+    if (auto *entries = qobject_cast<QStandardItemModel *>(combobox->model())) {
+        entries->item(retired)->setEnabled(false);
+    }
+    if (auto *list = qobject_cast<QListView *>(combobox->view())) {
+        list->setRowHidden(retired, true);
+    }
+    combobox->setCurrentIndex(Buyout::BUYOUT_TYPE_INHERIT);
 }
 
 void Util::PopulateBuyoutCurrencyComboBox(QComboBox *combobox)

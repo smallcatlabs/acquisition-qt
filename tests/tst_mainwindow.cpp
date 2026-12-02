@@ -19,6 +19,7 @@
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListView>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
@@ -1973,13 +1974,23 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
         auto *box = fixture.window->findChild<QComboBox *>(name);
         QVERIFY2(box, name);
+        // The longest entry the box can show, and the longest its list
+        // offers: an entry kept without being listed (the retired Current
+        // Offer, #568) is drawn in the closed box only.
+        const auto *list = qobject_cast<QListView *>(box->view());
         QString longest;
+        QString longestListed;
         int needed = 0;
+        int neededListed = 0;
         for (int i = 0; i < box->count(); ++i) {
             const int width = box->fontMetrics().horizontalAdvance(box->itemText(i));
             if (width > needed) {
                 needed = width;
                 longest = box->itemText(i);
+            }
+            if ((width > neededListed) && !(list && list->isRowHidden(i))) {
+                neededListed = width;
+                longestListed = box->itemText(i);
             }
         }
 
@@ -2009,7 +2020,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
         // whose text alone needs 121 and is drawn some 30 px in). The span,
         // not where the text ends, so that a right-to-left layout, whose
         // text moves with the list's width, is judged the same way.
-        const int row = box->findText(longest);
+        const int row = box->findText(longestListed);
         const auto textSpan = [&](bool roomy) -> std::optional<int> {
             if (roomy) {
                 box->view()->setMinimumWidth(box->view()->sizeHintForColumn(0) + 400);
@@ -2069,7 +2080,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                  qPrintable(QString("%1 open: \"%2\" is cut off (its text spans %3 px, and "
                                     "%4 with room)")
                                 .arg(name)
-                                .arg(longest)
+                                .arg(longestListed)
                                 .arg(*drawn)
                                 .arg(whole.value_or(-1))));
     }

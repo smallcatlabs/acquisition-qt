@@ -83,12 +83,6 @@ void BuyoutManager::EmitPendingChanges()
 
 bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
 {
-    if (buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER) {
-        spdlog::warn("BuyoutManager: tried to set an obsolete 'current offer' buyout for {}: {}",
-                     item.PrettyName(),
-                     buyout.AsText());
-    }
-
     // Nothing is written while the buyouts are not loaded (#257): the map
     // then lacks the user's prices, and a pricing pass that saw "no price"
     // would overwrite one it could not read.
@@ -136,16 +130,7 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
 Buyout BuyoutManager::Get(const Item &item) const
 {
     const auto &it = m_buyouts.find(item.id());
-    if (it != m_buyouts.end()) {
-        Buyout buyout = it->second;
-        if (buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER) {
-            spdlog::warn("BuyoutManager: detected an obsolete 'current offer' buyout for {}: {}",
-                         item.PrettyName(),
-                         buyout.AsText());
-        }
-        return buyout;
-    }
-    return Buyout();
+    return (it != m_buyouts.end()) ? it->second : Buyout();
 }
 
 namespace {
@@ -219,11 +204,6 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
     if (!prices.manual) {
         return EffectivePrice{};
     }
-    if (prices.manual->type == Buyout::BUYOUT_TYPE_CURRENT_OFFER) {
-        spdlog::warn("BuyoutManager: detected an obsolete 'current offer' tab buyout for {}: {}",
-                     location.id(),
-                     prices.manual->AsText());
-    }
     return EffectivePrice{.buyout = *prices.manual, .source = sourceOf(*prices.manual, false)};
 }
 
@@ -263,30 +243,12 @@ std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePri
 
 Buyout BuyoutManager::GetTab(const ItemLocation &location) const
 {
-    const QString tab = location.id();
-    const auto it = m_tab_prices.find(tab);
-    if ((it != m_tab_prices.end()) && it->second.manual) {
-        Buyout buyout = *it->second.manual;
-        if (buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER) {
-            spdlog::warn(
-                "BuyoutManager: detected an obsolete 'current offer' tab buyout for {}: {}",
-                tab,
-                buyout.AsText());
-        }
-        return buyout;
-    }
-    return Buyout();
+    const auto it = m_tab_prices.find(location.id());
+    return ((it != m_tab_prices.end()) && it->second.manual) ? *it->second.manual : Buyout();
 }
 
 bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
 {
-    if (buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER) {
-        spdlog::warn(
-            "BuyoutManager: tried to set an obsolete 'current offer' tab buyout for {}: {}",
-            location.id(),
-            buyout.AsText());
-    }
-
     // Same rules as Set(): no writes unless loaded (#257), no no-op deletes
     // (F52), and the map changes only after the database did.
     if (!m_loaded) {
@@ -504,6 +466,25 @@ bool BuyoutManager::LoadBuyouts()
         for (auto &[id, buyout] : *tabs) {
             m_tab_prices[id].manual = std::move(buyout);
         }
+    }
+    // Current Offer is retired (#568): the price editor no longer offers it,
+    // and a price stored with it stays in force. Said here, once for the
+    // load, never where a price is read.
+    const auto retired = [](const Buyout &buyout) {
+        return buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER;
+    };
+    const auto on_items = std::ranges::count_if(m_buyouts, [&retired](const auto &entry) {
+        return retired(entry.second);
+    });
+    const auto on_tabs = std::ranges::count_if(m_tab_prices, [&retired](const auto &entry) {
+        return entry.second.manual && retired(*entry.second.manual);
+    });
+    if ((on_items > 0) || (on_tabs > 0)) {
+        spdlog::warn("BuyoutManager: the store holds prices of the retired type 'Current Offer' "
+                     "({} on items, {} on tabs or characters). They stay in force and are posted "
+                     "as before; set another price on one to replace it.",
+                     on_items,
+                     on_tabs);
     }
     const bool loaded = items && tabs;
     if (!loaded) {
