@@ -461,7 +461,7 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
     const std::vector<poe::Character> &current_characters = *loaded_characters;
     std::unordered_map<QString, std::unordered_set<QString>> current_character_item_ids;
     for (const poe::Character &character : current_characters) {
-        const auto detail = m_characters->getCharacter(character.name, m_realm);
+        const auto detail = m_characters->getCharacter(character.id);
         if (!detail) {
             return unreadable_tabs(detail.error());
         }

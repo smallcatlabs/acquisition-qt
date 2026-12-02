@@ -287,7 +287,7 @@ void UserStoreMigrationTest::staleRowsKeepMetadataButYieldNoJson()
     // json_version is NULL on a migrated row, which never equals the current
     // payload version, so the cached json is treated as never fetched.
     QVERIFY(!store->stashes().getStash("tab-a", kRealm, kLeague).value().has_value());
-    QVERIFY(!store->characters().getCharacter("Alice", kRealm).value().has_value());
+    QVERIFY(!store->characters().getCharacter("char-a").value().has_value());
 
     // The scalar columns are untouched, so the tab and character still show
     // up in the lists that drive the UI - they are empty, not missing.
@@ -335,7 +335,7 @@ void UserStoreMigrationTest::savedRowsRoundTripAtTheCurrentPayloadVersion()
     QVERIFY(store->characters().saveCharacterList({character}));
     QVERIFY(saveCharacterFixture(store->characters(), character));
 
-    const auto reloaded = store->characters().getCharacter("Bob", kRealm).value();
+    const auto reloaded = store->characters().getCharacter("char-b").value();
     QVERIFY(reloaded.has_value());
     QCOMPARE(reloaded->name, QString("Bob"));
 }
