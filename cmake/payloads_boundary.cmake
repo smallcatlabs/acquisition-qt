@@ -46,7 +46,7 @@ foreach(source ${sources})
                 list(APPEND named "${name}")
             else()
                 list(APPEND violations
-                    "${source}: ${shown}\n   ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
+                    "${source}: ${shown}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
             endif()
         endforeach()
     endforeach()
