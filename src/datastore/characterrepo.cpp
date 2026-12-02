@@ -190,45 +190,32 @@ bool CharacterRepo::reconcileCharacterList(const std::vector<poe::Character> &ch
     return true;
 }
 
-CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &name, const QString &realm)
+CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
 {
-    spdlog::debug("CharacterRepo: getting character: name='{}', realm='{}'", name, realm);
+    spdlog::debug("CharacterRepo: getting character: id='{}'", id);
 
     QSqlQuery q(m_db);
 
-    if (!q.prepare("SELECT json_data, json_version"
-                   " FROM characters WHERE name = :name AND realm = :realm")) {
+    if (!q.prepare("SELECT json_data, json_version FROM characters WHERE id = :id")) {
         return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
     }
 
-    q.bindValue(":name", name);
-    q.bindValue(":realm", realm);
+    q.bindValue(":id", id);
 
     if (!q.exec()) {
         return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
-    }
-
-    if (q.size() > 1) {
-        spdlog::error("CharacterRepo: multiple characters found: name='{}', realm='{}'",
-                      name,
-                      realm);
-        return std::unexpected(QString("CharacterRepo::getCharacter(): multiple characters are "
-                                       "named '%1' in realm '%2'")
-                                   .arg(name, realm));
     }
 
     if (!q.next()) {
         if (q.lastError().isValid()) {
             return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
         }
-        spdlog::error("CharacterRepo: character not found: name='{}', realm='{}'", name, realm);
+        spdlog::error("CharacterRepo: character not found: id='{}'", id);
         return std::nullopt;
     }
 
     if (q.isNull(0)) {
-        spdlog::debug("CharacterRepo: character has not been fetched: name='{}', realm='{}'",
-                      name,
-                      realm);
+        spdlog::debug("CharacterRepo: character has not been fetched: id='{}'", id);
         return std::nullopt;
     }
 
@@ -238,11 +225,9 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &name, co
     // comparison is deliberately '!=' rather than '<' so a blob from a newer
     // Acquisition is refetched after a downgrade instead of being misparsed.
     if (q.isNull(1) || (q.value(1).toInt() != json::PAYLOAD_VERSION)) {
-        spdlog::debug("CharacterRepo: character json is not payload version {}: name='{}',"
-                      " realm='{}'",
+        spdlog::debug("CharacterRepo: character json is not payload version {}: id='{}'",
                       json::PAYLOAD_VERSION,
-                      name,
-                      realm);
+                      id);
         return std::nullopt;
     }
 
@@ -250,10 +235,9 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &name, co
     // StashRepo::getStash().
     auto character = json::readCharacter(q.value(0).toByteArray());
     if (!character) {
-        spdlog::error("CharacterRepo: the cached json of character name='{}', realm='{}' does"
-                      " not parse; it is treated as never fetched",
-                      name,
-                      realm);
+        spdlog::error("CharacterRepo: the cached json of character id='{}' does not parse; it is"
+                      " treated as never fetched",
+                      id);
     }
     return character;
 }

@@ -387,7 +387,7 @@ void ReconcileTest::characterReadGivesTheCachedCharacter()
     QVERIFY(f.characters->saveCharacterList({*character}));
     QVERIFY(f.characters->saveCharacter(*character, bytes));
 
-    const auto read = f.characters->getCharacter(character->name, character->realm);
+    const auto read = f.characters->getCharacter(character->id);
     QVERIFY(read.has_value());
     QVERIFY(read->has_value());
     QCOMPARE((*read)->id, character->id);
@@ -403,10 +403,10 @@ void ReconcileTest::characterReadOfNothingCachedIsNullopt()
     QSqlQuery q(*f.db);
     QVERIFY(q.exec("UPDATE characters SET json_data = '{\"id\": ' WHERE id = 'charid0002'"));
 
-    for (const QString name : {"Absent", "Listed", "Garbled"}) {
-        const auto read = f.characters->getCharacter(name, kRealm);
-        QVERIFY2(read.has_value(), qPrintable(name));
-        QVERIFY2(!read->has_value(), qPrintable(name));
+    for (const QString id : {"charid0000", "charid0001", "charid0002"}) {
+        const auto read = f.characters->getCharacter(id);
+        QVERIFY2(read.has_value(), qPrintable(id));
+        QVERIFY2(!read->has_value(), qPrintable(id));
     }
 }
 
@@ -417,7 +417,7 @@ void ReconcileTest::characterReadsThatFailSaySo()
     QSqlQuery q(*f.db);
     QVERIFY(q.exec("DROP TABLE characters"));
 
-    const auto character = f.characters->getCharacter("CharOne", kRealm);
+    const auto character = f.characters->getCharacter("charid0001");
     QVERIFY(!character.has_value());
     QVERIFY2(character.error().contains("characters"), qPrintable(character.error()));
     const auto list = f.characters->getCharacterList(kRealm);

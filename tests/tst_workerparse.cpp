@@ -4,11 +4,15 @@
 
 #include <QDir>
 #include <QElapsedTimer>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 
 #include <stop_token>
+#include <unordered_map>
+#include <unordered_set>
 
 #include "cacheload.h"
 #include "datastore/characterrepo.h"
@@ -17,6 +21,7 @@
 #include "poe/types/item.h"
 #include "testfixtures.h"
 #include "testsuite.h"
+#include "util/json_readers.h"
 
 class WorkerParseTest : public QObject
 {
@@ -26,6 +31,7 @@ private slots:
     void parsesCachedStashItems();
     void specialChildItemsKeyedByChildFetchId();
     void characterAlongsideSpecialChildLoads();
+    void charactersOfOneNameLoadEachTheirOwnItems();
     void newerStoreLoadsNothingAndSaysSo();
     void loadStoppedBeforeItStartsSaysSo();
     void loadStoppedPartWaySaysSo();
@@ -189,6 +195,57 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
     QCOMPARE(result.items[1]->location().id(), character.id);
     QCOMPARE(result.items[1]->location().fetch_id(), character.id);
     QCOMPARE(result.items[1]->location().character(), character.name);
+}
+
+// #576: two rows can share a character's name and realm (a character deleted
+// and its name reused, its row not yet reconciled away); the table's key is
+// the id. Each listed character loads the items of its own row, and none is
+// loaded twice.
+void WorkerParseTest::charactersOfOneNameLoadEachTheirOwnItems()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString account = "worker-parse-account-576";
+    const QString dataDir = dir.filePath("data");
+
+    const QByteArray current = readScene("character-wickerman.json");
+    const auto current_character = json::readCharacter(current);
+    QVERIFY(current_character && current_character->league);
+    // The other is a real reply too, under the current one's name and league.
+    QJsonObject renamed = QJsonDocument::fromJson(readScene("character-guardian.json")).object();
+    renamed.insert("name", current_character->name);
+    renamed.insert("league", *current_character->league);
+    const QByteArray deleted = QJsonDocument(renamed).toJson(QJsonDocument::Compact);
+    const auto deleted_character = json::readCharacter(deleted);
+    QVERIFY(deleted_character);
+    QVERIFY(deleted_character->id != current_character->id);
+
+    const QString &realm = current_character->realm;
+    const QString &league = *current_character->league;
+    {
+        const auto store = openTestUserStore(QDir(dataDir), account);
+        QVERIFY(store->characters().saveCharacterList({*deleted_character, *current_character}));
+        QVERIFY(store->characters().saveCharacter(*deleted_character, deleted));
+        QVERIFY(store->characters().saveCharacter(*current_character, current));
+    }
+
+    const CachedItems result = LoadCachedItems(emptyGameData(),
+                                               QDir(dataDir),
+                                               makeTestIdentity(account, realm, league),
+                                               {});
+    QCOMPARE(result.status, CachedItems::Status::Complete);
+    QCOMPARE(result.tabs.size(), 2);
+
+    std::unordered_map<QString, int> items_at;
+    std::unordered_set<QString> item_ids;
+    for (const auto &item : result.items) {
+        ++items_at[item->location().id()];
+        QVERIFY2(item_ids.insert(item->id()).second,
+                 qPrintable("loaded twice: item " + item->id() + " at " + item->location().id()));
+    }
+    for (const auto &tab : result.tabs) {
+        QVERIFY2(items_at[tab.id()] > 0, qPrintable("no items at " + tab.id()));
+    }
 }
 
 // A store the load's own connection cannot open (here: written by a newer

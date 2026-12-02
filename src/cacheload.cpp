@@ -170,7 +170,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
             QThread::msleep(delay_ms);
         }
         const QString &name = characters[i].name;
-        const auto read = userstore.characters().getCharacter(name, realm);
+        const auto read = userstore.characters().getCharacter(characters[i].id);
         if (!read) {
             return unreadable(read.error());
         }
