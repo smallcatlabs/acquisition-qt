@@ -94,9 +94,9 @@ constexpr const char *SENTRY_ENVIRONMENT = SentryEnvironmentFor(APP_VERSION_STRI
                                                .data();
 
 #ifdef QT_DEBUG
-constexpr const char *DEFAULT_LOGGING_LEVEL = "debug";
+constexpr auto DEFAULT_LOGGING_LEVEL = spdlog::level::debug;
 #else
-constexpr const char *DEFAULT_LOGGING_LEVEL = "info";
+constexpr auto DEFAULT_LOGGING_LEVEL = spdlog::level::info;
 #endif
 
 #ifdef Q_OS_WIN
@@ -259,10 +259,9 @@ int main(int argc, char *argv[])
     if (parser.isSet(option_log_level)) {
         logging_option = parser.value(option_log_level);
     } else {
-        logging_option = settings.value("log_level", DEFAULT_LOGGING_LEVEL).toString();
+        logging_option = settings.value("log_level", to_qstring(DEFAULT_LOGGING_LEVEL)).toString();
     }
-    const auto loglevel = logging::parseLevel(logging_option,
-                                              spdlog::level::from_str(DEFAULT_LOGGING_LEVEL));
+    const auto loglevel = logging::parseLevel(logging_option, DEFAULT_LOGGING_LEVEL);
 
     // Start the log with basic info
     spdlog::flush_every(std::chrono::seconds(2));

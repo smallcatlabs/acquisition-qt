@@ -3,16 +3,19 @@
 
 #include <QTest>
 
+#include <QAction>
 #include <QApplication>
 #include <QBuffer>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QFileInfo>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QOAuthHttpServerReplyHandler>
 #include <QProcess>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -28,6 +31,7 @@
 
 #include <semver/semver.hpp>
 #include <spdlog/logger.h>
+#include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
@@ -70,7 +74,7 @@ private slots:
     void logLevelParsing();
     void logFileOpensUnderNonAnsiDirectory();
     void forgettingUserKeepsOtherSettings();
-    void loginDialogListsTheLogLevels();
+    void theWindowOffersTheLogLevelsItReads();
     void tokenWithoutAccountNameDoesNotLogIn();
     void refusalWithALongPathStaysInTheDialog();
     void backupSkippedWhenVersionCurrent();
@@ -181,25 +185,62 @@ void ShellTest::crashReportingFollowsSetting()
     QCOMPARE(CrashReportingEnabled(settings), stored);
 }
 
+// --log-level and the stored setting read a level's name. Every name the
+// documentation, the Logging menu and the login dialog offer is read, without
+// regard to case, and so is spdlog's own name for a level, which is what the
+// setting holds. A name that is no level gives the fallback, and says so.
 void ShellTest::logLevelParsing_data()
 {
     QTest::addColumn<QString>("name");
     QTest::addColumn<int>("expected");
-    // The fallback is 'warn' so that it differs from every parsed case.
-    QTest::newRow("DEBUG") << "DEBUG" << int(spdlog::level::debug);
-    QTest::newRow("Info") << "Info" << int(spdlog::level::info);
-    QTest::newRow("trace") << "trace" << int(spdlog::level::trace);
-    QTest::newRow("nonsense") << "nonsense" << int(spdlog::level::warn);
-    QTest::newRow("empty") << "" << int(spdlog::level::warn);
-    QTest::newRow("off") << "off" << int(spdlog::level::off);
+    // The fallback is 'warn' so that it differs from every parsed case but
+    // WARN's own.
     QTest::newRow("OFF") << "OFF" << int(spdlog::level::off);
+    QTest::newRow("FATAL") << "FATAL" << int(spdlog::level::critical);
+    QTest::newRow("ERROR") << "ERROR" << int(spdlog::level::err);
+    QTest::newRow("WARN") << "WARN" << int(spdlog::level::warn);
+    QTest::newRow("INFO") << "INFO" << int(spdlog::level::info);
+    QTest::newRow("DEBUG") << "DEBUG" << int(spdlog::level::debug);
+    QTest::newRow("TRACE") << "TRACE" << int(spdlog::level::trace);
+    QTest::newRow("fatal") << "fatal" << int(spdlog::level::critical);
+    QTest::newRow("Info") << "Info" << int(spdlog::level::info);
+    QTest::newRow("stored critical") << "critical" << int(spdlog::level::critical);
+    QTest::newRow("stored warning") << "warning" << int(spdlog::level::warn);
+    QTest::newRow("stored error") << "error" << int(spdlog::level::err);
+    QTest::newRow("spdlog's short err") << "ERR" << int(spdlog::level::err);
+    QTest::newRow("nonsense") << "nonsense" << -1;
+    QTest::newRow("empty") << "" << -1;
 }
 
 void ShellTest::logLevelParsing()
 {
     QFETCH(QString, name);
     QFETCH(int, expected);
-    QCOMPARE(int(logging::parseLevel(name, spdlog::level::warn)), expected);
+
+    QStringList warnings;
+    const auto previous = spdlog::default_logger();
+    auto capture = std::make_shared<spdlog::sinks::callback_sink_mt>(
+        [&warnings](const spdlog::details::log_msg &msg) {
+            if (msg.level == spdlog::level::warn) {
+                warnings << QString::fromUtf8(msg.payload.data(), qsizetype(msg.payload.size()));
+            }
+        });
+    spdlog::set_default_logger(std::make_shared<spdlog::logger>("parse-level", capture));
+    // The capture leaves the registry too: its sink writes to this row's list.
+    const auto restore = qScopeGuard([&previous] {
+        spdlog::set_default_logger(previous);
+        spdlog::drop("parse-level");
+    });
+
+    const auto level = logging::parseLevel(name, spdlog::level::warn);
+    if (expected < 0) {
+        QCOMPARE(int(level), int(spdlog::level::warn));
+        QCOMPARE(warnings.size(), 1);
+        QVERIFY(warnings.front().startsWith("Unknown logging level"));
+    } else {
+        QCOMPARE(int(level), expected);
+        QCOMPARE(warnings, QStringList());
+    }
 }
 
 void ShellTest::logFileOpensUnderNonAnsiDirectory()
@@ -282,20 +323,52 @@ void ShellTest::forgettingUserKeepsOtherSettings()
     QCOMPARE(settings.value("realm").toString(), QString("pc"));
 }
 
-// The dialog offers every log level, by spdlog's own names and in its order
-// (#476: the names come from to_string_view, level by level).
-void ShellTest::loginDialogListsTheLogLevels()
+// The Logging menu and the login dialog offer the same levels, by the same
+// names and in the same order. A name offered is a name read: choosing one
+// sets the level its name parses to, and stores a setting that parses back
+// to it at the next start.
+void ShellTest::theWindowOffersTheLogLevelsItReads()
 {
+    const auto level = spdlog::get_level();
+    const auto restore = qScopeGuard([level] { spdlog::set_level(level); });
+    // A name is read as a level when it parses to it and not to the
+    // fallback, which here is another level.
+    const auto reads = [](const QString &name, spdlog::level::level_enum level) {
+        const auto other = (level == spdlog::level::off) ? spdlog::level::trace
+                                                         : spdlog::level::off;
+        return logging::parseLevel(name, other) == level;
+    };
+
+    QStringList menu_names;
+    {
+        MainWindowFixture fixture;
+        const auto *menu = fixture.window->findChild<QMenu *>("menuLogging");
+        QVERIFY(menu);
+        for (QAction *action : menu->actions()) {
+            menu_names << action->text();
+            action->trigger();
+            QVERIFY(action->isChecked());
+            QVERIFY2(reads(action->text(), spdlog::get_level()), qPrintable(action->text()));
+            const QString stored = fixture.settings->value("log_level").toString();
+            QVERIFY2(reads(stored, spdlog::get_level()), qPrintable(stored));
+        }
+    }
+    QCOMPARE(menu_names, QStringList({"OFF", "FATAL", "ERROR", "WARN", "INFO", "DEBUG", "TRACE"}));
+
     LoginDialogServices services;
     QVERIFY(services.dir.isValid());
     auto dialog = services.makeDialog();
-    const auto *levels = dialog->findChild<QComboBox *>("loggingLevelComboBox");
+    auto *levels = dialog->findChild<QComboBox *>("loggingLevelComboBox");
     QVERIFY(levels);
-    QStringList names;
+    QStringList dialog_names;
     for (int i = 0; i < levels->count(); ++i) {
-        names << levels->itemText(i);
+        dialog_names << levels->itemText(i);
+        levels->setCurrentIndex(i);
+        QVERIFY2(reads(levels->itemText(i), spdlog::get_level()), qPrintable(levels->itemText(i)));
+        const QString stored = services.settings.value("log_level").toString();
+        QVERIFY2(reads(stored, spdlog::get_level()), qPrintable(stored));
     }
-    QCOMPARE(names, QStringList({"trace", "debug", "info", "warning", "error", "critical", "off"}));
+    QCOMPARE(dialog_names, menu_names);
 }
 
 // #295: a refusal names the store's file, whose path can be longer than the
