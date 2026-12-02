@@ -207,6 +207,7 @@ void ShellTest::logLevelParsing_data()
     QTest::newRow("stored critical") << "critical" << int(spdlog::level::critical);
     QTest::newRow("stored warning") << "warning" << int(spdlog::level::warn);
     QTest::newRow("stored error") << "error" << int(spdlog::level::err);
+    QTest::newRow("spdlog's short err") << "ERR" << int(spdlog::level::err);
     QTest::newRow("nonsense") << "nonsense" << -1;
     QTest::newRow("empty") << "" << -1;
 }
