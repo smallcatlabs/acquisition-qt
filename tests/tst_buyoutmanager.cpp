@@ -32,6 +32,7 @@ private slots:
     void textTheGameDoesNotPriceByIsNoPrice();
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
+    void storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad();
 
     // #295: a stored state that cannot be parsed is replaced.
     void unparseableRefreshChecksAreReplaced();
@@ -360,6 +361,78 @@ void BuyoutManagerTest::unknownStoredCurrencyIsShownButNotPosted()
     const QString pages = RenderShop(input).pages.join('\n');
     QVERIFY2(pages.contains(" 6 chaos\"]") && pages.contains("[linkItem"), qPrintable(pages));
     QVERIFY2(!pages.contains(" 5"), qPrintable(pages));
+}
+
+// #568: Current Offer is retired, and a price stored with it by an earlier
+// version is not dropped: it stays in force, is shown, and is posted as it
+// was. The log says so once when the prices are loaded, and not each time
+// one is read (a line per painted cell and per sort comparison).
+void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
+{
+    BuyoutManagerFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-current-offer", "Offers", 0);
+    {
+        // A store with none says nothing of the type.
+        QVERIFY(fixture.manager->Set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QCOMPARE(log.text(), QString());
+    }
+    QSqlQuery q(*fixture.db);
+    QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('item-offer', "
+                   "'stash-elsewhere', 'stash', 'chaos', 0, 1, 'manual', 'c/o', 5)"));
+    QVERIFY(q.exec("INSERT INTO location_buyouts (location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('stash-current-offer', "
+                   "'stash', 'divine', 0, 1, 'manual', 'c/o', 2)"));
+    {
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        const QString said = log.text();
+        QCOMPARE(said.count('\n'), 1);
+        QVERIFY2(said.contains("Current Offer") && said.contains("1 on items")
+                     && said.contains("1 on tabs"),
+                 qPrintable(said));
+    }
+
+    const Item item = makeTestItem("item-offer");
+    {
+        const LogCapture log(spdlog::level::warn);
+        for (int read = 0; read < 3; ++read) {
+            QCOMPARE(fixture.manager->Get(item).AsText(), QString("c/o 5 chaos"));
+            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("c/o 2 divine"));
+            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(own.source, PriceSource::ManualItem);
+            QVERIFY(own.Editable());
+            QVERIFY(own.IsPostable());
+            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QCOMPARE(tabs.source, PriceSource::ManualTab);
+            QVERIFY(tabs.IsPostable());
+        }
+        QCOMPARE(log.text(), QString());
+    }
+
+    {
+        // A load that failed says nothing of them: what it holds is not the
+        // store, and nothing is posted from it.
+        QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
+        const LogCapture failed(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        QVERIFY2(!failed.text().contains("Current Offer"), qPrintable(failed.text()));
+    }
+    QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
+    fixture.manager->ReloadBuyouts();
+
+    ShopRenderInput input;
+    input.shop_template = kShopTemplateItems;
+    input.items = {ShopRenderItem{.pretty_name = "Offer",
+                                  .location = tab,
+                                  .buyout = fixture.manager->Get(item),
+                                  .id = item.id()}};
+    input.tab_index[tab.id()] = 0;
+    const QString pages = RenderShop(input).pages.join('\n');
+    QVERIFY2(pages.contains("[spoiler=\" ~c/o 5 chaos\"]"), qPrintable(pages));
 }
 
 // A price set on a tab of three items writes one location row and no item

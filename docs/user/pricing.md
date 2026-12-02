@@ -87,10 +87,17 @@ after a few seconds, or as soon as an edit is saved.
 |---|---|---|
 | Buyout | `~b/o` | Asking price; buyers may still offer less |
 | Fixed price | `~price` | Non-negotiable price |
-| Current Offer | `~c/o` | The best offer received so far |
 | No price | — | Listed in the shop with no price |
 | [Ignore] | — | Excluded from the shop entirely |
 | [Inherit] | — | Use the tab's buyout (the default for items) |
+
+Earlier versions also offered *Current Offer* (`~c/o`), the best offer
+received so far. It is retired and can no longer be chosen. A price you set
+with it is kept, and is posted with `~c/o` as before. The price editor shows
+it as *Current Offer*, with its amount and currency greyed out: to change
+the price, choose another type, which keeps the amount and currency and lets
+you edit them. When Acquisition loads your prices it writes one line to the
+log saying how many such prices there are.
 
 ### Tab prices and inheritance
 
@@ -99,8 +106,6 @@ Pricing a stash tab or character prices every item in it that is still on
 setting it back to *[Inherit]* restores the tab price. Only the tab's price
 is stored: an item on *[Inherit]* shows the tab's price, in grey, for as long
 as the tab has one, and its *Last Update* is when the tab's price was set.
-*Current Offer* is not meaningful for a tab and is logged as obsolete if it
-is found on one.
 
 ### Currencies
 

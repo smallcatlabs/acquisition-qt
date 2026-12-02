@@ -402,8 +402,8 @@ public:
             qFatal("AppFixture: the main window has no price editor");
         }
         if (types->isEnabled()) {
-            types->setCurrentIndex(type);
-            emit types->activated(type);
+            types->setCurrentIndex(types->findData(type));
+            emit types->activated(types->currentIndex());
             if (currencies->isEnabled()) {
                 currencies->setCurrentIndex(currency);
                 emit currencies->activated(currency);

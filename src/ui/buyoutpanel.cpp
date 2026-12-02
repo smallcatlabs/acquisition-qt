@@ -118,7 +118,12 @@ void BuyoutPanel::finishEditing()
 void BuyoutPanel::redraw(const Buyout &buyout, bool editable)
 {
     const QScopedValueRollback updating(m_updating, true);
-    m_type->setCurrentIndex(buyout.type);
+    // A type the box does not offer (the retired Current Offer, #568) has
+    // no entry. The box then reads its name, and the price is shown but not
+    // edited: choosing a type replaces it, with the amount and currency
+    // shown. So the panel never commits a type that is not offered.
+    const int entry = m_type->findData(static_cast<int>(buyout.type));
+    m_type->setCurrentIndex(entry);
     m_type->setEnabled(editable);
     if (buyout.IsPriced()) {
         m_currency->setCurrentIndex(m_currency->findData(buyout.currency.AsTag()));
@@ -127,15 +132,18 @@ void BuyoutPanel::redraw(const Buyout &buyout, bool editable)
         m_value->setText("");
     }
     ShowFieldValidity(*m_value, false, QString());
-    setPricedControlsEnabled(editable && buyout.IsPriced());
+    setPricedControlsEnabled(editable && (entry >= 0) && buyout.IsPriced());
 }
 
 bool BuyoutPanel::commit(Trigger trigger)
 {
+    if (m_type->currentIndex() < 0) {
+        return false; // a type that is not offered is shown: nothing to commit
+    }
     const QString text = m_value->text();
     const std::optional<double> value = ParseBuyoutValue(text);
     Buyout bo;
-    bo.type = Buyout::IndexAsBuyoutType(m_type->currentIndex());
+    bo.type = static_cast<Buyout::BuyoutType>(m_type->currentData().toInt());
     bo.currency = Currency::FromTag(m_currency->currentData().toString());
     bo.value = value.value_or(0.0);
     bo.last_update = QDateTime::currentDateTime();
