@@ -76,7 +76,9 @@ From top to bottom:
   a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
   copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted
-  into Path of Building or Awakened PoE Trade. The game's API does not say
+  into Path of Building or Awakened PoE Trade. Only gear, flasks and jewels
+  can be copied: for any other item both **Copy for Path of Building** and
+  **Copy for PoB** are greyed out. The game's API does not say
   everything the game's own copy does. Each mod is written under a header
   that names only its kind (implicit, crafted, fractured and so on): not its
   prefix or suffix side, affix name, tier or roll range. Awakened PoE Trade
@@ -149,7 +151,10 @@ searches that use *Priced* are filtered again when you next open them.
 ## Item table columns
 
 Name · Price · Last Update · Q (quality) · Stack · Corr · Mast (crafted) · Ench ·
-Inf (S/E/H/W/C/R for the six influences) · PD · ED (three elemental columns) ·
-CD · APS · DPS · pDPS · eDPS · cDPS · Crit · Ar · Ev · ES · B · Lvl · ilvl.
+Inf · PD · ED (three elemental columns) · CD · APS · DPS · pDPS · eDPS · cDPS ·
+Crit · Ar · Ev · ES · B · Lvl · ilvl.
+
+*Inf* shows up to two symbols: the item's influences, and the marks of a
+synthesised, fractured or eldritch item. It sorts by the six influences only.
 
 Click a column header to sort. *Last Update* is when the price was last changed.
