@@ -22,6 +22,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 
 #include "corpusdump.h"
 #include "testsuite.h"
@@ -265,13 +266,17 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
         {"Powerful Alchemical Resonator", "delve stackable socketable currency"},
     };
 
-    // Base item entries as written, with whether each is of one of the names.
-    const auto entries_of = [&expected](const QString &file, bool named) {
+    // Base item entries as written, with whether each is of one of the
+    // names. An entry is taken once: the two files share some.
+    QSet<QString> taken;
+    const auto entries_of = [&expected, &taken](const QString &file, bool named) {
         const QJsonObject all = QJsonDocument::fromJson(corpus::readFile(file)).object();
         QStringList found;
         for (auto entry = all.begin(); entry != all.end(); ++entry) {
             const QJsonObject value = entry.value().toObject();
-            if (expected.contains(value.value("name").toString()) == named) {
+            if (expected.contains(value.value("name").toString()) == named
+                && !taken.contains(entry.key())) {
+                taken.insert(entry.key());
                 found << '"' + entry.key()
                              + "\":" + QJsonDocument(value).toJson(QJsonDocument::Compact);
             }
