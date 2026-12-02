@@ -16,10 +16,12 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // Shape of the tables. Bump when the DDL changes and add a ladder step in
-// migrate(). This is separate from json::PAYLOAD_VERSION, which versions the
-// json stored inside them: a payload change needs no schema bump, and this
-// one is compared with '<' (migrations replay forward) where the payload
-// version is compared with '!=' (a downgrade must not misparse newer blobs).
+// migrate(); everyShippedStoreOpensToTheFreshShape (tst_userstoremigration)
+// fails when a DDL change has no step. This is separate from
+// json::PAYLOAD_VERSION, which versions the json stored inside them: a
+// payload change needs no schema bump, and this one is compared with '<'
+// (migrations replay forward) where the payload version is compared with
+// '!=' (a downgrade must not misparse newer blobs).
 static constexpr int SCHEMA_VERSION = 3;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
@@ -371,7 +373,7 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             return Kind::MigrationFailed;
         }
 
-        if (!m_buyouts->resetRepo()) {
+        if (!m_buyouts->ensureSchema()) {
             m_db.rollback();
             return Kind::MigrationFailed;
         }

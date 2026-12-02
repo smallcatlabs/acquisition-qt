@@ -77,7 +77,9 @@ public:
     bool saveItemBuyout(const Buyout &buyout, const Item &item);
     bool saveLocationBuyout(const Buyout &buyout, const ItemLocation &location);
 
-    bool resetRepo();
+    // Creates the buyout tables where they are missing. There is no reset:
+    // these tables hold prices the user authored, which nothing can recover,
+    // so no path drops or rebuilds them.
     bool ensureSchema();
 
 private:

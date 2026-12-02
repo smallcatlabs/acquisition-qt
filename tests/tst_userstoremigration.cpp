@@ -3,13 +3,17 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QSqlRecord>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUuid>
+
+#include <expected>
 
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -227,7 +231,11 @@ private slots:
     void savedRowsRoundTripAtTheCurrentPayloadVersion();
     void aRowFromANewerPayloadVersionIsNotRead();
     void compositeKeyDatabaseIsRebuilt();
-    void buyoutRowsSurviveTheRepairStep();
+    void aDefinitionIsComparedButForItsSpacing();
+    void everyShippedStoreOpensToTheFreshShape_data();
+    void everyShippedStoreOpensToTheFreshShape();
+    void everyShippedStoreKeepsItsPrices_data();
+    void everyShippedStoreKeepsItsPrices();
 
     // #250/#257/#295: a store opens, or says why it cannot be used.
     void healthyStoreOpens();
@@ -399,45 +407,6 @@ void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()
     // These alphas predate BuyoutRepo entirely.
     QVERIFY(hasTable(dir, "item_buyouts"));
     QVERIFY(hasTable(dir, "location_buyouts"));
-}
-
-void UserStoreMigrationTest::buyoutRowsSurviveTheRepairStep()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    createVersion1Database(dir);
-
-    // A version-1 database from alpha.7 or later has the buyout tables, and
-    // they hold user-authored prices that no migration step may drop.
-    const QString connection = "buyout-seed-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(dbPath(dir));
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        QVERIFY(q.exec("CREATE TABLE item_buyouts ("
-                       " item_id TEXT PRIMARY KEY, location_id TEXT NOT NULL,"
-                       " location_type TEXT NOT NULL"
-                       "   CHECK (location_type IN ('character', 'stash')),"
-                       " currency TEXT NOT NULL,"
-                       " inherited INTEGER NOT NULL CHECK (inherited IN (0,1)),"
-                       " last_update INTEGER NOT NULL, source TEXT NOT NULL,"
-                       " type TEXT NOT NULL, value REAL NOT NULL)"));
-        QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type,"
-                       " currency, inherited, last_update, source, type, value)"
-                       " VALUES ('item-a', 'tab-a', 'stash', 'chaos', 0, 0, 'manual',"
-                       " 'b/o', 5.0)"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
-
-    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
-    QCOMPARE(readUserVersion(dir), 3);
-
-    const auto buyouts = store->buyouts().loadItemBuyouts().value();
-    QCOMPARE(buyouts.size(), size_t(1));
-    QVERIFY(buyouts.contains("item-a"));
-    QCOMPARE(buyouts.at("item-a").value, 5.0);
 }
 
 void UserStoreMigrationTest::healthyStoreOpens()
@@ -954,6 +923,454 @@ void UserStoreMigrationTest::storeOpensAgainByItsPath()
     QVERIFY((*second)->stashes().getStash("tab-again", kRealm, kLeague).value().has_value());
     QCOMPARE(readUserVersion(dir), 3);
     QCOMPARE(dumpSqliteContent(dbPath(dir)).first(), QString("journal_mode wal"));
+}
+
+namespace {
+
+    // The tables of every store a released build left, frozen as the text
+    // that build ran: not produced by the repos, or the test below would
+    // compare this build with itself. Each comes from `git show <tag>:<file>`.
+    //
+    // When everyShippedStoreOpensToTheFreshShape fails, a table's DDL changed
+    // and stores already stamped with SCHEMA_VERSION will not get the change.
+    // Add a step to UserStore::migrate that makes it, bump SCHEMA_VERSION, and
+    // append the new tables here as a new entry with a row of their own.
+    // Never edit an entry: each is what users' files hold. The step must
+    // leave the text a fresh CREATE has: an ALTER TABLE ADD COLUMN does when
+    // the CREATE has the new column last; any other change rebuilds the table
+    // (never a buyout table: their rows are the user's).
+
+    // v0.16.0-alpha.1, src/datastore/userstore.cpp; stamped user_version 1.
+    const QStringList kAlpha1Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT NOT NULL,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       INTEGER NOT NULL,
+    json_fetched_at INTEGER,
+    json_data       TEXT,
+    PRIMARY KEY (realm, id)
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    id              TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL DEFAULT 0 CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL DEFAULT 0 CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       INTEGER NOT NULL,
+    json_fetched_at INTEGER,
+    json_data       TEXT,
+    PRIMARY KEY (realm, league, id)
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+    };
+
+    // v0.16.0-alpha.2 through alpha.5, src/datastore/characterrepo.cpp and
+    // stashrepo.cpp; stamped user_version 1. (alpha.6 created nothing: the
+    // CHECK of its `buyouts` table named a column that does not exist, so its
+    // migration rolled back and left a new file at version 0.)
+    const QStringList kAlpha2Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT NOT NULL,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    PRIMARY KEY (realm, id)
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    id              TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL DEFAULT 0 CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL DEFAULT 0 CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    PRIMARY KEY (realm, league, id)
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+    };
+
+    // v0.16.0-alpha.7 through v0.17.1, src/datastore/characterrepo.cpp,
+    // stashrepo.cpp and buyoutrepo.cpp; stamped user_version 1.
+    const QStringList kAlpha7Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    id              TEXT PRIMARY KEY,
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+        R"(CREATE TABLE IF NOT EXISTS item_buyouts (
+    item_id         TEXT PRIMARY KEY,
+    location_id     TEXT NOT NULL,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+        R"(CREATE TABLE IF NOT EXISTS location_buyouts (
+    location_id     TEXT PRIMARY KEY,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+    };
+
+    // v0.18.0-alpha.1's 1 -> 2 step, src/datastore/userstore.cpp, run on
+    // every version-1 store, whatever its primary keys.
+    const QStringList kVersion2Step{
+        "ALTER TABLE stashes ADD COLUMN json_version INTEGER",
+        "ALTER TABLE characters ADD COLUMN json_version INTEGER",
+    };
+
+    // v0.18.0-alpha.1 (stamped user_version 2) through today (stamped 3 since
+    // v0.18.0-alpha.2, whose 2 -> 3 step changed no DDL),
+    // src/datastore/characterrepo.cpp, stashrepo.cpp and buyoutrepo.cpp.
+    const QStringList kVersion2Tables{
+        R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    json_version    INTEGER
+))",
+        R"(CREATE TABLE IF NOT EXISTS stashes (
+    id              TEXT PRIMARY KEY,
+    realm           TEXT NOT NULL,
+    league          TEXT NOT NULL,
+    parent          TEXT,
+    folder          TEXT,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    stash_index     INTEGER,
+    meta_public     INTEGER NOT NULL CHECK (meta_public IN (0,1)),
+    meta_folder     INTEGER NOT NULL CHECK (meta_folder IN (0,1)),
+    meta_colour     TEXT,
+    listed_at       TEXT,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    json_version    INTEGER
+))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_parent
+ON stashes(realm, league, parent))",
+        R"(CREATE INDEX IF NOT EXISTS idx_stashes_realm_league_folder
+ON stashes(realm, league, folder))",
+        R"(CREATE TABLE IF NOT EXISTS item_buyouts (
+    item_id         TEXT PRIMARY KEY,
+    location_id     TEXT NOT NULL,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+        R"(CREATE TABLE IF NOT EXISTS location_buyouts (
+    location_id     TEXT PRIMARY KEY,
+    location_type   TEXT NOT NULL CHECK (location_type IN ('character', 'stash')),
+    currency        TEXT NOT NULL,
+    inherited       INTEGER NOT NULL CHECK (inherited IN (0,1)),
+    last_update     INTEGER NOT NULL,
+    source          TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    value           REAL NOT NULL
+))",
+    };
+
+    // A definition as SQLite keeps it, with only the whitespace between its
+    // tokens made uniform: one space, and none beside a comma or a
+    // parenthesis. A value between single quotes is kept as written. A
+    // quoted identifier is not: no table of ours has a name that needs one.
+    QString definition(const QString &sql)
+    {
+        // A quoted value; or a comma or a parenthesis with the whitespace
+        // around it; or other whitespace.
+        static const QRegularExpression token(R"(('(?:[^']|'')*')|\s*([(),])\s*|\s+)");
+        QString text;
+        qsizetype from = 0;
+        for (auto found = token.globalMatch(sql); found.hasNext();) {
+            const QRegularExpressionMatch match = found.next();
+            text += QStringView(sql).sliced(from, match.capturedStart() - from);
+            text += match.hasCaptured(1)   ? match.captured(1)
+                    : match.hasCaptured(2) ? match.captured(2)
+                                           : QString(" ");
+            from = match.capturedEnd();
+        }
+        text += QStringView(sql).sliced(from);
+        return text.trimmed();
+    }
+
+    // A store's shape: what SQLite keeps of every table and index of ours,
+    // its whole definition as text in sqlite_schema, so CHECKs, defaults,
+    // keys, column order and partial indexes are all in it. SQLite stores a
+    // CREATE from the table's name on as written, and ALTER TABLE ADD COLUMN
+    // splices ", <definition>" in before its closing parenthesis, which is
+    // then a fresh CREATE's text when that has the column last. Any query
+    // that fails is a failure, never a shape.
+    std::expected<QStringList, QString> storeShape(const QString &path)
+    {
+        std::expected<QStringList, QString> shape;
+        const QString connection = "shape-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(path);
+            if (!db.open()) {
+                shape = std::unexpected("cannot open " + path + ": " + db.lastError().text());
+            } else {
+                // The query lives inside the open connection.
+                QSqlQuery q(db);
+                if (!q.exec("SELECT type, name, tbl_name, sql FROM sqlite_schema"
+                            " WHERE name NOT GLOB 'sqlite_*'")) {
+                    shape = std::unexpected(q.lastError().text());
+                } else {
+                    while (q.next()) {
+                        shape->append(QString("%1 %2 on %3: %4")
+                                          .arg(q.value(0).toString(),
+                                               q.value(1).toString(),
+                                               q.value(2).toString(),
+                                               definition(q.value(3).toString())));
+                    }
+                    if (q.lastError().isValid()) {
+                        shape = std::unexpected(q.lastError().text());
+                    } else {
+                        shape->sort();
+                    }
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return shape;
+    }
+
+} // namespace
+
+// What the shape comparison lets differ, and what it does not. The first
+// pair is one column list as a CREATE writes it and as SQLite leaves it after
+// ALTER TABLE ADD COLUMN.
+void UserStoreMigrationTest::aDefinitionIsComparedButForItsSpacing()
+{
+    QCOMPARE(definition("CREATE TABLE t (\n    a  TEXT,\n    b  INTEGER\n)"),
+             definition("CREATE TABLE t (\n    a  TEXT\n, b INTEGER)"));
+    QCOMPARE(definition("x TEXT CHECK (x IN ('a', 'b'))"), QString("x TEXT CHECK(x IN('a','b'))"));
+    // A quoted value is not spacing, and neither is a column's place.
+    QVERIFY(definition("x TEXT DEFAULT 'a, b'") != definition("x TEXT DEFAULT 'a,b'"));
+    QVERIFY(definition("x TEXT DEFAULT 'it''s  so'") != definition("x TEXT DEFAULT 'it''s so'"));
+    QVERIFY(definition("t(a TEXT,b INTEGER)") != definition("t(b INTEGER,a TEXT)"));
+}
+
+// #573: every store a released build could have left has, once opened, the
+// shape of a store this build creates. That is what "a change to a table's
+// DDL bumps SCHEMA_VERSION" is for: CREATE TABLE IF NOT EXISTS keeps whatever
+// shape a table already has, so a DDL change with no migration step reaches
+// new files only, and an existing store's statements fail on the old shape
+// (F64). The stores are each release's own tables at the version it stamped,
+// and, as v0.18.0-alpha.1 left them, each version-1 store after that
+// release's 1 -> 2 step. A later release's step on any of them leaves the
+// fresh shape, which is what this test holds.
+void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape_data()
+{
+    QTest::addColumn<QStringList>("statements");
+    QTest::addColumn<int>("version");
+    const auto version1 = [](const char *release, const QStringList &tables) {
+        QTest::addRow("%s", release) << tables << 1;
+        QTest::addRow("%s, then v0.18.0-alpha.1", release) << tables + kVersion2Step << 2;
+    };
+    version1("v0.16.0-alpha.1", kAlpha1Tables);
+    version1("v0.16.0-alpha.2 to alpha.5", kAlpha2Tables);
+    version1("v0.16.0-alpha.7 to v0.17.1", kAlpha7Tables);
+    QTest::newRow("v0.18.0-alpha.1") << kVersion2Tables << 2;
+    QTest::newRow("v0.18.0-alpha.2 to today") << kVersion2Tables << 3;
+}
+
+void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
+{
+    QFETCH(QStringList, statements);
+    QFETCH(int, version);
+
+    QTemporaryDir fresh_dir;
+    QVERIFY(fresh_dir.isValid());
+    openTestUserStore(QDir(fresh_dir.path()), kAccount);
+    const auto fresh = storeShape(dbPath(fresh_dir));
+    QVERIFY2(fresh, fresh ? "" : qPrintable(fresh.error()));
+    QVERIFY(!fresh->isEmpty());
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(dir, statements + QStringList{QString("PRAGMA user_version=%1").arg(version)});
+    {
+        const auto store = UserStore::open(QDir(dir.path()), kAccount);
+        QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    }
+    const auto opened = storeShape(dbPath(dir));
+    QVERIFY2(opened, opened ? "" : qPrintable(opened.error()));
+
+    QStringList differences;
+    for (const QString &line : *fresh) {
+        if (!opened->contains(line)) {
+            differences << "only in a fresh store:  " + line;
+        }
+    }
+    for (const QString &line : *opened) {
+        if (!fresh->contains(line)) {
+            differences << "only in the opened one: " + line;
+        }
+    }
+    QVERIFY2(differences.isEmpty(),
+             qPrintable("the store, opened, differs from a fresh one:\n    "
+                        + differences.join("\n    ")));
+}
+
+// "Buyout tables are never dropped or rebuilt", held by the data: a price in
+// each buyout table of a store a release left is read back as it was written
+// once the store is opened, whatever steps the open runs. The rows are as
+// the application writes them (last_update is the text Qt binds a QDateTime
+// as). What must survive is every column a price was written in, and not the
+// row's layout: a later step may add a column.
+void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices_data()
+{
+    everyShippedStoreOpensToTheFreshShape_data();
+}
+
+void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
+{
+    QFETCH(QStringList, statements);
+    QFETCH(int, version);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(dir, statements + QStringList{QString("PRAGMA user_version=%1").arg(version)});
+    if (!hasTable(dir, "item_buyouts")) {
+        QSKIP("this release made no buyout tables");
+    }
+    runOnStore(dir,
+               {"INSERT INTO item_buyouts (item_id, location_id, location_type, currency,"
+                " inherited, last_update, source, type, value) VALUES ('item-a', 'tab-a',"
+                " 'stash', 'chaos', 0, '2026-07-01T12:00:00.000', 'manual', 'b/o', 5.0)",
+                "INSERT INTO location_buyouts (location_id, location_type, currency, inherited,"
+                " last_update, source, type, value) VALUES ('tab-a', 'stash', 'divine', 0,"
+                " '2026-07-01T12:00:00.000', 'manual', 'price', 2.0)"});
+    // The seeded rows by the columns they were seeded in, so that a column
+    // a later step adds is none of them. Empty when a query fails.
+    const auto seeded = [&dir] {
+        QStringList rows;
+        const QString connection = "prices-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(dbPath(dir));
+            if (db.open()) {
+                for (const char *sql :
+                     {"SELECT 'item', item_id, location_id, location_type, currency, inherited,"
+                      " last_update, source, type, value FROM item_buyouts",
+                      "SELECT 'location', location_id, location_type, currency, inherited,"
+                      " last_update, source, type, value FROM location_buyouts"}) {
+                    QSqlQuery q(db);
+                    if (!q.exec(sql)) {
+                        rows.clear();
+                        break;
+                    }
+                    while (q.next()) {
+                        QStringList fields;
+                        for (int i = 0; i < q.record().count(); ++i) {
+                            fields << q.value(i).toString();
+                        }
+                        rows << fields.join(" | ");
+                    }
+                }
+                db.close();
+            }
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return rows;
+    };
+    const QStringList before = seeded();
+    QCOMPARE(before.size(), 2);
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    QCOMPARE(seeded(), before);
+
+    // And the repository reads them as the user's prices.
+    const QDateTime written(QDate(2026, 7, 1), QTime(12, 0));
+    const auto items = (*store)->buyouts().loadItemBuyouts();
+    QVERIFY(items);
+    QCOMPARE(items->size(), size_t(1));
+    QVERIFY(items->contains("item-a"));
+    const Buyout &item = items->at("item-a");
+    QCOMPARE(item.value, 5.0);
+    QCOMPARE(item.currency, Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(item.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(item.source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QCOMPARE(item.inherited, false);
+    QCOMPARE(item.last_update, written);
+
+    const auto locations = (*store)->buyouts().loadLocationBuyouts();
+    QVERIFY(locations);
+    QCOMPARE(locations->size(), size_t(1));
+    QVERIFY(locations->contains("tab-a"));
+    const Buyout &tab = locations->at("tab-a");
+    QCOMPARE(tab.value, 2.0);
+    QCOMPARE(tab.currency, Currency::CURRENCY_DIVINE_ORB);
+    QCOMPARE(tab.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(tab.source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QCOMPARE(tab.inherited, false);
+    QCOMPARE(tab.last_update, written);
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
