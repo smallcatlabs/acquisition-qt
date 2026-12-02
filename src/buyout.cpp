@@ -216,12 +216,16 @@ Buyout ParseGamePrice(const QString &text)
     if (m.captured(1) == "~c/o") {
         return refused("the trade site ignores '~c/o' (current offer)");
     }
+    // Any other word is not a price's tag, and its text not a price.
+    const auto type = types.find(m.captured(1));
+    if (type == types.end()) {
+        return Buyout();
+    }
     if ((m.captured(2).toDouble() <= 0) || (m.hasCaptured(3) && (m.captured(3).toDouble() <= 0))) {
         return refused("an amount of zero asks nothing");
     }
-    const auto type = types.find(m.captured(1));
     Buyout parsed;
-    parsed.type = (type != types.end()) ? type->second : Buyout::BUYOUT_TYPE_INHERIT;
+    parsed.type = type->second;
     parsed.value = m.captured(2).toDouble();
     if (m.hasCaptured(3)) {
         parsed.m_lot = m.captured(3).toDouble();

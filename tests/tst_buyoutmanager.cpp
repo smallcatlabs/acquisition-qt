@@ -198,6 +198,12 @@ void BuyoutManagerTest::stringToBuyout()
     const Buyout unknown_type = ParseGamePrice("~skip 5 chaos");
     QVERIFY(unknown_type.IsNull());
     QCOMPARE(unknown_type.type, Buyout::BUYOUT_TYPE_INHERIT);
+    // Nor is it text written as a price: a zero in it is not an error.
+    {
+        const LogCapture log(spdlog::level::err);
+        QVERIFY(ParseGamePrice("~level 0 gems").IsNull());
+        QCOMPARE(log.text(), QString());
+    }
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-skip-word", "Dump", 0);
     const auto item = makeNotedItem("skip-word-item", tab, "~skip 5 chaos");
