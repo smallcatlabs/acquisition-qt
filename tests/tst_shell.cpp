@@ -225,7 +225,11 @@ void ShellTest::logLevelParsing()
             }
         });
     spdlog::set_default_logger(std::make_shared<spdlog::logger>("parse-level", capture));
-    const auto restore = qScopeGuard([&previous] { spdlog::set_default_logger(previous); });
+    // The capture leaves the registry too: its sink writes to this row's list.
+    const auto restore = qScopeGuard([&previous] {
+        spdlog::set_default_logger(previous);
+        spdlog::drop("parse-level");
+    });
 
     const auto level = logging::parseLevel(name, spdlog::level::warn);
     if (expected < 0) {
