@@ -3,7 +3,6 @@
 
 #include <QComboBox>
 #include <QLineEdit>
-#include <QListView>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -334,8 +333,8 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
     // An unpriced row keeps the currency box as it was; here none is set.
     p.currency->setCurrentIndex(Currency::CURRENCY_NONE);
-    p.type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit p.type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit p.type->activated(p.type->currentIndex());
     QTest::keyClicks(p.value, "5");
 
     QTest::keyClick(p.value, Qt::Key_Return);
@@ -423,13 +422,13 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
 
-    p.type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit p.type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit p.type->activated(p.type->currentIndex());
     QCOMPARE(notices.count(), 0);
     QVERIFY(p.value->isEnabled());
 
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.type->currentIndex(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(p.value->isEnabled());
 
     QTest::keyClicks(p.value, "5");
@@ -461,68 +460,57 @@ void BuyoutPanelTest::currencyBoxSelectsByTag()
     QCOMPARE(committedBuyout(committed).value, 2.0);
 }
 
-// #568: Current Offer is retired. The type box does not list it and no key
-// chooses it; a price stored with it is shown as what it is, and its amount
-// can still be changed.
+// #568: Current Offer is retired. The type box has no entry for it, so it
+// cannot be chosen. A price stored with it is shown as what it is and is not
+// edited: choosing a type replaces it, with its amount and currency, and
+// there is then no way back.
 void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
 {
     Panel p;
-    const auto *list = qobject_cast<QListView *>(p.type->view());
-    QVERIFY(list);
-    QVERIFY(list->isRowHidden(Buyout::BUYOUT_TYPE_CURRENT_OFFER));
-    for (const Buyout::BuyoutType listed : {Buyout::BUYOUT_TYPE_IGNORE,
-                                            Buyout::BUYOUT_TYPE_BUYOUT,
-                                            Buyout::BUYOUT_TYPE_FIXED,
-                                            Buyout::BUYOUT_TYPE_NO_PRICE,
-                                            Buyout::BUYOUT_TYPE_INHERIT}) {
-        QVERIFY2(!list->isRowHidden(listed), qPrintable(p.type->itemText(listed)));
-    }
-
-    // Walked by key from the first entry to the last and back, the box
-    // commits every other type and never this one.
-    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
-    for (int i = 0; i < p.type->count(); ++i) {
-        QTest::keyClick(p.type, Qt::Key_Up);
-    }
-    QCOMPARE(p.type->currentIndex(), int(Buyout::BUYOUT_TYPE_IGNORE));
-    std::set<Buyout::BuyoutType> chosen;
-    for (int i = 0; i < p.type->count(); ++i) {
-        QTest::keyClick(p.type, Qt::Key_Down);
-        chosen.insert(Buyout::BuyoutType(p.type->currentIndex()));
-    }
-    QCOMPARE(p.type->currentIndex(), int(Buyout::BUYOUT_TYPE_INHERIT));
-    QTest::keyClick(p.type, Qt::Key_C);
-    chosen.insert(Buyout::BuyoutType(p.type->currentIndex()));
-    QVERIFY(!chosen.contains(Buyout::BUYOUT_TYPE_CURRENT_OFFER));
-    QVERIFY(chosen.contains(Buyout::BUYOUT_TYPE_FIXED));
-    QVERIFY(chosen.contains(Buyout::BUYOUT_TYPE_NO_PRICE));
-    for (qsizetype i = 0; i < committed.count(); ++i) {
-        QVERIFY(committedBuyout(committed, i).type != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
-    }
+    QCOMPARE(p.type->findData(Buyout::BUYOUT_TYPE_CURRENT_OFFER), -1);
+    QCOMPARE(p.type->findText("Current Offer"), -1);
+    QCOMPARE(p.type->count(), 5);
 
     // A price stored with it by an earlier version.
     Buyout offer = makeChaosBuyout(5.0);
     offer.type = Buyout::BUYOUT_TYPE_CURRENT_OFFER;
     p.prices["item-d"] = offer;
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.type->currentText(), QString("Current Offer"));
+    // With no entry current, the box reads its placeholder text.
+    QCOMPARE(p.type->currentIndex(), -1);
+    QCOMPARE(p.type->placeholderText(), QString("Current Offer"));
     QVERIFY(p.type->isEnabled());
-    QVERIFY(p.value->isEnabled());
     QCOMPARE(p.value->text(), QString("5"));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
 
-    committed.clear();
-    p.value->clear();
+    // Its amount and currency are shown and take no edit: an edit would
+    // write the type again, and to every row selected with this one.
+    QVERIFY(!p.value->isEnabled());
+    QVERIFY(!p.currency->isEnabled());
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QTest::keyClicks(p.value, "7");
     QTest::keyClick(p.value, Qt::Key_Return);
-    QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).type, Buyout::BUYOUT_TYPE_CURRENT_OFFER);
-    QCOMPARE(committedBuyout(committed).value, 7.0);
+    QTest::keyClick(p.currency, Qt::Key_Down);
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.prices["item-d"], offer);
 
-    // Once another type is chosen there is no way back to it.
-    QTest::keyClick(p.type, Qt::Key_Down);
-    QCOMPARE(p.prices["item-d"].type, Buyout::BUYOUT_TYPE_NO_PRICE);
-    QTest::keyClick(p.type, Qt::Key_Up);
-    QCOMPARE(p.type->currentIndex(), int(Buyout::BUYOUT_TYPE_FIXED));
+    // Choosing a type replaces it, keeping what it asked.
+    const int fixed = p.type->findData(Buyout::BUYOUT_TYPE_FIXED);
+    p.type->setCurrentIndex(fixed);
+    emit p.type->activated(fixed);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices["item-d"].type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(p.prices["item-d"].value, 5.0);
+    QCOMPARE(p.prices["item-d"].currency.AsTag(), QString("chaos"));
+    QVERIFY(p.value->isEnabled());
+
+    // Walked by key from end to end, the box commits no Current Offer.
+    for (int i = 0; i < 2 * p.type->count(); ++i) {
+        QTest::keyClick(p.type, i < p.type->count() ? Qt::Key_Up : Qt::Key_Down);
+        QVERIFY(p.type->currentData().toInt() != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
+        QVERIFY(p.prices["item-d"].type != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
+    }
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

@@ -396,29 +396,33 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
     }
 
     const Item item = makeTestItem("item-offer");
-    const LogCapture log(spdlog::level::warn);
-    for (int read = 0; read < 3; ++read) {
-        QCOMPARE(fixture.manager->Get(item).AsText(), QString("c/o 5 chaos"));
-        QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("c/o 2 divine"));
-        const EffectivePrice own = fixture.manager->Effective(item);
-        QCOMPARE(own.source, PriceSource::ManualItem);
-        QVERIFY(own.Editable());
-        QVERIFY(own.IsPostable());
-        const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
-        QCOMPARE(tabs.source, PriceSource::ManualTab);
-        QVERIFY(tabs.IsPostable());
+    {
+        const LogCapture log(spdlog::level::warn);
+        for (int read = 0; read < 3; ++read) {
+            QCOMPARE(fixture.manager->Get(item).AsText(), QString("c/o 5 chaos"));
+            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("c/o 2 divine"));
+            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(own.source, PriceSource::ManualItem);
+            QVERIFY(own.Editable());
+            QVERIFY(own.IsPostable());
+            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QCOMPARE(tabs.source, PriceSource::ManualTab);
+            QVERIFY(tabs.IsPostable());
+        }
+        QCOMPARE(log.text(), QString());
     }
-    // Setting the amount of one writes it, dated as the price editor dates
-    // an edit; that is no news either.
-    Buyout raised = fixture.manager->Get(item);
-    raised.value = 6.0;
-    raised.last_update = QDateTime::currentDateTime();
-    QVERIFY2(fixture.manager->Set(item, raised), qPrintable(log.text()));
-    Buyout lowered = fixture.manager->GetTab(tab);
-    lowered.value = 1.0;
-    lowered.last_update = QDateTime::currentDateTime();
-    QVERIFY2(fixture.manager->SetTab(tab, lowered), qPrintable(log.text()));
-    QCOMPARE(log.text(), QString());
+
+    {
+        // A load that failed says nothing of them: what it holds is not the
+        // store, and nothing is posted from it.
+        QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
+        const LogCapture failed(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        QVERIFY2(!failed.text().contains("Current Offer"), qPrintable(failed.text()));
+    }
+    QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
+    fixture.manager->ReloadBuyouts();
 
     ShopRenderInput input;
     input.shop_template = kShopTemplateItems;
@@ -428,7 +432,7 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
                                   .id = item.id()}};
     input.tab_index[tab.id()] = 0;
     const QString pages = RenderShop(input).pages.join('\n');
-    QVERIFY2(pages.contains("[spoiler=\" ~c/o 6 chaos\"]"), qPrintable(pages));
+    QVERIFY2(pages.contains("[spoiler=\" ~c/o 5 chaos\"]"), qPrintable(pages));
 }
 
 // A price set on a tab of three items writes one location row and no item

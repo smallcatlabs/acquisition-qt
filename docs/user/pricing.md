@@ -92,10 +92,11 @@ after a few seconds, or as soon as an edit is saved.
 
 Earlier versions also offered *Current Offer* (`~c/o`), the best offer
 received so far. It is retired and can no longer be chosen. A price you set
-with it is kept: it is shown as *Current Offer*, its amount and currency can
-still be changed, and it is posted with `~c/o` as before, until you choose
-another type for it. When Acquisition loads your prices it writes one line to
-the log saying how many such prices there are.
+with it is kept, and is posted with `~c/o` as before. The price editor shows
+it as *Current Offer*, with its amount and currency greyed out: to change
+the price, choose another type, which keeps the amount and currency and lets
+you edit them. When Acquisition loads your prices it writes one line to the
+log saying how many such prices there are.
 
 ### Tab prices and inheritance
 

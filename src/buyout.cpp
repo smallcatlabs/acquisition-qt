@@ -91,20 +91,6 @@ BuyoutType Buyout::TagAsBuyoutType(QString tag)
     return (it != m.end()) ? it->first : BUYOUT_TYPE_INHERIT;
 }
 
-BuyoutType Buyout::IndexAsBuyoutType(int index)
-{
-    if (index >= 0) {
-        size_t index_t = (size_t) index;
-        if (index_t < m_buyout_type_as_tag.size()) {
-            return static_cast<BuyoutType>(index_t);
-        }
-    }
-
-    spdlog::warn("Buyout type index out of bounds: {}. This should never happen - please report.",
-                 index);
-    return BUYOUT_TYPE_INHERIT;
-}
-
 QString Buyout::AsText() const
 {
     if (IsPriced()) {

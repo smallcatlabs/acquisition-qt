@@ -467,9 +467,16 @@ bool BuyoutManager::LoadBuyouts()
             m_tab_prices[id].manual = std::move(buyout);
         }
     }
-    // Current Offer is retired (#568): the price editor no longer offers it,
-    // and a price stored with it stays in force. Said here, once for the
-    // load, never where a price is read.
+    if (!(items && tabs)) {
+        spdlog::error("BuyoutManager: buyouts did not load (item read: {}, tab read: {}); the "
+                      "forum shop will not be updated",
+                      items.has_value(),
+                      tabs.has_value());
+        return false;
+    }
+    // Current Offer is retired (#568): the price editor never writes it, and
+    // a price stored with it stays in force. Said here, once for a load that
+    // read both tables, never where a price is read.
     const auto retired = [](const Buyout &buyout) {
         return buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER;
     };
@@ -482,18 +489,11 @@ bool BuyoutManager::LoadBuyouts()
     if ((on_items > 0) || (on_tabs > 0)) {
         spdlog::warn("BuyoutManager: the store holds prices of the retired type 'Current Offer' "
                      "({} on items, {} on tabs or characters). They stay in force and are posted "
-                     "as before; set another price on one to replace it.",
+                     "as before; choose another type for one to replace it.",
                      on_items,
                      on_tabs);
     }
-    const bool loaded = items && tabs;
-    if (!loaded) {
-        spdlog::error("BuyoutManager: buyouts did not load (item read: {}, tab read: {}); the "
-                      "forum shop will not be updated",
-                      items.has_value(),
-                      tabs.has_value());
-    }
-    return loaded;
+    return true;
 }
 
 void BuyoutManager::SetStashTabLocations(const std::vector<ItemLocation> &tabs)

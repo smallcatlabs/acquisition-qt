@@ -20,10 +20,10 @@ public:
         BUYOUT_TYPE_IGNORE,
         BUYOUT_TYPE_BUYOUT,
         BUYOUT_TYPE_FIXED,
-        // Retired (#568): the price editor no longer offers it and the
-        // game's "~c/o" is no price (ParseGamePrice). A price stored with
-        // it by an earlier version is still read, shown and posted, so that
-        // nothing the user set is dropped.
+        // Retired (#568): the price editor never writes it and the game's
+        // "~c/o" is no price (ParseGamePrice). A price stored with it by an
+        // earlier version is still read, shown and posted, so that nothing
+        // the user set is dropped.
         BUYOUT_TYPE_CURRENT_OFFER,
         BUYOUT_TYPE_NO_PRICE,
         BUYOUT_TYPE_INHERIT,
@@ -73,7 +73,6 @@ public:
     bool RequiresRefresh() const;
 
     static BuyoutType TagAsBuyoutType(QString tag);
-    static BuyoutType IndexAsBuyoutType(int index);
     static BuyoutSource TagAsBuyoutSource(QString tag);
 
     QString AsText() const;

@@ -19,7 +19,6 @@
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
-#include <QListView>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
@@ -501,7 +500,7 @@ static void switchToByItemView(MainWindowFixture &fixture)
 // editingFinished, so this commits exactly once — the command applies to
 // whatever the tree's selection model holds.
 static void applyBuyoutCommand(MainWindowFixture &fixture,
-                               int typeIndex,
+                               Buyout::BuyoutType type,
                                int currencyIndex,
                                const QString &value)
 {
@@ -511,10 +510,10 @@ static void applyBuyoutCommand(MainWindowFixture &fixture,
     QVERIFY(buyoutType);
     QVERIFY(buyoutCurrency);
     QVERIFY(buyoutValue);
-    buyoutType->setCurrentIndex(typeIndex);
+    buyoutType->setCurrentIndex(buyoutType->findData(type));
     buyoutCurrency->setCurrentIndex(currencyIndex);
     buyoutValue->setText(value);
-    emit buyoutType->activated(typeIndex);
+    emit buyoutType->activated(buyoutType->currentIndex());
 }
 
 // The search form's Priced check box, found beside its caption.
@@ -1515,7 +1514,7 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(!findBucket(*tree->model(), alphaTab.GetHeader()).isValid());
         QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
-        QCOMPARE(buyoutType->currentIndex(), static_cast<int>(Buyout::BUYOUT_TYPE_INHERIT));
+        QCOMPARE(buyoutType->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
         QCOMPARE(buyoutCurrency->currentIndex(), static_cast<int>(Currency::CURRENCY_NONE));
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
@@ -1974,25 +1973,18 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
         auto *box = fixture.window->findChild<QComboBox *>(name);
         QVERIFY2(box, name);
-        // The longest entry the box can show, and the longest its list
-        // offers: an entry kept without being listed (the retired Current
-        // Offer, #568) is drawn in the closed box only.
-        const auto *list = qobject_cast<QListView *>(box->view());
         QString longest;
-        QString longestListed;
         int needed = 0;
-        int neededListed = 0;
         for (int i = 0; i < box->count(); ++i) {
             const int width = box->fontMetrics().horizontalAdvance(box->itemText(i));
             if (width > needed) {
                 needed = width;
                 longest = box->itemText(i);
             }
-            if ((width > neededListed) && !(list && list->isRowHidden(i))) {
-                neededListed = width;
-                longestListed = box->itemText(i);
-            }
         }
+        // What the closed box reads with no entry current (the retired
+        // Current Offer, #568) needs its room too.
+        const int unlisted = box->fontMetrics().horizontalAdvance(box->placeholderText());
 
         // Closed: the field the current text is drawn in.
         QStyleOptionComboBox option;
@@ -2004,12 +1996,12 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                                               QStyle::SC_ComboBoxEditField,
                                               box)
                              .width();
-        QVERIFY2(room >= needed,
+        QVERIFY2(room >= qMax(needed, unlisted),
                  qPrintable(QString("%1: %2 px for \"%3\", which needs %4 (box %5 px wide)")
                                 .arg(name)
                                 .arg(room)
-                                .arg(longest)
-                                .arg(needed)
+                                .arg(unlisted > needed ? box->placeholderText() : longest)
+                                .arg(qMax(needed, unlisted))
                                 .arg(box->width())));
 
         // Open: the entries are drawn whole. Judged from the open list as
@@ -2020,7 +2012,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
         // whose text alone needs 121 and is drawn some 30 px in). The span,
         // not where the text ends, so that a right-to-left layout, whose
         // text moves with the list's width, is judged the same way.
-        const int row = box->findText(longestListed);
+        const int row = box->findText(longest);
         const auto textSpan = [&](bool roomy) -> std::optional<int> {
             if (roomy) {
                 box->view()->setMinimumWidth(box->view()->sizeHintForColumn(0) + 400);
@@ -2080,7 +2072,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                  qPrintable(QString("%1 open: \"%2\" is cut off (its text spans %3 px, and "
                                     "%4 with room)")
                                 .arg(name)
-                                .arg(longestListed)
+                                .arg(longest)
                                 .arg(*drawn)
                                 .arg(whole.value_or(-1))));
     }
@@ -2850,7 +2842,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QCoreApplication::processEvents();
     QCOMPARE(sortedItemNames(*model, flat()), QStringList({"Bravo Sword", "Charlie Sword"}));
     QCOMPARE(selectedNames(), QStringList({"Charlie Sword"}));
-    QCOMPARE(type->currentIndex(), int(Buyout::BUYOUT_TYPE_FIXED));
+    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
     QVERIFY(type->isEnabled());
     QCOMPARE(value->text(), QString("2"));
 }
@@ -5759,9 +5751,9 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
     return item;
 }
 
@@ -5963,9 +5955,9 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
     return {first, second};
 }
 
@@ -6021,9 +6013,9 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
 
     value->setFocus();
     QTRY_VERIFY(value->hasFocus());
@@ -6125,9 +6117,9 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
     auto *value = focusPriceBox(fixture);
     QTest::keyClicks(value, "150");
 
@@ -6178,9 +6170,9 @@ static void typePrice(MainWindowFixture &fixture, const QString &text)
 {
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
     QTest::keyClicks(focusPriceBox(fixture), text);
 }
 
@@ -6373,9 +6365,9 @@ static QLineEdit *typeUnfinished(MainWindowFixture &fixture, const QString &text
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
     QTest::keyClicks(value, text);
     return value;
 }
@@ -6652,8 +6644,8 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit type->activated(type->currentIndex());
     QCOMPARE(currency->currentIndex(), int(Currency::CURRENCY_NONE));
     QTest::keyClicks(value, "5");
 
@@ -6680,14 +6672,14 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit type->activated(type->currentIndex());
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
     emit currency->activated(Currency::CURRENCY_CHAOS_ORB);
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
     fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
-    QCOMPARE(type->currentIndex(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(value->isEnabled());
 
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);

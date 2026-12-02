@@ -6,12 +6,11 @@
 #include <QComboBox>
 #include <QFontMetrics>
 #include <QLineEdit>
-#include <QListView>
-#include <QStandardItemModel>
 #include <QString>
 #include <QStringList>
 
 #include <array>
+#include <utility>
 #include <vector>
 
 #include "buyout.h"
@@ -19,20 +18,23 @@
 
 void Util::PopulateBuyoutTypeComboBox(QComboBox *combobox)
 {
-    // In the order of Buyout::BuyoutType: an entry's index is its type.
-    combobox->addItems(QStringList(
-        {"[Ignore]", "Buyout", "Fixed price", "Current Offer", "No price", "[Inherit]"}));
-    // Current Offer is retired (#568). Its entry stays, so that a price
-    // stored with it is shown as what it is; it is not listed, and cannot
-    // be chosen.
-    const int retired = Buyout::BUYOUT_TYPE_CURRENT_OFFER;
-    if (auto *entries = qobject_cast<QStandardItemModel *>(combobox->model())) {
-        entries->item(retired)->setEnabled(false);
+    // The types a price can be given, each entry carrying its type: select
+    // an entry by type (findData), never by position.
+    const std::array<std::pair<const char *, Buyout::BuyoutType>, 5> offered = {{
+        {"[Ignore]", Buyout::BUYOUT_TYPE_IGNORE},
+        {"Buyout", Buyout::BUYOUT_TYPE_BUYOUT},
+        {"Fixed price", Buyout::BUYOUT_TYPE_FIXED},
+        {"No price", Buyout::BUYOUT_TYPE_NO_PRICE},
+        {"[Inherit]", Buyout::BUYOUT_TYPE_INHERIT},
+    }};
+    for (const auto &[name, type] : offered) {
+        combobox->addItem(name, static_cast<int>(type));
     }
-    if (auto *list = qobject_cast<QListView *>(combobox->view())) {
-        list->setRowHidden(retired, true);
-    }
-    combobox->setCurrentIndex(Buyout::BUYOUT_TYPE_INHERIT);
+    // Current Offer is retired (#568) and has no entry: it cannot be chosen.
+    // A price stored with it leaves the box with no entry current, and the
+    // box then reads its name.
+    combobox->setPlaceholderText("Current Offer");
+    combobox->setCurrentIndex(combobox->findData(static_cast<int>(Buyout::BUYOUT_TYPE_INHERIT)));
 }
 
 void Util::PopulateBuyoutCurrencyComboBox(QComboBox *combobox)
