@@ -64,16 +64,19 @@ wins.
   right after `SourceKeyedItems::ReplaceSource` and before the counter
   increment. An empty delta empties the source; it never deletes a
   tab. (D3)
-- Every top-level stash reply (`fetch_id == id`) emits one
+- Every top-level stash reply (`fetch_id == id`) that parses emits one
   `ChildrenReconciled` with the authoritative expected set: its own
   source plus the listed children it fetches, none when child fetching
-  is off. Each consumer erases, from its own baseline, items under the
-  parent's id whose key is outside the set. (D3)
+  is off. A reply that fails to parse is skipped, lists no children
+  and emits none. Each consumer erases, from its own baseline, items
+  under the parent's id whose key is outside the set. (D3, D5)
 - The cached load publishes one `ItemsRefreshed(..., true)` from
   `ItemsManagerWorker::Seed` and does not stream. (D3)
-- Per-reply work is O(delta + sources), never O(items): the child
-  reconciliation walks the bucket index, and nothing calls
-  `ItemsManager::items()` or `SourceKeyedItems::Flat()`. (D3, D8)
+- Per-reply work never scans items the reply leaves alone: it is
+  bounded by the delta, the items the delta replaces or removes, and
+  the number of sources (the child reconciliation walks the bucket
+  index). Nothing calls `ItemsManager::items()` or
+  `SourceKeyedItems::Flat()`. (D3, D8)
 
 **Terminal event and failures**
 

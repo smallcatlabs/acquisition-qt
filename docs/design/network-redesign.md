@@ -108,8 +108,8 @@ wins.
 - Every promise reaches a final state. `CompleteRequest` settles an
   entry once; the drain's guard settles an abandoned one as
   `Internal`. (D2)
-- Never call `QFuture::cancel()`, `cancelChain()` or
-  `QNetworkReply::abort()` on a rate-limited call. The
+- Never call `QFuture::cancel()` or `cancelChain()`, and never call
+  `QNetworkReply::abort()` on the reply of a rate-limited call. The
   `std::stop_token` is the only cancellation channel, and `Canceled`
   is an outcome, not a failure. A stop callback only schedules work.
   (D1, D2; N25)
