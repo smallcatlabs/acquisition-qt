@@ -31,8 +31,8 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
 ## Publishing
 
 - **Shop → Update forum shop(s)** rewrites every configured thread with the
-  current buyouts. Items with the same price are listed together in one
-  `[spoiler]` titled with that price, and each post wraps its part of the list
+  current buyouts. Within a post, items with the same price are listed together
+  in one `[spoiler]` titled with that price, and each post wraps its part of the list
   in a `[spoiler]` placed where `[items]` appears in the template. If an
   update is still running, you are told to try again when it has finished.
   The first update after upgrading to 0.18.12 rewrites every thread once, even

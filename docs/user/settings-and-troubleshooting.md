@@ -92,15 +92,15 @@ your stored login and each league's settings (the forum shop, the tabs
 **Refresh checked tabs** fetches, and the currency); deleting `cache/` only
 loses cached item images; `settings.ini` holds the options from the login
 window and the menus. A leftover `network_cache/` from
-an earlier version is safe to delete. `settings.ini` and `data/` also hold your
-sign-in unencrypted; see
+an earlier version is safe to delete. `settings.ini`, `data/` and the backup
+folders below also hold your sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
-sharing either.
+sharing any of them.
 
 A version of Acquisition other than the one that last used the data directory
 first copies the files in `data/` into `data-backup-<that version>/` beside it
 (adding `-1`, `-2` and so on if that folder exists), and never deletes these
-copies. Each holds your data as that version left it.
+copies. The copy is not checked, so look inside one before relying on it.
 
 ## Common problems
 
