@@ -1,137 +1,30 @@
 {
- "id": "331e960beb",
+ "id": "02aad6b5d5",
  "parent": "663128e9c2",
  "name": "",
  "type": "UniqueStash",
  "metadata": {
-  "items": 3
+  "items": 2
  },
  "items": [
   {
    "verified": false,
    "w": 2,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL1RocmVlRHJhZ29ucyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/50afe0768b/ThreeDragons.png",
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9XaWRlc3dpbmciLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/e9dfcf58df/Wideswing.png",
    "league": "Covens",
-   "id": "5b9b6b0c142d3a09691d16ebaf18f96dee7b9108fcf0d59726701217d1f95cee",
+   "id": "42a40b5acc993bc13308c6f65e1811c7fedecf7789646d8ef8c1cf8a580b0882",
    "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
     {
      "group": 0,
      "attr": "G",
      "sColour": "W"
     },
-    {
-     "group": 0,
-     "attr": "G",
-     "sColour": "W"
-    },
-    {
-     "group": 1,
-     "attr": "G",
-     "sColour": "W"
-    }
-   ],
-   "name": "The Three Dragons",
-   "typeLine": "Golden Mask",
-   "baseType": "Golden Mask",
-   "rarity": "Unique",
-   "ilvl": 72,
-   "identified": true,
-   "properties": [
-    {
-     "name": "Evasion Rating",
-     "values": [
-      [
-       "100",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 17
-    },
-    {
-     "name": "Energy Shield",
-     "values": [
-      [
-       "21",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 18
-    }
-   ],
-   "requirements": [
-    {
-     "name": "Level",
-     "values": [
-      [
-       "35",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
-    },
-    {
-     "name": "Dex",
-     "values": [
-      [
-       "40",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
-    },
-    {
-     "name": "Int",
-     "values": [
-      [
-       "40",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 65
-    }
-   ],
-   "explicitMods": [
-    {
-     "description": "+26% to all Elemental Resistances"
-    },
-    {
-     "description": "Your Fire Damage can Shock but not Ignite"
-    },
-    {
-     "description": "Your Cold Damage can Ignite but not Freeze or Chill"
-    },
-    {
-     "description": "Your Lightning Damage can Freeze but not Shock"
-    }
-   ],
-   "flavourText": [
-    "\"The ice seared his naked feet\r",
-    "As the lightning stilled his heart,\r",
-    "But it was the flames upon his lover's face\r",
-    "That roused him to vengeance.\"\r",
-    "- From 'The Three Dragons' by Victario of Sarn"
-   ],
-   "frameType": 3,
-   "frameTypeId": "Unique",
-   "x": 52,
-   "y": 0,
-   "inventoryId": "Stash1",
-   "socketedItems": []
-  },
-  {
-   "verified": false,
-   "w": 2,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Z1cnJ5aGVhZG9mc3RhcmtvbmphIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/ba13fa5202/Furryheadofstarkonja.png",
-   "league": "Covens",
-   "id": "37a8071805be4b795ba462ab0124923eb8d135b3fb9aff6e5abade1b82f92e41",
-   "sockets": [
     {
      "group": 0,
      "attr": "G",
@@ -141,30 +34,63 @@
      "group": 0,
      "attr": "D",
      "sColour": "G"
-    },
-    {
-     "group": 0,
-     "attr": "S",
-     "sColour": "R"
     }
    ],
-   "name": "Starkonja's Head",
-   "typeLine": "Silken Hood",
-   "baseType": "Silken Hood",
+   "name": "Wideswing",
+   "typeLine": "Poleaxe",
+   "baseType": "Poleaxe",
    "rarity": "Unique",
-   "ilvl": 74,
+   "ilvl": 75,
    "identified": true,
    "properties": [
     {
-     "name": "Evasion Rating",
+     "name": "Two Handed Axe",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
      "values": [
       [
-       "702",
+       "67-99",
        1
       ]
      ],
      "displayMode": 0,
-     "type": 17
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.30",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.5",
+       1
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
     }
    ],
    "requirements": [
@@ -172,7 +98,7 @@
      "name": "Level",
      "values": [
       [
-       "60",
+       "18",
        0
       ]
      ],
@@ -180,10 +106,21 @@
      "type": 62
     },
     {
+     "name": "Str",
+     "values": [
+      [
+       "44",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
      "name": "Dex",
      "values": [
       [
-       "138",
+       "25",
        0
       ]
      ],
@@ -193,34 +130,168 @@
    ],
    "explicitMods": [
     {
-     "description": "+50 to Dexterity"
+     "description": "Socketed Gems are Supported by Level 20 [SupportIncreasedAreaOfEffect::20|Increased Area of Effect Support]"
     },
     {
-     "description": "50% reduced Damage when on Low Life"
+     "description": "+10 to Strength"
     },
     {
-     "description": "10% increased Attack Speed"
+     "description": "130% increased Physical Damage"
     },
     {
-     "description": "25% increased Global Critical Strike Chance"
+     "description": "Gain 10 Mana per Enemy Killed"
     },
     {
-     "description": "100% increased Evasion Rating"
+     "description": "+133 to Accuracy Rating"
     },
     {
-     "description": "+95 to maximum Life"
-    },
-    {
-     "description": "150% increased Global Evasion Rating when on Low Life"
+     "description": "+0.2 metres to Weapon Range"
     }
    ],
    "flavourText": [
-    "There was no hero made out of Starkonja's death,\r",
-    "but merely a long sleep made eternal."
+    "Bargg Wurmkin once severed the heads \r",
+    "of seven men in a single cleave."
    ],
    "frameType": 3,
    "frameTypeId": "Unique",
-   "x": 30,
+   "x": 12,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9Ud29IYW5kQXhlX3NwYXJlIiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/6cc29798f1/TwoHandAxe_spare.png",
+   "league": "Covens",
+   "id": "ecd26cc1730cfd8cd8d9648f8893ed85863d7909aa391fed241d354ef4178c91",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Limbsplit",
+   "typeLine": "Woodsplitter",
+   "baseType": "Woodsplitter",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Two Handed Axe",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "47-97",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.30",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "13",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "36",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "17",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+1 to Level of Socketed Strength Gems"
+    },
+    {
+     "description": "Trigger Level 1 [GoreShockwave::1|Gore Shockwave] on Melee Hit if you have at least 150 Strength"
+    },
+    {
+     "description": "+19 to Strength"
+    },
+    {
+     "description": "97% increased Physical Damage"
+    },
+    {
+     "description": "Adds 5 to 10 Physical Damage"
+    },
+    {
+     "description": "Culling Strike"
+    }
+   ],
+   "flavourText": [
+    "Swinging through the air, it sings\r",
+    "of sundered, severed, missing things."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 4,
    "y": 0,
    "inventoryId": "Stash1",
    "socketedItems": []

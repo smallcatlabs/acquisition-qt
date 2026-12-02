@@ -1,0 +1,103 @@
+1 item(s)
+
+=== Ixchel's Temptation Gold Ring
+id: f5c01174da3fdb1098602593adb40cd79babd7c543ddf32482bfbe4e1a2aec31
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="126" y="0" realm="pc"]
+frame type 3, category 'rings', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Quality (Attribute Modifiers) = +21% (number 21)
+number without a property: Quality = 21
+requirements: Level 20
+mod table:
+  #% increased Attack and Cast Speed = 6
+  +# to Armour = 92
+  +# to Evasion Rating = 89
+  +# to all Attributes = 15
+  +# to maximum Energy Shield = 34
+  +# to maximum Life = 30
+  +# to maximum Mana = 24
+  +# total to Dexterity = 15
+  +# total to Intelligence = 15
+  +# total to Strength = 15
+  +#% to Global Critical Strike Multiplier = 20
+  +#% to Item Rarity = 12
+  +#% to all Elemental Resistances = 8
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Cold Resistance = 8
+  +#% total to Fire Resistance = 8
+  +#% total to Lightning Resistance = 8
+  Adds # to # Chaos Damage to Attacks = 12
+  Adds # to # Fire Damage to Spells = 16
+  Maximum Quality is #% = 200
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Ixchel's Temptation
+  Gold Ring
+  --------
+  Quality (Attribute Modifiers): +21% (augmented)
+  --------
+  Requirements:
+  Level: 20
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +12% to Item Rarity
+  --------
+  { Unique Modifier }
+  +15 to all Attributes
+  { Unique Modifier }
+  Adds 8 to 16 Chaos Damage to Attacks
+  { Unique Modifier }
+  Adds 12 to 20 Fire Damage to Spells
+  { Unique Modifier }
+  +20% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  +92 to Armour
+  { Unique Modifier }
+  +89 to Evasion Rating
+  { Unique Modifier }
+  +34 to maximum Energy Shield
+  { Unique Modifier }
+  +30 to maximum Life
+  { Unique Modifier }
+  +24 to maximum Mana
+  { Unique Modifier }
+  +8% to all Elemental Resistances
+  { Unique Modifier }
+  6% increased Attack and Cast Speed
+  { Unique Modifier }
+  Maximum Quality is 200%
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Ixchel's Temptation Gold Ring</font><hr>
+  Quality (Attribute Modifiers): <font color='#88f'>+21%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+12% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+15 to all Attributes<br>
+  Adds 8 to 16 Chaos Damage to Attacks<br>
+  Adds 12 to 20 Fire Damage to Spells<br>
+  +20% to Global Critical Strike Multiplier<br>
+  +92 to Armour<br>
+  +89 to Evasion Rating<br>
+  +34 to maximum Energy Shield<br>
+  +30 to maximum Life<br>
+  +24 to maximum Mana<br>
+  +8% to all Elemental Resistances<br>
+  6% increased Attack and Cast Speed<br>
+  Maximum Quality is 200%</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 938e86e7e9f40042eefca98326882e6e
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="126" y="0" realm="pc"][/spoiler][/spoiler]

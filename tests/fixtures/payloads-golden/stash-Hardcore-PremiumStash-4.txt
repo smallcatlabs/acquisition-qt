@@ -69,8 +69,8 @@ flags: identified, path of building item
 influence: hunter, hunter
 requirements: Level 54
 mod table:
-  #% increased Rarity of Items found = 9
   #% of Physical Attack Damage Leeched as Mana = 0.4
+  +#% to Item Rarity = 9
   +#% to Lightning Resistance = 19
   +#% to all Elemental Resistances = 11
   +#% total Elemental Resistance = 52
@@ -91,7 +91,7 @@ path of building:
   Item Level: 73
   --------
   { Implicit Modifier }
-  9% increased Rarity of Items found
+  +9% to Item Rarity
   --------
   { Explicit Modifier }
   +11% to all Elemental Resistances
@@ -107,67 +107,95 @@ tooltip:
   <center><font color='#fff'>Grim Knot Gold Ring</font><hr>
   Requires Level <font color='#fff'>54</font><br>
   <hr>
-  <font color='#88f'>9% increased Rarity of Items found</font><br>
+  <font color='#88f'>+9% to Item Rarity</font><br>
   <hr>
   <font color='#88f'>+11% to all Elemental Resistances<br>
   +19% to Lightning Resistance<br>
   0.4% of Physical Attack Damage Leeched as Mana<br>
   You and your Minions take 33% reduced Reflected Elemental Damage</font></center>
-hash: 93067f87d292fba49e936af058f134eb
+hash: 0fefc90febfe0d6448889630e1965b02
 
-=== Ambush Cord Rustic Sash
-id: 89674cbe1d1ae679597b58653a4a52b64964358529236a15a07c939a3b718d4e
+=== Dreadsurge Cleaver
+id: df620688d23969892f52687717adf9514700d43fda7c81c00587931119bd1196
 location: #23, "~price 20 chaos"
-forum code: [linkItem location="Stash1" league="Corpus" x="0" y="11" realm="pc"]
-frame type 2, category 'belts', item level 69, 2x1, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
+frame type 3, category 'one hand axes', item level 71, 2x3, count 1
 flags: identified, path of building item
-influence: elder, elder
-requirements: Level 54
+sockets: R-R R (3 sockets, 2 linked; r3 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r2 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Attacks per Second = 1.43 (number 1.43)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 18-56
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 239-268 (type 4)
+dps: 415.415 (physical 52.91, elemental 362.505, chaos 0)
+requirements: Level 60, Str 48
 mod table:
-  #% increased Flask Mana Recovery rate = 20
-  #% increased Global Physical Damage = 16
-  #% increased Melee Damage during any Flask Effect = 22
-  +# to maximum Life = 65
-  +#% total increased Physical Damage = 16
-  Reflects # Physical Damage to Melee Attackers = 1
+  #% increased Attack Speed = 10
+  #% increased Movement Speed = 5
+  +#% to Fire Resistance = 17
+  +#% total Attack Speed = 10
+  +#% total Elemental Resistance = 17
+  +#% total Resistance = 17
+  +#% total to Fire Resistance = 17
+  Adds # to # Fire Damage = 253.5
+  Adds # to # Physical Damage = 13.5
+  Hits ignore Enemy Monster Fire Resistance while you are Ignited = 0
 path of building:
-  Item Class: Belts
-  Rarity: Rare
-  Ambush Cord
-  Rustic Sash
+  Item Class: One Hand Axes
+  Rarity: Unique
+  Dreadsurge
+  Cleaver
+  --------
+  One Handed Axe
+  Physical Damage: 18-56 (augmented)
+  Elemental Damage: 239-268 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.43 (augmented)
+  Weapon Range: 1.1 metres
   --------
   Requirements:
-  Level: 54
+  Level: 60
+  Str: 48
   --------
-  Item Level: 69
+  Sockets: R-R R 
   --------
-  { Implicit Modifier }
-  16% increased Global Physical Damage
+  Item Level: 71
   --------
-  { Explicit Modifier }
-  +65 to maximum Life
-  { Explicit Modifier }
-  20% increased Flask Mana Recovery rate
-  { Explicit Modifier }
-  Reflects 1 Physical Damage to Melee Attackers
-  { Explicit Modifier }
-  22% increased Melee Damage during any Flask Effect
-  --------
-  Elder Item
+  { Unique Modifier }
+  Adds 6 to 21 Physical Damage
+  { Unique Modifier }
+  Adds 239 to 268 Fire Damage
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  +17% to Fire Resistance
+  { Unique Modifier }
+  5% increased Movement Speed
+  { Unique Modifier }
+  Hits ignore Enemy Monster Fire Resistance while you are Ignited
 tooltip:
-  <center><font color='#fff'>Ambush Cord Rustic Sash</font><hr>
-  Requires Level <font color='#fff'>54</font><br>
+  <center><font color='#fff'>Dreadsurge Cleaver</font><hr>
+  One Handed Axe<br>
+  Physical Damage: <font color='#88f'>18-56</font><br>
+  Elemental Damage: <font color='#960000'>239-268</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.43</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
   <hr>
-  <font color='#88f'>16% increased Global Physical Damage</font><br>
+  Requires Level <font color='#fff'>60</font>, Str <font color='#fff'>48</font><br>
   <hr>
-  <font color='#88f'>+65 to maximum Life<br>
-  20% increased Flask Mana Recovery rate<br>
-  Reflects 1 Physical Damage to Melee Attackers<br>
-  22% increased Melee Damage during any Flask Effect</font></center>
-hash: 3bc12ebc75bea1ded463d3803422edb3
+  <font color='#88f'>Adds 6 to 21 Physical Damage<br>
+  Adds 239 to 268 Fire Damage<br>
+  10% increased Attack Speed<br>
+  +17% to Fire Resistance<br>
+  5% increased Movement Speed<br>
+  Hits ignore Enemy Monster Fire Resistance while you are Ignited</font></center>
+hash: ccaa532da99b7749fb48cf79dab68766
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="11" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"][/spoiler][/spoiler]

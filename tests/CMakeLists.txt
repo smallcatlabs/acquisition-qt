@@ -214,8 +214,8 @@ add_test(NAME glaze_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
 
-# The sample of real replies is rewritten whole by its export script, so no
-# test names a file of it; a test that asserts on a reply reads a scene (#557).
+# The files of the sample of real replies are added, refreshed and retired, so
+# no test names one of them; a test that asserts on a reply reads a scene (#557).
 add_test(NAME payloads_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"

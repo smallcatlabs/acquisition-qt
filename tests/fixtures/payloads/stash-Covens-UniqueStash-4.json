@@ -1,0 +1,99 @@
+{
+ "id": "9697f38b7d",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 2
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzFVbmlxdWUiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/73d6f96075/Bow1Unique.png",
+   "league": "Covens",
+   "id": "82b56d8f88e24b42858f507155883487eb05525c83aaf9deb976f59c8f942eca",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Silverbranch",
+   "typeLine": "Crude Bow",
+   "baseType": "Crude Bow",
+   "rarity": "Unique",
+   "ilvl": 77,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "10-25",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.54",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+1 to Level of Socketed Bow Gems"
+    },
+    {
+     "description": "91% increased Physical Damage"
+    },
+    {
+     "description": "10% increased Attack Speed"
+    },
+    {
+     "description": "Gain 10 Mana per Enemy Killed"
+    },
+    {
+     "description": "+30 to Accuracy Rating"
+    }
+   ],
+   "flavourText": [
+    "\"The wild takes care of its own.\"\r",
+    "- Hyrri of the Karui"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

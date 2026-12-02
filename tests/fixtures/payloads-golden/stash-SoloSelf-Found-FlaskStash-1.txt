@@ -1,4 +1,4 @@
-1 item(s)
+2 item(s)
 
 === Superior Eternal Life Flask
 id: ff25dedf3e43cc977830da625d26ec826ef0fba8718fd6f024f88f7fedc6b3ef
@@ -42,6 +42,36 @@ tooltip:
   <font color='#d20000'>Corrupted</font></center>
 hash: 8fe1a87a3fc4545f7a13ac6af957f751
 
+=== Grasping Nightshade Sporebloom Tincture
+id: f3d760c140dd938f13f7945f874f99fcba522d2b180b87d9c37b7acaf05a2c70
+location: #12, "Flasks"
+forum code: [linkItem location="Stash1" league="Corpus" x="120" y="2" realm="pc"]
+frame type 3, category 'tinctures', item level 72, 1x2, count 1
+flags: identified
+properties:
+  Inflicts Mana Burn every {0} Seconds = 0.90 (number 0.9)
+  {0} Second Cooldown when Deactivated = 8 (number 8)
+requirements: Level 52
+mod table:
+  #% chance to Blind Enemies on Hit with Melee Weapons = 25
+  #% chance to inflict a Grasping Vine on Melee Weapon Hit = 29
+  #% increased Effect of Blind from Melee Weapons = 35
+  Melee Weapon Hits Inflict # Withered Debuffs for # seconds = 2
+tooltip:
+  <center><font color='#fff'>Grasping Nightshade Sporebloom Tincture</font><hr>
+  Inflicts Mana Burn every <font color='#fff'>0.90</font> Seconds<br>
+  <font color='#fff'>8</font> Second Cooldown when Deactivated<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>25% chance to Blind Enemies on Hit with Melee Weapons<br>
+  35% increased Effect of Blind from Melee Weapons</font><br>
+  <hr>
+  <font color='#88f'>Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds<br>
+  29% chance to inflict a Grasping Vine on Melee Weapon Hit</font></center>
+hash: f301d385b33a80162e284857400da15c
+
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="120" y="2" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="97" y="0" realm="pc"][/spoiler][/spoiler]

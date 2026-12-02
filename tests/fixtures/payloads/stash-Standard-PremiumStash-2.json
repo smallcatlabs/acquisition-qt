@@ -1,6 +1,7 @@
 {
- "id": "2778d557c8",
- "name": "Special Gear (Remove-only)",
+ "id": "076e68fa4d",
+ "folder": "44d6d31502",
+ "name": "~price 222 divine (Remove-only)",
  "type": "PremiumStash",
  "index": 25,
  "metadata": {
@@ -9,29 +10,28 @@
  "items": [
   {
    "verified": false,
-   "w": 2,
+   "w": 1,
    "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvU291bGNvcmRCZWx0IiwidyI6MiwiaCI6MSwic2NhbGUiOjF9XQ/48ebd82bfa/SoulcordBelt.png",
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
    "league": "Standard",
-   "id": "6be6b9832974a89ea8ead66e02af04228429feb1ef6580d1d60515fb87656048",
-   "name": "Skull Bond",
-   "typeLine": "Cord Belt",
-   "baseType": "Cord Belt",
+   "id": "73d03cf61de7b2f427afa995824e8ee83dded5a96f3db0c2ced50178a7bb83a9",
+   "name": "Oblivion Scar",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
    "rarity": "Rare",
-   "ilvl": 78,
+   "ilvl": 70,
    "identified": true,
-   "split": true,
    "properties": [
     {
-     "name": "Quality (Prefix Modifiers)",
+     "name": "[Intangibility|Intangibility]",
      "values": [
       [
-       "+20%",
-       1
+       "7%",
+       0
       ]
      ],
      "displayMode": 0,
-     "type": 6
+     "type": 110
     }
    ],
    "requirements": [
@@ -39,7 +39,7 @@
      "name": "Level",
      "values": [
       [
-       "45",
+       "54",
        0
       ]
      ],
@@ -48,40 +48,26 @@
     }
    ],
    "enchantMods": [
-    "Allocates [totem_ranged_notable2670|Watchtowers]"
-   ],
-   "implicitMods": [
-    {
-     "description": "Can be Anointed"
-    }
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 12% increased Totem Damage"
    ],
    "explicitMods": [
     {
-     "description": "8% reduced Enemy Stun Threshold"
+     "description": "Added Small Passive Skills also grant: +3 to All Attributes"
     },
     {
-     "description": "+288 to Armour"
+     "description": "1 Added Passive Skill is [affliction_notable_ancestral_guidance|Ancestral Guidance]"
     },
     {
-     "description": "+1 to maximum Energy Shield"
-    },
-    {
-     "description": "+152 to maximum Life"
-    },
-    {
-     "description": "+25% to Chaos Resistance"
-    },
-    {
-     "description": "+32% to Cold Resistance",
-     "flags": {
-      "crafted": true
-     }
+     "description": "1 Added Passive Skill is [affliction_notable_sleepless_sentries|Sleepless Sentries]"
     }
    ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
    "frameType": 2,
    "frameTypeId": "Rare",
-   "x": 3,
-   "y": 1,
+   "x": 10,
+   "y": 5,
    "inventoryId": "Stash1"
   }
  ]

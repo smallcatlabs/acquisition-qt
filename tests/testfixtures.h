@@ -132,9 +132,9 @@ const GameData &emptyGameData();
 
 // The bytes of a scene: a real reply that tests assert on, from
 // tests/fixtures/scenes, whose README.md says what each one holds. A test
-// that needs a particular reply gets it here. The sample in
-// tests/fixtures/payloads is rewritten whole by its export script, so no
-// test names a file of it (the payloads_boundary test).
+// that needs a particular reply gets it here. The files of the sample in
+// tests/fixtures/payloads are added, refreshed and retired, so no test
+// names one of them (the payloads_boundary test).
 QByteArray readScene(const QString &name);
 
 // One stash scene: its tab, its items as the

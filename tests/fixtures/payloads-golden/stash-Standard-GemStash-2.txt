@@ -2,7 +2,7 @@
 
 === Cyclone
 id: 19dd2353e63e9ff08fc5fad79ff61e47251776cea3fb36253f8022c2efac85cd
-location: #19, "Gems (Remove-only)"
+location: #29, "Gems (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="32" y="0" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified, corrupted

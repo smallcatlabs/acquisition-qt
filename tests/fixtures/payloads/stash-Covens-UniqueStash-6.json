@@ -1,0 +1,163 @@
+{
+ "id": "9a9ffba07a",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 3
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0dvYmxpbkVkZ2UiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MX1d/61d1382d07/GoblinEdge.png",
+   "league": "Covens",
+   "id": "63c95589ee91cdc3d95b18ab7a54fa8a0c5451a48c1520676930a003aee9acb5",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 1,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Goblinedge",
+   "typeLine": "Ambusher",
+   "baseType": "Ambusher",
+   "rarity": "Unique",
+   "ilvl": 79,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Dagger",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "62-241",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.30%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metre",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "113",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "113",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "40% increased Global Critical Strike Chance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "226% increased Physical Damage"
+    },
+    {
+     "description": "23% increased Attack Speed if you haven't gained a Frenzy Charge Recently"
+    },
+    {
+     "description": "66% increased Critical Strike Chance if you haven't gained a Power Charge Recently"
+    },
+    {
+     "description": "+3 seconds to Duration of Frenzy and Power Charges on Culling Strike"
+    },
+    {
+     "description": "Gain 144 Life on Culling Strike"
+    },
+    {
+     "description": "Gain 18 Mana on Culling Strike"
+    }
+   ],
+   "flavourText": [
+    "\"That bronze girl sure knows how to cut someone down to size!\"\r",
+    "- Bertrand the Plush"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 24,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

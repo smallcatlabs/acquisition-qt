@@ -1,0 +1,49 @@
+2 item(s)
+
+=== Blighted Map (Tier 1)
+id: 91e3359b4bcbc4f4553339d11dcd2ad59d75eda667f4c93dfabdc686e0b19ac8
+location: #7, "Blight"
+forum code: [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
+frame type 0, category '', item level 72, 1x1, count 1
+flags: identified
+properties:
+  Map Area = Arcade
+mod table:
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Natural inhabitants of this area have been removed = 0
+tooltip:
+  <center><font color='#fff'>Blighted Map (Tier 1)</font><hr>
+  Map Area: <font color='#fff'>Arcade</font><br>
+  <hr>
+  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  Natural inhabitants of this area have been removed</font></center>
+hash: 61eb4e4565fc03551ed2ec9de7a047d0
+
+=== Blighted Map (Tier 11)
+id: fdc1fa993e4753f65acc7928b354f3d6a73f70e3917b131442db107a67cbe13d
+location: #7, "Blight"
+forum code: [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"]
+frame type 0, category '', item level 78, 1x1, count 1
+flags: identified
+properties:
+  Item Quantity = +5% (number 5)
+  Map Area = City Square
+  Quality (Quantity) = +5% (number 5)
+number without a property: Quality = 5
+mod table:
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Natural inhabitants of this area have been removed = 0
+tooltip:
+  <center><font color='#fff'>Blighted Map (Tier 11)</font><hr>
+  Map Area: <font color='#fff'>City Square</font><br>
+  Item Quantity: <font color='#88f'>+5%</font><br>
+  Quality (Quantity): <font color='#88f'>+5%</font><br>
+  <hr>
+  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  Natural inhabitants of this area have been removed</font></center>
+hash: 695125688c13a3136e5e44cf59576093
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"][/spoiler][/spoiler]

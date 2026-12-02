@@ -1,13 +1,13 @@
 {
- "id": "4834502fda",
+ "id": "4259f33ad9",
  "parent": "8600326411",
  "name": "1",
  "type": "MapStash",
  "metadata": {
-  "items": 5,
+  "items": 24,
   "map": {
-   "section": "tier6",
-   "name": "Map (Tier 6)",
+   "section": "tier3",
+   "name": "Map (Tier 3)",
    "index": 0
   }
  },
@@ -16,21 +16,22 @@
    "verified": false,
    "w": 1,
    "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzNiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MjQsIm10IjowfV0/0a0ad13351/MapNumbers6.png",
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MjQsIm10IjowLCJtbSI6dHJ1ZX1d/3dab6042be/MapNumbers3.png",
    "league": "Covens",
-   "id": "1dac6eed8d86f0569b5b604e483b84ba496da89012d58e85980ef1093d1a83a1",
-   "name": "Malevolent Progression",
-   "typeLine": "Map (Tier 6)",
-   "baseType": "Map (Tier 6)",
+   "id": "2d6aa475e6d601322336732edab302529c960ae00eafbaae145f73605d46148e",
+   "memoryItem": true,
+   "name": "Foul Incitement",
+   "typeLine": "Map (Tier 3)",
+   "baseType": "Map (Tier 3)",
    "rarity": "Rare",
-   "ilvl": 74,
+   "ilvl": 70,
    "identified": true,
    "properties": [
     {
      "name": "[AtlasDropScaling|Atlas Drops]",
      "values": [
       [
-       "+58%",
+       "+55%",
        1
       ]
      ],
@@ -41,7 +42,7 @@
      "name": "Item Rarity",
      "values": [
       [
-       "+35%",
+       "+49%",
        1
       ]
      ],
@@ -52,37 +53,140 @@
      "name": "Monster Pack Size",
      "values": [
       [
-       "+22%",
+       "+21%",
        1
       ]
      ],
      "displayMode": 0,
      "type": 4
+    },
+    {
+     "name": "More Currency",
+     "values": [
+      [
+       "+94%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 90
     }
    ],
-   "monsterLevel": 73,
+   "monsterLevel": 70,
+   "implicitMods": [
+    {
+     "description": "Area is Influenced by the Originator's Memories"
+    }
+   ],
    "explicitMods": [
     {
-     "description": "19% increased Monster Damage"
+     "description": "Players are Cursed with Vulnerability"
     },
     {
-     "description": "Monsters gain a Power Charge on Hit"
+     "description": "Monsters cannot be Stunned"
     },
     {
-     "description": "Players have 20% less Accuracy Rating"
+     "description": "Monsters' Action Speed cannot be modified to below Base Value"
     },
     {
-     "description": "Area contains a Mirror of Delirium",
-     "flags": {
-      "rareonly": true
-     }
+     "description": "Monsters' Movement Speed cannot be modified to below Base Value"
+    },
+    {
+     "description": "Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech"
+    },
+    {
+     "description": "Players are assaulted by Bloodstained Sawblades"
     }
    ],
    "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
    "frameType": 2,
    "frameTypeId": "Rare",
-   "x": 0,
-   "y": 2,
+   "x": 1,
+   "y": 5,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MjQsIm10IjowLCJtbSI6dHJ1ZX1d/3dab6042be/MapNumbers3.png",
+   "league": "Covens",
+   "id": "f06190786109209e5dc46bdfec3a364253d855e89dc936265275768a57571d77",
+   "memoryItem": true,
+   "name": "",
+   "typeLine": "Savage Map of Frenzy (Tier 3)",
+   "baseType": "Map (Tier 3)",
+   "rarity": "Magic",
+   "ilvl": 70,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+32%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+64%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    },
+    {
+     "name": "Monster Pack Size",
+     "values": [
+      [
+       "+12%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 4
+    },
+    {
+     "name": "More Maps",
+     "values": [
+      [
+       "+35%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 88
+    }
+   ],
+   "monsterLevel": 70,
+   "implicitMods": [
+    {
+     "description": "Area is Influenced by the Originator's Memories"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "32% increased Monster Damage"
+    },
+    {
+     "description": "Monsters have +1 to Maximum Frenzy Charges"
+    },
+    {
+     "description": "Monsters gain a Frenzy Charge on Hit"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 1,
+   "y": 0,
    "inventoryId": "Stash1"
   }
  ]

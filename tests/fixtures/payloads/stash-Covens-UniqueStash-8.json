@@ -1,0 +1,104 @@
+{
+ "id": "c044c850bf",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 14
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQWx0QnJlYWNoIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b2c5201c70/AltBreach.png",
+   "league": "Covens",
+   "id": "f5c01174da3fdb1098602593adb40cd79babd7c543ddf32482bfbe4e1a2aec31",
+   "name": "Ixchel's Temptation",
+   "typeLine": "Gold Ring",
+   "baseType": "Gold Ring",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Quality (Attribute Modifiers)",
+     "values": [
+      [
+       "+21%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+12% to [PlayerItemRarity|Item Rarity]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+15 to all Attributes"
+    },
+    {
+     "description": "Adds 8 to 16 Chaos Damage to Attacks"
+    },
+    {
+     "description": "Adds 12 to 20 Fire Damage to Spells"
+    },
+    {
+     "description": "+20% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "+92 to Armour"
+    },
+    {
+     "description": "+89 to Evasion Rating"
+    },
+    {
+     "description": "+34 to maximum Energy Shield"
+    },
+    {
+     "description": "+30 to maximum Life"
+    },
+    {
+     "description": "+24 to maximum Mana"
+    },
+    {
+     "description": "+8% to all Elemental Resistances"
+    },
+    {
+     "description": "6% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Maximum Quality is 200%"
+    }
+   ],
+   "flavourText": [
+    "Chaos offers possibility, not outcome.\r",
+    "Our own imaginations ensnare us."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 126,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

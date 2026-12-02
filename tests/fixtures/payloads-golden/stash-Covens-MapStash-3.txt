@@ -1,42 +1,94 @@
-1 item(s)
+3 item(s)
 
-=== Foul Incitement Map (Tier 3)
-id: 2d6aa475e6d601322336732edab302529c960ae00eafbaae145f73605d46148e
+=== Impaling Map (Tier 14)
+id: 5d7552c2a36a1de1b4b6096fd92e8261b9af21c0bb54314b36d40545b38b4bed
 location: #1, "1"
-forum code: [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"]
-frame type 2, category 'maps', item level 70, 1x1, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="5" realm="pc"]
+frame type 1, category 'maps', item level 82, 1x1, count 1
 flags: identified
 properties:
-  Atlas Drops = +55% (number 55)
-  Item Rarity = +49% (number 49)
-  Monster Pack Size = +21% (number 21)
-  More Currency = +94% (number 94)
-number without a property: Map Tier = 3
+  Atlas Drops = +16% (number 16)
+  Item Rarity = +9% (number 9)
+  Monster Pack Size = +6% (number 6)
+number without a property: Map Tier = 14
 mod table:
-  Area is Influenced by the Originator's Memories = 0
-  Monsters cannot be Stunned = 0
-  Monsters' Action Speed cannot be modified to below Base Value = 0
-  Monsters' Movement Speed cannot be modified to below Base Value = 0
-  Players are Cursed with Vulnerability = 0
-  Players are assaulted by Bloodstained Sawblades = 0
-  Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech = 52
+  Monsters' Attacks have #% chance to Impale on Hit = 60
 tooltip:
-  <center><font color='#fff'>Foul Incitement Map (Tier 3)</font><hr>
+  <center><font color='#fff'>Impaling Map (Tier 14)</font><hr>
+  Atlas Drops: <font color='#88f'>+16%</font><br>
+  Item Rarity: <font color='#88f'>+9%</font><br>
+  Monster Pack Size: <font color='#88f'>+6%</font><br>
+  <hr>
+  <font color='#88f'>Monsters' Attacks have 60% chance to Impale on Hit</font></center>
+hash: 2731a3517786f979e26fff61995f85e8
+
+=== Vortex Choice Map (Tier 14)
+id: 5c174be592fc2e81fcf5d548e3d49c5a3af8ac1800be815f49d925abb0d74afb
+location: #1, "1"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
+frame type 2, category 'maps', item level 83, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Atlas Drops = +55% (number 55)
+  Item Rarity = +32% (number 32)
+  Monster Pack Size = +21% (number 21)
+number without a property: Map Tier = 14
+mod table:
+  Area contains a buried Pandemonium Sentinel = 0
+  Area is inhabited by Cultists of Kitava = 0
+  Players cannot inflict Exposure = 0
+  Unique Bosses are Possessed = 0
+tooltip:
+  <center><font color='#fff'>Vortex Choice Map (Tier 14)</font><hr>
   Atlas Drops: <font color='#88f'>+55%</font><br>
-  Item Rarity: <font color='#88f'>+49%</font><br>
+  Item Rarity: <font color='#88f'>+32%</font><br>
   Monster Pack Size: <font color='#88f'>+21%</font><br>
-  More Currency: <font color='#88f'>+94%</font><br>
+  <hr>
+  <font color='#88f'>Players cannot inflict Exposure<br>
+  Unique Bosses are Possessed<br>
+  Area is inhabited by Cultists of Kitava<br>
+  Area contains a buried Pandemonium Sentinel</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: d00aa98e4b77a7d2b82978f01b085ec1
+
+=== Enthralling Hustle Map (Tier 14)
+id: 2435f010e470befbd6990c21455603bc43fa34463ef0e08a0f076c102817c5d8
+location: #1, "1"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="1" realm="pc"]
+frame type 2, category 'maps', item level 81, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +61% (number 61)
+  Item Rarity = +71% (number 71)
+  Monster Pack Size = +22% (number 22)
+number without a property: Map Tier = 14
+mod table:
+  #% increased Monster Attack Speed = 42
+  #% increased Monster Cast Speed = 39
+  #% increased Monster Movement Speed = 27
+  Area contains a buried Apex Sentinel = 0
+  Area is Influenced by the Originator's Memories = 0
+  Auras from Player Skills which affect Allies also affect Enemies = 0
+  Players are Cursed with Elemental Weakness = 0
+tooltip:
+  <center><font color='#fff'>Enthralling Hustle Map (Tier 14)</font><hr>
+  Atlas Drops: <font color='#88f'>+61%</font><br>
+  Item Rarity: <font color='#88f'>+71%</font><br>
+  Monster Pack Size: <font color='#88f'>+22%</font><br>
   <hr>
   <font color='#88f'>Area is Influenced by the Originator's Memories</font><br>
   <hr>
-  <font color='#88f'>Players are Cursed with Vulnerability<br>
-  Monsters cannot be Stunned<br>
-  Monsters' Action Speed cannot be modified to below Base Value<br>
-  Monsters' Movement Speed cannot be modified to below Base Value<br>
-  Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech<br>
-  Players are assaulted by Bloodstained Sawblades</font></center>
-hash: ec35c0eb600844272fbe62236e4d9302
+  <font color='#88f'>Players are Cursed with Elemental Weakness<br>
+  27% increased Monster Movement Speed<br>
+  42% increased Monster Attack Speed<br>
+  39% increased Monster Cast Speed<br>
+  Auras from Player Skills which affect Allies also affect Enemies<br>
+  Area contains a buried Apex Sentinel</font></center>
+hash: a93e136edcb061c2d4f254ffb95f0a7e
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="1" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"][/spoiler][/spoiler]

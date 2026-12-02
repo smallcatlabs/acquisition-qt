@@ -1,0 +1,52 @@
+3 item(s)
+
+=== The Tower
+id: 3ad23d262bdba4235ee17c42db9b88ef45a561dd817bdd095a2c88542603262e
+location: #7, "Divination"
+forum code: [linkItem location="Stash1" league="Corpus" x="86" y="0" realm="pc"]
+frame type 6, category 'divination cards', item level 0, 1x1, count 5
+flags: identified
+properties:
+  Stack Size = 5/6
+tooltip:
+  <center><font color='#fff'>The Tower</font><hr>
+  Stack Size: <font color='#fff'>5/6</font><br>
+  <hr>
+  <font color='#88f'><uniqueitem>{Staff}</font></center>
+hash: f397dbc7544d606d5de80e19c5433012
+
+=== The Coming Storm
+id: 565feeb02a5a67f90622d8a11fede1cfe65699ac691f776c52b85b80c74fbe22
+location: #7, "Divination"
+forum code: [linkItem location="Stash1" league="Corpus" x="166" y="0" realm="pc"]
+frame type 6, category 'divination cards', item level 0, 1x1, count 2
+flags: identified
+properties:
+  Stack Size = 2/8
+tooltip:
+  <center><font color='#fff'>The Coming Storm</font><hr>
+  Stack Size: <font color='#fff'>2/8</font><br>
+  <hr>
+  <font color='#88f'><uniqueitem>{Lightning Coil}</font></center>
+hash: 59786a2718befe1a4f824ab06566a52d
+
+=== The Wilted Rose
+id: 20ce8bd15521e55f1c88090d9667a663d589ba3033cbb51cfbc9ce72cf4a2860
+location: #7, "Divination"
+forum code: [linkItem location="Stash1" league="Corpus" x="224" y="0" realm="pc"]
+frame type 6, category 'divination cards', item level 0, 1x1, count 2
+flags: identified
+properties:
+  Stack Size = 2/7
+tooltip:
+  <center><font color='#fff'>The Wilted Rose</font><hr>
+  Stack Size: <font color='#fff'>2/7</font><br>
+  <hr>
+  <font color='#88f'><gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}</font></center>
+hash: 4e63a7c661d7d961eacae80a471a9128
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="166" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="86" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="224" y="0" realm="pc"][/spoiler][/spoiler]

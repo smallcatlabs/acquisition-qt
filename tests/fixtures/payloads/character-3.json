@@ -1,0 +1,1836 @@
+{
+ "id": "bed2f718b6f070e45625015d4d0fb113bfb1889daa26ce5f7247b3c95fc9fb91",
+ "name": "ExampleCharacter3",
+ "realm": "pc",
+ "class": "Berserker",
+ "league": "Standard",
+ "level": 98,
+ "experience": 3638186694,
+ "equipment": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3Mvc3ByaW50IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsImxldmVsIjoxfV0/aa66be180b/sprint.png",
+   "league": "Standard",
+   "id": "10e6dd323510aa35e31b38c5dbdfb6c0eabd970a60c983645b96470353f90cdb",
+   "name": "",
+   "typeLine": "Quicksilver Flask of Curing",
+   "baseType": "Quicksilver Flask",
+   "rarity": "Magic",
+   "ilvl": 4,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "7.20",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "30",
+       0
+      ],
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "40% increased Movement Speed"
+   ],
+   "explicitMods": [
+    {
+     "description": "Grants Immunity to Poison for 4 seconds if used while Poisoned"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 3,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckRleDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/3418ad050e/BootsStrDex3.png",
+   "league": "Standard",
+   "id": "eede6422306fc6df077e2b583b91ebcf6324eb6bb79143eb6343e5edccbd454a",
+   "influences": {
+    "elder": true
+   },
+   "elder": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Soul Hoof",
+   "typeLine": "Dragonscale Boots",
+   "baseType": "Dragonscale Boots",
+   "rarity": "Rare",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "145",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "145",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "98",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Socketed Gems are Supported by Level 20 [SupportFortify::20|Fortify Support]"
+    },
+    {
+     "description": "+22 to Dexterity"
+    },
+    {
+     "description": "+12% to Fire Resistance"
+    },
+    {
+     "description": "35% increased Movement Speed"
+    },
+    {
+     "description": "+66 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Boots",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Nhc3RXaGlsZUNoYW5uZWxpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/7a6045467d/CastWhileChanneling.png",
+     "support": true,
+     "league": "Standard",
+     "id": "98eac4149490e54f0c85f92cc3d99d44e45b2a01b0667976dff16db53f53e3dc",
+     "name": "",
+     "typeLine": "Cast while Channelling Support",
+     "baseType": "Cast while Channelling Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Support, Channelling, Spell, Trigger",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "9",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "54",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "38",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "55",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "1956648/1956648",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 1,
+       "type": 20
+      }
+     ],
+     "nextLevelRequirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "56",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "39",
+         0
+        ]
+       ],
+       "displayMode": 1
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "57",
+         0
+        ]
+       ],
+       "displayMode": 1
+      }
+     ],
+     "secDescrText": "Must support both a channelling skill and a non-channelling spell skill to work. The channelling skill will trigger a spell periodically while channelling. Cannot support skills used by totems, traps, or mines. Vaal skills and skills with a reservation cannot be triggered.",
+     "explicitMods": [
+      {
+       "description": "Supported Triggered Spells deal 20% less Damage"
+      },
+      {
+       "description": "Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills"
+      },
+      {
+       "description": "Supported Channelling Skills deal 10% increased Damage"
+      },
+      {
+       "description": "Supported Triggered Spells deal 10% increased Damage"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N0b3JtQmFycmllciIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/7db72233e9/StormBarrier.png",
+     "support": true,
+     "league": "Standard",
+     "id": "fe827a99ac2791361aa59920689d23ac170f0522d26738a073a38686d62bacdc",
+     "name": "",
+     "typeLine": "Infused Channelling Support",
+     "baseType": "Infused Channelling Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Support, Channelling",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "14",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "52",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "37",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "53",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "181329/2573731",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.07,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Supports any channelling skill, protecting you from damage while you channel it. Cannot modify the skills of minions.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills deal 26% more Damage"
+      },
+      {
+       "description": "While Channelling a Supported Skill, take 14% less Damage from Hits"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXNlY3JhdGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/7e2985eec3/Desecrate.png",
+     "support": false,
+     "league": "Standard",
+     "id": "31c7b09b6e71aea2ecc677b3f30e509c80a9ef3b9dd47037b76c99aad6189f2b",
+     "name": "",
+     "typeLine": "Desecrate",
+     "baseType": "Desecrate",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Duration, Chaos",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "26 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Desecrates the ground, spawning corpses based on monsters in the current area and dealing chaos damage over time to enemies. If you are using the Raise Spectre skill there is a chance to spawn spectral corpses matching your most recently raised Spectres. Spectral corpses cannot be interacted with except by Minion skills.",
+     "explicitMods": [
+      {
+       "description": "Deals 294 Base Chaos Damage per second"
+      },
+      {
+       "description": "Base duration is 4.00 seconds"
+      },
+      {
+       "description": "20% increased Cast Speed"
+      },
+      {
+       "description": "Spawns 5 corpses"
+      },
+      {
+       "description": "Spawned corpses' level matches the area level, up to a maximum of Level 80"
+      },
+      {
+       "description": "Maximum of 10 corpses allowed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9DeWNsb25lIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/6969ed6a0d/Cyclone.png",
+     "support": false,
+     "league": "Standard",
+     "id": "a2148f8326f7713556783f1f4a3f1a7ebce59b122d36f83b28717872164dc398",
+     "name": "",
+     "typeLine": "Cyclone",
+     "baseType": "Cyclone",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, AoE, Melee, Movement, Channelling",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "3 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Speed",
+       "values": [
+        [
+         "300% of base",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Damage",
+       "values": [
+        [
+         "150% of base",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "150%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Channel this skill to move towards a targeted location while spinning constantly attacking enemies in an area around you. While channelling this skill, you cannot be knocked back.",
+     "explicitMods": [
+      {
+       "description": "20% increased Area of Effect per 0.1 metre additional Melee Strike Range"
+      },
+      {
+       "description": "20% less Movement Speed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 3,
+     "colour": "D"
+    }
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXRlcm1pbmF0aW9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9d35188568/Determination.png",
+   "support": false,
+   "league": "Standard",
+   "id": "d721d9c781ee7f692b31b7dd3e05f61d76403673393def84ae471fbfc004ae91",
+   "name": "",
+   "typeLine": "Determination",
+   "baseType": "Determination",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Aura, Spell, AoE, Physical",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "50% Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cooldown Time",
+     "values": [
+      [
+       "1.20 sec",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "Instant",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "151",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "additionalProperties": [
+    {
+     "name": "Experience",
+     "values": [
+      [
+       "157619893/211877683",
+       0
+      ]
+     ],
+     "displayMode": 2,
+     "progress": 0.74,
+     "type": 20
+    }
+   ],
+   "secDescrText": "Casts an aura that grants armour to you and your allies.",
+   "explicitMods": [
+    {
+     "description": "+1.8 metres to radius"
+    },
+    {
+     "description": "You and nearby allies gain 930 additional Armour"
+    },
+    {
+     "description": "You and nearby allies gain 49% more Armour"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 11,
+   "y": 0,
+   "inventoryId": "MainInventory"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lQb3J0YWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/a55c72f398/CurrencyPortal.png",
+   "stackSize": 7,
+   "maxStackSize": 40,
+   "league": "Standard",
+   "id": "19029ca4a0e70383a9d56b3db0fd8878ebc5fb98a321b5542eed87a1b125851f",
+   "name": "",
+   "typeLine": "Portal Scroll",
+   "baseType": "Portal Scroll",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "7/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Creates a portal to town"
+    }
+   ],
+   "descrText": "Right click on this item to use it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  }
+ ],
+ "jewels": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Standard",
+   "id": "9cb589e0b76f2407370b1cec18af05a8c87fff19553d7b046619fe43a01d5e51",
+   "name": "Brood Ornament",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: 4% increased Mana Regeneration Rate"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_haunting_shout|Haunting Shout]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_mob_mentality|Mob Mentality]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 41,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Standard",
+   "id": "da948223607cf85d3dced52321b9181f7946abf16e5a8532de85f29ee9e14eea",
+   "name": "Foe Shard",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +2% to all Elemental Resistances"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_rattling_bellow|Rattling Bellow]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_warning_call|Warning Call]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 39,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0Rpc2NpcGxlT2ZLaXRhdmFKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/43d818445c/DiscipleOfKitavaJewel.png",
+   "league": "Standard",
+   "id": "6e63acde157e6d6cf9521b1a360e3c209f37810e15fe607f3fed05e6bc069443",
+   "name": "Kitava's Teachings",
+   "typeLine": "Small Cluster Jewel",
+   "baseType": "Small Cluster Jewel",
+   "rarity": "Unique",
+   "ilvl": 72,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "Adds [affliction_keystone_disciple_of_kitava|Disciple of Kitava]"
+    }
+   ],
+   "descrText": "Place into an allocated Small, Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "flavourText": [
+    "Savour the bitter, cherish the sweet,\r",
+    "For there may never be another chance to eat."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 44,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VsZGVySmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/278c673716/ElderJewel.png",
+   "league": "Standard",
+   "id": "9ea5744f5d717295f7d92aee8a5affb8e7cd087505089889e0d909c11cae66de",
+   "name": "Watcher's Eye",
+   "typeLine": "Prismatic Jewel",
+   "baseType": "Prismatic Jewel",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "6% increased maximum Energy Shield"
+    },
+    {
+     "description": "5% increased maximum Life"
+    },
+    {
+     "description": "5% increased maximum Mana"
+    },
+    {
+     "description": "58% increased Attack Damage while affected by Precision"
+    },
+    {
+     "description": "25% chance to Impale Enemies on Hit with Attacks while using Pride"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "One by one, they stood their ground against a creature \r",
+    "they had no hope of understanding, let alone defeating,\r",
+    "and one by one, they became a part of it."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 7,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
+   "league": "Standard",
+   "id": "6df7da3dbe4cc99dd2002afd2b9f28e386d6c35abf834a4a9e45d4d09148d290",
+   "name": "Oblivion Slicer",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Rare",
+   "ilvl": 71,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "16% increased Damage with Swords"
+    },
+    {
+     "description": "6% increased Attack Speed with Swords"
+    },
+    {
+     "description": "+10% to all Elemental Resistances"
+    },
+    {
+     "description": "+12% to Cold and Lightning Resistances"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 42,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Standard",
+   "id": "1e951fe4518bd122a0a4bbbb5d861f3f340a22e06a7ffe5b2cc37eeca72f693e",
+   "name": "Damnation Bliss",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 8 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: 12% increased Physical Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_battle-hardened|Battle-Hardened]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_furious_assault|Furious Assault]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_iron_breaker|Iron Breaker]"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 15,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  }
+ ],
+ "passives": {
+  "hashes": [
+   224,
+   476,
+   487,
+   2225,
+   2491,
+   3644,
+   5152,
+   5233,
+   6289,
+   6718,
+   7082,
+   7162,
+   8592,
+   9695,
+   9995,
+   10594,
+   12382,
+   12769,
+   13714,
+   14056,
+   14930,
+   15451,
+   15868,
+   16380,
+   18025,
+   18302,
+   18901,
+   19261,
+   20551,
+   22627,
+   22703,
+   23090,
+   24383,
+   24914,
+   25011,
+   25031,
+   25367,
+   25933,
+   26523,
+   26697,
+   28475,
+   29630,
+   30380,
+   30691,
+   30733,
+   31033,
+   31080,
+   31257,
+   32251,
+   33287,
+   33657,
+   33718,
+   34009,
+   34400,
+   34513,
+   35053,
+   35221,
+   36047,
+   37501,
+   37647,
+   38664,
+   38999,
+   39023,
+   40907,
+   42009,
+   43374,
+   43833,
+   44429,
+   44606,
+   45341,
+   46578,
+   48287,
+   48438,
+   48807,
+   48904,
+   49178,
+   49412,
+   49415,
+   49445,
+   50024,
+   50340,
+   50858,
+   50904,
+   53118,
+   53987,
+   55166,
+   55485,
+   55676,
+   56355,
+   57839,
+   57992,
+   58449,
+   58831,
+   59494,
+   59861,
+   59920,
+   59928,
+   60031,
+   61050,
+   61198,
+   61602,
+   61636,
+   62015,
+   62017,
+   62319,
+   63048,
+   63282,
+   63673,
+   63723,
+   64024,
+   64587
+  ],
+  "hashes_ex": [
+   118,
+   120,
+   122,
+   124,
+   125,
+   126,
+   128,
+   130,
+   131,
+   133,
+   134,
+   147,
+   148,
+   150,
+   151,
+   153
+  ],
+  "mastery_effects": {
+   "62015": 60034,
+   "35221": 51147,
+   "26697": 50922,
+   "25031": 23021,
+   "25011": 64381,
+   "12382": 47642,
+   "33657": 4319
+  },
+  "skill_overrides": {},
+  "bandit_choice": "Alira",
+  "pantheon_major": "Lunaris",
+  "pantheon_minor": "Gruthkul",
+  "jewel_data": {
+   "41": {
+    "type": "JewelPassiveTreeExpansionMedium",
+    "subgraph": {
+     "groups": {
+      "expansion_41": {
+       "proxy": "58355",
+       "nodes": [
+        "1147",
+        "147",
+        "148",
+        "150",
+        "151"
+       ],
+       "x": -5749.1,
+       "y": 8386.24,
+       "orbits": [
+        2
+       ]
+      }
+     },
+     "nodes": {
+      "1147": {
+       "skill": "10118",
+       "name": "Warcry Buff Effect Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltWarcryMastery.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_41",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "147": {
+       "skill": "6696",
+       "name": "Haunting Shout",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNotable.png",
+       "isNotable": true,
+       "stats": [
+        "Enemies Taunted by your Warcries are Intimidated"
+       ],
+       "reminderText": [
+        "(Intimidated enemies take 10% increased Attack Damage)"
+       ],
+       "group": "expansion_41",
+       "orbit": 2,
+       "orbitIndex": 0,
+       "out": [
+        "148"
+       ],
+       "in": [
+        "151"
+       ]
+      },
+      "148": {
+       "skill": "3870",
+       "name": "Exerted Attack Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNode.png",
+       "stats": [
+        "4% increased Mana Regeneration Rate",
+        "Regenerate 0.1% of Life per second",
+        "Exerted Attacks deal 20% increased Damage"
+       ],
+       "group": "expansion_41",
+       "orbit": 2,
+       "orbitIndex": 4,
+       "out": [
+        "150",
+        "147"
+       ],
+       "in": [
+        "46519"
+       ]
+      },
+      "150": {
+       "skill": "28744",
+       "name": "Mob Mentality",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNotable.png",
+       "isNotable": true,
+       "stats": [
+        "Exerted Attacks deal 25% increased Damage",
+        "Warcries have 5% Chance to grant an Endurance, Frenzy or Power Charge per Power"
+       ],
+       "reminderText": [
+        "(Normal Monsters have 1 Power, Magic Monsters 2, Rare Monsters 10, Unique Monsters 20, and Players 5)"
+       ],
+       "group": "expansion_41",
+       "orbit": 2,
+       "orbitIndex": 8,
+       "out": [
+        "151"
+       ],
+       "in": [
+        "148"
+       ]
+      },
+      "151": {
+       "skill": "61666",
+       "name": "Small Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 0,
+        "index": 0,
+        "proxy": "35070",
+        "parent": "46519"
+       },
+       "stats": [],
+       "group": "expansion_41",
+       "orbit": 2,
+       "orbitIndex": 12,
+       "out": [
+        "147"
+       ],
+       "in": [
+        "150"
+       ]
+      }
+     }
+    }
+   },
+   "39": {
+    "type": "JewelPassiveTreeExpansionMedium",
+    "subgraph": {
+     "groups": {
+      "expansion_39": {
+       "proxy": "37898",
+       "nodes": [
+        "1129",
+        "130",
+        "131",
+        "133",
+        "134"
+       ],
+       "x": -4532.6,
+       "y": 9088.58,
+       "orbits": [
+        2
+       ]
+      }
+     },
+     "nodes": {
+      "1129": {
+       "skill": "10118",
+       "name": "Warcry Buff Effect Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltWarcryMastery.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_39",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "130": {
+       "skill": "7107",
+       "name": "Warning Call",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNotable.png",
+       "isNotable": true,
+       "stats": [
+        "Gain 25% increased Armour per 5 Power for 8 seconds when you Warcry, up to a maximum of 100%"
+       ],
+       "reminderText": [
+        "(Normal Monsters have 1 Power, Magic Monsters 2, Rare Monsters 10, Unique Monsters 20, and Players 5)"
+       ],
+       "group": "expansion_39",
+       "orbit": 2,
+       "orbitIndex": 3,
+       "out": [
+        "131"
+       ],
+       "in": [
+        "134"
+       ]
+      },
+      "131": {
+       "skill": "23984",
+       "name": "Small Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 0,
+        "index": 0,
+        "proxy": "48128",
+        "parent": "10532"
+       },
+       "stats": [],
+       "group": "expansion_39",
+       "orbit": 2,
+       "orbitIndex": 7,
+       "out": [
+        "133"
+       ],
+       "in": [
+        "130"
+       ]
+      },
+      "133": {
+       "skill": "29450",
+       "name": "Rattling Bellow",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNotable.png",
+       "isNotable": true,
+       "grantedStrength": 20,
+       "stats": [
+        "Exerted Attacks have 8% chance to deal Double Damage",
+        "+20 to Strength"
+       ],
+       "group": "expansion_39",
+       "orbit": 2,
+       "orbitIndex": 11,
+       "out": [
+        "134"
+       ],
+       "in": [
+        "131"
+       ]
+      },
+      "134": {
+       "skill": "3870",
+       "name": "Exerted Attack Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedWarcryNode.png",
+       "stats": [
+        "+2% to all Elemental Resistances",
+        "Exerted Attacks deal 20% increased Damage"
+       ],
+       "group": "expansion_39",
+       "orbit": 2,
+       "orbitIndex": 15,
+       "out": [
+        "130",
+        "133"
+       ],
+       "in": [
+        "10532"
+       ]
+      }
+     }
+    }
+   },
+   "44": {
+    "type": "JewelPassiveTreeExpansionSmall",
+    "subgraph": {
+     "groups": {
+      "expansion_44": {
+       "proxy": "35070",
+       "nodes": [
+        "153"
+       ],
+       "x": -6296.12,
+       "y": 8427.24,
+       "orbits": [
+        1
+       ]
+      }
+     },
+     "nodes": {
+      "153": {
+       "skill": "12953",
+       "name": "Disciple of Kitava",
+       "icon": "Art/2DArt/SkillIcons/passives/DiscipleOfKitava.png",
+       "isKeystone": true,
+       "stats": [
+        "Every second, Consume a nearby Corpse to Recover 5% of Life and Mana\n10% more Damage taken if you haven't Consumed a Corpse Recently"
+       ],
+       "reminderText": [
+        "(Recently refers to the past 4 seconds)"
+       ],
+       "flavourText": [
+        "All are invited to his feast, one way or another."
+       ],
+       "group": "expansion_44",
+       "orbit": 0,
+       "orbitIndex": 1,
+       "out": [],
+       "in": [
+        "61666"
+       ]
+      }
+     }
+    }
+   },
+   "7": {
+    "type": "JewelPrismatic"
+   },
+   "42": {
+    "type": "JewelDex"
+   },
+   "15": {
+    "type": "JewelPassiveTreeExpansionLarge",
+    "subgraph": {
+     "groups": {
+      "expansion_15": {
+       "proxy": "28650",
+       "nodes": [
+        "1117",
+        "118",
+        "120",
+        "122",
+        "123",
+        "124",
+        "125",
+        "126",
+        "128"
+       ],
+       "x": -4938.1,
+       "y": 8386.24,
+       "orbits": [
+        3
+       ]
+      }
+     },
+     "nodes": {
+      "1117": {
+       "skill": "58618",
+       "name": "Physical Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryPhysicalDamage.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "118": {
+       "skill": "37171",
+       "name": "Physical Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/PhysicalDamagenode2.png",
+       "stats": [
+        "12% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 1,
+       "out": [
+        "120",
+        "128"
+       ],
+       "in": [
+        "2491"
+       ]
+      },
+      "120": {
+       "skill": "28015",
+       "name": "Iron Breaker",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.png",
+       "isNotable": true,
+       "stats": [
+        "Hits have 50% chance to ignore Enemy Physical Damage Reduction",
+        "30% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 4,
+       "out": [
+        "122"
+       ],
+       "in": [
+        "118"
+       ]
+      },
+      "122": {
+       "skill": "10532",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 0,
+        "proxy": "37898",
+        "parent": "2491"
+       },
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 7,
+       "out": [
+        "123"
+       ],
+       "in": [
+        "120"
+       ]
+      },
+      "123": {
+       "skill": "37171",
+       "name": "Physical Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/PhysicalDamagenode2.png",
+       "stats": [
+        "12% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 8,
+       "out": [
+        "124"
+       ],
+       "in": [
+        "122"
+       ]
+      },
+      "124": {
+       "skill": "981",
+       "name": "Furious Assault",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.png",
+       "isNotable": true,
+       "stats": [
+        "8% increased Attack and Cast Speed",
+        "25% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 9,
+       "out": [
+        "125"
+       ],
+       "in": [
+        "123"
+       ]
+      },
+      "125": {
+       "skill": "37171",
+       "name": "Physical Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/PhysicalDamagenode2.png",
+       "stats": [
+        "12% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 11,
+       "out": [
+        "126"
+       ],
+       "in": [
+        "124"
+       ]
+      },
+      "126": {
+       "skill": "46519",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 2,
+        "proxy": "58355",
+        "parent": "2491"
+       },
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 12,
+       "out": [
+        "128"
+       ],
+       "in": [
+        "125"
+       ]
+      },
+      "128": {
+       "skill": "53318",
+       "name": "Battle-Hardened",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.png",
+       "isNotable": true,
+       "stats": [
+        "30% increased Evasion Rating and Armour",
+        "35% increased Physical Damage"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 15,
+       "out": [
+        "118"
+       ],
+       "in": [
+        "126"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "metadata": {
+  "version": "3.30.0e"
+ }
+}

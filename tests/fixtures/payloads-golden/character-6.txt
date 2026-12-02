@@ -1,0 +1,24 @@
+1 item(s)
+
+=== Contract: Follow the Paper Trail
+id: 77394d6ba417dc82f11ace254ccfcf2aa14d47b01861a3f30b8897ffc7f2d5a9
+location: ExampleCharacter6
+forum code: [linkItem location="MainInventory" character="ExampleCharacter6" x="10" y="4" realm="pc"]
+frame type 7, category 'quest items', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 81 (number 81)
+  Client = Whakano
+  Heist Target: {0} = Slaver's Records
+  Requires {1} (Level {0}) = 2 (number 2)
+tooltip:
+  <center><font color='#fff'>Contract: Follow the Paper Trail</font><hr>
+  Client: <font color='#fff'>Whakano</font><br>
+  Heist Target: <font color='#fff'>Slaver's Records</font><br>
+  Area Level: <font color='#fff'>81</font><br>
+  Requires <font color='#fff'>Lockpicking</font> (Level <font color='#fff'>2</font>)</center>
+hash: 763a30f69aaa533b875f158586851816
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="MainInventory" character="ExampleCharacter6" x="10" y="4" realm="pc"][/spoiler][/spoiler]

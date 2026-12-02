@@ -10,30 +10,6 @@
  "items": [
   {
    "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/8878077651/TopazRuby.png",
-   "league": "Covens",
-   "id": "9f647f558ae6bea4bbe1c8ff5da183a6616683dfbd256fc147759ff29d43c84f",
-   "name": "",
-   "typeLine": "Fated Two-Stone Ring",
-   "baseType": "Two-Stone Ring",
-   "rarity": "Rare",
-   "ilvl": 71,
-   "identified": false,
-   "implicitMods": [
-    {
-     "description": "+16% to Fire and Lightning Resistances"
-    }
-   ],
-   "frameType": 2,
-   "frameTypeId": "Rare",
-   "x": 0,
-   "y": 0,
-   "inventoryId": "Stash1"
-  },
-  {
-   "verified": false,
    "w": 2,
    "h": 2,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDEwIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/79abe1a202/HelmetInt10.png",
@@ -162,7 +138,7 @@
     }
    ],
    "veiledMods": [
-    "Suffix06"
+    "Suffix05"
    ],
    "veiled": true,
    "frameType": 2,
@@ -174,34 +150,134 @@
   {
    "verified": false,
    "w": 2,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvVmlzY2VyYS9BY3Q0L1Zpc2NlcmFTcGluZGx5TGVncyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/d42b510c5d/VisceraSpindlyLegs.png",
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1RoZVN1cHByZXNzb3IiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/c8dcd744a2/TheSuppressor.png",
    "league": "Covens",
-   "id": "df6b3a2482f75fd0fe08dee55f5317b9e4d767599ead5e83db00ef31e8f8cf8a",
-   "name": "",
-   "typeLine": "Chitinous Leg",
-   "baseType": "Chitinous Leg",
-   "rarity": "Normal",
-   "ilvl": 71,
+   "id": "a7d48a8763ffd31fc01da4b0bd42b481c9f1483eb613bb37bf1a12fabd1a2b21",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 1,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "The Oppressor",
+   "typeLine": "Elegant Round Shield",
+   "baseType": "Elegant Round Shield",
+   "rarity": "Unique",
+   "ilvl": 80,
    "identified": true,
+   "corrupted": true,
+   "doubleCorrupted": true,
    "properties": [
     {
-     "name": "Lower Limb",
-     "values": [],
-     "displayMode": 0
+     "name": "Chance to Block",
+     "values": [
+      [
+       "37%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "504",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "504",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
     }
    ],
    "implicitMods": [
     {
-     "description": "Corpses you Spawn have 8% increased Maximum Life"
+     "description": "You take 30% reduced Extra Damage from Critical Strikes"
+    },
+    {
+     "description": "4% increased maximum Energy Shield"
     }
    ],
-   "descrText": "Take this to the Wickerman in a town or hideout to attach it.",
-   "frameType": 15,
-   "frameTypeId": "Viscera",
-   "x": 1,
-   "y": 0,
-   "inventoryId": "Stash1"
+   "explicitMods": [
+    {
+     "description": "-10% to amount of Suppressed Spell Damage Prevented"
+    },
+    {
+     "description": "+31% chance to Suppress Spell Damage"
+    },
+    {
+     "description": "223% increased Armour and Evasion"
+    },
+    {
+     "description": "+12% Chance to Block"
+    },
+    {
+     "description": "You take 20% of Damage from Blocked Hits"
+    }
+   ],
+   "flavourText": [
+    "Every clash leaves one more scar."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 18,
+   "inventoryId": "Stash1",
+   "socketedItems": []
   },
   {
    "verified": false,
@@ -351,6 +427,51 @@
    "verified": false,
    "w": 1,
    "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UxIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0eb1a9d981/NewGemBase1.png",
+   "league": "Covens",
+   "id": "b61eaedaf3b9f290b017ac35010c3f6667f65120b1d8290f59dc0e1f1b7d6bac",
+   "name": "",
+   "typeLine": "Notable Small Cluster Jewel of the Crystal",
+   "baseType": "Small Cluster Jewel",
+   "rarity": "Magic",
+   "ilvl": 73,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 2 Passive Skills",
+    "Added Small Passive Skills grant: 15% increased Armour"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +2% to all Elemental Resistances"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_heart_of_iron|Heart of Iron]"
+    }
+   ],
+   "descrText": "Place into an allocated Small, Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 15,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9BbXVsZXQ3IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/58942b1ab3/Amulet7.png",
    "league": "Covens",
    "id": "4d95a7ae1d5a6d40e853303ba026336604b2dbf271871db3f8f9114e60753073",
@@ -376,49 +497,66 @@
    "verified": false,
    "w": 1,
    "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
    "league": "Covens",
-   "id": "cdc81c575be74e320f3b5471eed7ffa0d8be7c8b80a519ba715780e09aaf474e",
-   "name": "Spirit Hope",
-   "typeLine": "Medium Cluster Jewel",
-   "baseType": "Medium Cluster Jewel",
+   "id": "08b40e20cead840f0a7db50f5f73a5fad2231f7d75cbb5c0e28a759d27fae0b2",
+   "name": "Plague Ichor",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
    "rarity": "Rare",
-   "ilvl": 78,
+   "ilvl": 83,
    "identified": true,
-   "requirements": [
+   "corrupted": true,
+   "doubleCorrupted": true,
+   "implicitMods": [
     {
-     "name": "Level",
-     "values": [
-      [
-       "54",
-       0
-      ]
-     ],
-     "displayMode": 0,
-     "type": 62
+     "description": "8% increased Global Critical Strike Chance"
+    },
+    {
+     "description": "22% reduced Effect of Chill on you"
     }
-   ],
-   "enchantMods": [
-    "Adds 5 Passive Skills",
-    "1 Added Passive Skill is a Jewel Socket",
-    "Added Small Passive Skills grant: 10% increased Projectile Damage"
    ],
    "explicitMods": [
     {
-     "description": "Added Small Passive Skills also grant: 2% increased Damage"
+     "description": "10% increased Melee Damage"
     },
     {
-     "description": "Added Small Passive Skills also grant: +3% to all Elemental Resistances"
+     "description": "+15% to Critical Strike Multiplier with Two Handed Melee Weapons"
     },
     {
-     "description": "1 Added Passive Skill is [affliction_notable_streamlined|Streamlined]"
+     "description": "+8% to all Elemental Resistances"
     }
    ],
-   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
    "frameType": 2,
    "frameTypeId": "Rare",
    "x": 0,
-   "y": 12,
+   "y": 21,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "dd84e1b0910b5aa0f3e0ec98e56b97378457da76f321a18022acacc120c84ff8",
+   "name": "",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Normal",
+   "ilvl": 83,
+   "identified": true,
+   "enchantMods": [
+    "Adds 5 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage"
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 1,
+   "y": 4,
    "inventoryId": "Stash1"
   }
  ]

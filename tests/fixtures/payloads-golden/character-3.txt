@@ -1,0 +1,546 @@
+14 item(s)
+
+=== Quicksilver Flask of Curing
+id: 10e6dd323510aa35e31b38c5dbdfb6c0eabd970a60c983645b96470353f90cdb
+location: ExampleCharacter3
+forum code: [linkItem location="Flask" character="ExampleCharacter3" x="3" y="0" realm="pc"]
+frame type 1, category 'utility flasks', item level 4, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 30 (number 30)
+  Currently has {0} Charges = 60 (number 60)
+  Lasts {0} Seconds = 7.20 (number 7.2)
+  Quality = 20 (number 20)
+requirements: Level 12
+mod table:
+  Grants Immunity to Poison for # seconds if used while Poisoned = 4
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Quicksilver Flask of Curing
+  --------
+  Quality: +20% (augmented)
+  Lasts 7.20 (augmented) Seconds
+  Consumes 30 of 60 Charges on use
+  Currently has 60 Charges
+  40% increased Movement Speed
+  --------
+  Requirements:
+  Level: 12
+  --------
+  Item Level: 4
+  --------
+  { Explicit Modifier }
+  Grants Immunity to Poison for 4 seconds if used while Poisoned
+tooltip:
+  <center><font color='#fff'>Quicksilver Flask of Curing</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Lasts <font color='#88f'>7.20</font> Seconds<br>
+  Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>60</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>12</font><br>
+  <hr>
+  <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font></center>
+hash: 7a89d304de368d6aecd93e05459fe27c
+
+=== Soul Hoof Dragonscale Boots
+id: eede6422306fc6df077e2b583b91ebcf6324eb6bb79143eb6343e5edccbd454a
+location: ExampleCharacter3
+forum code: [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+frame type 2, category 'boots', item level 86, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: elder, elder
+sockets: B-B-G-G (4 sockets, 4 linked; r0 g2 b2 w0)
+socket groups: r0 g0 b0 w0; r0 g2 b2 w0
+properties:
+  Armour = 145 (number 145)
+  Evasion Rating = 145 (number 145)
+  Quality = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70, Str 68
+mod table:
+  #% increased Movement Speed = 35
+  +# to Dexterity = 22
+  +# to maximum Life = 66
+  +# total to Dexterity = 22
+  +#% to Fire Resistance = 12
+  +#% total Elemental Resistance = 12
+  +#% total Resistance = 12
+  +#% total to Fire Resistance = 12
+  Socketed Gems are Supported by Level # Fortify Support = 20
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Soul Hoof
+  Dragonscale Boots
+  --------
+  Quality: +20% (augmented)
+  Armour: 145 (augmented)
+  Evasion Rating: 145 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 68
+  Dex: 98
+  Int: 68
+  --------
+  Sockets: B-B-G-G 
+  --------
+  Item Level: 86
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 20 Fortify Support
+  { Explicit Modifier }
+  +22 to Dexterity
+  { Explicit Modifier }
+  +12% to Fire Resistance
+  { Explicit Modifier }
+  35% increased Movement Speed
+  { Master Crafted Modifier }
+  +66 to maximum Life
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Soul Hoof Dragonscale Boots</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>145</font><br>
+  Evasion Rating: <font color='#88f'>145</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>68</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 20 Fortify Support<br>
+  +22 to Dexterity<br>
+  +12% to Fire Resistance<br>
+  35% increased Movement Speed</font><br>
+  <font color='#b4b4ff'>+66 to maximum Life</font></center>
+hash: 615032fc7de4f8e4ba47c7d2541de29c
+
+=== Cast while Channelling Support
+id: 98eac4149490e54f0c85f92cc3d99d44e45b2a01b0667976dff16db53f53e3dc
+location: ExampleCharacter3 (socketed)
+forum code: [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 9 (number 9)
+  Quality = 20 (number 20)
+requirements: Dex 38, Int 55, Level 54
+tooltip:
+  <center><font color='#fff'>Cast while Channelling Support</font><hr>
+  Support, Channelling, Spell, Trigger<br>
+  Level: <font color='#fff'>9</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>54</font>, Dex <font color='#fff'>38</font>, Int <font color='#fff'>55</font><br>
+  <hr>
+  <font color='#88f'>Supported Triggered Spells deal 20% less Damage<br>
+  Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills<br>
+  Supported Channelling Skills deal 10% increased Damage<br>
+  Supported Triggered Spells deal 10% increased Damage</font></center>
+hash: 754676c971499fad8a2be2853e260839
+
+=== Infused Channelling Support
+id: fe827a99ac2791361aa59920689d23ac170f0522d26738a073a38686d62bacdc
+location: ExampleCharacter3 (socketed)
+forum code: [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 14 (number 14)
+  Quality = 20 (number 20)
+requirements: Dex 37, Int 53, Level 52
+tooltip:
+  <center><font color='#fff'>Infused Channelling Support</font><hr>
+  Support, Channelling<br>
+  Level: <font color='#fff'>14</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>52</font>, Dex <font color='#fff'>37</font>, Int <font color='#fff'>53</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills deal 26% more Damage<br>
+  While Channelling a Supported Skill, take 14% less Damage from Hits</font></center>
+hash: 008e4ca81df35e09f761324358e7912f
+
+=== Desecrate
+id: 31c7b09b6e71aea2ecc677b3f30e509c80a9ef3b9dd47037b76c99aad6189f2b
+location: ExampleCharacter3 (socketed)
+forum code: [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.60 sec
+  Cost = 26 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70
+mod table:
+  #% increased Cast Speed = 20
+  +#% total Cast Speed = 20
+tooltip:
+  <center><font color='#fff'>Desecrate</font><hr>
+  Spell, AoE, Duration, Chaos<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>26 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Deals 294 Base Chaos Damage per second<br>
+  Base duration is 4.00 seconds<br>
+  20% increased Cast Speed<br>
+  Spawns 5 corpses<br>
+  Spawned corpses' level matches the area level, up to a maximum of Level 80<br>
+  Maximum of 10 corpses allowed</font></center>
+hash: da735af0d15724993043bd01ecbd3656
+
+=== Cyclone
+id: a2148f8326f7713556783f1f4a3f1a7ebce59b122d36f83b28717872164dc398
+location: ExampleCharacter3 (socketed)
+forum code: [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 150% of base
+  Attack Speed = 300% of base
+  Cost = 3 Mana
+  Effectiveness of Added Damage = 150% (number 150)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 98, Level 70, Str 68
+mod table:
+  #% less Movement Speed = 20
+tooltip:
+  <center><font color='#fff'>Cyclone</font><hr>
+  Attack, AoE, Melee, Movement, Channelling<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>3 Mana</font><br>
+  Attack Speed: <font color='#fff'>300% of base</font><br>
+  Attack Damage: <font color='#fff'>150% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>150%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>68</font>, Dex <font color='#fff'>98</font><br>
+  <hr>
+  <font color='#88f'>20% increased Area of Effect per 0.1 metre additional Melee Strike Range<br>
+  20% less Movement Speed</font></center>
+hash: 79c7e4185384a5cf973886c4e9348224
+
+=== Determination
+id: d721d9c781ee7f692b31b7dd3e05f61d76403673393def84ae471fbfc004ae91
+location: ExampleCharacter3
+forum code: [linkItem location="MainInventory" character="ExampleCharacter3" x="11" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 19 (number 19)
+  Reservation = 50% Mana
+requirements: Level 68, Str 151
+tooltip:
+  <center><font color='#fff'>Determination</font><hr>
+  Aura, Spell, AoE, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>+1.8 metres to radius<br>
+  You and nearby allies gain 930 additional Armour<br>
+  You and nearby allies gain 49% more Armour</font></center>
+hash: b3fe93f123d8878ac02b8c8816a99282
+
+=== Portal Scroll
+id: 19029ca4a0e70383a9d56b3db0fd8878ebc5fb98a321b5542eed87a1b125851f
+location: ExampleCharacter3
+forum code: [linkItem location="MainInventory" character="ExampleCharacter3" x="0" y="4" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 7
+flags: identified
+properties:
+  Stack Size = 7/40
+tooltip:
+  <center><font color='#fff'>Portal Scroll</font><hr>
+  Stack Size: <font color='#fff'>7/40</font><br>
+  <hr>
+  <font color='#88f'>Creates a portal to town</font></center>
+hash: 964f10a7c848ed551df4438fac5b9727
+
+=== Brood Ornament Medium Cluster Jewel
+id: 9cb589e0b76f2407370b1cec18af05a8c87fff19553d7b046619fe43a01d5e51
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="41" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 81, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 60
+mod table:
+  1 Added Passive Skill is Haunting Shout = 0
+  1 Added Passive Skill is Mob Mentality = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: #% increased Mana Regeneration Rate = 4
+  Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
+  Adds # Passive Skills = 4
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Brood Ornament
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 81
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: 4% increased Mana Regeneration Rate
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second
+  { Explicit Modifier }
+  1 Added Passive Skill is Haunting Shout
+  { Explicit Modifier }
+  1 Added Passive Skill is Mob Mentality
+tooltip:
+  <center><font color='#fff'>Brood Ornament Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: 4% increased Mana Regeneration Rate<br>
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
+  1 Added Passive Skill is Haunting Shout<br>
+  1 Added Passive Skill is Mob Mentality</font></center>
+hash: 316154793baf1b88dc8a2ad55ff77030
+
+=== Foe Shard Medium Cluster Jewel
+id: da948223607cf85d3dced52321b9181f7946abf16e5a8532de85f29ee9e14eea
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="39" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 81, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  1 Added Passive Skill is Rattling Bellow = 0
+  1 Added Passive Skill is Warning Call = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
+  Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
+  Adds # Passive Skills = 4
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Foe Shard
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 81
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to all Elemental Resistances
+  { Explicit Modifier }
+  1 Added Passive Skill is Rattling Bellow
+  { Explicit Modifier }
+  1 Added Passive Skill is Warning Call
+tooltip:
+  <center><font color='#fff'>Foe Shard Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
+  1 Added Passive Skill is Rattling Bellow<br>
+  1 Added Passive Skill is Warning Call</font></center>
+hash: 1aee1ae64f8b4551b4c46b2828e106e7
+
+=== Kitava's Teachings Small Cluster Jewel
+id: 6e63acde157e6d6cf9521b1a360e3c209f37810e15fe607f3fed05e6bc069443
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="44" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 72, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  Adds Disciple of Kitava = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Kitava's Teachings
+  Small Cluster Jewel
+  --------
+  Item Level: 72
+  --------
+  { Unique Modifier }
+  Adds Disciple of Kitava
+tooltip:
+  <center><font color='#fff'>Kitava's Teachings Small Cluster Jewel</font><hr>
+  <font color='#88f'>Adds Disciple of Kitava</font></center>
+hash: 41b50ec5691cea531046fa27703a2276
+
+=== Watcher's Eye Prismatic Jewel
+id: 9ea5744f5d717295f7d92aee8a5affb8e7cd087505089889e0d909c11cae66de
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="7" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 (number 1)
+mod table:
+  #% chance to Impale Enemies on Hit with Attacks while using Pride = 25
+  #% increased Attack Damage while affected by Precision = 58
+  #% increased maximum Energy Shield = 6
+  #% increased maximum Life = 5
+  #% increased maximum Mana = 5
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Watcher's Eye
+  Prismatic Jewel
+  --------
+  Limited to: 1
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  6% increased maximum Energy Shield
+  { Unique Modifier }
+  5% increased maximum Life
+  { Unique Modifier }
+  5% increased maximum Mana
+  { Unique Modifier }
+  58% increased Attack Damage while affected by Precision
+  { Unique Modifier }
+  25% chance to Impale Enemies on Hit with Attacks while using Pride
+tooltip:
+  <center><font color='#fff'>Watcher's Eye Prismatic Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  <hr>
+  <font color='#88f'>6% increased maximum Energy Shield<br>
+  5% increased maximum Life<br>
+  5% increased maximum Mana<br>
+  58% increased Attack Damage while affected by Precision<br>
+  25% chance to Impale Enemies on Hit with Attacks while using Pride</font></center>
+hash: 68b49198c41be24507a2257d65f91b8b
+
+=== Oblivion Slicer Viridian Jewel
+id: 6df7da3dbe4cc99dd2002afd2b9f28e386d6c35abf834a4a9e45d4d09148d290
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="42" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 71, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  #% increased Attack Speed with Swords = 6
+  #% increased Damage with Swords = 16
+  +#% to Cold and Lightning Resistances = 12
+  +#% to all Elemental Resistances = 10
+  +#% total Elemental Resistance = 54
+  +#% total Resistance = 54
+  +#% total to Cold Resistance = 22
+  +#% total to Fire Resistance = 10
+  +#% total to Lightning Resistance = 22
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Oblivion Slicer
+  Viridian Jewel
+  --------
+  Item Level: 71
+  --------
+  { Explicit Modifier }
+  16% increased Damage with Swords
+  { Explicit Modifier }
+  6% increased Attack Speed with Swords
+  { Explicit Modifier }
+  +10% to all Elemental Resistances
+  { Explicit Modifier }
+  +12% to Cold and Lightning Resistances
+tooltip:
+  <center><font color='#fff'>Oblivion Slicer Viridian Jewel</font><hr>
+  <font color='#88f'>16% increased Damage with Swords<br>
+  6% increased Attack Speed with Swords<br>
+  +10% to all Elemental Resistances<br>
+  +12% to Cold and Lightning Resistances</font></center>
+hash: 82ee17219ef48bceb7e19c91323a6d0c
+
+=== Damnation Bliss Large Cluster Jewel
+id: 1e951fe4518bd122a0a4bbbb5d861f3f340a22e06a7ffe5b2cc37eeca72f693e
+location: ExampleCharacter3
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter3" x="15" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 81, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 40
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  1 Added Passive Skill is Battle-Hardened = 0
+  1 Added Passive Skill is Furious Assault = 0
+  1 Added Passive Skill is Iron Breaker = 0
+  Added Small Passive Skills grant: #% increased Physical Damage = 12
+  Adds # Passive Skills = 8
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Damnation Bliss
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 81
+  --------
+  Adds 8 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: 12% increased Physical Damage (enchant)
+  --------
+  { Explicit Modifier }
+  1 Added Passive Skill is Battle-Hardened
+  { Explicit Modifier }
+  1 Added Passive Skill is Furious Assault
+  { Explicit Modifier }
+  1 Added Passive Skill is Iron Breaker
+tooltip:
+  <center><font color='#fff'>Damnation Bliss Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 8 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: 12% increased Physical Damage</font><br>
+  <hr>
+  <font color='#88f'>1 Added Passive Skill is Battle-Hardened<br>
+  1 Added Passive Skill is Furious Assault<br>
+  1 Added Passive Skill is Iron Breaker</font></center>
+hash: 5e21ed69c04bd697a61946836fe58f53
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="41" y="0" realm="pc"]
+  [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+  [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="15" y="0" realm="pc"]
+  [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter3" x="11" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="39" y="0" realm="pc"]
+  [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="44" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="42" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter3" x="0" y="4" realm="pc"]
+  [linkItem location="Flask" character="ExampleCharacter3" x="3" y="0" realm="pc"]
+  [linkItem location="Boots" character="ExampleCharacter3" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter3" x="7" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,73 +1,191 @@
-1 item(s)
+3 item(s)
 
-=== Cherrubim's Maleficence Triumphant Lamellar
-id: 13e42c3f72f166a44c26033757b0199fab5b63615420338859b6b0718e88ea6c
-location: #53, "Gear #2 (3.16)"
-forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
-frame type 3, category 'body armours', item level 86, 2x3, count 1
-flags: identified, corrupted, path of building item
-sockets: G-R-G-G-G-G (6 sockets, 6 linked; r1 g5 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g5 b0 w0
+=== Foulborn The Pandemonius Jade Amulet
+id: bb74b27dc01876bc88daca9294925d018647ec68d822a09e741d999657b3ab09
+location: #55, "Winter Orb (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
+frame type 3, category 'amulets', item level 85, 1x1, count 1
+flags: identified, mutated, path of building item
 properties:
-  Armour = 1606 (number 1606)
-  Evasion Rating = 2020 (number 2020)
-  Quality = 30 (number 30)
-requirements: Dex 162, Level 69, Str 95
+  Quality (Elemental Damage Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 64
 mod table:
-  #% increased Armour and Evasion = 184
-  #% increased Chaos Damage = 69
-  #% increased total Recovery per second from Life Leech = 100
-  +# to maximum Life = 79
+  #% increased Cold Damage = 36
+  #% of Physical Damage from Hits taken as Cold Damage = 15
+  +# to Dexterity = 30
+  +# total to Dexterity = 30
+  Blind Chilled Enemies on Hit = 0
+  Chill Enemy for # second when Hit, reducing their Action Speed by 30% = 1
+  Damage Penetrates #% Cold Resistance against Chilled Enemies = 24
 path of building:
-  Item Class: Body Armours
+  Item Class: Amulets
   Rarity: Unique
-  Cherrubim's Maleficence
-  Triumphant Lamellar
+  Foulborn The Pandemonius
+  Jade Amulet
   --------
-  Quality: +30% (augmented)
-  Armour: 1606 (augmented)
-  Evasion Rating: 2020 (augmented)
+  Quality (Elemental Damage Modifiers): +20% (augmented)
   --------
   Requirements:
-  Level: 69
-  Str: 95
-  Dex: 162
+  Level: 64
   --------
-  Sockets: G-R-G-G-G-G 
+  Item Level: 85
   --------
-  Item Level: 86
-  --------
-  +46 Dexterity Requirement (scourge)
-  +20% to Fire Resistance (scourge)
+  { Implicit Modifier }
+  +30 to Dexterity
   --------
   { Unique Modifier }
-  69% increased Chaos Damage
+  36% increased Cold Damage
   { Unique Modifier }
-  184% increased Armour and Evasion
+  Chill Enemy for 1 second when Hit, reducing their Action Speed by 30%
   { Unique Modifier }
-  +79 to maximum Life
+  Blind Chilled Enemies on Hit
   { Unique Modifier }
-  100% increased total Recovery per second from Life Leech
-  --------
-  Corrupted
-  --------
-  Scourged
+  Damage Penetrates 24% Cold Resistance against Chilled Enemies
+  { Foulborn Unique Modifier }
+  15% of Physical Damage from Hits taken as Cold Damage
 tooltip:
-  <center><font color='#fff'>Cherrubim's Maleficence Triumphant Lamellar</font><hr>
-  Quality: <font color='#88f'>+30%</font><br>
-  Armour: <font color='#88f'>1606</font><br>
-  Evasion Rating: <font color='#88f'>2020</font><br>
+  <center><font color='#fff'>Foulborn The Pandemonius Jade Amulet</font><hr>
+  Quality (Elemental Damage Modifiers): <font color='#88f'>+20%</font><br>
   <hr>
-  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>95</font>, Dex <font color='#88f'>162</font><br>
+  Requires Level <font color='#fff'>64</font><br>
   <hr>
-  <font color='#88f'>69% increased Chaos Damage<br>
-  184% increased Armour and Evasion<br>
-  +79 to maximum Life<br>
-  100% increased total Recovery per second from Life Leech</font><br>
+  <font color='#88f'>+30 to Dexterity</font><br>
   <hr>
-  <font color='#d20000'>Corrupted</font></center>
-hash: 7e0c2bca5d8e0176cef45da694dbfd93
+  <font color='#88f'>36% increased Cold Damage<br>
+  Chill Enemy for 1 second when Hit, reducing their Action Speed by 30%<br>
+  Blind Chilled Enemies on Hit<br>
+  Damage Penetrates 24% Cold Resistance against Chilled Enemies</font><br>
+  <font color='#cd2285'>15% of Physical Damage from Hits taken as Cold Damage</font></center>
+hash: ec5dbad0dde2d295e745e0fc4d0078a7
+
+=== Foulborn Romira's Banquet Diamond Ring
+id: 565f421dc941d4b232c9840a661b7726b845476cd5dd8280ca258c6d6c1fe845
+location: #55, "Winter Orb (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"]
+frame type 3, category 'rings', item level 83, 1x1, count 1
+flags: identified, mutated, path of building item
+properties:
+  Quality (Critical Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 60
+mod table:
+  #% increased Global Critical Strike Chance = 36
+  #% of Physical Attack Damage Leeched as Mana = 0.4
+  +# to Maximum Power Charges = 1
+  +# to maximum Mana = 59
+  +#% to Global Critical Strike Multiplier = 30
+  +#% total Critical Strike Chance for Spells = 36
+  Gain a Power Charge on Non-Critical Strike = 0
+  Lose all Power Charges on Critical Strike = 0
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Foulborn Romira's Banquet
+  Diamond Ring
+  --------
+  Quality (Critical Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  36% increased Global Critical Strike Chance
+  --------
+  { Unique Modifier }
+  +30% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  +59 to maximum Mana
+  { Unique Modifier }
+  0.4% of Physical Attack Damage Leeched as Mana
+  { Unique Modifier }
+  Gain a Power Charge on Non-Critical Strike
+  { Unique Modifier }
+  Lose all Power Charges on Critical Strike
+  { Foulborn Unique Modifier }
+  +1 to Maximum Power Charges
+tooltip:
+  <center><font color='#fff'>Foulborn Romira's Banquet Diamond Ring</font><hr>
+  Quality (Critical Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>36% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>+30% to Global Critical Strike Multiplier<br>
+  +59 to maximum Mana<br>
+  0.4% of Physical Attack Damage Leeched as Mana<br>
+  Gain a Power Charge on Non-Critical Strike<br>
+  Lose all Power Charges on Critical Strike</font><br>
+  <font color='#cd2285'>+1 to Maximum Power Charges</font></center>
+hash: 295152da8387a8852b7bfa185ee3655a
+
+=== Foulborn Le Heup of All Iron Ring
+id: 69a82be4749ad01a28112b547d1cb05e82b81ffe1a7b88c1986cedd0d7e36de2
+location: #55, "Winter Orb (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="7" y="7" realm="pc"]
+frame type 3, category 'rings', item level 83, 1x1, count 1
+flags: identified, mutated, path of building item
+properties:
+  Quality (Defence Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 24
+mod table:
+  #% increased Global Defences = 33
+  +# to all Attributes = 26
+  +# total to Dexterity = 26
+  +# total to Intelligence = 26
+  +# total to Strength = 26
+  +#% to Item Rarity = 26
+  +#% to all Elemental Resistances = 25
+  +#% total Elemental Resistance = 75
+  +#% total Resistance = 75
+  +#% total to Cold Resistance = 25
+  +#% total to Fire Resistance = 25
+  +#% total to Lightning Resistance = 25
+  Adds # to # Physical Damage to Attacks = 2.5
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Foulborn Le Heup of All
+  Iron Ring
+  --------
+  Quality (Defence Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 24
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  Adds 1 to 4 Physical Damage to Attacks
+  --------
+  { Unique Modifier }
+  +26 to all Attributes
+  { Unique Modifier }
+  +26% to Item Rarity
+  { Unique Modifier }
+  +25% to all Elemental Resistances
+  { Foulborn Unique Modifier }
+  33% increased Global Defences
+tooltip:
+  <center><font color='#fff'>Foulborn Le Heup of All Iron Ring</font><hr>
+  Quality (Defence Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>24</font><br>
+  <hr>
+  <font color='#88f'>Adds 1 to 4 Physical Damage to Attacks</font><br>
+  <hr>
+  <font color='#88f'>+26 to all Attributes<br>
+  +26% to Item Rarity<br>
+  +25% to all Elemental Resistances</font><br>
+  <font color='#cd2285'>33% increased Global Defences</font></center>
+hash: e46139e8b42bd08b7262e2e49d2de6a6
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="7" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"][/spoiler][/spoiler]

@@ -3,7 +3,7 @@
  "folder": "17dd4a81be",
  "name": "Heist (Remove-only)",
  "type": "NormalStash",
- "index": 274,
+ "index": 289,
  "metadata": {
   "colour": "7c5436"
  },
@@ -137,6 +137,71 @@
    "frameTypeId": "Rare",
    "x": 0,
    "y": 0,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvVm9sdGF4aWNGbGFzaHBvd2RlciIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/2df5470ba8/VoltaxicFlashpowder.png",
+   "league": "Standard",
+   "id": "5e0c406802c1c5002e7a3fc15a4835b049e3a8c9c8aa4eece06b54e737267540",
+   "name": "Fate Material",
+   "typeLine": "Voltaxic Flashpowder",
+   "baseType": "Voltaxic Flashpowder",
+   "rarity": "Rare",
+   "ilvl": 45,
+   "identified": true,
+   "properties": [
+    {
+     "name": "This item can be equipped by:\n{0}",
+     "values": [
+      [
+       "Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level {0} in {1}",
+     "values": [
+      [
+       "2",
+       0
+      ],
+      [
+       "Demolition",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 41
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "5% increased Demolition speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "7% increased time before Lockdown"
+    },
+    {
+     "description": "9% reduced Hiring Fee"
+    },
+    {
+     "description": "11% increased Job speed"
+    }
+   ],
+   "descrText": "Can only be equipped to Heist members.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 2,
+   "y": 4,
    "inventoryId": "Stash1"
   }
  ]

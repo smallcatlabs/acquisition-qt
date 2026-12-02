@@ -1,60 +1,59 @@
 1 item(s)
 
-=== Doom Grip Two-Stone Ring
-id: b38f729fb97d148810860d830a11075fa691b5f4fbab966b8c29d91b87f832c5
-location: #51, "Endgame Bases"
-forum code: [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
-frame type 2, category 'rings', item level 78, 1x1, count 1
+=== Demon Keep Runic Crown
+id: 687312f4106895515a359f5542cc27f51c7c319e82615e030fb35234319da794
+location: #80, " (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+frame type 2, category 'helmets', item level 82, 2x2, count 1
 flags: identified, path of building item
-influence: warlord, warlord
-requirements: Level 60
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Ward = 400 (number 400)
+requirements: Dex 66, Int 66, Level 68, Str 66
 mod table:
-  +# to maximum Energy Shield = 23
-  +#% to Fire and Lightning Resistances = 13
-  +#% to all Elemental Resistances = 9
-  +#% total Elemental Resistance = 53
-  +#% total Resistance = 53
-  +#% total to Cold Resistance = 9
-  +#% total to Fire Resistance = 22
-  +#% total to Lightning Resistance = 22
-  Curse Enemies with Flammability on Hit = 0
-  Gain # Life per Enemy Killed = 4
+  #% increased Ward = 48
+  +# to Ward = 99
+  +#% to Item Rarity = 11
+  Regenerate # Life per second = 40.1
 path of building:
-  Item Class: Rings
+  Item Class: Helmets
   Rarity: Rare
-  Doom Grip
-  Two-Stone Ring
+  Demon Keep
+  Runic Crown
+  --------
+  Ward: 400 (augmented)
   --------
   Requirements:
-  Level: 60
+  Level: 68
+  Str: 66
+  Dex: 66
+  Int: 66
   --------
-  Item Level: 78
+  Sockets: R 
   --------
-  { Implicit Modifier }
-  +13% to Fire and Lightning Resistances
+  Item Level: 82
   --------
   { Explicit Modifier }
-  +23 to maximum Energy Shield
+  +99 to Ward
   { Explicit Modifier }
-  +9% to all Elemental Resistances
+  48% increased Ward
   { Explicit Modifier }
-  Gain 4 Life per Enemy Killed
+  Regenerate 40.1 Life per second
   { Explicit Modifier }
-  Curse Enemies with Flammability on Hit
-  --------
-  Warlord Item
+  +11% to Item Rarity
 tooltip:
-  <center><font color='#fff'>Doom Grip Two-Stone Ring</font><hr>
-  Requires Level <font color='#fff'>60</font><br>
+  <center><font color='#fff'>Demon Keep Runic Crown</font><hr>
+  Ward: <font color='#88f'>400</font><br>
   <hr>
-  <font color='#88f'>+13% to Fire and Lightning Resistances</font><br>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>66</font>, Dex <font color='#fff'>66</font>, Int <font color='#fff'>66</font><br>
   <hr>
-  <font color='#88f'>+23 to maximum Energy Shield<br>
-  +9% to all Elemental Resistances<br>
-  Gain 4 Life per Enemy Killed<br>
-  Curse Enemies with Flammability on Hit</font></center>
-hash: 097508370fd370312f8e6649c144ce24
+  <font color='#88f'>+99 to Ward<br>
+  48% increased Ward<br>
+  Regenerate 40.1 Life per second<br>
+  +11% to Item Rarity</font></center>
+hash: 7fca5a4ac074396cfbd655fff2573624
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"][/spoiler][/spoiler]

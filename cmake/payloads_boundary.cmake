@@ -2,20 +2,24 @@
 
 # Keeps the two kinds of real replies apart (#557).
 #
-# tests/fixtures/payloads is a sample: export_payloads.py writes it whole, and
-# choosing again renames its files and changes what is in them. A test that
-# named one of them would break on a re-export that has nothing to do with
-# it. tests/fixtures/scenes holds the replies tests assert on; nothing
-# rewrites those. So:
+# tests/fixtures/payloads is a sample: its files are added, refreshed when
+# the game changes a reply, and retired (its README.md). A test that named
+# one of them would break on a change that has nothing to do with it.
+# tests/fixtures/scenes holds the replies tests assert on; those change only
+# with the tests that read them. So:
 #
 #   1. a reply file that a source under tests/ names, stash-<...>.json or
 #      character-<...>.json, is a scene, also where a comment names it;
 #   2. a scene is called stash-<what>.json or character-<what>.json, in lower
 #      case letters and hyphens: the strict read of tst_payloads finds it by
-#      those two patterns, and the export script, which ends a name in a
-#      number, can never write a file of that name;
+#      those two patterns, and a file of the sample, which ends its name in
+#      a number, is never taken for one;
 #   3. every scene is named by a source under tests/: a scene nothing reads
-#      is deleted.
+#      is deleted;
+#   4. what is made from the sample changes with it: the game-data
+#      excerpt (payloads-repoe) and the golden files (payloads-golden). Only
+#      the golden suite and the corpus tools name those directories. A test
+#      that needs an entry of the game data reads tests/fixtures/repoe.
 #
 # Every violation names the file, the line and the rule.
 #
@@ -26,6 +30,8 @@
 # pattern character, so "fixtures/scenes/" + name and "stash-*.json" are not one.
 set(reply_name "(stash|character)-[^\"/ *<>%]+\\.json")
 set(scene_name "^(stash|character)-[a-z]+(-[a-z]+)*\\.json$")
+set(derived_name "payloads-(repoe|golden)")
+set(derived_readers "^tests/(tst_golden\\.cpp|corpus[a-z_]*\\.(h|cpp))$")
 
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
     "${SOURCE_DIR}/tests/*.h" "${SOURCE_DIR}/tests/*.cpp")
@@ -35,6 +41,15 @@ file(GLOB scenes RELATIVE "${SOURCE_DIR}/tests/fixtures/scenes"
 set(violations "")
 set(named "")
 foreach(source ${sources})
+    if(NOT source MATCHES "${derived_readers}")
+        file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${derived_name}")
+        foreach(line ${lines})
+            string(STRIP "${line}" shown)
+            string(REPLACE ";" "\;" shown "${shown}")
+            list(APPEND violations
+                "${source}: ${shown}\n    only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
+        endforeach()
+    endif()
     file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${reply_name}")
     foreach(line ${lines})
         string(REGEX MATCHALL "${reply_name}" names "${line}")

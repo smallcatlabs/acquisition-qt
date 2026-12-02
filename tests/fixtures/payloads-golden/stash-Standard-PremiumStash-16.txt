@@ -1,0 +1,28 @@
+1 item(s)
+
+=== Agonykiller the Limb Tearer Farric Lynx Alpha
+id: 6800f19098edfa90b6fb329b2a819b531968210eccc040fbd38e90a9d1499235
+location: #263, "Beasts, Red (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
+frame type 2, category '', item level 81, 1x1, count 1
+flags: identified
+properties:
+  Family = The Wilds
+  Genus = Lynxes
+  Group = Felines
+mod table:
+  Spectral Swipe = 0
+  Tiger Prey = 0
+tooltip:
+  <center><font color='#fff'>Agonykiller the Limb Tearer Farric Lynx Alpha</font><hr>
+  Genus: <font color='#fff'>Lynxes</font><br>
+  Group: <font color='#fff'>Felines</font><br>
+  Family: <font color='#fff'>The Wilds</font><br>
+  <hr>
+  <font color='#88f'>Tiger Prey<br>
+  Spectral Swipe</font></center>
+hash: 489f5ffac66bbecd358e02cb78e0b9ea
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"][/spoiler][/spoiler]

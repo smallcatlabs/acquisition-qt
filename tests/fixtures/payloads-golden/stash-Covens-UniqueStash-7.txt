@@ -1,0 +1,49 @@
+1 item(s)
+
+=== Foulborn Bramblejack Plate Vest
+id: 767b14800cc24b787f46d5ad4edce0bedf04073f54b3882135fdf6bf166e4a37
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="0" realm="pc"]
+frame type 3, category 'body armours', item level 72, 2x3, count 1
+flags: identified, mutated, path of building item
+sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w4
+properties:
+  Armour = 931 (number 931)
+  Quality = 18 (number 18)
+mod table:
+  #% of Melee Physical Damage taken reflected to Attacker = 1000
+  +# Physical Damage taken from Attack Hits = -11
+  +# to Armour = 766
+path of building:
+  Item Class: Body Armours
+  Rarity: Unique
+  Foulborn Bramblejack
+  Plate Vest
+  --------
+  Quality: +18% (augmented)
+  Armour: 931 (augmented)
+  --------
+  Sockets: W-W-W-W 
+  --------
+  Item Level: 72
+  --------
+  { Unique Modifier }
+  -11 Physical Damage taken from Attack Hits
+  { Unique Modifier }
+  1000% of Melee Physical Damage taken reflected to Attacker
+  { Foulborn Unique Modifier }
+  +766 to Armour
+tooltip:
+  <center><font color='#fff'>Foulborn Bramblejack Plate Vest</font><hr>
+  Quality: <font color='#88f'>+18%</font><br>
+  Armour: <font color='#88f'>931</font><br>
+  <hr>
+  <font color='#88f'>-11 Physical Damage taken from Attack Hits<br>
+  1000% of Melee Physical Damage taken reflected to Attacker</font><br>
+  <font color='#cd2285'>+766 to Armour</font></center>
+hash: 944f1447c3538e59fda3841a463c4722
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="0" realm="pc"][/spoiler][/spoiler]

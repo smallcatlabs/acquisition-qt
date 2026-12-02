@@ -1,0 +1,95 @@
+{
+ "id": "a1b87d184f",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 9
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CcmFtYmxlamFjayIsInciOjIsImgiOjMsInNjYWxlIjoxLCJtdXRhdGVkIjp0cnVlfV0/0d646e4458/Bramblejack.png",
+   "league": "Covens",
+   "id": "767b14800cc24b787f46d5ad4edce0bedf04073f54b3882135fdf6bf166e4a37",
+   "mutated": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Foulborn Bramblejack",
+   "typeLine": "Plate Vest",
+   "baseType": "Plate Vest",
+   "rarity": "Unique",
+   "ilvl": 72,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+18%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "931",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "-11 Physical Damage taken from Attack Hits"
+    },
+    {
+     "description": "1000% of Melee Physical Damage taken reflected to Attacker"
+    },
+    {
+     "description": "+766 to Armour",
+     "flags": {
+      "mutated": true
+     }
+    }
+   ],
+   "flavourText": [
+    "It is safer to be feared than to be loved."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 10,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

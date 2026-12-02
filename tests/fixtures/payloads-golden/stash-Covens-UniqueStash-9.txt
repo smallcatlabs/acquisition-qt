@@ -1,0 +1,93 @@
+1 item(s)
+
+=== Oro's Sacrifice Infernal Sword
+id: d7ddf6872695527efca51db258096c15afa16062115bc8a7ca817f2e89bf96dd
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"]
+frame type 3, category 'two hand swords', item level 77, 2x4, count 1
+flags: identified, path of building item
+sockets: W-R (2 sockets, 2 linked; r1 g0 b0 w1)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w1
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+elemental damage: 448-552 (type 4)
+dps: 750 (physical 0, elemental 750, chaos 0)
+requirements: Dex 113, Level 67, Str 113
+mod table:
+  #% chance to Ignite = 20
+  #% increased Attack Speed = 11
+  #% increased Elemental Damage with Attack Skills = 30
+  #% increased Fire Damage taken = 10
+  #% increased Physical Damage taken = 10
+  +#% total Attack Speed = 11
+  Adds # to # Fire Damage = 500
+  Culling Strike against Burning Enemies = 0
+  Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
+  No Physical Damage = 0
+path of building:
+  Item Class: Two Hand Swords
+  Rarity: Unique
+  Oro's Sacrifice
+  Infernal Sword
+  --------
+  Two Handed Sword
+  Elemental Damage: 448-552 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 67
+  Str: 113
+  Dex: 113
+  --------
+  Sockets: W-R 
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  30% increased Elemental Damage with Attack Skills
+  --------
+  { Unique Modifier }
+  No Physical Damage
+  { Unique Modifier }
+  Adds 448 to 552 Fire Damage
+  { Unique Modifier }
+  11% increased Attack Speed
+  { Unique Modifier }
+  20% chance to Ignite
+  { Unique Modifier }
+  10% increased Physical Damage taken
+  { Unique Modifier }
+  10% increased Fire Damage taken
+  { Unique Modifier }
+  Culling Strike against Burning Enemies
+  { Unique Modifier }
+  Gain a Frenzy Charge if an Attack Ignites an Enemy
+tooltip:
+  <center><font color='#fff'>Oro's Sacrifice Infernal Sword</font><hr>
+  Two Handed Sword<br>
+  Elemental Damage: <font color='#960000'>448-552</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>113</font>, Dex <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>30% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#88f'>No Physical Damage<br>
+  Adds 448 to 552 Fire Damage<br>
+  11% increased Attack Speed<br>
+  20% chance to Ignite<br>
+  10% increased Physical Damage taken<br>
+  10% increased Fire Damage taken<br>
+  Culling Strike against Burning Enemies<br>
+  Gain a Frenzy Charge if an Attack Ignites an Enemy</font></center>
+hash: 521e6e38f0dae0371ac8fc10a9a69f2b
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"][/spoiler][/spoiler]

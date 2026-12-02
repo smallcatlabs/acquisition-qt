@@ -1,0 +1,2656 @@
+{
+ "id": "4dd0e7ae46f9d5d6b033e4c5a35330afa9c2191ae74a87c1d7c45acf9b1be517",
+ "name": "ExampleCharacter5",
+ "realm": "pc",
+ "class": "Necromancer",
+ "league": "Standard",
+ "level": 98,
+ "experience": 3641238812,
+ "equipment": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzU3RyRGV4MiIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzZWFyaW5nIjp0cnVlLCJ0YW5nbGVkIjp0cnVlfV0/681a227149/GlovesStrDex2.png",
+   "league": "Standard",
+   "id": "fad2bc74ab7a6b1965a91fc2e25509e04f52363c05ed7215a746dc527125ffd3",
+   "searing": true,
+   "tangled": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "A",
+     "sColour": "A"
+    }
+   ],
+   "name": "Brimstone Knuckle",
+   "typeLine": "Hydrascale Gauntlets",
+   "baseType": "Hydrascale Gauntlets",
+   "rarity": "Rare",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "261",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "261",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "98",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "98",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Attacks have 25% chance to Maim on Hit"
+    },
+    {
+     "description": "8% increased Attack Speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Has 1 Abyssal Socket"
+    },
+    {
+     "description": "96% increased Armour and Evasion"
+    },
+    {
+     "description": "+107 to maximum Life"
+    },
+    {
+     "description": "Gain 21 Mana per Enemy Killed"
+    },
+    {
+     "description": "Minions deal 19% increased Damage",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Gloves",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbG9vZFNhbmRBcm1vdXJHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/4789b92480/BloodSandArmourGem.png",
+     "support": false,
+     "league": "Standard",
+     "id": "3219b2d0918555dbcc364d63631256582d65d84ea2fda8474a028c869567c063",
+     "name": "",
+     "typeLine": "Flesh and Stone",
+     "baseType": "Flesh and Stone",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Aura, AoE, Stance, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "25% Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "2.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Buffs you, and affects nearby enemies with an aura, differently depending on your stance. Both stances are more impactful against enemies closer to you. Using the skill again alternates between Blood Stance and Sand Stance.",
+     "explicitMods": [
+      {
+       "description": "Base Aura radius is 2.8 metres"
+      },
+      {
+       "description": "50% increased Cooldown Recovery Rate"
+      },
+      {
+       "description": "While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits"
+      },
+      {
+       "description": "While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Gcm9zdGJsaW5rU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/03a84470ab/FrostblinkSkillGem.png",
+     "support": false,
+     "league": "Standard",
+     "id": "5e9a2c9e1c8bb54c7df6c501d160404470aebf9f7b60e16e4dbaad74306ee1d4",
+     "name": "",
+     "typeLine": "Frostblink",
+     "baseType": "Frostblink",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Movement, Duration, Cold, Travel, Blink, AoE",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "22 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "2.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "7.50%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "250%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Teleport to a location, damaging enemies and leaving Chilled ground in an area at both ends of the teleport. Shares a cooldown with other Blink skills.",
+     "explicitMods": [
+      {
+       "description": "Deals 1144 to 1716 Cold Damage"
+      },
+      {
+       "description": "Base duration is 3.00 seconds"
+      },
+      {
+       "description": "+0.3 metres to radius"
+      },
+      {
+       "description": "19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area"
+      },
+      {
+       "description": "38% increased maximum travel distance"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Cb25lTGFuY2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/a62305b654/BoneLance.png",
+     "support": false,
+     "league": "Standard",
+     "id": "0434d37b715001fdb71673c022219c33206da5904fdc745087b51df54151acf9",
+     "name": "",
+     "typeLine": "Unearth",
+     "baseType": "Unearth",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Projectile, AoE, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "10 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.30 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "10.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Fires a projectile that will pierce through enemies to impact the ground at the targeted location, creating a Bone Archer corpse where it lands.",
+     "explicitMods": [
+      {
+       "description": "Deals 607 to 911 Physical Damage"
+      },
+      {
+       "description": "Projectiles Pierce all Targets"
+      },
+      {
+       "description": "Spawned corpses are Level 70"
+      },
+      {
+       "description": "Maximum of 10 corpses allowed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+     "league": "Standard",
+     "id": "ee3934d79736510b6b6b2212127fb58eec0ba90a92e060c0c6069361efc85935",
+     "abyssJewel": true,
+     "name": "Hollow Leer",
+     "typeLine": "Ghastly Eye Jewel",
+     "baseType": "Ghastly Eye Jewel",
+     "rarity": "Rare",
+     "ilvl": 83,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Abyss",
+       "values": [],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "52",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "explicitMods": [
+      {
+       "description": "Minions have 6% increased Movement Speed"
+      },
+      {
+       "description": "Minions have 15% chance to Poison Enemies on Hit"
+      },
+      {
+       "description": "Minions deal 15 to 23 additional Chaos Damage"
+      },
+      {
+       "description": "Minions deal 11 to 17 additional Cold Damage"
+      }
+     ],
+     "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+     "frameType": 2,
+     "frameTypeId": "Rare",
+     "socket": 3,
+     "colour": null
+    }
+   ]
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9SYXBpZXJzL1JhcGllcjUiLCJ3IjoxLCJoIjo0LCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/cc77d34054/Rapier5.png",
+   "league": "Standard",
+   "id": "c16b6b43b60df48f5950a629efdc6f1501bcf163842ccae6ba831b0bb43acbaa",
+   "synthesised": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 2,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Spirit Impaler",
+   "typeLine": "Synthesised Serrated Foil",
+   "baseType": "Serrated Foil",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "One Handed Sword",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "21-49",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.50%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "2.05",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.4",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "149",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "enchantMods": [
+    "Quality does not increase Physical Damage",
+    "1% increased Attack Speed per 8% Quality"
+   ],
+   "implicitMods": [
+    {
+     "description": "Grants 15 Life per Enemy Hit"
+    },
+    {
+     "description": "Item sells for much more to vendors"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+1 to Level of Socketed Gems"
+    },
+    {
+     "description": "26% increased Attack Speed"
+    },
+    {
+     "description": "Minions deal 91% increased Damage"
+    },
+    {
+     "description": "Can have up to 3 Crafted Modifiers",
+     "flags": {
+      "crafted": true
+     }
+    },
+    {
+     "description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost",
+     "flags": {
+      "crafted": true
+     }
+    },
+    {
+     "description": "Hits can't be Evaded",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXNlY3JhdGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/7e2985eec3/Desecrate.png",
+     "support": false,
+     "league": "Standard",
+     "id": "aa32d13c2a72f8d740870ba19d94cc4a2f9aa076e8c767dc1f17719e6c31dcfa",
+     "name": "",
+     "typeLine": "Desecrate",
+     "baseType": "Desecrate",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Duration, Chaos",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "26 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.60 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Desecrates the ground, spawning corpses based on monsters in the current area and dealing chaos damage over time to enemies. If you are using the Raise Spectre skill there is a chance to spawn spectral corpses matching your most recently raised Spectres. Spectral corpses cannot be interacted with except by Minion skills.",
+     "explicitMods": [
+      {
+       "description": "Deals 294 Base Chaos Damage per second"
+      },
+      {
+       "description": "Base duration is 4.00 seconds"
+      },
+      {
+       "description": "20% increased Cast Speed"
+      },
+      {
+       "description": "Spawns 5 corpses"
+      },
+      {
+       "description": "Spawned corpses' level matches the area level, up to a maximum of Level 80"
+      },
+      {
+       "description": "Maximum of 10 corpses allowed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Cb25lT2ZmZXJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/56bfbd6835/BoneOffering.png",
+     "support": false,
+     "league": "Standard",
+     "id": "36480da3ba6f3e530e5d5ac2fb5b664c12e40757120f6261f15f839291383ea7",
+     "name": "",
+     "typeLine": "Bone Offering",
+     "baseType": "Bone Offering",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Minion, Spell, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "33 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "1.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Consumes a corpse, granting all of your minions the power to block both attacks and spells. The skill consumes other nearby corpses, increasing the duration for each corpse consumed.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 5.00 seconds"
+      },
+      {
+       "description": "Additional 1.00 seconds Base Duration per extra corpse Consumed"
+      },
+      {
+       "description": "Grants Minions +35% Chance to Block Attack Damage"
+      },
+      {
+       "description": "Grants Minions +34% Chance to Block Spell Damage"
+      },
+      {
+       "description": "10% increased Effect of Offering"
+      },
+      {
+       "description": "Grants Minions 4% of Life Regenerated per Second if they have Blocked recently"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXNwYWlyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/5f14a5848e/Despair.png",
+     "support": false,
+     "league": "Standard",
+     "id": "46365bf3f25371b3272def9fef026dfc6ef459feb63dc44c7cf5579ee6327b20",
+     "name": "",
+     "typeLine": "Despair",
+     "baseType": "Despair",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Duration, Chaos, Curse, Hex",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "33 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.50 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Curses all targets in an area, lowering their chaos resistance.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 11.80 seconds"
+      },
+      {
+       "description": "+1 metre to radius"
+      },
+      {
+       "description": "10% increased Effect of Curse"
+      },
+      {
+       "description": "Cursed enemies have -30% to Chaos Resistance"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "I"
+    }
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lQb3J0YWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/a55c72f398/CurrencyPortal.png",
+   "stackSize": 23,
+   "maxStackSize": 40,
+   "league": "Standard",
+   "id": "3ab6ad7b958805459bafb7eb9427eb759cd8136f20ef928587fea3351712cb3a",
+   "name": "",
+   "typeLine": "Portal Scroll",
+   "baseType": "Portal Scroll",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "23/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Creates a portal to town"
+    }
+   ],
+   "descrText": "Right click on this item to use it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0N1bGxpbmdTdHJpa2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/328a156075/CullingStrike.png",
+   "support": true,
+   "league": "Standard",
+   "id": "9f1434cf3860f49a3324fc66ec3155ac72a07b6e9eeed0f994a201b54704b42a",
+   "name": "",
+   "typeLine": "Culling Strike Support",
+   "baseType": "Culling Strike Support",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Support",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20 (Max)",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost & Reservation Multiplier",
+     "values": [
+      [
+       "110%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "111",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "secDescrText": "Supports any skill that hits enemies. If enemies are left below 10% of maximum life after being hit by these skills, they will be killed.",
+   "explicitMods": [
+    {
+     "description": "Kill Enemies that have 10% Life or lower when Hit by Supported Skills"
+    },
+    {
+     "description": "Supported Skills deal 38% increased Damage"
+    }
+   ],
+   "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 11,
+   "y": 0,
+   "inventoryId": "MainInventory"
+  }
+ ],
+ "jewels": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "9c760f61c01bc0dec79722cfd0528470c5b10983b82d123295e1bc5b231cc4c2",
+   "abyssJewel": true,
+   "name": "Foul Leer",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 6 to 12 additional Physical Damage"
+    },
+    {
+     "description": "Minions Regenerate 52 Life per second"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "e842cb1bf79df89e13a9e74df474e86580d30fa22d4e0b4b6661a495c19ffb33",
+   "abyssJewel": true,
+   "name": "Foul Iridescence",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+24 to maximum Life"
+    },
+    {
+     "description": "+36 to maximum Mana"
+    },
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "49% chance to Avoid Bleeding"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 41,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0dyZWVuSmV3ZWwyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/75f171fff6/GreenJewel2.png",
+   "league": "Standard",
+   "id": "9d834d6ba3febb40cf3ffb76e229c77f1f901ca2b2af2e13dc929ab26a21df8d",
+   "name": "Stormshroud",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "+15% to Lightning Resistance"
+    },
+    {
+     "description": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The true secret of the elements\r",
+    "is that all are one and the same."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 18,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "e18d98028763a0a20321990495a2a3e3c34f2aaf4ca0c0d0be6a63474b2b85a5",
+   "abyssJewel": true,
+   "name": "Morbid Stare",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 20 to 27 additional Chaos Damage"
+    },
+    {
+     "description": "4% additional Physical Damage Reduction against Abyssal Monsters"
+    },
+    {
+     "description": "Regenerate 9 Energy Shield per second"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 33,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWVVbmlxdWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/301d98e6cb/GhastlyEyeUnique.png",
+   "league": "Standard",
+   "id": "46da11ac5c064feda291375116994cc7097338387d7e83d165a1ace390043d85",
+   "abyssJewel": true,
+   "name": "Amanamu's Gaze",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Unique",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+6 to all Attributes"
+    },
+    {
+     "description": "Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The Liege of the Lightless seeks dominion over the surface dwellers."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 19,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Standard",
+   "id": "4f59140b34af4b8b0388d6eaaccf90e8fc83fdcaa819869b069f2decff7c02f1",
+   "name": "Bramble Essence",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 84,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 8 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: Minions deal 10% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second"
+    },
+    {
+     "description": "Added Small Passive Skills have 25% increased Effect"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 13,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0V0ZXJuYWxFbXBpcmVDaXZpbGl6YXRpb24iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8d1d098584/EternalEmpireCivilization.png",
+   "league": "Standard",
+   "id": "9242af848dd4e8593be9c44d994fb90ed6887ae29d1d030df6c4d79ece9da56d",
+   "name": "Elegant Hubris",
+   "typeLine": "Timeless Jewel",
+   "baseType": "Timeless Jewel",
+   "rarity": "Unique",
+   "ilvl": 84,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1 Historic",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Large",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire"
+    },
+    {
+     "description": "Historic"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "They believed themselves better than the past, but that confidence brought about nightmare."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "b8b141518cf4954869ec45894517961dc3f220dcd7371a7b55551a86f6e920a9",
+   "abyssJewel": true,
+   "name": "Enthralling Leer",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 76,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+14% to Fire Resistance"
+    },
+    {
+     "description": "Minions have 10% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 18 to 27 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 6 to 9 additional Cold Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 14,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Standard",
+   "id": "26446ed3588a4eea1986a5537864f283277d6e66c1d73717a7d88a75ffb59c58",
+   "name": "Maelström Ruin",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 8 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: Minions deal 10% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +5 to Strength"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_renewal|Renewal]"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 15,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "07993871aa8d313d864c206932c307fdf6f193ba2089b4a3a74faab414a99501",
+   "abyssJewel": true,
+   "name": "Enthralling Vision",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 11% increased maximum Life"
+    },
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 24 to 35 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 16 to 24 additional Cold Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 35,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "822214834348b56778c15b554ad42692b11b7a7abdefeac3c34f64e08a252870",
+   "abyssJewel": true,
+   "name": "Grim Portent",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+28 to maximum Life"
+    },
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 16 to 22 additional Fire Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 39,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  }
+ ],
+ "guardian": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9BbGV4YXhlYW5kaGVhcnRicmVha2VyIiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/fb47351eee/Alexaxeandheartbreaker.png",
+   "league": "Standard",
+   "id": "9059059fec5b340ba613ac0fbe0fe7904aafcf066a55e15d1c5e6a2d62c91de1",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 2,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Kingmaker",
+   "typeLine": "Despot Axe",
+   "baseType": "Despot Axe",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Two Handed Axe",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "364-493",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "6.55%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.56",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "140",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "86",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "304% increased Physical Damage"
+    },
+    {
+     "description": "11% increased Attack Speed"
+    },
+    {
+     "description": "31% increased Critical Strike Chance"
+    },
+    {
+     "description": "Allies within 3 metres have 30% increased Item Rarity"
+    },
+    {
+     "description": "Allies within 3 metres have Culling Strike"
+    },
+    {
+     "description": "Insufficient Mana doesn't prevent your Melee Attacks"
+    },
+    {
+     "description": "Allies within 3 metres have +50% to Critical Strike Multiplier"
+    },
+    {
+     "description": "Allies within 3 metres have +10 Fortification"
+    }
+   ],
+   "flavourText": [
+    "A King and his people are linked together\r",
+    "like a soul and a beating heart.\r",
+    "Both can be severed by a same edge, \r",
+    "then forged anew."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9XaW5kc2NyZWFtIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/7cc293769c/Windscream.png",
+   "league": "Standard",
+   "id": "d7e66f79268ac46984192e5adc327b33297225b36ad32243067bd3b0af1dcaae",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Windscream",
+   "typeLine": "Reinforced Greaves",
+   "baseType": "Reinforced Greaves",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "196",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "33",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "61",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "63% increased Armour"
+    },
+    {
+     "description": "+10% to all Elemental Resistances"
+    },
+    {
+     "description": "20% increased Movement Speed"
+    },
+    {
+     "description": "You can apply an additional Curse"
+    },
+    {
+     "description": "50% increased Area of Effect of Hex Skills"
+    }
+   ],
+   "flavourText": [
+    "The mocking wind, a shielding spell,\r",
+    "The haunting screams, a maddening hell."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Boots",
+   "socketedItems": []
+  }
+ ],
+ "passives": {
+  "hashes": [
+   2491,
+   3533,
+   3644,
+   4397,
+   5197,
+   5233,
+   5743,
+   6289,
+   6712,
+   6764,
+   6967,
+   7285,
+   7374,
+   7388,
+   7688,
+   7918,
+   9386,
+   9402,
+   10904,
+   11088,
+   11420,
+   11730,
+   13009,
+   14057,
+   14603,
+   14930,
+   15046,
+   15081,
+   15405,
+   17527,
+   17735,
+   18309,
+   18901,
+   19635,
+   19919,
+   22062,
+   22480,
+   23027,
+   24824,
+   25332,
+   25989,
+   26196,
+   26270,
+   26298,
+   26712,
+   26725,
+   27195,
+   27203,
+   27611,
+   29106,
+   29353,
+   30380,
+   31875,
+   31961,
+   32241,
+   32509,
+   33287,
+   33631,
+   34098,
+   34171,
+   34400,
+   34880,
+   34917,
+   35288,
+   36542,
+   36634,
+   36915,
+   36949,
+   37326,
+   37569,
+   38921,
+   39678,
+   39818,
+   40075,
+   41415,
+   42485,
+   42668,
+   42792,
+   43689,
+   44191,
+   44202,
+   44967,
+   48109,
+   48287,
+   48290,
+   48362,
+   48505,
+   48717,
+   48719,
+   50422,
+   50570,
+   50862,
+   53118,
+   53279,
+   54159,
+   54629,
+   54849,
+   55190,
+   55646,
+   55676,
+   55743,
+   56359,
+   57264,
+   58218,
+   59928,
+   60398,
+   60472,
+   60554,
+   61419,
+   62319,
+   62429,
+   63282,
+   63723,
+   64210,
+   64221,
+   64587,
+   65108,
+   65153
+  ],
+  "hashes_ex": [
+   79,
+   81,
+   83,
+   85,
+   89,
+   118,
+   120,
+   122,
+   126,
+   128
+  ],
+  "mastery_effects": {
+   "54849": 41544,
+   "48290": 15574,
+   "38921": 4500,
+   "32241": 64381,
+   "41415": 38454,
+   "48505": 34242,
+   "22480": 44840,
+   "48717": 48720,
+   "42792": 9074,
+   "32509": 23471
+  },
+  "skill_overrides": {
+   "32241": {
+    "name": "Runegraft of Treachery",
+    "icon": "Art/2DArt/SkillIcons/passives/AtlasTrees/RuneGraftingIcon20.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/Village/RuneCraftingPassiveBG.png",
+    "isMastery": true,
+    "inactiveIcon": "Art/2DArt/SkillIcons/passives/AtlasTrees/RuneGraftingIcon20.png",
+    "activeIcon": "Art/2DArt/SkillIcons/passives/AtlasTrees/RuneGraftingIcon20.png",
+    "stats": [
+     "15% increased Reservation Efficiency of Skills",
+     "Auras from your Skills which affect Allies also affect Enemies"
+    ]
+   }
+  },
+  "bandit_choice": "Alira",
+  "pantheon_major": "Arakaali",
+  "pantheon_minor": "Ralakesh",
+  "jewel_data": {
+   "0": {
+    "type": "JewelAbyssSummoner"
+   },
+   "41": {
+    "type": "JewelAbyssSummoner"
+   },
+   "18": {
+    "type": "JewelDex"
+   },
+   "33": {
+    "type": "JewelAbyssSummoner"
+   },
+   "19": {
+    "type": "JewelAbyssSummoner"
+   },
+   "13": {
+    "type": "JewelPassiveTreeExpansionLarge",
+    "subgraph": {
+     "groups": {
+      "expansion_13": {
+       "proxy": "30275",
+       "nodes": [
+        "1078",
+        "79",
+        "81",
+        "83",
+        "85",
+        "86",
+        "87",
+        "88",
+        "89"
+       ],
+       "x": -8798.67,
+       "y": -116.185,
+       "orbits": [
+        3
+       ]
+      }
+     },
+     "nodes": {
+      "1078": {
+       "skill": "16351",
+       "name": "Minion Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryGroupMinions.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_13",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "79": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 1,
+       "out": [
+        "81"
+       ],
+       "in": [
+        "89"
+       ]
+      },
+      "81": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 4,
+       "out": [
+        "83",
+        "79"
+       ],
+       "in": [
+        "55190"
+       ]
+      },
+      "83": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 7,
+       "out": [
+        "85"
+       ],
+       "in": [
+        "81"
+       ]
+      },
+      "85": {
+       "skill": "49080",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 0,
+        "proxy": "25441",
+        "parent": "55190"
+       },
+       "stats": [],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 9,
+       "out": [
+        "86"
+       ],
+       "in": [
+        "83"
+       ]
+      },
+      "86": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 11,
+       "out": [
+        "87"
+       ],
+       "in": [
+        "85"
+       ]
+      },
+      "87": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 12,
+       "out": [
+        "88"
+       ],
+       "in": [
+        "86"
+       ]
+      },
+      "88": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Regenerate 0.12% of Life per second",
+        "Minions deal 12% increased Damage",
+        "Minions have 2% increased Attack and Cast Speed"
+       ],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 13,
+       "out": [
+        "89"
+       ],
+       "in": [
+        "87"
+       ]
+      },
+      "89": {
+       "skill": "44169",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 2,
+        "proxy": "53203",
+        "parent": "55190"
+       },
+       "stats": [],
+       "group": "expansion_13",
+       "orbit": 3,
+       "orbitIndex": 15,
+       "out": [
+        "79"
+       ],
+       "in": [
+        "88"
+       ]
+      }
+     }
+    }
+   },
+   "1": {
+    "type": "JewelTimeless",
+    "radius": 1800,
+    "radiusVisual": "EternalEmpire"
+   },
+   "14": {
+    "type": "JewelAbyssSummoner"
+   },
+   "15": {
+    "type": "JewelPassiveTreeExpansionLarge",
+    "subgraph": {
+     "groups": {
+      "expansion_15": {
+       "proxy": "28650",
+       "nodes": [
+        "1117",
+        "118",
+        "120",
+        "122",
+        "123",
+        "124",
+        "125",
+        "126",
+        "128"
+       ],
+       "x": -4938.1,
+       "y": 8386.24,
+       "orbits": [
+        3
+       ]
+      }
+     },
+     "nodes": {
+      "1117": {
+       "skill": "16351",
+       "name": "Minion Damage Mastery",
+       "icon": "Art/2DArt/SkillIcons/passives/AltMasteryGroupMinions.png",
+       "isMastery": true,
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 0,
+       "orbitIndex": 0,
+       "out": [],
+       "in": []
+      },
+      "118": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Minions deal 10% increased Damage",
+        "Minions have 3% increased Attack and Cast Speed",
+        "+5 to Strength"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 1,
+       "out": [
+        "120",
+        "128"
+       ],
+       "in": [
+        "2491"
+       ]
+      },
+      "120": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Minions deal 10% increased Damage",
+        "Minions have 3% increased Attack and Cast Speed",
+        "+5 to Strength"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 4,
+       "out": [
+        "122"
+       ],
+       "in": [
+        "118"
+       ]
+      },
+      "122": {
+       "skill": "10532",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 0,
+        "proxy": "37898",
+        "parent": "2491"
+       },
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 7,
+       "out": [
+        "123"
+       ],
+       "in": [
+        "120"
+       ]
+      },
+      "123": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Minions deal 10% increased Damage",
+        "Minions have 3% increased Attack and Cast Speed",
+        "+5 to Strength"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 8,
+       "out": [
+        "124"
+       ],
+       "in": [
+        "122"
+       ]
+      },
+      "124": {
+       "skill": "58949",
+       "name": "Renewal",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNotable.png",
+       "isNotable": true,
+       "stats": [
+        "Minions Regenerate 1% of Life per second",
+        "Minions have 5% chance to deal Double Damage while they are on Full Life"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 9,
+       "out": [
+        "125"
+       ],
+       "in": [
+        "123"
+       ]
+      },
+      "125": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Minions deal 10% increased Damage",
+        "Minions have 3% increased Attack and Cast Speed",
+        "+5 to Strength"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 11,
+       "out": [
+        "126"
+       ],
+       "in": [
+        "124"
+       ]
+      },
+      "126": {
+       "skill": "46519",
+       "name": "Medium Jewel Socket",
+       "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+       "isJewelSocket": true,
+       "expansionJewel": {
+        "size": 1,
+        "index": 2,
+        "proxy": "58355",
+        "parent": "2491"
+       },
+       "stats": [],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 12,
+       "out": [
+        "128"
+       ],
+       "in": [
+        "125"
+       ]
+      },
+      "128": {
+       "skill": "49331",
+       "name": "Minion Damage",
+       "icon": "Art/2DArt/SkillIcons/passives/IncreasedMinionDamageNode.png",
+       "stats": [
+        "Minions deal 10% increased Damage",
+        "Minions have 3% increased Attack and Cast Speed",
+        "+5 to Strength"
+       ],
+       "group": "expansion_15",
+       "orbit": 3,
+       "orbitIndex": 15,
+       "out": [
+        "118"
+       ],
+       "in": [
+        "126"
+       ]
+      }
+     }
+    }
+   },
+   "35": {
+    "type": "JewelAbyssSummoner"
+   },
+   "39": {
+    "type": "JewelAbyssSummoner"
+   }
+  }
+ },
+ "metadata": {
+  "version": "3.30.0e"
+ }
+}

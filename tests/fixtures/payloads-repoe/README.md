@@ -26,8 +26,9 @@ The excerpt was kept only because they were the same.
 The game data gives some base item names entries of several item classes. The
 application keeps the entry whose key comes last (#390), whatever else is
 loaded, so the excerpt holds every entry of such a name and resolves it as
-the whole game data does. In the corpus these are Polaric Invitation, Potent
-Chaotic Resonator and Powerful Alchemical Resonator.
+the whole game data does. Which names those are depends on the sample; the
+test of the rule itself has entries of its own
+(`../repoe/base_items_several_classes.json`).
 
 ## When the excerpt is not enough
 

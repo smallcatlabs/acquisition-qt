@@ -1,0 +1,81 @@
+1 item(s)
+
+=== Iron Commander Death Bow
+id: c0abc7362ceb630c6fbb61be6b48dfd81930c21b8efad0c9220976add88c2acf
+location: #168, "50 chaos (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="7" realm="pc"]
+frame type 3, category 'bows', item level 79, 2x4, count 1
+flags: identified, path of building item
+sockets: G-G (2 sockets, 2 linked; r0 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g2 b0 w0
+properties:
+  Attacks per Second = 1.38 (number 1.38)
+  Critical Strike Chance = 6.95% (number 6.95)
+  Physical Damage = 46-105
+dps: 104.19 (physical 104.19, elemental 0, chaos 0)
+requirements: Dex 107, Level 32
+mod table:
+  #% increased Attack Speed = 15
+  #% increased Critical Strike Chance = 39
+  #% increased Totem Life = 16
+  #% increased Totem Placement speed = 19
+  +#% total Attack Speed = 15
+  Adds # to # Physical Damage = 16.5
+  Adds # to # Physical Damage to Attacks per 25 Dexterity = 2
+  Siege Ballista has +# to maximum number of Summoned Totems per 200 Dexterity = 1
+path of building:
+  Item Class: Bows
+  Rarity: Unique
+  Iron Commander
+  Death Bow
+  --------
+  Bow
+  Physical Damage: 46-105 (augmented)
+  Critical Strike Chance: 6.95% (augmented)
+  Attacks per Second: 1.38 (augmented)
+  --------
+  Requirements:
+  Level: 32
+  Dex: 107
+  --------
+  Sockets: G-G 
+  --------
+  Item Level: 79
+  --------
+  { Implicit Modifier }
+  39% increased Critical Strike Chance
+  --------
+  { Unique Modifier }
+  Adds 12 to 21 Physical Damage
+  { Unique Modifier }
+  15% increased Attack Speed
+  { Unique Modifier }
+  16% increased Totem Life
+  { Unique Modifier }
+  19% increased Totem Placement speed
+  { Unique Modifier }
+  Siege Ballista has +1 to maximum number of Summoned Totems per 200 Dexterity
+  { Unique Modifier }
+  Adds 1 to 3 Physical Damage to Attacks per 25 Dexterity
+tooltip:
+  <center><font color='#fff'>Iron Commander Death Bow</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#88f'>46-105</font><br>
+  Critical Strike Chance: <font color='#88f'>6.95%</font><br>
+  Attacks per Second: <font color='#88f'>1.38</font><br>
+  <hr>
+  Requires Level <font color='#fff'>32</font>, Dex <font color='#fff'>107</font><br>
+  <hr>
+  <font color='#88f'>39% increased Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>Adds 12 to 21 Physical Damage<br>
+  15% increased Attack Speed<br>
+  16% increased Totem Life<br>
+  19% increased Totem Placement speed<br>
+  Siege Ballista has +1 to maximum number of Summoned Totems per 200 Dexterity<br>
+  Adds 1 to 3 Physical Damage to Attacks per 25 Dexterity</font></center>
+hash: bfeea54c24b84da33340d22d7ba7be72
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="7" realm="pc"][/spoiler][/spoiler]

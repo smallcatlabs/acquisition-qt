@@ -1,0 +1,54 @@
+1 item(s)
+
+=== Beast Shackle Heavy Belt
+id: 3060a127f5c6a9cbd2b72bffc6a06fba638dcbc6b8a7fc0863626b6685aacf06
+location: #79, "Veiled Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 55
+mod table:
+  #% increased Flask Life Recovery rate = 34
+  +# to Strength = 31
+  +# to maximum Mana = 64
+  +# total to Strength = 31
+  +#% to Cold Resistance = 32
+  +#% total Elemental Resistance = 32
+  +#% total Resistance = 32
+  +#% total to Cold Resistance = 32
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Beast Shackle
+  Heavy Belt
+  --------
+  Requirements:
+  Level: 55
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  +31 to Strength
+  --------
+  { Explicit Modifier }
+  +64 to maximum Mana
+  { Explicit Modifier }
+  +32% to Cold Resistance
+  { Explicit Modifier }
+  34% increased Flask Life Recovery rate
+  { Prefix Modifier "Veiled" }
+  Veiled Prefix
+tooltip:
+  <center><font color='#fff'>Beast Shackle Heavy Belt</font><hr>
+  Requires Level <font color='#fff'>55</font><br>
+  <hr>
+  <font color='#88f'>+31 to Strength</font><br>
+  <hr>
+  <font color='#88f'>+64 to maximum Mana<br>
+  +32% to Cold Resistance<br>
+  34% increased Flask Life Recovery rate</font></center>
+hash: 746f81000bfa8bf9fd324739dc3cc836
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"][/spoiler][/spoiler]

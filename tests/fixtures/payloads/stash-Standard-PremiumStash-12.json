@@ -1,0 +1,82 @@
+{
+ "id": "8894d5b692",
+ "name": "Facebreaker Totems (Remove-only)",
+ "type": "PremiumStash",
+ "index": 148,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDdVbmlxdWUiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/59718aca01/Belt7Unique.png",
+   "league": "Standard",
+   "id": "92c7fd42a7bc3fabf94050ade555a7652b2ae938641e2e668004f9539e0e85a1",
+   "name": "Meginord's Girdle",
+   "typeLine": "Heavy Belt",
+   "baseType": "Heavy Belt",
+   "rarity": "Unique",
+   "ilvl": 80,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality (Physical and Chaos Damage Modifiers)",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+35 to Strength"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+25 to Strength"
+    },
+    {
+     "description": "Adds 12 to 24 Physical Damage to Attacks"
+    },
+    {
+     "description": "10% increased maximum Life"
+    },
+    {
+     "description": "+15% to Cold Resistance"
+    },
+    {
+     "description": "25% increased Flask Life Recovery rate"
+    }
+   ],
+   "flavourText": [
+    "Kaom's strength was rivaled only by\r",
+    "the great Meginord of the north."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 5,
+   "y": 6,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

@@ -1,59 +1,103 @@
 {
- "id": "ec7a2db14a",
- "name": "X (Remove-only)",
+ "id": "f87a05fc78",
+ "name": "Corrupted Uniques (Remove-only)",
  "type": "PremiumStash",
- "index": 83,
+ "index": 55,
  "metadata": {
   "colour": "638000"
  },
  "items": [
   {
    "verified": false,
-   "w": 3,
-   "h": 2,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL09ha0NvcnBzZSIsInciOjMsImgiOjIsInNjYWxlIjoxfV0/9a9c4d9ada/OakCorpse.png",
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQWx0QnJlYWNoIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b2c5201c70/AltBreach.png",
    "league": "Standard",
-   "id": "438f6384103a0ee4eda3735d59386bd556fc86e9375ce70748e2a05dc39f6846",
-   "name": "",
-   "typeLine": "Warlord",
-   "baseType": "Warlord",
-   "ilvl": 83,
+   "id": "1c279a71774a69311cdbfe9cecb86c9004a933ebf764c6c4b6412f2b99c7fb33",
+   "name": "Ixchel's Temptation",
+   "typeLine": "Gold Ring",
+   "baseType": "Gold Ring",
+   "rarity": "Unique",
+   "ilvl": 85,
    "identified": true,
+   "corrupted": true,
    "properties": [
     {
-     "name": "Corpse Level",
+     "name": "Quality (Caster Modifiers)",
      "values": [
       [
-       "83",
-       0
+       "+182%",
+       1
       ]
      ],
      "displayMode": 0,
-     "type": 78
-    },
+     "type": 6
+    }
+   ],
+   "requirements": [
     {
-     "name": "Monster Category",
+     "name": "Level",
      "values": [
       [
-       "Humanoid",
+       "20",
        0
       ]
      ],
      "displayMode": 0,
-     "type": 79,
-     "suffix": "humanoid"
+     "type": 62
     }
    ],
    "implicitMods": [
     {
-     "description": "Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality"
+     "description": "+14% to [PlayerItemRarity|Item Rarity]"
     }
    ],
-   "descrText": "Right click this item to create this corpse.",
-   "frameType": 5,
-   "frameTypeId": "Currency",
-   "x": 7,
-   "y": 10,
+   "explicitMods": [
+    {
+     "description": "+13 to all Attributes"
+    },
+    {
+     "description": "Adds 10 to 17 Chaos Damage to Attacks"
+    },
+    {
+     "description": "Adds 28 to 59 Fire Damage to Spells"
+    },
+    {
+     "description": "+19% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "+98 to Armour"
+    },
+    {
+     "description": "+98 to Evasion Rating"
+    },
+    {
+     "description": "+33 to maximum Energy Shield"
+    },
+    {
+     "description": "+27 to maximum Life"
+    },
+    {
+     "description": "+21 to maximum Mana"
+    },
+    {
+     "description": "+10% to all Elemental Resistances"
+    },
+    {
+     "description": "16% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Maximum Quality is 200%"
+    }
+   ],
+   "flavourText": [
+    "Chaos offers possibility, not outcome.\r",
+    "Our own imaginations ensnare us."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 3,
    "inventoryId": "Stash1"
   }
  ]

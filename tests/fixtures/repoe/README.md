@@ -16,6 +16,13 @@ file and checks that it parses to the same object.
 Source positions, in file order: 790, 802, 1202, 1385, 1593, 1644, 1650,
 1656, 1661, 1674, 1863, 2832, 2857, 7662, 8152.
 
+Seven entries were added later, cut the same way from the file as served on
+2026-12-01, game version 3.30.0.6, at its positions 2059 (a name that
+carries markup, `[ElementalThorns|Elemental Thorns]`), 7352 (a cluster
+jewel's notable, `1 Added Passive Skill is Bodyguards`), and 861, 1264,
+1265, 2033 and 9194: the entries nearest to the lines `tst_item` shows to
+fit no mod name (#429), and the one for Item Rarity, which does.
+
 ## `item_classes.min.json`
 
 The whole file, unchanged.
@@ -41,3 +48,15 @@ Keys, in file order: `Metadata/Items/Rings/Ring4`,
 `Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow20` (Spine Bow) were added
 later, cut the same way from the file as served on 2026-11-30, game
 version 3.30.0.6.
+
+`Metadata/Items/Gems/SupportGemSpellTotem` (Spell Totem Support) was added
+the same way from the file as served on 2026-12-01, the same game version:
+a support gem among the base items, which gives the Mods filter no name.
+
+## `base_items_several_classes.json`
+
+The six entries of `base_items.min.json` for three names the game data
+files under two item classes each (Polaric Invitation, Potent Chaotic
+Resonator, Powerful Alchemical Resonator), cut the same way from the file as
+served on 2026-12-01, game version 3.30.0.6. `tst_golden` shows with them
+that such a name gets the same class whatever else is loaded (#390).

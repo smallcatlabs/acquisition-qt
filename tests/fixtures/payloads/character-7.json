@@ -1,0 +1,1598 @@
+{
+ "id": "dca2b4fd2173f0863daace3c21562568ff3fc7b421b7301bb03668e671668ead",
+ "name": "ExampleCharacter7",
+ "realm": "pc",
+ "class": "Saboteur",
+ "league": "Solo Self-Found",
+ "level": 91,
+ "experience": 2101737623,
+ "equipment": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL09uZUhhbmRTd29yZDMiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MX1d/0aa55ff7a1/OneHandSword3.png",
+   "league": "Solo Self-Found",
+   "id": "83d0e6ebb0bf91bab6302fb82b72eb4e07a8e9ef76f523cad68531e47f19526f",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "",
+   "typeLine": "Sabre",
+   "baseType": "Sabre",
+   "rarity": "Normal",
+   "ilvl": 13,
+   "identified": true,
+   "properties": [
+    {
+     "name": "One Handed Sword",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "5-22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.55",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "40% increased Global Accuracy Rating"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon2",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbG9vZFRlbmRyaWxzU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8e4ee17442/BloodTendrilsSkillGem.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "8717056287f3ebcbfefc99734cdc2b81e04495f6b8e0156f4f2a9ad17b998606",
+     "name": "",
+     "typeLine": "Exsanguinate",
+     "baseType": "Exsanguinate",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Chaining, Physical, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "45 Life",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.80 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "6.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "260%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "115056940/212046017",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.54,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Releases several tendrils of blood from your character, targeting enemies in a narrow angle in front of you. The beams deal physical damage and inflict a physical damage over time debuff to enemies, which can stack up to 3 times. Effects which allow skills to chain can apply to these tendrils.",
+     "explicitMods": [
+      {
+       "description": "Deals 1050 to 1575 Physical Damage"
+      },
+      {
+       "description": "Deals 1677 Base Physical Damage per second"
+      },
+      {
+       "description": "Base duration is 1.00 second"
+      },
+      {
+       "description": "Modifiers to Spell Damage apply to this Skill's Damage Over Time effect"
+      },
+      {
+       "description": "Fires tendrils at up to 9 Targets"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbG9vZFRlbmRyaWxzU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8e4ee17442/BloodTendrilsSkillGem.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "0534fef59c693e2b05ba452bacb4a42558c192fffe95ed870ee9305c545efcc3",
+     "name": "",
+     "typeLine": "Exsanguinate",
+     "baseType": "Exsanguinate",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Chaining, Physical, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "45 Life",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.80 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "6.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "260%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "115056940/212046017",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.54,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Releases several tendrils of blood from your character, targeting enemies in a narrow angle in front of you. The beams deal physical damage and inflict a physical damage over time debuff to enemies, which can stack up to 3 times. Effects which allow skills to chain can apply to these tendrils.",
+     "explicitMods": [
+      {
+       "description": "Deals 1050 to 1575 Physical Damage"
+      },
+      {
+       "description": "Deals 1677 Base Physical Damage per second"
+      },
+      {
+       "description": "Base duration is 1.00 second"
+      },
+      {
+       "description": "Modifiers to Spell Damage apply to this Skill's Damage Over Time effect"
+      },
+      {
+       "description": "Fires tendrils at up to 9 Targets"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdWJ0ZXJyYW5lYW5UcmFwIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b9e8e8a4ca/SubterraneanTrap.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "9137faf5ebfce239f6408506d3e2e28af47e021468dcbc73be21291cea0a8af0",
+     "name": "",
+     "typeLine": "Seismic Trap",
+     "baseType": "Seismic Trap",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Trap, Spell, Duration, AoE, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "24 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "8.00 sec (3 uses)",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "1.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "5.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "116246013/211708088",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.55,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Throws a trap which, once triggered, repeatedly releases a number of waves for a duration. Each wave deals damage in a series of small bursts in a line, ending with a larger burst.",
+     "explicitMods": [
+      {
+       "description": "Deals 576 to 865 Physical Damage"
+      },
+      {
+       "description": "Trap lasts 4 seconds"
+      },
+      {
+       "description": "Base duration is 3.50 seconds"
+      },
+      {
+       "description": "Modifiers to Trap Throwing Speed also apply to wave release Frequency"
+      },
+      {
+       "description": "Releases waves every 0.9 seconds"
+      },
+      {
+       "description": "Releases 5 waves"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    }
+   ]
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kTWFjZXMvT25lSGFuZE1hY2UxIiwidyI6MSwiaCI6Mywic2NhbGUiOjF9XQ/e51d4ef68d/OneHandMace1.png",
+   "league": "Solo Self-Found",
+   "id": "1ca9d4fd0630a9be40435bbbbecbb27cab298b9b0268921fd6d80b756bc61263",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "",
+   "typeLine": "Driftwood Club",
+   "baseType": "Driftwood Club",
+   "rarity": "Normal",
+   "ilvl": 13,
+   "identified": true,
+   "properties": [
+    {
+     "name": "One Handed Mace",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "6-8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.45",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "10% reduced Enemy Stun Threshold"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand2",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbG9vZFRlbmRyaWxzU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8e4ee17442/BloodTendrilsSkillGem.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "30716fbe96326312b6ffbba6cab7ae9c2248f54fefa03fc3aa90fdf141a2b8a1",
+     "name": "",
+     "typeLine": "Exsanguinate",
+     "baseType": "Exsanguinate",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Chaining, Physical, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "45 Life",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.80 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "6.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "260%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "115056940/212046017",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.54,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Releases several tendrils of blood from your character, targeting enemies in a narrow angle in front of you. The beams deal physical damage and inflict a physical damage over time debuff to enemies, which can stack up to 3 times. Effects which allow skills to chain can apply to these tendrils.",
+     "explicitMods": [
+      {
+       "description": "Deals 1050 to 1575 Physical Damage"
+      },
+      {
+       "description": "Deals 1677 Base Physical Damage per second"
+      },
+      {
+       "description": "Base duration is 1.00 second"
+      },
+      {
+       "description": "Modifiers to Spell Damage apply to this Skill's Damage Over Time effect"
+      },
+      {
+       "description": "Fires tendrils at up to 9 Targets"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdWJ0ZXJyYW5lYW5UcmFwIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b9e8e8a4ca/SubterraneanTrap.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "8d19a98b6f5168488b9d96f8a4c4883004ed363594426c1b474eb4dc7588c6b3",
+     "name": "",
+     "typeLine": "Seismic Trap",
+     "baseType": "Seismic Trap",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Trap, Spell, Duration, AoE, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "24 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "8.00 sec (3 uses)",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "1.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "5.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "116246013/211708088",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.55,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Throws a trap which, once triggered, repeatedly releases a number of waves for a duration. Each wave deals damage in a series of small bursts in a line, ending with a larger burst.",
+     "explicitMods": [
+      {
+       "description": "Deals 576 to 865 Physical Damage"
+      },
+      {
+       "description": "Trap lasts 4 seconds"
+      },
+      {
+       "description": "Base duration is 3.50 seconds"
+      },
+      {
+       "description": "Modifiers to Trap Throwing Speed also apply to wave release Frequency"
+      },
+      {
+       "description": "Releases waves every 0.9 seconds"
+      },
+      {
+       "description": "Releases 5 waves"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdWJ0ZXJyYW5lYW5UcmFwIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b9e8e8a4ca/SubterraneanTrap.png",
+     "support": false,
+     "league": "Solo Self-Found",
+     "id": "d292fdcd683d5371f002bc413d3c45063945e0d0dcb27b3dc17b7e5b3b705016",
+     "name": "",
+     "typeLine": "Seismic Trap",
+     "baseType": "Seismic Trap",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Trap, Spell, Duration, AoE, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "24 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "8.00 sec (3 uses)",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "1.00 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "5.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "95",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "66",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "116246013/211708088",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.55,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Throws a trap which, once triggered, repeatedly releases a number of waves for a duration. Each wave deals damage in a series of small bursts in a line, ending with a larger burst.",
+     "explicitMods": [
+      {
+       "description": "Deals 576 to 865 Physical Damage"
+      },
+      {
+       "description": "Trap lasts 4 seconds"
+      },
+      {
+       "description": "Base duration is 3.50 seconds"
+      },
+      {
+       "description": "Modifiers to Trap Throwing Speed also apply to wave release Frequency"
+      },
+      {
+       "description": "Releases waves every 0.9 seconds"
+      },
+      {
+       "description": "Releases 5 waves"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    }
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lQb3J0YWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/a55c72f398/CurrencyPortal.png",
+   "stackSize": 39,
+   "maxStackSize": 40,
+   "league": "Solo Self-Found",
+   "id": "30c25236e7b6f4e3ce6732df932db1abbca86eb610743a9719db7a6dc5f1c99d",
+   "name": "",
+   "typeLine": "Portal Scroll",
+   "baseType": "Portal Scroll",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "39/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Creates a portal to town"
+    }
+   ],
+   "descrText": "Right click on this item to use it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJZGVudGlmaWNhdGlvbiIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/3a1e615322/CurrencyIdentification.png",
+   "stackSize": 40,
+   "maxStackSize": 40,
+   "league": "Solo Self-Found",
+   "id": "b38116d3eaaf7419f01725dc1342b98999a8ef0dec8e74f3ce1e550be2ff0e52",
+   "name": "",
+   "typeLine": "Scroll of Wisdom",
+   "baseType": "Scroll of Wisdom",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "40/40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Identifies an item"
+    }
+   ],
+   "descrText": "Right click this item then left click an unidentified item to apply it.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 11,
+   "y": 4,
+   "inventoryId": "MainInventory"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvR2VuZXJpY05QQ1F1ZXN0Q29udHJhY3QiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/129479da02/GenericNPCQuestContract.png",
+   "league": "Solo Self-Found",
+   "id": "5fdc1f804db39c8549cb4031aedc8d313da90159fb302af400cf25b9ea506322",
+   "name": "",
+   "typeLine": "Contract: Isla's Designs",
+   "baseType": "Contract: Isla's Designs",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Client",
+     "values": [
+      [
+       "Isla",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Heist Target: {0}",
+     "values": [
+      [
+       "Baffling Blueprints",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 47
+    },
+    {
+     "name": "Area Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 34
+    },
+    {
+     "name": "Requires {1} (Level {0})",
+     "values": [
+      [
+       "1",
+       0
+      ],
+      [
+       "Trap Disarmament",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 43
+    },
+    {
+     "name": "Requires {0}",
+     "values": [
+      [
+       "Isla, the Engineer",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "flavourText": [
+    "...the blueprints for my Extreme Warmth Beam, my Storm Wooing Rod,\r",
+    "the Mind Sublimator, and the Unbreakable...!"
+   ],
+   "frameType": 7,
+   "frameTypeId": "Quest",
+   "x": 0,
+   "y": 3,
+   "inventoryId": "MainInventory"
+  }
+ ],
+ "jewels": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
+   "league": "Solo Self-Found",
+   "id": "02dde2659d49d5f9e813c3385cf72d30ec5b83612c0057b28a879e10867e29c8",
+   "name": "Apocalypse Glisten",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Rare",
+   "ilvl": 80,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "16% increased Global Physical Damage"
+    },
+    {
+     "description": "+8% to Physical Damage over Time Multiplier"
+    },
+    {
+     "description": "9% increased Chaos Damage"
+    },
+    {
+     "description": "Gain 2 Mana per Enemy Hit with Attacks"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1JlZEpld2VsMTAiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/b92beb13aa/RedJewel10.png",
+   "league": "Solo Self-Found",
+   "id": "410c7aea148e5c3ee6e87350e19e799c19629e2ac46874259963905f01f05918",
+   "name": "Coated Shrapnel",
+   "typeLine": "Crimson Jewel",
+   "baseType": "Crimson Jewel",
+   "rarity": "Unique",
+   "ilvl": 70,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Small",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Traps and Mines have a 25% chance to Poison on Hit"
+    },
+    {
+     "description": "Passive Skills in Radius also grant: Traps and Mines deal 2 to 6 added Physical Damage"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The Ezomytes have a saying:\r",
+    "Take everything and waste nothing."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  }
+ ],
+ "passives": {
+  "hashes": [
+   292,
+   869,
+   1461,
+   4011,
+   5087,
+   5823,
+   6538,
+   6799,
+   7136,
+   7920,
+   8930,
+   8938,
+   9206,
+   9355,
+   9469,
+   9877,
+   10829,
+   12412,
+   12702,
+   12801,
+   13714,
+   16167,
+   16940,
+   17906,
+   18182,
+   18402,
+   18769,
+   18770,
+   19144,
+   19210,
+   19287,
+   19858,
+   19939,
+   20807,
+   20812,
+   21297,
+   21801,
+   21835,
+   22488,
+   22893,
+   24472,
+   24496,
+   25058,
+   25260,
+   25757,
+   25770,
+   26446,
+   27190,
+   27276,
+   27656,
+   27788,
+   28330,
+   28535,
+   28574,
+   28753,
+   28754,
+   29454,
+   29993,
+   30319,
+   32091,
+   32432,
+   33989,
+   35283,
+   35894,
+   36221,
+   36287,
+   36858,
+   36877,
+   37504,
+   37663,
+   38235,
+   38918,
+   39814,
+   39861,
+   40362,
+   41081,
+   41689,
+   41866,
+   42041,
+   43316,
+   44103,
+   44988,
+   45272,
+   45593,
+   46277,
+   46578,
+   46965,
+   47065,
+   49379,
+   49820,
+   49900,
+   49978,
+   50757,
+   51220,
+   51786,
+   53042,
+   53114,
+   53456,
+   53615,
+   54974,
+   55485,
+   56116,
+   56295,
+   58968,
+   59220,
+   59252,
+   59605,
+   59606,
+   60405,
+   61653,
+   61834,
+   61875,
+   61981,
+   62744,
+   62831,
+   63194,
+   63251,
+   64265,
+   64842,
+   65167,
+   65502,
+   65528
+  ],
+  "hashes_ex": [],
+  "mastery_effects": {
+   "21801": 1727,
+   "292": 47642,
+   "38235": 64381,
+   "53615": 34383,
+   "17906": 8298,
+   "50757": 25487,
+   "29993": 17852,
+   "65528": 57074,
+   "49820": 42014
+  },
+  "skill_overrides": {},
+  "bandit_choice": "Eramir",
+  "pantheon_major": "Lunaris",
+  "pantheon_minor": "Ryslatha",
+  "jewel_data": {
+   "5": {
+    "type": "JewelDex"
+   },
+   "2": {
+    "type": "JewelStr",
+    "radius": 960
+   }
+  }
+ },
+ "metadata": {
+  "version": "3.30.0e"
+ }
+}

@@ -1,8 +1,8 @@
-11 item(s)
+14 item(s)
 
 === Fate Finger Bone Ring
 id: 092c6ef8a761b38adc72dc4f3d2cc9d362159f719ebc22aed3b67e684be067d1
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
 frame type 2, category 'rings', item level 83, 1x1, count 1
 flags: identified, fractured, path of building item
@@ -56,7 +56,7 @@ hash: e32a893aeaacdcc13eaaf78ddd96e14f
 
 === Glittering Cloth Belt of the Brute
 id: 686f31b0507cf25f864d327b3475cb1fafccef49afc00bcb07637d0eeb87b931
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="8" y="11" realm="pc"]
 frame type 1, category 'belts', item level 34, 2x1, count 1
 flags: identified, path of building item
@@ -93,9 +93,89 @@ tooltip:
   +12 to maximum Energy Shield</font></center>
 hash: 9479675da8afde826e8783051b8a177e
 
+=== Agnerod North Imperial Staff
+id: 4e909146cc9b8675dc61130e0db220e8a76d99cd73ba4d530794ed511e4505cc
+location: #25, "Special Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 3, category 'staves', item level 77, 2x4, count 1
+flags: identified, path of building item
+sockets: W B-W (3 sockets, 2 linked; r0 g0 b1 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w1; r0 g0 b1 w1
+properties:
+  Attacks per Second = 1.15 (number 1.15)
+  Critical Strike Chance = 8.50% (number 8.5)
+  Physical Damage = 57-171
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 131.1 (physical 131.1, elemental 0, chaos 0)
+requirements: Int 113, Level 66, Str 158
+mod table:
+  #% chance to Shock = 15
+  #% increased Lightning Damage = 47
+  #% increased Strength Requirement = 40
+  +# to Intelligence = 93
+  +# to Level of all Lightning Spell Skill Gems = 2
+  +# total to Intelligence = 93
+  +#% Chance to Block Spell Damage = 25
+  Damage Penetrates #% Lightning Resistance = 20
+path of building:
+  Item Class: Staves
+  Rarity: Unique
+  Agnerod North
+  Imperial Staff
+  --------
+  Staff
+  Physical Damage: 57-171
+  Critical Strike Chance: 8.50%
+  Attacks per Second: 1.15
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 66
+  Str: 158
+  Int: 113
+  --------
+  Sockets: W B-W 
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  +25% Chance to Block Spell Damage
+  --------
+  { Unique Modifier }
+  40% increased Strength Requirement
+  { Unique Modifier }
+  +93 to Intelligence
+  { Unique Modifier }
+  47% increased Lightning Damage
+  { Unique Modifier }
+  +2 to Level of all Lightning Spell Skill Gems
+  { Unique Modifier }
+  15% chance to Shock
+  { Unique Modifier }
+  Damage Penetrates 20% Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Agnerod North Imperial Staff</font><hr>
+  Staff<br>
+  Physical Damage: <font color='#fff'>57-171</font><br>
+  Critical Strike Chance: <font color='#fff'>8.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.15</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Str <font color='#88f'>158</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>+25% Chance to Block Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>40% increased Strength Requirement<br>
+  +93 to Intelligence<br>
+  47% increased Lightning Damage<br>
+  +2 to Level of all Lightning Spell Skill Gems<br>
+  15% chance to Shock<br>
+  Damage Penetrates 20% Lightning Resistance</font></center>
+hash: 247546fea5a389adcff64a241dd5e74e
+
 === Mercenary Warrant
 id: be0015536ceb2b71ec272194624fab931b094439421a94e669de77acb10bc0c7
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="11" y="1" realm="pc"]
 frame type 0, category 'map fragments', item level 0, 1x1, count 1
 flags: identified
@@ -113,7 +193,7 @@ hash: 896195ad9e8ad827af48a2bd7d455bba
 
 === Replica Volkuur's Guidance Zealot Gloves
 id: 618dafba5453776a8779b3b57b73928c0a9703ae99d0245c1c404d7292724780
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
 frame type 3, category 'gloves', item level 85, 2x2, count 1
 flags: identified, path of building item
@@ -179,7 +259,7 @@ hash: 2732ffeb7e7cec77ab473cb398031e5e
 
 === The Shaper's Manifold Ring
 id: e9f98d5d6ce61ed1dbc9f7ebe09ab035176337b1606b746a23b07ac37ea24a74
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="5" y="11" realm="pc"]
 frame type 1, category 'rings', item level 85, 1x1, count 1
 flags: identified, path of building item
@@ -228,7 +308,7 @@ hash: b7caa6e69e3a4591318d074cb1a95948
 
 === Replica Frostbreath Ornate Mace
 id: 3ba9bb93a211e579a8e9c656877c93c0727ba85c97642c23faffba34ee95e22a
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
 frame type 3, category 'one hand maces', item level 86, 2x3, count 1
 flags: identified, path of building item
@@ -308,7 +388,7 @@ hash: bac410c335b68a49f2cd6c32c3a80abb
 
 === Foulborn Rime Gaze Mind Cage
 id: 6506609ee3e98ae5674897e945354a87d84f99a4d5d812d98fe6007bd891d3a9
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
 frame type 3, category 'helmets', item level 83, 2x2, count 1
 flags: identified, mutated, path of building item
@@ -364,7 +444,7 @@ hash: 6d76337a878cc1bff960099003fc6b3b
 
 === Kalandra's Touch Ring
 id: 4c1814b1bfe6e56a1378c880439a3c31c738d0484b9cef4e61036198d8af2ed9
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="4" y="11" realm="pc"]
 frame type 3, category 'rings', item level 80, 1x1, count 1
 flags: identified, path of building item
@@ -387,9 +467,81 @@ tooltip:
   <font color='#88f'>Reflects opposite Ring</font></center>
 hash: 40bb5d6fbcd50250c89b83bc86c3819b
 
+=== The Grey Spire Judgement Staff
+id: afc63b6d020e39b204230bc007e880c85f8812980de84e070e9ef02b4407ca6d
+location: #25, "Special Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="8" realm="pc"]
+frame type 3, category 'warstaves', item level 73, 2x4, count 1
+flags: identified, path of building item
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 73-136
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 167.2 (physical 167.2, elemental 0, chaos 0)
+requirements: Int 113, Level 68, Str 113
+mod table:
+  #% increased Attack Speed = 23
+  #% increased Global Damage = 386
+  +#% Chance to Block Attack Damage = 50
+  +#% to all maximum Resistances = 4
+  +#% total Attack Speed = 23
+  Has no Sockets = 0
+  Implicit Modifier magnitudes are doubled = 0
+path of building:
+  Item Class: Warstaves
+  Rarity: Unique
+  The Grey Spire
+  Judgement Staff
+  --------
+  Warstaff
+  Physical Damage: 73-136
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 68
+  Str: 113
+  Int: 113
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
+  +50% Chance to Block Attack Damage
+  --------
+  { Unique Modifier }
+  Has no Sockets
+  { Unique Modifier }
+  386% increased Global Damage
+  { Unique Modifier }
+  23% increased Attack Speed
+  { Unique Modifier }
+  +4% to all maximum Resistances
+  { Unique Modifier }
+  Implicit Modifier magnitudes are doubled
+tooltip:
+  <center><font color='#fff'>The Grey Spire Judgement Staff</font><hr>
+  Warstaff<br>
+  Physical Damage: <font color='#fff'>73-136</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.60</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>+50% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#88f'>Has no Sockets<br>
+  386% increased Global Damage<br>
+  23% increased Attack Speed<br>
+  +4% to all maximum Resistances<br>
+  Implicit Modifier magnitudes are doubled</font></center>
+hash: 3182bab600b47e31a621ceaa35463aff
+
 === Sanctum Vaults Research
 id: 4b72da3703f23765b8b03f846af6898129f7454026dd68279187504aa307f256
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"]
 frame type 0, category 'sanctum research', item level 85, 1x1, count 1
 flags: identified
@@ -416,7 +568,7 @@ hash: dd84f2b58a434290af6fbf77913f3be7
 
 === Rapture Hunger Shadow Axe
 id: bb67b5e4fd9fcb19a59bd527c2ed84fad4e6174049ab22265b46ae610e83da1f
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
 frame type 2, category 'two hand axes', item level 38, 2x4, count 1
 flags: identified, crafted, path of building item
@@ -489,9 +641,59 @@ tooltip:
   <font color='#b4b4ff'>58% increased Physical Damage</font></center>
 hash: b508f2d12dda2d43c4d621c92bc4b805
 
+=== Rusted Spike
+id: e122e59d4dde3a67386bdb4042b2e6d8d949d88a25c7db768b5a1f96e5bdc37b
+location: #25, "Special Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
+frame type 0, category 'thrusting one hand swords', item level 3, 1x4, count 1
+flags: identified, path of building item
+sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w2
+properties:
+  Attacks per Second = 1.55 (number 1.55)
+  Critical Strike Chance = 5.50% (number 5.5)
+  Physical Damage = 5-11
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+dps: 12.4 (physical 12.4, elemental 0, chaos 0)
+requirements: Dex 20
+mod table:
+  +#% to Global Critical Strike Multiplier = 25
+path of building:
+  Item Class: Thrusting One Hand Swords
+  Rarity: Normal
+  Rusted Spike
+  --------
+  One Handed Sword
+  Physical Damage: 5-11
+  Critical Strike Chance: 5.50%
+  Attacks per Second: 1.55
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Dexterity: 20
+  --------
+  Sockets: W-W 
+  --------
+  Item Level: 3
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
+tooltip:
+  <center><font color='#fff'>Rusted Spike</font><hr>
+  One Handed Sword<br>
+  Physical Damage: <font color='#fff'>5-11</font><br>
+  Critical Strike Chance: <font color='#fff'>5.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.55</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Dexterity <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font></center>
+hash: cf00e4520913a16d18aa41607880c241
+
 === Honour Mangler Behemoth Mace
 id: d74339b765b4182bb2e797da1ede6b62bf3a3f627557af96e8ed467accdfe5f2
-location: #18, "Special Gear (Remove-only)"
+location: #25, "Special Gear (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'one hand maces', item level 85, 2x3, count 1
 flags: identified, path of building item
@@ -575,6 +777,7 @@ hash: 2ee2037b27ac4c2d69964fac431fe88c
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="8" y="11" realm="pc"]
@@ -584,5 +787,7 @@ hash: 2ee2037b27ac4c2d69964fac431fe88c
   [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="8" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="5" y="11" realm="pc"][/spoiler][/spoiler]

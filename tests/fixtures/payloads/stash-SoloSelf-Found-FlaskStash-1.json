@@ -1162,6 +1162,80 @@
    "x": 97,
    "y": 0,
    "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRmxhc2tzL1VuaXF1ZVNwb3JlYmxvb20iLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MX1d/7b26d28408/UniqueSporebloom.png",
+   "league": "Solo Self-Found",
+   "id": "f3d760c140dd938f13f7945f874f99fcba522d2b180b87d9c37b7acaf05a2c70",
+   "name": "Grasping Nightshade",
+   "typeLine": "Sporebloom Tincture",
+   "baseType": "Sporebloom Tincture",
+   "rarity": "Unique",
+   "ilvl": 72,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Inflicts Mana Burn every {0} Seconds",
+     "values": [
+      [
+       "0.90",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "{0} Second Cooldown when Deactivated",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "25% chance to [Blind] Enemies on Hit with Melee Weapons"
+    },
+    {
+     "description": "35% increased Effect of [Blind] from Melee Weapons"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds"
+    },
+    {
+     "description": "29% chance to inflict a Grasping Vine on Melee Weapon Hit"
+    }
+   ],
+   "descrText": "Right click to activate. Only one Tincture in your belt can be active at a time. Mana Burn causes you to lose 1% of your maximum Mana per stack per second. Can be deactivated manually, or will automatically deactivate when you reach 0 Mana.",
+   "flavourText": [
+    "A virulent brew of death and decay."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 120,
+   "y": 2,
+   "inventoryId": "Stash1"
   }
  ]
 }

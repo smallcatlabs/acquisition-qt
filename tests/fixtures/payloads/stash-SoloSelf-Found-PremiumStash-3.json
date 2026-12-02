@@ -1,65 +1,111 @@
 {
- "id": "5834ef6d84",
- "name": "Endgame Bases",
+ "id": "68f52a6c79",
+ "name": " (Remove-only)",
  "type": "PremiumStash",
- "index": 50,
+ "index": 79,
  "metadata": {
   "colour": "638000"
  },
  "items": [
   {
    "verified": false,
-   "w": 1,
-   "h": 1,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/8878077651/TopazRuby.png",
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL1NwaXJpdEhlbG1ldEJhc2VUeXBlIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/53e1ae7954/SpiritHelmetBaseType.png",
    "league": "Solo Self-Found",
-   "id": "b38f729fb97d148810860d830a11075fa691b5f4fbab966b8c29d91b87f832c5",
-   "influences": {
-    "warlord": true
-   },
-   "name": "Doom Grip",
-   "typeLine": "Two-Stone Ring",
-   "baseType": "Two-Stone Ring",
+   "id": "687312f4106895515a359f5542cc27f51c7c319e82615e030fb35234319da794",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Demon Keep",
+   "typeLine": "Runic Crown",
+   "baseType": "Runic Crown",
    "rarity": "Rare",
-   "ilvl": 78,
+   "ilvl": 82,
    "identified": true,
+   "properties": [
+    {
+     "name": "Ward",
+     "values": [
+      [
+       "400",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 54
+    }
+   ],
    "requirements": [
     {
      "name": "Level",
      "values": [
       [
-       "60",
+       "68",
        0
       ]
      ],
      "displayMode": 0,
      "type": 62
-    }
-   ],
-   "implicitMods": [
+    },
     {
-     "description": "+13% to Fire and Lightning Resistances"
+     "name": "Str",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
     }
    ],
    "explicitMods": [
     {
-     "description": "+23 to maximum Energy Shield"
+     "description": "+99 to Ward"
     },
     {
-     "description": "+9% to all Elemental Resistances"
+     "description": "48% increased Ward"
     },
     {
-     "description": "Gain 4 Life per Enemy Killed"
+     "description": "Regenerate 40.1 Life per second"
     },
     {
-     "description": "Curse Enemies with Flammability on Hit"
+     "description": "+11% to [PlayerItemRarity|Item Rarity]"
     }
    ],
    "frameType": 2,
    "frameTypeId": "Rare",
-   "x": 3,
-   "y": 1,
-   "inventoryId": "Stash1"
+   "x": 10,
+   "y": 9,
+   "inventoryId": "Stash1",
+   "socketedItems": []
   }
  ]
 }

@@ -1,0 +1,293 @@
+{
+ "id": "2ccc54e14f",
+ "name": "50 chaos (Remove-only)",
+ "type": "PremiumStash",
+ "index": 167,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0lyb25Db21tZW5kYW50IiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/001ca245e3/IronCommendant.png",
+   "league": "Standard",
+   "id": "c0abc7362ceb630c6fbb61be6b48dfd81930c21b8efad0c9220976add88c2acf",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Iron Commander",
+   "typeLine": "Death Bow",
+   "baseType": "Death Bow",
+   "rarity": "Unique",
+   "ilvl": 79,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "46-105",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "6.95%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.38",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "32",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "107",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "39% increased Critical Strike Chance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 12 to 21 Physical Damage"
+    },
+    {
+     "description": "15% increased Attack Speed"
+    },
+    {
+     "description": "16% increased Totem Life"
+    },
+    {
+     "description": "19% increased Totem Placement speed"
+    },
+    {
+     "description": "Siege Ballista has +1 to maximum number of Summoned Totems per 200 Dexterity"
+    },
+    {
+     "description": "Adds 1 to 3 Physical Damage to Attacks per 25 Dexterity"
+    }
+   ],
+   "crucibleMods": [
+    "Adds 6 to 11 Physical Damage"
+   ],
+   "flavourText": [
+    "The Eternals commanded an army that need not eat, sleep, or breathe\r",
+    "without the usual depravities of necromancy."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 10,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": [],
+   "crucible": {
+    "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NTQ3MSwiYSI6MSwibCI6MzE2NjgsInIiOjE1ODM0fV0/195d462584/WeaponTree.png",
+    "nodes": {
+     "0": {
+      "orbit": 0,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/ByTheBlade.png",
+      "allocated": true,
+      "stats": [
+       "Adds 6 to 11 Physical Damage"
+      ],
+      "in": [],
+      "out": [
+       "1",
+       "2"
+      ],
+      "skill": 21788,
+      "tier": 2
+     },
+     "1": {
+      "orbit": 1,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/accuracydex.png",
+      "stats": [
+       "+350 to Accuracy Rating"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "3",
+       "4"
+      ],
+      "skill": 41211,
+      "tier": 3
+     },
+     "2": {
+      "orbit": 1,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png",
+      "stats": [
+       "+0.9% to Critical Strike Chance",
+       "-500 to Accuracy Rating"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "4"
+      ],
+      "skill": 27289,
+      "tier": 1
+     },
+     "3": {
+      "orbit": 2,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.png",
+      "stats": [
+       "20% reduced Flask Charges gained",
+       "Flasks applied to you have 15% increased Effect"
+      ],
+      "in": [
+       "1"
+      ],
+      "out": [
+       "6"
+      ],
+      "skill": 17815,
+      "tier": 2
+     },
+     "4": {
+      "orbit": 2,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/minddrinker.png",
+      "stats": [
+       "60% increased total Recovery per second from Mana Leech",
+       "1.6% of Attack Damage Leeched as Mana"
+      ],
+      "in": [
+       "1",
+       "2"
+      ],
+      "out": [
+       "8"
+      ],
+      "skill": 44519,
+      "tier": 2
+     },
+     "6": {
+      "orbit": 3,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSellPriceUniqueItem.png",
+      "isReward": true,
+      "stats": [
+       "Item sells for an additional Unique Death Bow"
+      ],
+      "in": [
+       "3"
+      ],
+      "out": [
+       "10"
+      ],
+      "skill": 30352,
+      "tier": 1
+     },
+     "8": {
+      "orbit": 3,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/passives/blastradius.png",
+      "stats": [
+       "32% increased Area of Effect if Intelligence is below 100"
+      ],
+      "in": [
+       "4"
+      ],
+      "out": [
+       "12"
+      ],
+      "skill": 54589,
+      "tier": 2
+     },
+     "10": {
+      "orbit": 4,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon2Active.png",
+      "isNotable": true,
+      "stats": [
+       "Trigger Level 20 [BlinkArrowTriggered::20|Blink Arrow] when you Attack with Mirror Arrow",
+       "Trigger Level 20 [MirrorArrowTriggered::20|Mirror Arrow] when you Attack with Blink Arrow"
+      ],
+      "in": [
+       "6"
+      ],
+      "out": [],
+      "skill": 53153,
+      "tier": 1
+     },
+     "12": {
+      "orbit": 4,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon7Active.png",
+      "isNotable": true,
+      "stats": [
+       "Barrage and Frenzy have 25% increased Critical Strike Chance per Endurance Charge"
+      ],
+      "in": [
+       "8"
+      ],
+      "out": [],
+      "skill": 36169,
+      "tier": 1
+     }
+    }
+   }
+  }
+ ]
+}

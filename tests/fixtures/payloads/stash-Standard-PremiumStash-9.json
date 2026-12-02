@@ -1,0 +1,96 @@
+{
+ "id": "f7f94f972f",
+ "name": "|||||| MARKET |||||| (Remove-only)",
+ "type": "PremiumStash",
+ "index": 97,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL1JlbGljQmFzZTF4MyIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/d1a161fb4d/RelicBase1x3.png",
+   "league": "Standard",
+   "id": "99ea6aa8b3e21ce25193449c7a6afdfba66ff6f7db5d8821d6c65d97f22ba38c",
+   "name": "",
+   "typeLine": "Cornucopic Processional Relic",
+   "baseType": "Processional Relic",
+   "rarity": "Magic",
+   "ilvl": 85,
+   "identified": true,
+   "unmodifiable": true,
+   "explicitMods": [
+    {
+     "description": "The Merchant has 2 additional Choices"
+    }
+   ],
+   "descrText": "Place this item on the Relic Altar at the start of each Sanctum run",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL0Jsb29kU29ha2VkRWZmaWd5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/1adc81c853/BloodSoakedEffigy.png",
+   "league": "Standard",
+   "id": "deea6594843bbd037a5e761e040af589226dfff687c37b15fe2e12928d2de65d",
+   "name": "",
+   "typeLine": "Blood-filled Vessel",
+   "baseType": "Blood-filled Vessel",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Monsters",
+     "values": [
+      [
+       "89",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 107
+    },
+    {
+     "name": "Monster Level",
+     "values": [
+      [
+       "83",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 34
+    },
+    {
+     "name": "From",
+     "values": [
+      [
+       "Underground River",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 48
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive"
+    }
+   ],
+   "descrText": "Can be used in a personal Map Device alongside a Map with Ritual Threads applied to add the monsters stored from a previous Ritual Altar to a Ritual Altar in that Map.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 11,
+   "y": 2,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

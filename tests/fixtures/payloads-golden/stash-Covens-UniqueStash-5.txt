@@ -1,0 +1,87 @@
+1 item(s)
+
+=== The Wasp Nest Throat Stabber
+id: fb84204f8e5fbebb9597335ca74428b0edc0fc70df63cd12837c271e463a36ac
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="32" y="0" realm="pc"]
+frame type 3, category 'claws', item level 69, 2x2, count 1
+flags: identified, path of building item
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w3
+properties:
+  Attacks per Second = 1.80 (number 1.8)
+  Critical Strike Chance = 9.37% (number 9.37)
+  Physical Damage = 54-188
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 217.8 (physical 217.8, elemental 0, chaos 0)
+requirements: Dex 113, Int 113, Level 60
+mod table:
+  #% chance to Poison on Hit = 20
+  #% increased Attack Speed = 20
+  #% increased Critical Strike Chance = 25
+  #% increased Physical Damage = 157
+  +# to Accuracy Rating = 339
+  +#% total Attack Speed = 20
+  +#% total increased Physical Damage = 157
+  Attacks with this Weapon deal # to # added Chaos Damage against\nEnemies affected by at least 5 Poisons = 100
+  Grants # Life per Enemy Hit = 40
+path of building:
+  Item Class: Claws
+  Rarity: Unique
+  The Wasp Nest
+  Throat Stabber
+  --------
+  Claw
+  Physical Damage: 54-188 (augmented)
+  Critical Strike Chance: 9.37% (augmented)
+  Attacks per Second: 1.80 (augmented)
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 60
+  Dex: 113
+  Int: 113
+  --------
+  Sockets: W-W-W 
+  --------
+  Item Level: 69
+  --------
+  { Implicit Modifier }
+  Grants 40 Life per Enemy Hit
+  --------
+  { Unique Modifier }
+  157% increased Physical Damage
+  { Unique Modifier }
+  20% increased Attack Speed
+  { Unique Modifier }
+  25% increased Critical Strike Chance
+  { Unique Modifier }
+  +339 to Accuracy Rating
+  { Unique Modifier }
+  20% chance to Poison on Hit
+  { Unique Modifier }
+  Attacks with this Weapon deal 80 to 120 added Chaos Damage against
+  Enemies affected by at least 5 Poisons
+tooltip:
+  <center><font color='#fff'>The Wasp Nest Throat Stabber</font><hr>
+  Claw<br>
+  Physical Damage: <font color='#88f'>54-188</font><br>
+  Critical Strike Chance: <font color='#88f'>9.37%</font><br>
+  Attacks per Second: <font color='#88f'>1.80</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>Grants 40 Life per Enemy Hit</font><br>
+  <hr>
+  <font color='#88f'>157% increased Physical Damage<br>
+  20% increased Attack Speed<br>
+  25% increased Critical Strike Chance<br>
+  +339 to Accuracy Rating<br>
+  20% chance to Poison on Hit<br>
+  Attacks with this Weapon deal 80 to 120 added Chaos Damage against\nEnemies affected by at least 5 Poisons</font></center>
+hash: 013d1514eaae48eef66f1c42bb31eb4d
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="32" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,91 +1,37 @@
 {
- "id": "d665132766",
- "name": "Gear #2 (3.16)",
+ "id": "ad19966e17",
+ "name": "Winter Orb (Remove-only)",
  "type": "PremiumStash",
- "index": 52,
+ "index": 54,
  "metadata": {
   "colour": "638000"
  },
  "items": [
   {
    "verified": false,
-   "w": 2,
-   "h": 3,
-   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9DaGVycnViaW1zQ3JhdmUiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwic2NvdXJnZWQiOjF9XQ/fd6e886f3e/CherrubimsCrave.png",
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9HbGFjaWVyQ2Fjb29uVXBncmFkZSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtdXRhdGVkIjp0cnVlfV0/4676228206/GlacierCacoonUpgrade.png",
    "league": "Standard",
-   "id": "13e42c3f72f166a44c26033757b0199fab5b63615420338859b6b0718e88ea6c",
-   "sockets": [
-    {
-     "group": 0,
-     "attr": "D",
-     "sColour": "G"
-    },
-    {
-     "group": 0,
-     "attr": "S",
-     "sColour": "R"
-    },
-    {
-     "group": 0,
-     "attr": "D",
-     "sColour": "G"
-    },
-    {
-     "group": 0,
-     "attr": "D",
-     "sColour": "G"
-    },
-    {
-     "group": 0,
-     "attr": "D",
-     "sColour": "G"
-    },
-    {
-     "group": 0,
-     "attr": "D",
-     "sColour": "G"
-    }
-   ],
-   "name": "Cherrubim's Maleficence",
-   "typeLine": "Triumphant Lamellar",
-   "baseType": "Triumphant Lamellar",
+   "id": "bb74b27dc01876bc88daca9294925d018647ec68d822a09e741d999657b3ab09",
+   "mutated": true,
+   "name": "Foulborn The Pandemonius",
+   "typeLine": "Jade Amulet",
+   "baseType": "Jade Amulet",
    "rarity": "Unique",
-   "ilvl": 86,
+   "ilvl": 85,
    "identified": true,
-   "corrupted": true,
    "properties": [
     {
-     "name": "Quality",
+     "name": "Quality (Elemental Damage Modifiers)",
      "values": [
       [
-       "+30%",
+       "+20%",
        1
       ]
      ],
      "displayMode": 0,
      "type": 6
-    },
-    {
-     "name": "Armour",
-     "values": [
-      [
-       "1606",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 16
-    },
-    {
-     "name": "Evasion Rating",
-     "values": [
-      [
-       "2020",
-       1
-      ]
-     ],
-     "displayMode": 0,
-     "type": 17
     }
    ],
    "requirements": [
@@ -93,73 +39,202 @@
      "name": "Level",
      "values": [
       [
-       "69",
+       "64",
        0
       ]
      ],
      "displayMode": 0,
      "type": 62
-    },
-    {
-     "name": "Str",
-     "values": [
-      [
-       "95",
-       0
-      ]
-     ],
-     "displayMode": 1,
-     "type": 63
-    },
-    {
-     "name": "Dex",
-     "values": [
-      [
-       "162",
-       1
-      ]
-     ],
-     "displayMode": 1,
-     "type": 64
     }
    ],
-   "scourgeMods": [
-    "+46 Dexterity Requirement",
-    "+20% to Fire Resistance"
+   "implicitMods": [
+    {
+     "description": "+30 to Dexterity"
+    }
    ],
    "explicitMods": [
     {
-     "description": "69% increased Chaos Damage"
+     "description": "36% increased Cold Damage"
     },
     {
-     "description": "184% increased Armour and Evasion"
+     "description": "Chill Enemy for 1 second when Hit, reducing their Action Speed by 30%"
     },
     {
-     "description": "+79 to maximum Life"
+     "description": "[Blind] Chilled Enemies on Hit"
     },
     {
-     "description": "100% increased total Recovery per second from Life Leech"
+     "description": "Damage Penetrates 24% Cold Resistance against Chilled Enemies"
+    },
+    {
+     "description": "15% of Physical Damage from Hits taken as Cold Damage",
+     "flags": {
+      "mutated": true
+     }
     }
    ],
    "flavourText": [
-    "\"The Consort of Chaos descended,\r",
-    "swiftly, brutally, artfully, she consumed the living,\r",
-    "leaving naught behind but a Rosemarie bloom,\r",
-    "to celebrate the massacre.\"\r",
-    "- Blass, explorer, hunter, adventurer"
+    "A single moment sets in motion an eternal fall,\r",
+    "beneath which all are buried."
    ],
    "frameType": 3,
    "frameTypeId": "Unique",
-   "x": 1,
-   "y": 0,
-   "inventoryId": "Stash1",
-   "socketedItems": [],
-   "scourged": {
-    "tier": 1,
-    "level": 68,
-    "progress": 3652,
-    "total": 179749
-   }
+   "x": 0,
+   "y": 6,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUm9taXJhc0JhbnF1ZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibXV0YXRlZCI6dHJ1ZX1d/119f76a3dc/RomirasBanquet.png",
+   "league": "Standard",
+   "id": "565f421dc941d4b232c9840a661b7726b845476cd5dd8280ca258c6d6c1fe845",
+   "mutated": true,
+   "name": "Foulborn Romira's Banquet",
+   "typeLine": "Diamond Ring",
+   "baseType": "Diamond Ring",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality (Critical Modifiers)",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "36% increased Global Critical Strike Chance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+30% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "+59 to maximum Mana"
+    },
+    {
+     "description": "0.4% of Physical Attack Damage Leeched as Mana"
+    },
+    {
+     "description": "Gain a Power Charge on Non-Critical Strike"
+    },
+    {
+     "description": "Lose all Power Charges on Critical Strike"
+    },
+    {
+     "description": "+1 to Maximum Power Charges",
+     "flags": {
+      "mutated": true
+     }
+    }
+   ],
+   "flavourText": [
+    "The Empress gave Romira two sons\r",
+    "Born of his brother's seed\r",
+    "Romira threw her a banquet\r",
+    "A perfidious meal indeed."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 6,
+   "y": 7,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvTGVoZXVwb2ZhbGwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibXV0YXRlZCI6dHJ1ZX1d/a3014dad89/Leheupofall.png",
+   "league": "Standard",
+   "id": "69a82be4749ad01a28112b547d1cb05e82b81ffe1a7b88c1986cedd0d7e36de2",
+   "mutated": true,
+   "name": "Foulborn Le Heup of All",
+   "typeLine": "Iron Ring",
+   "baseType": "Iron Ring",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality (Defence Modifiers)",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "24",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Adds 1 to 4 Physical Damage to Attacks"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+26 to all Attributes"
+    },
+    {
+     "description": "+26% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "+25% to all Elemental Resistances"
+    },
+    {
+     "description": "33% increased Global Defences",
+     "flags": {
+      "mutated": true
+     }
+    }
+   ],
+   "flavourText": [
+    "Existence is infinite\r",
+    "A weave of the living and dead\r",
+    "Beyond the understanding\r",
+    "Of the many mortal threads"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 7,
+   "y": 7,
+   "inventoryId": "Stash1"
   }
  ]
 }

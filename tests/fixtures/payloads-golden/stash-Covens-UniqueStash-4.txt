@@ -1,0 +1,66 @@
+1 item(s)
+
+=== Silverbranch Crude Bow
+id: 82b56d8f88e24b42858f507155883487eb05525c83aaf9deb976f59c8f942eca
+location: #1, ""
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 3, category 'bows', item level 77, 2x3, count 1
+flags: identified, path of building item
+sockets: W (1 sockets, 1 linked; r0 g0 b0 w1)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w1
+properties:
+  Attacks per Second = 1.54 (number 1.54)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 10-25
+dps: 26.95 (physical 26.95, elemental 0, chaos 0)
+mod table:
+  #% increased Attack Speed = 10
+  #% increased Physical Damage = 91
+  +# to Accuracy Rating = 30
+  +# to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  +#% total Attack Speed = 10
+  +#% total increased Physical Damage = 91
+  Gain # Mana per Enemy Killed = 10
+path of building:
+  Item Class: Bows
+  Rarity: Unique
+  Silverbranch
+  Crude Bow
+  --------
+  Bow
+  Physical Damage: 10-25 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.54 (augmented)
+  --------
+  Sockets: W 
+  --------
+  Item Level: 77
+  --------
+  { Unique Modifier }
+  +1 to Level of Socketed Bow Gems
+  { Unique Modifier }
+  91% increased Physical Damage
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  Gain 10 Mana per Enemy Killed
+  { Unique Modifier }
+  +30 to Accuracy Rating
+tooltip:
+  <center><font color='#fff'>Silverbranch Crude Bow</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#88f'>10-25</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.54</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Socketed Bow Gems<br>
+  91% increased Physical Damage<br>
+  10% increased Attack Speed<br>
+  Gain 10 Mana per Enemy Killed<br>
+  +30 to Accuracy Rating</font></center>
+hash: eae81d38572a2bbfd9dfd8506737ab95
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"][/spoiler][/spoiler]

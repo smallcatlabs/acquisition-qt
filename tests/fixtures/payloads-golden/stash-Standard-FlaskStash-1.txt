@@ -1,0 +1,56 @@
+1 item(s)
+
+=== Thickened Sanctified Life Flask of Insulation
+id: 72f40a0496db05f0fb65467e9714e41f5c4cae3c0c28eff3eabdf55b905ecfa2
+location: #135, "Flasks 1 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="44" y="0" realm="pc"]
+frame type 1, category 'life flasks', item level 85, 1x2, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 15 (number 15)
+  Currently has {0} Charges = 0 (number 0)
+  Quality = 5 (number 5)
+  Recovers {0} Life over {1} Second = 1533 (number 1533)
+requirements: Level 50
+mod table:
+  #% increased Recovery rate = 47
+  Grants Immunity to Shock for # seconds if used while Shocked = 14
+path of building:
+  Item Class: Life Flasks
+  Rarity: Magic
+  Thickened Sanctified Life Flask of Insulation
+  --------
+  Quality: +5% (augmented)
+  Recovers 1533 (augmented) Life over 1 (augmented) Second
+  Consumes 15 of 30 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 50
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  47% increased Recovery rate
+  { Explicit Modifier }
+  Grants Immunity to Shock for 14 seconds if used while Shocked
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Thickened Sanctified Life Flask of Insulation</font><hr>
+  Quality: <font color='#88f'>+5%</font><br>
+  Recovers <font color='#88f'>1533</font> Life over <font color='#88f'>1</font> Second<br>
+  Consumes <font color='#fff'>15</font> of <font color='#fff'>30</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>50</font><br>
+  <hr>
+  <font color='#88f'>47% increased Recovery rate<br>
+  Grants Immunity to Shock for 14 seconds if used while Shocked</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 372b7a3ca073bae5b24ac8ddbecd53c6
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="44" y="0" realm="pc"][/spoiler][/spoiler]

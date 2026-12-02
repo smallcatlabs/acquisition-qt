@@ -1,0 +1,1109 @@
+24 item(s)
+
+=== Brimstone Knuckle Hydrascale Gauntlets
+id: fad2bc74ab7a6b1965a91fc2e25509e04f52363c05ed7215a746dc527125ffd3
+location: ExampleCharacter5
+forum code: [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 2, category 'gloves', item level 86, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: searing exarch, eater of worlds
+sockets: R-B-G A (4 sockets, 3 linked; r1 g1 b1 w0)
+socket groups: r0 g0 b0 w0; r1 g1 b1 w0; r0 g0 b0 w0
+properties:
+  Armour = 261 (number 261)
+  Evasion Rating = 261 (number 261)
+  Quality = 20 (number 20)
+requirements: Dex 98, Int 155, Level 70, Str 98
+mod table:
+  #% increased Armour and Evasion = 96
+  #% increased Attack Speed = 8
+  +# to maximum Life = 107
+  +#% total Attack Speed = 8
+  Attacks have #% chance to Maim on Hit = 25
+  Gain # Mana per Enemy Killed = 21
+  Has 1 Abyssal Socket = 0
+  Minions deal #% increased Damage = 19
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Brimstone Knuckle
+  Hydrascale Gauntlets
+  --------
+  Quality: +20% (augmented)
+  Armour: 261 (augmented)
+  Evasion Rating: 261 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 98
+  Dex: 98
+  Int: 155
+  --------
+  Sockets: R-B-G A 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  Attacks have 25% chance to Maim on Hit
+  { Implicit Modifier }
+  8% increased Attack Speed
+  --------
+  { Explicit Modifier }
+  Has 1 Abyssal Socket
+  { Explicit Modifier }
+  96% increased Armour and Evasion
+  { Explicit Modifier }
+  +107 to maximum Life
+  { Explicit Modifier }
+  Gain 21 Mana per Enemy Killed
+  { Master Crafted Modifier }
+  Minions deal 19% increased Damage
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Brimstone Knuckle Hydrascale Gauntlets</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>261</font><br>
+  Evasion Rating: <font color='#88f'>261</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Attacks have 25% chance to Maim on Hit<br>
+  8% increased Attack Speed</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Abyssal Socket<br>
+  96% increased Armour and Evasion<br>
+  +107 to maximum Life<br>
+  Gain 21 Mana per Enemy Killed</font><br>
+  <font color='#b4b4ff'>Minions deal 19% increased Damage</font></center>
+hash: af5b5f99c012475b81aea1b301a7f99e
+
+=== Flesh and Stone
+id: 3219b2d0918555dbcc364d63631256582d65d84ea2fda8474a028c869567c063
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.00 sec
+  Level = 20 (number 20)
+  Reservation = 25% Mana
+requirements: Dex 68, Level 70, Str 98
+mod table:
+  #% increased Cooldown Recovery Rate = 50
+tooltip:
+  <center><font color='#fff'>Flesh and Stone</font><hr>
+  Spell, Aura, AoE, Stance, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Dex <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Base Aura radius is 2.8 metres<br>
+  50% increased Cooldown Recovery Rate<br>
+  While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits<br>
+  While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura</font></center>
+hash: c31393e97be121d271e4c758221662ed
+
+=== Frostblink
+id: 5e9a2c9e1c8bb54c7df6c501d160404470aebf9f7b60e16e4dbaad74306ee1d4
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.60 sec
+  Cost = 22 Mana
+  Critical Strike Chance = 7.50% (number 7.5)
+  Effectiveness of Added Damage = 250% (number 250)
+  Level = 20 (number 20)
+requirements: Int 155, Level 70
+mod table:
+  Deals # to # Cold Damage = 1430
+tooltip:
+  <center><font color='#fff'>Frostblink</font><hr>
+  Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>22 Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.60 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>250%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Deals 1144 to 1716 Cold Damage<br>
+  Base duration is 3.00 seconds<br>
+  +0.3 metres to radius<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  38% increased maximum travel distance</font></center>
+hash: 91433abb70ed84b98d768e7ae239a29d
+
+=== Unearth
+id: 0434d37b715001fdb71673c022219c33206da5904fdc745087b51df54151acf9
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.30 sec
+  Cost = 10 Mana
+  Critical Strike Chance = 10.00% (number 10)
+  Effectiveness of Added Damage = 140% (number 140)
+  Level = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70
+mod table:
+  Deals # to # Physical Damage = 759
+  Projectiles Pierce all Targets = 0
+tooltip:
+  <center><font color='#fff'>Unearth</font><hr>
+  Spell, Projectile, AoE, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Cast Time: <font color='#fff'>0.30 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>10.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>140%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Deals 607 to 911 Physical Damage<br>
+  Projectiles Pierce all Targets<br>
+  Spawned corpses are Level 70<br>
+  Maximum of 10 corpses allowed</font></center>
+hash: b59d9de9ccff9e9a343cad545da37ee7
+
+=== Hollow Leer Ghastly Eye Jewel
+id: ee3934d79736510b6b6b2212127fb58eec0ba90a92e060c0c6069361efc85935
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 52
+mod table:
+  Minions deal # to # additional Chaos Damage = 19
+  Minions deal # to # additional Cold Damage = 14
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Minions have #% increased Movement Speed = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Hollow Leer
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 6% increased Movement Speed
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 15 to 23 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 11 to 17 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Hollow Leer Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>Minions have 6% increased Movement Speed<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 15 to 23 additional Chaos Damage<br>
+  Minions deal 11 to 17 additional Cold Damage</font></center>
+hash: 3d0863a35444a001afe06afb56806dd8
+
+=== Spirit Impaler Synthesised Serrated Foil
+id: c16b6b43b60df48f5950a629efdc6f1501bcf163842ccae6ba831b0bb43acbaa
+location: ExampleCharacter5
+forum code: [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 2, category 'thrusting one hand swords', item level 83, 1x4, count 1
+flags: identified, crafted, enchanted, synthesized, path of building item
+influence: synthesised, synthesised
+sockets: G B B (3 sockets, 1 linked; r0 g1 b2 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r0 g0 b1 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 2.05 (number 2.05)
+  Critical Strike Chance = 5.50% (number 5.5)
+  Physical Damage = 21-49
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+dps: 71.75 (physical 71.75, elemental 0, chaos 0)
+requirements: Dex 149, Int 155, Level 70
+mod table:
+  #% increased Attack Speed = 26
+  #% increased Attack Speed per 8% Quality = 1
+  +# to Level of Socketed Gems = 1
+  +# total to Level of Socketed Aura Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Chaos Gems = 1
+  +# total to Level of Socketed Cold Gems = 1
+  +# total to Level of Socketed Curse Gems = 1
+  +# total to Level of Socketed Dexterity Gems = 1
+  +# total to Level of Socketed Elemental Gems = 1
+  +# total to Level of Socketed Fire Gems = 1
+  +# total to Level of Socketed Gems = 1
+  +# total to Level of Socketed Golem Gems = 1
+  +# total to Level of Socketed Intelligence Gems = 1
+  +# total to Level of Socketed Lightning Gems = 1
+  +# total to Level of Socketed Melee Gems = 1
+  +# total to Level of Socketed Minion Gems = 1
+  +# total to Level of Socketed Movement Gems = 1
+  +# total to Level of Socketed Projectile Gems = 1
+  +# total to Level of Socketed Skill Gems = 1
+  +# total to Level of Socketed Spell Gems = 1
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Level of Socketed Support Gems = 1
+  +# total to Level of Socketed Vaal Gems = 1
+  +# total to Level of Socketed Warcry Gems = 1
+  +#% total Attack Speed = 26
+  Can have up to 3 Crafted Modifiers = 0
+  Grants # Life per Enemy Hit = 15
+  Hits can't be Evaded = 0
+  Item sells for much more to vendors = 0
+  Minions deal #% increased Damage = 91
+  Quality does not increase Physical Damage = 0
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+path of building:
+  Item Class: Thrusting One Hand Swords
+  Rarity: Rare
+  Spirit Impaler
+  Synthesised Serrated Foil
+  --------
+  One Handed Sword
+  Quality: +20% (augmented)
+  Physical Damage: 21-49
+  Critical Strike Chance: 5.50%
+  Attacks per Second: 2.05 (augmented)
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Level: 70
+  Dex: 149
+  Int: 155
+  --------
+  Sockets: G B B 
+  --------
+  Item Level: 83
+  --------
+  Quality does not increase Physical Damage (enchant)
+  1% increased Attack Speed per 8% Quality (enchant)
+  --------
+  { Implicit Modifier }
+  Grants 15 Life per Enemy Hit
+  { Implicit Modifier }
+  Item sells for much more to vendors
+  --------
+  { Explicit Modifier }
+  +1 to Level of Socketed Gems
+  { Explicit Modifier }
+  26% increased Attack Speed
+  { Explicit Modifier }
+  Minions deal 91% increased Damage
+  { Master Crafted Modifier }
+  Can have up to 3 Crafted Modifiers
+  { Master Crafted Modifier }
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
+  Spells Triggered this way have 150% more Cost
+  { Master Crafted Modifier }
+  Hits can't be Evaded
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Spirit Impaler Synthesised Serrated Foil</font><hr>
+  One Handed Sword<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#fff'>21-49</font><br>
+  Critical Strike Chance: <font color='#fff'>5.50%</font><br>
+  Attacks per Second: <font color='#88f'>2.05</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>149</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#b4b4ff'>Quality does not increase Physical Damage<br>
+  1% increased Attack Speed per 8% Quality</font><br>
+  <hr>
+  <font color='#88f'>Grants 15 Life per Enemy Hit<br>
+  Item sells for much more to vendors</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Socketed Gems<br>
+  26% increased Attack Speed<br>
+  Minions deal 91% increased Damage</font><br>
+  <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost<br>
+  Hits can't be Evaded</font></center>
+hash: 92fe76b6ceceb239c839adfdafbf82e8
+
+=== Desecrate
+id: aa32d13c2a72f8d740870ba19d94cc4a2f9aa076e8c767dc1f17719e6c31dcfa
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.60 sec
+  Cost = 26 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70
+mod table:
+  #% increased Cast Speed = 20
+  +#% total Cast Speed = 20
+tooltip:
+  <center><font color='#fff'>Desecrate</font><hr>
+  Spell, AoE, Duration, Chaos<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>26 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Deals 294 Base Chaos Damage per second<br>
+  Base duration is 4.00 seconds<br>
+  20% increased Cast Speed<br>
+  Spawns 5 corpses<br>
+  Spawned corpses' level matches the area level, up to a maximum of Level 80<br>
+  Maximum of 10 corpses allowed</font></center>
+hash: 454ddf2719441271cd83188ba74b65a9
+
+=== Bone Offering
+id: 36480da3ba6f3e530e5d5ac2fb5b664c12e40757120f6261f15f839291383ea7
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00 sec
+  Cost = 33 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70
+tooltip:
+  <center><font color='#fff'>Bone Offering</font><hr>
+  Minion, Spell, Duration<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>33 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 5.00 seconds<br>
+  Additional 1.00 seconds Base Duration per extra corpse Consumed<br>
+  Grants Minions +35% Chance to Block Attack Damage<br>
+  Grants Minions +34% Chance to Block Spell Damage<br>
+  10% increased Effect of Offering<br>
+  Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
+hash: b7bb3312c1723ced8c05b0c711f67251
+
+=== Despair
+id: 46365bf3f25371b3272def9fef026dfc6ef459feb63dc44c7cf5579ee6327b20
+location: ExampleCharacter5 (socketed)
+forum code: [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 33 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 68, Int 98, Level 70
+tooltip:
+  <center><font color='#fff'>Despair</font><hr>
+  Spell, AoE, Duration, Chaos, Curse, Hex<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>33 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>68</font>, Int <font color='#fff'>98</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 11.80 seconds<br>
+  +1 metre to radius<br>
+  10% increased Effect of Curse<br>
+  Cursed enemies have -30% to Chaos Resistance</font></center>
+hash: a6026be362fb60025bb30c7f5ef2d124
+
+=== Portal Scroll
+id: 3ab6ad7b958805459bafb7eb9427eb759cd8136f20ef928587fea3351712cb3a
+location: ExampleCharacter5
+forum code: [linkItem location="MainInventory" character="ExampleCharacter5" x="0" y="4" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 23
+flags: identified
+properties:
+  Stack Size = 23/40
+tooltip:
+  <center><font color='#fff'>Portal Scroll</font><hr>
+  Stack Size: <font color='#fff'>23/40</font><br>
+  <hr>
+  <font color='#88f'>Creates a portal to town</font></center>
+hash: 14155a70855f58876dbb955cf8f1c514
+
+=== Culling Strike Support
+id: 9f1434cf3860f49a3324fc66ec3155ac72a07b6e9eeed0f994a201b54704b42a
+location: ExampleCharacter5
+forum code: [linkItem location="MainInventory" character="ExampleCharacter5" x="11" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 20 (number 20)
+requirements: Dex 111, Level 70
+tooltip:
+  <center><font color='#fff'>Culling Strike Support</font><hr>
+  Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>111</font><br>
+  <hr>
+  <font color='#88f'>Kill Enemies that have 10% Life or lower when Hit by Supported Skills<br>
+  Supported Skills deal 38% increased Damage</font></center>
+hash: 2e2049660816a2c8e8292ea134facf49
+
+=== Foul Leer Ghastly Eye Jewel
+id: 9c760f61c01bc0dec79722cfd0528470c5b10983b82d123295e1bc5b231cc4c2
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 48
+mod table:
+  Minions Regenerate # Life per second = 52
+  Minions deal # to # additional Physical Damage = 9
+  Minions have #% chance to Poison Enemies on Hit = 15
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Foul Leer
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 6 to 12 additional Physical Damage
+  { Explicit Modifier }
+  Minions Regenerate 52 Life per second
+tooltip:
+  <center><font color='#fff'>Foul Leer Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 6 to 12 additional Physical Damage<br>
+  Minions Regenerate 52 Life per second</font></center>
+hash: aa17dd80a59d3e066d3583a9c28deb07
+
+=== Foul Iridescence Ghastly Eye Jewel
+id: e842cb1bf79df89e13a9e74df474e86580d30fa22d4e0b4b6661a495c19ffb33
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="41" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 66
+mod table:
+  #% chance to Avoid Bleeding = 49
+  +# to maximum Life = 24
+  +# to maximum Mana = 36
+  Minions have #% chance to Poison Enemies on Hit = 15
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Foul Iridescence
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 66
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  +24 to maximum Life
+  { Explicit Modifier }
+  +36 to maximum Mana
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  49% chance to Avoid Bleeding
+tooltip:
+  <center><font color='#fff'>Foul Iridescence Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>+24 to maximum Life<br>
+  +36 to maximum Mana<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  49% chance to Avoid Bleeding</font></center>
+hash: a8a244e0a55078774c7d08b71318bdfa
+
+=== Stormshroud Viridian Jewel
+id: 9d834d6ba3febb40cf3ffb76e229c77f1f901ca2b2af2e13dc929ab26a21df8d
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="18" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  +#% to Lightning Resistance = 15
+  +#% total Elemental Resistance = 15
+  +#% total Resistance = 15
+  +#% total to Lightning Resistance = 15
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Stormshroud
+  Viridian Jewel
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  +15% to Lightning Resistance
+  { Unique Modifier }
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments
+tooltip:
+  <center><font color='#fff'>Stormshroud Viridian Jewel</font><hr>
+  <font color='#88f'>+15% to Lightning Resistance<br>
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments</font></center>
+hash: f4edfa870d3c65a71505eb17824fba67
+
+=== Morbid Stare Ghastly Eye Jewel
+id: e18d98028763a0a20321990495a2a3e3c34f2aaf4ca0c0d0be6a63474b2b85a5
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="33" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  #% additional Physical Damage Reduction against Abyssal Monsters = 4
+  Minions deal # to # additional Chaos Damage = 23.5
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Regenerate # Energy Shield per second = 9
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Morbid Stare
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 20 to 27 additional Chaos Damage
+  { Explicit Modifier }
+  4% additional Physical Damage Reduction against Abyssal Monsters
+  { Explicit Modifier }
+  Regenerate 9 Energy Shield per second
+tooltip:
+  <center><font color='#fff'>Morbid Stare Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 20 to 27 additional Chaos Damage<br>
+  4% additional Physical Damage Reduction against Abyssal Monsters<br>
+  Regenerate 9 Energy Shield per second</font></center>
+hash: 98e4ed9daf94372690f58c0c9a4003ce
+
+=== Amanamu's Gaze Ghastly Eye Jewel
+id: 46da11ac5c064feda291375116994cc7097338387d7e83d165a1ace390043d85
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="19" y="0" realm="pc"]
+frame type 3, category 'abyss jewels', item level 86, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 40
+mod table:
+  +# to all Attributes = 6
+  +# total to Dexterity = 6
+  +# total to Intelligence = 6
+  +# total to Strength = 6
+  Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Unique
+  Amanamu's Gaze
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
+  +6 to all Attributes
+  { Unique Modifier }
+  Minions have +6% to Damage over Time Multiplier per
+  Ghastly Eye Jewel affecting you, up to a maximum of +30%
+tooltip:
+  <center><font color='#fff'>Amanamu's Gaze Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#88f'>+6 to all Attributes<br>
+  Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
+hash: c2f65122187800ce9ed780e7da4b419b
+
+=== Bramble Essence Large Cluster Jewel
+id: 4f59140b34af4b8b0388d6eaaccf90e8fc83fdcaa819869b069f2decff7c02f1
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="13" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 84, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 2
+  Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  Added Small Passive Skills have #% increased Effect = 25
+  Adds # Passive Skills = 8
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Bramble Essence
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 84
+  --------
+  Adds 8 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second
+  { Explicit Modifier }
+  Added Small Passive Skills have 25% increased Effect
+tooltip:
+  <center><font color='#fff'>Bramble Essence Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 8 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: Minions deal 10% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed<br>
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
+  Added Small Passive Skills have 25% increased Effect</font></center>
+hash: 86bca06aa7291709e36ddcd474705906
+
+=== Elegant Hubris Timeless Jewel
+id: 9242af848dd4e8593be9c44d994fb90ed6887ae29d1d030df6c4d79ece9da56d
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="1" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 84, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 Historic
+  Radius = Large
+mod table:
+  Commissioned # coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire = 6960
+  Historic = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Elegant Hubris
+  Timeless Jewel
+  --------
+  Limited to: 1 Historic
+  Radius: Large
+  --------
+  Item Level: 84
+  --------
+  { Unique Modifier }
+  Commissioned 6960 coins to commemorate Caspiro
+  Passives in radius are Conquered by the Eternal Empire
+  { Unique Modifier }
+  Historic
+tooltip:
+  <center><font color='#fff'>Elegant Hubris Timeless Jewel</font><hr>
+  Limited to: <font color='#fff'>1 Historic</font><br>
+  Radius: <font color='#fff'>Large</font><br>
+  <hr>
+  <font color='#88f'>Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire<br>
+  Historic</font></center>
+hash: 281e868de1cc84ab78b1395aeea2a82e
+
+=== Enthralling Leer Ghastly Eye Jewel
+id: b8b141518cf4954869ec45894517961dc3f220dcd7371a7b55551a86f6e920a9
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="14" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 76, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  +#% to Fire Resistance = 14
+  +#% total Elemental Resistance = 14
+  +#% total Resistance = 14
+  +#% total to Fire Resistance = 14
+  Minions deal # to # additional Chaos Damage = 22.5
+  Minions deal # to # additional Cold Damage = 7.5
+  Minions have #% chance to Poison Enemies on Hit = 10
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Enthralling Leer
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 76
+  --------
+  { Explicit Modifier }
+  +14% to Fire Resistance
+  { Explicit Modifier }
+  Minions have 10% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 18 to 27 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 6 to 9 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Enthralling Leer Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+14% to Fire Resistance<br>
+  Minions have 10% chance to Poison Enemies on Hit<br>
+  Minions deal 18 to 27 additional Chaos Damage<br>
+  Minions deal 6 to 9 additional Cold Damage</font></center>
+hash: 5df6634d0cff01ad970067fe8d2b7a83
+
+=== Maelström Ruin Large Cluster Jewel
+id: 26446ed3588a4eea1986a5537864f283277d6e66c1d73717a7d88a75ffb59c58
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="15" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 85, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 67
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  1 Added Passive Skill is Renewal = 0
+  Added Small Passive Skills also grant: +# to Strength = 5
+  Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 3
+  Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  Adds # Passive Skills = 8
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Maelström Ruin
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Item Level: 85
+  --------
+  Adds 8 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +5 to Strength
+  { Explicit Modifier }
+  1 Added Passive Skill is Renewal
+tooltip:
+  <center><font color='#fff'>Maelström Ruin Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 8 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: Minions deal 10% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed<br>
+  Added Small Passive Skills also grant: +5 to Strength<br>
+  1 Added Passive Skill is Renewal</font></center>
+hash: 420fa4d4c394947b3ae410dc06c175ae
+
+=== Enthralling Vision Ghastly Eye Jewel
+id: 07993871aa8d313d864c206932c307fdf6f193ba2089b4a3a74faab414a99501
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="35" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 67
+mod table:
+  Minions deal # to # additional Chaos Damage = 29.5
+  Minions deal # to # additional Cold Damage = 20
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Minions have #% increased maximum Life = 11
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Enthralling Vision
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Minions have 11% increased maximum Life
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 24 to 35 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 16 to 24 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Enthralling Vision Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#88f'>Minions have 11% increased maximum Life<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 24 to 35 additional Chaos Damage<br>
+  Minions deal 16 to 24 additional Cold Damage</font></center>
+hash: 4cf341088dd93f86c45e4dc9c85a59cb
+
+=== Grim Portent Ghastly Eye Jewel
+id: 822214834348b56778c15b554ad42692b11b7a7abdefeac3c34f64e08a252870
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="39" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 48
+mod table:
+  +# to maximum Life = 28
+  Minions deal # to # additional Fire Damage = 19
+  Minions have #% chance to Poison Enemies on Hit = 15
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Grim Portent
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +28 to maximum Life
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 16 to 22 additional Fire Damage
+tooltip:
+  <center><font color='#fff'>Grim Portent Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>+28 to maximum Life<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 16 to 22 additional Fire Damage</font></center>
+hash: 3bc7bb37ff6a03abb7eda2c0fc61800e
+
+=== Kingmaker Despot Axe
+id: 9059059fec5b340ba613ac0fbe0fe7904aafcf066a55e15d1c5e6a2d62c91de1
+location: ExampleCharacter5
+forum code: 
+frame type 3, category 'two hand axes', item level 85, 2x4, count 1
+flags: identified, path of building item
+sockets: R R G (3 sockets, 1 linked; r2 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.56 (number 1.56)
+  Critical Strike Chance = 6.55% (number 6.55)
+  Physical Damage = 364-493
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 668.46 (physical 668.46, elemental 0, chaos 0)
+requirements: Dex 86, Level 66, Str 140
+mod table:
+  #% increased Attack Speed = 11
+  #% increased Critical Strike Chance = 31
+  #% increased Physical Damage = 304
+  +#% total Attack Speed = 11
+  +#% total increased Physical Damage = 304
+  Allies within 3 metres have #% increased Item Rarity = 30
+  Allies within 3 metres have +# Fortification = 10
+  Allies within 3 metres have +#% to Critical Strike Multiplier = 50
+  Allies within 3 metres have Culling Strike = 0
+  Insufficient Mana doesn't prevent your Melee Attacks = 0
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Unique
+  Kingmaker
+  Despot Axe
+  --------
+  Two Handed Axe
+  Physical Damage: 364-493 (augmented)
+  Critical Strike Chance: 6.55% (augmented)
+  Attacks per Second: 1.56 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 66
+  Str: 140
+  Dex: 86
+  --------
+  Sockets: R R G 
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  304% increased Physical Damage
+  { Unique Modifier }
+  11% increased Attack Speed
+  { Unique Modifier }
+  31% increased Critical Strike Chance
+  { Unique Modifier }
+  Allies within 3 metres have 30% increased Item Rarity
+  { Unique Modifier }
+  Allies within 3 metres have Culling Strike
+  { Unique Modifier }
+  Insufficient Mana doesn't prevent your Melee Attacks
+  { Unique Modifier }
+  Allies within 3 metres have +50% to Critical Strike Multiplier
+  { Unique Modifier }
+  Allies within 3 metres have +10 Fortification
+tooltip:
+  <center><font color='#fff'>Kingmaker Despot Axe</font><hr>
+  Two Handed Axe<br>
+  Physical Damage: <font color='#88f'>364-493</font><br>
+  Critical Strike Chance: <font color='#88f'>6.55%</font><br>
+  Attacks per Second: <font color='#88f'>1.56</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Str <font color='#fff'>140</font>, Dex <font color='#fff'>86</font><br>
+  <hr>
+  <font color='#88f'>304% increased Physical Damage<br>
+  11% increased Attack Speed<br>
+  31% increased Critical Strike Chance<br>
+  Allies within 3 metres have 30% increased Item Rarity<br>
+  Allies within 3 metres have Culling Strike<br>
+  Insufficient Mana doesn't prevent your Melee Attacks<br>
+  Allies within 3 metres have +50% to Critical Strike Multiplier<br>
+  Allies within 3 metres have +10 Fortification</font></center>
+hash: 5bc78657021f6fe44bfbc00aa9a50646
+
+=== Windscream Reinforced Greaves
+id: d7e66f79268ac46984192e5adc327b33297225b36ad32243067bd3b0af1dcaae
+location: ExampleCharacter5
+forum code: 
+frame type 3, category 'boots', item level 85, 2x2, count 1
+flags: identified, path of building item
+sockets: R-G (2 sockets, 2 linked; r1 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g1 b0 w0
+properties:
+  Armour = 196 (number 196)
+requirements: Level 33, Str 61
+mod table:
+  #% increased Area of Effect of Hex Skills = 50
+  #% increased Armour = 63
+  #% increased Movement Speed = 20
+  +#% to all Elemental Resistances = 10
+  +#% total Elemental Resistance = 30
+  +#% total Resistance = 30
+  +#% total to Cold Resistance = 10
+  +#% total to Fire Resistance = 10
+  +#% total to Lightning Resistance = 10
+  You can apply an additional Curse = 0
+path of building:
+  Item Class: Boots
+  Rarity: Unique
+  Windscream
+  Reinforced Greaves
+  --------
+  Armour: 196 (augmented)
+  --------
+  Requirements:
+  Level: 33
+  Str: 61
+  --------
+  Sockets: R-G 
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  63% increased Armour
+  { Unique Modifier }
+  +10% to all Elemental Resistances
+  { Unique Modifier }
+  20% increased Movement Speed
+  { Unique Modifier }
+  You can apply an additional Curse
+  { Unique Modifier }
+  50% increased Area of Effect of Hex Skills
+tooltip:
+  <center><font color='#fff'>Windscream Reinforced Greaves</font><hr>
+  Armour: <font color='#88f'>196</font><br>
+  <hr>
+  Requires Level <font color='#fff'>33</font>, Str <font color='#fff'>61</font><br>
+  <hr>
+  <font color='#88f'>63% increased Armour<br>
+  +10% to all Elemental Resistances<br>
+  20% increased Movement Speed<br>
+  You can apply an additional Curse<br>
+  50% increased Area of Effect of Hex Skills</font></center>
+hash: 64600ba0f6cb4b725f87c2625780c2e4
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="19" y="0" realm="pc"]
+  [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="13" y="0" realm="pc"]
+  [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter5" x="11" y="0" realm="pc"]
+  [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="1" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="14" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="35" y="0" realm="pc"]
+  [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="41" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="39" y="0" realm="pc"]
+  [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="15" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="33" y="0" realm="pc"]
+  [linkItem location="MainInventory" character="ExampleCharacter5" x="0" y="4" realm="pc"]
+  [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="18" y="0" realm="pc"]
+  [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"][/spoiler][/spoiler]

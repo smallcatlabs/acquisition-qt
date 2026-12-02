@@ -1,0 +1,48 @@
+1 item(s)
+
+=== Seafarer's Dive Coral Forest Chart
+id: 01ead65c35d1f176fa1d42eccc73592a0e5d20c43b277eaf00e2426a7c2301c3
+location: #354, "Deepwater (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="1" realm="pc"]
+frame type 2, category 'chart', item level 83, 1x1, count 1
+flags: identified
+properties:
+   = Undersea Groves
+  Area Level = 83 (number 83)
+  Dead Man's Sulphur = +30% (number 30)
+  Item Rarity = +148% (number 148)
+  Monster Pack Size = +18% (number 18)
+requirements: Level 66
+mod table:
+  #% increased Dead Man's Sulphur found in this Area = 30
+  #% more Monster Life = 52
+  +#% to Monster Critical Strike Multiplier = 43
+  Monsters Hinder on Hit with Spells = 0
+  Monsters deal #% extra Physical Damage as Lightning = 33
+  Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 53
+  Monsters have #% increased Critical Strike Chance = 342
+  Voyage Modifier will be revealed once Charted = 0
+tooltip:
+  <center><font color='#fff'>Seafarer's Dive Coral Forest Chart</font><hr>
+  <font color='#fff'>Undersea Groves</font><br>
+  Area Level: <font color='#fff'>83</font><br>
+  Item Rarity: <font color='#88f'>+148%</font><br>
+  Monster Pack Size: <font color='#88f'>+18%</font><br>
+  Dead Man's Sulphur: <font color='#88f'>+30%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>Voyage Modifier will be revealed once Charted</font><br>
+  <hr>
+  <font color='#88f'>52% more Monster Life<br>
+  Monsters have 342% increased Critical Strike Chance<br>
+  +43% to Monster Critical Strike Multiplier<br>
+  Monsters deal 33% extra Physical Damage as Lightning<br>
+  Monsters gain 53% of Maximum Life as Extra Maximum Energy Shield<br>
+  Monsters Hinder on Hit with Spells<br>
+  30% increased Dead Man's Sulphur found in this Area</font></center>
+hash: 8b32b48b4d6984897de3ce49bae1c4e6
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="1" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,40 @@
+2 item(s)
+
+=== Cornucopic Processional Relic
+id: 99ea6aa8b3e21ce25193449c7a6afdfba66ff6f7db5d8821d6c65d97f22ba38c
+location: #98, "|||||| MARKET |||||| (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 1, category 'relics', item level 85, 1x3, count 1
+flags: identified
+mod table:
+  The Merchant has # additional Choices = 2
+tooltip:
+  <center><font color='#fff'>Cornucopic Processional Relic</font><hr>
+  <font color='#88f'>The Merchant has 2 additional Choices</font></center>
+hash: 4ef83e4b1548e68c9b1ec7ec920cd0ae
+
+=== Blood-filled Vessel
+id: deea6594843bbd037a5e761e040af589226dfff687c37b15fe2e12928d2de65d
+location: #98, "|||||| MARKET |||||| (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="2" realm="pc"]
+frame type 0, category 'map fragments', item level 0, 1x1, count 1
+flags: identified
+properties:
+  From = Underground River
+  Monster Level = 83 (number 83)
+  Monsters = 89 (number 89)
+mod table:
+  Rituals have #% improved Favour Rewards\nRituals spawn Monsters #% faster\nRituals have #% more maximum monsters alive = 20
+tooltip:
+  <center><font color='#fff'>Blood-filled Vessel</font><hr>
+  Monsters: <font color='#fff'>89</font><br>
+  Monster Level: <font color='#fff'>83</font><br>
+  From: <font color='#fff'>Underground River</font><br>
+  <hr>
+  <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
+hash: 45d98ea4013720fe16e93a232444ee88
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"][/spoiler][/spoiler]

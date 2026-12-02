@@ -1,0 +1,55 @@
+2 item(s)
+
+=== Screaming Essence of Rage
+id: 4c16cebab76f061dc30b7a092d346f54e74603f86d6572f9798fbf7cd1c2f9d9
+location: #8, "Essence"
+forum code: [linkItem location="Stash1" league="Corpus" x="59" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stack Size = 1/10
+tooltip:
+  <center><font color='#fff'>Screaming Essence of Rage</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  <hr>
+  <font color='#88f'>Upgrades a normal item to rare or reforges a rare item, guaranteeing one property<br>
+  <br>
+  One Handed Weapon: Damage Penetrates 6% Fire Resistance<br>
+  Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance<br>
+  <br>
+  Other Item: (33-37) to Strength</font></center>
+hash: 7ce84952a9b469de57ace7b03587d6d7
+
+=== Screaming Essence of Zeal
+id: b5e703705ab08f9f64aa351ebfecf4e76fe081e31bf201c2d0403a54057e1c3b
+location: #8, "Essence"
+forum code: [linkItem location="Stash1" league="Corpus" x="85" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 2
+flags: identified
+properties:
+  Stack Size = 2/10
+tooltip:
+  <center><font color='#fff'>Screaming Essence of Zeal</font><hr>
+  Stack Size: <font color='#fff'>2/10</font><br>
+  <hr>
+  <font color='#88f'>Upgrades a normal item to rare or reforges a rare item, guaranteeing one property<br>
+  <br>
+  Quiver: (8-9)% increased Attack Speed<br>
+  Melee Weapon: (23-25)% increased Attack Speed<br>
+  Ranged Weapon: (13-14)% increased Attack Speed<br>
+  <br>
+  Gloves: (11-13)% increased Attack Speed<br>
+  Boots: 25% increased Movement Speed<br>
+  Body Armour: (26-30)% increased Totem Placement speed<br>
+  Helmet: (21-25)% increased Warcry Speed<br>
+  Other Armour: (23-25)% increased Stun and Block Recovery<br>
+  <br>
+  Amulet: (9-12)% increased Cast Speed<br>
+  Ring: (9-12)% increased Cast Speed<br>
+  Belt: (11-13)% increased Trap and Mine Throwing Speed</font></center>
+hash: 7e30c007630957a5d3c149825bc5a4af
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="59" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="85" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,163 @@
+{
+ "id": "9871a5fcf8",
+ "parent": "663128e9c2",
+ "name": "",
+ "type": "UniqueStash",
+ "metadata": {
+  "items": 1
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9MZXZpYXRoYW5pdm9yeSIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/8d31776c34/Leviathanivory.png",
+   "league": "Covens",
+   "id": "fb84204f8e5fbebb9597335ca74428b0edc0fc70df63cd12837c271e463a36ac",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "The Wasp Nest",
+   "typeLine": "Throat Stabber",
+   "baseType": "Throat Stabber",
+   "rarity": "Unique",
+   "ilvl": 69,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Claw",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "54-188",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "9.37%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.80",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "113",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "113",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Grants 40 Life per Enemy Hit"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "157% increased Physical Damage"
+    },
+    {
+     "description": "20% increased Attack Speed"
+    },
+    {
+     "description": "25% increased Critical Strike Chance"
+    },
+    {
+     "description": "+339 to Accuracy Rating"
+    },
+    {
+     "description": "20% chance to Poison on Hit"
+    },
+    {
+     "description": "Attacks with this Weapon deal 80 to 120 added Chaos Damage against\nEnemies affected by at least 5 Poisons"
+    }
+   ],
+   "flavourText": [
+    "To discover how cruel nature can be,\r",
+    "you need only shake the wrong branch."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 32,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

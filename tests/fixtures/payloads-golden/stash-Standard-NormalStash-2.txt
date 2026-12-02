@@ -1,8 +1,8 @@
-2 item(s)
+3 item(s)
 
 === Armageddon Collar Enamel Brooch
 id: e70d82f74b05bbc5894f046fd1e6861cd1508ef7d91c36e0269de3fc77f228cf
-location: #275, "Heist (Remove-only)"
+location: #290, "Heist (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
 frame type 2, category 'heist brooches', item level 81, 1x1, count 1
 flags: identified
@@ -31,7 +31,7 @@ hash: 8fbab1b3a88a28e49856597fc2449f77
 
 === Dusk Material Fragmenting Arrowhead
 id: fe3f4ec13454526c9dd8a925eab6cde374079f7255f593eaf38669ac936716ef
-location: #275, "Heist (Remove-only)"
+location: #290, "Heist (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'heist gear', item level 75, 2x2, count 1
 flags: identified
@@ -55,7 +55,35 @@ tooltip:
   9% reduced Hiring Fee</font></center>
 hash: cbeaef0fb7767c2ace0194728e5e4beb
 
+=== Fate Material Voltaxic Flashpowder
+id: 5e0c406802c1c5002e7a3fc15a4835b049e3a8c9c8aa4eece06b54e737267540
+location: #290, "Heist (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
+frame type 2, category 'heist tools', item level 45, 2x2, count 1
+flags: identified
+properties:
+  This item can be equipped by:\n{0} = Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler
+requirements: Level {0} in {1} 2
+mod table:
+  #% increased Demolition speed = 5
+  #% increased Job speed = 11
+  #% increased time before Lockdown = 7
+  #% reduced Hiring Fee = 9
+tooltip:
+  <center><font color='#fff'>Fate Material Voltaxic Flashpowder</font><hr>
+  This item can be equipped by:\n<font color='#fff'>Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler</font><br>
+  <hr>
+  Requires Level {0} in {1} <font color='#fff'>2</font><br>
+  <hr>
+  <font color='#88f'>5% increased Demolition speed</font><br>
+  <hr>
+  <font color='#88f'>7% increased time before Lockdown<br>
+  9% reduced Hiring Fee<br>
+  11% increased Job speed</font></center>
+hash: 6b10c7afb5fc26cb0563af56a48bf6fe
+
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
   [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
-  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"][/spoiler][/spoiler]

@@ -3,7 +3,7 @@
 
 // The poe:: wire types against real replies (#246). tests/fixtures/payloads
 // holds the `stash` and `character` objects of replies the API actually
-// sent, sampled by export_payloads.py, and tests/fixtures/scenes the ones
+// sent, a sample read whole, and tests/fixtures/scenes the ones
 // other tests assert on (#557). The application reads replies tolerantly, so
 // a key GGG sends that the types do not name is silently dropped; here every
 // reply of both is read strictly, and such a key fails the test and is named.

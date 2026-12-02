@@ -1,4 +1,74 @@
-3 item(s)
+4 item(s)
+
+=== Maelström Trap Stygian Vise
+id: 384275a924a63e332bbc9711843578b132333d1c3e476bccf46d1a40d540cdb5
+location: #16, "KB/CF Champ"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
+frame type 2, category 'belts', item level 77, 2x1, count 1
+flags: identified, path of building item
+sockets: A (1 sockets, 1 linked; r0 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w0
+properties:
+  Quality (Life and Mana Modifiers) = +1% (number 1)
+number without a property: Quality = 1
+requirements: Level 43
+mod table:
+  #% increased Flask Life Recovery rate = 11
+  +# to maximum Life = 84
+  +# to maximum Mana = 48
+  +#% to Cold Resistance = 19
+  +#% to Fire Resistance = 26
+  +#% total Elemental Resistance = 45
+  +#% total Resistance = 45
+  +#% total to Cold Resistance = 19
+  +#% total to Fire Resistance = 26
+  Has 1 Abyssal Socket = 0
+  Regenerate # Life per second = 17.6
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Maelström Trap
+  Stygian Vise
+  --------
+  Quality (Life and Mana Modifiers): +1% (augmented)
+  --------
+  Requirements:
+  Level: 43
+  --------
+  Sockets: A 
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  Has 1 Abyssal Socket
+  --------
+  { Explicit Modifier }
+  +84 to maximum Life
+  { Explicit Modifier }
+  Regenerate 17.6 Life per second
+  { Explicit Modifier }
+  +48 to maximum Mana
+  { Explicit Modifier }
+  +26% to Fire Resistance
+  { Explicit Modifier }
+  +19% to Cold Resistance
+  { Explicit Modifier }
+  11% increased Flask Life Recovery rate
+tooltip:
+  <center><font color='#fff'>Maelström Trap Stygian Vise</font><hr>
+  Quality (Life and Mana Modifiers): <font color='#88f'>+1%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>43</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Abyssal Socket</font><br>
+  <hr>
+  <font color='#88f'>+84 to maximum Life<br>
+  Regenerate 17.6 Life per second<br>
+  +48 to maximum Mana<br>
+  +26% to Fire Resistance<br>
+  +19% to Cold Resistance<br>
+  11% increased Flask Life Recovery rate</font></center>
+hash: 1efa0ce7a6ac55ab1da6bc650c835e06
 
 === Viper Suit Loricated Ringmail
 id: 70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc
@@ -140,4 +210,5 @@ hash: 5a7c82a2e7102d2a9f44c34bb3279e44
 [spoiler][spoiler=" ~b/o 1 chaos"]
   [linkItem location="Stash1" league="Corpus" x="4" y="6" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"][/spoiler][/spoiler]

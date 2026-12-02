@@ -1,6 +1,6 @@
 {
  "id": "663128e9c2",
- "name": "~price 4554 chaos",
+ "name": "Uniques 1",
  "type": "UniqueStash",
  "index": 13,
  "metadata": {
@@ -10,7 +10,16 @@
  "items": [],
  "children": [
   {
-   "id": "331e960beb",
+   "id": "a1b87d184f",
+   "parent": "663128e9c2",
+   "name": "",
+   "type": "UniqueStash",
+   "metadata": {
+    "items": 9
+   }
+  },
+  {
+   "id": "02aad6b5d5",
    "parent": "663128e9c2",
    "name": "",
    "type": "UniqueStash",
@@ -19,7 +28,25 @@
    }
   },
   {
-   "id": "41b7040cf9",
+   "id": "9a9ffba07a",
+   "parent": "663128e9c2",
+   "name": "",
+   "type": "UniqueStash",
+   "metadata": {
+    "items": 3
+   }
+  },
+  {
+   "id": "9697f38b7d",
+   "parent": "663128e9c2",
+   "name": "",
+   "type": "UniqueStash",
+   "metadata": {
+    "items": 2
+   }
+  },
+  {
+   "id": "ddd779d693",
    "parent": "663128e9c2",
    "name": "",
    "type": "UniqueStash",
@@ -28,12 +55,30 @@
    }
   },
   {
-   "id": "a1b87d184f",
+   "id": "616fe5fcc3",
    "parent": "663128e9c2",
    "name": "",
    "type": "UniqueStash",
    "metadata": {
-    "items": 2
+    "items": 7
+   }
+  },
+  {
+   "id": "9871a5fcf8",
+   "parent": "663128e9c2",
+   "name": "",
+   "type": "UniqueStash",
+   "metadata": {
+    "items": 1
+   }
+  },
+  {
+   "id": "c044c850bf",
+   "parent": "663128e9c2",
+   "name": "",
+   "type": "UniqueStash",
+   "metadata": {
+    "items": 14
    }
   }
  ]
