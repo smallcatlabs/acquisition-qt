@@ -1,7 +1,9 @@
 # Legacy Buyout Import — Investigation Results
 
 Status: evidence record, August 13, 2026. Facts only; the design lives in
-`legacy-buyout-import.md`.
+`legacy-buyout-import.md`. What it says of the code describes that date:
+the importer has since fixed the three defects listed, and several
+symbols named here are gone.
 
 ## The problem
 

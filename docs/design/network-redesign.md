@@ -101,17 +101,18 @@ wins.
 **Boundary and cancellation**
 
 - Every rate-limited call goes through `PoeApiClient` and returns
-  `QFuture<std::expected<T, FetchError>>`. Nothing above it sees a
-  `QNetworkRequest` or `QNetworkReply`. Errors are values: root
-  coroutines, `RunUpdate` and the parse continuation catch everything
-  and finish with one. (D1, D7)
+  `QFuture<std::expected<T, FetchError>>`. No caller sees the
+  `QNetworkRequest` or `QNetworkReply` of a rate-limited call. Errors
+  are values: root coroutines, `RunUpdate` and the parse continuation
+  catch everything and finish with one. (D1, D7)
 - Every promise reaches a final state. `CompleteRequest` settles an
   entry once; the drain's guard settles an abandoned one as
   `Internal`. (D2)
-- Never call `QFuture::cancel()`, `cancelChain()` or
-  `QNetworkReply::abort()`. The `std::stop_token` is the only
-  cancellation channel, and `Canceled` is an outcome, not a failure.
-  A stop callback only schedules work. (D1, D2; N25)
+- Never call `QFuture::cancel()` or `cancelChain()`, and never call
+  `QNetworkReply::abort()` on the reply of a rate-limited call. The
+  `std::stop_token` is the only cancellation channel, and `Canceled`
+  is an outcome, not a failure. A stop callback only schedules work.
+  (D1, D2; N25)
 - The pump checks the token at dequeue, after each sleep, after the
   gate and after the reply lands. A stopped request already in flight
   lands and is recorded before it completes `Canceled`. (D2)
@@ -124,6 +125,10 @@ wins.
   token. A terminal failure goes to `AbortUpdate()`. Each per-fetch
   coroutine checks the token right after its `co_await`
   (`ProcessIfLive`). (D2, D6)
+- Only a failed update stops its token; a successful one finishes only
+  when every list and fetch it launched has come back
+  (`CheckUpdateFinished`), so it leaves no straggler for the check to
+  let through. (D6)
 - The worker has no queue and no pacing: lists launch without awaiting
   each other, and each list or parent reply launches its whole batch
   in source order. Counters are set before the first launch. (D6; F56)

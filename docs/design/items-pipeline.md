@@ -88,8 +88,9 @@ worker state, and each future is completed exactly once by the pump.
 Commit 2's semantics — atomic per-reply replacement, list
 reconciliation, selection-only fetching (F55 revised / F61),
 rebase-on-success, no emit on terminal failure — are preserved by the
-rewrite. This section remains the record of what M1 shipped; read D6
-for the worker's current shape before writing anything against it.
+rewrite. This section remains the record of what M1 shipped; read
+network-redesign D6 for the worker's current shape before writing
+anything against it.
 
 Make `ItemsManagerWorker` know and control what changes, and make updates
 non-destructive. Two commits:
@@ -352,8 +353,9 @@ Carried over from the cleanup, which they served well:
    runs instead as the first checkpoint of M2's production implementation
    (R7-3; the spec freezes a determinate conditional for D3's storage).
 2. **Every commit compiles and passes `ctest`.**
-3. **New problems go to the register** (`docs/cleanup/findings.md`), not
-   inline fixes, unless required for the milestone to proceed.
+3. **New problems go to GitHub issues**, not inline fixes, unless
+   required for the milestone to proceed. `docs/cleanup/findings.md`
+   says when one also gets an F-number.
 4. **Staleness preambles.** M2/M3 specs must state the codebase
    assumptions they were written against; re-verify before following
    stale sections.

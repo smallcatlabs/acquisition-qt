@@ -2,7 +2,7 @@
 
 **Status: RETAINED evidence registry (phase 5 complete, July 21, 2026).**
 Production behavior is defined by `network-redesign.md` revision 11,
-items-pipeline M1, and findings F49/F53/F55/F56. This document defined how phase
+items-pipeline M1, and findings F49/F53/F56/F61. This document defined how phase
 completion was proved and is kept as the permanent home of its evidence IDs
 (`M-*`/`W-*`/`P-*`/`I-*`), which the F56 resolved-ledger entry cites by name. A
 pin may still be changed when the replacement supplies equivalent or stronger
