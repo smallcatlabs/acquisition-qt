@@ -1,11 +1,11 @@
-items, with those socketed in others: 201
+items, with those socketed in others: 214
 items without a category: 4
   Blighted Map (Tier 1)
   Blighted Map (Tier 11)
   Farric Lynx Alpha
   Greater Justicar's Helm
-mod lines read into mod tables: 853
-mod lines that reach no mod name: 182, 138 of them different
+mod lines read into mod tables: 896
+mod lines that reach no mod name: 211, 147 of them different
   
   +0.2 metres to radius
   +0.3 metres to radius
@@ -45,10 +45,12 @@ mod lines that reach no mod name: 182, 138 of them different
   Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate
   Arcane Surge lasts 4 seconds
   Base Aura radius is 2.8 metres
+  Base duration is 1.00 second
   Base duration is 1.60 seconds
   Base duration is 11.80 seconds
   Base duration is 12.00 seconds
   Base duration is 3.00 seconds
+  Base duration is 3.50 seconds
   Base duration is 4.00 seconds
   Base duration is 40.00 seconds
   Base duration is 5.00 seconds
@@ -64,11 +66,13 @@ mod lines that reach no mod name: 182, 138 of them different
   Creates a portal to the Rogue Harbour from a Town or Hideout\nUsed as Currency for services in the Rogue Harbour
   Creates a portal to town
   Cursed enemies have -30% to Chaos Resistance
+  Deals 1677 Base Physical Damage per second
   Deals 294 Base Chaos Damage per second
   Deals 8.2 Base Chaos Damage per second
   Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect
   Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration
+  Fires tendrils at up to 9 Targets
   Gain 1 Momentum when you Use a Supported Skill\nGain 1 Momentum every 0.51 seconds while Channelling a Supported Skill\nLose all Momentum if you Move
   Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill
   Gloves: (11-13)% increased Attack Speed
@@ -90,6 +94,8 @@ mod lines that reach no mod name: 182, 138 of them different
   Minions deal 95% more Physical Damage
   Minions have 36% more Attack Speed
   Minions' Attacks deal 115 to 173 additional Physical Damage
+  Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
+  Modifiers to Trap Throwing Speed also apply to wave release Frequency
   Modifies a Map item adding layers of Delirium with the Armour reward type
   Modifies a Map item adding layers of Delirium with the Trinkets reward type
   More Attack modifiers\r\nFewer Caster modifiers
@@ -102,6 +108,8 @@ mod lines that reach no mod name: 182, 138 of them different
   Ranged Weapon: (13-14)% increased Attack Speed
   Razor Dance III
   Reforges a rare item with new random modifiers
+  Releases 5 waves
+  Releases waves every 0.9 seconds
   Ring: (9-12)% increased Cast Speed
   Spawned corpses are Level 70
   Spawned corpses' level matches the area level, up to a maximum of Level 20
@@ -132,6 +140,7 @@ mod lines that reach no mod name: 182, 138 of them different
   Supported Triggered Spells deal 20% less Damage
   Swiftness grants 15% increased Movement Speed per Momentum lost
   This Spell's Cast Time is added to its Cooldown if Triggered
+  Trap lasts 4 seconds
   Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills
   Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance
   Upgrades a normal item to a rare item
@@ -176,8 +185,8 @@ mod lines filed under their own text: 36, 31 of them different
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
   Tiger Prey
-properties with a value: 485
-properties whose value is not one number: 147
+properties with a value: 534
+properties whose value is not one number: 170
   
   Any Heist member can equip this item.
   Attack Damage

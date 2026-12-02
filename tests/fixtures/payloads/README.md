@@ -15,6 +15,7 @@ that asserts on a reply reads a scene (`../scenes/README.md`).
 | character-4.json | Covens | character |  | 8 |  | 37471 |
 | character-5.json | Standard | character |  | 8 |  | 45137 |
 | character-6.json | Standard | character |  | 1 |  | 7010 |
+| character-7.json | Solo Self-Found | character |  | 7 |  | 31303 |
 | stash-Allflame-DeliriumStash-1.json | Allflame | DeliriumStash | plain | 2 | 3 | 13836 |
 | stash-Allflame-DivinationCardStash-1.json | Allflame | DivinationCardStash | plain | 3 | 103 | 36766 |
 | stash-Allflame-EssenceStash-1.json | Allflame | EssenceStash | plain | 2 | 25 | 13999 |
@@ -93,13 +94,13 @@ that asserts on a reply reads a scene (`../scenes/README.md`).
 
 What the sample holds, counted from the files:
 
-- frame types: 0 ×15, 1 ×17, 10 ×3, 14 ×1, 15 ×5, 2 ×53, 3 ×43, 4 ×40, 5 ×20, 6 ×3, 7 ×1
-- flags: abyssJewel ×6, corrupted ×16, delve ×2, doubleCorrupted ×2, duplicated ×2, elder ×3, fractured ×3, identified ×200, isRelic ×3, memoryItem ×4, mutated ×5, replica ×2, searing ×6, shaper ×2, split ×2, support ×13, synthesised ×3, tangled ×4, unmodifiable ×3, unmodifiableExceptChaos ×2, veiled ×2, vestigial ×1
-- sections of a character that hold an item: equipment ×9, guardian ×4, inventory ×10, jewels ×8, wickerman ×2
-- items that hold others: in a stash ×3, on a character ×6
+- frame types: CocoonedItem ×1, Currency ×22, DivinationCard ×3, Gem ×46, Magic ×17, Normal ×17, Quest ×2, Rare ×54, SupporterFoil ×3, Unique ×44, Viscera ×5
+- flags: abyssJewel ×6, corrupted ×16, delve ×2, doubleCorrupted ×2, duplicated ×2, elder ×3, fractured ×3, identified ×213, isRelic ×3, memoryItem ×4, mutated ×5, replica ×2, searing ×6, shaper ×2, split ×2, support ×13, synthesised ×3, tangled ×4, unmodifiable ×3, unmodifiableExceptChaos ×2, veiled ×2, vestigial ×1
+- sections of a character that hold an item: equipment ×11, guardian ×4, inventory ×13, jewels ×10, wickerman ×2
+- items that hold others: in a stash ×3, on a character ×8
 - currencies: Armoursmith's Delirium Orb, Cartographer's Incubator, Inscribed Ultimatum, Jeweller's Delirium Orb, Orb of Unmaking, Portal Scroll, Potent Chaotic Resonator, Powerful Alchemical Resonator, Rogue's Marker, Sacred Orb, Screaming Essence of Rage, Screaming Essence of Zeal, Scroll of Wisdom, Serrated Fossil, Sinistral Catalyst, Turbulent Catalyst, Verdant Oil, Warlord
 - distinct item keys, at any depth: 155
 - distinct property names on gear and flasks: 97
 - distinct keys of a stash outside its items: 59
 - distinct keys of a character outside its items: 65
-- found in the stores and not in the sample (currencies aside): none
+- less in the sample than its quota and the stores allow: none
