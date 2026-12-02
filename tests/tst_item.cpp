@@ -79,8 +79,10 @@ private slots:
     void placeholderForANameGivesNoModName();
 };
 
-// Real RePoE stat translations, cut from the game data (see
-// tests/fixtures/repoe/README.md).
+// Real RePoE game data, whole entries cut from its files (see
+// tests/fixtures/repoe/README.md). The excerpt cut for the sample of replies
+// is cut again with the sample, so a test that needs an entry reads it here
+// (the payloads_boundary test).
 static QByteArray readRepoeFixture(const char *name)
 {
     const QString path = QFINDTESTDATA(QString("fixtures/repoe/%1").arg(name));
@@ -598,30 +600,10 @@ void ItemTest::rangeIsAveraged()
 }
 
 // A cluster jewel notable has a literal "1" and no value; it is present
-// under its own text.
-// The stat translations the payload corpus uses, cut from the game data
-// (tests/fixtures/payloads-repoe/README.md).
-static QByteArray readCorpusGameData(const char *name)
-{
-    const QString path = QFINDTESTDATA(QString("fixtures/payloads-repoe/%1").arg(name));
-    QFile file(path);
-    if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-        qFatal("missing the corpus game data file %s", name);
-    }
-    return file.readAll();
-}
-
-static std::shared_ptr<const GameData> corpusStatTranslations()
-{
-    return GameData::Build(
-        {.stat_translations = {readCorpusGameData("stat_translations.min.json")}});
-}
-
-// The line as the game sends it for a cluster jewel's notable, markup
-// included (#391).
+// under its own text. The line as the game sends it, markup included (#391).
 void ItemTest::clusterNotableIsPresent()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     const auto item = makeItem(*data, "cluster", R"json(,
         "explicitMods": [{"description":
@@ -665,7 +647,7 @@ void ItemTest::markupInAPropertyNameIsReadAsItsText()
 // text, in the mod table and in the list the mods filter offers.
 void ItemTest::markupInAModNameIsReadAsItsText()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     const auto item = makeItem(*data, "markup-name", R"json(,
         "explicitMods": [{"description":
@@ -759,7 +741,7 @@ static std::shared_ptr<Item> makeItemOfFrame(const GameData &gameData,
 // that name only.
 void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     const auto item = makeItem(*data, "unnamed", R"json(,
         "enchantMods": [
@@ -801,7 +783,7 @@ void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
 // sent for each.
 void ItemTest::describingLinesAreNotFiled()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     const auto gem = makeItemOfFrame(*data, "gem", poe::FrameType::Gem, R"json(,
         "explicitMods": [{"description": "Supported Skills deal 39% more Spell Damage"}]
@@ -831,7 +813,7 @@ void ItemTest::describingLinesAreNotFiled()
 // Such a line has no name to be filed under.
 void ItemTest::aLineWithoutTextHasNoName()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     ModTable table;
     AddModToTable(*data, "", table, UnnamedLine::FiledUnderItsText);
@@ -867,7 +849,7 @@ static const QStringList kOwnTextNames = {
 // A mod name of the game data is not one, and a gem has none.
 void ItemTest::ownTextNamesAreKnownToTheItem()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
 
     const auto item = makeItemWithUnnamedLines(*data, "own-text");
     QStringList names(item->own_text_mods().begin(), item->own_text_mods().end());
@@ -885,7 +867,7 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
 // over.
 void ItemTest::ownTextNamesJoinTheModList()
 {
-    const auto data = corpusStatTranslations();
+    const auto data = realStatTranslations();
     ModNameList names;
     names.SetGameData(*data);
     const qsizetype before = names.size();
@@ -917,19 +899,19 @@ void ItemTest::ownTextNamesJoinTheModList()
 // an item's own-text names leaves another, of other game data, as it was.
 void ItemTest::modNameListsAreTheirOwn()
 {
-    const auto corpus = corpusStatTranslations();
+    const auto real = realStatTranslations();
     const auto other = statTranslations(R"json([
         {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]}
     ])json");
     ModNameList first;
     ModNameList second;
-    first.SetGameData(*corpus);
+    first.SetGameData(*real);
     second.SetGameData(*other);
     const qsizetype secondBefore = second.size();
     QVERIFY(second.contains("+# to maximum Life"));
     QVERIFY(!second.contains("+#% to Item Rarity"));
 
-    first.AddOwnTextNames({makeItemWithUnnamedLines(*corpus, "first-only")});
+    first.AddOwnTextNames({makeItemWithUnnamedLines(*real, "first-only")});
     const qsizetype firstAfter = first.size();
     QVERIFY(first.contains("+#% to Item Rarity"));
     for (const QString &name : kOwnTextNames) {
@@ -1106,13 +1088,15 @@ void ItemTest::placeholderForANameGivesNoModName()
     }
 
     // The drop-down no longer offers a support gem that no loaded item has:
-    // the base items give no names.
-    const auto corpus = GameData::Build({
-        .item_classes = readCorpusGameData("item_classes.min.json"),
-        .base_items = readCorpusGameData("base_items.min.json"),
-        .stat_translations = {readCorpusGameData("stat_translations.min.json")},
+    // the base items, Spell Totem Support among them, give no names.
+    const QByteArray base_items = readRepoeFixture("base_items.json");
+    QVERIFY(base_items.contains(R"("name":"Spell Totem Support")"));
+    const auto whole = GameData::Build({
+        .item_classes = readRepoeFixture("item_classes.min.json"),
+        .base_items = base_items,
+        .stat_translations = {readRepoeFixture("stat_translations.json")},
     });
-    for (const QString &name : corpus->mod_names()) {
+    for (const QString &name : whole->mod_names()) {
         QVERIFY2(!name.startsWith("Socketed Gems are Supported by Level #"), qPrintable(name));
     }
 }

@@ -16,6 +16,10 @@ files would break for no reason of its own. The rules, which the
   reads it strictly, as it reads the sample; the export script ends a name
   in a number, so it can never write a file of a scene's name.
 - Every scene is named by a test. One that nothing reads is deleted.
+- What is made from the sample is written again with it: the game-data
+  excerpt in `../payloads-repoe` and the golden files in
+  `../payloads-golden`. Only `tst_golden` and the corpus tools name those
+  directories; game data a test needs is in `../repoe`.
 
 Nothing writes these files. To add a scene, copy a file of the sample (its
 character and account names are already replaced) under a name that says
