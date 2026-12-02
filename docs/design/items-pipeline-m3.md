@@ -75,8 +75,8 @@ wins.
 **View modes and folders**
 
 - The delta path maintains only the active view mode's buckets. The
-  other mode's are marked stale and rebuilt from the maintained
-  collection at the next mode switch (`Search::SetViewMode`, a D6
+  other mode's are not kept current: `Search::SetViewMode` rebuilds
+  them at the next mode switch if a delta left them stale (a D6
   rebuild boundary). Rules below marked "In By-Tab" do not bind the
   By-Item flat bucket, which D4 governs. (D4, D6)
 - Folder rows (By-Tab): the rules below hold for tab buckets, nested
