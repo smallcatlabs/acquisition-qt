@@ -230,6 +230,7 @@ private slots:
     void savedRowsRoundTripAtTheCurrentPayloadVersion();
     void aRowFromANewerPayloadVersionIsNotRead();
     void compositeKeyDatabaseIsRebuilt();
+    void aDefinitionIsComparedButForItsSpacing();
     void everyShippedStoreOpensToTheFreshShape_data();
     void everyShippedStoreOpensToTheFreshShape();
     void everyShippedStoreKeepsItsPrices_data();
@@ -1131,14 +1132,35 @@ ON stashes(realm, league, folder))",
 ))",
     };
 
+    // A definition as SQLite keeps it, with only the whitespace between its
+    // tokens made uniform: one space, and none beside a comma or a
+    // parenthesis. A value between single quotes is kept as written.
+    QString definition(const QString &sql)
+    {
+        // A quoted value; or a comma or a parenthesis with the whitespace
+        // around it; or other whitespace.
+        static const QRegularExpression token(R"(('(?:[^']|'')*')|\s*([(),])\s*|\s+)");
+        QString text;
+        qsizetype from = 0;
+        for (auto found = token.globalMatch(sql); found.hasNext();) {
+            const QRegularExpressionMatch match = found.next();
+            text += QStringView(sql).sliced(from, match.capturedStart() - from);
+            text += match.hasCaptured(1)   ? match.captured(1)
+                    : match.hasCaptured(2) ? match.captured(2)
+                                           : QString(" ");
+            from = match.capturedEnd();
+        }
+        text += QStringView(sql).sliced(from);
+        return text.trimmed();
+    }
+
     // A store's shape: what SQLite keeps of every table and index of ours,
     // its whole definition as text in sqlite_schema, so CHECKs, defaults,
-    // keys, column order and partial indexes are all in it. Only whitespace
-    // between tokens is made one space, and none is kept beside a comma or a
-    // parenthesis: SQLite stores a CREATE from the table's name on as
-    // written, and ALTER TABLE ADD COLUMN splices ", <definition>" in before
-    // its closing parenthesis, which is then a fresh CREATE's text when that
-    // has the column last. Any query that fails is a failure, never a shape.
+    // keys, column order and partial indexes are all in it. SQLite stores a
+    // CREATE from the table's name on as written, and ALTER TABLE ADD COLUMN
+    // splices ", <definition>" in before its closing parenthesis, which is
+    // then a fresh CREATE's text when that has the column last. Any query
+    // that fails is a failure, never a shape.
     std::expected<QStringList, QString> storeShape(const QString &path)
     {
         std::expected<QStringList, QString> shape;
@@ -1146,29 +1168,29 @@ ON stashes(realm, league, folder))",
         {
             QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
             db.setDatabaseName(path);
-            QSqlQuery q(db);
             if (!db.open()) {
                 shape = std::unexpected("cannot open " + path + ": " + db.lastError().text());
-            } else if (!q.exec("SELECT type, name, tbl_name, sql FROM sqlite_schema"
-                               " WHERE name NOT GLOB 'sqlite_*'")) {
-                shape = std::unexpected(q.lastError().text());
             } else {
-                static const QRegularExpression punctuation(" ?([(),]) ?");
-                while (q.next()) {
-                    shape->append(
-                        QString("%1 %2 on %3: %4")
-                            .arg(q.value(0).toString(),
-                                 q.value(1).toString(),
-                                 q.value(2).toString(),
-                                 q.value(3).toString().simplified().replace(punctuation, "\\1")));
-                }
-                if (q.lastError().isValid()) {
+                // The query lives inside the open connection.
+                QSqlQuery q(db);
+                if (!q.exec("SELECT type, name, tbl_name, sql FROM sqlite_schema"
+                            " WHERE name NOT GLOB 'sqlite_*'")) {
                     shape = std::unexpected(q.lastError().text());
                 } else {
-                    shape->sort();
+                    while (q.next()) {
+                        shape->append(QString("%1 %2 on %3: %4")
+                                          .arg(q.value(0).toString(),
+                                               q.value(1).toString(),
+                                               q.value(2).toString(),
+                                               definition(q.value(3).toString())));
+                    }
+                    if (q.lastError().isValid()) {
+                        shape = std::unexpected(q.lastError().text());
+                    } else {
+                        shape->sort();
+                    }
                 }
             }
-            q.finish();
             db.close();
         }
         QSqlDatabase::removeDatabase(connection);
@@ -1176,6 +1198,20 @@ ON stashes(realm, league, folder))",
     }
 
 } // namespace
+
+// What the shape comparison lets differ, and what it does not. The first
+// pair is one column list as a CREATE writes it and as SQLite leaves it after
+// ALTER TABLE ADD COLUMN.
+void UserStoreMigrationTest::aDefinitionIsComparedButForItsSpacing()
+{
+    QCOMPARE(definition("CREATE TABLE t (\n    a  TEXT,\n    b  INTEGER\n)"),
+             definition("CREATE TABLE t (\n    a  TEXT\n, b INTEGER)"));
+    QCOMPARE(definition("x TEXT CHECK (x IN ('a', 'b'))"), QString("x TEXT CHECK(x IN('a','b'))"));
+    // A quoted value is not spacing, and neither is a column's place.
+    QVERIFY(definition("x TEXT DEFAULT 'a, b'") != definition("x TEXT DEFAULT 'a,b'"));
+    QVERIFY(definition("x TEXT DEFAULT 'it''s  so'") != definition("x TEXT DEFAULT 'it''s so'"));
+    QVERIFY(definition("t(a TEXT,b INTEGER)") != definition("t(b INTEGER,a TEXT)"));
+}
 
 // #573: every store a released build could have left has, once opened, the
 // shape of a store this build creates. That is what "a change to a table's
