@@ -31,14 +31,17 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
 ## Publishing
 
 - **Shop → Update forum shop(s)** rewrites every configured thread with the
-  current buyouts. Each item is wrapped in a `[spoiler]` with its price prefix,
-  and the whole list is placed where `[items]` appears in the template. If an
+  current buyouts. Within a post, items with the same price are listed together
+  in one `[spoiler]` titled with that price, and each post wraps its part of the list
+  in a `[spoiler]` placed where `[items]` appears in the template. If an
   update is still running, you are told to try again when it has finished.
   The first update after upgrading to 0.18.12 rewrites every thread once, even
   if no price changed: the markup itself changed (every spoiler is now closed,
   and a price title has single spaces).
 - **Shop → Automatically update shop** (checkable) republishes after every
-  refresh, but only if something changed since the last post. If no thread or
+  refresh that downloads everything it asked for, but only if something
+  changed since the last post. A refresh that failed, or that could not
+  download one of its tabs or characters, posts nothing. If no thread or
   no POESESSID is set, a warning says so once per session rather than after
   every refresh; updating by hand tells you each time.
 - **Shop → Copy shop data to clipboard** builds the forum markup from the

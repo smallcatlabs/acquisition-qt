@@ -5,7 +5,7 @@ Every refresh counts the currency items in your stashes and characters.
 ## Currency overview
 
 **Currency → List currency...** opens a table with one row per currency type
-(the twenty types listed in [Pricing](pricing.md#currencies)) and the columns:
+(the nineteen types listed in [Pricing](pricing.md#currencies)) and the columns:
 
 - **Name** and **Count**
 - **Amount a chaos Orb can buy** / **Value in Chaos Orb**

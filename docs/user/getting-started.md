@@ -14,18 +14,19 @@ The login window has an **OAuth** tab with an **Authenticate** button.
 1. Click **Authenticate**. Your web browser opens the Path of Exile OAuth page.
    Approve the request. The browser page then says *You can close this page and
    return to Acquisition.*, whatever the outcome; the login window says whether
-   it worked. The button changes to *Re-authenticate (as someone else)* and the
+   it worked. The button changes to *Re-authenticate (as someone else).* and the
    label shows *You are authenticated as "<account>"*.
-2. Choose a **Realm** (PC, Xbox, or PlayStation) and a **League**. The league
-   list is fetched live for the chosen realm, so an error here usually means the
-   Path of Exile API is unreachable. Changing the realm reloads the league list;
-   the league box is unavailable until it arrives, and your saved league stays
+2. Choose a **Realm** (*pc*, *sony* for PlayStation, or *xbox*) and a
+   **League**. The league list is fetched live for the chosen realm, so an
+   error here usually means the Path of Exile API is unreachable. Changing the
+   realm reloads the league list; the league box is unavailable until it
+   arrives, and your saved league stays
    selected if the new list has it. A saved league that is not in the new list
    stays in the box as you typed it, so a **Private League** is kept: you can
    edit this field by hand to name one. If the list cannot be loaded, choose
    the realm again to retry.
-3. Click **Login**. The button is disabled until you are authenticated, the
-   league list has loaded, and a league is selected.
+3. Click **Login**. The button is disabled until you are authenticated and the
+   league list has loaded.
 
 While Acquisition waits for the browser, the button reads *Authenticating...*
 and stays usable. If the browser page was closed or never answered, click the
@@ -40,6 +41,7 @@ the button offers **Authenticate** again:
 | *Authentication failed: access_denied (...)*, or another error code | Path of Exile refused, for example because you declined the request in the browser; the code and the text in brackets are the server's |
 | *Authentication failed: the reply from the browser did not match this login attempt.* | The browser answered for another attempt, or something else answered in its place |
 | *Authentication failed: no token was received from Path of Exile.* | The browser answered, but Path of Exile did not complete the login, or could not be reached |
+| *Cannot start authentication: Acquisition could not listen for the browser's reply on 127.0.0.1.* | The browser was not opened: Acquisition could not wait for its answer on this computer, which security software can forbid |
 
 Acquisition keeps the OAuth token, so on later launches you only need to click
 **Login**. The token is refreshed at startup. If that fails, **Login** stays
@@ -68,8 +70,8 @@ If **Login** is enabled but answers *The OAuth token needs to be refreshed* or
 
 Login is also refused, with a message under the button, when it cannot tell
 who the session is for: *The OAuth token does not name an account; please
-authenticate again.* (click **Authenticate** again), or *Please select a realm and
-a league before logging in.* A refused login does not save the realm.
+authenticate again.* (click **Authenticate** again), or *Please select a league
+before logging in.* A refused login does not save the realm.
 
 Login is refused too when the account's data in the data directory
 (`data/userstore-<account>.db`, see [Where your data lives](#where-your-data-lives))
@@ -88,7 +90,7 @@ on lines of its own; you can select it to copy it:
 
 Login is refused in the same way when the settings Acquisition keeps for the
 account in the league you picked cannot be read or changed: your forum shop's threads and
-template, which tabs **Refresh Checked** fetches, and your currency ratios and
+template, which tabs **Refresh checked tabs** fetches, and your currency ratios and
 history. They are in the per-league database in `data/` that the message names.
 They are read before anything else of the session is opened, so a refusal
 changes neither that file nor the account's database. A league you have not
@@ -111,8 +113,8 @@ still needs a POESESSID cookie; see [Forum shop](forum-shop.md).
 | Remember me | Keep the sign-in (account, OAuth token and POESESSID) for the next launch; unchecked, only those are forgotten on exit |
 | Report crashes | Send crash reports to the developer via [Sentry](https://sentry.io); a change takes effect at the next launch |
 | Use system proxy | Route network traffic through the operating system's proxy settings |
-| Logging Level | Same as the **Settings → Logging** menu in the main window |
-| Theme | Dark, Light, or Default (the platform theme) |
+| Logging Level | Same as the **Settings → Logging** menu in the main window, named in lower case; *critical* is the menu's FATAL and *warning* its WARN |
+| Theme | *dark*, *light*, or *default* (the platform theme) |
 
 ## What happens after login
 
@@ -151,7 +153,7 @@ Acquisition and copy its contents into
 
 Inside it you will find `settings.ini`, `log.txt`, a `data/` folder with one
 SQLite database per account (`userstore-<account>.db`), a database per account
-and league with that league's settings (the forum shop, **Refresh Checked** and
+and league with that league's settings (the forum shop, **Refresh checked tabs** and
 the currency; its name is a hash of the two), and a `cache/` folder for item
 images.
 

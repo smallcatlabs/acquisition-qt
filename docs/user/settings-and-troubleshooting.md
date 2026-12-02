@@ -80,17 +80,27 @@ version; they do not include your item data.
 
 The choice is read when Acquisition starts, so changing it takes effect at the
 next launch. With it turned off, the crash reporter is not started at all.
+A crash reporter that has started cannot be stopped, so clearing the box asks
+whether to exit now: **Yes, exit now** closes Acquisition, and **No, keep crash
+reporting on** leaves the box ticked.
 
 ## Files and where to find them
 
 See [Getting started](getting-started.md#where-your-data-lives) for the data
-directory. Deleting `data/` forces a full re-download and loses your buyouts;
-deleting `cache/` only loses cached item images; `settings.ini` holds the
-options from the login window and the menus. A leftover `network_cache/` from
-an earlier version is safe to delete. `settings.ini` and `data/` also hold your
-sign-in unencrypted; see
+directory. Deleting `data/` forces a full re-download and loses your buyouts,
+your stored login and each league's settings (the forum shop, the tabs
+**Refresh checked tabs** fetches, and the currency); deleting `cache/` only
+loses cached item images; `settings.ini` holds the options from the login
+window and the menus. A leftover `network_cache/` from
+an earlier version is safe to delete. `settings.ini`, `data/` and the backup
+folders below also hold your sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
-sharing either.
+sharing any of them.
+
+A version of Acquisition other than the one that last used the data directory
+first copies the files in `data/` into `data-backup-<that version>/` beside it
+(adding `-1`, `-2` and so on if that folder exists), and never deletes these
+copies. The copy is not checked, so look inside one before relying on it.
 
 ## Common problems
 
@@ -99,7 +109,7 @@ sharing either.
 | *Error requesting leagues* on the login window | The API is unreachable; check your connection or proxy |
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
-| Login button stays disabled | You have not authenticated, or no league is selected |
+| Login button stays disabled | You have not authenticated, the stored login has not been refreshed yet, or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |
 | *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
 | *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
 | *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |
@@ -120,3 +130,5 @@ sharing either.
 ## Getting help
 
 The best place to look or ask is [GitHub Issues](https://github.com/smallcatlabs/acquisition-qt/issues).
+**Help → Report an issue (online)** opens it, and **Help → User guide
+(online)** opens this guide.
