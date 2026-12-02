@@ -119,11 +119,6 @@ namespace {
     constexpr const char *kPolicyName = "test-request-limit";
     constexpr const char *kEndpoint = "Test Endpoint";
 
-    QByteArray rfcDateNow()
-    {
-        return QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8();
-    }
-
     // Synthetic headers for a single-rule ("Ip") policy — the shape GGG
     // actually serves (see the captured example in tst_networkcapture.cpp).
     QList<QNetworkReply::RawHeaderPair> policyHeaders(const QByteArray &limit,
@@ -135,7 +130,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", limit},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 
@@ -149,7 +144,7 @@ namespace {
             {"X-Rate-Limit-Account-State", "0:60:0"},
             {"X-Rate-Limit-Ip", ip_limit},
             {"X-Rate-Limit-Ip-State", ip_state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 
@@ -1153,7 +1148,7 @@ void RateLimitManagerTest::protocolErrorOnUnparseableCleanReply()
     // is unreachable, so the parse fails.
     rig.sender.sent(0).reply->finish({{"X-Rate-Limit-Policy", kPolicyName},
                                       {"X-Rate-Limit-Rules", "Ip"},
-                                      {"Date", rfcDateNow()}},
+                                      {"Date", httpDateNow()}},
                                      200);
     drainEvents();
 

@@ -74,11 +74,6 @@ namespace {
     constexpr auto kGateSpacing = RateLimit::Gate::MIN_SEND_SPACING;
     constexpr int kNormalBufferMsec = 100;
 
-    QByteArray rfcDateNow()
-    {
-        return QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8();
-    }
-
     QList<QNetworkReply::RawHeaderPair> policyHeaders(
         const QByteArray &limit,
         const QByteArray &state,
@@ -89,7 +84,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", limit},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 
