@@ -117,9 +117,10 @@ def key_paths(value, prefix):
             yield from key_paths(member, path + ".")
 
 
-def features(item, section=None):
-    """What an item contributes to coverage; `section` is the character's
-    section it is in, if it is in one."""
+def features(item, place):
+    """What an item contributes to coverage. `place` is where it lies:
+    "stash", the character's section, or None for an item socketed in
+    another."""
     frame = item["frameTypeId"]
     found = [("frame", frame)]
     found += [("flag", key) for key, value in item.items() if value is True]
@@ -128,10 +129,10 @@ def features(item, section=None):
         found.append(("currency", item.get("typeLine")))
     if frame in PROPERTY_FRAMES:
         found += [("property", prop.get("name")) for prop in item.get("properties") or []]
-    if section:
-        found.append(("section", section))
-    if item.get("socketedItems"):
-        found.append(("holder", "on a character" if section else "in a stash"))
+    if place and place != "stash":
+        found.append(("section", place))
+    if place and item.get("socketedItems"):
+        found.append(("holder", "in a stash" if place == "stash" else "on a character"))
     return found
 
 
@@ -142,11 +143,11 @@ def reply_features(kind, reply):
 
 
 def placed_items(kind, reply):
-    """A reply's items, each with the character's section it is in (None in
-    a stash)."""
+    """A reply's items, each with its place: "stash" or the character's
+    section."""
     for name in ITEM_LISTS[kind]:
         for item in reply.get(name) or []:
-            yield (name if kind == "character" else None), item
+            yield (name if kind == "character" else "stash"), item
 
 
 def census(replies):
@@ -154,15 +155,15 @@ def census(replies):
     replies themselves and in all their items, socketed ones included."""
     count = collections.Counter()
 
-    def add(item, section):
-        count.update(features(item, section))
+    def add(item, place):
+        count.update(features(item, place))
         for child in item.get("socketedItems", []):
             add(child, None)
 
     for kind, reply in replies:
         count.update(reply_features(kind, reply))
-        for section, item in placed_items(kind, reply):
-            add(item, section)
+        for place, item in placed_items(kind, reply):
+            add(item, place)
     return count
 
 
@@ -170,15 +171,26 @@ def distinct(count, kind):
     return sum(1 for found, _ in count if found == kind)
 
 
+def quota(kind):
+    """How often the sample wants a feature of this kind. Currencies have a
+    quota of their own: CURRENCY_QUOTA different ones."""
+    return {"frame": FRAME_QUOTA, "flag": FLAG_QUOTA}.get(kind, 1)
+
+
 def lacking(count, feature):
     """How many more of the feature the sample wants, where `count` is what
-    it holds: up to FRAME_QUOTA of a frame type, FLAG_QUOTA of a flag, one of
-    anything else, and one of a currency while it has fewer than
-    CURRENCY_QUOTA different ones."""
+    it holds."""
     kind, _ = feature
     if kind == "currency":
         return int(not count[feature] and distinct(count, "currency") < CURRENCY_QUOTA)
-    return max(0, {"frame": FRAME_QUOTA, "flag": FLAG_QUOTA}.get(kind, 1) - count[feature])
+    return max(0, quota(kind) - count[feature])
+
+
+def met(count):
+    """How much of its quotas `count` has met."""
+    return min(distinct(count, "currency"), CURRENCY_QUOTA) + sum(
+        min(n, quota(kind)) for (kind, _), n in count.items() if kind != "currency"
+    )
 
 
 class Coverage:
@@ -188,15 +200,15 @@ class Coverage:
     def __init__(self, count=()):
         self.count = collections.Counter(count)
 
-    def wants(self, item, section=None):
-        if any(lacking(self.count, feature) for feature in features(item, section)):
+    def wants(self, item, place):
+        if any(lacking(self.count, feature) for feature in features(item, place)):
             return True
-        return any(self.wants(child) for child in item.get("socketedItems", []))
+        return any(self.wants(child, None) for child in item.get("socketedItems", []))
 
-    def take(self, item, section=None):
-        self.count.update(features(item, section))
+    def take(self, item, place):
+        self.count.update(features(item, place))
         for child in item.get("socketedItems", []):
-            self.take(child)
+            self.take(child, None)
 
     def take_reply(self, kind, reply):
         self.count.update(reply_features(kind, reply))
@@ -219,14 +231,11 @@ def cut(coverage, reply):
 
 
 def gain(coverage, reply):
-    """How much of what the sample lacks the character would bring, cut as
-    it would be."""
+    """How much nearer its quotas the character would bring the sample, cut
+    as it would be."""
     trial = Coverage(coverage.count)
     cut(trial, reply)
-    return sum(
-        lacking(coverage.count, feature) - lacking(trial.count, feature)
-        for feature in trial.count
-    )
+    return met(trial.count) - met(coverage.count)
 
 
 def main(store_paths):
@@ -263,7 +272,7 @@ def main(store_paths):
         positions = kept.setdefault(id(reply), [])
         if position is not None and position not in positions:
             positions.append(position)
-            coverage.take(reply["items"][position])
+            coverage.take(reply["items"][position], "stash")
 
     # 1. One tab for each type and role, the first non-empty one found.
     homes = {}
@@ -288,7 +297,7 @@ def main(store_paths):
     for candidates in (chosen, [(league, reply) for _, league, reply in stashes]):
         for league, reply in candidates:
             for position, item in enumerate(reply.get("items", [])):
-                if coverage.wants(item):
+                if coverage.wants(item, "stash"):
                     keep(league, reply, position)
 
     # 4. Characters, while one adds coverage: each time the one that adds the
