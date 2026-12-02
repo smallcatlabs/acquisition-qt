@@ -260,40 +260,52 @@ replaced:
   name with `readScene` or `readSceneTab` (`tests/testfixtures.h`). Nothing
   rewrites them; the `README.md` there lists what each holds and says how one
   is added.
-- `tests/fixtures/payloads`: a sample, which `export_payloads.py` in that
-  directory writes whole from user stores. `tst_payloads` reads every file
+- `tests/fixtures/payloads`: a sample. `tst_payloads` reads every file
   of both directories strictly, so a key the wire types do not name fails
   there, and `tst_golden` (below) pins what the sample's items become.
 
-A re-export chooses the sample's tabs, items and characters again, and what
-is made from the sample is written again with it: the game-data excerpt in
-`tests/fixtures/payloads-repoe` and the golden files. That is why no test
-names a file of the sample, and why only `tst_golden` and the corpus tools
-read the excerpt; the `payloads_boundary` test checks both. A test that
-needs an entry of the game data reads `tests/fixtures/repoe`.
+The sample is not complete and nothing checks that it is: one account's
+stores hold a small part of what the game sends. Its files are added,
+refreshed when the game changes a reply, and retired; its `README.md` says
+when and how. What is made from the sample changes with it: the game-data
+excerpt in `tests/fixtures/payloads-repoe` and the golden files. That is why
+no test names a file of the sample, and why only `tst_golden` and the corpus
+tools read the excerpt; the `payloads_boundary` test checks both. A test
+that needs an entry of the game data reads `tests/fixtures/repoe`.
 
-To sample again, after a refresh on a new game version or a change to what
-the script keeps (its header says what that is), run these three in order.
-The stores are copies made outside the platform's application-data
-location; `<repoe-dir>` is a directory of the RePoE files of the same game
-version.
+To see what the application makes of everything a store holds, write every
+reply of it to a directory outside the repository and read them all with the
+whole game data. The stores are copies made outside the platform's
+application-data location; `<repoe-dir>` is a directory of the RePoE files
+of the same game version, and `<scratch>` receives an excerpt nobody needs.
 
 ```sh
-python3 -I tests/fixtures/payloads/export_payloads.py <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
+```
+
+The first replaces character names and fails if a character's or the
+account's name is found in a file it wrote. The second prints the census
+that `census.txt` holds for the sample (items without a category, mod lines
+that reach no mod name) and what the application logged, for all of the
+store. Something it shows that is wrong is an issue, and the reply that
+shows it, cut to the items concerned, comes into the sample or the scenes
+with the fix. #560 turns this into a report of its own.
+
+After a file of the sample is added, refreshed or retired, and after a
+change of game version, run these two in order:
+
+```sh
 ./build/dev/tests/corpus_gamedata <repoe-dir> tests/fixtures/payloads tests/fixtures/payloads-repoe
 QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_golden
 ```
 
-The first tries its choosing on made-up replies before it reads a store, and
-stops if that fails; after a change to what it keeps, run it without a store
-to see only that. It also stops if a character or account name survives in
-a file, or if the files it wrote lack a frame type, flag, key or property
-name that the stores hold more of.
-
 No other file changes. If `tst_payloads` then fails its strict read, the API
 sends a key the wire types do not name, and they are what changes
-(`src/poe/types`). If any other test fails, it depends on a particular file
-or item of the sample, and that is the defect.
+(`src/poe/types`). If `census.txt` gains mod lines that reach no mod name
+after a change of game version, the game has reworded them: the items that
+carry them are refreshed from a fresh export. If any other test fails, it
+depends on a particular file or item of the sample, and that is the defect.
 
 ### Golden files
 

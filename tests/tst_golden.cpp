@@ -187,8 +187,8 @@ void GoldenTest::everyGoldenFileHasItsPayload()
     expected.sort();
     QDir golden = fixtureDir("payloads-golden");
     if (updating()) {
-        // A sample written again has other files: theirs were written above,
-        // and the golden files of those it no longer has go.
+        // The sample has gained or lost files: the golden files of those it
+        // has were written above, and those of files it no longer has go.
         for (const QString &name : golden.entryList({"*.txt"}, QDir::Files)) {
             if (!expected.contains(name)) {
                 QVERIFY2(golden.remove(name), qPrintable(name));

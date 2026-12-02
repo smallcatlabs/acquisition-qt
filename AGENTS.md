@@ -85,8 +85,9 @@ for the change in hand:
 - **Fixtures use what the game actually sends.** A test that needs a reply
   reads a scene: `readScene` gives one of the real replies in
   `tests/fixtures/scenes`, character and account names scrubbed.
-  `tests/fixtures/payloads` is a sample its export script rewrites whole; no
-  test names a file of it (the `payloads_boundary` test). Property values
+  `tests/fixtures/payloads` is a sample read whole, whose files are added,
+  refreshed and retired, and it is not complete; no test names a file of it
+  (the `payloads_boundary` test). Property values
   look like `8.00%` and `20 (Max)`; item classes are named `rings` and
   `one hand swords`; requirements arrive as both `Int` and `Intelligence`.
   Tests built on invented formats have hidden real defects here.
