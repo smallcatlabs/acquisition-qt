@@ -112,7 +112,11 @@ def key_paths(value, prefix):
     it. A dictionary whose every key has a digit in it is keyed by data, not
     by names (a node's hash, a layout cell "100,1", a jewel's group
     "expansion_12"): its keys are one, "#". A field with a digit in its name
-    beside fields without stays what it is."""
+    beside fields without stays what it is. The rule looks at the keys and
+    not at a list of places, because a place is not always one or the other:
+    a tab's `metadata.layout` is cells in one tab type and named fields in
+    another. README.md lists the places the rule found, so a new one shows
+    when the sample is written again."""
     if isinstance(value, list):
         for member in value:
             yield from key_paths(member, prefix)
@@ -346,7 +350,9 @@ def lacks(held, sample):
 
 def check_choosing():
     """The choosing, tried on made-up replies before a store is read. Each
-    character but the first is there for one thing that went wrong once."""
+    character but the first is there for one thing that went wrong once, and
+    the tab's shields and gems for the property rule: a property name keeps
+    a shield, and does not keep a gem."""
 
     def item(name, frame, **more):
         return {"typeLine": name, "frameTypeId": frame, "identified": True, **more}
@@ -357,7 +363,15 @@ def check_choosing():
     gear = [item(name, "Rare") for name in ("Ring", "Belt", "Amulet")]
     currencies = [item(f"Currency {n}", "Currency") for n in range(1, CURRENCY_QUOTA + 1)]
     jewels = [item("Jewel", "Rare", x=x) for x in range(3)]
-    tab = {"id": "tab", "type": "PremiumStash", "items": gear + currencies[:-1]}
+    shields = [
+        item(f"{name} Shield", "Rare", properties=[{"name": name}]) for name in ("Armour", "Ward")
+    ]
+    gems = [item(f"Gem {n}", "Gem", properties=[{"name": f"Tag {n}"}]) for n in range(4)]
+    tab = {
+        "id": "tab",
+        "type": "PremiumStash",
+        "items": gear + shields + gems + currencies[:-1],
+    }
     characters = [
         character("adds nothing"),
         character("the last currency", currencies[-1]),
@@ -381,6 +395,13 @@ def check_choosing():
     failures = lacks(held, written)
     if not lacks(held, [(kind, reply) for kind, reply in written if reply["id"] != "other"]):
         failures.append("a sample without a tab of one type passed for whole")
+    left_out = [
+        found["typeLine"]
+        for found in tab["items"]
+        if not any(found in reply.get("items", []) for _, reply in written)
+    ]
+    if left_out != ["Gem 3"]:
+        failures.append("left out of the tab: " + (", ".join(left_out) or "nothing"))
     if set(kept) != {reply["id"] for reply in characters[1:]}:
         failures.append("kept the characters " + ", ".join(sorted(kept)))
     if len(kept.get("jewels", {}).get("jewels", [])) != len(jewels):
