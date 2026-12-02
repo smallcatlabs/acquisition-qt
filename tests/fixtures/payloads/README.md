@@ -100,7 +100,7 @@ What the sample holds, counted from the files:
 - sections of a character that hold an item: equipment ×11, guardian ×4, inventory ×13, jewels ×30, wickerman ×2
 - items that hold others: in a stash ×3, on a character ×8
 - currencies: Armoursmith's Delirium Orb, Cartographer's Incubator, Inscribed Ultimatum, Jeweller's Delirium Orb, Orb of Unmaking, Portal Scroll, Potent Chaotic Resonator, Powerful Alchemical Resonator, Rogue's Marker, Sacred Orb, Screaming Essence of Rage, Screaming Essence of Zeal, Scroll of Wisdom, Serrated Fossil, Sinistral Catalyst, Turbulent Catalyst, Verdant Oil, Warlord
-- distinct item keys, at any depth: 155
+- distinct item keys, at any depth: 156
 - distinct property names on items of a rarity's frame: 97
 - distinct keys of a stash outside its items: 60
 - distinct keys of a character outside its items: 70

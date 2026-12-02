@@ -123,11 +123,10 @@ def key_paths(value, prefix):
     elif isinstance(value, dict):
         data = all(any(c.isdigit() for c in key) for key in value)
         for key, member in value.items():
-            if key == "socketedItems":
-                continue  # items in their own right
             path = prefix + ("#" if data else key)
             yield path
-            yield from key_paths(member, path + ".")
+            if key != "socketedItems":  # those are items in their own right
+                yield from key_paths(member, path + ".")
 
 
 def features(item, place):
@@ -352,7 +351,8 @@ def check_choosing():
     """The choosing, tried on made-up replies before a store is read. Each
     character but the first is there for one thing that went wrong once, and
     the tab's shields and gems for the property rule: a property name keeps
-    a shield, and does not keep a gem."""
+    a shield, and does not keep a gem. A key keeps an item though its list
+    is empty."""
 
     def item(name, frame, **more):
         return {"typeLine": name, "frameTypeId": frame, "identified": True, **more}
@@ -367,10 +367,11 @@ def check_choosing():
         item(f"{name} Shield", "Rare", properties=[{"name": name}]) for name in ("Armour", "Ward")
     ]
     gems = [item(f"Gem {n}", "Gem", properties=[{"name": f"Tag {n}"}]) for n in range(4)]
+    no_sockets = item("Empty Sockets", "Rare", socketedItems=[])  # the only item with the key
     tab = {
         "id": "tab",
         "type": "PremiumStash",
-        "items": gear + shields + gems + currencies[:-1],
+        "items": gear + shields + [no_sockets] + gems + currencies[:-1],
     }
     characters = [
         character("adds nothing"),
