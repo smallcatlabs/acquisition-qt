@@ -108,17 +108,20 @@ def role_of(reply):
 
 
 def key_paths(value, prefix):
-    """Every key below `value`, as a path. List positions are not part of it,
-    and a key with a digit in it is data, not a name (a node's hash, a layout
-    cell "100,1", a jewel's group "expansion_12"): each of those is "#"."""
+    """Every key below `value`, as a path. List positions are not part of
+    it. A dictionary whose every key has a digit in it is keyed by data, not
+    by names (a node's hash, a layout cell "100,1", a jewel's group
+    "expansion_12"): its keys are one, "#". A field with a digit in its name
+    beside fields without stays what it is."""
     if isinstance(value, list):
         for member in value:
             yield from key_paths(member, prefix)
     elif isinstance(value, dict):
+        data = all(any(c.isdigit() for c in key) for key in value)
         for key, member in value.items():
             if key == "socketedItems":
                 continue  # items in their own right
-            path = prefix + ("#" if any(c.isdigit() for c in key) else key)
+            path = prefix + ("#" if data else key)
             yield path
             yield from key_paths(member, path + ".")
 
@@ -357,6 +360,8 @@ def check_choosing():
         character("a flag", item("Helmet", "Rare", corrupted=True)),
         character("the flag again", item("Boots", "Rare", corrupted=True)),
         character("an empty list", rucksack=[]),
+        character("a field with a digit", slot2=1),
+        character("another such field", slot3=1),
         character(
             "jewels",
             jewels=jewels,
@@ -422,13 +427,18 @@ def main(store_paths):
             )
         )
 
-    # The scrub is checked, not assumed: no name may survive anywhere.
+    # The files are read back: what is checked and counted is what was
+    # written. The scrub is checked, not assumed: no name may survive.
+    written = []  # (kind, reply)
     leaks = []
     for path in sorted(OUT.glob("*.json")):
-        text = path.read_text(encoding="utf-8").lower()
+        text = path.read_text(encoding="utf-8")
+        written.append((path.name.split("-")[0], json.loads(text)))
         for name in names:
-            if name and name.lower() in text:
+            if name and name.lower() in text.lower():
                 leaks.append(path.name)
+    if len(written) != len(sample):
+        sys.exit(f"{len(sample)} replies were chosen and {len(written)} files are there")
     if leaks:
         sys.exit(
             "a character or account name survives in: "
@@ -438,8 +448,8 @@ def main(store_paths):
 
     held = [("stash", reply) for _, reply in stashes]
     held += [("character", reply) for reply in characters]
-    missing = lacks(held, [(kind, reply) for kind, _, reply, _ in sample])
-    sample = census((kind, reply) for kind, _, reply, _ in sample)
+    missing = lacks(held, written)
+    sample = census(written)
 
     def listed(kind):
         return ", ".join(
@@ -476,7 +486,7 @@ def main(store_paths):
         f"- distinct property names on items of a rarity's frame: {distinct(sample, 'property')}",
         f"- distinct keys of a stash outside its items: {distinct(sample, 'stash key')}",
         f"- distinct keys of a character outside its items: {distinct(sample, 'character key')}",
-        "- keys counted as one, being data (a digit in them): "
+        "- keys counted as one, being data (every key beside them has a digit too): "
         + ", ".join(
             sorted(f"{kind} {path}" for kind, path in sample if str(path).endswith("#"))
         ),

@@ -103,5 +103,5 @@ What the sample holds, counted from the files:
 - distinct property names on items of a rarity's frame: 97
 - distinct keys of a stash outside its items: 60
 - distinct keys of a character outside its items: 70
-- keys counted as one, being data (a digit in them): character key passives.jewel_data.#, character key passives.jewel_data.#.subgraph.groups.#, character key passives.jewel_data.#.subgraph.nodes.#, character key passives.mastery_effects.#, character key passives.skill_overrides.#, key crucible.nodes.#, stash key metadata.layout.#, stash key metadata.layout.layout.#
+- keys counted as one, being data (every key beside them has a digit too): character key passives.jewel_data.#, character key passives.jewel_data.#.subgraph.groups.#, character key passives.jewel_data.#.subgraph.nodes.#, character key passives.mastery_effects.#, character key passives.skill_overrides.#, key crucible.nodes.#, stash key metadata.layout.#, stash key metadata.layout.layout.#
 - lacking in the sample, though the stores hold more: none
