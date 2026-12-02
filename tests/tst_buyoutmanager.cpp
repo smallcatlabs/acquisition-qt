@@ -5,6 +5,11 @@
 #include <QSqlQuery>
 #include <QTest>
 
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
+
+#include <sstream>
+
 #include "applybuyout.h"
 #include "itemsmanager.h"
 #include "shoprender.h"
@@ -22,8 +27,12 @@ private slots:
     // #273: every word the game writes, hyphenated or not, in any case.
     void notesReadHyphenatedAndCapitalisedWords();
     void wordBeforeAHyphenStillReads();
+    void ratioIsReadAsWritten();
+    void textTheGameDoesNotPriceByIsNoPrice_data();
+    void textTheGameDoesNotPriceByIsNoPrice();
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
+    void storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad();
 
     // #295: a stored state that cannot be parsed is replaced.
     void unparseableRefreshChecksAreReplaced();
@@ -133,6 +142,36 @@ namespace {
         return std::make_shared<Item>(makeTestItem(json.constData(), location));
     }
 
+    // Swaps the default logger for one writing to a string, the way
+    // tst_securitylogging does (F42: the default logger is replaced, its
+    // sinks are never touched), and restores the previous one.
+    class LogCapture
+    {
+    public:
+        explicit LogCapture(spdlog::level::level_enum level)
+            : m_previous(spdlog::default_logger())
+        {
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
+            auto logger = std::make_shared<spdlog::logger>("price-text-log-capture", sink);
+            logger->set_level(level);
+            logger->set_pattern("%v");
+            spdlog::set_default_logger(std::move(logger));
+        }
+        ~LogCapture() { spdlog::set_default_logger(std::move(m_previous)); }
+        LogCapture(const LogCapture &) = delete;
+        LogCapture &operator=(const LogCapture &) = delete;
+
+        QString text() const
+        {
+            spdlog::default_logger()->flush();
+            return QString::fromStdString(m_output.str());
+        }
+
+    private:
+        std::ostringstream m_output;
+        std::shared_ptr<spdlog::logger> m_previous;
+    };
+
 } // namespace
 
 void BuyoutManagerTest::stringToBuyout()
@@ -154,17 +193,18 @@ void BuyoutManagerTest::stringToBuyout()
     QCOMPARE(fusing.value, 20.0);
     QCOMPARE(fusing.currency, Currency::CURRENCY_ORB_OF_FUSING);
 
-    const Buyout currentOffer = ParseGamePrice("~c/o 3 chaos");
-    QCOMPARE(currentOffer.type, Buyout::BUYOUT_TYPE_CURRENT_OFFER);
-    QCOMPARE(currentOffer.value, 3.0);
-    QCOMPARE(currentOffer.currency, Currency::CURRENCY_CHAOS_ORB);
-
     QVERIFY(ParseGamePrice("not a buyout").IsNull());
     // A type word the trade site does not know: no price, and a null one,
     // which Item::HasNotePrice relies on.
     const Buyout unknown_type = ParseGamePrice("~skip 5 chaos");
     QVERIFY(unknown_type.IsNull());
     QCOMPARE(unknown_type.type, Buyout::BUYOUT_TYPE_INHERIT);
+    // Nor is it text written as a price: a zero in it is not an error.
+    {
+        const LogCapture log(spdlog::level::err);
+        QVERIFY(ParseGamePrice("~level 0 gems").IsNull());
+        QCOMPARE(log.text(), QString());
+    }
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-skip-word", "Dump", 0);
     const auto item = makeNotedItem("skip-word-item", tab, "~skip 5 chaos");
@@ -207,6 +247,73 @@ void BuyoutManagerTest::wordBeforeAHyphenStillReads()
 
     const Buyout gift = ParseGamePrice("~price 3 offer-gift");
     QCOMPARE(gift.currency.AsString(), QString("Gift to the Goddess"));
+}
+
+// #563: a ratio is a price, its two numbers kept as the game wrote them:
+// the first is what is asked, the second the lot it buys, and the pair is
+// never reduced (trade-ground-truth T2). Both texts are from a real store.
+void BuyoutManagerTest::ratioIsReadAsWritten()
+{
+    const Buyout note = ParseGamePrice("~price 22/10 chaos");
+    QVERIFY(note.IsActive());
+    QCOMPARE(note.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(note.value, 22.0);
+    QCOMPARE(note.currency, Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(note.source, Buyout::BUYOUT_SOURCE_GAME);
+    QCOMPARE(note.AsText(), QString("price 22/10 chaos"));
+
+    const Buyout name = ParseGamePrice("~b/o 5000/2 chaos");
+    QVERIFY(name.IsActive());
+    QCOMPARE(name.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(name.AsText(), QString("b/o 5000/2 chaos"));
+
+    // The lot is part of the price: a tab renamed from one lot to another
+    // has a new price, and 3 for a lot of 1 is not 3 (T2).
+    QVERIFY(name != ParseGamePrice("~b/o 5000/4 chaos"));
+    QVERIFY(ParseGamePrice("~price 3/1 chaos") != ParseGamePrice("~price 3 chaos"));
+    QCOMPARE(ParseGamePrice("~price 3/1 chaos").AsText(), QString("price 3/1 chaos"));
+}
+
+// #568: "~c/o" is a tag the trade site ignores (trade-ground-truth T18:
+// "~c/o 5 chaos" lists the item with no price), and an amount of zero asks
+// nothing. Neither is a price the game set: read as one, it would lock the
+// item and keep its price set in Acquisition off the forum. Each is refused
+// with an error in the log that names the text. The item is a real one
+// (stash-priced-by-note.json), its note changed.
+void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::newRow("current offer") << "~c/o 5 chaos";
+    QTest::newRow("current offer, as a ratio") << "~c/o 22/10 chaos";
+    QTest::newRow("zero") << "~price 0 chaos";
+    QTest::newRow("zero, with decimals") << "~b/o 0.00 divine";
+    QTest::newRow("zero for a lot") << "~price 0/10 chaos";
+    QTest::newRow("a lot of none") << "~price 5/0 chaos";
+}
+
+void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice()
+{
+    QFETCH(QString, text);
+
+    QString logged;
+    {
+        const LogCapture log(spdlog::level::err);
+        QVERIFY(ParseGamePrice(text).IsNull());
+        logged = log.text();
+    }
+    QVERIFY2(logged.contains(text), qPrintable(logged));
+
+    PricingFixture fixture;
+    BuyoutManager &manager = *fixture.buyouts.manager;
+    SceneTab scene = readSceneTab("stash-priced-by-note.json", emptyGameData());
+    QVERIFY(!scene.wire.empty());
+    scene.wire.front().note = text;
+    const auto item = std::make_shared<Item>(emptyGameData(), scene.wire.front(), scene.location);
+    QVERIFY(!item->HasNotePrice());
+    fixture.items.OnItemsRefreshed({item}, {scene.location}, false);
+    QVERIFY(manager.Set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualItem);
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t(1));
 }
 
 // A row whose currency tag this build does not know (written by a newer
@@ -254,6 +361,78 @@ void BuyoutManagerTest::unknownStoredCurrencyIsShownButNotPosted()
     const QString pages = RenderShop(input).pages.join('\n');
     QVERIFY2(pages.contains(" 6 chaos\"]") && pages.contains("[linkItem"), qPrintable(pages));
     QVERIFY2(!pages.contains(" 5"), qPrintable(pages));
+}
+
+// #568: Current Offer is retired, and a price stored with it by an earlier
+// version is not dropped: it stays in force, is shown, and is posted as it
+// was. The log says so once when the prices are loaded, and not each time
+// one is read (a line per painted cell and per sort comparison).
+void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
+{
+    BuyoutManagerFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-current-offer", "Offers", 0);
+    {
+        // A store with none says nothing of the type.
+        QVERIFY(fixture.manager->Set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QCOMPARE(log.text(), QString());
+    }
+    QSqlQuery q(*fixture.db);
+    QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('item-offer', "
+                   "'stash-elsewhere', 'stash', 'chaos', 0, 1, 'manual', 'c/o', 5)"));
+    QVERIFY(q.exec("INSERT INTO location_buyouts (location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('stash-current-offer', "
+                   "'stash', 'divine', 0, 1, 'manual', 'c/o', 2)"));
+    {
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        const QString said = log.text();
+        QCOMPARE(said.count('\n'), 1);
+        QVERIFY2(said.contains("Current Offer") && said.contains("1 on items")
+                     && said.contains("1 on tabs"),
+                 qPrintable(said));
+    }
+
+    const Item item = makeTestItem("item-offer");
+    {
+        const LogCapture log(spdlog::level::warn);
+        for (int read = 0; read < 3; ++read) {
+            QCOMPARE(fixture.manager->Get(item).AsText(), QString("c/o 5 chaos"));
+            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("c/o 2 divine"));
+            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(own.source, PriceSource::ManualItem);
+            QVERIFY(own.Editable());
+            QVERIFY(own.IsPostable());
+            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QCOMPARE(tabs.source, PriceSource::ManualTab);
+            QVERIFY(tabs.IsPostable());
+        }
+        QCOMPARE(log.text(), QString());
+    }
+
+    {
+        // A load that failed says nothing of them: what it holds is not the
+        // store, and nothing is posted from it.
+        QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
+        const LogCapture failed(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        QVERIFY2(!failed.text().contains("Current Offer"), qPrintable(failed.text()));
+    }
+    QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
+    fixture.manager->ReloadBuyouts();
+
+    ShopRenderInput input;
+    input.shop_template = kShopTemplateItems;
+    input.items = {ShopRenderItem{.pretty_name = "Offer",
+                                  .location = tab,
+                                  .buyout = fixture.manager->Get(item),
+                                  .id = item.id()}};
+    input.tab_index[tab.id()] = 0;
+    const QString pages = RenderShop(input).pages.join('\n');
+    QVERIFY2(pages.contains("[spoiler=\" ~c/o 5 chaos\"]"), qPrintable(pages));
 }
 
 // A price set on a tab of three items writes one location row and no item

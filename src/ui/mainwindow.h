@@ -115,12 +115,11 @@ public slots:
     void OnTabChange(int index);
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);
-    // The final snapshot (M2 D8 signal, M3 S6 semantics): background
-    // searches are flagged items-dirty and refilter on their own next
-    // activation (rule 1); the active search performs the R1-2
-    // authoritative row reconciliation — row operations only, never a
-    // reset. Initial population keeps its reset (D6: nothing to
-    // preserve).
+    // The final snapshot (M2 D8 signal): background searches are flagged
+    // items-dirty and refilter on their own next activation (rule 1); the
+    // active search performs the M3 R1-2 authoritative row reconciliation —
+    // row operations only, never a reset. Initial population keeps its
+    // reset (D6: nothing to preserve).
     void OnItemsRefreshed(bool initial_refresh = false);
     void OnStatusUpdate(ProgramState state, const QString &status);
     void OnNotifyUser(const QString &message);
@@ -128,7 +127,6 @@ public slots:
     // What the login's state means for the user (#500): a note in the status
     // bar whenever it is not Active, and a message when it has ended.
     void OnLoginStateChanged(OAuthManager::LoginState state);
-    // Applies a price the editor committed to the current selection.
     // Applies a price the editor committed to the rows it was typed for.
     void OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo);
     // The M3 S2 buyout batch response: one per outer batch boundary

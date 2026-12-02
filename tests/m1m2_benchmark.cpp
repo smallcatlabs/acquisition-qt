@@ -65,11 +65,6 @@ namespace {
     constexpr const char *kPolicyName = "backend-item-request-limit";
     constexpr const char *kEndpoint = "stash-fetch";
 
-    QByteArray rfcDateNow()
-    {
-        return QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8();
-    }
-
     // Synthetic headers for a single-rule ("Ip") policy — the shape GGG
     // actually serves (see the captured example in tst_networkcapture.cpp).
     QList<QNetworkReply::RawHeaderPair> policyHeaders(const QByteArray &limit,
@@ -80,7 +75,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", limit},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 

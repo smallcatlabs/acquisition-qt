@@ -21,8 +21,9 @@ struct RateLimitedRequest;
 class NetworkCapture
 {
 public:
-    // Records are dropped once the file would exceed the cap; one rotated
-    // backup ('<file>.1') is kept, so worst-case disk use is twice the cap.
+    // When a record would take the file past the cap, the file is rotated
+    // to '<file>.1', replacing the previous backup, so worst-case disk use
+    // is twice the cap.
     static constexpr qint64 DEFAULT_MAX_BYTES = 20LL * 1024 * 1024;
 
     // Stamped into every record as 'v' so old captures stay identifiable

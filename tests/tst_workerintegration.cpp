@@ -42,11 +42,12 @@
 // Isolation is the whole point (§6): each shutdown proof intentionally leaves
 // detached QCoro frames and depends on NO event-loop iteration after owner
 // destruction, so a shared Qt Test process that continued to a later method
-// would violate the premise. Each scenario is its own private slot, and CMake
-// registers ONE CTest per slot (COMMAND tst_workerintegration <slot>), so
-// exactly one destructive scenario runs per process: the custom main() below
-// forwards the single slot-name argument to QTest::qExec and rejects any run
-// that passes zero or several scenarios.
+// would violate the premise. Each scenario is its own private slot, and
+// acq_add_scenario_test registers ONE CTest per slot (acq_tests
+// tst_workerintegration <slot>), so exactly one destructive scenario runs per
+// process: ACQ_TEST_SCENARIO_MAIN at the end of this file forwards the single
+// slot-name argument to QTest::qExec and rejects any run that passes zero or
+// several scenarios.
 //
 // A single established endpoint reaches all three pump suspension points just by
 // how far the scheduler is advanced: the list request paces until t=100ms, then
@@ -103,11 +104,6 @@ namespace {
     constexpr auto kGateSpacing = RateLimit::Gate::MIN_SEND_SPACING; // 250ms
     constexpr int kNormalBufferMsec = 100;
 
-    QByteArray rfcDateNow()
-    {
-        return QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date).toUtf8();
-    }
-
     // The rate-limit headers that establish a single-rule policy from a HEAD
     // probe (identical shape to tst_ratelimiter's helper). limit/state are the
     // "hits:period:restriction" triples the parser reads.
@@ -121,7 +117,7 @@ namespace {
             {"X-Rate-Limit-Rules", "Ip"},
             {"X-Rate-Limit-Ip", limit},
             {"X-Rate-Limit-Ip-State", state},
-            {"Date", rfcDateNow()},
+            {"Date", httpDateNow()},
         };
     }
 
@@ -775,7 +771,7 @@ void WorkerIntegrationTest::i_cancel_flight()
     QCOMPARE(rig.access().outstandingFetchTasks(), size_t(0));
 
     // The two halves the worker-visible state cannot show, isolating the pump's
-    // post-land cancellation checkpoint (ratelimitmanager.cpp:421):
+    // post-land cancellation checkpoint (RateLimitManager::ProcessEntry):
     // (1) the pump delivered the victim Canceled — NOT a success the worker's own
     //     token gate then discarded (that would leave the assertions above
     //     identical). A mutation that skipped the post-land token check would make

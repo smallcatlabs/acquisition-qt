@@ -41,7 +41,8 @@ namespace Util {
 
     QString Md5(const QString &value);
     double AverageDamage(const QString &s);
-    QString GetCsrfToken(const QByteArray &page, const QString &name);
+    // The forum's CSRF token: the value of the form field named "hash".
+    QString GetCsrfToken(const QByteArray &page);
     QString FindTextBetween(const QString &page, const QString &left, const QString &right);
 
     void GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b);
@@ -57,7 +58,11 @@ namespace Util {
     */
     bool MatchMod(const char *const match, const char *const mod, double *output);
 
-    QString TimeAgoInWords(const QDateTime &buyout_time);
+    // How long before now a time was, in the largest unit of which at least
+    // one whole one has passed: "3 months ago", "1 day ago". Under five
+    // seconds, or still to come, it is "just now".
+    QString TimeAgoInWords(const QDateTime &then);
+    QString TimeAgoInWords(const QDateTime &then, const QDateTime &now);
 
     QString Decode(const QString &entity);
 
@@ -72,8 +77,6 @@ namespace Util {
     // An application/x-www-form-urlencoded body: each key and value
     // percent-encoded as UTF-8, joined with '=' and '&'.
     QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields);
-
-    QByteArray FixTimezone(const QByteArray &rfc2822_date);
 
     // Convert Q_ENUM and Q_ENUM_NS objects to their string value.
     template<typename T>

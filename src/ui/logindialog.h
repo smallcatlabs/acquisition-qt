@@ -57,7 +57,7 @@ private slots:
     void OnProxyCheckBoxChanged(Qt::CheckState state);
     void OnRememberMeCheckBoxChanged(Qt::CheckState state);
     void OnReportCrashesCheckBoxChanged(Qt::CheckState state);
-    void OnLoggingLevelChanged(const QString &level);
+    void OnLoggingLevelChanged(int index);
     void OnThemeChanged(const QString &theme);
     void OnOAuthAccessGranted(const OAuthToken &token);
     void OnOAuthLoginFailed(const QString &reason);

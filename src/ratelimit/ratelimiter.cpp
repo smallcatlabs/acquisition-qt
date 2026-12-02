@@ -185,8 +185,8 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
         permit.MarkDispatched();
         QNetworkReply *raw = m_network_manager.head(request);
         // The dispatch-time RAII owner (R5-4): the probe frame owns the
-        // HEAD reply on every live-session path; parked entries are only
-        // ever handed synthetic replies, never this one.
+        // HEAD reply on every live-session path; parked entries only ever
+        // receive FetchError values, never this reply.
         std::unique_ptr<QNetworkReply, void (*)(QNetworkReply *)> reply(raw, [](QNetworkReply *r) {
             r->deleteLater();
         });
@@ -276,7 +276,7 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
     // so on (D8 precedence rule 2). A pure transport failure carries no
     // status line at all (ParseStatus yields 0) and belongs to the
     // network branch below. The reply's own Qt error code is kept on the
-    // synthetic for diagnostics; the message carries the classification.
+    // FetchError for diagnostics; the message carries the classification.
     if (status != 0 && (status < 200 || status > 299)) {
         spdlog::error("The HEAD request for '{}' failed with HTTP status {}", endpoint, status);
         LogSetupReply(request, reply);

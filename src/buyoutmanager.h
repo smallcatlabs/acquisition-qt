@@ -40,10 +40,14 @@ struct BuyoutChangeSet
     bool IsEmpty() const { return !PricesChanged() && refresh_lock_ids.empty(); }
 };
 
-// Where an item's or a tab's price comes from. The precedence is the
-// trade site's (trade-ground-truth T12, T29): an item's note, then a price
-// set on the item in Acquisition, then its tab's name, then a price set on
-// the tab in Acquisition.
+// Where an item's or a tab's price comes from, in order of precedence: an
+// item's note, then a price set on the item in Acquisition, then its tab's
+// name, then a price set on the tab in Acquisition. Two of these steps are
+// the trade site's (trade-ground-truth): a note beats its tab's name (T29),
+// and a price posted for the item beats its tab's name (T12). The rest is
+// Acquisition's rule that a price the game set is never posted over: a note
+// beats a price set on the item (on the site that is still open, Q2), and a
+// tab's name beats a price set on the tab.
 //
 // Unlistable is none of these: the item sits where it cannot be listed for
 // sale (ItemLocation::CanBeListed), so it has no price from any source.
@@ -190,6 +194,9 @@ signals:
     void BuyoutsChanged(const BuyoutChangeSet &changes);
 
 private:
+    // The tab's price for one of its items: `by_the_lot` says the item
+    // stacks, so a name that is a ratio prices it.
+    EffectivePrice EffectiveTab(const ItemLocation &location, bool by_the_lot) const;
     // The single M3 choke point (D1 rule 4, R1-6): every mutation of the
     // buyout lookup state (m_buyouts / m_tab_prices) reports here — item
     // and tab set-and-clear, the tab-name prices of a snapshot's tab list,

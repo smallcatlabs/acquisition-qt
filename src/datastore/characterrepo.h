@@ -27,7 +27,9 @@ public:
     using CharacterRead = std::expected<std::optional<poe::Character>, QString>;
     using CharacterListRead = std::expected<std::vector<poe::Character>, QString>;
 
-    CharacterRead getCharacter(const QString &name, const QString &realm);
+    // By the table's key: names are not unique, since a deleted character's
+    // row can remain beside a new one of its name until it is reconciled.
+    CharacterRead getCharacter(const QString &id);
     CharacterListRead getCharacterList(const QString &realm,
                                        const std::optional<QString> league = {});
 

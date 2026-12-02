@@ -27,9 +27,10 @@ class QLineEdit;
 // shown when typing began and to no others. It is committed exactly when:
 // the user presses Enter; the user chooses a type or currency; the panel is
 // shown different targets; or finishEditing() is called (the window closing,
-// a manual shop update). Being shown the same targets again, as a refresh
-// does when it re-adopts the selection, leaves it untouched. Nothing else
-// commits: not focus, not window activation, not a redraw.
+// a manual shop update, a clipboard copy). Being shown the same targets
+// again, as a refresh does when it re-adopts the selection, leaves it
+// untouched. Nothing else commits: not focus, not window activation, not a
+// redraw.
 class BuyoutPanel : public QWidget
 {
     Q_OBJECT
@@ -65,7 +66,7 @@ private:
     // returns false. What was entered stops being pending only here, on
     // success, or when showTargets() drops it.
     bool commit(Trigger trigger);
-    // Marks the value box when its text is not a price.
+    // Marks the value box when the text typed in it is not a price.
     void showValueValidity();
     void setPricedControlsEnabled(bool enabled);
 

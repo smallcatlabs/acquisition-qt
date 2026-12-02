@@ -26,6 +26,7 @@ private slots:
     void enterAgainCommitsNothingMore();
     void showingAPriceCommitsNothing();
     void textThatIsNotAPriceCommitsNothingAndShows();
+    void shownPriceIsNeverMarked();
     void comboChoiceCommitsAtOnce();
     void sameTargetsKeepTheTypedValue();
     void otherTargetsCommitTheTypedValueToTheOldOnes();
@@ -39,6 +40,7 @@ private slots:
     void finishEditingKeepsTextItCouldNotCommit();
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
     void currencyBoxSelectsByTag();
+    void currentOfferIsShownForAStoredPriceAndNeverOffered();
 };
 
 namespace {
@@ -69,7 +71,13 @@ namespace {
                     return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
                 }
                 const auto it = prices.find(target.item->id());
-                return EffectivePrice{.buyout = (it != prices.end()) ? it->second : Buyout()};
+                if (it == prices.end()) {
+                    return EffectivePrice{};
+                }
+                // A price the game set is an item's note, and locks it.
+                return EffectivePrice{.buyout = it->second,
+                                      .source = it->second.IsGameSet() ? PriceSource::Note
+                                                                       : PriceSource::None};
             });
             QObject::connect(&panel,
                              &BuyoutPanel::committed,
@@ -174,6 +182,31 @@ void BuyoutPanelTest::textThatIsNotAPriceCommitsNothingAndShows()
     p.value->clear();
     QTest::keyClicks(p.value, "79");
     QVERIFY(p.value->toolTip().isEmpty());
+}
+
+// #563: the mark says that what the user typed is not a price; a price
+// the panel shows is never marked. A ratio the game wrote is shown as
+// written, though it could not be typed, and a mark left by typed text
+// goes when other rows are shown.
+void BuyoutPanelTest::shownPriceIsNeverMarked()
+{
+    Panel p;
+    // The text is from a real store (#563).
+    p.prices["item-d"] = ParseGamePrice("~price 22/10 chaos");
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.value->text(), QString("22/10"));
+    QVERIFY(!p.value->isEnabled());
+    QVERIFY2(p.value->toolTip().isEmpty(), qPrintable(p.value->toolTip()));
+    QCOMPARE(p.value->styleSheet(), QString());
+
+    p.panel.showTargets(items({"item-a"}));
+    p.value->clear();
+    QTest::keyClicks(p.value, "abc");
+    QVERIFY(!p.value->toolTip().isEmpty());
+    p.panel.showTargets(items({"item-b"}));
+    QCOMPARE(p.value->text(), QString("12"));
+    QVERIFY2(p.value->toolTip().isEmpty(), qPrintable(p.value->toolTip()));
+    QCOMPARE(p.value->styleSheet(), QString());
 }
 
 // The type and currency are choices, not typing: they commit when chosen,
@@ -300,8 +333,8 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
     // An unpriced row keeps the currency box as it was; here none is set.
     p.currency->setCurrentIndex(Currency::CURRENCY_NONE);
-    p.type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit p.type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit p.type->activated(p.type->currentIndex());
     QTest::keyClicks(p.value, "5");
 
     QTest::keyClick(p.value, Qt::Key_Return);
@@ -358,9 +391,9 @@ void BuyoutPanelTest::firstSelectedRowDecidesWhetherAMixedSelectionCanBePriced()
     QCOMPARE(p.value->text(), QString("12"));
 }
 
-// finishEditing() (a cancelled window close, a manual shop update, a
-// clipboard copy) on text that is not a price says why and keeps it
-// pending: Enter afterwards still says why.
+// finishEditing() (the window closing, a manual shop update, a clipboard
+// copy) on text that is not a price says why and keeps it pending: Enter
+// afterwards still says why.
 void BuyoutPanelTest::finishEditingKeepsTextItCouldNotCommit()
 {
     Panel p;
@@ -389,13 +422,13 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
 
-    p.type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
-    emit p.type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
+    emit p.type->activated(p.type->currentIndex());
     QCOMPARE(notices.count(), 0);
     QVERIFY(p.value->isEnabled());
 
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.type->currentIndex(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(p.value->isEnabled());
 
     QTest::keyClicks(p.value, "5");
@@ -425,6 +458,59 @@ void BuyoutPanelTest::currencyBoxSelectsByTag()
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedBuyout(committed).currency.AsTag(), QString("silver"));
     QCOMPARE(committedBuyout(committed).value, 2.0);
+}
+
+// #568: Current Offer is retired. The type box has no entry for it, so it
+// cannot be chosen. A price stored with it is shown as what it is and is not
+// edited: choosing a type replaces it, with its amount and currency, and
+// there is then no way back.
+void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
+{
+    Panel p;
+    QCOMPARE(p.type->findData(Buyout::BUYOUT_TYPE_CURRENT_OFFER), -1);
+    QCOMPARE(p.type->findText("Current Offer"), -1);
+    QCOMPARE(p.type->count(), 5);
+
+    // A price stored with it by an earlier version.
+    Buyout offer = makeChaosBuyout(5.0);
+    offer.type = Buyout::BUYOUT_TYPE_CURRENT_OFFER;
+    p.prices["item-d"] = offer;
+    p.panel.showTargets(items({"item-d"}));
+    // With no entry current, the box reads its placeholder text.
+    QCOMPARE(p.type->currentIndex(), -1);
+    QCOMPARE(p.type->placeholderText(), QString("Current Offer"));
+    QVERIFY(p.type->isEnabled());
+    QCOMPARE(p.value->text(), QString("5"));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+
+    // Its amount and currency are shown and take no edit: an edit would
+    // write the type again, and to every row selected with this one.
+    QVERIFY(!p.value->isEnabled());
+    QVERIFY(!p.currency->isEnabled());
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QTest::keyClicks(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QTest::keyClick(p.currency, Qt::Key_Down);
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.prices["item-d"], offer);
+
+    // Choosing a type replaces it, keeping what it asked.
+    const int fixed = p.type->findData(Buyout::BUYOUT_TYPE_FIXED);
+    p.type->setCurrentIndex(fixed);
+    emit p.type->activated(fixed);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices["item-d"].type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(p.prices["item-d"].value, 5.0);
+    QCOMPARE(p.prices["item-d"].currency.AsTag(), QString("chaos"));
+    QVERIFY(p.value->isEnabled());
+
+    // Walked by key from end to end, the box commits no Current Offer.
+    for (int i = 0; i < 2 * p.type->count(); ++i) {
+        QTest::keyClick(p.type, i < p.type->count() ? Qt::Key_Up : Qt::Key_Down);
+        QVERIFY(p.type->currentData().toInt() != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
+        QVERIFY(p.prices["item-d"].type != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
+    }
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

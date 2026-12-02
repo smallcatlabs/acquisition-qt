@@ -71,7 +71,8 @@ namespace {
     // How long before the access token expires it is refreshed, and how soon
     // a refresh that got no answer is tried again: doubling from the first
     // delay up to the last, then at the last, expired or not. The token
-    // endpoint allows one request in 30 seconds (N46, `1:30:0`).
+    // endpoint's limit is 60 requests in 30 seconds per IP (N33,
+    // `60:30:30`), so these delays stay well inside it.
     constexpr std::chrono::seconds REFRESH_LEAD_TIME = 300s;
     constexpr std::chrono::seconds RETRY_FIRST = 30s;
     constexpr std::chrono::seconds RETRY_CAP = 120s;

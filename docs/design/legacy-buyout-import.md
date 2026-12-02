@@ -53,7 +53,7 @@ interface, and we make no compatibility promises beyond the import flow.
 
 - Sheet `plan`: one row per legacy buyout target. Columns are located by
   header name, never by position. Roughly: `action` (dropdown:
-  import/skip), `reason` (matched / ambiguous-k-of-n / orphaned /
+  import/skip), `reason` (matched / ambiguous-k-of-n / orphaned / game /
   inherited / existing-manual / needs-attention / …), the buyout fields
   (`value`, `currency`, `type`, `source`, `inherited`), the target
   (`item_id`, `location_id`, `location_type`), context for humans
@@ -64,12 +64,14 @@ interface, and we make no compatibility promises beyond the import flow.
 
 ## Prefill defaults (replacing hardcoded policy)
 
+- Prices set in the game (`source` game) → `skip`, with reason `game`
+  unless the row is already orphaned or needs attention: the game is
+  read again at the next refresh. Apply refuses them even when the
+  user flips the row to `import` (#293).
 - Inherited legacy buyouts → `skip` (reason `inherited`): they were
-  derived from tab buyouts, which import separately; imported-as-is they
-  are destroyed by the next `PropagateTabBuyouts` (R1-5).
+  derived from tab buyouts, which import separately (R1-5).
 - Target already has a MANUAL row → `skip` (reason `existing-manual`):
-  never silently clobber user-authored current data (R1-7, following the
-  `MigrateItem` precedent).
+  never silently clobber user-authored current data (R1-7).
 - Target has a non-MANUAL (auto-generated) row → `import`: the legacy
   price outranks a machine-derived one (R1-7).
 - Ambiguous hash (identical items / duplicate labels) → `import` to all
@@ -109,9 +111,9 @@ interface, and we make no compatibility promises beyond the import flow.
 - Write errors are counted separately from skips, recorded per row, and
   fail the report loudly — a failed import must be distinguishable from
   an idempotent re-run (R1-4).
-- After a successful apply, the import is treated like any other buyout
-  update: propagate tab buyouts, restore refresh-lock state, expire shop
-  data — the same path `OnBuyoutChange` takes (R1-8).
+- After a successful apply, `MainWindow::OnLegacyBuyoutsImported`
+  recomputes the refresh locks (`ItemsManager::PropagateTabBuyouts`) and
+  drops the shop's waiting capture (R1-8).
 
 ## Parse leniency
 
@@ -134,8 +136,8 @@ the dialog may display the newest `json_fetched_at` as a nudge.
 ## Simplifying assumptions, on purpose
 
 - **GGG ids are persistent.** Validated at 1170/1171 over 14 months.
-- **db_version 4 and 5 only** (5 is master's harmless re-stamp of a v4
-  file — R1-1, fixed). Files at `<4` are refused with a clear message
+- **db_version 4 and 5 only** (5 is the harmless re-stamp of a v4 file
+  by builds before #290 — R1-1, fixed). Files at `<4` are refused with a clear message
   (add the prefixed-hash variant later if anyone hits it).
 
 ## Deferred (iterate after this works)
@@ -144,8 +146,3 @@ the dialog may display the newest `json_fetched_at` as a nudge.
   `m_data_save*/`, with league/count/mtime shown per candidate.
 - db_version <4 hash variant.
 - A startup nudge when unimported legacy buyouts are detected.
-- Deleting the superseded live-hash migration machinery
-  (`ItemsManager::MigrateBuyouts`, `Item::hash_v4`/`old_hash`,
-  `ItemLocation::GetLegacyHash`) — closes F54, retires the F51
-  constraint. Do this only once the importer has proven itself in a
-  release.

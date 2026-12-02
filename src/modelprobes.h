@@ -40,11 +40,11 @@ struct ModelProbes
     std::map<const void *, std::int64_t> model_resets_by_model; // keyed by the ItemsModel
     std::int64_t refilters = 0;          // Search::FilterItems runs past the TabChanged gate
     std::int64_t index_rebuilds = 0;     // whole-collection visible-index rebuilds (FilterItems)
-    std::int64_t expansion_captures = 0; // MainWindow::SaveViewExpansion
-    std::int64_t expansion_restores = 0; // MainWindow::RestoreViewExpansion
-    std::int64_t scroll_captures = 0;    // MainWindow::SaveViewScroll
-    std::int64_t scroll_restores = 0;    // MainWindow::RestoreViewScroll
-    std::int64_t reselects = 0;          // MainWindow::ReselectCurrentItem
+    std::int64_t expansion_captures = 0; // TreeViewController::SaveViewExpansion
+    std::int64_t expansion_restores = 0; // TreeViewController::RestoreViewExpansion
+    std::int64_t scroll_captures = 0;    // TreeViewController::SaveViewScroll
+    std::int64_t scroll_restores = 0;    // TreeViewController::RestoreViewScroll
+    std::int64_t reselects = 0;          // TreeViewController::ReselectCurrentItem
 
     // Sites land in S1 (D5 + keyed sorting):
     std::int64_t key_builds = 0; // key-vector builds, keyed like bucket sorts
@@ -76,7 +76,7 @@ struct ModelProbes
 
     // Site lives since #282: selected rows examined to carry a selection
     // through a delta — rows read from the selection before it and bucket
-    // rows walked to restore it after (MainWindow).
+    // rows walked to restore it after (TreeViewController).
     std::int64_t selection_restore_steps = 0;
 
     // Gauge, not a counter; sites live since S3 (D1 residency): estimated

@@ -44,6 +44,7 @@ private slots:
     void itemThatCannotBeListedHasNoPrice();
     void partTakenOffTheWickermanWaitsForTheCharacter();
     void priceFollowsAnItemOntoTheGuardianAndBack();
+    void aRatioPricesOnlyAnItemThatStacks();
 
 private:
     QDateTime m_start;
@@ -318,10 +319,10 @@ void EffectivePriceTest::readersAgree()
     checkReaders(f, item, tab, e, m_start);
 }
 
-// Rows no pass would leave as they are, read as they are found on load:
-// a stored "inherit" row; a game row of type inherit (an older build or a
-// legacy import can hold one); an inherited copy whose tab no longer has a
-// price (left behind, say, by an item absent when the tab was cleared).
+// Rows an older build may have left in the store, as they read on load: a
+// stored "inherit" row; a game row of type inherit; an inherited copy whose
+// tab no longer has a price (left behind, say, by an item absent when the
+// tab was cleared).
 void EffectivePriceTest::seededRowsReadAsBefore_data()
 {
     const int nokey = Currency().SortKey();
@@ -379,9 +380,8 @@ void EffectivePriceTest::seededRowsReadAsBefore()
 // The copy is ignored; the item shows the tab's price, with its value,
 // date and provenance, is posted with it, and keeps the tab refresh-locked.
 // Beside it, an item's own row of type "inherit" reveals the tab's price
-// (it is no price of its own), and a game row of type "inherit" hides it
-// (a price the game set, though empty) until a refresh clears that row,
-// as a game price whose note has gone is cleared.
+// (it is no price of its own), and so does a game row of type "inherit",
+// which is not loaded at all.
 void EffectivePriceTest::upgradeKeepsTheTabPrice_data()
 {
     QTest::addColumn<QString>("type");
@@ -696,6 +696,93 @@ void EffectivePriceTest::priceFollowsAnItemOntoTheGuardianAndBack()
     AppendWireItems(emptyGameData(), off_guardian, location, third);
     QCOMPARE(manager.Effective(*find(third)).source, PriceSource::ManualItem);
     QCOMPARE(manager.Effective(*find(third)).buyout.value, 6.0);
+}
+
+// #563: a ratio asks a price for a lot of the item, "22 chaos for 10", so it
+// prices only an item that stacks. On any other the trade site lists nothing
+// (trade-ground-truth T19; a tab's name, T11), and here it is no price: the
+// item keeps the price set in Acquisition, which is posted.
+//
+// The items are real ones: a stack of scrolls (character-wickerman.json) and
+// the helmets of two stash scenes. The ratios are from a real store; no
+// scene holds one, so they are written onto these replies.
+void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
+{
+    Fixture f;
+    BuyoutManager &manager = *f.buyouts.manager;
+    const poe::Character character = realCharacter("character-wickerman.json");
+    QVERIFY(character.inventory);
+    const auto scrolls = std::ranges::find_if(*character.inventory, [](const poe::Item &item) {
+        return item.maxStackSize.has_value();
+    });
+    QVERIFY(scrolls != character.inventory->end());
+    const SceneTab plain = readSceneTab("stash-priced-by-note.json", emptyGameData());
+    const SceneTab named = readSceneTab("stash-priced-by-name.json",
+                                        emptyGameData(),
+                                        {},
+                                        "~b/o 5000/2 chaos");
+    QVERIFY(!plain.wire.empty() && !plain.wire.front().maxStackSize);
+    QVERIFY(!named.items.empty());
+
+    // In a tab with no price: the scrolls and a helmet, each with the note.
+    const auto noted = [&plain](poe::Item item, const char *id) {
+        item.id = id;
+        item.note = "~price 22/10 chaos";
+        Items out;
+        AppendWireItems(emptyGameData(), {item}, plain.location, out);
+        return out.front();
+    };
+    const auto stack = noted(*scrolls, "noted-stack");
+    const auto helmet = noted(plain.wire.front(), "noted-helmet");
+    // In the tab named with a ratio: the scene's own items, and the scrolls.
+    poe::Item unnoted = *scrolls;
+    unnoted.id = "stack-in-the-named-tab";
+    Items in_named = named.items;
+    AppendWireItems(emptyGameData(), {unnoted}, named.location, in_named);
+    const auto named_stack = in_named.back();
+
+    Items items = in_named;
+    items.push_back(stack);
+    items.push_back(helmet);
+    f.items.OnItemsRefreshed(items, {plain.location, named.location}, false);
+    QVERIFY(manager.Set(*stack, makeChaosBuyout(7)));
+    QVERIFY(manager.Set(*helmet, makeChaosBuyout(7)));
+    QVERIFY(manager.SetTab(named.location, makeChaosBuyout(3)));
+
+    // The note on the stack is the game's price, shown as written, sorted by
+    // what one scroll costs, and it locks the item.
+    QVERIFY(stack->HasNotePrice());
+    QCOMPARE(manager.Effective(*stack).source, PriceSource::Note);
+    const PriceColumn column(manager);
+    QCOMPARE(column.value(*stack).toString(), QString("price 22/10 chaos"));
+    QCOMPARE(std::get<1>(std::get<ItemSortKey::PriceHead>(column.key(*stack).head)), 2.2);
+    BuyoutTargets targets;
+    targets.items.push_back(stack.get());
+    const ApplyBuyoutResult edit = ApplyBuyout(manager, f.items, targets, makeChaosBuyout(9));
+    QCOMPARE(edit.locked, 1);
+    QCOMPARE(edit.applied, 0);
+    QCOMPARE(manager.Get(*stack).AsText(), QString("b/o 7 chaos"));
+
+    // The same note on the helmet prices nothing.
+    QVERIFY(!helmet->HasNotePrice());
+    QCOMPARE(manager.Effective(*helmet).source, PriceSource::ManualItem);
+    QCOMPARE(column.value(*helmet).toString(), QString("b/o 7 chaos"));
+
+    // The tab's name prices the tab and the stack in it. The tab's other
+    // items have the price set on the tab in Acquisition, as in a tab with
+    // no name price.
+    QCOMPARE(manager.EffectiveTab(named.location).source, PriceSource::TabName);
+    QCOMPARE(manager.Effective(*named_stack).source, PriceSource::TabName);
+    QCOMPARE(column.value(*named_stack).toString(), QString("b/o 5000/2 chaos"));
+    std::set<QString> posted{helmet->id()};
+    for (const auto &item : named.items) {
+        QCOMPARE(manager.Effective(*item).source, PriceSource::ManualTab);
+        QCOMPARE(column.value(*item).toString(), QString("b/o 3 chaos"));
+        posted.insert(item->id());
+    }
+
+    // What the game prices is not posted; the rest is.
+    QCOMPARE(postableIds(manager, f.items.items()), posted);
 }
 
 ACQ_TEST_MAIN(EffectivePriceTest)

@@ -461,7 +461,7 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
     const std::vector<poe::Character> &current_characters = *loaded_characters;
     std::unordered_map<QString, std::unordered_set<QString>> current_character_item_ids;
     for (const poe::Character &character : current_characters) {
-        const auto detail = m_characters->getCharacter(character.name, m_realm);
+        const auto detail = m_characters->getCharacter(character.id);
         if (!detail) {
             return unreadable_tabs(detail.error());
         }
@@ -949,9 +949,9 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         }
 
         // An imported row is by definition no longer derived from a tab
-        // buyout: the inherited flag is stripped so PropagateTabBuyouts
-        // cannot delete or overwrite the recovered price on the next
-        // refresh (R2-2).
+        // buyout, and a row marked inherited is never loaded (#293,
+        // selectAuthored): the inherited flag is stripped, or the
+        // recovered price would be stored and never read.
         Buyout write_buyout = *buyout;
         write_buyout.inherited = false;
 

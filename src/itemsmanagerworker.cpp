@@ -171,7 +171,8 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         // Idle during the RefreshFinished fan-out, but accepting an update
         // there could nest update N+1's signals — including its own
         // terminal — inside N's fan-out. Refused exactly as if an update
-        // were active; a chained restart queues to the next loop turn.
+        // were active; an observer that chains a restart must queue it to the
+        // next loop turn.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;

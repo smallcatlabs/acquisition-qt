@@ -63,9 +63,8 @@ namespace {
 } // namespace
 
 // #292: opening a data file must not VACUUM it. A VACUUM rewrites the whole
-// file, on the main thread at login, which is slow for a per-league file
-// that still holds a pre-0.16 item table. Its one observable effect is an
-// empty freelist, so pages freed before the open must still be free after.
+// file, on the main thread at login. Its one observable effect is an empty
+// freelist, so pages freed before the open must still be free after.
 void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
 {
     QTemporaryDir dir;

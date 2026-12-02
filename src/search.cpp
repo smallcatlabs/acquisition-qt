@@ -343,8 +343,8 @@ void Search::FilterItems(const Items &items)
     // filter state changed since we last filtered. That happens when a form
     // edit writes through to this search and the debounced refresh lands on a
     // different one: the buckets and caption would otherwise stay stale.
-    // The gate also tests items-dirty (M2 D9 rule 1): a streamed delta marks
-    // every search, and the flag forces a refilter on next activation.
+    // The gate also tests items-dirty (see itemsDirty()): the flag forces a
+    // refilter on next activation.
     if ((m_refresh_reason == RefreshReason::TabChanged) && !m_states_dirty && !m_items_dirty) {
         return;
     }
@@ -435,7 +435,8 @@ void Search::FilterItems(const Items &items)
     // restore's expansion signals find valid flags. Unfiltered fresh
     // buckets start collapsed; RestoreViewExpansion's expand signals sort
     // exactly the restored ones.
-    // A folder bucket holds no items and is never materialized (D9).
+    // A folder bucket holds no items and is never materialized
+    // (folder-tree D9).
     if ((m_current_mode == ViewMode::ByTab) && m_filtered) {
         for (auto &bucket : m_bucket_by_tab) {
             if (!bucket.location().IsFolder()) {
@@ -449,7 +450,7 @@ void Search::FilterItems(const Items &items)
     m_model.endUpdate();
 
     m_states_dirty = false;
-    m_items_dirty = false; // a successful refilter clears its own flag (D9 rule 3)
+    m_items_dirty = false; // a successful refilter clears its own flag
 }
 
 Items Search::items() const
@@ -472,8 +473,8 @@ Items Search::items() const
 template<typename Predicate>
 bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
 {
-    // The active mode's bucket (S5): the By-Tab display bucket the delta
-    // resolved, or the By-Item flat bucket at row 0.
+    // The By-Tab display bucket the delta resolved. By-Item removals never
+    // come here: they go through Bucket::ReplaceSourceRows.
     Bucket &bucket = active_buckets()[static_cast<size_t>(bucket_row)];
     const auto &bucket_items = bucket.items();
     // Contiguous runs, removed back-to-front so earlier runs' rows stay
@@ -543,7 +544,8 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         && (m_bucket_by_tab[static_cast<size_t>(bucket_row)].location().IsFolder()
             != canonical.IsFolder())) {
         // A kind change (folder <-> tab, unobserved) is a different row
-        // kind (D5): the old bucket leaves and the delta inserts it anew.
+        // kind (folder-tree D5): the old bucket leaves and the delta inserts
+        // it anew.
         if (RemoveTabBucket(bucket_row, true)) {
             m_flat_bucket_stale = true;
             result.content_changed = true;
@@ -721,8 +723,9 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     if ((bucket_row >= 0)
         && (m_bucket_by_tab[static_cast<size_t>(bucket_row)].location().IsFolder()
             != canonical.IsFolder())) {
-        // A kind change (folder <-> tab) is a different row kind (D5): the
-        // bucket leaves; a later delta or the snapshot inserts it anew.
+        // A kind change (folder <-> tab) is a different row kind
+        // (folder-tree D5): the bucket leaves; a later delta or the snapshot
+        // inserts it anew.
         if (RemoveTabBucket(bucket_row, true)) {
             m_flat_bucket_stale = true;
             result.content_changed = true;
@@ -865,8 +868,8 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     const std::uint64_t ops_before = m_structural_ops;
     const std::map<LocationInventory::Key, Bucket> target = GroupByTab(accepted);
 
-    // A surviving bucket keeps its key and its kind (folder or tab, D5); a
-    // kind change is a deletion plus a new listing.
+    // A surviving bucket keeps its key and its kind (folder or tab,
+    // folder-tree D5); a kind change is a deletion plus a new listing.
     const auto survives = [&target](const Bucket &bucket) {
         const auto it = target.find(LocationInventory::KeyFor(bucket.location()));
         return (it != target.end())

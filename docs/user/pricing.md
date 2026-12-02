@@ -60,7 +60,8 @@ digits, such as `1,000`, is not saved either, because it could mean one
 thousand or one; type `1000` or `1.0` instead.
 
 Rows priced in the game (see below) keep their price when you price a selection
-that includes them; the status line says so.
+that includes them; the status line says so. When the row whose price the
+controls show is one of them, the controls are disabled.
 
 ### When prices cannot be saved
 
@@ -86,10 +87,17 @@ after a few seconds, or as soon as an edit is saved.
 |---|---|---|
 | Buyout | `~b/o` | Asking price; buyers may still offer less |
 | Fixed price | `~price` | Non-negotiable price |
-| Current Offer | `~c/o` | The best offer received so far |
 | No price | — | Listed in the shop with no price |
 | [Ignore] | — | Excluded from the shop entirely |
 | [Inherit] | — | Use the tab's buyout (the default for items) |
+
+Earlier versions also offered *Current Offer* (`~c/o`), the best offer
+received so far. It is retired and can no longer be chosen. A price you set
+with it is kept, and is posted with `~c/o` as before. The price editor shows
+it as *Current Offer*, with its amount and currency greyed out: to change
+the price, choose another type, which keeps the amount and currency and lets
+you edit them. When Acquisition loads your prices it writes one line to the
+log saying how many such prices there are.
 
 ### Tab prices and inheritance
 
@@ -98,8 +106,6 @@ Pricing a stash tab or character prices every item in it that is still on
 setting it back to *[Inherit]* restores the tab price. Only the tab's price
 is stored: an item on *[Inherit]* shows the tab's price, in grey, for as long
 as the tab has one, and its *Last Update* is when the tab's price was set.
-*Current Offer* is not meaningful for a tab and is logged as obsolete if it
-is found on one.
 
 ### Currencies
 
@@ -211,7 +217,22 @@ as `~b/o 5 chaos` or `~price 1 divine`, naming the currency by one of its note
 words (see *Currencies*), Acquisition shows it as a buyout with source *game*.
 Game-sourced prices are **locked**: you cannot change them in Acquisition, and
 they are never posted to the forum shop. Edit the tab name or item note in the
-game instead. An item's note wins over the item's price set in Acquisition and
+game instead. The price may be a ratio, as the trade site's bulk exchange
+writes it: `~price 22/10 chaos` asks 22 Chaos Orbs for 10 of the item, and
+`~b/o 5000/2 chaos` 5000 for 2. A ratio is read like any other price set in
+the game, as this section describes, and is shown as written
+(`price 22/10 chaos`); the *Price* column sorts it by what one item costs (2.2
+chaos here). A ratio prices only an item that stacks, such as currency: for
+any other item the trade site lists nothing, and Acquisition reads the ratio
+as no price. Such an item keeps the price you set in Acquisition, and in a tab
+named with a ratio it is not priced by the name. A ratio cannot be typed as a
+price in Acquisition.
+Two texts are not read as prices set in the game: one tagged `~c/o`, which the
+trade site ignores, and one whose amount is zero. The item or tab is then
+priced as if the text were not there, and each time Acquisition reads the text
+it writes an error to the log naming it, so you can find and correct it in
+the game.
+An item's note wins over the item's price set in Acquisition and
 over its tab's price. A tab's name prices
 only the items in it that have no price of their own: an item you priced in
 Acquisition keeps that price, which you can still change and which the forum

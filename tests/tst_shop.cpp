@@ -25,6 +25,8 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "applybuyout.h"
+#include "column.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
@@ -46,7 +48,7 @@ class ShopFixture
 public:
     ShopFixture()
     {
-        // NetworkManager creates a disk cache in AppLocalDataLocation.
+        // Keep any QStandardPaths lookup in Qt's test sandbox.
         QStandardPaths::setTestModeEnabled(true);
         settings = std::make_unique<QSettings>(buyoutFixture.tempDir.filePath("settings.ini"),
                                                QSettings::IniFormat);

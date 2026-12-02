@@ -15,6 +15,8 @@
 #include <QTextDocument>
 #include <QUrl>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "poe/types/stashtab.h"
@@ -37,7 +39,7 @@ double Util::AverageDamage(const QString &s)
     }
 }
 
-QString Util::GetCsrfToken(const QByteArray &page, const QString &name)
+QString Util::GetCsrfToken(const QByteArray &page)
 {
     // As of October 2023, the CSRF token can appear in one of two ways:
     //  name="hash" value="..."
@@ -46,13 +48,13 @@ QString Util::GetCsrfToken(const QByteArray &page, const QString &name)
     //
     // clang-format off
     static const QString expr = QString(R"regex(
-		name="%1"
+		name="hash"
 		\s+
 		(?:
 			class=".*?"
 			\s+
 		)?
-		value="(.*?)")regex").simplified().arg(name);
+		value="(.*?)")regex").simplified();
     // clang-format on
     static const QRegularExpression re(expr,
                                        QRegularExpression::CaseInsensitiveOption
@@ -161,55 +163,40 @@ bool Util::MatchMod(const char *const match, const char *const mod, double *outp
     return true;
 }
 
-QString Util::TimeAgoInWords(const QDateTime &buyout_time)
+QString Util::TimeAgoInWords(const QDateTime &then)
 {
-    const QDateTime current_date = QDateTime::currentDateTime();
-    const qint64 secs = buyout_time.secsTo(current_date);
-    const qint64 days = secs / 60 / 60 / 24;
-    const qint64 hours = (secs / 60 / 60) % 24;
-    const qint64 minutes = (secs / 60) % 60;
+    return TimeAgoInWords(then, QDateTime::currentDateTime());
+}
 
-    // YEARS
-    if (days > 365) {
-        int years = (days / 365);
-        if (days % 365 != 0) {
-            years++;
-        }
-        return QString("%1 %2 ago").arg(years).arg(years == 1 ? "year" : "years");
+QString Util::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
+{
+    struct Unit
+    {
+        qint64 seconds;
+        const char *one;
+        const char *many;
+    };
+    constexpr qint64 DAY = 24 * 60 * 60;
+    static constexpr std::array<Unit, 6> UNITS{{{365 * DAY, "year", "years"},
+                                                {30 * DAY, "month", "months"},
+                                                {DAY, "day", "days"},
+                                                {60 * 60, "hour", "hours"},
+                                                {60, "minute", "minutes"},
+                                                {1, "second", "seconds"}}};
+
+    const qint64 secs = then.secsTo(now);
+    // A time still to come is "just now" too.
+    if (secs < 5) {
+        return "just now";
     }
-
-    // MONTHS
-    if (days > 30) {
-        int months = (days / 365);
-        if (days % 30 != 0) {
-            months++;
-        }
-        return QString("%1 %2 ago").arg(months).arg(months == 1 ? "month" : "months");
-    }
-
-    // DAYS
-    if (days > 0) {
-        return QString("%1 %2 ago").arg(days).arg(days == 1 ? "day" : "days");
-    }
-
-    // HOURS
-    if (hours > 0) {
-        return QString("%1 %2 ago").arg(hours).arg(hours == 1 ? "hour" : "hours");
-    }
-
-    //MINUTES
-    if (minutes > 0) {
-        return QString("%1 %2 ago").arg(minutes).arg(minutes == 1 ? "minute" : "minutes");
-    }
-
-    // SECONDS
-    if (secs > 5) {
-        return QString("%1 %2 ago").arg(secs).arg("seconds");
-    } else if (secs < 5) {
-        return QString("just now");
-    }
-
-    return "";
+    // The largest unit of which at least one whole one has passed: the last
+    // unit is a second, so there is one.
+    const Unit &unit = *std::ranges::find_if(UNITS,
+                                             [secs](const Unit &u) { return secs >= u.seconds; });
+    // Counted whole: 366 days is "1 year ago". To round up instead, count
+    // (secs + unit.seconds - 1) / unit.seconds.
+    const qint64 count = secs / unit.seconds;
+    return QString("%1 %2 ago").arg(count).arg(count == 1 ? unit.one : unit.many);
 }
 
 QString Util::WithoutMarkup(const QString &text)
@@ -259,30 +246,4 @@ QColor Util::recommendedForegroundTextColor(const QColor &backgroundColor)
     const float L = 0.2126f * pow(R, gamma) + 0.7152f * pow(G, gamma) + 0.0722f * pow(B, gamma);
 
     return (L > 0.5f) ? QColor(QColorConstants::Black) : QColor(QColorConstants::White);
-}
-
-// Obsolete timezones are allowed by RFC2822, but they aren't parsed by
-// QT 6.5.3 so we have to fix them manually.
-QByteArray Util::FixTimezone(const QByteArray &rfc2822_date)
-{
-    constexpr const std::array<std::pair<const char *, const char *>, 10> OBSOLETE_ZONES{
-        {{"GMT", "+0000"},
-         {"UT", "+0000"},
-         {"EST", "-0005"},
-         {"EDT", "-0004"},
-         {"CST", "-0006"},
-         {"CDT", "-0005"},
-         {"MST", "-0007"},
-         {"MDT", "-0006"},
-         {"PST", "-0008"},
-         {"PDT", "-0007"}}};
-    for (auto &pair : OBSOLETE_ZONES) {
-        const QByteArray &zone = pair.first;
-        const QByteArray &offset = pair.second;
-        if (rfc2822_date.endsWith(zone)) {
-            const int k = rfc2822_date.length() - zone.length();
-            return rfc2822_date.left(k) + offset;
-        }
-    }
-    return rfc2822_date;
 }

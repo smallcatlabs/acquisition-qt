@@ -52,10 +52,10 @@ static QString fixup_name(const QString &name)
 
 // True the first time this message is reported in this process.
 //
-// The callers below are probes into GGG's data: they fire per item, so a
-// single wrong assumption becomes one log line per item — tens of thousands
-// on a large account, in the UI panel (whose sink is at warn), burying
-// everything that matters. Callers warn on the first report and drop to
+// The caller below (probe_flags) is a probe into GGG's data: it fires per
+// item, so a single wrong assumption becomes one log line per item — tens of
+// thousands on a large account, in the UI panel (whose sink is at warn),
+// burying everything that matters. It warns on the first report and drops to
 // debug afterwards.
 //
 // Those follow-ups are recorded only when the logging level is debug or
@@ -70,11 +70,8 @@ static QString fixup_name(const QString &name)
 // this happen at all", and re-arming every refresh would only slow the flood
 // down. A restart re-arms them.
 //
-// Keyed on the message alone, which is a literal at every call site. Note
-// that the mods probes share their message text between the implicit and
-// explicit paths, so whichever reports a given combination first suppresses
-// the other's warn for it; the second path still logs at debug. Key on the
-// caller's prefix too if that ever matters.
+// Keyed on the message, which names the section (implicit or explicit) and
+// the flags.
 //
 // Item is constructed on the cache-load thread (src/cacheload.cpp) and on the
 // main thread during a refresh, so the lock is not optional. It is only ever
@@ -173,15 +170,21 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     // quad stashes, currency stashes, etc
     m_icon.replace("scaleIndex=", "scaleIndex=0&");
 
-    CalculateCategories(game_data);
-    m_wearable = game_data.IsPathOfBuildingBaseType(m_baseType);
+    const GameData::ItemClass item_class = game_data.ClassOf(m_baseType, item.frameType);
+    m_item_class = item_class.name;
+    m_category = item_class.category();
+    m_wearable = item_class.path_of_building;
 
     if (item.id) {
         m_uid = *item.id;
     }
+    m_stacks = item.maxStackSize.has_value();
     if (item.note) {
         m_note = *item.note;
-        m_note_price = ParseGamePrice(m_note);
+        const Buyout noted = ParseGamePrice(m_note);
+        if (!noted.IsRatio() || m_stacks) {
+            m_note_price = noted;
+        }
     }
 
     if (item.properties) {
@@ -618,21 +621,6 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         }
     }
     m_socket_groups.push_back(current_group);
-}
-
-void Item::CalculateCategories(const GameData &game_data)
-{
-    m_item_class = game_data.ItemClassName(m_baseType);
-    if (m_item_class.isEmpty()) {
-        // If we didn't find a category on the first try, check to see if
-        // this might be a transfigured skill gem by looking for the base
-        // name and seeing if that's something we can categorize.
-        const auto indx = m_baseType.indexOf(" of ");
-        if (indx >= 0) {
-            m_item_class = game_data.ItemClassName(m_baseType.first(indx));
-        }
-    }
-    m_category = m_item_class.toLower();
 }
 
 double Item::DPS() const

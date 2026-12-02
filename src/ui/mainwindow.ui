@@ -144,13 +144,6 @@
      <property name="title">
       <string>Logging</string>
      </property>
-     <addaction name="actionLoggingOFF"/>
-     <addaction name="actionLoggingFATAL"/>
-     <addaction name="actionLoggingERROR"/>
-     <addaction name="actionLoggingWARN"/>
-     <addaction name="actionLoggingINFO"/>
-     <addaction name="actionLoggingDEBUG"/>
-     <addaction name="actionLoggingTRACE"/>
     </widget>
     <widget class="QMenu" name="menuSessionID">
      <property name="title">
@@ -296,62 +289,6 @@
    </property>
    <property name="text">
     <string>Default</string>
-   </property>
-  </action>
-  <action name="actionLoggingOFF">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>OFF</string>
-   </property>
-  </action>
-  <action name="actionLoggingFATAL">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>FATAL</string>
-   </property>
-  </action>
-  <action name="actionLoggingERROR">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>ERROR</string>
-   </property>
-  </action>
-  <action name="actionLoggingWARN">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>WARN</string>
-   </property>
-  </action>
-  <action name="actionLoggingINFO">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>INFO</string>
-   </property>
-  </action>
-  <action name="actionLoggingDEBUG">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>DEBUG</string>
-   </property>
-  </action>
-  <action name="actionLoggingTRACE">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>TRACE</string>
    </property>
   </action>
   <action name="actionOpenUserGuide">

@@ -2098,10 +2098,10 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
     auto *currency = h.fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(type && currency && value);
-    type->setCurrentIndex(Buyout::BUYOUT_TYPE_BUYOUT);
+    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
     value->setText("7");
-    emit type->activated(Buyout::BUYOUT_TYPE_BUYOUT);
+    emit type->activated(type->currentIndex());
 
     QVERIFY(buyouts.GetTab(h.world.tab("tab-d")).IsActive());
     QVERIFY(!buyouts.GetTab(h.world.tab("folder-f")).IsActive());

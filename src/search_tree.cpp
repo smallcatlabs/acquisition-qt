@@ -66,8 +66,9 @@ void Search::RebuildRowLookups()
 {
     // Serial map: the ACTIVE mode's rows (the model's child-index
     // identity). Key map: the By-Tab display buckets (the delta path's
-    // stable-key lookup) — always By-Tab, because deltas only apply
-    // there. Structural ops pay O(tabs) here by nature of row positions.
+    // stable-key lookup) — always By-Tab, because only the By-Tab delta
+    // path looks a key up. Structural ops pay O(tabs) here by nature of row
+    // positions.
     m_row_by_serial.clear();
     const auto &bucket_list = buckets();
     for (size_t row = 0; row < bucket_list.size(); ++row) {
@@ -692,12 +693,12 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
     const int column = m_model.GetSortColumn();
     const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
     // Materialized: an expanded By-Tab bucket, or the By-Item flat bucket
-    // by definition (D1/D2 rule 6).
+    // by definition (M3 D1/D2 rule 6).
     const bool materialized = (m_current_mode == ViewMode::ByItem) || bucket.expanded();
 
     if (materialized && bucket.sorted() && sortable) {
         // R2-2: the visible-bucket sorted merge (the same single merge
-        // pass D4 rule 2 states for the flat bucket). Sorting the
+        // pass M3 D4 rule 2 states for the flat bucket). Sorting the
         // arrivals alone cannot establish the bucket's global order when
         // sibling sources' rows interleave under the sort; merging them
         // into the retained rows' order does.
@@ -767,7 +768,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         }
     } else {
         // Collapsed (or unsortable): arrival-ordered append; the order
-        // defers to expansion (D2, collapsedInvalidBucketResortsOnReexpand).
+        // defers to expansion (M3 D2, collapsedInvalidBucketResortsOnReexpand).
         const int first = static_cast<int>(bucket.items().size());
         const int last = first + static_cast<int>(accepted.size()) - 1;
         m_model.BeginInsertItemRows(bucket_row, first, last);

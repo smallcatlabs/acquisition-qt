@@ -31,12 +31,13 @@ it does today.
 ## Relationship to the frozen specs
 
 `items-pipeline-m3.md` describes a bucket as a top-level row. This spec
-supersedes that one statement for By-Tab searches. Everything else in
-M3 stands and binds this work: refresh-driven changes are row
+supersedes that statement for By-Tab searches and gives folder rows
+rules of their own; M3's "Current rules" (View modes and folders) says
+how a folder row differs from the buckets M3 describes. Everything else
+in M3 stands and binds this work: refresh-driven changes are row
 operations and never a model reset, operations are scoped to the
-affected bucket, child indexes carry a position-independent serial, and
-the materialization, key-residency and sort rules are untouched. The
-frozen specs are not edited.
+affected bucket, and child indexes carry a position-independent
+serial.
 
 ## Evidence
 
