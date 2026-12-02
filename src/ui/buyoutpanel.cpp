@@ -45,9 +45,13 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
     // Enter commits too. When a commit cannot be made, what was entered
     // stays, pending, and (unless it is only a choice made before typing a
     // value) the status line says why.
+    // Only typed text is marked when it is not a price: what the panel
+    // shows itself is a price (redraw), one the game wrote included, which
+    // can be written in a way the user may not type ("22/10", #563).
     connect(m_value, &QLineEdit::textEdited, this, [this] {
         m_pending = true;
         m_typed = true;
+        showValueValidity();
     });
     const auto choose = [this] {
         if (!m_updating) {
@@ -62,7 +66,6 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
             commit(Trigger::Enter);
         }
     });
-    connect(m_value, &QLineEdit::textChanged, this, &BuyoutPanel::showValueValidity);
 
     m_type->setEnabled(false);
     setPricedControlsEnabled(false);
@@ -123,6 +126,7 @@ void BuyoutPanel::redraw(const Buyout &buyout, bool editable)
     } else {
         m_value->setText("");
     }
+    ShowFieldValidity(*m_value, false, QString());
     setPricedControlsEnabled(editable && buyout.IsPriced());
 }
 

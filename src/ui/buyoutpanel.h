@@ -65,7 +65,7 @@ private:
     // returns false. What was entered stops being pending only here, on
     // success, or when showTargets() drops it.
     bool commit(Trigger trigger);
-    // Marks the value box when its text is not a price.
+    // Marks the value box when the text typed in it is not a price.
     void showValueValidity();
     void setPricedControlsEnabled(bool enabled);
 
