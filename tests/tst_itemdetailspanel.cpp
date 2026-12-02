@@ -3,7 +3,6 @@
 
 #include <QTest>
 
-#include <QFile>
 #include <QLabel>
 #include <QSettings>
 #include <QSignalSpy>
@@ -39,7 +38,7 @@ private slots:
     void fetchedImageOfAnotherItemIsIgnored();
 
 private:
-    // The items of the real reply character-2.json, by their names.
+    // The items of the real reply character-guardian.json, by their names.
     std::shared_ptr<Item> item(const QString &pretty_name) const;
 
     Items m_items;
@@ -78,9 +77,7 @@ void ItemDetailsPanelTest::initTestCase()
 {
     // NetworkManager creates a disk cache in AppLocalDataLocation.
     QStandardPaths::setTestModeEnabled(true);
-    QFile reply(QFINDTESTDATA("fixtures/payloads/character-2.json"));
-    QVERIFY(reply.open(QIODevice::ReadOnly));
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene("character-guardian.json"));
     QVERIFY(character);
     m_location = ItemLocation(*character);
     AppendWireItems(emptyGameData(), *character, m_location, m_items);

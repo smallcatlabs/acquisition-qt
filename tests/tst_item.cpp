@@ -692,8 +692,8 @@ void ItemTest::bareBracketsAreReadAsTheirWord()
         {"English":[{"format":["#"],"string":"You gain [Onslaught] for {0} seconds on Kill"}]}
     ])json");
 
-    // The second line is a real reply's (a crucible node's stat, in
-    // tests/fixtures/payloads/stash-Standard-UniqueStash-1.json).
+    // The second line is a real reply's (a crucible node's stat on a bow in
+    // a unique tab).
     const auto item = makeItem(*data, "brackets", R"json(,
         "explicitMods": [
             {"description": "You gain [Onslaught] for 4 seconds on Kill"},
@@ -1345,7 +1345,7 @@ void ItemTest::copiedTextHasTheItemsProperties()
 // elemental damage value, which the game shows in its element's colour
 // ("Elemental Damage: 38-71 (augmented), 57-108 (augmented)" in a rune
 // dagger the game copied). The properties of a real flask
-// (character-2.json) and a real rune dagger (stash-Covens-QuadStash-1.json).
+// (the scene character-guardian.json) and a real rune dagger (a quad tab's).
 void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
 {
     const auto flask = makeItem("flask", R"json(,
@@ -1389,8 +1389,8 @@ void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
 // relies on: Shaper, Elder and the conquerors share a section, and the
 // eldritch lines are appended to the last section. A section of eldritch
 // lines alone is left empty once they are read, and that stops the reader.
-// The flags are as the API sends them (the boots in the payload corpus's
-// character-2.json carry searing, tangled and fractured).
+// The flags are as the API sends them (the boots in the scene
+// character-guardian.json carry searing, tangled and fractured).
 void ItemTest::copiedTextPlacesInfluencesAsTheGameDoes()
 {
     const auto item = makeItem("influenced", R"json(,

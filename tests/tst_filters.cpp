@@ -2,8 +2,6 @@
 
 #include <QTest>
 
-#include <QFile>
-
 #include <optional>
 
 #include "filters/fieldnumber.h"
@@ -172,11 +170,7 @@ void FiltersTest::tabFilter()
 // the character's own, and those of its `guardian` or `wickerman` array.
 static Items characterReplyItems(const QString &file)
 {
-    QFile reply(QFINDTESTDATA("fixtures/payloads/" + file));
-    if (!reply.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene(file));
     if (!character) {
         return {};
     }
@@ -194,9 +188,9 @@ void FiltersTest::containerFiltersSelectTheirItems_data()
     QTest::addColumn<QString>("file");
     QTest::addColumn<int>("container");
     QTest::addColumn<int>("expected");
-    QTest::newRow("guardian") << "Guardian" << "character-2.json"
+    QTest::newRow("guardian") << "Guardian" << "character-guardian.json"
                               << static_cast<int>(ItemLocation::Container::Guardian) << 5;
-    QTest::newRow("wickerman") << "Wickerman" << "character-1.json"
+    QTest::newRow("wickerman") << "Wickerman" << "character-wickerman.json"
                                << static_cast<int>(ItemLocation::Container::Wickerman) << 2;
 }
 

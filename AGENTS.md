@@ -82,10 +82,12 @@ for the change in hand:
 - **A change in behaviour comes with a test that fails without it.** Run the
   test and see it fail before writing the fix. A test that passes at once has
   proved nothing.
-- **Fixtures use what the game actually sends.** Take them from
-  `tests/fixtures/payloads`, real replies with character and account names
-  scrubbed. Property values look like
-  `8.00%` and `20 (Max)`; item classes are named `rings` and
+- **Fixtures use what the game actually sends.** A test that needs a reply
+  reads a scene: `readScene` gives one of the real replies in
+  `tests/fixtures/scenes`, character and account names scrubbed.
+  `tests/fixtures/payloads` is a sample its export script rewrites whole; no
+  test names a file of it (the `payloads_boundary` test). Property values
+  look like `8.00%` and `20 (Max)`; item classes are named `rings` and
   `one hand swords`; requirements arrive as both `Int` and `Intelligence`.
   Tests built on invented formats have hidden real defects here.
 - **Pull requests** must pass the Linux Tests check; no other check gates a

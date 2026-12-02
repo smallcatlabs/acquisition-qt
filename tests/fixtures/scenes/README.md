@@ -1,0 +1,38 @@
+# Scenes
+
+Real replies that tests assert on. A test reads one with `readScene(name)`
+or `readSceneTab(name, ...)` (`tests/testfixtures.h`).
+
+`../payloads` is something else: a sample that `export_payloads.py` writes
+whole, read only by the suites that read every file in it. A re-export
+chooses its tabs, items and characters again, so a test that named one of its
+files would break for no reason of its own. The rules, which the
+`payloads_boundary` test checks (`cmake/payloads_boundary.cmake`):
+
+- A reply file that a source under `tests/` names, `stash-<...>.json` or
+  `character-<...>.json`, is a scene. So no test names a file of the sample.
+- A scene is called `stash-<what>.json` or `character-<what>.json`, in lower
+  case letters and hyphens. `tst_payloads` finds it by those patterns and
+  reads it strictly, as it reads the sample; the export script ends a name
+  in a number, so it can never write a file of a scene's name.
+- Every scene is named by a test. One that nothing reads is deleted.
+
+Nothing writes these files. To add a scene, copy a file of the sample (its
+character and account names are already replaced) under a name that says
+what it holds, and add a row below. A scene is replaced only when a test
+needs something else of it, or when the game changes a reply so that the
+scene no longer reads; the tests that read it change in the same pull
+request.
+
+| Scene | What it is | What a test can rely on |
+|---|---|---|
+| `character-guardian.json` | a Standard character | its guardian holds five items |
+| `character-wickerman.json` | a Covens character | its Wickerman holds two parts |
+| `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
+| `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt |
+| `stash-one-belt.json` | a premium tab | one item, a belt |
+| `stash-one-helmet.json` | a premium tab | one item, a helmet |
+| `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items |
+| `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
+| `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
+| `stash-two-items.json` | a premium tab | no price; two items |

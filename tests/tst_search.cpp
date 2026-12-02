@@ -3,7 +3,6 @@
 #include <QSignalSpy>
 #include <QTest>
 
-#include <QFile>
 #include <QTreeView>
 
 #include <algorithm>
@@ -839,16 +838,14 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QVERIFY(!search.defaultExpanded());
 }
 
-// #418: the real reply of character-2.json, whose guardian holds five
+// #418: the real reply of character-guardian.json, whose guardian holds five
 // items. They show under the character's own row, among its items, each
 // name ending in " (Guardian)", both as
 // published and when the same reply arrives again as a refresh delta before
 // the final snapshot, which leaves the tree as it was.
 void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
 {
-    QFile file(QFINDTESTDATA("fixtures/payloads/character-2.json"));
-    QVERIFY(file.open(QIODevice::ReadOnly));
-    const auto character = json::readCharacter(file.readAll());
+    const auto character = json::readCharacter(readScene("character-guardian.json"));
     QVERIFY(character && character->guardian);
     const ItemLocation location(*character);
 

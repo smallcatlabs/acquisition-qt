@@ -10,8 +10,6 @@
 
 #include <QTest>
 
-#include <QFile>
-
 #include <algorithm>
 #include <map>
 #include <optional>
@@ -223,8 +221,9 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked_data()
     QTest::addColumn<QString>("container");
     QTest::addColumn<int>("count");
     QTest::addColumn<QString>("typeLine");
-    QTest::newRow("guardian") << "character-2.json" << "guardian" << 5 << "Festival Mask";
-    QTest::newRow("wickerman") << "character-1.json" << "wickerman" << 2 << "Flaming Furnace";
+    QTest::newRow("guardian") << "character-guardian.json" << "guardian" << 5 << "Festival Mask";
+    QTest::newRow("wickerman") << "character-wickerman.json" << "wickerman" << 2
+                               << "Flaming Furnace";
 }
 
 void WireTypesTest::guardianAndWickermanItemsAreWalked()
@@ -233,9 +232,7 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     QFETCH(QString, container);
     QFETCH(int, count);
     QFETCH(QString, typeLine);
-    QFile reply(QFINDTESTDATA("fixtures/payloads/" + file));
-    QVERIFY(reply.open(QIODevice::ReadOnly));
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene(file));
     QVERIFY(character);
 
     poe::Character own = *character;
@@ -435,9 +432,7 @@ void WireTypesTest::unreadFieldsDoNotRefuseATab_data()
 void WireTypesTest::unreadFieldsDoNotRefuseATab()
 {
     QFETCH(QByteArray, field);
-    QFile file(QFINDTESTDATA("fixtures/payloads/stash-Standard-NormalStash-1.json"));
-    QVERIFY(file.open(QIODevice::ReadOnly));
-    const QByteArray stash = file.readAll();
+    const QByteArray stash = readScene("stash-two-items.json");
     const auto plain = json::readStashPayload("{\"stash\": " + stash + "}");
     QVERIFY(plain && plain->stash.items);
 
@@ -477,9 +472,7 @@ void WireTypesTest::unreadFieldsDoNotRefuseACharacter()
 {
     QFETCH(QByteArray, anchor);
     QFETCH(QByteArray, field);
-    QFile file(QFINDTESTDATA("fixtures/payloads/character-1.json"));
-    QVERIFY(file.open(QIODevice::ReadOnly));
-    const QByteArray character = file.readAll();
+    const QByteArray character = readScene("character-wickerman.json");
     const auto plain = json::readCharacterPayload("{\"character\": " + character + "}");
     QVERIFY(plain);
 

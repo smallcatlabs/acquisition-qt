@@ -214,6 +214,13 @@ add_test(NAME glaze_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
 
+# The sample of real replies is rewritten whole by its export script, so no
+# test names a file of it; a test that asserts on a reply reads a scene (#557).
+add_test(NAME payloads_boundary
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
+
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
 # TLS plugins load but cannot make an encrypted connection fails here, not at
 # a user's start-up. The packaging workflows run the same check against the

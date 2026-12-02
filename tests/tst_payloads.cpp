@@ -3,10 +3,10 @@
 
 // The poe:: wire types against real replies (#246). tests/fixtures/payloads
 // holds the `stash` and `character` objects of replies the API actually
-// sent, sampled by export_payloads.py. The application reads replies
-// tolerantly, so a key GGG sends that the types do not name is silently
-// dropped; here every payload is read strictly, and such a key fails the
-// test and is named.
+// sent, sampled by export_payloads.py, and tests/fixtures/scenes the ones
+// other tests assert on (#557). The application reads replies tolerantly, so
+// a key GGG sends that the types do not name is silently dropped; here every
+// reply of both is read strictly, and such a key fails the test and is named.
 
 #include <QTest>
 
@@ -24,16 +24,25 @@
 
 namespace {
 
-    QDir payloadDir()
+    // The real replies named like `pattern`, each as its path below
+    // tests/fixtures: the sample's, then the scenes'.
+    QStringList replies(const QString &pattern)
     {
-        return QDir(QFINDTESTDATA("fixtures/payloads"));
+        QStringList found;
+        for (const QString &dir : {QStringLiteral("payloads"), QStringLiteral("scenes")}) {
+            const QDir files(QFINDTESTDATA("fixtures/" + dir));
+            for (const QString &name : files.entryList({pattern}, QDir::Files, QDir::Name)) {
+                found << dir + "/" + name;
+            }
+        }
+        return found;
     }
 
-    QByteArray readFile(const QString &name)
+    QByteArray readFile(const QString &path)
     {
-        QFile file(payloadDir().filePath(name));
+        QFile file(QFINDTESTDATA("fixtures/" + path));
         if (!file.open(QIODevice::ReadOnly)) {
-            qFatal("cannot read payload %s", qPrintable(name));
+            qFatal("cannot read reply %s", qPrintable(path));
         }
         return file.readAll();
     }
@@ -57,7 +66,7 @@ class PayloadsTest : public QObject
     Q_OBJECT
 
 private slots:
-    void corpusHoldsStashesAndCharacters();
+    void bothDirectoriesHoldStashesAndCharacters();
 
     void stashPayloadHasNoUnmodelledKey_data();
     void stashPayloadHasNoUnmodelledKey();
@@ -72,17 +81,18 @@ private slots:
     void strictReadAcceptsAKeyLeftOutOnPurpose();
 };
 
-void PayloadsTest::corpusHoldsStashesAndCharacters()
+void PayloadsTest::bothDirectoriesHoldStashesAndCharacters()
 {
-    QVERIFY(payloadDir().exists());
-    QVERIFY(!payloadDir().entryList({"stash-*.json"}, QDir::Files).isEmpty());
-    QVERIFY(!payloadDir().entryList({"character-*.json"}, QDir::Files).isEmpty());
+    for (const char *dir : {"payloads/", "scenes/"}) {
+        QVERIFY2(!replies("stash-*.json").filter(dir).isEmpty(), dir);
+        QVERIFY2(!replies("character-*.json").filter(dir).isEmpty(), dir);
+    }
 }
 
 void PayloadsTest::stashPayloadHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name : payloadDir().entryList({"stash-*.json"}, QDir::Files, QDir::Name)) {
+    for (const QString &name : replies("stash-*.json")) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -100,8 +110,7 @@ void PayloadsTest::stashPayloadHasNoUnmodelledKey()
 void PayloadsTest::characterPayloadHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name :
-         payloadDir().entryList({"character-*.json"}, QDir::Files, QDir::Name)) {
+    for (const QString &name : replies("character-*.json")) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -118,8 +127,7 @@ void PayloadsTest::characterPayloadHasNoUnmodelledKey()
 // A real stash payload with one key added to it that no type names.
 static QByteArray payloadWithAnUnmodelledKey()
 {
-    const QStringList stashes = payloadDir().entryList({"stash-*.json"}, QDir::Files, QDir::Name);
-    QByteArray json = readFile(stashes.first());
+    QByteArray json = readFile(replies("stash-*.json").first());
     const qsizetype brace = json.indexOf('{');
     json.insert(brace + 1, R"("notInTheModel": 1,)");
     return json;
@@ -135,7 +143,7 @@ void PayloadsTest::strictReadRejectsAnUnmodelledKey()
 void PayloadsTest::strictReadRejectsAnUnmodelledKeyInsideAnItem()
 {
     // The strictness has to reach the nested types, where most keys live.
-    for (const QString &name : payloadDir().entryList({"stash-*.json"}, QDir::Files, QDir::Name)) {
+    for (const QString &name : replies("stash-*.json")) {
         QByteArray json = readFile(name);
         const qsizetype items = json.indexOf("\"items\": [");
         const qsizetype brace = (items < 0) ? -1 : json.indexOf('{', items);
@@ -161,7 +169,7 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
     // their types refused when they were modeled, in a real stash's first
     // item. A key on no list beside them still fails the strict read.
     const QByteArray skipped = R"("foreseeing": "yes", "notableProperties": "text",)";
-    for (const QString &name : payloadDir().entryList({"stash-*.json"}, QDir::Files, QDir::Name)) {
+    for (const QString &name : replies("stash-*.json")) {
         QByteArray json = readFile(name);
         const qsizetype items = json.indexOf("\"items\": [");
         const qsizetype brace = (items < 0) ? -1 : json.indexOf('{', items);

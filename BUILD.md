@@ -210,7 +210,7 @@ ACQ_TEST_SCREENSHOT_DIR=$PWD/build/dev/screenshots ctest --preset dev -R tst_mai
 `Application` (`tests/appfixture.h`): everything `main()` builds, over a
 temporary data directory, with the network answered from files by
 `tests/scriptednetwork.h`. The scene is three stash tabs from
-`tests/fixtures/payloads`, in the user store before the application starts
+`tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
 CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
 its name in `acq_add_scenario_test(tst_appsmoke ...)`.
@@ -250,6 +250,24 @@ The scripted network stands in for `NetworkManager::createRequest`, so the
 User-Agent and the bearer token it adds to a request are not exercised
 either, nor is the session cookie sent with a forum request; the shop
 scenario checks that the cookie is set for the site.
+
+### Real replies
+
+Two directories hold replies the API sent, with character and account names
+replaced:
+
+- `tests/fixtures/scenes`: the replies tests assert on. A test reads one by
+  name with `readScene` or `readSceneTab` (`tests/testfixtures.h`). Nothing
+  rewrites them; the `README.md` there lists what each holds and says how one
+  is added.
+- `tests/fixtures/payloads`: a sample, which `export_payloads.py` in that
+  directory writes whole from user stores. `tst_payloads` reads every file
+  of both directories strictly, so a key the wire types do not name fails
+  there, and `tst_golden` (below) pins what the sample's items become.
+
+A re-export chooses the sample's tabs, items and characters again. That is
+why no test names one of its files, which the `payloads_boundary` test
+checks.
 
 ### Golden files
 

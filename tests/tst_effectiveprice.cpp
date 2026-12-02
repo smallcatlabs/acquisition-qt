@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QApplication>
-#include <QFile>
 #include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -602,13 +601,9 @@ namespace {
 
     poe::Character realCharacter(const char *file)
     {
-        QFile reply(QFINDTESTDATA(QString("fixtures/payloads/%1").arg(file)));
-        if (!reply.open(QIODevice::ReadOnly)) {
-            qFatal("missing payload %s", file);
-        }
-        const auto character = json::readCharacter(reply.readAll());
+        const auto character = json::readCharacter(readScene(file));
         if (!character) {
-            qFatal("unreadable payload %s", file);
+            qFatal("unreadable scene %s", file);
         }
         return *character;
     }
@@ -629,12 +624,12 @@ namespace {
 // tab and priced there, with only that tab refreshed: the character's last
 // reply still has the part on the Wickerman, so the priced stash copy waits.
 // Refreshing the character, whose reply no longer has it, lets it be posted.
-// The part is a real one (character-1.json).
+// The part is a real one (character-wickerman.json).
 void EffectivePriceTest::partTakenOffTheWickermanWaitsForTheCharacter()
 {
     Fixture f;
     BuyoutManager &manager = *f.buyouts.manager;
-    const poe::Character character = realCharacter("character-1.json");
+    const poe::Character character = realCharacter("character-wickerman.json");
     QVERIFY(character.wickerman && !character.wickerman->empty());
     const ItemLocation location(character);
     const ItemLocation stash = makeTestStashLocation();
@@ -659,7 +654,7 @@ void EffectivePriceTest::partTakenOffTheWickermanWaitsForTheCharacter()
     QVERIFY(postableIds(manager, f.items.items()).contains(part));
 }
 
-// #418: an item of a real reply (character-2.json's guardian) priced where
+// #418: an item of a real reply (character-guardian.json's guardian) priced where
 // it can be listed, then in the guardian in the next reply, then outside it
 // again: no price in force while it is there, the stored price kept, and
 // in force again after.
@@ -667,7 +662,7 @@ void EffectivePriceTest::priceFollowsAnItemOntoTheGuardianAndBack()
 {
     Fixture f;
     BuyoutManager &manager = *f.buyouts.manager;
-    const poe::Character on_guardian = realCharacter("character-2.json");
+    const poe::Character on_guardian = realCharacter("character-guardian.json");
     QVERIFY(on_guardian.guardian && !on_guardian.guardian->empty());
     const ItemLocation location(on_guardian);
     const poe::Item moving = on_guardian.guardian->front();

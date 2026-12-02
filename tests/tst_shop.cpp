@@ -776,7 +776,7 @@ void ShopTest::manualSubmissionRendersCapturedPublishedState()
 // on them: the shop links the character's own items, and nothing of the
 // guardian's. A guardian's item names the character's own slot at 0,0, so
 // each such slot is linked only for the character's own items there. The
-// reply is a real one (character-2.json), whose guardian names five slots
+// reply is a real one (character-guardian.json), whose guardian names five slots
 // the character's own equipment also fills.
 void ShopTest::guardianItemsAreNotInTheShop()
 {
@@ -784,9 +784,7 @@ void ShopTest::guardianItemsAreNotInTheShop()
     armForSubmission(fixture);
     BuyoutManager &manager = *fixture.buyoutFixture.manager;
 
-    QFile reply(QFINDTESTDATA("fixtures/payloads/character-2.json"));
-    QVERIFY(reply.open(QIODevice::ReadOnly));
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene("character-guardian.json"));
     QVERIFY(character && character->guardian && !character->guardian->empty());
     const ItemLocation location(*character);
 

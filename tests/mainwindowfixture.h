@@ -25,7 +25,7 @@
 #include "util/networkmanager.h"
 
 // The game data of the window tests: the Category list offers Weapons and
-// Belts. Belts are gear, so the real Stygian Vise (character-2.json) can be
+// Belts. Belts are gear, so the real Stygian Vise (character-guardian.json) can be
 // copied for Path of Building.
 inline std::shared_ptr<const GameData> MainWindowTestGameData()
 {

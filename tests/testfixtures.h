@@ -130,19 +130,26 @@ poe::Item makeTestWireItemWithId(const char *id);
 // build from unless a test passes its own (GameData::Build).
 const GameData &emptyGameData();
 
-// One stash reply from tests/fixtures/payloads: its tab, its items as the
+// The bytes of a scene: a real reply that tests assert on, from
+// tests/fixtures/scenes, whose README.md says what each one holds. A test
+// that needs a particular reply gets it here. The sample in
+// tests/fixtures/payloads is rewritten whole by its export script, so no
+// test names a file of it (the payloads_boundary test).
+QByteArray readScene(const QString &name);
+
+// One stash scene: its tab, its items as the
 // reply sent them, and those items built against `game_data` in the tab.
 // `id` and `name`, when given, replace the reply's own.
-struct PayloadTab
+struct SceneTab
 {
     ItemLocation location;
     std::vector<poe::Item> wire;
     Items items;
 };
-PayloadTab readPayloadTab(const QString &file,
-                          const GameData &game_data,
-                          const QString &id = {},
-                          const QString &name = {});
+SceneTab readSceneTab(const QString &file,
+                      const GameData &game_data,
+                      const QString &id = {},
+                      const QString &name = {});
 
 // An item built from the JSON of one item, as the API sends it.
 Item makeTestItem(const char *json, const ItemLocation &loc);

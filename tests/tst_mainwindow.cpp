@@ -1070,17 +1070,13 @@ void MainWindowTest::relativeIconShowsFetchedImage()
     QVERIFY(!label->pixmap().isNull());
 }
 
-// The real reply of character-2.json, published as one bucket: the items
+// The real reply of character-guardian.json, published as one bucket: the items
 // the details panel tests select from.
-static Items publishCharacterTwo(MainWindowFixture &fixture, ItemLocation &location)
+static Items publishGuardianCharacter(MainWindowFixture &fixture, ItemLocation &location)
 {
-    QFile reply(QFINDTESTDATA("fixtures/payloads/character-2.json"));
-    if (!reply.open(QIODevice::ReadOnly)) {
-        qFatal("publishCharacterTwo: cannot read character-2.json");
-    }
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene("character-guardian.json"));
     if (!character) {
-        qFatal("publishCharacterTwo: cannot parse character-2.json");
+        qFatal("publishGuardianCharacter: cannot parse character-guardian.json");
     }
     location = ItemLocation(*character);
     Items items;
@@ -1140,7 +1136,7 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     QVERIFY(showsNameOnly());
 
     ItemLocation location;
-    const Items items = publishCharacterTwo(fixture, location);
+    const Items items = publishGuardianCharacter(fixture, location);
     const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
@@ -1236,7 +1232,7 @@ void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
     QVERIFY(!copy.isEnabled());
 
     ItemLocation location;
-    const Items items = publishCharacterTwo(fixture, location);
+    const Items items = publishGuardianCharacter(fixture, location);
     const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
@@ -1300,7 +1296,7 @@ void MainWindowTest::itemDetailsUploadToImgur()
     QCOMPARE(upload->text(), QString("Upload to imgur"));
 
     ItemLocation location;
-    const Items items = publishCharacterTwo(fixture, location);
+    const Items items = publishGuardianCharacter(fixture, location);
     const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
     tree->expand(bucket);
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Darkness Enthroned Stygian Vise");
@@ -1882,10 +1878,10 @@ void MainWindowTest::containerItemSaysWhereItIs_data()
     QTest::addColumn<QString>("item");
     QTest::addColumn<QString>("line");
     QTest::addColumn<QString>("own");
-    QTest::newRow("guardian") << "character-2.json" << "Leer Cast Festival Mask (Guardian)"
+    QTest::newRow("guardian") << "character-guardian.json" << "Leer Cast Festival Mask (Guardian)"
                               << "ExampleCharacter2 (Guardian)"
                               << "Darkness Enthroned Stygian Vise";
-    QTest::newRow("wickerman") << "character-1.json" << "Flaming Furnace (Wickerman)"
+    QTest::newRow("wickerman") << "character-wickerman.json" << "Flaming Furnace (Wickerman)"
                                << "ExampleCharacter1 (Wickerman)" << "The Black Cane Royal Sceptre";
 }
 
@@ -1901,9 +1897,7 @@ void MainWindowTest::containerItemSaysWhereItIs()
     QVERIFY(tree);
     QVERIFY(locationLabel);
 
-    QFile reply(QFINDTESTDATA("fixtures/payloads/" + file));
-    QVERIFY(reply.open(QIODevice::ReadOnly));
-    const auto character = json::readCharacter(reply.readAll());
+    const auto character = json::readCharacter(readScene(file));
     QVERIFY(character);
     const ItemLocation location(*character);
     Items items;
@@ -4630,15 +4624,11 @@ void MainWindowTest::byItemMergeMatchesFullSort()
 }
 
 // The items of one real stash reply, at the tab the reply names.
-static Items readPayloadStash(const QString &file, ItemLocation &location)
+static Items readSceneStash(const QString &file, ItemLocation &location)
 {
-    QFile reply(QFINDTESTDATA("fixtures/payloads/" + file));
-    if (!reply.open(QIODevice::ReadOnly)) {
-        qFatal("readPayloadStash: cannot read %s", qPrintable(file));
-    }
-    const auto stash = json::readStash(reply.readAll());
+    const auto stash = json::readStash(readScene(file));
     if (!stash) {
-        qFatal("readPayloadStash: %s does not read as a stash", qPrintable(file));
+        qFatal("readSceneStash: %s does not read as a stash", qPrintable(file));
     }
     location = ItemLocation(*stash);
     Items items;
@@ -4658,8 +4648,8 @@ void MainWindowTest::byItemTabPriceReordersItemsArrivedByDelta()
 
     ItemLocation tabA;
     ItemLocation tabB;
-    const Items itemsA = readPayloadStash("stash-Standard-PremiumStash-3.json", tabA);
-    const Items itemsB = readPayloadStash("stash-Standard-PremiumStash-1.json", tabB);
+    const Items itemsA = readSceneStash("stash-one-helmet.json", tabA);
+    const Items itemsB = readSceneStash("stash-in-folder.json", tabB);
     QVERIFY(!itemsA.empty());
     QVERIFY(itemsB.size() > 3);
 

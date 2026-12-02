@@ -68,7 +68,7 @@
 // The scripted API has one rate-limit rule with room to spare, so the
 // limiter's waits beyond its own spacing between sends never happen here.
 //
-// The scene is three stash tabs from tests/fixtures/payloads, real replies:
+// The scene is three stash tabs from tests/fixtures/scenes, real replies:
 // they are in the user store before the application starts, as after an
 // earlier run, and the scripted API serves the same replies to a refresh.
 class AppFixture
@@ -96,10 +96,9 @@ public:
         if (!dir.isValid()) {
             qFatal("AppFixture: no temporary directory");
         }
-        for (const char *file : {"stash-Hardcore-PremiumStash-1.json",
-                                 "stash-Hardcore-PremiumStash-3.json",
-                                 "stash-Hardcore-PremiumStash-5.json"}) {
-            const QByteArray reply = readFixture(QString("payloads/%1").arg(file));
+        for (const char *file :
+             {"stash-two-items.json", "stash-priced-by-name.json", "stash-priced-by-note.json"}) {
+            const QByteArray reply = readScene(file);
             const auto stash = json::readStash(reply);
             if (!stash) {
                 qFatal("AppFixture: %s does not read as a stash", file);
