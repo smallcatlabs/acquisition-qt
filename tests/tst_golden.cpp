@@ -254,8 +254,8 @@ void GoldenTest::theGameDataReachesTheItems()
 // The three names have a file of their own (tests/fixtures/repoe), so that
 // the test does not depend on which items the sample holds; items of these
 // names say which class is meant (the resonators carry a stack size, the
-// invitation a quest item's frame). The sample's excerpt gives only the
-// entries they are loaded beside.
+// invitation a quest item's frame). The entries they are loaded beside are
+// those of the same directory and then the excerpt's, however many it has.
 void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
 {
     const QDir game_data = fixtureDir("payloads-repoe");
@@ -281,9 +281,10 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
     const QStringList theirs = entries_of(fixtureDir("repoe").filePath(
                                               "base_items_several_classes.json"),
                                           true);
-    const QStringList others = entries_of(game_data.filePath("base_items.min.json"), false);
+    const QStringList fixed = entries_of(fixtureDir("repoe").filePath("base_items.json"), false);
+    const QStringList others = fixed + entries_of(game_data.filePath("base_items.min.json"), false);
     QCOMPARE(theirs.size(), 6); // two entries for each name
-    QVERIFY(others.size() >= 13);
+    QVERIFY(fixed.size() >= 12);
 
     // Beside more and more of the other entries, and written in either
     // order: a table that yields its entries in another order each time.
