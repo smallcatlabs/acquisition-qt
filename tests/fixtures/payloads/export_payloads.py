@@ -19,7 +19,7 @@ at a real Acquisition data directory.
 What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
   - one stash tab of each type, and of each role a type appears in (a parent
     with children, a child, a tab inside a folder, a plain tab), with its
-    first HOME_ITEMS items;
+    first HOME_ITEMS items; the first one found that is not empty;
   - a tab whose own keys, those outside its items, are not in the sample yet;
   - items so that every frame type appears FRAME_QUOTA times, every flag that
     is set on some item FLAG_QUOTA times (each as often as the stores hold
@@ -147,9 +147,13 @@ def features(item, place):
 
 def reply_features(kind, reply):
     """What a reply contributes outside its items: its own keys, those of
-    its item lists among them, empty or not."""
+    its item lists among them, empty or not, and for a tab its type and
+    role."""
     outside = {key: None if key in ITEM_LISTS[kind] else value for key, value in reply.items()}
-    return [(kind + " key", path) for path in set(key_paths(outside, ""))]
+    found = [(kind + " key", path) for path in set(key_paths(outside, ""))]
+    if kind == "stash":
+        found.append(("tab", f"{reply['type']} ({role_of(reply)})"))
+    return found
 
 
 def placed_items(kind, reply):
@@ -368,10 +372,15 @@ def check_choosing():
             passives={"jewel_data": {str(x): {"type": "JewelStr"} for x in range(3)}},
         ),
     ]
-    sample = choose([("Standard", tab)], characters)
+    other_type = {"id": "other", "type": "NormalStash", "items": []}
+    sample = choose([("Standard", tab), ("Standard", other_type)], characters)
     kept = {reply["id"]: reply for kind, _, reply, _ in sample if kind == "character"}
-    held = [("stash", tab)] + [("character", reply) for reply in characters]
-    failures = lacks(held, [(kind, reply) for kind, _, reply, _ in sample])
+    held = [("stash", tab), ("stash", other_type)]
+    held += [("character", reply) for reply in characters]
+    written = [(kind, reply) for kind, _, reply, _ in sample]
+    failures = lacks(held, written)
+    if not lacks(held, [(kind, reply) for kind, reply in written if reply["id"] != "other"]):
+        failures.append("a sample without a tab of one type passed for whole")
     if set(kept) != {reply["id"] for reply in characters[1:]}:
         failures.append("kept the characters " + ", ".join(sorted(kept)))
     if len(kept.get("jewels", {}).get("jewels", [])) != len(jewels):
@@ -477,6 +486,7 @@ def main(store_paths):
         "",
         "What the sample holds, counted from the files:",
         "",
+        "- tabs by type and role: " + listed("tab"),
         "- frame types: " + listed("frame"),
         "- flags: " + listed("flag"),
         "- sections of a character that hold an item: " + listed("section"),

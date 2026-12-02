@@ -94,6 +94,7 @@ that asserts on a reply reads a scene (`../scenes/README.md`).
 
 What the sample holds, counted from the files:
 
+- tabs by type and role: BlightStash (plain) ×2, CurrencyStash (plain) ×3, DeliriumStash (plain) ×2, DelveStash (plain) ×1, DivinationCardStash (plain) ×1, EssenceStash (plain) ×1, FlaskStash (plain) ×3, Folder (plain) ×1, FragmentStash (plain) ×1, GemStash (in a folder) ×1, GemStash (plain) ×2, MapStash (child) ×3, MapStash (parent) ×1, MapStash (plain) ×1, NormalStash (in a folder) ×1, NormalStash (plain) ×2, PremiumStash (in a folder) ×2, PremiumStash (plain) ×25, QuadStash (in a folder) ×1, QuadStash (plain) ×10, UltimatumStash (plain) ×1, UniqueStash (child) ×8, UniqueStash (parent) ×2
 - frame types: CocoonedItem ×1, Currency ×22, DivinationCard ×3, Gem ×46, Magic ×17, Normal ×17, Quest ×2, Rare ×66, SupporterFoil ×3, Unique ×52, Viscera ×5
 - flags: abyssJewel ×14, corrupted ×18, delve ×2, doubleCorrupted ×2, duplicated ×2, elder ×3, fractured ×3, identified ×233, isRelic ×3, memoryItem ×4, mutated ×5, replica ×2, searing ×6, shaper ×2, split ×2, support ×13, synthesised ×3, tangled ×4, unmodifiable ×3, unmodifiableExceptChaos ×2, veiled ×2, vestigial ×1
 - sections of a character that hold an item: equipment ×11, guardian ×4, inventory ×13, jewels ×30, wickerman ×2
