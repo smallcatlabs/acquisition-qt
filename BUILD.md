@@ -58,7 +58,7 @@ desktop kit, and build the `acquisition` target.
 | Preset | Build type | Use |
 |---|---|---|
 | `dev` | Debug | day-to-day development |
-| `release` | Release | what the pull-request test job builds |
+| `release` | Release | what the pull-request test jobs build, the Linux one with `-DACQ_WERROR=ON` (see Tests) |
 | `asan` | RelWithDebInfo + AddressSanitizer + UndefinedBehaviorSanitizer | test suite only; see below |
 
 CMake has to be able to find Qt. Either export `CMAKE_PREFIX_PATH` or put it in
@@ -148,7 +148,9 @@ program has `QTEST_MAIN`, before its `#include "tst_<name>.moc"`:
 without a `QApplication`: it is compiled against the core library alone, with
 no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
-as `tst_workerintegration` does.
+as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
+needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
+`tst_appexpansion` do.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -158,7 +160,9 @@ What a suite includes is most of what it costs to compile (#476), so:
   `.cpp` file of a test support library (`tests/CMakeLists.txt`):
   `acq_testsupport_core` for what needs only the core library,
   `acq_testsupport` for what builds a window. A suite then compiles the
-  fixture's declaration, not its body.
+  fixture's declaration, not its body. The shared headers older than this
+  rule (`appfixture.h`, `mainwindowfixture.h`, the `fake*.h` doubles and
+  others) are still header-only.
 - glaze is expensive, and it enters a file only through
   `util/json_glaze.h`, from a `.cpp` file (the `glaze_boundary` test). A
   suite that only needs a value parsed or written uses a helper from
@@ -180,10 +184,21 @@ passes.
 Use a standard container or a wire type; if a struct of the suite's own is
 needed, put it in a namespace named after the suite.
 
-`.github/workflows/tests.yml` builds the `release` preset on Linux and runs the
-whole suite on every pull request and every push to `master`. Run the suite
-locally before opening a pull request; a change to behaviour comes with a test
-that fails without it.
+`.github/workflows/tests.yml` builds the `release` preset on Linux with
+`-DACQ_WERROR=ON` and runs the whole suite on every pull request and every
+push to `master`; that job is the one required check. `ACQ_WERROR` makes a
+warning in first-party code an error. The `dev` preset neither sets it nor
+optimizes, and some warnings appear only in an optimized build. To build what
+the check builds:
+
+```sh
+cmake --preset release -DACQ_WERROR=ON
+cmake --build --preset release
+ctest --preset release
+```
+
+Run the suite locally before opening a pull request; a change to behaviour
+comes with a test that fails without it.
 
 ### Window tests
 
@@ -246,10 +261,12 @@ Not covered by them, and checked by hand before a release:
 - a run on Windows (10);
 - anything the offscreen platform does not draw.
 
-The scripted network stands in for `NetworkManager::createRequest`, so the
-User-Agent and the bearer token it adds to a request are not exercised
-either, nor is the session cookie sent with a forum request; the shop
-scenario checks that the cookie is set for the site.
+The scripted network stands in for `NetworkManager::send`, after
+`createRequest` has added the User-Agent and the bearer token: they are
+sent, and a 401 reaches the login, but no scenario checks the headers
+(`tst_networkmanager` does). No cookie is attached to a request, so the
+session cookie is not sent with a forum request; the shop scenario checks
+that the cookie is set for the site.
 
 ### Real replies
 
@@ -387,7 +404,9 @@ is reached by a host alias, `acq-win`, in the user's own `~/.ssh/config`. The
 address, the user and the key are local settings: they stay in that file and
 out of the repository, issues, pull requests and commits.
 
-One-time setup of the Windows machine, the same tools as the pull-request job:
+One-time setup of the Windows machine, with the pull-request job's Qt (the
+job's compiler is whichever Visual Studio GitHub's `windows-latest` image
+carries):
 
 - OpenSSH Server, with key login and PowerShell as the shell SSH starts;
 - Visual Studio 2022 Build Tools with "Desktop development with C++" (it
@@ -413,10 +432,10 @@ ssh acq-win '
 '
 ```
 
-This is the `release` preset without `ACQ_WERROR`, as in the pull-request
-job. Give a long run `-o ServerAliveInterval=30`. To run one suite, add
-`-R '^tst_search$'` to `ctest`, or run the executable, which on Windows is
-`build\release\acq_tests.exe` and needs Qt on the path. Without a console
+This is the `release` preset without `ACQ_WERROR`, as in the Windows
+pull-request job. Give a long run `-o ServerAliveInterval=30`. To run one
+suite, add `-R '^tst_search$'` to `ctest`, or run the executable, which on
+Windows is `build\release\tests\acq_tests.exe` and needs Qt on the path. Without a console
 window, Qt Test on Windows sends its lines to the debugger instead of
 stdout; `QT_FORCE_STDERR_LOGGING`, which CTest sets for every test, keeps
 them on stdout (#534):
@@ -427,7 +446,7 @@ ssh acq-win '
   $env:PATH = "C:\Qt\6.11.3\msvc2022_64\bin;$env:PATH"
   $env:QT_QPA_PLATFORM = "offscreen"
   $env:QT_FORCE_STDERR_LOGGING = "1"
-  .\build\release\acq_tests.exe tst_search <function> -v2
+  .\build\release\tests\acq_tests.exe tst_search <function> -v2
 '
 ```
 
@@ -493,8 +512,24 @@ tree so the normal results stay untouched; the `asan` preset is that tree
 ```sh
 cmake --preset asan
 cmake --build --preset asan
-ASAN_OPTIONS=abort_on_error=1 ctest --preset asan
 ```
+
+On Linux, run the suite in the three parts `.github/workflows/sanitizers.yml`
+runs (see below for why):
+
+```sh
+# the integration scenarios that must exit leak-clean
+ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 \
+  ctest --preset asan -R tst_workerintegration -E 'i_shut_|i_leak_bound'
+# the shutdown scenarios, which leave detached QCoro frames at exit
+ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/tests/lsan.supp \
+  ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
+# everything else, with leak detection off
+ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 \
+  ctest --preset asan -E '^tst_workerintegration\.'
+```
+
+On macOS, `ASAN_OPTIONS=abort_on_error=1 ctest --preset asan` runs it all.
 
 The build preset builds only `acq_tests`, the executable that holds every
 suite, and leaves out the app. The
@@ -516,13 +551,12 @@ the sanitizer's own handlers. The test binaries do not run crashpad and are safe
 On macOS, ASAN performs no leak detection (LSAN is unavailable there), so this
 knob covers use-after-free and undefined behaviour only. On Linux, ASAN turns
 LeakSanitizer on by default; only the integration runner's leaks are bounded,
-so run the rest of the suite with `ASAN_OPTIONS=abort_on_error=1:detect_leaks=0`
-as CI does. Leak-boundedness (`I-LEAK-BOUND`, see
+so the rest of the suite runs with leak detection off. Leak-boundedness
+(`I-LEAK-BOUND`, see
 `docs/design/network-redesign-phase5-verification.md` §6) is enforced on Linux CI
 by `.github/workflows/sanitizers.yml`, which builds `acq_tests` with
-`-DACQ_SANITIZE=address,undefined`, runs the whole suite with leak detection
-off, and runs each `tst_workerintegration` scenario as its own process under
-LeakSanitizer. The accepted detached-QCoro-frame leaks of the shutdown
+`-DACQ_SANITIZE=address,undefined` and runs the three parts above, each
+`tst_workerintegration` scenario as its own process under LeakSanitizer. The accepted detached-QCoro-frame leaks of the shutdown
 scenarios are matched by a tight, CI-tuned suppression in `tests/lsan.supp` that
 names only those known detached roots; any leak with a stack outside that closure
 is a real defect and fails the job.
@@ -612,7 +646,8 @@ and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC's `/Zi` writes
 all debug information into one shared file, which a compiler cache cannot
 store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 
-Every other workflow runs on GitHub-hosted runners.
+Every other workflow runs on GitHub-hosted runners, except the macOS fallback
+in Platform Notes.
 
 ## Linux
 
@@ -666,7 +701,7 @@ Confirm this for a given build before changing anything else; the following
 should print nothing:
 
 ```sh
-env -u LD_LIBRARY_PATH ldd ./build/acquisition | grep "not found"
+env -u LD_LIBRARY_PATH ldd ./build/dev/acquisition | grep "not found"
 ```
 
 In Qt Creator, both sources of the variable are in Projects -> Run:
@@ -705,8 +740,9 @@ afterwards or if any of them remain.
 
 ## Platform Notes
 
-Windows release packaging uses MSVC 2022, `windeployqt`, the Visual C++
-Redistributable, and Inno Setup via `installer.iss`.
+Windows release packaging uses the MSVC of GitHub's `windows-latest` image,
+`windeployqt`, the Visual C++ Redistributable, and Inno Setup via
+`installer.iss`.
 
 macOS release packaging uses `macdeployqt` to produce a DMG. The current workflow
 runs on `macos-latest` and names the uploaded artifact as an arm64 DMG.
