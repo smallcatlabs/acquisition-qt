@@ -1,4 +1,4 @@
-12 item(s)
+17 item(s)
 
 === Impairing Eternal Life Flask of Thawing
 id: 5fc2b5717f1a237751a507d1fe00b10a06dbc64ead7d9ff734713f6375683831
@@ -402,6 +402,237 @@ tooltip:
   1 Added Passive Skill is Life from Death</font></center>
 hash: f398f915d26f94413c5ee899b7153c28
 
+=== Pandemonium Hope Small Cluster Jewel
+id: 07b2dbb4e038f808aa62ae34b8010cfcb9694490ec3644fcaa259edcadc59331
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="37" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 84, 1x1, count 1
+flags: identified, enchanted, path of building item
+properties:
+  Intangibility = 6% (number 6)
+requirements: Level 62
+mod table:
+  1 Added Passive Skill is Enduring Composure = 0
+  Added Small Passive Skills also grant: +# to Maximum Mana = 9
+  Added Small Passive Skills also grant: +#% to Chaos Resistance = 5
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 5
+  Added Small Passive Skills grant: #% increased Armour = 15
+  Adds # Passive Skills = 2
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Pandemonium Hope
+  Small Cluster Jewel
+  --------
+  Intangibility: 6%
+  --------
+  Requirements:
+  Level: 62
+  --------
+  Item Level: 84
+  --------
+  Adds 2 Passive Skills (enchant)
+  Added Small Passive Skills grant: 15% increased Armour (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +5% to Chaos Resistance
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +5% to all Elemental Resistances
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +9 to Maximum Mana
+  { Explicit Modifier }
+  1 Added Passive Skill is Enduring Composure
+tooltip:
+  <center><font color='#fff'>Pandemonium Hope Small Cluster Jewel</font><hr>
+  Intangibility: <font color='#fff'>6%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 2 Passive Skills<br>
+  Added Small Passive Skills grant: 15% increased Armour</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +5% to Chaos Resistance<br>
+  Added Small Passive Skills also grant: +5% to all Elemental Resistances<br>
+  Added Small Passive Skills also grant: +9 to Maximum Mana<br>
+  1 Added Passive Skill is Enduring Composure</font></center>
+hash: f7f497f49d6bf7e4118b71708c2c39c2
+
+=== Whispering Globe Ghastly Eye Jewel
+id: b9e62812c0722d5c7ee554345777344a8a06ac43ea17b89d1d6813750f9d4505
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="1" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
+requirements: Level 52
+mod table:
+  Minions Regenerate # Life per second = 33
+  Minions deal # to # additional Chaos Damage = 18
+  Minions deal #% increased Damage if you've used a Minion Skill Recently = 19
+  Minions have #% chance to Poison Enemies on Hit = 14
+  Minions have #% chance to Taunt on Hit with Attacks = 3
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Whispering Globe
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Minions deal 19% increased Damage if you've used a Minion Skill Recently
+  { Explicit Modifier }
+  Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions have 3% chance to Taunt on Hit with Attacks
+  { Explicit Modifier }
+  Minions deal 16 to 20 additional Chaos Damage
+  { Explicit Modifier }
+  Minions Regenerate 33 Life per second
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Whispering Globe Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>Minions deal 19% increased Damage if you've used a Minion Skill Recently<br>
+  Minions have 14% chance to Poison Enemies on Hit<br>
+  Minions have 3% chance to Taunt on Hit with Attacks<br>
+  Minions deal 16 to 20 additional Chaos Damage<br>
+  Minions Regenerate 33 Life per second</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: e10ab7b756b011c56bb44b220541a839
+
+=== Enthralling Gaze Ghastly Eye Jewel
+id: a272bce63dfa2dec528312a2544e924a3319d19f0fe883eacb44bae5ff0dcdbf
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="19" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 76, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  Minions deal # to # additional Chaos Damage = 21
+  Minions deal # to # additional Lightning Damage = 19
+  Minions have #% chance to Poison Enemies on Hit = 14
+  Minions have #% chance to Taunt on Hit with Attacks = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Enthralling Gaze
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 76
+  --------
+  { Explicit Modifier }
+  Minions have 14% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions have 6% chance to Taunt on Hit with Attacks
+  { Explicit Modifier }
+  Minions deal 18 to 24 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 2 to 36 additional Lightning Damage
+tooltip:
+  <center><font color='#fff'>Enthralling Gaze Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>Minions have 14% chance to Poison Enemies on Hit<br>
+  Minions have 6% chance to Taunt on Hit with Attacks<br>
+  Minions deal 18 to 24 additional Chaos Damage<br>
+  Minions deal 2 to 36 additional Lightning Damage</font></center>
+hash: 5631e1e418bc957af61217c784dc4f98
+
+=== Amanamu's Gaze Ghastly Eye Jewel
+id: 2656ee6b3053592d4ea342b7af1feeb3d16ec8f348a8263ef0218c5de32c1ca2
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+frame type 3, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 40
+mod table:
+  +# to all Attributes = 10
+  +# total to Dexterity = 10
+  +# total to Intelligence = 10
+  +# total to Strength = 10
+  Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Unique
+  Amanamu's Gaze
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  +10 to all Attributes
+  { Unique Modifier }
+  Minions have +6% to Damage over Time Multiplier per
+  Ghastly Eye Jewel affecting you, up to a maximum of +30%
+tooltip:
+  <center><font color='#fff'>Amanamu's Gaze Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#88f'>+10 to all Attributes<br>
+  Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
+hash: a5c498e4e35f9a28da1784cf3fe51e00
+
+=== The Green Nightmare Viridian Jewel
+id: 3310a103129f907b281c5aeb74354ec17713ca18ebf46e32648e54bafe26d10d
+location: ExampleCharacter1
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter1" x="6" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 (number 1)
+  Radius = Large
+mod table:
+  Gain #% of Cold Damage as Extra Chaos Damage = 9
+  Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at #% of its value = 70
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  The Green Nightmare
+  Viridian Jewel
+  --------
+  Limited to: 1
+  Radius: Large
+  --------
+  Item Level: 83
+  --------
+  { Unique Modifier }
+  Gain 9% of Cold Damage as Extra Chaos Damage
+  { Unique Modifier }
+  Passives granting Cold Resistance or all Elemental Resistances in Radius
+  also grant Chance to Suppress Spell Damage at 70% of its value
+tooltip:
+  <center><font color='#fff'>The Green Nightmare Viridian Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  Radius: <font color='#fff'>Large</font><br>
+  <hr>
+  <font color='#88f'>Gain 9% of Cold Damage as Extra Chaos Damage<br>
+  Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at 70% of its value</font></center>
+hash: 45e2fbde54a8e126f6624db6cf5810cb
+
 === Cospri's Will Assassin's Garb
 id: a40a1017538fda205b7b26842602dec953ef66fed21aadd6d8030569358739da
 location: ExampleCharacter1
@@ -529,13 +760,18 @@ hash: 7f994207e4e3d3662b67fba75d09d304
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="0" y="0" realm="pc"]
   [linkItem location="PassiveJewels" character="ExampleCharacter1" x="18" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter1" x="2" y="0" realm="pc"]
   [linkItem location="PassiveJewels" character="ExampleCharacter1" x="13" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter1" x="10" y="1" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="19" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter1" x="1" y="2" realm="pc"]
   [linkItem location="Flask" character="ExampleCharacter1" x="0" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
-  [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="37" y="0" realm="pc"]
+  [linkItem location="Weapon" character="ExampleCharacter1" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="6" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter1" x="1" y="0" realm="pc"][/spoiler][/spoiler]

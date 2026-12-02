@@ -1121,6 +1121,99 @@
    "x": 21,
    "y": 0,
    "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Covens",
+   "id": "e7b1f99e40ab788601d2d0b5e2894026c87d10c1421b770d33bf261f37c0fc6a",
+   "name": "Viper Wound",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 68,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 9 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: 12% increased Lightning Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: 3% increased Damage"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +2% to all Elemental Resistances"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_prismatic_heart|Prismatic Heart]"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 11,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0dyZWVuQ29ycnVwdDUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6aa93279b6/GreenCorrupt5.png",
+   "league": "Covens",
+   "id": "6b127f05d7f6ec0fbec3460e0914158102f123c1016a2e57319c2d51aef865eb",
+   "name": "Self-Flagellation",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "11% increased Damage per Curse on you"
+    },
+    {
+     "description": "An additional Curse can be applied to you"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "Beg for forgiveness."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 24,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
   }
  ],
  "wickerman": [

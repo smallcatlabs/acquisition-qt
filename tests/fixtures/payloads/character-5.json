@@ -1356,6 +1356,459 @@
    "x": 41,
    "y": 0,
    "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0dyZWVuSmV3ZWwyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/75f171fff6/GreenJewel2.png",
+   "league": "Standard",
+   "id": "9d834d6ba3febb40cf3ffb76e229c77f1f901ca2b2af2e13dc929ab26a21df8d",
+   "name": "Stormshroud",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "+15% to Lightning Resistance"
+    },
+    {
+     "description": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The true secret of the elements\r",
+    "is that all are one and the same."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 18,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "e18d98028763a0a20321990495a2a3e3c34f2aaf4ca0c0d0be6a63474b2b85a5",
+   "abyssJewel": true,
+   "name": "Morbid Stare",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 20 to 27 additional Chaos Damage"
+    },
+    {
+     "description": "4% additional Physical Damage Reduction against Abyssal Monsters"
+    },
+    {
+     "description": "Regenerate 9 Energy Shield per second"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 33,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWVVbmlxdWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/301d98e6cb/GhastlyEyeUnique.png",
+   "league": "Standard",
+   "id": "46da11ac5c064feda291375116994cc7097338387d7e83d165a1ace390043d85",
+   "abyssJewel": true,
+   "name": "Amanamu's Gaze",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Unique",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+6 to all Attributes"
+    },
+    {
+     "description": "Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The Liege of the Lightless seeks dominion over the surface dwellers."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 19,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Standard",
+   "id": "4f59140b34af4b8b0388d6eaaccf90e8fc83fdcaa819869b069f2decff7c02f1",
+   "name": "Bramble Essence",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 84,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 8 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: Minions deal 10% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second"
+    },
+    {
+     "description": "Added Small Passive Skills have 25% increased Effect"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 13,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0V0ZXJuYWxFbXBpcmVDaXZpbGl6YXRpb24iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8d1d098584/EternalEmpireCivilization.png",
+   "league": "Standard",
+   "id": "9242af848dd4e8593be9c44d994fb90ed6887ae29d1d030df6c4d79ece9da56d",
+   "name": "Elegant Hubris",
+   "typeLine": "Timeless Jewel",
+   "baseType": "Timeless Jewel",
+   "rarity": "Unique",
+   "ilvl": 84,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1 Historic",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Large",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire"
+    },
+    {
+     "description": "Historic"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "They believed themselves better than the past, but that confidence brought about nightmare."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "b8b141518cf4954869ec45894517961dc3f220dcd7371a7b55551a86f6e920a9",
+   "abyssJewel": true,
+   "name": "Enthralling Leer",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 76,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+14% to Fire Resistance"
+    },
+    {
+     "description": "Minions have 10% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 18 to 27 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 6 to 9 additional Cold Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 14,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+   "league": "Standard",
+   "id": "26446ed3588a4eea1986a5537864f283277d6e66c1d73717a7d88a75ffb59c58",
+   "name": "Maelström Ruin",
+   "typeLine": "Large Cluster Jewel",
+   "baseType": "Large Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 8 Passive Skills",
+    "2 Added Passive Skills are Jewel Sockets",
+    "Added Small Passive Skills grant: Minions deal 10% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +5 to Strength"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_renewal|Renewal]"
+    }
+   ],
+   "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 15,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "07993871aa8d313d864c206932c307fdf6f193ba2089b4a3a74faab414a99501",
+   "abyssJewel": true,
+   "name": "Enthralling Vision",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 11% increased maximum Life"
+    },
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 24 to 35 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 16 to 24 additional Cold Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 35,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "822214834348b56778c15b554ad42692b11b7a7abdefeac3c34f64e08a252870",
+   "abyssJewel": true,
+   "name": "Grim Portent",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+28 to maximum Life"
+    },
+    {
+     "description": "Minions have 15% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions deal 16 to 22 additional Fire Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 39,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
   }
  ],
  "guardian": [

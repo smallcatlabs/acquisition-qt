@@ -982,6 +982,291 @@
    "x": 13,
    "y": 0,
    "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UxIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0eb1a9d981/NewGemBase1.png",
+   "league": "Standard",
+   "id": "07b2dbb4e038f808aa62ae34b8010cfcb9694490ec3644fcaa259edcadc59331",
+   "name": "Pandemonium Hope",
+   "typeLine": "Small Cluster Jewel",
+   "baseType": "Small Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 84,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Intangibility|Intangibility]",
+     "values": [
+      [
+       "6%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 110
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 2 Passive Skills",
+    "Added Small Passive Skills grant: 15% increased Armour"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +5% to Chaos Resistance"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +5% to all Elemental Resistances"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +9 to Maximum Mana"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_enduring_composure|Enduring Composure]"
+    }
+   ],
+   "descrText": "Place into an allocated Small, Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 37,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "b9e62812c0722d5c7ee554345777344a8a06ac43ea17b89d1d6813750f9d4505",
+   "abyssJewel": true,
+   "name": "Whispering Globe",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions deal 19% increased Damage if you've used a Minion Skill Recently"
+    },
+    {
+     "description": "Minions have 14% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions have 3% chance to Taunt on Hit with Attacks"
+    },
+    {
+     "description": "Minions deal 16 to 20 additional Chaos Damage"
+    },
+    {
+     "description": "Minions Regenerate 33 Life per second"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "a272bce63dfa2dec528312a2544e924a3319d19f0fe883eacb44bae5ff0dcdbf",
+   "abyssJewel": true,
+   "name": "Enthralling Gaze",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 76,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 14% chance to Poison Enemies on Hit"
+    },
+    {
+     "description": "Minions have 6% chance to Taunt on Hit with Attacks"
+    },
+    {
+     "description": "Minions deal 18 to 24 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 2 to 36 additional Lightning Damage"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 19,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWVVbmlxdWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/301d98e6cb/GhastlyEyeUnique.png",
+   "league": "Standard",
+   "id": "2656ee6b3053592d4ea342b7af1feeb3d16ec8f348a8263ef0218c5de32c1ca2",
+   "abyssJewel": true,
+   "name": "Amanamu's Gaze",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+10 to all Attributes"
+    },
+    {
+     "description": "Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The Liege of the Lightless seeks dominion over the surface dwellers."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1RoZUdyZWVuRHJlYW1VcGdyYWRlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/2a2234606a/TheGreenDreamUpgrade.png",
+   "league": "Standard",
+   "id": "3310a103129f907b281c5aeb74354ec17713ca18ebf46e32648e54bafe26d10d",
+   "name": "The Green Nightmare",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Large",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Gain 9% of Cold Damage as Extra Chaos Damage"
+    },
+    {
+     "description": "Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at 70% of its value"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "We take root in the dirt\r",
+    "and strangle those who tread upon it."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 6,
+   "y": 0,
+   "inventoryId": "PassiveJewels"
   }
  ],
  "guardian": [

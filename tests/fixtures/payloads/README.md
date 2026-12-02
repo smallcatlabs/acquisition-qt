@@ -9,11 +9,11 @@ that asserts on a reply reads a scene (`../scenes/README.md`).
 
 | File | League | Type | Role | Items kept | Items in the reply | Bytes |
 |---|---|---|---|---|---|---|
-| character-1.json | Standard | character |  | 9 |  | 31384 |
+| character-1.json | Standard | character |  | 14 |  | 38719 |
 | character-2.json | Standard | character |  | 1 |  | 4640 |
-| character-3.json | Standard | character |  | 6 |  | 34451 |
-| character-4.json | Covens | character |  | 8 |  | 37471 |
-| character-5.json | Standard | character |  | 8 |  | 45137 |
+| character-3.json | Standard | character |  | 10 |  | 39426 |
+| character-4.json | Covens | character |  | 10 |  | 40007 |
+| character-5.json | Standard | character |  | 17 |  | 57114 |
 | character-6.json | Standard | character |  | 1 |  | 7010 |
 | character-7.json | Solo Self-Found | character |  | 7 |  | 31303 |
 | stash-Allflame-DeliriumStash-1.json | Allflame | DeliriumStash | plain | 2 | 3 | 13836 |
@@ -94,13 +94,14 @@ that asserts on a reply reads a scene (`../scenes/README.md`).
 
 What the sample holds, counted from the files:
 
-- frame types: CocoonedItem ×1, Currency ×22, DivinationCard ×3, Gem ×46, Magic ×17, Normal ×17, Quest ×2, Rare ×54, SupporterFoil ×3, Unique ×44, Viscera ×5
-- flags: abyssJewel ×6, corrupted ×16, delve ×2, doubleCorrupted ×2, duplicated ×2, elder ×3, fractured ×3, identified ×213, isRelic ×3, memoryItem ×4, mutated ×5, replica ×2, searing ×6, shaper ×2, split ×2, support ×13, synthesised ×3, tangled ×4, unmodifiable ×3, unmodifiableExceptChaos ×2, veiled ×2, vestigial ×1
-- sections of a character that hold an item: equipment ×11, guardian ×4, inventory ×13, jewels ×10, wickerman ×2
+- frame types: CocoonedItem ×1, Currency ×22, DivinationCard ×3, Gem ×46, Magic ×17, Normal ×17, Quest ×2, Rare ×66, SupporterFoil ×3, Unique ×52, Viscera ×5
+- flags: abyssJewel ×14, corrupted ×18, delve ×2, doubleCorrupted ×2, duplicated ×2, elder ×3, fractured ×3, identified ×233, isRelic ×3, memoryItem ×4, mutated ×5, replica ×2, searing ×6, shaper ×2, split ×2, support ×13, synthesised ×3, tangled ×4, unmodifiable ×3, unmodifiableExceptChaos ×2, veiled ×2, vestigial ×1
+- sections of a character that hold an item: equipment ×11, guardian ×4, inventory ×13, jewels ×30, wickerman ×2
 - items that hold others: in a stash ×3, on a character ×8
 - currencies: Armoursmith's Delirium Orb, Cartographer's Incubator, Inscribed Ultimatum, Jeweller's Delirium Orb, Orb of Unmaking, Portal Scroll, Potent Chaotic Resonator, Powerful Alchemical Resonator, Rogue's Marker, Sacred Orb, Screaming Essence of Rage, Screaming Essence of Zeal, Scroll of Wisdom, Serrated Fossil, Sinistral Catalyst, Turbulent Catalyst, Verdant Oil, Warlord
 - distinct item keys, at any depth: 155
 - distinct property names on gear and flasks: 97
 - distinct keys of a stash outside its items: 59
 - distinct keys of a character outside its items: 65
+- keys counted as one, being data (a digit in them): character key passives.jewel_data.#, character key passives.jewel_data.#.subgraph.groups.#, character key passives.jewel_data.#.subgraph.nodes.#, character key passives.mastery_effects.#, character key passives.skill_overrides.#, key crucible.nodes.#, stash key metadata.layout.#, stash key metadata.layout.layout.#
 - lacking in the sample, though the stores hold more: none

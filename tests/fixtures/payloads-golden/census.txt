@@ -1,10 +1,10 @@
-items, with those socketed in others: 214
+items, with those socketed in others: 234
 items without a category: 4
   Blighted Map (Tier 1)
   Blighted Map (Tier 11)
   Farric Lynx Alpha
   Greater Justicar's Helm
-mod lines read into mod tables: 896
+mod lines read into mod tables: 972
 mod lines that reach no mod name: 211, 147 of them different
   
   +0.2 metres to radius
@@ -153,7 +153,7 @@ mod lines that reach no mod name: 211, 147 of them different
   You and nearby Allies Regenerate 10.4 Mana per second
   You and nearby allies gain 49% more Armour
   You and nearby allies gain 930 additional Armour
-mod lines filed under their own text: 36, 31 of them different
+mod lines filed under their own text: 42, 35 of them different
   14% increased Rogue's Marker value of primary Heist Target
   25% chance to Blind Enemies on Hit with Melee Weapons
   29% chance to inflict a Grasping Vine on Melee Weapon Hit
@@ -161,13 +161,17 @@ mod lines filed under their own text: 36, 31 of them different
   35% increased Effect of Blind from Melee Weapons
   8% increased Job Experience gain
   9% reduced Hiring Fee
+  Added Small Passive Skills grant: 12% increased Lightning Damage
+  Added Small Passive Skills grant: 12% increased Physical Damage
   Added Small Passive Skills grant: 12% increased Totem Damage
   Added Small Passive Skills grant: 15% increased Armour
   Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage
   Added Small Passive Skills grant: Exerted Attacks deal 20% increased Damage
+  Added Small Passive Skills grant: Minions deal 10% increased Damage
   Added Small Passive Skills grant: Minions have 12% increased maximum Life
   Allocates Arcane Potency
   Allocates Watchtowers
+  Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire
   Delirium Reward Type: Armour
   Delirium Reward Type: Currency
   Delirium Reward Type: Jewellery
@@ -185,8 +189,8 @@ mod lines filed under their own text: 36, 31 of them different
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
   Tiger Prey
-properties with a value: 534
-properties whose value is not one number: 170
+properties with a value: 541
+properties whose value is not one number: 173
   
   Any Heist member can equip this item.
   Attack Damage
@@ -206,6 +210,7 @@ properties whose value is not one number: 170
   Group
   Heist Target: {0}
   Heist Target: {0} ({1})
+  Limited to (a number on other items)
   Map Area
   Minor Afflictions
   Minor Boons

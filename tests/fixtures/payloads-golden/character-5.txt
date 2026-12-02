@@ -1,4 +1,4 @@
-15 item(s)
+24 item(s)
 
 === Brimstone Knuckle Hydrascale Gauntlets
 id: fad2bc74ab7a6b1965a91fc2e25509e04f52363c05ed7215a746dc527125ffd3
@@ -556,6 +556,389 @@ tooltip:
   49% chance to Avoid Bleeding</font></center>
 hash: a8a244e0a55078774c7d08b71318bdfa
 
+=== Stormshroud Viridian Jewel
+id: 9d834d6ba3febb40cf3ffb76e229c77f1f901ca2b2af2e13dc929ab26a21df8d
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="18" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  +#% to Lightning Resistance = 15
+  +#% total Elemental Resistance = 15
+  +#% total Resistance = 15
+  +#% total to Lightning Resistance = 15
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Stormshroud
+  Viridian Jewel
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  +15% to Lightning Resistance
+  { Unique Modifier }
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments
+tooltip:
+  <center><font color='#fff'>Stormshroud Viridian Jewel</font><hr>
+  <font color='#88f'>+15% to Lightning Resistance<br>
+  Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments</font></center>
+hash: f4edfa870d3c65a71505eb17824fba67
+
+=== Morbid Stare Ghastly Eye Jewel
+id: e18d98028763a0a20321990495a2a3e3c34f2aaf4ca0c0d0be6a63474b2b85a5
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="33" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  #% additional Physical Damage Reduction against Abyssal Monsters = 4
+  Minions deal # to # additional Chaos Damage = 23.5
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Regenerate # Energy Shield per second = 9
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Morbid Stare
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 20 to 27 additional Chaos Damage
+  { Explicit Modifier }
+  4% additional Physical Damage Reduction against Abyssal Monsters
+  { Explicit Modifier }
+  Regenerate 9 Energy Shield per second
+tooltip:
+  <center><font color='#fff'>Morbid Stare Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 20 to 27 additional Chaos Damage<br>
+  4% additional Physical Damage Reduction against Abyssal Monsters<br>
+  Regenerate 9 Energy Shield per second</font></center>
+hash: 98e4ed9daf94372690f58c0c9a4003ce
+
+=== Amanamu's Gaze Ghastly Eye Jewel
+id: 46da11ac5c064feda291375116994cc7097338387d7e83d165a1ace390043d85
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="19" y="0" realm="pc"]
+frame type 3, category 'abyss jewels', item level 86, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 40
+mod table:
+  +# to all Attributes = 6
+  +# total to Dexterity = 6
+  +# total to Intelligence = 6
+  +# total to Strength = 6
+  Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Unique
+  Amanamu's Gaze
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
+  +6 to all Attributes
+  { Unique Modifier }
+  Minions have +6% to Damage over Time Multiplier per
+  Ghastly Eye Jewel affecting you, up to a maximum of +30%
+tooltip:
+  <center><font color='#fff'>Amanamu's Gaze Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#88f'>+6 to all Attributes<br>
+  Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
+hash: c2f65122187800ce9ed780e7da4b419b
+
+=== Bramble Essence Large Cluster Jewel
+id: 4f59140b34af4b8b0388d6eaaccf90e8fc83fdcaa819869b069f2decff7c02f1
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="13" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 84, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 2
+  Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  Added Small Passive Skills have #% increased Effect = 25
+  Adds # Passive Skills = 8
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Bramble Essence
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 84
+  --------
+  Adds 8 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second
+  { Explicit Modifier }
+  Added Small Passive Skills have 25% increased Effect
+tooltip:
+  <center><font color='#fff'>Bramble Essence Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 8 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: Minions deal 10% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed<br>
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
+  Added Small Passive Skills have 25% increased Effect</font></center>
+hash: 86bca06aa7291709e36ddcd474705906
+
+=== Elegant Hubris Timeless Jewel
+id: 9242af848dd4e8593be9c44d994fb90ed6887ae29d1d030df6c4d79ece9da56d
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="1" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 84, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 Historic
+  Radius = Large
+mod table:
+  Commissioned # coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire = 6960
+  Historic = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Elegant Hubris
+  Timeless Jewel
+  --------
+  Limited to: 1 Historic
+  Radius: Large
+  --------
+  Item Level: 84
+  --------
+  { Unique Modifier }
+  Commissioned 6960 coins to commemorate Caspiro
+  Passives in radius are Conquered by the Eternal Empire
+  { Unique Modifier }
+  Historic
+tooltip:
+  <center><font color='#fff'>Elegant Hubris Timeless Jewel</font><hr>
+  Limited to: <font color='#fff'>1 Historic</font><br>
+  Radius: <font color='#fff'>Large</font><br>
+  <hr>
+  <font color='#88f'>Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire<br>
+  Historic</font></center>
+hash: 281e868de1cc84ab78b1395aeea2a82e
+
+=== Enthralling Leer Ghastly Eye Jewel
+id: b8b141518cf4954869ec45894517961dc3f220dcd7371a7b55551a86f6e920a9
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="14" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 76, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  +#% to Fire Resistance = 14
+  +#% total Elemental Resistance = 14
+  +#% total Resistance = 14
+  +#% total to Fire Resistance = 14
+  Minions deal # to # additional Chaos Damage = 22.5
+  Minions deal # to # additional Cold Damage = 7.5
+  Minions have #% chance to Poison Enemies on Hit = 10
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Enthralling Leer
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 76
+  --------
+  { Explicit Modifier }
+  +14% to Fire Resistance
+  { Explicit Modifier }
+  Minions have 10% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 18 to 27 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 6 to 9 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Enthralling Leer Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+14% to Fire Resistance<br>
+  Minions have 10% chance to Poison Enemies on Hit<br>
+  Minions deal 18 to 27 additional Chaos Damage<br>
+  Minions deal 6 to 9 additional Cold Damage</font></center>
+hash: 5df6634d0cff01ad970067fe8d2b7a83
+
+=== Maelström Ruin Large Cluster Jewel
+id: 26446ed3588a4eea1986a5537864f283277d6e66c1d73717a7d88a75ffb59c58
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="15" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 85, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 67
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  1 Added Passive Skill is Renewal = 0
+  Added Small Passive Skills also grant: +# to Strength = 5
+  Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 3
+  Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  Adds # Passive Skills = 8
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Maelström Ruin
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Item Level: 85
+  --------
+  Adds 8 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +5 to Strength
+  { Explicit Modifier }
+  1 Added Passive Skill is Renewal
+tooltip:
+  <center><font color='#fff'>Maelström Ruin Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 8 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: Minions deal 10% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed<br>
+  Added Small Passive Skills also grant: +5 to Strength<br>
+  1 Added Passive Skill is Renewal</font></center>
+hash: 420fa4d4c394947b3ae410dc06c175ae
+
+=== Enthralling Vision Ghastly Eye Jewel
+id: 07993871aa8d313d864c206932c307fdf6f193ba2089b4a3a74faab414a99501
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="35" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 67
+mod table:
+  Minions deal # to # additional Chaos Damage = 29.5
+  Minions deal # to # additional Cold Damage = 20
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Minions have #% increased maximum Life = 11
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Enthralling Vision
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Minions have 11% increased maximum Life
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 24 to 35 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 16 to 24 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Enthralling Vision Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#88f'>Minions have 11% increased maximum Life<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 24 to 35 additional Chaos Damage<br>
+  Minions deal 16 to 24 additional Cold Damage</font></center>
+hash: 4cf341088dd93f86c45e4dc9c85a59cb
+
+=== Grim Portent Ghastly Eye Jewel
+id: 822214834348b56778c15b554ad42692b11b7a7abdefeac3c34f64e08a252870
+location: ExampleCharacter5
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter5" x="39" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 48
+mod table:
+  +# to maximum Life = 28
+  Minions deal # to # additional Fire Damage = 19
+  Minions have #% chance to Poison Enemies on Hit = 15
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Grim Portent
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +28 to maximum Life
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 16 to 22 additional Fire Damage
+tooltip:
+  <center><font color='#fff'>Grim Portent Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>+28 to maximum Life<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 16 to 22 additional Fire Damage</font></center>
+hash: 3bc7bb37ff6a03abb7eda2c0fc61800e
+
 === Kingmaker Despot Axe
 id: 9059059fec5b340ba613ac0fbe0fe7904aafcf066a55e15d1c5e6a2d62c91de1
 location: ExampleCharacter5
@@ -702,16 +1085,25 @@ hash: 64600ba0f6cb4b725f87c2625780c2e4
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="19" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="13" y="0" realm="pc"]
   [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter5" x="11" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="1" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="14" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="35" y="0" realm="pc"]
   [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
   [linkItem location="PassiveJewels" character="ExampleCharacter5" x="41" y="0" realm="pc"]
   [linkItem location="PassiveJewels" character="ExampleCharacter5" x="0" y="0" realm="pc"]
   [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="39" y="0" realm="pc"]
   [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="15" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="33" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter5" x="0" y="4" realm="pc"]
   [linkItem location="Weapon" character="ExampleCharacter5" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter5" x="18" y="0" realm="pc"]
   [linkItem location="Gloves" character="ExampleCharacter5" x="0" y="0" realm="pc"][/spoiler][/spoiler]

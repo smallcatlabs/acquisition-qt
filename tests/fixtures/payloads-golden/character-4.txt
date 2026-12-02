@@ -1,4 +1,4 @@
-13 item(s)
+15 item(s)
 
 === The Black Cane Royal Sceptre
 id: f567596cb1b259e891fa10a858db20662a39d13d67f7d35466d78277b8b5b49b
@@ -409,6 +409,91 @@ tooltip:
   1 Added Passive Skill is Sleepless Sentries</font></center>
 hash: c84738df3edd4fd01513cb0f4de81496
 
+=== Viper Wound Large Cluster Jewel
+id: e7b1f99e40ab788601d2d0b5e2894026c87d10c1421b770d33bf261f37c0fc6a
+location: ExampleCharacter4
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter4" x="11" y="0" realm="pc"]
+frame type 2, category 'jewels', item level 68, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
+mod table:
+  # Added Passive Skills are Jewel Sockets = 2
+  1 Added Passive Skill is Prismatic Heart = 0
+  Added Small Passive Skills also grant: #% increased Damage = 3
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
+  Added Small Passive Skills grant: #% increased Lightning Damage = 12
+  Adds # Passive Skills = 9
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Viper Wound
+  Large Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 68
+  --------
+  Adds 9 Passive Skills (enchant)
+  2 Added Passive Skills are Jewel Sockets (enchant)
+  Added Small Passive Skills grant: 12% increased Lightning Damage (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: 3% increased Damage
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to all Elemental Resistances
+  { Explicit Modifier }
+  1 Added Passive Skill is Prismatic Heart
+tooltip:
+  <center><font color='#fff'>Viper Wound Large Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 9 Passive Skills<br>
+  2 Added Passive Skills are Jewel Sockets<br>
+  Added Small Passive Skills grant: 12% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: 3% increased Damage<br>
+  Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
+  1 Added Passive Skill is Prismatic Heart</font></center>
+hash: 068036f76dde0f67da12039608a12843
+
+=== Self-Flagellation Viridian Jewel
+id: 6b127f05d7f6ec0fbec3460e0914158102f123c1016a2e57319c2d51aef865eb
+location: ExampleCharacter4
+forum code: [linkItem location="PassiveJewels" character="ExampleCharacter4" x="24" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 83, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Limited to = 1 (number 1)
+mod table:
+  #% increased Damage per Curse on you = 11
+  An additional Curse can be applied to you = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Self-Flagellation
+  Viridian Jewel
+  --------
+  Limited to: 1
+  --------
+  Item Level: 83
+  --------
+  { Unique Modifier }
+  11% increased Damage per Curse on you
+  { Unique Modifier }
+  An additional Curse can be applied to you
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Self-Flagellation Viridian Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  <hr>
+  <font color='#88f'>11% increased Damage per Curse on you<br>
+  An additional Curse can be applied to you</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: a2a027c47bcbeaf8d5b0a7ba7a562f2c
+
 === Flaming Furnace
 id: aa78e0017ccb24ccb5f6997f18ae1dd36a9ce807d9887c3ecd4a3a5424e39a31
 location: ExampleCharacter4
@@ -451,4 +536,6 @@ hash: fc34a60ddbe6f4adb6acd3e33c5c3ce3
   [linkItem location="PassiveJewels" character="ExampleCharacter4" x="23" y="0" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter4" x="0" y="4" realm="pc"]
   [linkItem location="MainInventory" character="ExampleCharacter4" x="11" y="4" realm="pc"]
-  [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="PassiveJewels" character="ExampleCharacter4" x="24" y="0" realm="pc"]
+  [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="0" realm="pc"]
+  [linkItem location="PassiveJewels" character="ExampleCharacter4" x="11" y="0" realm="pc"][/spoiler][/spoiler]
