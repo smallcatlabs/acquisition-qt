@@ -215,16 +215,8 @@ QString GameData::ItemCategory(const QString &base_type) const
 
 QString GameData::ItemClassName(const QString &base_type) const
 {
-    if (m_class_names.empty()) {
-        spdlog::error("Item classes have not been initialized");
-        return "";
-    }
-
-    if (m_base_type_classes.empty()) {
-        spdlog::error("Item base types have not been initialized");
-        return "";
-    }
-
+    // Tables a file failed to fill are empty, and answer that nothing has a
+    // class: errors() said once that the file failed, and every item asks.
     const auto item_class = m_base_type_classes.find(base_type);
     if (item_class != m_base_type_classes.end()) {
         const auto name = m_class_names.find(item_class->second);

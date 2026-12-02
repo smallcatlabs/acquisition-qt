@@ -3,6 +3,12 @@
 
 #include <QTest>
 
+#include <memory>
+#include <sstream>
+
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
+
 #include "gamedata.h"
 #include "item.h"
 #include "pseudomods.h"
@@ -22,9 +28,36 @@ private slots:
     void noFilesGiveOnlyThePseudoMods();
     void aDefaultValueHoldsOnlyThePseudoMods();
     void aFailedStatTranslationFileIsNamedByItsPlace();
+    void itemsBuiltFromFilesThatFailedLogNothing();
 };
 
 namespace {
+
+    // What the default logger writes at warn and above while in scope; the
+    // previous default logger is restored after. Tests only: production
+    // sinks go through the main logger's hub (F42).
+    class ScopedLogCapture
+    {
+    public:
+        ScopedLogCapture()
+            : m_previous(spdlog::default_logger())
+        {
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_stream);
+            sink->set_pattern("%v");
+            auto logger = std::make_shared<spdlog::logger>("gamedata-capture", sink);
+            logger->set_level(spdlog::level::warn);
+            spdlog::set_default_logger(logger);
+        }
+        ~ScopedLogCapture() { spdlog::set_default_logger(m_previous); }
+        ScopedLogCapture(const ScopedLogCapture &) = delete;
+        ScopedLogCapture &operator=(const ScopedLogCapture &) = delete;
+
+        QString text() const { return QString::fromStdString(m_stream.str()); }
+
+    private:
+        std::shared_ptr<spdlog::logger> m_previous;
+        std::ostringstream m_stream;
+    };
 
     // Shaped as RePoE writes them (tests/fixtures/repoe), cut to one entry
     // or two.
@@ -188,6 +221,22 @@ void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
     QVERIFY2(data->errors().at(0).startsWith("Unable to parse RePoE stat translations (file "
                                              + place + "): "),
              qPrintable(data->errors().at(0)));
+}
+
+// A session runs on whatever game data loaded, even none (RePoE logs each
+// file that failed once, from errors()). The items of every refresh are built
+// from it, so a lookup that logged its empty tables wrote a line or two for
+// every item: tens of thousands in the log panel.
+void GameDataTest::itemsBuiltFromFilesThatFailedLogNothing()
+{
+    const auto data = GameData::Build({});
+    QCOMPARE(data->errors().size(), 2);
+
+    const ScopedLogCapture log;
+    const SceneTab tab = readSceneTab("stash-two-items.json", *data);
+    QCOMPARE(tab.items.size(), size_t(2));
+    QCOMPARE(tab.items.front()->category(), QString());
+    QCOMPARE(log.text(), QString());
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)
