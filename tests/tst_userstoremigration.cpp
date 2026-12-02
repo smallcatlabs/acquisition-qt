@@ -1134,7 +1134,8 @@ ON stashes(realm, league, folder))",
 
     // A definition as SQLite keeps it, with only the whitespace between its
     // tokens made uniform: one space, and none beside a comma or a
-    // parenthesis. A value between single quotes is kept as written.
+    // parenthesis. A value between single quotes is kept as written. A
+    // quoted identifier is not: no table of ours has a name that needs one.
     QString definition(const QString &sql)
     {
         // A quoted value; or a comma or a parenthesis with the whitespace
@@ -1276,9 +1277,11 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
 }
 
 // "Buyout tables are never dropped or rebuilt", held by the data: a price in
-// each buyout table of a store a release left is there, unchanged, once the
-// store is opened, whatever steps the open runs. The rows are as the
-// application writes them (last_update is the text Qt binds a QDateTime as).
+// each buyout table of a store a release left is read back as it was written
+// once the store is opened, whatever steps the open runs. The rows are as
+// the application writes them (last_update is the text Qt binds a QDateTime
+// as). What must survive is the price, every field of it, and not the row's
+// layout: a later step may add a column.
 void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices_data()
 {
     everyShippedStoreOpensToTheFreshShape_data();
@@ -1302,27 +1305,33 @@ void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
                 "INSERT INTO location_buyouts (location_id, location_type, currency, inherited,"
                 " last_update, source, type, value) VALUES ('tab-a', 'stash', 'divine', 0,"
                 " '2026-07-01T12:00:00.000', 'manual', 'price', 2.0)"});
-    const auto prices = [&dir] {
-        QStringList rows = dumpSqliteContent(dbPath(dir));
-        rows.removeIf([](const QString &row) {
-            return !row.startsWith("row item_buyouts: ")
-                   && !row.startsWith("row location_buyouts: ");
-        });
-        return rows;
-    };
-    const QStringList before = prices();
-    QCOMPARE(before.size(), 2);
-
     const auto store = UserStore::open(QDir(dir.path()), kAccount);
     QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
-    QCOMPARE(prices(), before);
-    // And they are read as the user's prices.
+
+    const QDateTime written(QDate(2026, 7, 1), QTime(12, 0));
     const auto items = (*store)->buyouts().loadItemBuyouts();
+    QVERIFY(items);
+    QCOMPARE(items->size(), size_t(1));
+    QVERIFY(items->contains("item-a"));
+    const Buyout &item = items->at("item-a");
+    QCOMPARE(item.value, 5.0);
+    QCOMPARE(item.currency, Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(item.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(item.source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QCOMPARE(item.inherited, false);
+    QCOMPARE(item.last_update, written);
+
     const auto locations = (*store)->buyouts().loadLocationBuyouts();
-    QVERIFY(items && items->contains("item-a"));
-    QVERIFY(locations && locations->contains("tab-a"));
-    QCOMPARE(items->at("item-a").value, 5.0);
-    QCOMPARE(locations->at("tab-a").value, 2.0);
+    QVERIFY(locations);
+    QCOMPARE(locations->size(), size_t(1));
+    QVERIFY(locations->contains("tab-a"));
+    const Buyout &tab = locations->at("tab-a");
+    QCOMPARE(tab.value, 2.0);
+    QCOMPARE(tab.currency, Currency::CURRENCY_DIVINE_ORB);
+    QCOMPARE(tab.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(tab.source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QCOMPARE(tab.inherited, false);
+    QCOMPARE(tab.last_update, written);
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
