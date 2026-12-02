@@ -18,6 +18,13 @@ its decision.
 
 - `design/network-redesign.md` — **frozen** spec (revision 11) for
   rate-limited networking: typed facade, coroutine pumps, gate.
+- `design/items-pipeline.md` — the plan for the delta-native items
+  pipeline; Milestones 1–3 shipped July 2026. M1 has no spec of its own:
+  its section here records the M1 rules that still bind (atomic per-reply
+  replacement, list reconciliation, selection-only fetching), and
+  `network-redesign.md` D6 gives the worker's current shape. The "Why now"
+  and cascade sections are a dated record. Its one open follow-up, the
+  filter-loop optimization, is recorded in M3's D7.
 - `design/items-pipeline-m2.md` — **frozen** spec for the streaming
   refresh signal. D1–D8 and D10 are live for the worker, manager and
   shop; D9's consumer side was retired by M3.
@@ -50,6 +57,22 @@ its decision.
   implementation. Its `CONTEXT.md` is its decision registry. Ground-truth
   claims are authored there; the two ledgers above are copies.
 
+## Test data
+
+Paths from the repository root. Each README says what its directory holds,
+where it came from and how it changes.
+
+- `tests/fixtures/scenes/README.md` — the real replies tests assert on,
+  and how one is added.
+- `tests/fixtures/payloads/README.md` — the sample of real replies: when a
+  file is added, refreshed or retired.
+- `tests/fixtures/payloads-repoe/README.md` — the game-data excerpt the
+  sample is read with, and how `corpus_gamedata` cuts it.
+- `tests/fixtures/payloads-golden/README.md` — what `tst_golden` writes
+  from the sample.
+- `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
+  and the game version they come from.
+
 ## Historical
 
 Finished work. Not authority; read it to resolve a citation.
@@ -62,9 +85,6 @@ Finished work. Not authority; read it to resolve a citation.
   keeps the directory out of default searches; name it to search it. A
   bare file name inside these documents, such as `items-pipeline-m2.md`,
   means the file in `design/`.
-- `design/items-pipeline.md` — the plan for the delta-native items
-  pipeline; Milestones 1–3 shipped July 2026. Its one open follow-up, the
-  filter-loop optimization, is recorded in M3's D7.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal (its plan remains on the unmerged `prepare-qml`
   branch).
