@@ -3,6 +3,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -11,7 +12,7 @@
 #include <QTest>
 #include <QUuid>
 
-#include <utility>
+#include <expected>
 
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -229,9 +230,10 @@ private slots:
     void savedRowsRoundTripAtTheCurrentPayloadVersion();
     void aRowFromANewerPayloadVersionIsNotRead();
     void compositeKeyDatabaseIsRebuilt();
-    void buyoutRowsSurviveTheRepairStep();
     void everyShippedStoreOpensToTheFreshShape_data();
     void everyShippedStoreOpensToTheFreshShape();
+    void everyShippedStoreKeepsItsPrices_data();
+    void everyShippedStoreKeepsItsPrices();
 
     // #250/#257/#295: a store opens, or says why it cannot be used.
     void healthyStoreOpens();
@@ -403,45 +405,6 @@ void UserStoreMigrationTest::compositeKeyDatabaseIsRebuilt()
     // These alphas predate BuyoutRepo entirely.
     QVERIFY(hasTable(dir, "item_buyouts"));
     QVERIFY(hasTable(dir, "location_buyouts"));
-}
-
-void UserStoreMigrationTest::buyoutRowsSurviveTheRepairStep()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    createVersion1Database(dir);
-
-    // A version-1 database from alpha.7 or later has the buyout tables, and
-    // they hold user-authored prices that no migration step may drop.
-    const QString connection = "buyout-seed-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(dbPath(dir));
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        QVERIFY(q.exec("CREATE TABLE item_buyouts ("
-                       " item_id TEXT PRIMARY KEY, location_id TEXT NOT NULL,"
-                       " location_type TEXT NOT NULL"
-                       "   CHECK (location_type IN ('character', 'stash')),"
-                       " currency TEXT NOT NULL,"
-                       " inherited INTEGER NOT NULL CHECK (inherited IN (0,1)),"
-                       " last_update INTEGER NOT NULL, source TEXT NOT NULL,"
-                       " type TEXT NOT NULL, value REAL NOT NULL)"));
-        QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type,"
-                       " currency, inherited, last_update, source, type, value)"
-                       " VALUES ('item-a', 'tab-a', 'stash', 'chaos', 0, 0, 'manual',"
-                       " 'b/o', 5.0)"));
-        db.close();
-    }
-    QSqlDatabase::removeDatabase(connection);
-
-    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
-    QCOMPARE(readUserVersion(dir), 3);
-
-    const auto buyouts = store->buyouts().loadItemBuyouts().value();
-    QCOMPARE(buyouts.size(), size_t(1));
-    QVERIFY(buyouts.contains("item-a"));
-    QCOMPARE(buyouts.at("item-a").value, 5.0);
 }
 
 void UserStoreMigrationTest::healthyStoreOpens()
@@ -970,7 +933,10 @@ namespace {
     // and stores already stamped with SCHEMA_VERSION will not get the change.
     // Add a step to UserStore::migrate that makes it, bump SCHEMA_VERSION, and
     // append the new tables here as a new entry with a row of their own.
-    // Never edit an entry: each is what users' files hold.
+    // Never edit an entry: each is what users' files hold. The step must
+    // leave the text a fresh CREATE has: an ALTER TABLE ADD COLUMN does when
+    // the CREATE has the new column last; any other change rebuilds the table
+    // (never a buyout table: their rows are the user's).
 
     // v0.16.0-alpha.1, src/datastore/userstore.cpp; stamped user_version 1.
     const QStringList kAlpha1Tables{
@@ -1165,75 +1131,48 @@ ON stashes(realm, league, folder))",
 ))",
     };
 
-    // What SQLite reports of a store's tables, a line for each table, column
-    // and index, sorted. A column is its name, declared type, NOT NULL,
-    // default and place in the primary key; an index is its name, columns,
-    // uniqueness and origin. Column order is left out: no statement in
-    // src/datastore/ reads or writes a table by position (none selects *, and
-    // every INSERT names its columns), and ALTER TABLE puts a column last
-    // where a CREATE may put it anywhere. SQLite reports no CHECK, so none is
-    // compared.
-    QStringList storeShape(const QString &path)
+    // A store's shape: what SQLite keeps of every table and index of ours,
+    // its whole definition as text in sqlite_schema, so CHECKs, defaults,
+    // keys, column order and partial indexes are all in it. Only whitespace
+    // between tokens is made one space, and none is kept beside a comma or a
+    // parenthesis: SQLite stores a CREATE from the table's name on as
+    // written, and ALTER TABLE ADD COLUMN splices ", <definition>" in before
+    // its closing parenthesis, which is then a fresh CREATE's text when that
+    // has the column last. Any query that fails is a failure, never a shape.
+    std::expected<QStringList, QString> storeShape(const QString &path)
     {
-        QStringList lines;
+        std::expected<QStringList, QString> shape;
         const QString connection = "shape-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
             QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
             db.setDatabaseName(path);
-            if (!db.open()) {
-                lines << "(cannot open: " + db.lastError().text() + ")";
-            }
             QSqlQuery q(db);
-            // A query that fails is a line of its own, never a shape with
-            // something missing.
-            const auto run = [&q, &lines](const QString &sql) {
-                if (!q.exec(sql)) {
-                    lines << "(" + sql + ": " + q.lastError().text() + ")";
-                }
-            };
-            QStringList tables;
-            run("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*'");
-            while (q.next()) {
-                tables << q.value(0).toString();
-            }
-            for (const QString &table : tables) {
-                lines << "table " + table;
-                run(QString("PRAGMA table_info(\"%1\")").arg(table));
+            if (!db.open()) {
+                shape = std::unexpected("cannot open " + path + ": " + db.lastError().text());
+            } else if (!q.exec("SELECT type, name, tbl_name, sql FROM sqlite_schema"
+                               " WHERE name NOT GLOB 'sqlite_*'")) {
+                shape = std::unexpected(q.lastError().text());
+            } else {
+                static const QRegularExpression punctuation(" ?([(),]) ?");
                 while (q.next()) {
-                    lines << QString("table %1 column %2 %3%4, default %5, primary key %6")
-                                 .arg(table,
-                                      q.value("name").toString(),
-                                      q.value("type").toString(),
-                                      q.value("notnull").toBool() ? " NOT NULL" : "",
-                                      q.value("dflt_value").isNull()
-                                          ? "none"
-                                          : q.value("dflt_value").toString(),
-                                      q.value("pk").toString());
+                    shape->append(
+                        QString("%1 %2 on %3: %4")
+                            .arg(q.value(0).toString(),
+                                 q.value(1).toString(),
+                                 q.value(2).toString(),
+                                 q.value(3).toString().simplified().replace(punctuation, "\\1")));
                 }
-                QList<std::pair<QString, QString>> indexes;
-                run(QString("PRAGMA index_list(\"%1\")").arg(table));
-                while (q.next()) {
-                    indexes.append({q.value("name").toString(),
-                                    QString("%1, origin %2")
-                                        .arg(q.value("unique").toBool() ? "unique" : "not unique",
-                                             q.value("origin").toString())});
-                }
-                for (const auto &[index, traits] : indexes) {
-                    QStringList columns;
-                    run(QString("PRAGMA index_info(\"%1\")").arg(index));
-                    while (q.next()) {
-                        columns << q.value("name").toString();
-                    }
-                    lines << QString("table %1 index %2 (%3), %4")
-                                 .arg(table, index, columns.join(", "), traits);
+                if (q.lastError().isValid()) {
+                    shape = std::unexpected(q.lastError().text());
+                } else {
+                    shape->sort();
                 }
             }
             q.finish();
             db.close();
         }
         QSqlDatabase::removeDatabase(connection);
-        lines.sort();
-        return lines;
+        return shape;
     }
 
 } // namespace
@@ -1270,7 +1209,9 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
     QTemporaryDir fresh_dir;
     QVERIFY(fresh_dir.isValid());
     openTestUserStore(QDir(fresh_dir.path()), kAccount);
-    const QStringList fresh = storeShape(dbPath(fresh_dir));
+    const auto fresh = storeShape(dbPath(fresh_dir));
+    QVERIFY2(fresh, fresh ? "" : qPrintable(fresh.error()));
+    QVERIFY(!fresh->isEmpty());
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -1279,22 +1220,73 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
         const auto store = UserStore::open(QDir(dir.path()), kAccount);
         QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
     }
-    const QStringList opened = storeShape(dbPath(dir));
+    const auto opened = storeShape(dbPath(dir));
+    QVERIFY2(opened, opened ? "" : qPrintable(opened.error()));
 
     QStringList differences;
-    for (const QString &line : fresh) {
-        if (!opened.contains(line)) {
+    for (const QString &line : *fresh) {
+        if (!opened->contains(line)) {
             differences << "only in a fresh store:  " + line;
         }
     }
-    for (const QString &line : opened) {
-        if (!fresh.contains(line)) {
+    for (const QString &line : *opened) {
+        if (!fresh->contains(line)) {
             differences << "only in the opened one: " + line;
         }
     }
     QVERIFY2(differences.isEmpty(),
              qPrintable("the store, opened, differs from a fresh one:\n    "
                         + differences.join("\n    ")));
+}
+
+// "Buyout tables are never dropped or rebuilt", held by the data: a price in
+// each buyout table of a store a release left is there, unchanged, once the
+// store is opened, whatever steps the open runs. The rows are as the
+// application writes them (last_update is the text Qt binds a QDateTime as).
+void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices_data()
+{
+    everyShippedStoreOpensToTheFreshShape_data();
+}
+
+void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
+{
+    QFETCH(QStringList, statements);
+    QFETCH(int, version);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(dir, statements + QStringList{QString("PRAGMA user_version=%1").arg(version)});
+    if (!hasTable(dir, "item_buyouts")) {
+        QSKIP("this release made no buyout tables");
+    }
+    runOnStore(dir,
+               {"INSERT INTO item_buyouts (item_id, location_id, location_type, currency,"
+                " inherited, last_update, source, type, value) VALUES ('item-a', 'tab-a',"
+                " 'stash', 'chaos', 0, '2026-07-01T12:00:00.000', 'manual', 'b/o', 5.0)",
+                "INSERT INTO location_buyouts (location_id, location_type, currency, inherited,"
+                " last_update, source, type, value) VALUES ('tab-a', 'stash', 'divine', 0,"
+                " '2026-07-01T12:00:00.000', 'manual', 'price', 2.0)"});
+    const auto prices = [&dir] {
+        QStringList rows = dumpSqliteContent(dbPath(dir));
+        rows.removeIf([](const QString &row) {
+            return !row.startsWith("row item_buyouts: ")
+                   && !row.startsWith("row location_buyouts: ");
+        });
+        return rows;
+    };
+    const QStringList before = prices();
+    QCOMPARE(before.size(), 2);
+
+    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+    QCOMPARE(prices(), before);
+    // And they are read as the user's prices.
+    const auto items = (*store)->buyouts().loadItemBuyouts();
+    const auto locations = (*store)->buyouts().loadLocationBuyouts();
+    QVERIFY(items && items->contains("item-a"));
+    QVERIFY(locations && locations->contains("tab-a"));
+    QCOMPARE(items->at("item-a").value, 5.0);
+    QCOMPARE(locations->at("tab-a").value, 2.0);
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
