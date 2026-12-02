@@ -435,7 +435,7 @@ ssh acq-win '
 This is the `release` preset without `ACQ_WERROR`, as in the Windows
 pull-request job. Give a long run `-o ServerAliveInterval=30`. To run one
 suite, add `-R '^tst_search$'` to `ctest`, or run the executable, which on
-Windows is `build\release\tests\acq_tests.exe` and needs Qt on the path. Without a console
+Windows is `build\release\acq_tests.exe` and needs Qt on the path. Without a console
 window, Qt Test on Windows sends its lines to the debugger instead of
 stdout; `QT_FORCE_STDERR_LOGGING`, which CTest sets for every test, keeps
 them on stdout (#534):
@@ -446,7 +446,7 @@ ssh acq-win '
   $env:PATH = "C:\Qt\6.11.3\msvc2022_64\bin;$env:PATH"
   $env:QT_QPA_PLATFORM = "offscreen"
   $env:QT_FORCE_STDERR_LOGGING = "1"
-  .\build\release\tests\acq_tests.exe tst_search <function> -v2
+  .\build\release\acq_tests.exe tst_search <function> -v2
 '
 ```
 
@@ -521,7 +521,8 @@ runs (see below for why):
 # the integration scenarios that must exit leak-clean
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 \
   ctest --preset asan -R tst_workerintegration -E 'i_shut_|i_leak_bound'
-# the shutdown scenarios, which leave detached QCoro frames at exit
+# the shutdown scenarios, which leave detached QCoro frames at exit; the
+# suppressions match function names, so llvm-symbolizer must be on the PATH
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/tests/lsan.supp \
   ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
 # everything else, with leak detection off
