@@ -15,10 +15,10 @@
 // name is often wider than the filter panel (#424). It stops at the edge of
 // the screen the box is on.
 //
-// Only the first MEASURED_ROWS options are measured. One typed letter matches
-// some 15,000 mod names, and measuring them all took 240 ms in a debug build
-// (15 microseconds a name); nobody reads that list to its end before typing
-// more.
+// Only the first MEASURED_ROWS options are measured: measuring takes some 15
+// microseconds a name in a debug build. No list shown today comes near the
+// bound: a Mods row offers at most ModsFilterForm::OFFERED_NAMES names, and
+// the Type box the item classes.
 void SearchComboCompleter::complete(const QRect &rect)
 {
     QAbstractItemView *list = popup();

@@ -116,7 +116,7 @@ std::vector<QString> GenerateMods(const Item &item)
     const auto mutatedMods = getTextMods(item, "mutatedMods", "#cd2285");
     const auto vestigialMods = getTextMods(item, "vestigialMods", "#88f");
 
-    // There are no spacers between fractured, implicit, and crafted mods.
+    // There are no spacers between fractured, explicit, and crafted mods.
     // Mutuated mods on foulborn uniques go at the bottom of this section as well.
     QStringList main_section;
     if (!fracturedMods.isEmpty()) {

@@ -139,10 +139,14 @@ public:
     // background still forces a refilter when it is next shown.
     void setFilterState(qsizetype index, FilterState state);
 
-    // D9 rule 1 (items-pipeline M2): every delta marks every search
-    // items-dirty; the flag is cleared only by this search's own successful
-    // refilter and is consumed by the same refilter-on-next-activation gate
-    // as m_states_dirty.
+    // Items-dirty: the items under this search changed and its rows were
+    // not brought up to date. Set for a background search by every delta
+    // and the final snapshot, for the active search by a delta it could not
+    // apply (M3 R1-7), and for any search with a price-dependent filter
+    // active by a price change (#268). Cleared by this search's successful
+    // refilter and by ReconcileFinalSnapshot, which is authoritative.
+    // Consumed by the same refilter-on-next-activation gate as
+    // m_states_dirty.
     bool itemsDirty() const { return m_items_dirty; }
     void setItemsDirty(bool dirty) { m_items_dirty = dirty; }
     // Whether a filter whose decision follows the prices is active here
@@ -209,7 +213,8 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // The R1-2 authoritative row reconciliation on `ItemsRefreshed` (S6):
+    // The R1-2 authoritative row reconciliation on `ItemsRefreshed` (S6),
+    // also run after a price change under a price-dependent filter (#268):
     // one pass diffing this search's model against the post-snapshot
     // published state per stable key — buckets and rows for deleted tabs
     // removed, newly listed tabs inserted at their display positions
@@ -240,11 +245,11 @@ public:
 
     // The row mapping behind ItemsModel's two conversions (folder-tree
     // D4). A "bucket row" indexes the active mode's bucket vector and is
-    // the bucket handle throughout Search, ItemsModel and MainWindow; the
-    // model row of a bucket header is its row within its parent (the
-    // root, or a folder bucket). Rebuilt with the other row lookups, so
-    // each answers the model's current structure at every notification
-    // boundary. -1 for out-of-range arguments.
+    // the bucket handle throughout Search, ItemsModel and
+    // TreeViewController; the model row of a bucket header is its row
+    // within its parent (the root, or a folder bucket). Rebuilt with the
+    // other row lookups, so each answers the model's current structure at
+    // every notification boundary. -1 for out-of-range arguments.
     //
     // The bucket row of the `row`-th child of `parent_bucket_row` (-1:
     // the root).
@@ -367,10 +372,10 @@ private:
     // Returns true when anything was removed.
     template<typename Predicate>
     bool RemoveBucketRows(int bucket_row, Predicate &&predicate);
-    // Inserts filter-accepted arrivals: sorted merge into a materialized
-    // sorted bucket (R2-2 in By-Tab; the D4 merge in By-Item, where the
-    // flat bucket is materialized by definition), arrival-ordered append
-    // otherwise.
+    // Inserts filter-accepted arrivals into a By-Tab bucket: sorted merge
+    // into a materialized sorted bucket (R2-2), arrival-ordered append
+    // otherwise. By-Item arrivals never come here: they go through
+    // Bucket::ReplaceSourceRows (ApplyFlatDelta).
     void InsertArrivals(int bucket_row, const Items &accepted);
     // The D4 flat-bucket content application (S5): source-scoped erase,
     // then the sorted merge of the accepted arrivals; visible indexes and
@@ -394,8 +399,7 @@ private:
     // change after a state change does.
     bool m_states_dirty{false};
 
-    // True when a streamed delta changed the underlying items since this
-    // search last filtered (D9 rule 1).
+    // Items-dirty (see itemsDirty()).
     bool m_items_dirty{false};
 
     // The visible result by stable item id and the visible item count,

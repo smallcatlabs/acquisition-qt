@@ -1180,9 +1180,9 @@ void SearchFormTest::modsNameListStopsAtTheScreenEdge()
     QVERIFY(shown.width() > box->width());
 }
 
-// A list of some 15,000 names took a quarter of a second to measure, a name
-// at a time. Only the first rows set the width; a longer name further down
-// is cut off until more is typed.
+// Measuring takes time a name at a time, so only the first rows set the
+// width; a longer name further down is cut off until more is typed. No list
+// shown today is that long (see SearchComboCompleter::complete).
 void SearchFormTest::nameListMeasuresOnlyItsFirstRows()
 {
     QStringList names;
