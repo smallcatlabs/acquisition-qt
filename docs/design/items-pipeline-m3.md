@@ -72,6 +72,21 @@ A summary for working on the code. The decisions below remain the
 authority; where this summary and a decision disagree, the decision
 wins.
 
+**View modes and folders**
+
+- The delta path maintains only the active view mode's buckets. The
+  other mode's are marked stale and rebuilt from the maintained
+  collection at the next mode switch (`Search::SetViewMode`, a D6
+  rebuild boundary). Rules below marked "In By-Tab" do not bind the
+  By-Item flat bucket, which D4 governs. (D4, D6)
+- Folder rows (By-Tab, `folder-tree.md`): the rules below hold for tab
+  buckets, nested or not. A folder row holds no items and is never
+  materialized. It is expanded in every search unless the user
+  collapsed it. In a filtered search it is present while one of its
+  members is, and it is empty when none is. A tab expanded inside a
+  collapsed folder keeps its keys and its order. (`folder-tree.md` D2,
+  D7, D9, A3)
+
 **Keys and sorting**
 
 - A sort never calls `Column::lt` per comparison. `Bucket::Sort` and
@@ -105,9 +120,9 @@ wins.
 - No refresh-driven path resets the model. Resets happen only in
   `Search::FilterItems` and `Search::SetViewMode`. (D3, D6;
   `noModelResetDuringRefresh`)
-- The active search applies each delta as bucket-scoped row operations
-  (`Search::ApplyTabDelta`): remove exactly the rows of the delta's
-  `FetchSourceKey`, insert the arrivals that pass
+- In By-Tab, the active search applies each delta as bucket-scoped row
+  operations (`Search::ApplyTabDelta`): remove exactly the rows of the
+  delta's `FetchSourceKey`, insert the arrivals that pass
   `MatchesActiveFilters`. Sibling sources are untouched; there is no
   item-level diff. A visible bucket merges sorted arrivals into its
   order; a collapsed one appends and clears its flag. (D3)
@@ -115,17 +130,19 @@ wins.
   merge in one pass (`Bucket::ReplaceSourceRows`), notified as
   contiguous row batches; the result equals a full keyed sort. (D4;
   `byItemMergeMatchesFullSort`)
-- Bucket metadata (rename, move, colour, new empty tab) applies at
-  once, whatever the item intersection (`ApplyBucketMetadata`). (D3)
-- In an unfiltered search an empty delta empties a bucket and never
-  removes it; deleted tabs leave at the final snapshot. A filtered
-  search drops a bucket a delta empties. A bucket whose kind changes
-  between folder and tab leaves at once and is inserted anew. (D3;
-  `folder-tree.md` D5)
+- In By-Tab, bucket metadata (rename, move, colour, new empty tab)
+  applies at once, whatever the item intersection
+  (`ApplyBucketMetadata`). (D3)
+- In By-Tab, an empty delta in an unfiltered search empties a bucket
+  and never removes it; deleted tabs leave at the final snapshot. A
+  filtered search drops a bucket a delta empties. A bucket whose kind
+  changes between folder and tab leaves at once and is inserted anew.
+  (D3; `folder-tree.md` D5 and its kind-change amendment)
 - After a refresh, the active search reconciles against the published
   state once, by row operations (`Search::ReconcileFinalSnapshot`). (D3)
-- Per delta: O(delta + affected bucket + log tabs), plus an O(tabs)
-  remap for structural changes. Indexes are kept incrementally. (D3)
+- Per delta: in By-Tab, O(delta + affected bucket + log tabs), plus an
+  O(tabs) remap for structural changes; in By-Item, O(n + d). Indexes
+  are kept incrementally. (D3, D4)
 - A delta the active search processed leaves it clean; a skipped one
   marks it dirty. Background searches are marked dirty by every delta
   and snapshot, and refilter on activation. (D3)
