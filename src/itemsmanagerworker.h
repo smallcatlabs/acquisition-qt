@@ -129,10 +129,11 @@ signals:
     // counter increment, so every delta precedes its update's terminal event.
     void TabRefreshed(const ItemLocation &location, const Items &items);
     // ChildrenReconciled: one aggregate child reconciliation per top-level
-    // parent reply (fetch_id == id — the same condition as the worker's own
+    // stash reply (fetch_id == id — the same condition as the worker's own
     // ghost erase, NOT the Map/Unique-only condition that gates the
     // persistence-lane stashChildrenReplaced). `expected` is authoritative:
-    // the parent's own fetch source plus its currently listed children.
+    // the reply's own fetch source plus the listed children it fetches (none
+    // when child fetching is disabled in the settings).
     // Consumers erase items under the parent's stable id whose key is not in
     // the set, against their OWN baseline — correct even where published
     // state diverged from worker memory across a failed update (R5-2/R6-2).

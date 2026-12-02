@@ -33,7 +33,7 @@ public:
         bool isItem() const { return (bucket_row >= 0) && (item_row >= 0); }
     };
     // The two conversions every "bucket or item" decision goes through
-    // (D4): never `index(bucket_row, 0)`, `index.row()` or
+    // (folder-tree D4): never `index(bucket_row, 0)`, `index.row()` or
     // `index.parent().row()` directly. BucketIndex is invalid for an
     // out-of-range bucket row or column.
     QModelIndex BucketIndex(int bucket_row, int column = 0) const;
@@ -97,10 +97,10 @@ public:
     void BeginRemoveBucketRow(int parent_bucket_row, int row);
     void EndRemoveBucketRow() { endRemoveRows(); }
     // Moves one bucket header — with its subtree — within its parent or
-    // across parents (D8, S0: beginMoveRows between parents). `to` is the
-    // header's row within the destination AFTER the move. Returns false
-    // when Qt rejects the move (no-op moves included) — the caller must
-    // then not mutate.
+    // across parents (folder-tree D8, S0: beginMoveRows between parents).
+    // `to` is the header's row within the destination AFTER the move.
+    // Returns false when Qt rejects the move (no-op moves included) — the
+    // caller must then not mutate.
     bool BeginMoveBucketRow(int from_parent_bucket_row, int from, int to_parent_bucket_row, int to);
     void EndMoveBucketRow() { endMoveRows(); }
     // A metadata delta's header repaint: text, color, and the checkbox

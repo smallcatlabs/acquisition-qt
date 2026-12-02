@@ -358,9 +358,9 @@ void BuyoutPanelTest::firstSelectedRowDecidesWhetherAMixedSelectionCanBePriced()
     QCOMPARE(p.value->text(), QString("12"));
 }
 
-// finishEditing() (a cancelled window close, a manual shop update, a
-// clipboard copy) on text that is not a price says why and keeps it
-// pending: Enter afterwards still says why.
+// finishEditing() (the window closing, a manual shop update, a clipboard
+// copy) on text that is not a price says why and keeps it pending: Enter
+// afterwards still says why.
 void BuyoutPanelTest::finishEditingKeepsTextItCouldNotCommit()
 {
     Panel p;

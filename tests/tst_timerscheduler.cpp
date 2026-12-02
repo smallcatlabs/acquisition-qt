@@ -15,8 +15,8 @@
 // Smoke tests for TimerScheduler, the production Scheduler adapter. This is
 // real-timer code, so these tests live apart from the primitive suites
 // (tst_stopsleep, tst_gate), which run purely on the injected fake clock and
-// never sleep. Everything here is condition-driven — no timing bounds (the
-// ±6% coarse-timer lesson from tst_ratelimitmanager.cpp).
+// never sleep. Everything here is condition-driven — no timing bounds, which
+// a real timer does not keep exactly.
 
 class TimerSchedulerTest : public QObject
 {

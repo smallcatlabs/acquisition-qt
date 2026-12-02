@@ -46,7 +46,7 @@ public:
 
     explicit MainWindowFixture(Network network = Network::Real)
     {
-        // NetworkManager creates a disk cache in AppLocalDataLocation.
+        // Keep any QStandardPaths lookup in Qt's test sandbox.
         QStandardPaths::setTestModeEnabled(true);
         if (!spdlog::get("main")) {
             qFatal("MainWindowFixture: the 'main' logger was not registered");

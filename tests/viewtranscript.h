@@ -34,7 +34,7 @@ QStringList viewTranscript(const QTreeView &view, int columns = -1);
 
 // Saves what `widget` shows as a PNG when the environment variable
 // ACQ_TEST_SCREENSHOT_DIR names a directory, and does nothing otherwise. The
-// file is named after the test executable, the test function, its data row
+// file is named after the suite, the test function, its data row
 // and `step`, for example tst_mainwindow-someTest-before.png.
 void saveTestScreenshot(QWidget &widget, const QString &step);
 

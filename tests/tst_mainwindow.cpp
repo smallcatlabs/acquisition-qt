@@ -1206,7 +1206,6 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     QVERIFY(showsNameOnly());
 }
 
-// The tab the details open on (Tooltip, Text or Hide) is remembered.
 // The tree's context menu copies the item that was right-clicked, as the
 // details pane's button does, and only an item Path of Building takes.
 void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
@@ -1265,6 +1264,7 @@ void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
     QVERIFY(!copy.isEnabled());
 }
 
+// The tab the details open on (Tooltip, Text or Hide) is remembered.
 void MainWindowTest::itemDetailsTabIsASetting()
 {
     MainWindowFixture fixture;

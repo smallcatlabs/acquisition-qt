@@ -40,11 +40,11 @@
 
 // Offline update-cycle tests for ItemsManagerWorker, driven through a fake
 // typed API facade (items-pipeline M1; moved off the byte-crafting network
-// fake in network-redesign phase 4b). These pin the reachable F28 semantics —
-// a failed update loses nothing and the next one starts clean (the stale-reply
-// half became unreachable under the future boundary; see
-// failedUpdateDoesNotLeakIntoTheNext) — and the F48 no-duplicate-characters
-// fix, none of which can be produced reliably by hand against the live API.
+// fake in network-redesign phase 4b). These pin F28 — a failed update loses
+// nothing, the next one starts clean, and a straggler from a failed update
+// touches nothing of the next (W-ER1, W-IDENTITY) — and the F48
+// no-duplicate-characters fix, none of which can be produced reliably by hand
+// against the live API.
 //
 // The worker's request building and endpoint labels are not pinned here;
 // they belong to the facade and are pinned in tst_poeapiclient. What these
@@ -81,10 +81,9 @@ private slots:
     void fakeSettlesStoppedStragglersCanceledExactlyOnce();
     void fakeTreatsCrossUpdateIdentityOverlapAsLive();
 
-    // Phase 5B — task lifecycle, update identity, and the deferred sweep,
-    // while submission is still serial (verification §3, W-TOKEN/W-INIT/
-    // W-THROW/W-SWEEP). These install the coroutine foundation; they do not
-    // yet prove the generation guard is replaced (that is W-IDENTITY, 5D).
+    // Phase 5B — task lifecycle, update identity, and the deferred sweep
+    // (verification §3, W-TOKEN/W-INIT/W-THROW/W-SWEEP). That the token alone
+    // discards a straggler is pinned by W-IDENTITY below.
     void everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFreshOne(); // W-TOKEN
     void readyFirstListRunsInlineWithoutCorruptingCounters();              // W-INIT (success)
     void readyFirstListErrorAbortsLeavingTheSecondListAStraggler();        // W-INIT (error)
@@ -997,17 +996,14 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
 }
 
 // A terminal failure ends the update losing nothing, and the next update
-// starts from a clean slate and succeeds — no failure count or in-flight work
+// starts from a clean slate and succeeds — no failure or in-flight work
 // carries across the boundary (F28).
 //
-// This test used to also pin the stale-reply half of F28 by delivering the
-// same recorded reply three times — once while the worker was idle, once
-// mid-update-2 — which the legacy signal boundary allowed. That half is no
-// longer reachable through this single-tab scenario: each fetch settles
-// exactly once, and this update never has a sibling in flight when it aborts.
-// The cross-update straggler the batch worker CAN produce — a stopped old
-// request that resumes while a new update is active — is pinned separately by
-// W-ER1 and (in 5D) W-IDENTITY. See the F28 entry in docs/cleanup/findings.md.
+// This single-tab scenario cannot produce a stale reply: each fetch settles
+// exactly once, and the update has no sibling in flight when it aborts. The
+// cross-update straggler — a stopped old request that resumes while a new
+// update is active — is pinned by W-ER1 and W-IDENTITY. See the F28 entry in
+// docs/cleanup/findings.md.
 void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
 {
     WorkerFixture f("worker-update-account-2");
@@ -1041,8 +1037,8 @@ void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
     QCOMPARE(f.callCount(), size_t(2));
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1"}));
 
-    // Update 2 starts clean: the failure count from update 1 must not carry
-    // over, or it would abort update 2 with no emit.
+    // Update 2 starts clean: update 1's failure must not carry over and abort
+    // update 2.
     f.worker->Update(TabSelection::Selected, {loc_a});
     QCOMPARE(f.callCount(), size_t(3));
     f.deliverStashList(fresh_list);
@@ -1734,8 +1730,8 @@ void WorkerUpdateTest::fakeTreatsCrossUpdateIdentityOverlapAsLive()
 // W-TOKEN: every list/content call in one update carries the same non-default
 // stop_token; a terminal failure stops that token; the next update carries a
 // distinct, unstopped one. This is what makes the token the update's identity
-// (the post-await check discards a straggler whose token was stopped). 5B keeps
-// the generation guard alongside — W-IDENTITY (5D) proves the token replaces it.
+// (the post-await check discards a straggler whose token was stopped);
+// W-IDENTITY pins that discard.
 // This pin covers the list + stash-content + failure-stops + fresh-token
 // lifecycle; character-content and reply-discovered child calls sharing the same
 // token are pinned in stagedBatchesRunConcurrentlyPreservingLaneOrder, where all

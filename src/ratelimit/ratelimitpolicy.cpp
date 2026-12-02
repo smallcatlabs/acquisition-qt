@@ -26,9 +26,11 @@
 // was 5.0 seconds. They also noted that this number is currently
 // not documented or exposed to api users in any way.
 //
-// As of June 2025, GGG has confirmed that all endpoints used by
-// acquisition have a 5 second timing bucket for the "fast" rate
-// limit, and a 1 minute bucket for the "slow" rate limit.
+// As of June 2025, GGG has confirmed that the four API policies
+// acquisition uses have a 5 second timing bucket for the "fast" rate
+// limit, and a 1 minute bucket for the "slow" rate limit (N12). Every
+// other policy, the legacy website's included, is assumed to use the
+// same buckets (N14, N21).
 
 constexpr const int INITIAL_TIMING_BUCKET_SECS = 5;
 constexpr const int SUSTAINED_TIMING_BUCKET_SECS = 60;

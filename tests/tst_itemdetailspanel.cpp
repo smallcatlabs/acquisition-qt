@@ -75,7 +75,7 @@ namespace {
 
 void ItemDetailsPanelTest::initTestCase()
 {
-    // NetworkManager creates a disk cache in AppLocalDataLocation.
+    // Keep any QStandardPaths lookup in Qt's test sandbox.
     QStandardPaths::setTestModeEnabled(true);
     const auto character = json::readCharacter(readScene("character-guardian.json"));
     QVERIFY(character);

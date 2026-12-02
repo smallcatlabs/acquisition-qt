@@ -68,8 +68,9 @@ struct ApplyBuyoutResult
     // Targets whose stored price now equals the edit.
     int applied{0};
     // Targets priced in the game, which are changed only there: a tab whose
-    // name holds a price, every item in such a tab, and an item whose note
-    // holds one. They are left alone.
+    // name holds a price, and an item whose note holds one. They are left
+    // alone. An item that only shows its tab's name price is given its own
+    // (#459).
     int locked{0};
     // Items that cannot be listed for sale where they are (on a guardian or
     // the Wickerman): they have no price. Left alone.
@@ -83,8 +84,8 @@ struct ApplyBuyoutResult
 };
 
 // Applies one price edit to its targets as one user command: one buyout
-// batch (M3 R2-5) that also encloses the propagation of tab prices to the
-// items that inherit them.
+// batch (M3 R2-5) that also encloses the recomputed refresh locks
+// (ItemsManager::PropagateTabBuyouts).
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,

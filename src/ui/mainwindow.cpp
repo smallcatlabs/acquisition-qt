@@ -1060,7 +1060,7 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     Q_UNUSED(outcome);
     // R2-1: every terminal outcome closes the intent window. On success
     // the final snapshot's row reconciliation has already reselected or
-    // cleared (R1-2, S6); on failure —
+    // cleared (M3 R1-2); on failure —
     // which emits no final snapshot — an item still lapsed is forgotten
     // here, so a stale intent can never survive one refresh and reselect
     // an item in a later one. The immediate delta path keeps the current
@@ -1285,7 +1285,7 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
         return;
     }
 
-    // R1-2 (S6): the active search performs one authoritative row
+    // M3 R1-2: the active search performs one authoritative row
     // reconciliation against the post-snapshot published state — row
     // operations only, never a reset (noModelResetDuringRefresh).
     ReconcileWithPublishedItems();

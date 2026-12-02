@@ -104,8 +104,8 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
     // stayed, unread).
     if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         // Only touch the database when the manager holds an entry to clear:
-        // PropagateTabBuyouts clears nearly every item on every refresh, which
-        // used to issue one no-op DELETE per item (F52).
+        // clearing the price of items that have none of their own would
+        // otherwise issue one no-op DELETE per item (F52).
         if (it == m_buyouts.end()) {
             return true;
         }
@@ -150,10 +150,11 @@ Buyout BuyoutManager::Get(const Item &item) const
 
 namespace {
 
-    // Where a stored row's price comes from. A row the game set is the
-    // game's whatever its type (an older build or a legacy import can hold
-    // a game row of type inherit): the editor and the price-edit lock then
-    // agree in refusing it.
+    // Where a stored row's price comes from. The map holds no row the game
+    // set: the repository stores none, and does not load those an older
+    // build stored (#293). Were one there, it would be the game's whatever
+    // its type, so the editor and the price-edit lock would agree in
+    // refusing it.
     PriceSource sourceOf(const Buyout &stored, bool item_row)
     {
         if (stored.IsGameSet()) {
