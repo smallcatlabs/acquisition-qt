@@ -26,12 +26,18 @@ else, except that a reply is written back out by a JSON library, so the
 spelling of a number can differ (20.00 becomes 20.0). Notes, tab names and
 item ids are the account's own and stay.
 
-The scrub is checked, not assumed: the files are read back, and if a
-character's name or the account's is found in one or in its file name, in
-any spelling of upper and lower case, the script says which files and fails. A character's names
-are the one the store lists and the one its stored reply carries, which
-differ after a rename until the character is fetched again. Nothing of such a
-file goes into the repository until the place is found.
+The scrub is checked: the files are read back, and if a character's name
+or the account's is found in one or in its file name, in any spelling of
+upper and lower case, the script says which files and fails. A character's
+names are the one the store lists and the one its stored reply carries,
+which differ after a rename until the character is fetched again. Nothing
+of such a file goes into the repository until the place is found.
+
+The refusals and the check catch a slip. They prove nothing: a name spelled
+another way is not found, and a store can be reached in ways no comparison
+of paths sees. Whoever runs this keeps the rule about real data
+directories, and whoever takes a reply into the repository reads what they
+commit.
 """
 
 import collections
@@ -48,13 +54,18 @@ REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 def platform_data_roots():
     """The directories a user's real Acquisition data lives under."""
     home = pathlib.Path.home()
+    # The platform's own places always, and with them the ones the
+    # environment names: the application may have run in another environment
+    # than this script does.
     if sys.platform == "win32":
-        found = [os.environ.get(name) for name in ("LOCALAPPDATA", "APPDATA", "PROGRAMDATA")]
+        found = [home / "AppData/Local", home / "AppData/Roaming", "C:/ProgramData"]
+        found += [os.environ.get(name) for name in ("LOCALAPPDATA", "APPDATA", "PROGRAMDATA")]
     elif sys.platform == "darwin":
         found = [home / "Library/Application Support", "/Library/Application Support"]
     else:
-        found = [os.environ.get("XDG_DATA_HOME") or home / ".local/share"]
-        found += (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+        found = [home / ".local/share", "/usr/local/share", "/usr/share"]
+        found += [os.environ.get("XDG_DATA_HOME")]
+        found += (os.environ.get("XDG_DATA_DIRS") or "").split(":")
     return [pathlib.Path(root).resolve() for root in found if root]
 
 
@@ -107,7 +118,9 @@ def main(out, store_paths):
             sys.exit(f"there is no such store: {path}")
         stores.append((path, account.group(1)))
 
+    os.umask(0o077)  # what is written is the account's: for its owner only
     out.mkdir(parents=True, exist_ok=True)
+    out.chmod(0o700)
     names = set()  # every character and account name seen, for the check
     serial = collections.Counter()  # by file name without its number
 
@@ -145,8 +158,8 @@ def main(out, store_paths):
     for path in written:
         # The file's name too: it carries the league's, which an account
         # can choose for a private league.
-        text = (path.name + "\n" + path.read_text(encoding="utf-8")).lower()
-        found = sum(text.count(name.lower()) for name in names)
+        text = (path.name + "\n" + path.read_text(encoding="utf-8")).casefold()
+        found = sum(text.count(name.casefold()) for name in names)
         if found:
             leaks.append(f"{path.name} ({found})")
     print(f"{len(written)} files in {out}, {len(names)} names checked")
