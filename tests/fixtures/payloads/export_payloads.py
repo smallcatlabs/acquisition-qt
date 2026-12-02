@@ -32,7 +32,8 @@ What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
     found in;
   - characters, while one adds any of that or a key of its own: each time
     the one that adds the most, with the first HOME_ITEMS items of each of
-    its sections and those that add coverage.
+    its sections and those that add coverage. Its jewels are all kept: its
+    `passives.jewel_data` describes each of them.
 So nothing the stores hold is missing from the sample, and that is measured:
 the script counts what it wrote against what the stores hold, README.md says
 what is lacking ("none"), and the script stops with an error if anything is.
@@ -65,6 +66,9 @@ PROPERTY_FRAMES = ("Normal", "Magic", "Rare", "Unique", "Foil", "SupporterFoil")
 HOME_ITEMS = 2  # items kept, whatever they add, in a tab chosen for its type
 # and in each section of a character
 CHILD_DESCRIPTORS = 3  # entries kept in a parent tab's `children` list
+# A list that is never cut: `passives.jewel_data` has an entry for each jewel,
+# under the jewel's `x`.
+UNCUT = ("jewels",)
 # The lists of items in a reply, by its kind.
 ITEM_LISTS = {
     "stash": ("items",),
@@ -181,20 +185,13 @@ class Coverage:
     """What the sample holds so far, to choose by. What it holds in the end
     is counted again from the files (census)."""
 
-    def __init__(self):
-        self.count = collections.Counter()
+    def __init__(self, count=()):
+        self.count = collections.Counter(count)
 
     def wants(self, item, section=None):
         if any(lacking(self.count, feature) for feature in features(item, section)):
             return True
         return any(self.wants(child) for child in item.get("socketedItems", []))
-
-    def gain(self, kind, reply):
-        """How much of what the sample lacks this reply and its items hold."""
-        return sum(
-            min(n, lacking(self.count, feature))
-            for feature, n in census([(kind, reply)]).items()
-        )
 
     def take(self, item, section=None):
         self.count.update(features(item, section))
@@ -203,6 +200,33 @@ class Coverage:
 
     def take_reply(self, kind, reply):
         self.count.update(reply_features(kind, reply))
+
+
+def cut(coverage, reply):
+    """The character as the sample holds it, its sections cut; `coverage`
+    counts what is kept."""
+    out = dict(reply)
+    coverage.take_reply("character", reply)
+    for section in ITEM_LISTS["character"]:
+        if not isinstance(reply.get(section), list):
+            continue
+        out[section] = []
+        for position, item in enumerate(reply[section]):
+            if section in UNCUT or position < HOME_ITEMS or coverage.wants(item, section):
+                out[section].append(item)
+                coverage.take(item, section)
+    return out
+
+
+def gain(coverage, reply):
+    """How much of what the sample lacks the character would bring, cut as
+    it would be."""
+    trial = Coverage(coverage.count)
+    cut(trial, reply)
+    return sum(
+        lacking(coverage.count, feature) - lacking(trial.count, feature)
+        for feature in trial.count
+    )
 
 
 def main(store_paths):
@@ -268,28 +292,14 @@ def main(store_paths):
                     keep(league, reply, position)
 
     # 4. Characters, while one adds coverage: each time the one that adds the
-    #    most, cut section by section and counted as it is picked.
-    def cut(reply, number):
-        out = dict(reply)
-        out["name"] = f"ExampleCharacter{number}"
-        coverage.take_reply("character", reply)
-        for section in ITEM_LISTS["character"]:
-            if not isinstance(reply.get(section), list):
-                continue
-            out[section] = []
-            for position, item in enumerate(reply[section]):
-                if position < HOME_ITEMS or coverage.wants(item, section):
-                    out[section].append(item)
-                    coverage.take(item, section)
-        return out
-
+    #    most, counted as it is picked.
     picked = []
     remaining = [reply for _, reply in characters]
     while remaining:
-        best = max(remaining, key=lambda reply: coverage.gain("character", reply))
-        if not coverage.gain("character", best):
+        best = max(remaining, key=lambda reply: gain(coverage, reply))
+        if not gain(coverage, best):
             break
-        picked.append(cut(best, len(picked) + 1))
+        picked.append(cut(coverage, best) | {"name": f"ExampleCharacter{len(picked) + 1}"})
         remaining = [reply for reply in remaining if reply is not best]
 
     for old in OUT.glob("*.json"):
@@ -397,6 +407,10 @@ def main(store_paths):
         f"- distinct property names on gear and flasks: {distinct(sample, 'property')}",
         f"- distinct keys of a stash outside its items: {distinct(sample, 'stash key')}",
         f"- distinct keys of a character outside its items: {distinct(sample, 'character key')}",
+        "- keys counted as one, being data (a digit in them): "
+        + ", ".join(
+            sorted(f"{kind} {path}" for kind, path in sample if str(path).endswith("#"))
+        ),
         "- lacking in the sample, though the stores hold more: "
         + (", ".join(missing) if missing else "none"),
         "",
