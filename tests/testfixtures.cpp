@@ -302,16 +302,21 @@ Buyout makeChaosBuyout(double value)
                   QDateTime::fromSecsSinceEpoch(1));
 }
 
-PayloadTab readPayloadTab(const QString &file,
-                          const GameData &game_data,
-                          const QString &id,
-                          const QString &name)
+QByteArray readScene(const QString &name)
 {
-    QFile source(QFINDTESTDATA("fixtures/payloads/" + file));
-    if (!source.open(QIODevice::ReadOnly)) {
-        qFatal("readPayloadTab: cannot read %s", qPrintable(file));
+    QFile scene(QFINDTESTDATA("fixtures/scenes/" + name));
+    if (!scene.open(QIODevice::ReadOnly)) {
+        qFatal("readScene: cannot read %s", qPrintable(name));
     }
-    QByteArray reply = source.readAll();
+    return scene.readAll();
+}
+
+SceneTab readSceneTab(const QString &file,
+                      const GameData &game_data,
+                      const QString &id,
+                      const QString &name)
+{
+    QByteArray reply = readScene(file);
     if (!id.isEmpty() || !name.isEmpty()) {
         QJsonObject stash = QJsonDocument::fromJson(reply).object();
         if (!id.isEmpty()) {
@@ -324,9 +329,9 @@ PayloadTab readPayloadTab(const QString &file,
     }
     const auto stash = json::readStash(reply);
     if (!stash) {
-        qFatal("readPayloadTab: %s does not read as a stash", qPrintable(file));
+        qFatal("readSceneTab: %s does not read as a stash", qPrintable(file));
     }
-    PayloadTab tab{ItemLocation(*stash), {}, {}};
+    SceneTab tab{ItemLocation(*stash), {}, {}};
     if (stash->items) {
         tab.wire = *stash->items;
         for (const poe::Item &item : tab.wire) {

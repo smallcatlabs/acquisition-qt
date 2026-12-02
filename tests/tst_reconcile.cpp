@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <QFile>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -146,16 +145,6 @@ namespace {
         }
         ids.sort();
         return ids;
-    }
-
-    // A real reply's bytes from tests/fixtures/payloads.
-    QByteArray readPayload(const QString &file_name)
-    {
-        QFile file(QFINDTESTDATA("fixtures/payloads/" + file_name));
-        if (!file.open(QIODevice::ReadOnly)) {
-            qFatal("test bug: %s is missing", qPrintable(file_name));
-        }
-        return file.readAll();
     }
 
 } // namespace
@@ -337,7 +326,7 @@ void ReconcileTest::savedCharacterBytesAreStoredVerbatim()
 void ReconcileTest::stashReadGivesTheCachedStash()
 {
     RepoFixture f;
-    const QByteArray bytes = readPayload("stash-Covens-PremiumStash-1.json");
+    const QByteArray bytes = readScene("stash-two-items.json");
     const auto stash = json::readStash(bytes);
     QVERIFY(stash && stash->items && !stash->items->empty());
     QVERIFY(f.stashes->saveStashList({*stash}, kRealm, kLeague));
@@ -392,7 +381,7 @@ void ReconcileTest::stashReadsThatFailSaySo()
 void ReconcileTest::characterReadGivesTheCachedCharacter()
 {
     RepoFixture f;
-    const QByteArray bytes = readPayload("character-1.json");
+    const QByteArray bytes = readScene("character-wickerman.json");
     const auto character = json::readCharacter(bytes);
     QVERIFY(character && character->equipment && !character->equipment->empty());
     QVERIFY(f.characters->saveCharacterList({*character}));

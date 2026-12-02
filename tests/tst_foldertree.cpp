@@ -1620,12 +1620,12 @@ void FolderTreeTest::nestedScrollAnchorSurvivesRefilter()
 
 namespace {
 
-    // One stash reply from tests/fixtures/payloads, built with the window
+    // One stash scene (tests/fixtures/scenes), built with the window
     // tests' game data: two invented entries, which the Name filter does
     // not use. `id`, when given, replaces the reply's own.
-    PayloadTab payloadTab(const QString &file, const QString &id = {})
+    SceneTab sceneTab(const QString &file, const QString &id = {})
     {
-        return readPayloadTab(file, *MainWindowTestGameData(), id);
+        return readSceneTab(file, *MainWindowTestGameData(), id);
     }
 
     // The scene of #371, in real replies: a folder with one tab in it, and
@@ -1641,15 +1641,15 @@ namespace {
     // is given the id the tab names as its folder.
     struct BeltScene
     {
-        PayloadTab folder = payloadTab("stash-Covens-Folder-1.json", "44d6d31502");
-        PayloadTab inside = payloadTab("stash-Standard-PremiumStash-1.json");
-        PayloadTab beside = payloadTab("stash-Standard-PremiumStash-2.json");
-        PayloadTab other = payloadTab("stash-Standard-PremiumStash-3.json");
+        SceneTab folder = sceneTab("stash-folder.json", "44d6d31502");
+        SceneTab inside = sceneTab("stash-in-folder.json");
+        SceneTab beside = sceneTab("stash-one-belt.json");
+        SceneTab other = sceneTab("stash-one-helmet.json");
 
         World world() const
         {
             World world;
-            for (const PayloadTab *tab : {&beside, &other, &folder, &inside}) {
+            for (const SceneTab *tab : {&beside, &other, &folder, &inside}) {
                 world.setTab(tab->location);
                 if (!tab->location.IsFolder()) {
                     world.items[tab->location.id()] = tab->items;

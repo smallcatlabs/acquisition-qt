@@ -5,7 +5,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
-#include <QFile>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -318,17 +317,13 @@ namespace {
         return json.toUtf8();
     }
 
-    // A real reply's guardian (character-2.json) or Wickerman (character-1.json)
+    // A real reply's guardian (character-guardian.json) or Wickerman (character-wickerman.json)
     // on a character of this test's league with no items of its own.
     poe::Character containerOnlyCharacter(const QString &id,
                                           const QString &name,
-                                          const QString &file_name = "character-2.json")
+                                          const QString &file_name = "character-guardian.json")
     {
-        QFile file(QFINDTESTDATA("fixtures/payloads/" + file_name));
-        if (!file.open(QIODevice::ReadOnly)) {
-            qFatal("test bug: %s is missing", qPrintable(file_name));
-        }
-        auto character = json::readCharacter(file.readAll());
+        auto character = json::readCharacter(readScene(file_name));
         if (!character
             || ((!character->guardian || character->guardian->empty())
                 && (!character->wickerman || character->wickerman->empty()))) {
@@ -1128,8 +1123,8 @@ void WorkerUpdateTest::partialUpdateDoesNotDuplicateCharacters()
 void WorkerUpdateTest::containerOnlyCharacterKeepsItsItemsAcrossACharacterList_data()
 {
     QTest::addColumn<QString>("file");
-    QTest::newRow("guardian") << "character-2.json";
-    QTest::newRow("wickerman") << "character-1.json";
+    QTest::newRow("guardian") << "character-guardian.json";
+    QTest::newRow("wickerman") << "character-wickerman.json";
 }
 
 void WorkerUpdateTest::containerOnlyCharacterKeepsItsItemsAcrossACharacterList()

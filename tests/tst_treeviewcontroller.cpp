@@ -26,7 +26,7 @@
 
 // How the item tree keeps its place (#298), below the window: a bare
 // QTreeView over a Search, driven through TreeViewController, with the real
-// stash replies of tests/fixtures/payloads. The window tests
+// stash replies of tests/fixtures/scenes. The window tests
 // (tst_mainwindow, tst_foldertree) remain the integration tests; these give
 // the tree's rules a home of their own.
 class TreeViewControllerTest : public QObject
@@ -149,7 +149,7 @@ namespace {
             tabs = {folder.location, inside.location, alpha.location, beta.location};
             buyouts.manager->SetStashTabLocations(tabs);
             inventory.ResetTo(tabs);
-            for (const PayloadTab *tab : {&inside, &alpha, &beta}) {
+            for (const SceneTab *tab : {&inside, &alpha, &beta}) {
                 published.insert(published.end(), tab->items.begin(), tab->items.end());
             }
             search = std::make_unique<Search>(*buyouts.manager, "Search", catalog, &inventory);
@@ -217,7 +217,7 @@ namespace {
         }
         // A tab's items as a refresh delivers them again: new objects, from
         // the same reply, filed under `location`.
-        static Items refetched(const PayloadTab &tab, const ItemLocation &location)
+        static Items refetched(const SceneTab &tab, const ItemLocation &location)
         {
             Items items;
             for (const poe::Item &wire : tab.wire) {
@@ -246,7 +246,7 @@ namespace {
             const int row = search->rowForKey(LocationInventory::KeyFor(location));
             return (row < 0) ? QModelIndex() : search->model().BucketIndex(row);
         }
-        QModelIndex header(const PayloadTab &tab) const { return header(tab.location); }
+        QModelIndex header(const SceneTab &tab) const { return header(tab.location); }
         // The row of the item with this id, wherever it is shown.
         QModelIndex row(const QString &id) const
         {
@@ -271,15 +271,10 @@ namespace {
         }
         QString topRow() const { return view.indexAt(QPoint(0, 0)).data().toString(); }
 
-        const PayloadTab folder = readPayloadTab("stash-Covens-Folder-1.json",
-                                                 emptyGameData(),
-                                                 "44d6d31502");
-        const PayloadTab inside = readPayloadTab("stash-Standard-PremiumStash-1.json",
-                                                 emptyGameData());
-        const PayloadTab alpha = readPayloadTab("stash-Hardcore-PremiumStash-3.json",
-                                                emptyGameData());
-        const PayloadTab beta = readPayloadTab("stash-Hardcore-PremiumStash-4.json",
-                                               emptyGameData());
+        const SceneTab folder = readSceneTab("stash-folder.json", emptyGameData(), "44d6d31502");
+        const SceneTab inside = readSceneTab("stash-in-folder.json", emptyGameData());
+        const SceneTab alpha = readSceneTab("stash-priced-by-name.json", emptyGameData());
+        const SceneTab beta = readSceneTab("stash-priced-by-name-public.json", emptyGameData());
         std::vector<ItemLocation> tabs;
         Items published;
         BuyoutManagerFixture buyouts;
@@ -360,11 +355,8 @@ void TreeViewControllerTest::currentRowTransitions()
     Scene s;
     ScreenshotOnFailure screenshot{s.view};
     const std::shared_ptr<Item> jewel = s.alpha.items.front();
-    const ItemLocation renamed = readPayloadTab("stash-Hardcore-PremiumStash-3.json",
-                                                emptyGameData(),
-                                                {},
-                                                "Renamed")
-                                     .location;
+    const ItemLocation renamed
+        = readSceneTab("stash-priced-by-name.json", emptyGameData(), {}, "Renamed").location;
 
     // The starting state.
     if (transition == "headerRenamed" || transition == "modeDropsHeader") {
@@ -677,7 +669,7 @@ void TreeViewControllerTest::expansionSurvivesAReset()
     s.view.collapse(s.header(s.folder.location));
     // Whether a top-level header shows with this mark ("[+]" closed, "[-]"
     // open); the tree adds a tab's price after its header.
-    const auto shows = [](const QStringList &transcript, const char *mark, const PayloadTab &tab) {
+    const auto shows = [](const QStringList &transcript, const char *mark, const SceneTab &tab) {
         const QString start = QString("  ") + mark + " " + tab.location.GetHeader();
         return std::any_of(transcript.begin(), transcript.end(), [&](const QString &line) {
             return line.startsWith(start);
@@ -808,7 +800,7 @@ void TreeViewControllerTest::currentRowStaysInItsTabWhenItsIdIsShownTwice()
     // While away, the jewel shows in beta too, whose items come first.
     s.switchTo(*s.other);
     Items published = s.betaWithJewel();
-    for (const PayloadTab *tab : {&s.alpha, &s.inside}) {
+    for (const SceneTab *tab : {&s.alpha, &s.inside}) {
         const Items items = Scene::refetched(*tab, tab->location);
         published.insert(published.end(), items.begin(), items.end());
     }
@@ -849,7 +841,7 @@ void TreeViewControllerTest::selectedHeadersSurvive()
 
     // Every tab's items arrive again as new objects.
     Items published = Scene::refetched(s.inside, s.inside.location);
-    for (const PayloadTab *tab : {&s.alpha, &s.beta}) {
+    for (const SceneTab *tab : {&s.alpha, &s.beta}) {
         const Items items = Scene::refetched(*tab, tab->location);
         published.insert(published.end(), items.begin(), items.end());
     }
@@ -982,7 +974,7 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
     QTreeView bare;
     std::unique_ptr<TreeViewController> own;
     TreeViewController *tree = nullptr;
-    PayloadTab alpha;
+    SceneTab alpha;
     if (forgotten) {
         scene = std::make_unique<Scene>();
         alpha = scene->alpha;
@@ -991,7 +983,7 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
         scene->search.reset();
         tree = &scene->tree;
     } else {
-        alpha = readPayloadTab("stash-Hardcore-PremiumStash-3.json", emptyGameData());
+        alpha = readSceneTab("stash-priced-by-name.json", emptyGameData());
         own = std::make_unique<TreeViewController>(bare);
         tree = own.get();
     }
