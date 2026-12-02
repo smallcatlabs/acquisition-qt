@@ -23,12 +23,13 @@ The excerpt was kept only because they were the same.
 
 ## One class for a name
 
-The game data gives some base item names entries of several item classes. The
-application keeps the entry whose key comes last (#390), whatever else is
-loaded, so the excerpt holds every entry of such a name and resolves it as
-the whole game data does. Which names those are depends on the sample; the
-test of the rule itself has entries of its own
-(`../repoe/base_items_several_classes.json`).
+The game data gives some base item names entries of several item classes.
+The application lets an item's frame choose among them (#562) and then takes
+the entry whose key comes last (#390), whatever else is loaded, so the
+excerpt holds every entry of such a name and resolves it as the whole game
+data does. Which names those are depends on the sample; the tests of the
+rule have entries of their own (`../repoe/base_items_several_classes.json`
+and `../repoe/base_items.json`).
 
 ## When the excerpt is not enough
 

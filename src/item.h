@@ -173,7 +173,7 @@ public:
     int ilvl() const { return m_ilvl; }
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
-    // (see GameData::IsPathOfBuildingItemClass) when the item was built.
+    // (GameData::ClassOf) when the item was built.
     bool Wearable() const { return m_wearable; }
     // The item as the game's Ctrl+Alt+C copies it, which Path of Building
     // and Awakened PoE Trade both read. The API sends no affix name, tier
@@ -186,7 +186,6 @@ private:
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
-    void CalculateCategories(const GameData &game_data);
     void CalculateHash(const poe::Item &json);
 
     QString m_name;

@@ -9,10 +9,12 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <vector>
 
 #include "modcatalogue.h"
+#include "poe/types/frametype.h"
 
 // The bytes of the game-data files (RePoE) a GameData is built from. A file
 // that could not be read is empty.
@@ -55,13 +57,35 @@ public:
     // filter offers.
     const QStringList &mod_names() const { return m_mod_names; }
 
-    // The name of a base type's item class, as the game writes it ("Belts",
-    // "One Hand Swords"); empty when it has none.
-    QString ItemClassName(const QString &base_type) const;
+    // What the game data says an item is: the item class of the base item
+    // its reply names (ClassOf). Empty when it names none.
+    struct ItemClass
+    {
+        // The name of the game data's base items the item was found by.
+        QString base_name;
+        // As the game writes it ("Belts", "One Hand Swords"); empty when
+        // the class has none.
+        QString name;
+        // Whether Path of Building imports the item
+        // (IsPathOfBuildingItemClass).
+        bool path_of_building{false};
 
-    // The category (the item class's name, in lower case) of a base type;
-    // empty when it has none.
-    QString ItemCategory(const QString &base_type) const;
+        // The class's name in lower case: the item's category.
+        QString category() const { return name.toLower(); }
+    };
+
+    // The item class of an item, from what its reply says: its base type and
+    // its frame. The one place a reply's name meets the game data.
+    //
+    // The base items are those of the base type's name or, for a
+    // transfigured gem, those of the name before the first " of " in it.
+    // The game data gives some names entries of several classes
+    // ("Energy Blade": a skill gem and two swords). The frame chooses among
+    // them, a gem's frame taking a gem's class and any other frame another
+    // class (#562), and the entry whose key comes last wins among those it
+    // leaves (#390); among all of them where the frame fits none, or the
+    // reply sends no frame.
+    ItemClass ClassOf(const QString &base_type, std::optional<poe::FrameType> frame) const;
 
     // The item classes' names, sorted: the Category filter's choices.
     const QStringList &item_categories() const { return m_categories; }
@@ -75,16 +99,14 @@ public:
     // PathOfBuildingNonGearClassIds().
     bool IsPathOfBuildingItemClass(const QString &class_id) const;
 
-    // Whether Path of Building imports an item of this base type.
-    bool IsPathOfBuildingBaseType(const QString &base_type) const;
-
 private:
     void SetModNames(const std::set<QString> &names);
 
     QStringList m_errors;
 
-    std::map<QString, QString> m_class_names;       // item class key -> name
-    std::map<QString, QString> m_base_type_classes; // base type name -> item class key
+    std::map<QString, QString> m_class_names; // item class key -> name
+    // Base item name -> the item class keys of its entries, in key order.
+    std::map<QString, std::vector<QString>> m_base_type_classes;
     // Class ids that carry influence_tags: the gear classes.
     std::set<QString> m_gear_class_ids;
     QStringList m_categories;

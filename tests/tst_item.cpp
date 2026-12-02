@@ -46,6 +46,8 @@ private slots:
     void clusterNotableIsPresent();
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
+    void aGemNamedLikeTwoSwordsIsAGem();
+    void aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1171,6 +1173,50 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
     QVERIFY(!makeItemOfBase(*data, "Chaos Orb", 5)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "Map (Tier 16)", 2)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "The Doctor", 6)->Wearable());
+}
+
+// A real gem, as the stash API sent it: the Frenzy socketed in the helmet
+// of a scene.
+static poe::Item realGem()
+{
+    const SceneTab tab = readSceneTab("stash-one-helmet.json", emptyGameData());
+    for (const poe::Item &gem : tab.wire.front().socketedItems.value()) {
+        if (gem.baseType == "Frenzy") {
+            return gem;
+        }
+    }
+    qFatal("realGem: the scene holds no Frenzy");
+}
+
+// #562: the game data names a skill gem and two swords "Energy Blade". An
+// item of the name says by its frame which it is, and a gem is a gem: of
+// the skill gems, and not an item Path of Building takes.
+void ItemTest::aGemNamedLikeTwoSwordsIsAGem()
+{
+    const auto data = realItemClasses();
+    poe::Item gem = realGem();
+    // The reply is the scene's; the name is #562's.
+    gem.baseType = gem.typeLine = "Energy Blade";
+    const Item item(*data, gem, makeTestStashLocation());
+    QCOMPARE(item.category(), QString("skill gems"));
+    QVERIFY(!item.Wearable());
+}
+
+// A transfigured gem is named after its gem, and is found by the name before
+// the first " of " in its own. That is wrong for a gem whose name has an " of "
+// already: "Eye of Winter of Transience" reaches "Eye", which names nothing.
+// Which " of " is meant is #561's to rule; until then this is pinned.
+void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf()
+{
+    const auto data = realItemClasses();
+    poe::Item gem = realGem();
+    // The reply is the scene's; the names are a real gem's and #561's.
+    gem.baseType = gem.typeLine = "Eye of Winter";
+    QCOMPARE(Item(*data, gem, makeTestStashLocation()).category(), QString("skill gems"));
+    gem.baseType = gem.typeLine = "Eye of Winter of Transience";
+    const Item transfigured(*data, gem, makeTestStashLocation());
+    QCOMPARE(transfigured.category(), QString());
+    QVERIFY(!transfigured.Wearable());
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so
