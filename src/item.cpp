@@ -173,8 +173,10 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     // quad stashes, currency stashes, etc
     m_icon.replace("scaleIndex=", "scaleIndex=0&");
 
-    CalculateCategories(game_data);
-    m_wearable = game_data.IsPathOfBuildingBaseType(m_baseType);
+    const GameData::ItemClass item_class = game_data.ClassOf(m_baseType, item.frameType);
+    m_item_class = item_class.name;
+    m_category = item_class.category();
+    m_wearable = item_class.path_of_building;
 
     if (item.id) {
         m_uid = *item.id;
@@ -618,21 +620,6 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         }
     }
     m_socket_groups.push_back(current_group);
-}
-
-void Item::CalculateCategories(const GameData &game_data)
-{
-    m_item_class = game_data.ItemClassName(m_baseType);
-    if (m_item_class.isEmpty()) {
-        // If we didn't find a category on the first try, check to see if
-        // this might be a transfigured skill gem by looking for the base
-        // name and seeing if that's something we can categorize.
-        const auto indx = m_baseType.indexOf(" of ");
-        if (indx >= 0) {
-            m_item_class = game_data.ItemClassName(m_baseType.first(indx));
-        }
-    }
-    m_category = m_item_class.toLower();
 }
 
 double Item::DPS() const

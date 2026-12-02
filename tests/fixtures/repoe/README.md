@@ -53,6 +53,14 @@ version 3.30.0.6.
 the same way from the file as served on 2026-12-01, the same game version:
 a support gem among the base items, which gives the Mods filter no name.
 
+`Metadata/Items/Gems/SkillGemEnergyBlade`,
+`Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/StormBladeOneHand`,
+`Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/StormBladeTwoHand`
+and `Metadata/Items/Gems/SkillGemEyeOfWinter` were added the same way from
+the file as served on 2026-12-01, the same game version: the three entries
+named Energy Blade, a skill gem and two swords (#562), and the gem a
+transfigured gem with an " of " of its own is named after (#561).
+
 ## `base_items_several_classes.json`
 
 The six entries of `base_items.min.json` for three names the game data

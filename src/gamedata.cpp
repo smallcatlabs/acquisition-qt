@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <ranges>
 #include <string_view>
 #include <unordered_map>
 
@@ -123,6 +124,15 @@ namespace {
         }
     }
 
+    // Whether an item of this frame can be of this item class, as far as the
+    // frame says: a gem's frame is the gem classes', and theirs only. A reply
+    // that sends no frame says nothing.
+    bool FrameFits(std::optional<poe::FrameType> frame, const QString &class_id)
+    {
+        static const QStringList gem_classes{"Active Skill Gem", "Support Skill Gem"};
+        return !frame || (*frame == poe::FrameType::Gem) == gem_classes.contains(class_id);
+    }
+
     // The pseudo-mods are mod names whatever the files hold.
     std::set<QString> PseudoModNames()
     {
@@ -171,7 +181,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     }
 
     // By key, in order: the game data gives some names entries of several
-    // item classes, and the loop below keeps the last one it meets. In an
+    // item classes, and ClassOf takes the last of those the frame leaves. In an
     // unordered table that depended on what else was loaded (#390).
     std::map<QString, repoe::BaseItem> base_items;
     if (const auto error = Parse(files.base_items, base_items)) {
@@ -186,8 +196,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
                 || name.startsWith("[DNT")) {
                 continue;
             }
-            // The entry whose key comes last wins.
-            data->m_base_type_classes[name] = item_info.item_class;
+            data->m_base_type_classes[name].push_back(item_info.item_class);
         }
     }
 
@@ -208,32 +217,43 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     return data;
 }
 
-QString GameData::ItemCategory(const QString &base_type) const
+GameData::ItemClass GameData::ClassOf(const QString &base_type,
+                                      std::optional<poe::FrameType> frame) const
 {
-    return ItemClassName(base_type).toLower();
-}
-
-QString GameData::ItemClassName(const QString &base_type) const
-{
-    // Tables a file failed to fill are empty, and answer that nothing has a
-    // class: errors() said once that the file failed, and every item asks.
-    const auto item_class = m_base_type_classes.find(base_type);
-    if (item_class != m_base_type_classes.end()) {
-        const auto name = m_class_names.find(item_class->second);
-        if (name != m_class_names.end()) {
-            return name->second;
+    auto found = m_base_type_classes.find(base_type);
+    if (found == m_base_type_classes.end()) {
+        // A transfigured gem is named after its gem: "Summon Stone Golem of
+        // Safeguarding". The first " of " is wrong for a gem whose own name
+        // has one (#561).
+        const auto of = base_type.indexOf(" of ");
+        if (of >= 0) {
+            found = m_base_type_classes.find(base_type.first(of));
         }
     }
+    // A table a file failed to fill is empty, and logs nothing: errors() said
+    // once that the file failed, and every item asks.
+    if (found == m_base_type_classes.end()) {
+        spdlog::trace("GameData::ClassOf: no base item is named '{}'", base_type);
+        return {};
+    }
 
-    spdlog::trace("GameData::ItemClassName: could not categorize baseType: '{}'", base_type);
-    return "";
+    const auto &[name, classes] = *found;
+    const auto last_first = classes | std::views::reverse;
+    const auto by_frame = std::ranges::find_if(last_first, [frame](const QString &class_id) {
+        return FrameFits(frame, class_id);
+    });
+    const QString &class_id = by_frame != last_first.end() ? *by_frame : classes.back();
+    const auto class_name = m_class_names.find(class_id);
+    return {.base_name = name,
+            .name = class_name != m_class_names.end() ? class_name->second : QString(),
+            .path_of_building = IsPathOfBuildingItemClass(class_id)};
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const
 {
     QStringList names;
-    for (const auto &[name, item_class] : m_base_type_classes) {
-        if (item_class == class_id) {
+    for (const auto &[name, classes] : m_base_type_classes) {
+        if (std::ranges::find(classes, class_id) != classes.end()) {
             names.append(name);
         }
     }
@@ -244,12 +264,6 @@ bool GameData::IsPathOfBuildingItemClass(const QString &class_id) const
 {
     return m_gear_class_ids.contains(class_id)
            || PathOfBuildingNonGearClassIds().contains(class_id);
-}
-
-bool GameData::IsPathOfBuildingBaseType(const QString &base_type) const
-{
-    const auto found = m_base_type_classes.find(base_type);
-    return found != m_base_type_classes.end() && IsPathOfBuildingItemClass(found->second);
 }
 
 const QStringList &PathOfBuildingNonGearClassIds()

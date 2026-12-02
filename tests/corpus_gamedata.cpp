@@ -9,7 +9,7 @@
 // laid out as the application keeps them (the `repoe` directory inside a data
 // directory). The tool builds every item of the corpus with that game data,
 // then writes to <out-dir> the entries those items use, in the same layout:
-// the base items the items are named after, the support gems a mod name in
+// every base item of the names the items were found by, the support gems a mod name in
 // their mod tables names (#419), and every stat translation
 // that gives a mod name in their mod tables or whose text is the text of one
 // of their mod lines once numbers and signs are left out of both and the
@@ -55,33 +55,34 @@ namespace {
         }
     }
 
-    // The names a base type is looked up by (Item::CalculateCategories): the
-    // name after any <<set:...>> marker, and for a transfigured gem also the
-    // name before " of ".
-    void addBaseNames(const poe::Item &item, std::set<QString> &names)
+    // The name of the base items each item reached, by the application's
+    // own lookup (GameData::ClassOf), and those of the items socketed in it.
+    // The base type is read as Item reads it, after any <<set:...>> marker.
+    void addBaseNames(const GameData &game_data, const poe::Item &item, std::set<QString> &names)
     {
         QString name = item.baseType;
         const auto marker = name.lastIndexOf(">>");
         if (marker >= 0) {
             name = name.sliced(marker + 2);
         }
-        names.insert(name);
-        const auto of = name.indexOf(" of ");
-        if (of >= 0) {
-            names.insert(name.first(of));
+        const QString found = game_data.ClassOf(name, item.frameType).base_name;
+        if (!found.isEmpty()) {
+            names.insert(found);
         }
         if (item.socketedItems) {
             for (const poe::Item &socketed : *item.socketedItems) {
-                addBaseNames(socketed, names);
+                addBaseNames(game_data, socketed, names);
             }
         }
     }
 
-    void addBaseNames(const std::optional<std::vector<poe::Item>> &items, std::set<QString> &names)
+    void addBaseNames(const GameData &game_data,
+                      const std::optional<std::vector<poe::Item>> &items,
+                      std::set<QString> &names)
     {
         if (items) {
             for (const poe::Item &item : *items) {
-                addBaseNames(item, names);
+                addBaseNames(game_data, item, names);
             }
         }
     }
@@ -126,14 +127,14 @@ namespace {
             }
             if (name.startsWith("character-")) {
                 const auto character = json::readCharacter(json);
-                addBaseNames(character->equipment, result.base_names);
-                addBaseNames(character->inventory, result.base_names);
-                addBaseNames(character->rucksack, result.base_names);
-                addBaseNames(character->jewels, result.base_names);
-                addBaseNames(character->guardian, result.base_names);
-                addBaseNames(character->wickerman, result.base_names);
+                addBaseNames(game_data, character->equipment, result.base_names);
+                addBaseNames(game_data, character->inventory, result.base_names);
+                addBaseNames(game_data, character->rucksack, result.base_names);
+                addBaseNames(game_data, character->jewels, result.base_names);
+                addBaseNames(game_data, character->guardian, result.base_names);
+                addBaseNames(game_data, character->wickerman, result.base_names);
             } else {
-                addBaseNames(json::readStash(json)->items, result.base_names);
+                addBaseNames(game_data, json::readStash(json)->items, result.base_names);
             }
         }
         return result;
@@ -187,7 +188,8 @@ namespace {
 
     // Cut the base items with a wanted name: every entry of that name, so a
     // name the game data gives several item classes keeps them all and the
-    // excerpt resolves it as the whole does (#390). Returns how many were kept.
+    // excerpt resolves it as the whole does (#390, #562). Returns how many
+    // were kept.
     size_t cutBaseItems(const QString &from, const QString &to, const std::set<QString> &wanted)
     {
         const std::string text = corpus::readFile(from).toStdString();

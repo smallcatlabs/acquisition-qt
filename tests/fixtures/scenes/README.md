@@ -35,7 +35,7 @@ request.
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
-| `stash-one-helmet.json` | a premium tab | one item, a helmet |
+| `stash-one-helmet.json` | a premium tab | one item, a helmet; a Frenzy gem is socketed in it |
 | `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items |
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |

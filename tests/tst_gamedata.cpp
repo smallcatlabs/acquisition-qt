@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
+#include <QFile>
 #include <QTest>
 
 #include <memory>
@@ -29,6 +30,7 @@ private slots:
     void aDefaultValueHoldsOnlyThePseudoMods();
     void aFailedStatTranslationFileIsNamedByItsPlace();
     void itemsBuiltFromFilesThatFailedLogNothing();
+    void theFrameChoosesAmongTheClassesOfAName();
 };
 
 namespace {
@@ -98,6 +100,21 @@ namespace {
         };
     }
 
+    // Real game data: whole entries cut from RePoE's files
+    // (tests/fixtures/repoe/README.md).
+    GameDataFiles realFiles()
+    {
+        const auto read = [](const char *name) {
+            QFile file(QFINDTESTDATA(QString("fixtures/repoe/%1").arg(name)));
+            if (!file.open(QIODevice::ReadOnly)) {
+                qFatal("missing RePoE fixture %s", name);
+            }
+            return file.readAll();
+        };
+        return {.item_classes = read("item_classes.min.json"),
+                .base_items = read("base_items.json")};
+    }
+
     QString aPseudoMod()
     {
         return PseudoModManager::SUMMING_MODS.begin()->first;
@@ -112,16 +129,16 @@ void GameDataTest::twoValuesFromDifferentFilesAnswerDifferently()
     QVERIFY(rings->errors().isEmpty());
     QVERIFY(amulets->errors().isEmpty());
 
-    QCOMPARE(rings->ItemCategory("Gold Ring"), QString("rings"));
-    QCOMPARE(amulets->ItemCategory("Gold Ring"), QString("amulets"));
+    QCOMPARE(rings->ClassOf("Gold Ring", poe::FrameType::Rare).category(), QString("rings"));
+    QCOMPARE(amulets->ClassOf("Gold Ring", poe::FrameType::Rare).category(), QString("amulets"));
     QCOMPARE(rings->item_categories(), QStringList({"Life Flasks", "Rings"}));
     QCOMPARE(amulets->item_categories(), QStringList({"Amulets"}));
     QCOMPARE(rings->BaseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
     QVERIFY(amulets->BaseTypesOfClass("Ring").isEmpty());
 
-    QVERIFY(rings->IsPathOfBuildingBaseType("Gold Ring"));
-    QVERIFY(rings->IsPathOfBuildingBaseType("Small Life Flask"));
-    QVERIFY(!amulets->IsPathOfBuildingBaseType("Gold Ring"));
+    QVERIFY(rings->ClassOf("Gold Ring", poe::FrameType::Rare).path_of_building);
+    QVERIFY(rings->ClassOf("Small Life Flask", poe::FrameType::Normal).path_of_building);
+    QVERIFY(!amulets->ClassOf("Gold Ring", poe::FrameType::Rare).path_of_building);
 
     QVERIFY(rings->IsModName("#% increased Rarity of Items found"));
     QVERIFY(!rings->IsModName("+# to maximum Life"));
@@ -151,12 +168,12 @@ void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()
 
     // No class names: nothing has a category, though the base items loaded.
     QVERIFY(data->item_categories().isEmpty());
-    QCOMPARE(data->ItemCategory("Gold Ring"), QString());
+    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare).category(), QString());
     QCOMPARE(data->BaseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
     // Gear is known by its influence tags, which went with the classes; the
     // flasks are named in the code.
-    QVERIFY(!data->IsPathOfBuildingBaseType("Gold Ring"));
-    QVERIFY(data->IsPathOfBuildingBaseType("Small Life Flask"));
+    QVERIFY(!data->ClassOf("Gold Ring", poe::FrameType::Rare).path_of_building);
+    QVERIFY(data->ClassOf("Small Life Flask", poe::FrameType::Normal).path_of_building);
 
     // The stat translation file that parsed still gives its names.
     QVERIFY(data->IsModName("#% increased Rarity of Items found"));
@@ -168,7 +185,7 @@ void GameDataTest::noFilesGiveOnlyThePseudoMods()
     const auto data = GameData::Build({});
     QCOMPARE(data->errors().size(), 2); // the item classes and the base items
     QVERIFY(data->item_categories().isEmpty());
-    QCOMPARE(data->ItemCategory("Gold Ring"), QString());
+    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare).category(), QString());
     QCOMPARE(data->mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
     QVERIFY(data->IsModName(aPseudoMod()));
 }
@@ -184,8 +201,8 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
     QVERIFY(data.item_categories().isEmpty());
     QCOMPARE(data.mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
     QVERIFY(data.IsModName(aPseudoMod()));
-    QCOMPARE(data.ItemCategory("Gold Ring"), QString());
-    QVERIFY(!data.IsPathOfBuildingBaseType("Gold Ring"));
+    QCOMPARE(data.ClassOf("Gold Ring", poe::FrameType::Rare).category(), QString());
+    QVERIFY(!data.ClassOf("Gold Ring", poe::FrameType::Rare).path_of_building);
 
     const Item item = makeTestItem(data,
                                    R"json({
@@ -237,6 +254,30 @@ void GameDataTest::itemsBuiltFromFilesThatFailedLogNothing()
     QCOMPARE(tab.items.size(), size_t(2));
     QCOMPARE(tab.items.front()->category(), QString());
     QCOMPARE(log.text(), QString());
+}
+
+// #562: the game data names a skill gem and two swords "Energy Blade". The
+// frame chooses among them: a gem's takes the gem's class, any other frame a
+// sword's. Among the entries it leaves, or where it chooses nothing, the one
+// whose key comes last wins (#390): the two hand sword.
+void GameDataTest::theFrameChoosesAmongTheClassesOfAName()
+{
+    const auto data = GameData::Build(realFiles());
+    QVERIFY(data->errors().isEmpty());
+
+    const GameData::ItemClass gem = data->ClassOf("Energy Blade", poe::FrameType::Gem);
+    QCOMPARE(gem.base_name, QString("Energy Blade"));
+    QCOMPARE(gem.name, QString("Skill Gems"));
+    QCOMPARE(gem.category(), QString("skill gems"));
+    QVERIFY(!gem.path_of_building);
+
+    const GameData::ItemClass sword = data->ClassOf("Energy Blade", poe::FrameType::Unique);
+    QCOMPARE(sword.name, QString("Two Hand Swords"));
+    QVERIFY(sword.path_of_building);
+    QCOMPARE(data->ClassOf("Energy Blade", std::nullopt).name, QString("Two Hand Swords"));
+
+    // A frame that fits none of a name's entries chooses nothing.
+    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Gem).name, QString("Rings"));
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

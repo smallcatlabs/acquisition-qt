@@ -250,13 +250,14 @@ void GoldenTest::theGameDataReachesTheItems()
 }
 
 // The game data gives some names entries of several item classes. Which one
-// an item of that name gets must not depend on what else is loaded, or on
-// the order the entries are written in: it is the entry whose key comes last.
-// The three names have a file of their own (tests/fixtures/repoe), so that
-// the test does not depend on which items the sample holds; items of these
-// names say which class is meant (the resonators carry a stack size, the
-// invitation a quest item's frame). The entries they are loaded beside are
-// those of the same directory and then the excerpt's, however many it has.
+// an item of that name gets, where its frame does not choose (#562), must
+// not depend on what else is loaded, or on the order the entries are written
+// in: it is the entry whose key comes last. The three names have a file of
+// their own (tests/fixtures/repoe), so that the test does not depend on which
+// items the sample holds; items of these names say which class is meant in
+// other ways (the resonators carry a stack size, the invitation a quest
+// item's frame). The entries they are loaded beside are those of the same
+// directory and then the excerpt's, however many it has.
 void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
 {
     const QDir game_data = fixtureDir("payloads-repoe");
@@ -308,9 +309,9 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
                 .base_items = ('{' + entries.join(',') + '}').toUtf8(),
             });
             for (const auto &[name, category] : expected) {
-                if (data->ItemCategory(name) != category) {
+                if (data->ClassOf(name, std::nullopt).category() != category) {
                     seen << QString("%1 is '%2' beside %3 other entries%4")
-                                .arg(name, data->ItemCategory(name))
+                                .arg(name, data->ClassOf(name, std::nullopt).category())
                                 .arg(beside)
                                 .arg(reversed ? ", written in reverse" : "");
                 }
