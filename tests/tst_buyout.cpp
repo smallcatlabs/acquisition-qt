@@ -4,6 +4,7 @@
 
 #include "buyout.h"
 #include "testsuite.h"
+#include "util/util.h"
 
 class BuyoutTest : public QObject
 {
@@ -13,6 +14,8 @@ private slots:
     void nullSemantics();
     void statePredicates();
     void aPriceIsWrittenWithItsCurrencysWord();
+    void lastUpdateCountsWholeUnits_data();
+    void lastUpdateCountsWholeUnits();
 };
 
 void BuyoutTest::nullSemantics()
@@ -93,6 +96,41 @@ void BuyoutTest::aPriceIsWrittenWithItsCurrencysWord()
 
     const Buyout chaos(5, Buyout::BUYOUT_TYPE_FIXED, Currency::CURRENCY_CHAOS_ORB, when);
     QCOMPARE(chaos.AsText(), QString("price 5 chaos"));
+}
+
+// The Last Update column's text: the largest unit of which at least one
+// whole one has passed, counted whole.
+void BuyoutTest::lastUpdateCountsWholeUnits_data()
+{
+    QTest::addColumn<qint64>("secondsAgo");
+    QTest::addColumn<QString>("text");
+
+    constexpr qint64 minute = 60;
+    constexpr qint64 hour = 60 * minute;
+    constexpr qint64 day = 24 * hour;
+
+    QTest::newRow("a time to come") << -hour << "just now";
+    QTest::newRow("four seconds") << qint64(4) << "just now";
+    QTest::newRow("five seconds") << qint64(5) << "5 seconds ago";
+    QTest::newRow("a minute") << minute << "1 minute ago";
+    QTest::newRow("an hour and a half") << hour + 30 * minute << "1 hour ago";
+    QTest::newRow("a day and 23 hours") << day + 23 * hour << "1 day ago";
+    QTest::newRow("30 days") << 30 * day << "1 month ago";
+    QTest::newRow("60 days") << 60 * day << "2 months ago";
+    QTest::newRow("100 days") << 100 * day << "3 months ago";
+    QTest::newRow("364 days") << 364 * day << "12 months ago";
+    QTest::newRow("365 days") << 365 * day << "1 year ago";
+    QTest::newRow("366 days") << 366 * day << "1 year ago";
+    QTest::newRow("800 days") << 800 * day << "2 years ago";
+}
+
+void BuyoutTest::lastUpdateCountsWholeUnits()
+{
+    QFETCH(qint64, secondsAgo);
+    QFETCH(QString, text);
+
+    const QDateTime now = QDateTime::fromSecsSinceEpoch(1'700'000'000);
+    QCOMPARE(Util::TimeAgoInWords(now.addSecs(-secondsAgo), now), text);
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutTest)
