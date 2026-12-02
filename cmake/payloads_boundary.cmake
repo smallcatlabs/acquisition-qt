@@ -8,12 +8,12 @@
 # it. tests/fixtures/scenes holds the replies tests assert on; nothing
 # rewrites those. So:
 #
-#   1. no source under tests/ names a file of the sample, which is called
-#      stash-<league>-<type>-<n>.json or character-<n>.json, not even in a
-#      comment;
+#   1. a reply file that a source under tests/ names, stash-<...>.json or
+#      character-<...>.json, is a scene, also where a comment names it;
 #   2. a scene is called stash-<what>.json or character-<what>.json, in lower
-#      case and not ending in a number: the strict read of tst_payloads finds
-#      it by those two patterns, and it cannot be taken for a sample file;
+#      case letters and hyphens: the strict read of tst_payloads finds it by
+#      those two patterns, and the export script, which ends a name in a
+#      number, can never write a file of that name;
 #   3. every scene is named by a source under tests/: a scene nothing reads
 #      is deleted.
 #
@@ -22,7 +22,9 @@
 # Invoked as a CTest test (cmake -P) with:
 #   SOURCE_DIR  the repository root
 
-set(sample_name "(stash|character)-([A-Za-z-]+-)?[0-9]+\\.json")
+# A reply file's name as a source can spell it: no quote, slash, space or
+# pattern character, so "fixtures/scenes/" + name and "stash-*.json" are not one.
+set(reply_name "(stash|character)-[^\"/ *<>%]+\\.json")
 set(scene_name "^(stash|character)-[a-z]+(-[a-z]+)*\\.json$")
 
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
@@ -33,29 +35,28 @@ file(GLOB scenes RELATIVE "${SOURCE_DIR}/tests/fixtures/scenes"
 set(violations "")
 set(named "")
 foreach(source ${sources})
-    file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${sample_name}")
+    file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${reply_name}")
     foreach(line ${lines})
-        string(STRIP "${line}" line)
-        string(REPLACE ";" "\\;" line "${line}")
-        list(APPEND violations
-            "${source}: ${line}\n    a test reads a scene (readScene), never a file of the sample")
-    endforeach()
-    file(READ "${SOURCE_DIR}/${source}" text)
-    foreach(scene ${scenes})
-        string(FIND "${text}" "\"${scene}\"" at)
-        if(NOT at EQUAL -1)
-            list(APPEND named "${scene}")
-        endif()
+        string(REGEX MATCHALL "${reply_name}" names "${line}")
+        foreach(name ${names})
+            if(name IN_LIST scenes)
+                list(APPEND named "${name}")
+            else()
+                string(STRIP "${line}" line)
+                string(REPLACE ";" "\;" line "${line}")
+                list(APPEND violations
+                    "${source}: ${line}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
+            endif()
+        endforeach()
     endforeach()
 endforeach()
 
 foreach(scene ${scenes})
-    if(NOT scene MATCHES "${scene_name}" OR scene MATCHES "${sample_name}")
+    if(NOT scene MATCHES "${scene_name}")
         list(APPEND violations
-            "tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, in lower case, not ending in a number")
+            "tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, in lower case letters and hyphens")
     endif()
-    list(FIND named "${scene}" seen)
-    if(seen EQUAL -1)
+    if(NOT scene IN_LIST named)
         list(APPEND violations
             "tests/fixtures/scenes/${scene}\n    no source under tests/ names this scene: delete it")
     endif()
@@ -68,4 +69,4 @@ if(violations)
 endif()
 list(LENGTH sources source_count)
 list(LENGTH scenes scene_count)
-message(STATUS "No test names a file of the sample; ${scene_count} scenes, each named by a test (${source_count} files checked).")
+message(STATUS "The reply files tests name are the ${scene_count} scenes, each named by a test (${source_count} files checked).")
