@@ -66,6 +66,7 @@
 #include "ui/shophistorydialog.h"
 #include "ui/treeviewcontroller.h"
 #include "ui/verticalscrollarea.h"
+#include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
 #include "util/updatechecker.h"
@@ -361,9 +362,6 @@ void MainWindow::InitializeUi()
             this,
             &MainWindow::ScheduleResizeTreeColumns);
 
-    // Make sure the right logging level menu item is checked.
-    OnSetLogging(spdlog::get_level());
-
     // The details panel draws what the window tells it is current.
     ui->itemDetailsPanel->initialize(m_settings,
                                      m_network_manager,
@@ -429,28 +427,20 @@ void MainWindow::InitializeUi()
     connect(ui->actionSetLightTheme, &QAction::triggered, this, &MainWindow::OnSetLightTheme);
     connect(ui->actionSetDefaultTheme, &QAction::triggered, this, &MainWindow::OnSetDefaultTheme);
 
-    // Connect the Logging submenu.
-    connect(ui->actionLoggingOFF, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::off);
-    });
-    connect(ui->actionLoggingFATAL, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::critical);
-    });
-    connect(ui->actionLoggingERROR, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::err);
-    });
-    connect(ui->actionLoggingWARN, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::warn);
-    });
-    connect(ui->actionLoggingINFO, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::info);
-    });
-    connect(ui->actionLoggingDEBUG, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::debug);
-    });
-    connect(ui->actionLoggingTRACE, &QAction::triggered, this, [=, this]() {
-        OnSetLogging(spdlog::level::trace);
-    });
+    // The Logging submenu offers the levels logging::LEVELS names.
+    auto *const logging_group = new QActionGroup(this);
+    logging_group->setExclusionPolicy(QActionGroup::ExclusionPolicy::Exclusive);
+    for (const logging::LevelName &entry : logging::LEVELS) {
+        QAction *const action = ui->menuLogging->addAction(entry.name);
+        action->setObjectName(QStringLiteral("actionLogging") + entry.name);
+        action->setCheckable(true);
+        action->setData(int(entry.level));
+        logging_group->addAction(action);
+        connect(action, &QAction::triggered, this, [this, level = entry.level] {
+            OnSetLogging(level);
+        });
+    }
+    OnSetLogging(spdlog::get_level());
 
     // Connect the POESESSID submenu.
     connect(ui->actionShowPOESESSID, &QAction::triggered, this, &MainWindow::OnShowPOESESSID);
@@ -1474,13 +1464,11 @@ void MainWindow::OnSetDefaultTheme(bool toggle)
 void MainWindow::OnSetLogging(spdlog::level::level_enum level)
 {
     spdlog::set_level(level);
-    ui->actionLoggingOFF->setChecked(level == spdlog::level::off);
-    ui->actionLoggingFATAL->setChecked(level == spdlog::level::critical);
-    ui->actionLoggingERROR->setChecked(level == spdlog::level::err);
-    ui->actionLoggingWARN->setChecked(level == spdlog::level::warn);
-    ui->actionLoggingINFO->setChecked(level == spdlog::level::info);
-    ui->actionLoggingDEBUG->setChecked(level == spdlog::level::debug);
-    ui->actionLoggingTRACE->setChecked(level == spdlog::level::trace);
+    for (QAction *const action : ui->menuLogging->actions()) {
+        if (action->data().toInt() == int(level)) {
+            action->setChecked(true);
+        }
+    }
     const QString level_name = to_qstring(level);
     spdlog::info("Logging level set to {}", level_name);
     m_settings.setValue("log_level", level_name);

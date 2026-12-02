@@ -24,6 +24,7 @@
 #include "poe/types/league.h"
 #include "replytimeout.h"
 #include "util/json_readers.h"
+#include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/oauthmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -64,8 +65,8 @@ LoginDialog::LoginDialog(QSettings &settings,
     ui->themeComboBox->addItems({"default", "light", "dark"});
 
     // Setup logging levels.
-    for (int level = spdlog::level::trace; level < spdlog::level::n_levels; ++level) {
-        ui->loggingLevelComboBox->addItem(to_qstring(static_cast<spdlog::level::level_enum>(level)));
+    for (const auto &[level, name] : logging::LEVELS) {
+        ui->loggingLevelComboBox->addItem(name, int(level));
     }
 
     // No error stands yet, so the label is hidden.
@@ -115,7 +116,7 @@ LoginDialog::LoginDialog(QSettings &settings,
             this,
             &LoginDialog::OnProxyCheckBoxChanged);
     connect(ui->loggingLevelComboBox,
-            &QComboBox::currentTextChanged,
+            &QComboBox::currentIndexChanged,
             this,
             &LoginDialog::OnLoggingLevelChanged);
     connect(ui->themeComboBox, &QComboBox::currentTextChanged, this, &LoginDialog::OnThemeChanged);
@@ -160,9 +161,8 @@ void LoginDialog::LoadSettings()
     const QString league = m_settings.value("league").toString();
     ui->leagueComboBox->setCurrentText(league);
 
-    const spdlog::string_view_t sv = spdlog::level::to_string_view(spdlog::get_level());
-    const QString logging_level = QString::fromUtf8(sv.data(), sv.size());
-    ui->loggingLevelComboBox->setCurrentText(logging_level);
+    ui->loggingLevelComboBox->setCurrentIndex(
+        ui->loggingLevelComboBox->findData(int(spdlog::get_level())));
 
     const QString theme = m_settings.value("theme").toString();
     ui->themeComboBox->setCurrentText(theme);
@@ -507,11 +507,11 @@ void LoginDialog::OnReportCrashesCheckBoxChanged(Qt::CheckState state)
     }
 }
 
-void LoginDialog::OnLoggingLevelChanged(const QString &level_name)
+void LoginDialog::OnLoggingLevelChanged(int index)
 {
-    const spdlog::level::level_enum level = spdlog::level::from_str(level_name.toStdString());
+    const auto level = spdlog::level::level_enum(ui->loggingLevelComboBox->itemData(index).toInt());
     spdlog::set_level(level);
-    m_settings.setValue("log_level", level_name);
+    m_settings.setValue("log_level", to_qstring(level));
 }
 
 void LoginDialog::OnThemeChanged(const QString &theme)

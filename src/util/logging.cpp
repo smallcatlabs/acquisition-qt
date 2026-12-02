@@ -92,15 +92,15 @@ void logging::init(const QString &filename)
 spdlog::level::level_enum logging::parseLevel(const QString &name,
                                               spdlog::level::level_enum fallback)
 {
-    // spdlog::level::from_str() is case-sensitive and returns 'off' for any
-    // name it does not know, which would silently disable the log.
-    const std::string lowered = name.trimmed().toLower().toStdString();
-    const auto level = spdlog::level::from_str(lowered);
-    if (level == spdlog::level::off && lowered != "off") {
-        spdlog::warn("Unknown logging level '{}'; using {}",
-                     name,
-                     spdlog::level::to_string_view(fallback));
-        return fallback;
+    const QString key = name.trimmed();
+    for (const auto &[level, offered] : LEVELS) {
+        if (key.compare(QLatin1StringView(offered), Qt::CaseInsensitive) == 0
+            || key.compare(to_qstring(level), Qt::CaseInsensitive) == 0) {
+            return level;
+        }
     }
-    return level;
+    spdlog::warn("Unknown logging level '{}'; using {}",
+                 name,
+                 spdlog::level::to_string_view(fallback));
+    return fallback;
 }
