@@ -17,7 +17,9 @@ tests/fixtures/payloads or tests/fixtures/scenes.
 
 Only stores copied out of, or created outside, the platform's
 application-data location: never point this at a real Acquisition data
-directory.
+directory. A store or an output directory under one of the platform's data
+directories is refused before anything is opened, as a live run refuses
+them (tests/liveguards.h).
 
 What is changed: a character's name becomes ExampleCharacter<n>, and nothing
 else, except that a reply is written back out by a JSON library, so the
@@ -26,12 +28,15 @@ item ids are the account's own and stay.
 
 The scrub is checked, not assumed: the files are read back, and if a
 character's name or the account's is found in one, in any spelling of upper
-and lower case, the script says which files and fails. Nothing of such a
+and lower case, the script says which files and fails. A character's names
+are the one the store lists and the one its stored reply carries, which
+differ after a rename until the character is fetched again. Nothing of such a
 file goes into the repository until the place is found.
 """
 
 import collections
 import json
+import os
 import pathlib
 import re
 import sqlite3
@@ -40,28 +45,69 @@ import sys
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 
 
+def platform_data_roots():
+    """The directories a user's real Acquisition data lives under."""
+    home = pathlib.Path.home()
+    if sys.platform == "win32":
+        found = [os.environ.get(name) for name in ("LOCALAPPDATA", "APPDATA", "PROGRAMDATA")]
+    elif sys.platform == "darwin":
+        found = [home / "Library/Application Support", "/Library/Application Support"]
+    else:
+        found = [os.environ.get("XDG_DATA_HOME") or home / ".local/share"]
+        found += (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    return [pathlib.Path(root).resolve() for root in found if root]
+
+
+def refuse_platform_data(path):
+    """Stops if `path`, with its symbolic links resolved, is such a directory
+    or inside one. Compared without regard to case, as the live guards do."""
+    resolved = pathlib.Path(path).resolve()
+    parts = [part.lower() for part in resolved.parts]
+    for root in platform_data_roots():
+        root_parts = [part.lower() for part in root.parts]
+        if parts[: len(root_parts)] == root_parts:
+            sys.exit(
+                f"{path} is under {root}, where real Acquisition data lives:"
+                " nothing there is read or written; work on a copy made elsewhere"
+            )
+    return resolved
+
+
 def open_store(path):
     # '#' in an account name would start a URI fragment.
     return sqlite3.connect("file:" + str(path).replace("#", "%23") + "?mode=ro", uri=True)
 
 
 def main(out, store_paths):
-    out = pathlib.Path(out).resolve()
+    # Every refusal comes before a store is opened or a file is written.
+    out = refuse_platform_data(out)
     if out == REPOSITORY or REPOSITORY in out.parents:
         sys.exit(f"{out} is inside the repository: the replies of a store are not committed")
     if out.exists() and any(out.iterdir()):
         sys.exit(f"{out} is not empty: files of an earlier export would pass for this one's")
-
-    names = set()  # every character and account name seen, for the check
-    replies = []  # (file name without its number, reply)
+    stores = []  # (path, account)
     for path in store_paths:
         account = re.fullmatch(r"userstore-(.*)\.db", pathlib.Path(path).name)
         if not account:
             sys.exit(f"not a user store file name: {pathlib.Path(path).name}")
-        if not pathlib.Path(path).is_file():
+        path = refuse_platform_data(path)
+        if not path.is_file():
             sys.exit(f"there is no such store: {path}")
-        names.add(account.group(1))
-        names.add(account.group(1).split("#")[0])
+        stores.append((path, account.group(1)))
+
+    out.mkdir(parents=True, exist_ok=True)
+    names = set()  # every character and account name seen, for the check
+    serial = collections.Counter()  # by file name without its number
+
+    def write(slot, reply):
+        serial[slot] += 1
+        text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
+        (out / f"{slot}-{serial[slot]}.json").write_text(text, encoding="utf-8")
+
+    # A reply is written as it is read: nothing compares one with another.
+    for path, account in stores:
+        names.add(account)
+        names.add(account.split("#")[0])
         db = open_store(path)
         for (name,) in db.execute("select name from characters"):
             names.add(name)
@@ -70,26 +116,19 @@ def main(out, store_paths):
             " order by league, stash_index, id"
         ):
             reply = json.loads(text)
-            slot = re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}")
-            replies.append((slot, reply))
+            write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply)
         for (text,) in db.execute(
             "select json_data from characters where json_data is not null order by id"
         ):
-            replies.append(("character", json.loads(text)))
-    names.discard("")
-
-    out.mkdir(parents=True, exist_ok=True)
-    serial = collections.Counter()
-    for slot, reply in replies:
-        serial[slot] += 1
-        if slot == "character":
-            reply["name"] = f"ExampleCharacter{serial[slot]}"
-        text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
-        (out / f"{slot}-{serial[slot]}.json").write_text(text, encoding="utf-8")
+            reply = json.loads(text)
+            names.add(reply.get("name"))  # the name when it was fetched
+            reply["name"] = f"ExampleCharacter{serial['character'] + 1}"
+            write("character", reply)
+    names -= {"", None}
 
     written = sorted(out.glob("*.json"))
-    if len(written) != len(replies):
-        sys.exit(f"the stores hold {len(replies)} replies and {len(written)} files are there")
+    if len(written) != sum(serial.values()):
+        sys.exit(f"{sum(serial.values())} replies were written and {len(written)} files are there")
     leaks = []
     for path in written:
         text = path.read_text(encoding="utf-8").lower()
