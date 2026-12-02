@@ -24,9 +24,10 @@ What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
   - items so that every frame type appears FRAME_QUOTA times, every flag that
     is set on some item FLAG_QUOTA times (each as often as the stores hold
     it, if that is less), and each of these once: a key an
-    item carries, at any depth; a property name on gear or a flask
-    (PROPERTY_FRAMES; a gem's tag list and a currency's stack size are not
-    coverage); a section of a character that holds an item; an item that
+    item carries, at any depth; a property name on an item with a rarity
+    (PROPERTY_FRAMES: gear, flasks, jewels, maps, contracts; a gem's tag list
+    and a currency's stack size are not coverage); a section of a character
+    that holds an item; an item that
     holds others, in a stash and on a character. Also CURRENCY_QUOTA
     different currencies. An item stays in the tab or the section it was
     found in;
@@ -37,6 +38,9 @@ What is kept (maintainer's rulings, 2026-11-14 and 2026-12-01, #553):
 So nothing the stores hold is missing from the sample, and that is measured:
 the script counts what it wrote against what the stores hold, README.md says
 what is lacking ("none"), and the script stops with an error if anything is.
+Before it reads a store it tries its choosing on made-up replies
+(check_choosing), so a change to the rules that breaks them is seen at once;
+with no store named it does only that.
 
 A frame type is the item's `frameTypeId`; the API reference calls the number
 in `frameType` deprecated. An item without the id stops the script.
@@ -62,7 +66,8 @@ FRAME_QUOTA = 3
 FLAG_QUOTA = 2
 CURRENCY_QUOTA = 8
 CURRENCY_FRAME = "Currency"
-PROPERTY_FRAMES = ("Normal", "Magic", "Rare", "Unique", "Foil", "SupporterFoil")  # gear, flasks
+# The frames of items with a rarity: gear, flasks, jewels, maps, contracts.
+PROPERTY_FRAMES = ("Normal", "Magic", "Rare", "Unique", "Foil", "SupporterFoil")
 HOME_ITEMS = 2  # items kept, whatever they add, in a tab chosen for its type
 # and in each section of a character
 CHILD_DESCRIPTORS = 3  # entries kept in a parent tab's `children` list
@@ -137,8 +142,9 @@ def features(item, place):
 
 
 def reply_features(kind, reply):
-    """What a reply contributes outside its items: its own keys."""
-    outside = {key: value for key, value in reply.items() if key not in ITEM_LISTS[kind]}
+    """What a reply contributes outside its items: its own keys, those of
+    its item lists among them, empty or not."""
+    outside = {key: None if key in ITEM_LISTS[kind] else value for key, value in reply.items()}
     return [(kind + " key", path) for path in set(key_paths(outside, ""))]
 
 
@@ -238,29 +244,11 @@ def gain(coverage, reply):
     return met(trial.count) - met(coverage.count)
 
 
-def main(store_paths):
-    names = set()  # every character and account name seen, for the scrub
-    stashes = []  # (store index, league, reply)
-    characters = []  # (store index, reply)
-    for index, path in enumerate(store_paths):
-        account = re.fullmatch(r"userstore-(.*)\.db", pathlib.Path(path).name)
-        if not account:
-            sys.exit(f"not a user store file name: {pathlib.Path(path).name}")
-        names.add(account.group(1))
-        names.add(account.group(1).split("#")[0])
-        db = open_store(path)
-        for (name,) in db.execute("select name from characters"):
-            names.add(name)
-        for league, text in db.execute(
-            "select league, json_data from stashes where json_data is not null"
-            " order by league, stash_index, id"
-        ):
-            stashes.append((index, league, json.loads(text)))
-        for (text,) in db.execute(
-            "select json_data from characters where json_data is not null order by id"
-        ):
-            characters.append((index, json.loads(text)))
-
+def choose(stashes, characters):
+    """The sample of these replies, in the order it is written: for each
+    reply kept its kind, its league, the reply as the sample holds it, and
+    how many items it had. `stashes` are (league, reply) pairs, `characters`
+    replies."""
     coverage = Coverage()
     kept = {}  # id(reply) -> list of kept item positions
     replies = {}  # id(reply) -> (league, reply)
@@ -276,7 +264,7 @@ def main(store_paths):
 
     # 1. One tab for each type and role, the first non-empty one found.
     homes = {}
-    for index, league, reply in stashes:
+    for league, reply in stashes:
         slot = (reply["type"], role_of(reply))
         best = homes.get(slot)
         if best is None or (not best[1].get("items") and reply.get("items")):
@@ -287,46 +275,22 @@ def main(store_paths):
             keep(league, reply, position)
 
     # 2. Tabs whose own keys add coverage, whatever they hold.
-    for _, league, reply in stashes:
+    for league, reply in stashes:
         if any(lacking(coverage.count, feature) for feature in reply_features("stash", reply)):
             keep(league, reply, None)
 
     # 3. Items that add coverage: first from the tabs already chosen, then
     #    from any tab, so that as few tabs as possible are added.
-    chosen = [value for value in replies.values()]
-    for candidates in (chosen, [(league, reply) for _, league, reply in stashes]):
+    for candidates in (list(replies.values()), stashes):
         for league, reply in candidates:
             for position, item in enumerate(reply.get("items", [])):
                 if coverage.wants(item, "stash"):
                     keep(league, reply, position)
 
-    # 4. Characters, while one adds coverage: each time the one that adds the
-    #    most, counted as it is picked.
-    picked = []
-    remaining = [reply for _, reply in characters]
-    while remaining:
-        best = max(remaining, key=lambda reply: gain(coverage, reply))
-        if not gain(coverage, best):
-            break
-        picked.append(cut(coverage, best) | {"name": f"ExampleCharacter{len(picked) + 1}"})
-        remaining = [reply for reply in remaining if reply is not best]
-
-    for old in OUT.glob("*.json"):
-        old.unlink()
-    rows = []
-    written = []  # (kind, reply) as written
-    serial = collections.Counter()
-
-    def write(name, kind, reply):
-        written.append((kind, reply))
-        text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
-        (OUT / name).write_text(text, encoding="utf-8")
-        return len(text.encode("utf-8"))
-
+    sample = []
     kept_ids = {reply["id"] for _, reply in replies.values()}
     for league, reply in replies.values():
         out = dict(reply)
-        total = len(reply.get("items", []))
         if "items" in reply:
             out["items"] = [reply["items"][p] for p in sorted(kept[id(reply)])]
         if "children" in reply:
@@ -344,17 +308,118 @@ def main(store_paths):
                 ):
                     out["children"].append(child)
                     shapes.add(shape)
-        slot = f"{league}-{reply['type']}".replace(" ", "")
-        serial[slot] += 1
-        name = f"stash-{slot}-{serial[slot]}.json"
-        size = write(name, "stash", out)
-        rows.append((name, league, reply["type"], role_of(reply), len(out.get("items", [])), total, size))
+        sample.append(("stash", league, out, len(reply.get("items", []))))
 
-    for number, out in enumerate(picked, start=1):
-        name = f"character-{number}.json"
-        size = write(name, "character", out)
-        items = sum(1 for _ in placed_items("character", out))
-        rows.append((name, out.get("league", ""), "character", "", items, "", size))
+    # 4. Characters, while one adds coverage: each time the one that adds the
+    #    most, counted as it is picked.
+    remaining = list(characters)
+    number = 0
+    while remaining:
+        best = max(remaining, key=lambda reply: gain(coverage, reply))
+        if not gain(coverage, best):
+            break
+        number += 1
+        out = cut(coverage, best) | {"name": f"ExampleCharacter{number}"}
+        sample.append(("character", best.get("league", ""), out, ""))
+        remaining = [reply for reply in remaining if reply is not best]
+    return sample
+
+
+def lacks(held, sample):
+    """What the replies of `sample` lack though those of `held` have more of
+    it; both are (kind, reply) pairs. Measured, not assumed."""
+    want, have = census(held), census(sample)
+    return sorted(
+        f"{kind} {value} ({have[(kind, value)]} of {n} in the stores)"
+        for (kind, value), n in want.items()
+        if lacking(have, (kind, value)) and have[(kind, value)] < n
+    )
+
+
+def check_choosing():
+    """The choosing, tried on made-up replies before a store is read. Each
+    character but the first is there for one thing that went wrong once."""
+
+    def item(name, frame, **more):
+        return {"typeLine": name, "frameTypeId": frame, "identified": True, **more}
+
+    def character(name, *more, **sections):
+        return {"id": name, "name": name, "inventory": gear[:2] + list(more), **sections}
+
+    gear = [item(name, "Rare") for name in ("Ring", "Belt", "Amulet")]
+    currencies = [item(f"Currency {n}", "Currency") for n in range(1, CURRENCY_QUOTA + 1)]
+    jewels = [item("Jewel", "Rare", x=x) for x in range(3)]
+    tab = {"id": "tab", "type": "PremiumStash", "items": gear + currencies[:-1]}
+    characters = [
+        character("adds nothing"),
+        character("the last currency", currencies[-1]),
+        character("a flag", item("Helmet", "Rare", corrupted=True)),
+        character("the flag again", item("Boots", "Rare", corrupted=True)),
+        character("an empty list", rucksack=[]),
+        character(
+            "jewels",
+            jewels=jewels,
+            passives={"jewel_data": {str(x): {"type": "JewelStr"} for x in range(3)}},
+        ),
+    ]
+    sample = choose([("Standard", tab)], characters)
+    kept = {reply["id"]: reply for kind, _, reply, _ in sample if kind == "character"}
+    held = [("stash", tab)] + [("character", reply) for reply in characters]
+    failures = lacks(held, [(kind, reply) for kind, _, reply, _ in sample])
+    if set(kept) != {reply["id"] for reply in characters[1:]}:
+        failures.append("kept the characters " + ", ".join(sorted(kept)))
+    if len(kept.get("jewels", {}).get("jewels", [])) != len(jewels):
+        failures.append("cut a character's jewels")
+    if failures:
+        sys.exit("the script's check of its own choosing failed: " + "; ".join(failures))
+
+
+def main(store_paths):
+    check_choosing()
+    names = set()  # every character and account name seen, for the scrub
+    stashes = []  # (league, reply)
+    characters = []
+    for path in store_paths:
+        account = re.fullmatch(r"userstore-(.*)\.db", pathlib.Path(path).name)
+        if not account:
+            sys.exit(f"not a user store file name: {pathlib.Path(path).name}")
+        names.add(account.group(1))
+        names.add(account.group(1).split("#")[0])
+        db = open_store(path)
+        for (name,) in db.execute("select name from characters"):
+            names.add(name)
+        for league, text in db.execute(
+            "select league, json_data from stashes where json_data is not null"
+            " order by league, stash_index, id"
+        ):
+            stashes.append((league, json.loads(text)))
+        for (text,) in db.execute(
+            "select json_data from characters where json_data is not null order by id"
+        ):
+            characters.append(json.loads(text))
+
+    for old in OUT.glob("*.json"):
+        old.unlink()
+    sample = choose(stashes, characters)
+    rows = []
+    serial = collections.Counter()
+    for kind, league, reply, total in sample:
+        slot = kind if kind == "character" else f"stash-{league}-{reply['type']}".replace(" ", "")
+        serial[slot] += 1
+        name = f"{slot}-{serial[slot]}.json"
+        text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
+        (OUT / name).write_text(text, encoding="utf-8")
+        rows.append(
+            (
+                name,
+                league,
+                "character" if kind == "character" else reply["type"],
+                "" if kind == "character" else role_of(reply),
+                sum(1 for _ in placed_items(kind, reply)),
+                total,
+                len(text.encode("utf-8")),
+            )
+        )
 
     # The scrub is checked, not assumed: no name may survive anywhere.
     leaks = []
@@ -370,16 +435,10 @@ def main(store_paths):
             + " (the files were written; do not commit them)"
         )
 
-    # Measured, not assumed: what the files just written lack and the stores
-    # hold more of.
-    held = census([("stash", reply) for _, _, reply in stashes])
-    held += census([("character", reply) for _, reply in characters])
-    sample = census(written)
-    missing = sorted(
-        f"{kind} {value} ({sample[(kind, value)]} of {n} in the stores)"
-        for (kind, value), n in held.items()
-        if lacking(sample, (kind, value)) and sample[(kind, value)] < n
-    )
+    held = [("stash", reply) for _, reply in stashes]
+    held += [("character", reply) for reply in characters]
+    missing = lacks(held, [(kind, reply) for kind, _, reply, _ in sample])
+    sample = census((kind, reply) for kind, _, reply, _ in sample)
 
     def listed(kind):
         return ", ".join(
@@ -413,7 +472,7 @@ def main(store_paths):
         "- items that hold others: " + listed("holder"),
         "- currencies: " + ", ".join(sorted(value for kind, value in sample if kind == "currency")),
         f"- distinct item keys, at any depth: {distinct(sample, 'key')}",
-        f"- distinct property names on gear and flasks: {distinct(sample, 'property')}",
+        f"- distinct property names on items with a rarity: {distinct(sample, 'property')}",
         f"- distinct keys of a stash outside its items: {distinct(sample, 'stash key')}",
         f"- distinct keys of a character outside its items: {distinct(sample, 'character key')}",
         "- keys counted as one, being data (a digit in them): "
@@ -437,5 +496,6 @@ def main(store_paths):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
+        check_choosing()
         sys.exit(__doc__)
     main(sys.argv[1:])

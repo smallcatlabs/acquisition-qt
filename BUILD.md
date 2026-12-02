@@ -284,12 +284,16 @@ python3 -I tests/fixtures/payloads/export_payloads.py <userstore.db> [<userstore
 QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_golden
 ```
 
-The first stops with an error if a character or account name survives in a
-file, or if the files it wrote lack a frame type, flag, key or property
-name that the stores hold more of. No other file changes. If `tst_payloads`
-then fails its strict read, the API sends a key the wire types do not name,
-and they are what changes (`src/poe/types`). If any other test fails, it
-depends on a particular file or item of the sample, and that is the defect.
+The first tries its choosing on made-up replies before it reads a store, and
+stops if that fails; after a change to what it keeps, run it without a store
+to see only that. It also stops if a character or account name survives in
+a file, or if the files it wrote lack a frame type, flag, key or property
+name that the stores hold more of.
+
+No other file changes. If `tst_payloads` then fails its strict read, the API
+sends a key the wire types do not name, and they are what changes
+(`src/poe/types`). If any other test fails, it depends on a particular file
+or item of the sample, and that is the defect.
 
 ### Golden files
 
