@@ -464,8 +464,7 @@ void RateLimitManagerTest::okPolicySendsAfterNormalBuffer()
     QCOMPARE(caller.last_error(), QNetworkReply::NoError);
     // No caller-owned object to destroy at this boundary: the promise
     // settled exactly once and the shared state is the single owner of the
-    // outcome. (F59's remaining half lives in the legacy adapter — see the
-    // header note.)
+    // outcome (F59; see the header note).
     QVERIFY(caller.future.isFinished());
     QVERIFY(caller.succeeded);
 }

@@ -41,8 +41,7 @@ namespace RateLimit {
 
     // The production scheduler: QElapsedTimer for Now() and precise
     // single-shot timers for CallAt. Precise on purpose — coarse timers may
-    // fire up to 5% early, which would break exact pacing deadlines (the
-    // ±6%-bounds gotcha in tst_ratelimitmanager.cpp).
+    // fire up to 5% early, which would break exact pacing deadlines.
     class TimerScheduler : public Scheduler
     {
     public:
