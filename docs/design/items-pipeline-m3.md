@@ -80,10 +80,10 @@ wins.
   rebuild boundary). Rules below marked "In By-Tab" do not bind the
   By-Item flat bucket, which D4 governs. (D4, D6)
 - Folder rows (By-Tab): the rules below hold for tab buckets, nested
-  or not. A folder row holds no items and is never materialized
-  (`folder-tree.md` D9). When a folder row is present, how it is
-  expanded, and what a collapsed folder does to the tabs inside it are
-  `folder-tree.md`'s D2, D7 and A3, and are not restated here.
+  or not. A folder row holds no items (`folder-tree.md` D2), and
+  expanding or collapsing one materializes nothing (D9). When a folder
+  row is present (D2, D7) and how it is expanded (D9, A3) are
+  `folder-tree.md`'s to say and are not restated here.
 
 **Keys and sorting**
 
