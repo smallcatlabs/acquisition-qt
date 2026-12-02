@@ -1741,7 +1741,6 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
 void ShopTest::ratioInANoteOrATabNameIsAGamePrice()
 {
     ShopFixture fixture;
-    armForSubmission(fixture);
     BuyoutManager &manager = *fixture.buyoutFixture.manager;
     // Both texts are from a real store (#563); the replies around them are
     // the scenes'.
@@ -1767,10 +1766,9 @@ void ShopTest::ratioInANoteOrATabNameIsAGamePrice()
     const auto head = std::get<ItemSortKey::PriceHead>(price.key(*crown).head);
     QCOMPARE(std::get<1>(head), 2.2);
 
-    // Nothing is posted: neither the item's price nor the tab's.
-    const char *index = R"({"tabs":[{"n":"~b/o 5000/2 chaos","i":0,"id":"841d47b994"},)"
-                        R"({"n":"Market","i":1,"id":"11ecbfa123"}]})";
-    QCOMPARE(copiedPages(fixture, index, 0), QStringList());
+    // Nothing is posted: neither the item's price nor the tab's. The shop
+    // renders what PostablePrices gives.
+    QVERIFY(manager.PostablePrices(fixture.itemsManager->items()).empty());
 
     // The price editor refuses the noted item; its own price is kept.
     BuyoutTargets targets;
