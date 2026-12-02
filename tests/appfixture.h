@@ -56,14 +56,14 @@
 // with its real timers, the worker, the stores on disk and the main window
 // are the application's own, wired by the application.
 //
-// One scenario per process (acq_add_scenario_test): the game data tables are
-// process-global, a process holds one user session, and the session's owners
-// may only be destroyed once no further event is processed. The fixture is
-// therefore a local of the test function, destroyed when it returns; only
-// Qt Test's own clean-up follows.
+// One scenario per process (acq_add_scenario_test): a process holds one user
+// session, and the session's owners may only be destroyed once no further
+// event is processed. The fixture is therefore a local of the test function,
+// destroyed when it returns; only Qt Test's own clean-up follows.
 //
-// What it does not exercise: the request headers and cookies NetworkManager
-// adds (scriptednetwork.h). logIn() starts where the login dialog ends; the
+// What it does not exercise: the cookies Qt attaches to a request, and the
+// values of the headers NetworkManager adds, which are added but not recorded
+// (scriptednetwork.h). logIn() starts where the login dialog ends; the
 // dialog and the OAuth exchange before it are tst_applogin's.
 // The scripted API has one rate-limit rule with room to spare, so the
 // limiter's waits beyond its own spacing between sends never happen here.

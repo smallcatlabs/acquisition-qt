@@ -46,7 +46,7 @@ class ShopFixture
 public:
     ShopFixture()
     {
-        // NetworkManager creates a disk cache in AppLocalDataLocation.
+        // Keep any QStandardPaths lookup in Qt's test sandbox.
         QStandardPaths::setTestModeEnabled(true);
         settings = std::make_unique<QSettings>(buyoutFixture.tempDir.filePath("settings.ini"),
                                                QSettings::IniFormat);

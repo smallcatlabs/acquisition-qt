@@ -30,7 +30,8 @@ endforeach()
 
 # Every suite (tst_*.cpp) is compiled into this one executable, which runs the
 # suite its first argument names: `acq_tests tst_search [Qt Test arguments]`
-# (testsuite.h). It is every executable ctest runs, so the sanitizer job
+# (testsuite.h). In a sanitized tree it is every executable ctest runs (the
+# app tests below are left out there), so the sanitizer job
 # (.github/workflows/sanitizers.yml) builds this target, and the `acquisition`
 # app, which must never be built sanitized, is not built at all.
 qt_add_executable(acq_tests testrunner.cpp)
@@ -173,7 +174,7 @@ target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
 
-# The filter core must stay free of the UI (Phase 5, D5). A STATIC archive has
+# The filter core must stay free of the UI (F19). A STATIC archive has
 # no link step, so this cannot be left to target_link_libraries.
 add_test(NAME filters_boundary
     COMMAND ${CMAKE_COMMAND}

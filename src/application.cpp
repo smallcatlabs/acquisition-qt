@@ -91,7 +91,7 @@ void Application::InitUserSession(const SessionIdentity &identity,
 {
     // Owners (worker, hub) may only be destroyed after the event loop has
     // stopped: the coroutine-shutdown analysis in network-redesign.md
-    // ("Shutdown and task ownership", ~lines 999-1007) is valid ONLY then,
+    // ("Shutdown and task ownership") is valid ONLY then,
     // because a suspended frame detaches rather than dies and would resume
     // into freed memory if any loop iteration ran after teardown. Replacing a
     // live m_session here would destroy those owners mid-loop and violate that
@@ -387,9 +387,7 @@ void Application::OnLogin(const SessionIdentity &identity)
 
     InitUserSession(identity, std::move(*league_settings), std::move(*store));
 
-    // Look for an existing POESESSID. For some reason doing this in InitCoreServices
-    // doesn't seem to work, even though that's where it logically belongs. Could possibly
-    // be due to the fact that happens from main() before the Qt app is started?
+    // Look for an existing POESESSID.
     if (settings().contains("session_id")) {
         spdlog::debug("Application: loading an existing POESESSID cookie");
         const auto session_id = settings().value("session_id").toString();

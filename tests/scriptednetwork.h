@@ -38,7 +38,9 @@
 // It replaces NetworkManager::send, so a request is answered with the
 // User-Agent and the bearer token NetworkManager::createRequest added, and a
 // 401 to the API is reported as from the network (#500). An API request
-// without a token is answered like any other.
+// without a token is answered like any other. The headers are not recorded,
+// and no cookie is attached: Qt attaches cookies only when it sends a request
+// itself.
 //
 // No Q_OBJECT: no new signals, slots, or properties.
 class ScriptedNetwork : public NetworkManager

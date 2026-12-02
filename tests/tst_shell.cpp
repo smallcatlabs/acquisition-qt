@@ -298,9 +298,6 @@ void ShellTest::loginDialogListsTheLogLevels()
     QCOMPARE(names, QStringList({"trace", "debug", "info", "warning", "error", "critical", "off"}));
 }
 
-// #299: an OAuth token whose user name is empty cannot become a session's
-// account. The dialog refuses the login with a message instead of letting an
-// incomplete identity reach the session.
 // #295: a refusal names the store's file, whose path can be longer than the
 // screen is wide. The error wraps within the dialog's own width, the path
 // whole on lines of its own, and the dialog does not grow sideways. The
@@ -353,6 +350,9 @@ void ShellTest::refusalWithALongPathStaysInTheDialog()
     QVERIFY(error->height() >= error->heightForWidth(error->width()));
 }
 
+// #299: an OAuth token whose user name is empty cannot become a session's
+// account. The dialog refuses the login with a message instead of letting an
+// incomplete identity reach the session.
 void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
 {
     LoginDialogServices services;
