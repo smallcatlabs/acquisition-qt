@@ -327,10 +327,16 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
     QFile workflow(sourceTree().filePath(".github/workflows/sanitizers.yml"));
     QVERIFY2(workflow.open(QIODevice::ReadOnly), qPrintable(workflow.fileName()));
     const QStringList patterns = LiveNetworkPatterns(QString::fromUtf8(workflow.readAll()));
+    // What sends a request in a refresh, and what decides what is sent: the
+    // hub, the client, the worker, the network manager, the builders of
+    // every API request and the manager that posts the login's renewals
+    // (#573).
     for (const char *expected : {"src/ratelimit/**",
                                  "src/poe/poeapiclient.*",
+                                 "src/poe/poe_utils.*",
                                  "src/itemsmanagerworker.*",
-                                 "src/util/networkmanager.*"}) {
+                                 "src/util/networkmanager.*",
+                                 "src/util/oauthmanager.*"}) {
         QVERIFY2(patterns.contains(expected), expected);
     }
     for (const QString &pattern : patterns) {

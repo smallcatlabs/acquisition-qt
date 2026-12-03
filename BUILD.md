@@ -573,7 +573,7 @@ When each check runs:
 | Workflow | Pull request | Push to `master` | Release tag (`v*`) | Other |
 |---|---|---|---|---|
 | Tests (`tests.yml`) | always | yes | no | on demand |
-| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client, `src/ratelimit/`, the network manager, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
+| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
 | CodeQL (`codeql.yml`) | no | no | yes | weekly on `master`, on demand |
 
 A pull request waits on the test suite and nothing else. CodeQL and the
