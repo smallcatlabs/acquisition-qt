@@ -65,7 +65,7 @@ namespace {
         if (marker >= 0) {
             name = name.sliced(marker + 2);
         }
-        const QString found = game_data.ClassOf(name, item.frameType).base_name;
+        const QString found = game_data.ClassOf(name, item.frameType, item.properties).base_name;
         if (!found.isEmpty()) {
             names.insert(found);
         }

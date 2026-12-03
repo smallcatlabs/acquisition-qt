@@ -1,11 +1,7 @@
-items, with those socketed in others: 234
-items without a category: 4
-  Blighted Map (Tier 1)
-  Blighted Map (Tier 11)
-  Farric Lynx Alpha
-  Greater Justicar's Helm
-mod lines read into mod tables: 972
-mod lines that reach no mod name: 211, 147 of them different
+items, with those socketed in others: 239
+items without a category: 0
+mod lines read into mod tables: 994
+mod lines that reach no mod name: 228, 159 of them different
   
   +0.2 metres to radius
   +0.3 metres to radius
@@ -23,6 +19,7 @@ mod lines that reach no mod name: 211, 147 of them different
   20% increased Area of Effect per 0.1 metre additional Melee Strike Range
   20% increased Buff Effect
   24% more Damage with Hits per 5% Shock Effect on Enemy
+  25% increased rotation speed if Dual Wielding
   252 to 378 Base Off Hand Physical Damage
   30% increased Hit Rate for each blade
   30% more Damage for each blade
@@ -45,6 +42,7 @@ mod lines that reach no mod name: 211, 147 of them different
   Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate
   Arcane Surge lasts 4 seconds
   Base Aura radius is 2.8 metres
+  Base duration is 0.50 seconds
   Base duration is 1.00 second
   Base duration is 1.60 seconds
   Base duration is 11.80 seconds
@@ -54,6 +52,8 @@ mod lines that reach no mod name: 211, 147 of them different
   Base duration is 4.00 seconds
   Base duration is 40.00 seconds
   Base duration is 5.00 seconds
+  Base radius is 1.7 metres
+  Base radius is 2.2 metres
   Base radius is 6 metres
   Belt: (11-13)% increased Trap and Mine Throwing Speed
   Body Armour: (26-30)% increased Totem Placement speed
@@ -72,6 +72,7 @@ mod lines that reach no mod name: 211, 147 of them different
   Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect
   Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration
+  Fires 12 Shard Projectiles in a Spiral while flying, then ends
   Fires tendrils at up to 9 Targets
   Gain 1 Momentum when you Use a Supported Skill\nGain 1 Momentum every 0.51 seconds while Channelling a Supported Skill\nLose all Momentum if you Move
   Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill
@@ -96,6 +97,7 @@ mod lines that reach no mod name: 211, 147 of them different
   Minions' Attacks deal 115 to 173 additional Physical Damage
   Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
   Modifiers to Trap Throwing Speed also apply to wave release Frequency
+  Modifiers to number of Projectiles only apply to the Shards
   Modifies a Map item adding layers of Delirium with the Armour reward type
   Modifies a Map item adding layers of Delirium with the Trinkets reward type
   More Attack modifiers\r\nFewer Caster modifiers
@@ -103,6 +105,7 @@ mod lines that reach no mod name: 211, 147 of them different
   Orbs jump every 0.4 seconds
   Other Armour: (23-25)% increased Stun and Block Recovery
   Other Item: (33-37) to Strength
+  Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate
   Quiver: (8-9)% increased Attack Speed
   Randomises the numeric values of base defences on an armour
   Ranged Weapon: (13-14)% increased Attack Speed
@@ -111,6 +114,9 @@ mod lines that reach no mod name: 211, 147 of them different
   Releases 5 waves
   Releases waves every 0.9 seconds
   Ring: (9-12)% increased Cast Speed
+  Rotates +1 times if Dual Wielding
+  Rotates 4.8 times
+  Rotates 5 times
   Spawned corpses are Level 70
   Spawned corpses' level matches the area level, up to a maximum of Level 20
   Spawned corpses' level matches the area level, up to a maximum of Level 80
@@ -141,6 +147,8 @@ mod lines that reach no mod name: 211, 147 of them different
   Swiftness grants 15% increased Movement Speed per Momentum lost
   This Spell's Cast Time is added to its Cooldown if Triggered
   Trap lasts 4 seconds
+  Trap lasts 4.8 seconds
+  Trap lasts 5 seconds
   Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills
   Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance
   Upgrades a normal item to a rare item
@@ -189,8 +197,8 @@ mod lines filed under their own text: 42, 35 of them different
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
   Tiger Prey
-properties with a value: 541
-properties whose value is not one number: 173
+properties with a value: 568
+properties whose value is not one number: 184
   
   Any Heist member can equip this item.
   Attack Damage

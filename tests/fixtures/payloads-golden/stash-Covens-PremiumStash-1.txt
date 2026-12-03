@@ -34,7 +34,7 @@ hash: a7fffab351ad584a7b085c740a6e33d5
 id: 24a150249db34b236c49cd97bc16e46cf00b553715bd6883db52a05e2599d5fb
 location: #17, "Special Gear"
 forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
-frame type 15, category '', item level 73, 2x2, count 1
+frame type 15, category 'viscera', item level 73, 2x2, count 1
 flags: identified
 mod table:
   #% of Damage taken from Stunning Hits is Recovered as Life = 13

@@ -47,7 +47,10 @@ private slots:
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
     void aGemNamedLikeTwoSwordsIsAGem();
-    void aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf();
+    void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
+    void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
+    void aGemTheGameDataCallsUnreleasedIsAGem();
+    void aCapturedBeastIsOfTheApplicationsOwnClass();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1202,21 +1205,98 @@ void ItemTest::aGemNamedLikeTwoSwordsIsAGem()
     QVERIFY(!item.Wearable());
 }
 
-// A transfigured gem is named after its gem, and is found by the name before
-// the first " of " in its own. That is wrong for a gem whose name has an " of "
-// already: "Eye of Winter of Transience" reaches "Eye", which names nothing.
-// Which " of " is meant is #561's to rule; until then this is pinned.
-void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf()
+// #561: a transfigured gem is named after its gem, and is found by the name
+// before the last " of " in its own: a gem's own name can hold an " of ",
+// and the transfigured suffix always comes last. The cut is tried only when
+// the whole name names nothing.
+void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsLastOf()
 {
     const auto data = realItemClasses();
     poe::Item gem = realGem();
     // The reply is the scene's; the names are a real gem's and #561's.
-    gem.baseType = gem.typeLine = "Eye of Winter";
-    QCOMPARE(Item(*data, gem, makeTestStashLocation()).category(), QString("skill gems"));
-    gem.baseType = gem.typeLine = "Eye of Winter of Transience";
-    const Item transfigured(*data, gem, makeTestStashLocation());
-    QCOMPARE(transfigured.category(), QString());
-    QVERIFY(!transfigured.Wearable());
+    for (const char *name : {"Eye of Winter", "Eye of Winter of Transience"}) {
+        gem.baseType = gem.typeLine = name;
+        const Item item(*data, gem, makeTestStashLocation());
+        QCOMPARE(item.category(), QString("skill gems"));
+        QVERIFY(!item.Wearable());
+    }
+}
+
+// #561: the game names a blighted map "Blighted Map (Tier 1)" and a greater
+// part for the Wickerman "Greater Justicar's Helm", and the game data has
+// neither name: only "Map (Tier 1)" and "Justicar's Helm". A name that names
+// nothing is looked up again without a leading "Blighted ", "Blight-ravaged "
+// or "Greater ", and no other word.
+void ItemTest::blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix()
+{
+    const auto data = realItemClasses();
+
+    const SceneTab maps = readSceneTab("stash-blighted-maps.json", *data);
+    QCOMPARE(maps.items.size(), size_t{2});
+    for (const auto &item : maps.items) {
+        QVERIFY2(item->typeLine().startsWith("Blighted Map (Tier "), qPrintable(item->typeLine()));
+        QCOMPARE(item->category(), QString("maps"));
+        QVERIFY(!item->Wearable());
+    }
+
+    const SceneTab viscera = readSceneTab("stash-viscera.json", *data);
+    const auto greater = std::ranges::find_if(viscera.items, [](const auto &item) {
+        return item->typeLine() == "Greater Justicar's Helm";
+    });
+    QVERIFY(greater != viscera.items.end());
+    QCOMPARE((*greater)->category(), QString("viscera"));
+    QVERIFY(!(*greater)->Wearable());
+
+    // The scene's maps are blighted; a blight-ravaged one is named the same
+    // way. The reply is the scene's; the name is #561's.
+    poe::Item map = maps.wire.front();
+    map.baseType = map.typeLine = "Blight-ravaged Map (Tier 16)";
+    QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString("maps"));
+
+    // The name is a real map's with a prefix the game does not use: it is
+    // not looked up again.
+    map.baseType = map.typeLine = "Blessed Map (Tier 1)";
+    QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString());
+}
+
+// #561: the game data marks Blade Trap unreleased, and players have it in
+// their stashes, as Blade Trap and as the transfigured Blade Trap of
+// Greatswords. An item in a stash has been released, whatever the entry
+// says.
+void ItemTest::aGemTheGameDataCallsUnreleasedIsAGem()
+{
+    const auto data = realItemClasses();
+    poe::Item gem = realGem();
+    // The reply is the scene's; the names are #561's.
+    for (const char *name : {"Blade Trap", "Blade Trap of Greatswords"}) {
+        gem.baseType = gem.typeLine = name;
+        const Item item(*data, gem, makeTestStashLocation());
+        QCOMPARE(item.category(), QString("skill gems"));
+        QVERIFY(!item.Wearable());
+    }
+}
+
+// #561: a captured beast is named after its monster ("Farric Lynx Alpha"),
+// and the game data has no item class for beasts. The application gives
+// them one of its own, known by the "Genus" property every beast carries,
+// whatever game data was loaded.
+void ItemTest::aCapturedBeastIsOfTheApplicationsOwnClass()
+{
+    const auto data = realItemClasses();
+    for (const GameData *game_data : {data.get(), &emptyGameData()}) {
+        const SceneTab tab = readSceneTab("stash-captured-beast.json", *game_data);
+        QCOMPARE(tab.items.size(), size_t{1});
+        const Item &beast = *tab.items.front();
+        QCOMPARE(beast.typeLine(), QString("Farric Lynx Alpha"));
+        QCOMPARE(beast.category(), QString("captured beasts"));
+        QVERIFY(!beast.Wearable());
+    }
+
+    // The same reply without the property is no beast.
+    poe::Item wire = readSceneTab("stash-captured-beast.json", *data).wire.front();
+    std::erase_if(*wire.properties,
+                  [](const poe::ItemProperty &property) { return property.name == "Genus"; });
+    QCOMPARE(Item(*data, wire, makeTestStashLocation()).category(), QString());
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so

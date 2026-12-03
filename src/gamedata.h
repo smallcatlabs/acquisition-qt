@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -15,6 +16,7 @@
 
 #include "modcatalogue.h"
 #include "poe/types/frametype.h"
+#include "poe/types/itemproperty.h"
 
 // The bytes of the game-data files (RePoE) a GameData is built from. A file
 // that could not be read is empty.
@@ -29,9 +31,9 @@ struct GameDataFiles
 // items and the mod names of the stat translations. Immutable once built, so
 // any thread may read one; it is handed around as a shared_ptr to const.
 //
-// A default-constructed GameData is the one no file gave anything: no
-// category, and the pseudo-mods as its only mod names. Build gives the
-// loaded one.
+// A default-constructed GameData is the one no file gave anything: Captured
+// Beasts as its only category, and the pseudo-mods as its only mod names.
+// Build gives the loaded one.
 class GameData
 {
 public:
@@ -74,20 +76,32 @@ public:
         QString category() const { return name.toLower(); }
     };
 
-    // The item class of an item, from what its reply says: its base type and
-    // its frame. The one place a reply's name meets the game data.
+    // The item class of an item, from what its reply says: its base type,
+    // its frame and its properties. The one place a reply's name meets the
+    // game data.
     //
-    // The base items are those of the base type's name or, for a
-    // transfigured gem, those of the name before the first " of " in it.
+    // A captured beast is named after its monster, and the game data has no
+    // class for beasts: an item with a "Genus" property is of the
+    // application's own class, Captured Beasts, whatever the files hold
+    // (#561). It has no base name.
+    //
+    // The base items are those of the base type's name. When it names none,
+    // they are those of the name without a leading "Blighted ",
+    // "Blight-ravaged " or "Greater " (a blighted map, a greater part for
+    // the Wickerman), or else, for a transfigured gem, those of the name
+    // before the last " of " in it.
     // The game data gives some names entries of several classes
     // ("Energy Blade": a skill gem and two swords). The frame chooses among
     // them, a gem's frame taking a gem's class and any other frame another
     // class (#562), and the entry whose key comes last wins among those it
     // leaves (#390); among all of them where the frame fits none, or the
     // reply sends no frame.
-    ItemClass ClassOf(const QString &base_type, std::optional<poe::FrameType> frame) const;
+    ItemClass ClassOf(const QString &base_type,
+                      std::optional<poe::FrameType> frame,
+                      const std::optional<std::vector<poe::ItemProperty>> &properties) const;
 
-    // The item classes' names, sorted: the Category filter's choices.
+    // The item classes' names, and Captured Beasts, sorted: the Category
+    // filter's choices.
     const QStringList &item_categories() const { return m_categories; }
 
     // The names of the base items of one item class, by the class's key in
@@ -101,6 +115,7 @@ public:
 
 private:
     void SetModNames(const std::set<QString> &names);
+    void SetCategories(QSet<QString> names);
 
     QStringList m_errors;
 

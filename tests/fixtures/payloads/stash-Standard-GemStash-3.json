@@ -1,0 +1,1645 @@
+{
+ "id": "0698910ca8",
+ "folder": "57b8d6fdc2",
+ "name": "Gems 7 (Remove-only)",
+ "type": "GemStash",
+ "index": 181,
+ "metadata": {
+  "colour": "638000",
+  "layout": {
+   "filters": [
+    "S",
+    "D",
+    "I",
+    "G"
+   ],
+   "sections": [
+    {
+     "min": 21,
+     "max": 100
+    },
+    {
+     "min": 20,
+     "max": 20
+    },
+    {
+     "min": 2,
+     "max": 19
+    },
+    {
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "layout": {
+    "68,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "228,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "71,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "42,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "54,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "122,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "219,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "173,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "172,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "166,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "160,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "59,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "9,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "75,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "149,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "101,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "17,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "37,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "227,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "236,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "247,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "3,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "214,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "142,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "135,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "106,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "24,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "183,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "78,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "236,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "188,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "222,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "6,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "57,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "22,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "6,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "243,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "239,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "5,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "163,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "240,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "204,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "31,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "242,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "59,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "194,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "126,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "76,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "90,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "152,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "199,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "170,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "199,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "185,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "154,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "139,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "78,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "186,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "130,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "190,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "137,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "203,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "123,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "248,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "146,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "101,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "180,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "111,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "164,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "179,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "168,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "178,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "167,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "235,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "138,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "25,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "127,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "144,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "182,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "130,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "51,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "165,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "217,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "220,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "131,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "248,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "140,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "76,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "150,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "232,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "154,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "234,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "195,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "207,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "216,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "145,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "135,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "247,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "97,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "197,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "166,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "212,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "88,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "234,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "5,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "136,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "224,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "235,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "10,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "216,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "152,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "189,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "209,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "211,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "243,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "75,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "84,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "115,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "215,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "245,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "223,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "30,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "124,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "85,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "208,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "41,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "207,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "147,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "141,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "206,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "123,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "2,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "240,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "197,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "160,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "125,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "209,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "204,1": {
+     "filter": "G",
+     "section": 3
+    },
+    "238,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "178,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "19,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "98,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "11,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "53,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "45,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "63,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "35,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "62,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "26,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "20,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "60,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "65,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "44,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "22,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "35,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "37,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "115,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "80,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "114,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "34,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "28,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "12,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "13,0": {
+     "filter": "G",
+     "section": 2
+    },
+    "81,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "79,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "81,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "80,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "246,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "24,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "195,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "91,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "92,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "105,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "179,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "73,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "46,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "4,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "129,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "33,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "196,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "66,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "62,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "117,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "85,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "98,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "93,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "83,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "66,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "53,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "39,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "72,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "67,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "71,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "44,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "69,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "83,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "159,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "4,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "241,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "86,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "72,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "87,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "89,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "184,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "138,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "82,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "155,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "11,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "100,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "121,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "13,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "21,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "60,1": {
+     "filter": "G",
+     "section": 2
+    },
+    "84,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "8,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "31,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "170,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "142,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "134,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "156,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "30,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "40,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "225,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "74,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "51,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "56,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "169,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "233,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "52,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "29,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "36,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "173,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "175,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "175,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "177,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "12,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "176,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "45,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "176,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "174,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "25,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "205,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "0,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "210,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "36,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "10,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "112,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "14,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "54,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "26,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "56,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "55,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "55,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "47,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "73,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "193,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "7,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "70,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "132,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "224,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "69,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "145,1": {
+     "filter": "G",
+     "section": 3
+    },
+    "208,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "172,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "127,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "18,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "113,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "58,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "117,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "116,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "158,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "161,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "108,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "202,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "27,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "198,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "159,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "61,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "108,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "19,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "18,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "32,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "0,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "28,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "97,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "7,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "15,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "106,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "63,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "2,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "14,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "162,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "77,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "65,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "211,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "20,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "16,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "163,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "119,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "16,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "23,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "143,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "48,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "200,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "183,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "70,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "171,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "3,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "169,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "194,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "17,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "181,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "29,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "50,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "187,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "68,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "122,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "125,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "15,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "33,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "1,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "32,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "120,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "74,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "93,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "220,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "227,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "221,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "226,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "1,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "8,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "158,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "21,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "23,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "201,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "27,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "9,0": {
+     "filter": "I",
+     "section": 2
+    }
+   },
+   "scale": 0.6085192697768763
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbGFkZVRyYXBTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/dee7aad991/BladeTrapSkillGem.png",
+   "support": false,
+   "league": "Standard",
+   "id": "c9eea9d8f4a6d28a6d1c95ca1cff90da8a911323daabf3a32520b272feaf1bc3",
+   "name": "",
+   "typeLine": "Blade Trap",
+   "baseType": "Blade Trap",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Trap, Attack, AoE",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "11 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Damage",
+     "values": [
+      [
+       "80.2% of base",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "80%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+16%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "27",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "64",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "additionalProperties": [
+    {
+     "name": "Experience",
+     "values": [
+      [
+       "1/250557",
+       0
+      ]
+     ],
+     "displayMode": 2,
+     "progress": 0,
+     "type": 20
+    }
+   ],
+   "secDescrText": "Throws a trap which, once triggered, swings two copies of your equipped Dagger, Claw or One Handed Sword around it in circles, each repeatedly damaging enemies it spins through.",
+   "explicitMods": [
+    {
+     "description": "Trap lasts 4.8 seconds"
+    },
+    {
+     "description": "Rotates 4.8 times"
+    },
+    {
+     "description": "25% increased rotation speed if Dual Wielding"
+    },
+    {
+     "description": "Rotates +1 times if Dual Wielding"
+    },
+    {
+     "description": "Base radius is 1.7 metres"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 137,
+   "y": 1,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbGFkZVRyYXBTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/dee7aad991/BladeTrapSkillGem.png",
+   "support": false,
+   "league": "Standard",
+   "id": "6724b47d6b90275280eba8e3f32bb12f380fdccdfc731489a53111f46c71949c",
+   "name": "",
+   "typeLine": "Blade Trap",
+   "baseType": "Blade Trap",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Trap, Attack, AoE",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20 (Max)",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "20 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Damage",
+     "values": [
+      [
+       "96% of base",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "96%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "secDescrText": "Throws a trap which, once triggered, swings two copies of your equipped Dagger, Claw or One Handed Sword around it in circles, each repeatedly damaging enemies it spins through.",
+   "explicitMods": [
+    {
+     "description": "Trap lasts 5 seconds"
+    },
+    {
+     "description": "Rotates 5 times"
+    },
+    {
+     "description": "25% increased rotation speed if Dual Wielding"
+    },
+    {
+     "description": "Rotates +1 times if Dual Wielding"
+    },
+    {
+     "description": "Base radius is 2.2 metres"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 170,
+   "y": 1,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

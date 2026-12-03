@@ -32,6 +32,8 @@ request.
 |---|---|---|
 | `character-guardian.json` | a Standard character | its guardian holds five items |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts |
+| `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
+| `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
@@ -40,3 +42,4 @@ request.
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
 | `stash-two-items.json` | a premium tab | no price; two items |
+| `stash-viscera.json` | a premium tab | five items: three parts for the Wickerman, one of them `Greater Justicar's Helm`, beside boots and a ring |

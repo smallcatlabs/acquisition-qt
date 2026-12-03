@@ -133,6 +133,24 @@ namespace {
         return !frame || (*frame == poe::FrameType::Gem) == gem_classes.contains(class_id);
     }
 
+    // The application's own item class, for the captured beasts the game
+    // data has none for (#561).
+    const QString &CapturedBeastsClassName()
+    {
+        static const QString name{"Captured Beasts"};
+        return name;
+    }
+
+    // Whether an item is a captured beast: every beast carries its genus,
+    // family and group as properties, and no other item does.
+    bool IsCapturedBeast(const std::optional<std::vector<poe::ItemProperty>> &properties)
+    {
+        return properties
+               && std::ranges::any_of(*properties, [](const poe::ItemProperty &property) {
+                      return property.name == QStringLiteral("Genus");
+                  });
+    }
+
     // The pseudo-mods are mod names whatever the files hold.
     std::set<QString> PseudoModNames()
     {
@@ -148,6 +166,15 @@ namespace {
 GameData::GameData()
 {
     SetModNames(PseudoModNames());
+    SetCategories({});
+}
+
+void GameData::SetCategories(QSet<QString> names)
+{
+    // The application's own class is a category whatever the files hold.
+    names.insert(CapturedBeastsClassName());
+    m_categories = names.values();
+    m_categories.sort();
 }
 
 void GameData::SetModNames(const std::set<QString> &names)
@@ -176,8 +203,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_class_names[class_key] = class_info.name;
             categories.insert(class_info.name);
         }
-        data->m_categories = categories.values();
-        data->m_categories.sort();
+        data->SetCategories(categories);
     }
 
     // By key, in order: the game data gives some names entries of several
@@ -187,10 +213,9 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     if (const auto error = Parse(files.base_items, base_items)) {
         data->m_errors.append("Error parsing RePoE base items: " + *error);
     } else {
+        // An entry marked unreleased is kept: an item in a stash has been
+        // released, whatever its entry says (Blade Trap, #561).
         for (const auto &[item_key, item_info] : base_items) {
-            if (item_info.release_state == "unreleased") {
-                continue;
-            }
             const QString &name{item_info.name};
             if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")
                 || name.startsWith("[DNT")) {
@@ -217,15 +242,34 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     return data;
 }
 
-GameData::ItemClass GameData::ClassOf(const QString &base_type,
-                                      std::optional<poe::FrameType> frame) const
+GameData::ItemClass GameData::ClassOf(
+    const QString &base_type,
+    std::optional<poe::FrameType> frame,
+    const std::optional<std::vector<poe::ItemProperty>> &properties) const
 {
+    if (IsCapturedBeast(properties)) {
+        return {.base_name = {}, .name = CapturedBeastsClassName(), .path_of_building = false};
+    }
+
     auto found = m_base_type_classes.find(base_type);
     if (found == m_base_type_classes.end()) {
+        // The game names some items by a base item and a word the game
+        // data does not have: "Blighted Map (Tier 1)", "Blight-ravaged Map
+        // (Tier 16)", "Greater Justicar's Helm" (#561). These words only:
+        // taking off words until something matches would find wrong entries.
+        static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greater "};
+        for (const QString &prefix : prefixes) {
+            if (base_type.startsWith(prefix)) {
+                found = m_base_type_classes.find(base_type.sliced(prefix.size()));
+                break;
+            }
+        }
+    }
+    if (found == m_base_type_classes.end()) {
         // A transfigured gem is named after its gem: "Summon Stone Golem of
-        // Safeguarding". The first " of " is wrong for a gem whose own name
-        // has one (#561).
-        const auto of = base_type.indexOf(" of ");
+        // Safeguarding". Its suffix comes last, and the gem's own name can
+        // hold an " of ": "Eye of Winter of Transience" (#561).
+        const auto of = base_type.lastIndexOf(" of ");
         if (of >= 0) {
             found = m_base_type_classes.find(base_type.first(of));
         }

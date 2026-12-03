@@ -1,0 +1,43 @@
+1 item(s)
+
+=== Wave of Conviction of Trarthus
+id: f524c68698d828c2856a6cbaff2eb7208c499d53c2b10832ce734ea1f9d2826c
+location: #28, "Gems (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="202" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 0.60 sec
+  Cost = 26 Mana
+  Critical Strike Chance = 6.00% (number 6)
+  Effectiveness of Added Damage = 260% (number 260)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 98, Level 70, Str 68
+mod table:
+  #% of Physical Damage Converted to Fire Damage = 50
+  Damage Penetrates #% of Enemy Elemental Resistances = 15
+  Deals # to # Physical Damage = 1476.5
+tooltip:
+  <center><font color='#fff'>Wave of Conviction of Trarthus</font><hr>
+  Spell, AoE, Duration, Physical, Fire, Nova<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>26 Mana</font><br>
+  Cast Time: <font color='#fff'>0.60 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>260%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>98</font><br>
+  <hr>
+  <font color='#88f'>Deals 1181 to 1772 Physical Damage<br>
+  Damage Penetrates 15% of Enemy Elemental Resistances<br>
+  Base duration is 0.50 seconds<br>
+  50% of Physical Damage Converted to Fire Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 4ea92ff605b8f328028bb69bdc6a1825
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="202" y="0" realm="pc"][/spoiler][/spoiler]
