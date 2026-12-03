@@ -30,16 +30,18 @@ request.
 
 | Scene | What it is | What a test can rely on |
 |---|---|---|
-| `character-guardian.json` | a Standard character | its guardian holds five items |
+| `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data` |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts |
 | `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt |
+| `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |
+| `stash-map-parent.json` | a map tab, as its own fetch answers | no items of its own; it lists three children, one of them the tab in `stash-map-child.json` |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
-| `stash-one-helmet.json` | a premium tab | one item, a helmet; a Frenzy gem is socketed in it |
-| `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items |
+| `stash-one-helmet.json` | a premium tab | one item, a helmet; four gems are socketed in it, the second a Frenzy |
+| `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items, each with explicit mods and none with a socket |
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
-| `stash-two-items.json` | a premium tab | no price; two items |
+| `stash-two-items.json` | a premium tab | no price; two items: a body armour with one gem socketed in it, then a jewel (`Hollow Vision`) |
 | `stash-viscera.json` | a premium tab | five items: three parts for the Wickerman, one of them `Greater Justicar's Helm`, beside boots and a ring |

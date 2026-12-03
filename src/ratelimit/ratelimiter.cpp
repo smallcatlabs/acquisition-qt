@@ -34,6 +34,55 @@ constexpr int SETUP_RETRY_COOLDOWN_SECS = 60;
 constexpr int RETRY_BUCKET_PAD_SECS = 60;
 constexpr int RETRY_BUFFER_SECS = 1;
 
+namespace {
+
+    // The rule a submission breaks, in words for the log, or null when the
+    // hub can take it. Nothing guards the hub's state but one thread, and
+    // that rule has two halves (F5): every submission arrives on the thread
+    // the hub lives on, and that thread is the application's main thread,
+    // where the network manager is used. The gate's liveness depends on
+    // every reply ending, which the transfer timeout bounds (F60).
+    //
+    // The arrival is checked first: a submission from another thread is
+    // refused on the hub's thread pointer alone. The application is read
+    // only on the hub's own thread, and only if there is one.
+    const char *BrokenRule(const QThread *hub_thread, const QNetworkRequest &request)
+    {
+        if (QThread::currentThread() != hub_thread) {
+            return "it was submitted from a thread the hub does not live on (F5)";
+        }
+        const QCoreApplication *app = QCoreApplication::instance();
+        if (!app || (hub_thread != app->thread())) {
+            return "the hub does not live on the application's main thread (F5)";
+        }
+        if (request.transferTimeout() <= 0) {
+            return "it carries no transfer timeout (F60)";
+        }
+        return nullptr;
+    }
+
+    // Refuse a submission: say at error which rule it broke, and hand back a
+    // future already finished with an Internal error. It runs on the wrong
+    // thread when that is the rule broken, so it is a free function that
+    // reaches nothing of the hub: the log's sinks are thread-safe, and the
+    // future is built from values, with no entry and no hub object behind it.
+    QFuture<RateLimit::FetchOutcome> RefuseSubmission(const QString &endpoint,
+                                                      const QNetworkRequest &request,
+                                                      const char *broken_rule)
+    {
+        spdlog::error("Rate limiter: refused a request for '{}': {}", endpoint, broken_rule);
+        RateLimit::FetchError error;
+        error.kind = RateLimit::FetchError::Kind::Internal;
+        error.endpoint = endpoint;
+        error.url = request.url();
+        error.message = QString("the rate limiter refused the request for '%1': %2")
+                            .arg(endpoint, QLatin1StringView(broken_rule));
+        return QtFuture::makeReadyValueFuture(
+            RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+    }
+
+} // namespace
+
 RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *scheduler)
     : m_network_manager(network_manager)
     , m_scheduler(scheduler ? *scheduler : m_own_scheduler)
@@ -57,7 +106,13 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
                                                            QNetworkRequest network_request,
                                                            std::stop_token token)
 {
-    Q_ASSERT(QThread::currentThread() == QCoreApplication::instance()->thread());
+    // Checked in every build, before anything below touches the hub's
+    // state. A submission from another thread gets no further than this:
+    // the thread a QObject lives on is the one thing of the hub that is
+    // safe to read from outside it.
+    if (const char *broken_rule = BrokenRule(thread(), network_request)) {
+        return RefuseSubmission(endpoint, network_request, broken_rule);
+    }
 
     // Established: the endpoint is handled by an existing policy manager.
     auto it = m_manager_by_endpoint.find(endpoint);

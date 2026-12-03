@@ -9,6 +9,7 @@
 #include <array>
 #include <map>
 #include <memory>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -85,6 +86,27 @@ public:
     // here and not kept.
     Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location);
 
+    // Building an item reports, in the log, what its reply holds that the
+    // code assumes the game does not send. A report that can repeat for
+    // every item of an account is made at warning the first time in the
+    // process and at debug afterwards (first_report_of, item.cpp), so what
+    // is logged for one item depends on the items built before it.
+    //
+    // While one of these lives, every such report is made at warning, on
+    // every thread, and says nothing about later ones: what is logged for
+    // an item is then a matter of that item alone. The application makes
+    // none. It is for code that says what the application makes of each
+    // item of a reply by itself, whatever the process built before. They
+    // are counted, so one may live inside another.
+    class ReportEveryOccurrence
+    {
+    public:
+        ReportEveryOccurrence();
+        ~ReportEveryOccurrence();
+        ReportEveryOccurrence(const ReportEveryOccurrence &) = delete;
+        ReportEveryOccurrence &operator=(const ReportEveryOccurrence &) = delete;
+    };
+
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
     QString typeLine() const { return m_typeLine; }
@@ -158,8 +180,8 @@ public:
     // Rebase the embedded location onto fresh tab metadata after a tab-list
     // reconciliation. hash_v4() is deliberately not recomputed: it folds the
     // tab label, and its only use is the last sort tie-break between items
-    // with no id (operator<, Column::suffix), which needs a stable value per
-    // item, not a current one.
+    // with no id (tie_break), which needs a stable value per item, not a
+    // current one.
     void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
     const QString &note() const { return m_note; }
     // The price the note sets, parsed once when the item is built; a null
@@ -178,6 +200,15 @@ public:
     int count() const { return m_count; }
     const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }
+    // The tie-break every order of items ends on, as references: name,
+    // then id, then hash (M3 D5). It is the tie-break's one definition:
+    // operator< compares two of these, and Column::suffix copies one into
+    // the sort key. pretty_name is this item's PrettyName(), which the
+    // caller computes once and keeps alive while the tuple is used; a
+    // temporary is refused.
+    using TieBreak = std::tuple<const QString &, const QString &, const QString &>;
+    TieBreak tie_break(const QString &pretty_name) const { return {pretty_name, m_uid, m_hash}; }
+    TieBreak tie_break(const QString &&pretty_name) const = delete;
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
     // (GameData::ClassOf) when the item was built.

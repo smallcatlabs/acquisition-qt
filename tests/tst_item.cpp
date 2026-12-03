@@ -13,6 +13,7 @@
 
 #include "gamedata.h"
 #include "item.h"
+#include "logcapture.h"
 #include "modlist.h"
 #include "modnamelist.h"
 #include "testfixtures.h"
@@ -82,6 +83,9 @@ private slots:
     void caseTwinLinesAreOneMod();
     // #430, ruling 7, in place of #419's list.
     void placeholderForANameGivesNoModName();
+    // #560: a report that can repeat for every item.
+    void aRepeatedReportIsAtWarningOnceAndThenAtDebug();
+    void everyOccurrenceIsAtWarningWhileAskedFor();
 };
 
 // Real RePoE game data, whole entries cut from its files (see
@@ -1734,6 +1738,70 @@ void ItemTest::pseudoModNeedsAValue()
     // The same source with a number still feeds the pseudo-mod.
     AddModToTable(*data, "+15% to Cold Resistance", table);
     QCOMPARE(table.at("+#% total to Cold Resistance"), 15.0);
+}
+
+// An item whose one explicit mod carries `flags`, as the API writes them. A
+// line of more than one kind is something the code assumes the game does not
+// send, and building the item reports it (probe_flags, item.cpp).
+static void buildItemWithFlags(const QString &flags)
+{
+    makeItem("flagged",
+             QString(R"json(,
+        "explicitMods": [{"description": "+30 to maximum Life", "flags": {%1}}]
+    )json")
+                 .arg(flags));
+}
+
+// What building items said about their modifiers since the last take, one
+// report on a line.
+static QString modifierReports(LogCapture &log)
+{
+    return LogCapture::withLevels(log.take()).filter("Modifier on ").join('\n');
+}
+
+// #560: a report that can repeat for every item of an account is made at
+// warning the first time in the process and at debug afterwards. The process
+// here is the suite's, so this test and the next each give their items flags
+// that no other test of the suite does.
+void ItemTest::aRepeatedReportIsAtWarningOnceAndThenAtDebug()
+{
+    const QString said = "Modifier on Test Item is explicit mutated+crafted: +30 to maximum Life";
+    LogCapture log(spdlog::level::debug);
+    const char *flags = R"("mutated": true, "crafted": true)";
+
+    buildItemWithFlags(flags);
+    QCOMPARE(modifierReports(log), "[warning] " + said + " (further occurrences at debug)");
+    buildItemWithFlags(flags);
+    buildItemWithFlags(flags);
+    QCOMPARE(modifierReports(log), "[debug] " + said + "\n[debug] " + said);
+}
+
+// #560: while an Item::ReportEveryOccurrence lives, every item says at
+// warning what is reported about it, and says nothing of later occurrences.
+// What is reported meanwhile is not counted: once none lives, the next
+// report is the process's first.
+void ItemTest::everyOccurrenceIsAtWarningWhileAskedFor()
+{
+    const QString said = "Modifier on Test Item is explicit fractured+crafted: +30 to maximum Life";
+    LogCapture log(spdlog::level::debug);
+    const char *flags = R"("fractured": true, "crafted": true)";
+    {
+        const Item::ReportEveryOccurrence every_occurrence;
+        buildItemWithFlags(flags);
+        buildItemWithFlags(flags);
+        QCOMPARE(modifierReports(log), "[warning] " + said + "\n[warning] " + said);
+        {
+            const Item::ReportEveryOccurrence another;
+            buildItemWithFlags(flags);
+        }
+        // One of the two has gone, and one lives.
+        buildItemWithFlags(flags);
+        QCOMPARE(modifierReports(log), "[warning] " + said + "\n[warning] " + said);
+    }
+    buildItemWithFlags(flags);
+    buildItemWithFlags(flags);
+    QCOMPARE(modifierReports(log),
+             "[warning] " + said + " (further occurrences at debug)\n[debug] " + said);
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTest)

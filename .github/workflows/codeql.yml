@@ -42,12 +42,9 @@ jobs:
         # resolve the Ubuntu package hosts retries for about 47 minutes
         # (November 2026, PR 235: an upstream DNS failure for ubuntu.com).
         timeout-minutes: 5
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/setup-qt
         with:
-          version: '6.11.3'
-          modules: 'qtnetworkauth'
-          cache: true
-          cache-key-prefix: 'qt-6.11.3-linux-codeql'
+          cache-key-suffix: 'linux-codeql'
 
       - name: Install dependencies
         run: |

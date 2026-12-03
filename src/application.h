@@ -11,6 +11,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 #include <thread>
 
 #include "sessionidentity.h"
@@ -37,9 +38,20 @@ class Shop;
 class UserStore;
 class UpdateChecker;
 
+struct GlobalDataStore
+{
+    std::unique_ptr<DataStore> store;
+    // Why no session may start on the data, as the login window says it;
+    // none when one may. There is one when the data of an earlier version
+    // could not be backed up.
+    std::optional<QString> refusal;
+};
+
 // Opens the global data store under <data dir>/data, first backing up that
-// folder when the version recorded in the settings is not this version.
-std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &settings);
+// folder when the version that last used it is not this version. This
+// version is then recorded in the store, unless the backup failed: then the
+// next start tries again, and no session may start on the data.
+GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings);
 
 // Gives the application its name and version, whatever the executable is
 // called. Called by main() before anything asks for a standard path.
@@ -83,6 +95,8 @@ private:
         std::unique_ptr<QSettings> settings;
         std::unique_ptr<NetworkManager> network_manager;
         std::unique_ptr<DataStore> global_data;
+        // Why every login is refused, if one is (OpenGlobalDataStore).
+        std::optional<QString> data_refusal;
         std::unique_ptr<UpdateChecker> update_checker;
         std::unique_ptr<OAuthManager> oauth_manager;
         std::unique_ptr<RePoE> repoe;

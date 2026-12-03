@@ -55,6 +55,12 @@ public:
     };
     Q_ENUM(LoginState)
     LoginState state() const;
+    // The account the login held is for, by the name Path of Exile gave
+    // with its token. A login is held in Renewing, Retrying and Active.
+    // None and Ended hold none, and the name is empty, as it is for a token
+    // that names no account. The name is all that leaves the manager: the
+    // token stays here.
+    QString account() const;
 
 signals:
     // A token was taken: the answer of a code exchange, or of a refresh.

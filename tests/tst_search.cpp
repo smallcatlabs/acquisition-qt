@@ -41,6 +41,9 @@ private slots:
     void probeCountersTrackRefilterAndSort();
     void keyedOrderMatchesComparatorOrder();
     void intendedTieBreakRestored();
+    // #577: the tie-break orders by name, then id, then hash, in the
+    // worker's sort and in a keyed sort alike.
+    void tieBreakOrdersByNameThenIdThenHash();
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
@@ -472,6 +475,27 @@ static QString propertyJson(const QString &name, const QString &value)
         .arg(name, value);
 }
 
+// Two items of one name whose ids order against their hashes: the item
+// with the smaller hash takes high_id. Only a tie-break that compares the
+// id before the hash orders them by id. The hash folds the properties and
+// not the id, so it is read from the items built without one.
+static void addCrossedPair(Items &items,
+                           const QString &low_id,
+                           const QString &high_id,
+                           const QString &name,
+                           const QString &typeLine,
+                           const ItemLocation &tab)
+{
+    const QString first = propertyJson("Energy Shield", "40");
+    const QString second = propertyJson("Energy Shield", "55");
+    const QString first_hash = makeKeyedItem("", name, typeLine, tab, first)->hash_v4();
+    const QString second_hash = makeKeyedItem("", name, typeLine, tab, second)->hash_v4();
+    QVERIFY(first_hash != second_hash);
+    const bool first_is_lower = first_hash < second_hash;
+    items.push_back(makeKeyedItem(high_id, name, typeLine, tab, first_is_lower ? first : second));
+    items.push_back(makeKeyedItem(low_id, name, typeLine, tab, first_is_lower ? second : first));
+}
+
 // The mixed dataset the S1 pins sort: double path, dash range, slash
 // range, string path, heavy ties on both column values and names, and
 // id-less items. Every item is distinct in (uid, hash), so each
@@ -512,6 +536,10 @@ static Items makeMixedSortItems(const ItemLocation &tab)
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "31")));
     items.push_back(
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "77")));
+    // Name ties whose id order and hash order disagree, so the tie-break's
+    // order of id and hash decides: two ids, and an id against none.
+    addCrossedPair(items, "cross-a", "cross-b", "Mirror Ward", "Dagger", tab);
+    addCrossedPair(items, "", "twin-z", "Twin Ward", "Dagger", tab);
     return items;
 }
 
@@ -707,6 +735,49 @@ void SearchTest::intendedTieBreakRestored()
         bucket.Sort(name_column, Qt::DescendingOrder);
         QCOMPARE(itemOrderSignature(bucket.items()), descending);
     }
+}
+
+// The tie-break's order (M3 D5): name, then id, then hash. Each pair
+// below ties on what comes before the element that decides it and
+// orders the other way on what follows, so any other order of the three
+// fails. Item::operator< (the worker's sort) and a keyed sort on a column
+// every item ties on (Price, nothing priced) both give it. The hash alone
+// deciding is intendedTieBreakRestored's.
+void SearchTest::tieBreakOrdersByNameThenIdThenHash()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-order", "Order Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+
+    Items items;
+    items.push_back(makeKeyedItem("z-last", "Alpha Ward", "Belt", tab));
+    items.push_back(makeKeyedItem("a-first", "Beta Ward", "Belt", tab));
+    addCrossedPair(items, "cross-a", "cross-b", "Mirror Ward", "Dagger", tab);
+    addCrossedPair(items, "", "twin-z", "Twin Ward", "Dagger", tab);
+    std::reverse(items.begin(), items.end());
+    const QStringList expected{"z-last", "a-first", "cross-a", "cross-b", "", "twin-z"};
+    const auto ids = [](const Items &sorted) {
+        QStringList result;
+        for (const auto &item : sorted) {
+            result.push_back(item->id());
+        }
+        return result;
+    };
+
+    Items compared = items;
+    std::sort(compared.begin(), compared.end(), [](const auto &lhs, const auto &rhs) {
+        return *lhs < *rhs;
+    });
+    QCOMPARE(ids(compared), expected);
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    Search search(*buyoutFixture.manager, "Order", catalog);
+    const Column &price_column = *search.columns()[1];
+    QCOMPARE(price_column.name(), "Price");
+    Bucket bucket(tab);
+    bucket.AddItems(items);
+    bucket.Sort(price_column, Qt::AscendingOrder);
+    QCOMPARE(ids(bucket.items()), expected);
 }
 
 void SearchTest::reconciliationDischargesFailSafeDirtiness()

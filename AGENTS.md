@@ -59,7 +59,9 @@ for the change in hand:
   `ACQ_TEST_SCREENSHOT_DIR=<dir>` saves PNGs.
 - **The whole application.** `tests/appfixture.h` builds the real
   `Application` over a temporary data directory, with the network answered
-  from files. `tests/tst_appsmoke.cpp` runs the release smoke list this way.
+  from files. `tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` run the
+  release smoke list this way; the list, and what of it is still checked by
+  hand, is in `RELEASE.md`, "The smoke list".
 - **The live API.** `live_capture` (`BUILD.md`, "Live capture") refreshes once
   against the real API, and with `--out` leaves what the window then shows as
   text and as a picture. Run it only with a live directory and an account the
@@ -87,10 +89,13 @@ for the change in hand:
   `tests/fixtures/scenes`, character and account names scrubbed.
   `tests/fixtures/payloads` is a sample read whole, whose files are added,
   refreshed and retired, and it is not complete; no test names a file of it
-  (the `payloads_boundary` test). Property values
-  look like `8.00%` and `20 (Max)`; item classes are named `Rings` and
-  `One Hand Swords`; requirements arrive as both `Int` and `Intelligence`.
-  Tests built on invented formats have hidden real defects here.
+  (the `payloads_boundary` test). Reading a scene is the rule for replies: a
+  test of what the application derives from one item may write that item by
+  hand, as `tests/tst_item.cpp` does, with values in the shapes the game
+  sends. Property values look like `8.00%` and `20 (Max)`; item classes are
+  named `Rings` and `One Hand Swords`; requirements arrive as both `Int` and
+  `Intelligence`. Tests built on invented formats have hidden real defects
+  here.
 - **Pull requests** must pass the Linux Tests check, which builds the
   `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
   check gates a merge. The Windows job beside it does not gate; a pull
@@ -121,15 +126,15 @@ for the change in hand:
 
 | Area | Code | Read first | Must not break |
 |---|---|---|---|
-| Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically. Nothing the worker discards is persisted (F62). |
-| Rate limiting and network | `src/ratelimit/`, `src/poe/poeapiclient.*`, `src/poe/poe_utils.*`, `src/replytimeout.h`, `src/util/networkmanager.*` | `docs/design/network-redesign.md` (frozen); `docs/design/network-ground-truth.md` (N-claims) | One HEAD in flight at a time (F5). The hub lives on the main thread. Every API request carries the transfer timeout (F60). Owners are destroyed only after the event loop stops. |
+| Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically. Only accepted replies are persisted (F62). |
+| Rate limiting and network | `src/ratelimit/`, `src/poe/poeapiclient.*`, `src/poe/poe_utils.*`, `src/replytimeout.h`, `src/util/networkmanager.*` | `docs/design/network-redesign.md` (frozen); `docs/design/network-ground-truth.md` (N-claims) | One HEAD in flight at a time (F5). The hub lives on the main thread. Every API request carries the transfer timeout (F60). Owners are destroyed only after the event loop stops. The refresh pipeline holds no request or reply of a rate-limited call (network-redesign D7; the `worker_network_boundary` test). |
 | Search and model | `src/search.*`, `src/search_tree.cpp`, `src/bucket.*`, `src/items_model.*`, `src/column.*`, `src/filters/`, `src/ui/treeviewcontroller.*` | `docs/design/items-pipeline-m3.md`; `docs/design/folder-tree.md` | Refresh deltas reach the model as row operations, never a reset. `src/filters/` stays free of widgets (the `filters_boundary` test). |
 | Items | `src/item.*`, `src/gamedata.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items` | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze is included only through `util/json_glaze.h`, from `.cpp` files; what glaze must know about a type (a renamed or skipped key, a custom reader) is declared in a `glaze_meta.h`, never beside the struct (the `glaze_boundary` test). |
 | Pricing and shop | `src/*buyout*`, `src/shop*`, `src/currency*` | `docs/user/pricing.md`, `docs/user/forum-shop.md`; `docs/design/trade-ground-truth.md` (T-claims) | Prices set in the game are never posted to the forum. Automatic shop submission happens only after a clean completed refresh. User-authored prices are never dropped. |
 | Storage | `src/datastore/`, `src/legacy/` | F22, F64 and F66 in `findings.md` | Any change to a repo table's DDL bumps `SCHEMA_VERSION` and adds a step to `UserStore::migrate()` in the same commit (F64; the `everyShippedStoreOpensToTheFreshShape` test). Buyout tables are never dropped or rebuilt (the `everyShippedStoreKeepsItsPrices` test). A session starts only on a user store `UserStore::open` gave and league settings `LeagueSettings::open` gave; one refused is said at login, never used. Only `LeagueSettings` knows the per-league keys and file, and stores their values byte for byte as earlier versions read them. |
 | Shell | `src/main.cpp`, `src/application.*`, `src/ui/logindialog.*`, `src/util/` | "Standing constraints" in `findings.md` | Logging teardown comes last (F29). Never mutate `logger->sinks()` outside `logging::init` (F42). One user session per process. Credentials never reach the log. |
 | UI | `src/ui/` | `docs/user/` | — |
-| Build, CI, release | `CMakeLists.txt`, `CMakePresets.json`, `.github/workflows/`, `installer.iss` | `BUILD.md` | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` stays a global definition ahead of `FetchContent` (F78). `acquisition_core` links no Qt Widgets; widgets and `Application` live in `acquisition_gui` (the `core_boundary` test). |
+| Build, CI, release | `CMakeLists.txt`, `CMakePresets.json`, `.github/workflows/`, `installer.iss` | `BUILD.md` | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` stays a global definition ahead of `FetchContent` (F78; `cmake/mutex_definition.cmake` and the `mutex_definition` tests). `acquisition_core` links no Qt Widgets; widgets and `Application` live in `acquisition_gui` (the `core_boundary` test). |
 
 `docs/README.md` maps every document. Each frozen spec opens with "Current
 rules": read that first, and open a decision when you need its reasoning.

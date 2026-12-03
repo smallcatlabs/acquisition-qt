@@ -97,20 +97,6 @@ public:
         return login + " / " + browser;
     }
 
-    // The username of the token held, or being refreshed, or empty.
-    QString heldAccount() const
-    {
-        return std::visit(
-            [](const auto &s) -> QString {
-                if constexpr (requires { s.token; }) {
-                    return s.token.username;
-                } else {
-                    return {};
-                }
-            },
-            m.m_login);
-    }
-
     // The state the waiting browser login expects its redirect to carry.
     QString waitingState() const
     {

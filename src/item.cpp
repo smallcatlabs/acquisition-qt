@@ -10,6 +10,7 @@
 #include <QStringList>
 
 #include <array>
+#include <atomic>
 #include <optional>
 #include <set>
 #include <string>
@@ -52,11 +53,11 @@ static QString fixup_name(const QString &name)
 
 // True the first time this message is reported in this process.
 //
-// The caller below (probe_flags) is a probe into GGG's data: it fires per
-// item, so a single wrong assumption becomes one log line per item — tens of
-// thousands on a large account, in the UI panel (whose sink is at warn),
-// burying everything that matters. It warns on the first report and drops to
-// debug afterwards.
+// probe_flags, which asks through occurrence_of below, is a probe into GGG's
+// data: it fires per item, so a single wrong assumption becomes one log line
+// per item — tens of thousands on a large account, in the UI panel (whose
+// sink is at warn), burying everything that matters. It warns on the first
+// report and drops to debug afterwards.
 //
 // Those follow-ups are recorded only when the logging level is debug or
 // lower — the level gates before the sinks, so the file sink being at trace
@@ -83,6 +84,42 @@ static bool first_report_of(std::string_view message)
     QMutexLocker locker(&mutex);
     return seen.emplace(message).second;
 }
+
+// How many Item::ReportEveryOccurrence live. Atomic for the reason
+// first_report_of locks: items are built on two threads.
+static std::atomic<int> every_occurrence_scopes{0};
+
+Item::ReportEveryOccurrence::ReportEveryOccurrence()
+{
+    ++every_occurrence_scopes;
+}
+
+Item::ReportEveryOccurrence::~ReportEveryOccurrence()
+{
+    --every_occurrence_scopes;
+}
+
+namespace {
+
+    // How one occurrence of a report that can repeat for every item is made.
+    enum class Occurrence {
+        First,  // the first of this process: at warning, saying where the rest go
+        Repeat, // any later one: at debug
+        Every,  // while an Item::ReportEveryOccurrence lives: at warning
+    };
+
+    // While every occurrence is reported, first_report_of is neither asked
+    // nor told: the next report after that is the first or a repeat as it
+    // would have been.
+    Occurrence occurrence_of(std::string_view message)
+    {
+        if (every_occurrence_scopes.load() > 0) {
+            return Occurrence::Every;
+        }
+        return first_report_of(message) ? Occurrence::First : Occurrence::Repeat;
+    }
+
+} // namespace
 
 Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location)
 {
@@ -349,13 +386,19 @@ namespace {
             return;
         }
         const std::string message = (implicit ? "implicit " : "explicit ") + names;
-        if (first_report_of(message)) {
+        switch (occurrence_of(message)) {
+        case Occurrence::First:
             spdlog::warn("Modifier on {} is {}: {} (further occurrences at debug)",
                          item.name,
                          message,
                          mod.description);
-        } else {
+            break;
+        case Occurrence::Repeat:
             spdlog::debug("Modifier on {} is {}: {}", item.name, message, mod.description);
+            break;
+        case Occurrence::Every:
+            spdlog::warn("Modifier on {} is {}: {}", item.name, message, mod.description);
+            break;
         }
     }
 
@@ -721,7 +764,7 @@ bool Item::operator<(const Item &rhs) const
 {
     const QString name = PrettyName();
     const QString rhs_name = rhs.PrettyName();
-    return std::tie(name, m_uid, m_hash) < std::tie(rhs_name, rhs.m_uid, rhs.m_hash);
+    return tie_break(name) < rhs.tie_break(rhs_name);
 }
 
 QString Item::GameText() const

@@ -14,9 +14,27 @@
 # Prints version= and prerelease= lines, and appends them to $GITHUB_OUTPUT
 # when that is set. Runs under macOS's bash 3.2 and BSD sed.
 #
+# What makes a tag a release's is said here and nowhere else. A script that
+# needs the answer for another tag or another tree asks for it with
+# --for-tag <tag>: the answer is for that tag and the file given, as on a run
+# that the push of that tag started, whatever started this one, and is not
+# appended to $GITHUB_OUTPUT. check-final-is-scanned-beta.sh asks so. A
+# version is read from CMakeLists.txt and never out of a tag's name.
+#
 # Usage: version.sh [path/to/CMakeLists.txt]
+#        version.sh --for-tag <tag> [path/to/CMakeLists.txt]
 
 set -euo pipefail
+
+ref_type=${GITHUB_REF_TYPE:-}
+ref_name=${GITHUB_REF_NAME:-}
+output=${GITHUB_OUTPUT:-}
+if [ "${1:-}" = "--for-tag" ]; then
+    ref_type=tag
+    ref_name=$2
+    output=
+    shift 2
+fi
 
 cmakelists=${1:-CMakeLists.txt}
 
@@ -35,9 +53,9 @@ fi
 
 version="${base}${suffix}"
 
-if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
-    if [ "${GITHUB_REF_NAME:-}" != "v$version" ]; then
-        echo "::error::Tag ${GITHUB_REF_NAME:-} does not match the version in CMakeLists.txt ($version)"
+if [ "$ref_type" = "tag" ]; then
+    if [ "$ref_name" != "v$version" ]; then
+        echo "::error::Tag $ref_name does not match the version in CMakeLists.txt ($version)"
         exit 1
     fi
     case "$suffix" in
@@ -52,6 +70,6 @@ if [ -n "$suffix" ]; then prerelease=true; else prerelease=false; fi
 out="version=$version
 prerelease=$prerelease"
 echo "$out"
-if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    echo "$out" >> "$GITHUB_OUTPUT"
+if [ -n "$output" ]; then
+    echo "$out" >> "$output"
 fi

@@ -18,10 +18,11 @@ project(acquisition
 include(CTest)
 include(GNUInstallDirs)
 
-# The pre-release suffix. Between releases master carries "-dev", so a build
-# from master never claims to be a release. A tagged pre-release replaces it
-# with "-beta.1" (and so on), and a final release clears it. The first change
-# of the next train sets the next version with "-dev" again.
+# The pre-release suffix. The first change of a train sets the next version
+# with "-dev". A tagged pre-release replaces it with "-beta.1" (and so on),
+# and a final release clears it. Master carries the last suffix set until the
+# next commit that changes this line: a build of master made after a beta is
+# tagged and before that commit reports itself as that beta.
 set(app_version_suffix "-beta.2")
 
 # Variables used in version_defines.h and platforn-specific files and properties.
@@ -152,9 +153,11 @@ endif()
 # fetched dependencies are compiled into the same binaries, so they need it
 # too; add_compile_definitions() applies to C as well as C++, which is what
 # sentry-native and crashpad want.
-add_compile_definitions(
-    $<$<OR:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>
-)
+#
+# The module makes the definition for this directory and, when this directory
+# is done, fails the configure if a directory of the build lacks it (F78): one
+# fetched or added above this line would.
+include(cmake/mutex_definition.cmake)
 
 #------------------------------------------------------
 # Sanitizers (test/CI only)
@@ -718,6 +721,16 @@ add_custom_target(project_files SOURCES
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Network NetworkAuth Sql Test Widgets)
 
+# Every job on GitHub Actions builds with the one pinned Qt, whatever
+# installed it: there the Qt found here must be the version on the QT_VERSION
+# line of .github/workflows/tests.yml, which cmake/qt_pin.cmake reads from the
+# checkout (BUILD.md, "Where CI runs"). A build anywhere else takes the Qt it
+# is pointed at, and reads no workflow.
+if("$ENV{GITHUB_ACTIONS}" STREQUAL "true")
+    include(cmake/qt_pin.cmake)
+    acq_check_qt_pin("${Qt6_VERSION}" "${CMAKE_CURRENT_SOURCE_DIR}/.github/workflows/tests.yml")
+endif()
+
 qt_standard_project_setup()
 
 #------------------------------------------------------
@@ -774,8 +787,11 @@ target_link_libraries(acquisition_filters
         spdlog::spdlog
 )
 
-# The core library: everything but the widgets (#299). Its include and link
-# closure contains no Qt Widgets module; core_boundary holds that line.
+# The core library: everything but the widgets (#299). Its sources include no
+# widget header, and neither it nor a library it links is built on a Qt
+# Widgets module or hands one on; core_boundary holds that line. The test can
+# ask only about a target, so each library is linked by its target's name, in
+# this directory.
 qt_add_library(acquisition_core STATIC
     ${ACQ_CORE}
     ${ACQ_DATASTORE}

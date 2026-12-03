@@ -204,6 +204,20 @@ OAuthManager::LoginState OAuthManager::state() const
     return LoginState(m_login.index());
 }
 
+QString OAuthManager::account() const
+{
+    // The states that hold a login are the ones that hold its token.
+    return std::visit(
+        [](const auto &login) -> QString {
+            if constexpr (requires { login.token; }) {
+                return login.token.username;
+            } else {
+                return {};
+            }
+        },
+        m_login);
+}
+
 void OAuthManager::enter(Login next)
 {
     const LoginState was = state();

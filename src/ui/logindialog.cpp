@@ -69,7 +69,9 @@ LoginDialog::LoginDialog(QSettings &settings,
         ui->loggingLevelComboBox->addItem(name, int(level));
     }
 
-    // No error stands yet, so the label is hidden.
+    // The login as it stands: a stored one is being refreshed already. No
+    // attempt has failed yet.
+    ShowAuthentication();
     ShowErrors();
     ui->errorLabel->setStyleSheet("QLabel {color: red;}");
     // An error can quote the server (a refused login's description), so it
@@ -126,9 +128,8 @@ LoginDialog::LoginDialog(QSettings &settings,
     // Listen for access from the OAuth manager, and for a login that fails.
     connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);
     connect(&m_oauth_manager, &OAuthManager::loginFailed, this, &LoginDialog::OnOAuthLoginFailed);
-    // What the login's state says to the user stands beside the other
-    // errors (ShowErrors).
-    connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::ShowErrors);
+    // What the dialog shows and offers of the login follows its state.
+    connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::ShowLogin);
 
     // Use OnLoginTabChanged to do things like enable the login button.
     OnLoginTabChanged(ui->loginTabs->currentIndex());
@@ -309,7 +310,8 @@ void LoginDialog::OnAuthenticateButtonClicked()
     // The button stays usable while the browser is out (#401): the browser
     // may never come back, and pressing the button again drops this attempt
     // and starts another.
-    ui->authenticateButton->setText("Authenticating...");
+    m_authenticating = true;
+    ShowAuthentication();
     if (!m_oauth_manager.initLogin()) {
         DisplayAuthenticationError("Cannot start authentication: Acquisition could not listen "
                                    "for the browser's reply on 127.0.0.1.");
@@ -320,7 +322,7 @@ void LoginDialog::OnLoginButtonClicked()
 {
     spdlog::trace("LoginDialog::OnLoginButtonClicked() entered");
     ClearError();
-    // Until the login is decided; DisplayError gives the button back.
+    // Until the login is decided; EndLoginAttempt gives the button back.
     ui->loginButton->setEnabled(false);
     ui->loginButton->setText("Logging in...");
 
@@ -340,49 +342,56 @@ void LoginDialog::OnLoginButtonClicked()
 void LoginDialog::LoginWithOAuth()
 {
     spdlog::info("Starting OAuth authentication");
-    const QDateTime now = QDateTime::currentDateTime();
-    if (m_current_token.has_value()) {
-        const OAuthToken &token = m_current_token.value();
-        if (token.access_expiration && (now < *token.access_expiration)) {
-            const auto identity = SessionIdentity::Make(token.username,
-                                                        ui->realmComboBox->currentText(),
-                                                        ui->leagueComboBox->currentText());
-            if (!identity) {
-                // A session cannot run without an account, realm and
-                // league; the token's user name is the account.
-                DisplayError(token.username.isEmpty()
-                                 ? "The OAuth token does not name an account; "
-                                   "please authenticate again."
-                                 : "Please select a realm and a league before logging in.");
-                return;
-            }
-            // Nothing is saved or ended yet: the application answers with
-            // AcceptLogin or RefuseLogin (#295).
-            emit LoginRequested(*identity);
-        } else if (token.refresh_expiration && (now < *token.refresh_expiration)) {
-            DisplayError("The OAuth token needs to be refreshed");
-        } else {
-            DisplayError("The OAuth token is not valid.");
-        }
-    } else {
+    // A session starts only on an Active login. UpdateLoginButton offers
+    // Login for no other; the press is checked here all the same, so that
+    // nothing that calls this slot starts a session on another.
+    switch (m_oauth_manager.state()) {
+    case OAuthManager::LoginState::Active:
+        break;
+    case OAuthManager::LoginState::None:
         DisplayError("You are not authenticated.");
+        return;
+    case OAuthManager::LoginState::Renewing:
+        // No error of the user's, so nothing is said: Login waits, and is
+        // offered again once the login is Active.
+        EndLoginAttempt();
+        return;
+    case OAuthManager::LoginState::Retrying:
+    case OAuthManager::LoginState::Ended:
+        // ShowErrors says these already, from the state.
+        EndLoginAttempt();
+        return;
     }
+    const QString account = m_oauth_manager.account();
+    const auto identity = SessionIdentity::Make(account,
+                                                ui->realmComboBox->currentText(),
+                                                ui->leagueComboBox->currentText());
+    if (!identity) {
+        // A session cannot run without an account, realm and league; the
+        // account is the one the login's token names.
+        DisplayError(account.isEmpty()
+                         ? "The OAuth token does not name an account; please authenticate again."
+                         : "Please select a realm and a league before logging in.");
+        return;
+    }
+    // Nothing is saved or ended yet: the application answers with
+    // AcceptLogin or RefuseLogin (#295).
+    emit LoginRequested(*identity);
 }
 
-void LoginDialog::OnOAuthAccessGranted(const OAuthToken &token)
+void LoginDialog::OnOAuthAccessGranted()
 {
     spdlog::trace("LoginDialog::OnOAuthAccessGranted() entered");
-    ui->authenticateLabel->setText("You are authenticated as \"" + token.username + "\"");
-    ui->authenticateButton->setText("Re-authenticate (as someone else).");
+    // Any token taken answers the press of Authenticate, a refresh's too:
+    // the button offers again what the login now held allows.
+    m_authenticating = false;
     ui->authenticateButton->setEnabled(true);
     // An error of the last attempt was about the account it was made as (a
     // user store that cannot be used, #295): it is not shown beside another.
-    const bool another_account = m_current_token && (m_current_token->username != token.username);
-    m_current_token = token;
-    if (another_account) {
+    if (!m_login_error.isEmpty() && (m_login_error_account != m_oauth_manager.account())) {
         ClearError();
     }
-    UpdateLoginButton();
+    ShowLogin();
 }
 
 void LoginDialog::OnOAuthLoginFailed(const QString &reason)
@@ -539,12 +548,9 @@ void LoginDialog::DisplayError(const QString &error)
 {
     spdlog::error("LoginDialog: {}", error);
     m_login_error = error;
+    m_login_error_account = m_oauth_manager.account();
     ShowErrors();
-
-    // OnLoginButtonClicked() disables the button while a login is in flight;
-    // an error ends the attempt.
-    ui->loginButton->setText("Login");
-    UpdateLoginButton();
+    EndLoginAttempt();
 }
 
 // The user tries again: the last attempt's error is over. The league list's
@@ -553,13 +559,58 @@ void LoginDialog::DisplayError(const QString &error)
 void LoginDialog::ClearError()
 {
     m_login_error.clear();
+    m_login_error_account.clear();
     ShowErrors();
+}
+
+// A press of Login is over without a session: OnLoginButtonClicked()
+// disabled the button for the attempt, and it is Login's again, offered as
+// the login's state says.
+void LoginDialog::EndLoginAttempt()
+{
+    ui->loginButton->setText("Login");
+    UpdateLoginButton();
+}
+
+// Everything the dialog shows and offers of the login, derived again from
+// OAuthManager's state: when that state changes, and when a token is taken,
+// which can change the account without changing the state.
+void LoginDialog::ShowLogin()
+{
+    ShowAuthentication();
+    ShowErrors();
+    UpdateLoginButton();
+}
+
+// Who is authenticated, and what the Authenticate button offers, from the
+// login OAuthManager holds: its account, and another login in its place;
+// or, with none held, a first login. A login is held while it is renewed or
+// retried too. While the browser is out, the button says that instead.
+void LoginDialog::ShowAuthentication()
+{
+    bool held = false;
+    switch (m_oauth_manager.state()) {
+    case OAuthManager::LoginState::Renewing:
+    case OAuthManager::LoginState::Retrying:
+    case OAuthManager::LoginState::Active:
+        held = true;
+        break;
+    case OAuthManager::LoginState::None:
+    case OAuthManager::LoginState::Ended:
+        break;
+    }
+    ui->authenticateLabel->setText(
+        held ? QString("You are authenticated as \"%1\"").arg(m_oauth_manager.account())
+             : QString("You must be authenticated to login."));
+    ui->authenticateButton->setText(m_authenticating ? "Authenticating..."
+                                    : held           ? "Re-authenticate (as someone else)."
+                                                     : "Authenticate");
 }
 
 // The error label's text is set only here, from the errors that stand
 // (#480): the stored login's, as its state says (#500), the last attempt's,
-// then the league list's, so none hides another. The Authenticate button is
-// left alone: a browser login the user has started is still waiting.
+// then the league list's, so none hides another. A login being renewed is
+// no error, and nothing is said of it.
 void LoginDialog::ShowErrors()
 {
     QString login_state;
@@ -586,21 +637,22 @@ void LoginDialog::ShowErrors()
     ui->errorLabel->setHidden(errors.isEmpty());
 }
 
-// Login is offered exactly when there is a token and the realm's league list
-// is in: not while it is on its way, not after it could not be had.
+// Login is offered exactly when the login is Active and the realm's league
+// list is in: not while the login is renewed or retried, not after it has
+// ended, not while the list is on its way, not after it could not be had.
 void LoginDialog::UpdateLoginButton()
 {
-    ui->loginButton->setEnabled(m_current_token.has_value() && m_leagues_error.isEmpty()
-                                && !m_leagues_reply);
+    ui->loginButton->setEnabled((m_oauth_manager.state() == OAuthManager::LoginState::Active)
+                                && m_leagues_error.isEmpty() && !m_leagues_reply);
 }
 
-// An authentication attempt is over without access: says why, and offers the
-// button again as it was before the attempt.
+// An authentication attempt is over without access: says why, and the
+// button offers again what the login held, if one is, allows.
 void LoginDialog::DisplayAuthenticationError(const QString &error)
 {
+    m_authenticating = false;
     DisplayError(error);
-    ui->authenticateButton->setText(m_current_token ? "Re-authenticate (as someone else)."
-                                                    : "Authenticate");
+    ShowAuthentication();
 }
 
 bool LoginDialog::event(QEvent *e)

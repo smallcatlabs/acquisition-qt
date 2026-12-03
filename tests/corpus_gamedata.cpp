@@ -23,7 +23,10 @@
 // excerpt gives a different result, so tst_golden, which runs on the
 // excerpt, pins what the whole game data gives.
 //
-// It prints the corpus census (corpusdump.h) for the whole game data.
+// It prints the corpus census (corpusdump.h) for the whole game data, and
+// what the application logged at warning or above while it built the items
+// and wrote them out, each line with its reply and its item. Those are the
+// lines the dump holds, so the comparison covers them too.
 
 #include <QCoreApplication>
 #include <QDir>
@@ -97,9 +100,33 @@ namespace {
         return text.replace(markup, R"(\1)").remove(value).simplified();
     }
 
+    // Every line the application logged for one reply, each after the
+    // reply's file and the part of the dump it is under.
+    QStringList loggedLines(const QString &file, const corpus::Reply &reply)
+    {
+        QStringList out;
+        const auto add = [&out, &file](const QString &part, const QStringList &lines) {
+            for (const QString &line : lines) {
+                out << file + ", " + part + ": " + line;
+            }
+        };
+        add("no item, built", reply.logged.no_item);
+        for (size_t i = 0; i < reply.items.size(); ++i) {
+            const Item &item = *reply.items[i];
+            const QString name = QString("item %1 (%2)")
+                                     .arg(item.id(), corpus::oneLine(item.PrettyName()));
+            add(name + ", built", reply.logged.built[i]);
+            add(name + ", written out", reply.logged.written[i]);
+        }
+        add("forum shop", reply.logged.shop);
+        return out;
+    }
+
     struct Corpus
     {
         QStringList dump;
+        // What the application logged at warning or above, by loggedLines.
+        QStringList logged;
         corpus::Census census;
         std::set<QString> mod_names;
         std::set<QString> mod_line_skeletons;
@@ -112,10 +139,11 @@ namespace {
         Corpus result;
         for (const QString &name : corpus::payloadFiles(payloads)) {
             const QByteArray json = corpus::readFile(payloads.filePath(name));
-            const Items items = corpus::itemsOf(game_data, name, json);
-            result.dump << "##### " + name << corpus::dumpPayload(items);
-            result.census.add(game_data, items);
-            for (const auto &item : items) {
+            const corpus::Reply reply = corpus::readReply(game_data, name, json);
+            result.dump << "##### " + name << reply.dump;
+            result.logged << loggedLines(name, reply);
+            result.census.add(game_data, reply.items);
+            for (const auto &item : reply.items) {
                 for (const auto &[mod, value] : item->mod_table()) {
                     result.mod_names.insert(mod);
                 }
@@ -273,6 +301,12 @@ int main(int argc, char *argv[])
     std::printf("necropolis stat translations kept: %zu\n", necropolis);
     std::printf("\ncensus with the whole game data:\n");
     for (const QString &line : whole.census.lines()) {
+        std::printf("%s\n", qPrintable(line));
+    }
+
+    std::printf("\nlogged at warning or above with the whole game data: %lld line(s)\n",
+                static_cast<long long>(whole.logged.size()));
+    for (const QString &line : whole.logged) {
         std::printf("%s\n", qPrintable(line));
     }
 

@@ -13,6 +13,8 @@
 #include <QNetworkCookieJar>
 #include <QSettings>
 
+#include <variant>
+
 #include "buyoutmanager.h"
 #include "cacheload.h"
 #include "currencymanager.h"
@@ -210,7 +212,19 @@ void SetApplicationIdentity()
     QCoreApplication::setApplicationVersion(APP_VERSION_STRING);
 }
 
-std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
+namespace {
+
+    // A visitor of one function per alternative: one left out does not
+    // compile.
+    template<class... Fs>
+    struct Overloaded : Fs...
+    {
+        using Fs::operator()...;
+    };
+
+} // namespace
+
+GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
 {
     const QDir user_dir(dataDir.filePath("data"));
     const QString global_data_file = user_dir.filePath(SqliteDataStore::MakeFilename("", ""));
@@ -219,7 +233,8 @@ std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &s
     // look like it came from an unknown version (#446). v0.16 to v0.18 kept
     // it in settings.ini instead: where that setting exists it is the later
     // word (a store row beside it dates from before v0.16), and it is removed
-    // once read so the store is the only record from here on.
+    // once this version is recorded, so the store is the only record from
+    // then on.
     //
     // Back up before the store is opened for use: opening creates the
     // database, and a first run would otherwise back up its own new file.
@@ -230,18 +245,46 @@ std::unique_ptr<DataStore> OpenGlobalDataStore(const QDir &dataDir, QSettings &s
     if (previous_version.isEmpty()) {
         previous_version = "UNKNOWN-VERSION";
     }
-    BackupDataOnNewVersion(dataDir, previous_version, APP_VERSION_STRING);
+
+    // With no free name for the backup the version is recorded all the
+    // same; otherwise every later start would come back here (#446). A
+    // backup that failed leaves the version as it was, so the next start
+    // tries again, and refuses every login until then: the user store's
+    // migration at login would leave no way back to the earlier version.
+    const BackupOutcome backup = BackupDataOnNewVersion(dataDir,
+                                                        previous_version,
+                                                        APP_VERSION_STRING);
+    std::optional<QString> refusal = std::visit(
+        Overloaded{
+            [](const BackupNotNeeded &) -> std::optional<QString> { return std::nullopt; },
+            [](const BackupMade &) -> std::optional<QString> { return std::nullopt; },
+            [](const BackupNoFreeName &) -> std::optional<QString> { return std::nullopt; },
+            [&dataDir](const BackupFailed &) -> std::optional<QString> {
+                return QString("The data of an earlier version of Acquisition could not be backed "
+                               "up, so no account is opened until it is: no account's data is "
+                               "read, changed or brought up to date. The log says what failed. "
+                               "Make sure the disk has free space and that Acquisition may write "
+                               "to the folder, then quit Acquisition and start it again. The "
+                               "folder is:\n%1")
+                    .arg(QDir::toNativeSeparators(dataDir.absolutePath()));
+            },
+        },
+        backup);
 
     spdlog::trace("Application: opening global data file: {}", global_data_file);
     auto store = std::make_unique<SqliteDataStore>(global_data_file);
-    // Recorded whether or not a backup was made; otherwise every later start
-    // would try again.
+    if (refusal) {
+        spdlog::error("Application: version {} is not recorded, and no login is accepted, until "
+                      "the data is backed up; the next start tries again",
+                      APP_VERSION_STRING);
+        return {std::move(store), std::move(refusal)};
+    }
     if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
         store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
     }
     settings.remove("version");
-    return store;
+    return {std::move(store), std::nullopt};
 }
 
 Application::CoreServices::CoreServices(const QDir &appDataDir,
@@ -263,7 +306,9 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     spdlog::trace("Application: creating the settings object: {}", settings_path);
     settings = std::make_unique<QSettings>(settings_path, QSettings::IniFormat);
 
-    global_data = OpenGlobalDataStore(dir, *settings);
+    GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
+    global_data = std::move(global.store);
+    data_refusal = std::move(global.refusal);
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
@@ -362,12 +407,21 @@ void Application::OnLogin(const SessionIdentity &identity)
     // The login dialog stays, says why, and the user can choose another
     // account or quit.
     //
-    // The league's settings are opened first. They refuse only before they
+    // Data of an earlier version that could not be backed up is refused
+    // first, before anything in it is opened: the league settings' open may
+    // create or rename a file, and the user store's open migrates the store.
+    //
+    // The league's settings are opened next. They refuse only before they
     // change anything; what their open then does (a missing file created, an
     // old one renamed) is what every version does, and stays when the user
     // store refuses. The user store's open is last, because its last step
     // (a migration's commit) changes the store for good, and nothing after
     // it may refuse.
+    if (core().data_refusal) {
+        spdlog::error("Application: not starting the session: {}", *core().data_refusal);
+        login().RefuseLogin(*core().data_refusal);
+        return;
+    }
     const QDir data_dir(m_data_dir.filePath("data"));
     auto league_settings = LeagueSettings::open(data_dir, identity);
     if (!league_settings) {

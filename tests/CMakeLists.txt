@@ -11,6 +11,8 @@
 # are compiled against it alone (acq_add_test(... GUILESS) below);
 # acq_testsupport adds the fixtures that build windows.
 qt_add_library(acq_testsupport_core STATIC
+    logcapture.cpp
+    logcapture.h
     testfixtures.cpp
     testfixtures.h
     transcriptchanges.cpp
@@ -202,6 +204,14 @@ add_test(NAME filters_boundary
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
 
+# The refresh pipeline holds no request or reply of a rate-limited call
+# (network-redesign D7, #573). FetchError carries Qt's error code, so
+# <QNetworkReply> reaches the worker and the compiler cannot hold this.
+add_test(NAME worker_network_boundary
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
+
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
 # asks for no widget symbols. Nor may they include a header of the legacy
@@ -215,6 +225,43 @@ list(FILTER _acq_legacy_headers INCLUDE REGEX "\\.h$")
 list(JOIN _acq_legacy_headers "\n" _acq_legacy_headers)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
     CONTENT "$<JOIN:$<FILTER:$<TARGET_PROPERTY:acquisition_gui,SOURCES>,INCLUDE,^src/.*\\.h$>,\n>\n${_acq_legacy_headers}\n")
+# Nor may it link Qt Widgets (check 3 of cmake/boundary_check.cmake). CMake
+# writes the answers when it generates, a file for each configuration. A
+# target is asked whether QT_WIDGETS_LIB, which Qt6::Widgets gives whatever
+# links it, is among the definitions it is compiled with or among those it
+# hands on: acquisition_core is asked, and each entry of its link list. Only
+# a target can be asked, and every entry is a target's name today, so any
+# other entry is written down as refused, which fails the test. The list as
+# CMake holds it when it generates is written too, so that an entry that
+# joins it after this file has read it is not passed over. The same question
+# goes to Qt6::Widgets itself, whose answer must be 1: were it not, the check
+# would see nothing.
+function(_acq_links_widgets out_var target)
+    set(built "$<IN_LIST:QT_WIDGETS_LIB,$<TARGET_PROPERTY:${target},COMPILE_DEFINITIONS>>")
+    set(hands_on
+        "$<IN_LIST:QT_WIDGETS_LIB,$<TARGET_PROPERTY:${target},INTERFACE_COMPILE_DEFINITIONS>>")
+    set(${out_var} "$<OR:${built},${hands_on}>" PARENT_SCOPE)
+endfunction()
+get_target_property(_acq_core_libraries acquisition_core LINK_LIBRARIES)
+list(REMOVE_DUPLICATES _acq_core_libraries)
+_acq_links_widgets(answer acquisition_core)
+set(_acq_core_links "asked acquisition_core ${answer}\n")
+foreach(library IN LISTS _acq_core_libraries)
+    if(TARGET "${library}")
+        _acq_links_widgets(answer "${library}")
+        string(APPEND _acq_core_links "asked ${library} ${answer}\n")
+    else()
+        # Written as it is read: "$<" becomes "$" and an expression that
+        # gives "<", so the generator does not evaluate the entry.
+        string(REPLACE "$<" "$$<1:<>" library "${library}")
+        string(APPEND _acq_core_links "refused ${library}\n")
+    endif()
+endforeach()
+string(APPEND _acq_core_links
+    "linked $<JOIN:$<TARGET_PROPERTY:acquisition_core,LINK_LIBRARIES>,\nlinked >\n")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
+    CONTENT "${_acq_core_links}")
+_acq_links_widgets(_acq_widgets_seen Qt6::Widgets)
 add_test(NAME core_boundary
     COMMAND ${CMAKE_COMMAND}
         "-DBOUNDARY=The core library (#299)"
@@ -222,6 +269,8 @@ add_test(NAME core_boundary
         -D "SRC_DIR=${acquisition_SOURCE_DIR}/src"
         -D "FORBIDDEN_FILE=${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_core>"
+        -D "LINKS_FILE=${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
+        -D "WIDGETS_SEEN=${_acq_widgets_seen}"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
 add_dependencies(acq_tests acquisition_core)
@@ -233,12 +282,71 @@ add_test(NAME glaze_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
 
+# _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR is a definition of every directory of
+# the build (F78). cmake/mutex_definition.cmake makes it and checks it, and
+# the top-level CMakeLists.txt must be what includes it: without that include
+# this build would have neither. That the module's function exists is enough
+# to ask: in every directory but the top-level one the module stops the
+# configure before it defines the function, so the function exists only when
+# the definition was made in the top-level directory and the check starts
+# there.
+if(NOT COMMAND acq_check_mutex_definition)
+    message(FATAL_ERROR "The top-level CMakeLists.txt does not include "
+        "cmake/mutex_definition.cmake, which makes "
+        "_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR a definition of every directory "
+        "and checks that it is (F78 in docs/cleanup/findings.md).")
+endif()
+
+# These tests hold the module itself. Each configures a small build with no
+# languages (fixtures/cmake/mutex_definition; its README.md says what each
+# case is) in a directory of its own, with this build's generator. The
+# fixture writes the definition out for itself, so the two that must
+# configure fail if the module's changes; each of the others passes only if
+# the configure fails, names the directory given and cites F78. The last
+# includes the module from a directory below the fixture's top-level one, and
+# the failure must name that one too, as where the include belongs.
+function(_acq_add_mutex_definition_test name case)
+    add_test(NAME mutex_definition_${name}
+        COMMAND ${CMAKE_COMMAND}
+            -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
+            -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition/${case}"
+            -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
+            -D "GENERATOR=${CMAKE_GENERATOR}"
+            -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+            -D "CASE=${case}"
+            ${ARGN}
+            -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
+endfunction()
+_acq_add_mutex_definition_test(reaches_a_dependency_added_after after)
+_acq_add_mutex_definition_test(reaches_a_dependency_when_a_function_includes_it function)
+_acq_add_mutex_definition_test(refuses_a_dependency_added_before before
+    -D "REFUSES=mutex_definition/dependency")
+_acq_add_mutex_definition_test(refuses_a_root_without_it root
+    -D "REFUSES=mutex_definition")
+_acq_add_mutex_definition_test(refuses_an_inner_directory_without_it inner
+    -D "REFUSES=mutex_definition/dependency/inner")
+_acq_add_mutex_definition_test(refuses_to_be_included_below_the_top_level child
+    -D "REFUSES=mutex_definition/dependency"
+    -D "TOP_LEVEL=mutex_definition")
+
 # The files of the sample of real replies are added, refreshed and retired, so
 # no test names one of them; a test that asserts on a reply reads a scene (#557).
 add_test(NAME payloads_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
+
+# The script that cuts a real reply to the items named (#560) is tested by a
+# script of its own, which cuts the scenes. It needs a Python interpreter and
+# nothing that is built; where CMake finds none, the test is left out.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME cut_replies
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_cut_replies.py")
+else()
+    message(STATUS "No Python 3 interpreter found: the cut_replies test is not registered.")
+endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
 # TLS plugins load but cannot make an encrypted connection fails here, not at
@@ -260,9 +368,13 @@ if(NOT ACQ_SANITIZE)
     # numeric version resource, so a beta called itself "0.18.11.0" in --version
     # and at the head of the log. The message-box variable makes a Windows GUI
     # build print to stdout. --version exits before the data directory is
-    # touched.
+    # touched. The test names one in the build tree all the same, as
+    # app_check_tls does: the executable is never run without --data-dir
+    # (AGENTS.md).
     string(REPLACE "." "\\." app_version_pattern "${app_version_string}")
-    add_test(NAME app_version COMMAND acquisition --version)
+    add_test(NAME app_version
+        COMMAND acquisition --version
+            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/app_version-data")
     _acq_test_environment(test_environment)
     list(APPEND test_environment "QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1")
     set_tests_properties(app_version PROPERTIES
@@ -270,6 +382,19 @@ if(NOT ACQ_SANITIZE)
         PASS_REGULAR_EXPRESSION " ${app_version_pattern}[ \t\r\n]*$")
     _acq_test_dll_path(app_version)
 endif()
+
+# Under GitHub Actions the configure step refuses a Qt that is not the pinned
+# one (#572). A configure that passes shows none of its refusals, so the rule
+# is tried here on workflow files the test writes, and the script the
+# workflows read the pin with is given the same files and must agree (not on
+# Windows, where "bash" can be the launcher of WSL).
+add_test(NAME qt_pin
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/qt_pin.cmake"
+        -D "SCRIPT=${acquisition_SOURCE_DIR}/.github/scripts/qt-version.sh"
+        -D "WORKFLOW=${acquisition_SOURCE_DIR}/.github/workflows/tests.yml"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
+        -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
@@ -281,6 +406,7 @@ acq_add_test(tst_currency)
 acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
 acq_add_test(tst_liveguards GUILESS)
+acq_add_test(tst_logcapture GUILESS)
 acq_add_test(tst_sqlitedatastore GUILESS)
 acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)
@@ -381,6 +507,11 @@ acq_add_scenario_test(tst_applogin
     firstRunSavesTheLeagueOnlyOnceChosen
     apiRejectionRenewsTheLogin
     refusedRenewalEndsTheLoginInTheSession
+    loginIsWithdrawnWhenTheHeldLoginIsRefused
+    loginWaitsWhileTheLoginIsRenewed
+    loginWithAnExpiredAccessTokenLogsIn
+    pressOfLoginWithoutAnActiveLoginLogsNobodyIn
+    accountShownAndLoggedInIsTheOneHeld
     newerStoreInDeleteModeRefusesTheLogin
     newerStoreInWalModeRefusesTheLogin
     unreadableStoreRefusesTheLogin
@@ -390,7 +521,8 @@ acq_add_scenario_test(tst_applogin
     missingLeagueSettingsAreCreatedAtLogin
     refusedStoreLeavesTheLeagueSettingsAlone
     unwritableLeagueSettingsRefuseTheLogin
-    unreadableCurrencyHistoryRefusesTheLogin)
+    unreadableCurrencyHistoryRefusesTheLogin
+    failedBackupRefusesTheLoginUntilItIsMade)
 
 # Which tabs are open once a filter has come and gone (#387), on the real
 # Application; one scenario per process, as tst_applogin.
@@ -413,7 +545,8 @@ acq_add_scenario_test(tst_workerintegration GUILESS
     i_retention)
 
 # The real Application on a scripted network (#377): the release smoke list
-# as scenarios, one per process (appfixture.h says why).
+# (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
+# says why).
 acq_add_scenario_test(tst_appsmoke
     startsWithCachedItems
     aLiveRunsRecordIsWhatTheWindowShows
@@ -430,3 +563,20 @@ acq_add_scenario_test(tst_appsmoke
     shopUpdateSaysWhatAnUnreadableCacheDropped
     shopUpdateSaysWhatAnUnloadedTabDropped
     shopUpdateHistoryListsTheSessionsUpdates)
+
+# The release smoke list (RELEASE.md, "The smoke list") names the tests that
+# run each of its steps. Every name is a test CTest runs, so a renamed test
+# cannot leave a step pointing at nothing (#570). The check asks ctest for
+# the tests of this build directory, and asks a suite for its test functions
+# by running it with -functions, so it is given the environment of a test.
+add_test(NAME smoke_list_names
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
+        -D "CTEST=${CMAKE_CTEST_COMMAND}"
+        -D "CONFIG=$<CONFIG>"
+        -P "${acquisition_SOURCE_DIR}/cmake/smoke_list_names.cmake")
+_acq_test_environment(test_environment)
+set_tests_properties(smoke_list_names PROPERTIES
+    ENVIRONMENT "${test_environment}")
+_acq_test_dll_path(smoke_list_names)

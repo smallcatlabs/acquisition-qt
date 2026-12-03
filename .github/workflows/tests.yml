@@ -80,9 +80,15 @@ jobs:
     env:
       # Bound the saved cache; past this ccache evicts least-recently-used objects.
       CCACHE_MAXSIZE: 1G
-      # The pool's runner image carries Qt too; "Check runner image"
-      # compares it, so the workflow stays the one place it is pinned.
-      # clang-format is pinned in pyproject.toml.
+      # The one place the Qt version is written. This job uses the line as it
+      # stands. .github/actions/setup-qt, the one way a job installs Qt, reads
+      # it with .github/scripts/qt-version.sh, and so do the jobs that compare
+      # an installed Qt with it. CMake reads the line too, in every job that
+      # configures, and refuses a Qt that is not this one, whatever installed
+      # it (cmake/qt_pin.cmake). "Check Qt is pinned once and installed in one
+      # place" fails a pull request that breaks this, as far as the text of
+      # the workflows shows it. The pool's runner image carries Qt too; "Check
+      # runner image" compares it. clang-format is pinned in pyproject.toml.
       QT_VERSION: 6.11.3
 
     steps:
@@ -103,7 +109,9 @@ jobs:
       # the runner image, and the job has no sudo; the steps that install them
       # run on GitHub-hosted runners only. This fails at once, naming both
       # versions, when the image no longer matches the pins (QT_VERSION above,
-      # clang-format in pyproject.toml).
+      # clang-format in pyproject.toml). For Qt, the configure step holds the
+      # same rule for every job, and reads the pin for itself
+      # (cmake/qt_pin.cmake); this fails sooner, and says that it is the image.
       - name: Check runner image
         if: runner.environment == 'self-hosted'
         run: |
@@ -140,6 +148,32 @@ jobs:
             exit 1
           fi
 
+      # The Release workflow refuses a final tag that is not a scanned
+      # pre-release with its suffix cleared (RELEASE.md), and that check runs
+      # only when a final is tagged. Its rule is tried here, on repositories
+      # the test builds and with the runs GitHub would list given by the test,
+      # so that a pull request that breaks it fails.
+      - name: Test the release check
+        run: .github/scripts/test-check-final-is-scanned-beta.sh
+
+      # No workflow says which Qt to install: one action installs Qt, at the
+      # version it reads from the QT_VERSION line above. This fails, naming
+      # the file and line, when the pinned number is written a second time,
+      # when the install action is named anywhere but in that action, or when
+      # a second QT_VERSION key appears (BUILD.md, "Release Packaging"). It
+      # reads text, and is the early warning: the configure step is what holds
+      # every job to the pinned Qt (cmake/qt_pin.cmake).
+      - name: Check Qt is pinned once and installed in one place
+        run: .github/scripts/check-one-qt-pin.sh
+
+      # That check passes on this checkout, so nothing above shows it
+      # refusing. Each of its rules is tried here on a copy of .github with
+      # one change made: a change that breaks the rule must be refused at its
+      # file and line, and one that breaks none must pass, so that a pull
+      # request that loosens the check fails.
+      - name: Test the Qt pin check
+        run: .github/scripts/test-check-one-qt-pin.sh
+
       # Formatting depends on the clang-format version, so the version is
       # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
       # in seconds, before the build.
@@ -165,12 +199,9 @@ jobs:
         if: runner.environment == 'github-hosted'
         # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.
         timeout-minutes: 5
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/setup-qt
         with:
-          version: ${{ env.QT_VERSION }}
-          modules: 'qtnetworkauth'
-          cache: true
-          cache-key-prefix: 'qt-${{ env.QT_VERSION }}-linux-tests'
+          cache-key-suffix: 'linux-tests'
 
       - name: Install dependencies
         if: runner.environment == 'github-hosted'
@@ -275,16 +306,12 @@ jobs:
       # The same Qt, from the same cache, as build-windows.yml.
       - name: Setup Qt
         timeout-minutes: 10
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/setup-qt
         with:
-          version: '6.11.3'
           host: 'windows'
-          target: 'desktop'
           arch: 'win64_msvc2022_64'
-          modules: 'qtnetworkauth'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8d961e61720b3c06583517fbc68d57ec0a4e9f95'
-          cache: true
-          cache-key-prefix: 'qt-6.11.3-win64-aqt-master'
+          cache-key-suffix: 'win64-aqt-master'
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0

@@ -57,6 +57,7 @@
 #include "fakescheduler.h"
 #include "ratelimit/ratelimitdialog.h"
 #include "ratelimit/ratelimiter.h"
+#include "replytimeout.h"
 
 namespace {
 
@@ -80,9 +81,12 @@ namespace {
         };
     }
 
+    // The hub refuses a request without the transfer timeout (F60).
     QNetworkRequest request(int i)
     {
-        return QNetworkRequest(QUrl("https://api.example.test/stash/" + QString::number(i)));
+        QNetworkRequest request(QUrl("https://api.example.test/stash/" + QString::number(i)));
+        request.setTransferTimeout(kPoeApiTimeout);
+        return request;
     }
 
     void drainEvents()

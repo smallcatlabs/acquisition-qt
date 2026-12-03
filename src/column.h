@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
-// Decisions: M3
 
 #pragma once
 
@@ -34,10 +33,15 @@ public:
     // D1 rule 4): Price and Date. The buyout batch response gates
     // reordering on this and repaints exactly these cells.
     virtual bool buyoutDependent() const { return false; }
+    // The column's order compared item by item: the oracle the sort keys
+    // are tested against (keyedOrderMatchesComparatorOrder). Only tests
+    // call it; every sort in the application orders by key.
     virtual bool lt(const Item *lhs, const Item *rhs) const;
-    // The item's M3 sort key (M3 D1): the same tuple lt
-    // compares, materialized once. Both are built from the one multivalue
-    // computation, so no code path defines order twice.
+    // The item's sort key (M3 D1), the order every sort in the application
+    // uses: the column's head tuple, then the tie-break. Each family builds
+    // its head from the helper its lt also calls (parts, head), and the
+    // tie-break is Item::tie_break, the one operator< compares; a key
+    // ordering otherwise than lt is a defect the oracle test catches.
     virtual ItemSortKey key(const Item &item) const;
     virtual ~Column() {}
 
@@ -46,10 +50,11 @@ protected:
     // column that displays only an icon returns its sortable text here.
     virtual QVariant sortValue(const Item &item) const { return value(item); }
 
-    // The D5 tie-break suffix, shared by every key implementation. Takes
-    // the already-computed PrettyName so the caller can share its buffer
-    // with the head (D1's s2/suffix sharing); uid and hash are CoW copies
-    // of the Item's own members.
+    // The key's tie-break, Item::tie_break copied into owned strings (M3
+    // D5), shared by every key implementation. Takes the already-computed
+    // PrettyName so the caller can share its buffer with the head (M3 D1's
+    // s2/suffix sharing); uid and hash are CoW copies of the Item's own
+    // members.
     static ItemSortKey::Suffix suffix(const Item &item, const QString &pretty);
 
 private:
