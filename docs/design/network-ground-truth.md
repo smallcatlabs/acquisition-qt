@@ -25,6 +25,14 @@ Rules of this document:
   `smallcatlabs/acquisition`, keeps a ledger of its own under the same
   name; neither is a copy of the other, and the two have diverged. A
   number cited in this repository means the claim written here.
+- **Two spikes are cited, and neither is in this tree.** In N27–N32 "the
+  spike" is the rate-limit-core spike: its branch,
+  `spike/rate-limit-core`, is deleted here, and its files are at
+  `refs/pull/199/head` of this repository. From N34 on it is the Rust
+  implementation before it had a repository of its own: this
+  repository's branch `spikes/rust-playground`, also deleted here, which
+  became `smallcatlabs/acquisition`. A path given below as a file of
+  that repository was found on its `main` on December 2, 2026.
 
 Source tags:
 
@@ -463,9 +471,10 @@ queued tabs, with ~74 children appended behind it as parents resolved
 ### Rate-limit-core spike follow-up claims (August 15, 2026)
 
 These claims were transcribed from CN1–CN6 in
-`spikes/rate-limit-core/result-draft.md` on branch
-`spike/rate-limit-core`. They survive or fall on their cited sources
-independently of that spike's verdict.
+`spikes/rate-limit-core/result-draft.md` (at `refs/pull/199/head` of
+this repository; the spike's branch, `spike/rate-limit-core`, is deleted
+here). They survive or fall on their cited sources independently of that
+spike's verdict.
 
 **N27. Too many invalid requests in a short period restrict access;
 the invalid-request budget includes every HTTP 4xx response, including
@@ -509,7 +518,8 @@ semantics: when a hit's age is measured and exactly when it leaves a
 window.** [SPIKE — Confirmed documentation gap; inferred model choice,
 August 9, 2026]
 The rate-limit-core mock adopts the most-adversarial consistent reading
-recorded in `spikes/rate-limit-core/scenarios.md` §7 B3: a request
+recorded in `spikes/rate-limit-core/scenarios.md` (at
+`refs/pull/199/head`) §7 B3: a request
 timestamp rounds up to the bucket end, while the history entry itself
 is never quantized. Two further boundary conventions are pinned by B3's
 ratified amendment (August 15, 2026, with the §7.4 gate adoption):
@@ -535,8 +545,9 @@ The Rust actor already has that identity: `RequestId`, positional removal
 in `Command::Cancel`, and a dispatch loop whose ordinary GET selection
 reads and pops only `queue.front()`, while probe writer selection —
 `Actor::schedule` via `pending_probe()` — scans the whole deque for a
-queued unknown endpoint, in `spikes/rate-limit-core/src/actor.rs`
-(mechanism narrowed August 15, 2026, repairing the spike's final-audit
+queued unknown endpoint, in `spikes/rate-limit-core/src/actor.rs` (at
+`refs/pull/199/head`;
+mechanism narrowed August 15, 2026, repairing the spike's final-audit
 finding SD-R8-F20; the earlier front-only wording overstated it). FIFO
 emerges from append-at-back/take-from-front rather than being assumed,
 and the actor already dispatches out of arrival order for writer
@@ -604,9 +615,10 @@ identically.
 ### Live-testing claims (August 24, 2026)
 
 Observed while soaking the Rust daemon against the live API on branch
-`spikes/rust-playground`; the run is recorded as rung 8 in that branch's
-`LIVE-TESTING.md`. Journal and daemon log retained in that branch's
-`runs/2026-08-23-r8/`.
+`spikes/rust-playground` (now `smallcatlabs/acquisition`); the run is
+recorded as rung 8 in that repository's `RUN-LEDGER.md`, the row dated
+2026-08-23. Journal and daemon log retained in the spike's
+`runs/2026-08-23-r8/` (gitignored, on disk).
 
 **N34. A 401 from an expired access token carries no rate-limit headers
 at all — not the policy, not the rules, not the state.** [OBSERVED —
@@ -632,11 +644,12 @@ route's own policy counter is Q11.
 
 ### Live-testing claims — rung 10 (August 25, 2026)
 
-Observed while the Rust daemon on branch `spikes/rust-playground` pulled
-the full Standard stash (322 tabs, 18 072 items) against the live API;
-the runs are recorded as rung 10 in that branch's `LIVE-TESTING.md`.
-Journals, daemon logs, and the 503 body are retained in that branch's
-`runs/2026-08-24-r10/`, `runs/2026-08-24-r10b/`, and
+Observed while the Rust daemon on branch `spikes/rust-playground` (now
+`smallcatlabs/acquisition`) pulled the full Standard stash (322 tabs,
+18 072 items) against the live API; the runs are recorded as rung 10 in
+that repository's `RUN-LEDGER.md`, the rows dated 2026-08-24 and
+2026-08-25. Journals, daemon logs, and the 503 body are retained in the
+spike's `runs/2026-08-24-r10/`, `runs/2026-08-24-r10b/`, and
 `runs/2026-08-25-r10c/` (gitignored, on disk).
 
 **N35. The origin can answer a compliant request with an HTTP 503 that
@@ -687,8 +700,9 @@ volatile until a wider sample says otherwise.
 machine and one IP do not share policy counters.** [OBSERVED — High;
 one run of two accounts, August 30, 2026]
 Two daemons, each logged into a different account, on one machine
-(spike rung 11; `spikes/rust-playground/LIVE-TESTING.md` run ledger,
-`runs/2026-08-30-r11/`). Account A's counted GET on
+(spike rung 11: its row, dated 2026-08-30, in `RUN-LEDGER.md` of
+`smallcatlabs/acquisition`; `runs/2026-08-30-r11/`). Account A's
+counted GET on
 `character-list-request-limit` read `1:10:0,1:300:0`; account B's HEAD
 probe on the same policy **4.1 s later** reported `0:10:0,0:300:0`, and
 B's GET was answered `1:10:0,1:300:0`. Then both daemons sent a GET
@@ -777,9 +791,9 @@ exceptions.
 
 ### Characters and PoE2 claims (September 2, 2026)
 
-Source for all five: the Rust spike's characters rung
-(`spikes/rust-playground/LIVE-TESTING.md`, run ledger rows dated
-2026-09-02; journals and bodies under `runs/2026-09-02-characters/`,
+Source for all five: the Rust spike's characters rung (`RUN-LEDGER.md`
+of `smallcatlabs/acquisition`, the rows dated 2026-09-02; journals and
+bodies under `runs/2026-09-02-characters/`,
 `runs/2026-09-02-tracer-150553/`, `-154145/`, `-160139/`, `-161419/`).
 One account (`GERWARIC#7694`), one machine, rails on, every probe at 0
 hits, zero non-2xx across the day.
@@ -901,7 +915,8 @@ the worst case (a window filled at once), not a constant.
 by events on GGG's side; `invalid_grant` ("Refresh token doesn't exist
 or has expired") is a state a client must expect, remedied only by a
 new login.** [OWNER + RUN — Confirmed; September 9, 2026]
-The spike's run ledger (`LIVE-TESTING.md`, 2026-09-09): the refresh
+The spike's run ledger (`RUN-LEDGER.md` of `smallcatlabs/acquisition`,
+2026-09-09): the refresh
 token rotated and saved at 17:34 UTC on September 8 was rejected at
 01:53 UTC on September 9 with HTTP 400 `invalid_grant`, with no use of
 it in between and no keyring warning at the save. The owner, verbatim:
