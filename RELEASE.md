@@ -67,14 +67,17 @@ other suffixes as `pre-release`, and no suffix as `production`.
    (`.github/scripts/check-final-is-scanned-beta.sh`). It takes the newest
    pre-release tag of the version (`v0.18.12-beta.1` for `v0.18.12`) and
    fails unless:
-   - the final's tree differs from that tag's in the one
-     `set(app_version_suffix "...")` line of `CMakeLists.txt` and nowhere
-     else;
+   - the final's tree is exactly that tag's tree with its suffix cleared:
+     the tag's `CMakeLists.txt` reads the suffix the tag names
+     (`set(app_version_suffix "-beta.1")`), the final's reads
+     `set(app_version_suffix "")` on that line, and nothing else differs, in
+     any file's content or mode;
    - CodeQL and Sanitizers each have a successful run that the push of that
      tag started, on the commit the tag points to.
 
-   To ask before tagging, name the commit the final would be tagged on. This
-   needs `gh` and the repository's tags (`git fetch --tags origin`):
+   To ask before tagging, once the pull request that clears the suffix is
+   merged, name the commit the final would be tagged on. This needs `gh` and
+   the repository's tags (`git fetch --tags origin`):
 
    ```sh
    .github/scripts/check-final-is-scanned-beta.sh smallcatlabs/acquisition-qt v0.18.12 origin/master

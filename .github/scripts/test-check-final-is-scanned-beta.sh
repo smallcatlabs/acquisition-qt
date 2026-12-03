@@ -184,6 +184,41 @@ suffix ''
 tag v1.2.3
 refuses 'a final with a second line of CMakeLists.txt changed since its beta is refused' ACQ_EXTRA v1.2.3
 
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+refuses 'the commit of the beta itself, its suffix not cleared, is refused as a final' \
+    'its suffix is not cleared' v1.2.3 v1.2.3-beta.1
+
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+suffix -beta.2
+refuses 'a commit that sets another suffix and does not clear it is refused as a final' \
+    '+set(app_version_suffix "-beta.2")' v1.2.3 HEAD
+
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+chmod +x "$repo/CMakeLists.txt"
+suffix ''
+tag v1.2.3
+refuses 'a final that clears the suffix and makes CMakeLists.txt executable is refused' \
+    'new mode 100755' v1.2.3
+
+# The tag names -beta.2; the tree it is on reads -beta.1.
+begin
+suffix -beta.1
+tag v1.2.3-beta.2
+scanned v1.2.3-beta.2
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta does not carry the suffix its tag names is refused' \
+    'does not carry the suffix its tag names' v1.2.3
+
 # The release before has a beta, v1.2.2-beta.1; it is not this version's.
 begin
 suffix ''
