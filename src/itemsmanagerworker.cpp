@@ -5,6 +5,7 @@
 
 #include <QCoroFuture>
 
+#include <QScopeGuard>
 #include <QSettings>
 
 #include <algorithm>
@@ -147,7 +148,7 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
 
 void ItemsManagerWorker::AutoUpdate()
 {
-    if (!isInitialized() || isUpdating() || m_delivering_terminal) {
+    if (!isInitialized() || isUpdating() || isDeliveringTerminal()) {
         spdlog::debug("ItemsManagerWorker: skipping an automatic refresh because the worker is "
                       "busy");
         return;
@@ -166,13 +167,12 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         return;
     }
 
-    if (isUpdating() || m_delivering_terminal) {
-        // The delivering-terminal case (D4/R4-4): the worker is observably
-        // Idle during the RefreshFinished fan-out, but accepting an update
-        // there could nest update N+1's signals — including its own
-        // terminal — inside N's fan-out. Refused exactly as if an update
-        // were active; an observer that chains a restart must queue it to the
-        // next loop turn.
+    if (isUpdating() || isDeliveringTerminal()) {
+        // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
+        // its last signals are going out. Accepting an update there could
+        // nest update N+1's signals — including its own terminal — inside
+        // N's fan-out. Refused exactly as if an update were active; an
+        // observer that chains a restart must queue it to the next loop turn.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
@@ -352,7 +352,9 @@ void ItemsManagerWorker::RunUpdate()
     // The whole body is wrapped in a catch-all (R5-1): a throw in orchestration
     // itself aborts and finalizes the update rather than unwinding into the
     // caller (ItemsManager / the UI). A plain function's try/catch does this
-    // exactly as a coroutine's would, since nothing here suspends.
+    // exactly as a coroutine's would, since nothing here suspends. The
+    // AbortUpdate() in the catch blocks is outside the try: a throw out of it
+    // reaches the caller (see the note on slots above the per-fetch tasks).
     try {
         spdlog::trace("ItemsManagerWorker: starting the update");
         // Root orchestration fault site (test-only; no-op in production).
@@ -409,19 +411,39 @@ void ItemsManagerWorker::AbortUpdate()
                                             ? m_first_error
                                             : MakeInternalError(
                                                   "the update failed without a recorded error");
-    // The status line names the update's first terminal error (#259). It is
-    // also the user-visible notice the network spec's D4 asks for when an
-    // endpoint's setup fails, since that failure arrives here as this error.
-    emit StatusUpdate(ProgramState::Ready, "Update failed: " + RateLimit::DescribeForUser(error));
-    m_state = WorkerState::Idle;
     spdlog::debug("Update failed.");
 
-    // The typed terminal event (D4): after the Idle transition, exactly
-    // once — the already-terminal guard above keeps later stragglers and
-    // second failures out.
-    m_delivering_terminal = true;
-    emit RefreshFinished(RefreshOutcome{FailedRefresh{error}});
-    m_delivering_terminal = false;
+    // The failed update's last signals (M2 D4), each exactly once: the status
+    // line that names the error, then the typed terminal event. The delivery
+    // takes the worker out of Updating before either, so the already-terminal
+    // guard above keeps later stragglers and second failures out.
+    DeliverTerminal(RefreshOutcome{FailedRefresh{error}});
+}
+
+void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
+{
+    // The update is over before its last signals go out (M2 D4): no observer
+    // of them sees a worker that is still Updating, and an Update() or
+    // AutoUpdate() made from a slot of them is refused, so that update N+1's
+    // signals cannot nest inside N's (R4-4).
+    m_state = WorkerState::DeliveringTerminal;
+    // Idle again when those signals end, however they end. A slot must not
+    // throw (Qt does not define what follows), but one that does cannot leave
+    // the worker here, refusing every later update. What its throw cut short
+    // is not sent again.
+    const auto idle_again = qScopeGuard([this]() noexcept { m_state = WorkerState::Idle; });
+    // Terminal delivery fault site (test-only; no-op in production). It comes
+    // before both emits, so a throw here stands for a throw out of either.
+    FireFaultHook();
+    if (const auto *failed = std::get_if<FailedRefresh>(&outcome)) {
+        // The status line names the update's first terminal error (#259). It
+        // is also the user-visible notice network-redesign D4 asks for when
+        // an endpoint's setup fails, since that failure arrives here as this
+        // error.
+        emit StatusUpdate(ProgramState::Ready,
+                          "Update failed: " + RateLimit::DescribeForUser(failed->error));
+    }
+    emit RefreshFinished(outcome);
 }
 
 void ItemsManagerWorker::StopUpdateForFailure(const RateLimit::FetchError &error)
@@ -465,22 +487,31 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
     m_fetch_tasks.push_back(FetchCharacterList(m_stop_source.get_token()));
 }
 
-// Each per-fetch task wraps its ENTIRE body in a catch-all (R5-1): nothing —
-// not an exceptional facade future, not the OnX handler, not a nested launch,
-// not a connected persistence slot — may escape into the unawaited task, where
-// it would vanish silently (S1-8) and wedge the update on a completion that
-// never counts. There are two layers:
+// Each per-fetch task wraps its ENTIRE body in a catch-all (R5-1): a throw
+// from the facade future, from the OnX handler or from a nested launch must
+// not escape into the unawaited task, where it would vanish silently (S1-8)
+// and wedge the update on a completion that never counts. There are two
+// layers:
 //   * the inner try converts an exceptional facade future into an ordinary
 //     Internal failure value, so it flows through the handler's failure branch;
 //   * the outer try contains anything the handler (or a launch it triggers)
-//     throws, and forces a terminal AbortUpdate() so the update cannot wedge.
+//     throws, and calls AbortUpdate() to end the update.
+// A slot is outside this promise. Qt does not define an exception that leaves
+// a slot called through a signal, so a slot connected to the worker's signals
+// must not throw. One that does, and unwinds into the handler, is caught like
+// any other throw; but AbortUpdate() emits as well, and a throw out of the
+// AbortUpdate() in the catch block leaves the task, its sweep unscheduled.
+// What holds whatever a slot does is the worker's state: an update's last
+// signals go out in DeliverTerminal, and when they end, however they end, the
+// worker is Idle and takes the next update. A terminal event that a throw cut
+// short is not sent again.
 // The post-await identity gate is centralized in ProcessIfLive (see above): each
 // of the four fetch coroutines routes its handler through that one helper right
 // after its co_await, so there is a single gate to protect rather than four
 // copies, and one W-IDENTITY mutation regression-covers them all. A future can
 // resolve an instant before request_stop(), and its consumer must not touch
 // state that now belongs to a later update; the token IS the update's identity.
-// The sweep is scheduled unconditionally on every exit so no completed handle
+// Every exit through the catch-all schedules the sweep, so no completed handle
 // leaks.
 QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
 {
@@ -1227,14 +1258,9 @@ void ItemsManagerWorker::FinishUpdate()
     // Let everyone know the update is done.
     spdlog::trace("ItemsManagerWorker::FinishUpdate() emitting ItemsRefreshed");
     emit ItemsRefreshed(m_items.Flat(), m_tabs, false);
-
-    m_state = WorkerState::Idle;
     spdlog::debug("Update finished.");
 
-    // The typed terminal event (D4), pinned ordering: final ItemsRefreshed,
-    // then Idle, then RefreshFinished — the fan-out observes an idle worker
-    // but a reentrant Update() is refused via the delivering flag (R4-4).
-    m_delivering_terminal = true;
-    emit RefreshFinished(RefreshOutcome{CompletedRefresh{m_skipped_sources}});
-    m_delivering_terminal = false;
+    // The typed terminal event (M2 D4), pinned ordering: the final
+    // ItemsRefreshed, then the worker leaves Updating, then RefreshFinished.
+    DeliverTerminal(RefreshOutcome{CompletedRefresh{m_skipped_sources}});
 }

@@ -140,11 +140,11 @@ signals:
     void ChildrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
 
     // The typed terminal event (M2 D4): exactly once per accepted Update(),
-    // after the worker is observably Idle — FinishUpdate emits
-    // CompletedRefresh after the final ItemsRefreshed and the Idle
-    // transition; the first AbortUpdate emits FailedRefresh with the
-    // update's first terminal error. Update() during this fan-out is
-    // refused (R4-4): an observer that chains a restart queues it.
+    // from a worker that is no longer updating — FinishUpdate sends
+    // CompletedRefresh after the final ItemsRefreshed; the first AbortUpdate
+    // sends FailedRefresh with the update's first terminal error. Update()
+    // during this fan-out is refused (R4-4): an observer that chains a
+    // restart queues it.
     void RefreshFinished(const RefreshOutcome &outcome);
 
     void characterListReceived(const std::vector<poe::Character> &characters, const QString &realm);
@@ -205,10 +205,24 @@ private:
     void OnCharacterReceived(const Result<poe::CharacterPayload> &result,
                              const ItemLocation &location);
 
-    enum class WorkerState { Initializing, Idle, Updating };
+    // What the worker is doing. One field says all of it:
+    //
+    //   Initializing       -> Idle                Seed
+    //   Idle               -> Updating            Update(), when it is accepted
+    //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
+    //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
+    //
+    // An update starts only from Idle. DeliveringTerminal covers an update's
+    // last signals (M2 D4): a failed update's "Update failed" status, and
+    // RefreshFinished. The update is over, so the worker is not Updating, and
+    // AbortUpdate and CheckUpdateFinished find it already terminal; but an
+    // Update() or AutoUpdate() an observer makes from a slot of those signals
+    // is refused.
+    enum class WorkerState { Initializing, Idle, Updating, DeliveringTerminal };
 
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
     bool isUpdating() const { return m_state == WorkerState::Updating; }
+    bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
     void SubmitCharacterListRequest();
@@ -268,6 +282,15 @@ private:
     // the two never contend and a failed fetch never rewrites the counters
     // (which drove reported progress backward, P-STATUS).
     void AbortUpdate();
+
+    // Send the update's last signals (M2 D4), for FinishUpdate and for the
+    // first AbortUpdate: a failed update's "Update failed" status, then
+    // RefreshFinished. This is the one place the worker enters
+    // DeliveringTerminal and the one place it leaves it: a scope guard returns
+    // it to Idle when those signals end, however they end, so a slot that
+    // throws cannot leave the worker refusing every later update. A terminal
+    // event that a throw cut short is not sent again.
+    void DeliverTerminal(const RefreshOutcome &outcome);
 
     // First-failure stop for the value-level failure branches: record the
     // update's first terminal error (D4 — BEFORE the throwable test fault
@@ -346,12 +369,6 @@ private:
     // OnCharacterReceived; FinishUpdate emits them in CompletedRefresh.
     // Reset at the next accepted update.
     std::vector<SkippedSource> m_skipped_sources;
-
-    // Held across the RefreshFinished emit (D4/R4-4): the worker is
-    // observably Idle during the terminal fan-out, but an Update() arriving
-    // inside it is refused exactly as if an update were active — a chained
-    // restart must queue to the next event-loop turn.
-    bool m_delivering_terminal{false};
 
     // The current update's content selection: refresh everything
     // (All/TabsOnly), or only the tabs/characters whose ids are listed. A

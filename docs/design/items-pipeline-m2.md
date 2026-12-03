@@ -81,14 +81,17 @@ wins.
 **Terminal event and failures**
 
 - `RefreshFinished` fires exactly once per accepted `Update()`: from
-  `FinishUpdate` after the final `ItemsRefreshed` and Idle, or from the
-  first `AbortUpdate`. (D4)
+  `FinishUpdate` after the final `ItemsRefreshed`, or from the first
+  `AbortUpdate`. (D4)
 - Every delta of an update precedes its `RefreshFinished` and nothing
   of it follows. The ordering is the identity, so signals carry no
   update id. (D4)
-- `Update()` inside the terminal fan-out is refused
-  (`m_delivering_terminal`); an observer that chains a restart queues
-  it. (D4)
+- An update's last signals go out with the worker in
+  `WorkerState::DeliveringTerminal`: a failed update's "Update failed"
+  status, then `RefreshFinished`. The update is over, and an `Update()`
+  from a slot of them is refused. An observer that chains a restart
+  queues it. The worker is Idle when they end, however they end; a
+  terminal event that a throw cut short is not sent again. (D4)
 - `FailedRefresh` carries the first terminal error
   (`RecordFirstError`), reset at the next accepted update. (D4)
 - No rollback: applied deltas stay in worker memory, the published
@@ -488,19 +491,20 @@ void RefreshFinished(const RefreshOutcome &outcome);
   actually starts. Emission sites: `FinishUpdate` on success, the
   first `AbortUpdate` on failure (later straggler/second-failure calls
   already return early and must not emit it twice).
-- **The terminal event observes an idle worker (R1-7, revised by
-  R4-4).** Pinned ordering — success: final `ItemsRefreshed` → state
-  set to Idle → `RefreshFinished`; failure: `AbortUpdate` sets Idle →
-  `RefreshFinished`. State queries during the terminal fan-out see
-  Idle — "refresh finished" and a busy worker are never presented
-  together — but starting the next update from *inside* the fan-out
-  is refused (next bullet); an observer that wants to chain queues
-  its restart to the next event-loop turn. (Implementation note:
-  `FinishUpdate` today sets Idle *after* its emit,
-  `itemsmanagerworker.cpp:1279` — the terminal emit goes after that
-  assignment.)
+- **The terminal event observes a worker whose update is over (R1-7,
+  revised by R4-4).** Pinned ordering — success: final `ItemsRefreshed`
+  → state leaves Updating → `RefreshFinished`; failure: `AbortUpdate`
+  leaves Updating → the "Update failed" status → `RefreshFinished`.
+  An observer of the terminal
+  fan-out never sees a worker that is still updating — "refresh
+  finished" and a busy worker are never presented together — but
+  starting the next update from *inside* the fan-out is refused (next
+  bullet); an observer that wants to chain queues its restart to the
+  next event-loop turn. (Implementation note: `FinishUpdate` today
+  sets Idle *after* its emit, `itemsmanagerworker.cpp:1279` — the
+  terminal delivery goes where that assignment is.)
 - **Terminal fan-out refuses reentrant updates (R2-2, R3-2;
-  simplified by R4-4).** Idle-before-terminal invites a synchronous
+  simplified by R4-4).** That ordering invites a synchronous
   observer to start N+1 — but `RunUpdate` launches synchronously and
   a fail-fast future completes inline during the launch loop
   (`itemsmanagerworker.cpp:502-508`), so an update started mid-fan-out
@@ -508,10 +512,12 @@ void RefreshFinished(const RefreshOutcome &outcome);
   a setup-cooldown fail-fast, which is production-reachable — *nested
   inside* N's fan-out, delivering N+1 events to later observers before
   their `RefreshFinished(N)`. That would defeat the
-  ordering-is-identity contract above. The worker therefore holds a
-  delivering-terminal flag across the `RefreshFinished` emit, and
-  every `Update()` arriving while it is set is **refused** exactly as
-  if an update were active. Rounds 2–3 instead accepted-and-deferred
+  ordering-is-identity contract above. The worker therefore spends
+  the `RefreshFinished` emit in a state of its own,
+  `DeliveringTerminal` — entered and left in one function, which
+  returns the worker to Idle however the emit ends — and every
+  `Update()` arriving in that state is **refused** exactly as if an
+  update were active. Rounds 2–3 instead accepted-and-deferred
   the first such request (a reservation, a queued start, a guard on
   the gap before the queued turn, a destruction case); round 4
   renegotiated the requirement that machinery served: no production
@@ -1274,8 +1280,9 @@ Worker-level (offline fake-network harness, extending the M1 suite):
   accepted `Update()` (accepted = the Idle→Updating transition, R1-6),
   on both success and first failure; second failures and stragglers
   emit no second event, and `FailedRefresh` carries the **first**
-  terminal error even when later failures occurred (R1-6). The worker
-  is Idle when the event is observed, on both paths (R1-7).
+  terminal error even when later failures occurred (R1-6). The
+  worker's update is over when the event is observed, on both paths
+  (R1-7).
 - `parseFailureSkipsTabAndUpdateCompletes` — a deterministic `Parse`
   failure on one content fetch: no delta for that source, its previous
   items survive in memory and datastore, counters reconcile, the
