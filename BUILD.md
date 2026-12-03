@@ -650,6 +650,24 @@ store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 Every other workflow runs on GitHub-hosted runners, except the macOS fallback
 in Platform Notes.
 
+On every one of these runners the build itself checks its Qt. When CMake
+configures under GitHub Actions (the runner sets `GITHUB_ACTIONS` to `true`),
+the Qt it found must be the pinned one: the version on the `QT_VERSION` line
+of `.github/workflows/tests.yml`. CMake reads that line of the checkout for
+itself (`cmake/qt_pin.cmake`) and takes no version from the job's
+environment, so the rule holds whatever installed the Qt: the action, a
+runner image, or a step that installs one some other way. When the Qt is
+another, or the file has not exactly one such line giving a version `x.y.z`,
+configuring fails and says what it found and what it read.
+`.github/scripts/qt-version.sh` reads the line for the workflows by the same
+rule. The `qt_pin` test tries the rule on workflow files it writes, and on
+Linux and macOS gives the script the same files and compares what the two
+make of them. `.github/scripts/check-one-qt-pin.sh` is the early warning: it
+reads the text of the workflows, on the pull request. `Check runner image`
+and `Check the laptop VM's Qt` fail sooner than configuring, and say that the
+runner's own Qt is the wrong one. A build outside GitHub Actions takes the Qt
+it is pointed at, and reads no workflow.
+
 ## Linux
 
 Linux builds require OpenSSL 3.x support at build and runtime. On Ubuntu-like

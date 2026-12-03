@@ -83,10 +83,12 @@ jobs:
       # The one place the Qt version is written. This job uses the line as it
       # stands. .github/actions/setup-qt, the one way a job installs Qt, reads
       # it with .github/scripts/qt-version.sh, and so do the jobs that compare
-      # an installed Qt with it. "Check Qt is pinned once and installed in one
-      # place" fails a pull request that breaks this. The pool's runner image
-      # carries Qt too; "Check runner image" compares it. clang-format is
-      # pinned in pyproject.toml.
+      # an installed Qt with it. CMake reads the line too, in every job that
+      # configures, and refuses a Qt that is not this one, whatever installed
+      # it (cmake/qt_pin.cmake). "Check Qt is pinned once and installed in one
+      # place" fails a pull request that breaks this, as far as the text of
+      # the workflows shows it. The pool's runner image carries Qt too; "Check
+      # runner image" compares it. clang-format is pinned in pyproject.toml.
       QT_VERSION: 6.11.3
 
     steps:
@@ -107,7 +109,9 @@ jobs:
       # the runner image, and the job has no sudo; the steps that install them
       # run on GitHub-hosted runners only. This fails at once, naming both
       # versions, when the image no longer matches the pins (QT_VERSION above,
-      # clang-format in pyproject.toml).
+      # clang-format in pyproject.toml). For Qt, the configure step holds the
+      # same rule for every job, and reads the pin for itself
+      # (cmake/qt_pin.cmake); this fails sooner, and says that it is the image.
       - name: Check runner image
         if: runner.environment == 'self-hosted'
         run: |
@@ -156,7 +160,9 @@ jobs:
       # version it reads from the QT_VERSION line above. This fails, naming
       # the file and line, when the pinned number is written a second time,
       # when the install action is named anywhere but in that action, or when
-      # a second QT_VERSION key appears (BUILD.md, "Release Packaging").
+      # a second QT_VERSION key appears (BUILD.md, "Release Packaging"). It
+      # reads text, and is the early warning: the configure step is what holds
+      # every job to the pinned Qt (cmake/qt_pin.cmake).
       - name: Check Qt is pinned once and installed in one place
         run: .github/scripts/check-one-qt-pin.sh
 

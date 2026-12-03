@@ -53,7 +53,9 @@ jobs:
         cache-key-suffix: 'macos'
 
     # ${QT_VERSION:?} stops the step when the pin was not read: an empty
-    # version is found in any path.
+    # version is found in any path. The configure step holds every job to the
+    # pinned Qt, which it reads for itself (cmake/qt_pin.cmake); this fails
+    # sooner, and says that it is the VM.
     - name: Check the laptop VM's Qt
       if: inputs.runner == 'laptop'
       run: |

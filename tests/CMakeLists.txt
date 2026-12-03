@@ -222,6 +222,19 @@ add_test(NAME payloads_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
 
+# Under GitHub Actions the configure step refuses a Qt that is not the pinned
+# one (#572). A configure that passes shows none of its refusals, so the rule
+# is tried here on workflow files the test writes, and the script the
+# workflows read the pin with is given the same files and must agree (not on
+# Windows, where "bash" can be the launcher of WSL).
+add_test(NAME qt_pin
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/qt_pin.cmake"
+        -D "SCRIPT=${acquisition_SOURCE_DIR}/.github/scripts/qt-version.sh"
+        -D "WORKFLOW=${acquisition_SOURCE_DIR}/.github/workflows/tests.yml"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
+        -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
+
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
 # TLS plugins load but cannot make an encrypted connection fails here, not at
 # a user's start-up. The packaging workflows run the same check against the

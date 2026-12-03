@@ -12,7 +12,15 @@
 # but in that action.
 #
 # Fails unless the file has exactly one QT_VERSION line and its value is
-# <n>.<n>.<n> and nothing more: no quotes, and no comment after it.
+# <n>.<n>.<n> and nothing more: no quotes, and no comment after it. A
+# carriage return that ends the line is not part of the value.
+#
+# CMake reads the same line by the same rule when a job configures
+# (cmake/qt_pin.cmake), and cannot call this script: on a Windows runner
+# "bash" can be the launcher of WSL. Each refuses a line the other refuses,
+# so the two never read different versions from one file; the qt_pin test
+# gives both the same files and compares. A change to the rule here is a
+# change to it there.
 #
 # Prints the version, and appends QT_VERSION=<version> to $GITHUB_ENV when
 # that is set, which gives the later steps of the job $QT_VERSION and
@@ -37,6 +45,9 @@ if [ "$pins" -ne 1 ]; then
 fi
 
 version=$(sed -n 's/^ *QT_VERSION: *//p' "$workflow")
+# CMake does not see a carriage return that ends a line, so it is not read
+# here either: both readers make the same of a file with such line ends.
+version=${version%$'\r'}
 if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
     echo "::error::The QT_VERSION line of $workflow does not give a version x.y.z (got '$version')" >&2
     exit 1

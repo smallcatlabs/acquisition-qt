@@ -28,7 +28,14 @@
 # that is not the pin, as build-windows.yml names the one whose Windows
 # package had no TLS (#370); another tool's version that is the same number
 # as Qt's is reported. A step that installs Qt without the install action, at
-# a version that is not the pin, is not read.
+# a version that is not the pin, is not read: its job fails when it
+# configures.
+#
+# This script is the early warning: it reads text, on the pull request,
+# before any job has a Qt. The build holds the rule itself, whatever installed
+# its Qt: under GitHub Actions CMake does not configure unless the Qt it found
+# is the version on the pin line, which it reads for itself and not from the
+# job's environment (cmake/qt_pin.cmake).
 #
 # Runs on Linux, from any directory; the Linux job of tests.yml runs it on
 # every pull request.

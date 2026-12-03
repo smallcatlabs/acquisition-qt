@@ -134,6 +134,9 @@ jobs:
       # On the pool, Qt, the apt packages (llvm-symbolizer among them) and a
       # warm sanitizer compiler cache are in the runner image, and the job has
       # no sudo; the steps that install them run on GitHub-hosted runners only.
+      # The configure step holds every job to the pinned Qt, which it reads
+      # for itself (cmake/qt_pin.cmake); this fails sooner, and says that it
+      # is the image.
       - name: Check runner image
         if: runner.environment == 'self-hosted'
         run: |
