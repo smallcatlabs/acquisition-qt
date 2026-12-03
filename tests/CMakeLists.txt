@@ -215,13 +215,6 @@ add_test(NAME glaze_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
 
-# The files of the sample of real replies are added, refreshed and retired, so
-# no test names one of them; a test that asserts on a reply reads a scene (#557).
-add_test(NAME payloads_boundary
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
-
 # _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR is a definition of every directory of
 # the build (F78). cmake/mutex_definition.cmake makes it and checks it, and
 # the top-level CMakeLists.txt must be what includes it: without that include
@@ -268,6 +261,13 @@ _acq_add_mutex_definition_test(refuses_an_inner_directory_without_it inner
 _acq_add_mutex_definition_test(refuses_to_be_included_below_the_top_level child
     -D "REFUSES=mutex_definition/dependency"
     -D "TOP_LEVEL=mutex_definition")
+
+# The files of the sample of real replies are added, refreshed and retired, so
+# no test names one of them; a test that asserts on a reply reads a scene (#557).
+add_test(NAME payloads_boundary
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
 # TLS plugins load but cannot make an encrypted connection fails here, not at
