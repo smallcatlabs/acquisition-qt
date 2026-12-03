@@ -165,10 +165,12 @@ The F-numbers refer to the ledger below.
   explicit state machine (`OAuthManager::LoginState`: None, Renewing,
   Retrying, Active, Ended), and the rest of the application reads that
   state rather than keeping its own: only an Active login lets requests go
-  out by themselves (`ConnectRefreshRequests`), and the dialog and the main
-  window show the state. A 401 from the API is an event of that machine,
-  reported by `NetworkManager` with the token the request carried. Any
-  refusal of a refresh ends the login and removes the token from the store.
+  out by themselves (`ConnectRefreshRequests`), the login dialog offers
+  Login only for an Active login and keeps no token of its own, and the
+  dialog and the main window show the state. A 401 from the API is an event
+  of that machine, reported by `NetworkManager` with the token the request
+  carried. Any refusal of a refresh ends the login and removes the token
+  from the store.
 - **F78 — the constexpr-mutex macro is global.**
   `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` is an `add_compile_definitions()`
   placed ahead of the `FetchContent` block, so every target and every

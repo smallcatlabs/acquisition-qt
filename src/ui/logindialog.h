@@ -7,7 +7,6 @@
 #include <QPointer>
 
 #include "sessionidentity.h"
-#include "util/oauthtoken.h"
 
 class QNetworkReply;
 class QSettings;
@@ -59,7 +58,7 @@ private slots:
     void OnReportCrashesCheckBoxChanged(Qt::CheckState state);
     void OnLoggingLevelChanged(int index);
     void OnThemeChanged(const QString &theme);
-    void OnOAuthAccessGranted(const OAuthToken &token);
+    void OnOAuthAccessGranted();
     void OnOAuthLoginFailed(const QString &reason);
 
 protected:
@@ -73,15 +72,23 @@ private:
     void DisplayError(const QString &error);
     void DisplayAuthenticationError(const QString &error);
     void ClearError();
+    void EndLoginAttempt();
+    void ShowLogin();
+    void ShowAuthentication();
     void ShowErrors();
     void UpdateLoginButton();
 
     QSettings &m_settings;
     NetworkManager &m_network_manager;
+    // The login is OAuthManager's (F77). The dialog keeps no copy of it:
+    // what it shows and offers of the login is read from here each time.
     OAuthManager &m_oauth_manager;
     DataStore &m_datastore;
 
-    std::optional<OAuthToken> m_current_token;
+    // Authenticate was pressed, and neither a grant nor a failed attempt
+    // has answered since: the button reads "Authenticating...". This is
+    // about the dialog's own button, not about the login.
+    bool m_authenticating = false;
 
     // The league list request for the realm now chosen, while it is on its
     // way; any earlier one is aborted when the realm changes, so its reply
@@ -92,6 +99,10 @@ private:
     // Why the last sign-in or login attempt failed; empty until one does,
     // and again once the user tries again.
     QString m_login_error;
+    // The account the held login was for when that attempt failed, empty if
+    // none was held. The error is about that account (#295), and goes when
+    // a login for another one is taken.
+    QString m_login_error_account;
 
     Ui::LoginDialog *ui;
 };

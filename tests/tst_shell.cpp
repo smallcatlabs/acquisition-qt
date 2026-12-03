@@ -54,7 +54,6 @@
 #include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/oauthmanager.h"
-#include "util/oauthtoken.h"
 #include "util/updatechecker.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
@@ -428,44 +427,60 @@ void ShellTest::refusalWithALongPathStaysInTheDialog()
 // incomplete identity reach the session.
 void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
 {
-    LoginDialogServices services;
-    QVERIFY(services.dir.isValid());
-    auto dialog = services.makeDialog();
+    // The dialog reads the login from OAuthManager, so the manager is given
+    // such a token: a stored login, whose refresh is granted without a user
+    // name.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    FakeNetworkManager network;
+    SqliteDataStore datastore(dir.filePath("data/global.db"));
+    datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"refresh_token":"old-refresh"})");
+    OAuthManager oauth(network, datastore);
+    LoginDialog dialog(settings, network, oauth, datastore);
     int completions = 0;
-    QObject::connect(dialog.get(), &LoginDialog::LoginRequested, dialog.get(), [&] {
-        ++completions;
-    });
+    QObject::connect(&dialog, &LoginDialog::LoginRequested, &dialog, [&] { ++completions; });
 
-    OAuthToken token;
-    token.access_expiration = QDateTime::currentDateTime().addSecs(3600);
-    emit services.oauth.grantAccess(token);
+    // The refresh, then the dialog's league list.
+    QCOMPARE(network.count(), 2);
+    auto refresh = network.sent(0).reply;
+    QVERIFY(refresh);
+    QVERIFY(refresh->url().path().endsWith("/oauth/token"));
+    refresh->finish({{"Content-Type", "application/json"}},
+                    200,
+                    QNetworkReply::NoError,
+                    R"({"access_token":"new-access","expires_in":36000,"token_type":"bearer",)"
+                    R"("scope":"account:leagues account:stashes account:characters",)"
+                    R"("sub":"id","refresh_token":"new-refresh"})");
+    QCOMPARE(oauth.state(), OAuthManager::LoginState::Active);
+    QCOMPARE(oauth.account(), QString());
 
-    auto *league = dialog->findChild<QComboBox *>("leagueComboBox");
-    auto *login = dialog->findChild<QPushButton *>("loginButton");
-    auto *error = dialog->findChild<QLabel *>("errorLabel");
+    auto *league = dialog.findChild<QComboBox *>("leagueComboBox");
+    auto *login = dialog.findChild<QPushButton *>("loginButton");
+    auto *error = dialog.findChild<QLabel *>("errorLabel");
     QVERIFY(league);
     QVERIFY(login);
     QVERIFY(error);
 
     // Login waits for the realm's league list (#287).
     QVERIFY(!login->isEnabled());
-    QCOMPARE(services.network.count(), 1);
-    auto leagues = services.network.sent(0).reply;
+    auto leagues = network.sent(1).reply;
     QVERIFY(leagues);
     QCOMPARE(leagues->url().path(), QString("/leagues"));
     leagues->finish({}, 200, QNetworkReply::NoError, R"([{"id":"Standard","realm":"pc"}])");
     QVERIFY(QTest::qWaitFor([&] { return login->isEnabled(); }, 1000));
     QCOMPARE(league->currentText(), QString("Standard"));
     // The list chose the league; the refused login must not change it.
-    const QVariant listed_league = services.settings.value("league");
+    const QVariant listed_league = settings.value("league");
     login->click();
 
     QCOMPARE(completions, 0);
-    QVERIFY(!error->text().isEmpty());
+    QCOMPARE(error->text(),
+             QString("The OAuth token does not name an account; please authenticate again."));
     // A refused login saves no part of the identity it refused.
-    QVERIFY(!services.settings.contains("realm"));
-    QCOMPARE(services.settings.value("league"), listed_league);
-    QVERIFY(!services.settings.contains("account"));
+    QVERIFY(!settings.contains("realm"));
+    QCOMPARE(settings.value("league"), listed_league);
+    QVERIFY(!settings.contains("account"));
 }
 
 namespace {
