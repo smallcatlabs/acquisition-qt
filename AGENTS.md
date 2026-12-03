@@ -87,10 +87,13 @@ for the change in hand:
   `tests/fixtures/scenes`, character and account names scrubbed.
   `tests/fixtures/payloads` is a sample read whole, whose files are added,
   refreshed and retired, and it is not complete; no test names a file of it
-  (the `payloads_boundary` test). Property values
-  look like `8.00%` and `20 (Max)`; item classes are named `Rings` and
-  `One Hand Swords`; requirements arrive as both `Int` and `Intelligence`.
-  Tests built on invented formats have hidden real defects here.
+  (the `payloads_boundary` test). Reading a scene is the rule for replies: a
+  test of what the application derives from one item may write that item by
+  hand, as `tests/tst_item.cpp` does, with values in the shapes the game
+  sends. Property values look like `8.00%` and `20 (Max)`; item classes are
+  named `Rings` and `One Hand Swords`; requirements arrive as both `Int` and
+  `Intelligence`. Tests built on invented formats have hidden real defects
+  here.
 - **Pull requests** must pass the Linux Tests check, which builds the
   `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
   check gates a merge. The Windows job beside it does not gate; a pull
