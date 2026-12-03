@@ -785,8 +785,11 @@ target_link_libraries(acquisition_filters
         spdlog::spdlog
 )
 
-# The core library: everything but the widgets (#299). Its include and link
-# closure contains no Qt Widgets module; core_boundary holds that line.
+# The core library: everything but the widgets (#299). Its sources include no
+# widget header, and neither it nor a library it links is built on a Qt
+# Widgets module or hands one on; core_boundary holds that line. The test can
+# ask only about a target, so each library is linked by its target's name, in
+# this directory.
 qt_add_library(acquisition_core STATIC
     ${ACQ_CORE}
     ${ACQ_DATASTORE}

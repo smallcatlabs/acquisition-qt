@@ -205,6 +205,43 @@ list(FILTER _acq_legacy_headers INCLUDE REGEX "\\.h$")
 list(JOIN _acq_legacy_headers "\n" _acq_legacy_headers)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
     CONTENT "$<JOIN:$<FILTER:$<TARGET_PROPERTY:acquisition_gui,SOURCES>,INCLUDE,^src/.*\\.h$>,\n>\n${_acq_legacy_headers}\n")
+# Nor may it link Qt Widgets (check 3 of cmake/boundary_check.cmake). CMake
+# writes the answers when it generates, a file for each configuration. A
+# target is asked whether QT_WIDGETS_LIB, which Qt6::Widgets gives whatever
+# links it, is among the definitions it is compiled with or among those it
+# hands on: acquisition_core is asked, and each entry of its link list. Only
+# a target can be asked, and every entry is a target's name today, so any
+# other entry is written down as refused, which fails the test. The list as
+# CMake holds it when it generates is written too, so that an entry that
+# joins it after this file has read it is not passed over. The same question
+# goes to Qt6::Widgets itself, whose answer must be 1: were it not, the check
+# would see nothing.
+function(_acq_links_widgets out_var target)
+    set(built "$<IN_LIST:QT_WIDGETS_LIB,$<TARGET_PROPERTY:${target},COMPILE_DEFINITIONS>>")
+    set(hands_on
+        "$<IN_LIST:QT_WIDGETS_LIB,$<TARGET_PROPERTY:${target},INTERFACE_COMPILE_DEFINITIONS>>")
+    set(${out_var} "$<OR:${built},${hands_on}>" PARENT_SCOPE)
+endfunction()
+get_target_property(_acq_core_libraries acquisition_core LINK_LIBRARIES)
+list(REMOVE_DUPLICATES _acq_core_libraries)
+_acq_links_widgets(answer acquisition_core)
+set(_acq_core_links "asked acquisition_core ${answer}\n")
+foreach(library IN LISTS _acq_core_libraries)
+    if(TARGET "${library}")
+        _acq_links_widgets(answer "${library}")
+        string(APPEND _acq_core_links "asked ${library} ${answer}\n")
+    else()
+        # Written as it is read: "$<" becomes "$" and an expression that
+        # gives "<", so the generator does not evaluate the entry.
+        string(REPLACE "$<" "$$<1:<>" library "${library}")
+        string(APPEND _acq_core_links "refused ${library}\n")
+    endif()
+endforeach()
+string(APPEND _acq_core_links
+    "linked $<JOIN:$<TARGET_PROPERTY:acquisition_core,LINK_LIBRARIES>,\nlinked >\n")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
+    CONTENT "${_acq_core_links}")
+_acq_links_widgets(_acq_widgets_seen Qt6::Widgets)
 add_test(NAME core_boundary
     COMMAND ${CMAKE_COMMAND}
         "-DBOUNDARY=The core library (#299)"
@@ -212,6 +249,8 @@ add_test(NAME core_boundary
         -D "SRC_DIR=${acquisition_SOURCE_DIR}/src"
         -D "FORBIDDEN_FILE=${CMAKE_BINARY_DIR}/core_forbidden_headers.txt"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_core>"
+        -D "LINKS_FILE=${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
+        -D "WIDGETS_SEEN=${_acq_widgets_seen}"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
 add_dependencies(acq_tests acquisition_core)

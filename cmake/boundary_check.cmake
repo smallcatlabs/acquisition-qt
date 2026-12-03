@@ -1,9 +1,10 @@
 # Enforces a library boundary: the sources of one library may not reach Qt
 # Widgets or another library's headers. Two boundaries use it (see
 # tests/CMakeLists.txt): the filter core (Phase 5, D5) and the core library
-# (#299), neither of which may reach the UI.
+# (#299), neither of which may reach the UI. The core library may not link
+# Qt Widgets either.
 #
-# Two checks, because neither alone is sufficient:
+# Three checks, because none alone is sufficient:
 #
 #   1. Includes. The library links only non-widget Qt modules, but it is a
 #      STATIC archive, so its "link" step only archives -- it never resolves
@@ -18,8 +19,31 @@
 #      archive asks the linker for no widget symbols. Skipped when nm is
 #      unavailable (e.g. MSVC), where check 1 still applies.
 #
-# Every violation names the file and the include, or the archive member and
-# the symbol.
+#   3. Link libraries. A library can link Qt Widgets and use none of it, which
+#      checks 1 and 2 cannot see, and whatever links the library then links
+#      Qt Widgets too. Qt6::Widgets gives the definition QT_WIDGETS_LIB to
+#      every target that links it, or that links a library handing it on (a
+#      PUBLIC or INTERFACE dependency, followed to the end), whatever name it
+#      is linked by: Qt::Widgets, a module built on it such as
+#      Qt6::PrintSupport, a library of this project. CMake works that out
+#      when it generates, and tests/CMakeLists.txt asks it, of the library
+#      and of each library on its link list, whether the definition is among
+#      those the target is compiled with or among those it hands on.
+#
+#      Only a target can be asked, so every entry of the link list has to be
+#      a target's name, as each is today. Any other entry is a violation: an
+#      expression, a bare library name, a flag, and the `::@` markers CMake
+#      puts around a library linked from another directory, where its name
+#      is looked up. So is an entry of the list CMake generates from that was
+#      not asked about.
+#
+#      A static library hands on nothing of what it links privately, so a
+#      private dependency shows on the library that names it and nowhere
+#      else: one named by a library that is not itself on the checked
+#      library's link list is not seen. Run where LINKS_FILE is given.
+#
+# Every violation names the file and the include, the archive member and the
+# symbol, or the library linked.
 #
 # Invoked as a CTest test (cmake -P) with:
 #   BOUNDARY        what is checked, for the report ("The filter core")
@@ -30,6 +54,17 @@
 #   FORBIDDEN_FILE  optionally, a file listing headers of other libraries the
 #                   sources may not include, one path per line
 #   ARCHIVE         the library's archive, for check 2
+#   LINKS_FILE      optionally, for check 3, what CMake wrote when it
+#                   generated, a line each:
+#                     asked <target> <1 or 0>  for the library and for each
+#                         entry of its link list that names a target: 1 when
+#                         the target is compiled with QT_WIDGETS_LIB or
+#                         hands it on
+#                     refused <entry>  an entry that names no target
+#                     linked <entry>   an entry of the list as CMake held it
+#                         when it generated
+#                   with
+#   WIDGETS_SEEN    the answer for Qt6::Widgets itself, which must be 1
 
 # A script run with -P starts with no policy set, and before CMake 4.0 that
 # means if() does not know IN_LIST (CMP0057) and the check stops with an
@@ -150,6 +185,50 @@ if(NM_EXECUTABLE AND EXISTS "${ARCHIVE}")
     endif()
 else()
     message(STATUS "${BOUNDARY} boundary check: nm unavailable, checking includes only")
+endif()
+
+if(DEFINED LINKS_FILE)
+    if(NOT WIDGETS_SEEN STREQUAL "1")
+        message(FATAL_ERROR "${BOUNDARY} boundary check: Qt6::Widgets does not "
+            "give QT_WIDGETS_LIB to what links it, so check 3 would see nothing")
+    endif()
+    file(STRINGS "${LINKS_FILE}" link_lines)
+    set(answered "")
+    set(linked "")
+    foreach(line IN LISTS link_lines)
+        if(line MATCHES "^asked ([^ ]+) ([01])$")
+            list(APPEND answered "${CMAKE_MATCH_1}")
+            if(CMAKE_MATCH_2 EQUAL 1)
+                list(APPEND violations
+                    "link libraries: ${CMAKE_MATCH_1} is Qt Widgets or is built on it")
+            endif()
+        elseif(line MATCHES "^refused (.+)$")
+            set(entry "${CMAKE_MATCH_1}")
+            list(APPEND answered "${entry}")
+            if(entry MATCHES "^::@")
+                # One marker opens and one closes: the same line for both.
+                list(APPEND violations
+                    "link libraries: a library is linked from another directory (CMake marks it ::@), where its name is looked up, so it cannot be asked: link it in the directory that makes the checked library")
+            else()
+                list(APPEND violations
+                    "link libraries: ${entry} is not a target's name, so it cannot be asked: link the library by its target's name")
+            endif()
+        elseif(line MATCHES "^linked (.+)$")
+            list(APPEND linked "${CMAKE_MATCH_1}")
+        elseif(NOT line MATCHES "^linked *$")
+            list(APPEND violations "${LINKS_FILE}: not a line of check 3: ${line}")
+        endif()
+    endforeach()
+    if(linked STREQUAL "")
+        message(FATAL_ERROR "${BOUNDARY} boundary check: no link libraries to check")
+    endif()
+    foreach(library IN LISTS linked)
+        list(FIND answered "${library}" at)
+        if(at EQUAL -1)
+            list(APPEND violations
+                "link libraries: ${library} is linked and was not asked about")
+        endif()
+    endforeach()
 endif()
 
 if(violations)
