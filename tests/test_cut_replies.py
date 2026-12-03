@@ -123,11 +123,6 @@ class CutReplies(unittest.TestCase):
         environment = unittest.mock.patch.dict(os.environ, home_environment(self.home))
         environment.start()
         self.addCleanup(environment.stop)
-        # The tool sets its process's file mode mask, and a tool that is
-        # loaded here sets this one's.
-        mask = os.umask(0)
-        os.umask(mask)
-        self.addCleanup(os.umask, mask)
 
     def run_tool(self, *arguments):
         return subprocess.run(
@@ -318,6 +313,19 @@ class CutReplies(unittest.TestCase):
         self.assertIn("exists", said)
         self.assertEqual(copy.read_bytes(), path.read_bytes())
 
+    def test_a_file_that_appears_while_the_tool_works_is_not_written_over(self):
+        path, reply = scene("stash-in-folder.json")
+
+        # The name is free when the tool looks, and taken before it creates
+        # the file: the tool's cut is made in between.
+        def appear(reply, removed):
+            self.out.write_text("something else\n", encoding="utf-8")
+
+        with self.assertRaises(SystemExit) as stopped:
+            self.wrong_cut("stash-in-folder.json", self.out, [reply["items"][0]["id"]], appear)
+        self.assertIn("exists", str(stopped.exception))
+        self.assertEqual(self.out.read_text(encoding="utf-8"), "something else\n")
+
     def test_a_link_at_the_name_of_the_cut_is_not_written_through(self):
         path, reply = scene("stash-in-folder.json")
         named = reply["items"][0]["id"]
@@ -389,8 +397,8 @@ class CutReplies(unittest.TestCase):
     def test_the_cut_is_for_its_owner_only(self):
         path, reply = scene("stash-in-folder.json")
         # What this process and the ones it starts make is for everyone,
-        # where they do not say otherwise.
-        os.umask(0)
+        # where they do not say otherwise. The mask it had is put back.
+        self.addCleanup(os.umask, os.umask(0))
         self.cut(path, self.out, reply["items"][0]["id"])
         self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o600)
 
@@ -437,9 +445,10 @@ class CutReplies(unittest.TestCase):
         self.assertEqual(list(tool.WHOLE), ["jewels"])
 
     def wrong_cut(self, name, out, ids, slip):
-        """Runs the tool on a scene with `slip` done to the reply after the
-        tool's own cut; gives what it printed. `slip` takes the reply and
-        the places the cut says it removed from."""
+        """Runs the tool on a scene, loaded into this process, with `slip`
+        done after the tool's own cut and before its check and the writing;
+        gives what it printed. `slip` takes the reply and the places the cut
+        says it removed from."""
         path, _ = scene(name)
         tool = load_tool()
         honest = tool.cut

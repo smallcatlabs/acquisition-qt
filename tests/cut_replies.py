@@ -45,14 +45,15 @@ Nothing is written when:
 - An id named is not the id of an item in those lists, nor of an item
   socketed into one; or two items of the reply carry it. Each such id is
   said.
+- Anything is at <cut.json>: a file, or a symbolic link, whether or not
+  what the link names is there. A cut goes to a new file: in the sample,
+  under the next free number of the reply's name. The file is created only
+  if the name is still free then.
 - <reply.json> is not spelled as the export spells a reply, so that its
   text changes when it is read and written back. A cut therefore differs
   from the file it was cut from by the items removed and by nothing else:
   no number is spelled another way. This also turns away a reply as the
   API sent it, on one line and with no name replaced.
-- Anything is at <cut.json>: a file, or a symbolic link, whether or not
-  what the link names is there. A cut goes to a new file: in the sample,
-  under the next free number of the reply's name.
 - The cut is not the reply less the items removed. Before writing, the
   script reads the text it is about to write, puts back into it the items
   it removed, each at its place and taken from the text it read, and
@@ -67,8 +68,9 @@ proves nothing. Whoever runs this keeps the rule about real data
 directories, and whoever takes a reply into the repository reads what they
 commit.
 
-The cut is written for its owner only, as the export writes: the notes,
-tab names and item ids in it are the account's own.
+The cut is created for its owner only: the notes, tab names and item ids
+in it are the account's own. On Windows a file has no such mode, and the
+cut takes the access rules of the directory it is created in.
 
 It prints, for each list of the reply, how many items were kept and how
 many removed, and the ids of the ones kept. It prints no name of an item,
@@ -145,6 +147,23 @@ def cut(reply, keep):
     return sorted(removed)
 
 
+def create(path, text):
+    """Writes `text` to a new file at `path`, as tests/export_replies.py
+    writes a reply's text, and for its owner only: what is written is the
+    account's. One call makes the file, fails if anything is at the path,
+    and says who may read the file. The export asks for that through the
+    process's mask. The mode is asked for here instead, where the file is
+    made, because the cut goes into a directory that is already there: if
+    that directory has a default ACL the mask is not used, and a mode given
+    at creation still holds."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    # Where the system knows text files, the descriptor is not one: the
+    # line ends are written once, by Python, as open() writes them.
+    flags |= getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags, 0o600), "w", encoding="utf-8") as file:
+        file.write(text)
+
+
 def is_cut_of(written, read, removed):
     """Whether the text `written` is the text `read` less the items at the
     places `removed`. Both texts are read anew, so nothing here is the reply
@@ -171,6 +190,16 @@ def main(source, out, ids):
     refuse_platform_data = export_script().refuse_platform_data
     named_out = out
     source, out = refuse_platform_data(source), refuse_platform_data(out)
+    # Whether the name is free is asked of the name as it was given. Of the
+    # resolved path it is another question: a link to a file that is not
+    # there resolves to a free path, and the cut would go where the link
+    # points.
+    taken = (
+        f"{named_out} exists: nothing is written. A cut goes to a new file; in"
+        " the sample, under the next free number of the reply's name"
+    )
+    if os.path.lexists(named_out):
+        sys.exit(taken)
     read = source.read_text(encoding="utf-8")
     reply = json.loads(read)
     if spell(reply) != read:
@@ -208,23 +237,10 @@ def main(source, out, ids):
             "the cut is not the reply less the items removed: nothing is written."
             " This is a defect of tests/cut_replies.py"
         )
-    os.umask(0o077)  # what is written is the account's: for its owner only
-    # Whether the name is free is asked of the name as it was given. Of the
-    # resolved path it is another question: a link to a file that is not
-    # there resolves to a free path, and the cut would go where the link
-    # points.
-    taken = os.path.lexists(named_out)
-    if not taken:
-        try:
-            with out.open("x", encoding="utf-8") as file:
-                file.write(written)
-        except FileExistsError:
-            taken = True
-    if taken:
-        sys.exit(
-            f"{named_out} exists: nothing is written. A cut goes to a new file; in"
-            " the sample, under the next free number of the reply's name"
-        )
+    try:
+        create(out, written)
+    except FileExistsError:  # it has come to be there since the name was looked at
+        sys.exit(taken)
 
     for line in socketed:
         print(line)

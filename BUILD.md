@@ -320,10 +320,11 @@ It removes the other items from the reply's lists and can do nothing else:
 an item is removed, never moved into another reply and never edited. What
 has to stay with the items named stays: the item one of them is socketed
 in, and all of a character's jewels. As the export does, and by the same
-check, it refuses a path under the platform's data directories, and what
-it writes is for its owner only. Its tests (`tests/test_cut_replies.py`)
-cut the scenes, and CTest runs them as `cut_replies` where CMake finds a
-Python 3 interpreter.
+check, it refuses a path under the platform's data directories. It creates
+the cut for its owner only; on Windows, where a file has no such mode, the
+cut takes the access rules of its directory. Its tests
+(`tests/test_cut_replies.py`) cut the scenes, and CTest runs them as
+`cut_replies` where CMake finds a Python 3 interpreter.
 
 After a file of the sample is added, refreshed or retired, and after a
 change of game version, run these two in order:
