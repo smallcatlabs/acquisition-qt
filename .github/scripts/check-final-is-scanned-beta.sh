@@ -16,10 +16,12 @@
 #   path is compared, with its mode and content. A final that keeps the
 #   suffix, sets another, or changes anything else is not that tree, and
 #   there is no such tree when the tag's own does not read the tag's suffix;
-# - CodeQL (codeql.yml) and Sanitizers (sanitizers.yml) each have a
-#   successful run that the push of that tag started on the commit the tag
-#   points to. A tag pushed a second time, on another commit, has runs for
-#   both commits under its name; only those on its commit count.
+# - for CodeQL (codeql.yml) and for Sanitizers (sanitizers.yml), the newest
+#   run that the push of that tag started on the commit the tag points to is
+#   completed and successful. Newest is by the time GitHub created the run;
+#   an older run that passed does not make up for a newer one that did not.
+#   A tag pushed a second time, on another commit, has runs for both commits
+#   under its name; only those on its commit count.
 #
 # It reports everything it finds wrong, not only the first. A tag with a
 # pre-release suffix passes unchecked: it is what gets scanned.
@@ -120,12 +122,17 @@ else
     fi
 fi
 
-# The scans. scan_passed <workflow file> <workflow name>
+# The scans. One state of a workflow is accepted: the newest of its runs that
+# the push of the pre-release tag started on the tag's commit is completed and
+# successful. Newest is by the time GitHub created the run, compared here and
+# not taken from the order of the list; an older run decides nothing.
+# scan_passed <workflow file> <workflow name>
 scan_passed() {
-    local workflow=$1 name=$2 runs url status conclusion
+    local workflow=$1 name=$2 runs count created url status conclusion judged
     if ! runs=$(gh run list --repo "$repo" --workflow "$workflow" --event push \
-        --branch "$beta" --commit "$beta_sha" \
-        --json url,status,conclusion --jq '.[] | "\(.url) \(.status) \(.conclusion)"'); then
+        --branch "$beta" --commit "$beta_sha" --limit 100 \
+        --json createdAt,url,status,conclusion \
+        --jq '.[] | "\(.createdAt) \(.url) \(.status) \(.conclusion)"'); then
         echo "::error::Could not list the $name runs on $beta from GitHub"
         return 1
     fi
@@ -133,16 +140,33 @@ scan_passed() {
         echo "::error::$name has no run from the push of $beta on its commit, $beta_sha. $remedy"
         return 1
     fi
-    while read -r url status conclusion; do
-        if [ "$status" = completed ] && [ "$conclusion" = success ]; then
-            echo "$name passed on $scanned: $url"
-            return 0
-        fi
-    done <<<"$runs"
-    echo "::error::$name has not passed on $scanned; its runs there are below. Wait for one still in progress, then run this check again. If it failed, fix what it found on master, tag a new beta and let it be scanned (RELEASE.md)."
-    while read -r url status conclusion; do
-        echo "    $status${conclusion:+ $conclusion} $url"
-    done <<<"$runs"
+    # GitHub gives the times in UTC, to the second, in a form whose order as
+    # text is the order in time. Any other form is not sorted on a guess.
+    if grep -Evq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z ' <<<"$runs"; then
+        echo "::error::Could not read when the $name runs on $beta were created, so cannot tell the newest:"
+        while IFS= read -r line; do
+            echo "    $line"
+        done <<<"$runs"
+        return 1
+    fi
+    runs=$(LC_ALL=C sort -r <<<"$runs")
+    count=$(grep -c '' <<<"$runs")
+    read -r created url status conclusion <<<"$runs"
+    judged="$url, created $created"
+    if [ "$count" -gt 1 ]; then
+        judged+=", the newest of its $count runs there"
+    fi
+    if [ "$status" = completed ] && [ "$conclusion" = success ]; then
+        echo "$name passed on $scanned: $judged"
+        return 0
+    fi
+    echo "::error::$name has not passed on $scanned: its newest run there is $status${conclusion:+, $conclusion} ($judged). If it is still in progress, wait for it and run this check again. If it failed, fix what it found on master, tag a new beta and let it be scanned (RELEASE.md)."
+    if [ "$count" -gt 1 ]; then
+        echo "    Its runs there, newest first:"
+        while read -r created url status conclusion; do
+            echo "        $created $status${conclusion:+ $conclusion} $url"
+        done <<<"$runs"
+    fi
     return 1
 }
 

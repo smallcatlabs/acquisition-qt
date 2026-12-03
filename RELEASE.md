@@ -72,8 +72,8 @@ other suffixes as `pre-release`, and no suffix as `production`.
      (`set(app_version_suffix "-beta.1")`), the final's reads
      `set(app_version_suffix "")` on that line, and nothing else differs, in
      any file's content or mode;
-   - CodeQL and Sanitizers each have a successful run that the push of that
-     tag started, on the commit the tag points to.
+   - for CodeQL and for Sanitizers, the newest run that the push of that tag
+     started on the commit the tag points to is completed and successful.
 
    To ask before tagging, once the pull request that clears the suffix is
    merged, name the commit the final would be tagged on. This needs `gh` and

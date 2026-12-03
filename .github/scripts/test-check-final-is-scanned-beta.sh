@@ -6,8 +6,9 @@
 # temporary directory, each with tags of its own. The runs GitHub would list
 # come from a gh of the test's own, put first on PATH: it answers
 # `gh run list` from a file, for the workflow, tag and commit it is asked
-# about. No case uses the network, and none shows what the real gh answers;
-# that is seen by running the check against this repository's own tags.
+# about, in the order a case wrote them. No case uses the network, and none
+# shows what the real gh answers; that is seen by running the check against
+# this repository's own tags.
 #
 # Prints a line for each case and fails if any case did. Runs on Linux; the
 # Linux job of tests.yml runs it on every pull request.
@@ -29,24 +30,33 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
 # The stand-in for gh. A line of $RUNS is one run that a tag's push started:
-# "<workflow> <tag> <commit> <status> <conclusion>".
+# "<workflow> <tag> <commit> <created at> <status> <conclusion>". For each run
+# of the workflow, tag and commit asked about, in the order of the file, it
+# prints the fields --json names, in the order --json names them, with a
+# space between: what the check's --jq makes of gh's answer.
 mkdir "$work/bin"
 cat > "$work/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-workflow='' branch='' commit=''
+workflow='' branch='' commit='' fields=''
 while [ $# -gt 0 ]; do
     case $1 in
         --workflow) workflow=$2 ;;
         --branch) branch=$2 ;;
         --commit) commit=$2 ;;
+        --json) fields=$2 ;;
     esac
     shift
 done
-while read -r run_workflow run_branch run_commit status conclusion; do
+while read -r run_workflow run_branch run_commit createdAt status conclusion; do
     if [ "$run_workflow" = "$workflow" ] && [ "$run_branch" = "$branch" ] \
         && { [ -z "$commit" ] || [ "$run_commit" = "$commit" ]; }; then
-        echo "https://github.invalid/$run_workflow/$run_commit $status $conclusion"
+        url=https://github.invalid/$run_workflow/$run_commit/$createdAt
+        line=''
+        for field in ${fields//,/ }; do
+            line+="${!field} "
+        done
+        echo "${line% }"
     fi
 done < "$RUNS"
 EOF
@@ -102,16 +112,16 @@ tag() {
     git -C "$repo" tag -a -m "$1" "$1"
 }
 
-# run <workflow> <tag> <commit> <status> [conclusion]: a run of the workflow
-# that a push of the tag started on the commit.
+# run <workflow> <tag> <commit> <created at> <status> [conclusion]: a run of
+# the workflow that a push of the tag started on the commit, at that time.
 run() {
-    echo "$1 $2 $(git -C "$repo" rev-parse "$3^{commit}") $4 ${5:-}" >> "$RUNS"
+    echo "$1 $2 $(git -C "$repo" rev-parse "$3^{commit}") $4 $5 ${6:-}" >> "$RUNS"
 }
 
 # Both scans passed on the tag, where it points now.
 scanned() {
-    run codeql.yml "$1" "$1" completed success
-    run sanitizers.yml "$1" "$1" completed success
+    run codeql.yml "$1" "$1" 2026-01-01T10:00:00Z completed success
+    run sanitizers.yml "$1" "$1" 2026-01-01T10:00:00Z completed success
 }
 
 # Runs the check in the repository; leaves what it printed in $out.
@@ -251,17 +261,41 @@ refuses 'a final whose newest beta was not scanned is refused, though an older o
 begin
 suffix -beta.1
 tag v1.2.3-beta.1
-run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 completed success
-run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 completed failure
+run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed success
+run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed failure
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta failed a scan is refused' 'Sanitizers has not passed' v1.2.3
 
+# The tag was pushed a second time on the same commit, and CodeQL failed that
+# time. The runs are listed oldest first.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T11:00:00Z completed failure
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta failed its newest scan is refused, though an older one passed' \
+    'CodeQL has not passed' v1.2.3
+
+# Sanitizers failed on the first push of the tag and passed on the second.
+# The runs are listed newest first.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed success
+run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T11:00:00Z completed success
+run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed failure
+suffix ''
+tag v1.2.3
+accepts 'a final whose beta passed its newest scan is released, though an older one failed' v1.2.3
+
 # The tag was pushed once, scanned, then made again on a later commit.
 begin
 suffix -beta.1
-run codeql.yml v1.2.3-beta.1 HEAD completed success
-run sanitizers.yml v1.2.3-beta.1 HEAD completed success
+run codeql.yml v1.2.3-beta.1 HEAD 2026-01-01T10:00:00Z completed success
+run sanitizers.yml v1.2.3-beta.1 HEAD 2026-01-01T10:00:00Z completed success
 fix 'a fix after the first push of the tag'
 tag v1.2.3-beta.1
 suffix ''
