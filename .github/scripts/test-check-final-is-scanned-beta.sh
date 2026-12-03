@@ -208,6 +208,23 @@ accepts() {
     esac
 }
 
+# accepts_as <case> <pre-release tag> <tag> [commit]: the check accepts the
+# tag and says that pre-release is what makes it a final.
+accepts_as() {
+    local name=$1 pre=$2 status=0
+    shift 2
+    run_check "$@" || status=$?
+    if [ "$status" -eq 3 ]; then
+        failed "$name" "The check asked the test's gh for something it does not answer."
+    elif [ "$status" -ne 0 ]; then
+        failed "$name" "The check refused $*."
+    elif ! grep -qxF -- "$1: $pre with its suffix cleared, and CodeQL and Sanitizers passed on $pre" <<<"$out"; then
+        failed "$name" "The check accepted $* without saying it is $pre with its suffix cleared."
+    else
+        echo "ok: $name"
+    fi
+}
+
 # refuses <case> <text the refusal must contain> <tag> [commit]
 refuses() {
     local name=$1 reason=$2 status=0
@@ -383,6 +400,14 @@ suffix ''
 tag v1.2.3
 refuses 'a final with no pre-release tag of its version is refused' 'no pre-release tag' v1.2.3
 
+# The final's own tag is scanned like any v tag. That does not make it the
+# pre-release it has to be.
+begin
+suffix ''
+tag v1.2.3
+scanned v1.2.3
+refuses 'a final is not its own pre-release, though its own scans passed' 'no pre-release tag' v1.2.3
+
 # A development tag is scanned like any v tag, and is no pre-release.
 begin
 tag v1.2.3-dev
@@ -391,7 +416,6 @@ suffix ''
 tag v1.2.3
 refuses 'a final with a scanned development tag and no beta is refused' 'no pre-release tag' v1.2.3
 
-# -dev sorts after -beta.1.
 begin
 tag v1.2.3-dev
 scanned v1.2.3-dev
@@ -401,9 +425,46 @@ tag v1.2.3-beta.1
 scanned v1.2.3-beta.1
 suffix ''
 tag v1.2.3
-accepts 'a final is compared with its beta, not with a development tag that sorts after it' v1.2.3
+accepts_as 'a development tag beside the scanned beta does not disturb a final' v1.2.3-beta.1 v1.2.3
 
-# -beta.10 is the newer of the two by version and the older by spelling.
+# version.sh takes a suffix that does not begin with a hyphen.
+begin
+suffix rc1
+tag v1.2.3rc1
+scanned v1.2.3rc1
+suffix ''
+tag v1.2.3
+accepts_as 'a final whose pre-release has no hyphen in its suffix is released' v1.2.3rc1 v1.2.3
+
+# v1.2.30-beta.1 begins as v1.2.3 does, and is a pre-release of another
+# version.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+sed -i 's/VERSION 1\.2\.3$/VERSION 1.2.30/' "$repo/CMakeLists.txt"
+commit 'set the version to 1.2.30-beta.1'
+tag v1.2.30-beta.1
+scanned v1.2.30-beta.1
+sed -i 's/VERSION 1\.2\.30$/VERSION 1.2.3/' "$repo/CMakeLists.txt"
+suffix ''
+tag v1.2.3
+accepts_as 'a pre-release of another version whose name begins the same does not disturb a final' \
+    v1.2.3-beta.1 v1.2.3
+
+begin
+sed -i 's/VERSION 1\.2\.3$/VERSION 1.2.30/' "$repo/CMakeLists.txt"
+suffix -beta.1
+tag v1.2.30-beta.1
+scanned v1.2.30-beta.1
+sed -i 's/VERSION 1\.2\.30$/VERSION 1.2.3/' "$repo/CMakeLists.txt"
+suffix ''
+tag v1.2.3
+refuses 'a pre-release of another version whose name begins the same is no pre-release of a final' \
+    'no pre-release tag' v1.2.3
+
+# Two betas with a fix between them. The final is the second with its suffix
+# cleared; the first was never scanned.
 begin
 suffix -beta.9
 tag v1.2.3-beta.9
@@ -413,8 +474,26 @@ tag v1.2.3-beta.10
 scanned v1.2.3-beta.10
 suffix ''
 tag v1.2.3
-accepts 'a final is compared with the newest of its betas' v1.2.3
+accepts_as 'a final is the one of its betas whose tree it is' v1.2.3-beta.10 v1.2.3
 
+# The second beta carried a change that failed CodeQL and was taken back: the
+# final is the first beta with its suffix cleared.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+fix 'a change that is taken back'
+suffix -beta.2
+tag v1.2.3-beta.2
+run codeql.yml push v1.2.3-beta.2 v1.2.3-beta.2 completed failure
+run sanitizers.yml push v1.2.3-beta.2 v1.2.3-beta.2 completed success
+git -C "$repo" checkout -q v1.2.3-beta.1 -- main.cpp
+suffix ''
+tag v1.2.3
+accepts_as 'a final that is an earlier scanned beta again is released, though a later beta differs' \
+    v1.2.3-beta.1 v1.2.3
+
+# The second beta changed nothing but the suffix, and was never scanned.
 begin
 suffix -beta.1
 tag v1.2.3-beta.1
@@ -423,8 +502,56 @@ suffix -beta.2
 tag v1.2.3-beta.2
 suffix ''
 tag v1.2.3
-refuses 'a final whose newest beta was not scanned is refused, though an older one was' \
+accepts_as 'a final is released by the scanned one of two betas that differ only in the suffix' \
+    v1.2.3-beta.1 v1.2.3
+
+# Neither of the two was scanned clean.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+suffix -beta.2
+tag v1.2.3-beta.2
+suffix ''
+tag v1.2.3
+refuses 'a final is refused when neither of two betas with its tree passed: the first failed a scan' \
+    'CodeQL has not passed on v1.2.3-beta.1' v1.2.3
+refuses 'a final is refused when neither of two betas with its tree passed: the second has no scan' \
+    'CodeQL has no run from the push of v1.2.3-beta.2' v1.2.3
+
+# The fix after the scanned beta rode in a beta that was never scanned.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+fix 'a fix after the scanned beta'
+suffix -beta.2
+tag v1.2.3-beta.2
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta was not scanned is refused, though an earlier beta with another tree was' \
     'no run from the push of v1.2.3-beta.2' v1.2.3
+refuses 'a refusal says of each pre-release what it fails first' \
+    ' is not its tree with the suffix cleared: 1 path differs' v1.2.3
+
+# Two scanned betas, and a change after the second. The second is the nearer:
+# one path differs from it, and two from the first.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+fix 'a fix found while the beta soaked'
+suffix -beta.2
+tag v1.2.3-beta.2
+scanned v1.2.3-beta.2
+echo 'int other() { return 0; }' > "$repo/other.cpp"
+suffix ''
+tag v1.2.3
+refuses 'a refusal shows what differs from the pre-release with the fewest paths that differ' \
+    'What differs from v1.2.3-beta.2' v1.2.3
+refuses 'a refusal counts the paths that differ from every pre-release' \
+    ' is not its tree with the suffix cleared: 2 paths differ' v1.2.3
 
 begin
 suffix -beta.1
@@ -472,7 +599,7 @@ tag v1.2.3
 refuses 'a final whose beta failed its last scan is refused, though one passed in the same second' \
     'CodeQL has not passed' v1.2.3
 
-# The four cases below each have a run that one filter of the check leaves
+# The five cases below each have a run that one filter of the check leaves
 # out, and that would pass the beta if it were let in.
 
 # CodeQL failed on the push of the tag. Someone then started it by hand on

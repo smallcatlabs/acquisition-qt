@@ -64,9 +64,9 @@ other suffixes as `pre-release`, and no suffix as `production`.
    clears the suffix and nothing else, so the final's tree is the beta's.
 
    The Release workflow's first job checks this on a final tag
-   (`.github/scripts/check-final-is-scanned-beta.sh`). It takes the newest
+   (`.github/scripts/check-final-is-scanned-beta.sh`). It fails unless some
    pre-release tag of the version (`v0.18.12-beta.1` for `v0.18.12`; a
-   development tag, `v0.18.12-dev`, is not one) and fails unless:
+   development tag, `v0.18.12-dev`, is not one) meets all of these:
    - that tag is a release's tag for the tree it is on: the tree's version,
      numbers and suffix, is the tag's;
    - the final's tree is exactly that tree with its suffix cleared:
@@ -76,8 +76,13 @@ other suffixes as `pre-release`, and no suffix as `production`.
      started on the commit the tag points to (the one with the highest run
      number) is completed and successful.
 
+   What was scanned is what ships: the tag need not be the version's newest
+   pre-release, so a final may be an earlier beta again when a later one is
+   given up.
+
    What makes a tag a release's is one rule, `version.sh`'s: the check asks
-   it about the pre-release tag and about the final, and has none of its own.
+   it about the final and about every tag that could be its pre-release, and
+   has none of its own.
 
    To ask before tagging, once the pull request that clears the suffix is
    merged, name the commit the final would be tagged on. This needs `gh` and
@@ -128,8 +133,9 @@ not even as a workflow artifact.
 - **The tag is not signed**: the version job fails and nothing is built.
   Delete the tag, make it again with `git tag -s`, and push it.
 - **A final is not a scanned beta**: the version job fails and nothing is
-  built. The error names the pre-release tag the final was compared with,
-  and the files that differ or the scan that has not passed. If a scan of
+  built. The error names every pre-release tag of the version with what it
+  fails first, then the scan that has not passed on the tag whose tree the
+  final is, or the files that differ from the nearest one. If a scan of
   that tag is still running, wait for it to pass and use **Re-run failed
   jobs**. Otherwise delete the final's tag and set the next `-beta.N` on
   `master`, after the fix if a scan failed; tag it and let CodeQL and the
