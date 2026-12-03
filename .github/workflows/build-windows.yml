@@ -55,7 +55,13 @@ jobs:
     - name: Build
       run: cmake --build build --config Release --parallel 4
 
+    # On Windows the offscreen platform finds no fonts by itself and draws
+    # every letter as an empty box, which is wider than the letter, so a test
+    # that measures text fails (#608). QT_QPA_FONTDIR gives it the system's
+    # fonts, as the pull-request job's Test step does (tests.yml).
     - name: Test
+      env:
+        QT_QPA_FONTDIR: C:\Windows\Fonts
       run: ctest --test-dir build --output-on-failure
 
     - name: Upload debug symbols to Sentry
