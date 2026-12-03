@@ -1,0 +1,1824 @@
+{
+ "id": "51faab80a3",
+ "name": "Gems (Remove-only)",
+ "type": "GemStash",
+ "index": 27,
+ "metadata": {
+  "colour": "638000",
+  "layout": {
+   "filters": [
+    "S",
+    "D",
+    "I",
+    "G"
+   ],
+   "sections": [
+    {
+     "min": 21,
+     "max": 100
+    },
+    {
+     "min": 20,
+     "max": 20
+    },
+    {
+     "min": 2,
+     "max": 19
+    },
+    {
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "layout": {
+    "183,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "184,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "11,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "199,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "173,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "170,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "34,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "35,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "36,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "35,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "33,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "29,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "31,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "30,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "34,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "33,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "30,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "7,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "206,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "120,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "121,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "162,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "122,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "123,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "185,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "121,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "37,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "37,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "119,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "32,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "32,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "120,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "191,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "201,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "202,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "50,1": {
+     "filter": "G",
+     "section": 3
+    },
+    "203,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "8,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "202,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "21,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "148,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "198,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "199,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "183,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "188,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "197,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "180,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "186,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "153,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "174,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "172,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "83,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "52,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "82,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "113,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "151,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "151,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "172,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "205,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "205,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "108,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "114,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "190,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "164,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "176,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "169,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "147,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "185,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "105,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "133,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "105,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "139,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "127,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "97,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "196,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "179,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "166,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "194,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "181,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "194,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "169,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "190,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "64,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "63,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "110,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "91,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "166,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "187,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "148,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "118,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "149,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "161,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "119,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "170,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "160,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "191,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "195,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "117,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "192,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "188,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "61,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "147,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "81,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "179,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "165,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "65,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "182,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "58,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "56,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "55,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "66,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "88,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "130,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "187,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "189,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "177,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "181,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "167,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "103,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "71,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "96,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "95,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "182,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "96,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "94,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "154,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "189,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "184,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "68,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "74,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "175,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "124,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "176,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "163,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "173,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "178,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "193,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "126,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "124,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "49,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "60,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "62,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "195,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "86,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "99,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "100,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "144,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "86,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "74,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "115,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "174,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "90,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "90,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "116,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "149,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "150,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "171,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "175,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "200,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "200,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "61,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "69,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "155,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "70,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "106,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "138,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "142,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "60,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "49,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "55,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "114,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "72,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "132,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "84,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "85,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "73,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "84,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "85,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "123,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "82,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "75,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "87,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "108,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "48,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "75,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "104,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "76,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "152,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "152,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "101,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "153,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "101,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "122,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "144,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "88,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "125,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "87,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "125,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "89,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "126,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "146,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "138,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "64,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "89,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "109,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "131,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "100,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "141,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "131,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "133,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "143,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "102,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "65,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "142,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "56,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "130,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "66,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "67,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "68,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "145,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "67,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "91,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "79,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "112,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "113,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "132,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "57,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "154,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "137,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "80,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "81,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "102,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "58,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "135,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "43,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "134,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "134,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "18,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "38,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "168,0": {
+     "filter": "D",
+     "section": 0
+    },
+    "196,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "180,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "192,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "36,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "38,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "193,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "186,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "162,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "163,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "167,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "178,1": {
+     "filter": "S",
+     "section": 1
+    },
+    "161,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "165,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "177,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "168,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "171,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "201,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "59,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "70,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "59,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "69,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "62,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "106,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "44,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "118,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "117,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "28,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "128,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "111,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "48,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "77,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "136,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "109,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "111,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "77,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "76,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "97,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "129,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "98,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "50,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "78,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "79,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "83,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "78,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "112,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "31,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "73,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "110,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "115,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "99,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "44,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "98,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "143,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "80,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "92,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "42,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "45,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "139,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "136,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "140,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "164,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "135,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "46,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "116,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "42,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "52,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "0,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "43,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "57,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "93,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "45,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "94,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "72,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "92,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "93,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "46,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "51,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "51,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "53,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "127,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "137,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "54,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "54,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "204,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "129,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "128,1": {
+     "filter": "S",
+     "section": 0
+    },
+    "104,1": {
+     "filter": "D",
+     "section": 0
+    },
+    "146,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "41,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "204,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "41,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "103,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "95,0": {
+     "filter": "S",
+     "section": 0
+    },
+    "203,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "141,0": {
+     "filter": "I",
+     "section": 0
+    },
+    "140,1": {
+     "filter": "I",
+     "section": 0
+    },
+    "47,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "47,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "63,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "145,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "197,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "198,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "5,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "27,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "20,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "19,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "20,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "18,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "22,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "24,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "157,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "6,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "0,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "21,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "19,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "71,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "14,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "24,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "9,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "10,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "10,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "11,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "156,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "157,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "1,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "7,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "4,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "17,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "4,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "15,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "5,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "26,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "23,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "17,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "6,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "16,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "14,0": {
+     "filter": "S",
+     "section": 2
+    },
+    "8,1": {
+     "filter": "S",
+     "section": 3
+    },
+    "25,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "25,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "2,0": {
+     "filter": "D",
+     "section": 3
+    },
+    "26,0": {
+     "filter": "D",
+     "section": 1
+    },
+    "2,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "3,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "1,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "156,1": {
+     "filter": "D",
+     "section": 1
+    },
+    "29,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "22,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "28,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "9,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "158,0": {
+     "filter": "I",
+     "section": 3
+    },
+    "160,0": {
+     "filter": "S",
+     "section": 1
+    },
+    "12,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "158,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "159,1": {
+     "filter": "I",
+     "section": 3
+    },
+    "159,0": {
+     "filter": "S",
+     "section": 3
+    },
+    "15,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "107,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "107,1": {
+     "filter": "I",
+     "section": 1
+    },
+    "16,0": {
+     "filter": "I",
+     "section": 2
+    },
+    "12,1": {
+     "filter": "I",
+     "section": 2
+    },
+    "27,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "13,0": {
+     "filter": "D",
+     "section": 2
+    },
+    "13,1": {
+     "filter": "D",
+     "section": 2
+    },
+    "3,1": {
+     "filter": "S",
+     "section": 2
+    },
+    "23,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "39,1": {
+     "filter": "D",
+     "section": 3
+    },
+    "155,0": {
+     "filter": "I",
+     "section": 1
+    },
+    "40,1": {
+     "filter": "G",
+     "section": 3
+    },
+    "40,0": {
+     "filter": "G",
+     "section": 3
+    },
+    "39,0": {
+     "filter": "I",
+     "section": 3
+    }
+   },
+   "scale": 0.6085192697768763
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9QdXJnZSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJndCI6dHJ1ZX1d/f52c324a26/Purge.png",
+   "support": false,
+   "league": "Standard",
+   "id": "f524c68698d828c2856a6cbaff2eb7208c499d53c2b10832ce734ea1f9d2826c",
+   "name": "",
+   "typeLine": "Wave of Conviction of Trarthus",
+   "baseType": "Wave of Conviction of Trarthus",
+   "ilvl": 0,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Spell, AoE, Duration, Physical, Fire, Nova",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20 (Max)",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "26 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.60 sec",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "6.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "260%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "98",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "An expanding wave of energy surges outwards from you, damaging enemies in a ring-shaped area over a duration. The ring then returns, damaging enemies again on the way back. Only one Wave of Conviction can be active at a time",
+   "explicitMods": [
+    {
+     "description": "Deals 1181 to 1772 Physical Damage"
+    },
+    {
+     "description": "Damage Penetrates 15% of Enemy Elemental Resistances"
+    },
+    {
+     "description": "Base duration is 0.50 seconds"
+    },
+    {
+     "description": "50% of Physical Damage Converted to Fire Damage"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 202,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

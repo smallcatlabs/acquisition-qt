@@ -1,0 +1,68 @@
+2 item(s)
+
+=== Blade Trap
+id: c9eea9d8f4a6d28a6d1c95ca1cff90da8a911323daabf3a32520b272feaf1bc3
+location: #182, "Gems 7 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="137" y="1" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 80.2% of base
+  Cost = 11 Mana
+  Effectiveness of Added Damage = 80% (number 80)
+  Level = 5 (number 5)
+  Quality = 16 (number 16)
+requirements: Dex 64, Level 27
+tooltip:
+  <center><font color='#fff'>Blade Trap</font><hr>
+  Trap, Attack, AoE<br>
+  Level: <font color='#fff'>5</font><br>
+  Cost: <font color='#fff'>11 Mana</font><br>
+  Attack Damage: <font color='#fff'>80.2% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>80%</font><br>
+  Quality: <font color='#88f'>+16%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>27</font>, Dex <font color='#fff'>64</font><br>
+  <hr>
+  <font color='#88f'>Trap lasts 4.8 seconds<br>
+  Rotates 4.8 times<br>
+  25% increased rotation speed if Dual Wielding<br>
+  Rotates +1 times if Dual Wielding<br>
+  Base radius is 1.7 metres</font></center>
+hash: cf688ee12ab4f665ef89d89d80086fc0
+
+=== Blade Trap
+id: 6724b47d6b90275280eba8e3f32bb12f380fdccdfc731489a53111f46c71949c
+location: #182, "Gems 7 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="170" y="1" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 96% of base
+  Cost = 20 Mana
+  Effectiveness of Added Damage = 96% (number 96)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 155, Level 70
+tooltip:
+  <center><font color='#fff'>Blade Trap</font><hr>
+  Trap, Attack, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>20 Mana</font><br>
+  Attack Damage: <font color='#fff'>96% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>96%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Trap lasts 5 seconds<br>
+  Rotates 5 times<br>
+  25% increased rotation speed if Dual Wielding<br>
+  Rotates +1 times if Dual Wielding<br>
+  Base radius is 2.2 metres</font></center>
+hash: ff6b5e4883d1cfa461de69881b8b708f
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="170" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="137" y="1" realm="pc"][/spoiler][/spoiler]
