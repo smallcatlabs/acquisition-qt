@@ -11,9 +11,9 @@
 // The one test-only seam into ItemsManagerWorker (network-redesign phase 5,
 // verification §2): a friend accessor that bundles every observation and
 // injection the worker suite needs — the injected read-only sweep observer and
-// one-shot fault hook, and read-only snapshots of the outstanding task handles
-// and the progress counters — instead of standing *ForTest / Set* methods on the
-// production API.
+// one-shot fault hook, and read-only snapshots of the outstanding task handles,
+// the progress counters and whether the worker is updating — instead of
+// standing *ForTest / Set* methods on the production API.
 //
 // The worker header only forward-declares this as a friend; it is DEFINED here,
 // in a test-only header, so production code cannot reach the worker's private
@@ -59,6 +59,12 @@ public:
     // an update reaches its terminal state. Ordinary fixtures assert zero at
     // teardown (verification §2).
     size_t outstandingFetchTasks() const { return m_worker.m_fetch_tasks.size(); }
+
+    // Whether the worker is in an update that is not over. Asked from a slot
+    // of an update's last signals, this tells Updating from
+    // DeliveringTerminal (M2 D4), which an Update() or AutoUpdate() made from
+    // the same slot cannot: both states refuse it the same way.
+    bool isUpdating() const { return m_worker.isUpdating(); }
 
     ProgressForTest progressCounters() const
     {

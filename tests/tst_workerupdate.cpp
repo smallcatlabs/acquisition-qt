@@ -3674,6 +3674,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
 
     // From inside the RefreshFinished fan-out, try to start the next update
     // synchronously and record what happened.
+    bool updating_inside = true;
     size_t calls_inside = 0;
     int notifies_inside = 0;
     size_t calls_after_tick = 0;
@@ -3682,6 +3683,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
                      &ItemsManagerWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
+                         updating_inside = f.access().isUpdating();
                          f.worker->Update(TabSelection::All);
                          calls_inside = f.callCount();
                          notifies_inside = int(f.notify_messages.size());
@@ -3696,6 +3698,11 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     f.deliverCharacterList({});
     const size_t calls_before_terminal = f.callCount();
     f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"})));
+
+    // The update was over for the fan-out: its slot saw a worker that was no
+    // longer updating. The refusal below does not show this, because a worker
+    // that is updating refuses in the same words.
+    QVERIFY2(!updating_inside, "RefreshFinished saw a worker still updating");
 
     // The reentrant Update() was refused: nothing submitted, the user
     // notified, and no nested terminal event was delivered.
@@ -3760,22 +3767,26 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
 
     std::optional<Attempt> in_status;
     size_t terminals_at_status = 0;
+    bool updating_at_status = true;
     QObject::connect(f.worker.get(),
                      &ItemsManagerWorker::StatusUpdate,
                      f.worker.get(),
                      [&](ProgramState, const QString &message) {
                          if (message.startsWith("Update failed")) {
                              terminals_at_status = f.terminals.size();
+                             updating_at_status = f.access().isUpdating();
                              in_status = tryToRestart();
                          }
                      });
     std::optional<Attempt> in_terminal;
     QString last_status_at_terminal;
+    bool updating_at_terminal = true;
     QObject::connect(f.worker.get(),
                      &ItemsManagerWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
                          last_status_at_terminal = f.status_updates.back().message;
+                         updating_at_terminal = f.access().isUpdating();
                          in_terminal = tryToRestart();
                      });
 
@@ -3793,6 +3804,12 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
     QCOMPARE(f.terminals.size(), size_t(1));
     QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+
+    // The update was over for both: neither slot saw a worker that was still
+    // updating. The refusals below do not show this, because a worker that is
+    // updating refuses in the same words.
+    QVERIFY2(!updating_at_status, "the \"Update failed\" status saw a worker still updating");
+    QVERIFY2(!updating_at_terminal, "RefreshFinished saw a worker still updating");
 
     // From a slot of either, the Update() was refused with the notice an
     // active update gives, the tick was dropped quietly (#279), and nothing
