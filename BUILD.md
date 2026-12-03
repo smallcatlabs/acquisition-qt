@@ -309,6 +309,20 @@ store. Something it shows that is wrong is an issue, and the reply that
 shows it, cut to the items concerned, comes into the sample or the scenes
 with the fix. #560 turns this into a report of its own.
 
+`tests/cut_replies.py` makes the cut, from a file of `<replies-dir>` and the
+ids of the items that show it, into a new file:
+
+```sh
+python3 -I tests/cut_replies.py <reply.json> <cut.json> <item-id> [<item-id> ...]
+```
+
+It removes the other items from the reply's lists and can do nothing else:
+an item is removed, never moved into another reply and never edited. What
+has to stay with the items named stays: the item one of them is socketed
+in, and all of a character's jewels. Its tests (`tests/test_cut_replies.py`)
+cut the scenes, and CTest runs them as `cut_replies` where CMake finds a
+Python 3 interpreter.
+
 After a file of the sample is added, refreshed or retired, and after a
 change of game version, run these two in order:
 

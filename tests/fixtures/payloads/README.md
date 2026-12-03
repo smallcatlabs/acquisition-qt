@@ -22,11 +22,13 @@ not by this directory.
 
 - **Added**, when real data shows something the application gets wrong or
   that no file here shows. Export the store (`tests/export_replies.py`),
-  copy the reply here under the next free number of its name, and remove
-  from its lists the items that do not show it. An item is removed, never
-  moved into another reply and never edited. A character's jewels all stay:
-  its `passives.jewel_data` describes each of them. The file comes in the
-  pull request that fixes the defect or pins the behaviour.
+  and cut the reply (`tests/cut_replies.py`) into a file here under the
+  next free number of its name: the script removes from its lists the items
+  that do not show it, which are the ones not named, and can do nothing
+  else. An item is removed, never moved into another reply and never
+  edited. A character's jewels all stay: its `passives.jewel_data` describes
+  each of them. The file comes in the pull request that fixes the defect or
+  pins the behaviour.
 - **Refreshed**, when the game sends the same item differently: the item
   from a fresh export takes the old one's place.
 - **Retired**, when the application stops reading the shape a file has. A

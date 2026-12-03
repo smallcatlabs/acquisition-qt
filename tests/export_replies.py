@@ -13,7 +13,7 @@ names replaced, into a new directory outside the repository:
 It chooses nothing and says nothing about what the replies hold. The corpus
 tools read the directory (BUILD.md, "Real replies"), and a reply that shows
 something the application gets wrong is cut from it into
-tests/fixtures/payloads or tests/fixtures/scenes.
+tests/fixtures/payloads or tests/fixtures/scenes (tests/cut_replies.py).
 
 Only stores copied out of, or created outside, the platform's
 application-data location: never point this at a real Acquisition data
