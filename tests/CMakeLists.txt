@@ -242,9 +242,13 @@ if(NOT ACQ_SANITIZE)
     # numeric version resource, so a beta called itself "0.18.11.0" in --version
     # and at the head of the log. The message-box variable makes a Windows GUI
     # build print to stdout. --version exits before the data directory is
-    # touched.
+    # touched. The test names one in the build tree all the same, as
+    # app_check_tls does: the executable is never run without --data-dir
+    # (AGENTS.md).
     string(REPLACE "." "\\." app_version_pattern "${app_version_string}")
-    add_test(NAME app_version COMMAND acquisition --version)
+    add_test(NAME app_version
+        COMMAND acquisition --version
+            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/app_version-data")
     _acq_test_environment(test_environment)
     list(APPEND test_environment "QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1")
     set_tests_properties(app_version PROPERTIES
