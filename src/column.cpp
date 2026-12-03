@@ -71,7 +71,7 @@ bool Column::lt(const Item *lhs, const Item *rhs) const
 
 ItemSortKey::Suffix Column::suffix(const Item &item, const QString &pretty)
 {
-    return ItemSortKey::Suffix(pretty, item.id(), item.hash_v4());
+    return ItemSortKey::Suffix(item.tie_break(pretty));
 }
 
 ItemSortKey Column::key(const Item &item) const

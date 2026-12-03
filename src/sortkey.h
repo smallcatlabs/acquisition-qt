@@ -24,7 +24,7 @@ struct ItemSortKey
     using BaseHead = std::tuple<double, QString, double, QString>; // Column::multivalue
     using PriceHead = std::tuple<int, double>;                     // (currency rank, unit value)
     using DateHead = std::tuple<QDateTime>;                        // (last_update)
-    using Suffix = std::tuple<QString, QString, QString>;          // (PrettyName, uid, hash)
+    using Suffix = std::tuple<QString, QString, QString>;          // Item::tie_break, owned
 
     std::variant<BaseHead, PriceHead, DateHead> head;
     Suffix suffix;
