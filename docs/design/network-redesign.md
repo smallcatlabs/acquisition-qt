@@ -910,9 +910,18 @@ boundary between domain and network:
   failure) — otherwise a throwing continuation produces an
   exceptional `QFuture`, which crosses the value-only boundary and
   rethrows out of `co_await`.
-- The worker never sees `QNetworkRequest` or `QNetworkReply`, and
-  nothing above the boundary *interprets* bytes; networking never sees
-  items. The compiler enforces the boundary. (Amended July 28, 2026,
+- The worker builds no request and holds no `QNetworkRequest` or
+  `QNetworkReply`; nothing above the boundary *interprets* bytes;
+  networking never sees items. `FetchError` carries Qt's error code
+  (D8), so `<QNetworkReply>` reaches the worker through it and the
+  compiler cannot hold the boundary. The `worker_network_boundary`
+  test holds it: the refresh pipeline's sources (the `.h` and `.cpp`
+  of `itemsmanagerworker`, `itemsmanager`, `itemsfromwire` and
+  `cacheload`, each named) include neither header, nor the QtNetwork
+  module header, `<QNetworkAccessManager>`, `util/networkmanager.h`
+  or the request builders (`poe/poe_utils.h`), and name none of those
+  types, not even the error code: the worker reads a failure through
+  its kind and `DescribeForUser`. (Amended July 28, 2026,
   with the F62 fix — the original statement was "the worker never sees
   bytes": the facade captures each stash/character reply's sub-object
   losslessly (`glz::raw_json`), parses the typed payload from that

@@ -35,12 +35,11 @@ class BuyoutManager;
 class DataStore;
 class GameData;
 class ItemLocation;
-class NetworkManager;
 class PoeApiClient;
 
 // What a content fetch asks the API for. The worker names the resource; the
-// facade builds the request (phase 4b) — above this line nothing sees a
-// QNetworkRequest.
+// facade builds the request, and the worker holds no request or reply
+// (network-redesign D7; the worker_network_boundary test).
 struct StashFetch
 {
     QString stash_id;
