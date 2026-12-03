@@ -256,9 +256,10 @@ private:
     // Per-fetch tasks (D6): each co_awaits one facade future via
     // qCoro(future).takeResult(), checks the update token immediately after
     // (post-await identity invariant, IR2), then hands the result to the
-    // matching handler. The token is the update's sole identity: a straggler
-    // from a failed update carries that update's stopped token, so the post-await
-    // check discards it before it can touch a later update's state (W-IDENTITY).
+    // matching handler. The token is the update's sole identity: a fetch that
+    // resumes after its update is over, failed or completed, carries that
+    // update's stopped token, so the post-await check discards it before it can
+    // touch a later update's state (W-IDENTITY).
     // A per-fetch catch-all turns an exceptional future (R5-1) into an ordinary
     // Internal failure so it flows through the handler's failure branch and takes
     // the direct terminal abort, instead of escaping into the unawaited task and
@@ -274,13 +275,13 @@ private:
 
     // The single, idempotent terminal transition for a failed update (R5-1):
     // every failure — a list/content error, an exceptional future, or a throw in
-    // orchestration or a handler — routes here. It requests stop, shows the
-    // first error on the status line, and returns the worker to Idle immediately,
-    // abandoning in-flight siblings as stopped stragglers. It
-    // is deliberately INDEPENDENT of the completion counters: success reconciles
-    // the counters in CheckUpdateFinished(); failure takes this direct path, so
-    // the two never contend and a failed fetch never rewrites the counters
-    // (which drove reported progress backward, P-STATUS).
+    // orchestration or a handler — routes here. Through DeliverTerminal it stops
+    // the update's token, shows the first error on the status line, and returns
+    // the worker to Idle immediately, abandoning in-flight siblings as stopped
+    // stragglers. It is deliberately INDEPENDENT of the completion counters:
+    // success reconciles the counters in CheckUpdateFinished(); failure takes
+    // this direct path, so the two never contend and a failed fetch never
+    // rewrites the counters (which drove reported progress backward, P-STATUS).
     void AbortUpdate();
 
     // Send the update's last signals (M2 D4), for FinishUpdate and for the
@@ -289,7 +290,9 @@ private:
     // DeliveringTerminal and the one place it leaves it: a scope guard returns
     // it to Idle when those signals end, however they end, so a slot that
     // throws cannot leave the worker refusing every later update. A terminal
-    // event that a throw cut short is not sent again.
+    // event that a throw cut short is not sent again. It is also where the
+    // update's token is stopped (network-redesign D6), before those signals:
+    // every update ends here, so none ends with its token live.
     void DeliverTerminal(const RefreshOutcome &outcome);
 
     // First-failure stop for the value-level failure branches: record the
@@ -386,12 +389,15 @@ private:
 
     bool m_update_tab_contents;
 
-    // One stop_source per update (D2): every facade call in the update takes
-    // its token, and a terminal failure request_stop()s it. Reset to a fresh
-    // source at the start of each Update(), so the next update's calls carry a
-    // distinct, unstopped token. This token IS the update's identity: the
-    // post-await check discards any resumed straggler whose token is stopped,
-    // which replaces the deleted generation guard (W-IDENTITY, verification §5).
+    // One stop_source per update (network-redesign D2): every facade call in
+    // the update takes its token. The token is stopped when the update is
+    // over, however it ended: DeliverTerminal stops it for every update, and a
+    // first failure stops it sooner, at once (StopUpdateForFailure). Reset to
+    // a fresh source at the start of each Update(), so the next update's calls
+    // carry a distinct, unstopped token. This token IS the update's identity:
+    // the post-await check discards any fetch that resumes with its token
+    // stopped, which replaces the deleted generation guard (W-IDENTITY,
+    // verification §5).
     std::stop_source m_stop_source;
 
     // Read-only sweep observation (verification §2); null in production.

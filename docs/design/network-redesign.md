@@ -125,10 +125,12 @@ wins.
   token. A terminal failure goes to `AbortUpdate()`. Each per-fetch
   coroutine checks the token right after its `co_await`
   (`ProcessIfLive`). (D2, D6)
-- Only a failed update stops its token; a successful one finishes only
-  when every list and fetch it launched has come back
-  (`CheckUpdateFinished`), so it leaves no straggler for the check to
-  let through. (D6)
+- An update's token is stopped when the update is over, however it
+  ended: its first failure stops it at once, and `DeliverTerminal`
+  stops it for every update, a completed one included. The check
+  discards whatever resumes after that. A completed update still
+  finishes only when every list and fetch it launched has come back
+  (`CheckUpdateFinished`). (D6)
 - The worker has no queue and no pacing: lists launch without awaiting
   each other, and each list or parent reply launches its whole batch
   in source order. Counters are set before the first launch. (D6; F56)
@@ -850,7 +852,14 @@ forum and login traffic as-is, documented here.
   `stop_requested()` immediately after every `co_await`, before
   touching worker state. A future can complete successfully an
   instant before `request_stop()`; its consumer resumes afterward and
-  must not mutate state that now belongs to a later update. Each
+  must not mutate state that now belongs to a later update. The
+  token is stopped when the update is over, however it ended: the
+  first failure stops it at once, and the terminal delivery
+  (`DeliverTerminal`), the one place an update ends, stops it for
+  every update. So a completed update's token is stopped as a failed
+  one's is, and the check keeps out whatever resumes afterward
+  without resting on the completion count, which still decides when
+  an update is complete. Each
   per-fetch coroutine has essentially one await site, so the check
   surface is small; pinned with ready-future tests.
 - **Initialize-before-launch invariant (IR2; spike-verified S1-6):**
