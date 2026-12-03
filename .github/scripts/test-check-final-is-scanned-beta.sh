@@ -280,8 +280,8 @@ says 'version.sh on the tag of a final prints that it is no pre-release' \
     0 $'version=1.2.3\nprerelease=false' \
     env GITHUB_REF_TYPE=tag GITHUB_REF_NAME=v1.2.3 "$version_sh"
 
-# version.sh as the check asks it: for a tag and a file it names, or for a
-# tag's name alone, whatever the environment says and with no step output.
+# version.sh as the check asks it: for a tag and a file it names, whatever
+# the environment says and with no step output.
 : > "$work/output"
 says 'version.sh --for-tag answers for the tag and the file it is given' \
     0 $'version=1.2.3\nprerelease=false' \
@@ -291,16 +291,10 @@ says 'version.sh --for-tag writes no step output' 0 '' cat "$work/output"
 says 'version.sh --for-tag refuses a tag that is not the version of the file' \
     1 '::error::Tag v1.2.4 does not match the version in CMakeLists.txt (1.2.3)' \
     "$version_sh" --for-tag v1.2.4 "$repo/CMakeLists.txt"
-says 'version.sh --tag-name gives the version a pre-release tag names' \
-    0 $'version=1.2.3-beta.1\nprerelease=true' "$version_sh" --tag-name v1.2.3-beta.1
-says 'version.sh --tag-name gives the version a final tag names' \
-    0 $'version=1.2.3\nprerelease=false' "$version_sh" --tag-name v1.2.3
-says 'version.sh --tag-name refuses a development tag' \
+suffix -dev
+says 'version.sh --for-tag refuses the tag of a development version' \
     1 '::error::1.2.3-dev is a development version; tag a -beta.N or final version (RELEASE.md)' \
-    "$version_sh" --tag-name v1.2.3-dev
-says 'version.sh --tag-name refuses a tag that names no version' \
-    1 '::error::Tag nightly names no version: it is not v<x.y.z> with an optional suffix' \
-    "$version_sh" --tag-name nightly
+    "$version_sh" --for-tag v1.2.3-dev "$repo/CMakeLists.txt"
 
 begin
 suffix -beta.1
