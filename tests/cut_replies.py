@@ -50,8 +50,9 @@ Nothing is written when:
   from the file it was cut from by the items removed and by nothing else:
   no number is spelled another way. This also turns away a reply as the
   API sent it, on one line and with no name replaced.
-- <cut.json> exists. A cut goes to a new file: in the sample, under the
-  next free number of the reply's name.
+- Anything is at <cut.json>: a file, or a symbolic link, whether or not
+  what the link names is there. A cut goes to a new file: in the sample,
+  under the next free number of the reply's name.
 - The cut is not the reply less the items removed. Before writing, the
   script reads the text it is about to write, puts back into it the items
   it removed, each at its place and taken from the text it read, and
@@ -168,6 +169,7 @@ def main(source, out, ids):
     # path with its symbolic links resolved, the only one used afterwards:
     # what is checked is what is opened.
     refuse_platform_data = export_script().refuse_platform_data
+    named_out = out
     source, out = refuse_platform_data(source), refuse_platform_data(out)
     read = source.read_text(encoding="utf-8")
     reply = json.loads(read)
@@ -207,13 +209,21 @@ def main(source, out, ids):
             " This is a defect of tests/cut_replies.py"
         )
     os.umask(0o077)  # what is written is the account's: for its owner only
-    try:
-        with out.open("x", encoding="utf-8") as file:
-            file.write(written)
-    except FileExistsError:
+    # Whether the name is free is asked of the name as it was given. Of the
+    # resolved path it is another question: a link to a file that is not
+    # there resolves to a free path, and the cut would go where the link
+    # points.
+    taken = os.path.lexists(named_out)
+    if not taken:
+        try:
+            with out.open("x", encoding="utf-8") as file:
+                file.write(written)
+        except FileExistsError:
+            taken = True
+    if taken:
         sys.exit(
-            f"{out} exists: nothing is written. A cut goes to a new file; in the"
-            " sample, under the next free number of the reply's name"
+            f"{named_out} exists: nothing is written. A cut goes to a new file; in"
+            " the sample, under the next free number of the reply's name"
         )
 
     for line in socketed:

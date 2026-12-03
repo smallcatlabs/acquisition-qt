@@ -318,6 +318,22 @@ class CutReplies(unittest.TestCase):
         self.assertIn("exists", said)
         self.assertEqual(copy.read_bytes(), path.read_bytes())
 
+    def test_a_link_at_the_name_of_the_cut_is_not_written_through(self):
+        path, reply = scene("stash-in-folder.json")
+        named = reply["items"][0]["id"]
+        # The name is taken, though what the link names is not there.
+        missing = self.directory / "elsewhere.json"
+        link = self.directory / "cut-link.json"
+        try:
+            link.symlink_to(missing)
+        except (NotImplementedError, OSError):
+            self.skipTest("no symbolic link can be made here")
+        said = self.refused(path, link, named)
+        self.assertIn("exists", said)
+        self.assertIn(str(link), said)
+        self.assertFalse(missing.exists())
+        self.assertTrue(link.is_symlink())
+
     def data_directory(self):
         """A directory that the export's guard takes for a place of real
         Acquisition data, inside this test's home."""
