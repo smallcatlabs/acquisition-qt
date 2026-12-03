@@ -85,7 +85,8 @@ namespace {
 //   answer N S [R]    request N is answered with HTTP status S, a body that
 //                     names an error, and Retry-After R if given
 // After each step, and before the first, the state is "login / browser",
-// with the account held, if any, after another " / ". After each step, too,
+// with the account of the login held (OAuthManager::account), if one is,
+// after another " / ". After each step, too,
 // the last stateChanged names the login's state, and an Ended login has left
 // no token in the store. At the end, `running`
 // lists the requests still on their way: a request whose state was left is
@@ -311,7 +312,7 @@ void OAuthManagerTest::transitions()
     });
 
     const auto state = [&] {
-        const QString account = access.heldAccount();
+        const QString account = manager.account();
         return access.state() + (account.isEmpty() ? QString() : " / " + account);
     };
 
