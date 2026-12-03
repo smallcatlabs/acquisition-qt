@@ -720,8 +720,10 @@ void ShellTest::backupFolderThatCannotBeMadeFails()
 
 namespace {
 
-    // Where snapshotThenFail() leaves what the staging folder holds.
+    // Where snapshotThenFail() leaves what the staging folder holds, and
+    // the one folder it copies from: the test's own staging folder.
     QString g_snapshot;
+    QString g_staging;
 
     // Copies the folder `from`, and everything in it, to `to`.
     void copyTree(const QString &from, const QString &to)
@@ -746,10 +748,12 @@ namespace {
         if (!from.endsWith(".db-wal")) {
             return CopyBackupFile(from, to);
         }
-        QDir staging = QFileInfo(to).dir();
-        while ((staging.dirName() != kUnfinishedBackup) && staging.cdUp()) {
+        // Only the test's own staging folder is ever copied. A destination
+        // outside it would be a defect of the code under test: then nothing
+        // is copied, and the test fails for want of a snapshot.
+        if (!g_staging.isEmpty() && QDir::cleanPath(to).startsWith(g_staging + '/')) {
+            copyTree(g_staging, g_snapshot);
         }
-        copyTree(staging.path(), g_snapshot);
         return false;
     }
 
@@ -770,6 +774,7 @@ namespace {
     QString leaveUnfinishedBackup(const QTemporaryDir &dir, const QDir &app_dir)
     {
         g_snapshot = dir.filePath("snapshot");
+        g_staging = QDir::cleanPath(app_dir.filePath(kUnfinishedBackup));
         if (!std::holds_alternative<BackupFailed>(
                 BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3", &snapshotThenFail))
             || app_dir.exists(kUnfinishedBackup)
