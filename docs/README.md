@@ -90,8 +90,8 @@ Finished work. Not authority; read it to resolve a citation.
   bare file name inside these documents, such as `items-pipeline-m2.md`,
   means the file in `design/`.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
-  migration proposal (its plan remains on the unmerged `prepare-qml`
-  branch).
+  migration proposal. Its plan was on the `prepare-qml` branch, which is
+  gone: the plan is in no branch, tag or pull request of this repository.
 - `adr/0002-defer-qml-migration.md` — accepted: defer the QML migration,
   do the interior design cleanup instead.
 

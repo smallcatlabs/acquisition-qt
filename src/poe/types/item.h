@@ -163,6 +163,10 @@ namespace poe {
         std::optional<poe::Item::EnshroudedInfo> enshrouded;    // ?object
         std::optional<poe::Item::ScourgedInfo> scourged;        // ?object
         std::optional<poe::Item::CrucibleInfo> crucible;        // ?object
+        // NOTE: "deprecated; use frameTypeId" is the reference's text for frameType. Every item
+        // observed carries both fields (N43 in docs/design/network-ground-truth.md), and this
+        // application reads the number, not the string (#577): frameType is an Item's frame, and
+        // GameData::ClassOf chooses among a name's item classes by it.
         std::optional<poe::FrameType> frameType; // ?uint as FrameType; deprecated; use frameTypeId
         QString frameTypeId;                     // string
         std::optional<QString> artFilename;      // ?string

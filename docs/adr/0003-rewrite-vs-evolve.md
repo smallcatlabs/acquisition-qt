@@ -19,6 +19,24 @@ accepted. On the day of the ruling this repository held N1–N46 and
 T1–T35 and the Rust repository N1–N61 and T1–T53, T35 a different claim
 in each: no claim had been copied here since the ADR was accepted.
 
+Amended December 2, 2026 (the maintainer's ruling, #577): the `redesign`
+branch is gone, and every mention of it in this ADR is of a branch this
+repository no longer has. What the branch held when the rate-limit-core
+spike was merged into it (PR #199, August 2026) is in the tree at
+`refs/pull/199/head` of this repository: `docs/redesign/`, with its six
+topic documents, and the spike in `spikes/rate-limit-core/`. Whatever
+the branch gained after that merge was, on the day of the ruling, in no
+branch, tag or pull request here. Nothing cites `redesign@<hash>`, and
+no finding cites a topic document: F74's entry named the
+credential-custody topic (`docs/redesign/topics/credential-custody.md`,
+at the same ref) until the finding was fixed (#498), and its row in
+`docs/cleanup/findings.md` does not. This replaces "the `redesign`
+branch is kept as history, never merged" above and, in the consequence
+"The `redesign` branch is history" below, the sentence that keeps its
+documents on the branch; the text of both is left as it was accepted.
+The rest of that consequence stands: nothing is squash-merged to
+`master`.
+
 ## Context
 
 ADR 0002 deferred the QML migration and chose an interior design
@@ -106,7 +124,9 @@ slice's first question, not this ADR's.
   `docs/design/trade-ground-truth.md`) have copies in both
   repositories; new claims are written in the Rust repository and this
   repository takes copies, the reverse of the spike-era flow.
-- **The `redesign` branch is history.** Its topic documents and the
+- **The `redesign` branch is history.** (The branch is gone and the
+  next sentence is replaced, December 2, 2026: see the amendment
+  for #577 under Status.) Its topic documents and the
   rate-limit-core spike result stay on the branch, cited as
   `redesign@<hash>` where a finding here still needs them (F74 cites
   the credential-custody topic). Nothing is squash-merged to `master`:
