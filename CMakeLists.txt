@@ -18,10 +18,11 @@ project(acquisition
 include(CTest)
 include(GNUInstallDirs)
 
-# The pre-release suffix. Between releases master carries "-dev", so a build
-# from master never claims to be a release. A tagged pre-release replaces it
-# with "-beta.1" (and so on), and a final release clears it. The first change
-# of the next train sets the next version with "-dev" again.
+# The pre-release suffix. The first change of a train sets the next version
+# with "-dev". A tagged pre-release replaces it with "-beta.1" (and so on),
+# and a final release clears it. Master carries the last suffix set until the
+# next commit that changes this line: a build of master made after a beta is
+# tagged and before that commit reports itself as that beta.
 set(app_version_suffix "-beta.2")
 
 # Variables used in version_defines.h and platforn-specific files and properties.

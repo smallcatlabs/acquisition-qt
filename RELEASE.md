@@ -9,9 +9,13 @@ The version has one source: `project(VERSION ...)` plus `app_version_suffix`
 in `CMakeLists.txt`. `.github/scripts/version.sh` reads it for every release
 workflow.
 
-1. Between releases `master` carries `-dev` (for example `0.18.12-dev`).
+1. From the first change of a train to its first beta, `master` carries
+   `-dev` (for example `0.18.12-dev`).
 2. When a train is in, one commit changes the suffix to `-beta.1`; tag it. A
-   fix found while it soaks becomes `-beta.2`, and so on.
+   fix found while it soaks becomes `-beta.2`, and so on. `master` carries
+   the last suffix set until the next commit that changes it, so a build of
+   `master` made after a beta is tagged and before that commit reports
+   itself as that beta.
 3. Promote by clearing the suffix and nothing else; tag it.
 4. The first change of the next train sets the next version with `-dev`.
 
