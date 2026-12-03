@@ -4,12 +4,15 @@
 #
 # Tries check-final-is-scanned-beta.sh, and version.sh, whose rule for a
 # release's tag the check asks, on repositories it builds in a temporary
-# directory, each with tags of its own. The runs GitHub would list
-# come from a gh of the test's own, put first on PATH: it answers
-# `gh run list` from a file, for the workflow, tag and commit it is asked
-# about, in the order a case wrote them. No case uses the network, and none
-# shows what the real gh answers; that is seen by running the check against
-# this repository's own tags.
+# directory, each with tags of its own. The runs GitHub would list come from
+# a gh of the test's own, put first on PATH. It answers `gh run list` from a
+# file of runs and applies every filter it is given: the workflow, the event,
+# the branch (for a run that a tag's push started, the tag's name), the
+# commit and the limit. It lists the runs in the order a case wrote them,
+# which need be no order of time or of number, and it fails on an argument it
+# does not know. No case uses the network, and none shows what the real gh
+# answers; that is seen by running the check against this repository's own
+# tags.
 #
 # Prints a line for each case and fails if any case did. Runs on Linux; the
 # Linux job of tests.yml runs it on every pull request.
@@ -36,35 +39,65 @@ export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 # part of, which version.sh reads when it is called as the workflows call it.
 unset GITHUB_REF_TYPE GITHUB_REF_NAME GITHUB_OUTPUT
 
-# The stand-in for gh. A line of $RUNS is one run that a tag's push started:
-# "<workflow> <tag> <commit> <created at> <status> <conclusion>". For each run
-# of the workflow, tag and commit asked about, in the order of the file, it
-# prints the fields --json names, in the order --json names them, with a
-# space between: what the check's --jq makes of gh's answer.
+# The stand-in for gh. A line of $RUNS is one run:
+# "<workflow> <event> <branch> <commit> <number> <created at> <status> <conclusion>".
+# It answers only `gh run list`, and only for the repository the cases name.
+# A filter it is given leaves out every run that does not match it; a filter
+# it is not given leaves out none, and without --limit it lists 20, as gh
+# does. For each run left, in the order of the file, it prints the fields
+# --json names, in the order --json names them, with a space between: what
+# the check's --jq makes of gh's answer. It stands in for no other --jq.
 mkdir "$work/bin"
 cat > "$work/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-workflow='' branch='' commit='' fields=''
+refuse() {
+    echo "the test's gh: $*" >&2
+    exit 2
+}
+[ "${1:-} ${2:-}" = 'run list' ] || refuse "it answers only run list, not: $*"
+shift 2
+repo='' workflow='' event='' branch='' commit='' limit=20 fields='' jq=''
 while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || refuse "no value for $1"
     case $1 in
+        --repo) repo=$2 ;;
         --workflow) workflow=$2 ;;
+        --event) event=$2 ;;
         --branch) branch=$2 ;;
         --commit) commit=$2 ;;
+        --limit) limit=$2 ;;
         --json) fields=$2 ;;
+        --jq) jq=$2 ;;
+        *) refuse "an argument it does not know: $1" ;;
     esac
-    shift
+    shift 2
 done
-while read -r run_workflow run_branch run_commit createdAt status conclusion; do
-    if [ "$run_workflow" = "$workflow" ] && [ "$run_branch" = "$branch" ] \
-        && { [ -z "$commit" ] || [ "$run_commit" = "$commit" ]; }; then
-        url=https://github.invalid/$run_workflow/$run_commit/$createdAt
-        line=''
-        for field in ${fields//,/ }; do
-            line+="${!field} "
-        done
-        echo "${line% }"
-    fi
+[ "$repo" = example/acquisition ] || refuse "a repository it has no runs of: $repo"
+answer='.[] | "'
+for field in ${fields//,/ }; do
+    case $field in
+        number | createdAt | url | status | conclusion) ;;
+        *) refuse "a field it does not know: $field" ;;
+    esac
+    answer+="\\(.$field) "
+done
+answer="${answer% }\""
+[ "$jq" = "$answer" ] || refuse "a --jq it does not stand in for: $jq"
+listed=0
+while read -r run_workflow run_event run_branch run_commit number createdAt status conclusion; do
+    [ -z "$workflow" ] || [ "$run_workflow" = "$workflow" ] || continue
+    [ -z "$event" ] || [ "$run_event" = "$event" ] || continue
+    [ -z "$branch" ] || [ "$run_branch" = "$branch" ] || continue
+    [ -z "$commit" ] || [ "$run_commit" = "$commit" ] || continue
+    [ "$listed" -lt "$limit" ] || break
+    listed=$((listed + 1))
+    url=https://github.invalid/$run_workflow/runs/$number
+    line=''
+    for field in ${fields//,/ }; do
+        line+="${!field} "
+    done
+    echo "${line% }"
 done < "$RUNS"
 EOF
 chmod +x "$work/bin/gh"
@@ -78,6 +111,7 @@ begin() {
     repo=$work/repo$cases
     RUNS=$work/runs$cases
     : > "$RUNS"
+    runs_made=0
     git init -q -b master "$repo"
     cat > "$repo/CMakeLists.txt" <<'EOF'
 cmake_minimum_required(VERSION 3.28)
@@ -119,21 +153,38 @@ tag() {
     git -C "$repo" tag -a -m "$1" "$1"
 }
 
-# run <workflow> <tag> <commit> <created at> <status> [conclusion]: a run of
-# the workflow that a push of the tag started on the commit, at that time.
+# record <workflow> <event> <branch> <commit> <number> <created at> <status>
+# [conclusion]: one run, as it is written here.
+record() {
+    echo "$1 $2 $3 $(git -C "$repo" rev-parse "$4^{commit}") $5 $6 $7 ${8:-}" >> "$RUNS"
+}
+
+# run <workflow> <event> <branch> <commit> <status> [conclusion]: the next run
+# of the case. Its number is one more than that of the run before it, and it
+# is created a minute later.
 run() {
-    echo "$1 $2 $(git -C "$repo" rev-parse "$3^{commit}") $4 $5 ${6:-}" >> "$RUNS"
+    runs_made=$((runs_made + 1))
+    record "$1" "$2" "$3" "$4" "$runs_made" \
+        "$(printf '2026-01-01T%02d:%02d:00Z' $((10 + runs_made / 60)) $((runs_made % 60)))" \
+        "$5" "${6:-}"
 }
 
 # Both scans passed on the tag, where it points now.
 scanned() {
-    run codeql.yml "$1" "$1" 2026-01-01T10:00:00Z completed success
-    run sanitizers.yml "$1" "$1" 2026-01-01T10:00:00Z completed success
+    run codeql.yml push "$1" "$1" completed success
+    run sanitizers.yml push "$1" "$1" completed success
 }
 
-# Runs the check in the repository; leaves what it printed in $out.
+# Runs the check in the repository and leaves what it printed in $out. Ends
+# with the check's status, or with 3 when the check asked the test's gh for
+# something it does not answer.
 run_check() {
-    out=$(cd "$repo" && PATH="$work/bin:$PATH" RUNS="$RUNS" "$check" example/acquisition "$@" 2>&1)
+    local status=0
+    out=$(cd "$repo" && PATH="$work/bin:$PATH" RUNS="$RUNS" "$check" example/acquisition "$@" 2>&1) || status=$?
+    if grep -q "^the test's gh: " <<<"$out"; then
+        return 3
+    fi
+    return "$status"
 }
 
 failed() {
@@ -147,21 +198,25 @@ failed() {
 
 # accepts <case> <tag> [commit]
 accepts() {
-    local name=$1
+    local name=$1 status=0
     shift
-    if run_check "$@"; then
-        echo "ok: $name"
-    else
-        failed "$name" "The check refused $*."
-    fi
+    run_check "$@" || status=$?
+    case $status in
+        0) echo "ok: $name" ;;
+        3) failed "$name" "The check asked the test's gh for something it does not answer." ;;
+        *) failed "$name" "The check refused $*." ;;
+    esac
 }
 
 # refuses <case> <text the refusal must contain> <tag> [commit]
 refuses() {
-    local name=$1 reason=$2
+    local name=$1 reason=$2 status=0
     shift 2
-    if run_check "$@"; then
+    run_check "$@" || status=$?
+    if [ "$status" -eq 0 ]; then
         failed "$name" "The check accepted $*."
+    elif [ "$status" -eq 3 ]; then
+        failed "$name" "The check asked the test's gh for something it does not answer."
     elif ! grep -qF -- "$reason" <<<"$out"; then
         failed "$name" "The check refused $* without saying \"$reason\"."
     else
@@ -374,8 +429,8 @@ refuses 'a final whose newest beta was not scanned is refused, though an older o
 begin
 suffix -beta.1
 tag v1.2.3-beta.1
-run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed success
-run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed failure
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta failed a scan is refused' 'Sanitizers has not passed' v1.2.3
@@ -386,7 +441,7 @@ begin
 suffix -beta.1
 tag v1.2.3-beta.1
 scanned v1.2.3-beta.1
-run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T11:00:00Z completed failure
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta failed its newest scan is refused, though an older one passed' \
@@ -397,24 +452,76 @@ refuses 'a final whose beta failed its newest scan is refused, though an older o
 begin
 suffix -beta.1
 tag v1.2.3-beta.1
-run codeql.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed success
-run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T11:00:00Z completed success
-run sanitizers.yml v1.2.3-beta.1 v1.2.3-beta.1 2026-01-01T10:00:00Z completed failure
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+record sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 5 2026-01-01T11:00:00Z completed success
+record sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 4 2026-01-01T10:30:00Z completed failure
 suffix ''
 tag v1.2.3
 accepts 'a final whose beta passed its newest scan is released, though an older one failed' v1.2.3
 
+# The four cases below each have a run that one filter of the check leaves
+# out, and that would pass the beta if it were let in.
+
+# CodeQL failed on the push of the tag. Someone then started it by hand on
+# the tag, and that run passed.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+run codeql.yml workflow_dispatch v1.2.3-beta.1 v1.2.3-beta.1 completed success
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta failed a scan is refused, though a run started by hand passed after it' \
+    'CodeQL has not passed' v1.2.3
+
+# Only CodeQL ran on the tag.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta passed one scan and never ran the other is refused' \
+    'Sanitizers has no run from the push of v1.2.3-beta.1' v1.2.3
+
+# Both scans passed on the commit of the tag, for the push of another tag.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run codeql.yml push nightly v1.2.3-beta.1 completed success
+run sanitizers.yml push nightly v1.2.3-beta.1 completed success
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta was scanned only as another tag is refused' \
+    'no run from the push of v1.2.3-beta.1' v1.2.3
+
 # The tag was pushed once, scanned, then made again on a later commit.
 begin
 suffix -beta.1
-run codeql.yml v1.2.3-beta.1 HEAD 2026-01-01T10:00:00Z completed success
-run sanitizers.yml v1.2.3-beta.1 HEAD 2026-01-01T10:00:00Z completed success
+run codeql.yml push v1.2.3-beta.1 HEAD completed success
+run sanitizers.yml push v1.2.3-beta.1 HEAD completed success
 fix 'a fix after the first push of the tag'
 tag v1.2.3-beta.1
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta tag was scanned only on another commit is refused' \
     'no run from the push of v1.2.3-beta.1' v1.2.3
+
+# The tag was pushed thirty times, and CodeQL failed the last time. The
+# failed run is written last, past the 20 that gh lists when it is given no
+# limit.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+for _ in {1..29}; do
+    run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+done
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta failed the last of thirty scans is refused' 'CodeQL has not passed' v1.2.3
 
 if [ "$failures" -ne 0 ]; then
     echo "::error::check-final-is-scanned-beta.sh: $failures of its test cases failed"
