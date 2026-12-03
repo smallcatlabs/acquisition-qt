@@ -93,6 +93,11 @@ other suffixes as `pre-release`, and no suffix as `production`.
    .github/scripts/check-final-is-scanned-beta.sh smallcatlabs/acquisition-qt v0.18.12 origin/master
    ```
 
+   Asked this way it reads the tags of your clone, and `git fetch --tags`
+   neither moves a tag that was moved on GitHub nor removes one that was
+   deleted there. The Release workflow asks again on a fresh checkout, and
+   its answer is the one that decides.
+
 5. **Publish by hand.** Read and edit the draft's notes, then publish. A
    published pre-release is offered to users by the update checker
    (`src/util/updatechecker.cpp`); a beta's draft may also be left
