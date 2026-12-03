@@ -21,6 +21,7 @@ import json
 import os
 import pathlib
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -109,6 +110,11 @@ class CutReplies(unittest.TestCase):
         environment = unittest.mock.patch.dict(os.environ, home_environment(self.home))
         environment.start()
         self.addCleanup(environment.stop)
+        # The tool sets its process's file mode mask, and a tool that is
+        # loaded here sets this one's.
+        mask = os.umask(0)
+        os.umask(mask)
+        self.addCleanup(os.umask, mask)
 
     def run_tool(self, *arguments):
         return subprocess.run(
@@ -316,6 +322,15 @@ class CutReplies(unittest.TestCase):
         said = self.refused(path, write_link, named)
         self.assertIn("where real Acquisition data lives", said)
         self.assertEqual(os.listdir(str(data)), ["reply.json"])
+
+    @unittest.skipUnless(os.name == "posix", "a file has no mode for its owner only here")
+    def test_the_cut_is_for_its_owner_only(self):
+        path, reply = scene("stash-in-folder.json")
+        # What this process and the ones it starts make is for everyone,
+        # where they do not say otherwise.
+        os.umask(0)
+        self.cut(path, self.out, reply["items"][0]["id"])
+        self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o600)
 
     def test_without_an_id_the_tool_says_how_it_is_run_and_writes_nothing(self):
         path, _ = scene("stash-in-folder.json")

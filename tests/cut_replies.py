@@ -66,12 +66,16 @@ proves nothing. Whoever runs this keeps the rule about real data
 directories, and whoever takes a reply into the repository reads what they
 commit.
 
+The cut is written for its owner only, as the export writes: the notes,
+tab names and item ids in it are the account's own.
+
 It prints, for each list of the reply, how many items were kept and how
 many removed, and the ids of the ones kept. It prints no name of an item,
 no note and no tab name.
 """
 
 import json
+import os
 import pathlib
 import sys
 import types
@@ -202,6 +206,7 @@ def main(source, out, ids):
             "the cut is not the reply less the items removed: nothing is written."
             " This is a defect of tests/cut_replies.py"
         )
+    os.umask(0o077)  # what is written is the account's: for its owner only
     try:
         with out.open("x", encoding="utf-8") as file:
             file.write(written)
