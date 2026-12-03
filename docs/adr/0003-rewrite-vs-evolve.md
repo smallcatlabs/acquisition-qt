@@ -121,7 +121,9 @@ slice's first question, not this ADR's.
 
 - The Rust repository: <https://github.com/smallcatlabs/acquisition>
   (`README.md` is the charter and crate index, `CONTEXT.md` the
-  decision registry).
+  decision registry). (`CONTEXT.md` is gone from that repository: on
+  December 2, 2026 its decision registry is its `decisions/` directory,
+  with the cross-cutting rulings in its `AGENTS.md`.)
 - Control-plane contract input: PR #192, whose contract the Rust
   daemon's protocol answers in its own terms.
 - Predecessor decisions: ADR 0001 (superseded), ADR 0002 (accepted;
