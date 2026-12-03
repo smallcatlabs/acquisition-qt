@@ -959,11 +959,14 @@ void ShellTest::unreadableDataFailsTheBackup()
     const QDir app_dir(dir.path());
     writeData(app_dir);
     const QString data = app_dir.filePath("data");
+    // The folder keeps every permission but the one to list it. (Windows
+    // refuses a folder no permission at all, and takes this set without
+    // closing the folder, which the check below then finds.)
     const auto permissions = QFile::permissions(data);
-    QVERIFY(QFile::setPermissions(data, QFile::Permissions()));
+    QVERIFY(QFile::setPermissions(data, QFile::WriteOwner | QFile::ExeOwner));
     const auto restore = qScopeGuard([&] { QFile::setPermissions(data, permissions); });
     if (!QDir(data).entryList(QDir::Files).isEmpty()) {
-        QSKIP("the folder can be listed without permission here (running as root?)");
+        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
     }
 
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
@@ -1097,7 +1100,7 @@ void ShellTest::unlistableLeftoverKeepsTheMarker()
     QVERIFY(QFile::setPermissions(staging, QFile::WriteOwner | QFile::ExeOwner));
     auto restore = qScopeGuard([&] { QFile::setPermissions(staging, permissions); });
     if (!QDir(staging).entryList(QDir::AllEntries | QDir::Hidden).isEmpty()) {
-        QSKIP("the folder can be listed without permission here (running as root?)");
+        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
     }
 
     const BackupOutcome stopped = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
