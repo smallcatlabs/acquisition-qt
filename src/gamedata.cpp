@@ -133,6 +133,24 @@ namespace {
         return !frame || (*frame == poe::FrameType::Gem) == gem_classes.contains(class_id);
     }
 
+    // The application's own item class, for the captured beasts the game
+    // data has none for (#561).
+    const QString &CapturedBeastsClassName()
+    {
+        static const QString name{"Captured Beasts"};
+        return name;
+    }
+
+    // Whether an item is a captured beast: every beast carries its genus,
+    // family and group as properties, and no other item does.
+    bool IsCapturedBeast(const std::optional<std::vector<poe::ItemProperty>> &properties)
+    {
+        return properties
+               && std::ranges::any_of(*properties, [](const poe::ItemProperty &property) {
+                      return property.name == QStringLiteral("Genus");
+                  });
+    }
+
     // The pseudo-mods are mod names whatever the files hold.
     std::set<QString> PseudoModNames()
     {
@@ -148,6 +166,15 @@ namespace {
 GameData::GameData()
 {
     SetModNames(PseudoModNames());
+    SetCategories({});
+}
+
+void GameData::SetCategories(QSet<QString> names)
+{
+    // The application's own class is a category whatever the files hold.
+    names.insert(CapturedBeastsClassName());
+    m_categories = names.values();
+    m_categories.sort();
 }
 
 void GameData::SetModNames(const std::set<QString> &names)
@@ -176,8 +203,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_class_names[class_key] = class_info.name;
             categories.insert(class_info.name);
         }
-        data->m_categories = categories.values();
-        data->m_categories.sort();
+        data->SetCategories(categories);
     }
 
     // By key, in order: the game data gives some names entries of several
@@ -216,9 +242,15 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     return data;
 }
 
-GameData::ItemClass GameData::ClassOf(const QString &base_type,
-                                      std::optional<poe::FrameType> frame) const
+GameData::ItemClass GameData::ClassOf(
+    const QString &base_type,
+    std::optional<poe::FrameType> frame,
+    const std::optional<std::vector<poe::ItemProperty>> &properties) const
 {
+    if (IsCapturedBeast(properties)) {
+        return {.base_name = {}, .name = CapturedBeastsClassName(), .path_of_building = false};
+    }
+
     auto found = m_base_type_classes.find(base_type);
     if (found == m_base_type_classes.end()) {
         // The game names some items by a base item and a word the game

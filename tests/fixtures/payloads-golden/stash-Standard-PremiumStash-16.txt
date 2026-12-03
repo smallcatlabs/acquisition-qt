@@ -4,7 +4,7 @@
 id: 6800f19098edfa90b6fb329b2a819b531968210eccc040fbd38e90a9d1499235
 location: #263, "Beasts, Red (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
-frame type 2, category '', item level 81, 1x1, count 1
+frame type 2, category 'captured beasts', item level 81, 1x1, count 1
 flags: identified
 properties:
   Family = The Wilds

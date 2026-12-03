@@ -304,10 +304,11 @@ void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class of the game data, as after a login
-    // that waited for it: "<any>" and the 90 class names.
+    // The list offers every item class, as after a login that waited for
+    // the game data: "<any>", the game data's 90 class names and the
+    // application's own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 91);
+    QCOMPARE(category.count(), 92);
     QCOMPARE(category.currentText(), QString("<any>"));
 
     // And a choice from it filters.

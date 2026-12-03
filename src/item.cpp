@@ -170,7 +170,9 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     // quad stashes, currency stashes, etc
     m_icon.replace("scaleIndex=", "scaleIndex=0&");
 
-    const GameData::ItemClass item_class = game_data.ClassOf(m_baseType, item.frameType);
+    const GameData::ItemClass item_class = game_data.ClassOf(m_baseType,
+                                                             item.frameType,
+                                                             item.properties);
     m_item_class = item_class.name;
     m_category = item_class.category();
     m_wearable = item_class.path_of_building;

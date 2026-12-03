@@ -1,0 +1,75 @@
+{
+ "id": "7b05e6f78d",
+ "name": "Beasts, Red (Remove-only)",
+ "type": "PremiumStash",
+ "index": 262,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQmVzdGlhcnlPcmJGdWxsIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/3214b44360/BestiaryOrbFull.png",
+   "league": "Standard",
+   "id": "6800f19098edfa90b6fb329b2a819b531968210eccc040fbd38e90a9d1499235",
+   "name": "Agonykiller the Limb Tearer",
+   "typeLine": "Farric Lynx Alpha",
+   "baseType": "Farric Lynx Alpha",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "itemLevel": 81,
+   "properties": [
+    {
+     "name": "Genus",
+     "values": [
+      [
+       "Lynxes",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 21
+    },
+    {
+     "name": "Group",
+     "values": [
+      [
+       "Felines",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 22
+    },
+    {
+     "name": "Family",
+     "values": [
+      [
+       "The Wilds",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 23
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Tiger Prey"
+    },
+    {
+     "description": "Spectral Swipe"
+    }
+   ],
+   "descrText": "Right-click to add this to your bestiary.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 9,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

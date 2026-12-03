@@ -1,6 +1,5 @@
 items, with those socketed in others: 234
-items without a category: 1
-  Farric Lynx Alpha
+items without a category: 0
 mod lines read into mod tables: 972
 mod lines that reach no mod name: 211, 147 of them different
   

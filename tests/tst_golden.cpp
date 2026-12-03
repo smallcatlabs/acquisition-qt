@@ -309,9 +309,10 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
                 .base_items = ('{' + entries.join(',') + '}').toUtf8(),
             });
             for (const auto &[name, category] : expected) {
-                if (data->ClassOf(name, std::nullopt).category() != category) {
+                if (data->ClassOf(name, std::nullopt, std::nullopt).category() != category) {
                     seen << QString("%1 is '%2' beside %3 other entries%4")
-                                .arg(name, data->ClassOf(name, std::nullopt).category())
+                                .arg(name,
+                                     data->ClassOf(name, std::nullopt, std::nullopt).category())
                                 .arg(beside)
                                 .arg(reversed ? ", written in reverse" : "");
                 }

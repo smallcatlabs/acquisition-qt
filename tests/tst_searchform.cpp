@@ -1406,9 +1406,10 @@ void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
     SearchHarness harness;
     auto *category = harness.findByLabel<QComboBox>("Type");
     QVERIFY(category);
-    QCOMPARE(category->count(), 2); // the sentinel and Weapons
+    // The sentinel, the application's own Captured Beasts (#561) and Weapons.
+    QCOMPARE(category->count(), 3);
     category->setCurrentIndex(category->findText("Weapons"));
-    QCOMPARE(category->currentIndex(), 1);
+    QCOMPARE(category->currentIndex(), 2);
     const int changes = harness.immediateChanges + harness.delayedChanges;
 
     // The game data arrives with a class that sorts ahead of the chosen one
@@ -1418,14 +1419,14 @@ void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
         .item_classes = R"json({"TestClass":{"name":"Weapons"},"Other":{"name":"Amulets"}})json",
     }));
     harness.form.refreshChoices();
-    QCOMPARE(category->count(), 3);
+    QCOMPARE(category->count(), 4);
     QCOMPARE(category->currentText(), QString("Weapons"));
-    QCOMPARE(category->currentIndex(), 2);
+    QCOMPARE(category->currentIndex(), 3);
     QCOMPARE(harness.immediateChanges + harness.delayedChanges, changes);
 
     // Asking again with nothing new changes nothing.
     harness.form.refreshChoices();
-    QCOMPARE(category->count(), 3);
+    QCOMPARE(category->count(), 4);
     QCOMPARE(category->currentText(), QString("Weapons"));
 }
 

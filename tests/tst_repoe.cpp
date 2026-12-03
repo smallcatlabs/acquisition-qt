@@ -156,7 +156,7 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     QCOMPARE(finished.count(), 1);
     QVERIFY(repoe.IsInitialized());
     QCOMPARE(network.count(), 1);
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare).category(),
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("local rings"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
 }
@@ -184,7 +184,7 @@ void RePoETest::version404WritesNothingAndFinishes()
     QCOMPARE(network.count(), 1);
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare).category(),
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("rings before 404"));
 }
 
@@ -226,7 +226,7 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
     }
     // No partial download is left behind.
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare).category(),
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("old rings"));
 }
 
@@ -264,7 +264,7 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
         QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
     }
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare).category(),
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("fresh rings"));
 }
 

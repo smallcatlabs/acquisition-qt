@@ -115,7 +115,7 @@ accepts. Check boxes match only when checked.
 |---|---|---|
 | Top row | Tab | Substring of the stash tab or character name |
 | | Name | Substring of the item name |
-| | Type | Item category (from the game's item classes); `<any>` disables it |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
 | Offense | Crit. | Critical Strike Chance |
 | | DPS, pDPS, eDPS, cDPS | Total, physical, elemental, and chaos DPS |

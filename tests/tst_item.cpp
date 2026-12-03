@@ -50,6 +50,7 @@ private slots:
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
     void aGemTheGameDataCallsUnreleasedIsAGem();
+    void aCapturedBeastIsOfTheApplicationsOwnClass();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1273,6 +1274,29 @@ void ItemTest::aGemTheGameDataCallsUnreleasedIsAGem()
         QCOMPARE(item.category(), QString("skill gems"));
         QVERIFY(!item.Wearable());
     }
+}
+
+// #561: a captured beast is named after its monster ("Farric Lynx Alpha"),
+// and the game data has no item class for beasts. The application gives
+// them one of its own, known by the "Genus" property every beast carries,
+// whatever game data was loaded.
+void ItemTest::aCapturedBeastIsOfTheApplicationsOwnClass()
+{
+    const auto data = realItemClasses();
+    for (const GameData *game_data : {data.get(), &emptyGameData()}) {
+        const SceneTab tab = readSceneTab("stash-captured-beast.json", *game_data);
+        QCOMPARE(tab.items.size(), size_t{1});
+        const Item &beast = *tab.items.front();
+        QCOMPARE(beast.typeLine(), QString("Farric Lynx Alpha"));
+        QCOMPARE(beast.category(), QString("captured beasts"));
+        QVERIFY(!beast.Wearable());
+    }
+
+    // The same reply without the property is no beast.
+    poe::Item wire = readSceneTab("stash-captured-beast.json", *data).wire.front();
+    std::erase_if(*wire.properties,
+                  [](const poe::ItemProperty &property) { return property.name == "Genus"; });
+    QCOMPARE(Item(*data, wire, makeTestStashLocation()).category(), QString());
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so
