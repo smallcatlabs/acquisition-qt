@@ -395,7 +395,8 @@ acq_add_scenario_test(tst_workerintegration GUILESS
     i_retention)
 
 # The real Application on a scripted network (#377): the release smoke list
-# as scenarios, one per process (appfixture.h says why).
+# (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
+# says why).
 acq_add_scenario_test(tst_appsmoke
     startsWithCachedItems
     aLiveRunsRecordIsWhatTheWindowShows

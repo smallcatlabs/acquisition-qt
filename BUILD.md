@@ -221,14 +221,16 @@ ACQ_TEST_SCREENSHOT_DIR=$PWD/build/dev/screenshots ctest --preset dev -R tst_mai
 
 ### Application scenarios
 
-`tests/tst_appsmoke.cpp` runs the release smoke list on the real
-`Application` (`tests/appfixture.h`): everything `main()` builds, over a
-temporary data directory, with the network answered from files by
-`tests/scriptednetwork.h`. The scene is three stash tabs from
+`tests/tst_appsmoke.cpp` runs the release smoke list (`RELEASE.md`, "The
+smoke list") on the real `Application` (`tests/appfixture.h`): everything
+`main()` builds, over a temporary data directory, with the network answered
+from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
 CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
 its name in `acq_add_scenario_test(tst_appsmoke ...)`.
+`tests/tst_applogin.cpp` runs the list's first step, logging in, the same
+way, with a URL handler in place of the browser.
 
 ```sh
 ctest --preset dev -R tst_appsmoke
@@ -239,27 +241,9 @@ A refresh runs on the rate limiter's real timers, about a quarter of a
 second for each request. A scenario fails if the application asked the
 network for something the script does not answer, or opened a dialog box.
 
-What the scenarios cover on the real application, by step of the release
-smoke list: starting from cached items (2); Refresh Checked and Refresh
-Selected (3); a price saved with Enter, the status line for text that is not
-a price, the lock on an item priced in the game and a tab's price as one
-stored row (part of 4); a note's price and a tab name's price (5, 6); the
-Priced filter (7); one number field (8); a manual shop update, "Copy shop data
-to clipboard" and an automatic update, against forum pages captured from the
-real site (part of 9).
-
-Not covered by them, and checked by hand before a release:
-
-- logging in, and logging in again after a restart (1): it needs a browser;
-- the other ways a typed price is saved (choosing a type or a currency,
-  selecting other rows, closing) and the red field (the rest of 4), which
-  `tst_mainwindow` tests on a window wired by hand, not on the real
-  application;
-- that the real forum accepts the post, and what the thread shows
-  afterwards (the rest of 9): the scenarios answer the post with a captured
-  page, whatever was sent;
-- a run on Windows (10);
-- anything the offscreen platform does not draw.
+Which scenario covers which step of the list, and what of each step is left
+to check by hand before a release, is said in one place: the list itself, in
+`RELEASE.md`. A scenario written for a step is named there, under its step.
 
 The scripted network stands in for `NetworkManager::send`, after
 `createRequest` has added the User-Agent and the bearer token: they are

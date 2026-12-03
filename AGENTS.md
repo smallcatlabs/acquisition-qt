@@ -59,7 +59,9 @@ for the change in hand:
   `ACQ_TEST_SCREENSHOT_DIR=<dir>` saves PNGs.
 - **The whole application.** `tests/appfixture.h` builds the real
   `Application` over a temporary data directory, with the network answered
-  from files. `tests/tst_appsmoke.cpp` runs the release smoke list this way.
+  from files. `tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` run the
+  release smoke list this way; the list, and what of it is still checked by
+  hand, is in `RELEASE.md`, "The smoke list".
 - **The live API.** `live_capture` (`BUILD.md`, "Live capture") refreshes once
   against the real API, and with `--out` leaves what the window then shows as
   text and as a picture. Run it only with a live directory and an account the
