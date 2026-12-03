@@ -10,12 +10,13 @@
 # What makes a tag a release's is version.sh's to say, here as in the Release
 # workflow. This script has no rule of its own for it, and reads no version
 # and no suffix out of a tag's name. It asks version.sh about the tag it is
-# given and the tree that tag is on:
+# given and the tree that tag is on, or would be on:
 #
 # - not a release's tag for that tree: the check fails;
 # - a pre-release: it passes unchecked, being what gets scanned;
 # - a final: it passes when some other tag, the pre-release, meets all four
-#   of these.
+#   of these. Every tag whose name begins with the final's is asked; no other
+#   tag can meet 1 and 2, as is said where they are listed.
 #
 # 1. version.sh says that tag is a release's tag for the tree it is on. A
 #    development tag (v<version>-dev) is scanned like any v tag and is no
@@ -33,7 +34,9 @@
 #    number; an earlier run that passed does not make up for a later one
 #    that did not. A run started by hand or by a schedule is not one the
 #    push started. A tag pushed a second time, on another commit, has runs
-#    for both commits under its name; only those on its commit count.
+#    for both commits under its name; only those on its commit count. A
+#    hundred such runs or more are as many as GitHub is asked for: there may
+#    be others, the last cannot be told, and the tag does not meet 4.
 #
 # Which tag it is does not matter, nor how many there are: it need not be the
 # version's newest pre-release, and nothing puts the tags in an order. What
@@ -46,11 +49,11 @@
 # that a tag of another version whose name begins the same is called that,
 # and is not compared with the final.
 #
-# When no tag meets all four it says, of every tag that could have, the first
-# of the four it fails. It then shows the scans of each tag that meets 1 to
-# 3, or, when none does, what differs from the tags that meet 1 and 2 with
-# the fewest paths that differ. That choice is for the reader and decides
-# nothing.
+# When no tag meets all four it says, of every tag asked, the first of the
+# four it fails. It then shows the scans of each tag that meets 1 to 3, or,
+# when none does, what differs from the tags that meet 1 and 2 with the
+# fewest paths that differ, and their scans. That choice is for the reader
+# and decides nothing.
 #
 # Reads the tags and history of the repository in the current directory, which
 # must hold all of them (fetch-depth: 0), and asks GitHub for the runs. With

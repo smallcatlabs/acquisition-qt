@@ -74,7 +74,8 @@ other suffixes as `pre-release`, and no suffix as `production`.
      and nothing else differs, in any file's content or mode;
    - for CodeQL and for Sanitizers, the last run that the push of that tag
      started on the commit the tag points to (the one with the highest run
-     number) is completed and successful.
+     number) is completed and successful. A hundred such runs or more are
+     refused: GitHub is asked for a hundred, and the last cannot be told.
 
    What was scanned is what ships: the tag need not be the version's newest
    pre-release, so a final may be an earlier beta again when a later one is
@@ -133,11 +134,12 @@ not even as a workflow artifact.
 - **The tag is not signed**: the version job fails and nothing is built.
   Delete the tag, make it again with `git tag -s`, and push it.
 - **A final is not a scanned beta**: the version job fails and nothing is
-  built. The error names every pre-release tag of the version with what it
-  fails first, then the scan that has not passed on the tag whose tree the
-  final is, or the files that differ from the nearest one. If a scan of
-  that tag is still running, wait for it to pass and use **Re-run failed
-  jobs**. Otherwise delete the final's tag and set the next `-beta.N` on
+  built. The error names every tag that could be the final's pre-release
+  with what it fails first, then the scan that has not passed on the tag
+  whose tree the final is, or the files that differ from the pre-release
+  with the fewest that do. If a scan of that tag is still running, wait for
+  it to pass and use **Re-run failed jobs**. Otherwise delete the final's
+  tag and set the next `-beta.N` on
   `master`, after the fix if a scan failed; tag it and let CodeQL and the
   sanitizers pass on it. Then clear the suffix in a pull request that
   changes nothing else, and tag the final again.
