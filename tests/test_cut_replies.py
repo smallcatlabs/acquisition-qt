@@ -8,13 +8,17 @@
 The replies that are cut are the scenes (tests/fixtures/scenes): real
 replies, written as tests/export_replies.py writes them. No reply is made
 up here, so what no scene shows is not tested: a `rucksack`, an item
-socketed into a socketed item, and an id that two items of one reply carry.
+socketed into a socketed item, an item without an id, and an id that two
+items of one reply carry. The test that goes through every scene says what
+is right for the last two, and holds a scene that comes to show one to it.
 
-The tool is run as it is run by hand, in a process of its own. Only the
-tests of its check before writing load it instead, to put in the place of
-its cut one that does what the tool must never do.
+The tool is run as it is run by hand, in a process of its own, with a home
+of the test's own (setUp). Only the tests of its check before writing load
+it instead, to put in the place of its cut one that does what the tool
+must never do.
 """
 
+import collections
 import contextlib
 import io
 import json
@@ -62,6 +66,15 @@ def bytes_of(path):
 
 def text_of(path):
     return bytes_of(path).decode("utf-8")
+
+
+def carried_ids(item):
+    """The ids an item carries: its own, and those of all that is socketed
+    into it."""
+    if "id" in item:
+        yield item["id"]
+    for socketed in item.get("socketedItems", []):
+        yield from carried_ids(socketed)
 
 
 def load_script(path):
@@ -152,19 +165,52 @@ class CutReplies(unittest.TestCase):
             "items: 2 kept, 9 removed\n  {}\n  {}\n".format(items[2]["id"], items[7]["id"]),
         )
 
-    def test_naming_every_item_writes_the_reply_as_it_was_read(self):
-        kinds = set()
+    def test_naming_every_id_of_each_scene_does_what_the_scene_calls_for(self):
+        """Every scene is cut with every id at the top of its lists named.
+        What is right then depends on what the scene holds, and is worked
+        out here for each, so that a scene to come is not held to what
+        today's are."""
+        written_as_read = set()
         for path in sorted(SCENES.glob("*.json")):
-            reply = json.loads(path.read_text(encoding="utf-8"))
-            ids = [item["id"] for name in LISTS for item in reply.get(name, [])]
+            text = text_of(path)
+            reply = json.loads(text)
+            top = [(name, item) for name in LISTS for item in reply.get(name, [])]
+            ids = [item["id"] for _, item in top if "id" in item]
             if not ids:
                 continue  # a folder: there is nothing to name
+            carriers = collections.Counter(
+                carried for _, item in top for carried in carried_ids(item)
+            )
+            twice = sorted(named for named in set(ids) if carriers[named] > 1)
+            nameless = [item for name, item in top if "id" not in item and name != "jewels"]
+            out = self.directory / path.name
             with self.subTest(scene=path.name):
-                out = self.directory / path.name
-                self.cut(path, out, *ids)
-                self.assertEqual(bytes_of(out), bytes_of(path))
-                kinds.add(path.name.split("-")[0])
-        self.assertEqual(kinds, {"stash", "character"})
+                if spelled(reply) != text:
+                    # Not spelled as the export spells a reply: not taken.
+                    said = self.refused(path, out, *ids)
+                    self.assertIn("tests/export_replies.py", said)
+                    self.assertFalse(out.exists())
+                elif twice:
+                    # Two items carry an id: which is meant cannot be told.
+                    said = self.refused(path, out, *ids)
+                    for named in twice:
+                        self.assertIn(named, said)
+                    self.assertFalse(out.exists())
+                elif nameless:
+                    # An item without an id cannot be named: it is removed,
+                    # unless it is a jewel, and the rest is as it was read.
+                    self.cut(path, out, *ids)
+                    expected = dict(reply)
+                    for name in LISTS:
+                        if name in reply and name != "jewels":
+                            expected[name] = [item for item in reply[name] if "id" in item]
+                    self.assertEqual(text_of(out), spelled(expected))
+                else:
+                    # All of it is named: it is written as it was read.
+                    self.cut(path, out, *ids)
+                    self.assertEqual(bytes_of(out), bytes_of(path))
+                    written_as_read.add(path.name.split("-")[0])
+        self.assertEqual(written_as_read, {"stash", "character"})
 
     def test_naming_a_socketed_item_keeps_the_item_it_sits_in(self):
         path, reply = scene("stash-one-helmet.json")
