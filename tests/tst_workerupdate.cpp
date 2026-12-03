@@ -2797,8 +2797,9 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
 // counts agree, and the update completes. The handler then launches the map
 // tab's children, for an update that is over.
 //
-// This test does not say that the update should complete there. It says what
-// becomes of those fetches. They carry the completed update's token, which is
+// This test does not say that the update should complete there: it should
+// not, and #598 is that defect. It says what becomes of those fetches while
+// the defect stands. They carry the completed update's token, which is
 // stopped: the hub does not send a request whose token is stopped and answers
 // it Canceled, and whatever comes back is discarded at the post-await gate,
 // here while a later update is active.
@@ -2846,7 +2847,10 @@ void WorkerUpdateTest::fetchLaunchedAfterACompletedUpdateIsDiscarded()
     const size_t calls_before = f.callCount();
     f.deliverStash(parent->id, *parent);
 
-    // Update 1 completed inside the slot, before the children were launched.
+    // The staging, not what is wanted (#598): update 1 completed inside the
+    // slot, before the children were launched. When that can no longer
+    // happen, these four lines fail first and this test is staged another way
+    // or goes.
     QCOMPARE(terminals_in_slot, size_t(1));
     QCOMPARE(f.terminals.size(), size_t(1));
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
