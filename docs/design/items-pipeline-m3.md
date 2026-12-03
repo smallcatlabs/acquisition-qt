@@ -89,8 +89,11 @@ wins.
 
 - A sort never calls `Column::lt` per comparison. `Bucket::Sort` and
   the merges order `ItemSortKey`s built by `Column::key`. A key is the
-  comparator's own tuple plus the `(PrettyName, uid, hash)` suffix, so
-  order is defined once, in the comparators. Keys carry no wire or
+  comparator's own tuple plus the `(PrettyName, uid, hash)` suffix.
+  The keys are the order the application uses; the comparators are
+  the oracle the keys are tested against, and only tests call them.
+  The tie-break has one definition, `Item::tie_break`, which both the
+  suffix and `Item::operator<` use (#577). Keys carry no wire or
   `poe::*` types. (D1, D5)
 - `Item::operator<` ties on `(name, uid, hash)`. (D5; F67;
   `keyedOrderMatchesComparatorOrder`)
@@ -1109,8 +1112,10 @@ Design-review criteria (checked in review, not runnable):
   None of these terms is collection-of-items scale; the criterion's
   intent — no collection-scale work rides a delta — stands
   unchanged.)*
-- Keys are derived from the comparators, which remain the single
-  source of ordering truth; no code path defines order twice.
+- Keys are the order production uses; the comparators are the oracle
+  the keys are tested against (`keyedOrderMatchesComparatorOrder`),
+  and the tie-break has one definition, `Item::tie_break`, shared by
+  the key suffix and `Item::operator<` (#577).
 - D1 rule 4's `BuyoutManager` mutation enumeration is complete —
   every mutation path, **migration included** (R1-6), flows through
   the single choke point — and the batching rules hold: passes and
