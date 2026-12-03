@@ -126,6 +126,12 @@ private slots:
     void folderReplyChildrenAreFetchedButNotReconciled();        // Folder reply children
     void uniqueReplyChildrenAreFetchedAndReconciled();           // Unique reply children
     void appliedReplySurvivesLaterFailureInMemoryAndDatastore(); // P-APPLIED
+    // #573 (F62): only an accepted reply is persisted, and it is persisted
+    // before its delta goes out.
+    void stashReplyWhoseItemsCannotBeBuiltIsNotPersisted();
+    void characterReplyWhoseItemsCannotBeBuiltIsNotPersisted();
+    void acceptedReplyIsPersistedBeforeItsDelta();
+    void folderReplyIsPersistedThoughItsItemsAreNotKept();
 
     // Items-pipeline M2, D3 (stage 1): the presentation-lane delta contract,
     // both halves — the worker's emits and the published-copy application.
@@ -3003,6 +3009,305 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     QCOMPARE(f.callCount(), calls_before + 2); // only the two lists — no content refetch
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-applied", "b-old"}));
+}
+
+namespace {
+
+    // The ids of the items in one array of a reply, sorted.
+    QStringList wireItemIds(const std::optional<std::vector<poe::Item>> &items)
+    {
+        QStringList ids;
+        if (items) {
+            for (const auto &item : *items) {
+                if (item.id) {
+                    ids.append(*item.id);
+                }
+            }
+        }
+        ids.sort();
+        return ids;
+    }
+
+    // The ids of the items the store holds for a stash tab, sorted; none when
+    // it holds no contents for the tab.
+    QStringList storedStashItemIds(UserStore &store, const QString &id)
+    {
+        const auto stored = store.stashes().getStash(id, kRealm, kLeague).value();
+        return stored ? wireItemIds(stored->items) : QStringList();
+    }
+
+    // The same for the inventory of a character.
+    QStringList storedInventoryItemIds(UserStore &store, const QString &id)
+    {
+        const auto stored = store.characters().getCharacter(id).value();
+        return stored ? wireItemIds(stored->inventory) : QStringList();
+    }
+
+    // A real reply's character (a scene), as a character of this test's
+    // league with items in its inventory.
+    poe::Character inventoryCharacter(const QString &file_name)
+    {
+        auto character = json::readCharacter(readScene(file_name));
+        if (!character || !character->inventory || character->inventory->empty()) {
+            qFatal("test bug: %s is not a character with an inventory", qPrintable(file_name));
+        }
+        character->realm = kRealm;
+        character->league = kLeague;
+        return *character;
+    }
+
+    // A tab and a character as their lists name them: without their items.
+    poe::StashTab asListed(poe::StashTab stash)
+    {
+        stash.items.reset();
+        return stash;
+    }
+
+    poe::Character asListed(poe::Character character)
+    {
+        character.equipment.reset();
+        character.inventory.reset();
+        character.rucksack.reset();
+        character.jewels.reset();
+        character.guardian.reset();
+        character.wickerman.reset();
+        character.passives.reset();
+        return character;
+    }
+
+} // namespace
+
+// #573 (F62): a reply is persisted only once the worker has accepted it, and
+// it is not accepted until its items are built. Here the build of a stash
+// reply's items fails at its very end: the item-build fault hook throws once
+// the items exist, since no real reply makes the build throw. A save made
+// anywhere in the handler before the reply is accepted would therefore show.
+// The update ends as it does for any throw in a handler, with a FailedRefresh
+// of kind Internal (M2 D4), and nothing of the reply took effect: there is no
+// delta, and the tab is what an earlier refresh left of it, in the store and
+// in memory. The next update's reply is accepted, and then it is saved.
+void WorkerUpdateTest::stashReplyWhoseItemsCannotBeBuiltIsNotPersisted()
+{
+    WorkerFixture f("f62-stash-build");
+
+    // A real reply with two items, and the same tab as an earlier refresh
+    // found it, holding the first of them only.
+    const auto reply = json::readStash(readScene("stash-two-items.json"));
+    QVERIFY(reply && reply->items && (reply->items->size() == 2));
+    const QString id = reply->id;
+    poe::StashTab earlier = *reply;
+    earlier.items->pop_back();
+    const QStringList earlier_ids = wireItemIds(earlier.items);
+    const QStringList reply_ids = wireItemIds(reply->items);
+    QCOMPARE(earlier_ids.size(), 1);
+    QCOMPARE(reply_ids.size(), 2);
+    {
+        const auto store = openTestUserStore(QDir(f.dataDir()), "f62-stash-build");
+        QVERIFY(store->stashes().saveStashList({asListed(*reply)}, kRealm, kLeague));
+        QVERIFY(saveStashFixture(store->stashes(), earlier, kRealm, kLeague));
+    }
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    const QStringList earlier_in_memory = sortedItemIds(f.last_items);
+    QVERIFY(earlier_in_memory.contains(earlier_ids[0]));
+
+    // Persist replies the way Application does.
+    const auto store = openTestUserStore(QDir(f.dataDir()), "f62-stash-build");
+    connectPersistence(f.worker.get(), *store);
+
+    // The tab's fetch is the update's only content fetch. Its reply arrives
+    // as a value, and the build of its items throws at its end.
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({asListed(*reply)});
+    f.deliverCharacterList({});
+    QVERIFY(f.hasPendingStash(id));
+    f.access().setItemBuildFaultHook([] { throw std::runtime_error("the item build exploded"); });
+    f.deliverStash(id, *reply);
+
+    // The update failed, as a throw in a handler fails it.
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(std::get<FailedRefresh>(f.terminals[0].outcome).error.kind,
+             RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+
+    // The reply was not accepted. It has no delta, and the store holds
+    // nothing of it: the tab's row is the one the earlier refresh saved.
+    QCOMPARE(f.deltas.size(), size_t(0));
+    QCOMPARE(storedStashItemIds(*store, id), earlier_ids);
+
+    // Nor does memory hold anything of it: a TabsOnly update publishes the
+    // worker's items without fetching the tab again.
+    f.worker->Update(TabSelection::TabsOnly);
+    f.deliverStashList({asListed(*reply)});
+    f.deliverCharacterList({});
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sortedItemIds(f.last_items), earlier_in_memory);
+
+    // The fault is spent. The same reply's items are built in the next
+    // update, so it is accepted: saved, applied and presented.
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({asListed(*reply)});
+    f.deliverCharacterList({});
+    f.deliverStash(id, *reply);
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(storedStashItemIds(*store, id), reply_ids);
+    QCOMPARE(f.deltas.size(), size_t(1));
+    for (const QString &item_id : reply_ids) {
+        QVERIFY(sortedItemIds(f.last_items).contains(item_id));
+    }
+}
+
+// #573 (F62): the character lane's twin of the test above. An earlier refresh
+// found the character with one item in its inventory; the reply whose build
+// throws has more, and none of them reaches the store or memory.
+void WorkerUpdateTest::characterReplyWhoseItemsCannotBeBuiltIsNotPersisted()
+{
+    WorkerFixture f("f62-character-build");
+
+    const poe::Character reply = inventoryCharacter("character-wickerman.json");
+    const QString id = reply.id;
+    const QString name = reply.name;
+    poe::Character earlier = reply;
+    earlier.inventory->resize(1);
+    const QStringList earlier_ids = wireItemIds(earlier.inventory);
+    const QStringList reply_ids = wireItemIds(reply.inventory);
+    QCOMPARE(earlier_ids.size(), 1);
+    QVERIFY(reply_ids.size() > 1);
+    {
+        const auto store = openTestUserStore(QDir(f.dataDir()), "f62-character-build");
+        QVERIFY(store->characters().saveCharacterList({asListed(reply)}));
+        QVERIFY(saveCharacterFixture(store->characters(), earlier));
+    }
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    const QStringList earlier_in_memory = sortedItemIds(f.last_items);
+    QVERIFY(earlier_in_memory.contains(earlier_ids[0]));
+
+    const auto store = openTestUserStore(QDir(f.dataDir()), "f62-character-build");
+    connectPersistence(f.worker.get(), *store);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({});
+    f.deliverCharacterList({asListed(reply)});
+    QVERIFY(f.hasPendingCharacter(name));
+    f.access().setItemBuildFaultHook([] { throw std::runtime_error("the item build exploded"); });
+    f.deliverCharacter(name, reply);
+
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(std::get<FailedRefresh>(f.terminals[0].outcome).error.kind,
+             RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+
+    // Not accepted: no delta, and the stored character is the earlier one.
+    QCOMPARE(f.deltas.size(), size_t(0));
+    QCOMPARE(storedInventoryItemIds(*store, id), earlier_ids);
+
+    // Memory, published without fetching the character again.
+    f.worker->Update(TabSelection::TabsOnly);
+    f.deliverStashList({});
+    f.deliverCharacterList({asListed(reply)});
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sortedItemIds(f.last_items), earlier_in_memory);
+
+    // The next update's reply is accepted: saved, applied and presented.
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({});
+    f.deliverCharacterList({asListed(reply)});
+    f.deliverCharacter(name, reply);
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(storedInventoryItemIds(*store, id), reply_ids);
+    QCOMPARE(f.deltas.size(), size_t(1));
+    for (const QString &item_id : reply_ids) {
+        QVERIFY(sortedItemIds(f.last_items).contains(item_id));
+    }
+}
+
+// #573 (F62) and the two lanes of M2 D3: an accepted reply is persisted
+// before its delta goes out. The store is read from a slot of TabRefreshed,
+// for a stash and for a character, and already holds the reply the delta
+// belongs to.
+void WorkerUpdateTest::acceptedReplyIsPersistedBeforeItsDelta()
+{
+    WorkerFixture f("f62-order");
+
+    const auto stash = json::readStash(readScene("stash-two-items.json"));
+    QVERIFY(stash && stash->items && !stash->items->empty());
+    const poe::Character character = inventoryCharacter("character-wickerman.json");
+
+    // The store exists, empty, before the worker starts, as the session's
+    // does; it is opened again once the cache load has read it.
+    openTestUserStore(QDir(f.dataDir()), "f62-order");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    const auto store = openTestUserStore(QDir(f.dataDir()), "f62-order");
+    connectPersistence(f.worker.get(), *store);
+
+    // What the store holds of a source at the moment its delta arrives.
+    QList<QStringList> stored_at_delta;
+    QObject::connect(f.worker.get(),
+                     &ItemsManagerWorker::TabRefreshed,
+                     f.worker.get(),
+                     [&](const ItemLocation &location, const Items &) {
+                         stored_at_delta.append((location.type() == ItemLocationType::STASH)
+                                                    ? storedStashItemIds(*store, location.id())
+                                                    : storedInventoryItemIds(*store, location.id()));
+                     });
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({asListed(*stash)});
+    f.deliverCharacterList({asListed(character)});
+    f.deliverStash(stash->id, *stash);
+    f.deliverCharacter(character.name, character);
+    QCOMPARE(f.refresh_count, 2);
+
+    QCOMPARE(stored_at_delta.size(), 2);
+    QCOMPARE(stored_at_delta[0], wireItemIds(stash->items));
+    QCOMPARE(stored_at_delta[1], wireItemIds(character.inventory));
+}
+
+// #573 (F62) beside folder-tree D12: a folder's reply is accepted like any
+// other, so it is persisted, whole. What the worker keeps of an accepted
+// reply's items is another matter, and of a folder's it keeps none.
+void WorkerUpdateTest::folderReplyIsPersistedThoughItsItemsAreNotKept()
+{
+    WorkerFixture f("f62-folder");
+
+    // A real folder. The game is not known to send one that carries items
+    // (F49), so to reach the guard this one is given the items of a real tab.
+    auto folder = json::readStash(readScene("stash-folder.json"));
+    const auto tab = json::readStash(readScene("stash-two-items.json"));
+    QVERIFY(folder && (folder->type == "Folder") && !folder->items);
+    QVERIFY(tab && tab->items && !tab->items->empty());
+    folder->items = tab->items;
+
+    // An empty store before the worker starts, opened again after the load.
+    openTestUserStore(QDir(f.dataDir()), "f62-folder");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    const auto store = openTestUserStore(QDir(f.dataDir()), "f62-folder");
+    connectPersistence(f.worker.get(), *store);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({asListed(*folder)});
+    f.deliverCharacterList({});
+    QVERIFY(f.hasPendingStash(folder->id));
+    f.deliverStash(folder->id, *folder);
+    QCOMPARE(f.refresh_count, 2);
+
+    // Persisted whole: the stored reply still carries the items.
+    QCOMPARE(storedStashItemIds(*store, folder->id), wireItemIds(tab->items));
+
+    // None of them kept: the folder's delta is empty, and so is memory.
+    QCOMPARE(f.deltas.size(), size_t(1));
+    QCOMPARE(f.deltas[0].location.id(), folder->id);
+    QVERIFY(f.deltas[0].items.empty());
+    QVERIFY(f.last_items.empty());
 }
 
 // M2 D3 (stage 1, worker half): every accepted content reply emits exactly one

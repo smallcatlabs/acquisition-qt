@@ -791,6 +791,53 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     CheckUpdateFinished();
 }
 
+void ItemsManagerWorker::PersistReply(const poe::StashPayload &reply)
+{
+    // The bytes ride along untouched (F62): the facade parsed this stash
+    // from exactly this substring of the reply, and the datastore stores it.
+    emit stashReceived(reply.stash, reply.bytes, m_identity.realm(), m_identity.league());
+}
+
+void ItemsManagerWorker::PersistReply(const poe::CharacterPayload &reply)
+{
+    // As for a stash: the character's bytes, untouched (F62).
+    emit characterReceived(reply.character, reply.bytes, m_identity.realm());
+}
+
+template<typename Payload>
+void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
+                                            const ItemLocation &location,
+                                            const Items &items)
+{
+    // Persistence lane (F62, M2 D3): the reply is accepted, so it is saved,
+    // before it replaces anything.
+    PersistReply(reply);
+
+    // Atomically replace whatever this request fetched last time: for a
+    // normal tab or a character that is its items, for a child of a special
+    // tab it is just that child's share of the parent location's items. One
+    // bucket swap in the source-keyed store — O(replaced + delta), never a
+    // pass over the collection (M2 D3, post-M2-M2).
+    const size_t replaced = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), items);
+    spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
+                  replaced,
+                  location.fetch_id());
+
+    // Presentation lane (M2 D3): the exact replacement just applied for this
+    // fetch source, sharing its shared_ptrs, emitted after the atomic
+    // replace. The handler counts the reply as received once this returns,
+    // so the delta comes before the counter increment.
+    emit TabRefreshed(location, items);
+}
+
+void ItemsManagerWorker::FireItemBuildFaultHook()
+{
+    if (m_item_build_fault_hook) {
+        // One-shot, as FireFaultHook is: consumed before it is invoked.
+        std::exchange(m_item_build_fault_hook, nullptr)();
+    }
+}
+
 void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result,
                                          const ItemLocation &location)
 {
@@ -832,19 +879,16 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
 
     const auto &stash = result->stash;
 
-    // The bytes ride along untouched (F62): the facade parsed this stash
-    // from exactly this substring of the reply, and the datastore stores it.
-    emit stashReceived(stash, result->bytes, m_identity.realm(), m_identity.league());
-
-    // Atomically replace whatever this request fetched last time: for a
-    // normal tab that is the tab's items, for a child of a special tab it
-    // is just that child's share of the parent location's items. One bucket
-    // swap in the source-keyed store — O(replaced + delta), never a pass
-    // over the collection (D3, post-M2-M2).
+    // Build the reply's items. Until they exist the reply is not accepted
+    // and nothing of it has taken effect (ApplyAcceptedReply): a throw from
+    // here ends the update through the fetch task's catch-all with this
+    // reply neither saved nor applied.
     Items delta;
     if (DiscardFolderItems(stash)) {
-        // Folder-tree D12: nothing enters the store; the empty delta below
-        // still carries the folder's metadata anchor (R9 keeps it fetched).
+        // Folder-tree D12: none of a folder's items is kept. Its reply is
+        // accepted all the same, so it is persisted whole, and its empty
+        // delta still carries the folder's metadata anchor (folder-tree R9
+        // keeps it fetched).
     } else if (stash.items) {
         const auto &items = *stash.items;
         if (items.size() > 0) {
@@ -855,15 +899,14 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     } else {
         spdlog::debug("Stash does not have an 'items' array: {}", location.GetHeader());
     }
-    const size_t replaced = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), delta);
-    spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
-                  replaced,
-                  location.fetch_id());
+    // Item-build fault site (test-only; no-op in production): the build
+    // failing at its very end, the last point at which it can fail. Nothing
+    // of the reply may be saved or applied above this line.
+    FireItemBuildFaultHook();
 
-    // Presentation delta (M2 D3): the exact replacement just applied for this
-    // fetch source, sharing its shared_ptrs, emitted after the atomic replace
-    // and before the counter increment.
-    emit TabRefreshed(location, delta);
+    // Accepted: the reply is persisted, replaces what this request fetched
+    // last time, and its delta goes out, in that order.
+    ApplyAcceptedReply(*result, location, delta);
 
     ++m_stashes_received;
     SendStatusUpdate();
@@ -1008,21 +1051,18 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
 
     const auto &character = result->character;
 
-    emit characterReceived(character, result->bytes, m_identity.realm());
-
-    // Atomically replace this character's items: one bucket swap, as in
-    // OnStashReceived.
+    // Build the reply's items, as in OnStashReceived: the reply is not
+    // accepted until they exist.
     Items delta;
     AppendWireItems(*m_game_data, character, location, delta);
-    const size_t replaced = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), delta);
-    spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
-                  replaced,
-                  location.fetch_id());
+    // Item-build fault site (test-only; no-op in production), as in
+    // OnStashReceived: the build failing at its very end.
+    FireItemBuildFaultHook();
 
-    // Presentation delta (M2 D3), as in OnStashReceived: after the atomic
-    // replace, before the counter increment. A character reply discovers no
+    // Accepted: the reply is persisted, replaces this character's items, and
+    // its delta goes out, in that order. A character reply discovers no
     // children, so there is no ChildrenReconciled here.
-    emit TabRefreshed(location, delta);
+    ApplyAcceptedReply(*result, location, delta);
 
     ++m_characters_received;
     SendStatusUpdate();

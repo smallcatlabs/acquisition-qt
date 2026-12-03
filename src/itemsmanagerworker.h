@@ -152,9 +152,9 @@ signals:
     // alongside the parsed payload (F62). The worker never interprets the
     // bytes — it couriers one opaque blob per reply from the facade to the
     // datastore, which persists the bytes rather than a lossy
-    // re-serialization of the parsed struct. Emission stays post-acceptance:
-    // nothing the worker discards (stopped stragglers, failed parses) is
-    // ever persisted.
+    // re-serialization of the parsed struct. Only an accepted reply is
+    // persisted: ApplyAcceptedReply, which says what accepted means, is the
+    // one place these two are emitted from.
     void characterReceived(const poe::Character &character,
                            const QByteArray &bytes,
                            const QString &realm);
@@ -204,6 +204,25 @@ private:
     void OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result);
     void OnCharacterReceived(const Result<poe::CharacterPayload> &result,
                              const ItemLocation &location);
+    // The one way a content reply takes effect, and what "accepted" means
+    // (F62). A reply is accepted when the update it belongs to is still live
+    // (the post-await gate, ProcessIfLive), it arrived as a value and not an
+    // error, and its items have been built. `items` is the last of the three
+    // as an argument: a reply cannot be persisted before its items exist,
+    // because this call cannot be written without them. Then, in this order,
+    // the reply is persisted (PersistReply), it replaces its fetch source
+    // atomically, and the presentation delta goes out (TabRefreshed): the
+    // persistence lane before the replace and the presentation lane after it
+    // (M2 D3). What the handler built is what the worker keeps of the reply,
+    // which for a folder is nothing (folder-tree D12); the reply is persisted
+    // whole either way.
+    template<typename Payload>
+    void ApplyAcceptedReply(const Payload &reply, const ItemLocation &location, const Items &items);
+    // The persistence signal of a content reply: stashReceived or
+    // characterReceived, with the reply's bytes untouched. Only
+    // ApplyAcceptedReply calls these.
+    void PersistReply(const poe::StashPayload &reply);
+    void PersistReply(const poe::CharacterPayload &reply);
 
     enum class WorkerState { Initializing, Idle, Updating };
 
@@ -287,6 +306,14 @@ private:
     // Invoke the test fault hook once if armed (test-only; may throw — that is
     // the point). See SetFaultHook.
     void FireFaultHook();
+
+    // Invoke the item-build fault hook once if armed (test-only; may throw).
+    // It stands for a build that fails at its very end: OnStashReceived and
+    // OnCharacterReceived call it once the reply's items exist, immediately
+    // before ApplyAcceptedReply. That is the last point at which the build
+    // can fail, so a test that arms it fails if anything earlier in the
+    // handler, before, inside or after the build, has saved the reply.
+    void FireItemBuildFaultHook();
 
     // Queue a deferred, coalesced reclaim of completed per-fetch handles. Runs
     // outside any completing coroutine (D6/R5-1): the completion that
@@ -382,6 +409,13 @@ private:
 
     // Test-only one-shot fault injection (verification §3); null in production.
     std::function<void()> m_fault_hook;
+
+    // Test-only one-shot fault at the very end of the build of a content
+    // reply's items (FireItemBuildFaultHook); null in production. It is armed
+    // apart from m_fault_hook, which fires at the next site reached: every
+    // content reply that arrives as a value passes this point, so a test
+    // that arms m_fault_hook for a later site would lose it here.
+    std::function<void()> m_item_build_fault_hook;
 
     // Set while a deferred sweep is already queued, so many completions in one
     // turn coalesce into a single SweepTasks() run.
