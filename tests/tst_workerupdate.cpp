@@ -145,6 +145,9 @@ private slots:
     void terminalEventExactlyOncePerUpdate();
     void deltasNeverFollowTerminalEvent();
     void terminalFanOutRefusesReentrantUpdate();
+    // #575: a throw out of the terminal delivery leaves the worker Idle.
+    void throwOutOfCompletedDeliveryLeavesTheWorkerIdle();
+    void throwOutOfFailedDeliveryLeavesTheWorkerIdle();
 
     // Items-pipeline M2, stage 7: the D5 skip policy — Parse failures on
     // content fetches skip and continue; everything else stays terminal.
@@ -337,6 +340,24 @@ namespace {
         character->rucksack.reset();
         character->jewels.reset();
         return *character;
+    }
+
+    // A real reply's stash tab (a scene), twice: as the stash list names it,
+    // without its items, and as the reply to its own fetch.
+    struct SceneStash
+    {
+        poe::StashTab listed;
+        poe::StashTab content;
+    };
+    SceneStash sceneStash(const QString &file_name)
+    {
+        const auto stash = json::readStash(readScene(file_name));
+        if (!stash || !stash->items || stash->items->empty()) {
+            qFatal("test bug: %s is not a stash with items", qPrintable(file_name));
+        }
+        SceneStash scene{*stash, *stash};
+        scene.listed.items.reset();
+        return scene;
     }
 
     poe::Character characterOf(const QByteArray &json)
@@ -1937,6 +1958,9 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
     // Contained and forced terminal: no refresh, no leaked handle, no wedge.
     QCOMPARE(f.refresh_count, 1);
     QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+    // The fault fired at the handler's site, not in the terminal delivery: the
+    // abort from the catch-all delivered the update's terminal event.
+    QCOMPARE(f.terminals.size(), size_t(1));
 
     // Recovery reaches Idle: a fresh update is accepted and completes.
     f.worker->Update(TabSelection::All);
@@ -1966,6 +1990,9 @@ void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
     QCOMPARE(f.callCount(), size_t(0));
     QCOMPARE(f.refresh_count, 1);
     QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+    // The fault fired at the root site, not in the terminal delivery: the
+    // abort from the catch-all delivered the update's terminal event.
+    QCOMPARE(f.terminals.size(), size_t(1));
 
     // Recovery reaches Idle.
     const auto s1 = stashJson("srthrow1", "Tab R1", 0);
@@ -3634,10 +3661,10 @@ void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
     QCOMPARE(f.terminals.size(), size_t(1));
 }
 
-// M2 D4/R4-4 (stage 6): the worker is observably Idle during the terminal
-// fan-out, but an Update() arriving inside it is refused — otherwise a
-// fail-fast N+1 could nest its own signals inside N's fan-out. A restart
-// queued to the next event-loop turn is accepted normally.
+// M2 D4/R4-4 (stage 6): the update is over during the terminal fan-out, but
+// an Update() arriving inside it is refused — otherwise a fail-fast N+1 could
+// nest its own signals inside N's fan-out — and the timer's AutoUpdate() is
+// dropped. A restart queued to the next event-loop turn is accepted normally.
 void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
 {
     WorkerFixture f("d4-reentrant");
@@ -3648,6 +3675,8 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     // synchronously and record what happened.
     size_t calls_inside = 0;
     int notifies_inside = 0;
+    size_t calls_after_tick = 0;
+    int notifies_after_tick = 0;
     QObject::connect(f.worker.get(),
                      &ItemsManagerWorker::RefreshFinished,
                      f.worker.get(),
@@ -3655,6 +3684,10 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
                          f.worker->Update(TabSelection::All);
                          calls_inside = f.callCount();
                          notifies_inside = int(f.notify_messages.size());
+                         // The timer's entry, from the same place.
+                         f.worker->AutoUpdate();
+                         calls_after_tick = f.callCount();
+                         notifies_after_tick = int(f.notify_messages.size());
                      });
 
     f.worker->Update(TabSelection::All);
@@ -3671,6 +3704,11 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     QCOMPARE(f.terminals.size(), size_t(1));
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
 
+    // The timer's tick was dropped there too, and quietly (#279): nothing
+    // submitted and no second notice.
+    QCOMPARE(calls_after_tick, calls_before_terminal);
+    QCOMPARE(notifies_after_tick, notifies_inside);
+
     // A restart queued to the next event-loop turn finds a genuinely idle
     // worker and is accepted normally.
     QVERIFY(WorkerFixture::drainUntilIdle());
@@ -3684,6 +3722,106 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     // settle its sibling.
     f.failStashList();
     f.settleStragglers();
+}
+
+// #575: the terminal delivery is a state the worker cannot be left in. The
+// injected fault throws inside it, once the update's work is done and before
+// the RefreshFinished emit, which is where a throw out of the fan-out
+// surfaces. The per-fetch catch-all receives it with nothing left to abort,
+// and the worker is Idle: the next Update() is accepted and completes. The
+// fault hook stands in for a slot that throws, which Qt does not define.
+void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
+{
+    WorkerFixture f("d4-throw-completed");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    const SceneStash tab = sceneStash("stash-two-items.json");
+    const QString id = tab.content.id;
+
+    // Drive to the last reply with the hook unarmed, so that RunUpdate's site
+    // does not consume it, then arm it. The reply completes the update, and
+    // the next fault site reached is the delivery FinishUpdate asks for.
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({tab.listed});
+    f.deliverCharacterList({});
+    QVERIFY(f.hasPendingStash(id));
+    bool fired = false;
+    f.access().setFaultHook([&fired] {
+        fired = true;
+        throw std::runtime_error("terminal delivery exploded");
+    });
+    f.deliverStash(id, tab.content);
+
+    // The fault fired in the delivery of a completed update: the final
+    // ItemsRefreshed is out, the terminal event is not.
+    QVERIFY(fired);
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(f.terminals.size(), size_t(0));
+    QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+
+    // The next update is accepted, not refused as already in progress, and
+    // runs to its own terminal event.
+    f.worker->Update(TabSelection::All);
+    QCOMPARE(f.notify_messages.join("; "), QString());
+    QVERIFY(f.hasPendingStashList());
+    f.deliverStashList({tab.listed});
+    f.deliverCharacterList({});
+    f.deliverStash(id, tab.content);
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
+}
+
+// #575, the failed update: the same throw inside the delivery AbortUpdate
+// asks for, with the same result.
+void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
+{
+    WorkerFixture f("d4-throw-failed");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    const SceneStash tab = sceneStash("stash-two-items.json");
+    const QString id = tab.content.id;
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({tab.listed});
+    f.deliverCharacterList({});
+    QVERIFY(f.hasPendingStash(id));
+
+    // The hook is one-shot, and a failing reply reaches the failure handler's
+    // site (StopUpdateForFailure) before the delivery. The first firing
+    // passes that site and arms the throw for the next one, the delivery.
+    bool fired = false;
+    f.access().setFaultHook([&f, &fired] {
+        f.access().setFaultHook([&fired] {
+            fired = true;
+            throw std::runtime_error("terminal delivery exploded");
+        });
+    });
+    const size_t statuses_before = f.status_updates.size();
+    f.failStash(id);
+
+    // The fault fired in the delivery of a failed update: the status line
+    // names the failure, once, and the terminal event is not out.
+    QVERIFY(fired);
+    QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
+    QVERIFY(f.status_updates.back().message.startsWith("Update failed"));
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(0));
+    QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
+
+    // The next update is accepted, not refused as already in progress, and
+    // runs to its own terminal event.
+    f.worker->Update(TabSelection::All);
+    QCOMPARE(f.notify_messages.join("; "), QString());
+    QVERIFY(f.hasPendingStashList());
+    f.deliverStashList({tab.listed});
+    f.deliverCharacterList({});
+    f.deliverStash(id, tab.content);
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
 }
 
 // M2 D5 (stage 7): a Parse failure on a content fetch is deterministic —

@@ -42,10 +42,13 @@ public:
     void setSweepObserver(WorkerSweepObserver *observer) { m_worker.m_sweep_observer = observer; }
 
     // Arm a one-shot fault hook (verification §3, W-THROW). It fires once at the
-    // next fault site reached — the root orchestration body (RunUpdate) or a
+    // next fault site reached: the root orchestration body (RunUpdate); a
     // failure handler right after it stops the token, before it finishes its
-    // failure bookkeeping — so a test can prove each catch-all contains a throw
-    // and drives a terminal AbortUpdate() without relying on Qt's undefined
+    // failure bookkeeping; or the terminal delivery (DeliverTerminal), after
+    // the worker enters DeliveringTerminal and before the RefreshFinished emit.
+    // So a test can prove that each catch-all contains a throw and drives a
+    // terminal AbortUpdate(), and that a throw out of the terminal fan-out
+    // leaves the worker Idle (#575), without relying on Qt's undefined
     // slot-throwing behavior. Null in production.
     void setFaultHook(std::function<void()> hook) { m_worker.m_fault_hook = std::move(hook); }
 
