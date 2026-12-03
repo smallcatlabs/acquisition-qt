@@ -16,9 +16,9 @@ workflow.
 4. The first change of the next train sets the next version with `-dev`.
 
 Each step is a pull request titled `chore: set the version to <version>` that
-changes only those lines (#415, #428, #449, #451). The suffix change can ride
-in the last pull request of a train instead, to save a CI round (0.18.10's
-`-beta.2` and `-beta.3` did). Sentry reports `-dev` builds as `development`,
+changes only those lines (#415, #428, #449, #451). A beta's suffix change can
+ride in the last pull request of a train instead, to save a CI round
+(0.18.10's `-beta.2` and `-beta.3` did). Sentry reports `-dev` builds as `development`,
 other suffixes as `pre-release`, and no suffix as `production`.
 
 ## Cutting a beta or a final release
@@ -40,7 +40,8 @@ other suffixes as `pre-release`, and no suffix as `production`.
 3. The tag starts three workflows:
    - **Release** (`release.yml`). Its first job reads the version and fails
      within a minute if the tag is not `v<version>`, the version ends in
-     `-dev`, or the tag is not signed. Then Linux, macOS and Windows build, test and package in
+     `-dev`, the tag is not signed, or a final is not a scanned beta (step
+     4). Then Linux, macOS and Windows build, test and package in
      parallel (`build-{linux,macos,windows}.yml`, each also uploading its
      debug symbols to Sentry). When all three have passed, the last job
      checks the three packages are named for the version, creates the
@@ -51,11 +52,30 @@ other suffixes as `pre-release`, and no suffix as `production`.
    - **CodeQL** (`codeql.yml`), which fails on any open alert.
    - **Sanitizers** (`sanitizers.yml`).
 
-   The release job does not wait for CodeQL or the sanitizers.
+   The release job does not wait for the CodeQL or sanitizer run of its own
+   tag.
 4. **A final release is always preceded by a beta.** Tag the final only
    after the beta's CodeQL and sanitizer runs came back clean (`BUILD.md`,
    "Code Scanning"). A finding is fixed on `master` and gets a new beta. The final's pull request
    clears the suffix and nothing else, so the final's tree is the beta's.
+
+   The Release workflow's first job checks this on a final tag
+   (`.github/scripts/check-final-is-scanned-beta.sh`). It takes the newest
+   pre-release tag of the version (`v0.18.12-beta.1` for `v0.18.12`) and
+   fails unless:
+   - the final's tree differs from that tag's in the one
+     `set(app_version_suffix "...")` line of `CMakeLists.txt` and nowhere
+     else;
+   - CodeQL and Sanitizers each have a successful run that the push of that
+     tag started, on the commit the tag points to.
+
+   To ask before tagging, name the commit the final would be tagged on. This
+   needs `gh` and the repository's tags (`git fetch --tags origin`):
+
+   ```sh
+   .github/scripts/check-final-is-scanned-beta.sh smallcatlabs/acquisition-qt v0.18.12 origin/master
+   ```
+
 5. **Publish by hand.** Read and edit the draft's notes, then publish. A
    published pre-release is offered to users by the update checker
    (`src/util/updatechecker.cpp`); a beta's draft may also be left
@@ -96,6 +116,14 @@ not even as a workflow artifact.
   job to that machine; a tag push never does.
 - **The tag is not signed**: the version job fails and nothing is built.
   Delete the tag, make it again with `git tag -s`, and push it.
+- **A final is not a scanned beta**: the version job fails and nothing is
+  built. The error names the pre-release tag the final was compared with,
+  and the files that differ or the scan that has not passed. If a scan of
+  that tag is still running, wait for it to pass and use **Re-run failed
+  jobs**. Otherwise delete the final's tag and set the next `-beta.N` on
+  `master`, after the fix if a scan failed; tag it and let CodeQL and the
+  sanitizers pass on it. Then clear the suffix in a pull request that
+  changes nothing else, and tag the final again.
 - **The release job fails before the draft exists**: re-run it. The error
   names what it expected and found. Re-running repeats the Sentry step
   safely: for a release that exists Sentry answers `208 Already Reported`,
@@ -124,5 +152,6 @@ Starting Release by hand on a branch, with `dry_run` on (the default), runs
 the version job (which only reads the version, because the ref is not a tag)
 and all three builds (only macOS with `macos_runner: laptop`), and skips the
 release job. Note that the builds upload
-symbols to Sentry. Only a tag exercises the tag and signature checks, the
-release job and the draft; a dry run on a tag skips the signature check.
+symbols to Sentry. Only a tag exercises the tag, signature and scanned-beta
+checks, the release job and the draft; a dry run on a tag skips the
+signature and scanned-beta checks.
