@@ -10,6 +10,8 @@
 # are compiled against it alone (acq_add_test(... GUILESS) below);
 # acq_testsupport adds the fixtures that build windows.
 qt_add_library(acq_testsupport_core STATIC
+    logcapture.cpp
+    logcapture.h
     testfixtures.cpp
     testfixtures.h
     transcriptchanges.cpp
@@ -327,6 +329,7 @@ acq_add_test(tst_currency)
 acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
 acq_add_test(tst_liveguards GUILESS)
+acq_add_test(tst_logcapture GUILESS)
 acq_add_test(tst_sqlitedatastore GUILESS)
 acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)

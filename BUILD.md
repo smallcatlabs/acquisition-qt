@@ -163,6 +163,10 @@ What a suite includes is most of what it costs to compile (#476), so:
   fixture's declaration, not its body. The shared headers older than this
   rule (`appfixture.h`, `mainwindowfixture.h`, the `fake*.h` doubles and
   others) are still header-only.
+- A test of what the application logs uses `LogCapture` (`logcapture.h`): it
+  stands in for spdlog's default logger while it lives, touches no logger's
+  sinks (F42), and takes its own logger out of spdlog's registry when it
+  goes. The suites older than it each carry a capture of their own.
 - glaze is expensive, and it enters a file only through
   `util/json_glaze.h`, from a `.cpp` file (the `glaze_boundary` test). A
   suite that only needs a value parsed or written uses a helper from
@@ -290,10 +294,11 @@ python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> 
 The first replaces character names and fails if a character's or the
 account's name is found in a file it wrote. The second prints the census
 that `census.txt` holds for the sample (items without a category, mod lines
-that reach no mod name) and what the application logged, for all of the
-store. Something it shows that is wrong is an issue, and the reply that
-shows it, cut to the items concerned, comes into the sample or the scenes
-with the fix. #560 turns this into a report of its own.
+that reach no mod name) and what the application logged at warning or above,
+each line with its reply and its item, for all of the store. Something it
+shows that is wrong is an issue, and the reply that shows it, cut to the
+items concerned, comes into the sample or the scenes with the fix. #560
+turns this into a report of its own.
 
 After a file of the sample is added, refreshed or retired, and after a
 change of game version, run these two in order:
@@ -320,6 +325,14 @@ lists the items. It compares that with the file of the same name in
 a category, the mod lines that reach no mod name, the mod lines filed under
 their own text because the game data has no name for them, and the property
 values that are not one number, and lists them.
+
+What the application logs at warning or above while it builds an item or
+writes it out is written under that item, and what it logs while the shop is
+rendered under the shop, so a reply that makes the application log pins the
+line. An item that logs nothing has no such lines. Every item says what is
+logged about it, also where the application itself says a thing once at
+warning and then at debug (`Item::ReportEveryOccurrence`), so the text
+depends on the reply and the game data alone, not on what was read before.
 
 A failure prints the lines that differ. If the change is intended, rewrite
 the files and review the difference like any other change:

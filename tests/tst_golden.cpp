@@ -4,8 +4,9 @@
 // Golden tests over the real replies in tests/fixtures/payloads (#246). Each
 // reply is turned into items by the application's own walk, and what the
 // items become (their fields, mod table, tooltip, Path of Building text and
-// forum shop) is written out as text by corpusdump.h and compared with the
-// file of the same name in tests/fixtures/payloads-golden.
+// forum shop, and what the application logged at warning or above for each)
+// is written out as text by corpusdump.h and compared with the file of the
+// same name in tests/fixtures/payloads-golden.
 //
 // A failure prints the lines that differ. If the change is intended, run
 //   ACQ_UPDATE_GOLDEN=1 acq_tests tst_golden
@@ -24,7 +25,10 @@
 #include <QJsonObject>
 #include <QSet>
 
+#include <spdlog/spdlog.h>
+
 #include "corpusdump.h"
+#include "testfixtures.h"
 #include "testsuite.h"
 #include "transcriptchanges.h"
 
@@ -107,6 +111,49 @@ namespace {
         return QFileInfo(payload).completeBaseName() + ".txt";
     }
 
+    // A stash scene (tests/fixtures/scenes), read as the application reads a
+    // reply. The tests below change one value of it where no reply at hand
+    // makes the application log.
+    poe::StashTab sceneStash(const QString &name)
+    {
+        const auto stash = json::readStash(readScene(name));
+        if (!stash) {
+            qFatal("cannot parse the scene %s", qPrintable(name));
+        }
+        return *stash;
+    }
+
+    // The parts of a reply's dump: its first lines, each item's, and the
+    // forum shop's. An empty line stands between two parts and nowhere else.
+    QList<QStringList> partsOf(const QStringList &dump)
+    {
+        QList<QStringList> parts{QStringList()};
+        for (const QString &line : dump) {
+            if (line.isEmpty()) {
+                parts.append(QStringList());
+            } else {
+                parts.last() << line;
+            }
+        }
+        return parts;
+    }
+
+    // The lines of a dump that say what was logged: each heading and the
+    // indented lines under it.
+    QStringList loggedIn(const QStringList &lines)
+    {
+        QStringList logged;
+        bool under_a_heading = false;
+        for (const QString &line : lines) {
+            under_a_heading = line.startsWith("logged while ")
+                              || (under_a_heading && line.startsWith("  "));
+            if (under_a_heading) {
+                logged << line;
+            }
+        }
+        return logged;
+    }
+
 } // namespace
 
 class GoldenTest : public QObject
@@ -129,10 +176,17 @@ private slots:
     // #390.
     void aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded();
 
+    // #560: what the application logs for a reply is in the reply's dump.
+    void aLineLoggedWhileAnItemIsBuiltIsUnderThatItem();
+    void everyItemSaysWhatIsLoggedAboutItEveryTimeTheReplyIsRead();
+    void aLineLoggedWhileAnItemIsWrittenOutIsUnderThatItem();
+    void aLineLoggedWhileTheShopIsRenderedIsUnderTheShop();
+    void aLineBelowWarningIsNotInTheDump();
+
 private:
-    Items itemsOf(const QString &file) const
+    corpus::Reply replyOf(const QString &file) const
     {
-        return corpus::itemsOf(*m_game_data, file, corpus::readFile(payloadDir().filePath(file)));
+        return corpus::readReply(*m_game_data, file, corpus::readFile(payloadDir().filePath(file)));
     }
 
     std::shared_ptr<const GameData> m_game_data;
@@ -163,8 +217,7 @@ void GoldenTest::payloadBecomesWhatItDid_data()
 void GoldenTest::payloadBecomesWhatItDid()
 {
     QFETCH(QString, file);
-    const Items items = itemsOf(file);
-    const QString mismatch = goldenMismatch(goldenName(file), corpus::dumpPayload(items));
+    const QString mismatch = goldenMismatch(goldenName(file), replyOf(file).dump);
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }
 
@@ -172,7 +225,7 @@ void GoldenTest::censusIsWhatItWas()
 {
     corpus::Census census;
     for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        census.add(*m_game_data, itemsOf(name));
+        census.add(*m_game_data, replyOf(name).items);
     }
     const QString mismatch = goldenMismatch("census.txt", census.lines());
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
@@ -206,8 +259,7 @@ void GoldenTest::aChangedLineIsReported()
         QSKIP("the golden files are being rewritten");
     }
     const QString file = corpus::payloadFiles(payloadDir()).first();
-    const Items items = itemsOf(file);
-    QStringList dump = corpus::dumpPayload(items);
+    QStringList dump = replyOf(file).dump;
     QVERIFY(goldenMismatch(goldenName(file), dump).isEmpty());
 
     const qsizetype line = dump.indexOf(QRegularExpression("^frame type .*"));
@@ -236,7 +288,7 @@ void GoldenTest::theGameDataReachesTheItems()
     int with_mods = 0;
     int items_seen = 0;
     for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        for (const auto &item : itemsOf(name)) {
+        for (const auto &item : replyOf(name).items) {
             ++items_seen;
             categorised += item->category().isEmpty() ? 0 : 1;
             with_mods += item->mod_table().empty() ? 0 : 1;
@@ -320,6 +372,175 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
         }
     }
     QVERIFY2(seen.isEmpty(), qPrintable(seen.join('\n')));
+}
+
+// #560: the tests below read a scene with no game data, or with entries of
+// tests/fixtures/repoe, so that none of them depends on the sample. No scene
+// makes the application log at warning or above, so each test changes one
+// value of the reply it read to one that does.
+
+// A line the application logs while it builds an item is under that item in
+// the dump, with its level. The scene holds a body armour with a gem
+// socketed in it, then a jewel; the jewel is given a note the trade site
+// ignores (#568), which the application says in the log as it reads the
+// note.
+void GoldenTest::aLineLoggedWhileAnItemIsBuiltIsUnderThatItem()
+{
+    poe::StashTab stash = sceneStash("stash-two-items.json");
+    QCOMPARE(stash.items.value().size(), size_t{2});
+    const QStringList without = corpus::readReply(emptyGameData(), stash).dump;
+    QCOMPARE(loggedIn(without), QStringList());
+
+    stash.items->at(1).note = "~c/o 5 chaos";
+    const auto logger = spdlog::default_logger();
+    const corpus::Reply reply = corpus::readReply(emptyGameData(), stash);
+    QVERIFY(spdlog::default_logger() == logger);
+
+    const QStringList logged{
+        "logged while it was built:",
+        "  [error] The game's price text '~c/o 5 chaos' is not read as a price: the trade site "
+        "ignores '~c/o' (current offer)",
+    };
+    // The jewel is the third item: the gem socketed in the armour is built
+    // before it.
+    const QList<QStringList> parts = partsOf(reply.dump);
+    QCOMPARE(parts.size(), 5);
+    QCOMPARE(parts[3].first(), QString("=== Hollow Vision Hypnotic Eye Jewel"));
+    QCOMPARE(parts[3].last(2), logged);
+    QCOMPARE(loggedIn(reply.dump), logged);
+    QCOMPARE(reply.logged.built, (std::vector<QStringList>{{}, {}, {logged.last().trimmed()}}));
+
+    // Nothing else of the dump changed but the note's own lines.
+    const QStringList changes = viewTranscriptChanges(without, reply.dump, {"~c/o 5 chaos"});
+    QCOMPARE(changes, (QStringList{"+ logged while it was built:"}));
+}
+
+// An item says what is logged about it whether or not the process has said
+// the same of another item: two items of one reply with the same anomaly
+// both show it, and the reply read a second time becomes the same text. The
+// scene's three items have no sockets; the first and the last are given a
+// mod line that is both fractured and crafted, which the code assumes the
+// game does not send.
+void GoldenTest::everyItemSaysWhatIsLoggedAboutItEveryTimeTheReplyIsRead()
+{
+    poe::StashTab stash = sceneStash("stash-priced-by-name.json");
+    QCOMPARE(stash.items.value().size(), size_t{3});
+    for (const size_t at : {size_t{0}, size_t{2}}) {
+        poe::ItemMod::Flags flags;
+        flags.fractured = true;
+        flags.crafted = true;
+        stash.items->at(at).explicitMods.value().front().flags = flags;
+    }
+    const auto said = [&stash](size_t at) {
+        const poe::Item &item = stash.items->at(at);
+        return QStringList{
+            "logged while it was built:",
+            QString("  [warning] Modifier on %1 is explicit fractured+crafted: %2")
+                .arg(item.name, item.explicitMods->front().description),
+        };
+    };
+
+    const corpus::Reply reply = corpus::readReply(emptyGameData(), stash);
+    const QList<QStringList> parts = partsOf(reply.dump);
+    QCOMPARE(parts.size(), 5);
+    QCOMPARE(loggedIn(parts[1]).join('\n'), said(0).join('\n'));
+    QCOMPARE(loggedIn(parts[2]).join('\n'), QString());
+    QCOMPARE(loggedIn(parts[3]).join('\n'), said(2).join('\n'));
+    QCOMPARE(parts[1].last(2), said(0));
+    QCOMPARE(parts[3].last(2), said(2));
+
+    const corpus::Reply again = corpus::readReply(emptyGameData(), stash);
+    const QStringList changes = viewTranscriptChanges(reply.dump, again.dump, {});
+    QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
+}
+
+// A line the application logs while an item is written out is under that
+// item. Writing out an item Path of Building takes builds the game's text
+// for it, which says in the log that it has no rarity for a gem's frame. The
+// scene's helmet holds four gems; the second, a Frenzy, is given the name
+// of #562, Energy Blade, and the game data names only the two swords of
+// that name (the entries of tests/fixtures/repoe, the gem's left out), so
+// the application takes the gem for a sword.
+void GoldenTest::aLineLoggedWhileAnItemIsWrittenOutIsUnderThatItem()
+{
+    poe::StashTab stash = sceneStash("stash-one-helmet.json");
+    poe::Item &gem = stash.items.value().front().socketedItems.value().at(1);
+    QCOMPARE(gem.baseType, QString("Frenzy"));
+    gem.baseType = gem.typeLine = "Energy Blade";
+
+    const QJsonObject all = QJsonDocument::fromJson(
+                                corpus::readFile(fixtureDir("repoe").filePath("base_items.json")))
+                                .object();
+    QJsonObject swords;
+    for (auto entry = all.begin(); entry != all.end(); ++entry) {
+        const QJsonObject value = entry.value().toObject();
+        if (value.value("name").toString() == "Energy Blade"
+            && value.value("item_class").toString() != "Active Skill Gem") {
+            swords.insert(entry.key(), value);
+        }
+    }
+    QCOMPARE(swords.size(), 2);
+    const auto game_data = GameData::Build({
+        .item_classes = corpus::readFile(fixtureDir("repoe").filePath("item_classes.min.json")),
+        .base_items = QJsonDocument(swords).toJson(QJsonDocument::Compact),
+    });
+
+    const corpus::Reply reply = corpus::readReply(*game_data, stash);
+    const QStringList logged{
+        "logged while it was written out:",
+        "  [error] Cannot build the game's text: unsupported frameType: 4",
+    };
+    // The helmet, then its gems: the Energy Blade is the third item.
+    const QList<QStringList> parts = partsOf(reply.dump);
+    QCOMPARE(parts.size(), 7);
+    QCOMPARE(parts[3].first(), QString("=== Energy Blade"));
+    QCOMPARE(parts[3].last(2), logged);
+    QCOMPARE(loggedIn(reply.dump), logged);
+    QCOMPARE(reply.logged.written,
+             (std::vector<QStringList>{{}, {}, {logged.last().trimmed()}, {}, {}}));
+}
+
+// A line logged while the forum shop is rendered is under the shop. The
+// shop's rendering has no log site that the shop written here reaches, so a
+// shop that logs stands in for it.
+void GoldenTest::aLineLoggedWhileTheShopIsRenderedIsUnderTheShop()
+{
+    const poe::StashTab stash = sceneStash("stash-two-items.json");
+    const corpus::Reply reply = corpus::readReply(emptyGameData(), stash, [](const Items &items) {
+        spdlog::warn("a shop of {} items", items.size());
+        return QStringList{"=== a shop that logs"};
+    });
+
+    const QStringList logged{
+        "logged while the shop was rendered:",
+        "  [warning] a shop of 3 items",
+    };
+    QCOMPARE(partsOf(reply.dump).last(), QStringList{"=== a shop that logs"} + logged);
+    QCOMPARE(loggedIn(reply.dump), logged);
+    QCOMPARE(reply.logged.shop, (QStringList{logged.last().trimmed()}));
+}
+
+// What the application logs below warning is not in the dump. With no game
+// data every item of the scene is logged at trace as having no base item;
+// the tab is given no colour, which the application says at debug as it
+// reads the tab.
+void GoldenTest::aLineBelowWarningIsNotInTheDump()
+{
+    poe::StashTab stash = sceneStash("stash-two-items.json");
+    stash.metadata.colour.reset();
+    {
+        const LogCapture everything;
+        Items items;
+        AppendWireItems(emptyGameData(), stash, ItemLocation(stash), items);
+        const QStringList lines = LogCapture::withLevels(everything.lines());
+        QCOMPARE(lines.filter("[debug] StashTab metadata does not have a colour").size(), 1);
+        QCOMPARE(lines.filter("[trace] GameData::ClassOf: no base item is named").size(), 3);
+        QCOMPARE(lines.size(), 4);
+    }
+    const corpus::Reply reply = corpus::readReply(emptyGameData(), stash);
+    QCOMPARE(loggedIn(reply.dump).join('\n'), QString());
+    QCOMPARE(reply.dump.filter("[trace]"), QStringList());
+    QCOMPARE(reply.dump.filter("[debug]"), QStringList());
 }
 
 ACQ_TEST_GUILESS_MAIN(GoldenTest)

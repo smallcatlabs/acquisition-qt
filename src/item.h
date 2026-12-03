@@ -85,6 +85,27 @@ public:
     // here and not kept.
     Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location);
 
+    // Building an item reports, in the log, what its reply holds that the
+    // code assumes the game does not send. A report that can repeat for
+    // every item of an account is made at warning the first time in the
+    // process and at debug afterwards (first_report_of, item.cpp), so what
+    // is logged for one item depends on the items built before it.
+    //
+    // While one of these lives, every such report is made at warning, on
+    // every thread, and says nothing about later ones: what is logged for
+    // an item is then a matter of that item alone. The application makes
+    // none. It is for code that says what the application makes of each
+    // item of a reply by itself, whatever the process built before. They
+    // are counted, so one may live inside another.
+    class ReportEveryOccurrence
+    {
+    public:
+        ReportEveryOccurrence();
+        ~ReportEveryOccurrence();
+        ReportEveryOccurrence(const ReportEveryOccurrence &) = delete;
+        ReportEveryOccurrence &operator=(const ReportEveryOccurrence &) = delete;
+    };
+
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
     QString typeLine() const { return m_typeLine; }

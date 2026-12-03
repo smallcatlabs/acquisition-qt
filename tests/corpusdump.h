@@ -5,14 +5,17 @@
 
 // What the application makes of the real replies in tests/fixtures/payloads
 // (#246), written out as text: each item as the application builds it, its
-// tooltip, its Path of Building text and the forum shop that lists it.
+// tooltip, its Path of Building text and the forum shop that lists it, and
+// with each of them what the application logged at warning or above while
+// it did that (#560).
 // tst_golden compares this with the files in tests/fixtures/payloads-golden;
 // corpus_gamedata uses it to show that the game data excerpt in
 // tests/fixtures/payloads-repoe gives the same result as the whole game data.
 //
 // Everything here is ordered and formatted the same on every platform:
 // unordered tables are sorted and numbers are written with ten significant
-// digits.
+// digits. What a reply becomes depends on the reply and the game data
+// alone, not on what the process read before it.
 
 #include <QByteArray>
 #include <QDateTime>
@@ -23,6 +26,7 @@
 #include <QTimeZone>
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -34,6 +38,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
+#include "logcapture.h"
 #include "modlist.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
@@ -73,28 +78,6 @@ namespace corpus {
             .stat_translations = {readFile(dir.filePath("stat_translations.min.json")),
                                   readFile(dir.filePath("stat_translations/necropolis.min.json"))},
         });
-    }
-
-    // The items of one payload file, by the walk the cache load and a refresh
-    // share. A stash's items are placed in that stash, also where the
-    // application would show them under a parent tab.
-    inline Items itemsOf(const GameData &game_data, const QString &file_name, const QByteArray &json)
-    {
-        Items items;
-        if (file_name.startsWith("character-")) {
-            const auto character = json::readCharacter(json);
-            if (!character) {
-                qFatal("cannot parse %s", qPrintable(file_name));
-            }
-            AppendWireItems(game_data, *character, ItemLocation(*character), items);
-        } else {
-            const auto stash = json::readStash(json);
-            if (!stash) {
-                qFatal("cannot parse %s", qPrintable(file_name));
-            }
-            AppendWireItems(game_data, *stash, ItemLocation(*stash), items);
-        }
-        return items;
     }
 
     inline QString number(double value)
@@ -334,16 +317,157 @@ namespace corpus {
         return out;
     }
 
-    // What one payload file becomes.
-    inline QStringList dumpPayload(const Items &items)
+    // What writes the forum shop's part of a reply's dump: dumpShop. The
+    // shop's rendering has no log site that dumpShop's input reaches, so a
+    // test of where a line logged there goes gives a shop of its own.
+    using ShopDump = std::function<QStringList(const Items &)>;
+
+    // What the application logged at warning or above from the moment a
+    // reply's items began to be built until its dump was written, each line
+    // as "[warning] its text", by what was being done when it was logged.
+    struct ReplyLog
     {
-        QStringList out;
-        out << QString("%1 item(s)").arg(items.size());
-        for (const auto &item : items) {
-            out << QString() << dumpItem(*item);
+        // While each item was built, and while each was written out: a list
+        // for each item, in the items' order.
+        std::vector<QStringList> built;
+        std::vector<QStringList> written;
+        // While the items were built, about none of them.
+        QStringList no_item;
+        // While the forum shop was rendered.
+        QStringList shop;
+    };
+
+    // What the application makes of one reply.
+    struct Reply
+    {
+        // Its items, by the walk the cache load and a refresh share. A
+        // stash's items are placed in that stash, also where the
+        // application would show them under a parent tab.
+        Items items;
+        ReplyLog logged;
+        // The items and the forum shop that lists them, written out, each
+        // followed by what was logged for it: the text tst_golden compares.
+        // A part for which nothing was logged says nothing about the log.
+        QStringList dump;
+    };
+
+    namespace detail {
+
+        // The lines that say, under one part of a dump, what was logged for
+        // it; none when nothing was.
+        inline QStringList loggedPart(const QString &heading, const QStringList &logged)
+        {
+            QStringList out;
+            if (!logged.isEmpty()) {
+                out << heading;
+                for (const QString &line : logged) {
+                    out << "  " + line;
+                }
+            }
+            return out;
         }
-        out << QString() << dumpShop(items);
-        return out;
+
+        // A captured line as a dump prints it.
+        inline QString printed(const LogCapture::Line &line)
+        {
+            return oneLine(line.withLevel());
+        }
+
+        inline QStringList printed(const std::vector<LogCapture::Line> &lines)
+        {
+            QStringList out;
+            for (const LogCapture::Line &line : lines) {
+                out << printed(line);
+            }
+            return out;
+        }
+
+        // `Wire` is poe::StashTab or poe::Character.
+        template<typename Wire>
+        Reply readReply(const GameData &game_data, const Wire &wire, const ShopDump &shop)
+        {
+            Reply reply;
+            // Every item says what is logged about it, whatever the process
+            // has reported before: a reply becomes the same text each time.
+            const Item::ReportEveryOccurrence every_occurrence;
+            // From here to the end, what the application logs at warning or
+            // above is captured by `log`, or by `walk` while the items are
+            // built, and every line captured is put in the dump.
+            LogCapture log(spdlog::level::warn);
+
+            const ItemLocation base(wire);
+            // What is logged during the walk, by how many items there were
+            // by then. AppendWireItems builds an item and appends it before
+            // it turns to the items socketed in it and then to the next
+            // (itemsfromwire.h), so a line logged while there are k items
+            // was logged while the item appended next was built.
+            std::map<size_t, QStringList> logged_at;
+            {
+                const LogCapture walk(spdlog::level::warn,
+                                      [&reply, &logged_at](const LogCapture::Line &line) {
+                                          logged_at[reply.items.size()] << printed(line);
+                                      });
+                AppendWireItems(game_data, wire, base, reply.items);
+            }
+            // With no item: what was logged before the walk, and anything
+            // logged after the last item was appended.
+            reply.logged.no_item = printed(log.take());
+            reply.logged.built.resize(reply.items.size());
+            for (const auto &[count, lines] : logged_at) {
+                (count < reply.items.size() ? reply.logged.built[count] : reply.logged.no_item)
+                    << lines;
+            }
+
+            reply.dump << QString("%1 item(s)").arg(reply.items.size());
+            reply.dump << loggedPart("logged while the items were built, about none of them:",
+                                     reply.logged.no_item);
+            for (size_t i = 0; i < reply.items.size(); ++i) {
+                reply.dump << QString() << dumpItem(*reply.items[i]);
+                reply.logged.written.push_back(printed(log.take()));
+                reply.dump << loggedPart("logged while it was built:", reply.logged.built[i]);
+                reply.dump << loggedPart("logged while it was written out:",
+                                         reply.logged.written[i]);
+            }
+            reply.dump << QString() << shop(reply.items);
+            reply.logged.shop = printed(log.take());
+            reply.dump << loggedPart("logged while the shop was rendered:", reply.logged.shop);
+            return reply;
+        }
+
+    } // namespace detail
+
+    // What the application makes of a stash's reply, or a character's.
+    inline Reply readReply(const GameData &game_data,
+                           const poe::StashTab &stash,
+                           const ShopDump &shop = dumpShop)
+    {
+        return detail::readReply(game_data, stash, shop);
+    }
+
+    inline Reply readReply(const GameData &game_data,
+                           const poe::Character &character,
+                           const ShopDump &shop = dumpShop)
+    {
+        return detail::readReply(game_data, character, shop);
+    }
+
+    // What the application makes of one payload file.
+    inline Reply readReply(const GameData &game_data,
+                           const QString &file_name,
+                           const QByteArray &json)
+    {
+        if (file_name.startsWith("character-")) {
+            const auto character = json::readCharacter(json);
+            if (!character) {
+                qFatal("cannot parse %s", qPrintable(file_name));
+            }
+            return readReply(game_data, *character);
+        }
+        const auto stash = json::readStash(json);
+        if (!stash) {
+            qFatal("cannot parse %s", qPrintable(file_name));
+        }
+        return readReply(game_data, *stash);
     }
 
     // What the corpus as a whole shows about the game data and the reading
