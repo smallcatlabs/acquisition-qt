@@ -11,12 +11,18 @@
 #include <QTimer>
 
 #include <chrono>
+#include <sstream>
+#include <thread>
+
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
 
 #include "fakenetworkmanager.h"
 #include "fakescheduler.h"
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimiter.h"
+#include "replytimeout.h"
 #include "testsuite.h"
 
 // Hub-level setup pins (network-redesign spec, D4 and "Testing plan"
@@ -60,6 +66,13 @@ private slots:
     void resubmitFromCancellationHandlerIsSafe();
     void cancellationWinsOverAConcurrentSetupFailure();
 
+    // #573: the hub refuses a submission that breaks one of its two rules,
+    // whatever state the endpoint is in.
+    void requestWithoutTransferTimeoutIsRefused_data();
+    void requestWithoutTransferTimeoutIsRefused();
+    void submissionFromAnotherThreadIsRefused();
+    void hubOffTheMainThreadRefusesItsOwnThread();
+
     // #284: the status countdown ends when the pump stops waiting, whether
     // its wait ran out or was canceled.
     void pausedReportsZeroWhenTheHoldEnds();
@@ -88,9 +101,13 @@ namespace {
         };
     }
 
+    // A request as the facade builds one: it carries the transfer timeout,
+    // and the hub refuses one that does not (F60).
     QNetworkRequest request(const QString &leaf)
     {
-        return QNetworkRequest(QUrl("https://api.example.test/" + leaf));
+        QNetworkRequest request(QUrl("https://api.example.test/" + leaf));
+        request.setTransferTimeout(kPoeApiTimeout);
+        return request;
     }
 
     void drainEvents()
@@ -160,6 +177,85 @@ namespace {
         FakeScheduler scheduler;
         FakeNetworkManager network;
         RateLimiter limiter{network, &scheduler};
+    };
+
+    // The states a submission can find its endpoint in (network-redesign D4).
+    enum class EndpointState { Unknown, Probing, Established, CoolingDown };
+
+    // Bring "ep" into a state with one well-formed submission. Nothing of
+    // that submission is left unanswered but, while Probing, its HEAD: the
+    // probe's frame is suspended on it, and the caller answers it before
+    // the rig goes (see framesOwnNoReply).
+    void bringEndpointTo(EndpointState state, Rig &rig, FutureSubmission &first)
+    {
+        if (state == EndpointState::Unknown) {
+            return;
+        }
+        first.attach(rig.limiter.SubmitFuture("ep", request("first"), first.token()));
+        settle(rig.scheduler);
+        if (state == EndpointState::Established) {
+            rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0"), 200);
+            drainEvents();
+            advanceAndSettle(rig.scheduler, kGateSpacing);
+            rig.network.sent(1).reply->finish(policyHeaders("10:60:60", "1:60:0"), 200);
+            drainEvents();
+        } else if (state == EndpointState::CoolingDown) {
+            rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
+            drainEvents();
+        }
+    }
+
+    // Whether every request the rig sent has been let go by the frame that
+    // sent it. A probe or a pump owns its reply until the reply has finished
+    // and the frame has gone on, so a reply still owned means a frame still
+    // suspended, and a rig destroyed then leaves that frame behind.
+    bool framesOwnNoReply(const Rig &rig)
+    {
+        for (int i = 0; i < rig.network.count(); ++i) {
+            if (!rig.network.sent(static_cast<size_t>(i)).reply.isNull()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // What the default logger writes at error while in scope. The default
+    // logger is replaced and restored; no logger's sinks are touched (F42).
+    class ErrorLogCapture
+    {
+    public:
+        ErrorLogCapture()
+            : m_previous(spdlog::default_logger())
+        {
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
+            auto logger = std::make_shared<spdlog::logger>(kName, sink);
+            logger->set_level(spdlog::level::err);
+            logger->set_pattern("%v");
+            spdlog::set_default_logger(std::move(logger));
+        }
+        // set_default_logger also puts a logger in the registry under its
+        // name, and restoring the previous default does not take it out. The
+        // capture's logger is dropped, or the registry would keep a sink
+        // that writes to m_output after the capture is gone.
+        ~ErrorLogCapture()
+        {
+            spdlog::set_default_logger(std::move(m_previous));
+            spdlog::drop(kName);
+        }
+        ErrorLogCapture(const ErrorLogCapture &) = delete;
+        ErrorLogCapture &operator=(const ErrorLogCapture &) = delete;
+
+        QString text() const
+        {
+            spdlog::default_logger()->flush();
+            return QString::fromStdString(m_output.str());
+        }
+
+    private:
+        static constexpr const char *kName = "ratelimiter-error-capture";
+
+        std::ostringstream m_output;
+        std::shared_ptr<spdlog::logger> m_previous;
     };
 
 } // namespace
@@ -846,6 +942,145 @@ void RateLimiterTest::cancellationWinsOverAConcurrentSetupFailure()
     // probing: it must find nothing and complete nothing a second time.
     settle(rig.scheduler);
     QCOMPARE(victim.completions, 1);
+}
+
+void RateLimiterTest::requestWithoutTransferTimeoutIsRefused_data()
+{
+    QTest::addColumn<EndpointState>("state");
+
+    QTest::newRow("unknown endpoint") << EndpointState::Unknown;
+    QTest::newRow("probing endpoint") << EndpointState::Probing;
+    QTest::newRow("established endpoint") << EndpointState::Established;
+    QTest::newRow("endpoint cooling down") << EndpointState::CoolingDown;
+}
+
+void RateLimiterTest::requestWithoutTransferTimeoutIsRefused()
+{
+    // The gate's liveness depends on the transfer timeout (F60): a reply
+    // that never ends holds its permit for good. The facade sets it on
+    // every request it builds (network-redesign D7); the hub takes no
+    // request without one, in any endpoint state.
+    QFETCH(EndpointState, state);
+
+    Rig rig;
+    FutureSubmission first;
+    bringEndpointTo(state, rig, first);
+    const int sent_before = rig.network.count();
+    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    const ErrorLogCapture log;
+
+    const QNetworkRequest bare(QUrl("https://api.example.test/bare"));
+    QCOMPARE(bare.transferTimeout(), 0);
+    FutureSubmission refused;
+    QFuture<RateLimit::FetchOutcome> future = rig.limiter.SubmitFuture("ep", bare, refused.token());
+
+    // The future is already finished, with an internal error that names
+    // the endpoint and the rule; the log says the same at error.
+    QVERIFY(future.isFinished());
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QCOMPARE(refused.error->url, bare.url());
+    QVERIFY2(refused.error->message.contains("transfer timeout"),
+             qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("transfer timeout"),
+             qPrintable(log.text()));
+
+    // Nothing was parked or queued (the hub announces every entry it
+    // takes), and nothing goes out: no HEAD and no GET.
+    advanceAndSettle(rig.scheduler, 1s);
+    QCOMPARE(queued.count(), 0);
+    QCOMPARE(rig.network.count(), sent_before);
+
+    // A HEAD still in flight is answered (a failure will do) while the rig
+    // and the first submission are alive, so the probe's frame ends before
+    // the rig goes; no row leaves a frame suspended.
+    if (state == EndpointState::Probing) {
+        rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
+        drainEvents();
+        QCOMPARE(first.completions, 1);
+    }
+    QVERIFY(framesOwnNoReply(rig));
+}
+
+void RateLimiterTest::submissionFromAnotherThreadIsRefused()
+{
+    // Nothing in the hub is guarded against a second thread: its state is
+    // sound because every submission arrives on the thread it lives on
+    // (F5; network-redesign D7). One that arrives on another is refused
+    // before it reaches that state.
+    Rig rig;
+    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    const ErrorLogCapture log;
+
+    // A well-formed request, submitted from a second thread. The thread is
+    // joined before anything is read, so nothing here runs concurrently.
+    QFuture<RateLimit::FetchOutcome> future;
+    std::thread other([&] { future = rig.limiter.SubmitFuture("ep", request("one")); });
+    other.join();
+
+    QVERIFY(future.isFinished());
+    FutureSubmission refused;
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QVERIFY2(refused.error->message.contains("submitted from a thread"),
+             qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("submitted from a thread"),
+             qPrintable(log.text()));
+
+    // Nothing was parked, and no HEAD goes out.
+    advanceAndSettle(rig.scheduler, 1s);
+    QCOMPARE(queued.count(), 0);
+    QCOMPARE(rig.network.count(), 0);
+}
+
+void RateLimiterTest::hubOffTheMainThreadRefusesItsOwnThread()
+{
+    // The other half of the rule (F5; network-redesign D7): the thread the
+    // hub lives on is the application's main thread. A hub built on a
+    // second thread is submitted to from that thread, the one it lives on,
+    // and refuses all the same: its probe would use the network manager
+    // off the main thread.
+    const ErrorLogCapture log;
+
+    // The hub, its scheduler and its network are built, used and destroyed
+    // on the second thread. Only plain values and the future leave it, and
+    // it is joined before anything is read.
+    QFuture<RateLimit::FetchOutcome> future;
+    bool finished_at_once = false;
+    int queue_updates = -1;
+    int sent = -1;
+    std::thread other([&] {
+        Rig rig;
+        int updates = 0;
+        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, [&updates] { ++updates; });
+        future = rig.limiter.SubmitFuture("ep", request("one"));
+        finished_at_once = future.isFinished();
+        advanceAndSettle(rig.scheduler, 1s);
+        queue_updates = updates;
+        sent = rig.network.count();
+    });
+    other.join();
+
+    QVERIFY2(finished_at_once,
+             qPrintable(QString("the hub took the submission: %1 queue updates, %2 sent")
+                            .arg(queue_updates)
+                            .arg(sent)));
+    FutureSubmission refused;
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QVERIFY2(refused.error->message.contains("main thread"), qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("main thread"),
+             qPrintable(log.text()));
+
+    // Nothing was parked, and no HEAD went out.
+    QCOMPARE(queue_updates, 0);
+    QCOMPARE(sent, 0);
 }
 
 namespace {

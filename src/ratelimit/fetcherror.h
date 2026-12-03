@@ -35,7 +35,8 @@ namespace RateLimit {
             // for every terminal 429 (R7); carries the attempt count and
             // whether an acceptable Retry-After was present.
             RateLimited,
-            // An exception escaped inside the pump or the facade — a bug,
+            // An exception escaped inside the pump or the facade, or the hub
+            // refused a submission that broke one of its rules — a bug,
             // contained as a value rather than propagated.
             Internal,
             // The caller requested stop (D2). An outcome, not a failure:

@@ -116,8 +116,11 @@ wins.
 - The pump checks the token at dequeue, after each sleep, after the
   gate and after the reply lands. A stopped request already in flight
   lands and is recorded before it completes `Canceled`. (D2)
-- Everything runs on the main thread (`RateLimiter::SubmitFuture`
-  asserts it). (D7)
+- Everything runs on the main thread, where the hub lives. In every
+  build `RateLimiter::SubmitFuture` refuses a submission unless it
+  arrives on the hub's thread and that thread is the application's
+  main thread: an error in the log and a future already finished
+  `Internal`. (D7)
 
 **Worker**
 
@@ -162,7 +165,8 @@ wins.
   finishes, before the promise completes, and is never held across a
   sleep. (D3, D4, D5; F5, F58, N18)
 - Every request the facade builds sets `kPoeApiTimeout`; the gate's
-  liveness depends on it. (D5, D7; F60)
+  liveness depends on it. The hub refuses a request that carries no
+  transfer timeout, as it refuses one from another thread. (D5, D7; F60)
 - Login, OAuth, forum posts and CDN traffic stay outside the hub. (D5)
 
 **Endpoint setup**
@@ -409,7 +413,7 @@ hazard is unconstructible:
 earlier long-lived awaitable FIFO is deleted (its retention rationale
 was circular; see the review history). Submission pushes an entry and starts the
 drain task if none is running; since submission is main-thread-only
-(the `Q_ASSERT` stays), "is one running" is a plain bool with no
+(the hub refuses any other), "is one running" is a plain bool with no
 races. The drain processes entries until the deque is empty, then
 returns. There is no permanently suspended task and no queue-close
 protocol.
@@ -581,8 +585,8 @@ one policy (ER2 resolved structurally).
 
 - **Unknown → Probing:** the first submission for an unknown endpoint
   parks in the hub and fires the HEAD asynchronously (no nested event
-  loop — the `QEventLoop` block in `SetupEndpoint` is deleted; the
-  main-thread `Q_ASSERT` on submit stays). Submissions arriving
+  loop — the `QEventLoop` block in `SetupEndpoint` is deleted; a
+  submission off the main thread is refused). Submissions arriving
   mid-setup park behind it, keeping submission order.
 - **HEAD exclusivity is enforced at the gate (D5):** a HEAD acquires
   the gate exclusively — nothing else in flight while a probe runs.
