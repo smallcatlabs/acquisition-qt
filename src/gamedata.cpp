@@ -187,10 +187,9 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     if (const auto error = Parse(files.base_items, base_items)) {
         data->m_errors.append("Error parsing RePoE base items: " + *error);
     } else {
+        // An entry marked unreleased is kept: an item in a stash has been
+        // released, whatever its entry says (Blade Trap, #561).
         for (const auto &[item_key, item_info] : base_items) {
-            if (item_info.release_state == "unreleased") {
-                continue;
-            }
             const QString &name{item_info.name};
             if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")
                 || name.startsWith("[DNT")) {

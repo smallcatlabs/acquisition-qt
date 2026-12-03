@@ -69,6 +69,10 @@ from the file as served on 2026-12-01, the same game version: the entries a
 blighted map and a greater part for the Wickerman are found by without the
 word the game puts before their names (#561).
 
+`Metadata/Items/Gems/SkillGemBladeTrap` was added the same way from the file
+as served on 2026-12-01, the same game version: an entry marked
+`"release_state":"unreleased"` whose gem players hold (#561).
+
 ## `base_items_several_classes.json`
 
 The six entries of `base_items.min.json` for three names the game data

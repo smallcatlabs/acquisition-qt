@@ -49,6 +49,7 @@ private slots:
     void aGemNamedLikeTwoSwordsIsAGem();
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
+    void aGemTheGameDataCallsUnreleasedIsAGem();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1255,6 +1256,23 @@ void ItemTest::blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix()
     // not looked up again.
     map.baseType = map.typeLine = "Blessed Map (Tier 1)";
     QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString());
+}
+
+// #561: the game data marks Blade Trap unreleased, and players have it in
+// their stashes, as Blade Trap and as the transfigured Blade Trap of
+// Greatswords. An item in a stash has been released, whatever the entry
+// says.
+void ItemTest::aGemTheGameDataCallsUnreleasedIsAGem()
+{
+    const auto data = realItemClasses();
+    poe::Item gem = realGem();
+    // The reply is the scene's; the names are #561's.
+    for (const char *name : {"Blade Trap", "Blade Trap of Greatswords"}) {
+        gem.baseType = gem.typeLine = name;
+        const Item item(*data, gem, makeTestStashLocation());
+        QCOMPARE(item.category(), QString("skill gems"));
+        QVERIFY(!item.Wearable());
+    }
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so
