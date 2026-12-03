@@ -183,7 +183,9 @@ namespace {
     enum class EndpointState { Unknown, Probing, Established, CoolingDown };
 
     // Bring "ep" into a state with one well-formed submission. Nothing of
-    // that submission is left unanswered but, while Probing, its HEAD.
+    // that submission is left unanswered but, while Probing, its HEAD: the
+    // probe's frame is suspended on it, and the caller answers it before
+    // the rig goes (see framesOwnNoReply).
     void bringEndpointTo(EndpointState state, Rig &rig, FutureSubmission &first)
     {
         if (state == EndpointState::Unknown) {
@@ -201,6 +203,20 @@ namespace {
             rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
             drainEvents();
         }
+    }
+
+    // Whether every request the rig sent has been let go by the frame that
+    // sent it. A probe or a pump owns its reply until the reply has finished
+    // and the frame has gone on, so a reply still owned means a frame still
+    // suspended, and a rig destroyed then leaves that frame behind.
+    bool framesOwnNoReply(const Rig &rig)
+    {
+        for (int i = 0; i < rig.network.count(); ++i) {
+            if (!rig.network.sent(static_cast<size_t>(i)).reply.isNull()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // What the default logger writes at error while in scope. The default
@@ -966,6 +982,16 @@ void RateLimiterTest::requestWithoutTransferTimeoutIsRefused()
     advanceAndSettle(rig.scheduler, 1s);
     QCOMPARE(queued.count(), 0);
     QCOMPARE(rig.network.count(), sent_before);
+
+    // A HEAD still in flight is answered (a failure will do) while the rig
+    // and the first submission are alive, so the probe's frame ends before
+    // the rig goes; no row leaves a frame suspended.
+    if (state == EndpointState::Probing) {
+        rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
+        drainEvents();
+        QCOMPARE(first.completions, 1);
+    }
+    QVERIFY(framesOwnNoReply(rig));
 }
 
 void RateLimiterTest::submissionFromAnotherThreadIsRefused()
