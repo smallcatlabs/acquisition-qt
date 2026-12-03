@@ -61,9 +61,14 @@ public:
     // default, never-stopped one. Virtual so tests can substitute an offline
     // fake (tests/fakenetwork.h).
     //
-    // The future may already be finished when it is returned (the cooldown
-    // fail-fast path), which is safe: a continuation attached to a finished
-    // future still runs.
+    // A submission that breaks a rule the hub depends on is refused, in
+    // every build: one that arrives on a thread other than the hub's (F5).
+    // A refusal is logged at error, parks and sends nothing, and its future
+    // is finished with an Internal error.
+    //
+    // The future may already be finished when it is returned (a refusal, or
+    // the cooldown fail-fast path), which is safe: a continuation attached
+    // to a finished future still runs.
     virtual QFuture<RateLimit::FetchOutcome> SubmitFuture(const QString &endpoint,
                                                           QNetworkRequest network_request,
                                                           std::stop_token token = {});

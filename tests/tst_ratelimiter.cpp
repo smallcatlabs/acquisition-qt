@@ -11,6 +11,11 @@
 #include <QTimer>
 
 #include <chrono>
+#include <sstream>
+#include <thread>
+
+#include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/spdlog.h>
 
 #include "fakenetworkmanager.h"
 #include "fakescheduler.h"
@@ -59,6 +64,9 @@ private slots:
     void cancelingEveryParkedEntryStillEstablishes();
     void resubmitFromCancellationHandlerIsSafe();
     void cancellationWinsOverAConcurrentSetupFailure();
+
+    // #573: the hub refuses a submission that breaks a rule it depends on.
+    void submissionFromAnotherThreadIsRefused();
 
     // #284: the status countdown ends when the pump stops waiting, whether
     // its wait ran out or was canceled.
@@ -160,6 +168,35 @@ namespace {
         FakeScheduler scheduler;
         FakeNetworkManager network;
         RateLimiter limiter{network, &scheduler};
+    };
+
+    // What the default logger writes at error while in scope. The default
+    // logger is replaced and restored; no logger's sinks are touched (F42).
+    class ErrorLogCapture
+    {
+    public:
+        ErrorLogCapture()
+            : m_previous(spdlog::default_logger())
+        {
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
+            auto logger = std::make_shared<spdlog::logger>("ratelimiter-error-capture", sink);
+            logger->set_level(spdlog::level::err);
+            logger->set_pattern("%v");
+            spdlog::set_default_logger(std::move(logger));
+        }
+        ~ErrorLogCapture() { spdlog::set_default_logger(std::move(m_previous)); }
+        ErrorLogCapture(const ErrorLogCapture &) = delete;
+        ErrorLogCapture &operator=(const ErrorLogCapture &) = delete;
+
+        QString text() const
+        {
+            spdlog::default_logger()->flush();
+            return QString::fromStdString(m_output.str());
+        }
+
+    private:
+        std::ostringstream m_output;
+        std::shared_ptr<spdlog::logger> m_previous;
     };
 
 } // namespace
@@ -846,6 +883,37 @@ void RateLimiterTest::cancellationWinsOverAConcurrentSetupFailure()
     // probing: it must find nothing and complete nothing a second time.
     settle(rig.scheduler);
     QCOMPARE(victim.completions, 1);
+}
+
+void RateLimiterTest::submissionFromAnotherThreadIsRefused()
+{
+    // Nothing in the hub is guarded against a second thread: its state is
+    // sound because every submission arrives on the thread it lives on
+    // (F5; network-redesign D7). One that arrives on another is refused
+    // before it reaches that state.
+    Rig rig;
+    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    const ErrorLogCapture log;
+
+    // A well-formed request, submitted from a second thread. The thread is
+    // joined before anything is read, so nothing here runs concurrently.
+    QFuture<RateLimit::FetchOutcome> future;
+    std::thread other([&] { future = rig.limiter.SubmitFuture("ep", request("one")); });
+    other.join();
+
+    QVERIFY(future.isFinished());
+    FutureSubmission refused;
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QVERIFY2(refused.error->message.contains("thread"), qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("thread"), qPrintable(log.text()));
+
+    // Nothing was parked, and no HEAD goes out.
+    advanceAndSettle(rig.scheduler, 1s);
+    QCOMPARE(queued.count(), 0);
+    QCOMPARE(rig.network.count(), 0);
 }
 
 namespace {
