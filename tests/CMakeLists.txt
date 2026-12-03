@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Decisions: M2
 
 # The test support libraries: the fixtures the suites, the benchmarks and the
 # hand-run tools share, compiled once (#476). A fixture's header declares it

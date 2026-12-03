@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #pragma once
 
@@ -284,22 +285,22 @@ private:
     void RebuildRowLookups();
     int FindBucketRow(const LocationInventory::Key &key) const;
 
-    // Folder-tree structure (D2, D3, D7, D8), By-Tab only. The By-Tab
+    // Folder-tree structure (folder-tree D2, D3, D7, D8), By-Tab only. The By-Tab
     // vector is kept in depth-first tree order: each folder bucket is
     // followed by its nested buckets, and siblings at either level are in
-    // bucketDisplayLess order — which is D3's lexicographic order on
+    // bucketDisplayLess order — which is folder-tree D3's lexicographic order on
     // (group anchor, header before members, self). Each bucket records the
     // folder it is currently rendered under (Bucket::parentSerial), and
     // the row lookups derive the model's structure from that, so a
     // primitive's single row notification and its vector change agree at
     // every notification boundary.
     //
-    // The one function deciding nesting (D2/D3), used by both the
+    // The one function deciding nesting (folder-tree D2/D3), used by both the
     // ordering and the row mapping: the bucket row of the present folder
     // bucket a bucket with `location` belongs under, -1 for the top level.
     int NestingParentRow(const ItemLocation &location) const;
     // A folder's location when the canonical inventory or the published
-    // tab list knows it as a Folder-type stash (D2 folder presence).
+    // tab list knows it as a Folder-type stash (folder-tree D2 folder presence).
     std::optional<ItemLocation> KnownFolderLocation(const QString &folder_id) const;
     // The one By-Tab grouping rule (M2 D6/R5-1, D2 rule 5, folder-tree
     // D2), shared by the refilter, the mode switch and the final
@@ -324,7 +325,7 @@ private:
     void RemoveBucketAt(int bucket_row);
     int MoveBucketTo(int bucket_row, int parent_row, int position);
     int MoveBucketUnder(int bucket_row, int parent_row);
-    // D7 Insert: a bucket at its tree position — its known but absent
+    // folder-tree D7 Insert: a bucket at its tree position — its known but absent
     // folder inserted first; a folder adopting its present top-level
     // members. Returns the serials of every bucket inserted.
     std::vector<std::uint64_t> InsertTabBucket(const ItemLocation &canonical, const Items &accepted);
@@ -332,19 +333,19 @@ private:
     // adopting its members) when absent but known; -1 when unknown.
     int EnsureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted);
     void AdoptMembers(int folder_row);
-    // D7 Remove: unwinds the visible indexes for the bucket's items and
+    // folder-tree D7 Remove: unwinds the visible indexes for the bucket's items and
     // removes its row — a folder's members first moved to the top level.
     // With `cascade`, a filtered search also drops the folder the bucket
     // left when it has no present members left. Returns true when item
     // rows left with the bucket.
     bool RemoveTabBucket(int bucket_row, bool cascade);
-    // D7 Emptiness, the one predicate every "filtered searches hide empty
+    // folder-tree D7 Emptiness, the one predicate every "filtered searches hide empty
     // buckets" site goes through: no items for a tab bucket, no present
     // members for a folder bucket.
     bool IsEmptyForFilter(int bucket_row) const;
     // True when a non-folder bucket naming `folder_id` is present.
     bool HasPresentMembers(const QString &folder_id) const;
-    // Final-snapshot settling (D7): true when every bucket sits under its
+    // Final-snapshot settling (folder-tree D7): true when every bucket sits under its
     // nesting parent in sibling order; SettleTabTree restores that with
     // move operations.
     bool TabTreeInOrder() const;
@@ -359,7 +360,7 @@ private:
     // Renders a delta's fresh location anchor on an existing bucket:
     // dataChanged for header text/color, a move when its tree position
     // changes — within its parent, or across parents when its folder id
-    // changed (D7/D8), applying the presence rule to the folder entered
+    // changed (folder-tree D7/D8), applying the presence rule to the folder entered
     // and the folder left. Returns the bucket's (possibly moved) row; when
     // `model_changed` is given, ORs in whether any model operation ran;
     // a folder the move needed is recorded in `inserted`.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: folder-tree
 
 // Folder level in the By-Tab items tree (docs/design/folder-tree.md),
 // driven through the real window the way the refresh pipeline drives it:
@@ -265,7 +266,7 @@ namespace {
     }
 
     // The tree as text: a header line per bucket, nested headers indented,
-    // a tab's items (sorted — collapsed buckets keep arrival order, D2)
+    // a tab's items (sorted — collapsed buckets keep arrival order, M3 D2)
     // after a colon. A folder line has no colon.
     QStringList treeSignature(const QTreeView &view)
     {
@@ -342,7 +343,7 @@ namespace {
         {
             fixture.window->OnSearchFormChange();
             const QStringList signature = treeSignature(*tree);
-            resets->clear(); // the refilter's own reset is the D6 boundary
+            resets->clear(); // the refilter's own reset is the M3 D6 boundary
             return signature;
         }
 
@@ -774,7 +775,7 @@ void FolderTreeTest::viewModeRoundTripAfterDeltas()
     h.delta(makeFolder("folder-g", "Folder G", 3), {});
     viewCombo->setCurrentIndex(0);
     emit viewCombo->activated(0);
-    h.resets->clear(); // the mode switch is a D6 boundary
+    h.resets->clear(); // the mode switch is an M3 D6 boundary
 
     const QStringList expected = withoutEcho({"#1, \"Folder F\"",
                                               "  #2, \"Alpha\": A1 Sword",
@@ -1145,7 +1146,7 @@ void FolderTreeTest::folderStormConverges()
             const int mode = (pick(4) == 0) ? 1 : 0;
             viewCombo->setCurrentIndex(mode);
             emit viewCombo->activated(mode);
-            h.resets->clear(); // a mode switch is a D6 boundary
+            h.resets->clear(); // a mode switch is an M3 D6 boundary
             break;
         }
         }

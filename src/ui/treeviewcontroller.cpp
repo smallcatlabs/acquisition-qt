@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M3
 
 #include "ui/treeviewcontroller.h"
 
@@ -197,7 +198,7 @@ void TreeViewController::SaveViewExpansion(Search &search)
     // header-keyed save exactly when a restore (D6 user refilter, mode
     // switch) needs it.
     // Folders are not saved here: their state is the search's
-    // user-collapsed set, maintained from the view's signals (D9).
+    // user-collapsed set, maintained from the view's signals (folder-tree D9).
     //
     // A default-expanded view (a filter is active, or By Item) is not read:
     // the keys saved from the unfiltered By Tab view are kept through it, so
@@ -1023,7 +1024,7 @@ Search::DeltaApplication TreeViewController::ApplyTabDelta(const ItemLocation &l
     const SelectionCapture capture = CaptureSelection(TouchedBucket(location));
     // The active search applies the delta now: bucket-scoped row
     // operations in By-Tab (D3), the flat sorted merge in By-Item (D4,
-    // S5 — the D9 throttled fallback is gone).
+    // S5 — the M2 D9 throttled fallback is gone).
     const auto result = [&] {
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
         return m_search->ApplyTabDelta(location, items);

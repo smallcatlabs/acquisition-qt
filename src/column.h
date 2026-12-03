@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #pragma once
 
@@ -34,7 +35,7 @@ public:
     // reordering on this and repaints exactly these cells.
     virtual bool buyoutDependent() const { return false; }
     virtual bool lt(const Item *lhs, const Item *rhs) const;
-    // The item's M3 sort key (items-pipeline-m3.md D1): the same tuple lt
+    // The item's M3 sort key (M3 D1): the same tuple lt
     // compares, materialized once. Both are built from the one multivalue
     // computation, so no code path defines order twice.
     virtual ItemSortKey key(const Item &item) const;

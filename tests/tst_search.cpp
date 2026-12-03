@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Decisions: M3
 
 #include <QSignalSpy>
 #include <QTest>

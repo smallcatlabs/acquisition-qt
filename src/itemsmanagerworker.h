@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M2
 
 #pragma once
 
@@ -212,7 +213,7 @@ private:
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
     void SubmitCharacterListRequest();
-    // Launch a whole content batch at once (D6, F56): no worker-side pacing, no
+    // Launch a whole content batch at once (network-redesign D6, F56): no worker-side pacing, no
     // one-at-a-time submission. The batch is a local vector the caller built —
     // one policy lane's worth of fetches (a list's content, or a parent reply's
     // discovered children) in source traversal order. The whole batch's needed
@@ -220,7 +221,7 @@ private:
     // future runs its completion synchronously inside the launch loop (IR2/S1-6).
     void LaunchContent(std::vector<ItemsRequest> batch);
 
-    // The root orchestration (D6, rev. 10): it launches the update's required
+    // The root orchestration (network-redesign D6, rev. 10): it launches the update's required
     // list(s) without awaiting one another and returns. It is an ordinary
     // synchronous method, NOT a coroutine — the fan-out is a counter-driven join,
     // not a linear await (content and reply-discovered child batches are
@@ -239,7 +240,7 @@ private:
     // minimal list-arrival state, not a residual callback pyramid.
     void RunUpdate();
 
-    // Per-fetch tasks (D6): each co_awaits one facade future via
+    // Per-fetch tasks (network-redesign D6): each co_awaits one facade future via
     // qCoro(future).takeResult(), checks the update token immediately after
     // (post-await identity invariant, IR2), then hands the result to the
     // matching handler. The token is the update's sole identity: a straggler
@@ -289,7 +290,7 @@ private:
     void FireFaultHook();
 
     // Queue a deferred, coalesced reclaim of completed per-fetch handles. Runs
-    // outside any completing coroutine (D6/R5-1): the completion that
+    // outside any completing coroutine (network-redesign D6/R5-1): the completion that
     // finalizes the update must not destroy the frame it is running in. Only
     // ready (finished) handles are destroyed — destroying a suspended
     // straggler's handle would detach, not stop, it (S1-1/S1-4).
@@ -369,7 +370,7 @@ private:
 
     bool m_update_tab_contents;
 
-    // One stop_source per update (D2): every facade call in the update takes
+    // One stop_source per update (network-redesign D2): every facade call in the update takes
     // its token, and a terminal failure request_stop()s it. Reset to a fresh
     // source at the start of each Update(), so the next update's calls carry a
     // distinct, unstopped token. This token IS the update's identity: the
@@ -387,7 +388,7 @@ private:
     // turn coalesce into a single SweepTasks() run.
     bool m_sweep_scheduled{false};
 
-    // Owned per-fetch coroutine handles (D6/R4-3). Declared LAST so they
+    // Owned per-fetch coroutine handles (network-redesign D6/R4-3). Declared LAST so they
     // destruct FIRST: at worker destruction a suspended frame is detached
     // (S1-1), and it must be released before any member its frame could still
     // observe. m_fetch_tasks holds every per-fetch handle until the deferred

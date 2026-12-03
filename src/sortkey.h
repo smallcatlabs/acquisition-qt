@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M3
 
 #pragma once
 
@@ -9,7 +10,7 @@
 #include <tuple>
 #include <variant>
 
-// The M3 sort key (items-pipeline-m3.md D1): the comparator's own tuple,
+// The M3 sort key (M3 D1): the comparator's own tuple,
 // materialized once per item by Column::key. The head is the column
 // family's comparator tuple; the suffix is the (PrettyName, uid, hash)
 // tie-break in D5's intended order. Keys order by plain tuple comparison,

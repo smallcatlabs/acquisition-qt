@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #include "search.h"
 
@@ -556,7 +557,7 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         // No bucket owns this stable key. One appears when arrivals pass
         // the filters, or metadata-only in an unfiltered search (R1-4's
         // new-empty-tab clause), or — for a folder in a filtered search —
-        // when members it would hold are present (D2 folder presence); a
+        // when members it would hold are present (folder-tree D2 folder presence); a
         // filtered search with nothing visible has adjudicated "no visible
         // change".
         const bool wanted = !accepted.empty() || !m_filtered
@@ -579,7 +580,7 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
 
     // Content half: a source-scoped replace (R1-1) — remove exactly the
     // rows fetched from this delta's source, then insert the arrivals. A
-    // folder holds no item rows (D2; the worker discards its items, D12).
+    // folder holds no item rows (folder-tree D2; the worker discards its items, folder-tree D12).
     if (!isFolderBucket(bucket_row)) {
         const bool removed = RemoveBucketRows(bucket_row, [&source](const Item &item) {
             return FetchSourceKey::ForLocation(item.location()) == source;
@@ -598,9 +599,9 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // A filtered search hides empty buckets (S4 review round 1): a bucket
     // this delta emptied leaves the view, converging to the
     // freshly-refiltered state — and so does a folder it was the last
-    // present member of (D7). Unfiltered searches keep the empty row
+    // present member of (folder-tree D7). Unfiltered searches keep the empty row
     // (emptyDeltaEmptiesBucketWithoutRemovingIt). The one emptiness
-    // predicate keeps a folder with members (D7).
+    // predicate keeps a folder with members (folder-tree D7).
     if (m_filtered && IsEmptyForFilter(bucket_row)) {
         RemoveTabBucket(bucket_row, true);
         return finish();
@@ -741,7 +742,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     bucket_row = ApplyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
     result.inserted_bucket_rows = InsertedRows(inserted);
     if (isFolderBucket(bucket_row)) {
-        result.processed = true; // a folder holds no item rows (D2)
+        result.processed = true; // a folder holds no item rows (folder-tree D2)
         return result;
     }
 
@@ -756,7 +757,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         result.content_changed = true;
         result.model_changed = true;
         // Same filtered-empty convergence as the content delta (S4
-        // review round 1), through the one emptiness predicate (D7).
+        // review round 1), through the one emptiness predicate (folder-tree D7).
         if (m_filtered && IsEmptyForFilter(bucket_row)) {
             RemoveTabBucket(bucket_row, true);
             result.inserted_bucket_rows = InsertedRows(inserted);
@@ -878,7 +879,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
 
     // Deleted tab buckets leave first — rows and bucket as one removal (the
     // subtree goes with the row), indexes unwound per item. Deleted folders
-    // wait until membership has settled (D7).
+    // wait until membership has settled (folder-tree D7).
     for (int row = static_cast<int>(m_bucket_by_tab.size()) - 1; row >= 0; --row) {
         const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(row)];
         if (survives(bucket) || bucket.location().IsFolder()) {
@@ -911,7 +912,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     }
 
     // Deleted folders leave now — each moves its members to the top level
-    // first (D7: never a folder with members), whatever their metadata.
+    // first (folder-tree D7: never a folder with members), whatever their metadata.
     std::vector<std::uint64_t> deleted_folders;
     for (const auto &bucket : m_bucket_by_tab) {
         if (!survives(bucket)) {
@@ -967,7 +968,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // in exactly its own key's bucket.
     for (int row = 0; row < static_cast<int>(m_bucket_by_tab.size()); ++row) {
         if (isFolderBucket(row)) {
-            continue; // a folder holds no item rows (D2)
+            continue; // a folder holds no item rows (folder-tree D2)
         }
         const ItemLocation &bucket_location = m_bucket_by_tab[static_cast<size_t>(row)].location();
         bool bucket_changed = RemoveBucketRows(row, [&state, &bucket_location](const Item &item) {

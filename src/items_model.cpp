@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: folder-tree
 
 #include "items_model.h"
 
@@ -384,7 +385,7 @@ void ItemsModel::sort(int column, Qt::SortOrder order)
     }
 
     spdlog::debug("Sorting items model by column {}", column);
-    // D1 rules 2-3: a column switch discards every resident key vector
+    // M3 D1 rules 2-3: a column switch discards every resident key vector
     // (keys are derived from the outgoing column); any (column, order)
     // change invalidates every bucket's order at once. The post-refilter
     // indicator pass arrives with neither changed and clears nothing —
@@ -424,8 +425,8 @@ void ItemsModel::OnBucketExpanded(int row)
         return;
     }
     m_search.MarkBucketExpanded(row);
-    // D2 rule 2: an invalid flag sorts the bucket first (building its
-    // keys, which stay resident — D1); a valid flag does no sort work and
+    // M3 D2 rule 2: an invalid flag sorts the bucket first (building its
+    // keys, which stay resident — M3 D1); a valid flag does no sort work and
     // builds no keys — the bucket stays sorted-but-keyless until a
     // key-consuming event hydrates it (R3-1).
     if (!m_search.bucket(row).sorted()) {
@@ -436,7 +437,7 @@ void ItemsModel::OnBucketExpanded(int row)
 void ItemsModel::OnBucketCollapsed(int row)
 {
     if (m_search.GetViewMode() == Search::ViewMode::ByItem) {
-        return; // the flat bucket is materialized by definition (D2 rule 6)
+        return; // the flat bucket is materialized by definition (M3 D2 rule 6)
     }
     if (!m_search.has_bucket(row) || m_search.isFolderBucket(row)) {
         return;
@@ -562,7 +563,7 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
     // pricing pass rides the delta path, which stays O(delta + affected
     // bucket) (M2 hard constraint). The flat By-Item bucket holds the
     // whole visible result and is scanned once — the same O(n) shape as
-    // D4's stated merge exception. An affected id the index cannot fully
+    // M3 D4's stated merge exception. An affected id the index cannot fully
     // represent — duplicated across buckets mid-refresh, or the empty id
     // shared by id-less items — forces the same every-bucket scan, so
     // every visible occurrence repaints; unique indexed ids (the steady

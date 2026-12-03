@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #pragma once
 
@@ -13,7 +14,7 @@
 #include "itemlocation.h"
 #include "sortkey.h"
 
-// The bucket's resident sort keys (items-pipeline-m3.md D1): index-aligned
+// The bucket's resident sort keys (M3 D1): index-aligned
 // with the bucket's items, derived from exactly one column. `column` doubles
 // as the residency marker — null means evicted. The store owns its share of
 // the live-key-bytes gauge (ModelProbes::live_key_bytes) and releases it on

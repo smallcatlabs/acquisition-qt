@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #pragma once
 
@@ -20,7 +21,7 @@ class Item;
 class ItemLocation;
 class LeagueSettings;
 
-// The affected scope of one outer buyout batch (items-pipeline-m3.md D1
+// The affected scope of one outer buyout batch (M3 D1
 // rule 4 / R1-6): stable ids whose buyout lookup results changed. Item ids
 // render in Price/Date cells and sort keys; tab ids render in bucket
 // headers.
@@ -221,7 +222,7 @@ private:
 
     std::unordered_map<QString, Buyout> m_buyouts;
     // A tab's prices by tab id (#293): the price its name gives, from the
-    // tab list the final pass publishes (D7), and the price set on it in
+    // tab list the final pass publishes (M2 D7), and the price set on it in
     // Acquisition, as stored. One entry holds both, so a read of the tab's
     // price is one lookup; an entry holding neither is erased.
     struct TabPrices

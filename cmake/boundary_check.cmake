@@ -1,6 +1,6 @@
 # Enforces a library boundary: the sources of one library may not reach Qt
 # Widgets or another library's headers. Two boundaries use it (see
-# tests/CMakeLists.txt): the filter core (Phase 5, D5) and the core library
+# tests/CMakeLists.txt): the filter core (Phase 5, non-spec D5) and the core library
 # (#299), neither of which may reach the UI.
 #
 # Two checks, because neither alone is sufficient:

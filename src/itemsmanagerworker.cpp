@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: network-redesign
 
 #include "itemsmanagerworker.h"
 
@@ -167,7 +168,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     }
 
     if (isUpdating() || m_delivering_terminal) {
-        // The delivering-terminal case (D4/R4-4): the worker is observably
+        // The delivering-terminal case (M2 D4/R4-4): the worker is observably
         // Idle during the RefreshFinished fan-out, but accepting an update
         // there could nest update N+1's signals — including its own
         // terminal — inside N's fan-out. Refused exactly as if an update
@@ -210,7 +211,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         break;
     case TabSelection::Checked:
         // Use the buyout manager to determine which tabs are checked.
-        // Folder-tree A2 (R9, D10): a folder id is never read from the
+        // Folder-tree A2 (R9, folder-tree D10): a folder id is never read from the
         // stored flags; a Folder tab joins the selection — and keeps being
         // fetched — when at least one of its member tabs is in it.
         spdlog::trace("ItemsManagerWorker: updating checked tabs.");
@@ -263,7 +264,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     // tab — every tab unchecked, or a selected tab the lists no longer
     // carry. Accepting it would run straight to a clean completed refresh,
     // which an automatic shop submission waits for. Refused like any other
-    // update (D4: no terminal event); the user is told on the status line,
+    // update (M2 D4: no terminal event); the user is told on the status line,
     // for the timer as for the menu.
     if (!m_need_stash_list && !m_need_character_list) {
         // With no tab list at all (a first run, or a cache that did not
@@ -286,7 +287,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     m_stop_source = std::stop_source{};
     m_update_tab_contents = (type != TabSelection::TabsOnly);
 
-    // The terminal vocabulary resets at each accepted update (D4): the
+    // The terminal vocabulary resets at each accepted update (M2 D4): the
     // first-error slot and the deterministic skip list belong to this
     // update alone.
     m_first_error = RateLimit::FetchError{};
@@ -416,7 +417,7 @@ void ItemsManagerWorker::AbortUpdate()
     m_state = WorkerState::Idle;
     spdlog::debug("Update failed.");
 
-    // The typed terminal event (D4): after the Idle transition, exactly
+    // The typed terminal event (M2 D4): after the Idle transition, exactly
     // once — the already-terminal guard above keeps later stragglers and
     // second failures out.
     m_delivering_terminal = true;
@@ -426,7 +427,7 @@ void ItemsManagerWorker::AbortUpdate()
 
 void ItemsManagerWorker::StopUpdateForFailure(const RateLimit::FetchError &error)
 {
-    // The error is recorded BEFORE the throwable test fault hook (D4): the
+    // The error is recorded BEFORE the throwable test fault hook (M2 D4): the
     // stopped-but-still-active window the catch-alls must recognize already
     // carries the update's first terminal error.
     RecordFirstError(error);
@@ -503,7 +504,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
         // reaches here; and AbortUpdate() guards on WorkerState and is idempotent,
         // so an already-terminal update is left untouched. RecordFirstError is
         // first-wins, so a handler that already recorded its own error (the
-        // fault-hook window) keeps it (D4).
+        // fault-hook window) keeps it (M2 D4).
         RecordFirstError(MakeInternalError("a stash list continuation threw"));
         AbortUpdate();
     }
@@ -800,7 +801,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     // reply lacked its stash sub-object, which the facade classifies as
     // Parse (F62, M2 D5): a successful payload always holds a stash.
     if (!result) {
-        // D5: a Parse failure on a content fetch is deterministic — retrying
+        // M2 D5: a Parse failure on a content fetch is deterministic — retrying
         // is futile, and one bad tab must not abort an hours-long update
         // (the 3.29 flags:[] incident class). Skip and continue: record the
         // skipped source, count the fetch as received so the counter join
@@ -840,7 +841,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     // normal tab that is the tab's items, for a child of a special tab it
     // is just that child's share of the parent location's items. One bucket
     // swap in the source-keyed store — O(replaced + delta), never a pass
-    // over the collection (D3, post-M2-M2).
+    // over the collection (M2 D3, post-M2-M2).
     Items delta;
     if (DiscardFolderItems(stash)) {
         // Folder-tree D12: nothing enters the store; the empty delta below
@@ -981,7 +982,7 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
     // As with stashes, a reply without its character sub-object is a facade
     // Parse error (F62, M2 D5), so one typed check covers every failure.
     if (!result) {
-        // D5 skip-and-continue for deterministic Parse failures, exactly as
+        // M2 D5 skip-and-continue for deterministic Parse failures, exactly as
         // in OnStashReceived: no delta, previous items survive, the counter
         // join still reconciles.
         if (result.error().kind == RateLimit::FetchError::Kind::Parse) {
@@ -1198,7 +1199,7 @@ void ItemsManagerWorker::FinishUpdate()
     } else {
         message = "Received nothing";
     }
-    // Skips are user-visible (D5/R1-1): a completed-with-skips refresh must
+    // Skips are user-visible (M2 D5/R1-1): a completed-with-skips refresh must
     // never be indistinguishable from a clean one. Each skipped source was
     // already named in the log at warn level when it was skipped.
     if (!m_skipped_sources.empty()) {
@@ -1231,7 +1232,7 @@ void ItemsManagerWorker::FinishUpdate()
     m_state = WorkerState::Idle;
     spdlog::debug("Update finished.");
 
-    // The typed terminal event (D4), pinned ordering: final ItemsRefreshed,
+    // The typed terminal event (M2 D4), pinned ordering: final ItemsRefreshed,
     // then Idle, then RefreshFinished — the fan-out observes an idle worker
     // but a reentrant Update() is refused via the delivering flag (R4-4).
     m_delivering_terminal = true;
