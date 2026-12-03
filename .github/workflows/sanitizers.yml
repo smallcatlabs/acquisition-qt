@@ -21,12 +21,17 @@ name: Sanitizers
 # packaging never sets ACQ_SANITIZE.
 
 # Runs on release tags and on demand. On a pull request it runs only when the
-# change touches the code this runner exercises (the worker, the API client,
-# the rate-limit hub, the network manager), the runner and its build
-# themselves, or the file that pins the Qt it builds with; that run is not a
-# required check. Every other pull request is gated by the test suite
-# (tests.yml) alone and is covered by the run on the next beta or
-# release-candidate tag, which always precedes a final release.
+# change touches the code this runner exercises (the worker, the API client
+# and the builders of its requests, the rate-limit hub, the network manager,
+# the manager that renews the login), the runner and its build themselves, or
+# the file that pins the Qt it builds with; that run is not a required check.
+# Every other pull request is gated by the test suite (tests.yml) alone and is
+# covered by the run on the next beta or release-candidate tag, which always
+# precedes a final release.
+#
+# The `src/` entries of the list below are also what a live run reads to
+# refuse a branch that changes this code (tests/liveguards.h); tst_liveguards
+# names the entries that must be among them.
 on:
   push:
     tags: ['v*']
@@ -35,9 +40,11 @@ on:
     paths:
       - 'src/ratelimit/**'
       - 'src/poe/poeapiclient.*'
+      - 'src/poe/poe_utils.*'
       - 'src/itemsmanagerworker.*'
       - 'src/itemsfromwire.*'
       - 'src/util/networkmanager.*'
+      - 'src/util/oauthmanager.*'
       - 'src/replytimeout.h'
       - 'tests/tst_workerintegration.cpp'
       - 'tests/testrunner.cpp'
