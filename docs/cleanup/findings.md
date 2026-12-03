@@ -67,44 +67,6 @@ of the same name, such as Standard, open one file today, and PoE 1 and
 PoE 2 sessions would too, so it must land before Path of Exile 2 sessions
 (#492).
 
-### F66. Legacy stores key locations by bare id, ignoring the location type — Confirmed; contained by decision
-
-(Originally registered as F64 on the M2 spec branch; renumbered at
-the July 28 master merge — master's released alpha.3 history had
-independently assigned F64 to the userstore schema repair and F65 to
-the rate-limit policy-shape fix.)
-
-Found July 28, 2026, during M2 spec review round 6 (R6-5,
-`docs/archive/items-pipeline-m2-reviews.md`). Several long-standing stores key
-stash/character locations by `ItemLocation::id()` alone, with no type
-qualifier: the worker's refresh selection set
-(`m_tabs_to_update`, filled in `ItemsManagerWorker::Update`),
-refresh locks and tab buyouts (`BuyoutManager`, keyed on
-`loc.id()`), and `ItemLocation::operator==` itself
-(`m_unique_id` only). A cross-type id
-collision — a character whose identifying id equals a stash tab's
-uid — would conflate the two: selecting one location could fetch
-both types, and lock/buyout state would be shared between them.
-
-No collision has ever been observed. A stash id is a 10-digit
-hexadecimal string and a character id, which `ItemLocation` keys a
-character by, a 64-digit one (`poe::StashTab::id`,
-`poe::Character::id`), so the two cannot be equal while GGG keeps
-those formats — but it is not provable, since both namespaces are
-GGG-controlled.
-
-Decision (Tom, July 28, 2026): contained, not fixed in M2. M2
-type-qualifies the keys it *introduces* (`FetchSourceKey{type,
-fetch_id}` for the replacement erases and the child reconciliation,
-so the worker and the published copy can never diverge on a
-collision), and documents this boundary in D3. Rekeying the legacy
-stores is a migration project (persisted buyout keys included) out
-of proportion to the risk; this finding is the hook if a collision
-ever materializes or the stores are otherwise reworked. (M3 was
-named the natural opportunity but completed July 31, 2026 without
-reworking the stores — its spec's D7 records the deliberate
-non-exercise; the hook stands.)
-
 ## Standing constraints and lessons
 
 Rules distilled from resolved findings that remain binding on future work.
@@ -161,6 +123,17 @@ The F-numbers refer to the ledger below.
   a step to `UserStore::migrate()`, in the same commit.** `CREATE TABLE IF
   NOT EXISTS` keeps whatever shape an existing database has, so a bump
   alone changes nothing for it.
+- **F66 — the legacy stores key a location by its bare id, by decision.**
+  The worker's refresh selection (`m_tabs_to_update`), refresh locks and
+  tab buyouts (`BuyoutManager`, keyed on `loc.id()`) and
+  `ItemLocation::operator==` (`m_unique_id` only) take no location type,
+  so a character and a stash tab with one id would be one location to
+  them. None has been observed: a stash id is 10 hexadecimal digits and a
+  character id 64, for as long as GGG keeps those formats. The keys M2
+  introduced are type-qualified (`FetchSourceKey`, M2 D3). The legacy
+  stores are not rekeyed: that is a migration, persisted buyout keys
+  included, out of proportion to the risk. F66 is the hook if a collision
+  is ever seen or the stores are otherwise reworked.
 - **F77 — the login's state is OAuthManager's alone.** The login is an
   explicit state machine (`OAuthManager::LoginState`: None, Renewing,
   Retrying, Active, Ended), and the rest of the application reads that
@@ -252,6 +225,7 @@ above). "PR #161" refers to the post-Phase-6 follow-ups branch
 | F65 | The legacy stash endpoint returned the same `backend-item-request-limit` policy name with an `Ip`-only shape for an invalid/unauthenticated POESESSID and an `Account,Ip` shape after a valid POESESSID was installed. The pump adopted the new definition but logged the expected authentication transition as a warning and error, which surfaced to the user, and retained request history recorded against a different counter set | Fixed July 28, 2026: same-name shape changes are explicitly supported. `RateLimitPolicy::HasSameShape()` compares rule names, item counts, and bucket periods; `RateLimitManager::Update()` clears history before adopting a different shape, logs one concise `info` message, and leaves the full transition at `debug`. Same-shape limit-value changes retain history. Pinned by `tst_ratelimitmanager::policyShapeChangeClearsHistory`, which transitions `Ip` to `Account,Ip` after recording a saturating event and proves the next request is delayed only by the gate floor rather than the obsolete history |
 | F62 | The stash/character cache stored a lossy re-serialization (`json::writeStash`/`writeCharacter` of the parsed structs), not the JSON GGG sent: reads tolerate unknown keys but glaze writes only declared members, so every unmodeled API field was silently dropped before it reached `json_data`. The cache could not backfill a newly modeled field, could not reproduce a parse bug, and could answer a wire-format change only by invalidation — 3.28→3.29 would otherwise have been a mechanical blob transform instead of emptying the cache (found July 24, 2026, while designing that invalidation) | Fixed July 28, 2026, per the July 26 decision (full prose in git history): raw wire bytes flow through the persistence lane at per-reply granularity. The facade captures the reply's stash/character sub-object losslessly (`glz::raw_json`), parses the typed payload from that same substring, and returns both (`poe::StashPayload`/`poe::CharacterPayload`); `stashReceived`/`characterReceived` carry the bytes as an opaque `QByteArray` the worker never interprets; `saveStash`/`saveCharacter` persist the bytes verbatim. `json_data` keeps its shape — the tolerant reader parses old re-serialized rows and new wire rows alike — and `json_version` labels GGG's wire format from then on, which is what makes a future blob upgrader possible. The save trigger stays the worker's post-acceptance emit, so nothing the worker discards (stopped stragglers, failed parses) is ever persisted. A 200 whose reply lacks its stash/character sub-object (missing or null) is classified at the facade as `FetchError{Parse}` per M2 D5/R2-4 — the payload members are non-optional, so a success cannot represent that state, and the worker's untyped "is empty" abort branches are deleted (independent review of the first implementation caught that it initially preserved them as successful empty payloads, contradicting D5). Network-redesign D7 amended in place: nothing above the boundary *interprets* bytes. Rejected alternatives: a facade/pump-level persistence tap (persists replies the worker discards — reintroduces the cache/memory divergence class M1 eliminated) and glaze unknown-field capture on every poe type (known-field parse bugs still bake in; every nested type carries an `extra` map forever). Tests serialize typed fixtures where real replies' bytes would flow (`FakePoeApiClient`, `saveStashFixture`/`saveCharacterFixture`) — re-serialization is harmless in tests; it is the production cache that must be faithful. Pinned by `tst_poeapiclient`'s byte-fidelity pins (`stashPayloadCarriesTheWireBytes`, `characterPayloadCarriesTheWireBytes`, `missingStashSubObjectIsAParseError`, `missingCharacterSubObjectIsAParseError`) and `tst_reconcile`'s verbatim-storage pins (`savedStashBytesAreStoredVerbatim`, `savedCharacterBytesAreStoredVerbatim`). Backfill fidelity begins with the first refresh after the fix ships — nothing recovers fields already dropped from existing caches. Standing constraint (above) |
 | F63 | `Character::guardian` and `skills` were modeled but never ingested; a guardian's items are unsellable once equipped, so showing them needed a place to show them and an exclusion from pricing and the shop | Settled, #418. The maintainer's ruling, November 21, 2026, revised the same day: "wickerman and guardian items are associated with a specific character, so they should show up under that character", and they can never be priced or posted. `guardian` and `wickerman` are walked by `AppendWireItems` into the character's own location (standing constraint above). `skills` (PoE2 only) stays out with PoE2 character ingestion (#492) |
+| F66 | Several long-standing stores key stash and character locations by `ItemLocation::id()` alone, with no type qualifier: the worker's refresh selection set (`m_tabs_to_update`, filled in `ItemsManagerWorker::Update`), refresh locks and tab buyouts (`BuyoutManager`, keyed on `loc.id()`), and `ItemLocation::operator==` itself (`m_unique_id` only). A cross-type id collision — a character whose identifying id equals a stash tab's uid — would conflate the two: selecting one location could fetch both types, and lock and buyout state would be shared between them. Found July 28, 2026, during M2 spec review round 6 (R6-5, `docs/archive/items-pipeline-m2-reviews.md`); registered as F64 on the M2 spec branch and renumbered at the July 28 master merge, master's released alpha.3 history having independently assigned F64 to the userstore schema repair and F65 to the rate-limit policy-shape fix | Contained by decision (Tom, July 28, 2026), not fixed. No collision has ever been observed: a stash id is a 10-digit hexadecimal string and a character id, which `ItemLocation` keys a character by, a 64-digit one (`poe::StashTab::id`, `poe::Character::id`), so the two cannot be equal while GGG keeps those formats — but it is not provable, since both namespaces are GGG-controlled. M2 type-qualifies the keys it introduces (`FetchSourceKey{type, fetch_id}` for the replacement erases and the child reconciliation, so the worker and the published copy can never diverge on a collision) and documents this boundary in M2 D3. Rekeying the legacy stores is a migration project (persisted buyout keys included) out of proportion to the risk; this finding is the hook if a collision ever materializes or the stores are otherwise reworked. M3 was named the natural opportunity but completed July 31, 2026 without reworking the stores — M3 D7 records the deliberate non-exercise; the hook stands. It carries no work and names no issue, so it left the open findings on December 2, 2026 (#577). Standing constraint (above) |
 | F67 | `Item::operator<` compared `m_hash` against itself: the tie-break tuple's third element was the left-hand hash on both sides, so the intended hash-level determinism for id-less items was dead code (found July 30, 2026, during the M3 sort-profiling spike) | Fixed, items-pipeline M3 S1 (spec D5): the one-token change to `rhs.m_hash` restores the intended `(name, uid, hash)` order, and the keyed-sort suffix carries the same order so keyed and comparator sorts agree. Pinned by `intendedTieBreakRestored` (determinism) and `keyedOrderMatchesComparatorOrder` (equivalence), both in `tst_search` |
 | F68 | `src/poe/endpoints/website/` was dead code — no includers anywhere, and two headers (`webleagues.h`, `webstashitems.h`) were copy-paste casualties defining types under filenames that promised something else | Deleted, August 2026 mechanical-findings sweep: the directory and its `CMakeLists.txt` entries removed |
 | F69 | `Shop::StashesIndexed` was declared, never emitted, never connected | Deleted, August 2026 mechanical-findings sweep |
