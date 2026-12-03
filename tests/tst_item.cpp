@@ -47,7 +47,7 @@ private slots:
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
     void aGemNamedLikeTwoSwordsIsAGem();
-    void aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf();
+    void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1202,21 +1202,21 @@ void ItemTest::aGemNamedLikeTwoSwordsIsAGem()
     QVERIFY(!item.Wearable());
 }
 
-// A transfigured gem is named after its gem, and is found by the name before
-// the first " of " in its own. That is wrong for a gem whose name has an " of "
-// already: "Eye of Winter of Transience" reaches "Eye", which names nothing.
-// Which " of " is meant is #561's to rule; until then this is pinned.
-void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsFirstOf()
+// #561: a transfigured gem is named after its gem, and is found by the name
+// before the last " of " in its own: a gem's own name can hold an " of ",
+// and the transfigured suffix always comes last. The cut is tried only when
+// the whole name names nothing.
+void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsLastOf()
 {
     const auto data = realItemClasses();
     poe::Item gem = realGem();
     // The reply is the scene's; the names are a real gem's and #561's.
-    gem.baseType = gem.typeLine = "Eye of Winter";
-    QCOMPARE(Item(*data, gem, makeTestStashLocation()).category(), QString("skill gems"));
-    gem.baseType = gem.typeLine = "Eye of Winter of Transience";
-    const Item transfigured(*data, gem, makeTestStashLocation());
-    QCOMPARE(transfigured.category(), QString());
-    QVERIFY(!transfigured.Wearable());
+    for (const char *name : {"Eye of Winter", "Eye of Winter of Transience"}) {
+        gem.baseType = gem.typeLine = name;
+        const Item item(*data, gem, makeTestStashLocation());
+        QCOMPARE(item.category(), QString("skill gems"));
+        QVERIFY(!item.Wearable());
+    }
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so

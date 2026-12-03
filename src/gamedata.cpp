@@ -223,9 +223,9 @@ GameData::ItemClass GameData::ClassOf(const QString &base_type,
     auto found = m_base_type_classes.find(base_type);
     if (found == m_base_type_classes.end()) {
         // A transfigured gem is named after its gem: "Summon Stone Golem of
-        // Safeguarding". The first " of " is wrong for a gem whose own name
-        // has one (#561).
-        const auto of = base_type.indexOf(" of ");
+        // Safeguarding". Its suffix comes last, and the gem's own name can
+        // hold an " of ": "Eye of Winter of Transience" (#561).
+        const auto of = base_type.lastIndexOf(" of ");
         if (of >= 0) {
             found = m_base_type_classes.find(base_type.first(of));
         }

@@ -78,7 +78,7 @@ public:
     // its frame. The one place a reply's name meets the game data.
     //
     // The base items are those of the base type's name or, for a
-    // transfigured gem, those of the name before the first " of " in it.
+    // transfigured gem, those of the name before the last " of " in it.
     // The game data gives some names entries of several classes
     // ("Energy Blade": a skill gem and two swords). The frame chooses among
     // them, a gem's frame taking a gem's class and any other frame another
