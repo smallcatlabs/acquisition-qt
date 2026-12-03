@@ -30,7 +30,7 @@ request.
 
 | Scene | What it is | What a test can rely on |
 |---|---|---|
-| `character-guardian.json` | a Standard character | its guardian holds five items |
+| `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data` |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts |
 | `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |

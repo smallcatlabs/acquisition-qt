@@ -34,7 +34,7 @@ set(derived_name "payloads-(repoe|golden)")
 set(derived_readers "^tests/(tst_golden\\.cpp|corpus[a-z_]*\\.(h|cpp))$")
 
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
-    "${SOURCE_DIR}/tests/*.h" "${SOURCE_DIR}/tests/*.cpp")
+    "${SOURCE_DIR}/tests/*.h" "${SOURCE_DIR}/tests/*.cpp" "${SOURCE_DIR}/tests/*.py")
 file(GLOB scenes RELATIVE "${SOURCE_DIR}/tests/fixtures/scenes"
     "${SOURCE_DIR}/tests/fixtures/scenes/*.json")
 
