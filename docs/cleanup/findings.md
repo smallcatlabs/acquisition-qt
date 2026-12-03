@@ -146,7 +146,8 @@ The F-numbers refer to the ledger below.
   sets `kPoeApiTimeout` on every request it builds; without it a stalled
   reply holds a gate permit and can stall the hub (network-redesign D5).
   `tst_poeapiclient`'s `everyRequestCarriesTheTransferTimeout` checks each
-  builder.
+  builder, and the hub refuses a request that carries none
+  (`tst_ratelimiter`'s `requestWithoutTransferTimeoutIsRefused`).
 - **F62 — nothing the worker discards is persisted.** A reply's bytes are
   saved verbatim from the worker's emit, after the post-await check and the
   error check; a stopped straggler or a failed parse never reaches the

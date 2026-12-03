@@ -36,11 +36,15 @@ namespace {
 
     // The rule a submission breaks, in words for the log, or null when the
     // hub can take it. The hub's state is guarded by nothing but arriving on
-    // the hub's thread (F5).
-    const char *BrokenRule(const QThread *hub_thread)
+    // the hub's thread (F5), and the gate's liveness depends on every reply
+    // ending, which the transfer timeout bounds (F60).
+    const char *BrokenRule(const QThread *hub_thread, const QNetworkRequest &request)
     {
         if (QThread::currentThread() != hub_thread) {
             return "it was submitted from a thread the hub does not live on (F5)";
+        }
+        if (request.transferTimeout() <= 0) {
+            return "it carries no transfer timeout (F60)";
         }
         return nullptr;
     }
@@ -94,7 +98,7 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
     // state. A submission from another thread gets no further than this:
     // the thread a QObject lives on is the one thing of the hub that is
     // safe to read from outside it.
-    if (const char *broken_rule = BrokenRule(thread())) {
+    if (const char *broken_rule = BrokenRule(thread(), network_request)) {
         return RefuseSubmission(endpoint, network_request, broken_rule);
     }
 

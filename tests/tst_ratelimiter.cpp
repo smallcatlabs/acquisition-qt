@@ -22,6 +22,7 @@
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimiter.h"
+#include "replytimeout.h"
 #include "testsuite.h"
 
 // Hub-level setup pins (network-redesign spec, D4 and "Testing plan"
@@ -65,7 +66,10 @@ private slots:
     void resubmitFromCancellationHandlerIsSafe();
     void cancellationWinsOverAConcurrentSetupFailure();
 
-    // #573: the hub refuses a submission that breaks a rule it depends on.
+    // #573: the hub refuses a submission that breaks one of its two rules,
+    // whatever state the endpoint is in.
+    void requestWithoutTransferTimeoutIsRefused_data();
+    void requestWithoutTransferTimeoutIsRefused();
     void submissionFromAnotherThreadIsRefused();
 
     // #284: the status countdown ends when the pump stops waiting, whether
@@ -96,9 +100,13 @@ namespace {
         };
     }
 
+    // A request as the facade builds one: it carries the transfer timeout,
+    // and the hub refuses one that does not (F60).
     QNetworkRequest request(const QString &leaf)
     {
-        return QNetworkRequest(QUrl("https://api.example.test/" + leaf));
+        QNetworkRequest request(QUrl("https://api.example.test/" + leaf));
+        request.setTransferTimeout(kPoeApiTimeout);
+        return request;
     }
 
     void drainEvents()
@@ -169,6 +177,30 @@ namespace {
         FakeNetworkManager network;
         RateLimiter limiter{network, &scheduler};
     };
+
+    // The states a submission can find its endpoint in (network-redesign D4).
+    enum class EndpointState { Unknown, Probing, Established, CoolingDown };
+
+    // Bring "ep" into a state with one well-formed submission. Nothing of
+    // that submission is left unanswered but, while Probing, its HEAD.
+    void bringEndpointTo(EndpointState state, Rig &rig, FutureSubmission &first)
+    {
+        if (state == EndpointState::Unknown) {
+            return;
+        }
+        first.attach(rig.limiter.SubmitFuture("ep", request("first"), first.token()));
+        settle(rig.scheduler);
+        if (state == EndpointState::Established) {
+            rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0"), 200);
+            drainEvents();
+            advanceAndSettle(rig.scheduler, kGateSpacing);
+            rig.network.sent(1).reply->finish(policyHeaders("10:60:60", "1:60:0"), 200);
+            drainEvents();
+        } else if (state == EndpointState::CoolingDown) {
+            rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
+            drainEvents();
+        }
+    }
 
     // What the default logger writes at error while in scope. The default
     // logger is replaced and restored; no logger's sinks are touched (F42).
@@ -883,6 +915,56 @@ void RateLimiterTest::cancellationWinsOverAConcurrentSetupFailure()
     // probing: it must find nothing and complete nothing a second time.
     settle(rig.scheduler);
     QCOMPARE(victim.completions, 1);
+}
+
+void RateLimiterTest::requestWithoutTransferTimeoutIsRefused_data()
+{
+    QTest::addColumn<EndpointState>("state");
+
+    QTest::newRow("unknown endpoint") << EndpointState::Unknown;
+    QTest::newRow("probing endpoint") << EndpointState::Probing;
+    QTest::newRow("established endpoint") << EndpointState::Established;
+    QTest::newRow("endpoint cooling down") << EndpointState::CoolingDown;
+}
+
+void RateLimiterTest::requestWithoutTransferTimeoutIsRefused()
+{
+    // The gate's liveness depends on the transfer timeout (F60): a reply
+    // that never ends holds its permit for good. The facade sets it on
+    // every request it builds (network-redesign D7); the hub takes no
+    // request without one, in any endpoint state.
+    QFETCH(EndpointState, state);
+
+    Rig rig;
+    FutureSubmission first;
+    bringEndpointTo(state, rig, first);
+    const int sent_before = rig.network.count();
+    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    const ErrorLogCapture log;
+
+    const QNetworkRequest bare(QUrl("https://api.example.test/bare"));
+    QCOMPARE(bare.transferTimeout(), 0);
+    FutureSubmission refused;
+    QFuture<RateLimit::FetchOutcome> future = rig.limiter.SubmitFuture("ep", bare, refused.token());
+
+    // The future is already finished, with an internal error that names
+    // the endpoint and the rule; the log says the same at error.
+    QVERIFY(future.isFinished());
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QCOMPARE(refused.error->url, bare.url());
+    QVERIFY2(refused.error->message.contains("transfer timeout"),
+             qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("transfer timeout"),
+             qPrintable(log.text()));
+
+    // Nothing was parked or queued (the hub announces every entry it
+    // takes), and nothing goes out: no HEAD and no GET.
+    advanceAndSettle(rig.scheduler, 1s);
+    QCOMPARE(queued.count(), 0);
+    QCOMPARE(rig.network.count(), sent_before);
 }
 
 void RateLimiterTest::submissionFromAnotherThreadIsRefused()

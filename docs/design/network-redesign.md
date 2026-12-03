@@ -162,7 +162,8 @@ wins.
   finishes, before the promise completes, and is never held across a
   sleep. (D3, D4, D5; F5, F58, N18)
 - Every request the facade builds sets `kPoeApiTimeout`; the gate's
-  liveness depends on it. (D5, D7; F60)
+  liveness depends on it. The hub refuses a request that carries no
+  transfer timeout, as it refuses one from another thread. (D5, D7; F60)
 - Login, OAuth, forum posts and CDN traffic stay outside the hub. (D5)
 
 **Endpoint setup**
