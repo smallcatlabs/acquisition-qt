@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Tom Holz
+"""Tests of tests/cut_replies.py (#560). ctest runs them as `cut_replies`:
+
+    python3 -I tests/test_cut_replies.py
+
+The replies that are cut are the scenes (tests/fixtures/scenes): real
+replies, written as tests/export_replies.py writes them. No reply is made
+up here, so what no scene shows is not tested: a `rucksack`, an item
+socketed into a socketed item, and an id that two items of one reply carry.
+
+The tool is run as it is run by hand, in a process of its own. Only the
+tests of its check before writing load it instead, to put in the place of
+its cut one that does what the tool must never do.
+"""
+
+import contextlib
+import io
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+
+TESTS = pathlib.Path(__file__).resolve().parent
+TOOL = TESTS / "cut_replies.py"
+SCENES = TESTS / "fixtures" / "scenes"
+WALK = TESTS.parent / "src" / "itemsfromwire.cpp"
+
+# Where a reply holds items, for the tests that go through all of them. That
+# the tool's own list is the walk's is a test below.
+LISTS = ("items", "equipment", "inventory", "rucksack", "jewels", "guardian", "wickerman")
+
+NO_SUCH_ID = "0" * 64
+
+
+def scene(name):
+    """A scene's path and the reply it holds."""
+    path = SCENES / name
+    return path, json.loads(path.read_text(encoding="utf-8"))
+
+
+def spelled(reply):
+    """A reply as tests/export_replies.py writes one."""
+    return json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
+
+
+def bytes_of(path):
+    """A file's bytes, with the line ends of either platform taken as one:
+    the scenes are checked out with \\n everywhere, and Python writes a
+    text file with the platform's."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def text_of(path):
+    return bytes_of(path).decode("utf-8")
+
+
+def load_tool():
+    """The tool as a module of this test's own, which the test can change.
+    Compiled here: an import would leave a __pycache__ in the source tree."""
+    module = types.ModuleType("cut_replies")
+    module.__file__ = str(TOOL)
+    exec(compile(TOOL.read_text(encoding="utf-8"), str(TOOL), "exec"), module.__dict__)
+    return module
+
+
+class CutReplies(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = pathlib.Path(directory.name)
+        self.out = self.directory / "cut.json"
+
+    def run_tool(self, *arguments):
+        return subprocess.run(
+            [sys.executable, "-I", str(TOOL)] + [str(argument) for argument in arguments],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+
+    def cut(self, source, out, *ids):
+        """Runs the tool, which is to write `out`; gives what it printed."""
+        done = self.run_tool(source, out, *ids)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        return done.stdout
+
+    def refused(self, source, out, *ids):
+        """Runs the tool, which is to stop of its own accord and print
+        nothing; gives what it said."""
+        done = self.run_tool(source, out, *ids)
+        self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+        return done.stderr
+
+    def test_a_stash_is_cut_to_the_items_named(self):
+        path, reply = scene("stash-in-folder.json")
+        items = reply["items"]
+        self.assertEqual(len(items), 11)
+        # Named out of the reply's order.
+        printed = self.cut(path, self.out, items[7]["id"], items[2]["id"])
+        # The two are in the reply's order, as they were read, and nothing
+        # else of the reply differs.
+        self.assertEqual(text_of(self.out), spelled(dict(reply, items=[items[2], items[7]])))
+        self.assertEqual(
+            printed,
+            "items: 2 kept, 9 removed\n  {}\n  {}\n".format(items[2]["id"], items[7]["id"]),
+        )
+
+    def test_naming_every_item_writes_the_reply_as_it_was_read(self):
+        kinds = set()
+        for path in sorted(SCENES.glob("*.json")):
+            reply = json.loads(path.read_text(encoding="utf-8"))
+            ids = [item["id"] for name in LISTS for item in reply.get(name, [])]
+            if not ids:
+                continue  # a folder: there is nothing to name
+            with self.subTest(scene=path.name):
+                out = self.directory / path.name
+                self.cut(path, out, *ids)
+                self.assertEqual(bytes_of(out), bytes_of(path))
+                kinds.add(path.name.split("-")[0])
+        self.assertEqual(kinds, {"stash", "character"})
+
+    def test_naming_a_socketed_item_keeps_the_item_it_sits_in(self):
+        path, reply = scene("stash-one-helmet.json")
+        (helmet,) = reply["items"]
+        gem = helmet["socketedItems"][0]
+        # Named twice, and said once.
+        printed = self.cut(path, self.out, gem["id"], gem["id"])
+        self.assertEqual(bytes_of(self.out), bytes_of(path))
+        self.assertEqual(
+            printed,
+            "{} is socketed in {}, which is kept whole\n"
+            "items: 1 kept, 0 removed\n  {}\n".format(gem["id"], helmet["id"], helmet["id"]),
+        )
+
+    def test_an_item_is_kept_with_all_that_is_socketed_in_it(self):
+        path, reply = scene("character-guardian.json")
+        holder = next(item for item in reply["equipment"] if len(item.get("socketedItems", [])) > 1)
+        gem = holder["socketedItems"][-1]
+        printed = self.cut(path, self.out, gem["id"])
+        self.assertEqual(
+            text_of(self.out),
+            spelled(dict(reply, equipment=[holder], inventory=[], guardian=[])),
+        )
+        self.assertIn(
+            "{} is socketed in {}, which is kept whole\n".format(gem["id"], holder["id"]),
+            printed,
+        )
+        self.assertIn(
+            "equipment: 1 kept, {} removed\n  {}\n".format(
+                len(reply["equipment"]) - 1, holder["id"]
+            ),
+            printed,
+        )
+
+    def test_a_characters_jewels_all_stay(self):
+        path, reply = scene("character-guardian.json")
+        jewels = reply["jewels"]
+        # What the rule is for: the reply describes each jewel by its place.
+        self.assertEqual(len(jewels), 7)
+        self.assertEqual(
+            sorted(reply["passives"]["jewel_data"]), sorted(str(jewel["x"]) for jewel in jewels)
+        )
+        one = reply["inventory"][1]
+        printed = self.cut(path, self.out, one["id"])
+        self.assertEqual(
+            text_of(self.out),
+            spelled(dict(reply, equipment=[], inventory=[one], guardian=[])),
+        )
+        self.assertEqual(
+            printed,
+            "equipment: 0 kept, {} removed\n".format(len(reply["equipment"]))
+            + "inventory: 1 kept, {} removed\n  {}\n".format(len(reply["inventory"]) - 1, one["id"])
+            + "jewels: 7 kept, 0 removed (a character's jewels all stay)\n"
+            + "".join("  {}\n".format(jewel["id"]) for jewel in jewels)
+            + "guardian: 0 kept, 5 removed\n",
+        )
+
+    def test_a_jewel_can_be_named_and_all_of_them_stay(self):
+        path, reply = scene("character-guardian.json")
+        self.cut(path, self.out, reply["jewels"][3]["id"])
+        self.assertEqual(
+            text_of(self.out), spelled(dict(reply, equipment=[], inventory=[], guardian=[]))
+        )
+
+    def test_each_list_of_a_character_is_cut(self):
+        seen = set()
+        for name in ("character-guardian.json", "character-wickerman.json"):
+            path, reply = scene(name)
+            cut_lists = [held for held in LISTS if reply.get(held) and held != "jewels"]
+            for held in cut_lists:
+                with self.subTest(scene=name, list=held):
+                    one = reply[held][-1]
+                    out = self.directory / "{}-{}".format(held, name)
+                    self.cut(path, out, one["id"])
+                    expected = dict(reply)
+                    for other in cut_lists:
+                        expected[other] = [one] if other == held else []
+                    self.assertEqual(text_of(out), spelled(expected))
+                    seen.add(held)
+        self.assertEqual(seen, {"equipment", "inventory", "guardian", "wickerman"})
+
+    def test_an_id_the_reply_does_not_hold_is_named_and_nothing_is_written(self):
+        path, reply = scene("stash-in-folder.json")
+        held = reply["items"][0]["id"]
+        said = self.refused(path, self.out, held, NO_SUCH_ID)
+        self.assertIn(NO_SUCH_ID, said)
+        self.assertNotIn(held, said)
+        self.assertFalse(self.out.exists())
+        # A tab's own id is not an item's.
+        said = self.refused(path, self.out, held, reply["id"])
+        self.assertIn(reply["id"], said)
+        self.assertFalse(self.out.exists())
+
+    def test_a_file_that_is_there_is_not_written_over(self):
+        path, reply = scene("stash-in-folder.json")
+        named = reply["items"][0]["id"]
+        self.out.write_text("something else\n", encoding="utf-8")
+        said = self.refused(path, self.out, named)
+        self.assertIn("exists", said)
+        self.assertEqual(self.out.read_text(encoding="utf-8"), "something else\n")
+        # Nor the reply that is cut, given as the place to write.
+        copy = self.directory / "reply.json"
+        copy.write_bytes(path.read_bytes())
+        said = self.refused(copy, copy, named)
+        self.assertIn("exists", said)
+        self.assertEqual(copy.read_bytes(), path.read_bytes())
+
+    def test_without_an_id_the_tool_says_how_it_is_run_and_writes_nothing(self):
+        path, _ = scene("stash-in-folder.json")
+        said = self.refused(path, self.out)
+        self.assertIn("tests/cut_replies.py <reply.json> <cut.json> <item-id>", said)
+        self.assertFalse(self.out.exists())
+
+    def test_a_reply_that_is_not_written_as_the_export_writes_is_refused(self):
+        path, reply = scene("stash-in-folder.json")
+        # The same reply on one line, as the API sends one.
+        as_sent = self.directory / "as-sent.json"
+        as_sent.write_text(
+            json.dumps(reply, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        )
+        said = self.refused(as_sent, self.out, reply["items"][0]["id"])
+        self.assertIn("tests/export_replies.py", said)
+        self.assertFalse(self.out.exists())
+
+    def test_what_is_printed_names_no_item_note_or_tab(self):
+        path, reply = scene("stash-priced-by-note.json")
+        (item,) = reply["items"]
+        # The tab's name and the note, and what the item is called.
+        private = [reply["name"], item["note"]]
+        self.assertTrue(all(private))
+        private += [item[key] for key in ("name", "typeLine", "baseType") if item[key]]
+        printed = self.cut(path, self.out, item["id"])
+        self.assertEqual(printed, "items: 1 kept, 0 removed\n  {}\n".format(item["id"]))
+        said = self.refused(path, self.directory / "other.json", NO_SUCH_ID)
+        for text in private:
+            self.assertNotIn(text, printed)
+            self.assertNotIn(text, said)
+
+    def test_the_lists_that_are_cut_are_the_ones_the_walk_reads(self):
+        tool = load_tool()
+        walk = WALK.read_text(encoding="utf-8")
+        # The walk names each list once: a stash's, then a character's.
+        read = re.findall(r"\*stash\.(\w+)", walk) + re.findall(r"&character\.(\w+)", walk)
+        self.assertEqual(tuple(read), LISTS)
+        self.assertEqual(tool.LISTS, LISTS)
+        # And descends into one key of an item.
+        self.assertEqual(re.findall(r"\*item\.(\w+)", walk), [tool.SOCKETED])
+        self.assertEqual(list(tool.WHOLE), ["jewels"])
+
+    def wrong_cut(self, name, out, ids, slip):
+        """Runs the tool on a scene with `slip` done to the reply after the
+        tool's own cut; gives what it printed. `slip` takes the reply and
+        the places the cut says it removed from."""
+        path, _ = scene(name)
+        tool = load_tool()
+        honest = tool.cut
+
+        def cut(reply, keep):
+            removed = honest(reply, keep)
+            slip(reply, removed)
+            return removed
+
+        tool.cut = cut
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            tool.main(str(path), str(out), ids)
+        return printed.getvalue()
+
+    def test_the_check_before_writing_stops_anything_but_a_removal(self):
+        _, stash = scene("stash-in-folder.json")
+        stash_ids = [stash["items"][index]["id"] for index in (2, 7)]
+        _, helmet = scene("stash-one-helmet.json")
+        helmet_ids = [helmet["items"][0]["id"]]
+        _, character = scene("character-guardian.json")
+        character_ids = [character["equipment"][0]["id"], character["inventory"][0]["id"]]
+
+        # The harness itself changes nothing: with no slip the cut is written.
+        printed = self.wrong_cut(
+            "stash-in-folder.json", self.out, stash_ids, lambda reply, removed: None
+        )
+        self.assertEqual(printed.splitlines()[0], "items: 2 kept, 9 removed")
+        self.assertTrue(self.out.exists())
+
+        def remove_the_last_jewel(reply, removed):
+            removed.append(("jewels", len(reply["jewels"]) - 1))
+            reply["jewels"].pop()
+
+        slips = [
+            (
+                "an item that is kept is edited",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: reply["items"][0].update(note="~price 1 chaos"),
+            ),
+            (
+                "two items that are kept change places",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: reply["items"].reverse(),
+            ),
+            (
+                "the tab is renamed",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: reply.update(name="Tab"),
+            ),
+            (
+                "the reply's keys change places",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: reply.update(name=reply.pop("name")),
+            ),
+            (
+                "an item is removed and not said",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: reply["items"].pop(),
+            ),
+            (
+                "an item is said to be removed and is there",
+                ("stash-in-folder.json", stash_ids),
+                lambda reply, removed: removed.append(("items", 2)),
+            ),
+            (
+                "a socketed item is removed from the item it sits in",
+                ("stash-one-helmet.json", helmet_ids),
+                lambda reply, removed: reply["items"][0]["socketedItems"].pop(),
+            ),
+            (
+                "an item moves into another list",
+                ("character-guardian.json", character_ids),
+                lambda reply, removed: reply["inventory"].append(reply["equipment"].pop()),
+            ),
+            (
+                "a jewel is removed, and said",
+                ("character-guardian.json", character_ids),
+                remove_the_last_jewel,
+            ),
+        ]
+        for number, (what, (name, ids), slip) in enumerate(slips):
+            with self.subTest(what):
+                out = self.directory / "slip-{}.json".format(number)
+                with self.assertRaises(SystemExit) as stopped:
+                    self.wrong_cut(name, out, ids, slip)
+                self.assertIn("nothing is written", str(stopped.exception))
+                self.assertFalse(out.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

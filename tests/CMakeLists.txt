@@ -222,6 +222,18 @@ add_test(NAME payloads_boundary
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
 
+# The script that cuts a real reply to the items named (#560) is tested by a
+# script of its own, which cuts the scenes. It needs a Python interpreter and
+# nothing that is built; where CMake finds none, the test is left out.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME cut_replies
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_cut_replies.py")
+else()
+    message(STATUS "No Python 3 interpreter found: the cut_replies test is not registered.")
+endif()
+
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
 # TLS plugins load but cannot make an encrypted connection fails here, not at
 # a user's start-up. The packaging workflows run the same check against the
