@@ -18,6 +18,7 @@ its cut one that does what the tool must never do.
 import contextlib
 import io
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -25,9 +26,11 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 
 TESTS = pathlib.Path(__file__).resolve().parent
 TOOL = TESTS / "cut_replies.py"
+EXPORT = TESTS / "export_replies.py"
 SCENES = TESTS / "fixtures" / "scenes"
 WALK = TESTS.parent / "src" / "itemsfromwire.cpp"
 
@@ -60,13 +63,33 @@ def text_of(path):
     return bytes_of(path).decode("utf-8")
 
 
-def load_tool():
-    """The tool as a module of this test's own, which the test can change.
+def load_script(path):
+    """A script as a module of this test's own, which the test can change.
     Compiled here: an import would leave a __pycache__ in the source tree."""
-    module = types.ModuleType("cut_replies")
-    module.__file__ = str(TOOL)
-    exec(compile(TOOL.read_text(encoding="utf-8"), str(TOOL), "exec"), module.__dict__)
+    module = types.ModuleType(path.stem)
+    module.__file__ = str(path)
+    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
     return module
+
+
+def load_tool():
+    return load_script(TOOL)
+
+
+def home_environment(home):
+    """The variables that make `home` the user's own directory, on any
+    platform, for the scripts' list of the platform's data directories
+    (platform_data_roots in tests/export_replies.py): the directories of
+    that list that are the user's own are then under `home`. The ones that
+    are the system's stay where they are."""
+    return {
+        "HOME": str(home),
+        "USERPROFILE": str(home),
+        "XDG_DATA_HOME": str(home / ".local" / "share"),
+        "XDG_DATA_DIRS": str(home / "share"),
+        "LOCALAPPDATA": str(home / "AppData" / "Local"),
+        "APPDATA": str(home / "AppData" / "Roaming"),
+    }
 
 
 class CutReplies(unittest.TestCase):
@@ -75,6 +98,17 @@ class CutReplies(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.directory = pathlib.Path(directory.name)
         self.out = self.directory / "cut.json"
+        # The tool refuses the platform's data directories, and every test
+        # runs it with a home of the test's own. So no test depends on where
+        # the user's data is, or looks there: on Windows the directory for
+        # temporary files is itself under one of the user's data directories.
+        # The tool's own processes inherit this, and so does a tool that is
+        # loaded here.
+        self.home = self.directory / "home"
+        self.home.mkdir()
+        environment = unittest.mock.patch.dict(os.environ, home_environment(self.home))
+        environment.start()
+        self.addCleanup(environment.stop)
 
     def run_tool(self, *arguments):
         return subprocess.run(
@@ -231,6 +265,57 @@ class CutReplies(unittest.TestCase):
         said = self.refused(copy, copy, named)
         self.assertIn("exists", said)
         self.assertEqual(copy.read_bytes(), path.read_bytes())
+
+    def data_directory(self):
+        """A directory that the export's guard takes for a place of real
+        Acquisition data, inside this test's home."""
+        home = self.home.resolve()
+        roots = load_script(EXPORT).platform_data_roots()
+        root = next(root for root in roots if home in root.parents)
+        data = root / "acquisition"
+        data.mkdir(parents=True)
+        return data
+
+    def test_nothing_under_a_platform_data_directory_is_read_or_written(self):
+        path, reply = scene("stash-in-folder.json")
+        named = reply["items"][0]["id"]
+        data = self.data_directory()
+        # Written there.
+        said = self.refused(path, data / "cut.json", named)
+        self.assertIn("where real Acquisition data lives", said)
+        self.assertEqual(os.listdir(str(data)), [])
+        # Read from there: a reply the tool would otherwise cut.
+        inside = data / "reply.json"
+        inside.write_bytes(path.read_bytes())
+        said = self.refused(inside, self.out, named)
+        self.assertIn("where real Acquisition data lives", said)
+        self.assertFalse(self.out.exists())
+        # And a file there that is no reply: the tool stops before it reads
+        # one, or it would stop at what this one holds.
+        other = data / "other.txt"
+        other.write_text("not a reply\n", encoding="utf-8")
+        said = self.refused(other, self.out, named)
+        self.assertIn("where real Acquisition data lives", said)
+
+    def test_a_link_into_a_platform_data_directory_is_followed_and_refused(self):
+        path, reply = scene("stash-in-folder.json")
+        named = reply["items"][0]["id"]
+        data = self.data_directory()
+        inside = data / "reply.json"
+        inside.write_bytes(path.read_bytes())
+        read_link = self.directory / "reply-link.json"
+        write_link = self.directory / "cut-link.json"
+        try:
+            read_link.symlink_to(inside)
+            write_link.symlink_to(data / "cut.json")
+        except (NotImplementedError, OSError):
+            self.skipTest("no symbolic link can be made here")
+        said = self.refused(read_link, self.out, named)
+        self.assertIn("where real Acquisition data lives", said)
+        self.assertFalse(self.out.exists())
+        said = self.refused(path, write_link, named)
+        self.assertIn("where real Acquisition data lives", said)
+        self.assertEqual(os.listdir(str(data)), ["reply.json"])
 
     def test_without_an_id_the_tool_says_how_it_is_run_and_writes_nothing(self):
         path, _ = scene("stash-in-folder.json")

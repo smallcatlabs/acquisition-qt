@@ -37,6 +37,11 @@ it, so after a cut it is larger than the list.
 Nothing is written when:
 
 - No id is given. This text is printed.
+- <reply.json> or <cut.json> is under one of the platform's data
+  directories, where real Acquisition data lives: nothing there is read or
+  written. The refusal is the export's own (refuse_platform_data in
+  tests/export_replies.py), made of both paths with their symbolic links
+  resolved, before either is opened.
 - An id named is not the id of an item in those lists, nor of an item
   socketed into one; or two items of the reply carry it. Each such id is
   said.
@@ -55,9 +60,11 @@ Nothing is written when:
   are equal, what is written is what was read less those items; if they
   are not, the script has a defect, and says so.
 
-This script replaces no name: the export did. Turning away a file the
-export did not spell catches a slip and proves nothing; whoever takes a
-reply into the repository reads what they commit.
+This script replaces no name: the export did. Turning away a path under a
+data directory, and a file the export did not spell, catches a slip and
+proves nothing. Whoever runs this keeps the rule about real data
+directories, and whoever takes a reply into the repository reads what they
+commit.
 
 It prints, for each list of the reply, how many items were kept and how
 many removed, and the ids of the ones kept. It prints no name of an item,
@@ -67,6 +74,7 @@ no note and no tab name.
 import json
 import pathlib
 import sys
+import types
 
 # The lists of a reply that hold items, as the application's one walk from a
 # reply to items reads them (src/itemsfromwire.cpp): a stash's, then a
@@ -76,6 +84,18 @@ LISTS = ("items", "equipment", "inventory", "rucksack", "jewels", "guardian", "w
 WHOLE = {"jewels": "a character's jewels all stay"}
 # The key of an item under which the walk finds the items socketed into it.
 SOCKETED = "socketedItems"
+
+
+def export_script():
+    """tests/export_replies.py as a module: what the two scripts share has
+    one definition, there. Read from beside this file, because with -I
+    Python does not look for modules where the script is; and compiled here,
+    so that running this leaves no __pycache__ beside the scripts."""
+    path = pathlib.Path(__file__).resolve().with_name("export_replies.py")
+    module = types.ModuleType(path.stem)
+    module.__file__ = str(path)
+    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
+    return module
 
 
 def spell(reply):
@@ -140,7 +160,11 @@ def is_cut_of(written, read, removed):
 
 
 def main(source, out, ids):
-    source, out = pathlib.Path(source), pathlib.Path(out)
+    # Both refusals come before a file is read or written. Each gives the
+    # path with its symbolic links resolved, the only one used afterwards:
+    # what is checked is what is opened.
+    refuse_platform_data = export_script().refuse_platform_data
+    source, out = refuse_platform_data(source), refuse_platform_data(out)
     read = source.read_text(encoding="utf-8")
     reply = json.loads(read)
     if spell(reply) != read:
