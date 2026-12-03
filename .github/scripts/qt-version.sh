@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Tom Holz
 #
-# Prints the Qt version that the Linux job of .github/workflows/tests.yml
-# pins on the QT_VERSION line of its env, so that another job can install
-# that Qt or compare one with it.
+# Prints the Qt version the workflows install. It is written in one place:
+# the QT_VERSION line in the env of the Linux job of
+# .github/workflows/tests.yml. That job uses the line as it stands. The
+# setup-qt action, the one way a job installs Qt, reads it here, and so do
+# the jobs that compare an installed Qt with it (BUILD.md, "Release
+# Packaging").
 #
 # Fails unless the file has exactly one QT_VERSION line and its value is
 # <n>.<n>.<n> and nothing more: no quotes, and no comment after it.

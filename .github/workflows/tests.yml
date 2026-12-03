@@ -80,9 +80,12 @@ jobs:
     env:
       # Bound the saved cache; past this ccache evicts least-recently-used objects.
       CCACHE_MAXSIZE: 1G
-      # The pool's runner image carries Qt too; "Check runner image"
-      # compares it, so the workflow stays the one place it is pinned.
-      # clang-format is pinned in pyproject.toml.
+      # The one place the Qt version is written. This job uses the line as it
+      # stands. .github/actions/setup-qt, the one way a job installs Qt, reads
+      # it with .github/scripts/qt-version.sh, and so do the jobs that compare
+      # an installed Qt with it. The pool's runner image carries Qt too;
+      # "Check runner image" compares it. clang-format is pinned in
+      # pyproject.toml.
       QT_VERSION: 6.11.3
 
     steps:
@@ -173,12 +176,9 @@ jobs:
         if: runner.environment == 'github-hosted'
         # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.
         timeout-minutes: 5
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/setup-qt
         with:
-          version: ${{ env.QT_VERSION }}
-          modules: 'qtnetworkauth'
-          cache: true
-          cache-key-prefix: 'qt-${{ env.QT_VERSION }}-linux-tests'
+          cache-key-suffix: 'linux-tests'
 
       - name: Install dependencies
         if: runner.environment == 'github-hosted'
@@ -283,16 +283,12 @@ jobs:
       # The same Qt, from the same cache, as build-windows.yml.
       - name: Setup Qt
         timeout-minutes: 10
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/setup-qt
         with:
-          version: '6.11.3'
           host: 'windows'
-          target: 'desktop'
           arch: 'win64_msvc2022_64'
-          modules: 'qtnetworkauth'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8d961e61720b3c06583517fbc68d57ec0a4e9f95'
-          cache: true
-          cache-key-prefix: 'qt-6.11.3-win64-aqt-master'
+          cache-key-suffix: 'win64-aqt-master'
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0

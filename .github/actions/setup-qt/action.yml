@@ -1,0 +1,59 @@
+name: 'Set up Qt'
+description: >
+  Installs the Qt every workflow builds with, with the Qt Network
+  Authorization module, and caches it. The version is the one pinned on the
+  QT_VERSION line of .github/workflows/tests.yml, read here with
+  .github/scripts/qt-version.sh: no workflow names a Qt version, and this is
+  the one place the install action is named (BUILD.md, "Release Packaging").
+  Needs the repository checked out. Sets QT_VERSION for the later steps of
+  the job, beside what the install action sets (QT_ROOT_DIR, Qt6_DIR, PATH).
+
+inputs:
+  cache-key-suffix:
+    description: >
+      What the prefix of the cache key ends with: the prefix is
+      qt-<version>-<suffix>. Jobs that give the same suffix, on the same
+      platform, share one saved Qt.
+    required: true
+  host:
+    description: >
+      The install action's `host`. Empty leaves the choice to the install
+      action, which takes the platform of the runner.
+    required: false
+    default: ''
+  arch:
+    description: >
+      The install action's `arch`. Empty leaves the choice to the install
+      action, which has one per platform.
+    required: false
+    default: ''
+  aqtsource:
+    description: >
+      The install action's `aqtsource`: where pip takes aqtinstall from.
+      Empty leaves the install action the release it pins.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Read the Qt pin
+      id: pin
+      shell: bash
+      run: |
+        version=$(.github/scripts/qt-version.sh)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    # host, arch and aqtsource have no default in the install action, so one
+    # passed empty is one left out. target does have a default there,
+    # desktop, and an empty target is refused: it is not passed.
+    - name: Install Qt
+      uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+      with:
+        version: ${{ steps.pin.outputs.version }}
+        host: ${{ inputs.host }}
+        arch: ${{ inputs.arch }}
+        modules: 'qtnetworkauth'
+        aqtsource: ${{ inputs.aqtsource }}
+        cache: true
+        cache-key-prefix: 'qt-${{ steps.pin.outputs.version }}-${{ inputs.cache-key-suffix }}'

@@ -24,12 +24,9 @@ jobs:
       run: .github/scripts/version.sh
 
     - name: Setup Qt
-      uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+      uses: ./.github/actions/setup-qt
       with:
-        version: '6.11.3'
-        modules: 'qtnetworkauth'
-        cache: true
-        cache-key-prefix: 'qt-6.11.3-linux'
+        cache-key-suffix: 'linux'
 
     - name: Install dependencies
       run: |
