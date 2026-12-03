@@ -634,7 +634,7 @@ folders, 82 of them substashes). The documented `index` is optional
 
 Consequence: the `Stash<n>` in a forum link code (T7, T14, T15) cannot
 be read off the item; it has to be derived from the tab, and the only
-candidate in the data is the tab's `index` (the C++ app uses
+candidate in the data is the tab's `index` (the C++ app of T15 used
 `index + 1`). Which tab `Stash<n>` names when a folder occupies an
 index is T24: the folder takes no number, so `index + 1` is one too
 high past it; a substash item has no observed address at all (T20).

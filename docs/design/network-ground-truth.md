@@ -135,8 +135,8 @@ The client was firing one HEAD per stash tab even though all tabs
 share one endpoint — a single HEAD would have sufficed. The trigger
 was a burst of redundant requests, not sustained rate. The fix Tom
 shipped later that month is the origin of the current HEAD design and
-the F5 standing constraint (one-HEAD-at-a-time, nested event loop in
-`RateLimiter::SetupEndpoint`). The affected user (around since 2014,
+the F5 standing constraint (one HEAD at a time; N18 says how the
+client holds it). The affected user (around since 2014,
 personally acquainted with a GGG developer) escalated, which is also
 how N1's "opaque even to GGG support" was learned. Remaining unknown:
 the block from the user's side — presentation, duration, scope (Q7).
@@ -144,8 +144,8 @@ the block from the user's side — presentation, duration, scope (Q7).
 **N3. Cloudflare signals such blocks with error code 1015, which
 Cloudflare documents as caused by (but not limited to) rate limit
 violations.** [TOM + Cloudflare public docs — High]
-The client already watches for 1015 in the league-list fetch
-(`logindialog.cpp`).
+The client does not look for 1015 anywhere: no code in `src/` names
+it.
 
 **N4. A client that respects the policy limits and avoids request
 bursts should never surface the Cloudflare layer.** [TOM reasoning —
@@ -198,8 +198,15 @@ website or other tools.
 Confirmed]
 Docs verbatim: "These limits are dynamic and can change at any time
 depending on our requirements." The client must tolerate mid-session
-policy changes (the `RateLimitPolicy::Check` machinery exists for
-this; today a mismatch only logs). Tempering observation (TOM, July
+policy changes, and does: `RateLimitManager::Update` adopts a changed
+definition that arrives under the policy's own name. A change of
+limits within the same shape is logged (`RateLimitPolicy::Check`); a
+change of shape (`RateLimitPolicy::HasSameShape`) also clears the
+request history recorded against the old counters; a reply that names
+another policy changes nothing (network-redesign D8, F65;
+`tst_ratelimitmanager`'s `updateAdoptsChangedPolicyDefinition`,
+`policyShapeChangeClearsHistory` and
+`nameMismatchLeavesPolicyUntouched`). Tempering observation (TOM, July
 2026): the policy definitions acquisition sees have not changed since
 Tom first observed them — years of stability. The reservation is real
 but rarely, if ever, exercised.
@@ -329,10 +336,17 @@ of the bug history.
 
 **N18. HEAD probes must be strictly serialized — at most one in flight,
 ever.** [INCIDENT + CODE — Confirmed as a constraint we impose]
-Direct lesson of N2, implemented as the F5 nested-event-loop block in
-`RateLimiter::SetupEndpoint`. Today's accidental full serialization
-(F56) makes overlap impossible; any re-parallelization must preserve
-this property deliberately (noted in the F56 pause note).
+Direct lesson of N2, held by the gate (`src/ratelimit/gate.h`;
+network-redesign D4 and D5; F5 in `docs/cleanup/findings.md`). A probe
+(`RateLimiter::ProbeEndpoint`) sends its HEAD only under the exclusive
+permit of `Gate::AcquireHead`: the permit is granted when nothing else
+is in flight, nothing else is granted while it is held
+(`m_head_active`), and a second HEAD waits its turn behind the first
+(`m_heads`), so endpoints set up at the same time probe one after the
+other. Pinned by `tst_gate`'s `headIsExclusiveWithWriterPreference` and
+`headsSerializeFifoAmongThemselves` and by `tst_ratelimiter`'s
+`concurrentSetupsSerializeHeadsAtGate`. Any change to the gate's HEAD
+exclusivity must preserve this property deliberately.
 
 **N19. `Retry-After` alone is probably insufficient — the retried
 request likely needs bucket padding on top.** [TOM — Provisional]
@@ -351,22 +365,27 @@ The Nov 2023 "insufficient scope" oversight and the Dec 2023
 N16 chronology) were both server-side breakages of exactly the
 mechanism the client's startup depends on — each live for an extended
 period, each fixed only after Tom reported it. Design consequence: the
-client must degrade gracefully when a HEAD comes back partial. Today
-`RateLimiter::ProcessHeadResponse` is fatal only on a missing
-`X-Rate-Limit-Policy`. **Correction (July 18, 2026, by code trace
-during the redesign review):** this claim previously said a
-Dec-2023-shaped reply (policy present, rules absent) would parse into
-an empty policy and run effectively unpaced — wrong. A missing header
-parses to a one-element `[""]` list (Qt `split` on an empty array),
-passes the only size check in `RateLimitRule`, and `RateLimitData`
-indexes `parts[1]` out of bounds (`ratelimitpolicy.cpp:52`) —
-undefined behavior/crash, not unpaced running. The redesign's
-validation front-end removes the path
-(`docs/design/network-redesign.md`, D8); the degraded-HEAD design
-decision itself is made there too (D4 — a degraded probe fails its
-endpoint's requests cleanly under a cooldown; the July 19
-simplification chose clean failure over a discovery fallback),
-closing the Q3 residual.
+client must degrade gracefully when a HEAD comes back partial, and
+does: `RateLimiter::ProcessHeadResponse` has no fatal path. A probe
+reply whose headers do not parse into a complete policy
+(`RateLimitPolicy::Parse`; the Dec-2023 shape, policy present and rules
+absent, is one) fails its endpoint's setup: the requests waiting on the
+probe complete with a `FetchError`, and the endpoint is not probed
+again until a cooldown has passed. It never runs unpaced, and no policy
+is invented for it (network-redesign D4 and D8; `tst_ratelimiter`'s
+`headUnparseable2xxFailsParked`, `tst_ratelimitpolicy`'s
+`malformedHeadersFailToParse`). **Correction (July 18, 2026, by code
+trace during the redesign review):** this claim previously said a
+Dec-2023-shaped reply would parse into an empty policy and run
+effectively unpaced — wrong. In the parser of that date a missing
+header parsed to a one-element `[""]` list (Qt `split` on an empty
+array), passed the only size check in `RateLimitRule`, and
+`RateLimitData` indexed `parts[1]` out of bounds — undefined
+behavior/crash, not unpaced running. The total parse of
+network-redesign D8 replaced that parser, and network-redesign D4 made
+the degraded-HEAD decision (a degraded probe fails its endpoint's
+requests cleanly under a cooldown; the July 19 simplification chose
+clean failure over a discovery fallback), closing the Q3 residual.
 
 ### Other regimes — legacy website API and forum
 
@@ -384,11 +403,12 @@ question, not as an endorsement either way.
 POESESSID auth, and actively rejects requests that carry an OAuth
 bearer token.** [TOM — Confirmed, as of July 2026]
 Consequences: (a) auth must be scoped per host — a bearer token must
-never reach `www.pathofexile.com` (the current
-`NetworkManager::createRequest` already restricts the bearer to
-`api.pathofexile.com`, correct by construction, but nothing pins this
-as a requirement); (b) GGG's bucket answer (N12) named only the four
-`api.pathofexile.com` policies — the legacy endpoints' bucket
+never reach `www.pathofexile.com` (`NetworkManager::createRequest`
+adds the bearer only to a request for `api.pathofexile.com`;
+`tst_networkmanager`'s `apiRejectionNamesTheTokenSent` pins it: with a
+token set, the request it sends to the forum carries no
+`Authorization` header); (b) GGG's bucket answer (N12) named only the
+four `api.pathofexile.com` policies — the legacy endpoints' bucket
 resolutions are unknown (the N14 ask-GGG channel applies); (c) open:
 whether legacy policies share names/counters with the OAuth stash
 policies (observable from the captured `X-Rate-Limit-Policy` on
@@ -948,8 +968,9 @@ loop cannot recover from it on its own. The 400 counted against
   `docs/design/network-redesign.md` (D4 — clean setup failure with a
   cooldown; the earlier discovery-fallback design was deleted in the
   July 19 simplification). Note the previously recorded "today" behavior was wrong
-  — a degraded reply is undefined behavior in the current parser, not
-  unpaced running (see the N20 correction).
+  — in the parser of that date a degraded reply was undefined behavior,
+  not unpaced running (see the N20 correction; N20 says what the client
+  does now).
 - **Q4. Initial-vs-sustained classification.** The client classifies a
   limit as initial (5s bucket) vs sustained (60s bucket) by `period <=
   75s`. Provenance (Tom, July 2026): the cutoff came from eyeballing
@@ -1050,15 +1071,16 @@ evolution is invisible above trace.
 pinned by `tests/tst_networkcapture.cpp`): a capture-only instrument —
 it observes traffic and never influences it. Durable, off by default;
 enable with `network_capture_enabled=true` in `settings.ini`. Writes
-`network-capture.jsonl` in the data directory (20 MB cap, one rotated
-`.1` backup, flushed per record so a crash loses nothing). One JSON
+one file per session, `network-capture-<UTC time>.jsonl`, in the data
+directory (20 MB cap, one rotated `.1` backup, flushed per record so a
+crash loses nothing). One JSON
 object per line, `v` = schema version (currently 1):
 
 - `kind: "reply"` — every exchange through a `RateLimitManager`,
   including network failures and 429s: policy, endpoint, request id,
   URL, `scheduled` (the computed next-safe-send, buffers included;
   updated to the intended retry time on a Retry-After retry), `sent`
-  and `received` (local, ms), HTTP `status`, `error`/`error_string`
+  and `received` (UTC, ms), HTTP `status`, `error`/`error_string`
   when present, and a `headers` object with the verbatim
   `x-rate-limit-*`, `retry-after`, and `date` values (names
   lowercased — Qt normalizes header case anyway; values verbatim).
@@ -1091,6 +1113,14 @@ endpoint's policy identity (N21c).
 ---
 
 ## Appendix A — What the current client does (evidence, July 17, 2026)
+
+**Status: a dated record.** This appendix describes the client of July
+17, 2026, before the network rewrite (network-redesign phases 3 to 5,
+finished July 21, 2026). "Today", "current" and the present tense below
+mean that date, apart from the one note that carries a later date of
+its own. It is not a description of the client today:
+`docs/design/network-redesign.md` is, and its "Current rules" is the
+summary.
 
 Condensed factual map; anchors are to code as of branch
 `network-redesign` — named `fix-f57-f59-ratelimit-retry` until the
