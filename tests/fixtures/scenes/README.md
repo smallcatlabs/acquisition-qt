@@ -36,6 +36,8 @@ request.
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt |
+| `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |
+| `stash-map-parent.json` | a map tab, as its own fetch answers | no items of its own; it lists three children, one of them the tab in `stash-map-child.json` |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
 | `stash-one-helmet.json` | a premium tab | one item, a helmet; a Frenzy gem is socketed in it |
 | `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items |

@@ -1,0 +1,55 @@
+{
+ "id": "8600326411",
+ "name": "Maps",
+ "type": "MapStash",
+ "index": 11,
+ "metadata": {
+  "colour": "638000",
+  "layout": {}
+ },
+ "items": [],
+ "children": [
+  {
+   "id": "0cd8dd31ab",
+   "parent": "8600326411",
+   "name": "1",
+   "type": "MapStash",
+   "metadata": {
+    "items": 9,
+    "map": {
+     "section": "tier14",
+     "name": "Map (Tier 14)",
+     "index": 0
+    }
+   }
+  },
+  {
+   "id": "4259f33ad9",
+   "parent": "8600326411",
+   "name": "1",
+   "type": "MapStash",
+   "metadata": {
+    "items": 24,
+    "map": {
+     "section": "tier3",
+     "name": "Map (Tier 3)",
+     "index": 0
+    }
+   }
+  },
+  {
+   "id": "03565152e9",
+   "parent": "8600326411",
+   "name": "1",
+   "type": "MapStash",
+   "metadata": {
+    "items": 1,
+    "map": {
+     "section": "unique",
+     "name": "Death and Taxes",
+     "index": 0
+    }
+   }
+  }
+ ]
+}

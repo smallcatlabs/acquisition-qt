@@ -1,0 +1,69 @@
+{
+ "id": "03565152e9",
+ "parent": "8600326411",
+ "name": "1",
+ "type": "MapStash",
+ "metadata": {
+  "items": 1,
+  "map": {
+   "section": "unique",
+   "name": "Death and Taxes",
+   "index": 0
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWF0aGFuZFRheGVzIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsIm1uIjoyNCwibXQiOjB9XQ/2d20eafe4c/DeathandTaxes.png",
+   "league": "Covens",
+   "id": "740fa317ea24c7c26b681597f2cdac13bdff030e2f57881be5aaea8ae98aadef",
+   "name": "Death and Taxes",
+   "typeLine": "Map (Tier 16)",
+   "baseType": "Map (Tier 16)",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+150%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    }
+   ],
+   "monsterLevel": 83,
+   "explicitMods": [
+    {
+     "description": "Unique Boss deals 32% increased Damage"
+    },
+    {
+     "description": "Unique Boss has 30% increased Attack and Cast Speed"
+    },
+    {
+     "description": "Unique Boss gives 20000% increased Experience"
+    },
+    {
+     "description": "Unique Boss drops 14 additional Currency Items"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "flavourText": [
+    "So the raiders danced,\r",
+    "leading their foe ever west,\r",
+    "towards certain death."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

@@ -43,9 +43,10 @@ namespace {
     // coroutine routes its handler through this ONE helper after its co_await, so
     // there is one gate to get right — not four independent copies — and the
     // W-IDENTITY mutation proof (bypassing the token check here) regression-covers
-    // all four fetch kinds at once. The update token is the update's identity: a
-    // straggler from a failed update carries that update's stopped token, so its
-    // result is discarded rather than applied to whatever update is now active.
+    // all four fetch kinds at once. The update token is the update's identity,
+    // stopped when the update is over, however it ended: a fetch that resumes
+    // afterwards carries that stopped token, so its result is discarded rather
+    // than applied to whatever update is now active.
     // The handler runs on the completing stack, still inside the caller's
     // catch-all, so a throw from it flows to the per-fetch terminal abort.
     template<typename Handler>
@@ -278,11 +279,13 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     }
 
     m_state = WorkerState::Updating;
-    // A fresh stop_source per update (D2): every facade call below takes this
-    // update's token, and a terminal failure request_stop()s it. The previous
-    // update's source (stopped or not) is dropped here, so the new update's
-    // calls carry a distinct, unstopped token — which is what makes the token
-    // the update's sole identity under the post-await check (W-IDENTITY).
+    // A fresh stop_source per update (network-redesign D2): every facade call
+    // below takes this update's token, which is stopped when the update is
+    // over, however it ends (DeliverTerminal), and at once by its first
+    // failure. The source of the update before, stopped the same way, is
+    // dropped here, so the new update's calls carry a distinct, unstopped
+    // token — which is what makes the token the update's sole identity under
+    // the post-await check (W-IDENTITY).
     m_stop_source = std::stop_source{};
     m_update_tab_contents = (type != TabSelection::TabsOnly);
 
@@ -402,7 +405,6 @@ void ItemsManagerWorker::AbortUpdate()
         // second Ready/failure transition (P-FAILURE) or reset a live update.
         return;
     }
-    m_stop_source.request_stop();
     // Every failure path routes an error through RecordFirstError before
     // reaching here; the fallback keeps the status line and the terminal
     // event total even if a new path ever forgets (a bug, surfaced as
@@ -416,7 +418,9 @@ void ItemsManagerWorker::AbortUpdate()
     // The failed update's last signals (M2 D4), each exactly once: the status
     // line that names the error, then the typed terminal event. The delivery
     // takes the worker out of Updating before either, so the already-terminal
-    // guard above keeps later stragglers and second failures out.
+    // guard above keeps later stragglers and second failures out. It stops
+    // the update's token first, which is what cancels the in-flight siblings
+    // of a failure that came here without StopUpdateForFailure (a throw).
     DeliverTerminal(RefreshOutcome{FailedRefresh{error}});
 }
 
@@ -427,6 +431,13 @@ void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
     // AutoUpdate() made from a slot of them is refused, so that update N+1's
     // signals cannot nest inside N's (R4-4).
     m_state = WorkerState::DeliveringTerminal;
+    // Over for its fetches as well (network-redesign D6): the update's token
+    // is stopped here, however the update ended, so the post-await gate
+    // (ProcessIfLive) discards any fetch of it that resumes from now on. This
+    // is the one place an update ends, so none ends with its token live. A
+    // failed update's first failure has usually stopped the token already
+    // (StopUpdateForFailure); stopping it again does nothing.
+    m_stop_source.request_stop();
     // Idle again when those signals end, however they end. A slot must not
     // throw (Qt does not define what follows), but one that does cannot leave
     // the worker here, refusing every later update. What its throw cut short
