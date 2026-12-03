@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-// Logging in, step 1 of the release smoke list (#380), on the real
-// Application (appfixture.h): the login dialog, the OAuth manager and the
-// token store are the application's own. One scenario per process.
+// Logging in, step 1 of the release smoke list (RELEASE.md, "The smoke
+// list"; #380), on the real Application (appfixture.h): the login dialog,
+// the OAuth manager and the token store are the application's own. One
+// scenario per process.
 //
 // Nothing here reaches a real server or a real browser. The token endpoint
 // and the league list are answered by the scripted network, and a request it

@@ -4,12 +4,21 @@
 
 Accepted (July 2026)
 
+Amended December 2, 2026 (the maintainer's ruling, #577): the
+`prepare-qml` branch is gone, and ADR 0001's implementation plan with
+it. On the day of the ruling `docs/qml-migration-plan.md` was in the
+history of no branch, tag or pull request of this repository. This
+replaces "which remains there" in the Context and "remains on the
+`prepare-qml` branch for reference" in the Decision, whose text is left
+as it was accepted. What is decided is unchanged.
+
 ## Context
 
 ADR 0001 (`0001-qml-ui-migration-strategy.md`, drafted on the `prepare-qml`
 branch together with `docs/qml-migration-plan.md`, which remains there)
 proposed an incremental migration of the UI from
-Qt Widgets to QML. A code investigation performed while evaluating that plan
+Qt Widgets to QML. (The branch and the plan are gone: see the amendment
+under Status.) A code investigation performed while evaluating that plan
 found that the preparatory refactoring it required — decoupling `Search` from
 `QTreeView`, separating filter logic from widget construction, fixing
 model/view signal discipline — is valuable independent of QML, while the
@@ -36,7 +45,8 @@ with detailed per-phase implementation documents in `docs/cleanup/`.
 This decision supersedes ADR 0001 (now in this directory, marked
 superseded). Its implementation plan remains on the `prepare-qml` branch
 for reference; much of its analysis (coupling points, validation
-checklist) is carried forward into the cleanup plan.
+checklist) is carried forward into the cleanup plan. (The branch and
+the plan are gone: see the amendment under Status.)
 
 ## Consequences
 

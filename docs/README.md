@@ -54,8 +54,12 @@ its decision.
   follow. This repository is the Qt application, maintained; the frozen
   specs remain full authority here.
 - <https://github.com/smallcatlabs/acquisition> — the Rust
-  implementation. Its `CONTEXT.md` is its decision registry. Ground-truth
-  claims are authored there; the two ledgers above are copies.
+  implementation. Its decision registry is its `decisions/` directory,
+  with the cross-cutting rulings in its `AGENTS.md`. It keeps
+  ground-truth ledgers of its own under the same file names. The two
+  ledgers above are kept in this repository and are the authority for
+  this code; neither repository's ledgers are copies of the other's,
+  and an N- or T-number cited here means the claim written here.
 
 ## Test data
 
@@ -86,8 +90,8 @@ Finished work. Not authority; read it to resolve a citation.
   bare file name inside these documents, such as `items-pipeline-m2.md`,
   means the file in `design/`.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
-  migration proposal (its plan remains on the unmerged `prepare-qml`
-  branch).
+  migration proposal. Its plan was on the `prepare-qml` branch, which is
+  gone: the plan is in no branch, tag or pull request of this repository.
 - `adr/0002-defer-qml-migration.md` — accepted: defer the QML migration,
   do the interior design cleanup instead.
 

@@ -13,7 +13,9 @@ name: Release
 # That is the fallback when GitHub cannot allocate a Mac.
 #
 # CodeQL (codeql.yml) and the sanitizers (sanitizers.yml) run on the same tags
-# from their own workflows; nothing here waits for them.
+# from their own workflows; nothing here waits for them. A final tag is built
+# only when it is a pre-release tag with the suffix cleared, and both passed
+# on that tag.
 
 on:
   push:
@@ -42,12 +44,20 @@ jobs:
   version:
     name: Check version
     runs-on: ubuntu-latest
+    # actions: read is for listing the CodeQL and Sanitizers runs of a
+    # pre-release tag.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
+      # All tags and history: a final is compared with its pre-release tags.
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
 
       # Fails on a tag that is not v<version>, or on a -dev version, before
       # anything is built. The release job checks the packages are named for
@@ -63,6 +73,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/check-tag-signed.sh "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+
+      # Only a tree that CodeQL and the sanitizers passed is released as a
+      # final: a pre-release tag's, with the suffix cleared (RELEASE.md). A
+      # pre-release tag passes unchecked. A dry run skips it.
+      - name: Check a final is a scanned beta
+        if: github.ref_type == 'tag' && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check-final-is-scanned-beta.sh "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
 
   linux:
     name: Linux

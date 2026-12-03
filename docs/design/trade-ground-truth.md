@@ -6,10 +6,12 @@ how the Path of Exile API limits requests, but how items get *listed for
 sale* — the trade site's two channels, the forum shop mechanism, the
 in-game price dialog, and what the sanctioned API does and does not
 report about any of it. The Rust spike's pricing rulings
-(`spikes/rust-playground/decisions/pricing.md`: C67 the price value, C68
-the currency table, C69 the listing state, C74 the shop render, C81 the
-effective price) rest on these claims. When a claim here falls, every ruling that cites it falls
-with it; that is the point.
+(`decisions/pricing.md` of `smallcatlabs/acquisition`: C67 the price
+value, C68 the currency table, C69 the listing state, C74 the shop
+render, C81 the effective price) were made on these claims, and this
+application's pricing and shop code cites them by number. When a claim
+here falls, everything in this repository that cites it falls with it;
+that is the point.
 
 Rules of this document (the same as `network-ground-truth.md`):
 
@@ -28,6 +30,19 @@ Rules of this document (the same as `network-ground-truth.md`):
   verbatim and marked as the owner's. The saved web pages the SITE and
   COMMUNITY claims were read from are kept locally by the owner and are
   never committed (the spike's `pricing-info/`, gitignored).
+- **This ledger is kept in this repository, and its claims bind work
+  here.** Claims are written and upgraded here (the maintainer's ruling
+  of December 2, 2026, recorded in ADR 0003). The Rust repository,
+  `smallcatlabs/acquisition`, keeps a ledger of its own under the same
+  name; neither is a copy of the other, and the two have diverged: T35
+  is a different claim in each. A number cited in this repository means
+  the claim written here.
+- **"The spike" is the Rust implementation before it had a repository
+  of its own**: this repository's branch `spikes/rust-playground`,
+  deleted here, which became `smallcatlabs/acquisition`. Its rulings
+  (the C-numbers) and its files are that repository's. A path given
+  below as a file of that repository was found on its `main` on
+  December 2, 2026.
 
 Source tags:
 
@@ -36,7 +51,7 @@ Source tags:
 | DOC | The official API reference (`https://www.pathofexile.com/developer/docs/reference`), a sanctioned surface; re-read September 4, 2026 |
 | SITE | A dated browser read of the trade site (`https://www.pathofexile.com/trade`) by the owner, saved as a page; the saved copy is the observation. Under the spike's C79 the site is a governed surface: a human reads it, tooling never fetches it |
 | OWNER | The owner's own observation in game or on the website, verbatim, dated |
-| RUN | The spike's live run against the sanctioned API: the `LIVE-TESTING.md` run-ledger row plus the facts it landed, dated. Nothing here was fetched from a surface GGG does not sanction |
+| RUN | The spike's live run against the sanctioned API: the row of its run ledger (`RUN-LEDGER.md` of `smallcatlabs/acquisition`) plus the facts it landed, dated. Nothing here was fetched from a surface GGG does not sanction |
 | CODE | What the C++ application on `master` and the third-party tool Procurement do — evidence of what worked once, never of what the forum requires |
 | COMMUNITY | The PoE Wiki (`poewiki.net`), a third party's reading of GGG's surfaces; dated, corroboration only |
 | HYP | Hypothesis — plausible, load-bearing, unverified |
@@ -200,7 +215,8 @@ Delirium Orbs, Catalysts, Oils & Extractor, Fossils & Resonators,
 Essences (105), Maps (54); seven groups not expanded (Sanctum, Heist,
 Beasts, Cards, Shaper/Elder maps, Unique maps, Legacy). Vials are not
 on it. The list is `crates/acquisition-plan/reference/exchange-items-2026-09-08.json`
-in the spike, a proposal under its C68. Answers Q10 for those groups.
+of `smallcatlabs/acquisition`, a proposal under its C68. Answers Q10 for
+those groups.
 
 ### The API
 
@@ -229,8 +245,9 @@ September 4, 2026 it returned the forum-listed, forum-priced,
 site-listed body armour with neither `note` nor `forum_note`.** [RUN —
 Confirmed for `/character` and this item; ledger row 2026-09-04,
 response 543]
-The run (`LIVE-TESTING.md` ledger row dated 2026-09-04; daemon pid
-31313, 00:51–00:52 UTC) sent `GET /character/I_EXIST` and received 200
+The run (the row dated 2026-09-04 in `RUN-LEDGER.md` of
+`smallcatlabs/acquisition`; daemon pid 31313, 00:51–00:52 UTC) sent
+`GET /character/I_EXIST` and received 200
 with 53 items. The owner had, on September 3, linked and priced that
 character's body armour (Foulborn Skin of the Lords, `inventoryId`
 `BodyArmour`, x 0, y 0) in a forum shop post (T7), and the trade site
@@ -395,9 +412,9 @@ The run fetched the owner's `ACQUISITION-PRICE-TEST` tab (`GET
 price in its name, 80 items, 50 with notes) after the owner had priced
 one item in every currency the dialog offers. The 39 distinct words
 that GGG's client wrote, and the dialog entry the owner chose for each
-(one to one, checked against the notes; the spike's committed fixture
-`crates/acquisition-plan/reference/price-notes-2026-09-04.txt` is the
-verbatim corpus):
+(one to one, checked against the notes; the spike's committed fixture,
+`crates/acquisition-plan/reference/price-notes-2026-09-04.txt` of
+`smallcatlabs/acquisition`, is the verbatim corpus):
 
 | word | display name | word | display name |
 |------|--------------|------|--------------|
@@ -617,7 +634,7 @@ folders, 82 of them substashes). The documented `index` is optional
 
 Consequence: the `Stash<n>` in a forum link code (T7, T14, T15) cannot
 be read off the item; it has to be derived from the tab, and the only
-candidate in the data is the tab's `index` (the C++ app uses
+candidate in the data is the tab's `index` (the C++ app of T15 used
 `index + 1`). Which tab `Stash<n>` names when a folder occupies an
 index is T24: the folder takes no number, so `index + 1` is one too
 high past it; a substash item has no observed address at all (T20).
@@ -816,15 +833,17 @@ answered.
 - `docs/design/network-ground-truth.md` — the N-claims (rate limiting,
   endpoint policies, realm and character shapes). T4 and T13 lean on
   N42 and N43.
-- `spikes/rust-playground/decisions/pricing.md` — the pricing rulings
-  (C64–C81). Each ruling that rests on a claim cites it inline; that
-  registry, not this file, is the record of which ruling cites what.
-- `spikes/rust-playground/SURFACES.md` — the register of governed
-  surfaces under C79: the trade site, the forum, the wiki and
+- `decisions/pricing.md` of `smallcatlabs/acquisition` — the pricing
+  rulings (C64–C81; of those, C76 and C77 are in its
+  `decisions/plans.md` and C79 in its `AGENTS.md`). Each ruling that
+  rests on a claim cites it inline; that registry, not this file, is
+  the record of which ruling cites what.
+- `SURFACES.md` of `smallcatlabs/acquisition` — the register of
+  governed surfaces under C79: the trade site, the forum, the wiki and
   Procurement, each with the access method its claims here were read
   under.
-- `spikes/rust-playground/crates/acquisition-plan/reference/price-notes-2026-09-04.txt`
-  — the verbatim note corpus behind T9 and T10, committed as a parser
-  fixture.
-- `spikes/rust-playground/LIVE-TESTING.md` — the run ledger; the row
-  dated 2026-09-04 is T6, T9 and T10's run.
+- `crates/acquisition-plan/reference/price-notes-2026-09-04.txt` of
+  `smallcatlabs/acquisition` — the verbatim note corpus behind T9 and
+  T10, committed as a parser fixture.
+- `RUN-LEDGER.md` of `smallcatlabs/acquisition` — the run ledger; the
+  row dated 2026-09-04 is T6, T9 and T10's run.

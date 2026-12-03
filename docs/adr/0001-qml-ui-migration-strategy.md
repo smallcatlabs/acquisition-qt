@@ -7,6 +7,13 @@ Superseded by ADR 0002 (July 2026). Originally proposed on the
 with only this status section updated. Its companion implementation plan
 (`docs/qml-migration-plan.md`) remains on that branch.
 
+Amended December 2, 2026 (the maintainer's ruling, #577): the
+`prepare-qml` branch is gone, and the implementation plan with it. On
+the day of the ruling `docs/qml-migration-plan.md` was in the history of
+no branch, tag or pull request of this repository. This replaces
+"remains on that branch" above and the pointer to the plan under
+Follow-Up, whose text is left as it was written.
+
 ## Context
 
 Acquisition is currently a C++23 Qt Widgets application. The project has a
@@ -105,4 +112,5 @@ Negative consequences:
 ## Follow-Up
 
 Maintain the implementation details, phase checklist, risks, and validation
-steps in `docs/qml-migration-plan.md` (on the `prepare-qml` branch).
+steps in `docs/qml-migration-plan.md` (on the `prepare-qml` branch). (The
+branch and the plan are gone: see the amendment under Status.)

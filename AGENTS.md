@@ -59,7 +59,9 @@ for the change in hand:
   `ACQ_TEST_SCREENSHOT_DIR=<dir>` saves PNGs.
 - **The whole application.** `tests/appfixture.h` builds the real
   `Application` over a temporary data directory, with the network answered
-  from files. `tests/tst_appsmoke.cpp` runs the release smoke list this way.
+  from files. `tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` run the
+  release smoke list this way; the list, and what of it is still checked by
+  hand, is in `RELEASE.md`, "The smoke list".
 - **The live API.** `live_capture` (`BUILD.md`, "Live capture") refreshes once
   against the real API, and with `--out` leaves what the window then shows as
   text and as a picture. Run it only with a live directory and an account the
@@ -87,10 +89,13 @@ for the change in hand:
   `tests/fixtures/scenes`, character and account names scrubbed.
   `tests/fixtures/payloads` is a sample read whole, whose files are added,
   refreshed and retired, and it is not complete; no test names a file of it
-  (the `payloads_boundary` test). Property values
-  look like `8.00%` and `20 (Max)`; item classes are named `Rings` and
-  `One Hand Swords`; requirements arrive as both `Int` and `Intelligence`.
-  Tests built on invented formats have hidden real defects here.
+  (the `payloads_boundary` test). Reading a scene is the rule for replies: a
+  test of what the application derives from one item may write that item by
+  hand, as `tests/tst_item.cpp` does, with values in the shapes the game
+  sends. Property values look like `8.00%` and `20 (Max)`; item classes are
+  named `Rings` and `One Hand Swords`; requirements arrive as both `Int` and
+  `Intelligence`. Tests built on invented formats have hidden real defects
+  here.
 - **Pull requests** must pass the Linux Tests check, which builds the
   `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
   check gates a merge. The Windows job beside it does not gate; a pull

@@ -1,10 +1,14 @@
-# Keeps the commit-pinned actions in .github/workflows/ current: Dependabot
+# Keeps the commit-pinned actions current: those the workflows in
+# .github/workflows/ use, and the install action that .github/actions/setup-qt
+# uses, which Dependabot reads only when that directory is listed. It
 # proposes the new commit SHA and updates the tag in the trailing comment.
 # All updates arrive grouped in one pull request a week.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup-qt
     schedule:
       interval: weekly
     groups:

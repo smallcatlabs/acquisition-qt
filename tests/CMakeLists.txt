@@ -242,9 +242,13 @@ if(NOT ACQ_SANITIZE)
     # numeric version resource, so a beta called itself "0.18.11.0" in --version
     # and at the head of the log. The message-box variable makes a Windows GUI
     # build print to stdout. --version exits before the data directory is
-    # touched.
+    # touched. The test names one in the build tree all the same, as
+    # app_check_tls does: the executable is never run without --data-dir
+    # (AGENTS.md).
     string(REPLACE "." "\\." app_version_pattern "${app_version_string}")
-    add_test(NAME app_version COMMAND acquisition --version)
+    add_test(NAME app_version
+        COMMAND acquisition --version
+            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/app_version-data")
     _acq_test_environment(test_environment)
     list(APPEND test_environment "QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1")
     set_tests_properties(app_version PROPERTIES
@@ -252,6 +256,19 @@ if(NOT ACQ_SANITIZE)
         PASS_REGULAR_EXPRESSION " ${app_version_pattern}[ \t\r\n]*$")
     _acq_test_dll_path(app_version)
 endif()
+
+# Under GitHub Actions the configure step refuses a Qt that is not the pinned
+# one (#572). A configure that passes shows none of its refusals, so the rule
+# is tried here on workflow files the test writes, and the script the
+# workflows read the pin with is given the same files and must agree (not on
+# Windows, where "bash" can be the launcher of WSL).
+add_test(NAME qt_pin
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/qt_pin.cmake"
+        -D "SCRIPT=${acquisition_SOURCE_DIR}/.github/scripts/qt-version.sh"
+        -D "WORKFLOW=${acquisition_SOURCE_DIR}/.github/workflows/tests.yml"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
+        -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
@@ -395,7 +412,8 @@ acq_add_scenario_test(tst_workerintegration GUILESS
     i_retention)
 
 # The real Application on a scripted network (#377): the release smoke list
-# as scenarios, one per process (appfixture.h says why).
+# (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
+# says why).
 acq_add_scenario_test(tst_appsmoke
     startsWithCachedItems
     aLiveRunsRecordIsWhatTheWindowShows
@@ -412,3 +430,20 @@ acq_add_scenario_test(tst_appsmoke
     shopUpdateSaysWhatAnUnreadableCacheDropped
     shopUpdateSaysWhatAnUnloadedTabDropped
     shopUpdateHistoryListsTheSessionsUpdates)
+
+# The release smoke list (RELEASE.md, "The smoke list") names the tests that
+# run each of its steps. Every name is a test CTest runs, so a renamed test
+# cannot leave a step pointing at nothing (#570). The check asks ctest for
+# the tests of this build directory, and asks a suite for its test functions
+# by running it with -functions, so it is given the environment of a test.
+add_test(NAME smoke_list_names
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
+        -D "CTEST=${CMAKE_CTEST_COMMAND}"
+        -D "CONFIG=$<CONFIG>"
+        -P "${acquisition_SOURCE_DIR}/cmake/smoke_list_names.cmake")
+_acq_test_environment(test_environment)
+set_tests_properties(smoke_list_names PROPERTIES
+    ENVIRONMENT "${test_environment}")
+_acq_test_dll_path(smoke_list_names)
