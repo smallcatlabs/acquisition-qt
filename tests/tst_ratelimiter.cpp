@@ -71,6 +71,7 @@ private slots:
     void requestWithoutTransferTimeoutIsRefused_data();
     void requestWithoutTransferTimeoutIsRefused();
     void submissionFromAnotherThreadIsRefused();
+    void hubOffTheMainThreadRefusesItsOwnThread();
 
     // #284: the status countdown ends when the pump stops waiting, whether
     // its wait ran out or was canceled.
@@ -989,13 +990,61 @@ void RateLimiterTest::submissionFromAnotherThreadIsRefused()
     QCOMPARE(refused.completions, 1);
     QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
     QCOMPARE(refused.error->endpoint, QString("ep"));
-    QVERIFY2(refused.error->message.contains("thread"), qPrintable(refused.error->message));
-    QVERIFY2(log.text().contains("'ep'") && log.text().contains("thread"), qPrintable(log.text()));
+    QVERIFY2(refused.error->message.contains("submitted from a thread"),
+             qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("submitted from a thread"),
+             qPrintable(log.text()));
 
     // Nothing was parked, and no HEAD goes out.
     advanceAndSettle(rig.scheduler, 1s);
     QCOMPARE(queued.count(), 0);
     QCOMPARE(rig.network.count(), 0);
+}
+
+void RateLimiterTest::hubOffTheMainThreadRefusesItsOwnThread()
+{
+    // The other half of the rule (F5; network-redesign D7): the thread the
+    // hub lives on is the application's main thread. A hub built on a
+    // second thread is submitted to from that thread, the one it lives on,
+    // and refuses all the same: its probe would use the network manager
+    // off the main thread.
+    const ErrorLogCapture log;
+
+    // The hub, its scheduler and its network are built, used and destroyed
+    // on the second thread. Only plain values and the future leave it, and
+    // it is joined before anything is read.
+    QFuture<RateLimit::FetchOutcome> future;
+    bool finished_at_once = false;
+    int queue_updates = -1;
+    int sent = -1;
+    std::thread other([&] {
+        Rig rig;
+        int updates = 0;
+        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, [&updates] { ++updates; });
+        future = rig.limiter.SubmitFuture("ep", request("one"));
+        finished_at_once = future.isFinished();
+        advanceAndSettle(rig.scheduler, 1s);
+        queue_updates = updates;
+        sent = rig.network.count();
+    });
+    other.join();
+
+    QVERIFY2(finished_at_once,
+             qPrintable(QString("the hub took the submission: %1 queue updates, %2 sent")
+                            .arg(queue_updates)
+                            .arg(sent)));
+    FutureSubmission refused;
+    refused.attach(future);
+    QCOMPARE(refused.completions, 1);
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::Internal);
+    QCOMPARE(refused.error->endpoint, QString("ep"));
+    QVERIFY2(refused.error->message.contains("main thread"), qPrintable(refused.error->message));
+    QVERIFY2(log.text().contains("'ep'") && log.text().contains("main thread"),
+             qPrintable(log.text()));
+
+    // Nothing was parked, and no HEAD went out.
+    QCOMPARE(queue_updates, 0);
+    QCOMPARE(sent, 0);
 }
 
 namespace {

@@ -62,8 +62,9 @@ public:
     // fake (tests/fakenetwork.h).
     //
     // A submission that breaks a rule the hub depends on is refused, in
-    // every build: one that arrives on a thread other than the hub's (F5),
-    // or whose request carries no transfer timeout (F60; the facade sets it,
+    // every build: one that arrives on a thread other than the hub's, or at
+    // a hub that does not live on the application's main thread (F5), or
+    // whose request carries no transfer timeout (F60; the facade sets it,
     // network-redesign D7). A refusal is logged at error, parks and sends
     // nothing, and its future is finished with an Internal error.
     //

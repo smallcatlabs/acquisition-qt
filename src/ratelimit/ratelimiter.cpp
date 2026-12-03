@@ -5,6 +5,7 @@
 
 #include <QCoroNetworkReply>
 
+#include <QCoreApplication>
 #include <QNetworkReply>
 #include <QThread>
 
@@ -35,13 +36,23 @@ constexpr int RETRY_BUFFER_SECS = 1;
 namespace {
 
     // The rule a submission breaks, in words for the log, or null when the
-    // hub can take it. The hub's state is guarded by nothing but arriving on
-    // the hub's thread (F5), and the gate's liveness depends on every reply
-    // ending, which the transfer timeout bounds (F60).
+    // hub can take it. Nothing guards the hub's state but one thread, and
+    // that rule has two halves (F5): every submission arrives on the thread
+    // the hub lives on, and that thread is the application's main thread,
+    // where the network manager is used. The gate's liveness depends on
+    // every reply ending, which the transfer timeout bounds (F60).
+    //
+    // The arrival is checked first: a submission from another thread is
+    // refused on the hub's thread pointer alone. The application is read
+    // only on the hub's own thread, and only if there is one.
     const char *BrokenRule(const QThread *hub_thread, const QNetworkRequest &request)
     {
         if (QThread::currentThread() != hub_thread) {
             return "it was submitted from a thread the hub does not live on (F5)";
+        }
+        const QCoreApplication *app = QCoreApplication::instance();
+        if (!app || (hub_thread != app->thread())) {
+            return "the hub does not live on the application's main thread (F5)";
         }
         if (request.transferTimeout() <= 0) {
             return "it carries no transfer timeout (F60)";

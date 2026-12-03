@@ -117,9 +117,10 @@ wins.
   gate and after the reply lands. A stopped request already in flight
   lands and is recorded before it completes `Canceled`. (D2)
 - Everything runs on the main thread, where the hub lives. In every
-  build `RateLimiter::SubmitFuture` refuses a submission that arrives
-  on a thread other than the hub's: an error in the log and a future
-  already finished `Internal`. (D7)
+  build `RateLimiter::SubmitFuture` refuses a submission unless it
+  arrives on the hub's thread and that thread is the application's
+  main thread: an error in the log and a future already finished
+  `Internal`. (D7)
 
 **Worker**
 

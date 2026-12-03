@@ -117,11 +117,12 @@ The F-numbers refer to the ledger below.
   exclusive permit, so concurrent endpoint setups serialize there — and
   the old nested-event-loop implementation is deleted. Still binding:
   the hub runs on the main thread (in every build
-  `RateLimiter::SubmitFuture` refuses a submission that arrives on a
-  thread other than the hub's; `tst_ratelimiter`'s
-  `submissionFromAnotherThreadIsRefused` checks it), and any change to
-  the gate's HEAD exclusivity must preserve one-HEAD-at-a-time
-  deliberately.
+  `RateLimiter::SubmitFuture` refuses a submission unless it arrives on
+  the hub's thread and that thread is the application's main thread;
+  `tst_ratelimiter`'s `submissionFromAnotherThreadIsRefused` and
+  `hubOffTheMainThreadRefusesItsOwnThread` check the two halves), and
+  any change to the gate's HEAD exclusivity must preserve
+  one-HEAD-at-a-time deliberately.
 - **F28, F56 — an update's identity is its `std::stop_token`.** Every
   per-fetch coroutine checks it right after its `co_await`
   (`ProcessIfLive`), before touching worker state, and a reply replaces
