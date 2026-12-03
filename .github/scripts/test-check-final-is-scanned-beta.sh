@@ -236,6 +236,11 @@ tag v1.2.3-beta.1
 accepts 'a pre-release tag is not checked' v1.2.3-beta.1
 
 begin
+tag v1.2.3-dev
+refuses 'a development tag is refused, not passed as a pre-release' \
+    'is a development version' v1.2.3-dev
+
+begin
 suffix -beta.1
 tag v1.2.3-beta.1
 scanned v1.2.3-beta.1
@@ -295,13 +300,53 @@ scanned v1.2.3-beta.2
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta does not carry the suffix its tag names is refused' \
-    'does not carry the suffix its tag names' v1.2.3
+    'does not match the version in CMakeLists.txt (1.2.3-beta.1)' v1.2.3
+
+# The tag says 1.2.3; the tree it was pushed on says 1.2.2.
+begin
+sed -i 's/VERSION 1\.2\.3$/VERSION 1.2.2/' "$repo/CMakeLists.txt"
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+suffix ''
+refuses 'a final whose beta is on a tree of another version is refused' \
+    'does not match the version in CMakeLists.txt (1.2.2-beta.1)' v1.2.3 HEAD
+
+# version.sh takes v1.2.34-beta.1 for a tree of version 1.2.3 whose suffix is
+# 4-beta.1. With the suffix cleared that tree is 1.2.3, not 1.2.34.
+begin
+suffix 4-beta.1
+tag v1.2.34-beta.1
+scanned v1.2.34-beta.1
+suffix ''
+refuses 'a final that is not the version of its beta with the suffix cleared is refused' \
+    'does not match the version in CMakeLists.txt (1.2.3)' v1.2.34 HEAD
 
 # The release before has a beta, v1.2.2-beta.1; it is not this version's.
 begin
 suffix ''
 tag v1.2.3
 refuses 'a final with no pre-release tag of its version is refused' 'no pre-release tag' v1.2.3
+
+# A development tag is scanned like any v tag, and is no pre-release.
+begin
+tag v1.2.3-dev
+scanned v1.2.3-dev
+suffix ''
+tag v1.2.3
+refuses 'a final with a scanned development tag and no beta is refused' 'no pre-release tag' v1.2.3
+
+# -dev sorts after -beta.1.
+begin
+tag v1.2.3-dev
+scanned v1.2.3-dev
+fix 'the train'
+suffix -beta.1
+tag v1.2.3-beta.1
+scanned v1.2.3-beta.1
+suffix ''
+tag v1.2.3
+accepts 'a final is compared with its beta, not with a development tag that sorts after it' v1.2.3
 
 # -beta.10 is the newer of the two by version and the older by spelling.
 begin

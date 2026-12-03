@@ -5,26 +5,38 @@
 # Fails unless a final release is a pre-release that CodeQL and the sanitizers
 # passed, with its suffix cleared (RELEASE.md). Neither runs on every merge,
 # and both run on every tag, so a change that reaches a final without riding
-# in a tagged pre-release may have been through neither. For a final tag
-# v<version> it requires that
+# in a tagged pre-release may have been through neither.
 #
-# - the version has a pre-release tag (v<version>-<suffix>). The newest by
+# What makes a tag a release's is version.sh's to say, here as in the Release
+# workflow; this script keeps no rule of its own for it. It asks version.sh
+#
+# - what the tag it is given names. A pre-release passes unchecked: it is
+#   what gets scanned. A development tag is refused;
+# - which of the tags that are the final's with a hyphen and more after it
+#   (v<version>-...) name a pre-release. A development tag (v<version>-dev)
+#   does not, though it is scanned like any v tag. The newest of them by
 #   version order is the one compared, whatever its suffix;
-# - the final's tree equals that tag's tree with one change made to it: the
-#   one set(app_version_suffix "...") line of its CMakeLists.txt, which reads
-#   the suffix the tag names, reads set(app_version_suffix "") instead. Every
-#   path is compared, with its mode and content. A final that keeps the
-#   suffix, sets another, or changes anything else is not that tree, and
-#   there is no such tree when the tag's own does not read the tag's suffix;
-# - for CodeQL (codeql.yml) and for Sanitizers (sanitizers.yml), the newest
-#   run that the push of that tag started on the commit the tag points to is
-#   completed and successful. Newest is by the time GitHub created the run;
-#   an older run that passed does not make up for a newer one that did not.
-#   A tag pushed a second time, on another commit, has runs for both commits
-#   under its name; only those on its commit count.
+# - whether that tag is a release's tag for the tree it is on: the tree's
+#   version, numbers and suffix, is the tag's;
+# - whether the final tag is a release's tag for that tree with its suffix
+#   cleared.
 #
-# It reports everything it finds wrong, not only the first. A tag with a
-# pre-release suffix passes unchecked: it is what gets scanned.
+# For a final tag v<version> it then requires that
+#
+# - the final's tree equals the pre-release's tree with one change made to
+#   it: the set(app_version_suffix "...") line of its CMakeLists.txt reads
+#   set(app_version_suffix "") instead. Every path is compared, with its mode
+#   and content. A final that keeps the suffix, sets another, or changes
+#   anything else is not that tree. The final's version has no rule here: it
+#   is the version of that tree, which version.sh was asked about;
+# - for CodeQL (codeql.yml) and for Sanitizers (sanitizers.yml), the newest
+#   run that the push of the pre-release tag started on the commit the tag
+#   points to is completed and successful. Newest is by the time GitHub
+#   created the run; an older run that passed does not make up for a newer
+#   one that did not. A tag pushed a second time, on another commit, has
+#   runs for both commits under its name; only those on its commit count.
+#
+# It reports everything it finds wrong, not only the first.
 #
 # Reads the tags and history of the repository in the current directory, which
 # must hold all of them (fetch-depth: 0), and asks GitHub for the runs. With
@@ -38,14 +50,15 @@ set -euo pipefail
 repo=$1
 tag=$2
 commit=${3:-$tag}
+version_sh=$(dirname "${BASH_SOURCE[0]}")/version.sh
 
-if [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+-.+$ ]]; then
+if ! named=$("$version_sh" --tag-name "$tag"); then
+    echo "$named"
+    exit 1
+fi
+if grep -qx 'prerelease=true' <<<"$named"; then
     echo "$tag is a pre-release: nothing to check"
     exit 0
-fi
-if ! [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "::error::$tag is not a version tag (v<x.y.z> or v<x.y.z>-<suffix>)"
-    exit 1
 fi
 
 if ! sha=$(git rev-parse --verify --quiet "$commit^{commit}"); then
@@ -53,9 +66,16 @@ if ! sha=$(git rev-parse --verify --quiet "$commit^{commit}"); then
     exit 1
 fi
 
-beta=$(git tag --sort=-version:refname --list "$tag-*" | sed -n 1p)
+beta=
+candidates=$(git tag --sort=-version:refname --list "$tag-*")
+while IFS= read -r candidate; do
+    if [ -n "$candidate" ] && "$version_sh" --tag-name "$candidate" >/dev/null; then
+        beta=$candidate
+        break
+    fi
+done <<<"$candidates"
 if [ -z "$beta" ]; then
-    echo "::error::$tag has no pre-release tag ($tag-*) to compare with. A final is a pre-release that CodeQL and the sanitizers passed, with its suffix cleared: tag a beta and let it be scanned first (RELEASE.md)."
+    echo "::error::$tag has no pre-release tag ($tag-<suffix>; a development tag is not one) to compare with. A final is a pre-release that CodeQL and the sanitizers passed, with its suffix cleared: tag a beta and let it be scanned first (RELEASE.md)."
     exit 1
 fi
 beta_sha=$(git rev-parse --verify "$beta^{commit}")
@@ -65,15 +85,19 @@ scanned="$beta (${beta_sha:0:8})"
 remedy="Tag a new beta and let it be scanned (RELEASE.md)."
 failed=0
 
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/pre-release" "$work/final"
+
 # The tree. One tree is accepted: the pre-release's, with the suffix line of
-# its CMakeLists.txt, which reads the suffix its tag names, reading "" instead.
-# It is written out here as every path with its mode and content, and the
-# final's tree is the same list or is refused. What is printed after a refusal
-# is for the reader and decides nothing.
-suffix=${beta#"$tag"}
-beta_line="set(app_version_suffix \"$suffix\")"
-final_line='set(app_version_suffix "")'
-suffix_line='set(app_version_suffix "[^"]*")'
+# its CMakeLists.txt reading "" instead. version.sh is asked about that file
+# before and after the change, so the tree is the pre-release tag's version
+# and becomes the final tag's. It is written out here as every path with its
+# mode and content, and the final's tree is the same list or is refused. What
+# is printed after a refusal is for the reader and decides nothing.
+git cat-file blob "$beta_sha:CMakeLists.txt" > "$work/pre-release/CMakeLists.txt" 2>/dev/null || true
+sed 's/^set(app_version_suffix "[^"]*")$/set(app_version_suffix "")/' \
+    "$work/pre-release/CMakeLists.txt" > "$work/final/CMakeLists.txt"
 tab=$'\t'
 
 # The line for CMakeLists.txt, at the top, in a listing of a tree.
@@ -81,17 +105,14 @@ cmakelists_of() {
     grep "${tab}CMakeLists\.txt\$" <<<"$1" || true
 }
 
-beta_lines=$(git cat-file blob "$beta_sha:CMakeLists.txt" 2>/dev/null | grep -x "$suffix_line" || true)
-if [ "$beta_lines" != "$beta_line" ]; then
-    echo "::error::$scanned does not carry the suffix its tag names: its CMakeLists.txt should hold one set(app_version_suffix \"...\") line, reading $beta_line. A final cannot be compared with it. $remedy"
-    echo "    Its CMakeLists.txt holds:"
-    while IFS= read -r line; do
-        echo "        $line"
-    done <<<"${beta_lines:-no such line}"
+if ! said=$("$version_sh" --for-tag "$beta" "$work/pre-release/CMakeLists.txt"); then
+    echo "::error::$scanned is not a release's tag for the tree it is on: ${said#::error::}. A final cannot be compared with it. $remedy"
+    failed=1
+elif ! said=$("$version_sh" --for-tag "$tag" "$work/final/CMakeLists.txt"); then
+    echo "::error::$tag is not a release's tag for the tree of $scanned with its suffix cleared: ${said#::error::}. $beta cannot become $tag. $remedy"
     failed=1
 else
-    accepted_blob=$(git cat-file blob "$beta_sha:CMakeLists.txt" \
-        | sed "s/^$suffix_line\$/$final_line/" | git hash-object --stdin)
+    accepted_blob=$(git hash-object --no-filters "$work/final/CMakeLists.txt")
     accepted=$(git ls-tree -r --full-tree "$beta_sha" \
         | sed "s/^\([0-7]* blob\) [0-9a-f]*\(${tab}CMakeLists\.txt\)\$/\1 $accepted_blob\2/")
     tree=$(git ls-tree -r --full-tree "$sha")
@@ -110,7 +131,7 @@ else
             fi
         fi
         if [ "$(cmakelists_of "$tree")" != "$(cmakelists_of "$accepted")" ]; then
-            echo "    CMakeLists.txt is not $beta's with $beta_line changed to $final_line. It differs from $beta's so:"
+            echo "    CMakeLists.txt is not $beta's with its suffix line reading set(app_version_suffix \"\"). It differs from $beta's so:"
             diff=$(git diff --no-renames --no-ext-diff --no-color --unified=0 "$beta_sha" "$sha" -- ':(top)CMakeLists.txt')
             if [ -z "$diff" ]; then
                 echo "        in nothing: its suffix is not cleared"

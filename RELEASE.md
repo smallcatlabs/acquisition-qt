@@ -65,15 +65,18 @@ other suffixes as `pre-release`, and no suffix as `production`.
 
    The Release workflow's first job checks this on a final tag
    (`.github/scripts/check-final-is-scanned-beta.sh`). It takes the newest
-   pre-release tag of the version (`v0.18.12-beta.1` for `v0.18.12`) and
-   fails unless:
-   - the final's tree is exactly that tag's tree with its suffix cleared:
-     the tag's `CMakeLists.txt` reads the suffix the tag names
-     (`set(app_version_suffix "-beta.1")`), the final's reads
-     `set(app_version_suffix "")` on that line, and nothing else differs, in
-     any file's content or mode;
+   pre-release tag of the version (`v0.18.12-beta.1` for `v0.18.12`; a
+   development tag, `v0.18.12-dev`, is not one) and fails unless:
+   - that tag is a release's tag for the tree it is on: the tree's version,
+     numbers and suffix, is the tag's;
+   - the final's tree is exactly that tree with its suffix cleared:
+     `CMakeLists.txt` reads `set(app_version_suffix "")` on the suffix line,
+     and nothing else differs, in any file's content or mode;
    - for CodeQL and for Sanitizers, the newest run that the push of that tag
      started on the commit the tag points to is completed and successful.
+
+   What makes a tag a release's is one rule, `version.sh`'s: the check asks
+   it about the pre-release tag and about the final, and has none of its own.
 
    To ask before tagging, once the pull request that clears the suffix is
    merged, name the commit the final would be tagged on. This needs `gh` and
