@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-// The release smoke list as scenario tests (#377; the "first sitting" steps
-// on #320), on the real Application (appfixture.h). One scenario per process.
+// The release smoke list (RELEASE.md, "The smoke list") as scenario tests
+// (#377), on the real Application (appfixture.h). One scenario per process.
+// The steps are cited here by the list's numbers; step 1, logging in, is
+// tst_applogin's.
 
 #include <QTest>
 

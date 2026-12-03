@@ -399,7 +399,8 @@ acq_add_scenario_test(tst_workerintegration GUILESS
     i_retention)
 
 # The real Application on a scripted network (#377): the release smoke list
-# as scenarios, one per process (appfixture.h says why).
+# (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
+# says why).
 acq_add_scenario_test(tst_appsmoke
     startsWithCachedItems
     aLiveRunsRecordIsWhatTheWindowShows
@@ -416,3 +417,20 @@ acq_add_scenario_test(tst_appsmoke
     shopUpdateSaysWhatAnUnreadableCacheDropped
     shopUpdateSaysWhatAnUnloadedTabDropped
     shopUpdateHistoryListsTheSessionsUpdates)
+
+# The release smoke list (RELEASE.md, "The smoke list") names the tests that
+# run each of its steps. Every name is a test CTest runs, so a renamed test
+# cannot leave a step pointing at nothing (#570). The check asks ctest for
+# the tests of this build directory, and asks a suite for its test functions
+# by running it with -functions, so it is given the environment of a test.
+add_test(NAME smoke_list_names
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
+        -D "CTEST=${CMAKE_CTEST_COMMAND}"
+        -D "CONFIG=$<CONFIG>"
+        -P "${acquisition_SOURCE_DIR}/cmake/smoke_list_names.cmake")
+_acq_test_environment(test_environment)
+set_tests_properties(smoke_list_names PROPERTIES
+    ENVIRONMENT "${test_environment}")
+_acq_test_dll_path(smoke_list_names)
