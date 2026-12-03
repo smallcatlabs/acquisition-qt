@@ -19,6 +19,12 @@ Rules of this document:
 - Hypotheses and open questions live here too, clearly marked. A
   hypothesis is a claim we are *acting on* without adequate evidence; an
   open question is one we have not resolved either way.
+- **This ledger is kept in this repository, and its claims bind work
+  here.** Claims are written and upgraded here (the maintainer's ruling
+  of December 2, 2026, recorded in ADR 0003). The Rust repository,
+  `smallcatlabs/acquisition`, keeps a ledger of its own under the same
+  name; neither is a copy of the other, and the two have diverged. A
+  number cited in this repository means the claim written here.
 
 Source tags:
 

@@ -8,8 +8,10 @@ in-game price dialog, and what the sanctioned API does and does not
 report about any of it. The Rust spike's pricing rulings
 (`spikes/rust-playground/decisions/pricing.md`: C67 the price value, C68
 the currency table, C69 the listing state, C74 the shop render, C81 the
-effective price) rest on these claims. When a claim here falls, every ruling that cites it falls
-with it; that is the point.
+effective price) were made on these claims, and this application's
+pricing and shop code cites them by number. When a claim here falls,
+everything in this repository that cites it falls with it; that is the
+point.
 
 Rules of this document (the same as `network-ground-truth.md`):
 
@@ -28,6 +30,13 @@ Rules of this document (the same as `network-ground-truth.md`):
   verbatim and marked as the owner's. The saved web pages the SITE and
   COMMUNITY claims were read from are kept locally by the owner and are
   never committed (the spike's `pricing-info/`, gitignored).
+- **This ledger is kept in this repository, and its claims bind work
+  here.** Claims are written and upgraded here (the maintainer's ruling
+  of December 2, 2026, recorded in ADR 0003). The Rust repository,
+  `smallcatlabs/acquisition`, keeps a ledger of its own under the same
+  name; neither is a copy of the other, and the two have diverged: T35
+  is a different claim in each. A number cited in this repository means
+  the claim written here.
 
 Source tags:
 

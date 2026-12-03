@@ -9,6 +9,16 @@ Rust spike on `spikes/rust-playground`) is closed: the Rust spike became
 its own repository, and the `redesign` branch is kept as history, never
 merged.
 
+Amended December 2, 2026 (the maintainer's ruling, #569): this
+repository is the source of its two ground-truth ledgers. The claims
+cited here are the ones written here, and they are upgraded here. The
+Rust repository keeps ledgers of its own, and neither repository's
+ledgers are copies of the other's. This replaces the consequence "Facts
+about GGG are authored there now" below, whose text is left as it was
+accepted. On the day of the ruling this repository held N1–N46 and
+T1–T35 and the Rust repository N1–N61 and T1–T53, T35 a different claim
+in each: no claim had been copied here since the ADR was accepted.
+
 ## Context
 
 ADR 0002 deferred the QML migration and chose an interior design
@@ -90,8 +100,9 @@ slice's first question, not this ADR's.
   deleted here and tagged `playground-end` there; the citations in
   its documents that point at this repository's commits are spelled
   `acquisition-qt@<hash>`.
-- **Facts about GGG are authored there now.** The two ground-truth
-  ledgers (`docs/design/network-ground-truth.md`,
+- **Facts about GGG are authored there now.** (Replaced December 2,
+  2026: see the amendment under Status.) The two ground-truth ledgers
+  (`docs/design/network-ground-truth.md`,
   `docs/design/trade-ground-truth.md`) have copies in both
   repositories; new claims are written in the Rust repository and this
   repository takes copies, the reverse of the spike-era flow.

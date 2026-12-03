@@ -54,8 +54,12 @@ its decision.
   follow. This repository is the Qt application, maintained; the frozen
   specs remain full authority here.
 - <https://github.com/smallcatlabs/acquisition> — the Rust
-  implementation. Its `CONTEXT.md` is its decision registry. Ground-truth
-  claims are authored there; the two ledgers above are copies.
+  implementation. Its decision registry is its `decisions/` directory,
+  with the cross-cutting rulings in its `AGENTS.md`. It keeps
+  ground-truth ledgers of its own under the same file names. The two
+  ledgers above are kept in this repository and are the authority for
+  this code; neither repository's ledgers are copies of the other's,
+  and an N- or T-number cited here means the claim written here.
 
 ## Test data
 
