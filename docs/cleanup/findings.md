@@ -159,11 +159,14 @@ The F-numbers refer to the ledger below.
 - **F78 — the constexpr-mutex macro is global.**
   `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` is an `add_compile_definitions()`
   placed ahead of the `FetchContent` block, so every target and every
-  fetched dependency is compiled with it. Defined on some targets only,
-  the inline `std::mutex` constructor disagrees across translation units
-  and the process dies on its first lock against an old `msvcp140.dll`.
-  The installer runs the Visual C++ redistributable as a mandatory
-  prerequisite for the same reason.
+  fetched dependency is compiled with it. `cmake/mutex_definition.cmake`
+  makes it, can be included from the top-level directory only, and fails the
+  configure, on every platform, when a directory of the build lacks it; the
+  `mutex_definition` tests hold that module and say what the definition is.
+  Defined on some targets only, the inline `std::mutex` constructor disagrees
+  across translation units and the process dies on its first lock against an
+  old `msvcp140.dll`. The installer runs the Visual C++ redistributable as a
+  mandatory prerequisite for the same reason.
 
 ---
 

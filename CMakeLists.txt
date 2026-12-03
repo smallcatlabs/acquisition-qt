@@ -153,9 +153,11 @@ endif()
 # fetched dependencies are compiled into the same binaries, so they need it
 # too; add_compile_definitions() applies to C as well as C++, which is what
 # sentry-native and crashpad want.
-add_compile_definitions(
-    $<$<OR:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>
-)
+#
+# The module makes the definition for this directory and, when this directory
+# is done, fails the configure if a directory of the build lacks it (F78): one
+# fetched or added above this line would.
+include(cmake/mutex_definition.cmake)
 
 #------------------------------------------------------
 # Sanitizers (test/CI only)

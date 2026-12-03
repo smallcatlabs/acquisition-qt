@@ -76,6 +76,8 @@ where it came from and how it changes.
   from the sample.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
+- `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
+  project the `mutex_definition` tests configure, and what each case shows.
 
 ## Historical
 
