@@ -98,6 +98,13 @@ other suffixes as `pre-release`, and no suffix as `production`.
    deleted there. The Release workflow asks again on a fresh checkout, and
    its answer is the one that decides.
 
+   **The steps checked by hand are run on that pre-release too.** Before the
+   final is tagged, run the steps of the smoke list marked *By hand* ("The
+   smoke list", below) on the packages of the pre-release the final will be:
+   the one whose tree is the final's but for the suffix, which need not be
+   the newest. What its packages show is what the final ships. No workflow
+   checks that this was done.
+
 5. **Publish by hand.** Read and edit the draft's notes, then publish. A
    published pre-release is offered to users by the update checker
    (`src/util/updatechecker.cpp`); a beta's draft may also be left
@@ -111,6 +118,164 @@ nothing else. Each build uploads its symbols with
 Windows, `acquisition.debug` with the stripped `acquisition` on Linux, and
 the dSYM with the executable on macOS. None of them is kept anywhere else,
 not even as a workflow artifact.
+
+## The smoke list
+
+Ten steps that take a person through the application: logging in, the cached
+items, a refresh, prices, the search form and the forum shop. The scenario
+tests are measured against them and cite them by number (`BUILD.md`,
+"Application scenarios").
+
+Each step says what a person does and sees, and then what checks it:
+
+- **Covered** names the tests that run it, as `suite::function`:
+  `tst_appsmoke::startsWithCachedItems` is the test function
+  `startsWithCachedItems` of `tests/tst_appsmoke.cpp`. A test of
+  `tst_appsmoke` or `tst_applogin` runs on the real `Application`, on Qt's
+  offscreen platform, which draws no native dialog, with the network
+  answered from files. So it shows what the application does, and not what a
+  browser, Path of Exile's servers or a screen do with it. A test of another
+  suite runs on less than the application, and the line says on what.
+- **By hand** says what no test runs on the real application. A person runs
+  it in the packaged application, started with
+  `--data-dir <temporary directory>`, before a final is tagged (step 4 of
+  "Cutting a beta or a final release"). That directory keeps Acquisition's
+  files apart from the person's own, and nothing else: a note, a tab's name
+  or a forum post that a step changes is changed on the account for real.
+
+1. **Log in, quit, and log in again.** On a data directory nobody has logged
+   in on, click **Authenticate**: the browser opens Path of Exile's page.
+   Approve the request: the browser says the page can be closed, and the
+   login window shows *You are authenticated as "<account>"*. Choose a
+   league and click **Login**: the main window opens. Quit and start again:
+   the login window names the account without opening the browser, and
+   **Login** opens the main window.
+   - **Covered:** `tst_applogin::browserLoginStoresTheTokenAndLogsIn` for
+     the first login, and `tst_applogin::storedTokenIsRefreshedAndLogsIn`
+     for the start after it, which begins from a token the test stored. A
+     URL handler stands in for the browser, the test sends the redirect the
+     browser would, and the script answers for Path of Exile.
+   - **By hand:** the whole step, for the real browser and the real server:
+     the browser opens, Path of Exile accepts the request and sends the
+     browser back to Acquisition, and the token it granted logs in at the
+     next start.
+2. **Start from cached items.** On a data directory that holds items from an
+   earlier run, log in: the main window opens and stays usable while the
+   items load, then lists the tabs and items of that run. No tab or
+   character is fetched.
+   - **Covered:** `tst_appsmoke::startsWithCachedItems`.
+3. **Refresh.** With one tab open, an item in it selected and the other tabs
+   collapsed, choose **Refresh checked tabs**: every checked tab is fetched.
+   With a tab's header selected, choose **Refresh Selected** from the list's
+   context menu: that tab alone is fetched. After each, the list shows what
+   changed in the game and nothing else: the selection, the current row and
+   the collapsed tabs are as they were.
+   - **Covered:** `tst_appsmoke::refreshCheckedKeepsTheView` and
+     `tst_appsmoke::refreshSelectedKeepsTheView`.
+4. **The price editor.** Select an item and type a value in the price box:
+   nothing is saved while typing, and the row's price does not change. The
+   value is saved, and the row shows it, on Enter, on choosing a buyout type
+   or a currency (the price is saved with that choice), and on selecting
+   other rows. It is saved on closing Acquisition too, and is there at the
+   next start. Text that is not a price, such as `abc`, is shown in red;
+   Enter then saves nothing, and the status line says the text is not a
+   price. An item that its own note prices in the game is locked: with it
+   selected, the price box is disabled. An item that shows the price of its
+   tab's name is not locked, and can be given a price of its own
+   (`docs/user/pricing.md`, "Prices set in the game").
+   - **Covered:** `tst_appsmoke::typedPriceIsSavedOnEnter`: nothing saved
+     while typing, the value saved on Enter, text that is not a price saving
+     nothing with the status line saying so, and the lock on an item its
+     note prices.
+   - **By hand:** a typed value saved on choosing a buyout type or a
+     currency, on selecting other rows, and on closing (the price is there at
+     the next start); and the red text. Of these,
+     `tst_mainwindow::typedValueThenCurrencyCommitsOnceAcrossEventLoop` and
+     `tst_mainwindow::clickOnAnotherRowCommitsToTheRowsTypedFor` run the
+     currency and the other rows on a window the test wires, and
+     `tst_buyoutpanel::textThatIsNotAPriceCommitsNothingAndShows` the mark
+     on the panel alone. No test closes the window on a typed value.
+5. **Prices in force.** Price an item, give it a note in the game that is a
+   price (`~b/o 5 chaos`) and refresh: the row shows the note's price.
+   Remove the note and refresh: the row shows the price set in Acquisition
+   again. Then a tab. Watch an item of it that has no price of its own,
+   neither a note nor a price set in Acquisition, so not the item priced a
+   moment ago. Price the tab: that item shows the tab's price. Rename the
+   tab in the game to a name that is a price (`~price 9 chaos`) and refresh:
+   it shows the name's price. Rename the tab back and refresh: it shows the
+   tab's price again. An item with a price of its own keeps that price
+   through all of this, which is the order `docs/user/pricing.md` gives
+   ("Prices set in the game"): an item's note comes first, then the price
+   set on the item, then the tab's name, then the price set on the tab. A
+   tab's price is stored once, for the tab, and not once for each of its
+   items; the window does not show that, and the test reads it from the
+   store.
+   - **Covered:** `tst_appsmoke::notePriceOverridesAndGivesWay` for the
+     item, and `tst_appsmoke::tabNamePriceOverridesAndGivesWay` for the tab,
+     on an item with no price of its own; the one stored row by
+     `tst_appsmoke::typedPriceIsSavedOnEnter`. The order of the four prices
+     is run by `tst_effectiveprice::readersAgree`, on the buyout manager and
+     what reads a price from it, not on the application.
+6. **A note's currency.** A note names its currency by one of the words
+   `docs/user/pricing.md` lists ("Currencies"): `~b/o 5 jewellers`, for
+   Jeweller's Orbs, shows as the item's price, *b/o 5 jewellers*. So does a
+   note in a currency that is read from a note and cannot be chosen for a
+   price in Acquisition, such as `~b/o 2 annul`.
+   - **Covered:** `tst_appsmoke::notePriceOverridesAndGivesWay`, whose note
+     is the first; Jeweller's Orb is one of the nineteen currencies a price
+     can be set in. A note in a currency read only from notes is run by
+     `tst_buyoutmanager::noteOnlyCurrencyIsNeverPosted`, with
+     `~price 3 offer-gift`, on the buyout manager alone and not on the
+     application.
+7. **The Priced filter.** Tick **Priced** in the search form: the list shows
+   only what has a price. In a tab that has no price, set a priced item's
+   buyout type back to *[Inherit]*: the item has no price now, and its row
+   leaves. Select that tab's header and price the tab: its items that had no
+   price join, that one among them. The header stays selected, and a tab
+   that was collapsed stays collapsed.
+   - **Covered:** `tst_appsmoke::pricedFilterFollowsPrices`.
+8. **Number fields of the search form.** A number with a decimal comma, such
+   as `0,5`, is taken, and the list is filtered by it. `5%` is not a number:
+   the field shows it in red and nothing is filtered out.
+   - **Covered:** `tst_appsmoke::numberFieldsTakeACommaAndRefuseAPercent`,
+     on one field, the item level's minimum.
+     `tst_searchform::numberFieldsRejectTextThatIsNotANumber` runs the other
+     kinds of field, a socket colour and a mod's value, on a form the test
+     wires.
+9. **The forum shop.** Use a forum thread of one's own that is kept for
+   testing, whose contents may be replaced, and never a shop thread in use.
+   An update rewrites every thread it is given with the prices this data
+   directory holds, which here is one test price
+   (`docs/user/forum-shop.md`, "Publishing"); the temporary data directory
+   keeps Acquisition's files apart, not the forum's posts. With that thread
+   and a POESESSID set (**Shop > Forum shop thread...**, **Shop > Update
+   shop POESESSID**) and an item priced, choose **Shop > Update forum
+   shop(s)**: the status line says *Shop threads updated*, and the thread
+   lists the items the user priced, each at its price, and none the game
+   priced. **Shop > Copy shop data to clipboard** then copies the same text
+   and posts nothing.
+   - **Covered:** `tst_appsmoke::manualShopUpdatePostsTheUsersPrices`: what
+     is asked of the site and in what order, the form that is posted, the
+     shop in it, and the clipboard.
+     `tst_appsmoke::automaticShopUpdateWaitsForACleanRefresh` goes beyond the
+     step: with **Shop > Automatically update shop** ticked, a refresh that
+     skipped a tab posts nothing, a clean refresh posts the shop with the
+     user's price in it, and a second clean refresh, nothing having changed,
+     posts nothing more. The forum of both is an edit page and a saved page
+     captured from the real one, and a list of tabs the fixture writes.
+   - **By hand:** on a thread kept for testing, never a shop thread in use,
+     since the update replaces what the thread holds: that the real forum
+     accepts the post and the thread then reads as it should. The scenarios
+     answer the post with the captured page whatever was sent, and their
+     requests carry no cookie, so only here is the POESESSID sent to the
+     site.
+10. **On Windows.** The steps above, in the application installed on
+    Windows.
+    - **By hand:** the parts marked by hand above, in the application that
+      `acquisition_setup_<version>.exe` installs. The tests named above run
+      on Windows without a person: when the Release workflow builds a tag
+      (`build-windows.yml`), and in the pull-request job, which does not
+      gate.
 
 ## When something fails
 
