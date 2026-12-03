@@ -77,8 +77,11 @@ public:
     // The item class of an item, from what its reply says: its base type and
     // its frame. The one place a reply's name meets the game data.
     //
-    // The base items are those of the base type's name or, for a
-    // transfigured gem, those of the name before the last " of " in it.
+    // The base items are those of the base type's name. When it names none,
+    // they are those of the name without a leading "Blighted ",
+    // "Blight-ravaged " or "Greater " (a blighted map, a greater part for
+    // the Wickerman), or else, for a transfigured gem, those of the name
+    // before the last " of " in it.
     // The game data gives some names entries of several classes
     // ("Energy Blade": a skill gem and two swords). The frame chooses among
     // them, a gem's frame taking a gem's class and any other frame another

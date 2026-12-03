@@ -4,7 +4,7 @@
 id: 91e3359b4bcbc4f4553339d11dcd2ad59d75eda667f4c93dfabdc686e0b19ac8
 location: #7, "Blight"
 forum code: [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
-frame type 0, category '', item level 72, 1x1, count 1
+frame type 0, category 'maps', item level 72, 1x1, count 1
 flags: identified
 properties:
   Map Area = Arcade
@@ -23,7 +23,7 @@ hash: 61eb4e4565fc03551ed2ec9de7a047d0
 id: fdc1fa993e4753f65acc7928b354f3d6a73f70e3917b131442db107a67cbe13d
 location: #7, "Blight"
 forum code: [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"]
-frame type 0, category '', item level 78, 1x1, count 1
+frame type 0, category 'maps', item level 78, 1x1, count 1
 flags: identified
 properties:
   Item Quantity = +5% (number 5)

@@ -305,9 +305,9 @@ void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
     // The list offers every item class of the game data, as after a login
-    // that waited for it: "<any>" and the 89 class names.
+    // that waited for it: "<any>" and the 90 class names.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 90);
+    QCOMPARE(category.count(), 91);
     QCOMPARE(category.currentText(), QString("<any>"));
 
     // And a choice from it filters.

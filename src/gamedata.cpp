@@ -222,6 +222,19 @@ GameData::ItemClass GameData::ClassOf(const QString &base_type,
 {
     auto found = m_base_type_classes.find(base_type);
     if (found == m_base_type_classes.end()) {
+        // The game names some items by a base item and a word the game
+        // data does not have: "Blighted Map (Tier 1)", "Blight-ravaged Map
+        // (Tier 16)", "Greater Justicar's Helm" (#561). These words only:
+        // taking off words until something matches would find wrong entries.
+        static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greater "};
+        for (const QString &prefix : prefixes) {
+            if (base_type.startsWith(prefix)) {
+                found = m_base_type_classes.find(base_type.sliced(prefix.size()));
+                break;
+            }
+        }
+    }
+    if (found == m_base_type_classes.end()) {
         // A transfigured gem is named after its gem: "Summon Stone Golem of
         // Safeguarding". Its suffix comes last, and the gem's own name can
         // hold an " of ": "Eye of Winter of Transience" (#561).

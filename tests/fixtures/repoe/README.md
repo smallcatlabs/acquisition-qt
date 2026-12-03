@@ -25,7 +25,9 @@ fit no mod name (#429), and the one for Item Rarity, which does.
 
 ## `item_classes.min.json`
 
-The whole file, unchanged.
+The whole file, unchanged, as served on 2026-12-01, game version 3.30.0.6:
+the file of `../payloads-repoe`. It replaced the file of 3.29.3.6, which
+had no class for parts for the Wickerman (#561).
 
 ## `base_items.json`
 
@@ -60,6 +62,12 @@ and `Metadata/Items/Gems/SkillGemEyeOfWinter` were added the same way from
 the file as served on 2026-12-01, the same game version: the three entries
 named Energy Blade, a skill gem and two swords (#562), and the gem a
 transfigured gem with an " of " of its own is named after (#561).
+
+`Metadata/Items/Maps/MapKeyTier1`, `Metadata/Items/Maps/MapKeyTier11` and
+`Metadata/Items/Viscera/VisceraJusticarCasticus` were added the same way
+from the file as served on 2026-12-01, the same game version: the entries a
+blighted map and a greater part for the Wickerman are found by without the
+word the game puts before their names (#561).
 
 ## `base_items_several_classes.json`
 

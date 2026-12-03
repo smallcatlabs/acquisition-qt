@@ -48,6 +48,7 @@ private slots:
     void pathOfBuildingTakesGearFlasksAndJewels();
     void aGemNamedLikeTwoSwordsIsAGem();
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
+    void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
     void pathOfBuildingClassesMatchGameData();
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
@@ -1217,6 +1218,43 @@ void ItemTest::aTransfiguredGemIsFoundByTheNameBeforeItsLastOf()
         QCOMPARE(item.category(), QString("skill gems"));
         QVERIFY(!item.Wearable());
     }
+}
+
+// #561: the game names a blighted map "Blighted Map (Tier 1)" and a greater
+// part for the Wickerman "Greater Justicar's Helm", and the game data has
+// neither name: only "Map (Tier 1)" and "Justicar's Helm". A name that names
+// nothing is looked up again without a leading "Blighted ", "Blight-ravaged "
+// or "Greater ", and no other word.
+void ItemTest::blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix()
+{
+    const auto data = realItemClasses();
+
+    const SceneTab maps = readSceneTab("stash-blighted-maps.json", *data);
+    QCOMPARE(maps.items.size(), size_t{2});
+    for (const auto &item : maps.items) {
+        QVERIFY2(item->typeLine().startsWith("Blighted Map (Tier "), qPrintable(item->typeLine()));
+        QCOMPARE(item->category(), QString("maps"));
+        QVERIFY(!item->Wearable());
+    }
+
+    const SceneTab viscera = readSceneTab("stash-viscera.json", *data);
+    const auto greater = std::ranges::find_if(viscera.items, [](const auto &item) {
+        return item->typeLine() == "Greater Justicar's Helm";
+    });
+    QVERIFY(greater != viscera.items.end());
+    QCOMPARE((*greater)->category(), QString("viscera"));
+    QVERIFY(!(*greater)->Wearable());
+
+    // The scene's maps are blighted; a blight-ravaged one is named the same
+    // way. The reply is the scene's; the name is #561's.
+    poe::Item map = maps.wire.front();
+    map.baseType = map.typeLine = "Blight-ravaged Map (Tier 16)";
+    QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString("maps"));
+
+    // The name is a real map's with a prefix the game does not use: it is
+    // not looked up again.
+    map.baseType = map.typeLine = "Blessed Map (Tier 1)";
+    QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString());
 }
 
 // The copied text is the one the game itself copies with Ctrl+Alt+C, so

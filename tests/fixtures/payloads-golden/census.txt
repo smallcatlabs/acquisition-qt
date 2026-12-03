@@ -1,9 +1,6 @@
 items, with those socketed in others: 234
-items without a category: 4
-  Blighted Map (Tier 1)
-  Blighted Map (Tier 11)
+items without a category: 1
   Farric Lynx Alpha
-  Greater Justicar's Helm
 mod lines read into mod tables: 972
 mod lines that reach no mod name: 211, 147 of them different
   
