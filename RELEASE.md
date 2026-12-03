@@ -143,6 +143,11 @@ Each step says what a person does and sees, and then what checks it:
   files apart from the person's own, and nothing else: a note, a tab's name
   or a forum post that a step changes is changed on the account for real.
 
+The `smoke_list_names` test (`cmake/smoke_list_names.cmake`) fails when a
+test named here is not one CTest has, or is one it has disabled, so a
+renamed test cannot leave a step pointing at nothing. It does not read what
+a test does, and it does not see what one run of ctest leaves out.
+
 1. **Log in, quit, and log in again.** On a data directory nobody has logged
    in on, click **Authenticate**: the browser opens Path of Exile's page.
    Approve the request: the browser says the page can be closed, and the

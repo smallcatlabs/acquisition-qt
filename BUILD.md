@@ -244,6 +244,8 @@ network for something the script does not answer, or opened a dialog box.
 Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
 `RELEASE.md`. A scenario written for a step is named there, under its step.
+The `smoke_list_names` test fails when the list names a test that CTest does
+not run, and prints the scenarios of these two suites that no step names.
 
 The scripted network stands in for `NetworkManager::send`, after
 `createRequest` has added the User-Agent and the bearer token: they are
