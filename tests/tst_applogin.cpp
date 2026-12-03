@@ -54,6 +54,7 @@
 #include "testsuite.h"
 #include "util/oauthtoken.h"
 #include "util/spdlog_qt.h"
+#include "version_defines.h"
 
 // Stands in for the user's browser: QDesktopServices hands it every http and
 // https address the application asks to open, and it opens nothing.
@@ -134,6 +135,8 @@ private slots:
     void refusedStoreLeavesTheLeagueSettingsAlone();
     void unwritableLeagueSettingsRefuseTheLogin();
     void unreadableCurrencyHistoryRefusesTheLogin();
+    // #577: data of an earlier version that could not be backed up.
+    void failedBackupRefusesTheLoginUntilItIsMade();
 
 private:
     std::shared_ptr<spdlog::logger> m_previous_logger;
@@ -3733,6 +3736,98 @@ void AppLoginTest::unreadableCurrencyHistoryRefusesTheLogin()
                           + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
     QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+namespace {
+
+    // The version that last used the data, in the scenario.
+    constexpr const char *kEarlierVersion = "0.18.10";
+
+    // Where the backup is copied before it takes its name.
+    QString unfinishedBackupPath(const AppFixture &f)
+    {
+        return f.dir.filePath("data-backup.unfinished");
+    }
+
+    // The version recorded in the global store on disk. Read from a thread
+    // of its own, as storedToken() reads.
+    QString storedVersion(const AppFixture &fixture)
+    {
+        QString stored;
+        std::thread([&] {
+            stored = SqliteDataStore(globalStorePath(fixture)).Get(DataStore::ReplaceOnly::Version);
+        }).join();
+        return stored;
+    }
+
+} // namespace
+
+// #577: the data of an earlier version is backed up before this version
+// uses it. When the backup cannot be made, here because a file is where it
+// is copied into, the application stays open and every Login is refused
+// with what happened and what to do; the user store is not opened, so not
+// migrated, and the version is not recorded. Started again with the
+// obstacle gone, the backup is made, of the store as the earlier version
+// left it, the version is recorded, and Login gives the session.
+void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
+{
+    QByteArray store_bytes;
+    AppFixture fixture = refusedStoreFixture([&store_bytes](AppFixture &f) {
+        SqliteDataStore(globalStorePath(f)).Set(DataStore::ReplaceOnly::Version, kEarlierVersion);
+        // A store this version migrates at login.
+        runOnUserStore(f, {"PRAGMA user_version = 2"});
+        store_bytes = fileBytes(userStorePath(f));
+        QFile obstacle(unfinishedBackupPath(f));
+        if (!obstacle.open(QIODevice::WriteOnly) || (obstacle.write("in the way") != 10)) {
+            qFatal("failedBackupRefusesTheLoginUntilItIsMade: cannot write the obstacle");
+        }
+    });
+    checkLoginRefused(
+        fixture,
+        "The data of an earlier version of Acquisition could not be backed up, so no account is "
+        "opened until it is: no account's data is read, changed or brought up to date. The log "
+        "says what failed. Make sure the disk has free space and that Acquisition may write to "
+        "the folder, then quit Acquisition and start it again. The folder is:\n"
+            + QDir::toNativeSeparators(QDir(fixture.dir.path()).absolutePath()));
+    QCOMPARE(fileBytes(userStorePath(fixture)), store_bytes);
+    QVERIFY(dumpSqliteContent(userStorePath(fixture)).contains("user_version 2"));
+    QCOMPARE(storedVersion(fixture), QString(kEarlierVersion));
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries),
+             QStringList{"data-backup.unfinished"});
+    QVERIFY2(loggedText().contains(unfinishedBackupPath(fixture)), qPrintable(loggedText()));
+
+    fixture.restart([](AppFixture &f) {
+        if (!QFile::remove(unfinishedBackupPath(f))) {
+            qFatal("failedBackupRefusesTheLoginUntilItIsMade: cannot remove the obstacle");
+        }
+        f.network->answer(kTokenUrl,
+                          tokenAnswer(200, grantedToken(kRefreshedAccess, kRefreshedRefresh)));
+    });
+    const QString backup = fixture.dir.filePath(QString("data-backup-") + kEarlierVersion);
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries),
+             QStringList{QFileInfo(backup).fileName()});
+    QCOMPARE(fileBytes(QDir(backup).filePath(QFileInfo(userStorePath(fixture)).fileName())),
+             store_bytes);
+    QCOMPARE(storedVersion(fixture), QString(APP_VERSION_STRING));
+
+    LoginDialog &dialog = fixture.access().login();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    // The store is the session's now: migrated.
+    QVERIFY(!dumpSqliteContent(userStorePath(fixture)).contains("user_version 2"));
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kRefreshedAccess,
+                         kRefreshedRefresh});
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppLoginTest)
