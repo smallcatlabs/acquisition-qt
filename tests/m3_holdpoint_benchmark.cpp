@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M3
 
 // M3 hold-point harness (items-pipeline M3, implementation sequence,
 // working rule 3): runs the conditional budget rows for the stages that

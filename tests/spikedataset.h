@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M2
 
 // Deterministic large-collection generator for the items-pipeline M2 tests
 // and the M2-M2 measurement (ported fresh from the S1-M2 spike, the one

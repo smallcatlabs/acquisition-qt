@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #include "bucket.h"
 
@@ -229,7 +230,7 @@ void Bucket::Sort(const Column &column, Qt::SortOrder order)
         ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(m_location)];
     }
 
-    // The M3 keyed sort (items-pipeline-m3.md D1/D5): every operation that
+    // The M3 keyed sort (M3 D1/D5): every operation that
     // consumes keys hydrates missing ones first (R3-1), then a permutation
     // of the (key, item) pairs is ordered by plain tuple comparison and
     // both vectors adopt it — the keys stay resident, aligned with the new

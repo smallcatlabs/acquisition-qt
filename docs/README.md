@@ -114,9 +114,40 @@ Finished work. Not authority; read it to resolve a citation.
 - Phase-5 verification IDs (`M-*`, `W-*`, `P-*`, `I-*`) are local to the
   phase-5 verification contract. They organize completion evidence but
   are not project-wide finding IDs.
-- Code and tests cite the spec decision (`D10 in
-  docs/design/items-pipeline-m2.md`), not the archived evidence behind
-  it.
+- Code and tests cite the spec decision, not the archived evidence behind
+  it. Four specs number their decisions from D1, so a citation says whose
+  decision it is. The `decision_citations` test
+  (`cmake/decision_citations.cmake`) resolves every citation in `src/`,
+  `tests/` and `cmake/` to a `### D<n>.` heading of its spec, and the
+  `decision_citations_cases` test runs it on small trees of each rule's
+  cases (`cmake/decision_citations_test.cmake`). That proves the number is
+  a decision of that spec, not that it is the decision meant: D1 to D7
+  exist in all four, so a number under the wrong name resolves too.
+  - A spec has one name: `M2` is `design/items-pipeline-m2.md`, `M3` is
+    `design/items-pipeline-m3.md`, `folder-tree` is `design/folder-tree.md`
+    and `network-redesign` is `design/network-redesign.md`. The last two
+    take a capital where they begin a sentence.
+  - A file declares at most one spec, in a line of its own directly after
+    its licence lines: `// Decisions: M3`, or `# Decisions: M3` in CMake
+    and Python. It is the name a citation carries, so one word means a spec
+    everywhere, and `git grep 'Decisions: M3'` lists the files.
+  - A citation is a `D<n>` in a comment. Alone, `D5` is a decision of the
+    spec the file declares. One of another spec has that spec's name and a
+    space before it: `folder-tree D4`. The declared spec may be named too,
+    and a file that cites nothing alone needs no declaration.
+  - A name holds for the numbers joined to its own by `/`, `, ` or `and`:
+    `M3 D3/D4`, `folder-tree D2, D3 and D7`. A dash makes a range, which
+    cites every number in between: `network-redesign D2-D6`. A name that
+    ends a comment line holds for the number that begins the next.
+  - Nothing but a name stands directly before a number as a name does: a
+    word there with a digit or a dot in it, or one that begins as a name
+    does, is refused (`M1 D3`, `items-pipeline-m3.md D1`, `Folder-Tree D4`,
+    `M2's D9`). The same test reads the first word after `Decisions:` in a
+    comment line: where it reads as a name the line is a declaration, refused
+    unless it is one name and nothing after it (`// Decisions: M9`,
+    `// Decisions: M2 and M3`); where it does not, the line is prose.
+  - A `D<n>` in a comment that is no decision of the four specs is written
+    `non-spec D<n>`. One in a string is no citation.
 - Retired documents live in git history, not in the tree: the cleanup
   plan, the phase-5 execution plan and its handoff notes, the QCoro spike
   (`spikes/qcoro/`), the M2 and M3 sequencing documents, the S1-M2 spike

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M2
 
 #include "itemsmanager.h"
 
@@ -69,7 +70,7 @@ void ItemsManager::PropagateTabBuyouts()
     // so a priced tab with no loaded items (empty, or not fetched yet) is
     // refreshed too (#148). Remove-only tabs are locked like any other: their
     // items can be posted (#148). Folders are skipped: they hold no items and
-    // cannot be priced (D11).
+    // cannot be priced (folder-tree D11).
     for (const auto &tab : m_buyout_manager.GetStashTabLocations()) {
         if (!tab.IsFolder() && m_buyout_manager.EffectiveTab(tab).buyout.RequiresRefresh()) {
             locked.insert(tab.id());

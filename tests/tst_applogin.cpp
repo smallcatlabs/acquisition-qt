@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: network-redesign
 
 // Logging in, step 1 of the release smoke list (RELEASE.md, "The smoke
 // list"; #380), on the real Application (appfixture.h): the login dialog,

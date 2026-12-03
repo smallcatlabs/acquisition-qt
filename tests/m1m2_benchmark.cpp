@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M2
 
 // M1-M2 measurement harness (items-pipeline M2, D10; recorded as a post-M2
 // follow-up): measures the batch-submit `QueueUpdated` burst against

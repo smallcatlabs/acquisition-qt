@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Decisions: M3
 
 #include <QTest>
 
@@ -24,7 +25,7 @@ private slots:
     void testerSurvivesRebuildModeSwitchAndSort();
     void selectionSurvivesSort();
     void sortDirectionMatchesOrder();
-    // Folder-tree S2 (D4): the two conversions every bucket-or-item
+    // Folder-tree S2 (folder-tree D4): the two conversions every bucket-or-item
     // decision goes through.
     void bucketRowConversionsRoundTrip();
     // #272: relocating rows by item costs one walk, not one per row.

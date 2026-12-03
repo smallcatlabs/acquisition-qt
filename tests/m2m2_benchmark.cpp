@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M2
 
 // M2-M2 measurement harness (items-pipeline M2, D3/R7-3; implementation
 // sequence stage 4): measures the complete synchronous reply application on

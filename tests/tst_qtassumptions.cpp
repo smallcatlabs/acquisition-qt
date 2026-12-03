@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: folder-tree
 
 // Folder-tree S0 (docs/design/folder-tree.md): the Qt behaviour the folder
 // level depends on, pinned as permanent tests so a Qt upgrade that changes

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Decisions: M2
 
 # The test support libraries: the fixtures the suites, the benchmarks and the
 # hand-run tools share, compiled once (#476). A fixture's header declares it
@@ -175,6 +176,23 @@ target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # The GUI library for the tooltip text (ui/itemtooltiptext), which is free
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
+
+# Four specs number their decisions from one, so a comment that cites a number
+# says whose it is: its file declares a spec or the citation names one, and
+# the number is a heading of that spec (#574).
+add_test(NAME decision_citations
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -P "${acquisition_SOURCE_DIR}/cmake/decision_citations.cmake")
+
+# The checker is run on small trees of each rule's cases, which it must refuse
+# or accept as the rule says.
+add_test(NAME decision_citations_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/decision_citations.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/decision_citations_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/decision_citations_test.cmake")
 
 # The filter core must stay free of the UI (F19). A STATIC archive has
 # no link step, so this cannot be left to target_link_libraries.

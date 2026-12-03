@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
+// Decisions: M3
 
 #include <QSignalSpy>
 #include <QTest>
@@ -102,9 +103,9 @@ private slots:
     void deleteTabDance();
     void currentViewStatePins();
 
-    // Items-pipeline M2, stage 3, post-S5: D6 stable-identity bucketing
+    // Items-pipeline M2, stage 3, post-S5: M2 D6 stable-identity bucketing
     // and the surviving delta-consumer pins. Deltas apply immediately to
-    // the active search in both view modes (M3 D3/D4). The D9 timer pins
+    // the active search in both view modes (M3 D3/D4). The M2 D9 timer pins
     // died with the timer in S5 per the supersession map:
     // `throttleDoesNotRearm` (→ `staleOrderNeverSurvivesDelta`),
     // `tabSwitchBeforeTickPreservesDirty` (→
@@ -212,7 +213,7 @@ private slots:
     void metadataDeltaRefreshesSelectedPresentation();
 
     // Items-pipeline M3, S5: D4's flat-bucket per-delta contract, the
-    // R3-1 eager activation carve-out, and the D9 throttle's full
+    // R3-1 eager activation carve-out, and the M2 D9 throttle's full
     // retirement. appliedDeltasLeaveActiveSearchClean (above) closed its
     // By-Item half here too.
     void byItemMergeMatchesFullSort();
@@ -3920,7 +3921,7 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     // Second-removal adjudication: tab A's source no longer has visible
     // rows, so its empty delta finds nothing to remove — no row
     // operations at all. (Narrowed by the spec's July 31 amendment: the
-    // D9 source-index sets are deleted; source scoping is answered by
+    // M2 D9 source-index sets are deleted; source scoping is answered by
     // the items' own fetch keys during application.)
     const int removals_before = removals.count();
     fixture.itemsManager->OnTabRefreshed(tabA, {});

@@ -140,7 +140,9 @@ for the change in hand:
 rules": read that first, and open a decision when you need its reasoning.
 The frozen specs remain full authority for the areas they cover; cite
 their decision numbers, the F-numbers, and the N- and T-claims instead
-of restating them.
+of restating them. A decision is cited as `docs/README.md`, "Citation
+rules", says: `D5` for the spec the file declares (`// Decisions: M3`),
+`folder-tree D4` for another (the `decision_citations` test).
 
 `assets/` holds the bundled icons and UI images. `deps/qdarkstyle/` is
 vendored; other third-party libraries are fetched by CMake.

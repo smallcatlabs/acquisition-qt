@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
+// Decisions: M3
 
 #include "ui/mainwindow.h"
 #include "ui_mainwindow.h"
@@ -522,7 +523,7 @@ void MainWindow::OnCheckAll()
 {
     spdlog::trace("MainWindow::OnCheckAll() entered");
     // Every bucket shown except folders: a folder id is never written
-    // (D10). The store refuses the By-Item view's header row and
+    // (folder-tree D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
     for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
@@ -583,7 +584,7 @@ void MainWindow::CheckSelected(bool value)
     ItemsModel &model = CurrentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
-        // A folder row behaves as a click on its checkbox (D10).
+        // A folder row behaves as a click on its checkbox (folder-tree D10).
         const ItemsModel::RowRef ref = model.Locate(index);
         if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
             model.setData(model.BucketIndex(ref.bucket_row),
@@ -632,7 +633,7 @@ void MainWindow::ScheduleDeltaResizeTreeColumns()
 PriceTargets MainWindow::SelectedPriceTargets() const
 {
     // The selection, as targets: folders take no buyout and nothing
-    // cascades to their members (D11, R7); the By-Item header row has no
+    // cascades to their members (folder-tree D11, R7); the By-Item header row has no
     // location to price. The current row goes first when it is among them,
     // since the editor shows the first target's price.
     PriceTargets targets;
@@ -699,7 +700,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
 {
     spdlog::trace("MainWindow::OnBuyoutsChanged() entered");
     // A tab locked or unlocked for refresh (#148) repaints its checkbox and
-    // its folder's derived one (D10), and no other. Background searches
+    // its folder's derived one (folder-tree D10), and no other. Background searches
     // read the state when they are shown.
     if (!changes.refresh_lock_ids.empty() && CurrentSearch()) {
         CurrentSearch()->model().RepaintCheckStates(changes.refresh_lock_ids);
@@ -994,7 +995,7 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     }
     // The active search applies the delta now: bucket-scoped row
     // operations in By-Tab (D3), the flat sorted merge in By-Item (D4,
-    // S5 — the D9 throttled fallback is gone).
+    // S5 — the M2 D9 throttled fallback is gone).
     const auto result = m_tree->ApplyTabDelta(location, items, [this](bool model_changed) {
         OnDeltaApplied(model_changed);
     });

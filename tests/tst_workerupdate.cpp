@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Decisions: M2
 
 #include <QTest>
 
@@ -714,7 +715,7 @@ namespace {
 
         // Settle every in-flight sibling a first-failure abort left behind, then
         // drain (verification §2, W-ER1). Under batching a terminal failure
-        // returns the worker to idle immediately (D6), leaving any concurrently
+        // returns the worker to idle immediately (network-redesign D6), leaving any concurrently
         // launched request outstanding with the now-stopped shared token.
         // Production settles those through the limiter's cancellation/transfer
         // timeout; here the test settles them deterministically Canceled. Their
@@ -979,7 +980,7 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
     const std::vector<poe::StashTab> fresh_list = stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)});
 
-    // A full update launches both lists at once (D6): neither is held behind
+    // A full update launches both lists at once (network-redesign D6): neither is held behind
     // the other.
     f.worker->Update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
@@ -1836,7 +1837,7 @@ void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
 
     f.worker->Update(TabSelection::All);
     // The ready stash list ran inline during launch: it processed its tab and
-    // launched that tab's content batch immediately (D6, not held behind the
+    // launched that tab's content batch immediately (network-redesign D6, not held behind the
     // character list), then RunUpdate issued the character list. The needed
     // counter was initialized before that inline content launch, so nothing
     // finalized early or corrupted the run.
@@ -1856,7 +1857,7 @@ void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
 
 // W-INIT (error): a first list whose future is already finished with a FAILURE
 // runs inline during launch and aborts the update cleanly — no early emit. The
-// character list is still issued (D6: every required list is launched even when
+// character list is still issued (network-redesign D6: every required list is launched even when
 // an earlier ready failure has already stopped the token), so it comes back a
 // stopped straggler that settles Canceled and mutates nothing.
 void WorkerUpdateTest::readyFirstListErrorAbortsLeavingTheSecondListAStraggler()
@@ -2277,7 +2278,7 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
 
 // W-ER1 (list lane): the character list succeeds and launches its content while
 // the stash list is still outstanding; then the stash list fails. First-failure
-// must terminate the update immediately (D6): the list-failure branch takes the
+// must terminate the update immediately (network-redesign D6): the list-failure branch takes the
 // direct terminal AbortUpdate() path, which returns the worker to Idle at once
 // regardless of the completion counters, abandoning the in-flight character
 // content as a stopped straggler. A design that instead waited for
@@ -4575,7 +4576,7 @@ void WorkerUpdateTest::misfiledFolderChildWarns()
 // parent (unobserved live — F49) files each child's items under the child's
 // own tab, the way a folder's listed children and the cached rows of the
 // same children already display. No item ever displays under a folder's
-// location, so a folder bucket holds no items (D2).
+// location, so a folder bucket holds no items (folder-tree D2).
 void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
 {
     WorkerFixture f("folder-reply-child-own-tab");
@@ -4611,7 +4612,7 @@ void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
     QCOMPARE(f.deltas.back().location.id(), QString("folderchild1"));
 }
 
-// Folder-tree A2 / R9 / D10: a Refresh Checked requests a Folder tab when
+// Folder-tree A2 / R9 / folder-tree D10: a Refresh Checked requests a Folder tab when
 // at least one of its member tabs is in the checked selection — the
 // folder is still fetched (R9) — and never because of a stored refresh
 // flag on the folder id, which is neither read nor written.
