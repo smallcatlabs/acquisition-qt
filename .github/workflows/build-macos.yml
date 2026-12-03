@@ -25,7 +25,7 @@ jobs:
     # A tag push always builds on a GitHub-hosted Mac. When GitHub cannot
     # allocate one, the maintainer starts Release (or this workflow) by hand
     # on the tag with runner=laptop and starts a throwaway macOS VM that takes
-    # this one job (BUILD.md, "Platform Notes"). That VM has Qt 6.11.3
+    # this one job (BUILD.md, "Platform Notes"). That VM has the pinned Qt
     # installed and sets QT_ROOT_DIR, so Setup Qt is skipped there.
     runs-on: ${{ inputs.runner == 'laptop' && fromJSON('["self-hosted","macOS","ARM64","smallcat-macos"]') || 'macos-latest' }}
 
@@ -35,24 +35,32 @@ jobs:
       with:
         fetch-depth: 0
 
+    # The Qt version is written once, in the env of the Linux job of
+    # tests.yml; this reads it into QT_VERSION. "Check the laptop VM's Qt"
+    # compares with it, on a runner where Setup Qt, which reads the pin for
+    # itself, is skipped.
+    - name: Read the Qt pin
+      run: .github/scripts/qt-version.sh
+
     - name: Get version
       id: version
       run: .github/scripts/version.sh
 
     - name: Setup Qt
       if: inputs.runner != 'laptop'
-      uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+      uses: ./.github/actions/setup-qt
       with:
-        version: '6.11.3'
-        modules: 'qtnetworkauth'
-        cache: true
-        cache-key-prefix: 'qt-6.11.3-macos'
+        cache-key-suffix: 'macos'
 
+    # ${QT_VERSION:?} stops the step when the pin was not read: an empty
+    # version is found in any path. The configure step holds every job to the
+    # pinned Qt, which it reads for itself (cmake/qt_pin.cmake); this fails
+    # sooner, and says that it is the VM.
     - name: Check the laptop VM's Qt
       if: inputs.runner == 'laptop'
       run: |
         test -x "$QT_ROOT_DIR/bin/macdeployqt" || { echo "::error::QT_ROOT_DIR is not set to a Qt install"; exit 1; }
-        grep -q '6.11.3' <<<"$QT_ROOT_DIR" || { echo "::error::expected Qt 6.11.3, got $QT_ROOT_DIR"; exit 1; }
+        grep -qF "${QT_VERSION:?}" <<<"$QT_ROOT_DIR" || { echo "::error::expected Qt $QT_VERSION, got $QT_ROOT_DIR"; exit 1; }
 
     - name: Configure CMake
       run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release

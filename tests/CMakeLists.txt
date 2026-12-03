@@ -257,6 +257,19 @@ if(NOT ACQ_SANITIZE)
     _acq_test_dll_path(app_version)
 endif()
 
+# Under GitHub Actions the configure step refuses a Qt that is not the pinned
+# one (#572). A configure that passes shows none of its refusals, so the rule
+# is tried here on workflow files the test writes, and the script the
+# workflows read the pin with is given the same files and must agree (not on
+# Windows, where "bash" can be the launcher of WSL).
+add_test(NAME qt_pin
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/qt_pin.cmake"
+        -D "SCRIPT=${acquisition_SOURCE_DIR}/.github/scripts/qt-version.sh"
+        -D "WORKFLOW=${acquisition_SOURCE_DIR}/.github/workflows/tests.yml"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
+        -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
+
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)
