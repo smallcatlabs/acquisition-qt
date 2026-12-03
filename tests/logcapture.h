@@ -6,10 +6,8 @@
 #include <QString>
 #include <QStringList>
 
-#include <cstddef>
 #include <functional>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <vector>
 
@@ -28,6 +26,13 @@ namespace spdlog {
 // its place, so each capture names its logger differently and takes it out of
 // the registry when it goes: one capture can live inside another, and none
 // is left behind.
+//
+// Whoever asks spdlog for the default logger while a capture lives holds a
+// share of the capture's logger, and that logger can outlive the capture. Its
+// sink only observes what the capture holds: a line logged through such a
+// logger after the capture has gone is dropped, without a word, and no
+// observer is called. The capture it was sent to is over, and the logger that
+// is the default one again was never the one it was sent to.
 //
 // Make and end one only while no other thread is logging: spdlog hands the
 // default logger to a caller as a plain pointer. Lines other threads log
@@ -65,12 +70,11 @@ public:
     static QStringList withLevels(const std::vector<Line> &lines);
 
 private:
-    void add(Line line);
+    // The lines and the observer. The capture owns them; its logger's sink
+    // holds them weakly.
+    struct State;
 
     const std::string m_name;
-    const Observer m_observer;
+    const std::shared_ptr<State> m_state;
     std::shared_ptr<spdlog::logger> m_previous;
-    mutable std::mutex m_mutex;
-    std::vector<Line> m_lines;
-    std::size_t m_taken{0};
 };

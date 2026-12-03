@@ -3,7 +3,9 @@
 
 #include <QTest>
 
+#include <memory>
 #include <string>
+#include <utility>
 
 #include <spdlog/spdlog.h>
 
@@ -22,6 +24,7 @@ private slots:
     void theObserverIsCalledBeforeTheLogCallReturns();
     void aCaptureEndsWithThePreviousLoggerBackAndItsOwnGone();
     void capturesNest();
+    void aLineLoggedThroughAKeptLoggerAfterItsCaptureIsDropped();
 };
 
 void LogCaptureTest::linesAtTheFloorAndAboveAreCapturedWithTheirLevel()
@@ -132,6 +135,42 @@ void LogCaptureTest::capturesNest()
     }
     QVERIFY(spdlog::default_logger() == previous);
     QVERIFY2(spdlog::get(outer_name) == nullptr, outer_name.c_str());
+}
+
+// spdlog::default_logger() gives its caller a share of the logger, so a
+// capture's logger can live on in a caller's hands after the capture has
+// gone and spdlog has let go of it. A line logged through it then is
+// dropped: it was sent to a capture that is over. No observer is called,
+// nothing of the capture is kept alive by its logger, and the logger that is
+// the default one again does not receive the line.
+void LogCaptureTest::aLineLoggedThroughAKeptLoggerAfterItsCaptureIsDropped()
+{
+    // The logger the capture below puts back, so that the test sees what it
+    // receives.
+    const LogCapture restored;
+    int observed = 0;
+    // Held by the observer alone, once the observer has it.
+    auto held = std::make_shared<int>(0);
+    const std::weak_ptr<int> held_by_the_observer = held;
+    std::shared_ptr<spdlog::logger> kept;
+    {
+        const LogCapture capture(spdlog::level::trace,
+                                 [&observed, held = std::move(held)](const LogCapture::Line &) {
+                                     ++observed;
+                                 });
+        kept = spdlog::default_logger();
+        kept->info("while the capture lives");
+        QCOMPARE(observed, 1);
+        QVERIFY(!held_by_the_observer.expired());
+    }
+    // The capture took its observer with it, whoever keeps its logger.
+    QVERIFY(held_by_the_observer.expired());
+    QVERIFY(spdlog::get(kept->name()) == nullptr);
+
+    kept->info("after the capture has gone");
+    kept->error("and again");
+    QCOMPARE(observed, 1);
+    QCOMPARE(LogCapture::withLevels(restored.lines()), QStringList());
 }
 
 ACQ_TEST_GUILESS_MAIN(LogCaptureTest)
