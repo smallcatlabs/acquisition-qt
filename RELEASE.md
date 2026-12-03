@@ -72,8 +72,9 @@ other suffixes as `pre-release`, and no suffix as `production`.
    - the final's tree is exactly that tree with its suffix cleared:
      `CMakeLists.txt` reads `set(app_version_suffix "")` on the suffix line,
      and nothing else differs, in any file's content or mode;
-   - for CodeQL and for Sanitizers, the newest run that the push of that tag
-     started on the commit the tag points to is completed and successful.
+   - for CodeQL and for Sanitizers, the last run that the push of that tag
+     started on the commit the tag points to (the one with the highest run
+     number) is completed and successful.
 
    What makes a tag a release's is one rule, `version.sh`'s: the check asks
    it about the pre-release tag and about the final, and has none of its own.

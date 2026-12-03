@@ -444,11 +444,11 @@ scanned v1.2.3-beta.1
 run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
 suffix ''
 tag v1.2.3
-refuses 'a final whose beta failed its newest scan is refused, though an older one passed' \
+refuses 'a final whose beta failed its last scan is refused, though an earlier one passed' \
     'CodeQL has not passed' v1.2.3
 
 # Sanitizers failed on the first push of the tag and passed on the second.
-# The runs are listed newest first.
+# The runs are listed last first.
 begin
 suffix -beta.1
 tag v1.2.3-beta.1
@@ -457,7 +457,20 @@ record sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 5 2026-01-01T11:00:00Z co
 record sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 4 2026-01-01T10:30:00Z completed failure
 suffix ''
 tag v1.2.3
-accepts 'a final whose beta passed its newest scan is released, though an older one failed' v1.2.3
+accepts 'a final whose beta passed its last scan is released, though an earlier one failed' v1.2.3
+
+# CodeQL ran twice on the tag within one second: run 9 passed, and run 10
+# failed.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+record codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 9 2026-01-01T12:00:00Z completed success
+record codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 10 2026-01-01T12:00:00Z completed failure
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta failed its last scan is refused, though one passed in the same second' \
+    'CodeQL has not passed' v1.2.3
 
 # The four cases below each have a run that one filter of the check leaves
 # out, and that would pass the beta if it were let in.
@@ -522,6 +535,22 @@ run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
 suffix ''
 tag v1.2.3
 refuses 'a final whose beta failed the last of thirty scans is refused' 'CodeQL has not passed' v1.2.3
+
+# The tag was pushed a hundred and one times, and CodeQL failed the last
+# time. The check asks GitHub for a hundred runs, and the failed one is not
+# among the hundred it is given.
+begin
+suffix -beta.1
+tag v1.2.3-beta.1
+run sanitizers.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+for _ in {1..100}; do
+    run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed success
+done
+run codeql.yml push v1.2.3-beta.1 v1.2.3-beta.1 completed failure
+suffix ''
+tag v1.2.3
+refuses 'a final whose beta has as many scans as GitHub was asked for is refused' \
+    'as many as GitHub was asked for' v1.2.3
 
 if [ "$failures" -ne 0 ]; then
     echo "::error::check-final-is-scanned-beta.sh: $failures of its test cases failed"

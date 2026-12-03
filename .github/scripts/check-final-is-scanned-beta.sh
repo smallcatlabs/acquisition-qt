@@ -29,11 +29,12 @@
 #   and content. A final that keeps the suffix, sets another, or changes
 #   anything else is not that tree. The final's version has no rule here: it
 #   is the version of that tree, which version.sh was asked about;
-# - for CodeQL (codeql.yml) and for Sanitizers (sanitizers.yml), the newest
+# - for CodeQL (codeql.yml) and for Sanitizers (sanitizers.yml), the last
 #   run that the push of the pre-release tag started on the commit the tag
-#   points to is completed and successful. Newest is by the time GitHub
-#   created the run; an older run that passed does not make up for a newer
-#   one that did not. A tag pushed a second time, on another commit, has
+#   points to is completed and successful. The last is the run with the
+#   highest run number; an earlier run that passed does not make up for a
+#   later one that did not. A run started by hand or by a schedule is not
+#   one the push started. A tag pushed a second time, on another commit, has
 #   runs for both commits under its name; only those on its commit count.
 #
 # It reports everything it finds wrong, not only the first.
@@ -143,17 +144,22 @@ else
     fi
 fi
 
-# The scans. One state of a workflow is accepted: the newest of its runs that
+# The scans. One state of a workflow is accepted: the last of its runs that
 # the push of the pre-release tag started on the tag's commit is completed and
-# successful. Newest is by the time GitHub created the run, compared here and
-# not taken from the order of the list; an older run decides nothing.
+# successful. The last is the run with the highest run number. GitHub numbers
+# the runs of one workflow in the order it creates them, gives no two of them
+# the same number, and keeps a run's number when the run is run again, so the
+# numbers are compared here, as numbers, and the order of the list decides
+# nothing. A list as long as GitHub was asked for may not be all the runs
+# there are, and then it does not say which is the last.
+limit=100
 # scan_passed <workflow file> <workflow name>
 scan_passed() {
-    local workflow=$1 name=$2 runs count created url status conclusion judged
+    local workflow=$1 name=$2 runs count number created url status conclusion judged
     if ! runs=$(gh run list --repo "$repo" --workflow "$workflow" --event push \
-        --branch "$beta" --commit "$beta_sha" --limit 100 \
-        --json createdAt,url,status,conclusion \
-        --jq '.[] | "\(.createdAt) \(.url) \(.status) \(.conclusion)"'); then
+        --branch "$beta" --commit "$beta_sha" --limit "$limit" \
+        --json number,createdAt,url,status,conclusion \
+        --jq '.[] | "\(.number) \(.createdAt) \(.url) \(.status) \(.conclusion)"'); then
         echo "::error::Could not list the $name runs on $beta from GitHub"
         return 1
     fi
@@ -161,31 +167,26 @@ scan_passed() {
         echo "::error::$name has no run from the push of $beta on its commit, $beta_sha. $remedy"
         return 1
     fi
-    # GitHub gives the times in UTC, to the second, in a form whose order as
-    # text is the order in time. Any other form is not sorted on a guess.
-    if grep -Evq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z ' <<<"$runs"; then
-        echo "::error::Could not read when the $name runs on $beta were created, so cannot tell the newest:"
-        while IFS= read -r line; do
-            echo "    $line"
-        done <<<"$runs"
+    count=$(grep -c '' <<<"$runs")
+    if [ "$count" -ge "$limit" ]; then
+        echo "::error::$name has $count runs from the push of $beta on its commit, as many as GitHub was asked for, so there may be more and the last cannot be told. $remedy"
         return 1
     fi
-    runs=$(LC_ALL=C sort -r <<<"$runs")
-    count=$(grep -c '' <<<"$runs")
-    read -r created url status conclusion <<<"$runs"
-    judged="$url, created $created"
+    runs=$(LC_ALL=C sort -k1,1nr <<<"$runs")
+    read -r number created url status conclusion <<<"$runs"
+    judged="$url, run $number, created $created"
     if [ "$count" -gt 1 ]; then
-        judged+=", the newest of its $count runs there"
+        judged+=", the last of its $count runs there"
     fi
     if [ "$status" = completed ] && [ "$conclusion" = success ]; then
         echo "$name passed on $scanned: $judged"
         return 0
     fi
-    echo "::error::$name has not passed on $scanned: its newest run there is $status${conclusion:+, $conclusion} ($judged). If it is still in progress, wait for it and run this check again. If it failed, fix what it found on master, tag a new beta and let it be scanned (RELEASE.md)."
+    echo "::error::$name has not passed on $scanned: its last run there is $status${conclusion:+, $conclusion} ($judged). If it is still in progress, wait for it and run this check again. If it failed, fix what it found on master, tag a new beta and let it be scanned (RELEASE.md)."
     if [ "$count" -gt 1 ]; then
-        echo "    Its runs there, newest first:"
-        while read -r created url status conclusion; do
-            echo "        $created $status${conclusion:+ $conclusion} $url"
+        echo "    Its runs there, last first:"
+        while read -r number created url status conclusion; do
+            echo "        run $number, created $created: $status${conclusion:+ $conclusion} $url"
         done <<<"$runs"
     fi
     return 1
