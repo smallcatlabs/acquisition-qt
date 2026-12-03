@@ -53,6 +53,21 @@ public:
     // behavior. Null in production.
     void setFaultHook(std::function<void()> hook) { m_worker.m_fault_hook = std::move(hook); }
 
+    // Arm a one-shot fault at the very end of a content handler's build of a
+    // reply's items (#573): the next stash or character reply that arrives as
+    // a value throws once its items exist, immediately before the worker
+    // accepts it (ApplyAcceptedReply). That is the last point at which the
+    // build can fail, so a test can prove that a reply whose items cannot be
+    // built is not persisted, wherever in the handler a save might sit:
+    // before the build, inside it or after it. It is a hook of its own and not
+    // one more site of setFaultHook's: every content reply that arrives as a
+    // value passes this point, so a test that arms setFaultHook for a later
+    // site would lose its hook here. Null in production.
+    void setItemBuildFaultHook(std::function<void()> hook)
+    {
+        m_worker.m_item_build_fault_hook = std::move(hook);
+    }
+
     // How many per-fetch task handles the worker still holds. This reaches zero
     // only after every awaited future — including any stopped old-update
     // straggler — has settled and the deferred sweep has drained, not merely when

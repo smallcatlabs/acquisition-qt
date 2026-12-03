@@ -111,10 +111,20 @@ The F-numbers refer to the ledger below.
   `tst_poeapiclient`'s `everyRequestCarriesTheTransferTimeout` checks each
   builder, and the hub refuses a request that carries none
   (`tst_ratelimiter`'s `requestWithoutTransferTimeoutIsRefused`).
-- **F62 — nothing the worker discards is persisted.** A reply's bytes are
-  saved verbatim from the worker's emit, after the post-await check and the
-  error check; a stopped straggler or a failed parse never reaches the
-  store.
+- **F62 — only accepted replies are persisted.** A stash or character reply
+  is accepted when the update it belongs to is still live (the post-await
+  check, `ProcessIfLive`), it arrived as a value and not an error, and its
+  items have been built. Only then are its bytes saved, verbatim, from the
+  worker's emit, before the reply replaces its source:
+  `ItemsManagerWorker::ApplyAcceptedReply` is the one place that emits, and
+  it takes the built items as an argument. A stopped straggler, a failed
+  parse and a reply whose items could not be built never reach the store.
+  What the worker keeps of an accepted reply's items is another matter: a
+  folder's reply is saved though none of its items is kept
+  (folder-tree D12). `tst_workerupdate` checks it:
+  `stashReplyWhoseItemsCannotBeBuiltIsNotPersisted` and its character
+  twin, `acceptedReplyIsPersistedBeforeItsDelta` and
+  `folderReplyIsPersistedThoughItsItemsAreNotKept`.
 - **F63 — a guardian's and the Wickerman's items are never priced.** They
   show under their character, at the character's location, and carry where
   they sit (`ItemLocation::Container`, set from the array of the reply they
