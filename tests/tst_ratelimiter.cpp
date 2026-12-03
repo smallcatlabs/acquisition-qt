@@ -228,12 +228,20 @@ namespace {
             : m_previous(spdlog::default_logger())
         {
             auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(m_output);
-            auto logger = std::make_shared<spdlog::logger>("ratelimiter-error-capture", sink);
+            auto logger = std::make_shared<spdlog::logger>(kName, sink);
             logger->set_level(spdlog::level::err);
             logger->set_pattern("%v");
             spdlog::set_default_logger(std::move(logger));
         }
-        ~ErrorLogCapture() { spdlog::set_default_logger(std::move(m_previous)); }
+        // set_default_logger also puts a logger in the registry under its
+        // name, and restoring the previous default does not take it out. The
+        // capture's logger is dropped, or the registry would keep a sink
+        // that writes to m_output after the capture is gone.
+        ~ErrorLogCapture()
+        {
+            spdlog::set_default_logger(std::move(m_previous));
+            spdlog::drop(kName);
+        }
         ErrorLogCapture(const ErrorLogCapture &) = delete;
         ErrorLogCapture &operator=(const ErrorLogCapture &) = delete;
 
@@ -244,6 +252,8 @@ namespace {
         }
 
     private:
+        static constexpr const char *kName = "ratelimiter-error-capture";
+
         std::ostringstream m_output;
         std::shared_ptr<spdlog::logger> m_previous;
     };
