@@ -140,6 +140,14 @@ jobs:
             exit 1
           fi
 
+      # The Release workflow refuses a final tag that is not a scanned
+      # pre-release with its suffix cleared (RELEASE.md), and that check runs
+      # only when a final is tagged. Its rule is tried here, on repositories
+      # the test builds and with the runs GitHub would list given by the test,
+      # so that a pull request that breaks it fails.
+      - name: Test the release check
+        run: .github/scripts/test-check-final-is-scanned-beta.sh
+
       # Formatting depends on the clang-format version, so the version is
       # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
       # in seconds, before the build.
