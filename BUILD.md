@@ -573,7 +573,7 @@ When each check runs:
 | Workflow | Pull request | Push to `master` | Release tag (`v*`) | Other |
 |---|---|---|---|---|
 | Tests (`tests.yml`) | always | yes | no | on demand |
-| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client, `src/ratelimit/`, the network manager, or the runner and its build; not a required check | no | yes | on demand |
+| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client, `src/ratelimit/`, the network manager, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
 | CodeQL (`codeql.yml`) | no | no | yes | weekly on `master`, on demand |
 
 A pull request waits on the test suite and nothing else. CodeQL and the
@@ -632,8 +632,10 @@ the apt packages, the locale and clang-format already installed.
   dependency downloads as usual.
 - On the pool, the steps that install Qt and packages are skipped, and
   `Check runner image` fails at once if the image's Qt or clang-format does not
-  match the versions pinned in `tests.yml` and `pyproject.toml`. Refresh the image, or stop the
-  pool.
+  match the pins. Qt's is the `QT_VERSION` line of `tests.yml`, which the
+  sanitizer job reads with `.github/scripts/qt-version.sh` ("Release
+  Packaging"); clang-format's is in `pyproject.toml`. Refresh the image, or
+  stop the pool.
 - Both jobs build through ccache. On the pool the runner image carries warm
   caches, built from `master` when the image was last refreshed (weekly):
   `~/.cache/ccache` for the `release` preset and `~/.cache/ccache-asan` for
@@ -742,12 +744,44 @@ Release artifacts are built by GitHub Actions:
 A tag matching `v*` starts `.github/workflows/release.yml`, which calls the
 three and, when all have passed, creates one draft GitHub release with their
 packages. Each can also be run by hand; it then only builds. How a release is
-cut, and recovered when it fails, is in `RELEASE.md`. Every
-workflow, these three and the test, CodeQL and sanitizer workflows, installs
-the same Qt, 6.11.3, with the `qtnetworkauth` module. A Windows package built
-with 6.12.0 failed at start-up with "SSL support is missing" (#370). The
-Windows workflow runs the packaged binary with `--check-tls` and fails when it
-finds no TLS backend that supports SSL.
+cut, and recovered when it fails, is in `RELEASE.md`.
+
+Every workflow, these three and the test, CodeQL and sanitizer workflows,
+installs the same Qt with the `qtnetworkauth` module, and none of them says
+which. The version is written in one place: the `QT_VERSION` line in the `env`
+of the Linux job of `.github/workflows/tests.yml`. One action,
+`.github/actions/setup-qt`, installs Qt: it reads that line with
+`.github/scripts/qt-version.sh` and hands the version to the install action.
+A job that installs Qt uses that action. It gives the action the end of its
+cache key and, on Windows, the build of Qt and the aqtinstall to use; the
+action takes no version. The steps that compare a Qt already installed with
+the pin (`Check runner image` in "Where CI runs", the macOS fallback in
+"Platform Notes") read the same line.
+
+`Build + CTest (Linux)` looks for this in the text of the workflows and
+actions on every pull request (`.github/scripts/check-one-qt-pin.sh`), and
+names the file and line of what breaks it:
+
+- The pinned number is written once under `.github/`, on that line. A copy in
+  a comment counts as one.
+- An install-qt-action is named once in the workflows and actions
+  (`.github/workflows`, `.github/actions`), in `setup-qt/action.yml`, and the
+  one line of that file with `version` as a key hands on the version it read.
+- No other line of a workflow or action has `QT_VERSION` as a key. A longer
+  name, such as `MIN_QT_VERSION`, is another key.
+
+The step after it tries the check itself
+(`.github/scripts/test-check-one-qt-pin.sh`): it breaks each of these in a
+copy of `.github`, and fails unless the check refuses every one, naming the
+file and line, and passes the copy as it stands.
+
+To change the Qt the workflows install, change that line; the runner pool's
+image carries its own Qt, which then needs the same version ("Where CI
+runs").
+
+A Windows package built with 6.12.0 failed at start-up with "SSL support is
+missing" (#370). The Windows workflow runs the packaged binary with
+`--check-tls` and fails when it finds no TLS backend that supports SSL.
 
 The Windows installer removes what older packages left in the install folder
 before it copies the new files (`[InstallDelete]` in `installer.iss`). A Qt
