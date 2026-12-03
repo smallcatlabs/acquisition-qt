@@ -19,8 +19,10 @@ class RateLimiter;
 // The typed boundary between the Path of Exile domain and the network
 // (network-redesign spec, the facade section). Callers name what they want —
 // a realm, a league, a stash id — and get back a future carrying either the
-// parsed payload or a FetchError. Above this line nothing sees
-// QNetworkRequest or QNetworkReply, and nothing INTERPRETS bytes; below it
+// parsed payload or a FetchError. Above this line nothing holds the
+// QNetworkRequest or QNetworkReply of a call made here (a FetchError carries
+// Qt's error code, network-redesign D8; the worker_network_boundary test
+// holds the refresh pipeline to it), and nothing INTERPRETS bytes; below it
 // nothing sees items. The one thing that crosses as bytes is deliberate
 // (F62): a stash/character fetch also returns the exact wire bytes of the
 // reply's sub-object, which the worker couriers opaquely to the datastore —

@@ -184,6 +184,14 @@ add_test(NAME filters_boundary
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
 
+# The refresh pipeline holds no request or reply of a rate-limited call
+# (network-redesign D7, #573). FetchError carries Qt's error code, so
+# <QNetworkReply> reaches the worker and the compiler cannot hold this.
+add_test(NAME worker_network_boundary
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
+
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
 # asks for no widget symbols. Nor may they include a header of the legacy

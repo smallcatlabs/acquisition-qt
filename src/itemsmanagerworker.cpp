@@ -16,7 +16,6 @@
 #include "gamedata.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
-#include "poe/poe_utils.h"
 #include "poe/poeapiclient.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
