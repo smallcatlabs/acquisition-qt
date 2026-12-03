@@ -31,6 +31,11 @@
 #                   sources may not include, one path per line
 #   ARCHIVE         the library's archive, for check 2
 
+# A script run with -P starts with no policy set, and before CMake 4.0 that
+# means if() does not know IN_LIST (CMP0057) and the check stops with an
+# error. The project's minimum sets it.
+cmake_minimum_required(VERSION 3.24)
+
 # Widget headers, and the class names their symbols carry.
 set(forbidden_headers
     QtWidgets
