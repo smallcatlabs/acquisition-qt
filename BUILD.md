@@ -163,6 +163,10 @@ What a suite includes is most of what it costs to compile (#476), so:
   fixture's declaration, not its body. The shared headers older than this
   rule (`appfixture.h`, `mainwindowfixture.h`, the `fake*.h` doubles and
   others) are still header-only.
+- A test of what the application logs uses `LogCapture` (`logcapture.h`): it
+  stands in for spdlog's default logger while it lives, touches no logger's
+  sinks (F42), and takes its own logger out of spdlog's registry when it
+  goes. The suites older than it each carry a capture of their own.
 - glaze is expensive, and it enters a file only through
   `util/json_glaze.h`, from a `.cpp` file (the `glaze_boundary` test). A
   suite that only needs a value parsed or written uses a helper from
