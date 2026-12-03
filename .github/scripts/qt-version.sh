@@ -7,7 +7,9 @@
 # .github/workflows/tests.yml. That job uses the line as it stands. The
 # setup-qt action, the one way a job installs Qt, reads it here, and so do
 # the jobs that compare an installed Qt with it (BUILD.md, "Release
-# Packaging").
+# Packaging"). check-one-qt-pin.sh fails a pull request that writes the
+# number anywhere else under .github, or names the install action anywhere
+# but in that action.
 #
 # Fails unless the file has exactly one QT_VERSION line and its value is
 # <n>.<n>.<n> and nothing more: no quotes, and no comment after it.

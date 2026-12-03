@@ -5,8 +5,10 @@ description: >
   QT_VERSION line of .github/workflows/tests.yml, read here with
   .github/scripts/qt-version.sh: no workflow names a Qt version, and this is
   the one place the install action is named (BUILD.md, "Release Packaging").
-  Needs the repository checked out. Sets QT_VERSION for the later steps of
-  the job, beside what the install action sets (QT_ROOT_DIR, Qt6_DIR, PATH).
+  .github/scripts/check-one-qt-pin.sh holds both on every pull request, and
+  that the install step below takes the version this action read. Needs the
+  repository checked out. Sets QT_VERSION for the later steps of the job,
+  beside what the install action sets (QT_ROOT_DIR, Qt6_DIR, PATH).
 
 inputs:
   cache-key-suffix:

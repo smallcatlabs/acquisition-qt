@@ -83,9 +83,10 @@ jobs:
       # The one place the Qt version is written. This job uses the line as it
       # stands. .github/actions/setup-qt, the one way a job installs Qt, reads
       # it with .github/scripts/qt-version.sh, and so do the jobs that compare
-      # an installed Qt with it. The pool's runner image carries Qt too;
-      # "Check runner image" compares it. clang-format is pinned in
-      # pyproject.toml.
+      # an installed Qt with it. "Check Qt is pinned once and installed in one
+      # place" fails a pull request that breaks this. The pool's runner image
+      # carries Qt too; "Check runner image" compares it. clang-format is
+      # pinned in pyproject.toml.
       QT_VERSION: 6.11.3
 
     steps:
@@ -150,6 +151,14 @@ jobs:
       # so that a pull request that breaks it fails.
       - name: Test the release check
         run: .github/scripts/test-check-final-is-scanned-beta.sh
+
+      # No workflow says which Qt to install: one action installs Qt, at the
+      # version it reads from the QT_VERSION line above. This fails, naming
+      # the file and line, when the pinned number is written a second time,
+      # when the install action is named anywhere but in that action, or when
+      # a second QT_VERSION key appears (BUILD.md, "Release Packaging").
+      - name: Check Qt is pinned once and installed in one place
+        run: .github/scripts/check-one-qt-pin.sh
 
       # Formatting depends on the clang-format version, so the version is
       # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
