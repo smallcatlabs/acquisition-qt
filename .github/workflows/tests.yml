@@ -160,6 +160,14 @@ jobs:
       - name: Check Qt is pinned once and installed in one place
         run: .github/scripts/check-one-qt-pin.sh
 
+      # That check passes on this checkout, so nothing above shows it
+      # refusing. Each of its rules is tried here on a copy of .github with
+      # one change made: a change that breaks the rule must be refused at its
+      # file and line, and one that breaks none must pass, so that a pull
+      # request that loosens the check fails.
+      - name: Test the Qt pin check
+        run: .github/scripts/test-check-one-qt-pin.sh
+
       # Formatting depends on the clang-format version, so the version is
       # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
       # in seconds, before the build.
