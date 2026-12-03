@@ -145,6 +145,7 @@ private slots:
     void terminalEventExactlyOncePerUpdate();
     void deltasNeverFollowTerminalEvent();
     void terminalFanOutRefusesReentrantUpdate();
+    void failedUpdateLastSignalsRefuseReentrantUpdate();
     // #575: a throw out of the terminal delivery leaves the worker Idle.
     void throwOutOfCompletedDeliveryLeavesTheWorkerIdle();
     void throwOutOfFailedDeliveryLeavesTheWorkerIdle();
@@ -3724,6 +3725,96 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     f.settleStragglers();
 }
 
+// M2 D4, the failed update: its last signals are the "Update failed" status
+// and then RefreshFinished, and the update is over for both. An Update() from
+// a slot of either is refused as one inside a completed update's fan-out is,
+// and the timer's AutoUpdate() is dropped.
+void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
+{
+    WorkerFixture f("d4-failed-reentrant");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    const SceneStash tab = sceneStash("stash-two-items.json");
+    const QString id = tab.content.id;
+
+    // What an Update() and then an AutoUpdate() did, made from inside a slot.
+    struct Attempt
+    {
+        QStringList notices_from_update;
+        QStringList notices_from_tick;
+        size_t calls_submitted{0};
+    };
+    const auto tryToRestart = [&f] {
+        Attempt attempt;
+        const size_t calls = f.callCount();
+        const auto notices = f.notify_messages.size();
+        f.worker->Update(TabSelection::All);
+        attempt.notices_from_update = f.notify_messages.mid(notices);
+        const auto notices_after_update = f.notify_messages.size();
+        f.worker->AutoUpdate();
+        attempt.notices_from_tick = f.notify_messages.mid(notices_after_update);
+        attempt.calls_submitted = f.callCount() - calls;
+        return attempt;
+    };
+
+    std::optional<Attempt> in_status;
+    size_t terminals_at_status = 0;
+    QObject::connect(f.worker.get(),
+                     &ItemsManagerWorker::StatusUpdate,
+                     f.worker.get(),
+                     [&](ProgramState, const QString &message) {
+                         if (message.startsWith("Update failed")) {
+                             terminals_at_status = f.terminals.size();
+                             in_status = tryToRestart();
+                         }
+                     });
+    std::optional<Attempt> in_terminal;
+    QString last_status_at_terminal;
+    QObject::connect(f.worker.get(),
+                     &ItemsManagerWorker::RefreshFinished,
+                     f.worker.get(),
+                     [&](const RefreshOutcome &) {
+                         last_status_at_terminal = f.status_updates.back().message;
+                         in_terminal = tryToRestart();
+                     });
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList({tab.listed});
+    f.deliverCharacterList({});
+    const size_t statuses_before = f.status_updates.size();
+    f.failStash(id);
+
+    // The status line came first, once, and then the one terminal event.
+    QVERIFY(in_status.has_value());
+    QVERIFY(in_terminal.has_value());
+    QCOMPARE(terminals_at_status, size_t(0));
+    QVERIFY(last_status_at_terminal.startsWith("Update failed"));
+    QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+
+    // From a slot of either, the Update() was refused with the notice an
+    // active update gives, the tick was dropped quietly (#279), and nothing
+    // was submitted.
+    for (const Attempt &attempt : {*in_status, *in_terminal}) {
+        QCOMPARE(attempt.notices_from_update, QStringList{"An update is already in progress."});
+        QCOMPARE(attempt.notices_from_tick, QStringList{});
+        QCOMPARE(attempt.calls_submitted, size_t(0));
+    }
+
+    // Once those signals have ended the worker is Idle and takes an update.
+    const auto notices = f.notify_messages.size();
+    f.worker->Update(TabSelection::All);
+    QCOMPARE(f.notify_messages.size(), notices);
+    QVERIFY(f.hasPendingStashList());
+
+    // Leave the fixture quiescent: fail the accepted update's list and
+    // settle its sibling.
+    f.failStashList();
+    f.settleStragglers();
+}
+
 // #575: the terminal delivery is a state the worker cannot be left in. The
 // injected fault throws inside it, once the update's work is done and before
 // the RefreshFinished emit, which is where a throw out of the fan-out
@@ -3751,13 +3842,17 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
         fired = true;
         throw std::runtime_error("terminal delivery exploded");
     });
+    const size_t statuses_before = f.status_updates.size();
     f.deliverStash(id, tab.content);
 
-    // The fault fired in the delivery of a completed update: the final
-    // ItemsRefreshed is out, the terminal event is not.
+    // The fault fired in the delivery of a completed update: its status line
+    // and the final ItemsRefreshed are out, the terminal event is not, and
+    // the catch-all's AbortUpdate ran no abort after it.
     QVERIFY(fired);
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(f.terminals.size(), size_t(0));
+    QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
+    QVERIFY(f.status_updates.back().message.startsWith("Received"));
     QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
 
     // The next update is accepted, not refused as already in progress, and
@@ -3773,8 +3868,12 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
 }
 
-// #575, the failed update: the same throw inside the delivery AbortUpdate
-// asks for, with the same result.
+// #575, the failed update. Here the fault throws at every site it reaches, as
+// a slot that throws does at every emit. The delivery AbortUpdate asks for
+// has its site first, before the "Update failed" status and the terminal
+// event, so the throw there stands for a throw out of either. The worker is
+// Idle afterwards: the AbortUpdate of the catch-all finds the update already
+// terminal and reaches no site, and the next Update() is accepted.
 void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
 {
     WorkerFixture f("d4-throw-failed");
@@ -3791,31 +3890,32 @@ void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
 
     // The hook is one-shot, and a failing reply reaches the failure handler's
     // site (StopUpdateForFailure) before the delivery. The first firing
-    // passes that site and arms the throw for the next one, the delivery.
-    bool fired = false;
-    f.access().setFaultHook([&f, &fired] {
-        f.access().setFaultHook([&fired] {
-            fired = true;
-            throw std::runtime_error("terminal delivery exploded");
-        });
-    });
+    // passes that site and arms a throw that arms itself again each time.
+    int thrown = 0;
+    std::function<void()> throw_at_every_site = [&] {
+        ++thrown;
+        f.access().setFaultHook(throw_at_every_site);
+        throw std::runtime_error("the update's last signals exploded");
+    };
+    f.access().setFaultHook([&] { f.access().setFaultHook(throw_at_every_site); });
     const size_t statuses_before = f.status_updates.size();
     f.failStash(id);
+    f.access().setFaultHook({});
 
-    // The fault fired in the delivery of a failed update: the status line
-    // names the failure, once, and the terminal event is not out.
-    QVERIFY(fired);
-    QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
-    QVERIFY(f.status_updates.back().message.startsWith("Update failed"));
-    QCOMPARE(f.refresh_count, 1);
-    QCOMPARE(f.terminals.size(), size_t(0));
-    QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
-
-    // The next update is accepted, not refused as already in progress, and
-    // runs to its own terminal event.
+    // The next update is accepted, not refused as already in progress.
     f.worker->Update(TabSelection::All);
     QCOMPARE(f.notify_messages.join("; "), QString());
     QVERIFY(f.hasPendingStashList());
+
+    // One throw, and no second abort. It came before the failed update's
+    // last signals: neither its status line nor its terminal event went out,
+    // and what a throw cut short is not sent again.
+    QCOMPARE(thrown, 1);
+    QCOMPARE(f.readyTransitionsSince(statuses_before), 0);
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(0));
+
+    // The accepted update runs to its own terminal event.
     f.deliverStashList({tab.listed});
     f.deliverCharacterList({});
     f.deliverStash(id, tab.content);

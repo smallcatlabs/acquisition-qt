@@ -169,9 +169,9 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
 
     if (isUpdating() || isDeliveringTerminal()) {
         // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
-        // its RefreshFinished fan-out is running. Accepting an update there
-        // could nest update N+1's signals — including its own terminal —
-        // inside N's fan-out. Refused exactly as if an update were active; an
+        // its last signals are going out. Accepting an update there could
+        // nest update N+1's signals — including its own terminal — inside
+        // N's fan-out. Refused exactly as if an update were active; an
         // observer that chains a restart must queue it to the next loop turn.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
@@ -411,31 +411,38 @@ void ItemsManagerWorker::AbortUpdate()
                                             ? m_first_error
                                             : MakeInternalError(
                                                   "the update failed without a recorded error");
-    // The status line names the update's first terminal error (#259). It is
-    // also the user-visible notice the network spec's D4 asks for when an
-    // endpoint's setup fails, since that failure arrives here as this error.
-    emit StatusUpdate(ProgramState::Ready, "Update failed: " + RateLimit::DescribeForUser(error));
     spdlog::debug("Update failed.");
 
-    // The typed terminal event (M2 D4), exactly once: the delivery takes the
-    // worker out of Updating, so the already-terminal guard above keeps later
-    // stragglers and second failures out.
+    // The failed update's last signals (M2 D4), each exactly once: the status
+    // line that names the error, then the typed terminal event. The delivery
+    // takes the worker out of Updating before either, so the already-terminal
+    // guard above keeps later stragglers and second failures out.
     DeliverTerminal(RefreshOutcome{FailedRefresh{error}});
 }
 
 void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
 {
-    // The update is over before its terminal event goes out (M2 D4): no
-    // observer of RefreshFinished sees a worker that is still Updating, and
-    // an Update() or AutoUpdate() made from inside the fan-out is refused, so
-    // that update N+1's signals cannot nest inside N's (R4-4).
+    // The update is over before its last signals go out (M2 D4): no observer
+    // of them sees a worker that is still Updating, and an Update() or
+    // AutoUpdate() made from a slot of them is refused, so that update N+1's
+    // signals cannot nest inside N's (R4-4).
     m_state = WorkerState::DeliveringTerminal;
-    // Idle again when the emit ends, however it ends. A slot must not throw
-    // (Qt does not define what follows), but one that does cannot leave the
-    // worker here, refusing every later update.
+    // Idle again when those signals end, however they end. A slot must not
+    // throw (Qt does not define what follows), but one that does cannot leave
+    // the worker here, refusing every later update. What its throw cut short
+    // is not sent again.
     const auto idle_again = qScopeGuard([this]() noexcept { m_state = WorkerState::Idle; });
-    // Terminal delivery fault site (test-only; no-op in production).
+    // Terminal delivery fault site (test-only; no-op in production). It comes
+    // before both emits, so a throw here stands for a throw out of either.
     FireFaultHook();
+    if (const auto *failed = std::get_if<FailedRefresh>(&outcome)) {
+        // The status line names the update's first terminal error (#259). It
+        // is also the user-visible notice network-redesign D4 asks for when
+        // an endpoint's setup fails, since that failure arrives here as this
+        // error.
+        emit StatusUpdate(ProgramState::Ready,
+                          "Update failed: " + RateLimit::DescribeForUser(failed->error));
+    }
     emit RefreshFinished(outcome);
 }
 
@@ -494,10 +501,10 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // must not throw. One that does, and unwinds into the handler, is caught like
 // any other throw; but AbortUpdate() emits as well, and a throw out of the
 // AbortUpdate() in the catch block leaves the task, its sweep unscheduled.
-// Out of its StatusUpdate emit, that leaves the worker Updating, with every
-// later update refused. Only the terminal delivery is safe from a slot: when
-// the RefreshFinished emit ends, however it ends, the worker is Idle and takes
-// the next update (DeliverTerminal).
+// What holds whatever a slot does is the worker's state: an update's last
+// signals go out in DeliverTerminal, and when they end, however they end, the
+// worker is Idle and takes the next update. A terminal event that a throw cut
+// short is not sent again.
 // The post-await identity gate is centralized in ProcessIfLive (see above): each
 // of the four fetch coroutines routes its handler through that one helper right
 // after its co_await, so there is a single gate to protect rather than four

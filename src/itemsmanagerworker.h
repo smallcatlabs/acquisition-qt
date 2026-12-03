@@ -212,11 +212,12 @@ private:
     //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
     //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
     //
-    // An update starts only from Idle. DeliveringTerminal is the fan-out of
-    // RefreshFinished (M2 D4): the update is over, so the worker is not
-    // Updating, and AbortUpdate and CheckUpdateFinished find it already
-    // terminal; but an Update() or AutoUpdate() an observer makes from inside
-    // the fan-out is refused.
+    // An update starts only from Idle. DeliveringTerminal covers an update's
+    // last signals (M2 D4): a failed update's "Update failed" status, and
+    // RefreshFinished. The update is over, so the worker is not Updating, and
+    // AbortUpdate and CheckUpdateFinished find it already terminal; but an
+    // Update() or AutoUpdate() an observer makes from a slot of those signals
+    // is refused.
     enum class WorkerState { Initializing, Idle, Updating, DeliveringTerminal };
 
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
@@ -282,12 +283,13 @@ private:
     // (which drove reported progress backward, P-STATUS).
     void AbortUpdate();
 
-    // Deliver the update's terminal event (M2 D4), for FinishUpdate and for
-    // the first AbortUpdate, once the update's other signals are out. This is
-    // the one place the worker enters DeliveringTerminal and the one place it
-    // leaves it: a scope guard returns it to Idle when the RefreshFinished
-    // emit ends, however it ends, so a throw out of the fan-out cannot leave
-    // the worker refusing every later update.
+    // Send the update's last signals (M2 D4), for FinishUpdate and for the
+    // first AbortUpdate: a failed update's "Update failed" status, then
+    // RefreshFinished. This is the one place the worker enters
+    // DeliveringTerminal and the one place it leaves it: a scope guard returns
+    // it to Idle when those signals end, however they end, so a slot that
+    // throws cannot leave the worker refusing every later update. A terminal
+    // event that a throw cut short is not sent again.
     void DeliverTerminal(const RefreshOutcome &outcome);
 
     // First-failure stop for the value-level failure branches: record the

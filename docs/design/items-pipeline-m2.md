@@ -86,11 +86,12 @@ wins.
 - Every delta of an update precedes its `RefreshFinished` and nothing
   of it follows. The ordering is the identity, so signals carry no
   update id. (D4)
-- During the terminal fan-out the worker is in
-  `WorkerState::DeliveringTerminal`: its update is over, and an
-  `Update()` from inside the fan-out is refused. An observer that
-  chains a restart queues it. The worker is Idle when the emit ends,
-  however it ends. (D4)
+- An update's last signals go out with the worker in
+  `WorkerState::DeliveringTerminal`: a failed update's "Update failed"
+  status, then `RefreshFinished`. The update is over, and an `Update()`
+  from a slot of them is refused. An observer that chains a restart
+  queues it. The worker is Idle when they end, however they end; a
+  terminal event that a throw cut short is not sent again. (D4)
 - `FailedRefresh` carries the first terminal error
   (`RecordFirstError`), reset at the next accepted update. (D4)
 - No rollback: applied deltas stay in worker memory, the published
@@ -493,7 +494,8 @@ void RefreshFinished(const RefreshOutcome &outcome);
 - **The terminal event observes a worker whose update is over (R1-7,
   revised by R4-4).** Pinned ordering — success: final `ItemsRefreshed`
   → state leaves Updating → `RefreshFinished`; failure: `AbortUpdate`
-  leaves Updating → `RefreshFinished`. An observer of the terminal
+  leaves Updating → the "Update failed" status → `RefreshFinished`.
+  An observer of the terminal
   fan-out never sees a worker that is still updating — "refresh
   finished" and a busy worker are never presented together — but
   starting the next update from *inside* the fan-out is refused (next

@@ -45,11 +45,12 @@ public:
     // next fault site reached: the root orchestration body (RunUpdate); a
     // failure handler right after it stops the token, before it finishes its
     // failure bookkeeping; or the terminal delivery (DeliverTerminal), after
-    // the worker enters DeliveringTerminal and before the RefreshFinished emit.
-    // So a test can prove that each catch-all contains a throw and drives a
-    // terminal AbortUpdate(), and that a throw out of the terminal fan-out
-    // leaves the worker Idle (#575), without relying on Qt's undefined
-    // slot-throwing behavior. Null in production.
+    // the worker enters DeliveringTerminal and before the update's last
+    // signals, a failed update's status and then RefreshFinished. So a test
+    // can prove that each catch-all contains a throw and drives a terminal
+    // AbortUpdate(), and that a throw out of those last signals leaves the
+    // worker Idle (#575), without relying on Qt's undefined slot-throwing
+    // behavior. Null in production.
     void setFaultHook(std::function<void()> hook) { m_worker.m_fault_hook = std::move(hook); }
 
     // How many per-fetch task handles the worker still holds. This reaches zero
