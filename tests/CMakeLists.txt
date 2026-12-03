@@ -489,6 +489,11 @@ acq_add_scenario_test(tst_applogin
     firstRunSavesTheLeagueOnlyOnceChosen
     apiRejectionRenewsTheLogin
     refusedRenewalEndsTheLoginInTheSession
+    loginIsWithdrawnWhenTheHeldLoginIsRefused
+    loginWaitsWhileTheLoginIsRenewed
+    loginWithAnExpiredAccessTokenLogsIn
+    pressOfLoginWithoutAnActiveLoginLogsNobodyIn
+    accountShownAndLoggedInIsTheOneHeld
     newerStoreInDeleteModeRefusesTheLogin
     newerStoreInWalModeRefusesTheLogin
     unreadableStoreRefusesTheLogin

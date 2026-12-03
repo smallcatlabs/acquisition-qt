@@ -117,6 +117,12 @@ private slots:
     void firstRunSavesTheLeagueOnlyOnceChosen();
     void apiRejectionRenewsTheLogin();
     void refusedRenewalEndsTheLoginInTheSession();
+    // #577: Login follows the login's state.
+    void loginIsWithdrawnWhenTheHeldLoginIsRefused();
+    void loginWaitsWhileTheLoginIsRenewed();
+    void loginWithAnExpiredAccessTokenLogsIn();
+    void pressOfLoginWithoutAnActiveLoginLogsNobodyIn();
+    void accountShownAndLoggedInIsTheOneHeld();
     // #295: a login whose account data cannot be used.
     void newerStoreInDeleteModeRefusesTheLogin();
     void newerStoreInWalModeRefusesTheLogin();
@@ -162,10 +168,18 @@ namespace {
     // page whether the login then succeeds or not (#409).
     constexpr const char *kCallbackText = "You can close this page and return to Acquisition.";
 
-    // What the Authenticate button reads: before a login, and while the
-    // browser is out.
+    // What the Authenticate button reads: with no login held, while the
+    // browser is out, and with a login held.
     constexpr const char *kAuthenticate = "Authenticate";
     constexpr const char *kAuthenticating = "Authenticating...";
+    constexpr const char *kReauthenticate = "Re-authenticate (as someone else).";
+
+    // What the label beside it reads with no login held, and with one.
+    constexpr const char *kNotAuthenticated = "You must be authenticated to login.";
+    QString authenticatedAs(const QString &account)
+    {
+        return QString("You are authenticated as \"%1\"").arg(account);
+    }
 
     // What the dialog says when the browser's reply carries a state that is
     // not this attempt's.
@@ -703,7 +717,9 @@ namespace {
 
     // A refresh of the stored token that fails without the server refusing
     // the token (#402): the dialog says the server could not be reached and
-    // that it tries again (#500), and the token is kept. The next start refreshes it again, and with the
+    // that it tries again (#500), and the token is kept. The login is still
+    // held, so the dialog names its account and offers to authenticate as
+    // someone else (#577). The next start refreshes it again, and with the
     // endpoint answering it logs in.
     void checkFailedRefreshKeepsTheToken(const ScriptedNetwork::Answer &failure,
                                          const LoginTestBrowser &browser)
@@ -718,6 +734,7 @@ namespace {
             auto &login = child<QPushButton>(dialog, "loginButton");
             auto &error = child<QLabel>(dialog, "errorLabel");
             auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+            auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
 
             QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
             QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
@@ -731,7 +748,8 @@ namespace {
             QVERIFY(!login.isEnabled());
             QVERIFY(!fixture.access().hasSession());
             QVERIFY(authenticate.isEnabled());
-            QCOMPARE(authenticate.text(), QString(kAuthenticate));
+            QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+            QCOMPARE(authenticate.text(), QString(kReauthenticate));
             QCOMPARE(surprises(fixture), QString());
         }
 
@@ -2306,7 +2324,12 @@ void AppLoginTest::exchangeWithNoAnswerEndsTheAttempt()
 
 // The refresh of the stored login at start is taken and never answered: it
 // ends at its transfer timeout, and the dialog says the server could not be
-// reached. The token is kept.
+// reached. The token is kept, and the login with it: the button offers to
+// authenticate as someone else.
+//
+// While the refresh is out, from the moment the dialog is built, the stored
+// login is shown as held (#577): the dialog names its account and offers to
+// authenticate as someone else, Login waits, and nothing is said.
 void AppLoginTest::refreshWithNoAnswerAtStartIsSaid()
 {
     AppFixture fixture([](AppFixture &f) {
@@ -2318,15 +2341,27 @@ void AppLoginTest::refreshWithNoAnswerAtStartIsSaid()
     auto &login = child<QPushButton>(dialog, "loginButton");
     auto &error = child<QLabel>(dialog, "errorLabel");
     auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
 
+    // No event has been processed since the application was built, and no
+    // reply delivered. The login was being refreshed before the dialog was
+    // built, so no stateChanged has told the dialog of it: it reads the
+    // state when it is built.
     QCOMPARE(tokenPosts(fixture).size(), 1);
+    QCOMPARE(fixture.access().oauth().state(), OAuthManager::LoginState::Renewing);
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    QVERIFY(!login.isEnabled());
+    QVERIFY(error.isHidden());
+    QCOMPARE(error.text(), QString());
+
     QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
     QCOMPARE(error.text(), QString(kUnreachableError));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->refresh_token, kStoredRefresh);
     QVERIFY(!login.isEnabled());
-    QCOMPARE(authenticate.text(), QString(kAuthenticate));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
     checkTokenRequestsCarryTheTimeout(fixture);
 
     QCOMPARE(m_browser.opened, QList<QUrl>());
@@ -2925,6 +2960,382 @@ void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
     QCOMPARE(fixture.network->unanswered(), QStringList());
     QCOMPARE(tokenPosts(fixture).size(), 2);
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+namespace {
+
+    // Calls the slot a click on Login calls. A disabled button takes no
+    // click, so this is how a scenario asks what a press does in a state
+    // that offers no Login: the dialog checks the press itself, and does not
+    // rely on the button for it.
+    bool pressLogin(LoginDialog &dialog)
+    {
+        return QMetaObject::invokeMethod(&dialog, "OnLoginButtonClicked", Qt::DirectConnection);
+    }
+
+} // namespace
+
+// #577: Path of Exile refuses a login the dialog has shown as held, before
+// Login is pressed. The dialog follows the login's state: Login is no longer
+// offered, a press that arrives all the same logs nobody in, and no login is
+// shown as held. Authenticating again, here as someone else, gives Login
+// back.
+void AppLoginTest::loginIsWithdrawnWhenTheHeldLoginIsRefused()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        answerTokenRequestsInTurn(
+            f,
+            {// The refresh at start.
+             tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
+             // The next refresh, refused.
+             tokenAnswer(400, kInvalidGrant),
+             // The browser login afterwards, as someone else.
+             tokenAnswer(200, grantedToken(kOtherAccess, kOtherRefresh, 36000, kOtherAccount))});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    OAuthManager &oauth = fixture.access().oauth();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+
+    // The stored login is refreshed and shown, and Login is offered.
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+
+    // Its next refresh is refused.
+    refreshNow(fixture);
+    QVERIFY(
+        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Ended; }, 10000));
+    QCOMPARE(storedToken(fixture).has_value(), false);
+    QCOMPARE(error.text(), QString(kRefusedLoginError));
+
+    QVERIFY(!login.isEnabled());
+    QVERIFY(pressLogin(dialog));
+    QVERIFY2(!fixture.access().hasSession(), "a session started on a login Path of Exile refused");
+    QVERIFY(dialog.isVisible());
+    // The state says why; the press adds nothing to it.
+    QCOMPARE(error.text(), QString(kRefusedLoginError));
+    QCOMPARE(login.text(), QString("Login"));
+    QVERIFY(!login.isEnabled());
+    QCOMPARE(authenticated.text(), QString(kNotAuthenticated));
+    QCOMPARE(authenticate.text(), QString(kAuthenticate));
+
+    // Only a new login replaces the one that ended.
+    authenticate.click();
+    QCOMPARE(m_browser.opened.size(), 1);
+    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
+    QVERIFY(authorize);
+    QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    QCOMPARE(authenticated.text(), authenticatedAs(kOtherAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    QVERIFY(error.isHidden());
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().identity().account(), kOtherAccount);
+
+    const QList<QByteArray> posts = tokenPosts(fixture);
+    QCOMPARE(posts.size(), 3);
+    QCOMPARE(m_browser.opened.size(), 1);
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kCode,
+                         AppFixture::formField(posts[2], "code_verifier"),
+                         kOtherAccess,
+                         kOtherRefresh});
+}
+
+// #577: while the login is being renewed, Login waits. It is not offered, a
+// press that arrives all the same logs nobody in, and nothing is said: a
+// renewal is no error of the user's. The login is still shown as held. Once
+// the renewal is granted Login is offered again, and logs in.
+void AppLoginTest::loginWaitsWhileTheLoginIsRenewed()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        answerTokenRequestsInTurn(f,
+                                  {// The refresh at start.
+                                   tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
+                                   // The next refresh, kept back while the scenario looks.
+                                   heldBack(tokenAnswer(200,
+                                                        grantedToken(kRefreshedAccess,
+                                                                     kRefreshedRefresh)))});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    OAuthManager &oauth = fixture.access().oauth();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+
+    // The refresh is out.
+    refreshNow(fixture);
+    QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
+    QCOMPARE(oauth.state(), OAuthManager::LoginState::Renewing);
+    QVERIFY(!login.isEnabled());
+    QVERIFY(error.isHidden());
+    QVERIFY(pressLogin(dialog));
+    QVERIFY2(!fixture.access().hasSession(), "a session started while the login was being renewed");
+    QVERIFY(error.isHidden());
+    QCOMPARE(error.text(), QString());
+    QCOMPARE(login.text(), QString("Login"));
+    QVERIFY(!login.isEnabled());
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+
+    // It is granted.
+    QCOMPARE(fixture.network->release(), 1);
+    QVERIFY(
+        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Active; }, 10000));
+    QVERIFY(login.isEnabled());
+    QVERIFY(error.isHidden());
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
+
+    QCOMPARE(m_browser.opened, QList<QUrl>());
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kRefreshedAccess,
+                         kRefreshedRefresh});
+}
+
+// #577: the computer slept past the access token's expiry, and the refresh
+// timer, overdue, has not fired yet, so the login is still Active. Login
+// logs in: whether the token still serves is the login's own business, and
+// the timer renews it as soon as it fires.
+void AppLoginTest::loginWithAnExpiredAccessTokenLogsIn()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        answerTokenRequestsInTurn(f,
+                                  {// The refresh at start, kept back until the league list is in.
+                                   // The token it grants expires in two seconds, shorter than the
+                                   // lead time, so its refresh is due at half its life: a second
+                                   // after the grant.
+                                   heldBack(
+                                       tokenAnswer(200,
+                                                   grantedToken(kFreshAccess, kFreshRefresh, 2))),
+                                   // That refresh, once the timer fires.
+                                   tokenAnswer(200,
+                                               grantedToken(kRefreshedAccess, kRefreshedRefresh))});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    OAuthManager &oauth = fixture.access().oauth();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+    QCOMPARE(fixture.network->release(), 1);
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+
+    // The computer sleeps: nothing runs, the refresh timer included, until
+    // the access token has expired.
+    QTest::qSleep(2200);
+    QCOMPARE(oauth.state(), OAuthManager::LoginState::Active);
+    QCOMPARE(tokenPosts(fixture).size(), 1);
+    auto stored = storedToken(fixture);
+    QVERIFY(stored);
+    QCOMPARE(stored->access_token, kFreshAccess);
+    QVERIFY(stored->access_expiration);
+    QVERIFY(*stored->access_expiration < QDateTime::currentDateTime());
+    // The timer is overdue, and has not fired.
+    const auto due = OAuthTestAccess(oauth).refreshDue();
+    QVERIFY(due);
+    QVERIFY2(due->count() == 0, qPrintable(QString::number(due->count())));
+
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
+
+    // The timer fires, and the login renews its token.
+    QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
+    QCOMPARE(AppFixture::formField(tokenPosts(fixture)[1], "refresh_token"), kFreshRefresh);
+    QVERIFY(QTest::qWaitFor(
+        [&] {
+            stored = storedToken(fixture);
+            return stored && (stored->access_token == kRefreshedAccess);
+        },
+        10000));
+    QCOMPARE(oauth.state(), OAuthManager::LoginState::Active);
+
+    QCOMPARE(m_browser.opened, QList<QUrl>());
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kRefreshedAccess,
+                         kRefreshedRefresh});
+}
+
+// #577: a press of Login that arrives with no login held, or with one whose
+// renewal is being retried, logs nobody in. With none held it says so; what
+// a retry means the dialog says already, from the login's state, and the
+// press adds nothing to it.
+void AppLoginTest::pressOfLoginWithoutAnActiveLoginLogsNobodyIn()
+{
+    AppFixture fixture([](AppFixture &f) {
+        answerTokenRequestsInTurn(
+            f,
+            {// The browser login.
+             tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
+             // Its refresh, which gets no answer.
+             ScriptedNetwork::Answer{.status = 0, .error = QNetworkReply::ConnectionRefusedError}});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    OAuthManager &oauth = fixture.access().oauth();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+
+    // No login.
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QCOMPARE(oauth.state(), OAuthManager::LoginState::None);
+    QVERIFY(!login.isEnabled());
+    QVERIFY(pressLogin(dialog));
+    QVERIFY(!fixture.access().hasSession());
+    QCOMPARE(error.text(), QString("You are not authenticated."));
+    QCOMPARE(login.text(), QString("Login"));
+    QVERIFY(!login.isEnabled());
+
+    // The user authenticates, and the login's next refresh gets no answer.
+    authenticate.click();
+    QVERIFY(error.isHidden());
+    QCOMPARE(m_browser.opened.size(), 1);
+    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
+    QVERIFY(authorize);
+    QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    refreshNow(fixture);
+    QVERIFY(QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Retrying; },
+                            10000));
+    QCOMPARE(error.text(), QString(kUnreachableError));
+
+    QVERIFY(!login.isEnabled());
+    QVERIFY(pressLogin(dialog));
+    QVERIFY2(!fixture.access().hasSession(),
+             "a session started on a login whose renewal is being retried");
+    QCOMPARE(error.text(), QString(kUnreachableError));
+    QCOMPARE(login.text(), QString("Login"));
+    QVERIFY(!login.isEnabled());
+    // The login is kept, and still shown as held.
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+
+    const QList<QByteArray> posts = tokenPosts(fixture);
+    QCOMPARE(posts.size(), 2);
+    QCOMPARE(m_browser.opened.size(), 1);
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged(
+        {kCode, AppFixture::formField(posts[0], "code_verifier"), kFreshAccess, kFreshRefresh});
+}
+
+// #577: the account the dialog names, and the one a session is for, is the
+// account of the login OAuthManager holds. With one account's login held
+// and a Login refused, a refresh of that login leaves the refusal shown: it
+// was about this account (#295). The browser login, finished as someone
+// else, then takes the held login's place: the dialog names the other
+// account, the refusal goes, and Login gives the other account's session.
+void AppLoginTest::accountShownAndLoggedInIsTheOneHeld()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        answerTokenRequestsInTurn(
+            f,
+            {// The refresh at start.
+             tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
+             // The next refresh, of the same account's login.
+             tokenAnswer(200, grantedToken(kRefreshedAccess, kRefreshedRefresh)),
+             // The browser login, as someone else.
+             tokenAnswer(200, grantedToken(kOtherAccess, kOtherRefresh, 36000, kOtherAccount))});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    OAuthManager &oauth = fixture.access().oauth();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+    const QString refusal = "Please select a league before logging in.";
+
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    QCOMPARE(oauth.account(), QString(AppFixture::kAccount));
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+
+    // The user starts to authenticate as someone else, and meanwhile
+    // presses Login with no league chosen: it is refused.
+    authenticate.click();
+    QCOMPARE(m_browser.opened.size(), 1);
+    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
+    QVERIFY(authorize);
+    league.setCurrentIndex(-1);
+    login.click();
+    QCOMPARE(error.text(), refusal);
+    QVERIFY(!fixture.access().hasSession());
+
+    // The held login is refreshed. It is the same account's, so the refusal
+    // stays.
+    refreshNow(fixture);
+    QVERIFY(QTest::qWaitFor(
+        [&] {
+            const auto stored = storedToken(fixture);
+            return stored && (stored->refresh_token == kRefreshedRefresh);
+        },
+        10000));
+    QCOMPARE(oauth.account(), QString(AppFixture::kAccount));
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(error.text(), refusal);
+
+    // The browser login is finished, as the other account.
+    QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
+    QVERIFY(QTest::qWaitFor([&] { return oauth.account() == kOtherAccount; }, 10000));
+    QCOMPARE(authenticated.text(), authenticatedAs(kOtherAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    QCOMPARE(error.text(), QString());
+
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+    login.click();
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().identity().account(), kOtherAccount);
+    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+
+    const QList<QByteArray> posts = tokenPosts(fixture);
+    QCOMPARE(posts.size(), 3);
+    QCOMPARE(m_browser.opened.size(), 1);
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess,
+                         kStoredRefresh,
+                         kFreshAccess,
+                         kFreshRefresh,
+                         kRefreshedAccess,
+                         kRefreshedRefresh,
+                         kCode,
+                         AppFixture::formField(posts[2], "code_verifier"),
+                         kOtherAccess,
+                         kOtherRefresh});
 }
 
 namespace {

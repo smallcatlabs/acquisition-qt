@@ -44,13 +44,14 @@ the button offers **Authenticate** again:
 | *Cannot start authentication: Acquisition could not listen for the browser's reply on 127.0.0.1.* | The browser was not opened: Acquisition could not wait for its answer on this computer, which security software can forbid |
 
 Acquisition keeps the OAuth token, so on later launches you only need to click
-**Login**. The token is refreshed at startup. If that fails, **Login** stays
-disabled and a red message says which of two things happened:
+**Login**. The label names the stored login's account at once, and the token is
+refreshed at startup; **Login** is enabled once that has worked. If it fails,
+**Login** stays disabled and a red message says which of two things happened:
 
 | Message | Meaning |
 |---|---|
 | *The stored login was refused by Path of Exile. Please authenticate again.* | Path of Exile no longer accepts the stored token (it can expire or be withdrawn on their side). Acquisition has removed it; click **Authenticate** |
-| *Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.* | The network or the server failed. The stored token is kept and refreshed again after a short wait (30 seconds, doubling up to 2 minutes); **Login** is enabled once that works. You can also click **Authenticate** to log in afresh |
+| *Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.* | The network or the server failed. The stored token is kept and refreshed again after a short wait (30 seconds, doubling up to 2 minutes); **Login** is enabled once that works. You can also click **Re-authenticate (as someone else).** to log in afresh |
 
 ### While you are logged in
 
@@ -65,8 +66,14 @@ refresh is skipped; refreshes you start yourself still go out:
 | *Cannot reach Path of Exile to renew the login; trying again* | The network or the server failed; the renewal is tried again after a short wait |
 | *Logged out: restart Acquisition to log in again* | Path of Exile refused the login. A message says so once; restart Acquisition and click **Authenticate** |
 
-If **Login** is enabled but answers *The OAuth token needs to be refreshed* or
-*The OAuth token is not valid*, click **Authenticate** again.
+In the login window, **Login** is offered only while the login is in force. It
+is disabled while the login is being renewed, which normally lasts a moment,
+and comes back by itself: wait for it. A login whose token ran out while the
+computer slept is renewed the same way. If the renewal fails, the two red
+messages above apply as they do at startup: after *Could not refresh the
+stored login* you wait, or authenticate again; after *The stored login was
+refused* the label reads *You must be authenticated to login.* again, and you
+click **Authenticate**.
 
 Login is also refused, with a message under the button, when it cannot tell
 who the session is for: *The OAuth token does not name an account; please
