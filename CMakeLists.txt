@@ -103,14 +103,16 @@ endif()
 # The coroutine code (QCoro and the ratelimit primitives) needs more than
 # CXX_STANDARD 23, which does not enforce a compiler version (network-redesign
 # spec, ER9). GCC below 13 miscompiles coroutines with captures in temporary
-# lambdas; the Clang, AppleClang, and MSVC minimums are the ones QCoro v0.13.0
+# lambdas, and GCC 14 is the oldest any build uses (the AppImage's). Xcode 16's
+# libc++ keeps std::jthread and std::stop_token experimental, so AppleClang's
+# floor is Xcode 26.0's, which also calls itself 17.0.0: the build number
+# tells them apart. The Clang and MSVC minimums are the ones QCoro v0.13.0
 # documents. BUILD.md states the same floors.
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
         message(FATAL_ERROR "GCC ${CMAKE_CXX_COMPILER_VERSION} is not supported: "
-            "acquisition requires GCC 13 or newer (earlier GCC miscompiles "
-            "coroutines with captures in temporary lambdas).")
+            "acquisition requires GCC 14 or newer (BUILD.md, \"Compiler Requirements\").")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
@@ -118,9 +120,10 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
             "acquisition requires Clang 15 or newer (QCoro v0.13.0 floor).")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 17.0.0.17000319)
         message(FATAL_ERROR "AppleClang ${CMAKE_CXX_COMPILER_VERSION} is not supported: "
-            "acquisition requires AppleClang 15 or newer / Xcode 15.2 (QCoro v0.13.0 floor).")
+            "acquisition requires AppleClang 17.0.0.17000319 / Xcode 26.0 or newer "
+            "(BUILD.md, \"Compiler Requirements\").")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.40)
