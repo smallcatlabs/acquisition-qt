@@ -40,7 +40,7 @@ foreach(source IN LISTS sources)
         math(EXPR number "${number} + 1")
         # No line is an include that does not begin as one, and the pattern
         # reads an element as it reads the line.
-        if(NOT element MATCHES "^[ \t]*#[ \t]*include[ \t]")
+        if(NOT element MATCHES "^[ \t]*#[ \t]*include[ \t]*[<\"]")
             continue()
         endif()
         acq_source_line("${element}" line)

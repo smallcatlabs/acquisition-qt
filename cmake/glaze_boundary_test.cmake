@@ -65,6 +65,12 @@ allowed_tree()
 source(src/shop.cpp "  #  include <glaze/glaze.hpp>\n")
 refused("src/shop.cpp:1: # include <glaze/glaze.hpp>" "${only_glaze_qt}")
 
+case("an include with no blank before its header is read")
+allowed_tree()
+source(src/shop.cpp "#include<glaze/glaze.hpp>\n#include\"util/glaze_qt.h\"\n")
+refused("src/shop.cpp:1: #include<glaze/glaze.hpp>" "${only_glaze_qt}"
+    "src/shop.cpp:2: #include\"util/glaze_qt.h\"" "${through_json_glaze}")
+
 # 2. util/glaze_qt.h and the glaze_meta.h files are reached through a
 #    json_glaze.h.
 
