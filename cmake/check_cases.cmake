@@ -26,9 +26,9 @@
 #   cases_done(<what>)     ends the test: it fails if a case did
 #
 # A text is compared with every run of blanks and line ends taken as one
-# space, on both sides: CMake wraps a message where it likes. A text may not
-# hold a semicolon or a square bracket, which a list of arguments cannot
-# carry.
+# space, on both sides: CMake wraps a message where it likes. Each text is
+# read as its own argument, never as an element of a list, so it may hold a
+# semicolon or a square bracket.
 #
 # The verdicts count in the scope that calls them, and a case is the caller's:
 # call these at the top level of the case test, or from a macro of it, never
@@ -66,16 +66,21 @@ macro(_cases_run)
     string(REGEX REPLACE "[ \t\r\n]+" " " said "${out}")
 endmacro()
 
-# Sets `wrong` when the check did not print one of `wants`.
+# Sets `wrong` when the check did not print one of the texts its caller, a
+# function, was given. The texts are that function's ARGV0, ARGV1 and so on:
+# ARGN is a list, and would split a text at a semicolon.
 macro(_cases_said)
-    foreach(want IN LISTS wants)
-        string(REGEX REPLACE "[ \t\r\n]+" " " want "${want}")
-        string(FIND "${said}" "${want}" at)
-        if(at EQUAL -1)
-            set(wrong "the check did not say \"${want}\"")
-            break()
-        endif()
-    endforeach()
+    if(wanted GREATER 0)
+        math(EXPR _last "${wanted} - 1")
+        foreach(_index RANGE 0 ${_last})
+            string(REGEX REPLACE "[ \t\r\n]+" " " want "${ARGV${_index}}")
+            string(FIND "${said}" "${want}" at)
+            if(at EQUAL -1)
+                set(wrong "the check did not say \"${want}\"")
+                break()
+            endif()
+        endforeach()
+    endif()
 endmacro()
 
 macro(_cases_judge)
@@ -91,7 +96,7 @@ macro(_cases_judge)
 endmacro()
 
 function(refused)
-    set(wants "${ARGN}")
+    set(wanted ${ARGC})
     _cases_run()
     set(wrong "")
     if(status EQUAL 0)
@@ -103,7 +108,7 @@ function(refused)
 endfunction()
 
 function(accepted)
-    set(wants "${ARGN}")
+    set(wanted ${ARGC})
     _cases_run()
     set(wrong "")
     if(NOT status EQUAL 0)

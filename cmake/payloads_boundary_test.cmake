@@ -79,13 +79,14 @@ accepted("(5 files checked).")
 
 case("a name after a line with an unmatched square bracket is reported with its own line")
 allowed_tree()
-source(tests/tst_shop.cpp "// The first tab [of two\n// is stash-0012.json.\n")
-refused("tests/tst_shop.cpp: // is stash-0012.json. stash-0012.json ${not_a_scene}")
+source(tests/tst_shop.cpp "// stash-one-belt.json is the first tab [of two\n// and was cut from stash-0012.json.\n")
+refused("tests/tst_shop.cpp: // and was cut from stash-0012.json. stash-0012.json ${not_a_scene}")
 
 case("a name is read to its end past a semicolon or a square bracket, which no scene's name has")
 allowed_tree()
-source(tests/tst_shop.cpp "// stash-one-belt.json, then stash-a]b.json\n")
-refused("tests/tst_shop.cpp: // stash-one-belt.json, then stash-a" "b.json ${not_a_scene}")
+source(tests/tst_shop.cpp "// stash-one-belt.json, then stash-a]b.json and stash-c;d.json\n")
+refused("tests/tst_shop.cpp: // stash-one-belt.json, then stash-a]b.json and stash-c;d.json stash-a]b.json ${not_a_scene}"
+    "stash-c;d.json ${not_a_scene}")
 
 # 2. How a scene is called.
 

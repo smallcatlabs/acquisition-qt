@@ -135,7 +135,7 @@ refused("src/legacy/json_glaze.h: #include \"poe/types/glaze_meta.h\" ${a_meta}"
 case("a line with a semicolon is one line")
 allowed_tree()
 source(src/shop.cpp "#include <QString> // one; two\n#include <glaze/glaze.hpp> // three; four\n")
-refused("src/shop.cpp: #include <glaze/glaze.hpp> // three" "${only_glaze_qt}")
+refused("src/shop.cpp: #include <glaze/glaze.hpp> // three; four ${only_glaze_qt}")
 
 case("an include on the first line of a file that begins with a byte order mark is read")
 allowed_tree()
