@@ -206,7 +206,7 @@ private:
     //
     //   - A reply whose update is over is discarded: the token is the
     //     update's identity, stopped when the update ends, however it ended.
-    //   - While a handler runs, the worker knows it (m_handlers_running). A
+    //   - While a handler runs, the worker knows it (isHandlingReply). A
     //     handler emits signals between counting its reply and counting what
     //     the reply discovered, and a slot of one that runs the event loop
     //     lets other replies of the update be handled inside it, each through
@@ -255,9 +255,12 @@ private:
     //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
     //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
     //
-    // An update starts only from Idle. DeliveringTerminal covers an update's
-    // last signals (M2 D4): a failed update's "Update failed" status, and
-    // RefreshFinished. The update is over, so the worker is not Updating, and
+    // An update starts only from Idle, and not while a reply is being handled
+    // (isHandlingReply): a failed update is Idle at once, with the handlers
+    // that were running when it failed still to return.
+    //
+    // DeliveringTerminal covers an update's last signals (M2 D4): a failed
+    // update's "Update failed" status, and RefreshFinished. The update is over, so the worker is not Updating, and
     // AbortUpdate and CheckUpdateFinished find it already terminal; but an
     // Update() or AutoUpdate() an observer makes from a slot of those signals
     // is refused.
@@ -266,6 +269,9 @@ private:
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
     bool isUpdating() const { return m_state == WorkerState::Updating; }
     bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
+    // A reply's handler is running (ProcessIfLive). No update starts then,
+    // and none completes (#598).
+    bool isHandlingReply() const { return m_handlers_running > 0; }
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
     void SubmitCharacterListRequest();
@@ -415,9 +421,10 @@ private:
 
     // How many reply handlers are running, one inside another (#598). Above
     // one only when a slot of a handler's signal runs the event loop and a
-    // reply is handled there. Only ProcessIfLive changes it, and while it is
-    // not zero CheckUpdateFinished completes nothing. A failed update does
-    // not wait for it: AbortUpdate ends the update at once.
+    // reply is handled there. Only ProcessIfLive changes it. While it is not
+    // zero, CheckUpdateFinished completes nothing and Update starts nothing.
+    // A failed update does not wait for it: AbortUpdate ends the update at
+    // once, and the worker is Idle with those handlers still to return.
     int m_handlers_running{0};
 
     bool m_updateRequest{false};

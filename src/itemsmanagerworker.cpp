@@ -109,9 +109,12 @@ ItemsManagerWorker::~ItemsManagerWorker() = default;
 // of those signals, found the counts in agreement and completed the update
 // with the children unlaunched (F27). So a handler that is running holds the
 // update open, and the check follows each handler's return: the one after the
-// outermost is the one that can complete. It asks about the update that is
-// active then, not about this reply's, which is why it does not look at the
-// token.
+// outermost is the one that can complete.
+//
+// No update starts while a handler is running (Update), so every handler
+// running at one time is of one update. That update may be over under them: a
+// failure ends it at once (AbortUpdate), and what its handlers launch after
+// that carries its stopped token. The check then finds no update active.
 template<typename Handler>
 void ItemsManagerWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
 {
@@ -164,7 +167,7 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
 
 void ItemsManagerWorker::AutoUpdate()
 {
-    if (!isInitialized() || isUpdating() || isDeliveringTerminal()) {
+    if (!isInitialized() || isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
         spdlog::debug("ItemsManagerWorker: skipping an automatic refresh because the worker is "
                       "busy");
         return;
@@ -183,12 +186,19 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         return;
     }
 
-    if (isUpdating() || isDeliveringTerminal()) {
+    if (isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
         // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
         // its last signals are going out. Accepting an update there could
         // nest update N+1's signals — including its own terminal — inside
         // N's fan-out. Refused exactly as if an update were active; an
         // observer that chains a restart must queue it to the next loop turn.
+        //
+        // The handling case (#598): a reply is being handled, and this call
+        // comes from a slot of a signal its handler emitted, or from an event
+        // loop such a slot runs. Either the update is active, or it failed
+        // inside that slot and is over with the handler still running. That
+        // handler has yet to count and launch what its reply discovered, and
+        // would do so into an update accepted here. Refused the same way.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
@@ -1256,7 +1266,7 @@ void ItemsManagerWorker::CheckUpdateFinished()
     // counted, and the children the reply lists may not be. The counts mean
     // what they say only between handlers, and the check made when the
     // outermost returns comes after this one.
-    if (m_handlers_running > 0) {
+    if (isHandlingReply()) {
         return;
     }
 

@@ -138,7 +138,9 @@ wins.
   returns, and the one made when the outermost returns decides. A
   handler counts its reply before it counts what the reply discovered,
   and a slot of a signal it emits in between may run the event loop.
-  (D6; F27, #598)
+  No update starts while a handler is running either: one that failed
+  inside such a slot is over at once, with the handler still to launch
+  what its reply discovered. (D6; F27, #598)
 - The worker has no queue and no pacing: lists launch without awaiting
   each other, and each list or parent reply launches its whole batch
   in source order. Counters are set before the first launch. (D6; F56)
