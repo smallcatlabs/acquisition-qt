@@ -116,9 +116,9 @@ private slots:
     // routes through is regression-covered from both.
     void oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate();          // W-IDENTITY (stash)
     void oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (character)
-    // #573: a completed update stops its token as a failed one does, so the
-    // same gate keeps out what comes back for it afterwards.
-    void fetchLaunchedAfterACompletedUpdateIsDiscarded(); // W-IDENTITY (completed update)
+    // #598: an update does not complete while a reply of it is being handled.
+    void updateStaysOpenWhileAReplyIsBeingHandled();
+    void replyHandledInsideAnotherCompletesTheUpdateOnceTheOuterReturns();
 
     // Preservation pins carried from the 5C review (verification §4): the active
     // update refuses a concurrent one, a failed/stopped list emits no
@@ -2791,28 +2791,23 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"c1-new", "c2-old"}));
 }
 
-// W-IDENTITY, the completed update (#573): its token is stopped when it is
-// over, as a failed update's is, so the same gate keeps out what comes back
-// for it afterwards.
+// An update does not complete while a reply of it is being handled (#598,
+// F27).
 //
-// A completed update has counted in every fetch it launched, so the only
-// reply that can come back late is one to a fetch launched after the update
-// completed. A slot that runs the event loop, as one that opens a dialog
-// does, gets the worker there. Here a slot of ChildrenReconciled runs it
-// while a map tab's reply is being handled: the reply is counted and its
-// children are not yet. The character list arrives inside the slot, the
-// counts agree, and the update completes. The handler then launches the map
-// tab's children, for an update that is over.
+// A map tab's reply is counted as received before the children it lists are
+// counted as needed, and the handler emits signals in between. A slot of one
+// of them that runs the event loop, as one that opens a dialog does, lets the
+// update's other replies arrive there. Here the character list, the last of
+// them, arrives inside a slot of ChildrenReconciled: for that moment every
+// list is in and the counts agree, with the map tab's three children still to
+// be launched by the handler the slot is called from.
 //
-// This test does not say that the update should complete there: it should
-// not, and #598 is that defect. It says what becomes of those fetches while
-// the defect stands. They carry the completed update's token, which is
-// stopped: the hub does not send a request whose token is stopped and answers
-// it Canceled, and whatever comes back is discarded at the post-await gate,
-// here while a later update is active.
-void WorkerUpdateTest::fetchLaunchedAfterACompletedUpdateIsDiscarded()
+// The update stays open. The children are launched for it, with its live
+// token, and it completes when they are back, their items in what it
+// publishes.
+void WorkerUpdateTest::updateStaysOpenWhileAReplyIsBeingHandled()
 {
-    WorkerFixture f("widentity-completed");
+    WorkerFixture f("handled-reply-open");
     f.settings.setValue("get_map_stashes", true);
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
@@ -2822,21 +2817,26 @@ void WorkerUpdateTest::fetchLaunchedAfterACompletedUpdateIsDiscarded()
     // without its items and children.
     const auto parent = json::readStash(readScene("stash-map-parent.json"));
     const auto child = json::readStash(readScene("stash-map-child.json"));
-    QVERIFY(parent && parent->children && child && child->parent);
+    QVERIFY(parent && parent->children && child && child->parent && child->items);
     QCOMPARE(parent->children->size(), size_t(3));
     QCOMPARE(*child->parent, parent->id);
+    QCOMPARE(child->items->size(), size_t(1));
+    QVERIFY(child->items->front().id);
+    const QString child_item = *child->items->front().id;
     poe::StashTab listed = *parent;
     listed.items.reset();
     listed.children.reset();
 
-    // Update 1: the map tab's fetch and the character list are out.
+    // The map tab's fetch and the character list are out.
     f.worker->Update(TabSelection::All);
     f.deliverStashList({listed});
     QVERIFY(f.hasPendingStash(parent->id));
     QVERIFY(f.hasPendingCharacterList());
 
     // The slot that runs the event loop, once: the character list is
-    // delivered inside it, and the update completes there.
+    // delivered and handled inside it.
+    const int lists_before = f.character_list_received;
+    int lists_in_slot = 0;
     size_t terminals_in_slot = 0;
     QMetaObject::Connection in_slot;
     in_slot = QObject::connect(f.worker.get(),
@@ -2846,55 +2846,116 @@ void WorkerUpdateTest::fetchLaunchedAfterACompletedUpdateIsDiscarded()
                                    QObject::disconnect(in_slot);
                                    f.api.resolveCharacterList(f.api.pendingCharacterList(kRealm),
                                                               {});
-                                   for (int pass = 0; pass < 100 && f.terminals.empty(); ++pass) {
+                                   for (int pass = 0;
+                                        pass < 100 && f.character_list_received == lists_before;
+                                        ++pass) {
                                        QCoreApplication::processEvents();
                                    }
+                                   // A few turns more, for whatever the list's arrival set going.
+                                   for (int pass = 0; pass < 10; ++pass) {
+                                       QCoreApplication::processEvents();
+                                   }
+                                   lists_in_slot = f.character_list_received - lists_before;
                                    terminals_in_slot = f.terminals.size();
                                });
     const size_t calls_before = f.callCount();
     f.deliverStash(parent->id, *parent);
 
-    // The staging, not what is wanted (#598): update 1 completed inside the
-    // slot, before the children were launched. When that can no longer
-    // happen, these four lines fail first and this test is staged another way
-    // or goes.
-    QCOMPARE(terminals_in_slot, size_t(1));
+    // The character list was handled inside the slot, and the update did
+    // not end there or when the map tab's handler returned: its children
+    // are owed.
+    QCOMPARE(lists_in_slot, 1);
+    QCOMPARE(terminals_in_slot, size_t(0));
+    QVERIFY(f.terminals.empty());
+    QCOMPARE(f.refresh_count, 1);
+
+    // The three children are fetches of this update: live, not stragglers
+    // of one that is over.
+    QCOMPARE(f.callCount(), calls_before + 3);
+    QCOMPARE(f.api.stoppedStragglerCount(), size_t(0));
+    for (const auto &listed_child : *parent->children) {
+        QVERIFY2(f.hasPendingStash(parent->id, listed_child.id), qPrintable(listed_child.id));
+    }
+    QCOMPARE(f.access().progressCounters().stashes_needed, size_t(4));
+    QCOMPARE(f.access().progressCounters().stashes_received, size_t(1));
+
+    // The children come back: the one the scene has with its item, the other
+    // two as the map tab listed them, with no items. The update completes on
+    // the last, and not before.
+    for (const auto &listed_child : *parent->children) {
+        QVERIFY(f.terminals.empty());
+        f.deliverChild(parent->id,
+                       listed_child.id,
+                       (listed_child.id == child->id) ? *child : listed_child);
+    }
     QCOMPARE(f.terminals.size(), size_t(1));
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
     QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sortedItemIds(f.last_items), QStringList({child_item}));
 
-    // Its handler then launched the three children, with the token of the
-    // update that is over: stopped, so none of them is a live fetch.
-    QCOMPARE(f.callCount(), calls_before + 3);
-    QCOMPARE(f.api.stoppedStragglerCount(), size_t(3));
-    QVERIFY(!f.hasPendingStash(parent->id, child->id));
+    // Nothing follows the update's last status line: no Busy line of a
+    // launch made after the end.
+    QCOMPARE(f.status_updates.back().state, ProgramState::Ready);
+}
 
-    // Update 2, the tab lists only, is active when they come back.
-    f.worker->Update(TabSelection::TabsOnly);
-    f.deliverStashList({listed});
+// The completion check runs when the outermost reply handler returns (#598):
+// a reply handled inside another's handler does not complete the update
+// there, and its completion is not lost either.
+//
+// A plain tab's reply is being handled, and the character list, the only
+// other reply owed, arrives inside a slot of ChildrenReconciled. Nothing more
+// is to come, but the tab's handler is still running, so the update is open
+// inside the slot. It completes when that handler returns, once.
+void WorkerUpdateTest::replyHandledInsideAnotherCompletesTheUpdateOnceTheOuterReturns()
+{
+    WorkerFixture f("handled-reply-nested");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::All);
+    f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
+    QVERIFY(f.hasPendingStash("stashaaaa1"));
     QVERIFY(f.hasPendingCharacterList());
-    const size_t deltas_before = f.deltas.size();
+
+    const int lists_before = f.character_list_received;
+    int lists_in_slot = 0;
+    size_t terminals_in_slot = 0;
+    bool updating_in_slot = false;
+    QMetaObject::Connection in_slot;
+    in_slot = QObject::connect(f.worker.get(),
+                               &ItemsManagerWorker::ChildrenReconciled,
+                               f.worker.get(),
+                               [&](const ItemLocation &, const std::vector<FetchSourceKey> &) {
+                                   QObject::disconnect(in_slot);
+                                   f.api.resolveCharacterList(f.api.pendingCharacterList(kRealm),
+                                                              {});
+                                   for (int pass = 0;
+                                        pass < 100 && f.character_list_received == lists_before;
+                                        ++pass) {
+                                       QCoreApplication::processEvents();
+                                   }
+                                   for (int pass = 0; pass < 10; ++pass) {
+                                       QCoreApplication::processEvents();
+                                   }
+                                   lists_in_slot = f.character_list_received - lists_before;
+                                   terminals_in_slot = f.terminals.size();
+                                   updating_in_slot = f.access().isUpdating();
+                               });
     const size_t statuses_before = f.status_updates.size();
+    f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a-new"})));
 
-    // One child comes back with its item, the other two Canceled. All three
-    // are discarded: no delta, no count, no status line, and update 2 is not
-    // ended by the Canceled replies, which are failures to a handler.
-    f.api.resolveStash(f.api.stoppedStash(parent->id, child->id), *child);
-    QVERIFY(WorkerFixture::drainUntilIdle());
-    QCOMPARE(f.settleStragglers(), size_t(2));
-    QCOMPARE(f.deltas.size(), deltas_before);
-    QCOMPARE(f.access().progressCounters().stashes_received, size_t(0));
-    QCOMPARE(f.status_updates.size(), statuses_before);
+    QCOMPARE(lists_in_slot, 1);
+    QCOMPARE(terminals_in_slot, size_t(0));
+    QVERIFY(updating_in_slot);
+
+    // Completed when the tab's handler returned, with one terminal event and
+    // one Ready line.
     QCOMPARE(f.terminals.size(), size_t(1));
-    QVERIFY(f.hasPendingCharacterList());
-
-    // Update 2 completes on its own lists, and the child's item is in
-    // nothing it publishes.
-    f.deliverCharacterList({});
-    QCOMPARE(f.refresh_count, 3);
-    QCOMPARE(f.terminals.size(), size_t(2));
-    QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[1].outcome));
-    QVERIFY(f.last_items.empty());
+    QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(f.readyTransitionsSince(statuses_before), 1);
+    QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-new"}));
+    QVERIFY(!f.access().isUpdating());
 }
 
 // P-REFUSE (verification §4): an Update() issued while an initialized update is
