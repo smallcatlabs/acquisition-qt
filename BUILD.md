@@ -809,12 +809,60 @@ afterwards or if any of them remain.
 
 ## Platform Notes
 
-Windows release packaging uses the MSVC of GitHub's `windows-latest` image,
-`windeployqt`, the Visual C++ Redistributable, and Inno Setup via
-`installer.iss`.
+Each package is built on an image its workflow names, never on a `-latest`
+label: what a package needs of the machine it runs on follows from the image
+it was built on, so a move to another image is a change of that line, made and
+reviewed like any other (#572). The jobs that build nothing that ships (the
+pull-request, CodeQL and sanitizer jobs, and the Release workflow's own) still
+follow `-latest` ("Where CI runs").
 
-macOS release packaging uses `macdeployqt` to produce a DMG. The current workflow
-runs on `macos-latest` and names the uploaded artifact as an arm64 DMG.
+| Package | Workflow | Image | Compiler | Runs on |
+|---|---|---|---|---|
+| AppImage (x86_64) | `build-linux.yml` | `ubuntu-26.04` | GCC 15.2 | glibc 2.43 or later |
+| Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 version 1809 or later |
+| DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 26 or later |
+
+The compilers are those of the `v0.18.12-beta.1` build; a refreshed image of
+the same label can carry a later one. The last column is not a rule the
+project set. For the AppImage and the DMG it was read from that build's
+packages; for the installer it is what the Qt inside supports:
+
+- The AppImage carries its libraries but not glibc or libstdc++
+  (`linuxdeploy` leaves both out by design). The application itself asks for
+  glibc 2.38; two libraries copied from the image, `libglib-2.0` and
+  `libgnutls`, ask for 2.43, which is the image's own. So the AppImage starts
+  only on a distribution at least as new as the image: Ubuntu 26.04, not
+  24.04 (glibc 2.39) or Debian 13 (2.41). Of the host's libstdc++ it asks
+  `GLIBCXX_3.4.32`, which a distribution with that glibc has.
+- The DMG's executable is built for macOS 26.0 (`minos` in its
+  `LC_BUILD_VERSION`), because nothing sets `CMAKE_OSX_DEPLOYMENT_TARGET` and
+  the compiler then takes the image's macOS. The Qt it carries is built for
+  macOS 13.
+- The installer itself starts on any Windows 10 (`MinVersion=10.0` in
+  `installer.iss`), which says nothing of the application it installs. The
+  Qt 6.11 it carries supports Windows 10 from version 1809, and Windows 11
+  (Qt's "Qt for Windows" page for 6.11); no older Windows 10 was tried. It
+  carries the `vc_redist.x64.exe` that `windeployqt --compiler-runtime`
+  finds on the image: 14.52 in that build.
+
+To read the AppImage's glibc after a change of image, without running it
+(the newest version any of its files asks for):
+
+```sh
+offset=$(readelf -h acquisition-*.AppImage | awk '/Start of section headers/{o=$5} /Size of section headers/{s=$5} /Number of section headers/{n=$5} END{print o+s*n}')
+unsquashfs -q -n -o "$offset" -d appimage acquisition-*.AppImage
+find appimage -type f -exec objdump -T {} + 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 1
+```
+
+The DMG's macOS is the `minos` of the `LC_BUILD_VERSION` load command of
+`acquisition.app/Contents/MacOS/acquisition`, which `otool -l` prints on a
+Mac.
+
+Windows release packaging uses the MSVC of that image, `windeployqt`, the
+Visual C++ Redistributable, and Inno Setup via `installer.iss`.
+
+macOS release packaging uses `macdeployqt` to produce a DMG, and names the
+uploaded artifact as an arm64 DMG.
 
 GitHub sometimes cannot allocate an arm64 Mac and cancels the job after 15
 minutes ("not acquired by Runner of type hosted"). The fallback is a run on the
