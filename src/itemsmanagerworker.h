@@ -424,7 +424,9 @@ private:
     // reply is handled there. Only ProcessIfLive changes it. While it is not
     // zero, CheckUpdateFinished completes nothing and Update starts nothing.
     // A failed update does not wait for it: AbortUpdate ends the update at
-    // once, and the worker is Idle with those handlers still to return.
+    // once, and the worker is Idle with those handlers still to return. What
+    // they still do is for an update that is over: SendStatusUpdate and
+    // LaunchContent do nothing unless an update is active.
     int m_handlers_running{0};
 
     bool m_updateRequest{false};

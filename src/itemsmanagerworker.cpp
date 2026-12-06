@@ -113,8 +113,9 @@ ItemsManagerWorker::~ItemsManagerWorker() = default;
 //
 // No update starts while a handler is running (Update), so every handler
 // running at one time is of one update. That update may be over under them: a
-// failure ends it at once (AbortUpdate), and what its handlers launch after
-// that carries its stopped token. The check then finds no update active.
+// failure ends it at once (AbortUpdate). Its handlers then finish what they
+// owe the reply they accepted, report no progress (SendStatusUpdate) and
+// launch nothing (LaunchContent), and the check finds no update active.
 template<typename Handler>
 void ItemsManagerWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
 {
@@ -1144,6 +1145,14 @@ void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
         // A TabsOnly update (no content) or a lane with nothing to fetch.
         return;
     }
+    if (!isUpdating()) {
+        // The update failed under the handler that built this batch (#598):
+        // inside a slot of a signal the handler emitted, where AbortUpdate
+        // ended it at once. Nothing is counted or launched for an update
+        // that is over.
+        spdlog::debug("Not launching {} item requests: the update is over.", batch.size());
+        return;
+    }
 
     // Initialize the entire batch's needed counters BEFORE the first launch
     // (IR2/S1-6): a ready or fail-fast future runs its completion inline in the
@@ -1226,6 +1235,13 @@ void ItemsManagerWorker::SweepTasks()
 void ItemsManagerWorker::SendStatusUpdate()
 {
     spdlog::trace("ItemsManagerWorker::SendStatusUpdate() entered");
+
+    // Progress is an active update's. A handler whose update failed under it
+    // (#598) reports none: the update's last status line, "Update failed",
+    // has gone out and stays the last.
+    if (!isUpdating()) {
+        return;
+    }
 
     QString message;
     if ((m_stashes_needed > 0) && (m_characters_needed > 0)) {
