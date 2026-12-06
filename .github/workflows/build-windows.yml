@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   build-windows-installer:
-    runs-on: windows-latest
+    # A fixed image, not windows-latest, and the label that names its Visual
+    # Studio: the installer ships the compiler runtime of the image it was
+    # built on, so a move is a change someone reviews (BUILD.md, "Platform
+    # Notes").
+    runs-on: windows-2025-vs2026
 
     steps:
     - name: Checkout code
