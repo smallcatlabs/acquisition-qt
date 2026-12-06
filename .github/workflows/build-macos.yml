@@ -112,8 +112,19 @@ jobs:
         bad=0 checked=0
         while IFS= read -r -d '' f; do
           file -b "$f" | grep -q '^Mach-O' || continue
+          if ! load=$(otool -arch all -l "$f"); then
+            echo "::error::otool cannot read ${f#build/}."
+            bad=1
+            continue
+          fi
+          versions=$(awk '/cmd LC_BUILD_VERSION|cmd LC_VERSION_MIN_MACOSX/ {c = 1} c && $1 ~ /^(minos|version)$/ {print $2; c = 0}' <<<"$load")
+          if [ -z "$versions" ]; then
+            echo "::error::${f#build/} names no minimum macOS."
+            bad=1
+            continue
+          fi
           checked=$((checked + 1))
-          for v in $(otool -arch all -l "$f" | awk '/cmd LC_BUILD_VERSION|cmd LC_VERSION_MIN_MACOSX/ {c = 1} c && $1 ~ /^(minos|version)$/ {print $2; c = 0}'); do
+          for v in $versions; do
             if [ "$(printf '%s\n%s\n' "$v" "$floor" | sort -V | tail -n 1)" != "$floor" ]; then
               echo "::error::${f#build/} asks for macOS $v; the floor is $floor."
               bad=1

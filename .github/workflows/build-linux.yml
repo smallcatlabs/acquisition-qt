@@ -16,6 +16,12 @@ jobs:
     # "Platform Notes"). 24.04 is the oldest Ubuntu the AppImage supports, and
     # its tests run there.
     runs-on: ubuntu-24.04
+    env:
+      # The glibc of the image above, and so the newest the AppImage may ask
+      # for: "Check the AppImage's glibc floor" fails above it. A move to a
+      # newer image changes this line as well, and with it the floor that
+      # BUILD.md and docs/user/getting-started.md give.
+      APPIMAGE_GLIBC_FLOOR: '2.39'
 
     steps:
     - name: Checkout code
@@ -96,6 +102,26 @@ jobs:
           --icon-filename default \
           --plugin qt \
           --output appimage
+
+    # The AppImage carries its libraries but not glibc (BUILD.md, "Platform
+    # Notes"), so the newest glibc any file in it asks for is the oldest it
+    # starts on. The tests above ran on this image before packaging, and
+    # would pass on a newer one too.
+    - name: Check the AppImage's glibc floor
+      run: |
+        appimage=$(ls acquisition*.AppImage)
+        (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
+        newest=$(find "$RUNNER_TEMP/squashfs-root" -type f -exec objdump -T {} + 2>/dev/null \
+          | grep -o 'GLIBC_[0-9.]*' | sed 's/^GLIBC_//' | sort -V | tail -n 1)
+        if [ -z "$newest" ]; then
+          echo "::error::No file in $appimage asks for a glibc version; the check read nothing."
+          exit 1
+        fi
+        echo "The newest glibc $appimage asks for is $newest; the floor is ${APPIMAGE_GLIBC_FLOOR:?}."
+        if [ "$(printf '%s\n%s\n' "$newest" "$APPIMAGE_GLIBC_FLOOR" | sort -V | tail -n 1)" != "$APPIMAGE_GLIBC_FLOOR" ]; then
+          echo "::error::$appimage asks for glibc $newest, newer than the floor $APPIMAGE_GLIBC_FLOOR."
+          exit 1
+        fi
 
     - name: Upload AppImage artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
