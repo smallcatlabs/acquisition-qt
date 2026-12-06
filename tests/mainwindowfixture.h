@@ -19,6 +19,7 @@
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
+#include "ratelimit/scheduler.h"
 #include "shop.h"
 #include "testfixtures.h"
 #include "ui/mainwindow.h"
@@ -75,6 +76,7 @@ public:
                                       identity,
                                       *networkManager,
                                       *api,
+                                      shopScheduler,
                                       *buyoutFixture.leagueSettings,
                                       *itemsManager,
                                       *buyoutFixture.manager);
@@ -126,6 +128,7 @@ public:
     std::unique_ptr<PoeApiClient> api;
     std::unique_ptr<ItemsManager> itemsManager;
     std::unique_ptr<CurrencyManager> currencyManager;
+    RateLimit::TimerScheduler shopScheduler;
     std::unique_ptr<Shop> shop;
     std::unique_ptr<ImageCache> imageCache;
     std::unique_ptr<MainWindow> window;

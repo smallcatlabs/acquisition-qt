@@ -29,6 +29,7 @@
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
+#include "ratelimit/scheduler.h"
 #include "repoe/repoe.h"
 #include "shop.h"
 #include "ui/logindialog.h"
@@ -370,10 +371,12 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
+    shop_scheduler = std::make_unique<RateLimit::TimerScheduler>();
     shop = std::make_unique<Shop>(settings,
                                   identity,
                                   network_manager,
                                   *api,
+                                  *shop_scheduler,
                                   *league_settings,
                                   *items_manager,
                                   *buyout_manager);

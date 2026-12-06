@@ -32,14 +32,20 @@ class LeagueSettings;
 class NetworkManager;
 class PoeApiClient;
 
+namespace RateLimit {
+    class Scheduler;
+}
+
 class Shop : public QObject
 {
     Q_OBJECT
 public:
+    // The scheduler times the pauses between a submission's requests.
     explicit Shop(QSettings &settings,
                   const SessionIdentity &identity,
                   NetworkManager &network_manager,
                   PoeApiClient &api,
+                  RateLimit::Scheduler &scheduler,
                   LeagueSettings &league_settings,
                   ItemsManager &items_manager,
                   BuyoutManager &buyout_manager);
@@ -240,6 +246,7 @@ private:
     const SessionIdentity m_identity;
     NetworkManager &m_network_manager;
     PoeApiClient &m_api;
+    RateLimit::Scheduler &m_scheduler;
     // The threads, template and posted hash as stored, read at login
     // (#295).
     LeagueSettings &m_league_settings;

@@ -49,6 +49,7 @@
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
+#include "ratelimit/scheduler.h"
 #include "search.h"
 #include "shop.h"
 #include "sourcekeyeditems.h"
@@ -246,7 +247,15 @@ int main(int argc, char *argv[])
     ItemsManager manager(settings, *bm.manager);
     CurrencyManager currency(settings, *bm.leagueSettings, manager);
     const SessionIdentity identity = makeTestIdentity(kAccount, kRealm, kLeague);
-    Shop shop(settings, identity, network, api, *bm.leagueSettings, manager, *bm.manager);
+    RateLimit::TimerScheduler shop_scheduler;
+    Shop shop(settings,
+              identity,
+              network,
+              api,
+              shop_scheduler,
+              *bm.leagueSettings,
+              manager,
+              *bm.manager);
     ImageCache image_cache(network, bm.tempDir.filePath("cache"));
     const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), kAccount);
     MainWindow window(settings,

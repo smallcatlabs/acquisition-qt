@@ -17,7 +17,8 @@ namespace RateLimit {
     // The stop-interruptible sleep and the gate take a Scheduler so their
     // timing is deterministic under test: the fake advances time manually
     // and the tests never sleep. The phase-3 pump reuses the same interface
-    // for its pacing and retry deadlines.
+    // for its pacing and retry deadlines, and the shop for its pauses
+    // between forum requests.
     //
     // Instants are milliseconds on a monotonic clock with an arbitrary
     // per-scheduler origin; they are not wall-clock times.

@@ -19,6 +19,7 @@
 #include <QUrlQuery>
 
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <sstream>
 
@@ -31,6 +32,7 @@
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
+#include "fakescheduler.h"
 #include "itemsfromwire.h"
 #include "itemsmanager.h"
 #include "mainwindowfixture.h"
@@ -43,6 +45,11 @@
 #include "ui/shophistorydialog.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
+
+using namespace std::chrono_literals;
+
+// The pause between reading a forum edit page and posting it.
+constexpr std::chrono::milliseconds kEditToPostPause = 500ms;
 
 class ShopFixture
 {
@@ -70,6 +77,7 @@ public:
                                       identity,
                                       *networkManager,
                                       *api,
+                                      scheduler,
                                       league_settings ? *league_settings
                                                       : *buyoutFixture.leagueSettings,
                                       *itemsManager,
@@ -84,6 +92,8 @@ public:
     std::unique_ptr<FakeRateLimiter> rateLimiter;
     std::unique_ptr<PoeApiClient> api;
     std::unique_ptr<ItemsManager> itemsManager;
+    // The shop's clock: its pauses pass only when a test advances it.
+    FakeScheduler scheduler;
     std::unique_ptr<Shop> shop;
 };
 
@@ -176,6 +186,7 @@ private slots:
     void everyFailureEndsInAStatusAndANotice_data();
     void everyFailureEndsInAStatusAndANotice();
     void editPageTransportFailureDoesNotBlameTheThread();
+    void postWaitsHalfASecondAfterTheEditPage();
     void rateLimitRetriesAreBounded();
     void rateLimitedPostRefetchesTheEditPage_data();
     void rateLimitedPostRefetchesTheEditPage();
@@ -359,8 +370,8 @@ namespace {
     }
 
     // Walk the active job's forum flow to completion: finish the edit-page
-    // GET at m_sent index `get_index`, wait out the 500ms CSRF delay for the
-    // POST, and finish the POST cleanly. `posted`, when given, receives the
+    // GET at m_sent index `get_index`, let the pause before the POST pass,
+    // and finish the POST cleanly. `posted`, when given, receives the
     // content the POST carried (read before its reply is released).
     void completeForumSubmission(ShopFixture &fixture, int get_index, QString *posted = nullptr)
     {
@@ -369,7 +380,8 @@ namespace {
                                                               200,
                                                               QNetworkReply::NoError,
                                                               editThreadPage());
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), get_index + 2, 5000);
+        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        QCOMPARE(fixture.networkManager->count(), get_index + 2);
         QCOMPARE(fixture.networkManager->sent(get_index + 1).op,
                  QNetworkAccessManager::PostOperation);
         if (posted) {
@@ -408,6 +420,7 @@ namespace {
                    fixture.identity,
                    *fixture.networkManager,
                    *fixture.api,
+                   fixture.scheduler,
                    *fixture.buyoutFixture.leagueSettings,
                    items,
                    buyouts)
@@ -642,7 +655,8 @@ void ShopTest::shopPost403RejectsPoeSession()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
 
     fixture.networkManager->sent(1).reply->finish({},
                                                   403,
@@ -1129,7 +1143,8 @@ void ShopTest::morePagesThanThreadsWarnsWithoutReposting()
     // The one thread receives page one. Read the POST body before its reply
     // finishes and is released.
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(fixture.networkManager->sent(1).request.url().toString(),
              QString("https://www.pathofexile.com/forum/edit-thread/") + kThread);
     QCOMPARE(postedForm(fixture.networkManager->sent(1)).value("content"), pages.first());
@@ -1165,7 +1180,8 @@ void ShopTest::automaticShortfallWarnsOncePerSession()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
     QCOMPARE(warnings.count(), 1);
@@ -1244,7 +1260,8 @@ void ShopTest::healthyEmptyStoreStillPostsEmpty()
 
     QCOMPARE(fixture.networkManager->count(), 1);
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(postedForm(fixture.networkManager->sent(1)).value("content"), QString("Empty"));
     QCOMPARE(warnings.count(), 0);
 }
@@ -1278,7 +1295,8 @@ void ShopTest::forumErrorReplyIsNotLogged()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, reply);
     drainEvents();
 
@@ -1306,7 +1324,8 @@ void ShopTest::formValuesArePercentEncoded()
     edit_page.replace(kEditPageTitleAttribute,
                       "value=\"WTS&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
     QVERIFY(form.value("content").startsWith("[spoiler][spoiler="));
@@ -1678,7 +1697,8 @@ void ShopTest::titleFromTheEditPageIsPostedDecoded()
     drainEvents();
     QVERIFY(editThreadPage().contains(kEditPageTitleAttribute));
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
     QCOMPARE(form.value("title"), QString("GERWARIC's Standard Shop"));
@@ -1846,7 +1866,8 @@ namespace {
                                                       200,
                                                       QNetworkReply::NoError,
                                                       editThreadPage());
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        QCOMPARE(fixture.networkManager->count(), 2);
         fixture.networkManager->sent(1).reply->finish({}, status, error, body);
         drainEvents();
     }
@@ -1961,6 +1982,25 @@ void ShopTest::editPageTransportFailureDoesNotBlameTheThread()
     QVERIFY2(server_notice.contains("503"), qPrintable(server_notice));
 }
 
+// A POST sent too soon after its edit page comes back with an expired
+// security token, so the shop waits half a second before posting.
+void ShopTest::postWaitsHalfASecondAfterTheEditPage()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    drainEvents();
+
+    fixture.scheduler.AdvanceBy(499ms);
+    QCOMPARE(fixture.networkManager->count(), 1);
+    fixture.scheduler.AdvanceBy(1ms);
+    QCOMPARE(fixture.networkManager->count(), 2);
+    QCOMPARE(fixture.networkManager->sent(1).op, QNetworkAccessManager::PostOperation);
+}
+
 // The forum limiting every POST: each retry waits as long as the forum
 // says, fetches the edit page again, and after three attempts the job
 // fails with the forum's last words. At most two requests per attempt.
@@ -1975,21 +2015,24 @@ void ShopTest::rateLimitRetriesAreBounded()
     drainEvents();
 
     const QByteArray limited = formReplyWith("Rate limiting active. You must wait 1 seconds.");
-    // Answer whatever the shop sends until it stops sending.
-    for (int answered = 0; answered < 20; ++answered) {
-        if (answered == fixture.networkManager->count()) {
-            QTest::qWait(3000);
-            if (answered == fixture.networkManager->count()) {
-                break;
-            }
+    // Answer whatever the shop sends, letting each of its pauses pass, until
+    // it neither sends nor waits. The longest pause is a retry's: the
+    // forum's second, plus one.
+    for (int answered = 0; answered < 20;) {
+        if (answered < fixture.networkManager->count()) {
+            const auto &sent = fixture.networkManager->sent(answered);
+            sent.reply->finish({},
+                               200,
+                               QNetworkReply::NoError,
+                               sent.op == QNetworkAccessManager::GetOperation ? editThreadPage()
+                                                                              : limited);
+            drainEvents();
+            ++answered;
+        } else if (fixture.scheduler.PendingCount() > 0) {
+            fixture.scheduler.AdvanceBy(2s);
+        } else {
+            break;
         }
-        const auto &sent = fixture.networkManager->sent(answered);
-        sent.reply->finish({},
-                           200,
-                           QNetworkReply::NoError,
-                           sent.op == QNetworkAccessManager::GetOperation ? editThreadPage()
-                                                                          : limited);
-        drainEvents();
     }
 
     QCOMPARE(fixture.networkManager->count(), 6);
@@ -2023,16 +2066,23 @@ void ShopTest::rateLimitedPostRefetchesTheEditPage()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({},
                                                   200,
                                                   QNetworkReply::NoError,
                                                   formReplyWith(message));
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 3, 5000);
+    drainEvents();
+    // The forum's second, plus one: nothing is sent before it has passed.
+    fixture.scheduler.AdvanceBy(1999ms);
+    QCOMPARE(fixture.networkManager->count(), 2);
+    fixture.scheduler.AdvanceBy(1ms);
+    QCOMPARE(fixture.networkManager->count(), 3);
     QCOMPARE(fixture.networkManager->sent(2).op, QNetworkAccessManager::GetOperation);
 
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
     QCOMPARE(lastStatus(statuses), QString("Shop threads updated"));
@@ -2053,7 +2103,7 @@ void ShopTest::longRateLimitFailsWithTheWait()
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("120 seconds"),
              qPrintable(warnings.first().first().toString()));
-    QTest::qWait(200);
+    QCOMPARE(fixture.scheduler.PendingCount(), 0);
     QCOMPARE(fixture.networkManager->count(), 2);
 }
 
@@ -2113,7 +2163,8 @@ void ShopTest::phraseInPostTextIsNotARejectedSession()
         edit_page.replace(textarea_end, " " + phrase + textarea_end);
     }
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
 
     QByteArray after_edit = afterEditPage();
     const QByteArray post_body = "<div class=\"content\">";
@@ -2210,7 +2261,7 @@ void ShopTest::forumMessageIsShownInItsOwnWords()
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains(message),
              qPrintable(warnings.first().first().toString()));
-    QTest::qWait(200);
+    QCOMPARE(fixture.scheduler.PendingCount(), 0);
     QCOMPARE(fixture.networkManager->count(), 2);
 }
 
@@ -2315,7 +2366,8 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     QCOMPARE(posted, pages.at(0));
     // The second thread: the forum's reply to a post links to that thread.
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 4);
     QCOMPARE(fixture.networkManager->sent(3).request.url().toString(),
              QString("https://www.pathofexile.com/forum/edit-thread/") + second_thread);
     QCOMPARE(postedForm(fixture.networkManager->sent(3)).value("content"), pages.at(1));
@@ -2434,7 +2486,8 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 3);
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 4);
     QCOMPARE(postedForm(fixture.networkManager->sent(3)).value("content"), copied);
     fixture.networkManager->sent(3).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
@@ -2795,7 +2848,8 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
                                                      200,
                                                      QNetworkReply::NoError,
                                                      editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), sent + 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), sent + 2);
     fixture.networkManager->sent(sent + 1).reply->finish({},
                                                          500,
                                                          QNetworkReply::InternalServerError,
@@ -3177,7 +3231,8 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 2, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({},
                                                   status,
                                                   QNetworkReply::NetworkError(error),
@@ -3211,7 +3266,8 @@ void ShopTest::unconfirmedPostIsPostedAgain()
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().unconfirmed_thread, QString(kThread));
@@ -3252,7 +3308,8 @@ void ShopTest::unconfirmedPostWarnsApartFromASiteError()
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 3, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 3);
     fixture.networkManager->sent(2).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
     drainEvents();
     QCOMPARE(warnings.count(), 2);
@@ -3272,7 +3329,8 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
     drainEvents();
     completeForumSubmission(fixture, 0);
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    QTRY_COMPARE_WITH_TIMEOUT(fixture.networkManager->count(), 4, 5000);
+    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 0, QNetworkReply::TimeoutError, {});
     drainEvents();
     QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())

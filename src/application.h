@@ -38,6 +38,10 @@ class Shop;
 class UserStore;
 class UpdateChecker;
 
+namespace RateLimit {
+    class Scheduler;
+}
+
 struct GlobalDataStore
 {
     std::unique_ptr<DataStore> store;
@@ -125,6 +129,9 @@ private:
         std::unique_ptr<BuyoutManager> buyout_manager;
         std::unique_ptr<ItemsManager> items_manager;
         std::unique_ptr<ItemsManagerWorker> items_worker;
+        // Times the shop's pauses between forum requests; declared before
+        // the shop, which holds it.
+        std::unique_ptr<RateLimit::Scheduler> shop_scheduler;
         std::unique_ptr<Shop> shop;
         std::unique_ptr<CurrencyManager> currency_manager;
         std::unique_ptr<MainWindow, MainWindowDeleter> main_window;
