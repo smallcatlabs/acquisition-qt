@@ -9,7 +9,7 @@
 #   MODULE   cmake/source_lines.cmake
 #   SCRATCH  a directory to write the files in
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 foreach(variable MODULE SCRATCH)
     if(NOT DEFINED ${variable})
         message(FATAL_ERROR "source_lines cases: ${variable} is not given")

@@ -60,7 +60,7 @@
 # two are one escaped backslash, and the literal ends with its line. No C++
 # line under src/, tests/ or cmake/ ends in two backslashes.
 #
-# It is run with CMake 3.24.3 (the project's minimum), 3.31.10 and 4.3.
+# It was tried with CMake 3.31.10 (the project's minimum is 3.31) and 4.3.
 #
 # Every violation names the file, the line, the citation and the rule.
 #
@@ -78,7 +78,7 @@
 # Its cases, each a small tree it is run on, are in
 # cmake/decision_citations_test.cmake (the decision_citations_cases test).
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 
 set(spec_file_m2 "docs/design/items-pipeline-m2.md")
 set(spec_file_m3 "docs/design/items-pipeline-m3.md")
