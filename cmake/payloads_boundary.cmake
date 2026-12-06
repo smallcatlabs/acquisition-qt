@@ -21,8 +21,7 @@
 #      the golden suite and the corpus tools name those directories. A test
 #      that needs an entry of the game data reads tests/fixtures/repoe.
 #
-# Every violation names the file, the line and the rule. A line is read as
-# the file has it, under its own number (cmake/source_lines.cmake).
+# Every violation names the file, the line and the rule.
 #
 # Invoked as a CTest test (cmake -P) with:
 #   SOURCE_DIR  the repository root
@@ -34,6 +33,7 @@ set(scene_name "^(stash|character)-[a-z]+(-[a-z]+)*\\.json$")
 set(derived_name "payloads-(repoe|golden)")
 set(derived_readers "^tests/(tst_golden\\.cpp|corpus[a-z_]*\\.(h|cpp))$")
 
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
 
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
@@ -45,22 +45,19 @@ file(GLOB scenes RELATIVE "${SOURCE_DIR}/tests/fixtures/scenes"
 set(report "")
 set(named "")
 foreach(source IN LISTS sources)
-    acq_read_source_lines("${SOURCE_DIR}/${source}" lines)
-    set(number 0)
+    if(NOT source MATCHES "${derived_readers}")
+        acq_read_source_lines("${SOURCE_DIR}/${source}" lines "${derived_name}")
+        foreach(element IN LISTS lines)
+            acq_source_line("${element}" line)
+            string(STRIP "${line}" shown)
+            string(APPEND report
+                "\n  ${source}: ${shown}\n    only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
+        endforeach()
+    endif()
+    acq_read_source_lines("${SOURCE_DIR}/${source}" lines "${reply_name}")
     foreach(element IN LISTS lines)
-        math(EXPR number "${number} + 1")
-        # Every name the rules are about holds one of these, and the pattern
-        # reads an element as it reads the line.
-        if(NOT element MATCHES "(stash|character)-|payloads-")
-            continue()
-        endif()
         acq_source_line("${element}" line)
         string(STRIP "${line}" shown)
-        set(where "\n  ${source}:${number}: ${shown}\n    ")
-        if(line MATCHES "${derived_name}" AND NOT source MATCHES "${derived_readers}")
-            string(APPEND report
-                "${where}only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
-        endif()
         # Each name of the line in turn: what is left of the line after one
         # is read for the next.
         set(rest "${line}")
@@ -75,7 +72,7 @@ foreach(source IN LISTS sources)
                 list(APPEND named "${name}")
             else()
                 string(APPEND report
-                    "${where}${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
+                    "\n  ${source}: ${shown}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
             endif()
         endwhile()
     endforeach()

@@ -217,11 +217,12 @@ each thing the script must refuse, and some it must accept. A rule added to a
 script comes with its case. `cmake/check_cases.cmake` is what the case tests
 share, and says how one is written.
 
-A script reads a source through `cmake/source_lines.cmake`, never with
-`file(STRINGS)` into a list: a CMake list splits a line at a semicolon and
+A script that walks a source's lines gets them from
+`cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
 joins lines at an unmatched square bracket, so a check that walked one passed
-over the lines after such a bracket (#606). The reader gives each line as the
-file has it, under its number; the `source_lines` test tries it.
+over the lines after such a bracket (#606). The reader is still
+`file(STRINGS)`; its lines come back one to an element, each as the file has
+it. The `source_lines` test tries it.
 
 ### Window tests
 

@@ -46,7 +46,7 @@ accepted("The reply files tests name are the 2 scenes, each named by a test (4 f
 case("a test that names a file of the sample is refused")
 allowed_tree()
 source(tests/tst_shop.cpp "const auto reply = readPayload(\"stash-0012.json\")\n")
-refused("tests/tst_shop.cpp:1: const auto reply = readPayload(\"stash-0012.json\")"
+refused("tests/tst_shop.cpp: const auto reply = readPayload(\"stash-0012.json\")"
     "stash-0012.json ${not_a_scene}")
 
 case("a character's reply that is no scene is refused")
@@ -57,14 +57,14 @@ refused("character-0003.json ${not_a_scene}")
 case("a comment that names a file of the sample is refused")
 allowed_tree()
 source(tests/tst_shop.cpp "// The belt of stash-0012.json.\n")
-refused("tests/tst_shop.cpp:1: // The belt of stash-0012.json." "stash-0012.json ${not_a_scene}")
+refused("tests/tst_shop.cpp: // The belt of stash-0012.json." "stash-0012.json ${not_a_scene}")
 
 case("a header and a Python source are read as well")
 allowed_tree()
 source(tests/shopfixture.h "// As in stash-0012.json.\n")
 source(tests/cut_reply.py "# As in character-0003.json.\n")
-refused("tests/shopfixture.h:1: // As in stash-0012.json." "stash-0012.json ${not_a_scene}"
-    "tests/cut_reply.py:1: # As in character-0003.json." "character-0003.json ${not_a_scene}")
+refused("tests/shopfixture.h: // As in stash-0012.json." "stash-0012.json ${not_a_scene}"
+    "tests/cut_reply.py: # As in character-0003.json." "character-0003.json ${not_a_scene}")
 
 case("the second name of a line is read too")
 allowed_tree()
@@ -80,12 +80,12 @@ accepted("(5 files checked).")
 case("a name after a line with an unmatched square bracket is reported with its own line")
 allowed_tree()
 source(tests/tst_shop.cpp "// The first tab [of two\n// is stash-0012.json.\n")
-refused("tests/tst_shop.cpp:2: // is stash-0012.json. stash-0012.json ${not_a_scene}")
+refused("tests/tst_shop.cpp: // is stash-0012.json. stash-0012.json ${not_a_scene}")
 
 case("a name is read to its end past a semicolon or a square bracket, which no scene's name has")
 allowed_tree()
 source(tests/tst_shop.cpp "// stash-one-belt.json, then stash-a]b.json\n")
-refused("tests/tst_shop.cpp:1: // stash-one-belt.json, then stash-a" "b.json ${not_a_scene}")
+refused("tests/tst_shop.cpp: // stash-one-belt.json, then stash-a" "b.json ${not_a_scene}")
 
 # 2. How a scene is called.
 
@@ -119,11 +119,11 @@ refused("tests/fixtures/scenes/stash-unread.json ${unread}")
 case("a test that names the game-data excerpt of the sample is refused")
 allowed_tree()
 source(tests/tst_shop.cpp "const QString excerpt = \"fixtures/payloads-repoe\"\n")
-refused("tests/tst_shop.cpp:1: const QString excerpt = \"fixtures/payloads-repoe\"" "${derived}")
+refused("tests/tst_shop.cpp: const QString excerpt = \"fixtures/payloads-repoe\"" "${derived}")
 
 case("a test that names the golden files is refused, in a comment too")
 allowed_tree()
 source(tests/tst_shop.cpp "// See fixtures/payloads-golden.\n")
-refused("tests/tst_shop.cpp:1: // See fixtures/payloads-golden." "${derived}")
+refused("tests/tst_shop.cpp: // See fixtures/payloads-golden." "${derived}")
 
 cases_done("payloads_boundary")

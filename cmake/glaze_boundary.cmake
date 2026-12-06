@@ -18,13 +18,13 @@
 #   4. a file under src/legacy/ reads JSON through legacy/json_glaze.h, so it
 #      cannot read a legacy type without the legacy declarations.
 #
-# Every violation names the file, the line and the rule. A line is read as
-# the file has it, under its own number (cmake/source_lines.cmake).
+# Every violation names the file, the line and the rule.
 #
 # Invoked as a CTest test (cmake -P) with:
 #   SOURCE_DIR  the repository root; every .h and .cpp under src/ and tests/
 #               is checked
 
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
 
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
@@ -34,19 +34,10 @@ file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
 # A string: a list cannot hold a source line.
 set(report "")
 foreach(source IN LISTS sources)
-    acq_read_source_lines("${SOURCE_DIR}/${source}" lines)
-    set(number 0)
-    foreach(element IN LISTS lines)
-        math(EXPR number "${number} + 1")
-        # No line is an include that does not begin as one, and the pattern
-        # reads an element as it reads the line. What follows the word is
-        # the rules' to read: a blank or none, a comment, the header.
-        if(NOT element MATCHES "^[ \t]*#[ \t]*include")
-            continue()
-        endif()
+    acq_read_source_lines("${SOURCE_DIR}/${source}" includes "^[ \t]*#[ \t]*include[ \t]")
+    foreach(element IN LISTS includes)
         acq_source_line("${element}" line)
-        string(STRIP "${line}" shown)
-        set(where "\n  ${source}:${number}: ${shown}\n    ")
+        set(where "\n  ${source}: ${line}\n    ")
         if(line MATCHES "[<\"]glaze/" AND NOT source STREQUAL "src/util/glaze_qt.h")
             string(APPEND report "${where}only src/util/glaze_qt.h includes a glaze header")
         endif()

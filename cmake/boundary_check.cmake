@@ -42,8 +42,8 @@
 #      else: one named by a library that is not itself on the checked
 #      library's link list is not seen. Run where LINKS_FILE is given.
 #
-# Every violation names the file, the line and the include, the archive
-# member and the symbol, or the library linked.
+# Every violation names the file and the include, the archive member and the
+# symbol, or the library linked.
 #
 # Invoked as a CTest test (cmake -P) with:
 #   BOUNDARY        what is checked, for the report ("The filter core")
@@ -71,8 +71,7 @@
 # error. The project's minimum sets it.
 cmake_minimum_required(VERSION 3.24)
 
-# A line is read as the file has it, under its own number
-# (cmake/source_lines.cmake).
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
 
 # Widget headers, and the class names their symbols carry.
@@ -129,15 +128,8 @@ set(violations "")
 set(include_violations "")
 
 foreach(source IN LISTS sources)
-    acq_read_source_lines("${source}" lines)
-    set(number 0)
-    foreach(element IN LISTS lines)
-        math(EXPR number "${number} + 1")
-        # No line is an include that does not begin as one, and the pattern
-        # reads an element as it reads the line.
-        if(NOT element MATCHES "^[ \t]*#[ \t]*include")
-            continue()
-        endif()
+    acq_read_source_lines("${source}" include_lines "^[ \t]*#[ \t]*include")
+    foreach(element IN LISTS include_lines)
         acq_source_line("${element}" line)
         if(NOT line MATCHES "#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
             continue()
@@ -156,8 +148,7 @@ foreach(source IN LISTS sources)
             set(forbidden TRUE)
         endif()
         if(forbidden)
-            string(STRIP "${line}" shown)
-            string(APPEND include_violations "\n  ${source}:${number}: ${shown}")
+            string(APPEND include_violations "\n  ${source}: ${line}")
         endif()
     endforeach()
 endforeach()
