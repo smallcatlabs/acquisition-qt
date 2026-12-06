@@ -39,24 +39,6 @@ namespace {
         return error;
     }
 
-    // The single post-await identity gate (IR2/W-IDENTITY). Every per-fetch
-    // coroutine routes its handler through this ONE helper after its co_await, so
-    // there is one gate to get right — not four independent copies — and the
-    // W-IDENTITY mutation proof (bypassing the token check here) regression-covers
-    // all four fetch kinds at once. The update token is the update's identity,
-    // stopped when the update is over, however it ended: a fetch that resumes
-    // afterwards carries that stopped token, so its result is discarded rather
-    // than applied to whatever update is now active.
-    // The handler runs on the completing stack, still inside the caller's
-    // catch-all, so a throw from it flows to the per-fetch terminal abort.
-    template<typename Handler>
-    void ProcessIfLive(const std::stop_token &token, Handler &&handler)
-    {
-        if (!token.stop_requested()) {
-            std::forward<Handler>(handler)();
-        }
-    }
-
     // Folder-tree D12: a tab listed under a folder's `children` should name
     // that folder as its own `folder`. A mismatch is logged, as an API-change
     // tripwire; no fallback is applied.
@@ -111,6 +93,43 @@ ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
 
 ItemsManagerWorker::~ItemsManagerWorker() = default;
 
+// The single post-await identity gate (IR2/W-IDENTITY), and the one place a
+// reply handler runs (#598). Every per-fetch coroutine routes its handler
+// through this ONE helper after its co_await, so there is one gate to get
+// right — not four independent copies — and the W-IDENTITY mutation proof
+// (bypassing the token check here) regression-covers all four fetch kinds at
+// once. The update token is the update's identity, stopped when the update is
+// over, however it ended: a fetch that resumes afterwards carries that stopped
+// token, so its result is discarded rather than applied to whatever update is
+// now active.
+//
+// The completion check is made here and by no handler. A handler counts its
+// reply as received, emits, and only then counts and launches what the reply
+// discovered; a check made under it, by a reply handled inside a slot of one
+// of those signals, found the counts in agreement and completed the update
+// with the children unlaunched (F27). So a handler that is running holds the
+// update open, and the check follows each handler's return: the one after the
+// outermost is the one that can complete.
+//
+// No update starts while a handler is running (Update), so every handler
+// running at one time is of one update. That update may be over under them: a
+// failure ends it at once (AbortUpdate). Its handlers then finish what they
+// owe the reply they accepted, report no progress (SendStatusUpdate) and
+// launch nothing (LaunchContent), and the check finds no update active.
+template<typename Handler>
+void ItemsManagerWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
+{
+    if (token.stop_requested()) {
+        return;
+    }
+    {
+        ++m_handlers_running;
+        const auto returned = qScopeGuard([this]() noexcept { --m_handlers_running; });
+        std::forward<Handler>(handler)();
+    }
+    CheckUpdateFinished();
+}
+
 void ItemsManagerWorker::UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations)
 {
     spdlog::trace("ItemsManagerWorker::UpdateRequest() entered");
@@ -149,7 +168,7 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
 
 void ItemsManagerWorker::AutoUpdate()
 {
-    if (!isInitialized() || isUpdating() || isDeliveringTerminal()) {
+    if (!isInitialized() || isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
         spdlog::debug("ItemsManagerWorker: skipping an automatic refresh because the worker is "
                       "busy");
         return;
@@ -168,12 +187,19 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         return;
     }
 
-    if (isUpdating() || isDeliveringTerminal()) {
+    if (isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
         // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
         // its last signals are going out. Accepting an update there could
         // nest update N+1's signals — including its own terminal — inside
         // N's fan-out. Refused exactly as if an update were active; an
         // observer that chains a restart must queue it to the next loop turn.
+        //
+        // The handling case (#598): a reply is being handled, and this call
+        // comes from a slot of a signal its handler emitted, or from an event
+        // loop such a slot runs. Either the update is active, or it failed
+        // inside that slot and is over with the handler still running. That
+        // handler has yet to count and launch what its reply discovered, and
+        // would do so into an update accepted here. Refused the same way.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
@@ -735,7 +761,6 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
     // batch above in source traversal order; LaunchContent launches it all at
     // once.
     LaunchContent(std::move(batch));
-    CheckUpdateFinished();
 }
 
 void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result)
@@ -830,7 +855,6 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     // Launch this list's complete character content batch now (D6): it is
     // independent of the stash lane, so it is never held behind the stash list.
     LaunchContent(std::move(batch));
-    CheckUpdateFinished();
 }
 
 void ItemsManagerWorker::PersistReply(const poe::StashPayload &reply)
@@ -904,7 +928,6 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
                 SkippedSource{FetchSourceKey::ForLocation(location), result.error()});
             ++m_stashes_received;
             SendStatusUpdate();
-            CheckUpdateFinished();
             return;
         }
         spdlog::warn("Aborting update because there was an error fetching the stash ({}): {}",
@@ -1055,7 +1078,6 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     // as one complete batch. An empty batch (a normal tab, or a parent whose
     // children are disabled) makes this a no-op.
     LaunchContent(std::move(batch));
-    CheckUpdateFinished();
 }
 
 void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &result,
@@ -1077,7 +1099,6 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
                 SkippedSource{FetchSourceKey::ForLocation(location), result.error()});
             ++m_characters_received;
             SendStatusUpdate();
-            CheckUpdateFinished();
             return;
         }
         spdlog::warn("Aborting update because there was an error fetching the character "
@@ -1111,7 +1132,6 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
 
     // No follow-up launch (D6): a character reply discovers no children, and its
     // whole content batch went out at once when the character list arrived.
-    CheckUpdateFinished();
 }
 
 void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
@@ -1123,6 +1143,20 @@ void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
     // re-entry to mutate mid-iteration.
     if (batch.empty()) {
         // A TabsOnly update (no content) or a lane with nothing to fetch.
+        return;
+    }
+    if (!isUpdating()) {
+        // The update failed under the handler that built this batch (#598):
+        // inside a slot of a signal the handler emitted, where AbortUpdate
+        // ended it at once. Nothing is counted or launched for an update
+        // that is over.
+        //
+        // This is asked once, here. A batch that has begun is submitted
+        // whole, as D6 has it: if the update fails while this batch is
+        // going out (a ready fetch that fails inline, or a reply that fails
+        // inside a slot of the progress line below), the rest still
+        // launches, with the stopped token, and resolves Canceled.
+        spdlog::debug("Not launching {} item requests: the update is over.", batch.size());
         return;
     }
 
@@ -1208,6 +1242,13 @@ void ItemsManagerWorker::SendStatusUpdate()
 {
     spdlog::trace("ItemsManagerWorker::SendStatusUpdate() entered");
 
+    // Progress is an active update's. A handler whose update failed under it
+    // (#598) reports none: the update's last status line, "Update failed",
+    // has gone out and stays the last.
+    if (!isUpdating()) {
+        return;
+    }
+
     QString message;
     if ((m_stashes_needed > 0) && (m_characters_needed > 0)) {
         message = QString("Receieved %1/%2 stash tabs and %3/%4 character locations")
@@ -1235,10 +1276,19 @@ void ItemsManagerWorker::CheckUpdateFinished()
     // The SUCCESS terminal only. A failed update never reaches its counter
     // equality — the first failure routes through AbortUpdate() and sets Idle
     // directly (D6) — so by the time this runs while still Updating, no failure
-    // has occurred. It is called after every completion that could reconcile the
-    // counters; when they line up with both required lists received, the update
-    // succeeded.
+    // has occurred. It is called after every reply handler returns
+    // (ProcessIfLive), which covers every completion that could reconcile the
+    // counters; when they line up with both required lists received and no
+    // handler is running, the update succeeded.
     if (m_state != WorkerState::Updating) {
+        return;
+    }
+
+    // A handler that is running has not said all it owes (#598): its reply is
+    // counted, and the children the reply lists may not be. The counts mean
+    // what they say only between handlers, and the check made when the
+    // outermost returns comes after this one.
+    if (isHandlingReply()) {
         return;
     }
 

@@ -133,7 +133,14 @@ wins.
   stops it for every update, a completed one included. The check
   discards whatever resumes after that. A completed update still
   finishes only when every list and fetch it launched has come back
-  (`CheckUpdateFinished`). (D6)
+  (`CheckUpdateFinished`), and never while a reply's handler is running:
+  no handler makes the check, `ProcessIfLive` makes it when a handler
+  returns, and the one made when the outermost returns decides. A
+  handler counts its reply before it counts what the reply discovered,
+  and a slot of a signal it emits in between may run the event loop.
+  No update starts while a handler is running either: one that failed
+  inside such a slot is over at once, with its handler still to return,
+  which then reports no progress and launches nothing. (D6; F27, #598)
 - The worker has no queue and no pacing: lists launch without awaiting
   each other, and each list or parent reply launches its whole batch
   in source order. Counters are set before the first launch. (D6; F56)

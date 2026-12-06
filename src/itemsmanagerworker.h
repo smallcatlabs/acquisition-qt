@@ -199,6 +199,30 @@ private:
     template<typename T>
     using Result = std::expected<T, RateLimit::FetchError>;
 
+    // The one way a reply reaches its handler (IR2/W-IDENTITY, #598). Every
+    // per-fetch coroutine calls it right after its co_await, with the token
+    // its fetch was launched with and the handler for its reply. It does
+    // three things, so that no handler has to:
+    //
+    //   - A reply whose update is over is discarded: the token is the
+    //     update's identity, stopped when the update ends, however it ended.
+    //   - While a handler runs, the worker knows it (isHandlingReply). A
+    //     handler emits signals between counting its reply and counting what
+    //     the reply discovered, and a slot of one that runs the event loop
+    //     lets other replies of the update be handled inside it, each through
+    //     here.
+    //   - When the handler returns, the completion check runs
+    //     (CheckUpdateFinished). It finishes nothing while any handler is
+    //     still running, so an update cannot complete under a handler that
+    //     has more to count and launch (F27); the check that decides is the
+    //     one made when the outermost handler returns.
+    //
+    // The handler runs on the completing stack, still inside the coroutine's
+    // catch-all, and so does the completion that follows it: a throw from
+    // either flows to the per-fetch terminal abort.
+    template<typename Handler>
+    void ProcessIfLive(const std::stop_token &token, Handler &&handler);
+
     void OnStashListReceived(const Result<poe::StashListWrapper> &result);
     void OnStashReceived(const Result<poe::StashPayload> &result, const ItemLocation &location);
     void OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result);
@@ -231,9 +255,12 @@ private:
     //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
     //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
     //
-    // An update starts only from Idle. DeliveringTerminal covers an update's
-    // last signals (M2 D4): a failed update's "Update failed" status, and
-    // RefreshFinished. The update is over, so the worker is not Updating, and
+    // An update starts only from Idle, and not while a reply is being handled
+    // (isHandlingReply): a failed update is Idle at once, with the handlers
+    // that were running when it failed still to return.
+    //
+    // DeliveringTerminal covers an update's last signals (M2 D4): a failed
+    // update's "Update failed" status, and RefreshFinished. The update is over, so the worker is not Updating, and
     // AbortUpdate and CheckUpdateFinished find it already terminal; but an
     // Update() or AutoUpdate() an observer makes from a slot of those signals
     // is refused.
@@ -242,6 +269,9 @@ private:
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
     bool isUpdating() const { return m_state == WorkerState::Updating; }
     bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
+    // A reply's handler is running (ProcessIfLive). No update starts then,
+    // and none completes (#598).
+    bool isHandlingReply() const { return m_handlers_running > 0; }
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
     void SubmitCharacterListRequest();
@@ -350,6 +380,10 @@ private:
     void SweepTasks();
 
     void SendStatusUpdate();
+    // Completes the update if nothing more of it is owed: every required
+    // list is in, every fetch launched has been counted back, and no reply
+    // handler is running (#598). No handler calls it: ProcessIfLive does,
+    // when a handler returns, and RunUpdate once the lists are launched.
     void CheckUpdateFinished();
     void FinishUpdate();
 
@@ -384,6 +418,16 @@ private:
     std::set<QString> m_tab_id_index;
 
     WorkerState m_state{WorkerState::Initializing};
+
+    // How many reply handlers are running, one inside another (#598). Above
+    // one only when a slot of a handler's signal runs the event loop and a
+    // reply is handled there. Only ProcessIfLive changes it. While it is not
+    // zero, CheckUpdateFinished completes nothing and Update starts nothing.
+    // A failed update does not wait for it: AbortUpdate ends the update at
+    // once, and the worker is Idle with those handlers still to return. What
+    // they still do is for an update that is over: SendStatusUpdate and
+    // LaunchContent do nothing unless an update is active.
+    int m_handlers_running{0};
 
     bool m_updateRequest{false};
     TabSelection m_type;
