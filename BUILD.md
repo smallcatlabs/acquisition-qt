@@ -819,12 +819,13 @@ follow `-latest` ("Where CI runs").
 | Package | Workflow | Image | Compiler | Runs on |
 |---|---|---|---|---|
 | AppImage (x86_64) | `build-linux.yml` | `ubuntu-26.04` | GCC 15.2 | glibc 2.43 or later |
-| Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 or later (`MinVersion` in `installer.iss`) |
+| Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 version 1809 or later |
 | DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 26 or later |
 
 The compilers are those of the `v0.18.12-beta.1` build; a refreshed image of
-the same label can carry a later one. The last column was read from that
-build's packages, not from a rule:
+the same label can carry a later one. The last column is not a rule the
+project set. For the AppImage and the DMG it was read from that build's
+packages; for the installer it is what the Qt inside supports:
 
 - The AppImage carries its libraries but not glibc or libstdc++
   (`linuxdeploy` leaves both out by design). The application itself asks for
@@ -837,8 +838,12 @@ build's packages, not from a rule:
   `LC_BUILD_VERSION`), because nothing sets `CMAKE_OSX_DEPLOYMENT_TARGET` and
   the compiler then takes the image's macOS. The Qt it carries is built for
   macOS 13.
-- The installer carries the `vc_redist.x64.exe` that `windeployqt
-  --compiler-runtime` finds on the image: 14.52 in that build.
+- The installer itself starts on any Windows 10 (`MinVersion=10.0` in
+  `installer.iss`), which says nothing of the application it installs. The
+  Qt 6.11 it carries supports Windows 10 from version 1809, and Windows 11
+  (Qt's "Qt for Windows" page for 6.11); no older Windows 10 was tried. It
+  carries the `vc_redist.x64.exe` that `windeployqt --compiler-runtime`
+  finds on the image: 14.52 in that build.
 
 To read the AppImage's glibc after a change of image, without running it
 (the newest version any of its files asks for):
