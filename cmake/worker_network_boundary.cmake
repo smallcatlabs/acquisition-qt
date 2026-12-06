@@ -45,16 +45,9 @@ endif()
 set(banned_include "^(.*/)?((qtnetwork/)?(qnetworkrequest|qnetworkreply|qnetworkaccessmanager|qtnetwork)(\\.h)?|util/networkmanager\\.h|poe/poe_utils\\.h)$")
 set(banned_name "(^|[^A-Za-z0-9_])(QNetworkRequest|QNetworkReply|QNetworkAccessManager|NetworkManager|network_error)([^A-Za-z0-9_]|$)")
 
-# A CMake list cannot hold a source line as it is: a semicolon splits it, and
-# an unmatched square bracket, or a backslash at its end, joins it to the
-# lines after it. So the file is read whole, those four characters are
-# replaced by control characters no source contains, and only then is it split
-# into lines; each line gets its characters back before it is read. Empty
-# lines stay elements, so a line's position is its number.
-string(ASCII 1 semicolon)
-string(ASCII 2 open_bracket)
-string(ASCII 3 close_bracket)
-string(ASCII 4 backslash)
+# A line is read as the file has it, under its own number
+# (cmake/source_lines.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
 
 set(report "")
 foreach(source IN LISTS sources)
@@ -62,19 +55,11 @@ foreach(source IN LISTS sources)
         string(APPEND report "\n  ${source}\n    does not exist: the list of the refresh pipeline's sources is out of date")
         continue()
     endif()
-    file(READ "${SOURCE_DIR}/${source}" content)
-    string(REPLACE "\\" "${backslash}" content "${content}")
-    string(REPLACE ";" "${semicolon}" content "${content}")
-    string(REPLACE "[" "${open_bracket}" content "${content}")
-    string(REPLACE "]" "${close_bracket}" content "${content}")
-    string(REPLACE "\n" ";" lines "${content}")
+    acq_read_source_lines("${SOURCE_DIR}/${source}" lines)
     set(number 0)
-    foreach(line IN LISTS lines)
+    foreach(element IN LISTS lines)
         math(EXPR number "${number} + 1")
-        string(REPLACE "${semicolon}" ";" line "${line}")
-        string(REPLACE "${open_bracket}" "[" line "${line}")
-        string(REPLACE "${close_bracket}" "]" line "${line}")
-        string(REPLACE "${backslash}" "\\" line "${line}")
+        acq_source_line("${element}" line)
         string(STRIP "${line}" shown)
         if(line MATCHES "^[ \t]*#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
             string(TOLOWER "${CMAKE_MATCH_1}" target)

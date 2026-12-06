@@ -204,6 +204,15 @@ add_test(NAME filters_boundary
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
 
+# The checks that read sources read them a line at a time, each as the file
+# has it (#606): the reader is tried on lines a CMake list would split or
+# join.
+add_test(NAME source_lines
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/source_lines.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/source_lines"
+        -P "${acquisition_SOURCE_DIR}/cmake/source_lines_test.cmake")
+
 # Both boundary tests above and below are green on a tree that keeps the
 # rules whether or not the check still refuses anything, so the check is run
 # on small trees of each thing it must refuse (#617). The same holds for the

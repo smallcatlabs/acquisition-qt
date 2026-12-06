@@ -48,22 +48,22 @@ accepted("glaze is reached only through util/json_glaze.h (9 files checked).")
 case("a source that includes a glaze header is refused")
 allowed_tree()
 source(src/shop.cpp "#include <QString>\n#include <glaze/json.hpp>\n")
-refused("src/shop.cpp: #include <glaze/json.hpp>" "${only_glaze_qt}")
+refused("src/shop.cpp:2: #include <glaze/json.hpp>" "${only_glaze_qt}")
 
 case("a glaze header in quotes is refused")
 allowed_tree()
 source(src/shop.cpp "#include \"glaze/glaze.hpp\"\n")
-refused("src/shop.cpp: #include \"glaze/glaze.hpp\"" "${only_glaze_qt}")
+refused("src/shop.cpp:1: #include \"glaze/glaze.hpp\"" "${only_glaze_qt}")
 
 case("a test that includes a glaze header is refused")
 allowed_tree()
 source(tests/tst_shop.cpp "#include <glaze/glaze.hpp>\n")
-refused("tests/tst_shop.cpp: #include <glaze/glaze.hpp>" "${only_glaze_qt}")
+refused("tests/tst_shop.cpp:1: #include <glaze/glaze.hpp>" "${only_glaze_qt}")
 
 case("an include written with blanks around its # is read")
 allowed_tree()
 source(src/shop.cpp "  #  include <glaze/glaze.hpp>\n")
-refused("src/shop.cpp: # include <glaze/glaze.hpp>" "${only_glaze_qt}")
+refused("src/shop.cpp:1: # include <glaze/glaze.hpp>" "${only_glaze_qt}")
 
 # 2. util/glaze_qt.h and the glaze_meta.h files are reached through a
 #    json_glaze.h.
@@ -71,58 +71,71 @@ refused("src/shop.cpp: # include <glaze/glaze.hpp>" "${only_glaze_qt}")
 case("a source that includes util/glaze_qt.h is refused")
 allowed_tree()
 source(src/shop.cpp "#include \"util/glaze_qt.h\"\n")
-refused("src/shop.cpp: #include \"util/glaze_qt.h\"" "${through_json_glaze}")
+refused("src/shop.cpp:1: #include \"util/glaze_qt.h\"" "${through_json_glaze}")
 
 case("a header that includes util/glaze_qt.h is refused")
 allowed_tree()
 source(src/item.h "#include \"util/glaze_qt.h\"\n")
-refused("src/item.h: #include \"util/glaze_qt.h\"" "${through_json_glaze}")
+refused("src/item.h:1: #include \"util/glaze_qt.h\"" "${through_json_glaze}")
 
 case("a source that includes the wire types' glaze_meta.h is refused")
 allowed_tree()
 source(src/shop.cpp "#include \"poe/types/glaze_meta.h\"\n")
-refused("src/shop.cpp: #include \"poe/types/glaze_meta.h\"" "${a_meta}")
+refused("src/shop.cpp:1: #include \"poe/types/glaze_meta.h\"" "${a_meta}")
 
 case("a source that includes the legacy glaze_meta.h is refused")
 allowed_tree()
 source(src/legacy/import.cpp "#include \"legacy/glaze_meta.h\"\n#include \"legacy/json_glaze.h\"\n")
-refused("src/legacy/import.cpp: #include \"legacy/glaze_meta.h\"" "${legacy_meta}")
+refused("src/legacy/import.cpp:1: #include \"legacy/glaze_meta.h\"" "${legacy_meta}")
 
 case("util/json_glaze.h may not include the legacy glaze_meta.h")
 allowed_tree()
 source(src/util/json_glaze.h
     "#include \"legacy/glaze_meta.h\"\n#include \"poe/types/glaze_meta.h\"\n#include \"util/glaze_qt.h\"\n")
-refused("src/util/json_glaze.h: #include \"legacy/glaze_meta.h\"" "${legacy_meta}")
+refused("src/util/json_glaze.h:1: #include \"legacy/glaze_meta.h\"" "${legacy_meta}")
 
 case("legacy/json_glaze.h may not include the wire types' glaze_meta.h")
 allowed_tree()
 source(src/legacy/json_glaze.h
     "#include \"legacy/glaze_meta.h\"\n#include \"poe/types/glaze_meta.h\"\n#include \"util/json_glaze.h\"\n")
-refused("src/legacy/json_glaze.h: #include \"poe/types/glaze_meta.h\"" "${a_meta}")
+refused("src/legacy/json_glaze.h:2: #include \"poe/types/glaze_meta.h\"" "${a_meta}")
 
 # 3. No header includes a json_glaze.h.
 
 case("a header that includes util/json_glaze.h is refused")
 allowed_tree()
 source(src/item.h "#include <QString>\n#include \"util/json_glaze.h\"\n")
-refused("src/item.h: #include \"util/json_glaze.h\"" "${cpp_only}")
+refused("src/item.h:2: #include \"util/json_glaze.h\"" "${cpp_only}")
 
 case("a header that includes legacy/json_glaze.h is refused")
 allowed_tree()
 source(src/legacy/import.h "#include \"legacy/json_glaze.h\"\n")
-refused("src/legacy/import.h: #include \"legacy/json_glaze.h\"" "${cpp_only}")
+refused("src/legacy/import.h:1: #include \"legacy/json_glaze.h\"" "${cpp_only}")
 
 case("a test's header that includes util/json_glaze.h is refused")
 allowed_tree()
 source(tests/testfixtures.h "#include \"util/json_glaze.h\"\n")
-refused("tests/testfixtures.h: #include \"util/json_glaze.h\"" "${cpp_only}")
+refused("tests/testfixtures.h:1: #include \"util/json_glaze.h\"" "${cpp_only}")
 
 # 4. A file of the legacy importer reads JSON through legacy/json_glaze.h.
 
 case("a legacy source that includes util/json_glaze.h is refused")
 allowed_tree()
 source(src/legacy/import.cpp "#include \"util/json_glaze.h\"\n")
-refused("src/legacy/import.cpp: #include \"util/json_glaze.h\"" "${legacy_way}")
+refused("src/legacy/import.cpp:1: #include \"util/json_glaze.h\"" "${legacy_way}")
+
+# How a line is read.
+
+case("an include after a line with an unmatched square bracket is read for itself")
+allowed_tree()
+source(src/legacy/json_glaze.h
+    "#include \"legacy/glaze_meta.h\" // [\n#include \"poe/types/glaze_meta.h\"\n#include \"util/json_glaze.h\"\n")
+refused("src/legacy/json_glaze.h:2: #include \"poe/types/glaze_meta.h\" ${a_meta}")
+
+case("a line with a semicolon is one line")
+allowed_tree()
+source(src/shop.cpp "#include <QString> // one; two\n#include <glaze/glaze.hpp> // three; four\n")
+refused("src/shop.cpp:2: #include <glaze/glaze.hpp> // three" "${only_glaze_qt}")
 
 # What is no include of the rules' headers.
 

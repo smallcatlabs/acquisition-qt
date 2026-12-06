@@ -42,8 +42,8 @@
 #      else: one named by a library that is not itself on the checked
 #      library's link list is not seen. Run where LINKS_FILE is given.
 #
-# Every violation names the file and the include, the archive member and the
-# symbol, or the library linked.
+# Every violation names the file, the line and the include, the archive
+# member and the symbol, or the library linked.
 #
 # Invoked as a CTest test (cmake -P) with:
 #   BOUNDARY        what is checked, for the report ("The filter core")
@@ -70,6 +70,10 @@
 # means if() does not know IN_LIST (CMP0057) and the check stops with an
 # error. The project's minimum sets it.
 cmake_minimum_required(VERSION 3.24)
+
+# A line is read as the file has it, under its own number
+# (cmake/source_lines.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
 
 # Widget headers, and the class names their symbols carry.
 set(forbidden_headers
@@ -119,11 +123,22 @@ if(DEFINED FORBIDDEN_FILE)
     endforeach()
 endif()
 
+# What checks 2 and 3 find is a list. What check 1 finds is a string: a list
+# cannot hold a source line.
 set(violations "")
+set(include_violations "")
 
 foreach(source IN LISTS sources)
-    file(STRINGS "${source}" include_lines REGEX "^[ \t]*#[ \t]*include")
-    foreach(line IN LISTS include_lines)
+    acq_read_source_lines("${source}" lines)
+    set(number 0)
+    foreach(element IN LISTS lines)
+        math(EXPR number "${number} + 1")
+        # No line is an include that does not begin as one, and the pattern
+        # reads an element as it reads the line.
+        if(NOT element MATCHES "^[ \t]*#[ \t]*include")
+            continue()
+        endif()
+        acq_source_line("${element}" line)
         if(NOT line MATCHES "#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
             continue()
         endif()
@@ -141,7 +156,8 @@ foreach(source IN LISTS sources)
             set(forbidden TRUE)
         endif()
         if(forbidden)
-            list(APPEND violations "${source}: ${line}")
+            string(STRIP "${line}" shown)
+            string(APPEND include_violations "\n  ${source}:${number}: ${shown}")
         endif()
     endforeach()
 endforeach()
@@ -231,10 +247,14 @@ if(DEFINED LINKS_FILE)
     endforeach()
 endif()
 
+set(report "${include_violations}")
 if(violations)
     list(REMOVE_DUPLICATES violations)
-    string(REPLACE ";" "\n  " report "${violations}")
-    message(FATAL_ERROR "${BOUNDARY} must not reach the UI or the headers of a library above it:\n  ${report}")
+    string(REPLACE ";" "\n  " rest "${violations}")
+    string(APPEND report "\n  ${rest}")
+endif()
+if(NOT report STREQUAL "")
+    message(FATAL_ERROR "${BOUNDARY} must not reach the UI or the headers of a library above it:${report}")
 endif()
 
 message(STATUS "${BOUNDARY} boundary check: OK")
