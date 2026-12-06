@@ -7,6 +7,12 @@ Download a package for Windows, macOS, or Linux from the
 installer will update the Microsoft Visual C++ runtime and may need a reboot. To
 build from source, see [BUILD.md](../../BUILD.md).
 
+| Package | Runs on |
+|---|---|
+| Windows installer | Windows 10 version 1809 or later, 64-bit |
+| macOS DMG | macOS 15 or later, on a Mac with Apple silicon |
+| Linux AppImage | x86_64, with glibc 2.38 or later: Ubuntu 24.04, Debian 13, or newer |
+
 ## Logging in
 
 The login window has an **OAuth** tab with an **Authenticate** button.

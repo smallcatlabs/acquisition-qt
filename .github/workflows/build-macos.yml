@@ -27,9 +27,10 @@ jobs:
     # on the tag with runner=laptop and starts a throwaway macOS VM that takes
     # this one job (BUILD.md, "Platform Notes"). That VM has the pinned Qt
     # installed and sets QT_ROOT_DIR, so Setup Qt is skipped there.
-    # The GitHub-hosted Mac is a fixed image, not macos-latest: the DMG runs
-    # on the macOS of the image it was built on and later, so a move is a
-    # change someone reviews (BUILD.md, "Platform Notes").
+    # The GitHub-hosted Mac is a fixed image, not macos-latest, so a move to
+    # another Xcode is a change someone reviews. The DMG's floor, macOS 15, is
+    # CMAKE_OSX_DEPLOYMENT_TARGET in CMakeLists.txt, whichever Mac builds it
+    # (BUILD.md, "Platform Notes").
     runs-on: ${{ inputs.runner == 'laptop' && fromJSON('["self-hosted","macOS","ARM64","smallcat-macos"]') || 'macos-26' }}
 
     steps:

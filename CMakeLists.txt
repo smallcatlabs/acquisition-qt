@@ -3,6 +3,12 @@
 
 cmake_minimum_required(VERSION 3.24)
 
+# The oldest macOS the application runs on (BUILD.md, "Platform Notes").
+# Without it the compiler takes the macOS of the machine that builds, so the
+# floor would move with the build image. It must be set before project().
+# Other platforms ignore it.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Oldest macOS to run on")
+
 # NOTE: For automatic update detection to work, the 'app_version' variable
 # defined below should match a tag in github. Historically, the github tags
 # have been identical to the 'app_version' as defined below, except the 

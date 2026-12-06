@@ -838,26 +838,36 @@ follow `-latest` ("Where CI runs").
 
 | Package | Workflow | Image | Compiler | Runs on |
 |---|---|---|---|---|
-| AppImage (x86_64) | `build-linux.yml` | `ubuntu-26.04` | GCC 15.2 | glibc 2.43 or later |
+| AppImage (x86_64) | `build-linux.yml` | `ubuntu-24.04` | GCC 13.3 | glibc 2.38 or later |
 | Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 version 1809 or later |
-| DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 26 or later |
+| DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 15 or later |
 
-The compilers are those of the `v0.18.12-beta.1` build; a refreshed image of
-the same label can carry a later one. The last column is not a rule the
-project set. For the AppImage and the DMG it was read from that build's
-packages; for the installer it is what the Qt inside supports:
+The compilers are those of the last build on each image; a refreshed image of
+the same label can carry a later one. Two floors are set: the AppImage is
+built on the oldest Ubuntu it supports, 24.04, and the DMG for macOS 15
+(`CMAKE_OSX_DEPLOYMENT_TARGET` in `CMakeLists.txt`). The last column was read
+from packages built that way; for the installer it is what the Qt inside
+supports:
 
 - The AppImage carries its libraries but not glibc or libstdc++
-  (`linuxdeploy` leaves both out by design). The application itself asks for
-  glibc 2.38; two libraries copied from the image, `libglib-2.0` and
-  `libgnutls`, ask for 2.43, which is the image's own. So the AppImage starts
-  only on a distribution at least as new as the image: Ubuntu 26.04, not
-  24.04 (glibc 2.39) or Debian 13 (2.41). Of the host's libstdc++ it asks
-  `GLIBCXX_3.4.32`, which a distribution with that glibc has.
-- The DMG's executable is built for macOS 26.0 (`minos` in its
-  `LC_BUILD_VERSION`), because nothing sets `CMAKE_OSX_DEPLOYMENT_TARGET` and
-  the compiler then takes the image's macOS. The Qt it carries is built for
-  macOS 13.
+  (`linuxdeploy` leaves both out by design), and the libraries it copies from
+  the image ask for that image's glibc or older. So the image sets the floor:
+  built on `ubuntu-26.04` the AppImage asked for glibc 2.43 and did not start
+  on Ubuntu 24.04. Built on 24.04 (glibc 2.39), the newest any file asks for
+  is 2.38, which the application itself asks for, and of the host's
+  libstdc++ it asks `GLIBCXX_3.4.32` (GCC 13's). Ubuntu 24.04 and Debian 13
+  (glibc 2.41) have both. The tests run on the image, so 24.04 is tried on
+  every package build.
+- Without `CMAKE_OSX_DEPLOYMENT_TARGET` the compiler builds for the macOS of
+  the machine that builds: the DMG of `v0.18.12-beta.1` asked for macOS 26.
+  With it set, the executable and `crashpad_handler` are built for macOS 15.0
+  (`minos` in their `LC_BUILD_VERSION`), and `Info.plist` gives
+  `LSMinimumSystemVersion` 15.0; the Qt the DMG carries is built for macOS 13.
+  The compiler refuses a library call that needs a later macOS than the
+  target, so the DMG job checks the floor at build time; its tests run on the
+  image's macOS 26. The `macos-15` image cannot build the DMG: its default
+  Xcode (16.4, AppleClang 17) has no `std::jthread` or `std::stop_token`
+  without `-fexperimental-library`.
 - The installer itself starts on any Windows 10 (`MinVersion=10.0` in
   `installer.iss`), which says nothing of the application it installs. The
   Qt 6.11 it carries supports Windows 10 from version 1809, and Windows 11

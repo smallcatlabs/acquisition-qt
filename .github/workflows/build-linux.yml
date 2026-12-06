@@ -13,8 +13,9 @@ jobs:
   build-linux-appimage:
     # A fixed image, not ubuntu-latest: the AppImage needs the glibc of the
     # image it was built on, so a move is a change someone reviews (BUILD.md,
-    # "Platform Notes").
-    runs-on: ubuntu-26.04
+    # "Platform Notes"). 24.04 is the oldest Ubuntu the AppImage supports, and
+    # its tests run there.
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout code
