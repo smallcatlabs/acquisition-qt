@@ -121,9 +121,19 @@ jobs:
       run: |
         appimage=$(ls acquisition*.AppImage)
         (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
-        # objdump refuses the files that are not ELF; that is not a failure.
-        symbols=$(find "$RUNNER_TEMP/squashfs-root" -type f -exec objdump -T {} + 2>/dev/null || true)
-        bad=0
+        # Every ELF file must be read: one objdump cannot read would go
+        # unchecked.
+        root="$RUNNER_TEMP/squashfs-root"
+        symbols= bad=0
+        while IFS= read -r -d '' f; do
+          [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
+          if ! out=$(objdump -T "$f" 2>&1); then
+            echo "::error::objdump cannot read ${f#"$root"/}: $out"
+            bad=1
+            continue
+          fi
+          symbols+="$out"$'\n'
+        done < <(find "$root" -type f -print0)
         check() { # check <library> <symbol prefix> <floor>
           newest=$(grep -o "$2_[0-9.]*" <<<"$symbols" | sed "s/^$2_//" | sort -V | tail -n 1)
           if [ -z "$newest" ]; then

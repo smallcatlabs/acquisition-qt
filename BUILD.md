@@ -876,9 +876,12 @@ supports:
   With it set, the executable and `crashpad_handler` are built for macOS 15.0
   (`minos` in their `LC_BUILD_VERSION`), and `Info.plist` gives
   `LSMinimumSystemVersion` 15.0; the Qt the DMG carries is built for macOS 13.
-  The compiler refuses a library call that needs a later macOS than the
-  target, so the DMG job checks the floor at build time; its tests run on the
-  image's macOS 26. The `macos-15` image's default Xcode, 16.4, is below the
+  The compiler holds the target at build time: it refuses a C++ library call
+  that needs a later macOS, and in first-party code an unguarded call to a
+  newer macOS API (`-Werror=unguarded-availability` in `CMakeLists.txt`). The
+  dependencies are compiled without warnings and rely on their own guards.
+  After packaging, the DMG job checks the load commands of every file in the
+  bundle. Its tests run on the image's macOS 26. The `macos-15` image's default Xcode, 16.4, is below the
   compiler floor ("Compiler Requirements").
 - The installer itself starts on any Windows 10 (`MinVersion=10.0` in
   `installer.iss`), which says nothing of the application it installs. The

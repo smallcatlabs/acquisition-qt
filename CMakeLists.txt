@@ -757,6 +757,10 @@ target_compile_options(acq_warnings INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wextra>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-Werror>
+    # A call to an API newer than CMAKE_OSX_DEPLOYMENT_TARGET, not guarded by
+    # @available, is only a warning by default; the DMG's macOS floor needs it
+    # to fail, in every build (BUILD.md, "Platform Notes").
+    $<$<CXX_COMPILER_ID:AppleClang>:-Werror=unguarded-availability>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
 )
 
