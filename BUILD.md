@@ -865,9 +865,10 @@ supports:
   built on `ubuntu-26.04` the AppImage asked for glibc 2.43 and did not start
   on Ubuntu 24.04. Built on 24.04 (glibc 2.39), the newest any file asks for
   is 2.38, which the application itself asks for. It is built with GCC 14,
-  not the image's default GCC 13, and asks the host for GCC 14's libstdc++
-  (`GLIBCXX_3.4.33`), which Ubuntu 24.04 and Debian 13 (glibc 2.41) both
-  have. The floors given are the image's, not the versions measured: after
+  not the image's default GCC 13, and of the host's libstdc++ it asks
+  `GLIBCXX_3.4.32` at most; the image's libstdc++, GCC 14's, has up to
+  `GLIBCXX_3.4.33`, and Debian 13 (glibc 2.41) has the same. The floors given
+  are the image's, not the versions measured: after
   packaging, `build-linux.yml` fails when any file asks for a glibc newer than
   `APPIMAGE_GLIBC_FLOOR` or a libstdc++ newer than `APPIMAGE_GLIBCXX_FLOOR`.
   The tests run on the image, so 24.04 is tried on every package build.
