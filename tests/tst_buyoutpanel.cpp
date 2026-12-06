@@ -218,8 +218,8 @@ void BuyoutPanelTest::comboChoiceCommitsAtOnce()
 
     p.value->clear();
     QTest::keyClicks(p.value, "150");
-    p.currency->setCurrentIndex(Currency::CURRENCY_DIVINE_ORB);
-    emit p.currency->activated(Currency::CURRENCY_DIVINE_ORB);
+    p.currency->setCurrentIndex(p.currency->findData(QString("divine")));
+    emit p.currency->activated(p.currency->currentIndex());
 
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_DIVINE_ORB);
@@ -332,7 +332,7 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
     // An unpriced row keeps the currency box as it was; here none is set.
-    p.currency->setCurrentIndex(Currency::CURRENCY_NONE);
+    p.currency->setCurrentIndex(p.currency->findData(QString()));
     p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     emit p.type->activated(p.type->currentIndex());
     QTest::keyClicks(p.value, "5");

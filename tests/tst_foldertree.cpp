@@ -2100,7 +2100,7 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
     auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(type && currency && value);
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     value->setText("7");
     emit type->activated(type->currentIndex());
 

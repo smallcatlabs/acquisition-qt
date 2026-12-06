@@ -37,7 +37,6 @@
 #include "application.h"
 #include "applicationtestaccess.h"
 #include "buyout.h"
-#include "currency.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
@@ -390,10 +389,10 @@ public:
         return paths;
     }
 
-    // The price box under the tree, with the type and the currency chosen
-    // the way a user picks them from the two lists.
+    // The price box under the tree, with the type and the currency (by its
+    // tag) chosen the way a user picks them from the two lists.
     QLineEdit &priceBox(int type = Buyout::BUYOUT_TYPE_BUYOUT,
-                        int currency = Currency::CURRENCY_CHAOS_ORB) const
+                        const QString &currency = QStringLiteral("chaos")) const
     {
         auto *types = window().findChild<QComboBox *>("buyoutTypeComboBox");
         auto *currencies = window().findChild<QComboBox *>("buyoutCurrencyComboBox");
@@ -405,8 +404,8 @@ public:
             types->setCurrentIndex(types->findData(type));
             emit types->activated(types->currentIndex());
             if (currencies->isEnabled()) {
-                currencies->setCurrentIndex(currency);
-                emit currencies->activated(currency);
+                currencies->setCurrentIndex(currencies->findData(currency));
+                emit currencies->activated(currencies->currentIndex());
             }
         }
         return *value;
