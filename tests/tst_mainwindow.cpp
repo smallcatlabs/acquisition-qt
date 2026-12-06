@@ -1983,9 +1983,23 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                 longest = box->itemText(i);
             }
         }
-        // What the closed box reads with no entry current (the retired
-        // Current Offer, #568) needs its room too.
-        const int unlisted = box->fontMetrics().horizontalAdvance(box->placeholderText());
+        // What the closed box reads with no entry current needs its room
+        // too: the retired Current Offer (#568), and in the currency box
+        // the name of a currency that is no longer offered (#590), which is
+        // its placeholder text only while a price in it is shown.
+        QStringList unlistedTexts = {box->placeholderText()};
+        if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
+            unlistedTexts += {"Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
+        }
+        QString widestUnlisted;
+        int unlisted = 0;
+        for (const QString &text : std::as_const(unlistedTexts)) {
+            const int width = box->fontMetrics().horizontalAdvance(text);
+            if (width > unlisted) {
+                unlisted = width;
+                widestUnlisted = text;
+            }
+        }
 
         // Closed: the field the current text is drawn in.
         QStyleOptionComboBox option;
@@ -2001,7 +2015,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                  qPrintable(QString("%1: %2 px for \"%3\", which needs %4 (box %5 px wide)")
                                 .arg(name)
                                 .arg(room)
-                                .arg(unlisted > needed ? box->placeholderText() : longest)
+                                .arg(unlisted > needed ? widestUnlisted : longest)
                                 .arg(qMax(needed, unlisted))
                                 .arg(box->width())));
 

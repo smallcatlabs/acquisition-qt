@@ -124,16 +124,29 @@ name the currency by any of the *Note words*, in any case.
 | Chromatic Orb | `chrom` | chrome, chrom, chromes, chromatic, chromatics |
 | Jeweller's Orb | `jewellers` | jewellers, jew, jewel, jewels, jeweler, jewelers |
 | Orb of Chance | `chance` | chance |
-| Cartographer's Chisel | `chisel` | chisel, chisels, cartographer, cartographers |
 | Orb of Scouring | `scour` | scour, scours, scouring |
 | Blessed Orb | `blessed` | blessed |
 | Orb of Regret | `regret` | regret, regrets |
 | Regal Orb | `regal` | regal, regals |
 | Divine Orb | `divine` | divine, divines |
 | Vaal Orb | `vaal` | vaal |
-| Perandus Coin | `coin` | coin, coins, perandus, p, shekel |
 | Mirror of Kalandra | `mirror` | mirror, mir |
+
+Earlier versions also offered three currencies that are no longer in the
+game. They are retired and can no longer be chosen:
+
+| Currency | Tag | Note words |
+|---|---|---|
+| Cartographer's Chisel | `chisel` | chisel, chisels, cartographer, cartographers |
+| Perandus Coin | `coin` | coin, coins, perandus, p, shekel |
 | Silver Coin | `silver` | silver |
+
+A price you set in one of them is kept, and is posted as before. The price
+editor shows it with the currency's name and its amount greyed out: to change
+the price, choose another currency, which keeps the type and amount and lets
+you edit the amount. Choosing *Buyout* or *Fixed price* for it changes
+nothing until you have chosen a currency. A note written in the game that
+names one of them is still read.
 
 Notes written in the game may also name the currencies below; Acquisition
 reads such a price, but you cannot choose these currencies for a price of

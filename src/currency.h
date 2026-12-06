@@ -11,6 +11,21 @@
 #include <optional>
 #include <vector>
 
+// What a currency is to a price set in Acquisition. A currency is one of
+// these, and what follows from it is asked of its row (CurrencyInfo), not
+// kept in flags beside it.
+enum class CurrencyUse {
+    // A price can be set in it: the price editor offers it.
+    Offered,
+    // A price could be set in it by an earlier version and no longer can,
+    // because it is no longer in the game (#590). The price editor does not
+    // offer it; a price stored in it is kept, shown and posted as before.
+    Retired,
+    // Only a word read from notes the game writes (game prices are never
+    // posted).
+    NoteOnly,
+};
+
 // One currency, in one place.
 struct CurrencyInfo
 {
@@ -30,16 +45,23 @@ struct CurrencyInfo
     // How many Scrolls of Wisdom one is worth in the currency dialog's
     // wisdom total; 0 when it is not counted there.
     int wisdom;
-    // Whether a price can be set in it: it is offered in the price editor,
-    // posted to the forum, and listed in the currency dialog. The others
-    // are only words read from notes the game writes (game prices are never
-    // posted).
-    bool choosable;
+    // Whether a price can be set in it, could once, or never could.
+    CurrencyUse use;
     // The word a price is written with, in the Price column and in the forum
     // shop, where that is not the tag. It is one of `words`, so a note in it
     // reads back as this currency. Changing it posts every thread that holds
     // such a price again, once.
     QString written = {};
+
+    // The price editor offers it for a new price.
+    bool IsOffered() const { return use == CurrencyUse::Offered; }
+    // The price editor offered it once: a price stored in it is shown by
+    // its name and replaced by choosing another currency.
+    bool IsRetired() const { return use == CurrencyUse::Retired; }
+    // It has a row in the currency dialog: every currency a price could
+    // ever be set in. The dialog's stored history is positional over those
+    // rows, so a retired currency keeps its row.
+    bool InCurrencyDialog() const { return use != CurrencyUse::NoteOnly; }
 };
 
 // The currencies of one game. A table is a value: one per realm could be

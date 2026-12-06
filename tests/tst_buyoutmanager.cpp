@@ -705,7 +705,8 @@ void BuyoutManagerTest::manualPriceSurvivesANoteInAGameWord()
 
 // A currency read only from notes (Gift to the Goddess) prices the item,
 // but a price the game set is never posted, and no price can be set in it
-// in Acquisition (it is not offered: comboOffersOnlyChoosableCurrencies).
+// in Acquisition (it is not offered:
+// comboOffersOnlyTheCurrenciesAPriceCanBeSetIn).
 void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
 {
     PricingFixture fixture;
@@ -715,7 +716,7 @@ void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
     const EffectivePrice price = fixture.buyouts.manager->Effective(*item);
     QCOMPARE(price.source, PriceSource::Note);
     QCOMPARE(price.buyout.currency.AsString(), QString("Gift to the Goddess"));
-    QVERIFY(!price.buyout.currency.Info()->choosable);
+    QCOMPARE(price.buyout.currency.Info()->use, CurrencyUse::NoteOnly);
     QVERIFY(!price.IsPostable());
     QVERIFY(fixture.buyouts.manager->PostablePrices(fixture.items.items()).empty());
 }

@@ -41,6 +41,9 @@ private slots:
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
     void currencyBoxSelectsByTag();
     void currentOfferIsShownForAStoredPriceAndNeverOffered();
+    void retiredCurrencyIsShownForAStoredPriceAndNeverOffered_data();
+    void retiredCurrencyIsShownForAStoredPriceAndNeverOffered();
+    void retiredCurrencyOfAGamePriceIsShownByName();
 };
 
 namespace {
@@ -451,12 +454,12 @@ void BuyoutPanelTest::currencyBoxSelectsByTag()
     QCOMPARE(p.currency->currentText(), QString("Mirror of Kalandra"));
 
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
-    const int silver = p.currency->findData(QString("silver"));
-    QVERIFY(silver > 0);
-    p.currency->setCurrentIndex(silver);
-    emit p.currency->activated(silver);
+    const int vaal = p.currency->findData(QString("vaal"));
+    QVERIFY(vaal > 0);
+    p.currency->setCurrentIndex(vaal);
+    emit p.currency->activated(vaal);
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).currency.AsTag(), QString("silver"));
+    QCOMPARE(committedBuyout(committed).currency.AsTag(), QString("vaal"));
     QCOMPARE(committedBuyout(committed).value, 2.0);
 }
 
@@ -511,6 +514,126 @@ void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
         QVERIFY(p.type->currentData().toInt() != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
         QVERIFY(p.prices["item-d"].type != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
     }
+}
+
+void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered_data()
+{
+    QTest::addColumn<QString>("tag");
+    QTest::addColumn<QString>("name");
+    QTest::newRow("chisel") << "chisel" << "Cartographer's Chisel";
+    QTest::newRow("coin") << "coin" << "Perandus Coin";
+    QTest::newRow("silver") << "silver" << "Silver Coin";
+}
+
+// #590: three currencies are no longer in the game. The currency box has no
+// entry for them, so no new price is set in one. A price stored in one is
+// shown as what it is and its amount is not edited: choosing a currency
+// replaces it, with its type and amount, and there is then no way back.
+void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
+{
+    QFETCH(QString, tag);
+    QFETCH(QString, name);
+    Panel p;
+    QCOMPARE(p.currency->findData(tag), -1);
+    QCOMPARE(p.currency->findText(name), -1);
+
+    // A price stored in it by an earlier version.
+    Buyout stored = makeChaosBuyout(5.0);
+    stored.currency = Currency::FromTag(tag);
+    QCOMPARE(stored.currency.AsString(), name);
+    p.prices["item-d"] = stored;
+    p.prices["item-e"] = stored;
+    p.panel.showTargets(items({"item-d"}));
+    // With no entry current, the box reads its placeholder text.
+    QCOMPARE(p.currency->currentIndex(), -1);
+    QCOMPARE(p.currency->placeholderText(), name);
+    QCOMPARE(p.type->currentData().toInt(), static_cast<int>(stored.type));
+    QCOMPARE(p.value->text(), QString("5"));
+    QVERIFY(p.type->isEnabled());
+    QVERIFY(p.currency->isEnabled());
+
+    // Its amount is shown and takes no edit: an edit would write the
+    // currency again, and to every row selected with this one.
+    QVERIFY(!p.value->isEnabled());
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+    QTest::keyClicks(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.prices["item-d"], stored);
+
+    // Choosing a currency replaces it, keeping what it asked.
+    const int vaal = p.currency->findData(QString("vaal"));
+    p.currency->setCurrentIndex(vaal);
+    emit p.currency->activated(vaal);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices["item-d"].type, stored.type);
+    QCOMPARE(p.prices["item-d"].value, 5.0);
+    QCOMPARE(p.prices["item-d"].currency.AsTag(), QString("vaal"));
+    QVERIFY(p.value->isEnabled());
+    QCOMPARE(p.currency->placeholderText(), QString());
+
+    // Walked by key from end to end, the box commits no such currency.
+    for (int i = 0; i < 2 * p.currency->count(); ++i) {
+        QTest::keyClick(p.currency, i < p.currency->count() ? Qt::Key_Up : Qt::Key_Down);
+        QVERIFY(p.currency->currentData().toString() != tag);
+        QVERIFY(p.prices["item-d"].currency.AsTag() != tag);
+    }
+
+    // Another priced type would write the currency again too. It is not
+    // applied, and the status line names the currency.
+    p.panel.showTargets(items({"item-e"}));
+    QCOMPARE(p.currency->placeholderText(), name);
+    committed.clear();
+    notices.clear();
+    const Buyout::BuyoutType other = (stored.type == Buyout::BUYOUT_TYPE_FIXED)
+                                         ? Buyout::BUYOUT_TYPE_BUYOUT
+                                         : Buyout::BUYOUT_TYPE_FIXED;
+    p.type->setCurrentIndex(p.type->findData(other));
+    emit p.type->activated(p.type->currentIndex());
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(notices.count(), 1);
+    QVERIFY2(notices.back().front().toString().contains(name),
+             qPrintable(notices.back().front().toString()));
+    QCOMPARE(p.prices["item-e"], stored);
+    QVERIFY(!p.value->isEnabled());
+
+    // A type with no price replaces it, and the box then reads no currency
+    // it does not offer.
+    const int none = p.type->findData(Buyout::BUYOUT_TYPE_NO_PRICE);
+    p.type->setCurrentIndex(none);
+    emit p.type->activated(none);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices["item-e"].type, Buyout::BUYOUT_TYPE_NO_PRICE);
+    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.currency->currentData().toString(), QString());
+    QCOMPARE(p.currency->currentIndex(), p.currency->findData(QString()));
+}
+
+// A price the game set in one of them (a note such as "~price 5 chisel") is
+// read as before. It is shown by the currency's name, and nothing of it is
+// edited, as with any price the game set.
+void BuyoutPanelTest::retiredCurrencyOfAGamePriceIsShownByName()
+{
+    Panel p;
+    Buyout noted = makeChaosBuyout(5.0);
+    noted.currency = Currency::FromWord(u"chisel");
+    noted.source = Buyout::BUYOUT_SOURCE_GAME;
+    QVERIFY(noted.IsGameSet());
+    p.prices["item-d"] = noted;
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.currency->currentIndex(), -1);
+    QCOMPARE(p.currency->placeholderText(), QString("Cartographer's Chisel"));
+    QCOMPARE(p.value->text(), QString("5"));
+    QVERIFY(!p.type->isEnabled());
+    QVERIFY(!p.currency->isEnabled());
+    QVERIFY(!p.value->isEnabled());
+
+    // The next row's own currency is shown in its entry again.
+    p.panel.showTargets(items({"item-a"}));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->placeholderText(), QString());
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

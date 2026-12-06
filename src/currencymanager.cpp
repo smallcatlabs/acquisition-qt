@@ -133,7 +133,7 @@ void CurrencyManager::MakeCurrencyItems()
     const auto &table = CurrencyTable::Default();
     m_currencies.clear();
     for (size_t row = 0; row < table.size(); ++row) {
-        if (table.at(row).choosable) {
+        if (table.at(row).InCurrencyDialog()) {
             m_currencies.push_back(std::make_shared<CurrencyItem>(0, Currency::AtRow(row), 1, 1));
         }
     }

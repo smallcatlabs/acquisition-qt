@@ -39,6 +39,15 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
 
     Util::PopulateBuyoutTypeComboBox(m_type);
     Util::PopulateBuyoutCurrencyComboBox(m_currency);
+    // A retired currency (#590) has no entry, and the box reads its name
+    // while a price stored in it is shown (showCurrency).
+    QStringList retired;
+    for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
+        if (currency.IsRetired()) {
+            retired.append(currency.name);
+        }
+    }
+    m_currency->setUnlistedTexts(retired);
 
     // What the user enters is pending until a commit is emitted. A choice
     // of type or currency commits at once, with the value the box holds;
@@ -99,7 +108,7 @@ void BuyoutPanel::showStoredPrice()
     if (m_targets.empty() || !m_lookup) {
         redraw(Buyout(), false);
         const QScopedValueRollback updating(m_updating, true);
-        m_currency->setCurrentIndex(m_currency->findData(QString()));
+        showCurrency(Currency());
         return;
     }
     // Not editable when the game set the price, nor for an item that cannot
@@ -126,13 +135,36 @@ void BuyoutPanel::redraw(const Buyout &buyout, bool editable)
     m_type->setCurrentIndex(entry);
     m_type->setEnabled(editable);
     if (buyout.IsPriced()) {
-        m_currency->setCurrentIndex(m_currency->findData(buyout.currency.AsTag()));
+        showCurrency(buyout.currency);
         m_value->setText(buyout.AmountAsText());
     } else {
+        // A row with no price keeps the currency box as it was, for the
+        // next price, unless it read a currency it does not offer.
+        if (m_currency->currentIndex() < 0) {
+            showCurrency(Currency());
+        }
         m_value->setText("");
     }
     ShowFieldValidity(*m_value, false, QString());
     setPricedControlsEnabled(editable && (entry >= 0) && buyout.IsPriced());
+}
+
+void BuyoutPanel::showCurrency(const Currency &currency)
+{
+    // A currency the box does not offer has no entry. For a retired one
+    // (#590) the box then reads its name, and the price is shown with its
+    // amount not edited: choosing a currency replaces it, with the type and
+    // amount shown. So the panel never commits a currency that is not
+    // offered. (The other kind, named only by notes, comes in a price the
+    // game set, of which nothing is edited; for it the box stays blank, as
+    // it was.)
+    const CurrencyInfo *info = currency.Info();
+    const int entry = m_currency->findData(currency.AsTag());
+    // First an entry, then the text: a QComboBox that loses its placeholder
+    // text with no entry current makes its first one current.
+    m_currency->setCurrentIndex(qMax(entry, 0));
+    m_currency->setPlaceholderText((info && info->IsRetired()) ? info->name : QString());
+    m_currency->setCurrentIndex(entry);
 }
 
 bool BuyoutPanel::commit(Trigger trigger)
@@ -170,8 +202,18 @@ bool BuyoutPanel::commit(Trigger trigger)
             return false;
         }
         if (bo.currency == Currency::CURRENCY_NONE) {
-            emit notice(tr("No currency chosen, so the price was not applied: choose a "
-                           "currency."));
+            // With no entry current the box reads the name of a retired
+            // currency (showCurrency), which is never committed.
+            const QString retired = (m_currency->currentIndex() < 0) ? m_currency->placeholderText()
+                                                                     : QString();
+            if (retired.isEmpty()) {
+                emit notice(tr("No currency chosen, so the price was not applied: choose a "
+                               "currency."));
+            } else {
+                emit notice(tr("%1 can no longer be chosen, so the price was not applied: "
+                               "choose another currency.")
+                                .arg(retired));
+            }
             return false;
         }
     }
@@ -197,5 +239,8 @@ void BuyoutPanel::showValueValidity()
 void BuyoutPanel::setPricedControlsEnabled(bool enabled)
 {
     m_currency->setEnabled(enabled);
-    m_value->setEnabled(enabled);
+    // Beside a currency the box does not offer (it has no entry current),
+    // the amount is shown and not edited: an edit would have to write that
+    // currency again, to every row of the selection.
+    m_value->setEnabled(enabled && (m_currency->currentIndex() >= 0));
 }
