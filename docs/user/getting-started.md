@@ -11,7 +11,7 @@ build from source, see [BUILD.md](../../BUILD.md).
 |---|---|
 | Windows installer | Windows 10 version 1809 or later, 64-bit |
 | macOS DMG | macOS 15 or later, on a Mac with Apple silicon |
-| Linux AppImage | x86_64, with glibc 2.38 or later: Ubuntu 24.04, Debian 13, or newer |
+| Linux AppImage | Ubuntu 24.04, Debian 13, or newer, on x86_64 (glibc 2.38 and the libstdc++ of GCC 13, or later) |
 
 ## Logging in
 
