@@ -33,56 +33,66 @@ set(scene_name "^(stash|character)-[a-z]+(-[a-z]+)*\\.json$")
 set(derived_name "payloads-(repoe|golden)")
 set(derived_readers "^tests/(tst_golden\\.cpp|corpus[a-z_]*\\.(h|cpp))$")
 
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
+
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
     "${SOURCE_DIR}/tests/*.h" "${SOURCE_DIR}/tests/*.cpp" "${SOURCE_DIR}/tests/*.py")
 file(GLOB scenes RELATIVE "${SOURCE_DIR}/tests/fixtures/scenes"
     "${SOURCE_DIR}/tests/fixtures/scenes/*.json")
 
-set(violations "")
+# A string: a list cannot hold a source line, nor a name a source spells.
+set(report "")
 set(named "")
-foreach(source ${sources})
+foreach(source IN LISTS sources)
     if(NOT source MATCHES "${derived_readers}")
-        file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${derived_name}")
-        foreach(line ${lines})
+        acq_read_source_lines("${SOURCE_DIR}/${source}" lines "${derived_name}")
+        foreach(element IN LISTS lines)
+            acq_source_line("${element}" line)
             string(STRIP "${line}" shown)
-            string(REPLACE ";" "\;" shown "${shown}")
-            list(APPEND violations
-                "${source}: ${shown}\n    only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
+            string(APPEND report
+                "\n  ${source}: ${shown}\n    only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
         endforeach()
     endif()
-    file(STRINGS "${SOURCE_DIR}/${source}" lines REGEX "${reply_name}")
-    foreach(line ${lines})
-        string(REGEX MATCHALL "${reply_name}" names "${line}")
+    acq_read_source_lines("${SOURCE_DIR}/${source}" lines "${reply_name}")
+    foreach(element IN LISTS lines)
+        acq_source_line("${element}" line)
         string(STRIP "${line}" shown)
-        string(REPLACE ";" "\;" shown "${shown}")
-        foreach(name ${names})
-            list(FIND scenes "${name}" at)
-            if(NOT at EQUAL -1)
+        # Each name of the line in turn: what is left of the line after one
+        # is read for the next.
+        set(rest "${line}")
+        while(rest MATCHES "${reply_name}")
+            set(name "${CMAKE_MATCH_0}")
+            string(FIND "${rest}" "${name}" at)
+            string(LENGTH "${name}" length)
+            math(EXPR at "${at} + ${length}")
+            string(SUBSTRING "${rest}" ${at} -1 rest)
+            list(FIND scenes "${name}" found)
+            if(NOT found EQUAL -1)
                 list(APPEND named "${name}")
             else()
-                list(APPEND violations
-                    "${source}: ${shown}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
+                string(APPEND report
+                    "\n  ${source}: ${shown}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
             endif()
-        endforeach()
+        endwhile()
     endforeach()
 endforeach()
 
-foreach(scene ${scenes})
+foreach(scene IN LISTS scenes)
     if(NOT scene MATCHES "${scene_name}")
-        list(APPEND violations
-            "tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, in lower case letters and hyphens")
+        string(APPEND report
+            "\n  tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, in lower case letters and hyphens")
     endif()
     list(FIND named "${scene}" at)
     if(at EQUAL -1)
-        list(APPEND violations
-            "tests/fixtures/scenes/${scene}\n    no source under tests/ names this scene: delete it")
+        string(APPEND report
+            "\n  tests/fixtures/scenes/${scene}\n    no source under tests/ names this scene: delete it")
     endif()
 endforeach()
 
-if(violations)
-    list(JOIN violations "\n  " report)
+if(NOT report STREQUAL "")
     message(FATAL_ERROR
-        "tests/fixtures/payloads is read whole and tests/fixtures/scenes by name (tests/fixtures/scenes/README.md):\n  ${report}")
+        "tests/fixtures/payloads is read whole and tests/fixtures/scenes by name (tests/fixtures/scenes/README.md):${report}")
 endif()
 list(LENGTH sources source_count)
 list(LENGTH scenes scene_count)

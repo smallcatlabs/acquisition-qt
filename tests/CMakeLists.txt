@@ -204,6 +204,24 @@ add_test(NAME filters_boundary
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
 
+# The checks that read sources walk a file's lines, each as the file has it
+# (#606): the reader is tried on lines a CMake list would split or join.
+add_test(NAME source_lines
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/source_lines.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/source_lines"
+        -P "${acquisition_SOURCE_DIR}/cmake/source_lines_test.cmake")
+
+# Both boundary tests above and below are green on a tree that keeps the
+# rules whether or not the check still refuses anything, so the check is run
+# on small trees of each thing it must refuse (#617). The same holds for the
+# other checks that read sources: each has its cases beside it.
+add_test(NAME boundary_check_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/boundary_check_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/boundary_check_test.cmake")
+
 # The refresh pipeline holds no request or reply of a rate-limited call
 # (network-redesign D7, #573). FetchError carries Qt's error code, so
 # <QNetworkReply> reaches the worker and the compiler cannot hold this.
@@ -211,6 +229,11 @@ add_test(NAME worker_network_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
+add_test(NAME worker_network_boundary_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/worker_network_boundary_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary_test.cmake")
 
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
@@ -281,6 +304,11 @@ add_test(NAME glaze_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
+add_test(NAME glaze_boundary_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/glaze_boundary_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary_test.cmake")
 
 # _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR is a definition of every directory of
 # the build (F78). cmake/mutex_definition.cmake makes it and checks it, and
@@ -335,6 +363,11 @@ add_test(NAME payloads_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
+add_test(NAME payloads_boundary_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/payloads_boundary_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary_test.cmake")
 
 # The script that cuts a real reply to the items named (#560) is tested by a
 # script of its own, which cuts the scenes. It needs a Python interpreter and

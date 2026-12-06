@@ -24,49 +24,48 @@
 #   SOURCE_DIR  the repository root; every .h and .cpp under src/ and tests/
 #               is checked
 
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
+
 file(GLOB_RECURSE sources RELATIVE "${SOURCE_DIR}"
     "${SOURCE_DIR}/src/*.h" "${SOURCE_DIR}/src/*.cpp"
     "${SOURCE_DIR}/tests/*.h" "${SOURCE_DIR}/tests/*.cpp")
 
-set(violations "")
-foreach(source ${sources})
-    file(STRINGS "${SOURCE_DIR}/${source}" includes REGEX "^[ \t]*#[ \t]*include[ \t]")
-    foreach(line ${includes})
+# A string: a list cannot hold a source line.
+set(report "")
+foreach(source IN LISTS sources)
+    acq_read_source_lines("${SOURCE_DIR}/${source}" includes "^[ \t]*#[ \t]*include[ \t]")
+    foreach(element IN LISTS includes)
+        acq_source_line("${element}" line)
+        set(where "\n  ${source}: ${line}\n    ")
         if(line MATCHES "[<\"]glaze/" AND NOT source STREQUAL "src/util/glaze_qt.h")
-            list(APPEND violations
-                "${source}: ${line}\n    only src/util/glaze_qt.h includes a glaze header")
+            string(APPEND report "${where}only src/util/glaze_qt.h includes a glaze header")
         endif()
         if(line MATCHES "\"util/glaze_qt\\.h\""
            AND NOT source MATCHES "^src/(util/json_glaze|poe/types/glaze_meta|legacy/glaze_meta)\\.h$")
-            list(APPEND violations
-                "${source}: ${line}\n    util/glaze_qt.h is included through util/json_glaze.h")
+            string(APPEND report "${where}util/glaze_qt.h is included through util/json_glaze.h")
         endif()
         if(line MATCHES "\"legacy/glaze_meta\\.h\"")
             if(NOT source STREQUAL "src/legacy/json_glaze.h")
-                list(APPEND violations
-                    "${source}: ${line}\n    legacy/glaze_meta.h is included through legacy/json_glaze.h")
+                string(APPEND report "${where}legacy/glaze_meta.h is included through legacy/json_glaze.h")
             endif()
         elseif(line MATCHES "glaze_meta\\.h\"" AND NOT source STREQUAL "src/util/json_glaze.h")
-            list(APPEND violations
-                "${source}: ${line}\n    a glaze_meta.h is included through util/json_glaze.h")
+            string(APPEND report "${where}a glaze_meta.h is included through util/json_glaze.h")
         endif()
         if(line MATCHES "\"(util|legacy)/json_glaze\\.h\"" AND source MATCHES "\\.h$"
            AND NOT source STREQUAL "src/legacy/json_glaze.h")
-            list(APPEND violations
-                "${source}: ${line}\n    a json_glaze.h is included from .cpp files only")
+            string(APPEND report "${where}a json_glaze.h is included from .cpp files only")
         endif()
         if(line MATCHES "\"util/json_glaze\\.h\"" AND source MATCHES "^src/legacy/"
            AND NOT source STREQUAL "src/legacy/json_glaze.h")
-            list(APPEND violations
-                "${source}: ${line}\n    a file of the legacy importer includes legacy/json_glaze.h")
+            string(APPEND report "${where}a file of the legacy importer includes legacy/json_glaze.h")
         endif()
     endforeach()
 endforeach()
 
-if(violations)
-    list(JOIN violations "\n  " report)
+if(NOT report STREQUAL "")
     message(FATAL_ERROR
-        "The way into glaze is src/util/json_glaze.h (src/legacy/json_glaze.h for the legacy importer), from a .cpp file:\n  ${report}")
+        "The way into glaze is src/util/json_glaze.h (src/legacy/json_glaze.h for the legacy importer), from a .cpp file:${report}")
 endif()
 list(LENGTH sources count)
 message(STATUS "glaze is reached only through util/json_glaze.h (${count} files checked).")

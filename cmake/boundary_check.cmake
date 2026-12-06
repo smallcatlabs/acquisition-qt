@@ -71,6 +71,9 @@
 # error. The project's minimum sets it.
 cmake_minimum_required(VERSION 3.24)
 
+# A source's lines, each as the file has it (cmake/source_lines.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
+
 # Widget headers, and the class names their symbols carry.
 set(forbidden_headers
     QtWidgets
@@ -119,11 +122,15 @@ if(DEFINED FORBIDDEN_FILE)
     endforeach()
 endif()
 
+# What checks 2 and 3 find is a list. What check 1 finds is a string: a list
+# cannot hold a source line.
 set(violations "")
+set(include_violations "")
 
 foreach(source IN LISTS sources)
-    file(STRINGS "${source}" include_lines REGEX "^[ \t]*#[ \t]*include")
-    foreach(line IN LISTS include_lines)
+    acq_read_source_lines("${source}" include_lines "^[ \t]*#[ \t]*include")
+    foreach(element IN LISTS include_lines)
+        acq_source_line("${element}" line)
         if(NOT line MATCHES "#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
             continue()
         endif()
@@ -141,7 +148,7 @@ foreach(source IN LISTS sources)
             set(forbidden TRUE)
         endif()
         if(forbidden)
-            list(APPEND violations "${source}: ${line}")
+            string(APPEND include_violations "\n  ${source}: ${line}")
         endif()
     endforeach()
 endforeach()
@@ -231,10 +238,14 @@ if(DEFINED LINKS_FILE)
     endforeach()
 endif()
 
+set(report "${include_violations}")
 if(violations)
     list(REMOVE_DUPLICATES violations)
-    string(REPLACE ";" "\n  " report "${violations}")
-    message(FATAL_ERROR "${BOUNDARY} must not reach the UI or the headers of a library above it:\n  ${report}")
+    string(REPLACE ";" "\n  " rest "${violations}")
+    string(APPEND report "\n  ${rest}")
+endif()
+if(NOT report STREQUAL "")
+    message(FATAL_ERROR "${BOUNDARY} must not reach the UI or the headers of a library above it:${report}")
 endif()
 
 message(STATUS "${BOUNDARY} boundary check: OK")

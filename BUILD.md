@@ -204,6 +204,26 @@ ctest --preset release
 Run the suite locally before opening a pull request; a change to behaviour
 comes with a test that fails without it.
 
+### Source checks
+
+Some rules are held by a script that reads the sources as text, run by CTest
+with `cmake -P`: `filters_boundary` and `core_boundary`
+(`cmake/boundary_check.cmake`), `glaze_boundary`, `payloads_boundary`,
+`worker_network_boundary` and `decision_citations`. Such a test is green on a
+tree that keeps the rule whether or not the script still refuses anything. So
+each script has a second test, `<script>_cases`
+(`cmake/<script>_test.cmake`), which runs it on small trees it writes: one for
+each thing the script must refuse, and some it must accept. A rule added to a
+script comes with its case. `cmake/check_cases.cmake` is what the case tests
+share, and says how one is written.
+
+A script that walks a source's lines gets them from
+`cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
+joins lines at an unmatched square bracket, so a check that walked one passed
+over the lines after such a bracket (#606). The reader is still
+`file(STRINGS)`; its lines come back one to an element, each as the file has
+it. The `source_lines` test tries it.
+
 ### Window tests
 
 `tests/viewtranscript.h` prints what a `QTreeView` shows, one line per
