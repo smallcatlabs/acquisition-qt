@@ -838,7 +838,7 @@ follow `-latest` ("Where CI runs").
 
 | Package | Workflow | Image | Compiler | Runs on |
 |---|---|---|---|---|
-| AppImage (x86_64) | `build-linux.yml` | `ubuntu-24.04` | GCC 13.3 | glibc 2.38 or later |
+| AppImage (x86_64) | `build-linux.yml` | `ubuntu-24.04` | GCC 13.3 | glibc 2.39 or later |
 | Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 version 1809 or later |
 | DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 15 or later |
 
@@ -855,9 +855,11 @@ supports:
   built on `ubuntu-26.04` the AppImage asked for glibc 2.43 and did not start
   on Ubuntu 24.04. Built on 24.04 (glibc 2.39), the newest any file asks for
   is 2.38, which the application itself asks for, and of the host's
-  libstdc++ it asks `GLIBCXX_3.4.32` (GCC 13's). Ubuntu 24.04 and Debian 13
-  (glibc 2.41) have both. The tests run on the image, so 24.04 is tried on
-  every package build.
+  libstdc++ it asks `GLIBCXX_3.4.32` (GCC 13.2's or later). Ubuntu 24.04 and
+  Debian 13 (glibc 2.41) have both. The floor given is the image's 2.39, not
+  the 2.38 measured: after packaging, `build-linux.yml` fails when any file
+  asks for a glibc newer than `APPIMAGE_GLIBC_FLOOR`, and nothing holds 2.38.
+  The tests run on the image, so 24.04 is tried on every package build.
 - Without `CMAKE_OSX_DEPLOYMENT_TARGET` the compiler builds for the macOS of
   the machine that builds: the DMG of `v0.18.12-beta.1` asked for macOS 26.
   With it set, the executable and `crashpad_handler` are built for macOS 15.0
