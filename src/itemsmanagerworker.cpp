@@ -1150,6 +1150,12 @@ void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
         // inside a slot of a signal the handler emitted, where AbortUpdate
         // ended it at once. Nothing is counted or launched for an update
         // that is over.
+        //
+        // This is asked once, here. A batch that has begun is submitted
+        // whole, as D6 has it: if the update fails while this batch is
+        // going out (a ready fetch that fails inline, or a reply that fails
+        // inside a slot of the progress line below), the rest still
+        // launches, with the stopped token, and resolves Canceled.
         spdlog::debug("Not launching {} item requests: the update is over.", batch.size());
         return;
     }
