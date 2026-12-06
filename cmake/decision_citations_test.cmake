@@ -18,7 +18,7 @@
 #   CHECKER     cmake/decision_citations.cmake
 #   SCRATCH     a directory to write the cases' trees in
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 
 foreach(variable SOURCE_DIR CHECKER SCRATCH)
     if(NOT DEFINED ${variable})

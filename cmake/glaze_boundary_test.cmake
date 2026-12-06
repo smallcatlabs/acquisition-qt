@@ -12,7 +12,7 @@
 #   CHECKER  cmake/glaze_boundary.cmake
 #   SCRATCH  a directory to write the cases' trees in
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 include("${CMAKE_CURRENT_LIST_DIR}/check_cases.cmake")
 if(NOT DEFINED CHECKER)
     message(FATAL_ERROR "glaze_boundary cases: CHECKER is not given")

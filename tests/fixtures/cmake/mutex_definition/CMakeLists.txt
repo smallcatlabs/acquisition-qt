@@ -5,7 +5,7 @@
 # includes cmake/mutex_definition.cmake as the top-level CMakeLists.txt does,
 # and `dependency` stands for a fetched dependency. README.md says what each
 # CASE shows.
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 project(mutex_definition_fixture LANGUAGES NONE)
 
 # The definition every directory must have, written out here and not taken

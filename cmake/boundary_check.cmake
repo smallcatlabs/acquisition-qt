@@ -69,7 +69,7 @@
 # A script run with -P starts with no policy set, and before CMake 4.0 that
 # means if() does not know IN_LIST (CMP0057) and the check stops with an
 # error. The project's minimum sets it.
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 
 # A source's lines, each as the file has it (cmake/source_lines.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")

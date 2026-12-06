@@ -13,6 +13,37 @@ The CMake project currently requires Qt 6.11 or newer with these Qt modules:
 - Test
 - Widgets
 
+## CMake
+
+CMake 3.31 or newer. That is the oldest CMake the tree configures under, and
+the reason is a dependency: the fetched glaze v8.4.0 requires it. An older
+CMake is refused on the first line of `CMakeLists.txt`.
+
+The number is written wherever CMake needs to be told it, and a change of it
+changes them all:
+
+- `cmake_minimum_required` in `CMakeLists.txt`;
+- `cmakeMinimumRequired` in `CMakePresets.json`;
+- `cmake_minimum_required` in the scripts under `cmake/` that state one, and
+  in the `mutex_definition` fixture (`tests/fixtures/cmake`). A script run
+  with `-P` starts with no policy set, so one that needs a policy states the
+  project's minimum to get the project's.
+
+No job runs CMake 3.31. The workflows install no CMake and take what their
+images carry, which today is a CMake 4. So the minimum is tried by hand, when
+it is set and when a script under `cmake/` is added or changed. With the
+`cmake` wheel no install is needed:
+
+```sh
+uvx --from cmake==3.31.10 cmake --version
+uvx --from cmake==3.31.10 cmake -D "SOURCE_DIR=$PWD" -P cmake/decision_citations.cmake
+```
+
+The second line is a script run as its `add_test` in `tests/CMakeLists.txt`
+runs it, with that test's arguments (paths absolute, as CTest gives them).
+When the minimum was set (#614), the `dev` preset configured, built and
+passed its tests under CMake 3.31.10, on Linux.
+
 ## Compiler Requirements
 
 Acquisition uses C++ coroutines (via QCoro), which need more than a compiler

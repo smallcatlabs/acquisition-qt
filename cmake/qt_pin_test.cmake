@@ -21,7 +21,7 @@
 #   SCRATCH   a directory to write the cases' workflow files in
 
 # The function has here the policies it has in the project.
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.31)
 include("${MODULE}")
 
 if(DEFINED CASE_WORKFLOW)
