@@ -10,6 +10,7 @@
 
 #include <QAction>
 #include <QClipboard>
+#include <QDebug>
 #include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -21,7 +22,6 @@
 #include <QTreeWidget>
 #include <QUrlQuery>
 
-#include <algorithm>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -237,6 +237,7 @@ void AppSmokeTest::startsWithCachedItems()
     QElapsedTimer clock;
     clock.start();
     fixture.logIn();
+    const qint64 login_returned = clock.elapsed();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(fixture.window().isVisible());
     QVERIFY(fixture.window().isEnabled());
@@ -248,8 +249,14 @@ void AppSmokeTest::startsWithCachedItems()
     // The gap is measured, not the turns counted: how often a 10 ms timer
     // fires is the platform's, and a CI Mac fires it every 100 ms at worst
     // (#545).
+    // The first gap begins at 0, before the login was asked for, so it holds
+    // the login itself and the first showing of the window; a gap that began
+    // later is the load's. Where the longest began, and when the login
+    // returned, are said with it: a failure then tells the two apart, and a
+    // slow machine from a held main thread (#610).
     qint64 last_turn = 0;
     qint64 longest_gap = 0;
+    qint64 longest_gap_began = 0;
     bool loaded = false;
     QTimer heartbeat;
     connect(&heartbeat, &QTimer::timeout, &heartbeat, [&] {
@@ -257,17 +264,28 @@ void AppSmokeTest::startsWithCachedItems()
             return;
         }
         const qint64 now = clock.elapsed();
-        longest_gap = std::max(longest_gap, now - last_turn);
+        if (now - last_turn > longest_gap) {
+            longest_gap = now - last_turn;
+            longest_gap_began = last_turn;
+        }
         last_turn = now;
         loaded = fixture.tree().model()->rowCount() == 3;
     });
     heartbeat.start(10);
     QTRY_VERIFY(loaded);
     heartbeat.stop();
-    QVERIFY2(longest_gap < 300,
-             qPrintable(QString("the event loop stood still for %1 ms of a %2 ms load")
-                            .arg(longest_gap)
-                            .arg(last_turn)));
+    const QString measured
+        = QString("the event loop stood still for %1 ms, from %2 ms to %3 ms after the login "
+                  "was asked for, of a %4 ms load; the login returned at %5 ms")
+              .arg(longest_gap)
+              .arg(longest_gap_began)
+              .arg(longest_gap_began + longest_gap)
+              .arg(last_turn)
+              .arg(login_returned);
+    // Said when the test passes too: the suite run by hand, or ctest -V,
+    // then shows what an ordinary run measures.
+    qInfo().noquote() << measured;
+    QVERIFY2(longest_gap < 300, qPrintable(measured));
     fixture.tree().expandAll();
     fixture.select("KB/CF Champ");
     saveTestScreenshot(fixture.window(), "loaded");
