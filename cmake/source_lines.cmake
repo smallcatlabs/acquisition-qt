@@ -18,8 +18,10 @@
 #       <lines> becomes the list, an element for each line of the file, the
 #       empty ones too, so an element's place, counted from one, is its
 #       line's number. A file that ends with a line end has an empty element
-#       last. Stops with an error when the file holds one of the control
-#       characters, which no source does.
+#       last. A byte order mark that begins the file is no part of its first
+#       line, as a compiler reads it and as file(STRINGS) did. Stops with an
+#       error when the file holds one of the control characters, which no
+#       source does.
 #
 #   acq_source_line(<element> <line>)
 #       <line> becomes the line as the file has it, without its line end
@@ -40,9 +42,15 @@ string(ASCII 1 _acq_semicolon)
 string(ASCII 2 _acq_open_bracket)
 string(ASCII 3 _acq_close_bracket)
 string(ASCII 4 _acq_backslash)
+string(ASCII 239 187 191 _acq_byte_order_mark)
 
 function(acq_read_source_lines path out_lines)
     file(READ "${path}" content)
+    string(FIND "${content}" "${_acq_byte_order_mark}" at)
+    if(at EQUAL 0)
+        string(LENGTH "${_acq_byte_order_mark}" length)
+        string(SUBSTRING "${content}" ${length} -1 content)
+    endif()
     if(content MATCHES "[${_acq_semicolon}${_acq_open_bracket}${_acq_close_bracket}${_acq_backslash}]")
         message(FATAL_ERROR "${path} holds a control character (one of the first four), so it cannot be read line by line")
     endif()

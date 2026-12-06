@@ -116,4 +116,10 @@ allowed_tree()
 source(src/cacheload.cpp "#include <QString> // [\n#include <QNetworkReply>\n")
 refused("src/cacheload.cpp:2: #include <QNetworkReply>" "${no_include}")
 
+case("an include on the first line of a file that begins with a byte order mark is read")
+allowed_tree()
+string(ASCII 239 187 191 byte_order_mark)
+source(src/cacheload.cpp "${byte_order_mark}#include <QNetworkReply>\n")
+refused("src/cacheload.cpp:1: #include <QNetworkReply>" "${no_include}")
+
 cases_done("worker_network_boundary")

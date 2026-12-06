@@ -66,6 +66,11 @@ case("includes between square brackets that close lines later are read")
 source(src/filter.cpp "#include <QString> // see [1\n#include <QLabel>\n#include <QDialog> // 1]\n")
 refused("${refusal}" "src/filter.cpp:2: #include <QLabel>" "src/filter.cpp:3: #include <QDialog> // 1")
 
+case("an include on the first line of a file that begins with a byte order mark is read")
+string(ASCII 239 187 191 byte_order_mark)
+source(src/filter.cpp "${byte_order_mark}#include <QWidget>\n")
+refused("${refusal}" "src/filter.cpp:1: #include <QWidget>")
+
 case("a comment that names a widget is accepted")
 source(src/filter.cpp "// #include <QWidget>\n#include <QString>\n")
 accepted("${ok}")

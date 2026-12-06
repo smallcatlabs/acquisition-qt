@@ -143,6 +143,17 @@ allowed_tree()
 source(src/shop.cpp "#include <QString> // one; two\n#include <glaze/glaze.hpp> // three; four\n")
 refused("src/shop.cpp:2: #include <glaze/glaze.hpp> // three" "${only_glaze_qt}")
 
+case("an include on the first line of a file that begins with a byte order mark is read")
+allowed_tree()
+string(ASCII 239 187 191 byte_order_mark)
+source(src/shop.cpp "${byte_order_mark}#include <glaze/glaze.hpp>\n")
+refused("src/shop.cpp:1: #include <glaze/glaze.hpp>" "${only_glaze_qt}")
+
+case("an include with a comment before its header is read")
+allowed_tree()
+source(src/shop.cpp "#include /* the JSON */ <glaze/glaze.hpp>\n")
+refused("src/shop.cpp:1: #include /* the JSON */ <glaze/glaze.hpp>" "${only_glaze_qt}")
+
 # What is no include of the rules' headers.
 
 case("a comment that names a glaze header is accepted, and so is another header")

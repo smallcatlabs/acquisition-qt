@@ -71,6 +71,11 @@ reads("empty lines keep their numbers"
     "one\n\n\nfour\n" "one" "" "" "four" "")
 reads("a first line that is empty is line one"
     "\none\n" "" "one" "")
+string(ASCII 239 187 191 byte_order_mark)
+reads("a byte order mark that begins the file is no part of line one"
+    "${byte_order_mark}one\ntwo\n" "one" "two" "")
+reads("a byte order mark anywhere else is a character of its line"
+    "one\n${byte_order_mark}two\n" "one" "${byte_order_mark}two" "")
 reads("a semicolon does not split a line"
     "int a = 0; int b = 0;\nnext\n" "int a = 0; int b = 0;" "next" "")
 reads("an unmatched opening square bracket does not join a line to the next"

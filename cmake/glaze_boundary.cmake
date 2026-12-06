@@ -39,8 +39,9 @@ foreach(source IN LISTS sources)
     foreach(element IN LISTS lines)
         math(EXPR number "${number} + 1")
         # No line is an include that does not begin as one, and the pattern
-        # reads an element as it reads the line.
-        if(NOT element MATCHES "^[ \t]*#[ \t]*include[ \t]*[<\"]")
+        # reads an element as it reads the line. What follows the word is
+        # the rules' to read: a blank or none, a comment, the header.
+        if(NOT element MATCHES "^[ \t]*#[ \t]*include")
             continue()
         endif()
         acq_source_line("${element}" line)
