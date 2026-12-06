@@ -994,8 +994,15 @@ void ShellTest::relativeDataDirFindsTheNextFreeName()
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
-    QCOMPARE(QFileInfo(made->path).absoluteFilePath(),
-             QDir(dir.path()).absoluteFilePath("profile/data-backup-1.2.2-1"));
+    // The two are compared with their links resolved (#623). The backup's
+    // path is made absolute from the current directory, which the system
+    // names without the links on the way to it; the temporary directory's
+    // own name may have one, and on macOS always does (/var is a link to
+    // /private/var). Both must exist, or each would resolve to nothing.
+    const QString expected = dir.filePath("profile/data-backup-1.2.2-1");
+    QVERIFY2(QFileInfo(made->path).isDir(), qPrintable(made->path));
+    QVERIFY2(QFileInfo(expected).isDir(), qPrintable(expected));
+    QCOMPARE(QFileInfo(made->path).canonicalFilePath(), QFileInfo(expected).canonicalFilePath());
     QCOMPARE(entriesOf(dir.filePath("profile/data-backup-1.2.2")), QStringList());
     checkCompleteBackup(QDir(dir.filePath("profile")), dir.filePath("profile/data-backup-1.2.2-1"));
 }
