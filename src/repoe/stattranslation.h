@@ -34,6 +34,9 @@ namespace repoe {
     struct StatTranslation
     {
         std::vector<EnglishTranslation> English;
+        // The stats the strings above display. A mod of mods.json shows the
+        // text of every translation that names one of its stats (#551).
+        std::vector<QString> ids;
     };
 
 } // namespace repoe

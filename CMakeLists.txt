@@ -354,6 +354,8 @@ set(ACQ_CORE
     src/currencymanager.cpp
     src/currencymanager.h
     src/fetchsourcekey.h
+    src/affixtable.cpp
+    src/affixtable.h
     src/gamedata.cpp
     src/gamedata.h
     src/imagecache.cpp
@@ -475,7 +477,9 @@ set(ACQ_REPOE
     src/repoe/repoe.cpp
     src/repoe/repoe.h
     src/repoe/baseitem.h
+    src/repoe/craftingbenchoption.h
     src/repoe/itemclass.h
+    src/repoe/mod.h
     src/repoe/stattranslation.h
 )
 

@@ -14,6 +14,7 @@
 #include <set>
 #include <vector>
 
+#include "affixtable.h"
 #include "modcatalogue.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
@@ -25,11 +26,16 @@ struct GameDataFiles
     QByteArray item_classes{};
     QByteArray base_items{};
     std::vector<QByteArray> stat_translations{};
+    // mods.min.json and crafting_bench_options.min.json: what gives a mod
+    // line's side (SideOf, #551).
+    QByteArray mods{};
+    QByteArray crafting_bench_options{};
 };
 
 // The game data an Item is built from (#296): the item classes, the base
-// items and the mod names of the stat translations. Immutable once built, so
-// any thread may read one; it is handed around as a shared_ptr to const.
+// items, the mod names of the stat translations and the sides of the affixes
+// that show them. Immutable once built, so any thread may read one; it is
+// handed around as a shared_ptr to const.
 //
 // A default-constructed GameData is the one no file gave anything: Captured
 // Beasts as its only category, and the pseudo-mods as its only mod names.
@@ -71,6 +77,12 @@ public:
         // Whether Path of Building imports the item
         // (IsPathOfBuildingItemClass).
         bool path_of_building{false};
+        // What says which affixes can be on the item (SideOf): the class's
+        // key in the game data ("Body Armour"), and the domain and the tags
+        // of the base item.
+        QString id;
+        QString domain;
+        QStringList tags;
 
         // The class's name in lower case: the item's category.
         QString category() const { return name.toLower(); }
@@ -100,6 +112,14 @@ public:
                       std::optional<poe::FrameType> frame,
                       const std::optional<std::vector<poe::ItemProperty>> &properties) const;
 
+    // Which side of the item the affix behind one of its mod lines takes
+    // (#551): the game's reply does not say, and the game's own copy of the
+    // item does. `line` is the line as the item holds it, without markup.
+    // Undecided when the line fits no mod name, when no affix of that name
+    // can be on the item, and when those that can do not all take one side
+    // (AffixTable::SideOf says which affixes are asked).
+    AffixSide SideOf(const ItemClass &item_class, AffixOrigin origin, const QString &line) const;
+
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
     const QStringList &item_categories() const { return m_categories; }
@@ -119,15 +139,24 @@ private:
 
     QStringList m_errors;
 
+    // What is kept of a base item: its item class key, domain and tags.
+    struct BaseItem
+    {
+        QString class_id;
+        QString domain;
+        QStringList tags;
+    };
+
     std::map<QString, QString> m_class_names; // item class key -> name
-    // Base item name -> the item class keys of its entries, in key order.
-    std::map<QString, std::vector<QString>> m_base_type_classes;
+    // Base item name -> its entries, in key order.
+    std::map<QString, std::vector<BaseItem>> m_base_items;
     // Class ids that carry influence_tags: the gear classes.
     std::set<QString> m_gear_class_ids;
     QStringList m_categories;
 
     ModCatalogue m_mods;
     QStringList m_mod_names;
+    AffixTable m_affixes;
 };
 
 // The item classes, besides gear, whose items Path of Building imports:

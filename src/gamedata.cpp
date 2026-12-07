@@ -14,7 +14,9 @@
 
 #include "pseudomods.h"
 #include "repoe/baseitem.h"
+#include "repoe/craftingbenchoption.h"
 #include "repoe/itemclass.h"
+#include "repoe/mod.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -86,9 +88,15 @@ namespace {
         return false;
     }
 
-    // The mod names one stat translation file gives.
+    // The mod names each stat is shown by: those of the translation that
+    // names the stat.
+    using NamesByStat = std::unordered_map<QString, std::vector<QString>>;
+
+    // The mod names one stat translation file gives, and under each of its
+    // stats the names that stat is shown by.
     void AddModNames(const std::vector<repoe::StatTranslation> &translations,
-                     std::set<QString> &names)
+                     std::set<QString> &names,
+                     NamesByStat &names_by_stat)
     {
         for (const auto &translation : translations) {
             for (const auto &stat : translation.English) {
@@ -119,9 +127,52 @@ namespace {
                 }
                 if (stat_string.length() > 0) {
                     names.insert(stat_string);
+                    for (const QString &id : translation.ids) {
+                        auto &shown_by = names_by_stat[id];
+                        if (std::ranges::find(shown_by, stat_string) == shown_by.end()) {
+                            shown_by.push_back(stat_string);
+                        }
+                    }
                 }
             }
         }
+    }
+
+    // The side a mod of the game data takes, by its generation type; a mod
+    // that is not an affix (a unique's, an implicit, an enchantment) has
+    // none.
+    AffixSide SideNamed(const QString &generation_type)
+    {
+        if (generation_type == QLatin1StringView{"prefix"}) {
+            return AffixSide::Prefix;
+        }
+        if (generation_type == QLatin1StringView{"suffix"}) {
+            return AffixSide::Suffix;
+        }
+        return AffixSide::Undecided;
+    }
+
+    // The mod names of the lines a mod shows: those of each of its stats.
+    // Every wording a translation has for a stat is among them ("increased"
+    // and "reduced"), also one the mod's values never reach. A line of that
+    // wording then asks one mod more, which can leave it without a side and
+    // cannot give it a wrong one: a side is given only when every mod asked
+    // agrees.
+    std::vector<QString> NamesOf(const repoe::Mod &mod, const NamesByStat &names_by_stat)
+    {
+        std::vector<QString> names;
+        for (const repoe::ModStat &stat : mod.stats) {
+            const auto shown_by = names_by_stat.find(stat.id);
+            if (shown_by == names_by_stat.end()) {
+                continue;
+            }
+            for (const QString &name : shown_by->second) {
+                if (std::ranges::find(names, name) == names.end()) {
+                    names.push_back(name);
+                }
+            }
+        }
+        return names;
     }
 
     // Whether an item of this frame can be of this item class, as far as the
@@ -221,11 +272,14 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
                 || name.startsWith("[DNT")) {
                 continue;
             }
-            data->m_base_type_classes[name].push_back(item_info.item_class);
+            data->m_base_items[name].push_back({.class_id = item_info.item_class,
+                                                .domain = item_info.domain,
+                                                .tags = item_info.tags});
         }
     }
 
     std::set<QString> mod_names = PseudoModNames();
+    NamesByStat names_by_stat;
     for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
         if (const auto error = Parse(files.stat_translations[i], translations)) {
@@ -235,9 +289,62 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
                                       .arg(*error));
             continue;
         }
-        AddModNames(translations, mod_names);
+        AddModNames(translations, mod_names, names_by_stat);
     }
     data->SetModNames(mod_names);
+
+    // The affixes (#551). The file is by far the largest read here, and
+    // nearly all of it is left behind: of each prefix and suffix only its
+    // side and what says which items it can be on are kept, under the mod
+    // names of its stats.
+    std::unordered_map<QString, repoe::Mod> mods;
+    if (const auto error = Parse(files.mods, mods)) {
+        data->m_errors.append("Error parsing RePoE mods: " + *error);
+    } else {
+        for (const auto &[mod_key, mod] : mods) {
+            const AffixSide side = SideNamed(mod.generation_type);
+            if (side == AffixSide::Undecided) {
+                continue;
+            }
+            AffixTable::Rolled affix{.side = side,
+                                     .domain = mod.domain,
+                                     .essence_only = mod.is_essence_only,
+                                     .spawn_weights = {}};
+            for (const repoe::ModSpawnWeight &spawn : mod.spawn_weights) {
+                affix.spawn_weights.emplace_back(spawn.tag, spawn.weight > 0);
+            }
+            for (const QString &name : NamesOf(mod, names_by_stat)) {
+                data->m_affixes.AddRolled(name, affix);
+            }
+        }
+    }
+
+    // The crafting bench says which item classes it adds each of its mods
+    // to; the mods file does not. Without the mods there is nothing to say
+    // it of, and the error above has said why.
+    std::vector<repoe::CraftingBenchOption> bench;
+    if (const auto error = Parse(files.crafting_bench_options, bench)) {
+        data->m_errors.append("Error parsing RePoE crafting bench options: " + *error);
+    } else {
+        for (const repoe::CraftingBenchOption &option : bench) {
+            if (!option.actions.add_explicit_mod) {
+                continue;
+            }
+            const auto mod = mods.find(*option.actions.add_explicit_mod);
+            if (mod == mods.end()) {
+                continue;
+            }
+            const AffixSide side = SideNamed(mod->second.generation_type);
+            if (side == AffixSide::Undecided) {
+                continue;
+            }
+            for (const QString &name : NamesOf(mod->second, names_by_stat)) {
+                for (const QString &item_class : option.item_classes) {
+                    data->m_affixes.AddCrafted(name, item_class, side);
+                }
+            }
+        }
+    }
 
     return data;
 }
@@ -248,11 +355,16 @@ GameData::ItemClass GameData::ClassOf(
     const std::optional<std::vector<poe::ItemProperty>> &properties) const
 {
     if (IsCapturedBeast(properties)) {
-        return {.base_name = {}, .name = CapturedBeastsClassName(), .path_of_building = false};
+        return {.base_name = {},
+                .name = CapturedBeastsClassName(),
+                .path_of_building = false,
+                .id = {},
+                .domain = {},
+                .tags = {}};
     }
 
-    auto found = m_base_type_classes.find(base_type);
-    if (found == m_base_type_classes.end()) {
+    auto found = m_base_items.find(base_type);
+    if (found == m_base_items.end()) {
         // The game names some items by a base item and a word the game
         // data does not have: "Blighted Map (Tier 1)", "Blight-ravaged Map
         // (Tier 16)", "Greater Justicar's Helm" (#561). These words only:
@@ -260,44 +372,58 @@ GameData::ItemClass GameData::ClassOf(
         static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greater "};
         for (const QString &prefix : prefixes) {
             if (base_type.startsWith(prefix)) {
-                found = m_base_type_classes.find(base_type.sliced(prefix.size()));
+                found = m_base_items.find(base_type.sliced(prefix.size()));
                 break;
             }
         }
     }
-    if (found == m_base_type_classes.end()) {
+    if (found == m_base_items.end()) {
         // A transfigured gem is named after its gem: "Summon Stone Golem of
         // Safeguarding". Its suffix comes last, and the gem's own name can
         // hold an " of ": "Eye of Winter of Transience" (#561).
         const auto of = base_type.lastIndexOf(" of ");
         if (of >= 0) {
-            found = m_base_type_classes.find(base_type.first(of));
+            found = m_base_items.find(base_type.first(of));
         }
     }
     // A table a file failed to fill is empty, and logs nothing: errors() said
     // once that the file failed, and every item asks.
-    if (found == m_base_type_classes.end()) {
+    if (found == m_base_items.end()) {
         spdlog::trace("GameData::ClassOf: no base item is named '{}'", base_type);
         return {};
     }
 
-    const auto &[name, classes] = *found;
-    const auto last_first = classes | std::views::reverse;
-    const auto by_frame = std::ranges::find_if(last_first, [frame](const QString &class_id) {
-        return FrameFits(frame, class_id);
+    const auto &[name, entries] = *found;
+    const auto last_first = entries | std::views::reverse;
+    const auto by_frame = std::ranges::find_if(last_first, [frame](const BaseItem &entry) {
+        return FrameFits(frame, entry.class_id);
     });
-    const QString &class_id = by_frame != last_first.end() ? *by_frame : classes.back();
-    const auto class_name = m_class_names.find(class_id);
+    const BaseItem &entry = by_frame != last_first.end() ? *by_frame : entries.back();
+    const auto class_name = m_class_names.find(entry.class_id);
     return {.base_name = name,
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
-            .path_of_building = IsPathOfBuildingItemClass(class_id)};
+            .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
+            .id = entry.class_id,
+            .domain = entry.domain,
+            .tags = entry.tags};
+}
+
+AffixSide GameData::SideOf(const ItemClass &item_class,
+                           AffixOrigin origin,
+                           const QString &line) const
+{
+    const auto match = m_mods.match(line, ModCatalogue::generic(line));
+    if (!match) {
+        return AffixSide::Undecided;
+    }
+    return m_affixes.SideOf(match->name, origin, item_class.id, item_class.domain, item_class.tags);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const
 {
     QStringList names;
-    for (const auto &[name, classes] : m_base_type_classes) {
-        if (std::ranges::find(classes, class_id) != classes.end()) {
+    for (const auto &[name, entries] : m_base_items) {
+        if (std::ranges::contains(entries, class_id, &BaseItem::class_id)) {
             names.append(name);
         }
     }
