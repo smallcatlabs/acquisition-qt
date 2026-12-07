@@ -13,8 +13,17 @@ jobs:
   build-linux-appimage:
     # A fixed image, not ubuntu-latest: the AppImage needs the glibc of the
     # image it was built on, so a move is a change someone reviews (BUILD.md,
-    # "Platform Notes").
-    runs-on: ubuntu-26.04
+    # "Platform Notes"). 24.04 is the oldest Ubuntu the AppImage supports, and
+    # its tests run there.
+    runs-on: ubuntu-24.04
+    env:
+      # The glibc and libstdc++ of the image above (libstdc++ 14's), and so the
+      # newest the AppImage may ask for: "Check the AppImage's glibc floor"
+      # fails above either. A move to a newer image changes these lines as
+      # well, and with them the floor that BUILD.md and
+      # docs/user/getting-started.md give.
+      APPIMAGE_GLIBC_FLOOR: '2.39'
+      APPIMAGE_GLIBCXX_FLOOR: '3.4.33'
 
     steps:
     - name: Checkout code
@@ -61,7 +70,15 @@ jobs:
           https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
         chmod +x linuxdeploy linuxdeploy-plugin-qt
 
+    # GCC 14, the floor (BUILD.md, "Compiler Requirements"), not the image's
+    # default GCC 13. The image's libstdc++ is GCC 14's, so the AppImage asks
+    # nothing of the host's that Ubuntu 24.04 lacks. ASM is for the libunwind
+    # sentry-native vendors.
     - name: Configure CMake
+      env:
+        CC: gcc-14
+        CXX: g++-14
+        ASM: gcc-14
       run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 
     - name: Build
@@ -95,6 +112,44 @@ jobs:
           --icon-filename default \
           --plugin qt \
           --output appimage
+
+    # The AppImage carries its libraries but not glibc (BUILD.md, "Platform
+    # Notes"), so the newest glibc any file in it asks for is the oldest it
+    # starts on. The tests above ran on this image before packaging, and
+    # would pass on a newer one too.
+    - name: Check the AppImage's glibc floor
+      run: |
+        appimage=$(ls acquisition*.AppImage)
+        (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
+        # Every ELF file must be read: one objdump cannot read would go
+        # unchecked.
+        root="$RUNNER_TEMP/squashfs-root"
+        symbols= bad=0
+        while IFS= read -r -d '' f; do
+          [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
+          if ! out=$(objdump -T "$f" 2>&1); then
+            echo "::error::objdump cannot read ${f#"$root"/}: $out"
+            bad=1
+            continue
+          fi
+          symbols+="$out"$'\n'
+        done < <(find "$root" -type f -print0)
+        check() { # check <library> <symbol prefix> <floor>
+          newest=$(grep -o "$2_[0-9.]*" <<<"$symbols" | sed "s/^$2_//" | sort -V | tail -n 1)
+          if [ -z "$newest" ]; then
+            echo "::error::No file in $appimage asks for a $1 version; the check read nothing."
+            bad=1
+            return
+          fi
+          echo "The newest $1 $appimage asks for is $newest; the floor is $3."
+          if [ "$(printf '%s\n%s\n' "$newest" "$3" | sort -V | tail -n 1)" != "$3" ]; then
+            echo "::error::$appimage asks for $1 $newest, newer than the floor $3."
+            bad=1
+          fi
+        }
+        check glibc GLIBC "${APPIMAGE_GLIBC_FLOOR:?}"
+        check libstdc++ GLIBCXX "${APPIMAGE_GLIBCXX_FLOOR:?}"
+        exit "$bad"
 
     - name: Upload AppImage artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

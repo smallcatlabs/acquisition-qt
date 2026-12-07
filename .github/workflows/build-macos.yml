@@ -27,9 +27,10 @@ jobs:
     # on the tag with runner=laptop and starts a throwaway macOS VM that takes
     # this one job (BUILD.md, "Platform Notes"). That VM has the pinned Qt
     # installed and sets QT_ROOT_DIR, so Setup Qt is skipped there.
-    # The GitHub-hosted Mac is a fixed image, not macos-latest: the DMG runs
-    # on the macOS of the image it was built on and later, so a move is a
-    # change someone reviews (BUILD.md, "Platform Notes").
+    # The GitHub-hosted Mac is a fixed image, not macos-latest, so a move to
+    # another Xcode is a change someone reviews. The DMG's floor, macOS 15, is
+    # CMAKE_OSX_DEPLOYMENT_TARGET in CMakeLists.txt, whichever Mac builds it
+    # (BUILD.md, "Platform Notes").
     runs-on: ${{ inputs.runner == 'laptop' && fromJSON('["self-hosted","macOS","ARM64","smallcat-macos"]') || 'macos-26' }}
 
     steps:
@@ -95,6 +96,45 @@ jobs:
           -always-overwrite \
           -appstore-compliant \
           -dmg
+
+    # The floor is CMAKE_OSX_DEPLOYMENT_TARGET (BUILD.md, "Platform Notes").
+    # That sets what this build compiles; the frameworks macdeployqt copies in
+    # were built elsewhere. Every Mach-O file in the packaged bundle must ask
+    # for that macOS or an older one (minos of LC_BUILD_VERSION, or version
+    # of LC_VERSION_MIN_MACOSX, for each architecture of the file).
+    - name: Check the DMG's macOS floor
+      run: |
+        floor=$(sed -n 's/^CMAKE_OSX_DEPLOYMENT_TARGET:STRING=//p' build/CMakeCache.txt)
+        if [ -z "$floor" ]; then
+          echo "::error::CMAKE_OSX_DEPLOYMENT_TARGET is not set, so the DMG asks for the macOS that built it."
+          exit 1
+        fi
+        bad=0 checked=0
+        while IFS= read -r -d '' f; do
+          file -b "$f" | grep -q '^Mach-O' || continue
+          if ! load=$(otool -arch all -l "$f"); then
+            echo "::error::otool cannot read ${f#build/}."
+            bad=1
+            continue
+          fi
+          versions=$(awk '/cmd LC_BUILD_VERSION|cmd LC_VERSION_MIN_MACOSX/ {c = 1} c && $1 ~ /^(minos|version)$/ {print $2; c = 0}' <<<"$load")
+          if [ -z "$versions" ]; then
+            echo "::error::${f#build/} names no minimum macOS."
+            bad=1
+            continue
+          fi
+          checked=$((checked + 1))
+          for v in $versions; do
+            if [ "$(printf '%s\n%s\n' "$v" "$floor" | sort -V | tail -n 1)" != "$floor" ]; then
+              echo "::error::${f#build/} asks for macOS $v; the floor is $floor."
+              bad=1
+            fi
+          done
+        done < <(find build/acquisition.app -type f -print0)
+        echo "Checked $checked Mach-O files against macOS $floor."
+        [ "$checked" -gt 0 ] && exit "$bad"
+        echo "::error::No Mach-O file found in build/acquisition.app."
+        exit 1
 
     - name: Rename DMG
       run: |

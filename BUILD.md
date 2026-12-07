@@ -50,14 +50,24 @@ Acquisition uses C++ coroutines (via QCoro), which need more than a compiler
 that accepts `-std=c++23`. CMake checks these floors explicitly and fails the
 configure step below them:
 
-- GCC 13 or newer (earlier GCC miscompiles coroutines with captures in
-  temporary lambdas)
+- GCC 14 or newer
 - Clang 15 or newer
-- AppleClang 15 or newer (Xcode 15.2)
+- AppleClang 17.0.0.17000319 or newer (Xcode 26.0)
 - MSVC 19.40 or newer (Visual Studio 2022 17.10)
 
-The Clang, AppleClang, and MSVC minimums are the ones QCoro v0.13.0 documents;
-the GCC floor is stricter for the miscompilation above.
+The Clang and MSVC minimums are the ones QCoro v0.13.0 documents. The other
+two are stricter:
+
+- GCC below 13 miscompiles coroutines with captures in temporary lambdas. GCC
+  14 is the oldest compiler any build uses: the AppImage's, on Ubuntu 24.04
+  ("Platform Notes"). GCC 13 built the project when the floor was moved
+  (Ubuntu 24.04's GCC 13.3), but its branch is closed and nothing tries it.
+- Xcode 16's libc++ keeps `std::jthread` and `std::stop_token` behind
+  `-fexperimental-library`, so Xcode 16.4 cannot build the project. Xcode 26.0
+  can: on GitHub's macOS images Xcode 16.4 failed, and 26.0.1, 26.1.1, 26.2,
+  26.3, 26.5 and 26.6 built. Xcode 16.4 and 26.0 both call their compiler AppleClang 17.0.0; CMake
+  tells them apart by the build number (17.0.0.17000013 and 17.0.0.17000319).
+  Xcode 26 runs on macOS 15.6 or later.
 
 ## Third-Party Dependencies
 
@@ -869,26 +879,42 @@ follow `-latest` ("Where CI runs").
 
 | Package | Workflow | Image | Compiler | Runs on |
 |---|---|---|---|---|
-| AppImage (x86_64) | `build-linux.yml` | `ubuntu-26.04` | GCC 15.2 | glibc 2.43 or later |
+| AppImage (x86_64) | `build-linux.yml` | `ubuntu-24.04` | GCC 14.2 | glibc 2.39 and libstdc++ 14 or later |
 | Installer (x64) | `build-windows.yml` | `windows-2025-vs2026` | MSVC 19.52 (Visual Studio 2026) | Windows 10 version 1809 or later |
-| DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 26 or later |
+| DMG (arm64) | `build-macos.yml` | `macos-26` | AppleClang 21 | macOS 15 or later |
 
-The compilers are those of the `v0.18.12-beta.1` build; a refreshed image of
-the same label can carry a later one. The last column is not a rule the
-project set. For the AppImage and the DMG it was read from that build's
-packages; for the installer it is what the Qt inside supports:
+The compilers are those of the last build on each image; a refreshed image of
+the same label can carry a later one. Two floors are set: the AppImage is
+built on the oldest Ubuntu it supports, 24.04, and the DMG for macOS 15
+(`CMAKE_OSX_DEPLOYMENT_TARGET` in `CMakeLists.txt`). The last column was read
+from packages built that way; for the installer it is what the Qt inside
+supports:
 
 - The AppImage carries its libraries but not glibc or libstdc++
-  (`linuxdeploy` leaves both out by design). The application itself asks for
-  glibc 2.38; two libraries copied from the image, `libglib-2.0` and
-  `libgnutls`, ask for 2.43, which is the image's own. So the AppImage starts
-  only on a distribution at least as new as the image: Ubuntu 26.04, not
-  24.04 (glibc 2.39) or Debian 13 (2.41). Of the host's libstdc++ it asks
-  `GLIBCXX_3.4.32`, which a distribution with that glibc has.
-- The DMG's executable is built for macOS 26.0 (`minos` in its
-  `LC_BUILD_VERSION`), because nothing sets `CMAKE_OSX_DEPLOYMENT_TARGET` and
-  the compiler then takes the image's macOS. The Qt it carries is built for
-  macOS 13.
+  (`linuxdeploy` leaves both out by design), and the libraries it copies from
+  the image ask for that image's glibc or older. So the image sets the floor:
+  built on `ubuntu-26.04` the AppImage asked for glibc 2.43 and did not start
+  on Ubuntu 24.04. Built on 24.04 (glibc 2.39), the newest any file asks for
+  is 2.38, which the application itself asks for. It is built with GCC 14,
+  not the image's default GCC 13, and of the host's libstdc++ it asks
+  `GLIBCXX_3.4.32` at most; the image's libstdc++, GCC 14's, has up to
+  `GLIBCXX_3.4.33`, and Debian 13 (glibc 2.41) has the same. The floors given
+  are the image's, not the versions measured: after
+  packaging, `build-linux.yml` fails when any file asks for a glibc newer than
+  `APPIMAGE_GLIBC_FLOOR` or a libstdc++ newer than `APPIMAGE_GLIBCXX_FLOOR`.
+  The tests run on the image, so 24.04 is tried on every package build.
+- Without `CMAKE_OSX_DEPLOYMENT_TARGET` the compiler builds for the macOS of
+  the machine that builds: the DMG of `v0.18.12-beta.1` asked for macOS 26.
+  With it set, the executable and `crashpad_handler` are built for macOS 15.0
+  (`minos` in their `LC_BUILD_VERSION`), and `Info.plist` gives
+  `LSMinimumSystemVersion` 15.0; the Qt the DMG carries is built for macOS 13.
+  The compiler holds the target at build time: it refuses a C++ library call
+  that needs a later macOS, and in first-party code an unguarded call to a
+  newer macOS API (`-Werror=unguarded-availability` in `CMakeLists.txt`). The
+  dependencies are compiled without warnings and rely on their own guards.
+  After packaging, the DMG job checks the load commands of every file in the
+  bundle. Its tests run on the image's macOS 26. The `macos-15` image's default Xcode, 16.4, is below the
+  compiler floor ("Compiler Requirements").
 - The installer itself starts on any Windows 10 (`MinVersion=10.0` in
   `installer.iss`), which says nothing of the application it installs. The
   Qt 6.11 it carries supports Windows 10 from version 1809, and Windows 11
