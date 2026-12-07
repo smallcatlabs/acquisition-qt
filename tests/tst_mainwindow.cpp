@@ -1189,6 +1189,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     // drawn: the header stays.
     select(findItemRow(*tree->model(), bucket, belt->PrettyName()));
     select(bucket);
+    // Past the details pane's timer, were it running: a slow machine can only
+    // let this pass (#633).
     QTest::qWait(300);
     QCOMPARE(nameLabel->text(), location.GetHeader());
     QVERIFY(showsNameOnly());
@@ -1203,6 +1205,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     window.OnSearchFormChange();
     QCOMPARE(nameLabel->text(), QString("Select an item"));
     QVERIFY(showsNameOnly());
+    // Past the details pane's timer, were it running: a slow machine can only
+    // let this pass (#633).
     QTest::qWait(300);
     QVERIFY(showsNameOnly());
 }
@@ -6627,7 +6631,9 @@ void MainWindowTest::deselectedCurrentRowIsNotShown()
     auto *firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
     QVERIFY(firstLine);
     QTRY_COMPARE_WITH_TIMEOUT(firstLine->text(), QString("Charlie"), 1000);
-    QTest::qWait(150); // past the details pane's timer: it stays on C
+    // It stays on C past the details pane's timer, were it running: a slow
+    // machine can only let this pass (#633).
+    QTest::qWait(150);
     QCOMPARE(firstLine->text(), QString("Charlie"));
 }
 
@@ -6829,7 +6835,9 @@ void MainWindowTest::headerSelectionSurvivesItemDetailsTimer()
                                                 | QItemSelectionModel::Rows);
     QCOMPARE(nameLabel->text(), tab.GetHeader());
 
-    QTest::qWait(300); // past the 100 ms details timer
+    // Past the 100 ms details timer, were it running: a slow machine can only
+    // let this pass (#633).
+    QTest::qWait(300);
     QCOMPARE(nameLabel->text(), tab.GetHeader());
 }
 
@@ -7745,7 +7753,9 @@ void MainWindowTest::refilterCarriesOnlyTheCurrentRow()
     QCOMPARE(s.current(), currentKept ? QString("Item 34 Sword") : QString());
     if (currentKept) {
         QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
-        QTest::qWait(150); // past the details pane's timer
+        // Past the details pane's timer, were it running: a slow machine can
+        // only let this pass (#633).
+        QTest::qWait(150);
         QCOMPARE(s.firstLine->text(), QString("Item 34"));
         QVERIFY(s.nameLabel->isHidden());
         QCOMPARE(s.value->text(), QString("5"));
@@ -7844,7 +7854,9 @@ void MainWindowTest::viewModeSwitchKeepsTheCurrentItem()
         QCOMPARE(s.current(), QString("Item 70 Sword"));
         QCOMPARE(selectedNames(*s.tree), QStringList({"Item 70 Sword"}));
         QVERIFY(s.onScreen(s.row("Item 70 Sword")));
-        QTest::qWait(150); // past the details pane's timer
+        // Past the details pane's timer, were it running: a slow machine can
+        // only let this pass (#633).
+        QTest::qWait(150);
         QCOMPARE(s.firstLine->text(), QString("Item 70"));
         QVERIFY(s.nameLabel->isHidden());
         QCOMPARE(s.value->text(), QString("7"));
@@ -8030,7 +8042,9 @@ void MainWindowTest::returningToASearchDrawsItsItemOnce()
     s.tabs->setCurrentIndex(0);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
     QVERIFY(s.nameLabel->isHidden());
-    QTest::qWait(200); // past the details pane's timer
+    // Past the details pane's timer, were it running: a slow machine can only
+    // let this pass (#633).
+    QTest::qWait(200);
     QCOMPARE(requested.count(), 1);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
 }
@@ -8045,13 +8059,14 @@ void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
     QVERIFY(panel);
     s.select(s.row("Item 34 Sword"));
     QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
-    QTest::qWait(200); // past the details pane's timer
 
     QSignalSpy requested(panel, &ItemDetailsPanel::imageRequested);
     s.filterByName("Item 3");
     QCOMPARE(s.current(), QString("Item 34 Sword"));
     s.pickMode(1);
     QCOMPARE(s.current(), QString("Item 34 Sword"));
+    // Past the details pane's timer, were it running: a slow machine can only
+    // let this pass (#633).
     QTest::qWait(200);
     QCOMPARE(requested.count(), 0);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
@@ -8119,9 +8134,10 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
         }
         return "name: " + s.nameLabel->text();
     };
-    const auto settle = [&] {
-        QTest::qWait(200); // past the details pane's timer
-    };
+    // For a pane that must stay as it is: past its timer, were it running. A
+    // slow machine can only let the check that follows pass. A draw that is
+    // expected is waited for instead, however long the timer takes (#633).
+    const auto settle = [&] { QTest::qWait(200); };
     const auto alphaWithout34 = [&] {
         Items items = s.alphaItems(QString());
         std::erase_if(items, [](const auto &item) { return item->id() == "item-34"; });
@@ -8129,8 +8145,7 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     };
     const auto pickItem34 = [&] {
         s.select(s.row("Item 34 Sword"));
-        settle();
-        QCOMPARE(shown(), "item: Item 34 @ " + s.alpha.GetHeader());
+        QTRY_COMPARE(shown(), "item: Item 34 @ " + s.alpha.GetHeader());
     };
 
     // The state the transition starts from, and what the pane then shows.
@@ -8208,6 +8223,8 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     drawn.replace("{final}", expected);
     drawn.replace("{before}", before);
     QCOMPARE(shown(), expand(drawn));
+    // Drawn at once, or when the pane's timer fires; and then it stays.
+    QTRY_COMPARE(shown(), expected);
     settle();
     QCOMPARE(shown(), expected);
     QCOMPARE(s.current(), expand(current));
@@ -8281,7 +8298,9 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     QVERIFY(other_found);
     QVERIFY(other_current);
 
-    QTest::qWait(200); // past the details pane's timer
+    // Past the details pane's timer, were it running: a slow machine can only
+    // let this pass (#633).
+    QTest::qWait(200);
     QCOMPARE(s.current(), QString("Item 34 Sword"));
     QVERIFY(s.nameLabel->isHidden());
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
