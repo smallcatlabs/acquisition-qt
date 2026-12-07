@@ -39,14 +39,17 @@ public:
     RestrictedFolder(const RestrictedFolder &) = delete;
     RestrictedFolder &operator=(const RestrictedFolder &) = delete;
 
-    // Whether the system holds this user to it. It does not on Windows, nor
-    // for root: a test of what cannot be read is skipped there.
+    // Whether the permissions were taken and the system holds this user to
+    // it. Not on Windows, where they cannot all be taken from a folder and
+    // what is left does not stop a read, nor for root: a test of what
+    // cannot be read is skipped there.
     bool enforced() const;
 
 private:
     QString m_path;
     QFile::Permissions m_before;
     QFile::Permissions m_kept;
+    bool m_set;
 };
 
 // What is at `path` and, for a folder, everything under it, sorted: what

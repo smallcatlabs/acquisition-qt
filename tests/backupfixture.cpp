@@ -49,11 +49,8 @@ RestrictedFolder::RestrictedFolder(const QString &path, QFile::Permissions kept)
     : m_path(path)
     , m_before(QFile::permissions(path))
     , m_kept(kept)
-{
-    if (!QFile::setPermissions(path, kept)) {
-        qFatal("backupfixture: cannot set the permissions of %s", qPrintable(path));
-    }
-}
+    , m_set(QFile::setPermissions(path, kept))
+{}
 
 RestrictedFolder::~RestrictedFolder()
 {
@@ -62,6 +59,11 @@ RestrictedFolder::~RestrictedFolder()
 
 bool RestrictedFolder::enforced() const
 {
+    // Windows refuses to take every permission from a folder: nothing was
+    // restricted, so nothing is enforced.
+    if (!m_set) {
+        return false;
+    }
     const bool listed = QFileInfo(m_path).isReadable();
     const bool searched = QFileInfo::exists(m_path + "/.");
     return (m_kept.testFlag(QFile::ReadOwner) || !listed)
