@@ -14,16 +14,17 @@ class GameData;
 class Item;
 
 // The names the Mods filter offers: the game data's mod names and the
-// own-text names of the loaded items (#429). The main window owns one and
-// gives it to the search form, whose rows ask it for the names that match
-// what is typed (#541). Names that differ only in case are one name, as in
+// own-text names of the loaded items (#429), each with the number of loaded
+// items that have it, which orders them (#541). The main window owns one
+// and gives it to the search form, whose rows ask it for the names that
+// match what is typed. Names that differ only in case are one name, as in
 // an item's mod table (ModTable), spelled as the first of them in code-point
 // order. Main thread only.
 class ModNameList
 {
 public:
     // Starts the list over with `names`, dropping the names AddOwnTextNames
-    // added.
+    // added and what CountItems counted.
     void SetNames(const QStringList &names);
 
     // SetNames with the game data's mod names (GameData::mod_names).
@@ -33,20 +34,38 @@ public:
     // stay in the list until SetNames.
     void AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items);
 
+    // Counts, for each name of the list, the items of `items` that have it:
+    // those whose mod table (Item::mod_table) holds the name, which are the
+    // items a Mods row of that name finds. An item counts once for a name,
+    // however many of its lines are filed under it, and counts for each
+    // pseudo-mod its lines feed. The count takes the place of the last
+    // one. It is one pass over every item's mod table, so it is made where
+    // the loaded items are at hand whole (a snapshot), not for each reply
+    // of a refresh. A name the list does not hold is not counted.
+    void CountItems(const std::vector<std::shared_ptr<Item>> &items);
+
     bool contains(const QString &name) const { return m_names.contains(name.toCaseFolded()); }
     qsizetype size() const { return static_cast<qsizetype>(m_names.size()); }
 
     // The first `limit` names that hold every word of `query`, case ignored
-    // and in any order, a word perhaps inside a longer one. Names in which
-    // more of the words start a word come first, then shorter names, then by
-    // name, case ignored. A word starts at the start of the name or after a
-    // character that is not a letter or a digit. A query of no words matches
-    // no name.
+    // and in any order, a word perhaps inside a longer one. Names that more
+    // of the counted items have come first (CountItems), so a name no item
+    // has comes after those some item has. Among names that as many items
+    // have, those in which more of the words start a word come first, then
+    // shorter names, then by name, case ignored. A word starts at the start
+    // of the name or after a character that is not a letter or a digit. A
+    // query of no words matches no name.
     QStringList Matches(const QString &query, qsizetype limit) const;
 
 private:
+    struct Name
+    {
+        QString spelling;
+        qsizetype items = 0; // what CountItems counted
+    };
+
     void Add(const QString &name);
 
-    // Each name's spelling, by its case-folded form, which Matches reads.
-    std::map<QString, QString> m_names;
+    // Each name by its case-folded form, which Matches reads.
+    std::map<QString, Name> m_names;
 };

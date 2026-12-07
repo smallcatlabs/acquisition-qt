@@ -51,6 +51,7 @@ private slots:
     void typingAModLogsNothingAtInfo();
     // #541: the row's list of names.
     void typingAModOffersTheBestNamesAtOnce();
+    void typingAModOffersTheNamesOfMoreItemsFirst();
     void movingThroughTheModListKeepsWhatWasTyped();
     void modListOffersAtMostItsLimit();
     void restoredModRowOpensNoList();
@@ -937,8 +938,8 @@ void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestores()
     QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "First mod");
 }
 
-// A rare item with one enchant line, as the game sends it.
-static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QString &line)
+// A rare item with these mods, as the game sends them.
+static std::shared_ptr<Item> makeItemWithMods(const QString &id, const QString &mods)
 {
     const QByteArray json = QString(R"json({
         "baseType": "Leather Belt",
@@ -954,11 +955,78 @@ static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QStrin
         "w": 2,
         "x": 0,
         "y": 0,
-        "enchantMods": ["%2"]
+        %2
     })json")
-                                .arg(id, line)
+                                .arg(id, mods)
                                 .toUtf8();
     return std::make_shared<Item>(makeTestItem(json.constData(), makeTestStashLocation()));
+}
+
+// A rare item with one enchant line.
+static std::shared_ptr<Item> makeItemWithEnchant(const QString &id, const QString &line)
+{
+    return makeItemWithMods(id, QString(R"json("enchantMods": ["%1"])json").arg(line));
+}
+
+// A rare item with these explicit lines.
+static std::shared_ptr<Item> makeItemWithExplicits(const QString &id, const QStringList &lines)
+{
+    QStringList mods;
+    for (const QString &line : lines) {
+        mods << QString(R"json({"description": "%1"})json").arg(line);
+    }
+    return makeItemWithMods(id, QString(R"json("explicitMods": [%1])json").arg(mods.join(',')));
+}
+
+// #541, ruled 2026-12-07: the row's list offers the names that more of the
+// counted items have first, the first of them highlighted, and after them
+// the names no item has. A row shows the name alone: no count, no values.
+// An open list keeps its order until the next key, whatever is counted
+// meanwhile. No game data is loaded, so each line is filed under its own
+// text, which is here the name the game data has for it.
+void SearchFormTest::typingAModOffersTheNamesOfMoreItemsFirst()
+{
+    SearchHarness harness(QStringList{"#% increased maximum Life",
+                                      "Cannot Leech Life",
+                                      "+# to maximum Life",
+                                      "Regenerate # Life per second",
+                                      "+# to maximum Mana"});
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+
+    // Before any item is counted, the rank by word starts and length.
+    typeInto(box, "life");
+    const QStringList uncounted = {"Cannot Leech Life",
+                                   "+# to maximum Life",
+                                   "#% increased maximum Life",
+                                   "Regenerate # Life per second"};
+    QCOMPARE(offeredNames(box), uncounted);
+
+    harness.modNameList.CountItems({
+        makeItemWithExplicits("regen", {"Regenerate 30 Life per second"}),
+        makeItemWithExplicits("regen-and-life",
+                              {"+92 to maximum Life", "Regenerate 12.5 Life per second"}),
+        makeItemWithExplicits("life", {"+75 to maximum Life", "8% increased maximum Life"}),
+        makeItemWithExplicits("regen-too", {"Regenerate 7.2 Life per second"}),
+    });
+    QCOMPARE(offeredNames(box), uncounted);
+    QCOMPARE(highlightedName(box), "Cannot Leech Life");
+
+    QTest::keyClick(keyReceiver(box), Qt::Key_Backspace);
+    QCOMPARE(box->text(), "lif");
+    QCOMPARE(offeredNames(box),
+             QStringList({"Regenerate # Life per second",
+                          "+# to maximum Life",
+                          "#% increased maximum Life",
+                          "Cannot Leech Life"}));
+    QCOMPARE(highlightedName(box), "Regenerate # Life per second");
+
+    typeInto(box, "e max");
+    QCOMPARE(offeredNames(box), QStringList({"+# to maximum Life", "#% increased maximum Life"}));
+    QCOMPARE(highlightedName(box), "+# to maximum Life");
 }
 
 // #429: the own-text names of loaded items join the list while mod rows are
