@@ -99,8 +99,8 @@ sharing any of them.
 
 A version of Acquisition other than the one that last used the data directory
 first copies the files in `data/` into `data-backup-<that version>/` beside it
-(adding `-1`, `-2` and so on if that folder exists), and never deletes these
-copies. From this version on, the files are copied into a folder inside
+(adding `-1`, `-2` and so on if that folder exists). From this version on, the
+files are copied into a folder inside
 `data-backup.unfinished/` first, and that folder takes the backup's name only
 once every file is copied, so a backup it makes is a complete copy. Backup
 folders made by earlier versions were not checked: look inside one before
@@ -108,6 +108,34 @@ relying on it. Acquisition removes a `data-backup.unfinished/` folder only if
 it is empty, or if Acquisition made it and it holds nothing else; any other
 folder of that name is left alone, and the backup fails. When all twenty names are taken, no copy is
 made, the log says so, and Acquisition goes on.
+
+Acquisition keeps the newest three backups. Once a new backup is complete, and
+at no other time, it removes each older backup that has three newer than it;
+earlier versions removed none, so the first backup this version makes can
+remove several. One backup is newer than another when it was made later, by
+the date of its folder, and its name does not carry an earlier version; the
+one just made is the newest of all. After upgrades in their order that leaves
+the backup just made and the two before it. Where the dates and the versions
+disagree, more than three stay: for example after you went back to an earlier
+version, or copied the data directory to another computer, which can give
+every folder the date of the copy.
+
+Only a backup Acquisition made is removed: a folder named exactly
+`data-backup-<version>`, with or without the `-1` to `-20`, that holds files
+and nothing else. To keep a backup for good, rename it: a folder with any
+other name, `data-backup-0.18.11-keep` for example, is never removed and is not
+counted among the three. Neither is `data-backup-UNKNOWN-VERSION/`, the backup
+of data whose version was not recorded; delete it yourself when you no longer
+want it. Do not keep a copy of your own under a name Acquisition gives a
+backup.
+
+A backup that is removed is first renamed from `data-backup-...` to
+`data-backup.removed-...`, and its files are removed after that, so removing a
+backup never leaves a part of one under a backup's name. You only see a
+`data-backup.removed-...` folder if Acquisition could not finish: the log says
+why, and nothing else is held up. What is in it may no longer be a complete
+backup. Acquisition removes what is left the next time it makes a backup, and
+you can delete the folder yourself.
 
 When the copy cannot be made, for example because the disk is full or
 Acquisition may not read `data/` or write to the data directory, nothing is

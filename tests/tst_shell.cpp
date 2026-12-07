@@ -28,8 +28,11 @@
 #include <QVersionNumber>
 
 #include <algorithm>
+#include <chrono>
+#include <filesystem>
 #include <functional>
 #include <memory>
+#include <system_error>
 
 #include <semver/semver.hpp>
 #include <spdlog/logger.h>
@@ -43,6 +46,7 @@
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "imagecache.h"
+#include "logcapture.h"
 #include "mainwindowfixture.h"
 #include "testsuite.h"
 #include "ui/logindialog.h"
@@ -104,6 +108,20 @@ private slots:
     void unreadableDataFailsTheBackup();
     void relativeDataDirFindsTheNextFreeName();
     void hiddenFileIsBackedUp();
+    void olderBackupsAreRemovedOnceANewOneIsMade();
+    void noBackupIsRemovedUnlessOneWasMade();
+    void backupNamesOfEveryShapeAreRead_data();
+    void backupNamesOfEveryShapeAreRead();
+    void backupOfAnEarlierVersionIsNotNewer_data();
+    void backupOfAnEarlierVersionIsNotNewer();
+    void downgradeLeavesTheBackupsOfLaterVersions();
+    void backupsWithOneDateAreAllKept();
+    void backupJustMadeIsKeptWhateverItsDate();
+    void backupOfAnUnknownVersionIsLeftAlone();
+    void lookAlikesOfABackupAreLeftAlone();
+    void linkInAnOldBackupIsNotFollowed();
+    void backupLeftHalfRemovedGoesAtTheNextBackup();
+    void olderBackupWhoseWayOutIsTakenStays();
     void updateButtonOpensUpdatePrompt();
     void skippedReleaseIsNotOfferedAgain();
     void declinedUpdateBeforeLoginOpensOnePrompt();
@@ -130,6 +148,7 @@ private slots:
     void clearedSettingsTakeNoBackup();
     void settingsVersionMovesIntoTheStore();
     void failedBackupRecordsNoVersionAndRefuses();
+    void oldBackupThatCannotBeRemovedStopsNothing();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
     void imageCacheKeysOnRequestedUrl();
@@ -1235,6 +1254,581 @@ void ShellTest::hiddenFileIsBackedUp()
 
 namespace {
 
+    // Sets when the folder `path` was last written: `days_ago` days before a
+    // moment fixed at the first call, or after it for a negative count. That
+    // is the date a backup was made by: nothing is written into one again.
+    void setLastWritten(const QString &path, int days_ago)
+    {
+        namespace fs = std::filesystem;
+        static const fs::file_time_type now = fs::file_time_type::clock::now();
+        std::error_code error;
+        fs::last_write_time(QFileInfo(path).filesystemFilePath(),
+                            now - std::chrono::hours(24 * days_ago),
+                            error);
+        QVERIFY2(!error, error.message().c_str());
+    }
+
+    // A backup as Acquisition leaves one: a folder of files beside 'data',
+    // here of one file that holds the folder's name, made `days_ago` days ago.
+    void writeBackup(const QDir &app_dir, const QString &name, int days_ago)
+    {
+        QVERIFY(app_dir.mkpath(name));
+        writeFile(app_dir.filePath(name + "/userstore-TestAccount.db"), name.toUtf8());
+        setLastWritten(app_dir.filePath(name), days_ago);
+    }
+
+    // Whether the backup writeBackup() wrote under `name` is there as written.
+    bool holdsBackup(const QDir &app_dir, const QString &name)
+    {
+        return (entriesOf(app_dir.filePath(name)) == QStringList{"userstore-TestAccount.db"})
+               && (readFile(app_dir.filePath(name + "/userstore-TestAccount.db")) == name.toUtf8());
+    }
+
+    // What is at `path` and, for a folder, everything under it: what each
+    // entry is, and what a file holds or a link names. No link is followed.
+    QStringList treeOf(const QString &path)
+    {
+        QStringList lines;
+        const auto describe = [&lines](const QFileInfo &info) {
+            if (info.isSymLink()) {
+                lines << "link " + info.filePath() + " -> " + info.symLinkTarget();
+            } else if (info.isDir()) {
+                lines << "folder " + info.filePath();
+            } else {
+                lines << "file " + info.filePath() + ": " + readFile(info.filePath());
+            }
+        };
+        const QFileInfo top(path);
+        describe(top);
+        if (top.isDir() && !top.isSymLink()) {
+            QDirIterator it(path,
+                            QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                describe(it.nextFileInfo());
+            }
+        }
+        lines.sort();
+        return lines;
+    }
+
+    // The names of the backups of `versions`.
+    QStringList backupsOf(const QStringList &versions)
+    {
+        QStringList names;
+        for (const QString &version : versions) {
+            names << "data-backup-" + version;
+        }
+        return names;
+    }
+
+} // namespace
+
+// #292: the newest three backups are kept. With four there and a fifth made,
+// the two oldest go, and the three that stay are the one just made and the
+// two before it, each as it was.
+void ShellTest::olderBackupsAreRemovedOnceANewOneIsMade()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup-1.1.8", 40);
+    writeBackup(app_dir, "data-backup-1.1.9", 30);
+    writeBackup(app_dir, "data-backup-1.2.0", 20);
+    writeBackup(app_dir, "data-backup-1.2.1", 10);
+
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const auto *made = std::get_if<BackupMade>(&outcome);
+    QVERIFY(made);
+    QCOMPARE(made->path, app_dir.filePath("data-backup-1.2.2"));
+    checkCompleteBackup(app_dir, made->path);
+    QVERIFY(holdsBackup(app_dir, "data-backup-1.2.0"));
+    QVERIFY(holdsBackup(app_dir, "data-backup-1.2.1"));
+    // Nothing is left of the two that went, under any name.
+    QCOMPARE(entriesOf(app_dir.path()),
+             QStringList({"data", "data-backup-1.2.0", "data-backup-1.2.1", "data-backup-1.2.2"}));
+}
+
+namespace {
+
+    bool copyNothing(const QString &, const QString &)
+    {
+        return false;
+    }
+
+} // namespace
+
+// #292: backups are removed only once a new one is made, whole. A start of
+// the version that last used the data makes none; nor does one with nothing
+// to back up, one whose copy fails, or one that finds every name taken. Each
+// leaves every backup there.
+void ShellTest::noBackupIsRemovedUnlessOneWasMade()
+{
+    const QStringList old = backupsOf({"1.1.7", "1.1.8", "1.1.9", "1.2.0", "1.2.1"});
+    const auto withOldBackups = [&old](const QDir &app_dir) {
+        for (qsizetype i = 0; i < old.size(); ++i) {
+            writeBackup(app_dir, old[i], 50 - (10 * int(i)));
+        }
+    };
+    const auto checkAllThere = [&old](const QDir &app_dir) {
+        for (const QString &name : old) {
+            QVERIFY2(holdsBackup(app_dir, name), qPrintable(name));
+        }
+    };
+
+    {
+        // The version is current.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir app_dir(dir.path());
+        writeData(app_dir);
+        withOldBackups(app_dir);
+        QVERIFY(std::holds_alternative<BackupNotNeeded>(
+            BackupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
+        checkAllThere(app_dir);
+        QCOMPARE(backupDirs(app_dir), old);
+    }
+    {
+        // There is no data.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir app_dir(dir.path());
+        withOldBackups(app_dir);
+        QVERIFY(std::holds_alternative<BackupNotNeeded>(
+            BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+        checkAllThere(app_dir);
+        QCOMPARE(backupDirs(app_dir), old);
+    }
+    {
+        // The copy fails.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir app_dir(dir.path());
+        writeData(app_dir);
+        withOldBackups(app_dir);
+        QVERIFY(std::holds_alternative<BackupFailed>(
+            BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3", &copyNothing)));
+        checkAllThere(app_dir);
+        QCOMPARE(backupDirs(app_dir), old);
+    }
+    {
+        // Every name of the backup is taken.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir app_dir(dir.path());
+        writeData(app_dir);
+        withOldBackups(app_dir);
+        writeBackup(app_dir, "data-backup-1.2.2", 5);
+        for (int n = 1; n <= 20; ++n) {
+            writeBackup(app_dir, QString("data-backup-1.2.2-%1").arg(n), 5);
+        }
+        QVERIFY(std::holds_alternative<BackupNoFreeName>(
+            BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+        checkAllThere(app_dir);
+        QCOMPARE(backupDirs(app_dir).size(), old.size() + 21);
+    }
+}
+
+// #292: a backup's name is "data-backup-", a version Acquisition gives
+// itself, and the number a name already taken adds. Each of these is read as
+// one, and goes when three newer are there; the version of this build is one
+// of them, or the backup of this version's data would never be removed.
+void ShellTest::backupNamesOfEveryShapeAreRead_data()
+{
+    QTest::addColumn<QString>("name");
+    for (const char *version : {"1.2.0",
+                                "0.0.0",
+                                "1.2.0-dev",
+                                "1.2.0-alpha.12",
+                                "1.2.0-beta.1",
+                                "1.2.0-rc.3",
+                                "1.2.0-1",
+                                "1.2.0-20",
+                                "1.2.0-dev-1",
+                                "1.2.0-beta.1-20",
+                                APP_VERSION_STRING}) {
+        QTest::newRow(version) << QString("data-backup-") + version;
+    }
+}
+
+void ShellTest::backupNamesOfEveryShapeAreRead()
+{
+    QFETCH(QString, name);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, name, 40);
+    writeBackup(app_dir, "data-backup-9999.0.0", 30);
+    writeBackup(app_dir, "data-backup-9999.0.1", 20);
+
+    QVERIFY(std::holds_alternative<BackupMade>(
+        BackupDataOnNewVersion(app_dir, "9999.0.2", "9999.0.3")));
+    QCOMPARE(backupDirs(app_dir), backupsOf({"9999.0.0", "9999.0.1", "9999.0.2"}));
+}
+
+// #292: one backup is newer than another when it was made later and is not
+// of an earlier version. The first backup here is the oldest of four by its
+// date; it goes only if the second, made after it, is of its version or a
+// later one, in the order Acquisition's versions are released in: a "-dev"
+// build, then the alphas, the betas and the release candidates by their
+// numbers, then the release.
+void ShellTest::backupOfAnEarlierVersionIsNotNewer_data()
+{
+    QTest::addColumn<QString>("oldest");
+    QTest::addColumn<QString>("later");
+    QTest::addColumn<bool>("removed");
+    const auto row = [](const char *oldest, const char *later, bool removed) {
+        QTest::addRow("%s then %s", oldest, later)
+            << QString("data-backup-") + oldest << QString("data-backup-") + later << removed;
+    };
+    row("1.2.0", "1.2.0-1", true);
+    row("1.2.0-1", "1.2.0", true);
+    row("1.2.0", "1.2.1", true);
+    row("1.2.1", "1.2.0", false);
+    row("1.9.0", "1.10.0", true);
+    row("1.10.0", "1.9.0", false);
+    row("1.2.0", "2.0.0", true);
+    row("2.0.0", "1.99.99", false);
+    row("1.2.0-rc.1", "1.2.0", true);
+    row("1.2.0", "1.2.0-rc.1", false);
+    row("1.2.0-dev", "1.2.0-alpha.1", true);
+    row("1.2.0-beta.1", "1.2.0-dev", false);
+    row("1.2.0-alpha.3", "1.2.0-beta.1", true);
+    row("1.2.0-beta.1", "1.2.0-alpha.3", false);
+    row("1.2.0-beta.2", "1.2.0-beta.10", true);
+    row("1.2.0-beta.10", "1.2.0-beta.2", false);
+    row("1.2.0-beta.4", "1.2.0-rc.1", true);
+    row("1.2.0-rc.1", "1.2.0-beta.4", false);
+    row("1.2.0-beta.1", "1.2.0-beta.1-1", true);
+}
+
+void ShellTest::backupOfAnEarlierVersionIsNotNewer()
+{
+    QFETCH(QString, oldest);
+    QFETCH(QString, later);
+    QFETCH(bool, removed);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, oldest, 40);
+    writeBackup(app_dir, later, 30);
+    writeBackup(app_dir, "data-backup-9999.0.1", 20);
+
+    QVERIFY(std::holds_alternative<BackupMade>(
+        BackupDataOnNewVersion(app_dir, "9999.0.2", "9999.0.3")));
+    QCOMPARE(app_dir.exists(oldest), !removed);
+    if (!removed) {
+        QVERIFY(holdsBackup(app_dir, oldest));
+    }
+    QVERIFY(holdsBackup(app_dir, later));
+    QVERIFY(holdsBackup(app_dir, "data-backup-9999.0.1"));
+    QVERIFY(app_dir.exists("data-backup-9999.0.2"));
+}
+
+// #292: a user who went back from 1.5.0, 1.5.1 and 1.5.2 to 1.2.x has a
+// backup of each, and now one of 1.2.1, just made. By their dates the newest
+// three leave 1.5.0 out; by their versions they leave out the one just made.
+// Neither is removed: a backup goes only when three others were made later
+// and are of its version or a later one, as is true of 1.2.0 alone.
+void ShellTest::downgradeLeavesTheBackupsOfLaterVersions()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup-1.2.0", 50);
+    writeBackup(app_dir, "data-backup-1.5.0", 40);
+    writeBackup(app_dir, "data-backup-1.5.1", 30);
+    writeBackup(app_dir, "data-backup-1.5.2", 20);
+
+    QVERIFY(std::holds_alternative<BackupMade>(BackupDataOnNewVersion(app_dir, "1.2.1", "1.2.2")));
+    QCOMPARE(backupDirs(app_dir), backupsOf({"1.2.1", "1.5.0", "1.5.1", "1.5.2"}));
+}
+
+// #292: a copy of the data directory can give every folder in it the date
+// of the copy. Backups of one date are none of them newer than another, so
+// only the one just made is newer than any, and all are kept.
+void ShellTest::backupsWithOneDateAreAllKept()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    const QStringList old = backupsOf({"1.1.7", "1.1.8", "1.1.9", "1.2.0", "1.2.1"});
+    for (const QString &name : old) {
+        writeBackup(app_dir, name, 10);
+    }
+
+    QVERIFY(std::holds_alternative<BackupMade>(BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+    QCOMPARE(backupDirs(app_dir), old + backupsOf({"1.2.2"}));
+}
+
+// #292: the backup just made is the newest because it was just made, not by
+// its date: with a clock that was set back it is older by date than every
+// other, and it stays. Here it is the second backup of its version, so its
+// name carries a number.
+void ShellTest::backupJustMadeIsKeptWhateverItsDate()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup-1.1.9", -10);
+    writeBackup(app_dir, "data-backup-1.2.0", -20);
+    writeBackup(app_dir, "data-backup-1.2.1", -30);
+    writeBackup(app_dir, "data-backup-1.2.2", -40);
+
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const auto *made = std::get_if<BackupMade>(&outcome);
+    QVERIFY(made);
+    QCOMPARE(made->path, app_dir.filePath("data-backup-1.2.2-1"));
+    QCOMPARE(backupDirs(app_dir), backupsOf({"1.2.1", "1.2.2", "1.2.2-1"}));
+    checkCompleteBackup(app_dir, made->path);
+}
+
+// #292: "UNKNOWN-VERSION" names the backup of data whose version was not
+// recorded. Such a backup cannot be placed among the others: it is not
+// removed, old as it is, and the one just made does not count as newer than
+// any, so three stay beside the two.
+void ShellTest::backupOfAnUnknownVersionIsLeftAlone()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup-UNKNOWN-VERSION", 90);
+    writeBackup(app_dir, "data-backup-1.1.8", 40);
+    writeBackup(app_dir, "data-backup-1.1.9", 30);
+    writeBackup(app_dir, "data-backup-1.2.0", 20);
+    writeBackup(app_dir, "data-backup-1.2.1", 10);
+
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "UNKNOWN-VERSION", "1.2.3");
+    const auto *made = std::get_if<BackupMade>(&outcome);
+    QVERIFY(made);
+    QCOMPARE(made->path, app_dir.filePath("data-backup-UNKNOWN-VERSION-1"));
+    QCOMPARE(backupDirs(app_dir),
+             backupsOf({"1.1.9", "1.2.0", "1.2.1", "UNKNOWN-VERSION", "UNKNOWN-VERSION-1"}));
+    QVERIFY(holdsBackup(app_dir, "data-backup-UNKNOWN-VERSION"));
+}
+
+// #292: only what Acquisition made is removed. Each of these is older than
+// three backups of later versions, and is not a backup of Acquisition's: a
+// folder whose name is not exactly one Acquisition gives, a user's own copy
+// among them; a file or a link under a backup's name, or under the name of
+// a backup on its way out; a folder under either that holds a folder, or
+// under a backup's name that holds nothing. All stay as they are, and so
+// does what the links lead to; the one old backup among them goes.
+void ShellTest::lookAlikesOfABackupAreLeftAlone()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath("profile"));
+    const QDir app_dir(dir.filePath("profile"));
+    writeData(app_dir);
+
+    QStringList alike;
+    for (const char *name : {"data-backup-mine",
+                             "data-backup-",
+                             "data-backup-1.1.0-keep",
+                             "data-backup-1.1.0 - Copy",
+                             "data-backup-1.1.0.old",
+                             "data-backup-1.1",
+                             "data-backup-1.1.0.0",
+                             "data-backup-01.1.0",
+                             "data-backup-v1.1.0",
+                             "data-backup-1.1.0-beta",
+                             "data-backup-1.1.0-beta.01",
+                             "data-backup-1.1.0-beta.1.2",
+                             "data-backup-1.1.0-alpha-trace.4",
+                             "data-backup-1.1.0-dev.1",
+                             "data-backup-1.1.0-0",
+                             "data-backup-1.1.0-01",
+                             "data-backup-1.1.0-21",
+                             "data-backup-1.1.0-1-1",
+                             "data-backup-1.1.0+build",
+                             "data-backup-UNKNOWN-VERSION",
+                             "data-backup.unfinished.old",
+                             "data-backup.removed-mine",
+                             "data-backup.removed-",
+                             "data-backup.removed-1.1.0-keep",
+                             "data-backup.removed.1.1.0",
+                             "data-backup.removed-UNKNOWN-VERSION",
+                             "data-backup.1.1.0",
+                             "my-data-backup-1.1.0",
+                             "backup-1.1.0"}) {
+        writeBackup(app_dir, name, 60);
+        alike << name;
+    }
+#ifndef Q_OS_WIN
+    // No name ends in a line break on Windows.
+    writeBackup(app_dir, "data-backup-1.1.0\n", 60);
+    alike << "data-backup-1.1.0\n";
+#endif
+
+    // Under the name of a backup, and under that of one on its way out.
+    const QString outside = dir.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("userstore-TestAccount.db"), "kept");
+    for (const QString &prefix : {QString("data-backup-"), QString("data-backup.removed-")}) {
+        writeFile(app_dir.filePath(prefix + "1.1.1"), "a file");
+        alike << prefix + "1.1.1";
+
+        QVERIFY(app_dir.mkpath(prefix + "1.1.3/folder"));
+        writeFile(app_dir.filePath(prefix + "1.1.3/folder/file"), "inside");
+        writeFile(app_dir.filePath(prefix + "1.1.3/userstore-TestAccount.db"), "rows");
+        setLastWritten(app_dir.filePath(prefix + "1.1.3"), 60);
+        alike << prefix + "1.1.3";
+#ifndef Q_OS_WIN
+        // A link needs a privilege on Windows.
+        QVERIFY(QFile::link(outside, app_dir.filePath(prefix + "1.1.4")));
+        QVERIFY(QFile::link(dir.filePath("nowhere"), app_dir.filePath(prefix + "1.1.5")));
+        alike << prefix + "1.1.4" << prefix + "1.1.5";
+#endif
+    }
+    QVERIFY(app_dir.mkpath("data-backup-1.1.2"));
+    setLastWritten(app_dir.filePath("data-backup-1.1.2"), 60);
+    alike << "data-backup-1.1.2";
+
+    writeBackup(app_dir, "data-backup-1.0.0", 90);
+    writeBackup(app_dir, "data-backup-9999.0.0", 30);
+    writeBackup(app_dir, "data-backup-9999.0.1", 20);
+
+    QStringList before;
+    for (const QString &name : alike) {
+        before << treeOf(app_dir.filePath(name));
+    }
+    const QStringList outside_before = treeOf(outside);
+
+    QVERIFY(std::holds_alternative<BackupMade>(
+        BackupDataOnNewVersion(app_dir, "9999.0.2", "9999.0.3")));
+
+    QStringList after;
+    for (const QString &name : alike) {
+        after << treeOf(app_dir.filePath(name));
+    }
+    QCOMPARE(after, before);
+    QCOMPARE(treeOf(outside), outside_before);
+    QVERIFY(!app_dir.exists("data-backup-1.0.0"));
+    QVERIFY(holdsBackup(app_dir, "data-backup-9999.0.0"));
+    QVERIFY(holdsBackup(app_dir, "data-backup-9999.0.1"));
+    QVERIFY(app_dir.exists("data-backup-9999.0.2"));
+    QVERIFY(!app_dir.exists(kUnfinishedBackup));
+}
+
+// #292: Acquisition puts files in a backup, and nothing else. A folder
+// under a backup's name that holds a link, to a folder or to a file outside
+// it, is not as Acquisition made it: it is left as it is, the link too, and
+// nothing is removed through the link.
+void ShellTest::linkInAnOldBackupIsNotFollowed()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath("profile"));
+    const QDir app_dir(dir.filePath("profile"));
+    writeData(app_dir);
+    const QString outside = dir.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("keep"), "kept");
+
+    writeBackup(app_dir, "data-backup-1.0.0", 90);
+    QVERIFY(QFile::link(outside, app_dir.filePath("data-backup-1.0.0/folder")));
+    setLastWritten(app_dir.filePath("data-backup-1.0.0"), 90);
+    writeBackup(app_dir, "data-backup-1.0.1", 80);
+    QVERIFY(QFile::link(QDir(outside).filePath("keep"), app_dir.filePath("data-backup-1.0.1/file")));
+    setLastWritten(app_dir.filePath("data-backup-1.0.1"), 80);
+    writeBackup(app_dir, "data-backup-1.0.2", 70);
+    writeBackup(app_dir, "data-backup-9999.0.0", 30);
+    writeBackup(app_dir, "data-backup-9999.0.1", 20);
+    const QStringList with_links = treeOf(app_dir.filePath("data-backup-1.0.0"))
+                                   + treeOf(app_dir.filePath("data-backup-1.0.1"));
+    const QStringList outside_before = treeOf(outside);
+
+    QVERIFY(std::holds_alternative<BackupMade>(
+        BackupDataOnNewVersion(app_dir, "9999.0.2", "9999.0.3")));
+
+    QCOMPARE(treeOf(outside), outside_before);
+    QCOMPARE(treeOf(app_dir.filePath("data-backup-1.0.0"))
+                 + treeOf(app_dir.filePath("data-backup-1.0.1")),
+             with_links);
+    // The old backup beside them, which holds files alone, is removed.
+    QVERIFY(!app_dir.exists("data-backup-1.0.2"));
+}
+
+// #292: an older backup leaves its name before any of it is removed: it is
+// renamed to the name of a backup on its way out. A start that ended then
+// leaves it under that name, with the files it had not removed, or with
+// none. A start that makes no backup leaves it there; the next backup made
+// removes what is left. A link among what is left is removed as itself, and
+// what it leads to stays.
+void ShellTest::backupLeftHalfRemovedGoesAtTheNextBackup()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath("profile"));
+    const QDir app_dir(dir.filePath("profile"));
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup.removed-1.1.7", 50);
+    QVERIFY(app_dir.mkpath("data-backup.removed-1.1.6-beta.1-2"));
+    const QString outside = dir.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("keep"), "kept");
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    QVERIFY(QFile::link(outside, app_dir.filePath("data-backup.removed-1.1.7/link")));
+#endif
+    const QStringList left = treeOf(app_dir.filePath("data-backup.removed-1.1.7"))
+                             + treeOf(app_dir.filePath("data-backup.removed-1.1.6-beta.1-2"));
+
+    QVERIFY(
+        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
+    QCOMPARE(treeOf(app_dir.filePath("data-backup.removed-1.1.7"))
+                 + treeOf(app_dir.filePath("data-backup.removed-1.1.6-beta.1-2")),
+             left);
+
+    QVERIFY(std::holds_alternative<BackupMade>(BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+    QCOMPARE(entriesOf(app_dir.path()), QStringList({"data", "data-backup-1.2.2"}));
+    QCOMPARE(readFile(QDir(outside).filePath("keep")), QByteArray("kept"));
+}
+
+// #292: the name an older backup would leave under is taken, here by a
+// file. The backup stays under its own name, whole, and the log says so;
+// the file is left as it is, and the other older backup is removed.
+void ShellTest::olderBackupWhoseWayOutIsTakenStays()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    writeBackup(app_dir, "data-backup-1.1.8", 40);
+    writeBackup(app_dir, "data-backup-1.1.9", 30);
+    writeBackup(app_dir, "data-backup-1.2.0", 20);
+    writeBackup(app_dir, "data-backup-1.2.1", 10);
+    writeFile(app_dir.filePath("data-backup.removed-1.1.8"), "in the way");
+
+    LogCapture log(spdlog::level::warn);
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const QStringList logged = LogCapture::withLevels(log.lines());
+
+    QVERIFY(std::holds_alternative<BackupMade>(outcome));
+    QCOMPARE(backupDirs(app_dir), backupsOf({"1.1.8", "1.2.0", "1.2.1", "1.2.2"}));
+    QVERIFY(holdsBackup(app_dir, "data-backup-1.1.8"));
+    QCOMPARE(readFile(app_dir.filePath("data-backup.removed-1.1.8")), QByteArray("in the way"));
+    QVERIFY2(std::ranges::any_of(logged,
+                                 [](const QString &line) {
+                                     return line.startsWith("[warning]")
+                                            && line.contains("data-backup-1.1.8");
+                                 }),
+             qPrintable(logged.join('\n')));
+}
+
+namespace {
+
     // Run `trigger`, and answer the first modal dialog of type T that it
     // opens with `answer`. Returns whether such a dialog was opened.
     template<typename T>
@@ -2029,6 +2623,66 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
     QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+}
+
+// #292: an old backup whose files cannot be removed, here because its folder
+// may not be written to, has left its name and is whole under the name of a
+// backup on its way out; the log names both. It stops nothing: the backup
+// made stays made, the version is recorded, and a login is accepted. With
+// the folder writable again, the next backup made removes it.
+void ShellTest::oldBackupThatCannotBeRemovedStopsNothing()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.3");
+    writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    writeBackup(data_dir, "data-backup-0.9.0", 40);
+    writeBackup(data_dir, "data-backup-0.9.1", 30);
+    writeBackup(data_dir, "data-backup-0.9.2", 20);
+    const QString stuck = data_dir.filePath("data-backup-0.9.0");
+    const QString left = data_dir.filePath("data-backup.removed-0.9.0");
+    const auto permissions = QFile::permissions(stuck);
+    QVERIFY(QFile::setPermissions(stuck, QFile::ReadOwner | QFile::ExeOwner));
+    const auto restore = qScopeGuard([&] {
+        QFile::setPermissions(stuck, permissions);
+        QFile::setPermissions(left, permissions);
+    });
+    QFile probe(QDir(stuck).filePath("probe"));
+    if (probe.open(QIODevice::WriteOnly)) {
+        probe.close();
+        QVERIFY(probe.remove());
+        QSKIP("the folder can be written to without permission here (Windows, or running as "
+              "root)");
+    }
+
+    {
+        LogCapture log(spdlog::level::warn);
+        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        const QStringList logged = LogCapture::withLevels(log.lines());
+
+        QVERIFY(opened.store);
+        QVERIFY(!opened.refusal);
+        QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+        QCOMPARE(backupDirs(data_dir), backupsOf({"0.9.1", "0.9.2", "0.9.3"}));
+        QCOMPARE(entriesOf(left), QStringList{"userstore-TestAccount.db"});
+        QCOMPARE(readFile(QDir(left).filePath("userstore-TestAccount.db")),
+                 QByteArray("data-backup-0.9.0"));
+        QVERIFY2(std::ranges::any_of(logged,
+                                     [](const QString &line) {
+                                         return line.startsWith("[warning]")
+                                                && line.contains("data-backup-0.9.0")
+                                                && line.contains("data-backup.removed-0.9.0");
+                                     }),
+                 qPrintable(logged.join('\n')));
+    }
+
+    QVERIFY(QFile::setPermissions(left, permissions));
+    QVERIFY(std::holds_alternative<BackupMade>(BackupDataOnNewVersion(data_dir, "0.9.4", "0.9.5")));
+    QVERIFY(!QFileInfo::exists(left));
+    QCOMPARE(backupDirs(data_dir), backupsOf({"0.9.2", "0.9.3", "0.9.4"}));
 }
 
 void ShellTest::imageCacheSignalsFailedFetch()

@@ -18,7 +18,8 @@ class QDir;
 struct BackupNotNeeded
 {};
 
-// The backup was made, complete, at `path`.
+// The backup was made, complete, at `path`, and the backups older than the
+// newest three were removed, or are named in the log.
 struct BackupMade
 {
     QString path;
@@ -97,6 +98,39 @@ bool CopyBackupFile(const QString &from, const QString &to);
 // device is not, and the log names it. A data folder that cannot be read,
 // or whose reading breaks off, fails the backup, and so does one that
 // cannot be looked up; only one confirmed missing needs no backup.
+//
+// The newest three backups are kept (#292). Once the backup has its name,
+// and at no other time (not when none was needed, when it failed, or when
+// no name was free), each backup that has three newer than it is removed.
+//   - A backup is a folder beside 'data', itself and no link or junction,
+//     that holds files and nothing else, and whose name is exactly one
+//     Acquisition gives with a version in it: "data-backup-", a version
+//     as Acquisition's are written (1.2.3, or 1.2.3 with "-dev",
+//     "-alpha.N", "-beta.N" or "-rc.N"), and the "-1" to "-20" of a name
+//     that was taken. Nothing else is counted or removed: not a folder of
+//     any other name ("data-backup-mine", "data-backup-1.2.3-keep"), nor
+//     "data-backup-UNKNOWN-VERSION", which has no version to place it by,
+//     nor a file or a link under a backup's name, nor a folder under one
+//     that holds nothing, or holds a folder or a link.
+//   - One backup is newer than another when it was made later and is not
+//     of an earlier version; both, so that neither a date a copy of the
+//     data directory changed nor the versions a user went back from can
+//     alone make a backup old. When a backup was made is when its folder
+//     was last written, and the one just made is later than every other
+//     whatever its date. Backups of one date are neither newer; versions
+//     are in the order they are released in.
+//   - A backup is removed in two steps. It is renamed where it is, its
+//     "data-backup-" becoming "data-backup.removed-", which no backup's
+//     name begins with; then each file in it is removed as itself, and
+//     then the folder. So removing a backup leaves no part of one under a
+//     backup's name, and a folder under the other name is on its way out,
+//     however much of it is left: the next time a backup is made, what is
+//     left is removed first. It is removed only if it is a folder, itself and no
+//     link, that holds no folder. Nothing outside the folder that holds
+//     the backups is reached: no tree is removed and no link followed.
+//   - A backup that cannot be removed is named in the log, and stops
+//     nothing: not this start, and no later one.
+//
 // Recording current_version afterwards is the caller's job
 // (OpenGlobalDataStore). `copy_file` copies each file; only tests pass
 // another.
