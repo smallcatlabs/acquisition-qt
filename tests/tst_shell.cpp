@@ -139,6 +139,7 @@ private slots:
     void failedBackupRecordsNoVersionAndRefuses();
     void backupMadeAtStartIsSaidInOneLine();
     void backupLineSaysAtLeastWhenASizeIsNotKnown();
+    void backupLineLeavesOutTheFolderInUseAsTheDataFolder();
     void backupNoticeStaysUntilTheListIsOpened();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
@@ -2162,6 +2163,34 @@ void ShellTest::backupLineSaysAtLeastWhenASizeIsNotKnown()
     QVERIFY2(line.startsWith("2 backups use at least ") && line.endsWith(" (Settings > Backups...)")
                  && !line.contains("MB"),
              qPrintable(line));
+    QCOMPARE(backupLinesLogged(log), QStringList{"[info] " + line});
+}
+
+// 'data' is a link to an earlier backup, as after a restore made by
+// linking. A new version backs that data up beside it; the line counts the
+// new backup and not the folder 'data' leads to, which is the data in use.
+void ShellTest::backupLineLeavesOutTheFolderInUseAsTheDataFolder()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    writeTestBackup(data_dir, "data-backup-0.8.0", 100, 3 * 1024 * 1024);
+    SqliteDataStore(data_dir.filePath("data-backup-0.8.0/" + SqliteDataStore::MakeFilename("", "")))
+        .Set(DataStore::ReplaceOnly::Version, "0.8.0");
+    QVERIFY(QFile::link("data-backup-0.8.0", data_dir.filePath("data")));
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+
+    const LogCapture log(spdlog::level::info);
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    QVERIFY(opened.store);
+    QVERIFY(!opened.refusal);
+    QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.8.0-1"}));
+    QVERIFY(opened.backup_notice);
+    const QString line = *opened.backup_notice;
+    QVERIFY2(line.startsWith("1 backup uses 3.0 MB "), qPrintable(line));
     QCOMPARE(backupLinesLogged(log), QStringList{"[info] " + line});
 }
 

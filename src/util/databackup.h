@@ -147,6 +147,13 @@ struct BackupListing
     // its name says ("data-backup.removed-..."): it may hold only some of
     // its files.
     bool removal_unfinished{false};
+    // Whether this folder is the one 'data' leads to: 'data' is then a link
+    // or a junction, as after a restore made by linking, and what is in
+    // this folder is the data Acquisition is using, whatever its name. It
+    // is listed, and said to be so; it is no backup to remove
+    // (RemoveBackup refuses it) and is not counted among the backups
+    // (BackupsSummary).
+    bool in_use_as_data{false};
     // What it holds, or why that could not be read: the folder or one of
     // its entries could not be looked at. Its size is then not known, and
     // no number stands in for it: a sum over part of the entries is not
@@ -160,15 +167,17 @@ struct BackupListing
 // Listed is every folder directly in it, itself and no link or junction,
 // whose name begins "data-backup-", and every one whose name begins
 // "data-backup.removed-" (see RemoveBackup). The user decides what goes, so
-// a folder of the user's own under such a name is listed too, by its name.
+// a folder of the user's own under such a name is listed too, by its name;
+// the one exception to the user deciding is the folder 'data' leads to.
 // Not listed: a file or a link under such a name, the staging folder
 // "data-backup.unfinished", and anything else.
 std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir);
 
-// What the list says of a backup beyond its numbers: that its removal did
-// not finish, that it holds no files, that it holds what is not a file, or
-// that it could not be read. Empty when there is nothing to say; that is
-// not a statement that the backup is complete.
+// What the list says of a backup beyond its numbers: that it is in use as
+// the data folder, that its removal did not finish, that it holds no files,
+// that it holds what is not a file, or that it could not be read. Empty
+// when there is nothing to say; that is not a statement that the backup is
+// complete.
 QString BackupNote(const BackupListing &backup);
 
 // A size as the list and the notice write it: "37.6 MB".
@@ -184,7 +193,9 @@ QString BackupSizeText(const BackupListing &backup);
 QString BackupsSizeText(std::span<const BackupListing> backups);
 
 // "14 backups use 512.3 MB", or "1 backup uses 37.6 MB"; "14 backups use at
-// least 512.3 MB" when the size of one of them is not known.
+// least 512.3 MB" when the size of one of them is not known. A folder in
+// use as the data folder is not one of the backups: it is neither counted
+// nor added.
 QString BackupsSummary(const std::vector<BackupListing> &backups);
 
 // Removes the backup `folder` of app_data_dir, which the user chose in the
@@ -194,7 +205,10 @@ QString BackupsSummary(const std::vector<BackupListing> &backups);
 // `folder` must be one ListBackups lists: a name, with no path in it, that
 // begins as a backup's does and is a folder, itself and no link. A folder
 // that holds a folder is not removed: Acquisition puts none in a backup,
-// and nothing here removes a tree. Either refusal changes nothing.
+// and nothing here removes a tree. The folder 'data' leads to is not
+// removed, and neither is one of which that could not be told: this is
+// looked up here, again, whatever the list said, and before the rename,
+// which alone would cut 'data' off from it. Every refusal changes nothing.
 //
 // The folder is first renamed where it is, its "data-backup-" becoming
 // "data-backup.removed-", which no backup's name begins with; then each

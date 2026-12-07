@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QLabel>
 #include <QMessageBox>
@@ -43,6 +44,7 @@ private slots:
     void backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
+    void folderInUseAsTheDataFolderCannotBeDeleted();
 };
 
 namespace {
@@ -451,6 +453,56 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
     // Without it the question is of what is known.
     parts.select({"data-backup-1.2.0"});
     QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
+}
+
+// The folder 'data' leads to is shown and said to be in use, and is not
+// counted among the backups. Its row cannot be selected, alone or with
+// every other row, so Delete never has it: with everything selected, the
+// question is of the others, and they alone are removed.
+void BackupsDialogTest::folderInUseAsTheDataFolderCannotBeDeleted()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeThree(dir);
+    QVERIFY(QFile::link("data-backup-UNKNOWN-VERSION", dir.filePath("data")));
+    const QStringList used = folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"))
+                             + folderTree(dir.filePath("data"));
+
+    BackupsDialog dialog(dir);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.lines(),
+             QStringList({"1.2.1-beta.2 | 2.0 kB | data-backup-1.2.1-beta.2 | ",
+                          " | 1.0 kB | data-backup-UNKNOWN-VERSION | in use as the data folder",
+                          "1.2.0 | 30 bytes | data-backup-1.2.0 | "}));
+    QCOMPARE(parts.total->text(),
+             QString("2 backups use 2.0 kB in %1").arg(QDir::toNativeSeparators(dir.path())));
+
+    parts.select({"data-backup-UNKNOWN-VERSION"});
+    QCOMPARE(parts.rows->selectedItems().size(), 0);
+    QVERIFY(!parts.remove->isEnabled());
+
+    parts.rows->selectAll();
+    QCOMPARE(parts.rows->selectedItems().size(), 2);
+    const Asked asked = pressDelete(*parts.remove, "Delete");
+    QVERIFY(asked.shown);
+    QCOMPARE(asked.text, QString("Delete 2 backups, 2.0 kB?"));
+    QVERIFY2(!asked.detail.contains("UNKNOWN-VERSION"), qPrintable(asked.detail));
+
+    QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
+             QStringList({"data", "data-backup-UNKNOWN-VERSION"}));
+    QCOMPARE(folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"))
+                 + folderTree(dir.filePath("data")),
+             used);
+    QCOMPARE(parts.lines(),
+             QStringList{" | 1.0 kB | data-backup-UNKNOWN-VERSION | in use as the data folder"});
+    QVERIFY(parts.failures->isHidden());
 }
 
 ACQ_TEST_MAIN(BackupsDialogTest)

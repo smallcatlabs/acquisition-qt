@@ -111,6 +111,11 @@ void BackupsDialog::Reload()
         row->setText(Folder, backup.folder);
         row->setText(Note, BackupNote(backup));
         row->setData(0, kBackupRole, qulonglong(i));
+        // The data in use is shown, and is not for Delete: its row cannot
+        // be selected, alone or with the others.
+        if (backup.in_use_as_data) {
+            row->setFlags(row->flags() & ~Qt::ItemIsSelectable);
+        }
     }
     m_total->setText(m_backups.empty() ? "No backups in " + where
                                        : BackupsSummary(m_backups) + " in " + where);

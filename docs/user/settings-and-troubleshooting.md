@@ -142,7 +142,7 @@ list says how many there are and how much space they use together:
 | Made | When the folder was last written to, which is when the backup was made |
 | Size | The sizes of the files in the folder, added up; *not known* when the folder or something in it could not be read, and **Note** then says what |
 | Folder | The folder's name in the data directory |
-| Note | *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
+| Note | *in use as the data folder* (below); *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
 
 Every folder in the data directory whose name begins `data-backup-` is
 listed, one you made yourself under such a name too: Acquisition cannot tell
@@ -154,6 +154,13 @@ how many there should be.
 A backup whose size is not known is left out of every sum, and the sum then
 says so: the line under the list, the line in the status bar and the question
 before a delete read *at least 512.3 MB* in place of *512.3 MB*.
+
+If `data/` is a link (a symbolic link, or a junction on Windows) to one of
+the listed folders, as after restoring a backup by pointing `data/` at it,
+that folder holds the data Acquisition is using. It is listed with the note
+*in use as the data folder*, its row cannot be selected, and Acquisition
+refuses to delete it. It is not a backup, so it is counted in neither the
+line under the list nor the line in the status bar.
 
 To delete backups, select their rows (with Ctrl or Shift for more than one),
 click **Delete selected...** and confirm. The question says how many backups

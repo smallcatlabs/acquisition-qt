@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
+#include <iterator>
 #include <optional>
 #include <system_error>
 #include <utility>
@@ -48,6 +49,16 @@ namespace {
     bool isLink(const QFileInfo &info)
     {
         return info.isSymLink() || info.isJunction();
+    }
+
+    // Whether `path` is a folder, itself: not a link or a junction to one.
+    bool isFolderItself(const QString &path)
+    {
+        namespace fs = std::filesystem;
+        const QFileInfo info(path);
+        std::error_code error;
+        const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
+        return !error && (type == fs::file_type::directory) && !isLink(info);
     }
 
     // The entries of the folder `path`, in one traversal that reports a
@@ -405,14 +416,30 @@ namespace {
     constexpr QLatin1StringView kBackupPrefix{"data-backup-"};
     constexpr QLatin1StringView kLeavingPrefix{"data-backup.removed-"};
 
-    // Whether `path` is a folder, itself: not a link or a junction to one.
-    bool isFolderItself(const QString &path)
+    // Whether the folder 'data' of `base` is, through whatever links, the
+    // folder `path`: then what is in `path` is the data in use. A 'data'
+    // that is not there, or is a link that leads nowhere, is no folder at
+    // all; one that cannot be looked up, or compared, is not known to be
+    // another folder, and the reason is given.
+    std::expected<bool, QString> isTheDataFolder(const QDir &base, const QString &path)
     {
         namespace fs = std::filesystem;
-        const QFileInfo info(path);
+        const QString data_path = base.filePath("data");
+        const fs::path data = QFileInfo(data_path).filesystemFilePath();
         std::error_code error;
-        const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
-        return !error && (type == fs::file_type::directory) && !isLink(info);
+        if (!fs::exists(data, error)) {
+            if (error) {
+                return std::unexpected(QString("could not look for the folder '%1': %2")
+                                           .arg(data_path, QString::fromLocal8Bit(error.message())));
+            }
+            return false;
+        }
+        const bool same = fs::equivalent(data, QFileInfo(path).filesystemFilePath(), error);
+        if (error) {
+            return std::unexpected(QString("could not tell whether '%1' leads to it: %2")
+                                       .arg(data_path, QString::fromLocal8Bit(error.message())));
+        }
+        return same;
     }
 
     // The version in a backup's name, when the name is one Acquisition
@@ -486,6 +513,9 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         backup.version = versionNamed(name);
         backup.made = QFileInfo(path).lastModified();
         backup.removal_unfinished = leaving;
+        // Not known is not shown as in use: RemoveBackup looks again, and
+        // refuses what it cannot tell.
+        backup.in_use_as_data = isTheDataFolder(base, path).value_or(false);
         backup.contents = measure(path);
         backups.push_back(std::move(backup));
     }
@@ -498,6 +528,9 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
 QString BackupNote(const BackupListing &backup)
 {
     QStringList notes;
+    if (backup.in_use_as_data) {
+        notes << "in use as the data folder";
+    }
     if (backup.removal_unfinished) {
         notes << "removal not finished";
     }
@@ -541,9 +574,13 @@ QString BackupsSizeText(std::span<const BackupListing> backups)
 
 QString BackupsSummary(const std::vector<BackupListing> &backups)
 {
-    return QString(backups.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
-        .arg(backups.size())
-        .arg(BackupsSizeText(backups));
+    std::vector<BackupListing> counted;
+    std::ranges::copy_if(backups, std::back_inserter(counted), [](const BackupListing &backup) {
+        return !backup.in_use_as_data;
+    });
+    return QString(counted.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
+        .arg(counted.size())
+        .arg(BackupsSizeText(counted));
 }
 
 std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder)
@@ -568,6 +605,17 @@ std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &fol
     // It is looked at where it is, and left there if it will not go.
     if (const auto copies = copiesToRemove(path); !copies) {
         return notRemoved(copies.error());
+    }
+    // The data in use is no backup, whatever the folder is called and
+    // whatever the caller was shown. Looked up here, last before the
+    // rename: the rename alone would leave 'data' leading nowhere.
+    const auto in_use = isTheDataFolder(base, path);
+    if (!in_use) {
+        return notRemoved("it may be in use as the data folder: " + in_use.error());
+    }
+    if (*in_use) {
+        return notRemoved(
+            QString("it is in use as the data folder: '%1' leads to it").arg(base.filePath("data")));
     }
     QString leaving_path = path;
     if (!leaving) {

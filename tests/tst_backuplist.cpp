@@ -39,6 +39,11 @@ private slots:
     void sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast();
     void backupThatCannotBeReadHasNoSize_data();
     void backupThatCannotBeReadHasNoSize();
+    void folderTheDataFolderLeadsToIsSaidAndNotCounted_data();
+    void folderTheDataFolderLeadsToIsSaidAndNotCounted();
+    void dataFolderThatLeadsElsewhereMarksNoBackup();
+    void folderInUseAsTheDataFolderIsNotRemoved_data();
+    void folderInUseAsTheDataFolderIsNotRemoved();
     void onlyTheBackupChosenIsRemoved();
     void removalFollowsNoLink();
     void nameThatIsNotAListedFolderIsRefused_data();
@@ -347,6 +352,120 @@ void BackupListTest::backupThatCannotBeReadHasNoSize()
     QVERIFY2(BackupNote(unread).contains("data-backup-1.2.0"), qPrintable(BackupNote(unread)));
     QCOMPARE(BackupSizeText(unread), QString("not known"));
     QCOMPARE(BackupsSummary(*backups), QString("2 backups use at least 30 bytes"));
+}
+
+// 'data' can be a link: a user restores a backup by pointing 'data' at it.
+// The folder it leads to is then the data in use, under a backup's name. It
+// is listed with that said, the others are not marked, and it is not one of
+// the backups the summary counts.
+void BackupListTest::folderTheDataFolderLeadsToIsSaidAndNotCounted_data()
+{
+    QTest::addColumn<QString>("folder");
+    QTest::addColumn<bool>("relative");
+    QTest::newRow("a backup, by its whole path") << "data-backup-1.2.0" << false;
+    QTest::newRow("a backup, by its name") << "data-backup-1.2.0" << true;
+    QTest::newRow("what a removal left") << "data-backup.removed-1.2.0" << false;
+}
+
+void BackupListTest::folderTheDataFolderLeadsToIsSaidAndNotCounted()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QFETCH(QString, folder);
+    QFETCH(bool, relative);
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeTestBackup(dir, folder, 20, 1000);
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    QVERIFY(QFile::link(relative ? folder : dir.filePath(folder), dir.filePath("data")));
+
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(2));
+    QCOMPARE(backups->at(0).folder, QString("data-backup-1.2.1"));
+    QVERIFY(!backups->at(0).in_use_as_data);
+    QCOMPARE(BackupNote(backups->at(0)), QString());
+    const BackupListing &used = backups->at(1);
+    QCOMPARE(used.folder, folder);
+    QVERIFY(used.in_use_as_data);
+    QVERIFY2(BackupNote(used).startsWith("in use as the data folder"), qPrintable(BackupNote(used)));
+    // Its size is shown in its row; it is not part of what the backups use.
+    QCOMPARE(BackupSizeText(used), QString("1010 bytes"));
+    QCOMPARE(BackupsSummary(*backups), QString("1 backup uses 30 bytes"));
+}
+
+// A 'data' that is a folder of its own, one that leads to a folder that is
+// no backup, one that leads nowhere, and none at all: no backup is in use.
+void BackupListTest::dataFolderThatLeadsElsewhereMarksNoBackup()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeTestBackup(dir, "data-backup-1.2.0", 20);
+    const auto noneInUse = [&dir] {
+        const auto backups = ListBackups(dir);
+        return backups && (backups->size() == 1) && !backups->front().in_use_as_data
+               && (BackupsSummary(*backups) == "1 backup uses 30 bytes");
+    };
+    QVERIFY(noneInUse());
+
+    QVERIFY(dir.mkpath("data"));
+    writeBackupFile(dir.filePath("data/userstore-TestAccount.db"), "rows");
+    QVERIFY(noneInUse());
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    QVERIFY(QFile::remove(dir.filePath("data/userstore-TestAccount.db")));
+    QVERIFY(dir.rmdir("data"));
+    QVERIFY(QDir(temp.path()).mkpath("elsewhere"));
+    QVERIFY(QFile::link(temp.filePath("elsewhere"), dir.filePath("data")));
+    QVERIFY(noneInUse());
+
+    QVERIFY(QFile::remove(dir.filePath("data")));
+    QVERIFY(QFile::link(temp.filePath("nowhere"), dir.filePath("data")));
+    QVERIFY(noneInUse());
+#endif
+}
+
+// The folder 'data' leads to is refused, whoever asks: it and the link stay
+// as they are, under their names, and the refusal says why.
+void BackupListTest::folderInUseAsTheDataFolderIsNotRemoved_data()
+{
+    QTest::addColumn<QString>("folder");
+    QTest::newRow("a backup") << "data-backup-1.2.0";
+    QTest::newRow("what a removal left") << "data-backup.removed-1.2.0";
+}
+
+void BackupListTest::folderInUseAsTheDataFolderIsNotRemoved()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QFETCH(QString, folder);
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeTestBackup(dir, folder, 20);
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    QVERIFY(QFile::link(folder, dir.filePath("data")));
+    const QStringList before = folderTree(temp.path());
+
+    LogCapture log(spdlog::level::warn);
+    const auto stopped = RemoveBackup(dir, folder);
+    QVERIFY(stopped);
+    QVERIFY2(stopped->contains(folder) && stopped->contains("in use as the data folder"),
+             qPrintable(*stopped));
+    QCOMPARE(folderTree(temp.path()), before);
+    QCOMPARE(warnings(log).size(), 1);
+    // The data is still reached through the link.
+    QVERIFY(QFileInfo::exists(dir.filePath("data/userstore-TestAccount.db")));
+
+    // A backup beside it goes as any other.
+    QVERIFY(!RemoveBackup(dir, "data-backup-1.2.1"));
+    QVERIFY(!dir.exists("data-backup-1.2.1"));
+    QVERIFY(QFileInfo::exists(dir.filePath("data/userstore-TestAccount.db")));
 }
 
 // Removing a backup removes that backup: the others, the data folder and
