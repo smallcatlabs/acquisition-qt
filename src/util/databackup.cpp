@@ -112,10 +112,17 @@ namespace {
 
     // The entries of the folder `path`, which holds copies of files, each
     // looked at as itself: a folder among them, or a listing that fails, is
-    // given as what stops the folder's removal.
+    // given as what stops the folder's removal. So is a `path` that is not
+    // a folder itself: the entries are found, and then removed, by their
+    // names under `path`, and behind a link those would be another
+    // folder's. Its callers have looked already; this look is the one made
+    // last before anything is removed.
     std::expected<std::vector<std::filesystem::path>, QString> copiesToRemove(const QString &path)
     {
         namespace fs = std::filesystem;
+        if (!isFolderItself(path)) {
+            return std::unexpected(QString("'%1' is not a folder itself").arg(path));
+        }
         QString failure;
         auto copies = listFolder(path, failure);
         if (!copies) {

@@ -217,4 +217,15 @@ QString BackupsSummary(const std::vector<BackupListing> &backups);
 // that stops partway leaves no part of a backup under a backup's name: what
 // is left is listed as a removal that did not finish, and can be chosen
 // again. A folder already under that name is removed without a rename.
+//
+// Under its new name the folder is looked at once more, as a folder itself
+// and no link, and only then are its entries listed and removed, each by
+// its name under that folder, one at a time, never as a tree. The folder
+// is found by its path each time: nothing holds it open. So this is safe
+// against what is there, and not against another process that can write to
+// app_data_dir and puts a link in the folder's place between that look and
+// a removal: files of the same names behind the link would then be
+// removed. Such a process can remove the data itself, and closing that
+// window takes removal relative to an open folder, which Qt and the
+// standard library do not have.
 std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder);
