@@ -60,7 +60,8 @@ two are stricter:
 
 - GCC below 13 miscompiles coroutines with captures in temporary lambdas. GCC
   14 is the oldest compiler any build uses: the AppImage's, on Ubuntu 24.04
-  ("Platform Notes"). GCC 13 built the project when the floor was moved
+  ("Platform Notes"). Every pull request is built and tested with it too
+  ("Protected Branch"). GCC 13 built the project when the floor was moved
   (Ubuntu 24.04's GCC 13.3), but its branch is closed and nothing tries it.
 - Xcode 16's libc++ keeps `std::jthread` and `std::stop_token` behind
   `-fexperimental-library`, so Xcode 16.4 cannot build the project. Xcode 26.0
@@ -233,8 +234,9 @@ needed, put it in a namespace named after the suite.
 `-DACQ_WERROR=ON` and runs the whole suite on every pull request and every
 push to `master`; that job is the one required check. `ACQ_WERROR` makes a
 warning in first-party code an error. The `dev` preset neither sets it nor
-optimizes, and some warnings appear only in an optimized build. To build what
-the check builds:
+optimizes, and some warnings appear only in an optimized build. A second
+Linux job builds and tests the same way with GCC 14, the AppImage's compiler,
+and does not gate ("Protected Branch"). To build what the check builds:
 
 ```sh
 cmake --preset release -DACQ_WERROR=ON
@@ -684,6 +686,14 @@ as `Build + CTest (Windows, advisory)`. The ruleset does not require that job:
 it shows a broken Windows build on the pull request that breaks it, and blocks
 nothing.
 
+`Build + CTest (GCC 14, advisory)` is not required either (#631). The AppImage
+is built with GCC 14 ("Platform Notes"), and the required check with a newer
+GCC, so code that only the newer one accepts would otherwise first fail when a
+release is tagged. This job builds as the required check does, with
+`-DACQ_WERROR=ON`, on the AppImage's image with its compilers, and runs the
+suite. To move the AppImage to another image or compiler, move this job with
+it; a comment beside each says so, and nothing else checks that they agree.
+
 ## Where CI runs
 
 `Build + CTest (Linux)` and the sanitizer job run either on the project's own
@@ -719,6 +729,12 @@ the apt packages, the locale and clang-format already installed.
   the `asan` preset. On `ubuntu-latest` the caches are GitHub's, saved after
   each run; a sanitizer run there restores only one saved on its own branch or
   tag, so a pull request's first sanitizer run there is a cold build.
+
+`Build + CTest (GCC 14, advisory)` always runs on GitHub's `ubuntu-24.04`, the
+AppImage's image, and never on the pool. Its ccache has its own key, as
+another compiler can use none of the other caches, and is saved only from a
+push to `master`: a pull request restores master's and saves nothing, which
+keeps the repository's cache from filling with a copy per pull request.
 
 `Build + CTest (Windows, advisory)` always runs on GitHub's `windows-latest`.
 It builds through ccache too, with the cache saved by GitHub after each run,

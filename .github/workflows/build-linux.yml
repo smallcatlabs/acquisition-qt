@@ -14,7 +14,10 @@ jobs:
     # A fixed image, not ubuntu-latest: the AppImage needs the glibc of the
     # image it was built on, so a move is a change someone reviews (BUILD.md,
     # "Platform Notes"). 24.04 is the oldest Ubuntu the AppImage supports, and
-    # its tests run there.
+    # its tests run there. The GCC 14 job of tests.yml builds every pull
+    # request on this image with the compilers of "Configure CMake" below, so
+    # that code they refuse fails before a release is tagged (#631). A change
+    # to either changes that job too.
     runs-on: ubuntu-24.04
     env:
       # The glibc and libstdc++ of the image above (libstdc++ 14's), and so the
