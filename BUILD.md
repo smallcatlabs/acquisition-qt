@@ -51,12 +51,12 @@ that accepts `-std=c++23`. CMake checks these floors explicitly and fails the
 configure step below them:
 
 - GCC 14 or newer
-- Clang 15 or newer
+- Clang 19 or newer
 - AppleClang 17.0.0.17000319 or newer (Xcode 26.0)
 - MSVC 19.40 or newer (Visual Studio 2022 17.10)
 
-The Clang and MSVC minimums are the ones QCoro v0.13.0 documents. The other
-two are stricter:
+The MSVC minimum is the one QCoro v0.13.0 documents. The other three are
+stricter:
 
 - GCC below 13 miscompiles coroutines with captures in temporary lambdas. GCC
   14 is the oldest compiler any build uses: the AppImage's, on Ubuntu 24.04
@@ -68,6 +68,14 @@ two are stricter:
   26.3, 26.5 and 26.6 built. Xcode 16.4 and 26.0 both call their compiler AppleClang 17.0.0; CMake
   tells them apart by the build number (17.0.0.17000013 and 17.0.0.17000319).
   Xcode 26 runs on macOS 15.6 or later.
+- libstdc++ declares `std::expected` only to a compiler that reports C++20
+  concepts in full (`__cpp_concepts` 202002L), which Clang does from 19. On
+  Ubuntu 24.04, with GCC 14's libstdc++ and `-DACQ_WERROR=ON`, Clang 18.1.3
+  failed on `std::expected`, and Clang 19.1.1 built the project and passed
+  its tests (#632). With libc++, `std::jthread` and `std::stop_token` need
+  libc++ 20, and no build has tried it: the official Qt kits for Linux are
+  built against libstdc++. No job builds with Clang, so nothing checks this
+  floor again.
 
 ## Third-Party Dependencies
 

@@ -106,8 +106,10 @@ endif()
 # lambdas, and GCC 14 is the oldest any build uses (the AppImage's). Xcode 16's
 # libc++ keeps std::jthread and std::stop_token experimental, so AppleClang's
 # floor is Xcode 26.0's, which also calls itself 17.0.0: the build number
-# tells them apart. The Clang and MSVC minimums are the ones QCoro v0.13.0
-# documents. BUILD.md states the same floors.
+# tells them apart. libstdc++ declares std::expected only to a compiler that
+# reports C++20 concepts in full (__cpp_concepts 202002L), which Clang does
+# from 19, so Clang 18 fails to compile. The MSVC minimum is the one QCoro
+# v0.13.0 documents. BUILD.md states the same floors.
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
@@ -115,9 +117,9 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             "acquisition requires GCC 14 or newer (BUILD.md, \"Compiler Requirements\").")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19)
         message(FATAL_ERROR "Clang ${CMAKE_CXX_COMPILER_VERSION} is not supported: "
-            "acquisition requires Clang 15 or newer (QCoro v0.13.0 floor).")
+            "acquisition requires Clang 19 or newer (BUILD.md, \"Compiler Requirements\").")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 17.0.0.17000319)
