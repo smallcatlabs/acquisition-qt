@@ -6,9 +6,10 @@ name: Tests
 # seen when a release was cut.
 #
 # One platform (Linux) keeps the check fast enough to be required; the three
-# release workflows still build and test each platform on a tag. A second job
-# builds and tests on Windows and is not required: it reports, and does not
-# gate a merge (#379).
+# release workflows still build and test each platform on a tag. Two more
+# jobs build and test and are not required: they report, and do not gate a
+# merge. One is on Windows (#379); the other is on Linux with GCC 14, the
+# AppImage's compiler (#631).
 #
 # The build uses the `release` preset from CMakePresets.json, the same one
 # documented for local use in BUILD.md, so this job and a developer's tree are
@@ -275,6 +276,115 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-screenshots
+          path: build/test-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # GCC 14 on every pull request, advisory (#631). The AppImage is built with
+  # GCC 14 on ubuntu-24.04 (build-linux.yml), the oldest compiler any build
+  # uses (BUILD.md, "Compiler Requirements"), and that job runs only when a
+  # release is tagged. The Linux job above builds with a newer GCC, so code
+  # that only the newer one accepts would pass it and first fail on a tag.
+  # This job builds and tests on the AppImage's image with the AppImage's
+  # compilers; a change to those in build-linux.yml changes them here too.
+  # The branch ruleset does not require this job, so a failure here shows red
+  # and blocks nothing.
+  ctest-gcc14:
+    name: Build + CTest (GCC 14, advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # Bound the saved cache; past this ccache evicts least-recently-used objects.
+      CCACHE_MAXSIZE: 1G
+      # GitHub rebuilds the image weekly. Compare the compiler's contents, not
+      # its size and modification time, so that only a new compiler empties
+      # the cache (as in the Windows job below).
+      CCACHE_COMPILERCHECK: content
+      # The AppImage job's compilers (build-linux.yml, "Configure CMake");
+      # ASM is for the libunwind sentry-native vendors.
+      CC: gcc-14
+      CXX: g++-14
+      ASM: gcc-14
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # The suffix is the AppImage job's: the same image, so the same saved Qt.
+      - name: Setup Qt
+        # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.
+        timeout-minutes: 5
+        uses: ./.github/actions/setup-qt
+        with:
+          cache-key-suffix: 'linux'
+
+      # The Linux job's packages. The image has GCC 14 beside its default
+      # GCC 13; the AppImage job installs no compiler either.
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ccache \
+            openssl \
+            libcurl4-openssl-dev \
+            libgl-dev \
+            libssl-dev \
+            libvulkan-dev \
+            libxcb-cursor0 \
+            libxcb-cursor-dev \
+            locales \
+            zlib1g-dev
+          # tst_item reads mod values under a decimal-comma LC_NUMERIC (#132).
+          sudo locale-gen de_DE.UTF-8
+
+      # Restored on every run and saved only from master: the repository's
+      # cache is full, and a save from each pull request would push other
+      # caches out. A pull request starts from master's. No other job's cache
+      # is of use here, since ccache tells one compiler from another.
+      - name: Restore compiler cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-gcc14-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            ccache-gcc14-${{ runner.os }}-
+
+      # With the compilers in the job's env above. Unlike the AppImage job,
+      # this one builds with ACQ_WERROR, as the Linux job does, so that a
+      # warning GCC 14 gives and the newer GCC does not fails here too.
+      - name: Configure
+        run: >
+          cmake --preset release
+          -DACQ_WERROR=ON
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      # Three wide, as in the Linux job.
+      - name: Build
+        run: cmake --build --preset release --parallel 3
+
+      - name: Save compiler cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-gcc14-${{ runner.os }}-${{ github.sha }}
+
+      - name: Compiler cache statistics
+        run: ccache --show-stats
+
+      - name: Test
+        env:
+          ACQ_REQUIRE_COMMA_LOCALE: '1'
+          ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
+        run: ctest --preset release
+
+      - name: Upload test screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-screenshots-gcc14
           path: build/test-screenshots
           if-no-files-found: ignore
           retention-days: 14
