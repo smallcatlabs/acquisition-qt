@@ -76,11 +76,13 @@ namespace {
     // A mod line whose affix side an item asks the game data for, as
     // Item::LoadModifiers asks: an explicit line the game flags fractured,
     // crafted or rare-only. A line of one item is one line, in however many
-    // replies the item is.
+    // replies the item is: an item is known again by its id. An item the
+    // game sent without one is not known again, and each of its lines
+    // counts where it is.
     struct SidedLine
     {
         QString kind; // "crafted", "fractured", "rare-only"
-        QString item_id;
+        std::optional<QString> item_id;
         QString item_name;
         GameData::ItemClass item_class;
         QString line;
@@ -137,12 +139,12 @@ namespace {
             }
             SidedLine line{
                 .kind = kind,
-                .item_id = item.id.value_or(QString()),
+                .item_id = item.id,
                 .item_name = item.name + " " + item.typeLine,
                 .item_class = item_class,
                 .line = Util::WithoutMarkup(mod.description),
             };
-            if (!std::ranges::contains(lines, line.key(), &SidedLine::key)) {
+            if (!line.item_id || !std::ranges::contains(lines, line.key(), &SidedLine::key)) {
                 lines.push_back(std::move(line));
             }
         }
