@@ -25,6 +25,11 @@
 // The item details panel on its own (#298): it draws what it was last told,
 // and a run of deferred items draws only the last. What it shows in the
 // window is pinned in tst_mainwindow.
+//
+// A deferred item is drawn from the panel's 100 ms timer. A test that expects
+// the draw waits for it (QTRY_COMPARE). A test that expects none waits a
+// fixed time, past the timer were it running, and then looks: a slow machine
+// can only let that check pass (#633).
 class ItemDetailsPanelTest : public QObject
 {
     Q_OBJECT
