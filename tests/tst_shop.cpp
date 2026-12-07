@@ -190,6 +190,8 @@ private slots:
     void rateLimitRetriesAreBounded();
     void rateLimitedPostRefetchesTheEditPage_data();
     void rateLimitedPostRefetchesTheEditPage();
+    void pausesDieWithTheShop_data();
+    void pausesDieWithTheShop();
     void longRateLimitFailsWithTheWait();
     void automaticFailureWarnsOncePerSession();
 
@@ -2086,6 +2088,48 @@ void ShopTest::rateLimitedPostRefetchesTheEditPage()
     fixture.networkManager->sent(3).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
     QCOMPARE(lastStatus(statuses), QString("Shop threads updated"));
+}
+
+// A pause still pending when the shop is destroyed is dropped with it: the
+// shop schedules each pause with itself as the context. Without that context
+// the pause would run on the destroyed shop. That is a use after free, which
+// a normal build may not notice, so this test fails reliably only under a
+// sanitizer (`.github/workflows/sanitizers.yml` runs the whole suite).
+void ShopTest::pausesDieWithTheShop_data()
+{
+    QTest::addColumn<bool>("rate_limited");
+    QTest::newRow("before the post") << false;
+    QTest::newRow("before a retry") << true;
+}
+
+void ShopTest::pausesDieWithTheShop()
+{
+    QFETCH(bool, rate_limited);
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, kStashIndexJson);
+    drainEvents();
+    fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
+    drainEvents();
+    if (rate_limited) {
+        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        QCOMPARE(fixture.networkManager->count(), 2);
+        fixture.networkManager->sent(1)
+            .reply->finish({},
+                           200,
+                           QNetworkReply::NoError,
+                           formReplyWith("Rate limiting active. You must wait 1 seconds."));
+        drainEvents();
+    }
+    const int sent = fixture.networkManager->count();
+    QCOMPARE(fixture.scheduler.PendingCount(), 1);
+
+    fixture.shop.reset();
+    drainEvents();
+    fixture.scheduler.AdvanceBy(2s);
+    QCOMPARE(fixture.scheduler.PendingCount(), 0);
+    QCOMPARE(fixture.networkManager->count(), sent);
 }
 
 // A wait longer than a minute is not held inside the job: it fails, and the
