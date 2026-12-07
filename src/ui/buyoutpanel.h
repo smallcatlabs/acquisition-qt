@@ -14,6 +14,7 @@
 #include "buyout.h"
 #include "buyoutmanager.h"
 
+class FittedComboBox;
 class QComboBox;
 class QLineEdit;
 
@@ -31,8 +32,6 @@ class QLineEdit;
 // again, as a refresh does when it re-adopts the selection, leaves it
 // untouched. Nothing else commits: not focus, not window activation, not a
 // redraw.
-class FittedComboBox;
-
 class BuyoutPanel : public QWidget
 {
     Q_OBJECT
