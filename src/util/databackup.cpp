@@ -93,6 +93,45 @@ namespace {
                && marker.flush();
     }
 
+    // Removes the folder `path`, which holds copies of files: each copy as
+    // itself, then the folder. Every entry is looked at before any is
+    // removed, and a folder among them, or a listing that fails, stops it
+    // with nothing removed. Nothing is removed as a tree and no link or
+    // junction is followed, so what a link among the copies leads to
+    // stays. Gives what stopped it, or nothing once the folder is removed.
+    std::optional<QString> removeFolderOfCopies(const QString &path)
+    {
+        namespace fs = std::filesystem;
+        QString failure;
+        const auto copies = listFolder(path, failure);
+        if (!copies) {
+            return failure;
+        }
+        for (const fs::path &copy : *copies) {
+            std::error_code error;
+            const fs::file_type type = fs::symlink_status(copy, error).type();
+            if (error) {
+                return QString("could not read what '%1' is: %2")
+                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
+            }
+            if (type == fs::file_type::directory) {
+                return QString("'%1' is a folder, which Acquisition does not put there")
+                    .arg(QFileInfo(copy).filePath());
+            }
+        }
+        for (const fs::path &copy : *copies) {
+            std::error_code error;
+            if (!fs::remove(copy, error) || error) {
+                return QString("could not remove '%1': %2")
+                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
+            }
+        }
+        if (!QDir().rmdir(path)) {
+            return QString("could not remove the folder '%1'").arg(path);
+        }
+        return std::nullopt;
+    }
+
     // Removes a staging folder, and only what Acquisition puts in one: the
     // marker, and 'files' holding copies, which are files. Everything is
     // looked at before anything is removed: anything else in it (a folder
@@ -129,36 +168,11 @@ namespace {
                     .arg(QFileInfo(entry).filePath());
             }
         }
-        std::vector<fs::path> copies;
+        // The copies are looked at next, and are the first to go.
         if (files_info.isDir()) {
-            const auto listed = listFolder(files_path, failure);
-            if (!listed) {
-                return failure;
+            if (const auto stopped = removeFolderOfCopies(files_path)) {
+                return stopped;
             }
-            for (const fs::path &copy : *listed) {
-                std::error_code error;
-                const fs::file_type type = fs::symlink_status(copy, error).type();
-                if (error) {
-                    return QString("could not read what '%1' is: %2")
-                        .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
-                }
-                if (type == fs::file_type::directory) {
-                    return QString("'%1' is a folder, which Acquisition does not put there")
-                        .arg(QFileInfo(copy).filePath());
-                }
-            }
-            copies = *listed;
-        }
-
-        for (const fs::path &copy : copies) {
-            std::error_code error;
-            if (!fs::remove(copy, error) || error) {
-                return QString("could not remove '%1': %2")
-                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
-            }
-        }
-        if (files_info.isDir() && !QDir().rmdir(files_path)) {
-            return QString("could not remove the folder '%1'").arg(files_path);
         }
         const QString marker = staging.filePath(kMarkerName);
         if (taken(marker) && !QFile::remove(marker)) {
