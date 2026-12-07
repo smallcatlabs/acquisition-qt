@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+// What reading the game data costs at start (#551): the time RePoE spends
+// between the last file's arrival and the login dialog's game data, which
+// is RePoE::FinishUpdate reading the files from disk and GameData::Build
+// parsing them, on the main thread. Since #551 that includes mods.min.json,
+// 23 MB, and crafting_bench_options.min.json.
+//
+// Not a test: run by hand in a Release build, on a directory of the RePoE
+// files laid out as the application keeps them (the `repoe` directory of a
+// data directory, or a download of the same files):
+//
+//   ./gamedata_benchmark <repoe-dir>
+//   ./gamedata_benchmark <repoe-dir> --runs 9
+//
+// It reads and builds twice over: with the four files the application read
+// before #551, then with all six, so the difference is what the mods cost.
+// Each is the median of the runs; a run reads every file again, from the
+// page cache after the first. The peak memory (ru_maxrss) is the process's
+// after each of the two, in that order, so the second less the first is the
+// most the mods add while they are parsed. That is not what they keep, since
+// the parsed file is dropped when Build returns: what a built game data
+// holds is the heap in use while one is alive, less the heap before, which
+// is printed where the C library counts it (glibc).
+
+#include <QByteArray>
+#include <QCommandLineParser>
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+
+#include <sys/resource.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
+#include <algorithm>
+#include <cstdio>
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "affixtable.h"
+#include "gamedata.h"
+
+namespace {
+
+    QByteArray readFile(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("cannot read %s", qPrintable(path));
+        }
+        return file.readAll();
+    }
+
+    double toMs(qint64 nanoseconds)
+    {
+        return static_cast<double>(nanoseconds) / 1e6;
+    }
+
+    qint64 median(std::vector<qint64> values)
+    {
+        std::ranges::sort(values);
+        return values[values.size() / 2];
+    }
+
+    // The process's peak resident size so far, in megabytes. ru_maxrss is
+    // kilobytes on Linux and bytes on macOS.
+    double peakMegabytes()
+    {
+        struct rusage usage{};
+        getrusage(RUSAGE_SELF, &usage);
+#ifdef __APPLE__
+        return static_cast<double>(usage.ru_maxrss) / (1024.0 * 1024.0);
+#else
+        return static_cast<double>(usage.ru_maxrss) / 1024.0;
+#endif
+    }
+
+    // The heap in use, in megabytes: what malloc has handed out and not
+    // got back, in its arenas and in mappings of its own. Nothing where the
+    // C library does not say.
+    std::optional<double> heapMegabytes()
+    {
+#if defined(__GLIBC__) && __GLIBC_PREREQ(2, 33)
+        const struct mallinfo2 info = mallinfo2();
+        return static_cast<double>(info.uordblks + info.hblkhd) / (1024.0 * 1024.0);
+#else
+        return std::nullopt;
+#endif
+    }
+
+    struct Timing
+    {
+        std::vector<qint64> read;
+        std::vector<qint64> build;
+        std::vector<qint64> total;
+    };
+
+    // Read the files as RePoE::FinishUpdate does, and build.
+    std::shared_ptr<const GameData> readAndBuild(const QDir &dir, bool with_mods, Timing &timing)
+    {
+        QElapsedTimer clock;
+        clock.start();
+        GameDataFiles files{
+            .item_classes = readFile(dir.filePath("item_classes.min.json")),
+            .base_items = readFile(dir.filePath("base_items.min.json")),
+            .stat_translations = {readFile(dir.filePath("stat_translations.min.json")),
+                                  readFile(dir.filePath("stat_translations/necropolis.min.json"))},
+        };
+        if (with_mods) {
+            files.mods = readFile(dir.filePath("mods.min.json"));
+            files.crafting_bench_options = readFile(
+                dir.filePath("crafting_bench_options.min.json"));
+        }
+        const qint64 read = clock.nsecsElapsed();
+        auto data = GameData::Build(files);
+        const qint64 total = clock.nsecsElapsed();
+        timing.read.push_back(read);
+        timing.build.push_back(total - read);
+        timing.total.push_back(total);
+        return data;
+    }
+
+    void report(const char *name, const Timing &timing)
+    {
+        std::printf("  %-34s read %8.1f ms   build %8.1f ms   total %8.1f ms\n",
+                    name,
+                    toMs(median(timing.read)),
+                    toMs(median(timing.build)),
+                    toMs(median(timing.total)));
+    }
+
+} // namespace
+
+int main(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QCommandLineParser parser;
+    parser.addPositionalArgument("repoe-dir", "A directory of the RePoE files.");
+    const QCommandLineOption runs_option("runs", "How many times each is read and built.", "n", "5");
+    parser.addOption(runs_option);
+    parser.addHelpOption();
+    parser.process(app);
+    if (parser.positionalArguments().size() != 1) {
+        std::fprintf(stderr, "usage: gamedata_benchmark <repoe-dir> [--runs <n>]\n");
+        return 2;
+    }
+    const QDir dir(parser.positionalArguments().first());
+    const int runs = std::max(1, parser.value(runs_option).toInt());
+
+    const double peak_at_start = peakMegabytes();
+    const std::optional<double> heap_at_start = heapMegabytes();
+
+    Timing without;
+    std::shared_ptr<const GameData> data;
+    for (int run = 0; run < runs; ++run) {
+        // Its errors name the two files left out, and are not printed.
+        data.reset();
+        data = readAndBuild(dir, false, without);
+    }
+    const double peak_without = peakMegabytes();
+    const std::optional<double> heap_without = heapMegabytes();
+
+    Timing with;
+    AffixSide side = AffixSide::Undecided;
+    for (int run = 0; run < runs; ++run) {
+        data.reset();
+        data = readAndBuild(dir, true, with);
+        for (const QString &error : data->errors()) {
+            std::fprintf(stderr, "%s\n", qPrintable(error));
+        }
+        if (!data->errors().isEmpty()) {
+            return 1;
+        }
+        // The build did read the mods: lightning resistance is a suffix.
+        side = data->SideOf(data->ClassOf("Gold Ring", std::nullopt, std::nullopt),
+                            AffixOrigin::Rolled,
+                            "+20% to Lightning Resistance");
+    }
+    const double peak_with = peakMegabytes();
+    const std::optional<double> heap_with = heapMegabytes();
+    if (side != AffixSide::Suffix) {
+        std::fprintf(stderr, "the game data gave lightning resistance on a ring no side\n");
+        return 1;
+    }
+
+    std::printf("game data version %s, %d run(s) each, medians, Qt %s\n",
+                readFile(dir.filePath("version.txt")).trimmed().constData(),
+                runs,
+                qVersion());
+    std::printf("  mods.min.json is %.1f MB\n",
+                static_cast<double>(QFileInfo(dir.filePath("mods.min.json")).size()) / 1e6);
+    report("the four files read before #551", without);
+    report("all six files", with);
+    std::printf("  %-34s %8.1f ms\n",
+                "the mods add",
+                toMs(median(with.total)) - toMs(median(without.total)));
+    std::printf("  peak memory (ru_maxrss): %.0f MB at start, %.0f MB after the four files, "
+                "%.0f MB after all six\n",
+                peak_at_start,
+                peak_without,
+                peak_with);
+    if (heap_at_start && heap_without && heap_with) {
+        std::printf("  a built game data holds: %.1f MB of the four files, %.1f MB of all six\n",
+                    *heap_without - *heap_at_start,
+                    *heap_with - *heap_at_start);
+    }
+    return 0;
+}
