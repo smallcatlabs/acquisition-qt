@@ -432,6 +432,7 @@ add_test(NAME qt_pin
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)
+acq_add_test(tst_backuplist GUILESS)
 acq_add_test(tst_effectiveprice)
 acq_add_test(tst_buyoutpanel)
 acq_add_test(tst_currencymanager)

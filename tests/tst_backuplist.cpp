@@ -1,0 +1,598 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#include <QTest>
+
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QScopeGuard>
+#include <QTemporaryDir>
+
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <system_error>
+
+#include <spdlog/spdlog.h>
+
+#include "logcapture.h"
+#include "testsuite.h"
+#include "util/databackup.h"
+
+// The list of the backups beside the data folder, and the removal of one
+// the user chose (#292): ListBackups and RemoveBackup, without a window.
+class BackupListTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void foldersNamedAsBackupsAreListedNewestFirst();
+    void whatIsNotABackupFolderIsLeftOut();
+    void sizeIsOfTheFilesAndNoLinkIsFollowed();
+    void backupThatHoldsNoFilesSaysSo();
+    void dataDirectoryThatCannotBeReadIsSaid();
+    void sizesAreWrittenAsTheListShowsThem_data();
+    void sizesAreWrittenAsTheListShowsThem();
+    void summaryCountsTheBackupsAndAddsTheirSizes();
+    void onlyTheBackupChosenIsRemoved();
+    void removalFollowsNoLink();
+    void nameThatIsNotAListedFolderIsRefused_data();
+    void nameThatIsNotAListedFolderIsRefused();
+    void fileOrLinkUnderABackupsNameIsRefused();
+    void backupThatHoldsAFolderIsNeitherRemovedNorRenamed();
+    void backupWhoseRemovalStoppedIsListedAsSuch();
+    void backupLeftByARemovalIsListedAndCanBeRemoved();
+    void backupWhoseWayOutIsTakenStaysWhole();
+};
+
+namespace {
+
+    void writeFile(const QString &path, const QByteArray &bytes)
+    {
+        QFile file(path);
+        QVERIFY2(file.open(QIODevice::WriteOnly), qPrintable(path));
+        QCOMPARE(file.write(bytes), bytes.size());
+    }
+
+    QByteArray readFile(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return "(cannot read " + path.toUtf8() + ")";
+        }
+        return file.readAll();
+    }
+
+    // Sets when the folder `path` was last written: `hours_ago` hours before
+    // a moment fixed at the first call. That is the date a backup was made
+    // by.
+    void setLastWritten(const QString &path, int hours_ago)
+    {
+        namespace fs = std::filesystem;
+        static const fs::file_time_type now = fs::file_time_type::clock::now();
+        std::error_code error;
+        fs::last_write_time(QFileInfo(path).filesystemFilePath(),
+                            now - std::chrono::hours(hours_ago),
+                            error);
+        QVERIFY2(!error, error.message().c_str());
+    }
+
+    // A backup as Acquisition leaves one: a folder of files beside 'data',
+    // here a user store of `store_bytes` bytes and a global store of 10,
+    // made `hours_ago` hours ago.
+    void writeBackup(const QDir &dir, const QString &name, int hours_ago, int store_bytes = 20)
+    {
+        QVERIFY(dir.mkpath(name));
+        writeFile(dir.filePath(name + "/userstore-TestAccount.db"), QByteArray(store_bytes, 'u'));
+        writeFile(dir.filePath(name + "/global.db"), QByteArray(10, 'g'));
+        setLastWritten(dir.filePath(name), hours_ago);
+    }
+
+    // What is at `path` and, for a folder, everything under it: what each
+    // entry is, and what a file holds or a link names. No link is followed.
+    QStringList treeOf(const QString &path)
+    {
+        QStringList lines;
+        const auto describe = [&lines](const QFileInfo &info) {
+            if (info.isSymLink()) {
+                lines << "link " + info.filePath() + " -> " + info.symLinkTarget();
+            } else if (info.isDir()) {
+                lines << "folder " + info.filePath();
+            } else {
+                lines << "file " + info.filePath() + ": " + readFile(info.filePath());
+            }
+        };
+        const QFileInfo top(path);
+        describe(top);
+        if (top.isDir() && !top.isSymLink()) {
+            QDirIterator it(path,
+                            QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                describe(it.nextFileInfo());
+            }
+        }
+        lines.sort();
+        return lines;
+    }
+
+    // The list, one line for each backup: its folder, version, files, bytes
+    // and note.
+    QStringList listed(const QDir &dir)
+    {
+        const auto backups = ListBackups(dir);
+        if (!backups) {
+            return {"(not listed: " + backups.error() + ")"};
+        }
+        QStringList lines;
+        for (const BackupListing &backup : *backups) {
+            lines << QString("%1 | %2 | %3 files | %4 bytes | %5")
+                         .arg(backup.folder, backup.version)
+                         .arg(backup.files)
+                         .arg(backup.bytes)
+                         .arg(BackupNote(backup));
+        }
+        return lines;
+    }
+
+    // The warnings logged, each as "[warning] text".
+    QStringList warnings(const LogCapture &log)
+    {
+        return LogCapture::withLevels(log.lines());
+    }
+
+    bool anyNames(const QStringList &lines, const QString &text)
+    {
+        return std::ranges::any_of(lines,
+                                   [&text](const QString &line) { return line.contains(text); });
+    }
+
+} // namespace
+
+// Every folder beside 'data' whose name begins "data-backup-" is listed,
+// the newest first by when it was made. Its version is shown when the name
+// is one Acquisition gives with a version in it, the number of a repeated
+// backup left off; a backup of an unknown version, an old pre-release's and
+// a folder of the user's own are listed by their names alone.
+void BackupListTest::foldersNamedAsBackupsAreListedNewestFirst()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    QVERIFY(dir.mkpath("data"));
+    writeFile(dir.filePath("data/userstore-TestAccount.db"), "rows");
+    QVERIFY(dir.mkpath("cache"));
+    writeFile(dir.filePath("settings.ini"), "[General]");
+    writeBackup(dir, "data-backup-0.17.0-alpha.trace.3", 900);
+    writeBackup(dir, "data-backup-UNKNOWN-VERSION", 800, 5);
+    writeBackup(dir, "data-backup-mine", 700);
+    writeBackup(dir, "data-backup-1.2.0", 600, 1000);
+    writeBackup(dir, "data-backup-1.2.1-dev", 500);
+    writeBackup(dir, "data-backup-1.2.1-alpha.2", 450);
+    writeBackup(dir, "data-backup-1.2.1-beta.2", 400);
+    writeBackup(dir, "data-backup-1.2.1-rc.1", 350);
+    writeBackup(dir, "data-backup-1.2.1", 300);
+    writeBackup(dir, "data-backup-1.2.1-1", 200);
+    writeBackup(dir, "data-backup-1.2.1-beta.2-20", 100);
+    writeBackup(dir, "data-backup-1.2.1-keep", 50);
+
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1-keep |  | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-beta.2-20 | 1.2.1-beta.2 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-1 | 1.2.1 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-rc.1 | 1.2.1-rc.1 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-beta.2 | 1.2.1-beta.2 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-alpha.2 | 1.2.1-alpha.2 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.1-dev | 1.2.1-dev | 2 files | 30 bytes | ",
+                          "data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | ",
+                          "data-backup-mine |  | 2 files | 30 bytes | ",
+                          "data-backup-UNKNOWN-VERSION |  | 2 files | 15 bytes | ",
+                          "data-backup-0.17.0-alpha.trace.3 |  | 2 files | 30 bytes | "}));
+
+    // When each was made is when its folder was last written.
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    for (const BackupListing &backup : *backups) {
+        QCOMPARE(backup.made, QFileInfo(dir.filePath(backup.folder)).lastModified());
+        QVERIFY(backup.made.isValid());
+        QVERIFY(!backup.removal_unfinished);
+    }
+
+    // Backups of one date are listed by their names.
+    setLastWritten(dir.filePath("data-backup-1.2.0"), 700);
+    const QStringList again = listed(dir);
+    QCOMPARE(again.mid(8, 2),
+             QStringList({"data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | ",
+                          "data-backup-mine |  | 2 files | 30 bytes | "}));
+}
+
+// A file or a link under a backup's name is no backup, nor is the folder a
+// backup is copied into before it takes its name, nor anything named
+// otherwise.
+void BackupListTest::whatIsNotABackupFolderIsLeftOut()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    QVERIFY(dir.mkpath("data"));
+    writeBackup(dir, "data-backup-1.2.0", 10);
+    writeFile(dir.filePath("data-backup-1.0.0"), "a file");
+    writeFile(dir.filePath("data-backup.removed-1.0.0"), "a file");
+    for (const char *name : {"data-backup.unfinished",
+                             "data-backup.unfinished-1.0.0",
+                             "data-backup",
+                             "data-backup.removed",
+                             "data-backup.1.0.0",
+                             "my-data-backup-1.0.0",
+                             "backup-1.0.0"}) {
+        writeBackup(dir, name, 10);
+    }
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    const QString outside = temp.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("userstore-TestAccount.db"), "kept");
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.0.1")));
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup.removed-1.0.1")));
+    QVERIFY(QFile::link(temp.filePath("nowhere"), dir.filePath("data-backup-1.0.2")));
+#endif
+
+    QCOMPARE(listed(dir), QStringList{"data-backup-1.2.0 | 1.2.0 | 2 files | 30 bytes | "});
+}
+
+// A backup's size is that of the files in it. A folder in it, and a link,
+// are not files of a backup: they are counted and said, their sizes are not
+// added, and what a link leads to is not read.
+void BackupListTest::sizeIsOfTheFilesAndNoLinkIsFollowed()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeBackup(dir, "data-backup-1.2.0", 10, 1000);
+    QVERIFY(dir.mkpath("data-backup-1.2.0/folder"));
+    writeFile(dir.filePath("data-backup-1.2.0/folder/big"), QByteArray(5000, 'x'));
+    int others = 1;
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    const QString outside = temp.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("big"), QByteArray(7000, 'x'));
+    QVERIFY(QFile::link(QDir(outside).filePath("big"), dir.filePath("data-backup-1.2.0/link")));
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.2.0/folder-link")));
+    others = 3;
+#endif
+
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(1));
+    const BackupListing &backup = backups->front();
+    QCOMPARE(backup.files, 2);
+    QCOMPARE(backup.bytes, qint64(1010));
+    QCOMPARE(backup.others, others);
+    QCOMPARE(BackupNote(backup),
+             QString(others == 1 ? "holds 1 entry that is not a file"
+                                 : "holds 3 entries that are not files"));
+}
+
+void BackupListTest::backupThatHoldsNoFilesSaysSo()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    QVERIFY(dir.mkpath("data-backup-1.2.0"));
+
+    QCOMPARE(listed(dir),
+             QStringList{"data-backup-1.2.0 | 1.2.0 | 0 files | 0 bytes | holds no files"});
+}
+
+// A data directory that cannot be read is not one without backups.
+void BackupListTest::dataDirectoryThatCannotBeReadIsSaid()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString missing = temp.filePath("missing");
+
+    const auto backups = ListBackups(QDir(missing));
+    QVERIFY(!backups);
+    QVERIFY2(backups.error().contains(missing), qPrintable(backups.error()));
+}
+
+void BackupListTest::sizesAreWrittenAsTheListShowsThem_data()
+{
+    QTest::addColumn<qint64>("bytes");
+    QTest::addColumn<QString>("text");
+    QTest::newRow("nothing") << qint64(0) << "0 bytes";
+    QTest::newRow("bytes") << qint64(1023) << "1023 bytes";
+    QTest::newRow("a kilobyte") << qint64(1024) << "1.0 kB";
+    QTest::newRow("kilobytes") << qint64(1536) << "1.5 kB";
+    QTest::newRow("megabytes") << qint64(39426458) << "37.6 MB";
+    QTest::newRow("gigabytes") << qint64(3) * 1024 * 1024 * 1024 << "3.0 GB";
+}
+
+void BackupListTest::sizesAreWrittenAsTheListShowsThem()
+{
+    QFETCH(qint64, bytes);
+    QFETCH(QString, text);
+    QCOMPARE(BackupSizeText(bytes), text);
+}
+
+void BackupListTest::summaryCountsTheBackupsAndAddsTheirSizes()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    QCOMPARE(BackupsSummary(*ListBackups(dir)), QString("0 backups use 0 bytes"));
+
+    writeBackup(dir, "data-backup-1.2.0", 20, 1526);
+    QCOMPARE(BackupsSummary(*ListBackups(dir)), QString("1 backup uses 1.5 kB"));
+
+    writeBackup(dir, "data-backup-1.2.1", 10, 3 * 1024 * 1024);
+    writeBackup(dir, "data-backup-UNKNOWN-VERSION", 30, 1024 * 1024 - 1536 - 20);
+    QCOMPARE(BackupsSummary(*ListBackups(dir)), QString("3 backups use 4.0 MB"));
+}
+
+// Removing a backup removes that backup: the others, the data folder and
+// everything else beside it are as they were, and nothing is left of it
+// under any name.
+void BackupListTest::onlyTheBackupChosenIsRemoved()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    QVERIFY(dir.mkpath("data"));
+    writeFile(dir.filePath("data/userstore-TestAccount.db"), "rows");
+    writeFile(dir.filePath("settings.ini"), "[General]");
+    writeBackup(dir, "data-backup-1.2.0", 30);
+    writeBackup(dir, "data-backup-1.2.1", 20);
+    writeBackup(dir, "data-backup-mine", 10);
+    const QStringList kept = treeOf(dir.filePath("data")) + treeOf(dir.filePath("settings.ini"))
+                             + treeOf(dir.filePath("data-backup-1.2.0"))
+                             + treeOf(dir.filePath("data-backup-mine"));
+
+    const auto stopped = RemoveBackup(dir, "data-backup-1.2.1");
+    QVERIFY2(!stopped, qPrintable(stopped.value_or(QString())));
+
+    QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
+             QStringList({"data", "data-backup-1.2.0", "data-backup-mine", "settings.ini"}));
+    QCOMPARE(treeOf(dir.filePath("data")) + treeOf(dir.filePath("settings.ini"))
+                 + treeOf(dir.filePath("data-backup-1.2.0"))
+                 + treeOf(dir.filePath("data-backup-mine")),
+             kept);
+
+    // A folder of the user's own under a backup's name goes when chosen.
+    QVERIFY(!RemoveBackup(dir, "data-backup-mine"));
+    QVERIFY(!dir.exists("data-backup-mine"));
+}
+
+// A link in a backup is removed as itself: what it leads to, outside the
+// data directory, stays.
+void BackupListTest::removalFollowsNoLink()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    const QString outside = temp.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("keep"), "kept");
+    writeBackup(dir, "data-backup-1.2.0", 10);
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.2.0/folder-link")));
+    QVERIFY(QFile::link(QDir(outside).filePath("keep"), dir.filePath("data-backup-1.2.0/link")));
+    const QStringList outside_before = treeOf(outside);
+
+    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
+    QVERIFY2(!stopped, qPrintable(stopped.value_or(QString())));
+    QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
+             QStringList());
+    QCOMPARE(treeOf(outside), outside_before);
+}
+
+// Only a folder the list lists is removed: a name with a path in it, or one
+// that does not begin as a backup's does, is refused, and nothing changes.
+void BackupListTest::nameThatIsNotAListedFolderIsRefused_data()
+{
+    QTest::addColumn<QString>("name");
+    for (const char *name : {"",
+                             ".",
+                             "..",
+                             "data",
+                             "cache",
+                             "settings.ini",
+                             "outside",
+                             "../outside",
+                             "../profile/data-backup-1.2.0",
+                             "data-backup-1.2.0/../data",
+                             "data-backup-1.2.0/",
+                             "./data-backup-1.2.0",
+                             "data-backup-1.2.0\\..\\data",
+                             "data-backup-",
+                             "data-backup-9.9.9",
+                             "data-backup.unfinished",
+                             "data-backup.removed-",
+                             "my-data-backup-1.0.0"}) {
+        QTest::newRow(*name ? name : "(empty)") << QString(name);
+    }
+}
+
+void BackupListTest::nameThatIsNotAListedFolderIsRefused()
+{
+    QFETCH(QString, name);
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    QVERIFY(dir.mkpath("data"));
+    writeFile(dir.filePath("data/userstore-TestAccount.db"), "rows");
+    QVERIFY(dir.mkpath("cache"));
+    writeFile(dir.filePath("settings.ini"), "[General]");
+    writeBackup(dir, "data-backup-1.2.0", 10);
+    writeBackup(dir, "data-backup.unfinished", 10);
+    writeBackup(dir, "my-data-backup-1.0.0", 10);
+    QVERIFY(QDir(temp.path()).mkpath("outside"));
+    writeFile(temp.filePath("outside/keep"), "kept");
+    const QStringList before = treeOf(temp.path());
+
+    LogCapture log(spdlog::level::warn);
+    const auto stopped = RemoveBackup(dir, name);
+    QVERIFY(stopped);
+    QVERIFY(!stopped->isEmpty());
+    QCOMPARE(treeOf(temp.path()), before);
+    QCOMPARE(warnings(log).size(), 1);
+}
+
+void BackupListTest::fileOrLinkUnderABackupsNameIsRefused()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeFile(dir.filePath("data-backup-1.0.0"), "a file");
+    QStringList names{"data-backup-1.0.0"};
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    const QString outside = temp.filePath("outside");
+    QVERIFY(QDir().mkpath(outside));
+    writeFile(QDir(outside).filePath("userstore-TestAccount.db"), "kept");
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.0.1")));
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup.removed-1.0.1")));
+    names << "data-backup-1.0.1"
+          << "data-backup.removed-1.0.1";
+#endif
+    const QStringList before = treeOf(temp.path());
+
+    for (const QString &name : names) {
+        const auto stopped = RemoveBackup(dir, name);
+        QVERIFY2(stopped, qPrintable(name));
+        QVERIFY2(stopped->contains(name), qPrintable(*stopped));
+    }
+    QCOMPARE(treeOf(temp.path()), before);
+}
+
+// Acquisition puts files in a backup, and nothing removes a tree: a folder
+// under a backup's name that holds a folder is left as it is, under its own
+// name, and the refusal names what is in the way.
+void BackupListTest::backupThatHoldsAFolderIsNeitherRemovedNorRenamed()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeBackup(dir, "data-backup-mine", 10);
+    QVERIFY(dir.mkpath("data-backup-mine/photos"));
+    writeFile(dir.filePath("data-backup-mine/photos/one"), "kept");
+    const QStringList before = treeOf(temp.path());
+
+    LogCapture log(spdlog::level::warn);
+    const auto stopped = RemoveBackup(dir, "data-backup-mine");
+    QVERIFY(stopped);
+    QVERIFY2(stopped->contains("photos"), qPrintable(*stopped));
+    QCOMPARE(treeOf(temp.path()), before);
+    QVERIFY2(anyNames(warnings(log), "data-backup-mine"), qPrintable(warnings(log).join('\n')));
+}
+
+// A backup whose files cannot be removed, here because its folder may not
+// be written to, has left its name: it is not listed as the backup it was,
+// but as one whose removal did not finish, with what it still holds. The
+// failure names both names, in what is given back and in the log. Chosen
+// again with the obstacle gone, it is removed.
+void BackupListTest::backupWhoseRemovalStoppedIsListedAsSuch()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeBackup(dir, "data-backup-1.2.0", 20);
+    writeBackup(dir, "data-backup-1.2.1", 10);
+    const QString stuck = dir.filePath("data-backup-1.2.0");
+    const QString left = dir.filePath("data-backup.removed-1.2.0");
+    const auto permissions = QFile::permissions(stuck);
+    QVERIFY(QFile::setPermissions(stuck, QFile::ReadOwner | QFile::ExeOwner));
+    const auto restore = qScopeGuard([&] {
+        QFile::setPermissions(stuck, permissions);
+        QFile::setPermissions(left, permissions);
+    });
+    QFile probe(QDir(stuck).filePath("probe"));
+    if (probe.open(QIODevice::WriteOnly)) {
+        probe.close();
+        QVERIFY(probe.remove());
+        QSKIP("the folder can be written to without permission here (Windows, or running as "
+              "root)");
+    }
+    const QStringList other = treeOf(dir.filePath("data-backup-1.2.1"));
+
+    LogCapture log(spdlog::level::warn);
+    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
+    QVERIFY(stopped);
+    QVERIFY2(stopped->contains("data-backup-1.2.0")
+                 && stopped->contains("data-backup.removed-1.2.0"),
+             qPrintable(*stopped));
+    QVERIFY2(anyNames(warnings(log), "data-backup.removed-1.2.0"),
+             qPrintable(warnings(log).join('\n')));
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          "data-backup.removed-1.2.0 | 1.2.0 | 2 files | 30 bytes | removal not "
+                          "finished"}));
+    QCOMPARE(treeOf(dir.filePath("data-backup-1.2.1")), other);
+
+    QVERIFY(QFile::setPermissions(left, permissions));
+    QVERIFY(!RemoveBackup(dir, "data-backup.removed-1.2.0"));
+    QCOMPARE(listed(dir), QStringList{"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | "});
+}
+
+// What a removal that stopped left, with some of its files gone or all of
+// them, is listed as a removal that did not finish, whatever the name after
+// "data-backup.removed-", and is removed when chosen.
+void BackupListTest::backupLeftByARemovalIsListedAndCanBeRemoved()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeBackup(dir, "data-backup.removed-1.2.0-beta.1-2", 30);
+    QVERIFY(QFile::remove(dir.filePath("data-backup.removed-1.2.0-beta.1-2/global.db")));
+    setLastWritten(dir.filePath("data-backup.removed-1.2.0-beta.1-2"), 30);
+    QVERIFY(dir.mkpath("data-backup.removed-mine"));
+    setLastWritten(dir.filePath("data-backup.removed-mine"), 20);
+
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(2));
+    QVERIFY(backups->at(0).removal_unfinished && backups->at(1).removal_unfinished);
+    QCOMPARE(listed(dir),
+             QStringList(
+                 {"data-backup.removed-mine |  | 0 files | 0 bytes | removal not finished",
+                  "data-backup.removed-1.2.0-beta.1-2 | 1.2.0-beta.1 | 1 files | 20 bytes | "
+                  "removal not finished"}));
+
+    QVERIFY(!RemoveBackup(dir, "data-backup.removed-1.2.0-beta.1-2"));
+    QVERIFY(!RemoveBackup(dir, "data-backup.removed-mine"));
+    QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
+             QStringList());
+}
+
+// The name a backup would leave under is taken. The backup is refused and
+// stays under its own name, whole; what has the other name is not touched.
+void BackupListTest::backupWhoseWayOutIsTakenStaysWhole()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeBackup(dir, "data-backup-1.2.0", 20);
+    writeBackup(dir, "data-backup.removed-1.2.0", 10, 7);
+    const QStringList before = treeOf(temp.path());
+
+    LogCapture log(spdlog::level::warn);
+    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
+    QVERIFY(stopped);
+    QVERIFY2(stopped->contains("data-backup.removed-1.2.0"), qPrintable(*stopped));
+    QCOMPARE(treeOf(temp.path()), before);
+    QVERIFY2(anyNames(warnings(log), "data-backup-1.2.0"), qPrintable(warnings(log).join('\n')));
+}
+
+ACQ_TEST_GUILESS_MAIN(BackupListTest)
+#include "tst_backuplist.moc"

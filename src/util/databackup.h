@@ -3,9 +3,13 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QString>
 
+#include <expected>
+#include <optional>
 #include <variant>
+#include <vector>
 
 class QDir;
 
@@ -105,3 +109,80 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
                                      const QString &current_version,
                                      bool (*copy_file)(const QString &,
                                                        const QString &) = &CopyBackupFile);
+
+// Acquisition removes no backup by itself (#292). It lists them, and
+// removes the ones the user chooses in the list (ui/backupsdialog.h).
+
+// A backup beside the 'data' folder, as the list shows it. Every fact here
+// is read from the folder; none says whether the backup is a complete copy,
+// which a backup's folder cannot tell: it holds the copies and nothing else.
+struct BackupListing
+{
+    // The folder's name. It is what RemoveBackup takes.
+    QString folder;
+    // The version whose data the backup holds, when the name is one
+    // Acquisition gives with a version in it: "data-backup-", a version as
+    // Acquisition's are written (1.2.3, or 1.2.3 with "-dev", "-alpha.N",
+    // "-beta.N" or "-rc.N"), and then the "-1" to "-20" of a name that was
+    // taken. Empty for any other name: "data-backup-UNKNOWN-VERSION", an
+    // old pre-release's, a folder of the user's own.
+    QString version;
+    // When the folder was last written. That is when the backup was made:
+    // nothing is written into one afterwards.
+    QDateTime made;
+    // The files in it, and their sizes added up. A link is not a file, and
+    // none is followed.
+    int files{0};
+    qint64 bytes{0};
+    // The entries in it that are not files: folders, links. Acquisition
+    // puts none in a backup, and they are not in `bytes`.
+    int others{0};
+    // Whether this is a backup whose removal began and did not finish, as
+    // its name says ("data-backup.removed-..."): it may hold only some of
+    // its files.
+    bool removal_unfinished{false};
+    // Why what it holds could not be read, if it could not; then `files`,
+    // `bytes` and `others` say nothing.
+    QString unread;
+};
+
+// The backups in app_data_dir, the newest first by when they were made (and
+// by name among those of one date), or why the directory could not be read.
+//
+// Listed is every folder directly in it, itself and no link or junction,
+// whose name begins "data-backup-", and every one whose name begins
+// "data-backup.removed-" (see RemoveBackup). The user decides what goes, so
+// a folder of the user's own under such a name is listed too, by its name.
+// Not listed: a file or a link under such a name, the staging folder
+// "data-backup.unfinished", and anything else.
+std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir);
+
+// What the list says of a backup beyond its numbers: that its removal did
+// not finish, that it holds no files, that it holds what is not a file, or
+// that it could not be read. Empty when there is nothing to say; that is
+// not a statement that the backup is complete.
+QString BackupNote(const BackupListing &backup);
+
+// A size as the list and the notice write it: "37.6 MB".
+QString BackupSizeText(qint64 bytes);
+
+// "14 backups use 512.3 MB", or "1 backup uses 37.6 MB".
+QString BackupsSummary(const std::vector<BackupListing> &backups);
+
+// Removes the backup `folder` of app_data_dir, which the user chose in the
+// list. Gives what stopped it, which the log has too, or nothing once the
+// backup is gone.
+//
+// `folder` must be one ListBackups lists: a name, with no path in it, that
+// begins as a backup's does and is a folder, itself and no link. A folder
+// that holds a folder is not removed: Acquisition puts none in a backup,
+// and nothing here removes a tree. Either refusal changes nothing.
+//
+// The folder is first renamed where it is, its "data-backup-" becoming
+// "data-backup.removed-", which no backup's name begins with; then each
+// entry in it is removed as itself, a link too, and then the folder. So no
+// link is followed, nothing outside app_data_dir is reached, and a removal
+// that stops partway leaves no part of a backup under a backup's name: what
+// is left is listed as a removal that did not finish, and can be chosen
+// again. A folder already under that name is removed without a rename.
+std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder);

@@ -6,10 +6,16 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLocale>
+#include <QRegularExpression>
 
+#include <algorithm>
+#include <cstdint>
+#include <expected>
 #include <filesystem>
 #include <optional>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -93,6 +99,34 @@ namespace {
                && marker.flush();
     }
 
+    // The entries of the folder `path`, which holds copies of files, each
+    // looked at as itself: a folder among them, or a listing that fails, is
+    // given as what stops the folder's removal.
+    std::expected<std::vector<std::filesystem::path>, QString> copiesToRemove(const QString &path)
+    {
+        namespace fs = std::filesystem;
+        QString failure;
+        auto copies = listFolder(path, failure);
+        if (!copies) {
+            return std::unexpected(failure);
+        }
+        for (const fs::path &copy : *copies) {
+            std::error_code error;
+            const fs::file_type type = fs::symlink_status(copy, error).type();
+            if (error) {
+                return std::unexpected(
+                    QString("could not read what '%1' is: %2")
+                        .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message())));
+            }
+            if (type == fs::file_type::directory) {
+                return std::unexpected(
+                    QString("'%1' is a folder, which Acquisition does not put there")
+                        .arg(QFileInfo(copy).filePath()));
+            }
+        }
+        return std::move(*copies);
+    }
+
     // Removes the folder `path`, which holds copies of files: each copy as
     // itself, then the folder. Every entry is looked at before any is
     // removed, and a folder among them, or a listing that fails, stops it
@@ -102,22 +136,9 @@ namespace {
     std::optional<QString> removeFolderOfCopies(const QString &path)
     {
         namespace fs = std::filesystem;
-        QString failure;
-        const auto copies = listFolder(path, failure);
+        const auto copies = copiesToRemove(path);
         if (!copies) {
-            return failure;
-        }
-        for (const fs::path &copy : *copies) {
-            std::error_code error;
-            const fs::file_type type = fs::symlink_status(copy, error).type();
-            if (error) {
-                return QString("could not read what '%1' is: %2")
-                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
-            }
-            if (type == fs::file_type::directory) {
-                return QString("'%1' is a folder, which Acquisition does not put there")
-                    .arg(QFileInfo(copy).filePath());
-            }
+            return copies.error();
         }
         for (const fs::path &copy : *copies) {
             std::error_code error;
@@ -374,4 +395,175 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
     }
     spdlog::info("Your data is backed up into '{}'", dst_path);
     return BackupMade{dst_path};
+}
+
+namespace {
+
+    // A backup's name begins with the first. The second is what a backup
+    // that is being removed is renamed to begin with; no backup is made
+    // under it, since the first is no part of it.
+    constexpr QLatin1StringView kBackupPrefix{"data-backup-"};
+    constexpr QLatin1StringView kLeavingPrefix{"data-backup.removed-"};
+
+    // Whether `path` is a folder, itself: not a link or a junction to one.
+    bool isFolderItself(const QString &path)
+    {
+        namespace fs = std::filesystem;
+        const QFileInfo info(path);
+        std::error_code error;
+        const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
+        return !error && (type == fs::file_type::directory) && !isLink(info);
+    }
+
+    // The version in a backup's name, when the name is one Acquisition
+    // gives with a version in it (databackup.h); empty otherwise.
+    QString versionNamed(const QString &folder)
+    {
+        static const QRegularExpression named(QRegularExpression::anchoredPattern(
+            "data-backup(?:\\.removed)?-"
+            "(?<version>(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)"
+            "(?:-(?:dev|(?:alpha|beta|rc)\\.(?:0|[1-9][0-9]*)))?)"
+            "(?:-(?:[1-9]|1[0-9]|20))?"));
+        return named.match(folder).captured("version");
+    }
+
+    // Counts what the folder `backup.folder` of `base` holds. Each entry is
+    // looked at as itself, so a link is an entry that is not a file, and
+    // what it leads to is not read.
+    void measure(const QDir &base, BackupListing &backup)
+    {
+        namespace fs = std::filesystem;
+        const auto entries = listFolder(base.filePath(backup.folder), backup.unread);
+        if (!entries) {
+            return;
+        }
+        for (const fs::path &entry : *entries) {
+            std::error_code error;
+            const fs::file_type type = fs::symlink_status(entry, error).type();
+            if (!error && (type != fs::file_type::regular)) {
+                ++backup.others;
+                continue;
+            }
+            const std::uintmax_t size = error ? 0 : fs::file_size(entry, error);
+            if (error) {
+                backup.unread = QString("could not read what '%1' is: %2")
+                                    .arg(QFileInfo(entry).filePath(),
+                                         QString::fromLocal8Bit(error.message()));
+                return;
+            }
+            ++backup.files;
+            backup.bytes += qint64(size);
+        }
+    }
+
+} // namespace
+
+std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir)
+{
+    const QDir base{app_data_dir.absolutePath()};
+    QString failure;
+    const auto entries = listFolder(base.path(), failure);
+    if (!entries) {
+        return std::unexpected(failure);
+    }
+    std::vector<BackupListing> backups;
+    for (const std::filesystem::path &entry : *entries) {
+        const QString name = QFileInfo(entry).fileName();
+        const bool leaving = name.startsWith(kLeavingPrefix);
+        if (!leaving && !name.startsWith(kBackupPrefix)) {
+            continue;
+        }
+        const QString path = base.filePath(name);
+        if (!isFolderItself(path)) {
+            continue;
+        }
+        BackupListing backup;
+        backup.folder = name;
+        backup.version = versionNamed(name);
+        backup.made = QFileInfo(path).lastModified();
+        backup.removal_unfinished = leaving;
+        measure(base, backup);
+        backups.push_back(std::move(backup));
+    }
+    std::ranges::sort(backups, [](const BackupListing &a, const BackupListing &b) {
+        return (a.made != b.made) ? (a.made > b.made) : (a.folder < b.folder);
+    });
+    return backups;
+}
+
+QString BackupNote(const BackupListing &backup)
+{
+    QStringList notes;
+    if (backup.removal_unfinished) {
+        notes << "removal not finished";
+    }
+    if (!backup.unread.isEmpty()) {
+        notes << backup.unread;
+    } else if (backup.others == 1) {
+        notes << "holds 1 entry that is not a file";
+    } else if (backup.others > 1) {
+        notes << QString("holds %1 entries that are not files").arg(backup.others);
+    } else if ((backup.files == 0) && !backup.removal_unfinished) {
+        notes << "holds no files";
+    }
+    return notes.join("; ");
+}
+
+QString BackupSizeText(qint64 bytes)
+{
+    return QLocale::c().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat);
+}
+
+QString BackupsSummary(const std::vector<BackupListing> &backups)
+{
+    qint64 bytes = 0;
+    for (const BackupListing &backup : backups) {
+        bytes += backup.bytes;
+    }
+    return QString(backups.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
+        .arg(backups.size())
+        .arg(BackupSizeText(bytes));
+}
+
+std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder)
+{
+    const QDir base{app_data_dir.absolutePath()};
+    const auto refused = [](const QString &said) -> std::optional<QString> {
+        spdlog::warn("Application: {}", said);
+        return said;
+    };
+    const auto notRemoved = [&](const QString &reason) {
+        return refused(QString("The backup '%1' is not removed: %2.").arg(folder, reason));
+    };
+
+    // Only a folder the list lists: a name directly in the data directory,
+    // with no path in it, that begins as a backup's does.
+    const QString path = base.filePath(folder);
+    const bool leaving = folder.startsWith(kLeavingPrefix);
+    if ((!leaving && !folder.startsWith(kBackupPrefix)) || (QFileInfo(path).fileName() != folder)
+        || !isFolderItself(path)) {
+        return notRemoved(QString("it is not a backup's folder in '%1'").arg(base.path()));
+    }
+    // It is looked at where it is, and left there if it will not go.
+    if (const auto copies = copiesToRemove(path); !copies) {
+        return notRemoved(copies.error());
+    }
+    QString leaving_path = path;
+    if (!leaving) {
+        leaving_path = base.filePath(kLeavingPrefix + folder.mid(kBackupPrefix.size()));
+        if (taken(leaving_path)) {
+            return notRemoved(
+                QString("'%1', the name it is removed under, is taken").arg(leaving_path));
+        }
+        if (!QDir().rename(path, leaving_path)) {
+            return notRemoved(QString("could not rename it to '%1'").arg(leaving_path));
+        }
+    }
+    if (const auto stopped = removeFolderOfCopies(leaving_path)) {
+        return refused(QString("The backup '%1' is not removed completely: %2. What is left of "
+                               "it is the folder '%3'.")
+                           .arg(folder, *stopped, leaving_path));
+    }
+    spdlog::info("Application: removed the backup '{}'", path);
+    return std::nullopt;
 }
