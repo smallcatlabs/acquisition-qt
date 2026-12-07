@@ -16,6 +16,11 @@
 //
 // It reads and builds twice over: with the four files the application read
 // before #551, then with the mods too, so the difference is what the mods cost.
+// The first is this build without the mods file, not the build of before
+// #551. The two differ in one thing: each base item's domain is now read and
+// kept, a short string for each entry. Nothing else of the affixes is built
+// without the mods: no table, and no index of the stat translations, which
+// the sides do not read.
 // Each is the median of the runs; a run reads every file again, from the
 // page cache after the first. The peak memory (ru_maxrss) is the process's
 // after each of the two, in that order, so the second less the first is the
@@ -200,7 +205,7 @@ int main(int argc, char *argv[])
                 qVersion());
     std::printf("  mods.min.json is %.1f MB\n",
                 static_cast<double>(QFileInfo(dir.filePath("mods.min.json")).size()) / 1e6);
-    report("the four files read before #551", without);
+    report("the four files, no mods", without);
     report("the four files and the mods", with);
     std::printf("  %-34s %8.1f ms\n",
                 "the mods add",
