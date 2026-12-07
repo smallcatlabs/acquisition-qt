@@ -1516,7 +1516,7 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
         QCOMPARE(buyoutType->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
-        QCOMPARE(buyoutCurrency->currentIndex(), static_cast<int>(Currency::CURRENCY_NONE));
+        QCOMPARE(buyoutCurrency->currentIndex(), buyoutCurrency->findData(QString()));
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
         QVERIFY(!buyoutCurrency->isEnabled());
@@ -1983,9 +1983,23 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                 longest = box->itemText(i);
             }
         }
-        // What the closed box reads with no entry current (the retired
-        // Current Offer, #568) needs its room too.
-        const int unlisted = box->fontMetrics().horizontalAdvance(box->placeholderText());
+        // What the closed box reads with no entry current needs its room
+        // too: the retired Current Offer (#568), and in the currency box
+        // the name of a currency that is no longer offered (#590), which is
+        // its placeholder text only while a price in it is shown.
+        QStringList unlistedTexts = {box->placeholderText()};
+        if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
+            unlistedTexts += {"Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
+        }
+        QString widestUnlisted;
+        int unlisted = 0;
+        for (const QString &text : std::as_const(unlistedTexts)) {
+            const int width = box->fontMetrics().horizontalAdvance(text);
+            if (width > unlisted) {
+                unlisted = width;
+                widestUnlisted = text;
+            }
+        }
 
         // Closed: the field the current text is drawn in.
         QStyleOptionComboBox option;
@@ -2001,7 +2015,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
                  qPrintable(QString("%1: %2 px for \"%3\", which needs %4 (box %5 px wide)")
                                 .arg(name)
                                 .arg(room)
-                                .arg(unlisted > needed ? box->placeholderText() : longest)
+                                .arg(unlisted > needed ? widestUnlisted : longest)
                                 .arg(qMax(needed, unlisted))
                                 .arg(box->width())));
 
@@ -5753,7 +5767,7 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
     return item;
 }
@@ -5957,7 +5971,7 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
     return {first, second};
 }
@@ -6015,7 +6029,7 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
 
     value->setFocus();
@@ -6119,7 +6133,7 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
     auto *value = focusPriceBox(fixture);
     QTest::keyClicks(value, "150");
@@ -6172,7 +6186,7 @@ static void typePrice(MainWindowFixture &fixture, const QString &text)
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
     QTest::keyClicks(focusPriceBox(fixture), text);
 }
@@ -6367,7 +6381,7 @@ static QLineEdit *typeUnfinished(MainWindowFixture &fixture, const QString &text
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
     emit type->activated(type->currentIndex());
     QTest::keyClicks(value, text);
     return value;
@@ -6488,8 +6502,8 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     QTest::qWait(50);
     currency->hidePopup();
     QTest::qWait(50);
-    currency->setCurrentIndex(Currency::CURRENCY_DIVINE_ORB);
-    emit currency->activated(Currency::CURRENCY_DIVINE_ORB);
+    currency->setCurrentIndex(currency->findData(QString("divine")));
+    emit currency->activated(currency->currentIndex());
     QTest::qWait(50);
 
     QCOMPARE(changes.count(), 1);
@@ -6647,7 +6661,7 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     emit type->activated(type->currentIndex());
-    QCOMPARE(currency->currentIndex(), int(Currency::CURRENCY_NONE));
+    QCOMPARE(currency->currentIndex(), currency->findData(QString()));
     QTest::keyClicks(value, "5");
 
     QTest::keyClick(value, Qt::Key_Return);
@@ -6675,8 +6689,8 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
     emit type->activated(type->currentIndex());
-    currency->setCurrentIndex(Currency::CURRENCY_CHAOS_ORB);
-    emit currency->activated(Currency::CURRENCY_CHAOS_ORB);
+    currency->setCurrentIndex(currency->findData(QString("chaos")));
+    emit currency->activated(currency->currentIndex());
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
     fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));

@@ -40,12 +40,13 @@ void Util::PopulateBuyoutTypeComboBox(QComboBox *combobox)
 void Util::PopulateBuyoutCurrencyComboBox(QComboBox *combobox)
 {
     // A blank entry for no currency, then the currencies a price can be set
-    // in, in table order,
-    // each carrying its tag: select an entry by tag (findData), never by
-    // position.
+    // in, in table order, each carrying its tag: select an entry by tag
+    // (findData), never by position. A retired currency (#590) has no entry:
+    // it cannot be chosen. The price editor shows a price stored in one by
+    // the currency's name (BuyoutPanel).
     combobox->addItem(QString(), QString());
     for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
-        if (currency.choosable) {
+        if (currency.IsOffered()) {
             combobox->addItem(currency.name, currency.tag);
         }
     }

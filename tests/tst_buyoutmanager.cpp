@@ -33,6 +33,7 @@ private slots:
     // A stored price in a currency tag this build does not know.
     void unknownStoredCurrencyIsShownButNotPosted();
     void storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad();
+    void storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad();
 
     // #295: a stored state that cannot be parsed is replaced.
     void unparseableRefreshChecksAreReplaced();
@@ -435,6 +436,75 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
     QVERIFY2(pages.contains("[spoiler=\" ~c/o 5 chaos\"]"), qPrintable(pages));
 }
 
+// #590: Cartographer's Chisel, Perandus Coin and Silver Coin are retired,
+// and a price stored in one by an earlier version stays in force and is
+// posted as it was. The log says so once when the prices are loaded, naming
+// the currencies found, and not each time one is read. A row with no price
+// is not counted, whatever currency it was stored with.
+void BuyoutManagerTest::storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad()
+{
+    BuyoutManagerFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-retired-currency", "Coins", 0);
+    QSqlQuery q(*fixture.db);
+    {
+        // A store with none says nothing of them; nor does a row with no
+        // price stored with one.
+        QVERIFY(fixture.manager->Set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
+        QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, "
+                       "currency, inherited, last_update, source, type, value) VALUES "
+                       "('item-unpriced', 'stash-elsewhere', 'stash', 'coin', 0, 1, 'manual', "
+                       "'no price', 0)"));
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QCOMPARE(log.text(), QString());
+    }
+    QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('item-chisel', "
+                   "'stash-elsewhere', 'stash', 'chisel', 0, 1, 'manual', 'b/o', 5)"));
+    QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES ('item-silver', "
+                   "'stash-elsewhere', 'stash', 'silver', 0, 1, 'manual', 'price', 3)"));
+    QVERIFY(q.exec("INSERT INTO location_buyouts (location_id, location_type, currency, "
+                   "inherited, last_update, source, type, value) VALUES "
+                   "('stash-retired-currency', 'stash', 'silver', 0, 1, 'manual', 'b/o', 2)"));
+    {
+        const LogCapture log(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        const QString said = log.text();
+        QCOMPARE(said.count('\n'), 1);
+        QVERIFY2(said.contains("2 on items") && said.contains("1 on tabs")
+                     && said.contains("Cartographer's Chisel") && said.contains("Silver Coin")
+                     && !said.contains("Perandus Coin"),
+                 qPrintable(said));
+    }
+
+    const Item item = makeTestItem("item-chisel");
+    {
+        const LogCapture log(spdlog::level::warn);
+        for (int read = 0; read < 3; ++read) {
+            QCOMPARE(fixture.manager->Get(item).AsText(), QString("b/o 5 chisel"));
+            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("b/o 2 silver"));
+            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(own.source, PriceSource::ManualItem);
+            QVERIFY(own.IsPostable());
+            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QCOMPARE(tabs.source, PriceSource::ManualTab);
+            QVERIFY(tabs.IsPostable());
+        }
+        QCOMPARE(log.text(), QString());
+    }
+
+    {
+        // A load that failed says nothing of them.
+        QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
+        const LogCapture failed(spdlog::level::warn);
+        fixture.manager->ReloadBuyouts();
+        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        QVERIFY2(!failed.text().contains("no longer in the game"), qPrintable(failed.text()));
+    }
+    QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
+}
+
 // A price set on a tab of three items writes one location row and no item
 // rows (it wrote one inherited row per item); the items show it.
 void BuyoutManagerTest::tabPriceWritesOneRow()
@@ -705,7 +775,8 @@ void BuyoutManagerTest::manualPriceSurvivesANoteInAGameWord()
 
 // A currency read only from notes (Gift to the Goddess) prices the item,
 // but a price the game set is never posted, and no price can be set in it
-// in Acquisition (it is not offered: comboOffersOnlyChoosableCurrencies).
+// in Acquisition (it is not offered:
+// comboOffersOnlyTheCurrenciesAPriceCanBeSetIn).
 void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
 {
     PricingFixture fixture;
@@ -715,7 +786,7 @@ void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
     const EffectivePrice price = fixture.buyouts.manager->Effective(*item);
     QCOMPARE(price.source, PriceSource::Note);
     QCOMPARE(price.buyout.currency.AsString(), QString("Gift to the Goddess"));
-    QVERIFY(!price.buyout.currency.Info()->choosable);
+    QCOMPARE(price.buyout.currency.Info()->use, CurrencyUse::NoteOnly);
     QVERIFY(!price.IsPostable());
     QVERIFY(fixture.buyouts.manager->PostablePrices(fixture.items.items()).empty());
 }

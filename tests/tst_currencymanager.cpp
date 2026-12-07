@@ -428,7 +428,7 @@ namespace {
     {
         QStringList entries;
         for (const auto &row : CurrencyTable::Default().rows()) {
-            if (!row.choosable) {
+            if (!row.InCurrencyDialog()) {
                 continue;
             }
             entries.append(QString(R"({"currency":"%1","count":0,"chaos_ratio":1,"exalt_ratio":%2})")

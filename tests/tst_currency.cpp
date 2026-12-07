@@ -20,7 +20,7 @@ private slots:
     void existingCurrenciesKeepTagsNamesAndOrder();
     void currenciesSortByWorth();
     void comboCarriesTheTag();
-    void comboOffersOnlyChoosableCurrencies();
+    void comboOffersOnlyTheCurrenciesAPriceCanBeSetIn();
     void gameWordsAreRecognised_data();
     void gameWordsAreRecognised();
     void wordsMatchInAnyCase();
@@ -66,25 +66,29 @@ namespace {
         return rows;
     }
 
+    // The three of them that are no longer in the game (#590): they keep
+    // their rows, and are not offered for a new price.
+    const QStringList &retired()
+    {
+        static const QStringList tags = {"chisel", "coin", "silver"};
+        return tags;
+    }
+
 } // namespace
 
 // A pin, passing before and after the table: every existing tag, name and
 // position. A changed tag would orphan stored prices and repost the shop.
 void CurrencyTest::existingCurrenciesKeepTagsNamesAndOrder()
 {
-    QComboBox combo;
-    Util::PopulateBuyoutCurrencyComboBox(&combo);
     for (size_t i = 0; i < existing().size(); ++i) {
         const Existing &row = existing()[i];
         const Currency currency(row.type);
         QCOMPARE(currency.AsTag(), QString(row.tag));
         QCOMPARE(currency.AsString(), QString(row.name));
         QVERIFY(Currency::FromTag(row.tag) == currency);
-        // Position i in the table, after the combo's blank "no currency".
+        // Position i in the table, after "no currency".
         QCOMPARE(static_cast<size_t>(row.type), i + 1);
-        QCOMPARE(combo.itemText(static_cast<int>(i) + 1), QString(row.name));
     }
-    QCOMPARE(combo.itemText(0), QString());
     QVERIFY(Currency::FromTag("not-a-tag") == Currency::CURRENCY_NONE);
     // "No currency" is stored as an empty tag, never a null one: the column
     // is NOT NULL.
@@ -181,22 +185,40 @@ void CurrencyTest::comboCarriesTheTag()
     QComboBox combo;
     Util::PopulateBuyoutCurrencyComboBox(&combo);
     QCOMPARE(combo.itemData(0).toString(), QString());
-    for (size_t i = 0; i < existing().size(); ++i) {
-        QCOMPARE(combo.itemData(static_cast<int>(i) + 1).toString(), QString(existing()[i].tag));
+    QCOMPARE(combo.itemText(0), QString());
+    // After the blank "no currency": the existing ones that are still
+    // offered, in table order, each by its name.
+    int entry = 1;
+    for (const Existing &row : existing()) {
+        if (retired().contains(row.tag)) {
+            continue;
+        }
+        QCOMPARE(combo.itemData(entry).toString(), QString(row.tag));
+        QCOMPARE(combo.itemText(entry), QString(row.name));
+        ++entry;
     }
+    QCOMPARE(combo.count(), entry);
 }
 
-// The combo offers the currencies a price can be set in (the original 19,
-// which the forum reads), not those only read from notes (T32: the trade
-// site does not even read `facetors`).
-void CurrencyTest::comboOffersOnlyChoosableCurrencies()
+// The combo offers the currencies a price can be set in: those of the
+// original 19 (which the forum reads) that are still in the game. Not those
+// only read from notes (T32: the trade site does not even read `facetors`),
+// and not Cartographer's Chisel, Perandus Coin or Silver Coin, which are no
+// longer in the game (#590). All of them are still read, from a stored price
+// and from a note.
+void CurrencyTest::comboOffersOnlyTheCurrenciesAPriceCanBeSetIn()
 {
     QComboBox combo;
     Util::PopulateBuyoutCurrencyComboBox(&combo);
-    QCOMPARE(combo.count(), static_cast<int>(existing().size()) + 1);
+    QCOMPARE(combo.count(), 16 + 1);
     QCOMPARE(combo.findData(QString("annul")), -1);
     QCOMPARE(combo.findData(QString("facetors")), -1);
     QVERIFY(!Currency::FromWord(u"annul").IsNone());
+    for (const QString &tag : retired()) {
+        QVERIFY2(combo.findData(tag) == -1, qPrintable(tag));
+        QVERIFY2(!Currency::FromTag(tag).IsNone(), qPrintable(tag));
+        QVERIFY2(Currency::FromWord(tag) == Currency::FromTag(tag), qPrintable(tag));
+    }
 }
 
 // The 39 words the game's price dialog writes into a note, with the

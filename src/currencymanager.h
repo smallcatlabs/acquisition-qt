@@ -92,8 +92,9 @@ private:
     LeagueSettings &m_league_settings;
     ItemsManager &m_items_manager;
 
-    // One per choosable currency, in table order: the dialog's rows. The
-    // history string and its CSV columns are positional over them.
+    // One per currency a price could ever be set in (a retired one too:
+    // CurrencyInfo::InCurrencyDialog), in table order: the dialog's rows.
+    // The history string and its CSV columns are positional over them.
     std::vector<std::shared_ptr<CurrencyItem>> m_currencies;
     // The currencies counted in the wisdom total, from the table.
     struct WisdomCount
@@ -103,7 +104,7 @@ private:
         int count;
     };
     std::vector<WisdomCount> m_wisdom;
-    // A new item per choosable currency, with the default ratios.
+    // A new item per row of the dialog, with the default ratios.
     void MakeCurrencyItems();
     // Used only the first time we launch the app
     void FirstInitCurrency();

@@ -5,12 +5,55 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QFontMetrics>
 #include <QScrollBar>
+#include <QStyle>
+#include <QStyleOptionComboBox>
 #include <QStyledItemDelegate>
 
 FittedComboBox::FittedComboBox(QWidget *parent)
     : QComboBox(parent)
 {}
+
+void FittedComboBox::setUnlistedTexts(const QStringList &texts)
+{
+    m_unlisted = texts;
+    updateGeometry();
+}
+
+QSize FittedComboBox::sizeHint() const
+{
+    return withRoomForUnlistedTexts(QComboBox::sizeHint());
+}
+
+QSize FittedComboBox::minimumSizeHint() const
+{
+    return withRoomForUnlistedTexts(QComboBox::minimumSizeHint());
+}
+
+QSize FittedComboBox::withRoomForUnlistedTexts(QSize hint) const
+{
+    // As wide as QComboBox takes a text to be for its own hint, and as it
+    // is drawn.
+    const QFontMetrics metrics = fontMetrics();
+    int text = 0;
+    for (const QString &unlisted : m_unlisted) {
+        text = qMax(text, metrics.horizontalAdvance(unlisted));
+        text = qMax(text, metrics.boundingRect(unlisted).width());
+    }
+    if (text == 0) {
+        return hint;
+    }
+    // The width the style gives a closed box whose text is that wide, as
+    // QComboBox works out its own hint from its widest entry.
+    QStyleOptionComboBox option;
+    initStyleOption(&option);
+    const QSize needed = style()->sizeFromContents(QStyle::CT_ComboBox,
+                                                   &option,
+                                                   QSize(text, metrics.height()),
+                                                   this);
+    return QSize(qMax(hint.width(), needed.width()), hint.height());
+}
 
 void FittedComboBox::showPopup()
 {
