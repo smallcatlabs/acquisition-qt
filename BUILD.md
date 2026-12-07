@@ -752,8 +752,8 @@ push to `master`: a pull request restores master's and saves nothing, which
 keeps the repository's cache from filling with a copy per pull request.
 
 `Build + CTest (Windows, advisory)` always runs on GitHub's `windows-latest`.
-It builds through ccache too, with the cache saved by GitHub after each run,
-and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC's `/Zi` writes
+It builds through ccache too, saved only from a push to `master` as in the
+GCC 14 job (#635), and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC's `/Zi` writes
 all debug information into one shared file, which a compiler cache cannot
 store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 
