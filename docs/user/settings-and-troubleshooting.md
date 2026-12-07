@@ -125,9 +125,16 @@ space or fix the permissions, then quit Acquisition and start it again; it
 tries the backup again at every start until it is made.
 
 Acquisition never deletes a backup by itself, so they add up, each about the
-size of `data/` when it was made. **Settings > Backups...** lists them, the
-newest first, and under the list says how many there are and how much space
-they use together:
+size of `data/` when it was made. When a start has made one, a line such as
+*14 backups use 512.3 MB (Settings > Backups...)* is written to the log, and
+after you log in it stands at the right of the status bar, where refresh
+progress and other messages do not cover it. Clicking it opens the list of
+backups. It goes away once that list has been opened, from the line or from
+the menu, or when Acquisition is closed, and is not shown at later starts:
+only a start that made a backup shows it.
+
+**Settings > Backups...** lists the backups, the newest first, and under the
+list says how many there are and how much space they use together:
 
 | Column | What it shows |
 |---|---|

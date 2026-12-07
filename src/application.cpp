@@ -225,6 +225,27 @@ namespace {
 
 } // namespace
 
+namespace {
+
+    // The line that follows a backup made at this start: how many backups
+    // the data directory now holds, how much space they use, and the menu
+    // item that lists them, for the user who wants some of it back
+    // (ui/backupsdialog.h). Logged here, and given for the window's status
+    // bar. None if the backups cannot be listed, which the log then says.
+    std::optional<QString> BackupNotice(const QDir &dataDir)
+    {
+        const auto backups = ListBackups(dataDir);
+        if (!backups) {
+            spdlog::warn("Application: the backups could not be counted: {}", backups.error());
+            return std::nullopt;
+        }
+        const QString line = BackupsSummary(*backups) + " (Settings > Backups...)";
+        spdlog::info("{}", line);
+        return line;
+    }
+
+} // namespace
+
 GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
 {
     const QDir user_dir(dataDir.filePath("data"));
@@ -252,40 +273,51 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
     // backup that failed leaves the version as it was, so the next start
     // tries again, and refuses every login until then: the user store's
     // migration at login would leave no way back to the earlier version.
+    //
+    // What the user is told follows from the outcome, and from nothing
+    // else: a refusal for a backup that failed, the line about the backups
+    // for one that was made (#292), nothing otherwise.
+    struct Said
+    {
+        std::optional<QString> refusal;
+        std::optional<QString> notice;
+    };
     const BackupOutcome backup = BackupDataOnNewVersion(dataDir,
                                                         previous_version,
                                                         APP_VERSION_STRING);
-    std::optional<QString> refusal = std::visit(
+    Said said = std::visit(
         Overloaded{
-            [](const BackupNotNeeded &) -> std::optional<QString> { return std::nullopt; },
-            [](const BackupMade &) -> std::optional<QString> { return std::nullopt; },
-            [](const BackupNoFreeName &) -> std::optional<QString> { return std::nullopt; },
-            [&dataDir](const BackupFailed &) -> std::optional<QString> {
-                return QString("The data of an earlier version of Acquisition could not be backed "
-                               "up, so no account is opened until it is: no account's data is "
-                               "read, changed or brought up to date. The log says what failed. "
-                               "Make sure the disk has free space and that Acquisition may write "
-                               "to the folder, then quit Acquisition and start it again. The "
-                               "folder is:\n%1")
-                    .arg(QDir::toNativeSeparators(dataDir.absolutePath()));
+            [](const BackupNotNeeded &) { return Said{std::nullopt, std::nullopt}; },
+            [&dataDir](const BackupMade &) { return Said{std::nullopt, BackupNotice(dataDir)}; },
+            [](const BackupNoFreeName &) { return Said{std::nullopt, std::nullopt}; },
+            [&dataDir](const BackupFailed &) {
+                return Said{QString(
+                                "The data of an earlier version of Acquisition could not be backed "
+                                "up, so no account is opened until it is: no account's data is "
+                                "read, changed or brought up to date. The log says what failed. "
+                                "Make sure the disk has free space and that Acquisition may write "
+                                "to the folder, then quit Acquisition and start it again. The "
+                                "folder is:\n%1")
+                                .arg(QDir::toNativeSeparators(dataDir.absolutePath())),
+                            std::nullopt};
             },
         },
         backup);
 
     spdlog::trace("Application: opening global data file: {}", global_data_file);
     auto store = std::make_unique<SqliteDataStore>(global_data_file);
-    if (refusal) {
+    if (said.refusal) {
         spdlog::error("Application: version {} is not recorded, and no login is accepted, until "
                       "the data is backed up; the next start tries again",
                       APP_VERSION_STRING);
-        return {std::move(store), std::move(refusal)};
+        return {std::move(store), std::move(said.refusal), std::nullopt};
     }
     if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
         store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
     }
     settings.remove("version");
-    return {std::move(store), std::nullopt};
+    return {std::move(store), std::nullopt, std::move(said.notice)};
 }
 
 Application::CoreServices::CoreServices(const QDir &appDataDir,
@@ -310,6 +342,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
     global_data = std::move(global.store);
     data_refusal = std::move(global.refusal);
+    backup_notice = std::move(global.backup_notice);
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
@@ -398,6 +431,10 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                        *shop,
                                        image_cache,
                                        dir));
+    // A backup made at this start is said in the window's status bar.
+    if (core.backup_notice) {
+        ShowBackupNotice(*main_window, *core.backup_notice);
+    }
 }
 
 void Application::OnLogin(const SessionIdentity &identity)

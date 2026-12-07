@@ -334,6 +334,14 @@ void MainWindow::InitializeUi()
         emit UpdateCheckRequested();
     });
 
+    // Shown only when a backup was made at this start (ShowBackupNotice).
+    m_backup_notice.setObjectName("backupNotice");
+    m_backup_notice.setFlat(true);
+    m_backup_notice.setToolTip("Open the list of backups");
+    m_backup_notice.hide();
+    statusBar()->addPermanentWidget(&m_backup_notice);
+    connect(&m_backup_notice, &QPushButton::clicked, this, &MainWindow::OnBackups);
+
     // How the tree keeps its place: expansion (and with it the D2
     // materialization hooks), scroll, and the selection. Made before the
     // resize below connects to the same signals, so it hears them first.
@@ -1433,12 +1441,20 @@ void MainWindow::OnShopUpdateHistory()
 
 void MainWindow::OnBackups()
 {
+    // The line that names this list has been followed.
+    m_backup_notice.hide();
     if (m_backups_dialog == nullptr) {
         m_backups_dialog = new BackupsDialog(m_app_data_dir, this);
     }
     m_backups_dialog->show();
     m_backups_dialog->raise();
     m_backups_dialog->activateWindow();
+}
+
+void MainWindow::ShowBackupNotice(const QString &line)
+{
+    m_backup_notice.setText(line);
+    m_backup_notice.show();
 }
 
 void MainWindow::OnEditShopTemplate()

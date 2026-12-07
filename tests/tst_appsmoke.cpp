@@ -15,10 +15,12 @@
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QStatusBar>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
@@ -29,11 +31,16 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
+#include "datastore/sqlitedatastore.h"
 #include "liverecord.h"
+#include "logcapture.h"
 #include "shop.h"
 #include "shopupdate.h"
 #include "testsuite.h"
+#include "util/databackup.h"
+#include "version_defines.h"
 #include "viewtranscript.h"
 
 class AppSmokeTest : public QObject
@@ -75,6 +82,11 @@ private slots:
     // Shop > Update history...: this session's updates, newest first, and
     // the last post from before it.
     void shopUpdateHistoryListsTheSessionsUpdates();
+    // Not smoke steps (#292): a start that backed up the data of an
+    // earlier version says so in the window's status bar, and one that
+    // made no backup says nothing.
+    void backupOfAnEarlierVersionIsSaidInTheStatusBar();
+    void startWithoutABackupSaysNothingOfBackups();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1179,6 +1191,85 @@ void AppSmokeTest::shopUpdateHistoryListsTheSessionsUpdates()
              QString("Shop update (by hand) refused: no POESESSID is set. Nothing was posted."));
     window->close();
     QCOMPARE(surprisesBeyond(fixture, 1), QString());
+}
+
+namespace {
+
+    // Records `version` as the one that last used the fixture's data. Only
+    // before the application is built.
+    void recordVersion(const AppFixture &fixture, const QString &version)
+    {
+        SqliteDataStore(fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")))
+            .Set(DataStore::ReplaceOnly::Version, version);
+    }
+
+    QPushButton *backupNotice(const AppFixture &fixture)
+    {
+        return fixture.window().statusBar()->findChild<QPushButton *>("backupNotice");
+    }
+
+} // namespace
+
+// Started on the data of an earlier version, the application backs the
+// data up before anyone logs in. The log says in one line how many backups
+// there now are and how much space they use, and the window the login
+// opens has the same line in its status bar. The line names Settings >
+// Backups..., and a click on it opens that list, with the backup in it;
+// the line has then done its work and goes.
+void AppSmokeTest::backupOfAnEarlierVersionIsSaidInTheStatusBar()
+{
+    const LogCapture log(spdlog::level::info);
+    AppFixture fixture([](AppFixture &f) { recordVersion(f, "0.18.10"); });
+    const QDir dir(fixture.dir.path());
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(1));
+    QCOMPARE(backups->front().folder, QString("data-backup-0.18.10"));
+    const QString line = BackupsSummary(*backups) + " (Settings > Backups...)";
+    QVERIFY2(line.startsWith("1 backup uses "), qPrintable(line));
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups..."),
+             QStringList{"[info] " + line});
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QPushButton *notice = backupNotice(fixture);
+    QVERIFY(notice);
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), line);
+    saveTestScreenshot(fixture.window(), "notice");
+
+    notice->click();
+    auto *list = fixture.window().findChild<QDialog *>("backupsDialog");
+    QVERIFY(list);
+    QVERIFY(list->isVisible());
+    auto *rows = list->findChild<QTreeWidget *>("backupRows");
+    QVERIFY(rows);
+    QCOMPARE(rows->topLevelItemCount(), 1);
+    QCOMPARE(rows->topLevelItem(0)->text(0), QString("0.18.10"));
+    QCOMPARE(rows->topLevelItem(0)->text(3), QString("data-backup-0.18.10"));
+    QVERIFY(!notice->isVisible());
+    // Said once: nothing more was logged about it.
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups...").size(), 1);
+    list->close();
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// Started by the version that last used the data, the application makes
+// no backup, and neither the log nor the window says anything of backups.
+void AppSmokeTest::startWithoutABackupSaysNothingOfBackups()
+{
+    const LogCapture log(spdlog::level::info);
+    AppFixture fixture([](AppFixture &f) { recordVersion(f, APP_VERSION_STRING); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    const auto backups = ListBackups(QDir(fixture.dir.path()));
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(0));
+    QPushButton *notice = backupNotice(fixture);
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups..."), QStringList());
+    QCOMPARE(surprises(fixture), QString());
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)

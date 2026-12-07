@@ -599,7 +599,9 @@ acq_add_scenario_test(tst_appsmoke
     automaticShopUpdateWaitsForACleanRefresh
     shopUpdateSaysWhatAnUnreadableCacheDropped
     shopUpdateSaysWhatAnUnloadedTabDropped
-    shopUpdateHistoryListsTheSessionsUpdates)
+    shopUpdateHistoryListsTheSessionsUpdates
+    backupOfAnEarlierVersionIsSaidInTheStatusBar
+    startWithoutABackupSaysNothingOfBackups)
 
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test

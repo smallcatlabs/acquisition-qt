@@ -8,6 +8,7 @@
 #include <QBuffer>
 #include <QComboBox>
 #include <QDesktopServices>
+#include <QDialog>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QLabel>
@@ -20,6 +21,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QStatusBar>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -45,6 +47,7 @@
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "imagecache.h"
+#include "logcapture.h"
 #include "mainwindowfixture.h"
 #include "testsuite.h"
 #include "ui/logindialog.h"
@@ -58,6 +61,7 @@
 #include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/oauthmanager.h"
+#include "util/programstate.h"
 #include "util/updatechecker.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
@@ -133,6 +137,8 @@ private slots:
     void clearedSettingsTakeNoBackup();
     void settingsVersionMovesIntoTheStore();
     void failedBackupRecordsNoVersionAndRefuses();
+    void backupMadeAtStartIsSaidInOneLine();
+    void backupNoticeStaysUntilTheListIsOpened();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
     void imageCacheKeysOnRequestedUrl();
@@ -1934,11 +1940,14 @@ void ShellTest::freshDataDirTakesNoBackup()
     const QDir data_dir(dir.path());
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
 
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    const auto &store = opened.store;
     QVERIFY(store);
     const QStringList backups = data_dir.entryList({"data-backup-*"}, QDir::AllEntries);
     QVERIFY2(backups.isEmpty(), qPrintable(backups.join(", ")));
     QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    // No backup, so no line about one.
+    QVERIFY(!opened.backup_notice);
 }
 
 void ShellTest::legacyStoreVersionNamesTheBackup()
@@ -1979,6 +1988,8 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
         QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
         // The application goes on, and a login is accepted.
         QVERIFY(!opened.refusal);
+        // No backup was made, so none is said.
+        QVERIFY(!opened.backup_notice);
     }
     QCOMPARE(backupDirs(data_dir).size(), 21);
 
@@ -2054,6 +2065,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
         QVERIFY(opened.refusal);
         QVERIFY2(opened.refusal->contains(QDir::toNativeSeparators(data_dir.absolutePath())),
                  qPrintable(*opened.refusal));
+        QVERIFY(!opened.backup_notice);
         QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString("0.9.0"));
         QCOMPARE(settings.value("version").toString(), QString("0.0.1-old"));
         QCOMPARE(backupDirs(data_dir), QStringList());
@@ -2066,6 +2078,110 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
     QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+}
+
+namespace {
+
+    // The lines logged that name the Backups menu item, with their levels.
+    QStringList backupLinesLogged(const LogCapture &log)
+    {
+        return LogCapture::withLevels(log.lines()).filter("Backups...");
+    }
+
+} // namespace
+
+// #292: a start that backs up the data of an earlier version says in one
+// line how many backups there now are and how much space they use, and
+// names the menu item that lists them. The line is logged, once, and
+// returned for the session's window. The next start, of the same version,
+// makes no backup and says nothing.
+void ShellTest::backupMadeAtStartIsSaidInOneLine()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
+    // An earlier upgrade's backup, and a folder that is none.
+    writeTestBackup(data_dir, "data-backup-0.8.0", 100, 3 * 1024 * 1024);
+    writeTestBackup(data_dir, "my-backup", 100);
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+
+    {
+        const LogCapture log(spdlog::level::info);
+        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        QVERIFY(opened.store);
+        QVERIFY(!opened.refusal);
+        QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
+        const auto backups = ListBackups(data_dir);
+        QVERIFY(backups);
+        const QString line = BackupsSummary(*backups) + " (Settings > Backups...)";
+        QVERIFY2(line.startsWith("2 backups use 3.0 MB "), qPrintable(line));
+        QVERIFY(opened.backup_notice);
+        QCOMPARE(*opened.backup_notice, line);
+        QCOMPARE(backupLinesLogged(log), QStringList{"[info] " + line});
+    }
+
+    const LogCapture log(spdlog::level::info);
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    QVERIFY(opened.store);
+    QVERIFY(!opened.refusal);
+    QVERIFY(!opened.backup_notice);
+    QCOMPARE(backupLinesLogged(log), QStringList());
+    QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
+}
+
+// The window shows the line it is given at the right of its status bar,
+// and none when it is given none. The line stays until the list it names
+// is opened, by a click on it or from the menu.
+void ShellTest::backupNoticeStaysUntilTheListIsOpened()
+{
+    const QString line = "2 backups use 3.0 MB (Settings > Backups...)";
+    const auto noticeOf = [](MainWindow &window) {
+        return window.statusBar()->findChild<QPushButton *>("backupNotice");
+    };
+    const auto listOf = [](MainWindow &window) {
+        return window.findChild<QDialog *>("backupsDialog");
+    };
+
+    {
+        MainWindowFixture fixture;
+        fixture.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+        QPushButton *notice = noticeOf(*fixture.window);
+        QVERIFY(notice);
+        QVERIFY(!notice->isVisible());
+
+        fixture.window->ShowBackupNotice(line);
+        QVERIFY(notice->isVisible());
+        QCOMPARE(notice->text(), line);
+        // What the status bar says meanwhile leaves it there.
+        fixture.window->statusBar()->showMessage("Price saved", 60000);
+        fixture.window->OnStatusUpdate(ProgramState::Ready, "Ready");
+        QVERIFY(notice->isVisible());
+        QCOMPARE(notice->text(), line);
+        saveTestScreenshot(*fixture.window, "notice");
+
+        notice->click();
+        QVERIFY(listOf(*fixture.window));
+        QVERIFY(listOf(*fixture.window)->isVisible());
+        QVERIFY(!notice->isVisible());
+    }
+
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    QPushButton *notice = noticeOf(*fixture.window);
+    QVERIFY(notice);
+    fixture.window->ShowBackupNotice(line);
+    QVERIFY(notice->isVisible());
+    const auto *menu = fixture.window->findChild<QMenu *>("menuSettings");
+    QVERIFY(menu);
+    menu->actions().last()->trigger();
+    QVERIFY(listOf(*fixture.window));
+    QVERIFY(listOf(*fixture.window)->isVisible());
+    QVERIFY(!notice->isVisible());
 }
 
 void ShellTest::imageCacheSignalsFailedFetch()

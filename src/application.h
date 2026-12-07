@@ -49,12 +49,19 @@ struct GlobalDataStore
     // none when one may. There is one when the data of an earlier version
     // could not be backed up.
     std::optional<QString> refusal;
+    // The line that says a backup was made at this start (#292): how many
+    // backups there now are, how much space they use, and the menu item
+    // that lists them. None when this start made no backup. The log has
+    // the line already; the session's window is given it for its status
+    // bar. Never beside a refusal.
+    std::optional<QString> backup_notice;
 };
 
 // Opens the global data store under <data dir>/data, first backing up that
 // folder when the version that last used it is not this version. This
 // version is then recorded in the store, unless the backup failed: then the
-// next start tries again, and no session may start on the data.
+// next start tries again, and no session may start on the data. A backup
+// that was made is said in one line, in the log and in what is returned.
 GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings);
 
 // Gives the application its name and version, whatever the executable is
@@ -101,6 +108,9 @@ private:
         std::unique_ptr<DataStore> global_data;
         // Why every login is refused, if one is (OpenGlobalDataStore).
         std::optional<QString> data_refusal;
+        // What the session's window says of a backup this start made, if
+        // it made one (OpenGlobalDataStore).
+        std::optional<QString> backup_notice;
         std::unique_ptr<UpdateChecker> update_checker;
         std::unique_ptr<OAuthManager> oauth_manager;
         std::unique_ptr<RePoE> repoe;
