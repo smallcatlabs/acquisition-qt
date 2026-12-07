@@ -87,15 +87,9 @@ namespace {
         return false;
     }
 
-    // The mod names each stat is shown by: those of the translation that
-    // names the stat.
-    using NamesByStat = std::unordered_map<QString, std::vector<QString>>;
-
-    // The mod names one stat translation file gives, and under each of its
-    // stats the names that stat is shown by.
+    // The mod names one stat translation file gives.
     void AddModNames(const std::vector<repoe::StatTranslation> &translations,
-                     std::set<QString> &names,
-                     NamesByStat &names_by_stat)
+                     std::set<QString> &names)
     {
         for (const auto &translation : translations) {
             for (const auto &stat : translation.English) {
@@ -126,12 +120,6 @@ namespace {
                 }
                 if (stat_string.length() > 0) {
                     names.insert(stat_string);
-                    for (const QString &id : translation.ids) {
-                        auto &shown_by = names_by_stat[id];
-                        if (std::ranges::find(shown_by, stat_string) == shown_by.end()) {
-                            shown_by.push_back(stat_string);
-                        }
-                    }
                 }
             }
         }
@@ -151,46 +139,22 @@ namespace {
         return AffixSide::Undecided;
     }
 
-    // The mod names of the lines a mod shows: those of each of its stats.
-    // Every wording a translation has for a stat is among them ("increased"
-    // and "reduced"), also one the mod's values never reach. A line of that
-    // wording then asks one mod more, which can leave it without a side and
-    // cannot give it a wrong one: a side is given only when every mod asked
-    // agrees.
-    std::vector<QString> NamesOf(const repoe::Mod &mod, const NamesByStat &names_by_stat)
-    {
-        std::vector<QString> names;
-        for (const repoe::ModStat &stat : mod.stats) {
-            const auto shown_by = names_by_stat.find(stat.id);
-            if (shown_by == names_by_stat.end()) {
-                continue;
-            }
-            for (const QString &name : shown_by->second) {
-                if (std::ranges::find(names, name) == names.end()) {
-                    names.push_back(name);
-                }
-            }
-        }
-        return names;
-    }
-
     // The affix table of the whole mods file (#551). The file is by far the
     // largest read, and nearly all of it is left behind: of each prefix and
     // suffix only its side and its domain are kept (AffixTable), under the
-    // mod names of its stats.
+    // lines of its own text. A mod the game data gives no text shows no
+    // line, and is filed nowhere.
     AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
-                            const NamesByStat &names_by_stat,
                             std::set<QString> item_domains)
     {
         AffixTable table(std::move(item_domains));
         for (const auto &[mod_key, mod] : mods) {
             const AffixSide side = SideNamed(mod.generation_type);
-            if (side == AffixSide::Undecided) {
+            if ((side == AffixSide::Undecided) || !mod.text) {
                 continue;
             }
-            for (const QString &name : NamesOf(mod, names_by_stat)) {
-                table.Add(name, mod.domain, side);
-            }
+            // Items hold their lines without the game's markup (#391).
+            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side);
         }
         return table;
     }
@@ -303,8 +267,6 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     }
 
     std::set<QString> mod_names = PseudoModNames();
-    NamesByStat names_by_stat;
-    bool every_translation_read = true;
     for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
         if (const auto error = Parse(files.stat_translations[i], translations)) {
@@ -312,24 +274,23 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_errors.append(QString("Unable to parse RePoE stat translations (file %1): %2")
                                       .arg(i + 1)
                                       .arg(*error));
-            every_translation_read = false;
             continue;
         }
-        AddModNames(translations, mod_names, names_by_stat);
+        AddModNames(translations, mod_names);
     }
     data->SetModNames(mod_names);
 
     // The affixes (#551). A line's side is the one every mod that can show
     // it agrees on, so the table answers only when it holds every such mod:
-    // it is built from the whole mods file, filed by every stat translation
-    // file, or not at all. A parse that fails can leave the entries read
-    // before the error in `mods`, and they are not used. Base items that
-    // failed need no such care: no item then has a domain to ask with.
+    // it is built from the whole mods file or not at all. A parse that
+    // fails can leave the entries read before the error in `mods`, and they
+    // are not used. Base items that failed need no such care: no item then
+    // has a domain to ask with. The stat translations are not read for it.
     std::unordered_map<QString, repoe::Mod> mods;
     if (const auto error = Parse(files.mods, mods)) {
         data->m_errors.append("Error parsing RePoE mods: " + *error);
-    } else if (every_translation_read) {
-        data->m_affixes = BuildAffixes(mods, names_by_stat, std::move(item_domains));
+    } else {
+        data->m_affixes = BuildAffixes(mods, std::move(item_domains));
     }
 
     return data;
@@ -392,11 +353,7 @@ GameData::ItemClass GameData::ClassOf(
 
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
 {
-    const auto match = m_mods.match(line, ModCatalogue::generic(line));
-    if (!match) {
-        return AffixSide::Undecided;
-    }
-    return m_affixes.SideOf(match->name, item_class.domain);
+    return m_affixes.SideOf(line, item_class.domain);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const

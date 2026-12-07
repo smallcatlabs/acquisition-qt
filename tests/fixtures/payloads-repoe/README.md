@@ -23,9 +23,10 @@ hand. Entries are copied byte for byte.
   items have, it gives one of those lines a side: then it is one of the
   affixes the application asks for that item, and the excerpt holds every
   one of them, so a line whose affixes disagree has no side here either. A
-  mod is asked on the items of its domain, or on every item when no base
-  item has its domain, so a line of a common stat keeps many: every craft,
-  fossil mod and unveiled mod that shows it.
+  mod shows the lines of its own `text`, numbers aside, and is asked on the
+  items of its domain, or on every item when no base item has its domain,
+  so a common line keeps many: every craft, fossil mod and unveiled mod
+  that shows it.
 
 After cutting, the tool builds the corpus's items with the whole game data
 and with the excerpt and compares every line `tests/corpusdump.h` writes,

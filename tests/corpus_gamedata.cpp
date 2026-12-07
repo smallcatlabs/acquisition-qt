@@ -18,7 +18,8 @@
 // matching which lets a line reach a different translation shows on the
 // excerpt too. Of the mods it writes those that are asked for the affix
 // side of a line whose side an item asks for (#551: a fractured, a crafted
-// and a rare-only line). Entries are copied byte for byte.
+// and a rare-only line): the prefixes and suffixes whose own text shows the
+// line, on an item of that domain. Entries are copied byte for byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -56,8 +57,6 @@
 #include "corpusdump.h"
 #include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
-#include "repoe/mod.h"
-#include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
 #include "util/util.h"
 
@@ -328,31 +327,6 @@ namespace {
         return kept;
     }
 
-    // The stats one of these mod names shows, by the stat translations of
-    // `file`: the stats of every entry that gives one of the names.
-    void addStatsShownBy(const QString &file,
-                         const std::set<QString> &names,
-                         std::set<QString> &stats)
-    {
-        const std::string text = corpus::readFile(file).toStdString();
-        std::vector<glz::raw_json> entries;
-        if (const auto error = glz::read<permissive>(entries, text)) {
-            qFatal("cannot parse %s: %s", qPrintable(file), glz::format_error(error, text).c_str());
-        }
-        for (const glz::raw_json &entry : entries) {
-            const std::set<QString> given = modNamesOf(entry.str);
-            if (std::ranges::none_of(given, [&names](const QString &name) {
-                    return names.contains(name);
-                })) {
-                continue;
-            }
-            repoe::StatTranslation translation;
-            if (!glz::read<permissive>(translation, entry.str)) {
-                stats.insert(translation.ids.begin(), translation.ids.end());
-            }
-        }
-    }
-
     // Base items that have, between them, every domain the base items of
     // `file` have, and nothing else: no name, so no item is found by one.
     // Which domains are a base item's decides where a mod is asked
@@ -379,44 +353,36 @@ namespace {
         return out + "}";
     }
 
-    // Cut the mods that are asked for a side: a prefix or suffix is kept
-    // when, loaded alone beside the excerpt's stat translations and the
-    // domains of the whole game data's base items, it gives one of the
-    // corpus's lines a side. Alone, a mod is the only one a line can ask,
-    // so it gives the line its side exactly when the application counts it
-    // among the affixes that can be on the item: the rule is GameData's
-    // own, and the excerpt holds every mod the whole game data lets a line
-    // of the corpus ask, and no other. A mod kept is of the domain of an
-    // item of the corpus, whose base item the excerpt has, or of a domain
-    // no base item has, so it is asked in the excerpt where it is asked in
-    // the whole. Returns the keys of those kept.
+    // Cut the mods that are asked for a side: an entry is kept when, loaded
+    // alone beside the domains of the whole game data's base items, it
+    // gives one of the corpus's lines a side. Alone, a mod is the only one
+    // a line can ask, so it gives the line its side exactly when the
+    // application counts it among the affixes that show the line and can be
+    // on the item: the rule is GameData's own, and the excerpt holds every
+    // mod the whole game data lets a line of the corpus ask, and no other.
+    // A mod kept is of the domain of an item of the corpus, whose base item
+    // the excerpt has, or of a domain no base item has, so it is asked in
+    // the excerpt where it is asked in the whole. Returns the keys of those
+    // kept.
     //
-    // Only a mod that shows one of the lines' mod names is tried, which is
-    // a twelfth of the prefixes and suffixes.
+    // Every entry is tried: a mod is filed under its own text, which
+    // nothing but the application's reading of the entry gives.
     std::set<QString> cutMods(const QString &from,
                               const QString &to,
-                              const GameData &whole,
                               const std::vector<SidedLine> &lines,
-                              const QDir &excerpt,
                               const QByteArray &domains)
     {
-        const QStringList translation_files{
-            excerpt.filePath("stat_translations.min.json"),
-            excerpt.filePath("stat_translations/necropolis.min.json"),
-        };
-        std::set<QString> names;
+        // What a line asks depends on its text and on the item's domain,
+        // and many lines ask the same.
+        std::vector<SidedLine> asks;
         for (const SidedLine &line : lines) {
-            ModTable named;
-            AddModToTable(whole, line.line, named);
-            for (const auto &[name, value] : named) {
-                names.insert(name);
+            const auto same = [&line](const SidedLine &other) {
+                return (other.line == line.line)
+                       && (other.item_class.domain == line.item_class.domain);
+            };
+            if (std::ranges::none_of(asks, same)) {
+                asks.push_back(line);
             }
-        }
-        std::set<QString> stats;
-        std::vector<QByteArray> translations;
-        for (const QString &file : translation_files) {
-            addStatsShownBy(file, names, stats);
-            translations.push_back(corpus::readFile(file));
         }
 
         const std::string text = corpus::readFile(from).toStdString();
@@ -427,28 +393,15 @@ namespace {
         QByteArray out = "{";
         std::set<QString> kept;
         for (const auto &[key, entry] : entries) {
-            repoe::Mod mod;
-            if (glz::read<permissive>(mod, entry.str)) {
-                continue;
-            }
-            if ((mod.generation_type != "prefix") && (mod.generation_type != "suffix")) {
-                continue;
-            }
-            if (std::ranges::none_of(mod.stats, [&stats](const repoe::ModStat &stat) {
-                    return stats.contains(stat.id);
-                })) {
-                continue;
-            }
             std::string quoted;
             (void) glz::write_json(key, quoted);
             const QByteArray written = QByteArray::fromStdString(quoted) + ":"
                                        + QByteArray::fromStdString(entry.str);
             const auto alone = GameData::Build({
                 .base_items = domains,
-                .stat_translations = translations,
                 .mods = "{" + written + "}",
             });
-            if (std::ranges::none_of(lines, [&alone](const SidedLine &line) {
+            if (std::ranges::none_of(asks, [&alone](const SidedLine &line) {
                     return alone->SideOf(line.item_class, line.line) != AffixSide::Undecided;
                 })) {
                 continue;
@@ -550,12 +503,9 @@ int main(int argc, char *argv[])
     writeFile(out.filePath("item_classes.min.json"),
               corpus::readFile(repoe.filePath("item_classes.min.json")));
     writeFile(out.filePath("version.txt"), corpus::readFile(repoe.filePath("version.txt")));
-    // After the stat translations: the mods are tried beside the excerpt's.
     const std::set<QString> mods = cutMods(repoe.filePath("mods.min.json"),
                                            out.filePath("mods.min.json"),
-                                           *whole_data,
                                            whole.asked.sided_lines,
-                                           out,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = corpus::loadGameData(out);

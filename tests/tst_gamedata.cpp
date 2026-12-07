@@ -41,9 +41,13 @@ private slots:
     void aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly();
     void aModOfNoBaseItemsDomainIsAskedEverywhere();
     void spawnWeightsLeaveNoModOut();
+    void aLineIsAskedOfEveryModWhoseTextShowsIt();
+    void aModsTextIsReadWithoutItsMarkup();
+    void aModWithoutTextShowsNoLine();
+    void theSignOfANumberIsNoPartOfALine();
     void withoutTheModsNoLineHasASide();
     void aModsFileThatStopsHalfwayGivesNoSide();
-    void aStatTranslationFileThatFailsLeavesNoSide();
+    void aStatTranslationFileThatFailsLeavesTheSides();
     void withoutTheBaseItemsNoLineHasASide();
 };
 
@@ -380,7 +384,7 @@ void GameDataTest::aLineHasTheSideEveryModThatCanShowItTakes()
                     "Spells Triggered this way have 150% more Cost"),
              AffixSide::Suffix);
 
-    // A line that fits no mod name, and an item the game data does not
+    // A line no mod shows, and an item the game data does not
     // know.
     QCOMPARE(sideOn(*data, "Gold Ring", "Has no name"), AffixSide::Undecided);
     QCOMPARE(sideOn(*data, "No Such Ring", "+21 to Intelligence"), AffixSide::Undecided);
@@ -461,16 +465,20 @@ void GameDataTest::aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly()
     GameDataFiles files = affixFiles(R"json({
         "OnGear":{"domain":"item","generation_type":"prefix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"},
         "OnFlasks":{"domain":"flask","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"default","weight":1000}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"},
         "OnRelics":{"domain":"sanctum_relic","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"default","weight":1000}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"},
         "AUniquesMod":{"domain":"item","generation_type":"unique","is_essence_only":false,
             "spawn_weights":[{"tag":"default","weight":1000}],
-            "stats":[{"id":"base_maximum_mana","max":40,"min":31}]}})json");
+            "stats":[{"id":"base_maximum_mana","max":40,"min":31}],
+            "text":"+(31-40) to maximum Mana"}})json");
     const auto life = [](const GameData &data, const char *base_type) {
         return sideOn(data, base_type, "+35 to maximum Life");
     };
@@ -503,7 +511,8 @@ void GameDataTest::aModOfNoBaseItemsDomainIsAskedEverywhere()
     const QByteArray on_gear = R"json(
         "OnGear":{"domain":"item","generation_type":"prefix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"})json";
     const auto life = [](const GameData &data, const char *base_type) {
         return sideOn(data, base_type, "+35 to maximum Life");
     };
@@ -517,7 +526,8 @@ void GameDataTest::aModOfNoBaseItemsDomainIsAskedEverywhere()
                                     + domain + R"json(","generation_type":"suffix",
                 "is_essence_only":false,
                 "spawn_weights":[{"tag":"amulet","weight":500},{"tag":"default","weight":0}],
-                "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+                "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+                "text":"+(31-40) to maximum Life"}})json");
         QCOMPARE(life(*data, "Gold Ring"), AffixSide::Undecided);
         QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Undecided);
         // On a flask it is the only mod that shows the line.
@@ -535,7 +545,8 @@ void GameDataTest::spawnWeightsLeaveNoModOut()
         "Rolls":{"domain":"item","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"amulet","weight":1000},
                              {"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"})json";
     const auto life = [](const GameData &data, const char *base_type) {
         return sideOn(data, base_type, "+35 to maximum Life");
     };
@@ -559,10 +570,166 @@ void GameDataTest::spawnWeightsLeaveNoModOut()
             "Other":{"domain":"item","generation_type":"prefix","is_essence_only":false,
                 "spawn_weights":)json"
                                     + spawn_weights + R"json(,
-                "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+                "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+                "text":"+(31-40) to maximum Life"}})json");
         QVERIFY2(life(*data, "Gold Ring") == AffixSide::Undecided, spawn_weights.constData());
         QVERIFY2(life(*data, "Coral Amulet") == AffixSide::Undecided, spawn_weights.constData());
     }
+}
+
+// A mod is asked for the lines of its own text, the numbers taken out, and
+// a number the game wrote into the wording is a number like any other. The
+// game data has the flask's shock immunity twice: FlaskRemovesShock1, whose
+// text says "4 seconds" (its stat has no value to show), and
+// FlaskShockImmunity1 and its tiers, whose text has a range. The stat
+// translations name the two apart, with the 4 and with a number, so one name
+// reaches only one of them. Both entries are the game data's own; the second
+// is made a prefix here, since the game data has them on one side.
+void GameDataTest::aLineIsAskedOfEveryModWhoseTextShowsIt()
+{
+    const QByteArray fixed = R"json(
+        "FlaskRemovesShock1":{"domain":"flask","generation_type":"suffix",
+            "groups":["FlaskRemovesShock"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"default","weight":0}],
+            "stats":[{"id":"local_flask_shock_immunity_if_shocked","max":1,"min":1}],
+            "text":"Grants Immunity to Shock for 4 seconds if used while Shocked"})json";
+    const QByteArray ranged = R"json(
+        "FlaskShockImmunity1":{"domain":"flask","generation_type":"prefix",
+            "groups":["FlaskRemovesShock"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"utility_flask","weight":0},{"tag":"default","weight":750}],
+            "stats":[{"id":"local_flask_shock_immunity_if_shocked_s","max":8,"min":6}],
+            "text":"Grants Immunity to Shock for (6-8) seconds if used while Shocked"})json";
+    const auto build = [](const QByteArray &mods) {
+        GameDataFiles files = affixFiles(mods);
+        files.stat_translations.push_back(R"json([
+            {"English":[{"condition":[{}],"format":["ignore"],"index_handlers":[[]],
+                "string":"Grants Immunity to Shock for 4 seconds if used while Shocked"}],
+             "ids":["local_flask_shock_immunity_if_shocked"]},
+            {"English":[{"condition":[{}],"format":["#"],"index_handlers":[[]],
+                "string":"Grants Immunity to Shock for {0} seconds if used while Shocked"}],
+             "ids":["local_flask_shock_immunity_if_shocked_s"]}])json");
+        const auto data = GameData::Build(files);
+        if (!data->errors().isEmpty()) {
+            qFatal("%s", qPrintable(data->errors().join('\n')));
+        }
+        return data;
+    };
+    const auto shock = [](const GameData &data, int seconds) {
+        const QString line
+            = QString("Grants Immunity to Shock for %1 seconds if used while Shocked").arg(seconds);
+        return sideOn(data, "Small Life Flask", qPrintable(line));
+    };
+
+    // Each alone shows the line, at four seconds and at any other number.
+    QCOMPARE(shock(*build("{" + fixed + "}"), 4), AffixSide::Suffix);
+    QCOMPARE(shock(*build("{" + fixed + "}"), 7), AffixSide::Suffix);
+    QCOMPARE(shock(*build("{" + ranged + "}"), 4), AffixSide::Prefix);
+    QCOMPARE(shock(*build("{" + ranged + "}"), 7), AffixSide::Prefix);
+
+    // Together they disagree, whatever the number.
+    const auto both = build("{" + fixed + "," + ranged + "}");
+    QCOMPARE(shock(*both, 4), AffixSide::Undecided);
+    QCOMPARE(shock(*both, 7), AffixSide::Undecided);
+}
+
+// The game data writes a mod's text with the game's markup, and the item
+// holds its lines without it. IncreasedAttackSpeedUber1 is the game data's:
+// its first line comes from the support it grants, which no stat translation
+// names, and its second has a range.
+void GameDataTest::aModsTextIsReadWithoutItsMarkup()
+{
+    const auto data = affixData(R"json({
+        "IncreasedAttackSpeedUber1":{"domain":"item","generation_type":"suffix",
+            "grants_effects":[{"granted_effect_id":"SupportFasterAttacks","level":16}],
+            "groups":["IncreasedAttackSpeed"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"gloves_elder","weight":800},{"tag":"default","weight":0}],
+            "stats":[{"id":"attack_speed_+%","max":9,"min":7},
+                     {"id":"local_display_socketed_gems_get_faster_attacks_level","max":0,"min":0}],
+            "text":"Socketed Gems are Supported by Level 16 [SupportFasterAttacks::16|Faster Attacks Support]\n(7-9)% increased Attack Speed"}})json");
+    QCOMPARE(sideOn(*data,
+                    "Gold Ring",
+                    "Socketed Gems are Supported by Level 16 Faster Attacks Support"),
+             AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Gold Ring", "8% increased Attack Speed"), AffixSide::Suffix);
+    // The two lines as one, as the game sends a text of two lines.
+    QCOMPARE(sideOn(*data,
+                    "Gold Ring",
+                    "Socketed Gems are Supported by Level 16 Faster Attacks Support\n"
+                    "8% increased Attack Speed"),
+             AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Gold Ring", "8% increased Cast Speed"), AffixSide::Undecided);
+}
+
+// A mod the game data gives no text shows no line, and is asked for none.
+// A monster's mods are such: MonsterModAbberathTouched has the stat that
+// gear shows as "to all Elemental Resistances" and no text, being a
+// monster's, and it is a prefix. The line on a ring is AllResistances1's, a
+// suffix. Both entries are the game data's own.
+void GameDataTest::aModWithoutTextShowsNoLine()
+{
+    GameDataFiles files = affixFiles(R"json({
+        "AllResistances1":{"domain":"item","generation_type":"suffix",
+            "groups":["AllResistances"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
+            "stats":[{"id":"base_resist_all_elements_%","max":5,"min":3}],
+            "text":"+(3-5)% to all Elemental Resistances"},
+        "MonsterModAbberathTouched":{"domain":"monster","generation_type":"prefix",
+            "groups":["MonsterModAbberathTouched"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"default","weight":60}],
+            "stats":[{"id":"damage_+%","max":50,"min":50},
+                     {"id":"base_resist_all_elements_%","max":30,"min":30}]},
+        "ANullText":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
+            "spawn_weights":[],
+            "stats":[{"id":"base_resist_all_elements_%","max":30,"min":30}],"text":null}})json");
+    files.stat_translations.push_back(R"json([
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+            "string":"{0}% to all Elemental Resistances"}],
+         "ids":["base_resist_all_elements_%"]}])json");
+    const auto data = GameData::Build(files);
+    QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
+    QCOMPARE(sideOn(*data, "Gold Ring", "+4% to all Elemental Resistances"), AffixSide::Suffix);
+}
+
+// A sign before a number is taken out with the number: what sign an item
+// shows can depend on the value, and a line that reached one mod fewer
+// could get a side the missing one contradicts. The cost is a line or two
+// that differ by the sign alone. "+8% Chance to Block Attack Damage" is a
+// staff's suffix (StaffAttackBlockPercentage1) and "5% Chance to Block
+// Attack Damage", of another stat, a craft's prefix (JunMasterBlockPercent1):
+// the two are asked together, and neither line has a side.
+void GameDataTest::theSignOfANumberIsNoPartOfALine()
+{
+    const QByteArray staffs = R"json(
+        "StaffAttackBlockPercentage1":{"domain":"item","generation_type":"suffix",
+            "groups":["AdditionalBlock"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"staff","weight":500},{"tag":"default","weight":0}],
+            "stats":[{"id":"additional_block_%","max":9,"min":8}],
+            "text":"+(8-9)% Chance to Block Attack Damage"})json";
+    const QByteArray craft = R"json(
+        "JunMasterBlockPercent1":{"domain":"crafted","generation_type":"prefix",
+            "groups":["BlockPercent"],"is_essence_only":false,
+            "spawn_weights":[{"tag":"body_armour","weight":0},{"tag":"default","weight":0}],
+            "stats":[{"id":"monster_base_block_%","max":7,"min":5}],
+            "text":"(5-7)% Chance to Block Attack Damage"})json";
+    const auto build = [](const QByteArray &mods) {
+        GameDataFiles files = affixFiles(mods);
+        files.stat_translations.push_back(R"json([
+            {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                "string":"{0}% Chance to Block Attack Damage"}],
+             "ids":["additional_block_%"]},
+            {"English":[{"condition":[{}],"format":["#"],"index_handlers":[[]],
+                "string":"{0}% Chance to Block Attack Damage"}],
+             "ids":["monster_base_block_%"]}])json");
+        return GameData::Build(files);
+    };
+    QCOMPARE(sideOn(*build("{" + staffs + "}"), "Gold Ring", "+8% Chance to Block Attack Damage"),
+             AffixSide::Suffix);
+    QCOMPARE(sideOn(*build("{" + craft + "}"), "Gold Ring", "5% Chance to Block Attack Damage"),
+             AffixSide::Prefix);
+
+    const auto data = build("{" + staffs + "," + craft + "}");
+    QCOMPARE(sideOn(*data, "Gold Ring", "+8% Chance to Block Attack Damage"), AffixSide::Undecided);
+    QCOMPARE(sideOn(*data, "Gold Ring", "5% Chance to Block Attack Damage"), AffixSide::Undecided);
 }
 
 // The mods file is the one an installation from before #551 does not have
@@ -593,11 +760,13 @@ void GameDataTest::aModsFileThatStopsHalfwayGivesNoSide()
     const QByteArray ring_life = R"json(
         "RingLife":{"domain":"item","generation_type":"prefix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"})json";
     const QByteArray other_ring_life = R"json(
         "OtherRingLife":{"domain":"crafted","generation_type":"suffix",
             "is_essence_only":false,"spawn_weights":[],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"})json";
     const auto life = [](const GameData &data) {
         return sideOn(data, "Gold Ring", "+35 to maximum Life");
     };
@@ -615,23 +784,24 @@ void GameDataTest::aModsFileThatStopsHalfwayGivesNoSide()
     QCOMPARE(life(*data), AffixSide::Undecided);
 }
 
-// The mods are filed under the mod names of their stats, which the stat
-// translations give. With one of those files unread, a mod whose stat it
-// names is filed nowhere, and a line could get the side of the others: no
-// line has a side.
-void GameDataTest::aStatTranslationFileThatFailsLeavesNoSide()
+// The sides are read from the mods and the base items, and from nothing
+// else: a mod is filed under its own text, not under the mod names the stat
+// translations give its stats. A stat translation file that fails takes mod
+// names with it and no side.
+void GameDataTest::aStatTranslationFileThatFailsLeavesTheSides()
 {
     GameDataFiles files = affixFiles(R"json({
         "OnRings":{"domain":"item","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"}})json");
     QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 
-    files.stat_translations.push_back("[{\"English\":[");
+    files.stat_translations = {"[{\"English\":["};
     const auto data = GameData::Build(files);
     QCOMPARE(data->errors().size(), 1);
-    QVERIFY(data->IsModName("+# to maximum Life"));
-    QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Undecided);
+    QVERIFY(!data->IsModName("+# to maximum Life"));
+    QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 }
 
 // The base items say which domains are a base item's. When they cannot be
@@ -642,7 +812,8 @@ void GameDataTest::withoutTheBaseItemsNoLineHasASide()
     GameDataFiles files = affixFiles(R"json({
         "Craft":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}],
+            "text":"+(31-40) to maximum Life"}})json");
     QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 
     files.base_items.chop(40);

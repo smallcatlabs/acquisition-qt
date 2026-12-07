@@ -3,28 +3,131 @@
 
 #include "affixtable.h"
 
+#include <QStringList>
+#include <QStringView>
+
 #include <algorithm>
+
+namespace {
+
+    // The digits the game data and the game write numbers with.
+    bool IsDigit(QChar c)
+    {
+        return (c >= u'0') && (c <= u'9');
+    }
+
+    // Where the number that starts at `at` ends: digits, and decimals after
+    // a point. `at` when no number starts there. A point with no digit after
+    // it ends a sentence and is left.
+    qsizetype NumberEnd(QStringView text, qsizetype at)
+    {
+        qsizetype end = at;
+        while ((end < text.size()) && IsDigit(text[end])) {
+            ++end;
+        }
+        if ((end > at) && (end + 1 < text.size()) && (text[end] == u'.') && IsDigit(text[end + 1])) {
+            ++end;
+            while ((end < text.size()) && IsDigit(text[end])) {
+                ++end;
+            }
+        }
+        return end;
+    }
+
+    // Where the range that starts at `at` ends: "(20-35)", "(0.2-0.4)". A
+    // minus directly before either number is read as part of it; the game
+    // data of 3.30 writes no such range. `at` when no range starts there.
+    qsizetype RangeEnd(QStringView text, qsizetype at)
+    {
+        if ((at >= text.size()) || (text[at] != u'(')) {
+            return at;
+        }
+        qsizetype i = at + 1;
+        const auto number = [&text, &i]() {
+            const qsizetype start = ((i < text.size()) && (text[i] == u'-')) ? i + 1 : i;
+            const qsizetype end = NumberEnd(text, start);
+            if (end == start) {
+                return false;
+            }
+            i = end;
+            return true;
+        };
+        if (!number() || (i >= text.size()) || (text[i] != u'-')) {
+            return at;
+        }
+        ++i;
+        if (!number() || (i >= text.size()) || (text[i] != u')')) {
+            return at;
+        }
+        return i + 1;
+    }
+
+} // namespace
 
 AffixTable::AffixTable(std::set<QString> item_domains)
     : m_item_domains(std::move(item_domains))
 {}
 
-void AffixTable::Add(const QString &mod_name, const QString &mod_domain, AffixSide side)
+QString AffixTable::KeyOf(const QString &line)
 {
-    auto &affixes = m_by_name[mod_name];
+    const QStringView text{line};
+    QString key;
+    key.reserve(text.size());
+    qsizetype i = 0;
+    while (i < text.size()) {
+        // A sign counts only with the number or the range directly after
+        // it; any other "+" or "-" is the line's wording.
+        const bool sign = (text[i] == u'+') || (text[i] == u'-');
+        const qsizetype start = sign ? i + 1 : i;
+        qsizetype end = RangeEnd(text, start);
+        if (end == start) {
+            end = NumberEnd(text, start);
+        }
+        if (end > start) {
+            key += u'#';
+            i = end;
+        } else {
+            key += text[i];
+            ++i;
+        }
+    }
+    return key.simplified();
+}
+
+void AffixTable::Add(const QString &mod_text, const QString &mod_domain, AffixSide side)
+{
+    QStringList keys;
+    for (const QString &line : mod_text.split(u'\n')) {
+        const QString key = KeyOf(line);
+        if (!key.isEmpty()) {
+            keys.push_back(key);
+        }
+    }
     const std::pair affix{mod_domain, side};
-    if (std::ranges::find(affixes, affix) == affixes.end()) {
-        affixes.push_back(affix);
+    for (qsizetype first = 0; first < keys.size(); ++first) {
+        // The key of several lines is their keys with a space between: a
+        // line break is white space to KeyOf.
+        QString run;
+        for (qsizetype last = first; last < keys.size(); ++last) {
+            if (last > first) {
+                run += u' ';
+            }
+            run += keys[last];
+            auto &affixes = m_by_line[run];
+            if (std::ranges::find(affixes, affix) == affixes.end()) {
+                affixes.push_back(affix);
+            }
+        }
     }
 }
 
-AffixSide AffixTable::SideOf(const QString &mod_name, const QString &item_domain) const
+AffixSide AffixTable::SideOf(const QString &line, const QString &item_domain) const
 {
     if (item_domain.isEmpty()) {
         return AffixSide::Undecided;
     }
-    const auto found = m_by_name.find(mod_name);
-    if (found == m_by_name.end()) {
+    const auto found = m_by_line.find(KeyOf(line));
+    if (found == m_by_line.end()) {
         return AffixSide::Undecided;
     }
     bool prefix = false;

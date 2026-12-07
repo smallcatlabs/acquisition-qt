@@ -23,16 +23,6 @@ jewel's notable, `1 Added Passive Skill is Bodyguards`), and 861, 1264,
 1265, 2033 and 9194: the entries nearest to the lines `tst_item` shows to
 fit no mod name (#429), and the one for Item Rarity, which does.
 
-Four more were added the same way from the file as served on 2026-12-07,
-the same game version, at its positions 500 (the crafting bench's trigger
-craft, a text of two lines), 847 (`+# to Intelligence`), 9101 (`Minions have
-+#% to Critical Strike Multiplier`) and 10559 (`Area contains the Viridian
-Wildwood`): lines whose affix side the tests ask for (#551).
-
-Two more, the same way from the same file, at its positions 1053 (`#%
-increased Chaos Damage`) and 1513 (`#% chance to Avoid being Frozen`): lines
-that have no side (#551).
-
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry
@@ -48,8 +38,12 @@ and has one of these stats, 175 in all:
 `trigger_socketed_spell_on_skill_use_%` (96 entries, in file order), then
 `chaos_damage_+%`, `base_avoid_freeze_%` and
 `local_affliction_notable_bodyguards` (79, in file order). Every one,
-whatever its domain, so that a line of one of these stats has the side here
-that the whole file gives it, on a base item of this directory:
+whatever its domain. A mod is asked for the lines of its own `text`, the
+numbers taken out, and for each line named below these are every prefix and
+suffix of the whole file whose text shows it, so the line has the side here
+that the whole file gives it, on a base item of this directory. That holds
+for those lines only: the second line of a hybrid mod here ("#% chance to
+Poison on Hit") is shown by mods this file does not have.
 
 - Intelligence is a suffix wherever it is, the Wildwood is a rare map's
   suffix, the trigger is the bench's alone and a suffix, and the notable

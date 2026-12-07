@@ -51,10 +51,10 @@ public:
     //
     // The sides of mod lines (SideOf) are the one thing that needs more
     // than its own file: a side is what every mod that shows a line agrees
-    // on, so none is given unless the mods and every stat translation file
-    // were read whole. Entries read before an error are never used. The
-    // base items say which domains are a base item's, and an item of a base
-    // that was not read has no side.
+    // on, so none is given unless the mods were read whole. Entries read
+    // before an error are never used. The base items say which domains are
+    // a base item's, and an item of a base that was not read has no side.
+    // The stat translations are not read for the sides.
     static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
 
     // One line for each file that could not be parsed, in the order read.
@@ -117,10 +117,11 @@ public:
     // Which side of the item the affix behind one of its mod lines takes
     // (#551): the game's reply does not say, and the game's own copy of the
     // item does. `line` is the line as the item holds it, without markup.
-    // Undecided when the line fits no mod name, when no affix of that name
-    // can be on the item, and when those that can do not all take one side
-    // (AffixTable says which affixes are asked). What the game flags the
-    // line, crafted or fractured, changes nothing.
+    // Undecided when no affix shows the line, when none that does can be on
+    // the item, and when those that can do not all take one side
+    // (AffixTable says which affixes are asked, and how a line is compared
+    // with a mod's text). What the game flags the line, crafted or
+    // fractured, changes nothing.
     AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
 
     // The item classes' names, and Captured Beasts, sorted: the Category

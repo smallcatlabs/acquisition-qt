@@ -71,13 +71,13 @@ namespace {
 
     QByteArray statTranslationsJson()
     {
-        return R"([{"English":[{"format":["#"],"string":"+{0} to maximum Life"}],"ids":["base_maximum_life"]}])";
+        return R"([{"English":[{"format":["#"],"string":"+{0} to maximum Life"}]}])";
     }
 
     // One prefix a ring rolls, which shows the line above.
     QByteArray modsJson()
     {
-        return R"({"IncreasedLife1":{"domain":"item","generation_type":"prefix","is_essence_only":false,"spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],"stats":[{"id":"base_maximum_life","max":9,"min":3}]}})";
+        return R"({"IncreasedLife1":{"domain":"item","generation_type":"prefix","is_essence_only":false,"spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],"stats":[{"id":"base_maximum_life","max":9,"min":3}],"text":"+(3-9) to maximum Life"}})";
     }
 
     std::map<QString, QByteArray> dataFiles(const QString &class_name)
