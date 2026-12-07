@@ -8,8 +8,10 @@
 // 23 MB.
 //
 // Not a test: run by hand in a Release build, on a directory of the RePoE
-// files laid out as the application keeps them (the `repoe` directory of a
-// data directory, or a download of the same files):
+// files laid out as the application keeps them: a download of the files made
+// for the purpose, or the `repoe` directory of a temporary data directory
+// the application was started on with --data-dir. Never the real data
+// directory (AGENTS.md).
 //
 //   ./gamedata_benchmark <repoe-dir>
 //   ./gamedata_benchmark <repoe-dir> --runs 9
@@ -188,16 +190,14 @@ int main(int argc, char *argv[])
         if (!data->errors().isEmpty()) {
             return 1;
         }
-        // The build did read the mods: Intelligence is a suffix.
+        // One lookup, printed below. With the whole game data Intelligence
+        // on a ring is a suffix; an excerpt may not know the ring, and no
+        // side is an answer like any other.
         side = data->SideOf(data->ClassOf("Gold Ring", std::nullopt, std::nullopt),
                             "+21 to Intelligence");
     }
     const double peak_with = peakMegabytes();
     const std::optional<double> heap_with = heapMegabytes();
-    if (side != AffixSide::Suffix) {
-        std::fprintf(stderr, "the game data gave Intelligence on a ring no side\n");
-        return 1;
-    }
 
     std::printf("game data version %s, %d run(s) each, medians, Qt %s\n",
                 readFile(dir.filePath("version.txt")).trimmed().constData(),
@@ -205,6 +205,10 @@ int main(int argc, char *argv[])
                 qVersion());
     std::printf("  mods.min.json is %.1f MB\n",
                 static_cast<double>(QFileInfo(dir.filePath("mods.min.json")).size()) / 1e6);
+    std::printf("  \"+21 to Intelligence\" on a Gold Ring: %s\n",
+                side == AffixSide::Prefix   ? "prefix"
+                : side == AffixSide::Suffix ? "suffix"
+                                            : "no side");
     report("the four files, no mods", without);
     report("the four files and the mods", with);
     std::printf("  %-34s %8.1f ms\n",
