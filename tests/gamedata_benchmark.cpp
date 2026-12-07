@@ -33,8 +33,16 @@
 #include <QFileInfo>
 
 #include <sys/resource.h>
+
+// mallinfo2 is glibc's, from 2.33. The version is asked only where glibc is:
+// elsewhere (macOS) __GLIBC_PREREQ is not a macro, and a condition that
+// names it does not preprocess, whatever stands before it. The Qt headers
+// above have included a C library header, which is what defines __GLIBC__.
 #ifdef __GLIBC__
+#if __GLIBC_PREREQ(2, 33)
+#define ACQ_BENCHMARK_HAS_MALLINFO2
 #include <malloc.h>
+#endif
 #endif
 
 #include <algorithm>
@@ -86,7 +94,7 @@ namespace {
     // C library does not say.
     std::optional<double> heapMegabytes()
     {
-#if defined(__GLIBC__) && __GLIBC_PREREQ(2, 33)
+#ifdef ACQ_BENCHMARK_HAS_MALLINFO2
         const struct mallinfo2 info = mallinfo2();
         return static_cast<double>(info.uordblks + info.hblkhd) / (1024.0 * 1024.0);
 #else
