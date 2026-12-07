@@ -145,8 +145,10 @@ A price you set in one of them is kept, and is posted as before. The price
 editor shows it with the currency's name and its amount greyed out: to change
 the price, choose another currency, which keeps the type and amount and lets
 you edit the amount. Choosing *Buyout* or *Fixed price* for it changes
-nothing until you have chosen a currency. A note written in the game that
-names one of them is still read.
+nothing until you have chosen a currency. When Acquisition loads your prices
+it writes one line to the log saying how many such prices there are, and in
+which of the three. A note written in the game that names one of them is
+still read.
 
 Notes written in the game may also name the currencies below; Acquisition
 reads such a price, but you cannot choose these currencies for a price of

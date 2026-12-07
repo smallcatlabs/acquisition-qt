@@ -4,6 +4,7 @@
 
 #include "buyoutmanager.h"
 
+#include <QStringList>
 #include <QVariant>
 
 #include <algorithm>
@@ -11,6 +12,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include "currency.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/leaguesettings.h"
 #include "item.h"
@@ -476,24 +478,47 @@ bool BuyoutManager::LoadBuyouts()
                       tabs.has_value());
         return false;
     }
-    // Current Offer is retired (#568): the price editor never writes it, and
-    // a price stored with it stays in force. Said here, once for a load that
-    // read both tables, never where a price is read.
-    const auto retired = [](const Buyout &buyout) {
-        return buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER;
+    // Current Offer (#568) and three currencies (#590) are retired: the
+    // price editor never writes them, and a price stored with one stays in
+    // force. Said here, once for a load that read both tables, never where
+    // a price is read.
+    const auto count = [this](const auto &retired) {
+        const auto on_items = std::ranges::count_if(m_buyouts, [&retired](const auto &entry) {
+            return retired(entry.second);
+        });
+        const auto on_tabs = std::ranges::count_if(m_tab_prices, [&retired](const auto &entry) {
+            return entry.second.manual && retired(*entry.second.manual);
+        });
+        return std::pair(on_items, on_tabs);
     };
-    const auto on_items = std::ranges::count_if(m_buyouts, [&retired](const auto &entry) {
-        return retired(entry.second);
-    });
-    const auto on_tabs = std::ranges::count_if(m_tab_prices, [&retired](const auto &entry) {
-        return entry.second.manual && retired(*entry.second.manual);
-    });
-    if ((on_items > 0) || (on_tabs > 0)) {
+    const auto [offers_on_items, offers_on_tabs] = count(
+        [](const Buyout &buyout) { return buyout.type == Buyout::BUYOUT_TYPE_CURRENT_OFFER; });
+    if ((offers_on_items > 0) || (offers_on_tabs > 0)) {
         spdlog::warn("BuyoutManager: the store holds prices of the retired type 'Current Offer' "
                      "({} on items, {} on tabs or characters). They stay in force and are posted "
                      "as before; choose another type for one to replace it.",
-                     on_items,
-                     on_tabs);
+                     offers_on_items,
+                     offers_on_tabs);
+    }
+    QStringList names;
+    const auto [coins_on_items, coins_on_tabs] = count([&names](const Buyout &buyout) {
+        const CurrencyInfo *info = buyout.currency.Info();
+        if (!buyout.IsPriced() || !info || !info->IsRetired()) {
+            return false;
+        }
+        if (!names.contains(info->name)) {
+            names.append(info->name);
+        }
+        return true;
+    });
+    if ((coins_on_items > 0) || (coins_on_tabs > 0)) {
+        names.sort();
+        spdlog::warn("BuyoutManager: the store holds prices in currencies no longer in the game "
+                     "({}; {} on items, {} on tabs or characters). They stay in force and are "
+                     "posted as before; choose another currency for one to replace it.",
+                     names.join(", "),
+                     coins_on_items,
+                     coins_on_tabs);
     }
     return true;
 }
