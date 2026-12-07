@@ -427,33 +427,37 @@ namespace {
         return named.match(folder).captured("version");
     }
 
-    // Counts what the folder `backup.folder` of `base` holds. Each entry is
+    // Counts what the folder `path` holds, or says why it could not: the
+    // folder could not be read, or one entry could not be looked at. Then
+    // no count is given, the part counted so far included. Each entry is
     // looked at as itself, so a link is an entry that is not a file, and
     // what it leads to is not read.
-    void measure(const QDir &base, BackupListing &backup)
+    std::expected<BackupContents, QString> measure(const QString &path)
     {
         namespace fs = std::filesystem;
-        const auto entries = listFolder(base.filePath(backup.folder), backup.unread);
+        QString failure;
+        const auto entries = listFolder(path, failure);
         if (!entries) {
-            return;
+            return std::unexpected(failure);
         }
+        BackupContents contents;
         for (const fs::path &entry : *entries) {
             std::error_code error;
             const fs::file_type type = fs::symlink_status(entry, error).type();
             if (!error && (type != fs::file_type::regular)) {
-                ++backup.others;
+                ++contents.others;
                 continue;
             }
             const std::uintmax_t size = error ? 0 : fs::file_size(entry, error);
             if (error) {
-                backup.unread = QString("could not read what '%1' is: %2")
-                                    .arg(QFileInfo(entry).filePath(),
-                                         QString::fromLocal8Bit(error.message()));
-                return;
+                return std::unexpected(
+                    QString("could not read what '%1' is: %2")
+                        .arg(QFileInfo(entry).filePath(), QString::fromLocal8Bit(error.message())));
             }
-            ++backup.files;
-            backup.bytes += qint64(size);
+            ++contents.files;
+            contents.bytes += qint64(size);
         }
+        return contents;
     }
 
 } // namespace
@@ -482,7 +486,7 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         backup.version = versionNamed(name);
         backup.made = QFileInfo(path).lastModified();
         backup.removal_unfinished = leaving;
-        measure(base, backup);
+        backup.contents = measure(path);
         backups.push_back(std::move(backup));
     }
     std::ranges::sort(backups, [](const BackupListing &a, const BackupListing &b) {
@@ -497,13 +501,13 @@ QString BackupNote(const BackupListing &backup)
     if (backup.removal_unfinished) {
         notes << "removal not finished";
     }
-    if (!backup.unread.isEmpty()) {
-        notes << backup.unread;
-    } else if (backup.others == 1) {
+    if (!backup.contents) {
+        notes << backup.contents.error();
+    } else if (backup.contents->others == 1) {
         notes << "holds 1 entry that is not a file";
-    } else if (backup.others > 1) {
-        notes << QString("holds %1 entries that are not files").arg(backup.others);
-    } else if ((backup.files == 0) && !backup.removal_unfinished) {
+    } else if (backup.contents->others > 1) {
+        notes << QString("holds %1 entries that are not files").arg(backup.contents->others);
+    } else if ((backup.contents->files == 0) && !backup.removal_unfinished) {
         notes << "holds no files";
     }
     return notes.join("; ");
@@ -514,15 +518,32 @@ QString BackupSizeText(qint64 bytes)
     return QLocale::c().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat);
 }
 
+QString BackupSizeText(const BackupListing &backup)
+{
+    return backup.contents ? BackupSizeText(backup.contents->bytes) : QString("not known");
+}
+
+QString BackupsSizeText(std::span<const BackupListing> backups)
+{
+    // The sum is of the sizes that are known, and is the whole sum only
+    // when all of them are.
+    qint64 bytes = 0;
+    bool whole = true;
+    for (const BackupListing &backup : backups) {
+        if (backup.contents) {
+            bytes += backup.contents->bytes;
+        } else {
+            whole = false;
+        }
+    }
+    return whole ? BackupSizeText(bytes) : "at least " + BackupSizeText(bytes);
+}
+
 QString BackupsSummary(const std::vector<BackupListing> &backups)
 {
-    qint64 bytes = 0;
-    for (const BackupListing &backup : backups) {
-        bytes += backup.bytes;
-    }
     return QString(backups.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
         .arg(backups.size())
-        .arg(BackupSizeText(bytes));
+        .arg(BackupsSizeText(backups));
 }
 
 std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder)

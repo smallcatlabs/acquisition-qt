@@ -42,6 +42,7 @@ private slots:
     void confirmedDeleteRemovesTheSelectedAndReadsTheListAgain();
     void backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain();
     void listIsReadAgainWhenTheWindowIsShownAgain();
+    void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
 };
 
 namespace {
@@ -410,6 +411,46 @@ void BackupsDialogTest::listIsReadAgainWhenTheWindowIsShownAgain()
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     QCOMPARE(parts.lines(), QStringList{"1.2.2 | 30 bytes | data-backup-1.2.2 | "} + kThree);
+}
+
+// A backup that cannot be read has no size to show: its row says "not
+// known" and why, and the total and the question before a delete, which
+// add it to others, say "at least".
+void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeThree(dir);
+    const RestrictedFolder closed(dir.filePath("data-backup-UNKNOWN-VERSION"), {});
+    if (!closed.enforced()) {
+        QSKIP("the folder can be read without permission here (Windows, or running as root)");
+    }
+    const QStringList before = folderTree(dir.filePath("data-backup-1.2.0"));
+
+    BackupsDialog dialog(dir);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.rows->topLevelItemCount(), 3);
+    const QTreeWidgetItem *unread = parts.rows->topLevelItem(1);
+    QCOMPARE(unread->text(3), QString("data-backup-UNKNOWN-VERSION"));
+    QCOMPARE(unread->text(2), QString("not known"));
+    QVERIFY2(unread->text(4).startsWith("could not read the folder '"), qPrintable(unread->text(4)));
+    QCOMPARE(parts.total->text(),
+             QString("3 backups use at least 2.0 kB in %1")
+                 .arg(QDir::toNativeSeparators(dir.path())));
+
+    parts.select({"data-backup-1.2.0", "data-backup-UNKNOWN-VERSION"});
+    const Asked asked = pressDelete(*parts.remove, "Cancel");
+    QVERIFY(asked.shown);
+    QCOMPARE(asked.text, QString("Delete 2 backups, at least 30 bytes?"));
+    QCOMPARE(folderTree(dir.filePath("data-backup-1.2.0")), before);
+
+    // Without it the question is of what is known.
+    parts.select({"data-backup-1.2.0"});
+    QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
 }
 
 ACQ_TEST_MAIN(BackupsDialogTest)

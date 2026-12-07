@@ -13,15 +13,14 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
-#include "util/databackup.h"
+#include <utility>
 
 namespace {
 
     enum Column { Version, Made, Size, Folder, Note };
 
-    // A row's backup: its folder's name, and its size in bytes.
-    constexpr int kFolderRole = Qt::UserRole;
-    constexpr int kBytesRole = Qt::UserRole + 1;
+    // A row's backup: its place among the backups as they were last read.
+    constexpr int kBackupRole = Qt::UserRole;
 
 } // namespace
 
@@ -95,35 +94,37 @@ void BackupsDialog::Reload()
     const QString where = QDir::toNativeSeparators(m_app_data_dir.path());
     m_rows->clear();
     m_delete->setEnabled(false);
-    const auto backups = ListBackups(m_app_data_dir);
+    m_backups.clear();
+    auto backups = ListBackups(m_app_data_dir);
     if (!backups) {
         m_total->setText("The backups could not be listed: " + backups.error());
         return;
     }
-    for (const BackupListing &backup : *backups) {
+    m_backups = std::move(*backups);
+    for (size_t i = 0; i < m_backups.size(); ++i) {
+        const BackupListing &backup = m_backups[i];
         auto *row = new QTreeWidgetItem(m_rows);
         row->setText(Version, backup.version);
         row->setText(Made, backup.made.toString("yyyy-MM-dd HH:mm"));
-        row->setText(Size, BackupSizeText(backup.bytes));
+        row->setText(Size, BackupSizeText(backup));
         row->setTextAlignment(Size, Qt::AlignRight | Qt::AlignVCenter);
         row->setText(Folder, backup.folder);
         row->setText(Note, BackupNote(backup));
-        row->setData(0, kFolderRole, backup.folder);
-        row->setData(0, kBytesRole, backup.bytes);
+        row->setData(0, kBackupRole, qulonglong(i));
     }
-    m_total->setText(backups->empty() ? "No backups in " + where
-                                      : BackupsSummary(*backups) + " in " + where);
+    m_total->setText(m_backups.empty() ? "No backups in " + where
+                                       : BackupsSummary(m_backups) + " in " + where);
 }
 
 void BackupsDialog::DeleteSelected()
 {
+    std::vector<BackupListing> chosen;
     QStringList folders;
-    qint64 bytes = 0;
     for (const QTreeWidgetItem *row : m_rows->selectedItems()) {
-        folders << row->data(0, kFolderRole).toString();
-        bytes += row->data(0, kBytesRole).toLongLong();
+        chosen.push_back(m_backups.at(size_t(row->data(0, kBackupRole).toULongLong())));
+        folders << chosen.back().folder;
     }
-    if (folders.isEmpty()) {
+    if (chosen.empty()) {
         return;
     }
 
@@ -131,7 +132,7 @@ void BackupsDialog::DeleteSelected()
                     "Delete backups",
                     QString(folders.size() == 1 ? "Delete %1 backup, %2?" : "Delete %1 backups, %2?")
                         .arg(folders.size())
-                        .arg(BackupSizeText(bytes)),
+                        .arg(BackupsSizeText(chosen)),
                     QMessageBox::Cancel,
                     this);
     ask.setInformativeText(QString("%1 removed from %2 and cannot be brought back:\n\n%3")

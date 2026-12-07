@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QFile>
 #include <QString>
 #include <QStringList>
 
@@ -24,6 +25,29 @@ void setBackupMade(const QString &path, int hours_ago);
 // The folder `name` of `dir`, holding a user store of `store_bytes` bytes
 // and a global store of 10, made `hours_ago` hours ago.
 void writeTestBackup(const QDir &dir, const QString &name, int hours_ago, int store_bytes = 20);
+
+// Leaves the folder `path` with only `kept` of its owner's permissions while
+// it lives, and gives the others back when it goes, so that the test's
+// temporary directory can be removed. Without ReadOwner the folder cannot be
+// listed; with it and without ExeOwner it can be listed, and nothing in it
+// can be looked at.
+class RestrictedFolder
+{
+public:
+    RestrictedFolder(const QString &path, QFile::Permissions kept);
+    ~RestrictedFolder();
+    RestrictedFolder(const RestrictedFolder &) = delete;
+    RestrictedFolder &operator=(const RestrictedFolder &) = delete;
+
+    // Whether the system holds this user to it. It does not on Windows, nor
+    // for root: a test of what cannot be read is skipped there.
+    bool enforced() const;
+
+private:
+    QString m_path;
+    QFile::Permissions m_before;
+    QFile::Permissions m_kept;
+};
 
 // What is at `path` and, for a folder, everything under it, sorted: what
 // each entry is, and what a file holds or a link names. No link is

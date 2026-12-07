@@ -8,6 +8,7 @@
 
 #include <expected>
 #include <optional>
+#include <span>
 #include <variant>
 #include <vector>
 
@@ -113,6 +114,18 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
 // Acquisition removes no backup by itself (#292). It lists them, and
 // removes the ones the user chooses in the list (ui/backupsdialog.h).
 
+// What a backup's folder holds.
+struct BackupContents
+{
+    // The files in it, and their sizes added up. A link is not a file, and
+    // none is followed.
+    int files{0};
+    qint64 bytes{0};
+    // The entries in it that are not files: folders, links. Acquisition
+    // puts none in a backup, and they are not in `bytes`.
+    int others{0};
+};
+
 // A backup beside the 'data' folder, as the list shows it. Every fact here
 // is read from the folder; none says whether the backup is a complete copy,
 // which a backup's folder cannot tell: it holds the copies and nothing else.
@@ -130,20 +143,15 @@ struct BackupListing
     // When the folder was last written. That is when the backup was made:
     // nothing is written into one afterwards.
     QDateTime made;
-    // The files in it, and their sizes added up. A link is not a file, and
-    // none is followed.
-    int files{0};
-    qint64 bytes{0};
-    // The entries in it that are not files: folders, links. Acquisition
-    // puts none in a backup, and they are not in `bytes`.
-    int others{0};
     // Whether this is a backup whose removal began and did not finish, as
     // its name says ("data-backup.removed-..."): it may hold only some of
     // its files.
     bool removal_unfinished{false};
-    // Why what it holds could not be read, if it could not; then `files`,
-    // `bytes` and `others` say nothing.
-    QString unread;
+    // What it holds, or why that could not be read: the folder or one of
+    // its entries could not be looked at. Its size is then not known, and
+    // no number stands in for it: a sum over part of the entries is not
+    // kept.
+    std::expected<BackupContents, QString> contents;
 };
 
 // The backups in app_data_dir, the newest first by when they were made (and
@@ -166,7 +174,17 @@ QString BackupNote(const BackupListing &backup);
 // A size as the list and the notice write it: "37.6 MB".
 QString BackupSizeText(qint64 bytes);
 
-// "14 backups use 512.3 MB", or "1 backup uses 37.6 MB".
+// A backup's size as its row shows it: "37.6 MB", or "not known" for one
+// whose contents could not be read.
+QString BackupSizeText(const BackupListing &backup);
+
+// The sizes of `backups` added up: "512.3 MB". When the size of one of
+// them is not known, the sum is of the others and says so: "at least
+// 512.3 MB".
+QString BackupsSizeText(std::span<const BackupListing> backups);
+
+// "14 backups use 512.3 MB", or "1 backup uses 37.6 MB"; "14 backups use at
+// least 512.3 MB" when the size of one of them is not known.
 QString BackupsSummary(const std::vector<BackupListing> &backups);
 
 // Removes the backup `folder` of app_data_dir, which the user chose in the

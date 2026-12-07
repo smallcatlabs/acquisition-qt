@@ -140,7 +140,7 @@ list says how many there are and how much space they use together:
 |---|---|
 | Version | The version whose data the backup holds, when the folder's name says so. Empty for `data-backup-UNKNOWN-VERSION`, for a backup of some old pre-releases, and for a folder you named yourself |
 | Made | When the folder was last written to, which is when the backup was made |
-| Size | The sizes of the files in the folder, added up |
+| Size | The sizes of the files in the folder, added up; *not known* when the folder or something in it could not be read, and **Note** then says what |
 | Folder | The folder's name in the data directory |
 | Note | *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
 
@@ -150,6 +150,10 @@ it from a backup. A file or a link under such a name is not listed, and
 neither is `data-backup.unfinished/`. The list does not say whether a backup
 is a complete copy: a backup holds the copied files and nothing that says
 how many there should be.
+
+A backup whose size is not known is left out of every sum, and the sum then
+says so: the line under the list, the line in the status bar and the question
+before a delete read *at least 512.3 MB* in place of *512.3 MB*.
 
 To delete backups, select their rows (with Ctrl or Shift for more than one),
 click **Delete selected...** and confirm. The question says how many backups

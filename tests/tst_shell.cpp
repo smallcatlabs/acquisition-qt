@@ -138,6 +138,7 @@ private slots:
     void settingsVersionMovesIntoTheStore();
     void failedBackupRecordsNoVersionAndRefuses();
     void backupMadeAtStartIsSaidInOneLine();
+    void backupLineSaysAtLeastWhenASizeIsNotKnown();
     void backupNoticeStaysUntilTheListIsOpened();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
@@ -2130,6 +2131,38 @@ void ShellTest::backupMadeAtStartIsSaidInOneLine()
     QVERIFY(!opened.backup_notice);
     QCOMPARE(backupLinesLogged(log), QStringList());
     QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
+}
+
+// An earlier backup that cannot be read has no size to add: the line then
+// says "at least", in the log and in what the window is given.
+void ShellTest::backupLineSaysAtLeastWhenASizeIsNotKnown()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
+    writeTestBackup(data_dir, "data-backup-0.8.0", 100, 3 * 1024 * 1024);
+    const RestrictedFolder closed(data_dir.filePath("data-backup-0.8.0"), {});
+    if (!closed.enforced()) {
+        QSKIP("the folder can be read without permission here (Windows, or running as root)");
+    }
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+
+    const LogCapture log(spdlog::level::info);
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    QVERIFY(opened.store);
+    QVERIFY(!opened.refusal);
+    QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
+    QVERIFY(opened.backup_notice);
+    const QString line = *opened.backup_notice;
+    // The backup just made is the only one measured, and it is far smaller
+    // than the three megabytes of the other.
+    QVERIFY2(line.startsWith("2 backups use at least ") && line.endsWith(" (Settings > Backups...)")
+                 && !line.contains("MB"),
+             qPrintable(line));
+    QCOMPARE(backupLinesLogged(log), QStringList{"[info] " + line});
 }
 
 // The window shows the line it is given at the right of its status bar,

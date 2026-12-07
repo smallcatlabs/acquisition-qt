@@ -6,6 +6,10 @@
 #include <QDialog>
 #include <QDir>
 
+#include <vector>
+
+#include "util/databackup.h"
+
 class QLabel;
 class QPushButton;
 class QTreeWidget;
@@ -36,6 +40,8 @@ private:
     void DeleteSelected();
 
     const QDir m_app_data_dir;
+    // The backups as last read; the rows show these.
+    std::vector<BackupListing> m_backups;
     QTreeWidget *m_rows;
     QLabel *m_total;
     QLabel *m_failures;

@@ -10,6 +10,9 @@
 #include <QTemporaryDir>
 
 #include <algorithm>
+#include <expected>
+#include <utility>
+#include <vector>
 
 #include <spdlog/spdlog.h>
 
@@ -33,6 +36,9 @@ private slots:
     void sizesAreWrittenAsTheListShowsThem_data();
     void sizesAreWrittenAsTheListShowsThem();
     void summaryCountsTheBackupsAndAddsTheirSizes();
+    void sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast();
+    void backupThatCannotBeReadHasNoSize_data();
+    void backupThatCannotBeReadHasNoSize();
     void onlyTheBackupChosenIsRemoved();
     void removalFollowsNoLink();
     void nameThatIsNotAListedFolderIsRefused_data();
@@ -47,7 +53,7 @@ private slots:
 namespace {
 
     // The list, one line for each backup: its folder, version, files, bytes
-    // and note.
+    // and note; "contents not known" where the files and bytes are not.
     QStringList listed(const QDir &dir)
     {
         const auto backups = ListBackups(dir);
@@ -56,11 +62,12 @@ namespace {
         }
         QStringList lines;
         for (const BackupListing &backup : *backups) {
-            lines << QString("%1 | %2 | %3 files | %4 bytes | %5")
-                         .arg(backup.folder, backup.version)
-                         .arg(backup.files)
-                         .arg(backup.bytes)
-                         .arg(BackupNote(backup));
+            const QString contents = backup.contents ? QString("%1 files | %2 bytes")
+                                                           .arg(backup.contents->files)
+                                                           .arg(backup.contents->bytes)
+                                                     : QString("contents not known");
+            lines << QStringList({backup.folder, backup.version, contents, BackupNote(backup)})
+                         .join(" | ");
         }
         return lines;
     }
@@ -199,9 +206,11 @@ void BackupListTest::sizeIsOfTheFilesAndNoLinkIsFollowed()
     QVERIFY(backups);
     QCOMPARE(backups->size(), size_t(1));
     const BackupListing &backup = backups->front();
-    QCOMPARE(backup.files, 2);
-    QCOMPARE(backup.bytes, qint64(1010));
-    QCOMPARE(backup.others, others);
+    QVERIFY(backup.contents);
+    QCOMPARE(backup.contents->files, 2);
+    QCOMPARE(backup.contents->bytes, qint64(1010));
+    QCOMPARE(backup.contents->others, others);
+    QCOMPARE(BackupSizeText(backup), QString("1010 bytes"));
     QCOMPARE(BackupNote(backup),
              QString(others == 1 ? "holds 1 entry that is not a file"
                                  : "holds 3 entries that are not files"));
@@ -262,6 +271,82 @@ void BackupListTest::summaryCountsTheBackupsAndAddsTheirSizes()
     writeTestBackup(dir, "data-backup-1.2.1", 10, 3 * 1024 * 1024);
     writeTestBackup(dir, "data-backup-UNKNOWN-VERSION", 30, 1024 * 1024 - 1536 - 20);
     QCOMPARE(BackupsSummary(*ListBackups(dir)), QString("3 backups use 4.0 MB"));
+}
+
+namespace {
+
+    BackupListing listingOf(const QString &folder, std::expected<BackupContents, QString> contents)
+    {
+        BackupListing backup;
+        backup.folder = folder;
+        backup.contents = std::move(contents);
+        return backup;
+    }
+
+} // namespace
+
+// A backup whose contents could not be read has no size: its row says "not
+// known", never a number, and a total it is part of is the sum of the
+// others and says "at least".
+void BackupListTest::sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast()
+{
+    const BackupListing small = listingOf("data-backup-1.2.0", BackupContents{2, 30, 0});
+    const BackupListing large = listingOf("data-backup-1.2.1", BackupContents{2, 2048, 0});
+    const BackupListing unread = listingOf("data-backup-1.2.2",
+                                           std::unexpected(QString("could not read the folder")));
+
+    QCOMPARE(BackupSizeText(small), QString("30 bytes"));
+    QCOMPARE(BackupSizeText(unread), QString("not known"));
+    QCOMPARE(BackupNote(unread), QString("could not read the folder"));
+
+    QCOMPARE(BackupsSizeText(std::vector{small, large}), QString("2.0 kB"));
+    QCOMPARE(BackupsSizeText(std::vector{small, unread, large}), QString("at least 2.0 kB"));
+    QCOMPARE(BackupsSizeText(std::vector{unread}), QString("at least 0 bytes"));
+    QCOMPARE(BackupsSizeText(std::vector<BackupListing>{}), QString("0 bytes"));
+
+    QCOMPARE(BackupsSummary({small, large}), QString("2 backups use 2.0 kB"));
+    QCOMPARE(BackupsSummary({small, unread, large}), QString("3 backups use at least 2.0 kB"));
+    QCOMPARE(BackupsSummary({unread}), QString("1 backup uses at least 0 bytes"));
+}
+
+// A backup's folder that cannot be listed, and one that can be listed while
+// nothing in it can be looked at, are both listed without contents: the
+// second is not given the size of the entries read before the one that
+// failed. The note says what could not be read.
+void BackupListTest::backupThatCannotBeReadHasNoSize_data()
+{
+    QTest::addColumn<bool>("listable");
+    QTest::addColumn<QString>("note");
+    QTest::newRow("the folder cannot be listed") << false << "could not read the folder '";
+    QTest::newRow("its entries cannot be looked at") << true << "could not read what '";
+}
+
+void BackupListTest::backupThatCannotBeReadHasNoSize()
+{
+    QFETCH(bool, listable);
+    QFETCH(QString, note);
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeTestBackup(dir, "data-backup-1.2.0", 20, 1000);
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    const RestrictedFolder closed(dir.filePath("data-backup-1.2.0"),
+                                  listable ? QFile::ReadOwner : QFile::Permissions{});
+    if (!closed.enforced()) {
+        QSKIP("the folder can be read without permission here (Windows, or running as root)");
+    }
+
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QCOMPARE(backups->size(), size_t(2));
+    const BackupListing &unread = backups->at(1);
+    QCOMPARE(unread.folder, QString("data-backup-1.2.0"));
+    QCOMPARE(unread.version, QString("1.2.0"));
+    QVERIFY(!unread.contents);
+    QVERIFY2(BackupNote(unread).startsWith(note), qPrintable(BackupNote(unread)));
+    QVERIFY2(BackupNote(unread).contains("data-backup-1.2.0"), qPrintable(BackupNote(unread)));
+    QCOMPARE(BackupSizeText(unread), QString("not known"));
+    QCOMPARE(BackupsSummary(*backups), QString("2 backups use at least 30 bytes"));
 }
 
 // Removing a backup removes that backup: the others, the data folder and
