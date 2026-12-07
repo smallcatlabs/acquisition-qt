@@ -23,10 +23,7 @@ constexpr const char *REPOE_URL = "https://repoe-fork.github.io";
 // the version (OnVersionReceived), and until that has succeeded the game data
 // is built without the file. mods.min.json is 23 MB, 1.6 MB as served
 // compressed (#551).
-constexpr std::array REPOE_FILES = {"item_classes.min.json",
-                                    "base_items.min.json",
-                                    "mods.min.json",
-                                    "crafting_bench_options.min.json"};
+constexpr std::array REPOE_FILES = {"item_classes.min.json", "base_items.min.json", "mods.min.json"};
 
 // Appended to a file's name while its download waits to be moved into place.
 constexpr const char *PART_SUFFIX = ".part";

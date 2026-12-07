@@ -36,8 +36,7 @@ private slots:
     void version404WritesNothingAndFinishes();
     void dataFileFailureKeepsOldFilesAndFinishes();
     void successfulUpdateWritesFilesAndVersion();
-    // #551: the mods and the crafting bench's options, which an installation
-    // from before them does not have.
+    // #551: the mods, which an installation from before them does not have.
     void anInstallationWithoutTheModsDownloadsThem();
     void withoutTheModsAndWithoutTheNetworkItRunsOn();
 };
@@ -50,12 +49,11 @@ namespace {
     const QStringList kDataFiles = {"item_classes.min.json",
                                     "base_items.min.json",
                                     "mods.min.json",
-                                    "crafting_bench_options.min.json",
                                     "stat_translations.min.json",
                                     "stat_translations/necropolis.min.json"};
 
-    // The two of them an installation from before #551 does not have.
-    const QStringList kAffixFiles = {"mods.min.json", "crafting_bench_options.min.json"};
+    // The one of them an installation from before #551 does not have.
+    const QStringList kAffixFiles = {"mods.min.json"};
 
     // Minimal RePoE-shaped payloads: only the fields Acquisition reads.
     QByteArray itemClassesJson(const QString &class_name)
@@ -82,17 +80,11 @@ namespace {
         return R"({"IncreasedLife1":{"domain":"item","generation_type":"prefix","is_essence_only":false,"spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],"stats":[{"id":"base_maximum_life","max":9,"min":3}]}})";
     }
 
-    QByteArray craftingBenchOptionsJson()
-    {
-        return R"([{"actions":{"add_explicit_mod":"IncreasedLife1"},"item_classes":["Ring"]}])";
-    }
-
     std::map<QString, QByteArray> dataFiles(const QString &class_name)
     {
         return {{"item_classes.min.json", itemClassesJson(class_name)},
                 {"base_items.min.json", baseItemsJson()},
                 {"mods.min.json", modsJson()},
-                {"crafting_bench_options.min.json", craftingBenchOptionsJson()},
                 {"stat_translations.min.json", statTranslationsJson()},
                 {"stat_translations/necropolis.min.json", statTranslationsJson()}};
     }
@@ -302,7 +294,7 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
 }
 
 // An installation from before #551 holds four files and the version they
-// came from. The first start after the upgrade finds the two new files
+// came from. The first start after the upgrade finds the new file, the mods,
 // missing and downloads every file again, though the version has not moved:
 // the files are only ever replaced together.
 void RePoETest::anInstallationWithoutTheModsDownloadsThem()

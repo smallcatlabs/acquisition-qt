@@ -72,14 +72,6 @@ base items had none of (`brequel_graft`, `sanctum_relic`), which would have
 made them mods for every item here and for their own items alone in the
 whole file: `base_items.json` got a base item of each.
 
-## `crafting_bench_options.json`
-
-Whole entries of `crafting_bench_options.min.json`, copied byte for byte, one
-to a line, cut the same way from the file as served on 2026-12-07, game
-version 3.30.0.6: every option that adds a mod of `mods.json`, at the
-source positions 17, 20, 26, 27, 45, 46, 334, 728, 729 and 730. The bench
-says which item classes it adds a mod to (#551).
-
 ## `item_classes.min.json`
 
 The whole file, unchanged, as served on 2026-12-01, game version 3.30.0.6:
