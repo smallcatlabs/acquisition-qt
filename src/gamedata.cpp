@@ -280,6 +280,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
 
     std::set<QString> mod_names = PseudoModNames();
     NamesByStat names_by_stat;
+    bool every_translation_read = true;
     for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
         if (const auto error = Parse(files.stat_translations[i], translations)) {
@@ -287,6 +288,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_errors.append(QString("Unable to parse RePoE stat translations (file %1): %2")
                                       .arg(i + 1)
                                       .arg(*error));
+            every_translation_read = false;
             continue;
         }
         AddModNames(translations, mod_names, names_by_stat);
@@ -297,10 +299,19 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // nearly all of it is left behind: of each prefix and suffix only its
     // side and what says which items it can be on are kept, under the mod
     // names of its stats.
+    //
+    // A line's side is the one every mod that can show it agrees on, so the
+    // table answers only when it holds every such mod: it is built from the
+    // whole mods file, filed by every stat translation file, or not at all.
+    // A parse that fails can leave the entries read before the error in
+    // `mods`, and they are not used.
     std::unordered_map<QString, repoe::Mod> mods;
-    if (const auto error = Parse(files.mods, mods)) {
-        data->m_errors.append("Error parsing RePoE mods: " + *error);
-    } else {
+    const auto mods_error = Parse(files.mods, mods);
+    const bool affixes = !mods_error && every_translation_read;
+    if (mods_error) {
+        data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
+    }
+    if (affixes) {
         for (const auto &[mod_key, mod] : mods) {
             const AffixSide side = SideNamed(mod.generation_type);
             if (side == AffixSide::Undecided) {
@@ -320,12 +331,12 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     }
 
     // The crafting bench says which item classes it adds each of its mods
-    // to; the mods file does not. Without the mods there is nothing to say
-    // it of, and the error above has said why.
+    // to; the mods file does not. Without the whole of the mods there is
+    // nothing to say it of, and the error above has said why.
     std::vector<repoe::CraftingBenchOption> bench;
     if (const auto error = Parse(files.crafting_bench_options, bench)) {
         data->m_errors.append("Error parsing RePoE crafting bench options: " + *error);
-    } else {
+    } else if (affixes) {
         for (const repoe::CraftingBenchOption &option : bench) {
             if (!option.actions.add_explicit_mod) {
                 continue;

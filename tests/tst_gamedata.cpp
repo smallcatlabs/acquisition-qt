@@ -38,6 +38,8 @@ private slots:
     void theFirstTagAnItemHasSaysWhetherAnAffixCanBeOnIt();
     void fossilUnveiledAndEssenceModsCanBeOnGear();
     void withoutTheModsNoLineHasASide();
+    void aModsFileThatStopsHalfwayGivesNoSide();
+    void aStatTranslationFileThatFailsLeavesNoSide();
 };
 
 namespace {
@@ -132,9 +134,9 @@ namespace {
     // Game data shaped as RePoE writes it, cut to what the affix lookup
     // reads: a ring, an amulet and a flask, two stats shown by one line
     // each, and the mods and crafting bench options given.
-    std::shared_ptr<const GameData> affixData(const QByteArray &mods, const QByteArray &bench = "[]")
+    GameDataFiles affixFiles(const QByteArray &mods, const QByteArray &bench = "[]")
     {
-        const auto data = GameData::Build({
+        return {
             .item_classes = R"json({
                 "Ring":{"category":"Ring","category_id":"Ring","name":"Rings"},
                 "Amulet":{"category":"Amulet","category_id":"Amulet","name":"Amulets"},
@@ -157,7 +159,12 @@ namespace {
                  "ids":["base_maximum_mana"]}])json"},
             .mods = mods,
             .crafting_bench_options = bench,
-        });
+        };
+    }
+
+    std::shared_ptr<const GameData> affixData(const QByteArray &mods, const QByteArray &bench = "[]")
+    {
+        const auto data = GameData::Build(affixFiles(mods, bench));
         if (!data->errors().isEmpty()) {
             qFatal("affixData: %s", qPrintable(data->errors().join('\n')));
         }
@@ -563,6 +570,75 @@ void GameDataTest::withoutTheModsNoLineHasASide()
     QCOMPARE(sideOn(*no_bench, "Bone Ring", AffixOrigin::Rolled, "+43% to Lightning Resistance"),
              AffixSide::Suffix);
     QCOMPARE(sideOn(*no_bench, "Gold Ring", AffixOrigin::Crafted, "+21 to Intelligence"),
+             AffixSide::Undecided);
+}
+
+// A download cut short leaves a mods file that stops in the middle. What
+// was read before the break is not a table to answer from: a line would get
+// the side of the mods that happened to come first. Here the entry read is
+// one the bench adds to rings, and the one lost is the suffix that shows the
+// same line there.
+void GameDataTest::aModsFileThatStopsHalfwayGivesNoSide()
+{
+    const QByteArray ring_life = R"json(
+        "RingLife":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
+            "spawn_weights":[],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+    const QByteArray other_ring_life = R"json(
+        "OtherRingLife":{"domain":"crafted","generation_type":"suffix",
+            "is_essence_only":false,"spawn_weights":[],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+    const QByteArray bench = R"json([
+        {"actions":{"add_explicit_mod":"RingLife"},"item_classes":["Ring"]},
+        {"actions":{"add_explicit_mod":"OtherRingLife"},"item_classes":["Ring"]}])json";
+    const auto life = [](const GameData &data, AffixOrigin origin) {
+        return sideOn(data, "Gold Ring", origin, "+35 to maximum Life");
+    };
+
+    // Whole, the two disagree; and the first alone is a prefix.
+    QCOMPARE(life(*affixData("{" + ring_life + "," + other_ring_life + "}", bench),
+                  AffixOrigin::Crafted),
+             AffixSide::Undecided);
+    QCOMPARE(life(*affixData("{" + ring_life + "}", bench), AffixOrigin::Crafted),
+             AffixSide::Prefix);
+
+    const QByteArray cut = "{" + ring_life + R"json(,
+        "OtherRingLife":{"domain":"crafted","generation_ty)json";
+    const auto data = GameData::Build(affixFiles(cut, bench));
+    QCOMPARE(data->errors().size(), 1);
+    QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE mods: "),
+             qPrintable(data->errors().at(0)));
+    QCOMPARE(life(*data, AffixOrigin::Crafted), AffixSide::Undecided);
+
+    // The same for a mod an item rolls.
+    const QByteArray rolled_cut = R"json({
+        "OnRings":{"domain":"item","generation_type":"prefix","is_essence_only":false,
+            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
+        "AlsoOnRings":{"domain":"item","generation_ty)json";
+    const auto rolled = GameData::Build(affixFiles(rolled_cut));
+    QCOMPARE(rolled->errors().size(), 1);
+    QCOMPARE(life(*rolled, AffixOrigin::Rolled), AffixSide::Undecided);
+}
+
+// The mods are filed under the mod names of their stats, which the stat
+// translations give. With one of those files unread, a mod whose stat it
+// names is filed nowhere, and a line could get the side of the others: no
+// line has a side.
+void GameDataTest::aStatTranslationFileThatFailsLeavesNoSide()
+{
+    GameDataFiles files = affixFiles(R"json({
+        "OnRings":{"domain":"item","generation_type":"suffix","is_essence_only":false,
+            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
+             AffixSide::Suffix);
+
+    files.stat_translations.push_back("[{\"English\":[");
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors().size(), 1);
+    QVERIFY(data->IsModName("+# to maximum Life"));
+    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
              AffixSide::Undecided);
 }
 

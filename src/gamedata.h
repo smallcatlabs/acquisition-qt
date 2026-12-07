@@ -50,6 +50,11 @@ public:
     // empty) gives no entries, the others still do, and errors() says which
     // failed; the application runs on with what loaded, as it always has.
     // The pseudo-mods are mod names whatever the files hold.
+    //
+    // The sides of mod lines (SideOf) are the one thing that needs more
+    // than its own file: a side is what every mod that shows a line agrees
+    // on, so none is given unless the mods and every stat translation file
+    // were read whole. Entries read before an error are never used.
     static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
 
     // One line for each file that could not be parsed, in the order read.
