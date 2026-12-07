@@ -637,6 +637,9 @@ private:
                         {.body = readFixture("repoe/item_classes.min.json")});
         network->answer(repoe + "base_items.min.json",
                         {.body = readFixture("repoe/base_items.json")});
+        network->answer(repoe + "mods.min.json", {.body = readFixture("repoe/mods.json")});
+        network->answer(repoe + "crafting_bench_options.min.json",
+                        {.body = readFixture("repoe/crafting_bench_options.json")});
         network->answer(repoe + "stat_translations.min.json",
                         {.body = readFixture("repoe/stat_translations.json")});
         network->answer(repoe + "stat_translations/necropolis.min.json", {.body = "[]"});
