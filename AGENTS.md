@@ -98,8 +98,8 @@ for the change in hand:
   here.
 - **Pull requests** must pass the Linux Tests check, which builds the
   `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
-  check gates a merge. The Windows job beside it does not gate; a pull
-  request says so if it is red. CodeQL and the sanitizer run happen on release tags (the
+  check gates a merge. The Windows and GCC 14 jobs beside it do not gate;
+  a pull request says so if either is red. CodeQL and the sanitizer run happen on release tags (the
   sanitizer job also runs, without gating, on a pull request that touches the
   refresh or network code); a finding on a beta tag is fixed before the final
   release. Split work into separate pull requests only where each can merge
