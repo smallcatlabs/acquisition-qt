@@ -51,12 +51,12 @@ that accepts `-std=c++23`. CMake checks these floors explicitly and fails the
 configure step below them:
 
 - GCC 14 or newer
-- Clang 15 or newer
+- Clang 19 or newer
 - AppleClang 17.0.0.17000319 or newer (Xcode 26.0)
 - MSVC 19.40 or newer (Visual Studio 2022 17.10)
 
-The Clang and MSVC minimums are the ones QCoro v0.13.0 documents. The other
-two are stricter:
+The MSVC minimum is the one QCoro v0.13.0 documents. The other three are
+stricter:
 
 - GCC below 13 miscompiles coroutines with captures in temporary lambdas. GCC
   14 is the oldest compiler any build uses: the AppImage's, on Ubuntu 24.04
@@ -69,6 +69,14 @@ two are stricter:
   26.3, 26.5 and 26.6 built. Xcode 16.4 and 26.0 both call their compiler AppleClang 17.0.0; CMake
   tells them apart by the build number (17.0.0.17000013 and 17.0.0.17000319).
   Xcode 26 runs on macOS 15.6 or later.
+- libstdc++ declares `std::expected` only to a compiler that reports C++20
+  concepts in full (`__cpp_concepts` 202002L), which Clang does from 19. On
+  Ubuntu 24.04, with GCC 14's libstdc++ and `-DACQ_WERROR=ON`, Clang 18.1.3
+  failed on `std::expected`, and Clang 19.1.1 built the project and passed
+  its tests (#632). With libc++, `std::jthread` and `std::stop_token` need
+  libc++ 20, and no build has tried it: the official Qt kits for Linux are
+  built against libstdc++. No job builds with Clang, so nothing checks this
+  floor again.
 
 ## Third-Party Dependencies
 
@@ -80,6 +88,13 @@ the coroutine semantics acquisition relies on are verified at that release (see
 are kept out of the build with `QCORO_BUILD_EXAMPLES=OFF` and
 `QCORO_BUILD_TESTING=OFF`; the global `BUILD_TESTING` flag is never touched, so
 acquisition's own test suite stays enabled.
+
+glaze is the dependency most likely to raise a floor. It already sets the
+CMake minimum ("CMake"). It aims to support only the latest three releases
+of GCC and Clang, and v8.4.0 is tested with Clang 18 and newer and GCC 13 and
+newer. When glaze is bumped, compare the compilers its README names with
+"Compiler Requirements". No job builds with Clang (#632), so a newer glaze
+that leaves Clang 19 behind would go unnoticed.
 
 QXlsx links against Qt's private Gui module (`GuiPrivate`), which a
 distribution's Qt usually does not ship. Only the legacy buyout importer
