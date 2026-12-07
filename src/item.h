@@ -66,7 +66,6 @@ class GameData;
 typedef std::vector<QString> ItemMods;
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
-enum class AffixOrigin;               // affixtable.h
 
 class Item
 {
@@ -228,7 +227,7 @@ private:
     void LoadInfluences(const poe::Item &item);
     // The side of the affix one of this item's lines shows: the game data's
     // answer for the item's class (GameData::SideOf).
-    using SideOf = std::function<AffixSide(AffixOrigin, const QString &)>;
+    using SideOf = std::function<AffixSide(const QString &)>;
     void LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);

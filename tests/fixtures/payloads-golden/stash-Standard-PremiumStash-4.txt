@@ -60,7 +60,7 @@ path of building:
   Regenerate 18.9 Life per second
   { Explicit Modifier }
   +35% to Chaos Resistance
-  { Master Crafted Prefix Modifier }
+  { Master Crafted Modifier }
   21% increased Armour and Energy Shield
   { Master Crafted Prefix Modifier }
   +15 to maximum Life

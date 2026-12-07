@@ -4,7 +4,6 @@
 #pragma once
 
 #include <QString>
-#include <QStringList>
 
 namespace repoe {
 
@@ -13,13 +12,12 @@ namespace repoe {
     // Only the parts used by acquisition are defined here.
     struct BaseItem
     {
-        // Which mods can be on the item: those of its domain ("item",
-        // "flask", "area") that one of its tags gives a spawn weight (#551).
+        // "item", "flask", "jewel", "area": a mod of the same domain is on
+        // items of that domain only (#551).
         QString domain;
         QString item_class;
         QString name;
         QString release_state;
-        QStringList tags;
     };
 
 } // namespace repoe

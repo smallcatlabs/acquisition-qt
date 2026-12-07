@@ -29,6 +29,10 @@ craft, a text of two lines), 847 (`+# to Intelligence`), 9101 (`Minions have
 +#% to Critical Strike Multiplier`) and 10559 (`Area contains the Viridian
 Wildwood`): lines whose affix side the tests ask for (#551).
 
+Two more, the same way from the same file, at its positions 1053 (`#%
+increased Chaos Damage`) and 1513 (`#% chance to Avoid being Frozen`): lines
+that have no side (#551).
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry
@@ -37,19 +41,36 @@ Whole entries of `mods.min.json`, copied byte for byte, one source entry
 line (#551).
 
 The entries are every one that is a prefix or a suffix (`generation_type`)
-and has one of these stats, 96 in all, in file order:
+and has one of these stats, 175 in all:
 `base_lightning_damage_resistance_%`, `additional_intelligence`,
 `base_item_found_rarity_+%`, `map_azmeri_league`,
 `minion_critical_strike_multiplier_+` and
-`trigger_socketed_spell_on_skill_use_%`. Every one, so that a line of one of
-these stats has the side here that the whole file gives it, on a base item
-of this directory: Intelligence is a suffix wherever it is, Item Rarity is a
-prefix and a suffix on the same items, the Wildwood is a rare map's, and the
-trigger is the bench's alone. Lightning resistance is a suffix, and among its
-entries is `DelveArmourLightningResistance1`, a prefix no item rolls today:
-every weight of it is zero, under `quiver`, `shield`, `body_armour`,
-`boots` and `gloves`, the kinds of item that can still carry it.
-`StrIntMasterItemRarityCrafted` is a craft the bench no longer offers.
+`trigger_socketed_spell_on_skill_use_%` (96 entries, in file order), then
+`chaos_damage_+%`, `base_avoid_freeze_%` and
+`local_affliction_notable_bodyguards` (79, in file order). Every one,
+whatever its domain, so that a line of one of these stats has the side here
+that the whole file gives it, on a base item of this directory:
+
+- Intelligence is a suffix wherever it is, the Wildwood is a rare map's
+  suffix, the trigger is the bench's alone and a suffix, and the notable
+  Bodyguards is a cluster jewel's prefix (`AfflictionNotableBodyguards`,
+  whose spawn weights name `affliction_minion_life`, a tag no base item
+  has).
+- Item Rarity is a prefix and a suffix on the same items.
+- Lightning resistance is a suffix, but for
+  `DelveArmourLightningResistance1`, a prefix no item rolls today: every
+  weight of it is zero, under `quiver`, `shield`, `body_armour`, `boots` and
+  `gloves`.
+- Chaos damage is a regular jewel's prefix (`ChaosDamageJewel`) and a
+  fossil's suffix on one (`DelveJewelChaosDamage1`).
+- Avoiding being frozen is a suffix gear rolls and a prefix the bench adds
+  to boots (`JunMaster2AvoidFreeze2_`).
+
+A mod is asked for a line's side on the items of its domain, or on every
+item if no base item has its domain. Some of these mods are of a domain the
+base items had none of (`brequel_graft`, `sanctum_relic`), which would have
+made them mods for every item here and for their own items alone in the
+whole file: `base_items.json` got a base item of each.
 
 ## `crafting_bench_options.json`
 
@@ -115,12 +136,25 @@ and `Metadata/Items/Maps/MapKeyTier6` (Map (Tier 6)) were added the same way
 from the file as served on 2026-12-07, the same game version: the bases of
 real items with a fractured, a crafted and a rare-only mod (the scenes
 `stash-in-folder.json`, `character-guardian.json` and
-`character-wickerman.json`), whose tags say which affixes can be on them
+`character-wickerman.json`), whose domain says which affixes can be on them
 (#551).
 
 `Metadata/Items/Armours/Boots/BootsStr1` (Iron Greaves) was added the same
 way from the same file: boots, which the retired prefix for lightning
-resistance names and a ring or a helmet does not (#551).
+resistance names and the bench crafts a prefix on (#551).
+
+`Metadata/Items/Jewels/JewelDex` (Viridian Jewel) and
+`Metadata/Items/Jewels/JewelPassiveTreeExpansionLarge` (Large Cluster Jewel)
+were added the same way from the same file: a regular jewel, of the domain
+`jewel`, and a cluster jewel, of the domain `affliction_jewel` (#551). The
+Cobalt Jewel above is of the file of 3.29.3.6, which gave a jewel the domain
+`misc`.
+
+`Metadata/Items/Relics/SanctumSpecialRelic1` (Sanctified Relic) and
+`Metadata/Items/Chayula/TutorialGraft` (Fleshgraft) were added the same way
+from the same file: the first base item of each of the domains
+`sanctum_relic` and `brequel_graft`, so that the mods of `mods.json` of those
+domains are a base item's here as they are in the whole file (#551).
 
 ## `base_items_several_classes.json`
 

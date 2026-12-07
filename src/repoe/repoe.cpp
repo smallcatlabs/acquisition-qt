@@ -256,8 +256,7 @@ void RePoE::FinishUpdate()
     GameDataFiles files{.item_classes = ReadFile("item_classes.min.json"),
                         .base_items = ReadFile("base_items.min.json"),
                         .stat_translations = {},
-                        .mods = ReadFile("mods.min.json"),
-                        .crafting_bench_options = ReadFile("crafting_bench_options.min.json")};
+                        .mods = ReadFile("mods.min.json")};
     for (const auto &filename : STAT_TRANSLATIONS) {
         files.stat_translations.push_back(ReadFile(QString(filename)));
     }

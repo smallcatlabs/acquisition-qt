@@ -477,7 +477,6 @@ set(ACQ_REPOE
     src/repoe/repoe.cpp
     src/repoe/repoe.h
     src/repoe/baseitem.h
-    src/repoe/craftingbenchoption.h
     src/repoe/itemclass.h
     src/repoe/mod.h
     src/repoe/stattranslation.h

@@ -85,13 +85,14 @@ From top to bottom:
   prefix or a suffix either. For a crafted and a fractured mod Acquisition
   works the side out from the game data and writes it in the header as the
   game does, so that Awakened PoE Trade reads the mod as crafted or
-  fractured. A side is written only when the game data leaves no doubt.
-  Where the same line can be a prefix or a suffix on the item (Item Rarity
-  on a helmet, for one), the header names no side and Awakened PoE Trade
-  reads the mod as an ordinary one: Path of Building computes with the side,
-  so Acquisition never guesses it. Mods the game no longer gives count too,
-  since older items still carry them: lightning resistance on boots has no
-  side written, because a fossil once gave it there as a prefix. The game data that says the side is
+  fractured. A side is written only when the game data leaves no doubt:
+  when every mod that can show the line is on the same side. Crafts, fossil
+  mods and mods the game no longer gives all count, since an item can still
+  carry them, so many common lines have no side written: Item Rarity, which
+  is a prefix and a suffix, and lightning resistance, which a fossil once
+  gave as a prefix. Such a header names no side and Awakened PoE Trade reads
+  the mod as an ordinary one: Path of Building computes with the side, so
+  Acquisition never guesses it. The game data that says the side is
   downloaded at the first start after an upgrade; until then no header names
   one. A veiled mod is
   written as the game writes it. The item's properties are written as the

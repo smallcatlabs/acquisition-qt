@@ -32,17 +32,19 @@ private slots:
     void itemsBuiltFromFilesThatFailedLogNothing();
     void theFrameChoosesAmongTheClassesOfAName();
     // #551: the side of the affix behind a mod line.
-    void aLineHasTheSideOfTheAffixesThatCanBeOnTheItem();
-    void aLineWhoseAffixesTakeBothSidesHasNone();
-    void aCraftedLineIsLookedUpAmongTheBenchsModsForTheItemClass();
-    void aCraftTheBenchDoesNotOfferIsStillAsked();
-    void anItemWithNoneOfAModsTagsIsNotOneOfItsItems();
-    void aWeightOfZeroDoesNotKeepAModOffAnItem();
-    void fossilUnveiledMercenaryAndEssenceModsCanBeOnGear();
+    void aLineHasTheSideEveryModThatCanShowItTakes();
+    void aLineWhoseModsTakeBothSidesHasNone();
+    void aModNoItemRollsTodayIsStillAsked();
+    void aFossilsModIsAskedOnAJewel();
+    void aCraftIsAskedForEveryLine();
+    void aClusterJewelsNotableHasItsSide();
+    void aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly();
+    void aModOfNoBaseItemsDomainIsAskedEverywhere();
+    void spawnWeightsLeaveNoModOut();
     void withoutTheModsNoLineHasASide();
     void aModsFileThatStopsHalfwayGivesNoSide();
-    void aBenchFileThatStopsHalfwayIsNotUsed();
     void aStatTranslationFileThatFailsLeavesNoSide();
+    void withoutTheBaseItemsNoLineHasASide();
 };
 
 namespace {
@@ -93,7 +95,6 @@ namespace {
                              "string":"{0}% increased Rarity of Items found"}],
                  "ids":["item_found_rarity_+%"]}])json"},
             .mods = "{}",
-            .crafting_bench_options = "[]",
         };
     }
 
@@ -112,7 +113,6 @@ namespace {
                              "string":"{0} to maximum Life"}],
                  "ids":["base_maximum_life"]}])json"},
             .mods = "{}",
-            .crafting_bench_options = "[]",
         };
     }
 
@@ -130,14 +130,13 @@ namespace {
         return {.item_classes = read("item_classes.min.json"),
                 .base_items = read("base_items.json"),
                 .stat_translations = {read("stat_translations.json")},
-                .mods = read("mods.json"),
-                .crafting_bench_options = read("crafting_bench_options.json")};
+                .mods = read("mods.json")};
     }
 
     // Game data shaped as RePoE writes it, cut to what the affix lookup
     // reads: a ring, an amulet and a flask, two stats shown by one line
-    // each, and the mods and crafting bench options given.
-    GameDataFiles affixFiles(const QByteArray &mods, const QByteArray &bench = "[]")
+    // each, and the mods given.
+    GameDataFiles affixFiles(const QByteArray &mods)
     {
         return {
             .item_classes = R"json({
@@ -161,13 +160,12 @@ namespace {
                              "string":"{0} to maximum Mana"}],
                  "ids":["base_maximum_mana"]}])json"},
             .mods = mods,
-            .crafting_bench_options = bench,
         };
     }
 
-    std::shared_ptr<const GameData> affixData(const QByteArray &mods, const QByteArray &bench = "[]")
+    std::shared_ptr<const GameData> affixData(const QByteArray &mods)
     {
-        const auto data = GameData::Build(affixFiles(mods, bench));
+        const auto data = GameData::Build(affixFiles(mods));
         if (!data->errors().isEmpty()) {
             qFatal("affixData: %s", qPrintable(data->errors().join('\n')));
         }
@@ -175,14 +173,9 @@ namespace {
     }
 
     // The side of a line on a rare item of this base type.
-    AffixSide sideOn(const GameData &data,
-                     const char *base_type,
-                     AffixOrigin origin,
-                     const char *line)
+    AffixSide sideOn(const GameData &data, const char *base_type, const char *line)
     {
-        return data.SideOf(data.ClassOf(base_type, poe::FrameType::Rare, std::nullopt),
-                           origin,
-                           line);
+        return data.SideOf(data.ClassOf(base_type, poe::FrameType::Rare, std::nullopt), line);
     }
 
     QString aPseudoMod()
@@ -259,9 +252,9 @@ void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()
 void GameDataTest::noFilesGiveOnlyThePseudoMods()
 {
     const auto data = GameData::Build({});
-    // The item classes, the base items, the mods and the crafting bench
-    // options. No stat translation file was given, so none failed.
-    QCOMPARE(data->errors().size(), 4);
+    // The item classes, the base items and the mods. No stat translation
+    // file was given, so none failed.
+    QCOMPARE(data->errors().size(), 3);
     QCOMPARE(data->item_categories(), QStringList({"Captured Beasts"}));
     QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
     QCOMPARE(data->mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
@@ -325,7 +318,7 @@ void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
 void GameDataTest::itemsBuiltFromFilesThatFailedLogNothing()
 {
     const auto data = GameData::Build({});
-    QCOMPARE(data->errors().size(), 4);
+    QCOMPARE(data->errors().size(), 3);
 
     const ScopedLogCapture log;
     const SceneTab tab = readSceneTab("stash-two-items.json", *data);
@@ -363,193 +356,180 @@ void GameDataTest::theFrameChoosesAmongTheClassesOfAName()
 
 // #551: the game's reply gives a mod's text and no side; the game's own copy
 // of the item names the side, and Awakened PoE Trade reads a crafted, a
-// fractured and a rare-only mod by it. The side is that of the mods of the
-// game data that show the line and can be on the item. Real game data
-// (tests/fixtures/repoe), and lines of real items: a fractured ring's and a
-// wand's (the scenes stash-in-folder.json and character-guardian.json), a
-// rare map's rare-only line (character-wickerman.json), and the two of the
-// ring of #551, whose sides the game's copy gave as Suffix.
-void GameDataTest::aLineHasTheSideOfTheAffixesThatCanBeOnTheItem()
+// fractured and a rare-only mod by it. The side is the one every mod of the
+// game data that can show the line on the item takes. Real game data
+// (tests/fixtures/repoe), and lines of real items: a wand's fractured line
+// and its trigger craft (the scene character-guardian.json), a rare map's
+// rare-only line (character-wickerman.json), and the crafted line of the
+// ring of #551, a Suffix by the game's copy.
+void GameDataTest::aLineHasTheSideEveryModThatCanShowItTakes()
 {
     const auto data = GameData::Build(realFiles());
     QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
 
-    QCOMPARE(sideOn(*data, "Bone Ring", AffixOrigin::Rolled, "+43% to Lightning Resistance"),
+    QCOMPARE(sideOn(*data, "Convoking Wand", "Minions have +37% to Critical Strike Multiplier"),
              AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Map (Tier 6)", "Area contains the Viridian Wildwood"),
+             AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Gold Ring", "+21 to Intelligence"), AffixSide::Suffix);
+    // The bench's trigger craft, a text of two lines, is a suffix and
+    // nothing else shows it.
     QCOMPARE(sideOn(*data,
                     "Convoking Wand",
-                    AffixOrigin::Rolled,
-                    "Minions have +37% to Critical Strike Multiplier"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*data,
-                    "Map (Tier 6)",
-                    AffixOrigin::Rolled,
-                    "Area contains the Viridian Wildwood"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+20% to Lightning Resistance"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Crafted, "+21 to Intelligence"),
+                    "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\n"
+                    "Spells Triggered this way have 150% more Cost"),
              AffixSide::Suffix);
 
     // A line that fits no mod name, and an item the game data does not
     // know.
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "Has no name"), AffixSide::Undecided);
-    QCOMPARE(sideOn(*data, "No Such Ring", AffixOrigin::Rolled, "+20% to Lightning Resistance"),
+    QCOMPARE(sideOn(*data, "Gold Ring", "Has no name"), AffixSide::Undecided);
+    QCOMPARE(sideOn(*data, "No Such Ring", "+21 to Intelligence"), AffixSide::Undecided);
+    // The Wildwood is a map's mod, and a ring is no map: no mod shows the
+    // line there.
+    QCOMPARE(sideOn(*data, "Gold Ring", "Area contains the Viridian Wildwood"),
              AffixSide::Undecided);
-    // No mod puts lightning resistance on a map.
-    QCOMPARE(sideOn(*data, "Map (Tier 6)", AffixOrigin::Rolled, "+20% to Lightning Resistance"),
-             AffixSide::Undecided);
-
-    // The game data keeps a prefix for lightning resistance that no item
-    // rolls today, DelveArmourLightningResistance1: every weight is zero,
-    // under quiver, shield, body_armour, boots and gloves. Boots made while
-    // a fossil gave it can still carry it, fractured too, so on boots the
-    // line has no side. It names no tag a ring or a helmet has.
-    QCOMPARE(sideOn(*data, "Iron Greaves", AffixOrigin::Rolled, "+30% to Lightning Resistance"),
-             AffixSide::Undecided);
-    QCOMPARE(sideOn(*data, "Iron Hat", AffixOrigin::Rolled, "+30% to Lightning Resistance"),
-             AffixSide::Suffix);
 }
 
-// Item Rarity is a prefix and a suffix on a helmet (the game data's
+// Item Rarity is a prefix and a suffix on gear (the game data's
 // ItemFoundRarityIncrease and ItemFoundRarityIncreasePrefix), and the line
 // is the same. No side is guessed: Path of Building scales a catalyst's
 // quality by the side it is told.
-void GameDataTest::aLineWhoseAffixesTakeBothSidesHasNone()
+void GameDataTest::aLineWhoseModsTakeBothSidesHasNone()
 {
     const auto data = GameData::Build(realFiles());
-    QCOMPARE(sideOn(*data, "Iron Hat", AffixOrigin::Rolled, "+11% to Item Rarity"),
-             AffixSide::Undecided);
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+11% to Item Rarity"),
-             AffixSide::Undecided);
-    // The same helmet's lightning resistance has one side, as on any gear.
-    QCOMPARE(sideOn(*data, "Iron Hat", AffixOrigin::Rolled, "+30% to Lightning Resistance"),
-             AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Iron Hat", "+11% to Item Rarity"), AffixSide::Undecided);
+    QCOMPARE(sideOn(*data, "Gold Ring", "+11% to Item Rarity"), AffixSide::Undecided);
+    // Another line of the same helmet has one.
+    QCOMPARE(sideOn(*data, "Iron Hat", "+21 to Intelligence"), AffixSide::Suffix);
 }
 
-// A crafted line is looked up among the mods the crafting bench adds to
-// items of the class, and nowhere else: the real trigger craft is a suffix
-// the bench adds to a wand, no item rolls it, and the bench adds it to no
-// ring.
-void GameDataTest::aCraftedLineIsLookedUpAmongTheBenchsModsForTheItemClass()
+// The game data keeps a prefix for lightning resistance that no item rolls
+// today, DelveArmourLightningResistance1: every spawn weight of it is zero,
+// under quiver, shield, body_armour, boots and gloves. An item made while a
+// fossil gave it can still carry it, so it is asked like any mod, and
+// nothing it says of where it rolls is read: the line has no side on boots,
+// and none on a ring either, the ring of #551 included.
+void GameDataTest::aModNoItemRollsTodayIsStillAsked()
 {
-    const auto real = GameData::Build(realFiles());
-    const char *trigger
-        = "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\n"
-          "Spells Triggered this way have 150% more Cost";
-    QCOMPARE(sideOn(*real, "Convoking Wand", AffixOrigin::Crafted, trigger), AffixSide::Suffix);
-    QCOMPARE(sideOn(*real, "Convoking Wand", AffixOrigin::Rolled, trigger), AffixSide::Undecided);
-    QCOMPARE(sideOn(*real, "Gold Ring", AffixOrigin::Crafted, trigger), AffixSide::Undecided);
+    const auto data = GameData::Build(realFiles());
+    for (const char *base_type : {"Iron Greaves", "Iron Hat", "Bone Ring", "Gold Ring"}) {
+        QCOMPARE(sideOn(*data, base_type, "+30% to Lightning Resistance"), AffixSide::Undecided);
+    }
+}
 
-    // Two crafted mods show one line, as the local and the global form of
-    // a stat do: the bench adds the prefix to rings and the suffix to
-    // amulets.
-    const auto data = affixData(
-        R"json({
-            "RingLife":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
-                "spawn_weights":[{"tag":"default","weight":0}],
-                "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
-            "AmuletLife":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
-                "spawn_weights":[{"tag":"default","weight":0}],
-                "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json",
-        R"json([
-            {"actions":{"add_explicit_mod":"RingLife"},"item_classes":["Ring"]},
-            {"actions":{"add_explicit_mod":"AmuletLife"},"item_classes":["Amulet"]},
-            {"actions":{"change_socket_count":2},"item_classes":["Ring","Amulet"]}])json");
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Crafted, "+35 to maximum Life"),
-             AffixSide::Prefix);
-    QCOMPARE(sideOn(*data, "Coral Amulet", AffixOrigin::Crafted, "+35 to maximum Life"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*data, "Small Life Flask", AffixOrigin::Crafted, "+35 to maximum Life"),
-             AffixSide::Undecided);
-    // A crafted mod is not one an item rolls.
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
+// A fossil gives a jewel mods too. Chaos damage is a jewel's prefix
+// (ChaosDamageJewel) and a fossil's suffix on a jewel
+// (DelveJewelChaosDamage1, of the domain "delve", which is no base item's):
+// the fossil's mod is asked on the jewel, and the line has no side.
+void GameDataTest::aFossilsModIsAskedOnAJewel()
+{
+    const auto data = GameData::Build(realFiles());
+    QCOMPARE(sideOn(*data, "Viridian Jewel", "13% increased Chaos Damage"), AffixSide::Undecided);
+}
+
+// The crafting bench's mods are asked for every line, whatever the game
+// flags it. Boots take "chance to Avoid being Frozen" from the bench as a
+// prefix (JunMaster2AvoidFreeze2_) and roll it as a suffix: no side.
+void GameDataTest::aCraftIsAskedForEveryLine()
+{
+    const auto data = GameData::Build(realFiles());
+    QCOMPARE(sideOn(*data, "Iron Greaves", "80% chance to Avoid being Frozen"),
              AffixSide::Undecided);
 }
 
-// The bench of today is not the bench an item was crafted at: the game data
-// keeps 869 crafted prefixes and suffixes no option of the bench adds. Such a
-// craft is asked wherever its spawn weights do not rule it out, like any mod
-// (anItemWithNoneOfAModsTagsIsNotOneOfItsItems). The real one that shows
-// "increased Armour" beside the bench's prefixes is a suffix that names no
-// tag, StrIntMasterCraftedArmourRating.
-void GameDataTest::aCraftTheBenchDoesNotOfferIsStillAsked()
+// A cluster jewel's notable is a prefix, AfflictionNotableBodyguards. Its
+// spawn weights name a tag no base item has, affliction_minion_life, which
+// the jewel gets from its enchantment: no tag is read, and the line has its
+// side. The mod is of the cluster jewels' own domain, so no other jewel and
+// no ring is asked it.
+void GameDataTest::aClusterJewelsNotableHasItsSide()
 {
-    const QByteArray ring_life = R"json(
-        "RingLife":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
-    const QByteArray bench = R"json([
-        {"actions":{"add_explicit_mod":"RingLife"},"item_classes":["Ring"]}])json";
-    const auto life = [](const GameData &data, const char *base_type) {
-        return sideOn(data, base_type, AffixOrigin::Crafted, "+35 to maximum Life");
-    };
-
-    // It names the amulet's tag, with the zero every crafted mod has: it
-    // can be on an amulet, and a ring has none of its tags.
-    const auto tagged = affixData("{" + ring_life + R"json(,
-        "OldAmuletLife":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
-            "spawn_weights":[{"tag":"amulet","weight":0},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json",
-                                  bench);
-    QCOMPARE(life(*tagged, "Gold Ring"), AffixSide::Prefix);
-    QCOMPARE(life(*tagged, "Coral Amulet"), AffixSide::Suffix);
-
-    // It names no tag, so nothing says where it was: it is asked on every
-    // item, and on a ring the line has no side.
-    const auto anywhere = affixData("{" + ring_life + R"json(,
-        "OldLife":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
-            "spawn_weights":[{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json",
-                                    bench);
-    QCOMPARE(life(*anywhere, "Gold Ring"), AffixSide::Undecided);
-    QCOMPARE(life(*anywhere, "Coral Amulet"), AffixSide::Suffix);
-    // An item the game data does not know has no side, whatever is asked
-    // everywhere.
-    QCOMPARE(life(*anywhere, "No Such Ring"), AffixSide::Undecided);
-    // It is a craft, not a mod an item rolls.
-    QCOMPARE(sideOn(*anywhere, "Coral Amulet", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Undecided);
+    const auto data = GameData::Build(realFiles());
+    const char *bodyguards = "1 Added Passive Skill is Bodyguards";
+    QCOMPARE(sideOn(*data, "Large Cluster Jewel", bodyguards), AffixSide::Prefix);
+    QCOMPARE(sideOn(*data, "Viridian Jewel", bodyguards), AffixSide::Undecided);
+    QCOMPARE(sideOn(*data, "Gold Ring", bodyguards), AffixSide::Undecided);
 }
 
-// A mod's spawn weights name the kinds of item it is about. An item with
-// none of the tags a mod names, where the mod gives "default" no weight, is
-// not one of its items. A mod of another domain is on no item of this one.
-void GameDataTest::anItemWithNoneOfAModsTagsIsNotOneOfItsItems()
+// The one thing that leaves a mod out: its domain, when that is a base
+// item's. A mod for gear is on no flask and a flask's mod on no ring. A
+// domain counts as a base item's whatever the base item is: here one no
+// item is found by. A mod that is neither a prefix nor a suffix has no side
+// to give.
+void GameDataTest::aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly()
 {
-    const auto data = affixData(R"json({
-        "OnAmulets":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"amulet","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
-        "OnRings":{"domain":"item","generation_type":"suffix","is_essence_only":false,
+    GameDataFiles files = affixFiles(R"json({
+        "OnGear":{"domain":"item","generation_type":"prefix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
         "OnFlasks":{"domain":"flask","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"default","weight":1000}],
-            "stats":[{"id":"base_maximum_mana","max":40,"min":31}]},
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
+        "OnRelics":{"domain":"sanctum_relic","generation_type":"suffix","is_essence_only":false,
+            "spawn_weights":[{"tag":"default","weight":1000}],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
         "AUniquesMod":{"domain":"item","generation_type":"unique","is_essence_only":false,
             "spawn_weights":[{"tag":"default","weight":1000}],
             "stats":[{"id":"base_maximum_mana","max":40,"min":31}]}})json");
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*data, "Coral Amulet", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Prefix);
-    QCOMPARE(sideOn(*data, "Small Life Flask", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Undecided);
-    QCOMPARE(sideOn(*data, "Small Life Flask", AffixOrigin::Rolled, "+35 to maximum Mana"),
-             AffixSide::Suffix);
-    // A mod that is neither a prefix nor a suffix has no side to give.
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Mana"),
-             AffixSide::Undecided);
+    const auto life = [](const GameData &data, const char *base_type) {
+        return sideOn(data, base_type, "+35 to maximum Life");
+    };
+
+    // No base item is of the relics' domain: their mod is asked everywhere,
+    // and gear has no side for the line.
+    const auto without_relics = GameData::Build(files);
+    QVERIFY2(without_relics->errors().isEmpty(), qPrintable(without_relics->errors().join('\n')));
+    QCOMPARE(life(*without_relics, "Gold Ring"), AffixSide::Undecided);
+    QCOMPARE(life(*without_relics, "Small Life Flask"), AffixSide::Suffix);
+
+    files.base_items.chop(1);
+    files.base_items += R"json(,
+        "Metadata/Items/Relics/Unused":{"domain":"sanctum_relic","item_class":"Relic",
+            "name":"[UNUSED] Relic","release_state":"unreleased","tags":["default"]}})json";
+    const auto data = GameData::Build(files);
+    QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
+    QCOMPARE(life(*data, "Gold Ring"), AffixSide::Prefix);
+    QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Prefix);
+    QCOMPARE(life(*data, "Small Life Flask"), AffixSide::Suffix);
+    QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Mana"), AffixSide::Undecided);
 }
 
-// A weight of zero under a tag the item has says the mod does not roll there
-// today. It does not say the mod is not on an item that exists: the game
-// data writes a mod taken out of the pool, and one taken off one kind of
-// item, with its tags kept and their weights zero. Such a mod is still
-// asked, so a line it shows from the other side has no side (#551: no side
-// is guessed).
-void GameDataTest::aWeightOfZeroDoesNotKeepAModOffAnItem()
+// A mod whose domain is no base item's is asked on every item: the domain
+// names how the mod comes onto an item (the bench, a fossil, an unveiling, a
+// mercenary's gear), not which items it is on. No list says which those
+// domains are, so one a later league adds is asked everywhere too.
+void GameDataTest::aModOfNoBaseItemsDomainIsAskedEverywhere()
+{
+    const QByteArray on_gear = R"json(
+        "OnGear":{"domain":"item","generation_type":"prefix","is_essence_only":false,
+            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
+    const auto life = [](const GameData &data, const char *base_type) {
+        return sideOn(data, base_type, "+35 to maximum Life");
+    };
+    QCOMPARE(life(*affixData("{" + on_gear + "}"), "Gold Ring"), AffixSide::Prefix);
+    QCOMPARE(life(*affixData("{" + on_gear + "}"), "Small Life Flask"), AffixSide::Undecided);
+
+    for (const QByteArray domain :
+         {"crafted", "delve", "unveiled", "mercenary", "a_later_leagues"}) {
+        const auto data = affixData("{" + on_gear + R"json(,
+            "Other":{"domain":")json"
+                                    + domain + R"json(","generation_type":"suffix",
+                "is_essence_only":false,
+                "spawn_weights":[{"tag":"amulet","weight":500},{"tag":"default","weight":0}],
+                "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+        QCOMPARE(life(*data, "Gold Ring"), AffixSide::Undecided);
+        QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Undecided);
+        // On a flask it is the only mod that shows the line.
+        QCOMPARE(life(*data, "Small Life Flask"), AffixSide::Suffix);
+    }
+}
+
+// Nothing else leaves a mod out. The spawn weights say where a mod rolls
+// today and with what chance, and an item that exists may have been made
+// under other rules: whatever tags they name, and whatever the weights, the
+// mod is asked on every item of its domain.
+void GameDataTest::spawnWeightsLeaveNoModOut()
 {
     const QByteArray rolls = R"json(
         "Rolls":{"domain":"item","generation_type":"suffix","is_essence_only":false,
@@ -557,101 +537,37 @@ void GameDataTest::aWeightOfZeroDoesNotKeepAModOffAnItem()
                              {"tag":"default","weight":0}],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
     const auto life = [](const GameData &data, const char *base_type) {
-        return sideOn(data, base_type, AffixOrigin::Rolled, "+35 to maximum Life");
+        return sideOn(data, base_type, "+35 to maximum Life");
     };
     QCOMPARE(life(*affixData("{" + rolls + "}"), "Gold Ring"), AffixSide::Suffix);
 
-    // Taken out of the pool: every weight is zero, as the real
-    // DelveArmourLightningResistance1 has them.
-    const auto retired = affixData("{" + rolls + R"json(,
-        "Retired":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"ring","weight":0},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
-    QCOMPARE(life(*retired, "Gold Ring"), AffixSide::Undecided);
-    // It names no tag an amulet has.
-    QCOMPARE(life(*retired, "Coral Amulet"), AffixSide::Suffix);
-
-    // Taken off rings and still rolled on amulets.
-    const auto moved = affixData("{" + rolls + R"json(,
-        "Moved":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"ring","weight":0},{"tag":"amulet","weight":1000},
-                             {"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
-    QCOMPARE(life(*moved, "Gold Ring"), AffixSide::Undecided);
-    QCOMPARE(life(*moved, "Coral Amulet"), AffixSide::Undecided);
-
-    // Kept off rings by name and rolled on everything else, as the real
-    // IncreasedLife mods are kept off weapons.
-    const auto all_but = affixData("{" + rolls + R"json(,
-        "AllBut":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"ring","weight":0},{"tag":"default","weight":1000}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
-    QCOMPARE(life(*all_but, "Gold Ring"), AffixSide::Undecided);
-    QCOMPARE(life(*all_but, "Coral Amulet"), AffixSide::Undecided);
-    // Still a mod for gear, not for a flask.
-    QCOMPARE(life(*all_but, "Small Life Flask"), AffixSide::Undecided);
-}
-
-// A mod reaches gear in other ways than by being rolled: from a fossil (the
-// game data's domain "delve"), from an unveiling ("unveiled"), from a
-// mercenary's gear ("mercenary"), and from an essence, whose mods name no
-// tag at all. Such a mod can be the one a fractured line shows, so it is
-// asked too, and a line it shows from the other side has no side.
-void GameDataTest::fossilUnveiledMercenaryAndEssenceModsCanBeOnGear()
-{
-    const QByteArray rolled_prefix = R"json(
-        "Rolled":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
-    const auto with = [&rolled_prefix](const QByteArray &other) {
-        return affixData("{" + rolled_prefix + "," + other + "}");
+    const QByteArrayList weights{
+        // Rolled on amulets and nowhere else.
+        R"json([{"tag":"amulet","weight":1000},{"tag":"default","weight":0}])json",
+        // Taken out of the pool, its tags kept.
+        R"json([{"tag":"amulet","weight":0},{"tag":"default","weight":0}])json",
+        // Kept off rings by name and rolled on everything else.
+        R"json([{"tag":"ring","weight":0},{"tag":"default","weight":1000}])json",
+        // An essence's mod, which names no tag.
+        R"json([{"tag":"default","weight":0}])json",
+        // A tag no base item has.
+        R"json([{"tag":"affliction_minion_life","weight":716},{"tag":"default","weight":0}])json",
+        "[]",
     };
-    const auto life = [](const GameData &data, const char *base_type) {
-        return sideOn(data, base_type, AffixOrigin::Rolled, "+35 to maximum Life");
-    };
-
-    QCOMPARE(life(*affixData("{" + rolled_prefix + "}"), "Gold Ring"), AffixSide::Prefix);
-
-    for (const QByteArray domain : {"delve", "unveiled", "mercenary"}) {
-        const auto data = with(R"json(
-            "Other":{"domain":")json"
-                               + domain + R"json(","generation_type":"suffix",
-                "is_essence_only":false,
-                "spawn_weights":[{"tag":"ring","weight":500},{"tag":"default","weight":0}],
-                "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json");
-        QCOMPARE(life(*data, "Gold Ring"), AffixSide::Undecided);
-        // Narrowed by its tags as a rolled mod is: it is not on an amulet,
-        // and nor is the rolled one.
-        QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Undecided);
-        // It is a mod for gear, not for a flask.
-        QCOMPARE(life(*data, "Small Life Flask"), AffixSide::Undecided);
+    for (const QByteArray &spawn_weights : weights) {
+        const auto data = affixData("{" + rolls + R"json(,
+            "Other":{"domain":"item","generation_type":"prefix","is_essence_only":false,
+                "spawn_weights":)json"
+                                    + spawn_weights + R"json(,
+                "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+        QVERIFY2(life(*data, "Gold Ring") == AffixSide::Undecided, spawn_weights.constData());
+        QVERIFY2(life(*data, "Coral Amulet") == AffixSide::Undecided, spawn_weights.constData());
     }
-
-    const auto essence = with(R"json(
-        "Essence":{"domain":"item","generation_type":"suffix","is_essence_only":true,
-            "spawn_weights":[{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json");
-    QCOMPARE(life(*essence, "Gold Ring"), AffixSide::Undecided);
-    // Its spawn weights name no tag, so nothing says which items the
-    // essence works on: alone on an amulet, it gives its side. Whether an
-    // essence gives it is not what decides: a mod that names no tag and is
-    // no essence's is asked everywhere too.
-    QCOMPARE(life(*essence, "Coral Amulet"), AffixSide::Suffix);
-    const auto unnamed = with(R"json(
-        "Unnamed":{"domain":"item","generation_type":"suffix","is_essence_only":false,
-            "spawn_weights":[{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json");
-    QCOMPARE(life(*unnamed, "Gold Ring"), AffixSide::Undecided);
-    QCOMPARE(life(*unnamed, "Coral Amulet"), AffixSide::Suffix);
-    QCOMPARE(life(*unnamed, "Small Life Flask"), AffixSide::Undecided);
 }
 
 // The mods file is the one an installation from before #551 does not have
 // until its next download. Without it no line has a side, errors() names the
-// file, and everything else is as it was. Without the crafting bench's
-// options nothing says which classes a craft is for: every craft is asked as
-// one the bench does not offer, so a line has the side all crafts that show
-// it agree on, as Intelligence has, and no side where they do not.
+// file, and everything else is as it was.
 void GameDataTest::withoutTheModsNoLineHasASide()
 {
     GameDataFiles files = realFiles();
@@ -660,109 +576,43 @@ void GameDataTest::withoutTheModsNoLineHasASide()
     QCOMPARE(no_mods->errors().size(), 1);
     QVERIFY2(no_mods->errors().at(0).startsWith("Error parsing RePoE mods: "),
              qPrintable(no_mods->errors().at(0)));
-    QCOMPARE(sideOn(*no_mods, "Bone Ring", AffixOrigin::Rolled, "+43% to Lightning Resistance"),
-             AffixSide::Undecided);
-    QCOMPARE(sideOn(*no_mods, "Gold Ring", AffixOrigin::Crafted, "+21 to Intelligence"),
+    QCOMPARE(sideOn(*no_mods, "Gold Ring", "+21 to Intelligence"), AffixSide::Undecided);
+    QCOMPARE(sideOn(*no_mods, "Map (Tier 6)", "Area contains the Viridian Wildwood"),
              AffixSide::Undecided);
     QCOMPARE(no_mods->ClassOf("Bone Ring", poe::FrameType::Rare, std::nullopt).name,
              QString("Rings"));
     QVERIFY(no_mods->IsModName("+#% to Lightning Resistance"));
-
-    files = realFiles();
-    files.crafting_bench_options = "{not json";
-    const auto no_bench = GameData::Build(files);
-    QCOMPARE(no_bench->errors().size(), 1);
-    QVERIFY2(no_bench->errors().at(0).startsWith("Error parsing RePoE crafting bench options: "),
-             qPrintable(no_bench->errors().at(0)));
-    QCOMPARE(sideOn(*no_bench, "Bone Ring", AffixOrigin::Rolled, "+43% to Lightning Resistance"),
-             AffixSide::Suffix);
-    QCOMPARE(sideOn(*no_bench, "Gold Ring", AffixOrigin::Crafted, "+21 to Intelligence"),
-             AffixSide::Suffix);
 }
 
 // A download cut short leaves a mods file that stops in the middle. What
 // was read before the break is not a table to answer from: a line would get
-// the side of the mods that happened to come first. Here the entry read is
-// one the bench adds to rings, and the one lost is the suffix that shows the
-// same line there.
+// the side of the mods that happened to come first. Here the entry read is a
+// prefix, and the one lost is the suffix that shows the same line.
 void GameDataTest::aModsFileThatStopsHalfwayGivesNoSide()
 {
     const QByteArray ring_life = R"json(
-        "RingLife":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[],
+        "RingLife":{"domain":"item","generation_type":"prefix","is_essence_only":false,
+            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
     const QByteArray other_ring_life = R"json(
         "OtherRingLife":{"domain":"crafted","generation_type":"suffix",
             "is_essence_only":false,"spawn_weights":[],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}]})json";
-    const QByteArray bench = R"json([
-        {"actions":{"add_explicit_mod":"RingLife"},"item_classes":["Ring"]},
-        {"actions":{"add_explicit_mod":"OtherRingLife"},"item_classes":["Ring"]}])json";
-    const auto life = [](const GameData &data, AffixOrigin origin) {
-        return sideOn(data, "Gold Ring", origin, "+35 to maximum Life");
+    const auto life = [](const GameData &data) {
+        return sideOn(data, "Gold Ring", "+35 to maximum Life");
     };
 
     // Whole, the two disagree; and the first alone is a prefix.
-    QCOMPARE(life(*affixData("{" + ring_life + "," + other_ring_life + "}", bench),
-                  AffixOrigin::Crafted),
-             AffixSide::Undecided);
-    QCOMPARE(life(*affixData("{" + ring_life + "}", bench), AffixOrigin::Crafted),
-             AffixSide::Prefix);
+    QCOMPARE(life(*affixData("{" + ring_life + "," + other_ring_life + "}")), AffixSide::Undecided);
+    QCOMPARE(life(*affixData("{" + ring_life + "}")), AffixSide::Prefix);
 
     const QByteArray cut = "{" + ring_life + R"json(,
         "OtherRingLife":{"domain":"crafted","generation_ty)json";
-    const auto data = GameData::Build(affixFiles(cut, bench));
+    const auto data = GameData::Build(affixFiles(cut));
     QCOMPARE(data->errors().size(), 1);
     QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE mods: "),
              qPrintable(data->errors().at(0)));
-    QCOMPARE(life(*data, AffixOrigin::Crafted), AffixSide::Undecided);
-
-    // The same for a mod an item rolls.
-    const QByteArray rolled_cut = R"json({
-        "OnRings":{"domain":"item","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
-        "AlsoOnRings":{"domain":"item","generation_ty)json";
-    const auto rolled = GameData::Build(affixFiles(rolled_cut));
-    QCOMPARE(rolled->errors().size(), 1);
-    QCOMPARE(life(*rolled, AffixOrigin::Rolled), AffixSide::Undecided);
-}
-
-// The bench's options cut short are not used either: what was read would
-// say a craft is for the classes that came before the break and no other.
-// Without the bench nothing says which classes a craft is for, so every
-// craft is asked wherever its spawn weights do not rule it out.
-void GameDataTest::aBenchFileThatStopsHalfwayIsNotUsed()
-{
-    const QByteArray mods = R"json({
-        "Life":{"domain":"crafted","generation_type":"prefix","is_essence_only":false,
-            "spawn_weights":[],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]},
-        "AmuletLife":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
-            "spawn_weights":[],
-            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json";
-    const QByteArray whole = R"json([
-        {"actions":{"add_explicit_mod":"Life"},"item_classes":["Ring"]},
-        {"actions":{"add_explicit_mod":"AmuletLife"},"item_classes":["Amulet"]},
-        {"actions":{"add_explicit_mod":"Life"},"item_classes":["Amulet"]}])json";
-    const QByteArray cut = R"json([
-        {"actions":{"add_explicit_mod":"Life"},"item_classes":["Ring"]},
-        {"actions":{"add_explicit_mod":"AmuletLife"},"item_classes":["Amulet"]},
-        {"actions":{"add_explicit_mod":"Life"},"item_cla)json";
-    const auto life = [](const GameData &data, const char *base_type) {
-        return sideOn(data, base_type, AffixOrigin::Crafted, "+35 to maximum Life");
-    };
-
-    QCOMPARE(life(*affixData(mods, whole), "Coral Amulet"), AffixSide::Undecided);
-    QCOMPARE(life(*affixData(mods, whole), "Gold Ring"), AffixSide::Prefix);
-
-    const auto data = GameData::Build(affixFiles(mods, cut));
-    QCOMPARE(data->errors().size(), 1);
-    QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE crafting bench options: "),
-             qPrintable(data->errors().at(0)));
-    // Read as far as it went, the amulet's line would be a suffix.
-    QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Undecided);
-    QCOMPARE(life(*data, "Gold Ring"), AffixSide::Undecided);
+    QCOMPARE(life(*data), AffixSide::Undecided);
 }
 
 // The mods are filed under the mod names of their stats, which the stat
@@ -775,15 +625,32 @@ void GameDataTest::aStatTranslationFileThatFailsLeavesNoSide()
         "OnRings":{"domain":"item","generation_type":"suffix","is_essence_only":false,
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
-    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Suffix);
+    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 
     files.stat_translations.push_back("[{\"English\":[");
     const auto data = GameData::Build(files);
     QCOMPARE(data->errors().size(), 1);
     QVERIFY(data->IsModName("+# to maximum Life"));
-    QCOMPARE(sideOn(*data, "Gold Ring", AffixOrigin::Rolled, "+35 to maximum Life"),
-             AffixSide::Undecided);
+    QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Undecided);
+}
+
+// The base items say which domains are a base item's. When they cannot be
+// read no item is known, and none has a side: a mod is not asked on an item
+// of no domain, whatever it would be asked on.
+void GameDataTest::withoutTheBaseItemsNoLineHasASide()
+{
+    GameDataFiles files = affixFiles(R"json({
+        "Craft":{"domain":"crafted","generation_type":"suffix","is_essence_only":false,
+            "spawn_weights":[],
+            "stats":[{"id":"base_maximum_life","max":40,"min":31}]}})json");
+    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
+
+    files.base_items.chop(40);
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors().size(), 1);
+    QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE base items: "),
+             qPrintable(data->errors().at(0)));
+    QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Undecided);
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

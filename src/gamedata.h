@@ -26,10 +26,8 @@ struct GameDataFiles
     QByteArray item_classes{};
     QByteArray base_items{};
     std::vector<QByteArray> stat_translations{};
-    // mods.min.json and crafting_bench_options.min.json: what gives a mod
-    // line's side (SideOf, #551).
+    // mods.min.json: what gives a mod line's side (SideOf, #551).
     QByteArray mods{};
-    QByteArray crafting_bench_options{};
 };
 
 // The game data an Item is built from (#296): the item classes, the base
@@ -54,7 +52,9 @@ public:
     // The sides of mod lines (SideOf) are the one thing that needs more
     // than its own file: a side is what every mod that shows a line agrees
     // on, so none is given unless the mods and every stat translation file
-    // were read whole. Entries read before an error are never used.
+    // were read whole. Entries read before an error are never used. The
+    // base items say which domains are a base item's, and an item of a base
+    // that was not read has no side.
     static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
 
     // One line for each file that could not be parsed, in the order read.
@@ -82,12 +82,9 @@ public:
         // Whether Path of Building imports the item
         // (IsPathOfBuildingItemClass).
         bool path_of_building{false};
-        // What says which affixes can be on the item (SideOf): the class's
-        // key in the game data ("Body Armour"), and the domain and the tags
-        // of the base item.
-        QString id;
+        // The domain of the base item ("item", "flask", "jewel", "area"),
+        // which says which affixes can be on the item (SideOf).
         QString domain;
-        QStringList tags;
 
         // The class's name in lower case: the item's category.
         QString category() const { return name.toLower(); }
@@ -122,8 +119,9 @@ public:
     // item does. `line` is the line as the item holds it, without markup.
     // Undecided when the line fits no mod name, when no affix of that name
     // can be on the item, and when those that can do not all take one side
-    // (AffixTable::SideOf says which affixes are asked).
-    AffixSide SideOf(const ItemClass &item_class, AffixOrigin origin, const QString &line) const;
+    // (AffixTable says which affixes are asked). What the game flags the
+    // line, crafted or fractured, changes nothing.
+    AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
 
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
@@ -144,12 +142,11 @@ private:
 
     QStringList m_errors;
 
-    // What is kept of a base item: its item class key, domain and tags.
+    // What is kept of a base item: its item class key and its domain.
     struct BaseItem
     {
         QString class_id;
         QString domain;
-        QStringList tags;
     };
 
     std::map<QString, QString> m_class_names; // item class key -> name

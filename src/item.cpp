@@ -214,11 +214,9 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_wearable = item_class.path_of_building;
 
     // The item's class says which affixes can be on it.
-    LoadModifiers(game_data,
-                  item,
-                  [&game_data, &item_class](AffixOrigin origin, const QString &line) {
-                      return game_data.SideOf(item_class, origin, line);
-                  });
+    LoadModifiers(game_data, item, [&game_data, &item_class](const QString &line) {
+        return game_data.SideOf(item_class, line);
+    });
 
     if (item.id) {
         m_uid = *item.id;
@@ -360,34 +358,31 @@ namespace {
         return arrived_in;
     }
 
-    // Where the side of a line's affix is looked for, if the line's header
-    // names a side (Item::GameText): a fractured and a rare-only line are
-    // mods the item rolled, a crafted line is the crafting bench's. Only an
-    // explicit mod is an affix. A line both crafted and fractured is filed
-    // as fractured (route_mod) and asked as one; which header the game
-    // writes for it is not known (#551).
-    std::optional<AffixOrigin> side_asked(ModSection arrived_in,
-                                          ModSection routed_to,
-                                          const poe::ItemMod::Flags &flags)
+    // Whether a line's header names a side (Item::GameText), so that the
+    // side of its affix is looked up: a fractured, a crafted and a rare-only
+    // line. Only an explicit mod is an affix. The flags say which header the
+    // line gets and nothing about the side: a line both crafted and
+    // fractured is filed as fractured (route_mod) and has the side it would
+    // have with either flag alone. Which header the game writes for it is
+    // not known (#551).
+    bool side_asked(ModSection arrived_in, ModSection routed_to, const poe::ItemMod::Flags &flags)
     {
         if (arrived_in != ModSection::Explicit) {
-            return std::nullopt;
+            return false;
         }
         switch (routed_to) {
         case ModSection::Fractured:
-            return AffixOrigin::Rolled;
         case ModSection::Crafted:
-            return AffixOrigin::Crafted;
+            return true;
         case ModSection::Explicit:
-            return flags.rareonly.value_or(false) ? std::optional(AffixOrigin::Rolled)
-                                                  : std::nullopt;
+            return flags.rareonly.value_or(false);
         case ModSection::Enchant:
         case ModSection::Implicit:
         case ModSection::Mutated:
         case ModSection::Vestigial:
-            return std::nullopt;
+            return false;
         }
-        return std::nullopt;
+        return false;
     }
 
     // Reports flags the code assumes the game does not send: more than one
@@ -467,8 +462,9 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
                 const QString line = Util::WithoutMarkup(mod.description);
-                const auto origin = side_asked(arrived_in, section, flags);
-                add(section, line, origin ? side_of(*origin, line) : AffixSide::Undecided);
+                add(section,
+                    line,
+                    side_asked(arrived_in, section, flags) ? side_of(line) : AffixSide::Undecided);
             }
         };
     addArray(item.implicitMods, ModSection::Implicit);

@@ -16,10 +16,9 @@
 // game's [id|text] markup is read as its text. The second
 // rule keeps the translations a line nearly matches, so that a change to the
 // matching which lets a line reach a different translation shows on the
-// excerpt too. Of the mods it writes those that say the affix side of a
-// line whose side an item asks for (#551: a fractured, a crafted and a
-// rare-only line), and of the crafting bench's options those that add one
-// of them. Entries are copied byte for byte.
+// excerpt too. Of the mods it writes those that are asked for the affix
+// side of a line whose side an item asks for (#551: a fractured, a crafted
+// and a rare-only line). Entries are copied byte for byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -57,7 +56,6 @@
 #include "corpusdump.h"
 #include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
-#include "repoe/craftingbenchoption.h"
 #include "repoe/mod.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
@@ -83,7 +81,6 @@ namespace {
     struct SidedLine
     {
         QString kind; // "crafted", "fractured", "rare-only"
-        AffixOrigin origin;
         QString item_id;
         QString item_name;
         GameData::ItemClass item_class;
@@ -126,14 +123,12 @@ namespace {
         for (const poe::ItemMod &mod : *item.explicitMods) {
             const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
             QString kind;
-            AffixOrigin origin = AffixOrigin::Rolled;
             if (flags.fractured.value_or(false)) {
                 kind = "fractured";
             } else if (flags.mutated.value_or(false)) {
                 continue;
             } else if (flags.crafted.value_or(false)) {
                 kind = "crafted";
-                origin = AffixOrigin::Crafted;
             } else if (flags.vestigial.value_or(false)) {
                 continue;
             } else if (flags.rareonly.value_or(false)) {
@@ -143,7 +138,6 @@ namespace {
             }
             SidedLine line{
                 .kind = kind,
-                .origin = origin,
                 .item_id = item.id.value_or(QString()),
                 .item_name = item.name + " " + item.typeLine,
                 .item_class = item_class,
@@ -359,14 +353,43 @@ namespace {
         }
     }
 
-    // Cut the mods that say a side: a prefix or suffix is kept when, loaded
-    // alone beside the excerpt's stat translations and the whole crafting
-    // bench, it gives one of the corpus's lines a side. Alone, a mod is the
-    // only one a line can ask, so it gives the line its side exactly when
-    // the application counts it among the affixes that can be on the item:
-    // the rule is GameData's own, and the excerpt holds every mod the whole
-    // game data lets a line of the corpus ask, and no other. Returns the
-    // keys of those kept.
+    // Base items that have, between them, every domain the base items of
+    // `file` have, and nothing else: no name, so no item is found by one.
+    // Which domains are a base item's decides where a mod is asked
+    // (AffixTable).
+    QByteArray domainsOf(const QString &file)
+    {
+        const std::string text = corpus::readFile(file).toStdString();
+        std::map<std::string, repoe::BaseItem> entries;
+        if (const auto error = glz::read<permissive>(entries, text)) {
+            qFatal("cannot parse %s: %s", qPrintable(file), glz::format_error(error, text).c_str());
+        }
+        std::set<QString> domains;
+        for (const auto &[key, base] : entries) {
+            domains.insert(base.domain);
+        }
+        QByteArray out = "{";
+        for (const QString &domain : domains) {
+            std::string quoted;
+            (void) glz::write_json(domain, quoted);
+            out += (out.size() == 1 ? "" : ",") + QByteArray::fromStdString(quoted)
+                   + R"(:{"domain":)" + QByteArray::fromStdString(quoted)
+                   + R"(,"item_class":"","name":"","release_state":"released"})";
+        }
+        return out + "}";
+    }
+
+    // Cut the mods that are asked for a side: a prefix or suffix is kept
+    // when, loaded alone beside the excerpt's stat translations and the
+    // domains of the whole game data's base items, it gives one of the
+    // corpus's lines a side. Alone, a mod is the only one a line can ask,
+    // so it gives the line its side exactly when the application counts it
+    // among the affixes that can be on the item: the rule is GameData's
+    // own, and the excerpt holds every mod the whole game data lets a line
+    // of the corpus ask, and no other. A mod kept is of the domain of an
+    // item of the corpus, whose base item the excerpt has, or of a domain
+    // no base item has, so it is asked in the excerpt where it is asked in
+    // the whole. Returns the keys of those kept.
     //
     // Only a mod that shows one of the lines' mod names is tried, which is
     // a twelfth of the prefixes and suffixes.
@@ -375,7 +398,7 @@ namespace {
                               const GameData &whole,
                               const std::vector<SidedLine> &lines,
                               const QDir &excerpt,
-                              const QByteArray &bench)
+                              const QByteArray &domains)
     {
         const QStringList translation_files{
             excerpt.filePath("stat_translations.min.json"),
@@ -421,13 +444,12 @@ namespace {
             const QByteArray written = QByteArray::fromStdString(quoted) + ":"
                                        + QByteArray::fromStdString(entry.str);
             const auto alone = GameData::Build({
+                .base_items = domains,
                 .stat_translations = translations,
                 .mods = "{" + written + "}",
-                .crafting_bench_options = bench,
             });
             if (std::ranges::none_of(lines, [&alone](const SidedLine &line) {
-                    return alone->SideOf(line.item_class, line.origin, line.line)
-                           != AffixSide::Undecided;
+                    return alone->SideOf(line.item_class, line.line) != AffixSide::Undecided;
                 })) {
                 continue;
             }
@@ -435,33 +457,6 @@ namespace {
             kept.insert(QString::fromStdString(key));
         }
         out += "\n}\n";
-        writeFile(to, out);
-        return kept;
-    }
-
-    // Cut the crafting bench's options that add one of these mods: every
-    // one, so that a mod is the bench's for the same item classes in the
-    // excerpt as in the whole. Returns how many were kept.
-    size_t cutBenchOptions(const QByteArray &bench, const QString &to, const std::set<QString> &mods)
-    {
-        const std::string text = bench.toStdString();
-        std::vector<glz::raw_json> entries;
-        if (const auto error = glz::read<permissive>(entries, text)) {
-            qFatal("cannot parse the crafting bench's options: %s",
-                   glz::format_error(error, text).c_str());
-        }
-        QByteArray out = "[";
-        size_t kept = 0;
-        for (const glz::raw_json &entry : entries) {
-            repoe::CraftingBenchOption option;
-            if (glz::read<permissive>(option, entry.str) || !option.actions.add_explicit_mod
-                || !mods.contains(*option.actions.add_explicit_mod)) {
-                continue;
-            }
-            out += (kept == 0 ? "\n" : ",\n") + QByteArray::fromStdString(entry.str);
-            ++kept;
-        }
-        out += "\n]\n";
         writeFile(to, out);
         return kept;
     }
@@ -492,7 +487,7 @@ namespace {
                 if (line.kind != kind) {
                     continue;
                 }
-                const AffixSide side = game_data.SideOf(line.item_class, line.origin, line.line);
+                const AffixSide side = game_data.SideOf(line.item_class, line.line);
                 ++asked;
                 decided += (side != AffixSide::Undecided) ? 1 : 0;
                 each << QString("  %1, %2: %3 (%4, %5)")
@@ -500,7 +495,7 @@ namespace {
                                  sideName(side),
                                  corpus::oneLine(line.line),
                                  line.item_name.trimmed(),
-                                 line.item_class.id);
+                                 line.item_class.name);
             }
             counts << QString("  %1: %2 of %3 have a side").arg(kind).arg(decided).arg(asked);
         }
@@ -556,16 +551,12 @@ int main(int argc, char *argv[])
               corpus::readFile(repoe.filePath("item_classes.min.json")));
     writeFile(out.filePath("version.txt"), corpus::readFile(repoe.filePath("version.txt")));
     // After the stat translations: the mods are tried beside the excerpt's.
-    const QByteArray bench = corpus::readFile(repoe.filePath("crafting_bench_options.min.json"));
     const std::set<QString> mods = cutMods(repoe.filePath("mods.min.json"),
                                            out.filePath("mods.min.json"),
                                            *whole_data,
                                            whole.asked.sided_lines,
                                            out,
-                                           bench);
-    const size_t bench_options = cutBenchOptions(bench,
-                                                 out.filePath("crafting_bench_options.min.json"),
-                                                 mods);
+                                           domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = corpus::loadGameData(out);
     const Corpus excerpt = readCorpus(*excerpt_data, payloads);
@@ -578,7 +569,6 @@ int main(int argc, char *argv[])
     std::printf("stat translations kept: %zu\n", translations);
     std::printf("necropolis stat translations kept: %zu\n", necropolis);
     std::printf("mods kept: %zu\n", mods.size());
-    std::printf("crafting bench options kept: %zu\n", bench_options);
     std::printf("\ncensus with the whole game data:\n");
     for (const QString &line : whole.census.lines()) {
         std::printf("%s\n", qPrintable(line));

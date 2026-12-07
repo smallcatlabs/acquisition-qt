@@ -69,6 +69,7 @@ private slots:
     void copiedTextNamesTheSidesOfRealItems();
     void copiedTextNamesNoSideItCannotDecide();
     void copiedTextFilesALineBothCraftedAndFracturedAsFractured();
+    void copiedTextGivesACraftedAndFracturedLineNoWrongSide();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
@@ -1801,9 +1802,8 @@ void ItemTest::copiedTextWritesScourgeLines()
              qPrintable(copied));
 }
 
-// Real game data with the affixes (tests/fixtures/repoe): the mods and the
-// crafting bench's options beside the classes, the base items and the stat
-// translations.
+// Real game data with the affixes (tests/fixtures/repoe): the mods beside
+// the classes, the base items and the stat translations.
 static std::shared_ptr<const GameData> realAffixes()
 {
     return GameData::Build({
@@ -1811,7 +1811,6 @@ static std::shared_ptr<const GameData> realAffixes()
         .base_items = readRepoeFixture("base_items.json"),
         .stat_translations = {readRepoeFixture("stat_translations.json")},
         .mods = readRepoeFixture("mods.json"),
-        .crafting_bench_options = readRepoeFixture("crafting_bench_options.json"),
     });
 }
 
@@ -1857,11 +1856,15 @@ static QString sectionWith(const Item &item, const QString &line)
 
 // #551: the game names the affix side in a mod's header, and Awakened PoE
 // Trade tells a crafted or a fractured mod from an ordinary one by it. The
-// API sends no side; the game data gives it. The ring is the one of #551: its
-// fractured and its crafted line as the API sends them, each a Suffix in the
-// text the game copied for it (the issue does not say the ring's base, so it
-// is a Gold Ring here, and the line between the two is not the ring's). The
-// lines stay in the order they had before: the side does not sort them.
+// API sends no side; the game data gives it where every mod that can show
+// the line takes the same one. The ring is the one of #551: its fractured
+// and its crafted line as the API sends them, each a Suffix in the text the
+// game copied for it (the issue does not say the ring's base, so it is a
+// Gold Ring here, and the line between the two is not the ring's).
+// Intelligence is a suffix wherever it is, and has its side. Lightning
+// resistance has none: the game data keeps one prefix that shows the line
+// (DelveArmourLightningResistance1), and no side is guessed. The lines stay
+// in the order they had before: the side does not sort them.
 void ItemTest::copiedTextNamesTheSideOfAFracturedAndACraftedMod()
 {
     const auto data = realAffixes();
@@ -1876,7 +1879,7 @@ void ItemTest::copiedTextNamesTheSideOfAFracturedAndACraftedMod()
                                    R"json(, "fractured": true)json");
 
     QCOMPARE(sectionWith(ring, "+21 to Intelligence"),
-             QString("{ Fractured Suffix Modifier }\n"
+             QString("{ Fractured Modifier }\n"
                      "+20% to Lightning Resistance\n"
                      "{ Explicit Modifier }\n"
                      "+38 to maximum Life\n"
@@ -1888,6 +1891,16 @@ void ItemTest::copiedTextNamesTheSideOfAFracturedAndACraftedMod()
     QCOMPARE(ring.text_mods().at("fracturedMods"), ItemMods{"+20% to Lightning Resistance"});
     QCOMPARE(ring.text_mods().at("explicitMods"), ItemMods{"+38 to maximum Life"});
     QCOMPARE(ring.text_mods().at("craftedMods"), ItemMods{"+21 to Intelligence"});
+
+    // A fractured line that has a side is written with it.
+    const Item helmet = makeRareItem(*data,
+                                     "Iron Hat",
+                                     R"json([
+            {"description": "+21 to Intelligence", "flags": {"fractured": true}}
+        ])json");
+    QCOMPARE(sectionWith(helmet, "+21 to Intelligence"),
+             QString("{ Fractured Suffix Modifier }\n"
+                     "+21 to Intelligence"));
 }
 
 // Real items, as the API sent them: a fractured ring (the scene
@@ -1895,7 +1908,8 @@ void ItemTest::copiedTextNamesTheSideOfAFracturedAndACraftedMod()
 // craft (character-guardian.json), and a rare map with a rare-only mod
 // (character-wickerman.json). A rare-only mod is an explicit mod whose
 // header names the side after "Rare-only"; the map's other mods are not
-// asked for a side.
+// asked for a side. The ring's fractured line is lightning resistance, which
+// has no side.
 void ItemTest::copiedTextNamesTheSidesOfRealItems()
 {
     const auto data = realAffixes();
@@ -1910,7 +1924,7 @@ void ItemTest::copiedTextNamesTheSidesOfRealItems()
 
     const SceneTab tab = readSceneTab("stash-in-folder.json", *data);
     QCOMPARE(sectionWith(named(tab.items, "Fate Finger"), "+43% to Lightning Resistance"),
-             QString("{ Fractured Suffix Modifier }\n"
+             QString("{ Fractured Modifier }\n"
                      "+43% to Lightning Resistance\n"
                      "{ Explicit Modifier }\n"
                      "Adds 2 to 43 Lightning Damage to Attacks\n"
@@ -1963,60 +1977,51 @@ void ItemTest::copiedTextNamesTheSidesOfRealItems()
 
 // A side is written only when the game data gives exactly one: Path of
 // Building scales a catalyst's quality by the side it reads. Item Rarity
-// rolls on a helmet as a prefix and as a suffix, with the same line, so a
-// fractured line of it keeps the header it had, and the bench offers its
-// trigger craft for no helmet. A line beside them that has a side gets it:
-// lightning resistance, and the one craft of Item Rarity the game data has,
-// which the bench no longer offers. With game
-// data that has no mods (an installation whose download has not succeeded
-// yet) every header is as it was, the real map's rare-only line included
-// (character-wickerman.json).
+// rolls as a prefix and as a suffix, with the same line, and lightning
+// resistance is a suffix but for one prefix a fossil once gave: a fractured
+// and a crafted line of either keeps the header it had. A line beside them
+// that has a side gets it: Intelligence, and the bench's trigger craft. With
+// game data that has no mods (an installation whose download has not
+// succeeded yet) every header is as it was, the real map's rare-only line
+// included (character-wickerman.json).
 void ItemTest::copiedTextNamesNoSideItCannotDecide()
 {
     const char *mods = R"json([
         {"description": "+11% to Item Rarity", "flags": {"fractured": true}},
-        {"description": "+30% to Lightning Resistance", "flags": {"fractured": true}},
+        {"description": "+21 to Intelligence", "flags": {"fractured": true}},
         {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": {"crafted": true}},
-        {"description": "+11% to Item Rarity", "flags": {"crafted": true}}
+        {"description": "+30% to Lightning Resistance", "flags": {"crafted": true}}
     ])json";
     const QString trigger = "Trigger a Socketed Spell when you Use a Skill, with a 8 second "
                             "Cooldown\nSpells Triggered this way have 150% more Cost\n";
 
     const auto data = realAffixes();
-    QCOMPARE(sectionWith(makeRareItem(*data, "Iron Hat", mods), "+30% to Lightning Resistance"),
-             QString("{ Fractured Modifier }\n"
-                     "+11% to Item Rarity\n"
-                     "{ Fractured Suffix Modifier }\n"
-                     "+30% to Lightning Resistance\n"
-                     "{ Master Crafted Modifier }\n")
-                 + trigger
-                 + "{ Master Crafted Suffix Modifier }\n"
-                   "+11% to Item Rarity");
-
-    // Lightning resistance on boots is not decided: the game data keeps a
-    // prefix for it that boots made under a fossil can still carry
-    // (DelveArmourLightningResistance1, every weight zero today), and what
-    // is copied must not call such a mod a suffix.
-    const QString boots = sectionWith(makeRareItem(*data, "Iron Greaves", mods),
-                                      "+30% to Lightning Resistance");
-    QVERIFY2(boots.contains("{ Fractured Modifier }\n+30% to Lightning Resistance\n"),
-             qPrintable(boots));
+    for (const char *base_type : {"Iron Hat", "Iron Greaves", "Gold Ring"}) {
+        QCOMPARE(sectionWith(makeRareItem(*data, base_type, mods), "+21 to Intelligence"),
+                 QString("{ Fractured Modifier }\n"
+                         "+11% to Item Rarity\n"
+                         "{ Fractured Suffix Modifier }\n"
+                         "+21 to Intelligence\n"
+                         "{ Master Crafted Suffix Modifier }\n")
+                     + trigger
+                     + "{ Master Crafted Modifier }\n"
+                       "+30% to Lightning Resistance");
+    }
 
     const auto without_mods = GameData::Build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = readRepoeFixture("base_items.json"),
         .stat_translations = {readRepoeFixture("stat_translations.json")},
     });
-    QCOMPARE(sectionWith(makeRareItem(*without_mods, "Iron Hat", mods),
-                         "+30% to Lightning Resistance"),
+    QCOMPARE(sectionWith(makeRareItem(*without_mods, "Iron Hat", mods), "+21 to Intelligence"),
              QString("{ Fractured Modifier }\n"
                      "+11% to Item Rarity\n"
                      "{ Fractured Modifier }\n"
-                     "+30% to Lightning Resistance\n"
+                     "+21 to Intelligence\n"
                      "{ Master Crafted Modifier }\n")
                  + trigger
                  + "{ Master Crafted Modifier }\n"
-                   "+11% to Item Rarity");
+                   "+30% to Lightning Resistance");
 
     const auto character = json::readCharacter(readScene("character-wickerman.json"));
     QVERIFY(character);
@@ -2034,10 +2039,11 @@ void ItemTest::copiedTextNamesNoSideItCannotDecide()
 
 // #551, still open: the header of a line the game flags both crafted and
 // fractured, which waits for the game's own copy of such an item. Until then
-// the line is filed as fractured, as before, and looked up as a mod the item
-// rolled: the bench's trigger craft, which a real wand carries with both
-// flags, is no such mod, so its header names no side. The same line with the
-// crafted flag alone is the bench's suffix.
+// the line is filed as fractured, as before. Its side does not depend on
+// which flag is read: every mod that can show the line is asked, the
+// bench's among them, so the line has under "Fractured" the side it has
+// under "Master Crafted". The bench's trigger craft, which a real wand
+// carries with both flags, is a suffix either way.
 void ItemTest::copiedTextFilesALineBothCraftedAndFracturedAsFractured()
 {
     const auto data = realAffixes();
@@ -2061,11 +2067,41 @@ void ItemTest::copiedTextFilesALineBothCraftedAndFracturedAsFractured()
     QCOMPARE(both.text_mods().at("fracturedMods"), ItemMods{trigger});
     QVERIFY(both.text_mods().at("craftedMods").empty());
     QCOMPARE(sectionWith(both, "Spells Triggered this way have 150% more Cost"),
-             "{ Fractured Modifier }\n" + trigger);
+             "{ Fractured Suffix Modifier }\n" + trigger);
 
     const Item crafted = wand(R"json({"crafted": true})json");
     QCOMPARE(sectionWith(crafted, "Spells Triggered this way have 150% more Cost"),
              "{ Master Crafted Suffix Modifier }\n" + trigger);
+}
+
+// A line with both flags is given no side by the mods an item rolls alone.
+// Boots take "chance to Avoid being Frozen" from the bench as a prefix
+// (JunMaster2AvoidFreeze2_) and roll it as a suffix: with both flags the
+// line is the bench's prefix, and its header must not call it a suffix. It
+// has no side, with both flags as with either.
+void ItemTest::copiedTextGivesACraftedAndFracturedLineNoWrongSide()
+{
+    const auto data = realAffixes();
+    const auto boots = [&data](const char *flags) {
+        const QByteArray mods
+            = QByteArray(R"json([{"description": "80% chance to Avoid being Frozen", "flags": )json")
+              + flags + "}]";
+        return makeRareItem(*data, "Iron Greaves", mods.constData());
+    };
+    const Item::ReportEveryOccurrence every_occurrence;
+    LogCapture log(spdlog::level::warn);
+    const Item both = boots(R"json({"crafted": true, "fractured": true})json");
+    QCOMPARE(log.take().size(), size_t{1});
+    QCOMPARE(sectionWith(both, "80% chance to Avoid being Frozen"),
+             QString("{ Fractured Modifier }\n"
+                     "80% chance to Avoid being Frozen"));
+    QCOMPARE(sectionWith(boots(R"json({"fractured": true})json"),
+                         "80% chance to Avoid being Frozen"),
+             QString("{ Fractured Modifier }\n"
+                     "80% chance to Avoid being Frozen"));
+    QCOMPARE(sectionWith(boots(R"json({"crafted": true})json"), "80% chance to Avoid being Frozen"),
+             QString("{ Master Crafted Modifier }\n"
+                     "80% chance to Avoid being Frozen"));
 }
 
 // #264: the rule's two parts against the game's own class list, so a

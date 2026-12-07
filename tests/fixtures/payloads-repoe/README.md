@@ -16,15 +16,16 @@ hand. Entries are copied byte for byte.
   entries that give a mod name in an item's mod table, and the entries whose
   text is the text of a mod line in the corpus once numbers and signs are
   left out of both and the game's `[id|text]` markup is read as its text.
-- `mods.min.json`: the prefixes and suffixes that say the affix side of a
-  line in the corpus whose side an item asks for, which is an explicit line
-  the game flags fractured, crafted or rare-only (#551). A mod is kept when,
-  loaded alone, it gives one of those lines a side: then it is one of the
-  affixes the application finds can be on that item, and the excerpt holds
-  every one of them, so a line whose affixes disagree has no side here
-  either.
-- `crafting_bench_options.min.json`: every option that adds one of those
-  mods.
+- `mods.min.json`: the prefixes and suffixes that are asked for the affix
+  side of a line in the corpus whose side an item asks for, which is an
+  explicit line the game flags fractured, crafted or rare-only (#551). A mod
+  is kept when, loaded alone beside the domains the whole game data's base
+  items have, it gives one of those lines a side: then it is one of the
+  affixes the application asks for that item, and the excerpt holds every
+  one of them, so a line whose affixes disagree has no side here either. A
+  mod is asked on the items of its domain, or on every item when no base
+  item has its domain, so a line of a common stat keeps many: every craft,
+  fossil mod and unveiled mod that shows it.
 
 After cutting, the tool builds the corpus's items with the whole game data
 and with the excerpt and compares every line `tests/corpusdump.h` writes,

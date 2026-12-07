@@ -14,7 +14,6 @@
 
 #include "pseudomods.h"
 #include "repoe/baseitem.h"
-#include "repoe/craftingbenchoption.h"
 #include "repoe/itemclass.h"
 #include "repoe/mod.h"
 #include "repoe/stattranslation.h"
@@ -175,59 +174,22 @@ namespace {
         return names;
     }
 
-    // The domain of the mods the crafting bench adds.
-    constexpr QLatin1StringView kCraftedDomain{"crafted"};
-
     // The affix table of the whole mods file (#551). The file is by far the
     // largest read, and nearly all of it is left behind: of each prefix and
-    // suffix only its side and what says which items it can be on are kept
-    // (AffixTable), under the mod names of its stats.
+    // suffix only its side and its domain are kept (AffixTable), under the
+    // mod names of its stats.
     AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
-                            const std::vector<repoe::CraftingBenchOption> &bench,
-                            const NamesByStat &names_by_stat)
+                            const NamesByStat &names_by_stat,
+                            std::set<QString> item_domains)
     {
-        // The item classes the bench offers each of its mods for.
-        std::unordered_map<QString, std::vector<QString>> offered_for;
-        for (const repoe::CraftingBenchOption &option : bench) {
-            if (option.actions.add_explicit_mod) {
-                auto &classes = offered_for[*option.actions.add_explicit_mod];
-                classes.insert(classes.end(),
-                               option.item_classes.begin(),
-                               option.item_classes.end());
-            }
-        }
-
-        AffixTable table;
+        AffixTable table(std::move(item_domains));
         for (const auto &[mod_key, mod] : mods) {
             const AffixSide side = SideNamed(mod.generation_type);
             if (side == AffixSide::Undecided) {
                 continue;
             }
-            const std::vector<QString> names = NamesOf(mod, names_by_stat);
-            if (names.empty()) {
-                continue;
-            }
-            std::vector<std::pair<QString, int>> spawn_weights;
-            for (const repoe::ModSpawnWeight &spawn : mod.spawn_weights) {
-                spawn_weights.emplace_back(spawn.tag, spawn.weight);
-            }
-            const AffixTable::Tags only_on = AffixTable::NamedTags(spawn_weights);
-            // A craft is the bench's for the classes it is offered for, or
-            // a former one; any other mod is one an item rolls, and the
-            // bench's too if the bench should offer it.
-            const bool craft = (mod.domain == kCraftedDomain);
-            const auto offered = offered_for.find(mod_key);
-            for (const QString &name : names) {
-                if (offered != offered_for.end()) {
-                    for (const QString &item_class : offered->second) {
-                        table.AddCrafted(name, item_class, side);
-                    }
-                } else if (craft) {
-                    table.AddFormerCraft(name, {.side = side, .only_on = only_on});
-                }
-                if (!craft) {
-                    table.AddRolled(name, {.side = side, .domain = mod.domain, .only_on = only_on});
-                }
+            for (const QString &name : NamesOf(mod, names_by_stat)) {
+                table.Add(name, mod.domain, side);
             }
         }
         return table;
@@ -319,20 +281,24 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // item classes, and ClassOf takes the last of those the frame leaves. In an
     // unordered table that depended on what else was loaded (#390).
     std::map<QString, repoe::BaseItem> base_items;
+    // The domains base items have, which say where a mod of one of them can
+    // be (AffixTable): those of every entry, also of one no item is found
+    // by.
+    std::set<QString> item_domains;
     if (const auto error = Parse(files.base_items, base_items)) {
         data->m_errors.append("Error parsing RePoE base items: " + *error);
     } else {
         // An entry marked unreleased is kept: an item in a stash has been
         // released, whatever its entry says (Blade Trap, #561).
         for (const auto &[item_key, item_info] : base_items) {
+            item_domains.insert(item_info.domain);
             const QString &name{item_info.name};
             if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")
                 || name.startsWith("[DNT")) {
                 continue;
             }
-            data->m_base_items[name].push_back({.class_id = item_info.item_class,
-                                                .domain = item_info.domain,
-                                                .tags = item_info.tags});
+            data->m_base_items[name].push_back(
+                {.class_id = item_info.item_class, .domain = item_info.domain});
         }
     }
 
@@ -357,25 +323,13 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // it agrees on, so the table answers only when it holds every such mod:
     // it is built from the whole mods file, filed by every stat translation
     // file, or not at all. A parse that fails can leave the entries read
-    // before the error in `mods`, and they are not used.
+    // before the error in `mods`, and they are not used. Base items that
+    // failed need no such care: no item then has a domain to ask with.
     std::unordered_map<QString, repoe::Mod> mods;
-    const auto mods_error = Parse(files.mods, mods);
-    if (mods_error) {
-        data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
-    }
-
-    // The crafting bench says which item classes it offers each of its mods
-    // for; the mods file does not. Options read before an error are not the
-    // bench: they would say a craft is for the classes that came first and
-    // no other. Without the bench every craft is one it does not offer.
-    std::vector<repoe::CraftingBenchOption> bench;
-    if (const auto error = Parse(files.crafting_bench_options, bench)) {
-        data->m_errors.append("Error parsing RePoE crafting bench options: " + *error);
-        bench.clear();
-    }
-
-    if (!mods_error && every_translation_read) {
-        data->m_affixes = BuildAffixes(mods, bench, names_by_stat);
+    if (const auto error = Parse(files.mods, mods)) {
+        data->m_errors.append("Error parsing RePoE mods: " + *error);
+    } else if (every_translation_read) {
+        data->m_affixes = BuildAffixes(mods, names_by_stat, std::move(item_domains));
     }
 
     return data;
@@ -390,9 +344,7 @@ GameData::ItemClass GameData::ClassOf(
         return {.base_name = {},
                 .name = CapturedBeastsClassName(),
                 .path_of_building = false,
-                .id = {},
-                .domain = {},
-                .tags = {}};
+                .domain = {}};
     }
 
     auto found = m_base_items.find(base_type);
@@ -435,20 +387,16 @@ GameData::ItemClass GameData::ClassOf(
     return {.base_name = name,
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
             .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
-            .id = entry.class_id,
-            .domain = entry.domain,
-            .tags = entry.tags};
+            .domain = entry.domain};
 }
 
-AffixSide GameData::SideOf(const ItemClass &item_class,
-                           AffixOrigin origin,
-                           const QString &line) const
+AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
 {
     const auto match = m_mods.match(line, ModCatalogue::generic(line));
     if (!match) {
         return AffixSide::Undecided;
     }
-    return m_affixes.SideOf(match->name, origin, item_class.id, item_class.domain, item_class.tags);
+    return m_affixes.SideOf(match->name, item_class.domain);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const

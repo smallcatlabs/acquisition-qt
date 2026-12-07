@@ -51,7 +51,7 @@ path of building:
   +152 to maximum Life
   { Explicit Modifier }
   +25% to Chaos Resistance
-  { Master Crafted Suffix Modifier }
+  { Master Crafted Modifier }
   +32% to Cold Resistance
   --------
   Split

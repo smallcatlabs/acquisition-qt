@@ -160,7 +160,6 @@ namespace {
     {
         const auto data = repoe.game_data();
         return data->SideOf(data->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt),
-                            AffixOrigin::Rolled,
                             "+52 to maximum Life");
     }
 

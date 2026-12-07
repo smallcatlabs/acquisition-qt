@@ -5,7 +5,7 @@
 // between the last file's arrival and the login dialog's game data, which
 // is RePoE::FinishUpdate reading the files from disk and GameData::Build
 // parsing them, on the main thread. Since #551 that includes mods.min.json,
-// 23 MB, and crafting_bench_options.min.json.
+// 23 MB.
 //
 // Not a test: run by hand in a Release build, on a directory of the RePoE
 // files laid out as the application keeps them (the `repoe` directory of a
@@ -15,7 +15,7 @@
 //   ./gamedata_benchmark <repoe-dir> --runs 9
 //
 // It reads and builds twice over: with the four files the application read
-// before #551, then with all six, so the difference is what the mods cost.
+// before #551, then with the mods too, so the difference is what the mods cost.
 // Each is the median of the runs; a run reads every file again, from the
 // page cache after the first. The peak memory (ru_maxrss) is the process's
 // after each of the two, in that order, so the second less the first is the
@@ -122,8 +122,6 @@ namespace {
         };
         if (with_mods) {
             files.mods = readFile(dir.filePath("mods.min.json"));
-            files.crafting_bench_options = readFile(
-                dir.filePath("crafting_bench_options.min.json"));
         }
         const qint64 read = clock.nsecsElapsed();
         auto data = GameData::Build(files);
@@ -167,7 +165,7 @@ int main(int argc, char *argv[])
     Timing without;
     std::shared_ptr<const GameData> data;
     for (int run = 0; run < runs; ++run) {
-        // Its errors name the two files left out, and are not printed.
+        // Its error names the file left out, and is not printed.
         data.reset();
         data = readAndBuild(dir, false, without);
     }
@@ -185,15 +183,14 @@ int main(int argc, char *argv[])
         if (!data->errors().isEmpty()) {
             return 1;
         }
-        // The build did read the mods: lightning resistance is a suffix.
+        // The build did read the mods: Intelligence is a suffix.
         side = data->SideOf(data->ClassOf("Gold Ring", std::nullopt, std::nullopt),
-                            AffixOrigin::Rolled,
-                            "+20% to Lightning Resistance");
+                            "+21 to Intelligence");
     }
     const double peak_with = peakMegabytes();
     const std::optional<double> heap_with = heapMegabytes();
     if (side != AffixSide::Suffix) {
-        std::fprintf(stderr, "the game data gave lightning resistance on a ring no side\n");
+        std::fprintf(stderr, "the game data gave Intelligence on a ring no side\n");
         return 1;
     }
 
@@ -204,17 +201,17 @@ int main(int argc, char *argv[])
     std::printf("  mods.min.json is %.1f MB\n",
                 static_cast<double>(QFileInfo(dir.filePath("mods.min.json")).size()) / 1e6);
     report("the four files read before #551", without);
-    report("all six files", with);
+    report("the four files and the mods", with);
     std::printf("  %-34s %8.1f ms\n",
                 "the mods add",
                 toMs(median(with.total)) - toMs(median(without.total)));
     std::printf("  peak memory (ru_maxrss): %.0f MB at start, %.0f MB after the four files, "
-                "%.0f MB after all six\n",
+                "%.0f MB after the mods too\n",
                 peak_at_start,
                 peak_without,
                 peak_with);
     if (heap_at_start && heap_without && heap_with) {
-        std::printf("  a built game data holds: %.1f MB of the four files, %.1f MB of all six\n",
+        std::printf("  a built game data holds: %.1f MB of the four files, %.1f MB with the mods\n",
                     *heap_without - *heap_at_start,
                     *heap_with - *heap_at_start);
     }
