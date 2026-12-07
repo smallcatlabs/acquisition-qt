@@ -343,6 +343,7 @@ jobs:
       # caches out. A pull request starts from master's. No other job's cache
       # is of use here, since ccache tells one compiler from another.
       - name: Restore compiler cache
+        id: ccache-restore
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ccache
@@ -364,8 +365,9 @@ jobs:
       - name: Build
         run: cmake --build --preset release --parallel 3
 
+      # A rerun restores its own key exactly, and that key cannot be saved again.
       - name: Save compiler cache
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.ccache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ccache
@@ -457,8 +459,14 @@ jobs:
           "CCACHE_EXE=$($exe -replace '\\', '/')" >> $env:GITHUB_ENV
           "CCACHE_DIR=$env:RUNNER_TEMP\ccache" >> $env:GITHUB_ENV
 
+      # Restored on every run and saved only from master, as in the GCC 14
+      # job (#635). A pull request's save could be restored by that pull
+      # request alone, and at about 1 GB a copy they filled the repository's
+      # cache and pushed other caches out. A pull request starts from
+      # master's, so a later push to it recompiles what it changed again.
       - name: Restore compiler cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: ccache-restore
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-tests-${{ runner.os }}-${{ github.sha }}
@@ -480,6 +488,14 @@ jobs:
 
       - name: Build
         run: cmake --build --preset release --parallel 4
+
+      # A rerun restores its own key exactly, and that key cannot be saved again.
+      - name: Save compiler cache
+        if: github.event_name == 'push' && steps.ccache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-tests-${{ runner.os }}-${{ github.sha }}
 
       - name: Compiler cache statistics
         run: '& $env:CCACHE_EXE --show-stats --verbose'
