@@ -12,7 +12,6 @@
 #include <QSet>
 #include <QSettings>
 #include <QTextDocumentFragment>
-#include <QTimer>
 #include <QUrl>
 
 #include <chrono>
@@ -27,6 +26,7 @@
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
 #include "poe/types/website/webstashtab.h"
+#include "ratelimit/scheduler.h"
 #include "replytimeout.h"
 #include "shoprender.h"
 #include "util/json_readers.h"
@@ -395,6 +395,7 @@ Shop::Shop(QSettings &settings,
            const SessionIdentity &identity,
            NetworkManager &network_manager,
            PoeApiClient &api,
+           RateLimit::Scheduler &scheduler,
            LeagueSettings &league_settings,
            ItemsManager &items_manager,
            BuyoutManager &buyout_manager)
@@ -402,6 +403,7 @@ Shop::Shop(QSettings &settings,
     , m_identity(identity)
     , m_network_manager(network_manager)
     , m_api(api)
+    , m_scheduler(scheduler)
     , m_league_settings(league_settings)
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
@@ -990,7 +992,7 @@ void Shop::OnEditPageFinished(QNetworkReply *reply)
     }
     const EditForm form = std::get<EditForm>(std::move(page));
     const ShopJob *posting = m_active_job.get();
-    QTimer::singleShot(kEditToPostDelay, this, [this, posting, form]() {
+    m_scheduler.CallAt(m_scheduler.Now() + kEditToPostDelay, this, [this, posting, form]() {
         if (m_active_job.get() == posting) {
             SubmitNextShop(form.title, form.hash);
         }
@@ -1083,7 +1085,7 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         // The wait is the forum's own, plus a second of margin.
         const std::chrono::milliseconds delay = std::chrono::seconds(retry->seconds + 1);
         const ShopJob *retrying = &job;
-        QTimer::singleShot(delay, this, [this, retrying]() {
+        m_scheduler.CallAt(m_scheduler.Now() + delay, this, [this, retrying]() {
             if (m_active_job.get() == retrying) {
                 SubmitSingleShop();
             }
