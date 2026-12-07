@@ -80,9 +80,18 @@ From top to bottom:
   can be copied: for any other item both **Copy for Path of Building** and
   **Copy for PoB** are greyed out. The game's API does not say
   everything the game's own copy does. Each mod is written under a header
-  that names only its kind (implicit, crafted, fractured and so on): not its
-  prefix or suffix side, affix name, tier or roll range. Awakened PoE Trade
-  reads a crafted or fractured mod as an ordinary one. A veiled mod is
+  that names its kind (implicit, crafted, fractured and so on): not its
+  affix name, tier or roll range. The API does not say whether a mod is a
+  prefix or a suffix either. For a crafted and a fractured mod Acquisition
+  works the side out from the game data and writes it in the header as the
+  game does, so that Awakened PoE Trade reads the mod as crafted or
+  fractured. A side is written only when the game data leaves no doubt.
+  Where the same line can be a prefix or a suffix on the item (Item Rarity
+  on a helmet, for one), the header names no side and Awakened PoE Trade
+  reads the mod as an ordinary one: Path of Building computes with the side,
+  so Acquisition never guesses it. The game data that says the side is
+  downloaded at the first start after an upgrade; until then no header names
+  one. A veiled mod is
   written as the game writes it. The item's properties are written as the
   game writes them (a weapon's damage, critical strike chance and attacks
   per second, armour, evasion and energy shield, quality), so Awakened PoE

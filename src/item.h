@@ -7,6 +7,7 @@
 #include <QString>
 
 #include <array>
+#include <functional>
 #include <map>
 #include <memory>
 #include <tuple>
@@ -63,7 +64,9 @@ struct ItemSocket
 class GameData;
 
 typedef std::vector<QString> ItemMods;
-enum class UnnamedLine; // modlist.h
+enum class UnnamedLine;               // modlist.h
+enum class AffixSide : unsigned char; // affixtable.h
+enum class AffixOrigin;               // affixtable.h
 
 class Item
 {
@@ -215,12 +218,18 @@ public:
     bool Wearable() const { return m_wearable; }
     // The item as the game's Ctrl+Alt+C copies it, which Path of Building
     // and Awakened PoE Trade both read. The API sends no affix name, tier
-    // or roll range, so each mod's header says only where it sits.
+    // or roll range, so each mod's header says only what kind of mod it is;
+    // the header of a fractured, a crafted and a rare-only mod also names
+    // its side, prefix or suffix, where the game data gave exactly one
+    // (#551).
     QString GameText() const;
 
 private:
     void LoadInfluences(const poe::Item &item);
-    void LoadModifiers(const GameData &game_data, const poe::Item &item);
+    // The side of the affix one of this item's lines shows: the game data's
+    // answer for the item's class (GameData::SideOf).
+    using SideOf = std::function<AffixSide(AffixOrigin, const QString &)>;
+    void LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
@@ -272,6 +281,12 @@ private:
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
     std::map<QString, ItemMods> m_text_mods;
+    // The affix side of each line of a section of m_text_mods, in the
+    // lines' order, for the header GameText writes. A side is looked up
+    // only for a line whose header names one (LoadModifiers), and a section
+    // none of whose lines has a side has no entry here: most items have
+    // none.
+    std::map<QString, std::vector<AffixSide>> m_affix_sides;
     std::vector<ItemSocket> m_text_sockets;
     // A flask's utility mods and an item's scourge mods, which only the
     // game's copy of the item writes.
