@@ -86,6 +86,7 @@ private slots:
     void savedPriceEditClearsNotSavedNotice();
     void tabChangeActivatesSelectedSearch();
     void refreshedItemsNamesJoinTheModsList();
+    void modsListIsInTheOrderOfTheLoadedItems();
     void eachSearchKeepsItsOwnSelectionModel();
     void missingItemImageShowsNoImage();
     void relativeIconShowsFetchedImage();
@@ -866,6 +867,33 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
     QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
 }
 
+// A rare belt in `tab` with these mods, as the game sends them.
+static std::shared_ptr<Item> makeBeltWithMods(const GameData &gameData,
+                                              const ItemLocation &tab,
+                                              const QString &id,
+                                              const QString &mods)
+{
+    const QByteArray json = QString(R"json({
+        "baseType": "Leather Belt",
+        "frameType": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png",
+        "id": "%1",
+        "identified": true,
+        "ilvl": 84,
+        "name": "Test Item",
+        "typeLine": "Leather Belt",
+        "verified": false,
+        "w": 2,
+        "x": 0,
+        "y": 0,
+        %2
+    })json")
+                                .arg(id, mods)
+                                .toUtf8();
+    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), tab));
+}
+
 // #429: the Mods filter's drop-down offers the game data's names and the
 // names the lines of a refresh's items are filed under where the game data has none, those of
 // the snapshot and those of a tab's delta. The window's game data has no
@@ -906,27 +934,8 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     QVERIFY(!offered("Allocates Watchtowers"));
 
     const ItemLocation tab = makeTestStashLocation();
-    // A rare belt with these lines, as the game sends them.
     const auto belt = [&fixture, &tab](const QString &id, const QString &lines) {
-        const QByteArray json = QString(R"json({
-            "baseType": "Leather Belt",
-            "frameType": 2,
-            "h": 1,
-            "icon": "https://web.poecdn.com/image/test.png",
-            "id": "%1",
-            "identified": true,
-            "ilvl": 84,
-            "name": "Test Item",
-            "typeLine": "Leather Belt",
-            "verified": false,
-            "w": 2,
-            "x": 0,
-            "y": 0,
-            %2
-        })json")
-                                    .arg(id, lines)
-                                    .toUtf8();
-        return std::make_shared<Item>(makeTestItem(*fixture.gameData, json.constData(), tab));
+        return makeBeltWithMods(*fixture.gameData, tab, id, lines);
     };
     fixture.itemsManager->OnItemsRefreshed(
         {belt("whole",
@@ -942,6 +951,83 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     QVERIFY(offered("#% reduced Hiring Fee"));
     QVERIFY(offered("Allocates Watchtowers"));
     QCOMPARE(held->text(), "Free typed mod");
+}
+
+// #541, ruled 2026-12-07: the Mods filter's list offers the names that more
+// of the loaded items have first. The items are counted when a snapshot
+// arrives and when a refresh ends without one, the items its deltas left
+// then; a delta by itself changes no order, so the list keeps its order
+// while a refresh runs. The window's game data has no stat translations,
+// so each line is filed under its own text, which is here the name the game
+// data has for it. Uncounted, the three names come shortest first: "+# to
+// maximum Life", "#% increased maximum Life", "Regenerate # Life per
+// second".
+void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
+{
+    MainWindowFixture fixture;
+    auto *addButton = fixture.window->findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    auto *box = fixture.window->findChild<QLineEdit *>("modsRowName");
+    QVERIFY(box);
+    // What the list offers for "life", typed in place of what the box holds.
+    const auto offered = [box] {
+        box->selectAll();
+        QTest::keyClicks(box, "life");
+        const QAbstractItemView *list = box->findChild<QCompleter *>()->popup();
+        QStringList names;
+        for (int row = 0; list->isVisible() && row < list->model()->rowCount(); ++row) {
+            names << list->model()->index(row, 0).data().toString();
+        }
+        return names;
+    };
+    QCOMPARE(offered(), QStringList());
+
+    const ItemLocation tab = makeTestStashLocation();
+    const auto belt = [&fixture, &tab](const QString &id, const QStringList &lines) {
+        QStringList mods;
+        for (const QString &line : lines) {
+            mods << QString(R"json({"description": "%1"})json").arg(line);
+        }
+        return makeBeltWithMods(*fixture.gameData,
+                                tab,
+                                id,
+                                QString(R"json("explicitMods": [%1])json").arg(mods.join(',')));
+    };
+    const QString life = "+# to maximum Life";
+    const QString increased = "#% increased maximum Life";
+    const QString regen = "Regenerate # Life per second";
+
+    // The start-up snapshot: two items regenerate, one has the other two.
+    fixture.itemsManager
+        ->OnItemsRefreshed({belt("regen-1", {"Regenerate 30 Life per second"}),
+                            belt("regen-2", {"Regenerate 12.5 Life per second"}),
+                            belt("life-1", {"+92 to maximum Life", "8% increased maximum Life"})},
+                           {tab},
+                           true);
+    QCOMPARE(offered(), QStringList({regen, life, increased}));
+
+    // A refresh's delta leaves the tab with other items. The order waits
+    // for the refresh's end.
+    fixture.itemsManager->OnTabRefreshed(tab,
+                                         {belt("increased-1", {"8% increased maximum Life"}),
+                                          belt("increased-2", {"10% increased maximum Life"}),
+                                          belt("life-2", {"+75 to maximum Life"})});
+    QCOMPARE(offered(), QStringList({regen, life, increased}));
+
+    // The refresh fails, so no snapshot follows: the items the delta left
+    // are counted.
+    fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    QCOMPARE(offered(), QStringList({increased, life, regen}));
+
+    // A refresh that completes ends with its snapshot.
+    fixture.itemsManager->OnItemsRefreshed({belt("life-3", {"+61 to maximum Life"}),
+                                            belt("life-4", {"+75 to maximum Life"}),
+                                            belt("regen-3", {"Regenerate 7.2 Life per second"})},
+                                           {tab},
+                                           false);
+    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(offered(), QStringList({life, regen, increased}));
 }
 
 void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()
