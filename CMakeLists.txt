@@ -537,6 +537,8 @@ set(ACQ_SHELL
 )
 
 set(ACQ_UI
+    src/ui/backupsdialog.cpp
+    src/ui/backupsdialog.h
     src/ui/buyoutpanel.cpp
     src/ui/buyoutpanel.h
     src/ui/currencydialog.cpp

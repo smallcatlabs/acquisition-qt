@@ -40,6 +40,7 @@
 class QSettings;
 class QVBoxLayout;
 
+class BackupsDialog;
 class BuyoutManager;
 class CharacterRepo;
 class CurrencyDialog;
@@ -191,6 +192,9 @@ private slots:
     // Logging submenu actions
     void OnSetLogging(spdlog::level::level_enum level);
 
+    // Settings > Backups...
+    void OnBackups();
+
 private:
     // The window's part of a delta's tail (S4): the caption renders the
     // maintained count, and `model_changed` (any model operation, not just
@@ -260,6 +264,7 @@ private:
     Ui::MainWindow *ui;
     CurrencyDialog *m_currency_dialog;
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
+    BackupsDialog *m_backups_dialog{nullptr};
 
     std::vector<std::unique_ptr<Search>> m_searches;
     // The tree's place, and the search it shows.

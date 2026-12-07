@@ -154,6 +154,8 @@
     <addaction name="menuTheme"/>
     <addaction name="menuLogging"/>
     <addaction name="menuSessionID"/>
+    <addaction name="separator"/>
+    <addaction name="actionBackups"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
@@ -304,6 +306,11 @@
   <action name="actionShowPOESESSID">
    <property name="text">
     <string>Show or edit the session cookie</string>
+   </property>
+  </action>
+  <action name="actionBackups">
+   <property name="text">
+    <string>Backups...</string>
    </property>
   </action>
   <action name="actionFetchTabsList">

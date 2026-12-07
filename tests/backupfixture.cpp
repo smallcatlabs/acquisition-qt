@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#include "backupfixture.h"
+
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+
+#include <chrono>
+#include <filesystem>
+#include <system_error>
+
+void writeBackupFile(const QString &path, const QByteArray &bytes)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || (file.write(bytes) != bytes.size())) {
+        qFatal("backupfixture: cannot write %s", qPrintable(path));
+    }
+}
+
+void setBackupMade(const QString &path, int hours_ago)
+{
+    namespace fs = std::filesystem;
+    static const fs::file_time_type now = fs::file_time_type::clock::now();
+    std::error_code error;
+    fs::last_write_time(QFileInfo(path).filesystemFilePath(),
+                        now - std::chrono::hours(hours_ago),
+                        error);
+    if (error) {
+        qFatal("backupfixture: cannot set when %s was written: %s",
+               qPrintable(path),
+               error.message().c_str());
+    }
+}
+
+void writeTestBackup(const QDir &dir, const QString &name, int hours_ago, int store_bytes)
+{
+    if (!dir.mkpath(name)) {
+        qFatal("backupfixture: cannot create %s", qPrintable(dir.filePath(name)));
+    }
+    writeBackupFile(dir.filePath(name + "/userstore-TestAccount.db"), QByteArray(store_bytes, 'u'));
+    writeBackupFile(dir.filePath(name + "/global.db"), QByteArray(10, 'g'));
+    setBackupMade(dir.filePath(name), hours_ago);
+}
+
+QStringList folderTree(const QString &path)
+{
+    QStringList lines;
+    const auto describe = [&lines](const QFileInfo &info) {
+        if (info.isSymLink()) {
+            lines << "link " + info.filePath() + " -> " + info.symLinkTarget();
+        } else if (info.isDir()) {
+            lines << "folder " + info.filePath();
+        } else {
+            QFile file(info.filePath());
+            lines << "file " + info.filePath() + ": "
+                         + (file.open(QIODevice::ReadOnly) ? QString::fromLatin1(file.readAll())
+                                                           : QString("(cannot be read)"));
+        }
+    };
+    const QFileInfo top(path);
+    describe(top);
+    if (top.isDir() && !top.isSymLink()) {
+        QDirIterator it(path,
+                        QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                        QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            describe(it.nextFileInfo());
+        }
+    }
+    lines.sort();
+    return lines;
+}

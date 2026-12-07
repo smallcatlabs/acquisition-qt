@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#pragma once
+
+#include <QByteArray>
+#include <QString>
+#include <QStringList>
+
+class QDir;
+
+// Backups of the data folder as Acquisition leaves them, written into a
+// test's temporary directory, and what a folder holds as text, for the
+// suites of the backups list (#292). A step that fails is fatal: a test
+// that goes on without its backups proves nothing.
+
+// Writes the file `path` with `bytes`.
+void writeBackupFile(const QString &path, const QByteArray &bytes);
+
+// Sets when the folder `path` was last written, which is the date a backup
+// was made by: `hours_ago` hours before a moment fixed at the first call.
+void setBackupMade(const QString &path, int hours_ago);
+
+// The folder `name` of `dir`, holding a user store of `store_bytes` bytes
+// and a global store of 10, made `hours_ago` hours ago.
+void writeTestBackup(const QDir &dir, const QString &name, int hours_ago, int store_bytes = 20);
+
+// What is at `path` and, for a folder, everything under it, sorted: what
+// each entry is, and what a file holds or a link names. No link is
+// followed.
+QStringList folderTree(const QString &path);

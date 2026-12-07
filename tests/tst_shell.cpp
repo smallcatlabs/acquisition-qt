@@ -24,6 +24,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
 #include <QUrlQuery>
 #include <QVersionNumber>
 
@@ -38,6 +39,7 @@
 #include <spdlog/spdlog.h>
 
 #include "application.h"
+#include "backupfixture.h"
 #include "datastore/datastore.h"
 #include "datastore/sqlitedatastore.h"
 #include "datastore/userstore.h"
@@ -76,6 +78,7 @@ private slots:
     void logFileOpensUnderNonAnsiDirectory();
     void forgettingUserKeepsOtherSettings();
     void theWindowOffersTheLogLevelsItReads();
+    void settingsMenuOpensTheBackupsList();
     void tokenWithoutAccountNameDoesNotLogIn();
     void refusalWithALongPathStaysInTheDialog();
     void backupSkippedWhenVersionCurrent();
@@ -345,6 +348,40 @@ void ShellTest::forgettingUserKeepsOtherSettings()
     QCOMPARE(settings.value("remember_user").toBool(), false);
     QCOMPARE(settings.value("league").toString(), QString("Standard"));
     QCOMPARE(settings.value("realm").toString(), QString("pc"));
+}
+
+// Settings > Backups..., the menu's last item, opens the list of the
+// backups in the window's data directory (#292). It is one window: chosen
+// again, the same one is shown, with the list read again.
+void ShellTest::settingsMenuOpensTheBackupsList()
+{
+    MainWindowFixture fixture;
+    const QDir dir(fixture.tempDir.path());
+    writeTestBackup(dir, "data-backup-1.2.0", 20);
+    const auto *menu = fixture.window->findChild<QMenu *>("menuSettings");
+    QVERIFY(menu);
+    QVERIFY(!menu->actions().isEmpty());
+    QAction *action = menu->actions().last();
+    QCOMPARE(action->text(), QString("Backups..."));
+    QVERIFY(!fixture.window->findChild<QDialog *>("backupsDialog"));
+
+    action->trigger();
+    auto *list = fixture.window->findChild<QDialog *>("backupsDialog");
+    QVERIFY(list);
+    QVERIFY(list->isVisible());
+    auto *rows = list->findChild<QTreeWidget *>("backupRows");
+    QVERIFY(rows);
+    QCOMPARE(rows->topLevelItemCount(), 1);
+    QCOMPARE(rows->topLevelItem(0)->text(3), QString("data-backup-1.2.0"));
+
+    list->close();
+    QVERIFY(!list->isVisible());
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    action->trigger();
+    QCOMPARE(fixture.window->findChildren<QDialog *>("backupsDialog"), QList<QDialog *>{list});
+    QVERIFY(list->isVisible());
+    QCOMPARE(rows->topLevelItemCount(), 2);
+    QCOMPARE(rows->topLevelItem(0)->text(3), QString("data-backup-1.2.1"));
 }
 
 // The Logging menu and the login dialog offer the same levels, by the same

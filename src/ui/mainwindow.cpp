@@ -58,6 +58,7 @@
 #include "ratelimit/ratelimiter.h"
 #include "search.h"
 #include "shop.h"
+#include "ui/backupsdialog.h"
 #include "ui/buyoutpanel.h"
 #include "ui/currencydialog.h"
 #include "ui/itemdetailspanel.h"
@@ -445,6 +446,8 @@ void MainWindow::InitializeUi()
 
     // Connect the POESESSID submenu.
     connect(ui->actionShowPOESESSID, &QAction::triggered, this, &MainWindow::OnShowPOESESSID);
+
+    connect(ui->actionBackups, &QAction::triggered, this, &MainWindow::OnBackups);
 
     // Help menu
     connect(ui->actionOpenUserGuide, &QAction::triggered, this, [] {
@@ -1426,6 +1429,16 @@ void MainWindow::OnShopUpdateHistory()
     m_shop_history_dialog->show();
     m_shop_history_dialog->raise();
     m_shop_history_dialog->activateWindow();
+}
+
+void MainWindow::OnBackups()
+{
+    if (m_backups_dialog == nullptr) {
+        m_backups_dialog = new BackupsDialog(m_app_data_dir, this);
+    }
+    m_backups_dialog->show();
+    m_backups_dialog->raise();
+    m_backups_dialog->activateWindow();
 }
 
 void MainWindow::OnEditShopTemplate()

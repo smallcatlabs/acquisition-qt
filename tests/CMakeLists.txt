@@ -11,6 +11,8 @@
 # are compiled against it alone (acq_add_test(... GUILESS) below);
 # acq_testsupport adds the fixtures that build windows.
 qt_add_library(acq_testsupport_core STATIC
+    backupfixture.cpp
+    backupfixture.h
     logcapture.cpp
     logcapture.h
     testfixtures.cpp
@@ -433,6 +435,7 @@ acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)
 acq_add_test(tst_backuplist GUILESS)
+acq_add_test(tst_backupsdialog)
 acq_add_test(tst_effectiveprice)
 acq_add_test(tst_buyoutpanel)
 acq_add_test(tst_currencymanager)

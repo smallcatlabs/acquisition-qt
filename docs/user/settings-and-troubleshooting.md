@@ -52,6 +52,9 @@ you can see why a refresh is paused.
 - **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE. The default is
   INFO.
 - **POESESSID** — Show or edit the session cookie used for forum posting.
+- **Backups...** — Lists the copies of `data/` that new versions of
+  Acquisition made, with their sizes, and deletes the ones you choose; see
+  [Backups](#backups).
 
 ## Logging
 
@@ -97,10 +100,12 @@ folders below also hold your sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
 sharing any of them.
 
+## Backups
+
 A version of Acquisition other than the one that last used the data directory
 first copies the files in `data/` into `data-backup-<that version>/` beside it
-(adding `-1`, `-2` and so on if that folder exists), and never deletes these
-copies. From this version on, the files are copied into a folder inside
+(adding `-1`, `-2` and so on, up to `-20`, if that folder exists). From
+this version on, the files are copied into a folder inside
 `data-backup.unfinished/` first, and that folder takes the backup's name only
 once every file is copied, so a backup it makes is a complete copy. Backup
 folders made by earlier versions were not checked: look inside one before
@@ -119,6 +124,45 @@ opened as at every start, and a renewed login is saved there. Free some
 space or fix the permissions, then quit Acquisition and start it again; it
 tries the backup again at every start until it is made.
 
+Acquisition never deletes a backup by itself, so they add up, each about the
+size of `data/` when it was made. **Settings > Backups...** lists them, the
+newest first, and under the list says how many there are and how much space
+they use together:
+
+| Column | What it shows |
+|---|---|
+| Version | The version whose data the backup holds, when the folder's name says so. Empty for `data-backup-UNKNOWN-VERSION`, for a backup of some old pre-releases, and for a folder you named yourself |
+| Made | When the folder was last written to, which is when the backup was made |
+| Size | The sizes of the files in the folder, added up |
+| Folder | The folder's name in the data directory |
+| Note | *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
+
+Every folder in the data directory whose name begins `data-backup-` is
+listed, one you made yourself under such a name too: Acquisition cannot tell
+it from a backup. A file or a link under such a name is not listed, and
+neither is `data-backup.unfinished/`. The list does not say whether a backup
+is a complete copy: a backup holds the copied files and nothing that says
+how many there should be.
+
+To delete backups, select their rows (with Ctrl or Shift for more than one),
+click **Delete selected...** and confirm. The question says how many backups
+and how much space, and names the folders; **Cancel**, which Enter and Escape
+also choose, deletes nothing. A deleted backup does not go to the recycle bin
+and cannot be brought back. Only the selected folders are deleted, and only
+the files in them: a link in a backup is removed and what it leads to stays,
+and a folder that itself holds a folder is refused and left as it is, for you
+to remove yourself.
+
+A backup being deleted is first renamed from `data-backup-...` to
+`data-backup.removed-...`, so that a backup with some of its files gone is
+never left under a backup's name. If a deletion cannot be finished, for
+example because one of the files may not be removed, the window says which
+backup and why under the list, the log says the same, and what is left
+is listed under its new name with the note *removal not finished*: select it
+and delete it again, or remove the folder yourself.
+
+The list is read when the window opens and again after every delete.
+
 ## Common problems
 
 | Symptom | Likely cause |
@@ -127,7 +171,7 @@ tries the backup again at every start until it is made.
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
 | Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |
-| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a `data-backup.unfinished` folder Acquisition did not make, then quit and start Acquisition again (see [Files and where to find them](#files-and-where-to-find-them)) |
+| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a `data-backup.unfinished` folder Acquisition did not make, then quit and start Acquisition again (see [Backups](#backups)) |
 | *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
 | *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
 | *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |
