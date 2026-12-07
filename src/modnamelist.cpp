@@ -3,6 +3,7 @@
 
 #include "modnamelist.h"
 
+#include <QHash>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -28,9 +29,9 @@ namespace {
 
 void ModNameList::Add(const QString &name)
 {
-    const auto [entry, added] = m_names.try_emplace(name.toCaseFolded(), name);
+    const auto [entry, added] = m_names.try_emplace(name.toCaseFolded(), Name{name});
     if (!added) {
-        entry->second = std::min(entry->second, name);
+        entry->second.spelling = std::min(entry->second.spelling, name);
     }
 }
 
@@ -56,6 +57,29 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
     }
 }
 
+void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
+{
+    // By spelling first: a name's case is then folded once for each way
+    // the items spell it, not once for each item that has it.
+    QHash<QString, qsizetype> spelled;
+    for (const auto &item : items) {
+        // The table holds a name once, whatever its lines and their case
+        // (ModTable), so this counts items.
+        for (const auto &[name, value] : item->mod_table()) {
+            ++spelled[name];
+        }
+    }
+    for (auto &[folded, name] : m_names) {
+        name.items = 0;
+    }
+    for (const auto &[spelling, count] : spelled.asKeyValueRange()) {
+        const auto name = m_names.find(spelling.toCaseFolded());
+        if (name != m_names.end()) {
+            name->second.items += count;
+        }
+    }
+}
+
 QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
 {
     static const QRegularExpression space(QStringLiteral("\\s+"));
@@ -67,12 +91,12 @@ QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
     struct Match
     {
         qsizetype inside; // words that start no word of the name
-        const QString *name;
+        const Name *name;
         const QString *folded;
 
         // The order Matches promises (modnamelist.h), first smallest.
-        using Key = std::tuple<qsizetype, qsizetype, const QString &>;
-        Key key() const { return {inside, name->size(), *folded}; }
+        using Key = std::tuple<qsizetype, qsizetype, qsizetype, const QString &>;
+        Key key() const { return {-name->items, inside, name->spelling.size(), *folded}; }
     };
     std::vector<Match> matches;
     for (const auto &[folded, name] : m_names) {
@@ -93,7 +117,7 @@ QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
     QStringList names;
     names.reserve(end - matches.begin());
     for (auto match = matches.begin(); match != end; ++match) {
-        names << *match->name;
+        names << match->name->spelling;
     }
     return names;
 }

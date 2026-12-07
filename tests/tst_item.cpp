@@ -79,6 +79,8 @@ private slots:
     // #541: what the Mods filter offers for what is typed.
     void modNameMatchesHoldEveryWord();
     void modNameMatchesRankWordStartsThenShortNames();
+    void modNameMatchesRankNamesOfMoreItemsFirst();
+    void modNameCountTakesCaseTwinsAsOneName();
     void modNameListHoldsCaseTwinsOnce();
     void caseTwinLinesAreOneMod();
     // #430, ruling 7, in place of #419's list.
@@ -993,6 +995,129 @@ void ItemTest::modNameMatchesRankWordStartsThenShortNames()
                           "#% increased Lifeforce"}));
     QCOMPARE(names.Matches("life", 2), QStringList({"#% less Life", "Cannot Leech Life"}));
     QCOMPARE(names.Matches("life", 0), QStringList());
+}
+
+// #541, ruled 2026-12-07: names that more of the counted items have come
+// first, ahead of the rank by word starts and length, which still orders the
+// names that as many items have. A name no item has is offered after those
+// some item has. An item counts once for a name, in however many places it
+// has it: counted by line, "+# to maximum Life" would have three here and,
+// as the shorter of two names with three, come before "Regenerate # Life
+// per second". A new count takes the place of the last, and starting the
+// list over drops it. Names and lines of the game.
+void ItemTest::modNameMatchesRankNamesOfMoreItemsFirst()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]},
+        {"English":[{"format":["#"],"index_handlers":[[]],"string":"{0}% increased maximum Life"}]},
+        {"English":[{"format":["#"],"index_handlers":[["per_minute_to_per_second"]],
+                     "string":"Regenerate {0} Life per second"}]},
+        {"English":[{"format":["ignore"],"index_handlers":[[]],"string":"Cannot Leech Life"}]},
+        {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Mana"}]}
+    ])json");
+    const QStringList given = {"+# to maximum Life",
+                               "#% increased maximum Life",
+                               "Regenerate # Life per second",
+                               "Cannot Leech Life",
+                               "+# to maximum Mana"};
+    for (const QString &name : given) {
+        QVERIFY2(data->mod_names().contains(name), qPrintable(name));
+    }
+    ModNameList names;
+    names.SetNames(given);
+    // No item counted: the rank by word starts and length alone.
+    const QStringList uncounted = {"Cannot Leech Life",
+                                   "+# to maximum Life",
+                                   "#% increased maximum Life",
+                                   "Regenerate # Life per second"};
+    QCOMPARE(names.Matches("life", 50), uncounted);
+
+    const auto regenAndLife = makeItem(*data, "regen-and-life", R"json(,
+        "explicitMods": [{"description": "+92 to maximum Life"},
+                         {"description": "Regenerate 12.5 Life per second"}]
+    )json");
+    const auto lifeTwice = makeItem(*data, "life-twice", R"json(,
+        "implicitMods": [{"description": "+40 to maximum Life"}],
+        "explicitMods": [{"description": "+75 to maximum Life"},
+                         {"description": "8% increased maximum Life"},
+                         {"description": "+61 to maximum Mana"}]
+    )json");
+    const auto regen = makeItem(*data, "regen", R"json(,
+        "explicitMods": [{"description": "Regenerate 30 Life per second"}]
+    )json");
+    const auto regenToo = makeItem(*data, "regen-too", R"json(,
+        "explicitMods": [{"description": "Regenerate 7.2 Life per second"}]
+    )json");
+    QCOMPARE(lifeTwice->mod_table().at("+# to maximum Life"), 115.0);
+    QVERIFY(regenToo->mod_table().contains("Regenerate # Life per second"));
+
+    names.CountItems({regenAndLife, lifeTwice, regen, regenToo});
+    QCOMPARE(names.Matches("life", 50),
+             QStringList({"Regenerate # Life per second",
+                          "+# to maximum Life",
+                          "#% increased maximum Life",
+                          "Cannot Leech Life"}));
+    // The limit keeps the first names of that order.
+    QCOMPARE(names.Matches("life", 2),
+             QStringList({"Regenerate # Life per second", "+# to maximum Life"}));
+    // Every typed word still has to be in the name.
+    QCOMPARE(names.Matches("max", 50),
+             QStringList({"+# to maximum Life", "+# to maximum Mana", "#% increased maximum Life"}));
+
+    // Counted again, the items of the last count no longer count.
+    names.CountItems({regen});
+    QCOMPARE(names.Matches("life", 50),
+             QStringList({"Regenerate # Life per second",
+                          "Cannot Leech Life",
+                          "+# to maximum Life",
+                          "#% increased maximum Life"}));
+    names.CountItems({});
+    QCOMPARE(names.Matches("life", 50), uncounted);
+
+    names.CountItems({regenAndLife, lifeTwice, regen, regenToo});
+    names.SetNames(given);
+    QCOMPARE(names.Matches("life", 50), uncounted);
+}
+
+// #541: an item counts for a name whatever the case its line spells it in,
+// as its mod table holds the two spellings as one mod. Three items have the
+// one name here, two of them spelling it one way and one the other; the
+// shorter name, which two items have, would stay first if each spelling
+// were counted by itself. The game data's two entries, of two stats.
+void ItemTest::modNameCountTakesCaseTwinsAsOneName()
+{
+    const QString upper = "+#% Chance to Block Spell Damage while holding a Shield";
+    const QString shorter = "#% Chance to Block Spell Damage";
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% Chance to Block Spell Damage while holding a Shield"}],
+         "ids":["shield_spell_block_%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% chance to Block Spell Damage while holding a Shield"}],
+         "ids":["block_spells_chance_%_while_holding_shield"]},
+        {"English":[{"condition":[{}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% Chance to Block Spell Damage"}],
+         "ids":["base_spell_block_%"]}
+    ])json"}});
+    ModNameList names;
+    names.SetGameData(*data);
+    QCOMPARE(names.Matches("block spell", 50), QStringList({shorter, upper}));
+
+    const auto shield = [&data](const QString &id, const QString &lines) {
+        return makeItem(*data, id, QString(R"json(, "explicitMods": [%1])json").arg(lines));
+    };
+    const QString upperLine
+        = R"json({"description": "+7% Chance to Block Spell Damage while holding a Shield"})json";
+    const QString lowerLine
+        = R"json({"description": "+5% chance to Block Spell Damage while holding a Shield"})json";
+    names.CountItems({
+        shield("upper", upperLine),
+        shield("lower", lowerLine),
+        shield("both", upperLine + "," + lowerLine),
+        shield("shorter", R"json({"description": "12% Chance to Block Spell Damage"})json"),
+        shield("shorter-too", R"json({"description": "15% Chance to Block Spell Damage"})json"),
+    });
+    QCOMPARE(names.Matches("block spell", 50), QStringList({upper, shorter}));
 }
 
 // #541: names that differ only in case are one name, offered once whatever
