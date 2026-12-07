@@ -56,7 +56,7 @@ path of building:
   +20% to Fire Resistance
   { Explicit Modifier }
   +43% to Lightning Resistance
-  { Master Crafted Prefix Modifier }
+  { Master Crafted Modifier }
   71% increased Armour
 tooltip:
   <center><font color='#fff'>Rapture Aegis Crested Tower Shield</font><hr>

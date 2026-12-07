@@ -1839,8 +1839,10 @@ void ItemTest::copiedTextNamesTheSidesOfRealItems()
 // A side is written only when the game data gives exactly one: Path of
 // Building scales a catalyst's quality by the side it reads. Item Rarity
 // rolls on a helmet as a prefix and as a suffix, with the same line, so a
-// fractured line of it keeps the header it had, and the bench has no craft
-// of it for a helmet. A line beside them that has a side gets it. With game
+// fractured line of it keeps the header it had, and the bench offers its
+// trigger craft for no helmet. A line beside them that has a side gets it:
+// lightning resistance, and the one craft of Item Rarity the game data has,
+// which the bench no longer offers. With game
 // data that has no mods (an installation whose download has not succeeded
 // yet) every header is as it was, the real map's rare-only line included
 // (character-wickerman.json).
@@ -1849,8 +1851,11 @@ void ItemTest::copiedTextNamesNoSideItCannotDecide()
     const char *mods = R"json([
         {"description": "+11% to Item Rarity", "flags": {"fractured": true}},
         {"description": "+30% to Lightning Resistance", "flags": {"fractured": true}},
+        {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": {"crafted": true}},
         {"description": "+11% to Item Rarity", "flags": {"crafted": true}}
     ])json";
+    const QString trigger = "Trigger a Socketed Spell when you Use a Skill, with a 8 second "
+                            "Cooldown\nSpells Triggered this way have 150% more Cost\n";
 
     const auto data = realAffixes();
     QCOMPARE(sectionWith(makeRareItem(*data, "Iron Hat", mods), "+30% to Lightning Resistance"),
@@ -1858,8 +1863,19 @@ void ItemTest::copiedTextNamesNoSideItCannotDecide()
                      "+11% to Item Rarity\n"
                      "{ Fractured Suffix Modifier }\n"
                      "+30% to Lightning Resistance\n"
-                     "{ Master Crafted Modifier }\n"
-                     "+11% to Item Rarity"));
+                     "{ Master Crafted Modifier }\n")
+                 + trigger
+                 + "{ Master Crafted Suffix Modifier }\n"
+                   "+11% to Item Rarity");
+
+    // Lightning resistance on boots is not decided: the game data keeps a
+    // prefix for it that boots made under a fossil can still carry
+    // (DelveArmourLightningResistance1, every weight zero today), and what
+    // is copied must not call such a mod a suffix.
+    const QString boots = sectionWith(makeRareItem(*data, "Iron Greaves", mods),
+                                      "+30% to Lightning Resistance");
+    QVERIFY2(boots.contains("{ Fractured Modifier }\n+30% to Lightning Resistance\n"),
+             qPrintable(boots));
 
     const auto without_mods = GameData::Build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
@@ -1872,8 +1888,10 @@ void ItemTest::copiedTextNamesNoSideItCannotDecide()
                      "+11% to Item Rarity\n"
                      "{ Fractured Modifier }\n"
                      "+30% to Lightning Resistance\n"
-                     "{ Master Crafted Modifier }\n"
-                     "+11% to Item Rarity"));
+                     "{ Master Crafted Modifier }\n")
+                 + trigger
+                 + "{ Master Crafted Modifier }\n"
+                   "+11% to Item Rarity");
 
     const auto character = json::readCharacter(readScene("character-wickerman.json"));
     QVERIFY(character);

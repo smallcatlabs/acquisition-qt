@@ -89,7 +89,9 @@ From top to bottom:
   Where the same line can be a prefix or a suffix on the item (Item Rarity
   on a helmet, for one), the header names no side and Awakened PoE Trade
   reads the mod as an ordinary one: Path of Building computes with the side,
-  so Acquisition never guesses it. The game data that says the side is
+  so Acquisition never guesses it. Mods the game no longer gives count too,
+  since older items still carry them: lightning resistance on boots has no
+  side written, because a fossil once gave it there as a prefix. The game data that says the side is
   downloaded at the first start after an upgrade; until then no header names
   one. A veiled mod is
   written as the game writes it. The item's properties are written as the

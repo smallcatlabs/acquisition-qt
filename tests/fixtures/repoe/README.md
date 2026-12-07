@@ -43,9 +43,13 @@ and has one of these stats, 96 in all, in file order:
 `minion_critical_strike_multiplier_+` and
 `trigger_socketed_spell_on_skill_use_%`. Every one, so that a line of one of
 these stats has the side here that the whole file gives it, on a base item
-of this directory: lightning resistance and Intelligence are suffixes
-wherever they are, Item Rarity is a prefix and a suffix on the same items,
-the Wildwood is a rare map's, and the trigger is the bench's alone.
+of this directory: Intelligence is a suffix wherever it is, Item Rarity is a
+prefix and a suffix on the same items, the Wildwood is a rare map's, and the
+trigger is the bench's alone. Lightning resistance is a suffix, and among its
+entries is `DelveArmourLightningResistance1`, a prefix no item rolls today:
+every weight of it is zero, under `quiver`, `shield`, `body_armour`,
+`boots` and `gloves`, the kinds of item that can still carry it.
+`StrIntMasterItemRarityCrafted` is a craft the bench no longer offers.
 
 ## `crafting_bench_options.json`
 
@@ -113,6 +117,10 @@ real items with a fractured, a crafted and a rare-only mod (the scenes
 `stash-in-folder.json`, `character-guardian.json` and
 `character-wickerman.json`), whose tags say which affixes can be on them
 (#551).
+
+`Metadata/Items/Armours/Boots/BootsStr1` (Iron Greaves) was added the same
+way from the same file: boots, which the retired prefix for lightning
+resistance names and a ring or a helmet does not (#551).
 
 ## `base_items_several_classes.json`
 

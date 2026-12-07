@@ -175,6 +175,64 @@ namespace {
         return names;
     }
 
+    // The domain of the mods the crafting bench adds.
+    constexpr QLatin1StringView kCraftedDomain{"crafted"};
+
+    // The affix table of the whole mods file (#551). The file is by far the
+    // largest read, and nearly all of it is left behind: of each prefix and
+    // suffix only its side and what says which items it can be on are kept
+    // (AffixTable), under the mod names of its stats.
+    AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
+                            const std::vector<repoe::CraftingBenchOption> &bench,
+                            const NamesByStat &names_by_stat)
+    {
+        // The item classes the bench offers each of its mods for.
+        std::unordered_map<QString, std::vector<QString>> offered_for;
+        for (const repoe::CraftingBenchOption &option : bench) {
+            if (option.actions.add_explicit_mod) {
+                auto &classes = offered_for[*option.actions.add_explicit_mod];
+                classes.insert(classes.end(),
+                               option.item_classes.begin(),
+                               option.item_classes.end());
+            }
+        }
+
+        AffixTable table;
+        for (const auto &[mod_key, mod] : mods) {
+            const AffixSide side = SideNamed(mod.generation_type);
+            if (side == AffixSide::Undecided) {
+                continue;
+            }
+            const std::vector<QString> names = NamesOf(mod, names_by_stat);
+            if (names.empty()) {
+                continue;
+            }
+            std::vector<std::pair<QString, int>> spawn_weights;
+            for (const repoe::ModSpawnWeight &spawn : mod.spawn_weights) {
+                spawn_weights.emplace_back(spawn.tag, spawn.weight);
+            }
+            const AffixTable::Tags only_on = AffixTable::NamedTags(spawn_weights);
+            // A craft is the bench's for the classes it is offered for, or
+            // a former one; any other mod is one an item rolls, and the
+            // bench's too if the bench should offer it.
+            const bool craft = (mod.domain == kCraftedDomain);
+            const auto offered = offered_for.find(mod_key);
+            for (const QString &name : names) {
+                if (offered != offered_for.end()) {
+                    for (const QString &item_class : offered->second) {
+                        table.AddCrafted(name, item_class, side);
+                    }
+                } else if (craft) {
+                    table.AddFormerCraft(name, {.side = side, .only_on = only_on});
+                }
+                if (!craft) {
+                    table.AddRolled(name, {.side = side, .domain = mod.domain, .only_on = only_on});
+                }
+            }
+        }
+        return table;
+    }
+
     // Whether an item of this frame can be of this item class, as far as the
     // frame says: a gem's frame is the gem classes', and theirs only. A reply
     // that sends no frame says nothing.
@@ -295,66 +353,29 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     }
     data->SetModNames(mod_names);
 
-    // The affixes (#551). The file is by far the largest read here, and
-    // nearly all of it is left behind: of each prefix and suffix only its
-    // side and what says which items it can be on are kept, under the mod
-    // names of its stats.
-    //
-    // A line's side is the one every mod that can show it agrees on, so the
-    // table answers only when it holds every such mod: it is built from the
-    // whole mods file, filed by every stat translation file, or not at all.
-    // A parse that fails can leave the entries read before the error in
-    // `mods`, and they are not used.
+    // The affixes (#551). A line's side is the one every mod that can show
+    // it agrees on, so the table answers only when it holds every such mod:
+    // it is built from the whole mods file, filed by every stat translation
+    // file, or not at all. A parse that fails can leave the entries read
+    // before the error in `mods`, and they are not used.
     std::unordered_map<QString, repoe::Mod> mods;
     const auto mods_error = Parse(files.mods, mods);
-    const bool affixes = !mods_error && every_translation_read;
     if (mods_error) {
         data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
     }
-    if (affixes) {
-        for (const auto &[mod_key, mod] : mods) {
-            const AffixSide side = SideNamed(mod.generation_type);
-            if (side == AffixSide::Undecided) {
-                continue;
-            }
-            AffixTable::Rolled affix{.side = side,
-                                     .domain = mod.domain,
-                                     .essence_only = mod.is_essence_only,
-                                     .spawn_weights = {}};
-            for (const repoe::ModSpawnWeight &spawn : mod.spawn_weights) {
-                affix.spawn_weights.emplace_back(spawn.tag, spawn.weight > 0);
-            }
-            for (const QString &name : NamesOf(mod, names_by_stat)) {
-                data->m_affixes.AddRolled(name, affix);
-            }
-        }
-    }
 
-    // The crafting bench says which item classes it adds each of its mods
-    // to; the mods file does not. Without the whole of the mods there is
-    // nothing to say it of, and the error above has said why.
+    // The crafting bench says which item classes it offers each of its mods
+    // for; the mods file does not. Options read before an error are not the
+    // bench: they would say a craft is for the classes that came first and
+    // no other. Without the bench every craft is one it does not offer.
     std::vector<repoe::CraftingBenchOption> bench;
     if (const auto error = Parse(files.crafting_bench_options, bench)) {
         data->m_errors.append("Error parsing RePoE crafting bench options: " + *error);
-    } else if (affixes) {
-        for (const repoe::CraftingBenchOption &option : bench) {
-            if (!option.actions.add_explicit_mod) {
-                continue;
-            }
-            const auto mod = mods.find(*option.actions.add_explicit_mod);
-            if (mod == mods.end()) {
-                continue;
-            }
-            const AffixSide side = SideNamed(mod->second.generation_type);
-            if (side == AffixSide::Undecided) {
-                continue;
-            }
-            for (const QString &name : NamesOf(mod->second, names_by_stat)) {
-                for (const QString &item_class : option.item_classes) {
-                    data->m_affixes.AddCrafted(name, item_class, side);
-                }
-            }
-        }
+        bench.clear();
+    }
+
+    if (!mods_error && every_translation_read) {
+        data->m_affixes = BuildAffixes(mods, bench, names_by_stat);
     }
 
     return data;

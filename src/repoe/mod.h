@@ -30,8 +30,9 @@ namespace repoe {
         // "prefix", "suffix", or one of the kinds that are not affixes
         // ("unique", "corrupted", "enchantment" and the rest).
         QString generation_type;
-        bool is_essence_only{false};
-        // In the game's order: the first tag an item has gives the weight.
+        // In the game's order: the first tag an item has gives the weight a
+        // mod is rolled with. What is read of them is the tags they name
+        // (AffixTable::NamedTags).
         std::vector<ModSpawnWeight> spawn_weights;
         std::vector<ModStat> stats;
     };
