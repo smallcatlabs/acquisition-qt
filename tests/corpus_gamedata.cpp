@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -87,8 +88,6 @@ namespace {
         QString item_name;
         GameData::ItemClass item_class;
         QString line;
-
-        auto key() const { return std::tie(kind, item_id, line); }
     };
 
     // The item class of one item of a reply, by the application's own lookup
@@ -109,15 +108,18 @@ namespace {
     struct Asked
     {
         std::set<QString> base_names;
+        // In the order the replies hold them.
         std::vector<SidedLine> sided_lines;
+        // The kind, item id and text of each line above whose item has an
+        // id: what a line of an item seen before is known by, looked up
+        // without reading the lines again.
+        std::set<std::tuple<QString, QString, QString>> seen_lines;
     };
 
     // The lines of one item that ask for a side. A line goes where
     // Item::LoadModifiers files it: fractured before crafted, and a mutated
     // or a vestigial line asks nothing.
-    void addSidedLines(const poe::Item &item,
-                       const GameData::ItemClass &item_class,
-                       std::vector<SidedLine> &lines)
+    void addSidedLines(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
     {
         if (!item.explicitMods) {
             return;
@@ -145,9 +147,11 @@ namespace {
                 .item_class = item_class,
                 .line = Util::WithoutMarkup(mod.description),
             };
-            if (!line.item_id || !std::ranges::contains(lines, line.key(), &SidedLine::key)) {
-                lines.push_back(std::move(line));
+            if (line.item_id
+                && !asked.seen_lines.emplace(line.kind, *line.item_id, line.line).second) {
+                continue; // this line of this item, in an earlier reply
             }
+            asked.sided_lines.push_back(std::move(line));
         }
     }
 
@@ -158,7 +162,7 @@ namespace {
         if (!item_class.base_name.isEmpty()) {
             asked.base_names.insert(item_class.base_name);
         }
-        addSidedLines(item, item_class, asked.sided_lines);
+        addSidedLines(item, item_class, asked);
         if (item.socketedItems) {
             for (const poe::Item &socketed : *item.socketedItems) {
                 addAsked(game_data, socketed, asked);
@@ -400,9 +404,17 @@ namespace {
         QByteArray out = "{";
         std::set<QString> kept;
         for (const auto &[key, entry] : entries) {
+            // An entry that cannot be read is not an entry without text:
+            // the application takes no side from a mods file with one.
             repoe::Mod mod;
-            if (glz::read<permissive>(mod, entry.str) || !mod.text) {
-                continue; // no text: filed under no line
+            if (const auto error = glz::read<permissive>(mod, entry.str)) {
+                qFatal("cannot parse the mod %s of %s: %s",
+                       key.c_str(),
+                       qPrintable(from),
+                       glz::format_error(error, entry.str).c_str());
+            }
+            if (!mod.text) {
+                continue; // filed under no line
             }
             std::vector<const SidedLine *> asked;
             for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
@@ -420,10 +432,21 @@ namespace {
             (void) glz::write_json(key, quoted);
             const QByteArray written = QByteArray::fromStdString(quoted) + ":"
                                        + QByteArray::fromStdString(entry.str);
+            // No item classes and no stat translations: neither is read
+            // for a side. A file the application could not read would give
+            // no line a side, which must not pass for a mod that is not
+            // asked.
             const auto alone = GameData::Build({
+                .item_classes = "{}",
                 .base_items = domains,
                 .mods = "{" + written + "}",
             });
+            if (!alone->errors().isEmpty()) {
+                qFatal("the mod %s of %s, loaded alone: %s",
+                       key.c_str(),
+                       qPrintable(from),
+                       qPrintable(alone->errors().join("; ")));
+            }
             if (std::ranges::none_of(asked, [&alone](const SidedLine *line) {
                     return alone->SideOf(line->item_class, line->line) != AffixSide::Undecided;
                 })) {
@@ -435,6 +458,21 @@ namespace {
         out += "\n}\n";
         writeFile(to, out);
         return kept;
+    }
+
+    // The game data of `dir`, every file of it read. The application runs
+    // on with what loaded, and so would the tool: a mods file it could not
+    // read gives no line a side, with the whole game data and with the
+    // excerpt alike, and the two would agree over nothing.
+    std::shared_ptr<const GameData> loadWhole(const QDir &dir)
+    {
+        auto data = corpus::loadGameData(dir);
+        if (!data->errors().isEmpty()) {
+            qFatal("the game data of %s was not read whole: %s",
+                   qPrintable(dir.path()),
+                   qPrintable(data->errors().join("; ")));
+        }
+        return data;
     }
 
     QString sideName(AffixSide side)
@@ -491,7 +529,7 @@ int main(int argc, char *argv[])
     const QDir payloads(QString::fromLocal8Bit(argv[2]));
     const QDir out(QString::fromLocal8Bit(argv[3]));
 
-    const auto whole_data = corpus::loadGameData(repoe);
+    const auto whole_data = loadWhole(repoe);
     const Corpus whole = readCorpus(*whole_data, payloads);
 
     std::set<QString> pseudo;
@@ -531,7 +569,7 @@ int main(int argc, char *argv[])
                                            whole.asked.sided_lines,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
-    const auto excerpt_data = corpus::loadGameData(out);
+    const auto excerpt_data = loadWhole(out);
     const Corpus excerpt = readCorpus(*excerpt_data, payloads);
     const QStringList whole_sides = sidesOf(*whole_data, whole.asked.sided_lines);
     const QStringList excerpt_sides = sidesOf(*excerpt_data, excerpt.asked.sided_lines);
