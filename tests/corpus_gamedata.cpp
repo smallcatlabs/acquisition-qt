@@ -57,6 +57,7 @@
 #include "corpusdump.h"
 #include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
+#include "repoe/mod.h"
 #include "util/json_glaze.h"
 #include "util/util.h"
 
@@ -367,23 +368,27 @@ namespace {
     // the excerpt where it is asked in the whole. Returns the keys of those
     // kept.
     //
-    // Every entry is tried: a mod is filed under its own text, which
-    // nothing but the application's reading of the entry gives.
+    // A mod gives a line a side only if it is filed under the line's key,
+    // so the lines are indexed by key once, and an entry is loaded alone
+    // only when one of the keys of its text (AffixTable::KeysOf, as the
+    // table files it) is a line's, and asked those lines only. The work
+    // is one reading of each entry, whatever the number of lines.
     std::set<QString> cutMods(const QString &from,
                               const QString &to,
                               const std::vector<SidedLine> &lines,
                               const QByteArray &domains)
     {
-        // What a line asks depends on its text and on the item's domain,
-        // and many lines ask the same.
-        std::vector<SidedLine> asks;
+        // What a line asks depends on its key and on the item's domain:
+        // two rolls of one line on two rings ask the same, and one of them
+        // stands for both.
+        std::map<QString, std::vector<SidedLine>> asks;
         for (const SidedLine &line : lines) {
-            const auto same = [&line](const SidedLine &other) {
-                return (other.line == line.line)
-                       && (other.item_class.domain == line.item_class.domain);
+            auto &of_key = asks[AffixTable::KeyOf(line.line)];
+            const auto same_domain = [&line](const SidedLine &other) {
+                return other.item_class.domain == line.item_class.domain;
             };
-            if (std::ranges::none_of(asks, same)) {
-                asks.push_back(line);
+            if (std::ranges::none_of(of_key, same_domain)) {
+                of_key.push_back(line);
             }
         }
 
@@ -395,6 +400,22 @@ namespace {
         QByteArray out = "{";
         std::set<QString> kept;
         for (const auto &[key, entry] : entries) {
+            repoe::Mod mod;
+            if (glz::read<permissive>(mod, entry.str) || !mod.text) {
+                continue; // no text: filed under no line
+            }
+            std::vector<const SidedLine *> asked;
+            for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
+                const auto of_key = asks.find(mod_key);
+                if (of_key != asks.end()) {
+                    for (const SidedLine &line : of_key->second) {
+                        asked.push_back(&line);
+                    }
+                }
+            }
+            if (asked.empty()) {
+                continue;
+            }
             std::string quoted;
             (void) glz::write_json(key, quoted);
             const QByteArray written = QByteArray::fromStdString(quoted) + ":"
@@ -403,8 +424,8 @@ namespace {
                 .base_items = domains,
                 .mods = "{" + written + "}",
             });
-            if (std::ranges::none_of(asks, [&alone](const SidedLine &line) {
-                    return alone->SideOf(line.item_class, line.line) != AffixSide::Undecided;
+            if (std::ranges::none_of(asked, [&alone](const SidedLine *line) {
+                    return alone->SideOf(line->item_class, line->line) != AffixSide::Undecided;
                 })) {
                 continue;
             }

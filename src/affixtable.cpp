@@ -94,29 +94,38 @@ QString AffixTable::KeyOf(const QString &line)
     return key.simplified();
 }
 
-void AffixTable::Add(const QString &mod_text, const QString &mod_domain, AffixSide side)
+QStringList AffixTable::KeysOf(const QString &mod_text)
 {
-    QStringList keys;
+    QStringList lines;
     for (const QString &line : mod_text.split(u'\n')) {
         const QString key = KeyOf(line);
         if (!key.isEmpty()) {
-            keys.push_back(key);
+            lines.push_back(key);
         }
     }
-    const std::pair affix{mod_domain, side};
-    for (qsizetype first = 0; first < keys.size(); ++first) {
+    QStringList keys;
+    for (qsizetype first = 0; first < lines.size(); ++first) {
         // The key of several lines is their keys with a space between: a
         // line break is white space to KeyOf.
         QString run;
-        for (qsizetype last = first; last < keys.size(); ++last) {
+        for (qsizetype last = first; last < lines.size(); ++last) {
             if (last > first) {
                 run += u' ';
             }
-            run += keys[last];
-            auto &affixes = m_by_line[run];
-            if (std::ranges::find(affixes, affix) == affixes.end()) {
-                affixes.push_back(affix);
-            }
+            run += lines[last];
+            keys.push_back(run);
+        }
+    }
+    return keys;
+}
+
+void AffixTable::Add(const QString &mod_text, const QString &mod_domain, AffixSide side)
+{
+    const std::pair affix{mod_domain, side};
+    for (const QString &key : KeysOf(mod_text)) {
+        auto &affixes = m_by_line[key];
+        if (std::ranges::find(affixes, affix) == affixes.end()) {
+            affixes.push_back(affix);
         }
     }
 }

@@ -5,6 +5,7 @@
 
 #include <QHashFunctions> // Needed for std::unordered_map<QString, ...>
 #include <QString>
+#include <QStringList>
 
 #include <set>
 #include <unordered_map>
@@ -79,12 +80,15 @@ public:
     // without the game's markup.
     static QString KeyOf(const QString &line);
 
-    // A prefix or a suffix that shows this text: the mod's whole text
+    // The keys a mod is filed under: `mod_text` is the mod's whole text
     // without markup, one line of the item on each line of it. The item
     // gets each line of the text as a line of its own, or several of them
-    // as one line where one stat is shown on several, so the mod is filed
-    // under every run of lines. The mods of one line that say the same are
-    // kept once.
+    // as one line where one stat is shown on several, so the keys are those
+    // of every run of lines.
+    static QStringList KeysOf(const QString &mod_text);
+
+    // A prefix or a suffix that shows this text, filed under KeysOf it. The
+    // mods of one line that say the same are kept once.
     void Add(const QString &mod_text, const QString &mod_domain, AffixSide side);
 
     // The side of the affix that shows this line on an item of this domain;
