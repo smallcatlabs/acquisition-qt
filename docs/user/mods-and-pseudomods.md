@@ -13,9 +13,20 @@ case-insensitively, in any order; a word may be part of a longer one. Typing
 `total fire` shows `+#% total to Fire Resistance`; typing `socketed minion`
 shows `+# total to Level of Socketed Minion Gems`.
 
-The list shows the 50 best matches. Names in which your words start a word
-come first, then shorter names, so typing `max life` puts `+# to maximum Life`
-at the top. If the name you want is not in the list, type another word.
+The list shows the 50 best matches, in the order of your own items. Names that
+more of your loaded items have come first, so typing `life` puts the life mod
+that most of your items have at the top. Names that none of your items has are
+still listed, after those. Among names that as many items have, and before any
+item is loaded, names in which your words start a word come first, then
+shorter names: typing `max life` then puts `+# to maximum Life` at the top. If
+the name you want is not in the list, type another word.
+
+An item counts once for a name, however many of its lines have that mod, and
+it counts for a pseudomod when it has a mod the pseudomod sums. Every loaded
+item counts, whatever the current search shows. The list shows no numbers:
+its order is all it tells you. Acquisition counts when it loads your items at
+start-up and again each time a refresh ends, so the order stays as it is while
+a refresh is running.
 
 The first name in the list is highlighted. The arrow keys move through the
 list without changing what you typed; **Enter**, or a click, puts the

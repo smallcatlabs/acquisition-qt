@@ -1048,7 +1048,12 @@ void MainWindow::OnDeltaApplied(bool model_changed)
 
 void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
 {
-    Q_UNUSED(outcome);
+    // The Mods filter's list is in the order of the loaded items (#541). A
+    // completed refresh's final snapshot has counted them; one that failed
+    // emits none, so the published items its deltas left are counted here.
+    if (std::holds_alternative<FailedRefresh>(outcome)) {
+        m_mod_names.CountItems(m_items_manager.items());
+    }
     // R2-1: every terminal outcome closes the intent window. On success
     // the final snapshot's row reconciliation has already reselected or
     // cleared (M3 R1-2); on failure —
@@ -1251,8 +1256,12 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     spdlog::trace("MainWindow::OnItemsRefreshed() entered");
     // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
     // Mods filter's list first. The manager's items are this snapshot's,
-    // in the order it was given them.
+    // in the order it was given them. The list is then in the order of
+    // these items (#541): the names more of them have come first. A delta
+    // counts nothing; the order holds until the refresh ends, here or, for
+    // one that fails, in OnRefreshFinished.
     m_mod_names.AddOwnTextNames(m_items_manager.items());
+    m_mod_names.CountItems(m_items_manager.items());
     // Background searches keep rule 1 at the snapshot boundary too
     // (R1-7): the snapshot mutates published state no delta expressed
     // (deleted tabs, new listings, the location rebase), so every
