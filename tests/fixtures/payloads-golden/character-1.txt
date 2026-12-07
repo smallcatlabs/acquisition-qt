@@ -101,7 +101,7 @@ path of building:
   { Implicit Modifier }
   Minions deal 29% increased Damage
   --------
-  { Fractured Modifier }
+  { Fractured Suffix Modifier }
   Minions have +37% to Critical Strike Multiplier
   { Explicit Modifier }
   +1 to Level of all Spell Skill Gems
@@ -113,7 +113,7 @@ path of building:
   Minions have 18% increased Attack Speed
   { Explicit Modifier }
   Minions have 20% increased Cast Speed
-  { Master Crafted Modifier }
+  { Master Crafted Suffix Modifier }
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
   Spells Triggered this way have 150% more Cost
   --------

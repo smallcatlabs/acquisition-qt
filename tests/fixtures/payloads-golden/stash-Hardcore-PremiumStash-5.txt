@@ -51,7 +51,7 @@ path of building:
   +26% to Fire Resistance
   { Explicit Modifier }
   +18% to Cold Resistance
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +73 to Armour
   --------
   Note: ~price 3 chaos

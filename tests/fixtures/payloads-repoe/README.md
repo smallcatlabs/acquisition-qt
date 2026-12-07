@@ -16,10 +16,22 @@ hand. Entries are copied byte for byte.
   entries that give a mod name in an item's mod table, and the entries whose
   text is the text of a mod line in the corpus once numbers and signs are
   left out of both and the game's `[id|text]` markup is read as its text.
+- `mods.min.json`: the prefixes and suffixes that say the affix side of a
+  line in the corpus whose side an item asks for, which is an explicit line
+  the game flags fractured, crafted or rare-only (#551). A mod is kept when,
+  loaded alone, it gives one of those lines a side: then it is one of the
+  affixes the application finds can be on that item, and the excerpt holds
+  every one of them, so a line whose affixes disagree has no side here
+  either.
+- `crafting_bench_options.min.json`: every option that adds one of those
+  mods.
 
 After cutting, the tool builds the corpus's items with the whole game data
-and with the excerpt and compares every line `tests/corpusdump.h` writes.
-The excerpt was kept only because they were the same.
+and with the excerpt and compares every line `tests/corpusdump.h` writes,
+and the side every such line gets. The excerpt was kept only because they
+were the same. The golden files show a line's side only for an item Path of
+Building takes, in the header above the line; a map's rare-only line is
+compared by the tool alone.
 
 ## One class for a name
 
@@ -35,7 +47,9 @@ and `../repoe/base_items.json`).
 
 A change to how a mod line is matched can make a line reach a translation
 that is not in the excerpt, if it matches more loosely than "the same text,
-numbers and signs aside". The excerpt cannot show that. With the whole game
+numbers and signs aside". The excerpt cannot show that. Nor can it show a
+change to which affixes can be on an item that lets a line ask a mod it did
+not ask before: the excerpt holds only the mods asked now. With the whole game
 data at hand (the `repoe` directory of any data directory the application
 has started in):
 
@@ -53,5 +67,6 @@ the game data:
 ACQ_UPDATE_GOLDEN=1 QT_QPA_PLATFORM=offscreen ./build/dev/tests/acq_tests tst_golden
 ```
 
-The first command also prints the census for the whole game data; it exits
-with 1, and says where, if the excerpt gives a different result.
+The first command also prints the census for the whole game data, and how
+many of the lines that ask for an affix side got one; it exits with 1, and
+says where, if the excerpt gives a different result.

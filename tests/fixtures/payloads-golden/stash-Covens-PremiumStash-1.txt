@@ -80,7 +80,7 @@ path of building:
   --------
   Item Level: 82
   --------
-  { Fractured Modifier }
+  { Fractured Suffix Modifier }
   +45% to Lightning Resistance
   --------
   Fractured Item

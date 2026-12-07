@@ -96,7 +96,7 @@ path of building:
   +12% to Fire Resistance
   { Explicit Modifier }
   35% increased Movement Speed
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +66 to maximum Life
   --------
   Elder Item

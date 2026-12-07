@@ -32,7 +32,7 @@ path of building:
   { Implicit Modifier }
   Minions have +15% to all Elemental Resistances
   --------
-  { Fractured Modifier }
+  { Fractured Suffix Modifier }
   +43% to Lightning Resistance
   { Explicit Modifier }
   Adds 2 to 43 Lightning Damage to Attacks
@@ -621,7 +621,7 @@ path of building:
   14% increased Attack Speed
   { Explicit Modifier }
   +20 to Accuracy Rating
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   58% increased Physical Damage
 tooltip:
   <center><font color='#fff'>Rapture Hunger Shadow Axe</font><hr>
