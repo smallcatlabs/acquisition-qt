@@ -88,6 +88,13 @@ are kept out of the build with `QCORO_BUILD_EXAMPLES=OFF` and
 `QCORO_BUILD_TESTING=OFF`; the global `BUILD_TESTING` flag is never touched, so
 acquisition's own test suite stays enabled.
 
+glaze is the dependency most likely to raise a floor. It already sets the
+CMake minimum ("CMake"). It aims to support only the latest three releases
+of GCC and Clang, and v8.4.0 is tested with Clang 18 and newer and GCC 13 and
+newer. When glaze is bumped, compare the compilers its README names with
+"Compiler Requirements". No job builds with Clang (#632), so a newer glaze
+that leaves Clang 19 behind would go unnoticed.
+
 QXlsx links against Qt's private Gui module (`GuiPrivate`), which a
 distribution's Qt usually does not ship. Only the legacy buyout importer
 (`src/legacy/`, the `acquisition_legacy` library) uses QXlsx. Configure with
