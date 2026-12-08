@@ -3,9 +3,11 @@
 
 #pragma once
 
+#include <QString>
 #include <QWidget>
 
 #include <functional>
+#include <optional>
 
 #include "applybuyout.h"
 // The whole type, not a declaration: moc records committed()'s metatype
@@ -15,7 +17,6 @@
 #include "buyoutmanager.h"
 
 class FittedComboBox;
-class QComboBox;
 class QLineEdit;
 
 // The price editor under the item list: the buyout type, currency and value
@@ -24,14 +25,20 @@ class QLineEdit;
 // committed() with them, so it can only display a price of its targets,
 // read after any commit, and a price can only reach rows it was shown.
 //
-// A value the user types is pending until it is committed, to the targets
-// shown when typing began and to no others. It is committed exactly when:
+// What the user enters (a type or a currency chosen from its list, text
+// typed in the value box) is held until it is committed, to the targets
+// shown when it was entered and to no others. It is committed exactly when:
 // the user presses Enter; the user chooses a type or currency; the panel is
 // shown different targets; or finishEditing() is called (the window closing,
 // a manual shop update, a clipboard copy). Being shown the same targets
 // again, as a refresh does when it re-adopts the selection, leaves it
 // untouched. Nothing else commits: not focus, not window activation, not a
 // redraw.
+//
+// The panel's state is the four values below its controls. Everything the
+// controls show is worked out from them, in render(), and nothing is read
+// back from a control: a control tells the panel what the user entered
+// through its signal, and is told what to show.
 class BuyoutPanel : public QWidget
 {
     Q_OBJECT
@@ -42,14 +49,15 @@ public:
     explicit BuyoutPanel(QWidget *parent = nullptr);
 
     void setPriceLookup(PriceLookup lookup);
-    // Shows `targets`: what is pending for other targets is committed (or,
+    // Shows `targets`: what was entered for other targets is committed (or,
     // when it cannot be, dropped with a notice) first; then the first
     // target's price is read and shown. The controls are editable unless
-    // that price was set in the game or the item cannot be listed. With no targets nothing is editable.
+    // that price was set in the game or the item cannot be listed. With no
+    // targets nothing is editable.
     void showTargets(const PriceTargets &targets);
-    // Commits what is pending now (the window closing, a manual shop update,
-    // a clipboard copy). What cannot be committed stays pending, and the
-    // status line says why.
+    // Commits what was entered now (the window closing, a manual shop
+    // update, a clipboard copy). What cannot be committed stays entered, and
+    // the status line says why.
     void finishEditing();
 
 signals:
@@ -58,35 +66,53 @@ signals:
     void notice(const QString &text);
 
 private:
-    // Shows the first target's stored price, read now.
-    void showStoredPrice();
-    void redraw(const Buyout &buyout, bool editable);
-    // Shows `currency` in the currency box: by its entry, or, for a retired
-    // one, which has none, by its name with no entry current.
-    void showCurrency(const Currency &currency);
-    enum class Trigger { Enter, Choice, Finish };
-    // Emits committed() for what the controls hold and returns true, or
-    // says why it cannot (no number, not a number, no currency, a currency
-    // that is no longer offered) and returns false. What was entered stops
-    // being pending only here, on success, or when showTargets() drops it.
-    bool commit(Trigger trigger);
-    // Marks the value box when the text typed in it is not a price.
-    void showValueValidity();
-    // The currency and the amount, for a priced type. The amount takes an
-    // edit only beside a currency the box offers.
-    void setPricedControlsEnabled(bool enabled);
+    // What the user entered that no commit has taken yet. A field is set
+    // only by its control's signal for the user: activated() of a list,
+    // textEdited() of the value box.
+    struct Entered
+    {
+        std::optional<Buyout::BuyoutType> type;
+        std::optional<Currency> currency;
+        std::optional<QString> text;
 
-    QComboBox *m_type;
+        bool empty() const { return !type && !currency && !text; }
+    };
+    enum class Trigger { Enter, Choice, Finish };
+
+    // Reads m_held from the first target's price, now.
+    void readHeld();
+    // Shows the state: what each control reads, whether it takes an edit,
+    // and whether the value box is marked as holding no price.
+    void render();
+    // Emits committed() for what is entered, over what the target has, and
+    // returns true, or says why it cannot (no number, not a number, no
+    // currency, a currency that is no longer offered) and returns false.
+    // What was entered is taken only here, on success, or when
+    // showTargets() drops it.
+    bool commit(Trigger trigger);
+
+    // The type the box reads by an entry: the one entered, else the
+    // target's if the list offers it.
+    std::optional<Buyout::BuyoutType> shownType() const;
+    // The currency the box reads, by an entry if the list offers it: the
+    // one entered, else the target's, else, for a target with no price, the
+    // one last used.
+    Currency shownCurrency() const;
+    // The text the value box reads: the one typed, else the target's amount.
+    QString shownText() const;
+
+    FittedComboBox *m_type;
     FittedComboBox *m_currency;
     QLineEdit *m_value;
-    PriceTargets m_targets;
     PriceLookup m_lookup;
-    // Set while the panel changes its own controls. Nothing Qt emits
-    // meanwhile can reach commit(): every commit path checks it first.
-    bool m_updating{false};
-    // The user entered something (a value, or a type or currency choice)
-    // that no emitted commit has taken yet.
-    bool m_pending{false};
-    // The value box was typed in since the last commit.
-    bool m_typed{false};
+
+    // The rows a price is for.
+    PriceTargets m_targets;
+    // What they have, read in showTargets() and after each commit.
+    HeldPrice m_held;
+    // What the user entered for them.
+    Entered m_entered;
+    // The currency the currency box last read by an entry, which a target
+    // with no price shows.
+    Currency m_last_currency;
 };
