@@ -84,8 +84,15 @@ rows first, what stayed in the controls is dropped; it has been applied,
 and is not applied a second time.
 
 An item you moved to another tab in the game is listed in both tabs until
-the tab it left has been refreshed too. It is one item with one price. If
-you select both rows and what you enter would give them different prices
+the tab it left has been refreshed too. It is one item with one price, shown
+in two rows, and each row is the item in that tab. What you type with one
+row selected is saved to that row when you click the other, as it is when
+you click any other row; it is not carried over. And when a refresh finds
+that the item has left the tab of the row you were typing for, that row is
+no longer there, though the item is still listed in the other tab: nothing
+is saved, and the status line and the log file say so.
+
+If you select both rows and what you enter would give them different prices
 (each shows its own tab's price, say, and you choose only a currency),
 neither is changed, and the status line and the log file say so. What you
 entered stays in the controls, as it does for a row that lacks part of a

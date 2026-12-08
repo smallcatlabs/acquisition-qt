@@ -29,6 +29,7 @@ private slots:
     void targetsCompareAsSets();
     void resolvesTargetsThatAreStillThere();
     void resolvesToTheCopyWhereItWasShown();
+    void anItemNoLongerWhereItWasShownIsMissing();
     void noticeStatesEveryReason();
     void aRowsPriceIsComposedFromTheEditAndItsOwn();
     void aCurrencyAloneLeavesEachRowItsAmount();
@@ -240,6 +241,8 @@ void ApplyBuyoutTest::noticeNamesTheCause()
     const QString missing = ApplyBuyoutNotice(gone, true);
     QVERIFY2(missing.contains("2 row(s)") && missing.contains("no longer there"),
              qPrintable(missing));
+    // Which, for an item, is its tab: it may well be in another.
+    QVERIFY2(missing.contains("no longer in that tab"), qPrintable(missing));
     QVERIFY(
         ApplyBuyoutNotice(ApplyBuyoutResult{.applied = 2, .locked = 0, .not_saved = 0, .missing = 0},
                           true)
@@ -357,6 +360,28 @@ void ApplyBuyoutTest::resolvesToTheCopyWhereItWasShown()
     QCOMPARE(ResolvePriceTargets(shown_priced, f.items.items(), f.items.locationInventory())
                  .targets.items.front(),
              in_priced.get());
+}
+
+// A row is an item in one tab. An item that is no longer in that tab is
+// gone from the row, wherever else it is: the row resolves to nothing and
+// is counted. It resolved to any copy of the id, and a price entered for
+// the row of one tab was written for the item as it is in another.
+void ApplyBuyoutTest::anItemNoLongerWhereItWasShownIsMissing()
+{
+    Fixture f;
+    const ItemLocation left = makeTestStashLocation("stash-left", "Dump", 0);
+    const ItemLocation shop = makeTestStashLocation("stash-shop", "Shop", 1);
+    const auto shown = makeItem("item-moved", left);
+    f.items.OnItemsRefreshed({makeItem("item-moved", shop)}, {left, shop}, false);
+
+    PriceTargets targets;
+    targets.rows = {PriceTarget::ForItem(shown)};
+    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+                                                         f.items.items(),
+                                                         f.items.locationInventory());
+
+    QCOMPARE(resolved.missing, 1);
+    QVERIFY(resolved.targets.items.empty());
 }
 
 // Every reason that applies is stated, with its count, not just the first.

@@ -155,32 +155,25 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
                                     const std::vector<std::shared_ptr<Item>> &items,
                                     const LocationInventory &locations)
 {
-    // One pass over the published items for the ids wanted: the first copy
-    // anywhere, and the copy at each location a row of that id was shown
-    // in. Two rows of one id, shown in two tabs, each find their own.
-    struct Found
-    {
-        const Item *anywhere{nullptr};
-        std::map<LocationInventory::Key, const Item *> there;
+    // One pass over the published items for the rows wanted: the item with
+    // a row's id in the tab or character the row showed it in. Two rows of
+    // one id, shown in two tabs, each find their own, and a row whose item
+    // is only somewhere else finds none.
+    using Shown = std::pair<LocationInventory::Key, QString>;
+    const auto shown = [](const ItemLocation &location, const Item &item) {
+        return Shown{LocationInventory::KeyFor(location), item.id()};
     };
-    std::unordered_map<QString, Found> found;
+    std::map<Shown, const Item *> found;
     for (const PriceTarget &row : targets.rows) {
         if (row.isItem()) {
-            found[row.item->id()].there.emplace(LocationInventory::KeyFor(row.location), nullptr);
+            found.emplace(shown(row.location, *row.item), nullptr);
         }
     }
     if (!found.empty()) {
         for (const auto &item : items) {
-            const auto it = found.find(item->id());
-            if (it == found.end()) {
-                continue;
-            }
-            if (it->second.anywhere == nullptr) {
-                it->second.anywhere = item.get();
-            }
-            const auto there = it->second.there.find(LocationInventory::KeyFor(item->location()));
-            if ((there != it->second.there.end()) && (there->second == nullptr)) {
-                there->second = item.get();
+            const auto it = found.find(shown(item->location(), *item));
+            if ((it != found.end()) && (it->second == nullptr)) {
+                it->second = item.get();
             }
         }
     }
@@ -189,13 +182,7 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
     const auto &known = locations.entries();
     for (const PriceTarget &row : targets.rows) {
         if (row.isItem()) {
-            // A named id: at() returns a reference, and GCC's
-            // -Wdangling-reference flags one taken from a call whose
-            // argument is a temporary (Item::id() returns by value).
-            const QString id = row.item->id();
-            const Found &f = found.at(id);
-            const Item *there = f.there.at(LocationInventory::KeyFor(row.location));
-            if (const Item *item = there ? there : f.anywhere) {
+            if (const Item *item = found.at(shown(row.location, *row.item))) {
                 resolved.targets.items.push_back(item);
             } else {
                 ++resolved.missing;
@@ -349,8 +336,9 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
                          .arg(result.not_saved));
     }
     if (result.missing > 0) {
-        parts.append(
-            tr("%1 row(s) the price was typed for are no longer there.").arg(result.missing));
+        parts.append(tr("%1 row(s) the price was typed for are no longer there, and nothing was "
+                        "saved for them: an item is no longer in that tab, or the tab is gone.")
+                         .arg(result.missing));
     }
     if (result.locked > 0) {
         parts.append(tr("%1 row(s) are priced in the game and were not changed; change their "

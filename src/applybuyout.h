@@ -148,10 +148,13 @@ struct BuyoutTargets
 };
 
 // Resolves targets against the current items and locations. An item
-// resolves to the copy with its id at the location it was shown in, if
-// there is one, else to any copy with its id: mid-refresh an id can be in
-// two tabs, and two rows of one id each resolve to their own copy. Targets
-// no longer there are left out and counted in `missing`.
+// resolves to the item with its id in the tab or character its row showed
+// it in, and to nothing else: two rows of one id, in two tabs, each resolve
+// to their own copy, and a row whose item is by now only in another tab
+// resolves to none. What was entered for a row is about the price that row
+// showed, which is its tab's where the item has none of its own; the item
+// as it is elsewhere is another row. Targets no longer there are left out
+// and counted in `missing`.
 struct ResolvedTargets
 {
     BuyoutTargets targets;
@@ -183,8 +186,9 @@ struct ApplyBuyoutResult
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.
     int not_saved{0};
-    // Targets no longer there when the price was committed (see
-    // ResolvePriceTargets); ApplyBuyout never sets it.
+    // Targets no longer there when the price was committed: an item that
+    // is no longer in the tab its row showed it in, or a tab that is gone
+    // (see ResolvePriceTargets). ApplyBuyout never sets it.
     int missing{0};
 };
 

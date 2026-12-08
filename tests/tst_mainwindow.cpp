@@ -297,6 +297,7 @@ private slots:
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data();
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
     void whatIsTypedForOneCopyIsNotCarriedToTheOther();
+    void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7100,6 +7101,67 @@ void MainWindowTest::whatIsTypedForOneCopyIsNotCarriedToTheOther()
     // Nothing typed is left in the box: it shows the item's price.
     QCOMPARE(editor.value->text(), QString("7"));
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+}
+
+// A price is being entered for the copy of an item in the tab it left,
+// which has no price: a type, an amount, and the currency last used, chaos.
+// A refresh then reads that tab, and the copy is gone. The item is still in
+// the tab it went to, whose price is in divine, and the entry was written
+// there, as 7 chaos, because the row resolved to any copy of the id. The
+// row is gone: nothing is written, and the status line and the log say so.
+void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    const auto keeper = makeMainWindowItem("item-c", "Keeper", "Axe", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            keeper,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(9.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.Set(*keeper, makeChaosBuyout(2.0)));
+    QVERIFY(manager.SetTab(to, divine));
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    tree->expand(bucketFrom);
+    const QModelIndex rowKeeper = findItemRow(*model, bucketFrom, "Keeper Axe");
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    QVERIFY(rowKeeper.isValid());
+    QVERIFY(rowFrom.isValid());
+    const PriceEditorControls editor(*fixture.window);
+
+    // Chaos is the currency last used, and the row that has none shows it.
+    clickRow(fixture, rowKeeper);
+    clickRow(fixture, rowFrom);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*left).IsNull());
+
+    LogCapture log(spdlog::level::warn);
+    fixture.itemsManager->OnTabRefreshed(from,
+                                         {makeMainWindowItem("item-c", "Keeper", "Axe", from)});
+
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QCOMPARE(manager.GetTab(to), divine);
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s)") && status.contains("no longer in that tab"),
+             qPrintable(status));
+    const QStringList warnings = LogCapture::withLevels(log.take());
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("1 row(s)"),
+             qPrintable(warnings.front()));
 }
 
 // The way out of that, which the status line names: enter the type, the

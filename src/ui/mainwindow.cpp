@@ -685,6 +685,11 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, con
         ScheduleResizeTreeColumns();
     }
     result.missing = resolved.missing;
+    if (result.missing > 0) {
+        spdlog::warn("A price edit saved nothing for {} row(s) that are no longer there: an "
+                     "item is no longer in the tab its row showed it in, or the tab is gone.",
+                     result.missing);
+    }
     const QString notice = ApplyBuyoutNotice(result, m_buyout_manager.BuyoutsLoaded());
     if (notice.isEmpty()) {
         statusBar()->clearMessage();
