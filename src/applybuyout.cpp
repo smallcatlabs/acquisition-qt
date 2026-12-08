@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <expected>
 #include <map>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -23,8 +24,9 @@
 
 namespace {
 
-    // A target's identity: an item's id, or a location's type and id.
-    using TargetKey = std::pair<bool, std::pair<ItemLocationType, QString>>;
+    // A target's identity: the type and id of its location, and for an
+    // item its id as well. A tab or character has no item id.
+    using TargetKey = std::tuple<LocationInventory::Key, bool, QString>;
 
     // One row's value of a field joins what the rows before it hold.
     template<typename T>
@@ -49,9 +51,9 @@ namespace {
         std::vector<TargetKey> keys;
         keys.reserve(targets.rows.size());
         for (const PriceTarget &row : targets.rows) {
-            keys.push_back(row.isItem()
-                               ? TargetKey{true, {ItemLocationType::STASH, row.item->id()}}
-                               : TargetKey{false, LocationInventory::KeyFor(row.location)});
+            keys.emplace_back(LocationInventory::KeyFor(row.location),
+                              row.isItem(),
+                              row.isItem() ? row.item->id() : QString());
         }
         std::sort(keys.begin(), keys.end());
         return keys;

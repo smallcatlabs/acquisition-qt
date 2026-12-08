@@ -20,8 +20,11 @@ class ItemsManager;
 class LocationInventory;
 struct EffectivePrice;
 
-// One row a price editor shows a price for: an item (the copy shown, which
-// also says where it was) or a tab or character (its location).
+// One row a price editor shows a price for: an item where it is shown (the
+// copy shown, and its tab or character) or a tab or character (its
+// location). An item's id alone is no target: until a refresh has read the
+// tab an item left, the item is listed in that tab and in the one it went
+// to, and its two rows are two targets.
 struct PriceTarget
 {
     std::shared_ptr<const Item> item;
@@ -34,8 +37,9 @@ struct PriceTarget
 
 // The rows a price editor shows a price for, and the only rows a price
 // typed there can be written to. They are compared by identity that
-// survives a refresh: an item by id (a refresh that replaces it with the
-// same id leaves it the same target), a tab or character by type and id.
+// survives a refresh: an item by its id and the type and id of where it is
+// (a refresh that replaces it there with the same id leaves it the same
+// target), a tab or character by type and id.
 // They are in no order: the editor shows what all of them have. Rows that
 // cannot be priced (folders, the By-Item header) are left out by the caller.
 struct PriceTargets

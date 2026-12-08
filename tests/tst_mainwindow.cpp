@@ -296,6 +296,7 @@ private slots:
     void aRowPricedInTheGameStaysOutOfWhatTheEditorShows();
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data();
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
+    void whatIsTypedForOneCopyIsNotCarriedToTheOther();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7045,6 +7046,60 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     // What was entered stays, to go again with what is entered next
     // (whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice).
     QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
+}
+
+// The two rows of an item that is in two tabs are two targets. An amount
+// typed with the row in one tab selected stayed in the box when the row in
+// the other was clicked, because the editor took the two for the same
+// target (they have one id), and Enter then wrote it there, in that tab's
+// currency: 7, typed beside *Chaos Orb*, became a buyout of 7 divine. Going
+// to the other row is now a change of rows like any other: what was typed
+// is saved to the row it was typed for.
+void MainWindowTest::whatIsTypedForOneCopyIsNotCarriedToTheOther()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(9.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, divine));
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+    const PriceEditorControls editor(*fixture.window);
+
+    clickRow(fixture, rowFrom);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*left).IsNull());
+
+    clickRow(fixture, rowTo);
+    QTest::keyClick(editor.value, Qt::Key_Return);
+
+    QCOMPARE(manager.Get(*left).AsText(), QString("b/o 7 chaos"));
+    QCOMPARE(manager.GetTab(to), divine);
+    // Nothing typed is left in the box: it shows the item's price.
+    QCOMPARE(editor.value->text(), QString("7"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
 }
 
 // The way out of that, which the status line names: enter the type, the

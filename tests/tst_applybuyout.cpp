@@ -266,8 +266,9 @@ void ApplyBuyoutTest::noticeNamesTheCause()
 }
 
 // The same rows in another order are the same targets; an item is
-// compared by id (a refresh's replacement is the same target) and a tab by
-// its type and id, so a renamed tab is the same target.
+// compared by its id and the tab it is shown in (a refresh's replacement
+// there is the same target) and a tab by its type and id, so a renamed tab
+// is the same target.
 void ApplyBuyoutTest::targetsCompareAsSets()
 {
     const ItemLocation tab = makeTestStashLocation("stash-x", "Before", 0);
@@ -284,6 +285,21 @@ void ApplyBuyoutTest::targetsCompareAsSets()
     second.rows.pop_back();
     QVERIFY(!(first == second));
     QVERIFY(PriceTargets() == PriceTargets());
+
+    // An item is in two tabs until a refresh has read the one it left. Its
+    // two rows are two targets: what is entered for one is not for the
+    // other.
+    const ItemLocation other = makeTestStashLocation("stash-y", "Other", 1);
+    PriceTargets shown_here;
+    shown_here.rows = {PriceTarget::ForItem(a)};
+    PriceTargets shown_there;
+    shown_there.rows = {PriceTarget::ForItem(makeItem("a", other))};
+    QVERIFY(!(shown_here == shown_there));
+    // Where it is in its tab is no part of that.
+    PriceTargets renamed_tab;
+    renamed_tab.rows = {
+        PriceTarget::ForItem(makeItem("a", makeTestStashLocation("stash-x", "After", 3)))};
+    QVERIFY(shown_here == renamed_tab);
 }
 
 // An item a refresh replaced with the same id resolves to the new object;
