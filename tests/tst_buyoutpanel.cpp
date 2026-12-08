@@ -4,6 +4,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
+#include <QInputMethodEvent>
 #include <QLineEdit>
 #include <QSignalSpy>
 #include <QTest>
@@ -57,6 +58,11 @@ private slots:
     void enterInTheOpenListAppliesAtOnce();
     void aClickInTheOpenListAppliesAtOnce();
     void escapeClosesTheListWithNoChange();
+    void textFromAnInputMethodOnAClosedBoxChangesNothing_data();
+    void textFromAnInputMethodOnAClosedBoxChangesNothing();
+    void anEntrySetOnAClosedBoxIsPutBack_data();
+    void anEntrySetOnAClosedBoxIsPutBack();
+    void aBoxReadingMixedIsPutBackToo();
     void finishEditingKeepsTextItCouldNotCommit();
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
     void currencyBoxSelectsByTag();
@@ -1234,6 +1240,93 @@ void BuyoutPanelTest::escapeClosesTheListWithNoChange()
         p.panel.finishEditing();
         QVERIFY(p.unchanged());
     }
+}
+
+// Text an input method commits reaches the box as an event of its own, not
+// as a key: QComboBox searched its entries for it, went to the one found
+// and said the user chose it, with the list never opened. The box says so
+// only of an entry chosen in its open list, and its entry is put back.
+void BuyoutPanelTest::textFromAnInputMethodOnAClosedBoxChangesNothing_data()
+{
+    QTest::addColumn<QString>("box");
+    QTest::addColumn<QString>("text");
+    QTest::newRow("type box, f") << "type" << "f";
+    QTest::newRow("type box, [") << "type" << "[";
+    QTest::newRow("currency box, d") << "currency" << "d";
+    QTest::newRow("currency box, e") << "currency" << "e";
+}
+
+void BuyoutPanelTest::textFromAnInputMethodOnAClosedBoxChangesNothing()
+{
+    QFETCH(QString, box);
+    QFETCH(QString, text);
+    ShownPanel p;
+    QComboBox *list = p.box(box);
+
+    QInputMethodEvent typed;
+    typed.setCommitString(text);
+    QApplication::sendEvent(list, &typed);
+
+    QVERIFY2(p.unchanged(),
+             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
+                            .arg(p.type->currentText(), p.currency->currentText())
+                            .arg(p.committed.count())));
+    QVERIFY(!list->view()->isVisible());
+    p.panel.finishEditing();
+    QVERIFY(p.unchanged());
+}
+
+// An entry made current by anything but a choice in the open list (here by
+// code, as a route into QComboBox not thought of would) is no choice: the
+// box reads again what the panel had it read, and nothing is sent.
+void BuyoutPanelTest::anEntrySetOnAClosedBoxIsPutBack_data()
+{
+    QTest::addColumn<QString>("box");
+    QTest::addColumn<int>("entry");
+    QTest::newRow("type box, its first entry") << "type" << 0;
+    QTest::newRow("type box, its last entry") << "type" << 4;
+    QTest::newRow("type box, no entry") << "type" << -1;
+    QTest::newRow("currency box, its first entry") << "currency" << 0;
+    QTest::newRow("currency box, another currency") << "currency" << 3;
+    QTest::newRow("currency box, no entry") << "currency" << -1;
+}
+
+void BuyoutPanelTest::anEntrySetOnAClosedBoxIsPutBack()
+{
+    QFETCH(QString, box);
+    QFETCH(int, entry);
+    ShownPanel p;
+    QComboBox *list = p.box(box);
+    QVERIFY(list->currentIndex() != entry);
+
+    list->setCurrentIndex(entry);
+
+    QVERIFY2(p.unchanged(),
+             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
+                            .arg(p.type->currentText(), p.currency->currentText())
+                            .arg(p.committed.count())));
+    QTest::keyClick(p.value, Qt::Key_Return);
+    p.panel.finishEditing();
+    QVERIFY(p.unchanged());
+}
+
+// A box that reads (mixed) has no entry current, and is put back to that.
+void BuyoutPanelTest::aBoxReadingMixedIsPutBackToo()
+{
+    Panel p;
+    p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine");
+    p.panel.showTargets(items({"item-a", "item-f"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+
+    for (QComboBox *list : {p.type, p.currency}) {
+        QCOMPARE(list->placeholderText(), MIXED);
+        list->setCurrentIndex(1);
+        QCOMPARE(list->currentIndex(), -1);
+        QCOMPARE(list->currentText(), QString());
+        QCOMPARE(list->placeholderText(), MIXED);
+    }
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 0);
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

@@ -8,10 +8,10 @@
 #include <QFontMetrics>
 #include <QKeyEvent>
 #include <QScrollBar>
+#include <QSignalBlocker>
 #include <QStyle>
 #include <QStyleOptionComboBox>
 #include <QStyledItemDelegate>
-#include <QWheelEvent>
 
 FittedComboBox::FittedComboBox(QWidget *parent)
     : QComboBox(parent)
@@ -78,13 +78,55 @@ void FittedComboBox::showPopup()
 
 ListChoiceComboBox::ListChoiceComboBox(QWidget *parent)
     : FittedComboBox(parent)
-{}
+{
+    // The list is the frame QComboBox puts its view in, a class Qt keeps to
+    // itself. It emits itemSelected() when an entry is clicked in it, or
+    // Enter is pressed on one, and for nothing else; QComboBox makes its
+    // activated() of that, and of every other route to an entry. The
+    // signal is connected by name. Should a Qt lack it, Qt warns here, no
+    // choice is heard and the box changes nothing, which the tests of a
+    // choice in the open list show (tst_buyoutpanel).
+    connect(view()->parentWidget(),
+            SIGNAL(itemSelected(QModelIndex)),
+            this,
+            SLOT(listChose(QModelIndex)));
+    // Whatever else makes an entry current is undone.
+    connect(this, &QComboBox::currentIndexChanged, this, &ListChoiceComboBox::putBack);
+}
+
+void ListChoiceComboBox::showEntry(int entry, const QString &unlisted)
+{
+    m_entry = entry;
+    m_text = unlisted;
+    putBack();
+}
+
+void ListChoiceComboBox::putBack()
+{
+    if ((currentIndex() == m_entry) && (placeholderText() == m_text)) {
+        return;
+    }
+    // The steps between are nobody's news, this box's included.
+    const QSignalBlocker quiet(this);
+    // First an entry, then the text: a QComboBox that loses its placeholder
+    // text with no entry current makes its first one current.
+    setCurrentIndex(qMax(m_entry, 0));
+    setPlaceholderText(m_text);
+    setCurrentIndex(m_entry);
+}
+
+void ListChoiceComboBox::listChose(const QModelIndex &entry)
+{
+    // QComboBox has made it current, or is about to: either way the box is
+    // put back, and what the choice makes it show is the owner's to say.
+    emit chosenInList(entry.row());
+}
 
 void ListChoiceComboBox::keyPressEvent(QKeyEvent *event)
 {
-    // What QComboBox does with a key, sorted by what it does to the entry.
-    enum class Key { Opens, Harmless, Dropped };
-    Key key = Key::Dropped;
+    // The keys with which QComboBox goes to another entry: the six that
+    // move, and a character typed, which it searches the entries for.
+    bool opens = false;
     switch (event->key()) {
     case Qt::Key_Up:
     case Qt::Key_Down:
@@ -92,53 +134,21 @@ void ListChoiceComboBox::keyPressEvent(QKeyEvent *event)
     case Qt::Key_PageDown:
     case Qt::Key_Home:
     case Qt::Key_End:
-        // QComboBox goes to another entry.
-        key = Key::Opens;
-        break;
-    case Qt::Key_Enter:
-    case Qt::Key_Return:
-    case Qt::Key_Escape:
-    case Qt::Key_F4:
-        // QComboBox leaves these to the window, or opens the list.
-        key = Key::Harmless;
+        opens = true;
         break;
     default: {
         const QString text = event->text();
-        if (text.isEmpty()) {
-            // A key that types nothing (a modifier, Left, F1): QComboBox
-            // opens the list for the platform's press keys and ignores the
-            // rest.
-            key = Key::Harmless;
-        } else if (text.front().isPrint()
-                   && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier))) {
-            // A character typed: QComboBox searches the entries for it.
-            key = Key::Opens;
-        }
-        // Anything else that makes text (Ctrl+C) would be searched for
-        // too, and is dropped.
+        opens = !text.isEmpty() && text.front().isPrint()
+                && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier));
         break;
     }
     }
-
-    switch (key) {
-    case Key::Opens:
-        if (!view()->isVisible()) {
-            showPopup();
-        }
-        event->accept();
-        break;
-    case Key::Harmless:
+    if (!opens) {
         FittedComboBox::keyPressEvent(event);
-        break;
-    case Key::Dropped:
-        event->ignore();
-        break;
+        return;
     }
-}
-
-void ListChoiceComboBox::wheelEvent(QWheelEvent *event)
-{
-    // Not QComboBox's, which goes to the next entry where the style allows
-    // it. Ignored, so that what the box is in may scroll.
-    event->ignore();
+    if (!view()->isVisible()) {
+        showPopup();
+    }
+    event->accept();
 }

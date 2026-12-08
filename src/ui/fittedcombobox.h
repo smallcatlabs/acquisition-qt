@@ -48,23 +48,27 @@ private:
     QStringList m_unlisted;
 };
 
-// A fitted combo box whose entry changes only through its open list
-// (ruling 7 of #638): a choice in it is written at once, to every selected
-// row, so nothing that reaches the closed box may make one.
+// A fitted combo box whose entry is chosen only in its open list (ruling 7
+// of #638): a choice in it is written at once, to every selected row.
+//
+// It shows the entry its owner has it show (showEntry), and no other. When
+// the user chooses an entry in the open list, by a click or Enter, it says
+// so (chosenInList) and goes on showing what it showed: the owner decides
+// what the choice makes of it.
 //
 // A plain QComboBox, closed, goes to another entry on Up, Down, Page Up,
-// Page Down, Home, End, a typed character (the next entry that begins with
-// it) and, where the style allows it, a turn of the wheel, and emits
-// activated() for it as for a choice. Here each of those keys opens the
-// list and changes nothing, and the wheel does nothing. In the open list a
-// click or Enter chooses and Escape closes it, as in any combo box: those
-// go to the list, not to the box.
+// Page Down, Home, End, a typed character, text an input method commits
+// and, where the style allows it, a turn of the wheel, and emits
+// activated() for each as for a choice in the list. That signal cannot say
+// which it was, and nothing here listens to it. Whatever makes another
+// entry current, by those routes, by one not listed or from code, is undone
+// at once: the box is put back to what it shows. So the rule does not rest
+// on every route into QComboBox being known and closed.
 //
-// Those keys never reach QComboBox: the box opens the list itself, so it
-// makes no difference what a platform's QComboBox does with an arrow key
-// (whether Qt opens the list for it on macOS was not confirmed, #638).
-// QComboBox is given only Enter, Return, Escape, F4 and the keys that type
-// nothing, with which it opens the list or does nothing.
+// The keys that changed a closed box open its list instead, which is the
+// ruled behaviour and no part of the guard. The box opens the list itself,
+// so it makes no difference what a platform's QComboBox does with an arrow
+// key (whether Qt opens the list for it on macOS was not confirmed, #638).
 class ListChoiceComboBox : public FittedComboBox
 {
     Q_OBJECT
@@ -72,7 +76,27 @@ class ListChoiceComboBox : public FittedComboBox
 public:
     explicit ListChoiceComboBox(QWidget *parent = nullptr);
 
+    // Makes `entry` the one shown; with none (-1), the closed box reads
+    // `unlisted` in its place.
+    void showEntry(int entry, const QString &unlisted = QString());
+
+signals:
+    // The user chose this entry in the open list. The box still shows what
+    // it showed.
+    void chosenInList(int entry);
+
 protected:
     void keyPressEvent(QKeyEvent *event) override;
-    void wheelEvent(QWheelEvent *event) override;
+
+private slots:
+    // The list's own word that an entry was chosen in it.
+    void listChose(const QModelIndex &entry);
+
+private:
+    // Makes the box read what it shows, if it reads anything else.
+    void putBack();
+
+    // What the box shows: the entry, and the text in its place with none.
+    int m_entry{-1};
+    QString m_text;
 };

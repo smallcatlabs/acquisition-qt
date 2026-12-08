@@ -13,12 +13,13 @@ class QLineEdit;
 class QWidget;
 
 // The price editor's controls, driven the way a user drives them (#638):
-// each field is entered through the signal its control emits for the user,
-// and for nobody else. A test that sets a control (setCurrentIndex, setText)
-// has entered nothing, and the editor sends nothing of it.
+// a type or a currency is chosen in its open list, an amount is typed. A
+// test that sets a control (setCurrentIndex, setText) has entered nothing,
+// and the editor sends nothing of it.
 
-// Chooses the entry of `box` that carries `data`, as a click on it in the
-// open list does: the entry becomes current, and the box emits activated().
+// Chooses the entry of `box` that carries `data` in its open list: the list
+// is opened, and Enter is pressed on the entry. Fatal when the box has no
+// such entry or its list does not open.
 void chooseEntry(QComboBox *box, const QVariant &data);
 
 // The three controls of the price editor in `parent`: the panel, or a

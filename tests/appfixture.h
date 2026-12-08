@@ -42,6 +42,7 @@
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
 #include "poe/types/stashtab.h"
+#include "priceeditordriver.h"
 #include "refreshoutcome.h"
 #include "scriptednetwork.h"
 #include "testfixtures.h"
@@ -401,11 +402,9 @@ public:
             qFatal("AppFixture: the main window has no price editor");
         }
         if (types->isEnabled()) {
-            types->setCurrentIndex(types->findData(type));
-            emit types->activated(types->currentIndex());
+            chooseEntry(types, type);
             if (currencies->isEnabled()) {
-                currencies->setCurrentIndex(currencies->findData(currency));
-                emit currencies->activated(currencies->currentIndex());
+                chooseEntry(currencies, currency);
             }
         }
         return *value;

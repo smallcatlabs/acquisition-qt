@@ -41,20 +41,6 @@ namespace {
         return info && info->IsOffered();
     }
 
-    // Makes `entry` the current one of `box`; with none (-1), the box reads
-    // `unlisted` in its place.
-    void showEntry(QComboBox &box, int entry, const QString &unlisted)
-    {
-        if ((box.currentIndex() == entry) && (box.placeholderText() == unlisted)) {
-            return;
-        }
-        // First an entry, then the text: a QComboBox that loses its
-        // placeholder text with no entry current makes its first one current.
-        box.setCurrentIndex(qMax(entry, 0));
-        box.setPlaceholderText(unlisted);
-        box.setCurrentIndex(entry);
-    }
-
 } // namespace
 
 BuyoutPanel::BuyoutPanel(QWidget *parent)
@@ -95,12 +81,12 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
         m_entered.text = text;
         render();
     });
-    connect(m_type, &QComboBox::activated, this, [this](int entry) {
+    connect(m_type, &ListChoiceComboBox::chosenInList, this, [this](int entry) {
         m_entered.type = static_cast<Buyout::BuyoutType>(m_type->itemData(entry).toInt());
         commit(Trigger::Choice);
         render();
     });
-    connect(m_currency, &QComboBox::activated, this, [this](int entry) {
+    connect(m_currency, &ListChoiceComboBox::chosenInList, this, [this](int entry) {
         m_entered.currency = Currency::FromTag(m_currency->itemData(entry).toString());
         m_last_currency = *m_entered.currency;
         commit(Trigger::Choice);
@@ -194,7 +180,7 @@ void BuyoutPanel::render()
     } else if (std::holds_alternative<RowsDiffer>(m_held.type)) {
         type_text = mixedText();
     }
-    showEntry(*m_type, type_entry, type_text);
+    m_type->showEntry(type_entry, type_text);
 
     // A currency the list does not offer has no entry either. For a retired
     // one (#590) the box reads its name, and the price is shown with its
@@ -219,7 +205,7 @@ void BuyoutPanel::render()
     } else {
         currency_entry = m_currency->findData(m_last_currency.AsTag());
     }
-    showEntry(*m_currency, currency_entry, currency_text);
+    m_currency->showEntry(currency_entry, currency_text);
 
     // Text the user is typing is left alone, with its cursor.
     QString text;

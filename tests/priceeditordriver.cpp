@@ -3,6 +3,7 @@
 
 #include "priceeditordriver.h"
 
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QLineEdit>
 #include <QTest>
@@ -17,8 +18,15 @@ void chooseEntry(QComboBox *box, const QVariant &data)
                qPrintable(box->objectName()),
                qPrintable(data.toString()));
     }
-    box->setCurrentIndex(entry);
-    emit box->activated(entry);
+    // Through the open list, the only way the editor hears a choice: the
+    // list is opened, the entry highlighted, and Enter pressed on it.
+    box->showPopup();
+    QAbstractItemView *list = box->view();
+    if (!list->isVisible()) {
+        qFatal("chooseEntry: the list of %s did not open", qPrintable(box->objectName()));
+    }
+    list->setCurrentIndex(box->model()->index(entry, box->modelColumn(), box->rootModelIndex()));
+    QTest::keyClick(list, Qt::Key_Return);
 }
 
 PriceEditorControls::PriceEditorControls(const QWidget &parent)
