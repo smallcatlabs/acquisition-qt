@@ -8,7 +8,11 @@
 #include <QStringList>
 
 #include <algorithm>
+#include <expected>
+#include <map>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 #include "buyout.h"
 #include "buyoutmanager.h"
@@ -149,21 +153,18 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
                                     const std::vector<std::shared_ptr<Item>> &items,
                                     const LocationInventory &locations)
 {
-    // One pass over the published items for the ids wanted: the copy at the
-    // location each was shown in, and the first copy anywhere.
+    // One pass over the published items for the ids wanted: the first copy
+    // anywhere, and the copy at each location a row of that id was shown
+    // in. Two rows of one id, shown in two tabs, each find their own.
     struct Found
     {
-        LocationInventory::Key shown;
-        const Item *there{nullptr};
         const Item *anywhere{nullptr};
+        std::map<LocationInventory::Key, const Item *> there;
     };
     std::unordered_map<QString, Found> found;
     for (const PriceTarget &row : targets.rows) {
         if (row.isItem()) {
-            found.emplace(row.item->id(),
-                          Found{.shown = LocationInventory::KeyFor(row.location),
-                                .there = nullptr,
-                                .anywhere = nullptr});
+            found[row.item->id()].there.emplace(LocationInventory::KeyFor(row.location), nullptr);
         }
     }
     if (!found.empty()) {
@@ -175,9 +176,9 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
             if (it->second.anywhere == nullptr) {
                 it->second.anywhere = item.get();
             }
-            if ((it->second.there == nullptr)
-                && (LocationInventory::KeyFor(item->location()) == it->second.shown)) {
-                it->second.there = item.get();
+            const auto there = it->second.there.find(LocationInventory::KeyFor(item->location()));
+            if ((there != it->second.there.end()) && (there->second == nullptr)) {
+                there->second = item.get();
             }
         }
     }
@@ -191,7 +192,8 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
             // argument is a temporary (Item::id() returns by value).
             const QString id = row.item->id();
             const Found &f = found.at(id);
-            if (const Item *item = f.there ? f.there : f.anywhere) {
+            const Item *there = f.there.at(LocationInventory::KeyFor(row.location));
+            if (const Item *item = there ? there : f.anywhere) {
                 resolved.targets.items.push_back(item);
             } else {
                 ++resolved.missing;
@@ -212,74 +214,107 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
 {
     ApplyBuyoutResult result;
     const QDateTime now = QDateTime::currentDateTime();
-    // The price a target takes, or nothing, with the reason counted. Only
-    // the price in force decides: an item's own price wins over its tab's
-    // name (T12, #365), and a note wins over both (PriceSource).
-    const auto compose = [&](const EffectivePrice &in_force,
-                             const char *kind,
-                             const QString &id) -> std::optional<Buyout> {
-        std::expected<Buyout, PriceRefusal> price = ComposePrice(in_force, edit);
-        if (price) {
-            price->last_update = now;
-            return *price;
-        }
-        switch (price.error()) {
+    // The price a target takes, or why it takes none. Only the price in
+    // force decides: an item's own price wins over its tab's name (T12,
+    // #365), and a note wins over both (PriceSource).
+    using Outcome = std::expected<Buyout, PriceRefusal>;
+    // Counts `rows` targets that took no price, by the reason.
+    const auto refused = [&result](PriceRefusal why, int rows, const char *kind, const QString &id) {
+        switch (why) {
         case PriceRefusal::PricedInGame:
             spdlog::trace("ApplyBuyout: {} {} is priced in the game", kind, id);
-            ++result.locked;
+            result.locked += rows;
             break;
         case PriceRefusal::CannotBeListed:
             spdlog::trace("ApplyBuyout: {} {} cannot be listed", kind, id);
-            ++result.unlistable;
+            result.unlistable += rows;
             break;
         case PriceRefusal::NoType:
         case PriceRefusal::NoAmount:
         case PriceRefusal::NoCurrency:
             spdlog::trace("ApplyBuyout: {} {} lacks a field the edit does not supply", kind, id);
-            ++result.skipped;
+            result.skipped += rows;
             break;
         }
-        return std::nullopt;
     };
 
     // Every price is composed before any is written, so that an item which
     // shows its tab's price keeps the fields the tab had before this edit,
     // whichever of the two is written first.
     std::vector<std::pair<const ItemLocation *, Buyout>> tab_prices;
-    std::vector<std::pair<const Item *, Buyout>> item_prices;
     for (const ItemLocation &tab : targets.tabs) {
-        if (const auto price = compose(buyouts.EffectiveTab(tab), "tab", tab.id())) {
+        if (const Outcome price = ComposePrice(buyouts.EffectiveTab(tab), edit)) {
             tab_prices.emplace_back(&tab, *price);
-        }
-    }
-    for (const Item *item : targets.items) {
-        if (const auto price = compose(buyouts.Effective(*item), "item", item->id())) {
-            item_prices.emplace_back(item, *price);
+        } else {
+            refused(price.error(), 1, "tab", tab.id());
         }
     }
 
-    const auto count = [&result](bool saved) {
+    // An item has one stored price, by its id, and the rows of one id are
+    // one item: mid-refresh it can be in two tabs, each copy showing its
+    // own tab's price. Each row is composed from its own price in force.
+    // What they all come to is done once; where they come to different
+    // things nothing is, so that no order of rows chooses the price.
+    struct ItemRows
+    {
+        const Item *item;
+        Outcome outcome;
+        int rows{1};
+        bool agree{true};
+    };
+    std::vector<ItemRows> item_rows;
+    std::unordered_map<QString, size_t> by_id;
+    for (const Item *item : targets.items) {
+        Outcome outcome = ComposePrice(buyouts.Effective(*item), edit);
+        const auto [it, first] = by_id.try_emplace(item->id(), item_rows.size());
+        if (first) {
+            item_rows.push_back(ItemRows{.item = item, .outcome = std::move(outcome)});
+            continue;
+        }
+        ItemRows &seen = item_rows[it->second];
+        ++seen.rows;
+        seen.agree = seen.agree && (seen.outcome == outcome);
+    }
+
+    const auto count = [&result](bool saved, int rows) {
         if (saved) {
-            ++result.applied;
+            result.applied += rows;
         } else {
-            ++result.not_saved;
+            result.not_saved += rows;
         }
     };
     // One command, one batch: the edits and the trailing propagation pass
     // reach the model as one update. The pass's own boundary nests inside
     // this one and emits nothing (M3 R3-3).
     const BuyoutBatch batch(buyouts);
-    for (const auto &[tab, price] : tab_prices) {
-        count(buyouts.SetTab(*tab, price));
+    for (auto &[tab, price] : tab_prices) {
+        price.last_update = now;
+        count(buyouts.SetTab(*tab, price), 1);
     }
-    for (const auto &[item, price] : item_prices) {
-        count(buyouts.Set(*item, price));
+    for (ItemRows &rows : item_rows) {
+        if (!rows.agree) {
+            spdlog::trace("ApplyBuyout: the {} copies of item {} would take different prices",
+                          rows.rows,
+                          rows.item->id());
+            result.conflicting += rows.rows;
+        } else if (rows.outcome) {
+            rows.outcome->last_update = now;
+            count(buyouts.Set(*rows.item, *rows.outcome), rows.rows);
+        } else {
+            refused(rows.outcome.error(), rows.rows, "item", rows.item->id());
+        }
     }
     items.PropagateTabBuyouts();
     if (result.skipped > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "
                      "an amount that was not entered and that the row does not have.",
                      result.skipped);
+    }
+    if (result.conflicting > 0) {
+        spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
+                     "is in two tabs until a refresh has read both, and the edit would give them "
+                     "different prices. An item has one price.",
+                     result.conflicting);
     }
     return result;
 }
@@ -318,6 +353,12 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
         parts.append(tr("%1 row(s) need a type, a currency or an amount that was not entered, "
                         "and were not changed.")
                          .arg(result.skipped));
+    }
+    if (result.conflicting > 0) {
+        parts.append(tr("%1 row(s) are copies of one item in two tabs, which a refresh has not "
+                        "read both of, and would take different prices: they were not changed. "
+                        "Enter the type, the currency and the amount, or refresh first.")
+                         .arg(result.conflicting));
     }
     if (parts.isEmpty()) {
         return QString();

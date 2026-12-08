@@ -292,6 +292,8 @@ private slots:
     void currencyChoiceOverTwoPricedRowsKeepsEachAmount();
     void aRowThatLacksAFieldIsSkippedAndSaid();
     void aRowPricedInTheGameStaysOutOfWhatTheEditorShows();
+    void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data();
+    void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
     void priceReadersInTheWindow();
     void byItemViewResortsOnTabPrice();
     void headerSelectionSurvivesItemDetailsTimer();
@@ -6978,6 +6980,66 @@ void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
     QCOMPARE(manager.Effective(*noted).buyout.value, 9.0);
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("1 row(s) are priced in the game"), qPrintable(status));
+}
+
+// An item moved to another tab is in both while a refresh has read only the
+// tab it went to: the tab it left still lists it. With both rows selected,
+// one showing its tab's 3 chaos and the other its tab's 9 chaos, a currency
+// chosen gave the item the amount of whichever row came first. The item has
+// one price, so it is given none; the status line says why.
+void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy it left clicked first") << false;
+    QTest::newRow("the copy it went to clicked first") << true;
+}
+
+void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
+{
+    QFETCH(bool, reversed);
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
+
+    // The refresh reads the tab the item went to, and not yet the other.
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+
+    clickRow(fixture, reversed ? rowTo : rowFrom);
+    clickRow(fixture, reversed ? rowFrom : rowTo, Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
+
+    chooseEntry(editor.currency, QString("divine"));
+
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QCOMPARE(manager.GetTab(from), makeChaosBuyout(3.0));
+    QCOMPARE(manager.GetTab(to), makeChaosBuyout(9.0));
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("2 row(s) are copies of one item in two tabs"), qPrintable(status));
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
 }
 
 void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()

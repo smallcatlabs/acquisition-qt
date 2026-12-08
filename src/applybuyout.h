@@ -145,8 +145,9 @@ struct BuyoutTargets
 
 // Resolves targets against the current items and locations. An item
 // resolves to the copy with its id at the location it was shown in, if
-// there is one, else to any copy with its id. Targets no longer there are
-// left out and counted in `missing`.
+// there is one, else to any copy with its id: mid-refresh an id can be in
+// two tabs, and two rows of one id each resolve to their own copy. Targets
+// no longer there are left out and counted in `missing`.
 struct ResolvedTargets
 {
     BuyoutTargets targets;
@@ -171,6 +172,10 @@ struct ApplyBuyoutResult
     // Targets that can be priced and lack a type, a currency or an amount
     // that the edit does not supply (ComposePrice). Left alone.
     int skipped{0};
+    // Item rows that are copies of one item (mid-refresh an id can be in two
+    // tabs) and that the edit would give different prices, each from its
+    // own price in force. An item has one price: left alone, all of them.
+    int conflicting{0};
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.
     int not_saved{0};
@@ -187,6 +192,13 @@ struct ApplyBuyoutResult
 // are each composed from what they had. The prices carry one date. The
 // targets skipped for a field they lack are counted, and logged as one
 // warning.
+//
+// An item's price is stored by its id, and `targets.items` may hold several
+// rows of one id: copies in two tabs, or one copy twice. Each is composed
+// from its own price in force. Where they all come to one thing it is done
+// once, and counted for each row; where they do not, nothing is written for
+// that item, whatever the order of the rows, and its rows are counted as
+// conflicting, and logged as one warning.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,

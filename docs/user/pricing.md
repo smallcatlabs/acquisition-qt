@@ -80,6 +80,13 @@ taken what you entered, nothing is waiting any more. If you select other
 rows first, what stayed in the controls is dropped; it has been applied,
 and is not applied a second time.
 
+An item you moved to another tab in the game is listed in both tabs until
+the tab it left has been refreshed too. It is one item with one price. If
+you select both rows and what you enter would give them different prices
+(each shows its own tab's price, say, and you choose only a currency),
+neither is changed, and the status line and the log file say so. Enter the
+type, the currency and the amount together, or refresh first.
+
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example
 `79/20`, `abc` or `0`, is shown in red and is not saved: the rows keep their

@@ -44,6 +44,10 @@ private slots:
     void aTabAndItsItemAreComposedBeforeEitherIsWritten();
     void rowsThatLackAFieldAreSkippedCountedAndLogged();
     void aTypeThatAsksNoAmountIsStoredAlone();
+    void twoCopiesSelectedResolveEachToItsOwn();
+    void copiesThatWouldTakeDifferentPricesAreNotWritten_data();
+    void copiesThatWouldTakeDifferentPricesAreNotWritten();
+    void copiesThatTakeOnePriceAreOneWrite();
 };
 
 namespace {
@@ -759,6 +763,119 @@ void ApplyBuyoutTest::aTypeThatAsksNoAmountIsStoredAlone()
     QCOMPARE(ApplyBuyout(manager, f.items, targets, inherit).applied, 2);
     QVERIFY(manager.Get(*item).IsNull());
     QVERIFY(manager.GetTab(tab).IsNull());
+}
+
+// Mid-refresh an id can sit in two tabs (resolvesToTheCopyWhereItWasShown),
+// and both copies can be selected. Each row resolves to the copy in the tab
+// it was shown in: the lookup was by id alone, and gave both rows the copy
+// the first of them was shown in.
+void ApplyBuyoutTest::twoCopiesSelectedResolveEachToItsOwn()
+{
+    Fixture f;
+    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
+    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
+    const auto in_from = makeItem("item-twice", from);
+    const auto in_to = makeItem("item-twice", to);
+    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
+
+    for (const bool reversed : {false, true}) {
+        const auto &first = reversed ? in_to : in_from;
+        const auto &second = reversed ? in_from : in_to;
+        PriceTargets targets;
+        targets.rows = {PriceTarget::ForItem(first), PriceTarget::ForItem(second)};
+        const ResolvedTargets resolved = ResolvePriceTargets(targets,
+                                                             f.items.items(),
+                                                             f.items.locationInventory());
+        QCOMPARE(resolved.missing, 0);
+        QCOMPARE(resolved.targets.items.size(), size_t(2));
+        QCOMPARE(resolved.targets.items.at(0), first.get());
+        QCOMPARE(resolved.targets.items.at(1), second.get());
+    }
+}
+
+// An item has one stored price, by its id. Its two copies show the prices
+// of two tabs, 3 and 9 chaos, and a currency alone is entered: one copy
+// would be 3 divine, the other 9 divine, and the item cannot be both. It
+// was given the price of the copy that came first among the rows. Nothing
+// is written for it now, whichever comes first; the rows are counted, and
+// said in the status line and in the log. A row beside them is written.
+void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy at 3 chaos first") << false;
+    QTest::newRow("the copy at 9 chaos first") << true;
+}
+
+void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten()
+{
+    QFETCH(bool, reversed);
+    Fixture f;
+    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
+    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
+    const auto in_from = makeItem("item-twice", from);
+    const auto in_to = makeItem("item-twice", to);
+    const auto once = makeItem("item-once", from);
+    f.items.OnItemsRefreshed({in_from, in_to, once}, {from, to}, false);
+    auto &manager = *f.buyouts.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
+    QVERIFY(manager.Set(*once, makeChaosBuyout(5.0)));
+    QCOMPARE(manager.Effective(*in_from).buyout.value, 3.0);
+    QCOMPARE(manager.Effective(*in_to).buyout.value, 9.0);
+
+    BuyoutTargets targets;
+    targets.items = reversed ? std::vector<const Item *>{in_to.get(), once.get(), in_from.get()}
+                             : std::vector<const Item *>{in_from.get(), once.get(), in_to.get()};
+    LogCapture log(spdlog::level::warn);
+    const ApplyBuyoutResult result = ApplyBuyout(manager,
+                                                 f.items,
+                                                 targets,
+                                                 PriceEdit{.currency = tagged("divine")});
+
+    QVERIFY2(manager.Get(*in_from).IsNull(), qPrintable(manager.Get(*in_from).AsText()));
+    QCOMPARE(manager.Effective(*in_from).buyout.AsText(), QString("b/o 3 chaos"));
+    QCOMPARE(manager.Effective(*in_to).buyout.AsText(), QString("b/o 9 chaos"));
+    QCOMPARE(manager.Get(*once), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
+    QCOMPARE(result.applied, 1);
+    QCOMPARE(result.conflicting, 2);
+    QCOMPARE(result.skipped, 0);
+    const QStringList warnings = LogCapture::withLevels(log.take());
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
+                 && warnings.front().contains("copies of one item"),
+             qPrintable(warnings.front()));
+    const QString notice = ApplyBuyoutNotice(result, true);
+    QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
+    QVERIFY2(notice.contains("2 row(s) are copies of one item in two tabs"), qPrintable(notice));
+}
+
+// Copies that the edit gives one price are one write: an edit that names
+// all three fields, or one field over copies whose other fields agree.
+void ApplyBuyoutTest::copiesThatTakeOnePriceAreOneWrite()
+{
+    Fixture f;
+    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
+    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
+    const auto in_from = makeItem("item-twice", from);
+    const auto in_to = makeItem("item-twice", to);
+    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
+    auto &manager = *f.buyouts.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
+    BuyoutTargets targets;
+    targets.items = {in_from.get(), in_to.get()};
+
+    ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
+    QCOMPARE(result.applied, 2);
+    QCOMPARE(result.conflicting, 0);
+    QCOMPARE(manager.Get(*in_from), makeChaosBuyout(7.0));
+    QCOMPARE(manager.Effective(*in_to).buyout.AsText(), QString("b/o 7 chaos"));
+
+    // Both copies show the item's own price now, and agree in every field.
+    result = ApplyBuyout(manager, f.items, targets, PriceEdit{.currency = tagged("divine")});
+    QCOMPARE(result.applied, 2);
+    QCOMPARE(result.conflicting, 0);
+    QCOMPARE(manager.Get(*in_from), price(Buyout::BUYOUT_TYPE_BUYOUT, 7.0, "divine"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ApplyBuyoutTest)
