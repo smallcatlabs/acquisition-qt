@@ -238,9 +238,10 @@ void MainWindow::InitializeUi()
         return target.isItem() ? m_buyout_manager.Effective(*target.item)
                                : m_buyout_manager.EffectiveTab(target.location);
     });
-    ui->buyoutPanel->setPricePlanner([this](const PriceTargets &targets, const PriceEdit &edit) {
-        return PlanBuyoutEdit(targets, edit);
-    });
+    ui->buyoutPanel->setPricePlanner(
+        [this](const PriceTargets &targets, const PriceEdit &edit, const Currency &last_used) {
+            return PlanBuyoutEdit(targets, edit, last_used);
+        });
     connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::OnBuyoutCommitted);
     connect(ui->buyoutPanel, &BuyoutPanel::notice, this, [this](const QString &text) {
         statusBar()->showMessage(text, PRICE_NOT_SAVED_TIMEOUT_MS);
@@ -666,19 +667,23 @@ PriceTargets MainWindow::SelectedPriceTargets() const
     return targets;
 }
 
-PricePlan MainWindow::PlanBuyoutEdit(const PriceTargets &targets, const PriceEdit &edit) const
+PricePlan MainWindow::PlanBuyoutEdit(const PriceTargets &targets,
+                                     const PriceEdit &edit,
+                                     const Currency &last_used) const
 {
     // As OnBuyoutCommitted() goes about it, and nothing is written: the
     // rows as they are now, and the plan ApplyBuyout makes for them.
     const ResolvedTargets resolved = ResolvePriceTargets(targets,
                                                          m_items_manager.items(),
                                                          m_items_manager.locationInventory());
-    PricePlan plan = PlanBuyout(m_buyout_manager, resolved.targets, edit);
+    PricePlan plan = PlanBuyout(m_buyout_manager, resolved.targets, edit, last_used);
     plan.missing = resolved.missing;
     return plan;
 }
 
-ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit)
+ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
+                                                const PriceEdit &edit,
+                                                const Currency &last_used)
 {
     spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
@@ -694,7 +699,8 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, con
     ApplyBuyoutResult result = ApplyBuyout(m_buyout_manager,
                                            m_items_manager,
                                            resolved.targets,
-                                           edit);
+                                           edit,
+                                           last_used);
     // What follows a price is for a price that was written. An edit no row
     // took has changed nothing the shop would post: a capture waiting
     // behind a running submission is a newer clean refresh, and stays.

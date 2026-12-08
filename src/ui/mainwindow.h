@@ -95,10 +95,15 @@ public:
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
-    // became of the rows: the editor's writer.
-    ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit);
+    // became of the rows: the editor's writer. `last_used` is the currency
+    // last used in the editor (PlanPriceEdit).
+    ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets,
+                                        const PriceEdit &edit,
+                                        const Currency &last_used = Currency());
     // What OnBuyoutCommitted() would do with this edit, and nothing done.
-    PricePlan PlanBuyoutEdit(const PriceTargets &targets, const PriceEdit &edit) const;
+    PricePlan PlanBuyoutEdit(const PriceTargets &targets,
+                             const PriceEdit &edit,
+                             const Currency &last_used) const;
 
 signals:
     void UpdateCheckRequested();

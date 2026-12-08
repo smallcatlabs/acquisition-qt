@@ -51,6 +51,7 @@ private slots:
     void rowsOfOneItemSelectedTogetherAreNotWritten_data();
     void rowsOfOneItemSelectedTogetherAreNotWritten();
     void thePlanSaysWhatAnEditDoesToEachRow();
+    void theCurrencyLastUsedIsForRowsThatHaveNone();
 };
 
 namespace {
@@ -971,6 +972,50 @@ void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten()
     QCOMPARE(manager.Get(*in_from), makeChaosBuyout(4.0));
 }
 
+// Ruling 6 of #638: a row with no price shows the currency last used, and
+// a price entered for it is in it. The user did not choose it, so it is no
+// part of the edit: it is given to a row that has no currency as the row
+// is when the price is composed, and replaces no row's own.
+void ApplyBuyoutTest::theCurrencyLastUsedIsForRowsThatHaveNone()
+{
+    const EffectivePrice unpriced;
+    const EffectivePrice divine = ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "divine"));
+    const EffectivePrice retired = ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "coin"));
+    const PriceEdit edit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 8.0};
+    const Currency chaos = tagged("chaos");
+
+    QCOMPARE(ComposePrice(unpriced, edit, chaos)->AsText(), QString("b/o 8 chaos"));
+    QCOMPARE(ComposePrice(divine, edit, chaos)->AsText(), QString("b/o 8 divine"));
+    PriceEdit chosen = edit;
+    chosen.currency = tagged("vaal");
+    QCOMPARE(ComposePrice(unpriced, chosen, chaos)->AsText(), QString("b/o 8 vaal"));
+    // A currency that can no longer be chosen is still the row's own.
+    QCOMPARE(ComposePrice(retired, edit, chaos).error(), PriceRefusal::NoCurrency);
+    // With none last used, and by default, the row lacks one.
+    QCOMPARE(ComposePrice(unpriced, edit, Currency()).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(ComposePrice(unpriced, edit).error(), PriceRefusal::NoCurrency);
+
+    const auto item = [](const EffectivePrice &price, const char *id) {
+        return PriceRow{.price = price, .item_id = QString(id)};
+    };
+    // No row has a currency: each takes the one last used. A row the game
+    // prices has no say, as it has none in what the editor shows.
+    const PricePlan none = PlanPriceEdit({item(unpriced, "a"),
+                                          item(unpriced, "b"),
+                                          item(notesPrice("~b/o 5 divine"), "c")},
+                                         edit,
+                                         chaos);
+    QCOMPARE(none.rows[0].price.AsText(), QString("b/o 8 chaos"));
+    QCOMPARE(none.rows[1].price.AsText(), QString("b/o 8 chaos"));
+    QCOMPARE(none.rows[2].plan, RowPlan::PricedInGame);
+    // Beside a row that has one, the editor does not show the one last
+    // used, and a row with none is not given it: it lacks a currency.
+    const PricePlan some = PlanPriceEdit({item(unpriced, "a"), item(divine, "b")}, edit, chaos);
+    QCOMPARE(some.rows[0].plan, RowPlan::LacksAField);
+    QCOMPARE(some.lack, std::optional(PriceRefusal::NoCurrency));
+    QCOMPARE(some.rows[1].price.AsText(), QString("b/o 8 divine"));
+}
+
 // The plan of an edit, which the writer writes and a price editor goes by:
 // what becomes of each row, and whether there is anything to send and to
 // keep. A price editor works out neither from its rows.
@@ -1004,6 +1049,7 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     QCOMPARE(apart.rows[3].plan, RowPlan::PricedInGame);
     QCOMPARE(apart.rows[4].plan, RowPlan::CannotBeListed);
     QCOMPARE(apart.lack, std::optional(PriceRefusal::NoType));
+    QCOMPARE(apart.lacking, Buyout());
     QCOMPARE(apart.missing, 0);
     // Sent, for the rows that take it, and kept for the one that lacks a
     // field.

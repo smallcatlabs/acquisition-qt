@@ -102,11 +102,16 @@ bool LacksAField(PriceRefusal refusal);
 // - A row keeps its own type only if it is Buyout or Fixed price: an edit
 //   of a currency or an amount alone gives no price to a row that has none,
 //   and none to a row on the retired Current Offer.
+// - `last_used` is the currency last used in the editor, which is no part
+//   of the edit: the user did not choose it. It is for a row that has no
+//   currency of its own, and replaces none.
 //
 // The price is built from the three fields and never copied from the row's:
 // it is one set in Acquisition, for one item, whatever the row showed. It
 // has no date; the writer gives it one (ApplyBuyout).
-std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row, const PriceEdit &edit);
+std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
+                                                 const PriceEdit &edit,
+                                                 const Currency &last_used = Currency());
 
 // What a price editor shows of one field over its rows: no row has it
 // (std::monostate), every row has it and the same (the value), or the rows
@@ -125,9 +130,8 @@ struct HeldPrice
     // These two exist only in a price that has them (Buyout::IsPriced).
     Held<Currency> currency;
     // The number, or the game's ratio: rows hold one amount when theirs are
-    // exactly equal (PriceAmount), as the writer compares the prices of
-    // copies. It is shown as it is written (PriceAmount::AsText), and two
-    // amounts can be written alike.
+    // exactly equal (PriceAmount). It is shown as it is written
+    // (PriceAmount::AsText), and two amounts can be written alike.
     Held<PriceAmount> amount;
     // Some row can be priced in Acquisition. The fields are then those of
     // the rows that can be, and of no other.
@@ -213,8 +217,11 @@ struct PricePlan
     // One for each row planned, in their order.
     std::vector<Row> rows{};
     // The first field lacking over the rows that lack one, in the order
-    // ComposePrice looks for them.
+    // ComposePrice looks for them, and the price in force of the first row
+    // that lacks it: what an editor says of it (a ratio the row shows, a
+    // currency that can no longer be chosen) is said of the row as it is.
     std::optional<PriceRefusal> lack{};
+    Buyout lacking{};
     // Targets that were no longer there to be planned (ResolvePriceTargets).
     // PlanPriceEdit never sets it.
     int missing{0};
@@ -236,7 +243,12 @@ struct PricePlan
 // Plans `edit` for `rows`. Each row's price is composed from the edit and
 // the row's own (ComposePrice), except for the rows of an item that has
 // more than one row here, which are left as they are (RowPlan::Copy).
-PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit);
+// `last_used`, the currency last used in the editor, is given to the rows
+// only where none of them that can be priced has a currency: where the
+// editor shows it. Beside a row that has one, a row with none lacks it.
+PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
+                        const PriceEdit &edit,
+                        const Currency &last_used = Currency());
 
 struct ApplyBuyoutResult
 {
@@ -270,7 +282,8 @@ struct ApplyBuyoutResult
 // tabs' rows, then the items', each with its price in force.
 PricePlan PlanBuyout(const BuyoutManager &buyouts,
                      const BuyoutTargets &targets,
-                     const PriceEdit &edit);
+                     const PriceEdit &edit,
+                     const Currency &last_used);
 
 // Applies one price edit to its targets as one user command: one buyout
 // batch (M3 R2-5) that also encloses the refresh locks, recomputed where a
@@ -283,7 +296,8 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
-                              const PriceEdit &edit);
+                              const PriceEdit &edit,
+                              const Currency &last_used = Currency());
 
 // What the status line says after an edit: every reason some targets kept
 // their price, with how many, or an empty string when every target took

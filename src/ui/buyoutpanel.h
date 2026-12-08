@@ -64,7 +64,9 @@ public:
     using PriceLookup = std::function<EffectivePrice(const PriceTarget &)>;
     // Says what an edit would do to the targets, and writes nothing: the
     // plan the writer makes for them, and then writes, when it is sent.
-    using PricePlanner = std::function<PricePlan(const PriceTargets &, const PriceEdit &)>;
+    // The currency is the one last used (committed()).
+    using PricePlanner
+        = std::function<PricePlan(const PriceTargets &, const PriceEdit &, const Currency &)>;
 
     explicit BuyoutPanel(QWidget *parent = nullptr);
 
@@ -85,8 +87,11 @@ public:
 
 signals:
     // An edit to write: the fields the user entered, for these targets.
+    // `last_used` is the currency last used, which the user did not enter
+    // and is no part of the edit: the writer gives it to targets that have
+    // no currency, as they are when it writes (PlanPriceEdit).
     // The panel reads what it shows once the signal has returned.
-    void committed(const PriceTargets &targets, const PriceEdit &edit);
+    void committed(const PriceTargets &targets, const PriceEdit &edit, const Currency &last_used);
     // Something the status line should say: why nothing was sent.
     void notice(const QString &text);
 
@@ -114,8 +119,7 @@ private:
     // The currency last used: the one entered, while one is entered; else
     // the one the targets all have, which is none when the menu does not
     // offer it; else, for targets that differ or have none, the one kept
-    // from before (m_last_currency). Rows with no currency show it, and a
-    // price entered for them is in it.
+    // from before (m_last_currency). Rows with no currency show it.
     Currency currencyLastUsed() const;
     // Forgets what was entered, and that it was sent.
     void dropEntered();
@@ -129,9 +133,9 @@ private:
     // plan leaves a target that more of a price would have it take, and
     // otherwise only when showTargets() drops it.
     void commit(Trigger trigger);
-    // Says why an edit was not sent: `lack` is the first field the targets
-    // lack (PricePlan::lack).
-    void sayWhatIsMissing(PriceRefusal lack, Trigger trigger);
+    // Says why an edit was not sent: the first field the targets lack, and
+    // of the target that lacks it, as the plan has them (PricePlan::lack).
+    void sayWhatIsMissing(const PricePlan &plan, Trigger trigger);
 
     MenuChoiceButton *m_type;
     MenuChoiceButton *m_currency;
@@ -142,7 +146,9 @@ private:
     // The rows a price is for, in no order.
     PriceTargets m_targets;
     // What they have, field by field, over those that can be priced: read
-    // in showTargets(), when something is sent, and after it.
+    // in showTargets() and after something is sent. It is what the controls
+    // show. Nothing about an edit is decided from it: the targets may have
+    // changed since, and the plan is made for them as they are.
     HeldPrice m_held;
     // What the user entered for them.
     Entered m_entered;

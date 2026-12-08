@@ -286,7 +286,6 @@ void BuyoutPanel::commit(Trigger trigger)
     if ((trigger == Trigger::Finish) && (m_entered == m_sent)) {
         return;
     }
-    readHeld();
 
     // The edit is what was entered, and nothing the controls show of the rows.
     // A type that asks no amount is all of its price (ruling 4 of #638).
@@ -307,24 +306,20 @@ void BuyoutPanel::commit(Trigger trigger)
             }
         }
         edit.currency = m_entered.currency;
-        // Rows with no currency at all show the one last used, and a price
-        // made for them is in it: it replaces no row's currency.
-        if (!edit.currency && std::holds_alternative<std::monostate>(m_held.currency)
-            && !currencyLastUsed().IsNone()) {
-            edit.currency = currencyLastUsed();
-        }
     }
 
     // What the edit would do to the targets is the writer's to say, and it
-    // says it here as it will when it writes: one plan. The panel composes
-    // no row's price and sorts no row itself.
-    const PricePlan plan = m_planner ? m_planner(m_targets, edit) : PricePlan{};
+    // says it here as it will when it writes: one plan, made for the
+    // targets as they are now. The panel composes no row's price and sorts
+    // no row itself, and the currency last used goes beside the edit, for
+    // the plan to give to the rows that have none.
+    const PricePlan plan = m_planner ? m_planner(m_targets, edit, m_last_currency) : PricePlan{};
     if (plan.NothingToSendYet()) {
-        sayWhatIsMissing(*plan.lack, trigger);
+        sayWhatIsMissing(plan, trigger);
         return;
     }
 
-    emit committed(m_targets, edit);
+    emit committed(m_targets, edit, m_last_currency);
     // Before what was entered is dropped: the currency last used may be it.
     readHeld();
     // What was entered stays, to go again with what is entered next, while
@@ -337,19 +332,20 @@ void BuyoutPanel::commit(Trigger trigger)
     }
 }
 
-void BuyoutPanel::sayWhatIsMissing(PriceRefusal lack, Trigger trigger)
+void BuyoutPanel::sayWhatIsMissing(const PricePlan &plan, Trigger trigger)
 {
-    switch (lack) {
+    const Buyout &row = plan.lacking;
+    switch (*plan.lack) {
     case PriceRefusal::NoType:
         emit notice(tr("No type chosen, so the price was not applied: choose Buyout or Fixed "
                        "price."));
         break;
     case PriceRefusal::NoAmount:
-        if (const PriceAmount *shown = std::get_if<PriceAmount>(&m_held.amount)) {
-            // An amount is shown that no row keeps: the game's ratio.
+        if (row.IsPriced() && row.IsRatio()) {
+            // The row shows an amount it does not keep: the game's ratio.
             emit notice(tr("\"%1\" is not a price, and was not applied: type a number greater "
                            "than zero, such as 5 or 2.5.")
-                            .arg(shown->AsText()));
+                            .arg(row.AmountAsText()));
         } else if (trigger == Trigger::Enter) {
             emit notice(tr("No price typed, so nothing was applied: type a number greater than "
                            "zero, such as 5 or 2.5."));
@@ -359,9 +355,7 @@ void BuyoutPanel::sayWhatIsMissing(PriceRefusal lack, Trigger trigger)
         break;
     case PriceRefusal::NoCurrency: {
         // A retired currency is shown by its name, and never written again.
-        const Currency *own = m_entered.currency ? nullptr
-                                                 : std::get_if<Currency>(&m_held.currency);
-        const CurrencyInfo *info = own ? own->Info() : nullptr;
+        const CurrencyInfo *info = row.IsPriced() ? row.currency.Info() : nullptr;
         if (info && info->IsRetired()) {
             emit notice(tr("%1 can no longer be chosen, so the price was not applied: choose "
                            "another currency.")

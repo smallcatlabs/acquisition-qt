@@ -53,6 +53,8 @@ private slots:
     void theCurrencyLastUsedIsTheOneEntered_data();
     void theCurrencyLastUsedIsTheOneEntered();
     void rowsWithNoPriceTakeTheCurrencyLastUsed();
+    void theCurrencyLastUsedIsNoPartOfTheEdit();
+    void whatIsMissingIsSaidOfTheRowAsItIsNow();
     void anItemShowingItsTabsPriceKeepsItsOtherFields();
     void aRatioShownIsNoAmountARowKeeps();
     void aKeyOnAClosedButtonChangesNothing_data();
@@ -103,16 +105,23 @@ namespace {
             if (!type || !currency || !value) {
                 qFatal("BuyoutPanelTest: a control is missing");
             }
-            panel.setPriceLookup(
-                [this](const PriceTarget &target) { return inForce(target.item->id()); });
-            panel.setPricePlanner([this](const PriceTargets &targets, const PriceEdit &edit) {
-                return planFor(targets, edit);
+            panel.setPriceLookup([this](const PriceTarget &target) {
+                const auto it = shown.find(target.item->id());
+                return (it == shown.end())
+                           ? inForce(target.item->id())
+                           : EffectivePrice{.buyout = it->second, .source = PriceSource::None};
             });
+            panel.setPricePlanner(
+                [this](const PriceTargets &targets,
+                       const PriceEdit &edit,
+                       const Currency &last_used) { return planFor(targets, edit, last_used); });
             QObject::connect(&panel,
                              &BuyoutPanel::committed,
                              &panel,
-                             [this](const PriceTargets &targets, const PriceEdit &edit) {
-                                 const PricePlan plan = planFor(targets, edit);
+                             [this](const PriceTargets &targets,
+                                    const PriceEdit &edit,
+                                    const Currency &last_used) {
+                                 const PricePlan plan = planFor(targets, edit, last_used);
                                  for (size_t i = 0; i < targets.rows.size(); ++i) {
                                      if (plan.rows[i].plan == RowPlan::Write) {
                                          prices[targets.rows[i].item->id()] = plan.rows[i].price;
@@ -126,14 +135,16 @@ namespace {
             panel.showTargets(items({"item-a"}));
         }
 
-        PricePlan planFor(const PriceTargets &targets, const PriceEdit &edit) const
+        PricePlan planFor(const PriceTargets &targets,
+                          const PriceEdit &edit,
+                          const Currency &last_used) const
         {
             std::vector<PriceRow> rows;
             for (const PriceTarget &row : targets.rows) {
                 const QString id = row.item->id();
                 rows.push_back(PriceRow{.price = inForce(id), .item_id = id});
             }
-            return PlanPriceEdit(rows, edit);
+            return PlanPriceEdit(rows, edit, last_used);
         }
 
         // The price in force of the item with this id.
@@ -156,6 +167,10 @@ namespace {
         }
 
         std::map<QString, Buyout> prices;
+        // What the panel reads for an id where that is no longer its price
+        // in force: the panel reads the item it was shown, and a refresh
+        // can have replaced that item. The plan goes by `prices`.
+        std::map<QString, Buyout> shown;
         // Ids whose item cannot be listed where it is (#418).
         std::set<QString> unlistable;
         BuyoutPanel panel;
@@ -172,6 +187,12 @@ namespace {
     PriceEdit committedEdit(const QSignalSpy &spy, qsizetype n = 0)
     {
         return spy.at(n).at(1).value<PriceEdit>();
+    }
+
+    // The currency last used, which goes beside the edit.
+    Currency committedLastUsed(const QSignalSpy &spy, qsizetype n = 0)
+    {
+        return spy.at(n).at(2).value<Currency>();
     }
 
     // A price set in Acquisition, by the tag its currency is stored under.
@@ -1036,8 +1057,9 @@ void BuyoutPanelTest::theCurrencyLastUsedIsTheOneEntered()
 }
 
 // Ruling 6 of #638: rows with no price show the currency last used, and a
-// price entered for them is in it. It is sent only when no selected row
-// has a currency: it replaces no row's.
+// price entered for them is in it. It is no part of the edit, which is
+// what the user entered: it goes beside it, and is used only when no
+// selected row has a currency. It replaces no row's.
 void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
 {
     Panel p; // item-a is shown, at 5 chaos
@@ -1062,7 +1084,9 @@ void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
     QTest::keyClicks(p.value, "5");
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedEdit(committed), makeChaosEdit(5.0));
+    QCOMPARE(committedEdit(committed),
+             (PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 5.0}));
+    QCOMPARE(committedLastUsed(committed), Currency::FromTag("chaos"));
     QCOMPARE(p.prices.at("item-d"), makeChaosBuyout(5.0));
     QCOMPARE(p.prices.at("item-e"), makeChaosBuyout(5.0));
     QCOMPARE(notices.count(), 0);
@@ -1080,6 +1104,54 @@ void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
     QCOMPARE(committedEdit(committed), PriceEdit{.amount = 8.0});
     QCOMPARE(p.prices.at("item-g"), price(Buyout::BUYOUT_TYPE_BUYOUT, 8.0, "divine"));
     QVERIFY(p.prices.at("item-h").IsNull());
+    // Nor with a type chosen for it: it lacks a currency, which is not
+    // shown and so not taken from the one last used.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(p.prices.at("item-g"), price(Buyout::BUYOUT_TYPE_FIXED, 8.0, "divine"));
+    QVERIFY(p.prices.at("item-h").IsNull());
+    QCOMPARE(p.currency->text(), MIXED);
+}
+
+// The panel reads the items it was shown, and a refresh can replace one
+// before what was entered is sent. What an edit does is the plan's, made
+// for the rows as they are then, and nothing is decided from what the panel
+// last read. The row is shown with no price, so the currency reads the one
+// last used, chaos. By now it is at 3 divine. Buyout is chosen: the edit is
+// the type alone, and the row keeps its divine. The currency last used
+// went as part of the edit, as though chosen, and replaced it.
+void BuyoutPanelTest::theCurrencyLastUsedIsNoPartOfTheEdit()
+{
+    Panel p; // item-a is shown, at 5 chaos
+    p.prices["item-d"] = price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "divine");
+    p.shown["item-d"] = Buyout();
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed), PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
+    QCOMPARE(p.prices.at("item-d"), price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine"));
+}
+
+// So with what is said of an edit that is not sent. The row is shown at 5
+// chaos, and by now is at 5 in a currency that can no longer be chosen. A
+// type is chosen, which would write that currency again: the status line
+// names it. It said that no currency was chosen, of the chaos the panel
+// had read.
+void BuyoutPanelTest::whatIsMissingIsSaidOfTheRowAsItIsNow()
+{
+    Panel p;
+    Buyout retired = makeChaosBuyout(5.0);
+    retired.currency = Currency::FromTag("coin");
+    p.prices["item-d"] = retired;
+    p.shown["item-d"] = makeChaosBuyout(5.0);
+    p.panel.showTargets(items({"item-d"}));
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(notices.count(), 1);
+    QVERIFY2(notices.back().front().toString().contains("Perandus Coin can no longer"),
+             qPrintable(notices.back().front().toString()));
+    QCOMPARE(p.prices.at("item-d"), retired);
 }
 
 // Ruling 5 of #638: an item that shows its tab's price keeps that price's

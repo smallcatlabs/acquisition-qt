@@ -285,6 +285,7 @@ private slots:
     void invalidTextOnTargetChangeSaysWhy();
     void clickFromTabToItemShowsTheCommittedPrice();
     void refreshRemovingOneSelectedRowCommitsToTheTypedRows();
+    void theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow();
     void rowsNoLongerThereAreSaidWhenTheRestLacksAField();
     void deselectedCurrentRowIsNotShown();
     void emptySelectionDisablesTheEditor();
@@ -6464,7 +6465,7 @@ void MainWindowTest::refreshRunsNoCommitWhileTyping()
     QTest::keyClicks(value, "150");
     auto *panel = fixture.window->findChild<QObject *>("buyoutPanel");
     QVERIFY(panel);
-    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, PriceEdit)));
+    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, PriceEdit, Currency)));
     QVERIFY(committed.isValid());
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
@@ -6815,6 +6816,50 @@ void MainWindowTest::rowsNoLongerThereAreSaidWhenTheRestLacksAField()
              qPrintable(status));
     QVERIFY2(status.contains("1 row(s) need a type"), qPrintable(status));
     QVERIFY2(!warnings.filter("no longer there").isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+// The currency last used is for a row that has none, as the row is when
+// the price is written. A and B are selected: A has no price, and B is
+// priced in the game by its note, over a price of its own of 3 divine. The
+// currency shown is the one last used, chaos. Buyout is chosen and 8 typed;
+// a refresh then delivers the tab without A, and B without its note. B is
+// the row left, at 3 divine: it takes 8 divine. It took 8 chaos, the
+// currency last used sent as though it had been chosen.
+void MainWindowTest::theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation tab = makeTestStashLocation("stash-three", "Three", 0);
+    const auto a = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
+    const auto b = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 5 chaos");
+    const auto c = makeMainWindowItem("three-c", "Charlie", "Sword", tab);
+    fixture.itemsManager->OnItemsRefreshed({a, b, c}, {tab}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(3.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.Set(*b, divine));
+    QVERIFY(manager.Set(*c, makeChaosBuyout(1.0)));
+    auto *model = tree->model();
+    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    tree->expand(bucket);
+    clickRow(fixture, findItemRow(*model, bucket, "Charlie Sword"));
+    clickRow(fixture, findItemRow(*model, bucket, "Alpha Sword"));
+    clickRow(fixture, findItemRow(*model, bucket, "Bravo Sword"), Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QTest::keyClicks(editor.value, "8");
+
+    fixture.itemsManager->OnTabRefreshed(tab,
+                                         {makeMainWindowItem("three-b", "Bravo", "Sword", tab),
+                                          makeMainWindowItem("three-c", "Charlie", "Sword", tab)});
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
+    QCOMPARE(manager.Get(*b).AsText(), QString("b/o 8 divine"));
+    QVERIFY(manager.Get(*a).IsNull());
+    QVERIFY2(statusText(fixture).contains("no longer there"), qPrintable(statusText(fixture)));
 }
 
 // Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows

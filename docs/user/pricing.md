@@ -22,7 +22,8 @@ Where they differ it reads *(mixed)*, in grey in the value box, and shows no
 row's value: two buyouts of 5 and 12 chaos show *Buyout*, *Chaos Orb* and
 *(mixed)*. A row with no price counts as differing from a row that has one.
 For rows that all have no price, the currency keeps the one it last showed,
-and a price you enter for them is in it.
+and a price you enter for them is in it. It is not something you chose, so
+it never replaces a currency a row has.
 
 The buyout type and the currency are each a button that shows what the rows
 have and opens a menu of the choices. The menu marks the entry the button

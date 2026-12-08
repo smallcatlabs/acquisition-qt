@@ -128,7 +128,9 @@ bool LacksAField(PriceRefusal refusal)
            || (refusal == PriceRefusal::NoCurrency);
 }
 
-std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row, const PriceEdit &edit)
+std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
+                                                 const PriceEdit &edit,
+                                                 const Currency &last_used)
 {
     if (row.CannotBeListed()) {
         return std::unexpected(PriceRefusal::CannotBeListed);
@@ -160,8 +162,8 @@ std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row, cons
     }
 
     std::optional<Currency> currency = edit.currency;
-    if (!currency && own.IsPriced()) {
-        currency = own.currency;
+    if (!currency) {
+        currency = own.IsPriced() ? own.currency : last_used;
     }
     const CurrencyInfo *info = currency ? currency->Info() : nullptr;
     if (!info || !info->IsOffered()) {
@@ -248,8 +250,17 @@ bool PricePlan::LeavesRowsToComplete() const
     return count(RowPlan::LacksAField) > 0;
 }
 
-PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit)
+PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
+                        const PriceEdit &edit,
+                        const Currency &last_used)
 {
+    // The currency last used is shown, and used, where no row that can be
+    // priced has a currency: it is no row's, and the user chose none.
+    const bool a_row_has_one = std::ranges::any_of(rows, [](const PriceRow &row) {
+        return row.price.Editable() && row.price.buyout.IsPriced();
+    });
+    const Currency fallback = a_row_has_one ? Currency() : last_used;
+
     // An item has one stored price, by its id, and the rows of one id are
     // one item: until a refresh has read the place it left it is listed in
     // two. Which of them is the item as it is now is not known here, so
@@ -272,7 +283,9 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit
         // Only the price in force decides: an item's own price wins over
         // its tab's name (T12, #365), and a note wins over both
         // (PriceSource).
-        const std::expected<Buyout, PriceRefusal> price = ComposePrice(rows[i].price, edit);
+        const std::expected<Buyout, PriceRefusal> price = ComposePrice(rows[i].price,
+                                                                       edit,
+                                                                       fallback);
         if (price) {
             planned.plan = RowPlan::Write;
             planned.price = *price;
@@ -284,6 +297,7 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit
             planned.plan = RowPlan::LacksAField;
             if (!plan.lack || (price.error() < *plan.lack)) {
                 plan.lack = price.error();
+                plan.lacking = rows[i].price.buyout;
             }
         }
     }
@@ -292,7 +306,8 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit
 
 PricePlan PlanBuyout(const BuyoutManager &buyouts,
                      const BuyoutTargets &targets,
-                     const PriceEdit &edit)
+                     const PriceEdit &edit,
+                     const Currency &last_used)
 {
     std::vector<PriceRow> rows;
     rows.reserve(targets.tabs.size() + targets.items.size());
@@ -302,18 +317,19 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
     for (const Item *item : targets.items) {
         rows.push_back(PriceRow{.price = buyouts.Effective(*item), .item_id = item->id()});
     }
-    return PlanPriceEdit(rows, edit);
+    return PlanPriceEdit(rows, edit, last_used);
 }
 
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
-                              const PriceEdit &edit)
+                              const PriceEdit &edit,
+                              const Currency &last_used)
 {
     // The plan is whole before anything is written, so that an item which
     // shows its tab's price keeps the fields the tab had before this edit,
     // whichever of the two is written first.
-    const PricePlan plan = PlanBuyout(buyouts, targets, edit);
+    const PricePlan plan = PlanBuyout(buyouts, targets, edit, last_used);
 
     ApplyBuyoutResult result;
     result.locked = plan.count(RowPlan::PricedInGame);
