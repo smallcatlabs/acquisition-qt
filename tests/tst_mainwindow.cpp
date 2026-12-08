@@ -50,6 +50,7 @@
 #include "currency.h"
 #include "itemconstants.h"
 #include "itemsfromwire.h"
+#include "logcapture.h"
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
 #include "priceeditordriver.h"
@@ -287,6 +288,10 @@ private slots:
     void noPriceAndIgnoreStoreNoCurrencyAndNoAmount_data();
     void noPriceAndIgnoreStoreNoCurrencyAndNoAmount();
     void noPriceStoredWithAnAmountIsStillRead();
+    void currencyChoiceOverTwoPricedRowsKeepsEachAmount_data();
+    void currencyChoiceOverTwoPricedRowsKeepsEachAmount();
+    void aRowThatLacksAFieldIsSkippedAndSaid();
+    void aRowPricedInTheGameStaysOutOfWhatTheEditorShows();
     void priceReadersInTheWindow();
     void byItemViewResortsOnTabPrice();
     void headerSelectionSurvivesItemDetailsTimer();
@@ -1600,7 +1605,9 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(!findBucket(*tree->model(), alphaTab.GetHeader()).isValid());
         QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
-        QCOMPARE(buyoutType->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
+        // No row, no type: not [Inherit] either, which is a row's (#638).
+        QCOMPARE(buyoutType->currentIndex(), -1);
+        QCOMPARE(buyoutType->currentText(), QString());
         QCOMPARE(buyoutCurrency->currentIndex(), buyoutCurrency->findData(QString()));
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
@@ -2069,12 +2076,15 @@ void MainWindowTest::comboBoxesFitTheirEntries()
             }
         }
         // What the closed box reads with no entry current needs its room
-        // too: the retired Current Offer (#568), and in the currency box
-        // the name of a currency that is no longer offered (#590), which is
-        // its placeholder text only while a price in it is shown.
-        QStringList unlistedTexts = {box->placeholderText()};
-        if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
-            unlistedTexts += {"Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
+        // too, and is its placeholder text only while it is shown: that
+        // the selected rows differ (#638), the retired Current Offer
+        // (#568), and in the currency box the name of a currency that is
+        // no longer offered (#590).
+        QStringList unlistedTexts;
+        if (QLatin1StringView(name) == "buyoutTypeComboBox") {
+            unlistedTexts = {"(mixed)", "Current Offer"};
+        } else if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
+            unlistedTexts = {"(mixed)", "Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
         }
         QString widestUnlisted;
         int unlisted = 0;
@@ -6420,6 +6430,13 @@ static void clickRow(MainWindowFixture &fixture,
     QTest::mouseClick(tree->viewport(), Qt::LeftButton, modifiers, rect.center());
 }
 
+// What the value box reads: its text, or with none the grey text in its
+// place, which says that the selected rows differ (#638).
+static QString shownValue(const QLineEdit *value)
+{
+    return value->text().isEmpty() ? value->placeholderText() : value->text();
+}
+
 // Three unpriced items of one tab, the tab expanded; nothing selected yet.
 struct ThreeRows
 {
@@ -6684,24 +6701,27 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
 }
 
-// Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows a
-// price of the selected rows (A's), not that of C, which is current but no
-// longer selected. The details pane shows C, the current row: the two
-// disagree, a known limitation (#361 item 4), pinned for #298.
+// Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows
+// what the selected rows have (A and B, at 3 each), and nothing of C, which
+// is current but no longer selected: with C's 9 the amounts would differ.
+// The details pane shows C, the current row: the two disagree, a known
+// limitation (#361 item 4), pinned for #298.
 void MainWindowTest::deselectedCurrentRowIsNotShown()
 {
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
     QVERIFY(manager.Set(*r.a, makeChaosBuyout(3.0)));
+    QVERIFY(manager.Set(*r.b, makeChaosBuyout(3.0)));
     QVERIFY(manager.Set(*r.c, makeChaosBuyout(9.0)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     clickRow(fixture, r.rowC, Qt::ControlModifier);
+    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
+    QCOMPARE(shownValue(value), QString("(mixed)"));
     clickRow(fixture, r.rowC, Qt::ControlModifier);
 
-    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QCOMPARE(value->text(), "3");
+    QCOMPARE(shownValue(value), QString("3"));
     auto *firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
     QVERIFY(firstLine);
     QTRY_COMPARE_WITH_TIMEOUT(firstLine->text(), QString("Charlie"), 1000);
@@ -6834,6 +6854,132 @@ void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
 // stored it, is read as before: shown as No price with nothing beside it,
 // kept as it is until it is edited, and its amount no part of a price
 // chosen for the row.
+// #638: with a buyout of 150 chaos and a fixed price of 12 alch selected, a
+// currency chosen wrote the type and amount of the row the box showed to
+// both. Each row now keeps its type and its amount, whichever was clicked
+// last, and the box shows no row's amount.
+void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the buyout clicked first") << false;
+    QTest::newRow("the fixed price clicked first") << true;
+}
+
+void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount()
+{
+    QFETCH(bool, reversed);
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const QDateTime set = QDateTime::fromSecsSinceEpoch(1);
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(150.0)));
+    QVERIFY(
+        manager.Set(*r.b, Buyout(12.0, Buyout::BUYOUT_TYPE_FIXED, Currency::FromTag("alch"), set)));
+    clickRow(fixture, reversed ? r.rowB : r.rowA);
+    clickRow(fixture, reversed ? r.rowA : r.rowB, Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.currency->isEnabled());
+    chooseEntry(editor.currency, QString("divine"));
+
+    const Buyout a = manager.Get(*r.a);
+    QCOMPARE(a.value, 150.0);
+    QCOMPARE(a.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(a.currency.type, Currency::CURRENCY_DIVINE_ORB);
+    const Buyout b = manager.Get(*r.b);
+    QCOMPARE(b.value, 12.0);
+    QCOMPARE(b.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(b.currency.type, Currency::CURRENCY_DIVINE_ORB);
+    // The rows now agree in their currency, and in nothing else.
+    QCOMPARE(editor.currency->currentData().toString(), QString("divine"));
+    QCOMPARE(editor.type->currentIndex(), -1);
+    QCOMPARE(editor.type->placeholderText(), QString("(mixed)"));
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QVERIFY(editor.value->isEnabled());
+    // Both rows took it: the status line has nothing to say.
+    const QString status = statusText(fixture);
+    QVERIFY2(!status.contains("row(s)"), qPrintable(status));
+}
+
+// Ruling 3 of #638: an amount typed over a row at 5 chaos and a row with no
+// price is the first row's new amount. The second has no type and no
+// currency to go with it: it is left as it was, the status line says that
+// one row was, and the log has a warning. What was typed stays in the box
+// and goes again with the type and the currency chosen next, which price
+// the second row too.
+void MainWindowTest::aRowThatLacksAFieldIsSkippedAndSaid()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    clickRow(fixture, r.rowB);
+    clickRow(fixture, r.rowA, Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QTest::keyClicks(editor.value, "7");
+    QStringList warnings;
+    {
+        LogCapture log(spdlog::level::warn);
+        QTest::keyClick(editor.value, Qt::Key_Return);
+        warnings = LogCapture::withLevels(log.take());
+    }
+
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
+    QVERIFY(manager.Get(*r.b).IsNull());
+    QString status = statusText(fixture);
+    QVERIFY2(status.contains("Price saved for 1 row(s)"), qPrintable(status));
+    QVERIFY2(status.contains("1 row(s) need a type, a currency or an amount that was not entered"),
+             qPrintable(status));
+    QCOMPARE(warnings.filter("[warning] A price edit left 1 row(s) as they were").size(), 1);
+    QCOMPARE(editor.value->text(), QString("7"));
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QVERIFY(manager.Get(*r.b).IsNull());
+    chooseEntry(editor.currency, QString("chaos"));
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
+    QCOMPARE(manager.Get(*r.b), makeChaosBuyout(7.0));
+    status = statusText(fixture);
+    QVERIFY2(!status.contains("need a type"), qPrintable(status));
+}
+
+// Ruling 2 of #638, in the window: an item whose note prices it, clicked
+// last, is the current row, and is no part of what the editor shows. The
+// editor shows the row beside it, enabled, and a price entered leaves the
+// note's alone, which the status line says.
+void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
+{
+    MainWindowFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-three", "Three", 0);
+    auto plain = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
+    auto noted = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 9 divine");
+    fixture.itemsManager->OnItemsRefreshed({plain, noted}, {tab}, false);
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    tree->expand(bucket);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*plain, makeChaosBuyout(5.0)));
+    QVERIFY(!manager.Effective(*noted).Editable());
+
+    clickRow(fixture, findItemRow(*tree->model(), bucket, "Alpha Sword"));
+    clickRow(fixture, findItemRow(*tree->model(), bucket, "Bravo Sword"), Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.type->isEnabled());
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(editor.value->text(), QString("5"));
+    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
+
+    typeAmount(editor.value, "7");
+    QTest::keyClick(editor.value, Qt::Key_Return);
+    QCOMPARE(manager.Get(*plain), makeChaosBuyout(7.0));
+    QCOMPARE(manager.Effective(*noted).buyout.value, 9.0);
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s) are priced in the game"), qPrintable(status));
+}
+
 void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
 {
     MainWindowFixture fixture;
@@ -7839,7 +7985,7 @@ void MainWindowTest::searchSwitchKeepsTheSelection()
         s.deselectCurrent();
     }
     QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
     const QStringList before = viewTranscript(*s.tree, 1);
 
     s.tabs->setCurrentIndex(1); // "+": Search 2
@@ -7867,7 +8013,7 @@ void MainWindowTest::searchSwitchKeepsTheSelection()
     QVERIFY(s.nameLabel->isHidden());
     // The editor shows the first selected row: the current row when it is
     // selected (item 34, priced 5), else item 02 (priced 2).
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
 }
 
 // #298: a refilter carries the current row alone (M3 D6). Preserved: the
@@ -8092,7 +8238,7 @@ void MainWindowTest::viewModeSwitchCarriesOnlyTheCurrentRow()
     if (deselected) {
         s.deselectCurrent();
     }
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
     const QStringList before = viewTranscript(*s.tree, 1);
 
     for (const int mode : {1, 0}) {

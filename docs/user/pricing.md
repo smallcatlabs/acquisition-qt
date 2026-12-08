@@ -11,18 +11,30 @@ tabs inside it instead. The same holds for the *All Items* row at the top of the
 *By Item* view, which is not a tab. With nothing priceable selected (nothing,
 or only folders and that row) the controls are disabled; if a refresh removes
 the item you had selected, they are cleared and disabled until a row is
-selected again. With several rows selected, the controls show the price of
-the row you clicked last if it is still selected and can be priced in
-Acquisition, otherwise of the first selected row that can be. The three
-controls under the list are:
+selected again. The three controls under the list are:
 
 1. **Buyout type**
 2. **Currency**
 3. **Value**
 
-A choice of buyout type or currency applies at once, with the value in the
-box; when a price needs a value and the box is still empty, the choice waits
-for you to type one (a refresh does not undo it). A value you type is saved, to the rows that were selected when you began
+With several rows selected, each control shows what the rows have in common.
+Where they differ it reads *(mixed)*, in grey in the value box, and shows no
+row's value: two buyouts of 5 and 12 chaos show *Buyout*, *Chaos Orb* and
+*(mixed)*. A row with no price counts as differing from a row that has one.
+For rows that all have no price, the currency box shows the currency you
+used last, and a price you enter for them is in it.
+
+A choice of buyout type or currency applies at once, to every selected row,
+together with anything else you have entered and not yet saved. Only what
+you entered is changed; each row keeps the rest of its own price. With a
+buyout of 150 chaos and a fixed price of 12 alchemy selected, choosing
+*Divine Orb* gives a buyout of 150 divine and a fixed price of 12 divine. An
+item that shows its tab's price keeps the tab's type, currency and amount
+for whatever you did not enter, and has a price of its own from then on.
+When a price needs a value and the rows have none, a choice waits for you
+to type one (a refresh does not undo it).
+
+A value you type is saved, to the rows that were selected when you began
 typing it and to no others, when you:
 
 - press Enter;
@@ -35,19 +47,30 @@ typing it and to no others, when you:
   (*Shop > Update forum shop(s)*), or copy the shop to the clipboard
   (*Shop > Copy shop data to clipboard*).
 
-After it is saved, the box shows the stored price. With the *Priced* filter on,
+After it is saved, the controls show what the rows now have. With the *Priced* filter on,
 the search is filtered again when a price is saved: a row whose price you
-cleared leaves the list, and the box then shows the rows still selected (see
+cleared leaves the list, and the controls then show the rows still selected (see
 [Searching](searching.md)).
 
 Nothing else saves it: moving between the three controls, a message window
 appearing, or a refresh, a switch between *By Tab* and *By Item* or a search
 change that keeps the same rows selected leaves it in the box.
-So you can select several rows, type one value and press Enter to price them
-all. A refresh that changes which rows are selected (one of them was sold, say)
+So you can select several priced rows, type one value and press Enter to give
+them all that amount, each in its own type and currency. A refresh that
+changes which rows are selected (one of them was sold, say)
 saves the value as typed so far, to the rows it was typed for; rows that are
 no longer there are skipped, and the status line says how many.
 The *Price* and *Last Update* columns in the item table show the result.
+
+A row that lacks part of a price you did not enter is left as it was, and
+the others are saved: a value alone cannot price a row that has no type and
+no currency. The status line says how many rows were left, and the log file
+has a warning. What you entered stays in the controls and is applied again,
+whole, with the next thing you enter. To price rows with and without a
+price in one go, enter all three: once every row has taken what you
+entered, nothing is waiting any more. If you select other rows first, what
+you entered is applied once more to the rows it was entered for, and then
+dropped.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example

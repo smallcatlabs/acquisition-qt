@@ -634,14 +634,13 @@ PriceTargets MainWindow::SelectedPriceTargets() const
 {
     // The selection, as targets: folders take no buyout and nothing
     // cascades to their members (folder-tree D11, R7); the By-Item header row has no
-    // location to price. The current row goes first when it is among them,
-    // since the editor shows the first target's price.
+    // location to price. They are in no order: the editor shows what all
+    // of them have, and no row's price before another's (#638).
     PriceTargets targets;
     if (!CurrentSearch() || !ui->treeView->selectionModel()) {
         return targets;
     }
     const QItemSelectionModel &selection = *ui->treeView->selectionModel();
-    const QModelIndex current = selection.currentIndex().siblingAtColumn(0);
     for (const auto &index : selection.selectedRows()) {
         const ItemsModel::RowRef ref = CurrentSearch()->model().Locate(index);
         std::optional<PriceTarget> row;
@@ -656,12 +655,7 @@ PriceTargets MainWindow::SelectedPriceTargets() const
                 row = PriceTarget::ForLocation(location);
             }
         }
-        if (!row) {
-            continue;
-        }
-        if (index == current) {
-            targets.rows.insert(targets.rows.begin(), *row);
-        } else {
+        if (row) {
             targets.rows.push_back(*row);
         }
     }

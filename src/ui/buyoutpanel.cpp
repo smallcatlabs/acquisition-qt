@@ -21,6 +21,19 @@
 
 namespace {
 
+    // What a box reads where the selected rows differ (ruling 1 of #638).
+    QString mixedText()
+    {
+        return BuyoutPanel::tr("(mixed)");
+    }
+
+    // The name of the retired type (#568), which the type list has no entry
+    // for.
+    QString currentOfferText()
+    {
+        return BuyoutPanel::tr("Current Offer");
+    }
+
     // The currency list has an entry for it: a price can be set in it.
     bool isOffered(const Currency &currency)
     {
@@ -63,22 +76,21 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
 
     Util::PopulateBuyoutTypeComboBox(m_type);
     Util::PopulateBuyoutCurrencyComboBox(m_currency);
-    // A retired currency (#590) has no entry, and the box reads its name
-    // while a price stored in it is shown (render).
-    QStringList retired;
+    // What a box reads with no entry current (render): that the rows
+    // differ, the retired type (#568), a retired currency (#590).
+    m_type->setUnlistedTexts({mixedText(), currentOfferText()});
+    QStringList unlisted{mixedText()};
     for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
         if (currency.IsRetired()) {
-            retired.append(currency.name);
+            unlisted.append(currency.name);
         }
     }
-    m_currency->setUnlistedTexts(retired);
+    m_currency->setUnlistedTexts(unlisted);
 
-    // What the user enters is held until a commit takes it. A choice of
-    // type or currency commits at once, with whatever else is entered;
-    // Enter commits too. When a commit cannot be made, what was entered
-    // stays, and (unless it is only a choice made before typing a value)
-    // the status line says why. Each of these signals is emitted for the
-    // user only, never for what render() sets.
+    // What the user enters is held until it is sent. A choice of type or
+    // currency sends at once, with whatever else is entered; Enter sends
+    // too. Each of these signals is emitted for the user only, never for
+    // what render() sets.
     connect(m_value, &QLineEdit::textEdited, this, [this](const QString &text) {
         m_entered.text = text;
         render();
@@ -95,10 +107,8 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
         render();
     });
     connect(m_value, &QLineEdit::returnPressed, this, [this] {
-        if (!m_entered.empty()) {
-            commit(Trigger::Enter);
-            render();
-        }
+        commit(Trigger::Enter);
+        render();
     });
 
     render();
@@ -112,16 +122,14 @@ void BuyoutPanel::setPriceLookup(PriceLookup lookup)
 void BuyoutPanel::showTargets(const PriceTargets &targets)
 {
     if (!(targets == m_targets)) {
-        // The rows it was entered for are going: what is entered is
-        // committed to them, and what cannot be is dropped (commit() said
-        // why). The same rows again leave what is entered as it is.
-        if (!m_entered.empty()) {
-            commit(Trigger::Finish);
-        }
+        // The rows it was entered for are going: what is entered is sent to
+        // them, and is dropped whether or not it could be (commit() said
+        // why not). The same rows again leave what is entered as it is.
+        commit(Trigger::Finish);
         m_entered = Entered();
     }
-    // The same rows may come in another order, and the first is the one
-    // shown.
+    // The same rows may be other objects: a refresh replaces an item by one
+    // with its id, and a price is read from the item shown.
     m_targets = targets;
     readHeld();
     render();
@@ -129,39 +137,34 @@ void BuyoutPanel::showTargets(const PriceTargets &targets)
 
 void BuyoutPanel::finishEditing()
 {
-    if (!m_entered.empty()) {
-        commit(Trigger::Finish);
-        render();
+    commit(Trigger::Finish);
+    render();
+}
+
+std::vector<EffectivePrice> BuyoutPanel::targetPrices() const
+{
+    std::vector<EffectivePrice> rows;
+    if (m_lookup) {
+        rows.reserve(m_targets.rows.size());
+        for (const PriceTarget &target : m_targets.rows) {
+            rows.push_back(m_lookup(target));
+        }
     }
+    return rows;
 }
 
 void BuyoutPanel::readHeld()
 {
-    // Read only now, after any commit: what the panel shows is a stored
-    // price of its targets, never a price read before a commit. It is that
-    // of the first target that can be priced in Acquisition: a row is left
-    // out when the game set its price, and when it is an item that cannot
-    // be listed for sale where it is (#418), which has no price at all.
-    // With no row that can be priced the first target's is shown, and
-    // nothing of it is edited (ruling 2 of #638).
-    std::vector<EffectivePrice> rows;
-    if (m_lookup) {
-        for (const PriceTarget &target : m_targets.rows) {
-            const EffectivePrice price = m_lookup(target);
-            if (price.Editable()) {
-                rows = {price};
-                break;
-            }
-            if (rows.empty()) {
-                rows = {price};
-            }
-        }
-    }
+    // Read only now, after anything was sent: what the panel shows is what
+    // its targets have, never a price read before an edit. The rows that
+    // can be priced in Acquisition decide (ruling 2 of #638).
+    const std::vector<EffectivePrice> rows = targetPrices();
     m_held = ReadHeldPrice(rows);
 
-    // A row with no price keeps the currency the box last read by an entry,
+    // Rows with no price keep the currency the box last read by an entry,
     // for the next price. A currency the list does not offer has no entry,
-    // and with nothing selected the box reads none.
+    // and with nothing selected the box reads none. Where the rows differ,
+    // or have none, it stays.
     if (rows.empty()) {
         m_last_currency = Currency();
     } else if (const Currency *own = std::get_if<Currency>(&m_held.currency)) {
@@ -169,61 +172,69 @@ void BuyoutPanel::readHeld()
     }
 }
 
-std::optional<Buyout::BuyoutType> BuyoutPanel::shownType() const
-{
-    if (m_entered.type) {
-        return m_entered.type;
-    }
-    // A type the list does not offer (the retired Current Offer, #568) has
-    // no entry. The box then reads its name, and the price is shown but not
-    // edited: choosing a type replaces it, with its amount and currency. So
-    // the panel never commits a type that is not offered.
-    const Buyout::BuyoutType *own = std::get_if<Buyout::BuyoutType>(&m_held.type);
-    const Buyout::BuyoutType type = own ? *own : Buyout::BUYOUT_TYPE_INHERIT;
-    return (m_type->findData(static_cast<int>(type)) >= 0) ? std::optional(type) : std::nullopt;
-}
-
-Currency BuyoutPanel::shownCurrency() const
-{
-    if (m_entered.currency) {
-        return *m_entered.currency;
-    }
-    if (const Currency *own = std::get_if<Currency>(&m_held.currency)) {
-        return *own;
-    }
-    return m_last_currency;
-}
-
-QString BuyoutPanel::shownText() const
-{
-    if (m_entered.text) {
-        return *m_entered.text;
-    }
-    const QString *own = std::get_if<QString>(&m_held.amount);
-    return own ? *own : QString();
-}
-
 void BuyoutPanel::render()
 {
-    const std::optional<Buyout::BuyoutType> type = shownType();
-    m_type->setCurrentIndex(type ? m_type->findData(static_cast<int>(*type)) : -1);
+    // Each control reads what was entered in it; else what the rows have:
+    // the value they all have, nothing where no row has one, and that they
+    // differ where they do, which is no row's value (ruling 1 of #638).
 
-    // A currency the list does not offer has no entry. For a retired one
-    // (#590) the box then reads its name, and the price is shown with its
-    // amount not edited: choosing a currency replaces it, with its type and
-    // amount. So the panel never commits a currency that is not offered.
-    // (The other kind, named only by notes, comes in a price the game set;
-    // for it the box stays blank.)
-    const Currency currency = shownCurrency();
-    const CurrencyInfo *info = currency.Info();
-    const int currency_entry = m_currency->findData(currency.AsTag());
-    showEntry(*m_currency, currency_entry, (info && info->IsRetired()) ? info->name : QString());
+    // A type the list does not offer (the retired Current Offer, #568) has
+    // no entry. The box then reads its name, and the price is shown but not
+    // edited: choosing a type replaces it, and the row keeps its amount and
+    // currency. So the panel never sends a type that is not offered.
+    int type_entry = -1;
+    QString type_text;
+    if (m_entered.type) {
+        type_entry = m_type->findData(static_cast<int>(*m_entered.type));
+    } else if (const Buyout::BuyoutType *own = std::get_if<Buyout::BuyoutType>(&m_held.type)) {
+        type_entry = m_type->findData(static_cast<int>(*own));
+        if (type_entry < 0) {
+            type_text = currentOfferText();
+        }
+    } else if (std::holds_alternative<RowsDiffer>(m_held.type)) {
+        type_text = mixedText();
+    }
+    showEntry(*m_type, type_entry, type_text);
+
+    // A currency the list does not offer has no entry either. For a retired
+    // one (#590) the box reads its name, and the price is shown with its
+    // amount not edited: choosing a currency replaces it, and the row keeps
+    // its type and amount. (The other kind, named only by notes, comes in a
+    // price the game set; for it the box stays blank.) Rows with no price
+    // show the currency last used (ruling 6 of #638).
+    int currency_entry = -1;
+    QString currency_text;
+    const Currency *own_currency = m_entered.currency ? nullptr
+                                                      : std::get_if<Currency>(&m_held.currency);
+    if (m_entered.currency) {
+        currency_entry = m_currency->findData(m_entered.currency->AsTag());
+    } else if (own_currency) {
+        const CurrencyInfo *info = own_currency->Info();
+        currency_entry = m_currency->findData(own_currency->AsTag());
+        if (info && info->IsRetired()) {
+            currency_text = info->name;
+        }
+    } else if (std::holds_alternative<RowsDiffer>(m_held.currency)) {
+        currency_text = mixedText();
+    } else {
+        currency_entry = m_currency->findData(m_last_currency.AsTag());
+    }
+    showEntry(*m_currency, currency_entry, currency_text);
 
     // Text the user is typing is left alone, with its cursor.
-    const QString text = shownText();
+    QString text;
+    QString value_placeholder;
+    if (m_entered.text) {
+        text = *m_entered.text;
+    } else if (const QString *own = std::get_if<QString>(&m_held.amount)) {
+        text = *own;
+    } else if (std::holds_alternative<RowsDiffer>(m_held.amount)) {
+        value_placeholder = mixedText();
+    }
     if (!m_entered.text || (m_value->text() != text)) {
         m_value->setText(text);
     }
+    m_value->setPlaceholderText(value_placeholder);
     // Only typed text is marked when it is not a price: what the panel
     // shows of itself is a price, one the game wrote included, which can be
     // written in a way the user may not type ("22/10", #563).
@@ -232,65 +243,118 @@ void BuyoutPanel::render()
                           && !ParseBuyoutValue(*m_entered.text),
                       tr("Not a price: type a number greater than zero, such as 5 or 2.5."));
 
-    // The currency and the amount are for a type that asks them. Beside a
-    // currency the list does not offer (the box has no entry current), the
-    // amount is shown and not edited: an edit would have to write that
-    // currency again, to every row of the selection.
-    const bool asks_an_amount = m_held.editable && type && AsksAnAmount(*type);
+    // The type takes an edit when a row can be priced. The currency and the
+    // amount are for a type that asks them: the one entered, or one a row
+    // has. Beside a currency the list does not offer, the amount is shown
+    // and not edited: an edit of it would leave the row in that currency.
+    const bool asks_an_amount = m_held.editable
+                                && ((m_entered.type && AsksAnAmount(*m_entered.type))
+                                    || m_held.asks_an_amount);
     m_type->setEnabled(m_held.editable);
     m_currency->setEnabled(asks_an_amount);
-    m_value->setEnabled(asks_an_amount && (currency_entry >= 0));
+    m_value->setEnabled(asks_an_amount && !(own_currency && (currency_entry < 0)));
 }
 
-bool BuyoutPanel::commit(Trigger trigger)
+void BuyoutPanel::commit(Trigger trigger)
 {
-    const std::optional<Buyout::BuyoutType> type = shownType();
-    if (!type) {
-        return false; // a type that is not offered is shown: nothing to commit
+    if (m_entered.empty()) {
+        return;
     }
-    const QString text = shownText();
-    const std::optional<double> value = ParseBuyoutValue(text);
-    const Currency shown = shownCurrency();
-    const Currency currency = isOffered(shown) ? shown : Currency();
+    const std::vector<EffectivePrice> rows = targetPrices();
+    m_held = ReadHeldPrice(rows);
 
-    // A type that asks no amount is all of its price (ruling 4 of #638): no
-    // currency and no amount go with it, whatever the boxes read.
-    PriceEdit edit{.type = *type};
-    if (AsksAnAmount(*type)) {
-        if (text.trimmed().isEmpty()) {
-            // A priced type chosen before a value is typed is a first step,
-            // not an error.
-            if ((trigger == Trigger::Enter) || m_entered.text) {
+    // The edit is what was entered, and nothing the boxes show of the rows.
+    // A type that asks no amount is all of its price (ruling 4 of #638).
+    PriceEdit edit{.type = m_entered.type};
+    if (!edit.type || AsksAnAmount(*edit.type)) {
+        if (m_entered.text) {
+            if (m_entered.text->trimmed().isEmpty()) {
                 emit notice(tr("No price typed, so nothing was applied: type a number greater than "
                                "zero, such as 5 or 2.5."));
+                return;
             }
-            return false;
+            edit.amount = ParseBuyoutValue(*m_entered.text);
+            if (!edit.amount) {
+                emit notice(tr("\"%1\" is not a price, and was not applied: type a number greater "
+                               "than zero, such as 5 or 2.5.")
+                                .arg(*m_entered.text));
+                return;
+            }
         }
-        if (!value) {
+        edit.currency = m_entered.currency;
+        // Rows with no currency at all show the one last used, and a price
+        // made for them is in it: it replaces no row's currency.
+        if (!edit.currency && std::holds_alternative<std::monostate>(m_held.currency)
+            && !m_last_currency.IsNone()) {
+            edit.currency = m_last_currency;
+        }
+    }
+
+    // Who takes it (the writer composes each row's price the same way), and
+    // the first field missing over the rows that lack one.
+    bool taken = false;
+    std::optional<PriceRefusal> lack;
+    for (const EffectivePrice &row : rows) {
+        const std::expected<Buyout, PriceRefusal> price = ComposePrice(row, edit);
+        if (price) {
+            taken = true;
+        } else if (LacksAField(price.error()) && (!lack || (price.error() < *lack))) {
+            lack = price.error();
+        }
+    }
+    if (!taken && lack) {
+        // Nothing to write, and something to enter first.
+        sayWhatIsMissing(*lack, trigger);
+        return;
+    }
+
+    emit committed(m_targets, edit);
+    // While a row was left for a field it lacks (ruling 3 of #638; the
+    // window says how many), what was entered stays, to go again with what
+    // is entered next.
+    if (!lack) {
+        m_entered = Entered();
+    }
+    readHeld();
+}
+
+void BuyoutPanel::sayWhatIsMissing(PriceRefusal lack, Trigger trigger)
+{
+    switch (lack) {
+    case PriceRefusal::NoType:
+        emit notice(tr("No type chosen, so the price was not applied: choose Buyout or Fixed "
+                       "price."));
+        break;
+    case PriceRefusal::NoAmount:
+        if (const QString *shown = std::get_if<QString>(&m_held.amount)) {
+            // An amount is shown that no row keeps: the game's ratio.
             emit notice(tr("\"%1\" is not a price, and was not applied: type a number greater "
                            "than zero, such as 5 or 2.5.")
-                            .arg(text));
-            return false;
+                            .arg(*shown));
+        } else if (trigger == Trigger::Enter) {
+            emit notice(tr("No price typed, so nothing was applied: type a number greater than "
+                           "zero, such as 5 or 2.5."));
         }
-        if (currency.IsNone()) {
-            // A retired currency is shown by its name, and never committed.
-            const CurrencyInfo *info = shown.Info();
-            if (info && info->IsRetired()) {
-                emit notice(tr("%1 can no longer be chosen, so the price was not applied: "
-                               "choose another currency.")
-                                .arg(info->name));
-            } else {
-                emit notice(tr("No currency chosen, so the price was not applied: choose a "
-                               "currency."));
-            }
-            return false;
+        // Otherwise a type or currency was chosen before an amount is
+        // typed: a first step, not an error.
+        break;
+    case PriceRefusal::NoCurrency: {
+        // A retired currency is shown by its name, and never written again.
+        const Currency *own = m_entered.currency ? nullptr
+                                                 : std::get_if<Currency>(&m_held.currency);
+        const CurrencyInfo *info = own ? own->Info() : nullptr;
+        if (info && info->IsRetired()) {
+            emit notice(tr("%1 can no longer be chosen, so the price was not applied: choose "
+                           "another currency.")
+                            .arg(info->name));
+        } else {
+            emit notice(tr("No currency chosen, so the price was not applied: choose a "
+                           "currency."));
         }
-        edit.currency = currency;
-        edit.amount = value;
+        break;
     }
-    emit committed(m_targets, edit);
-    m_entered = Entered();
-    readHeld();
-    render();
-    return true;
+    case PriceRefusal::PricedInGame:
+    case PriceRefusal::CannotBeListed:
+        break; // no field is missing: the row takes no edit at all
+    }
 }

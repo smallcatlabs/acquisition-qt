@@ -36,8 +36,8 @@ struct PriceTarget
 // typed there can be written to. They are compared by identity that
 // survives a refresh: an item by id (a refresh that replaces it with the
 // same id leaves it the same target), a tab or character by type and id.
-// The first row is the one whose price is shown. Rows that cannot be
-// priced (folders, the By-Item header) are left out by the caller.
+// They are in no order: the editor shows what all of them have. Rows that
+// cannot be priced (folders, the By-Item header) are left out by the caller.
 struct PriceTargets
 {
     std::vector<PriceTarget> rows;

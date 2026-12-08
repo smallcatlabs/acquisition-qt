@@ -38,6 +38,15 @@ private slots:
     void noTargetsDisablesThePanel();
     void itemThatCannotBeListedCannotBePriced();
     void anyRowThatCanBePricedEnablesTheEditor();
+    void aControlSetWithoutTheUserIsNotAnEntry();
+    void rowsThatDifferShowNoRowsValue();
+    void aChoiceOverRowsThatDifferSendsOnlyThatField();
+    void typedValueAndEnterKeepEachRowsTypeAndCurrency();
+    void whatWasEnteredStaysWhileARowLacksAField();
+    void whatStayedGoesOnceMoreWhenOtherRowsAreShown();
+    void rowsWithNoPriceTakeTheCurrencyLastUsed();
+    void anItemShowingItsTabsPriceKeepsItsOtherFields();
+    void aRatioShownIsNoAmountARowKeeps();
     void finishEditingKeepsTextItCouldNotCommit();
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
     void currencyBoxSelectsByTag();
@@ -105,10 +114,13 @@ namespace {
             if (it == prices.end()) {
                 return EffectivePrice{};
             }
-            // A price the game set is an item's note, and locks it.
-            return EffectivePrice{.buyout = it->second,
-                                  .source = it->second.IsGameSet() ? PriceSource::Note
-                                                                   : PriceSource::None};
+            // A price the game set is an item's note, and locks it; one
+            // marked inherited is its tab's, shown on the item.
+            const Buyout &price = it->second;
+            return EffectivePrice{.buyout = price,
+                                  .source = !price.IsGameSet() ? PriceSource::None
+                                            : price.inherited  ? PriceSource::TabName
+                                                               : PriceSource::Note};
         }
 
         std::map<QString, Buyout> prices;
@@ -124,6 +136,20 @@ namespace {
     {
         return spy.at(n).at(0).value<PriceTargets>();
     }
+
+    PriceEdit committedEdit(const QSignalSpy &spy, qsizetype n = 0)
+    {
+        return spy.at(n).at(1).value<PriceEdit>();
+    }
+
+    // A price set in Acquisition, by the tag its currency is stored under.
+    Buyout price(Buyout::BuyoutType type, double amount, const char *tag)
+    {
+        return Buyout(amount, type, Currency::FromTag(tag), QDateTime::fromSecsSinceEpoch(1));
+    }
+
+    // What the panel shows where the selected rows differ (ruling 1 of #638).
+    const QString MIXED = QStringLiteral("(mixed)");
 
 } // namespace
 
@@ -281,7 +307,9 @@ void BuyoutPanelTest::otherTargetsCommitTheTypedValueToTheOldOnes()
 }
 
 // When the new rows include the rows typed for, what is shown is their
-// price after the commit: the first target's, now the typed one.
+// price after the commit: one row's alone is the typed one, and beside a
+// row at 12 the amounts differ, so no row's is shown (it was the first
+// row's, 150, and a choice then wrote it to both, #638).
 void BuyoutPanelTest::shownPriceIsReadAfterTheCommit()
 {
     Panel p;
@@ -291,7 +319,13 @@ void BuyoutPanelTest::shownPriceIsReadAfterTheCommit()
     p.panel.showTargets(items({"item-a", "item-b"}));
 
     QCOMPARE(p.prices.at("item-a").value, 150.0);
+    QCOMPARE(p.value->text(), QString());
+    QCOMPARE(p.value->placeholderText(), MIXED);
+    QVERIFY(!p.value->isModified());
+
+    p.panel.showTargets(items({"item-a"}));
     QCOMPARE(p.value->text(), "150");
+    QCOMPARE(p.value->placeholderText(), QString());
     QVERIFY(!p.value->isModified());
 }
 
@@ -370,6 +404,13 @@ void BuyoutPanelTest::noTargetsDisablesThePanel()
     QVERIFY(!p.currency->isEnabled());
     QVERIFY(!p.value->isEnabled());
     QCOMPARE(p.value->text(), QString());
+    // The three read nothing: no type, not [Inherit] either, and no
+    // currency.
+    QCOMPARE(p.type->currentText(), QString());
+    QCOMPARE(p.type->placeholderText(), QString());
+    QCOMPARE(p.currency->currentText(), QString());
+    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.value->placeholderText(), QString());
 }
 
 // #418: an item that cannot be listed where it is (on a guardian or the
@@ -657,6 +698,331 @@ void BuyoutPanelTest::retiredCurrencyOfAGamePriceIsShownByName()
     p.panel.showTargets(items({"item-a"}));
     QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
     QCOMPARE(p.currency->placeholderText(), QString());
+}
+
+// A control that was set, and not by the user (a test's setCurrentIndex, a
+// stray setText), has entered nothing: the panel sends what the user
+// entered, and shows its own state again.
+void BuyoutPanelTest::aControlSetWithoutTheUserIsNotAnEntry()
+{
+    Panel p;
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+
+    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_FIXED));
+    p.currency->setCurrentIndex(p.currency->findData(QString("divine")));
+    p.value->setText("99");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(5.0));
+
+    typeAmount(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed), PriceEdit{.amount = 7.0});
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(7.0));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.value->text(), QString("7"));
+}
+
+// Ruling 1 of #638: a field the selected rows differ in shows no row's
+// value. The box reads "(mixed)" with no entry current, and the value box
+// is empty with the same placeholder. A field they agree in shows it.
+void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
+{
+    Panel p;
+    p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine");
+    p.prices["item-g"] = price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine");
+    p.prices["item-d"] = Buyout();
+
+    // 5 chaos and 12 chaos: only the amounts differ.
+    p.panel.showTargets(items({"item-a", "item-b"}));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.value->text(), QString());
+    QCOMPARE(p.value->placeholderText(), MIXED);
+
+    // 5 chaos and 5 divine: only the currencies differ.
+    p.panel.showTargets(items({"item-a", "item-g"}));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->currentIndex(), -1);
+    QCOMPARE(p.currency->currentText(), QString());
+    QCOMPARE(p.currency->placeholderText(), MIXED);
+    QCOMPARE(p.value->text(), QString("5"));
+    QCOMPARE(p.value->placeholderText(), QString());
+
+    // A buyout of 5 chaos beside a fixed price of 12 divine, and a priced
+    // row beside one with no price, in either order: everything differs.
+    for (const PriceTargets &rows : {items({"item-a", "item-f"}),
+                                     items({"item-f", "item-a"}),
+                                     items({"item-a", "item-d"}),
+                                     items({"item-d", "item-a"})}) {
+        p.panel.showTargets(rows);
+        QCOMPARE(p.type->currentIndex(), -1);
+        QCOMPARE(p.type->currentText(), QString());
+        QCOMPARE(p.type->placeholderText(), MIXED);
+        QCOMPARE(p.currency->currentIndex(), -1);
+        QCOMPARE(p.currency->placeholderText(), MIXED);
+        QCOMPARE(p.value->text(), QString());
+        QCOMPARE(p.value->placeholderText(), MIXED);
+        // One of the rows asks an amount: all three take an edit.
+        QVERIFY(p.type->isEnabled());
+        QVERIFY(p.currency->isEnabled());
+        QVERIFY(p.value->isEnabled());
+        QCOMPARE(p.value->styleSheet(), QString());
+    }
+
+    // One row again: its own, and nothing mixed.
+    p.panel.showTargets(items({"item-a"}));
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->placeholderText(), QString());
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.value->text(), QString("5"));
+    QCOMPARE(p.value->placeholderText(), QString());
+}
+
+// #638 itself: a currency chosen over a buyout of 150 chaos and a fixed
+// price of 12 alch wrote the first row's type and amount to both. The
+// choice now sends the currency and nothing else, and each row keeps its
+// type and its amount; a type chosen afterwards sends the type alone.
+void BuyoutPanelTest::aChoiceOverRowsThatDifferSendsOnlyThatField()
+{
+    for (const bool reversed : {false, true}) {
+        Panel p;
+        p.prices["item-a"] = makeChaosBuyout(150.0);
+        p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "alch");
+        p.panel.showTargets(reversed ? items({"item-f", "item-a"}) : items({"item-a", "item-f"}));
+        QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+
+        chooseEntry(p.currency, QString("divine"));
+        QCOMPARE(committed.count(), 1);
+        QCOMPARE(committedEdit(committed), PriceEdit{.currency = Currency::FromTag("divine")});
+        QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "divine"));
+        QCOMPARE(p.prices.at("item-f"), price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine"));
+        QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+        QCOMPARE(p.value->text(), QString());
+        QCOMPARE(p.value->placeholderText(), MIXED);
+        QCOMPARE(p.type->placeholderText(), MIXED);
+
+        chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
+        QCOMPARE(committed.count(), 2);
+        QCOMPARE(committedEdit(committed, 1), PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
+        QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_FIXED, 150.0, "divine"));
+        QCOMPARE(p.prices.at("item-f"), price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine"));
+        // Nothing is left entered.
+        QTest::keyClick(p.value, Qt::Key_Return);
+        p.panel.finishEditing();
+        QCOMPARE(committed.count(), 2);
+    }
+}
+
+// An amount typed over rows of two types and two currencies, and Enter: the
+// amount alone is sent, and each row keeps its type and its currency.
+void BuyoutPanelTest::typedValueAndEnterKeepEachRowsTypeAndCurrency()
+{
+    Panel p;
+    p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine");
+    p.panel.showTargets(items({"item-a", "item-f"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QVERIFY(p.value->isEnabled());
+
+    QTest::keyClicks(p.value, "7");
+    QCOMPARE(committed.count(), 0);
+    QTest::keyClick(p.value, Qt::Key_Return);
+
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed), PriceEdit{.amount = 7.0});
+    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 7.0, "chaos"));
+    QCOMPARE(p.prices.at("item-f"), price(Buyout::BUYOUT_TYPE_FIXED, 7.0, "divine"));
+    // Every row now has the amount, and the others still differ.
+    QCOMPARE(p.value->text(), QString("7"));
+    QCOMPARE(p.value->placeholderText(), QString());
+    QCOMPARE(p.type->placeholderText(), MIXED);
+    QCOMPARE(p.currency->placeholderText(), MIXED);
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+}
+
+// Ruling 3 of #638: a row that lacks a field the edit does not supply is
+// skipped, and the others are written. What was entered then stays shown,
+// and goes again with the next thing entered, until every row has taken it:
+// so a row with a price and a row with none are priced in one go.
+void BuyoutPanelTest::whatWasEnteredStaysWhileARowLacksAField()
+{
+    Panel p;
+    p.prices["item-d"] = Buyout();
+    p.panel.showTargets(items({"item-a", "item-d"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+
+    QTest::keyClicks(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed, 0), PriceEdit{.amount = 7.0});
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(7.0));
+    QVERIFY(p.prices.at("item-d").IsNull());
+    QCOMPARE(p.value->text(), QString("7"));
+
+    // The same rows shown again, as by a refresh, leave it.
+    p.panel.showTargets(items({"item-d", "item-a"}));
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.value->text(), QString("7"));
+
+    // The row has no currency either, and the rows differ in theirs, so
+    // none is sent for it.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(committed.count(), 2);
+    QCOMPARE(committedEdit(committed, 1),
+             (PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 7.0}));
+    QVERIFY(p.prices.at("item-d").IsNull());
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.value->text(), QString("7"));
+
+    chooseEntry(p.currency, QString("chaos"));
+    QCOMPARE(committed.count(), 3);
+    QCOMPARE(committedEdit(committed, 2), makeChaosEdit(7.0));
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(7.0));
+    QCOMPARE(p.prices.at("item-d"), makeChaosBuyout(7.0));
+
+    // Every row took it: nothing is entered any more.
+    QTest::keyClick(p.value, Qt::Key_Return);
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 3);
+    // The window says how many rows were skipped (ApplyBuyoutNotice); the
+    // panel had nothing to refuse.
+    QCOMPARE(notices.count(), 0);
+}
+
+// What stayed entered because a row lacked a field is sent once more, to
+// the rows it was entered for, when other rows are shown, and is then
+// dropped.
+void BuyoutPanelTest::whatStayedGoesOnceMoreWhenOtherRowsAreShown()
+{
+    Panel p;
+    p.prices["item-d"] = Buyout();
+    p.panel.showTargets(items({"item-a", "item-d"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+
+    QTest::keyClicks(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+
+    p.panel.showTargets(items({"item-b"}));
+    QCOMPARE(committed.count(), 2);
+    QVERIFY(committedTargets(committed, 1) == items({"item-a", "item-d"}));
+    QCOMPARE(committedEdit(committed, 1), PriceEdit{.amount = 7.0});
+    QCOMPARE(p.value->text(), QString("12"));
+    QCOMPARE(p.prices.at("item-b"), makeChaosBuyout(12.0));
+
+    p.panel.showTargets(items({"item-c"}));
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 2);
+}
+
+// Ruling 6 of #638: rows with no price show the currency last used, and a
+// price entered for them is in it. It is sent only when no selected row
+// has a currency: it replaces no row's.
+void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
+{
+    Panel p; // item-a is shown, at 5 chaos
+    p.prices["item-d"] = Buyout();
+    p.prices["item-e"] = Buyout();
+    p.panel.showTargets(items({"item-d", "item-e"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QVERIFY(!p.currency->isEnabled());
+    QVERIFY(!p.value->isEnabled());
+
+    // A type that asks an amount, chosen before one is typed, is a first
+    // step for every row: nothing is sent, and nothing is said.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(notices.count(), 0);
+    QVERIFY(p.currency->isEnabled());
+    QVERIFY(p.value->isEnabled());
+
+    QTest::keyClicks(p.value, "5");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed), makeChaosEdit(5.0));
+    QCOMPARE(p.prices.at("item-d"), makeChaosBuyout(5.0));
+    QCOMPARE(p.prices.at("item-e"), makeChaosBuyout(5.0));
+    QCOMPARE(notices.count(), 0);
+
+    // Beside a row priced in divine, a row with no price is not given the
+    // currency last used: the rows differ, and the user chooses.
+    p.prices["item-g"] = price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine");
+    p.prices["item-h"] = Buyout();
+    p.panel.showTargets(items({"item-g", "item-h"}));
+    QCOMPARE(p.currency->placeholderText(), MIXED);
+    committed.clear();
+    QTest::keyClicks(p.value, "8");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(committedEdit(committed), PriceEdit{.amount = 8.0});
+    QCOMPARE(p.prices.at("item-g"), price(Buyout::BUYOUT_TYPE_BUYOUT, 8.0, "divine"));
+    QVERIFY(p.prices.at("item-h").IsNull());
+}
+
+// Ruling 5 of #638: an item that shows its tab's price keeps that price's
+// other fields when one field is edited, and so gets a price of its own,
+// alone (as before) and beside a row that differs from it.
+void BuyoutPanelTest::anItemShowingItsTabsPriceKeepsItsOtherFields()
+{
+    Panel p;
+    Buyout tabs = price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "alch");
+    tabs.inherited = true;
+    p.prices["item-i"] = tabs;
+    p.prices["item-j"] = tabs;
+
+    p.panel.showTargets(items({"item-i", "item-a"}));
+    chooseEntry(p.currency, QString("divine"));
+    QCOMPARE(p.prices.at("item-i"), price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "divine"));
+    QVERIFY(!p.prices.at("item-i").inherited);
+    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
+
+    p.panel.showTargets(items({"item-j"}));
+    QCOMPARE(p.value->text(), QString("3"));
+    typeAmount(p.value, "4");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(p.prices.at("item-j"), price(Buyout::BUYOUT_TYPE_FIXED, 4.0, "alch"));
+    QVERIFY(!p.prices.at("item-j").inherited);
+}
+
+// A ratio, which only the game writes, is shown as written on an item that
+// stacks and shows its tab's name price. It is no amount the item keeps: a
+// type or currency chosen for it is refused as before, with the ratio named
+// as no price, until an amount is typed.
+void BuyoutPanelTest::aRatioShownIsNoAmountARowKeeps()
+{
+    Panel p;
+    // The text is from a real store (#563).
+    Buyout named = ParseGamePrice("~price 22/10 chaos");
+    named.inherited = true;
+    p.prices["item-r"] = named;
+    p.panel.showTargets(items({"item-r"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+    QCOMPARE(p.value->text(), QString("22/10"));
+    QVERIFY(p.type->isEnabled());
+    QVERIFY(p.value->isEnabled());
+
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(notices.count(), 1);
+    QVERIFY2(notices.back().front().toString().contains("\"22/10\" is not a price"),
+             qPrintable(notices.back().front().toString()));
+    QCOMPARE(p.prices.at("item-r"), named);
+
+    typeAmount(p.value, "3");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices.at("item-r"), price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "chaos"));
+    QVERIFY(!p.prices.at("item-r").IsGameSet());
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

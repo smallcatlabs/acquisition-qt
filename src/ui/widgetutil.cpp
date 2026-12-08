@@ -31,10 +31,8 @@ void Util::PopulateBuyoutTypeComboBox(QComboBox *combobox)
         combobox->addItem(name, static_cast<int>(type));
     }
     // Current Offer is retired (#568) and has no entry: it cannot be chosen.
-    // A price stored with it leaves the box with no entry current, and the
-    // box then reads its name.
-    combobox->setPlaceholderText("Current Offer");
-    combobox->setCurrentIndex(combobox->findData(static_cast<int>(Buyout::BUYOUT_TYPE_INHERIT)));
+    // The price editor shows a price stored with it by the type's name
+    // (BuyoutPanel).
 }
 
 void Util::PopulateBuyoutCurrencyComboBox(QComboBox *combobox)
