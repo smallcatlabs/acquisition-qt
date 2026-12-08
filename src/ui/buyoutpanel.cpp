@@ -245,8 +245,8 @@ void BuyoutPanel::render()
     QString value_placeholder;
     if (m_entered.text) {
         text = *m_entered.text;
-    } else if (const QString *own = std::get_if<QString>(&m_held.amount)) {
-        text = *own;
+    } else if (const PriceAmount *own = std::get_if<PriceAmount>(&m_held.amount)) {
+        text = own->AsText();
     } else if (std::holds_alternative<RowsDiffer>(m_held.amount)) {
         value_placeholder = mixedText();
     }
@@ -360,11 +360,11 @@ void BuyoutPanel::sayWhatIsMissing(PriceRefusal lack, Trigger trigger)
                        "price."));
         break;
     case PriceRefusal::NoAmount:
-        if (const QString *shown = std::get_if<QString>(&m_held.amount)) {
+        if (const PriceAmount *shown = std::get_if<PriceAmount>(&m_held.amount)) {
             // An amount is shown that no row keeps: the game's ratio.
             emit notice(tr("\"%1\" is not a price, and was not applied: type a number greater "
                            "than zero, such as 5 or 2.5.")
-                            .arg(*shown));
+                            .arg(shown->AsText()));
         } else if (trigger == Trigger::Enter) {
             emit notice(tr("No price typed, so nothing was applied: type a number greater than "
                            "zero, such as 5 or 2.5."));

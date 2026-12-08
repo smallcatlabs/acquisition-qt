@@ -41,6 +41,7 @@ private slots:
     void anItemShowingItsTabsPriceKeepsThatPricesOtherFields();
     void aComposedPriceNeverCarriesTheGamesSourceOrALot();
     void heldPriceIsReadFieldByField();
+    void amountsWrittenAlikeAreOneAmountOnlyWhenEqual();
     void rowsPricedInTheGameStayOutOfWhatIsHeld();
     void withNoRowToPriceEveryRowIsRead();
     void aTabAndItsItemAreComposedBeforeEitherIsWritten();
@@ -664,14 +665,14 @@ void ApplyBuyoutTest::heldPriceIsReadFieldByField()
     const HeldPrice one = ReadHeldPrice({five});
     QCOMPARE(one.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(one.currency, Held<Currency>(tagged("chaos")));
-    QCOMPARE(one.amount, Held<QString>(QString("5")));
+    QCOMPARE(one.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
     QVERIFY(one.editable);
     QVERIFY(one.asks_an_amount);
 
     const HeldPrice amounts = ReadHeldPrice({five, twelve});
     QCOMPARE(amounts.type, one.type);
     QCOMPARE(amounts.currency, one.currency);
-    QCOMPARE(amounts.amount, Held<QString>(RowsDiffer{}));
+    QCOMPARE(amounts.amount, Held<PriceAmount>(RowsDiffer{}));
 
     const HeldPrice others = ReadHeldPrice({five, fixed});
     QCOMPARE(others.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
@@ -685,7 +686,7 @@ void ApplyBuyoutTest::heldPriceIsReadFieldByField()
         const HeldPrice mixed = ReadHeldPrice(rows);
         QCOMPARE(mixed.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
         QCOMPARE(mixed.currency, Held<Currency>(RowsDiffer{}));
-        QCOMPARE(mixed.amount, Held<QString>(RowsDiffer{}));
+        QCOMPARE(mixed.amount, Held<PriceAmount>(RowsDiffer{}));
         QVERIFY(mixed.asks_an_amount);
     }
 
@@ -702,16 +703,43 @@ void ApplyBuyoutTest::heldPriceIsReadFieldByField()
     // A ratio is shown as the game wrote it. The retired type asks an
     // amount, and is none a price can be given.
     QCOMPARE(ReadHeldPrice({tabNamesPrice("~price 22/10 chaos")}).amount,
-             Held<QString>(QString("22/10")));
+             Held<PriceAmount>(PriceAmount{.value = 22.0, .lot = 10.0}));
     const HeldPrice offer = ReadHeldPrice(
         {ownPrice(price(Buyout::BUYOUT_TYPE_CURRENT_OFFER, 5.0, "chaos"))});
-    QCOMPARE(offer.amount, Held<QString>(QString("5")));
+    QCOMPARE(offer.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
     QVERIFY(!offer.asks_an_amount);
 }
 
 // Ruling 2 of #638: a row the game priced, or one that cannot be listed, is
 // not among the rows whose fields are compared, and one row that can be
 // priced is enough for the editor.
+void ApplyBuyoutTest::amountsWrittenAlikeAreOneAmountOnlyWhenEqual()
+{
+    // An amount is written to fifteen digits, and these two are both "1".
+    // They are two amounts: the rows differ, as the writer finds copies of
+    // one item at these two prices to differ
+    // (copiesWithAmountsAMillionthApartAreNotOnePrice). Read as their
+    // text, they were shown as one.
+    const EffectivePrice one = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 1.0, "chaos"));
+    const EffectivePrice nearly = ownPrice(
+        price(Buyout::BUYOUT_TYPE_BUYOUT, 1.000000000000001, "chaos"));
+    QVERIFY(one.buyout.value != nearly.buyout.value);
+    QCOMPARE(one.buyout.AmountAsText(), nearly.buyout.AmountAsText());
+
+    const HeldPrice held = ReadHeldPrice({one, nearly});
+    QVERIFY(std::holds_alternative<RowsDiffer>(held.amount));
+    QCOMPARE(held.currency, Held<Currency>(tagged("chaos")));
+
+    // The game's ratios likewise, by both of their numbers.
+    QVERIFY(std::holds_alternative<RowsDiffer>(
+        ReadHeldPrice({tabNamesPrice("~price 22/10 chaos"),
+                       tabNamesPrice("~price 22/10.000000000000002 chaos")})
+            .amount));
+    QVERIFY(!std::holds_alternative<RowsDiffer>(
+        ReadHeldPrice({tabNamesPrice("~price 22/10 chaos"), tabNamesPrice("~price 22/10 chaos")})
+            .amount));
+}
+
 void ApplyBuyoutTest::rowsPricedInTheGameStayOutOfWhatIsHeld()
 {
     const EffectivePrice five = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
@@ -733,11 +761,11 @@ void ApplyBuyoutTest::withNoRowToPriceEveryRowIsRead()
     QVERIFY(!noted.asks_an_amount);
     QCOMPARE(noted.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(noted.currency, Held<Currency>(tagged("chaos")));
-    QCOMPARE(noted.amount, Held<QString>(QString("5")));
+    QCOMPARE(noted.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
 
     const HeldPrice two = ReadHeldPrice({notesPrice("~b/o 5 chaos"), notesPrice("~b/o 6 chaos")});
     QVERIFY(!two.editable);
-    QCOMPARE(two.amount, Held<QString>(RowsDiffer{}));
+    QCOMPARE(two.amount, Held<PriceAmount>(RowsDiffer{}));
 
     const HeldPrice unlistable = ReadHeldPrice({cannotBeListed()});
     QVERIFY(!unlistable.editable);

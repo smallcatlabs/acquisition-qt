@@ -166,7 +166,7 @@ HeldPrice ReadHeldPrice(const std::vector<EffectivePrice> &rows)
         const bool priced = price.IsPriced();
         join(held.type, first, std::optional(price.type));
         join(held.currency, first, priced ? std::optional(price.currency) : std::nullopt);
-        join(held.amount, first, priced ? std::optional(price.AmountAsText()) : std::nullopt);
+        join(held.amount, first, priced ? std::optional(price.Amount()) : std::nullopt);
         held.asks_an_amount = held.asks_an_amount || (held.editable && AsksAnAmount(price.type));
         first = false;
     }
@@ -284,7 +284,8 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         Differ,
     };
     // Whether two rows of one item come to one thing: the same refusal, or
-    // the same price in every field, with the amounts exactly equal.
+    // the same price in every field, with the amounts exactly equal
+    // (PriceAmount, as a price editor compares the amounts it shows).
     // Buyout's own comparison calls amounts within a millionth of each
     // other equal, and the item would be given that of the row that came
     // first.
@@ -292,7 +293,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         if (!a || !b) {
             return !a && !b && (a.error() == b.error());
         }
-        return (*a == *b) && (a->value == b->value);
+        return (*a == *b) && (a->Amount() == b->Amount());
     };
     const auto anyRefused = [](const std::vector<Outcome> &outcomes, PriceRefusal why) {
         return std::ranges::any_of(outcomes,

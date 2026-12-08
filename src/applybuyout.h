@@ -125,8 +125,11 @@ struct HeldPrice
     Held<Buyout::BuyoutType> type;
     // These two exist only in a price that has them (Buyout::IsPriced).
     Held<Currency> currency;
-    // As it is written: "5", or the game's ratio, "22/10".
-    Held<QString> amount;
+    // The number, or the game's ratio: rows hold one amount when theirs are
+    // exactly equal (PriceAmount), as the writer compares the prices of
+    // copies. It is shown as it is written (PriceAmount::AsText), and two
+    // amounts can be written alike.
+    Held<PriceAmount> amount;
     // Some row can be priced in Acquisition. The fields are then those of
     // the rows that can be, and of no other.
     bool editable{false};

@@ -45,6 +45,7 @@ private slots:
     void anyRowThatCanBePricedEnablesTheEditor();
     void aControlSetWithoutTheUserIsNotAnEntry();
     void rowsThatDifferShowNoRowsValue();
+    void amountsWrittenAlikeThatDifferShowAsMixed();
     void aChoiceOverRowsThatDifferSendsOnlyThatField();
     void typedValueAndEnterKeepEachRowsTypeAndCurrency();
     void whatWasEnteredStaysWhileARowLacksAField();
@@ -756,6 +757,22 @@ void BuyoutPanelTest::aControlSetWithoutTheUserIsNotAnEntry()
     QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
     QCOMPARE(p.value->text(), QString("7"));
+}
+
+// Two amounts that are written the same, to the fifteen digits an amount
+// is written in, and are not the same number: the rows differ, and the box
+// shows no row's amount. It showed "1" for both.
+void BuyoutPanelTest::amountsWrittenAlikeThatDifferShowAsMixed()
+{
+    Panel p;
+    p.prices["item-a"] = price(Buyout::BUYOUT_TYPE_BUYOUT, 1.0, "chaos");
+    p.prices["item-b"] = price(Buyout::BUYOUT_TYPE_BUYOUT, 1.000000000000001, "chaos");
+
+    p.panel.showTargets(items({"item-a", "item-b"}));
+
+    QCOMPARE(p.value->text(), QString());
+    QCOMPARE(p.value->placeholderText(), MIXED);
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
 }
 
 // Ruling 1 of #638: a field the selected rows differ in shows no row's
