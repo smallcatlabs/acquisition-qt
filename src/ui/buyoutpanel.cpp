@@ -4,7 +4,6 @@
 #include "ui/buyoutpanel.h"
 
 #include <QComboBox>
-#include <QDateTime>
 #include <QHBoxLayout>
 #include <QLineEdit>
 
@@ -18,7 +17,6 @@
 #include "ui/fittedcombobox.h"
 #include "ui/mainwindowhelpers.h"
 #include "ui/widgetutil.h"
-#include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/util.h"
 
 namespace {
@@ -241,13 +239,12 @@ bool BuyoutPanel::commit(Trigger trigger)
     const QString text = shownText();
     const std::optional<double> value = ParseBuyoutValue(text);
     const Currency shown = shownCurrency();
-    Buyout bo;
-    bo.type = *type;
-    bo.currency = isOffered(shown) ? shown : Currency();
-    bo.value = value.value_or(0.0);
-    bo.last_update = QDateTime::currentDateTime();
+    const Currency currency = isOffered(shown) ? shown : Currency();
 
-    if (bo.IsPriced()) {
+    // A type that asks no amount is all of its price (ruling 4 of #638): no
+    // currency and no amount go with it, whatever the boxes read.
+    PriceEdit edit{.type = *type};
+    if (AsksAnAmount(*type)) {
         if (text.trimmed().isEmpty()) {
             // A priced type chosen before a value is typed is a first step,
             // not an error.
@@ -263,7 +260,7 @@ bool BuyoutPanel::commit(Trigger trigger)
                             .arg(text));
             return false;
         }
-        if (bo.currency == Currency::CURRENCY_NONE) {
+        if (currency.IsNone()) {
             // A retired currency is shown by its name, and never committed.
             const CurrencyInfo *info = shown.Info();
             if (info && info->IsRetired()) {
@@ -276,12 +273,10 @@ bool BuyoutPanel::commit(Trigger trigger)
             }
             return false;
         }
+        edit.currency = currency;
+        edit.amount = value;
     }
-    if (!bo.IsValid()) {
-        spdlog::trace("BuyoutPanel: the buyout is invalid");
-        return false;
-    }
-    emit committed(m_targets, bo);
+    emit committed(m_targets, edit);
     m_entered = Entered();
     readHeld();
     render();

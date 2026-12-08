@@ -10,9 +10,9 @@
 #include <optional>
 
 #include "applybuyout.h"
-// The whole type, not a declaration: moc records committed()'s metatype
-// only for a type it sees complete (#299 split the moc unit that used to
-// see it).
+// The whole types (PriceTargets and PriceEdit are in applybuyout.h), not
+// declarations: moc records the metatype of an argument of committed() only
+// for a type it sees complete (#299 split the moc unit that used to see it).
 #include "buyout.h"
 #include "buyoutmanager.h"
 
@@ -61,7 +61,7 @@ public:
     void finishEditing();
 
 signals:
-    void committed(const PriceTargets &targets, const Buyout &buyout);
+    void committed(const PriceTargets &targets, const PriceEdit &edit);
     // Something the status line should say: why a price was not committed.
     void notice(const QString &text);
 
@@ -84,8 +84,8 @@ private:
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.
     void render();
-    // Emits committed() for what is entered, over what the target has, and
-    // returns true, or says why it cannot (no number, not a number, no
+    // Emits committed() with the price entered, each field over what the
+    // target has, and returns true, or says why it cannot (no number, not a number, no
     // currency, a currency that is no longer offered) and returns false.
     // What was entered is taken only here, on success, or when
     // showTargets() drops it.

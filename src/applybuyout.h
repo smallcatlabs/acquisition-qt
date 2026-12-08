@@ -158,7 +158,7 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
 
 struct ApplyBuyoutResult
 {
-    // Targets whose stored price now equals the edit.
+    // Targets that took the edit: the price composed for each is stored.
     int applied{0};
     // Targets priced in the game, which are changed only there: a tab whose
     // name holds a price, and an item whose note holds one. They are left
@@ -168,6 +168,9 @@ struct ApplyBuyoutResult
     // Items that cannot be listed for sale where they are (on a guardian or
     // the Wickerman): they have no price. Left alone.
     int unlistable{0};
+    // Targets that can be priced and lack a type, a currency or an amount
+    // that the edit does not supply (ComposePrice). Left alone.
+    int skipped{0};
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.
     int not_saved{0};
@@ -178,11 +181,16 @@ struct ApplyBuyoutResult
 
 // Applies one price edit to its targets as one user command: one buyout
 // batch (M3 R2-5) that also encloses the recomputed refresh locks
-// (ItemsManager::PropagateTabBuyouts).
+// (ItemsManager::PropagateTabBuyouts). Each target's price is composed from
+// the edit and the target's own (ComposePrice), every one of them before
+// any is written: a tab and an item that shows its price, edited together,
+// are each composed from what they had. The prices carry one date. The
+// targets skipped for a field they lack are counted, and logged as one
+// warning.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
-                              const Buyout &buyout);
+                              const PriceEdit &edit);
 
 // What the status line says after an edit: every reason some targets kept
 // their price, with how many, or an empty string when every target took

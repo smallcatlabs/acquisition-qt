@@ -521,7 +521,7 @@ void BuyoutManagerTest::tabPriceWritesOneRow()
     const ApplyBuyoutResult result = ApplyBuyout(*fixture.buyouts.manager,
                                                  fixture.items,
                                                  targets,
-                                                 makeChaosBuyout(4.0));
+                                                 makeChaosEdit(4.0));
     QCOMPARE(result.applied, 1);
 
     QCOMPARE(fixture.buyouts.repo->loadItemBuyouts().value().size(), size_t(0));
@@ -747,7 +747,7 @@ void BuyoutManagerTest::noteInAGameWordPricesTheItem()
 
     BuyoutTargets targets;
     targets.items.push_back(item.get());
-    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosBuyout(9.0)).locked, 1);
+    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
 }
 
 // A price set in Acquisition on such an item stays stored under the note

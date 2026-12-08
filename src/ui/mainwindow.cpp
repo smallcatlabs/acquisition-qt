@@ -668,7 +668,7 @@ PriceTargets MainWindow::SelectedPriceTargets() const
     return targets;
 }
 
-void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo)
+void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit)
 {
     spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
@@ -684,7 +684,7 @@ void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo
     ApplyBuyoutResult result;
     if (!resolved.targets.tabs.empty() || !resolved.targets.items.empty()) {
         m_shop.DropWaitingCapture();
-        result = ApplyBuyout(m_buyout_manager, m_items_manager, resolved.targets, bo);
+        result = ApplyBuyout(m_buyout_manager, m_items_manager, resolved.targets, edit);
         ScheduleResizeTreeColumns();
     }
     result.missing = resolved.missing;

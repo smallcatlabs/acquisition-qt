@@ -91,6 +91,14 @@ after a few seconds, or as soon as an edit is saved.
 | [Ignore] | — | Excluded from the shop entirely |
 | [Inherit] | — | Use the tab's buyout (the default for items) |
 
+*No price*, *[Ignore]* and *[Inherit]* are a type and nothing else. Choosing
+one for a row that had an amount and a currency drops both: they are not
+stored, the *Price* column sorts the row with the rows that have no currency,
+and choosing *Buyout* or *Fixed price* for the row later does not bring the
+old amount back. (Earlier versions stored the amount and currency of a *No
+price* or *[Ignore]* row, out of sight. Such a row is read as before, and
+keeps them, unseen, until you edit it.)
+
 Earlier versions also offered *Current Offer* (`~c/o`), the best offer
 received so far. It is retired and can no longer be chosen. A price you set
 with it is kept, and is posted with `~c/o` as before. The price editor shows

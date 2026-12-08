@@ -2202,12 +2202,11 @@ void FolderTreeTest::importedPriceRepaintsLockedChecks()
 void FolderTreeTest::typedPriceRepaintsLockedChecks()
 {
     UncheckedAlpha f;
-    Buyout price = makeChaosBuyout(5.0);
-    price.source = Buyout::BUYOUT_SOURCE_MANUAL;
     const auto item = f.h.world.items.at("tab-a").front();
 
     QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
-    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}}, price);
+    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}},
+                                          makeChaosEdit(5.0));
     QVERIFY(f.h.fixture.buyoutFixture.manager->GetRefreshLocked(f.h.world.tab("tab-a")));
     f.checkRepaintedLocked(changed);
 }

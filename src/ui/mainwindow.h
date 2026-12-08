@@ -60,8 +60,8 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
-struct Buyout;
 struct LegacyImportContext;
+struct PriceEdit;
 struct PriceTargets;
 
 namespace Ui {
@@ -129,7 +129,7 @@ public slots:
     // bar whenever it is not Active, and a message when it has ended.
     void OnLoginStateChanged(OAuthManager::LoginState state);
     // Applies a price the editor committed to the rows it was typed for.
-    void OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo);
+    void OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit);
     // The M3 S2 buyout batch response: one per outer batch boundary
     // (BuyoutManager::BuyoutsChanged).
     void OnBuyoutsChanged(const BuyoutChangeSet &changes);

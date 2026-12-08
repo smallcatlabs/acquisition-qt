@@ -59,7 +59,9 @@ namespace {
     }
 
     // A panel over a little store of prices by item id: what a commit
-    // writes, the panel reads back, as it does from the buyout manager.
+    // writes, the panel reads back, as it does from the buyout manager. A
+    // commit writes each row the price composed for it, as ApplyBuyout does,
+    // every one of them composed before any is written.
     struct Panel
     {
         Panel()
@@ -70,24 +72,20 @@ namespace {
             if (!type || !currency || !value) {
                 qFatal("BuyoutPanelTest: a control is missing");
             }
-            panel.setPriceLookup([this](const PriceTarget &target) {
-                if (unlistable.contains(target.item->id())) {
-                    return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
-                }
-                const auto it = prices.find(target.item->id());
-                if (it == prices.end()) {
-                    return EffectivePrice{};
-                }
-                // A price the game set is an item's note, and locks it.
-                return EffectivePrice{.buyout = it->second,
-                                      .source = it->second.IsGameSet() ? PriceSource::Note
-                                                                       : PriceSource::None};
-            });
+            panel.setPriceLookup(
+                [this](const PriceTarget &target) { return inForce(target.item->id()); });
             QObject::connect(&panel,
                              &BuyoutPanel::committed,
-                             [this](const PriceTargets &targets, const Buyout &buyout) {
+                             [this](const PriceTargets &targets, const PriceEdit &edit) {
+                                 std::map<QString, Buyout> composed;
                                  for (const PriceTarget &row : targets.rows) {
-                                     prices[row.item->id()] = buyout;
+                                     const QString id = row.item->id();
+                                     if (const auto price = ComposePrice(inForce(id), edit)) {
+                                         composed[id] = *price;
+                                     }
+                                 }
+                                 for (const auto &[id, price] : composed) {
+                                     prices[id] = price;
                                  }
                              });
             // An editable chaos price for one item.
@@ -95,6 +93,22 @@ namespace {
             prices["item-b"] = makeChaosBuyout(12.0);
             prices["item-c"] = makeChaosBuyout(13.0);
             panel.showTargets(items({"item-a"}));
+        }
+
+        // The price in force of the item with this id.
+        EffectivePrice inForce(const QString &id) const
+        {
+            if (unlistable.contains(id)) {
+                return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
+            }
+            const auto it = prices.find(id);
+            if (it == prices.end()) {
+                return EffectivePrice{};
+            }
+            // A price the game set is an item's note, and locks it.
+            return EffectivePrice{.buyout = it->second,
+                                  .source = it->second.IsGameSet() ? PriceSource::Note
+                                                                   : PriceSource::None};
         }
 
         std::map<QString, Buyout> prices;
@@ -105,11 +119,6 @@ namespace {
         QComboBox *currency{nullptr};
         QLineEdit *value{nullptr};
     };
-
-    Buyout committedBuyout(const QSignalSpy &spy, qsizetype n = 0)
-    {
-        return spy.at(n).at(1).value<Buyout>();
-    }
 
     PriceTargets committedTargets(const QSignalSpy &spy, qsizetype n = 0)
     {
@@ -132,8 +141,8 @@ void BuyoutPanelTest::typingCommitsOnlyOnEnter()
 
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).value, 150.0);
-    QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(p.prices.at("item-a").value, 150.0);
+    QCOMPARE(p.prices.at("item-a").currency.type, Currency::CURRENCY_CHAOS_ORB);
     QVERIFY(committedTargets(committed) == items({"item-a"}));
 }
 
@@ -225,8 +234,8 @@ void BuyoutPanelTest::comboChoiceCommitsAtOnce()
     chooseEntry(p.currency, QString("divine"));
 
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_DIVINE_ORB);
-    QCOMPARE(committedBuyout(committed).value, 150.0);
+    QCOMPARE(p.prices.at("item-a").currency.type, Currency::CURRENCY_DIVINE_ORB);
+    QCOMPARE(p.prices.at("item-a").value, 150.0);
     // The typed value is committed; Enter now has nothing to add.
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
@@ -264,7 +273,7 @@ void BuyoutPanelTest::otherTargetsCommitTheTypedValueToTheOldOnes()
 
     QCOMPARE(committed.count(), 1);
     QVERIFY(committedTargets(committed) == items({"item-a"}));
-    QCOMPARE(committedBuyout(committed).value, 150.0);
+    QCOMPARE(p.prices.at("item-a").value, 150.0);
     QCOMPARE(p.value->text(), "12");
 
     p.panel.showTargets(items({}));
@@ -347,8 +356,8 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
 
     chooseEntry(p.currency, QString("alt"));
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).value, 5.0);
-    QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
+    QCOMPARE(p.prices.at("item-d").value, 5.0);
+    QCOMPARE(p.prices.at("item-d").currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
 }
 
 // No targets: nothing to edit.
@@ -436,8 +445,8 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
     QTest::keyClicks(p.value, "5");
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QCOMPARE(committedBuyout(committed).value, 5.0);
+    QCOMPARE(p.prices.at("item-d").type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(p.prices.at("item-d").value, 5.0);
     QCOMPARE(notices.count(), 0);
 }
 
@@ -455,8 +464,8 @@ void BuyoutPanelTest::currencyBoxSelectsByTag()
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     chooseEntry(p.currency, QString("vaal"));
     QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedBuyout(committed).currency.AsTag(), QString("vaal"));
-    QCOMPARE(committedBuyout(committed).value, 2.0);
+    QCOMPARE(p.prices.at("item-d").currency.AsTag(), QString("vaal"));
+    QCOMPARE(p.prices.at("item-d").value, 2.0);
 }
 
 // #568: Current Offer is retired. The type box has no entry for it, so it

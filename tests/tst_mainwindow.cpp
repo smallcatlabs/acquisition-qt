@@ -46,6 +46,7 @@
 #include <spdlog/spdlog.h>
 
 #include "buyout.h"
+#include "column.h"
 #include "currency.h"
 #include "itemconstants.h"
 #include "itemsfromwire.h"
@@ -283,6 +284,9 @@ private slots:
     void emptySelectionDisablesTheEditor();
     void numberWithoutCurrencySaysSo();
     void typeChoiceSurvivesARefresh();
+    void noPriceAndIgnoreStoreNoCurrencyAndNoAmount_data();
+    void noPriceAndIgnoreStoreNoCurrencyAndNoAmount();
+    void noPriceStoredWithAnAmountIsStillRead();
     void priceReadersInTheWindow();
     void byItemViewResortsOnTabPrice();
     void headerSelectionSurvivesItemDetailsTimer();
@@ -6366,7 +6370,7 @@ void MainWindowTest::refreshRunsNoCommitWhileTyping()
     QTest::keyClicks(value, "150");
     auto *panel = fixture.window->findChild<QObject *>("buyoutPanel");
     QVERIFY(panel);
-    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, Buyout)));
+    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, PriceEdit)));
     QVERIFY(committed.isValid());
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
@@ -6777,6 +6781,83 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     const Buyout stored = fixture.buyoutFixture.manager->Get(*r.a);
     QCOMPARE(stored.value, 5.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_CHAOS_ORB);
+}
+
+void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount_data()
+{
+    QTest::addColumn<int>("type");
+    QTest::newRow("No price") << int(Buyout::BUYOUT_TYPE_NO_PRICE);
+    QTest::newRow("[Ignore]") << int(Buyout::BUYOUT_TYPE_IGNORE);
+}
+
+// Ruling 4 of #638: No price and [Ignore] are a type and nothing else. A row
+// priced 5 chaos and then given one of them stores no currency and no
+// amount (it stored the 5 chaos, unseen, and the Price column sorted the
+// row by them), also when read from the database again; and a priced type
+// chosen for it afterwards does not bring the 5 back.
+void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
+{
+    QFETCH(int, type);
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    clickRow(fixture, r.rowA);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.value->text(), QString("5"));
+
+    chooseEntry(editor.type, type);
+
+    for (const bool reloaded : {false, true}) {
+        if (reloaded) {
+            manager.ReloadBuyouts();
+        }
+        const Buyout stored = manager.Get(*r.a);
+        QCOMPARE(int(stored.type), type);
+        QCOMPARE(stored.value, 0.0);
+        QVERIFY2(stored.currency.IsNone(), qPrintable(stored.currency.AsTag()));
+        QVERIFY(stored.IsValid());
+    }
+    // The row sorts where a row with no price does.
+    const PriceColumn column(manager);
+    QVERIFY(!column.lt(r.a.get(), r.b.get()) || !column.lt(r.b.get(), r.a.get()));
+    QCOMPARE(std::get<ItemSortKey::PriceHead>(column.key(*r.a).head),
+             std::get<ItemSortKey::PriceHead>(column.key(*r.b).head));
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(editor.value->text(), QString());
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(int(manager.Get(*r.a).type), type);
+}
+
+// A No price stored with a currency and an amount, as versions before #638
+// stored it, is read as before: shown as No price with nothing beside it,
+// kept as it is until it is edited, and its amount no part of a price
+// chosen for the row.
+void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    Buyout old = makeChaosBuyout(5.0);
+    old.type = Buyout::BUYOUT_TYPE_NO_PRICE;
+    QVERIFY(manager.Set(*r.a, old));
+    manager.ReloadBuyouts();
+    QCOMPARE(manager.Get(*r.a), old);
+    QCOMPARE(manager.Get(*r.a).value, 5.0);
+
+    clickRow(fixture, r.rowA);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_NO_PRICE));
+    QCOMPARE(editor.value->text(), QString());
+    QVERIFY(!editor.value->isEnabled());
+    QVERIFY(manager.Effective(*r.a).IsPostable());
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(editor.value->text(), QString());
+    QCOMPARE(manager.Get(*r.a), old);
+    // A first step, as on any row with no amount: nothing is said.
+    QCOMPARE(fixture.window->statusBar()->currentMessage(), QString());
 }
 
 // #293 step 1 pin: what the window shows of a price, for each way a row

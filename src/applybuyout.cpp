@@ -4,6 +4,7 @@
 #include "applybuyout.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QStringList>
 
 #include <algorithm>
@@ -207,9 +208,56 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
-                              const Buyout &buyout)
+                              const PriceEdit &edit)
 {
     ApplyBuyoutResult result;
+    const QDateTime now = QDateTime::currentDateTime();
+    // The price a target takes, or nothing, with the reason counted. Only
+    // the price in force decides: an item's own price wins over its tab's
+    // name (T12, #365), and a note wins over both (PriceSource).
+    const auto compose = [&](const EffectivePrice &in_force,
+                             const char *kind,
+                             const QString &id) -> std::optional<Buyout> {
+        std::expected<Buyout, PriceRefusal> price = ComposePrice(in_force, edit);
+        if (price) {
+            price->last_update = now;
+            return *price;
+        }
+        switch (price.error()) {
+        case PriceRefusal::PricedInGame:
+            spdlog::trace("ApplyBuyout: {} {} is priced in the game", kind, id);
+            ++result.locked;
+            break;
+        case PriceRefusal::CannotBeListed:
+            spdlog::trace("ApplyBuyout: {} {} cannot be listed", kind, id);
+            ++result.unlistable;
+            break;
+        case PriceRefusal::NoType:
+        case PriceRefusal::NoAmount:
+        case PriceRefusal::NoCurrency:
+            spdlog::trace("ApplyBuyout: {} {} lacks a field the edit does not supply", kind, id);
+            ++result.skipped;
+            break;
+        }
+        return std::nullopt;
+    };
+
+    // Every price is composed before any is written, so that an item which
+    // shows its tab's price keeps the fields the tab had before this edit,
+    // whichever of the two is written first.
+    std::vector<std::pair<const ItemLocation *, Buyout>> tab_prices;
+    std::vector<std::pair<const Item *, Buyout>> item_prices;
+    for (const ItemLocation &tab : targets.tabs) {
+        if (const auto price = compose(buyouts.EffectiveTab(tab), "tab", tab.id())) {
+            tab_prices.emplace_back(&tab, *price);
+        }
+    }
+    for (const Item *item : targets.items) {
+        if (const auto price = compose(buyouts.Effective(*item), "item", item->id())) {
+            item_prices.emplace_back(item, *price);
+        }
+    }
+
     const auto count = [&result](bool saved) {
         if (saved) {
             ++result.applied;
@@ -217,36 +265,22 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
             ++result.not_saved;
         }
     };
-
     // One command, one batch: the edits and the trailing propagation pass
     // reach the model as one update. The pass's own boundary nests inside
     // this one and emits nothing (M3 R3-3).
     const BuyoutBatch batch(buyouts);
-    for (const ItemLocation &tab : targets.tabs) {
-        if (!buyouts.EffectiveTab(tab).Editable()) {
-            spdlog::trace("ApplyBuyout: tab {} is priced in the game", tab.id());
-            ++result.locked;
-            continue;
-        }
-        count(buyouts.SetTab(tab, buyout));
+    for (const auto &[tab, price] : tab_prices) {
+        count(buyouts.SetTab(*tab, price));
     }
-    for (const Item *item : targets.items) {
-        const EffectivePrice effective = buyouts.Effective(*item);
-        // Only the price in force decides: an item's own price wins over its
-        // tab's name (T12, #365), and a note wins over both (PriceSource).
-        if (!effective.Editable()) {
-            // Why, for the message: it cannot be listed where it is (#418),
-            // or the game priced it.
-            const bool unlistable = effective.CannotBeListed();
-            spdlog::trace("ApplyBuyout: item {} {}",
-                          item->id(),
-                          unlistable ? "cannot be listed" : "is priced in the game");
-            ++(unlistable ? result.unlistable : result.locked);
-            continue;
-        }
-        count(buyouts.Set(*item, buyout));
+    for (const auto &[item, price] : item_prices) {
+        count(buyouts.Set(*item, price));
     }
     items.PropagateTabBuyouts();
+    if (result.skipped > 0) {
+        spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "
+                     "an amount that was not entered and that the row does not have.",
+                     result.skipped);
+    }
     return result;
 }
 
@@ -279,6 +313,11 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
         parts.append(tr("%1 item(s) on a guardian or the Wickerman cannot be listed for sale "
                         "there and were not changed.")
                          .arg(result.unlistable));
+    }
+    if (result.skipped > 0) {
+        parts.append(tr("%1 row(s) need a type, a currency or an amount that was not entered, "
+                        "and were not changed.")
+                         .arg(result.skipped));
     }
     if (parts.isEmpty()) {
         return QString();
