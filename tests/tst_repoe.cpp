@@ -36,17 +36,24 @@ private slots:
     void version404WritesNothingAndFinishes();
     void dataFileFailureKeepsOldFilesAndFinishes();
     void successfulUpdateWritesFilesAndVersion();
+    // #551: the mods, which an installation from before them does not have.
+    void anInstallationWithoutTheModsDownloadsThem();
+    void withoutTheModsAndWithoutTheNetworkItRunsOn();
 };
 
 namespace {
 
     constexpr const char *kBaseType = "Iron Ring";
 
-    // The four files RePoE keeps, relative to <data>/repoe.
+    // The files RePoE keeps, relative to <data>/repoe.
     const QStringList kDataFiles = {"item_classes.min.json",
                                     "base_items.min.json",
+                                    "mods.min.json",
                                     "stat_translations.min.json",
                                     "stat_translations/necropolis.min.json"};
+
+    // The one of them an installation from before #551 does not have.
+    const QStringList kAffixFiles = {"mods.min.json"};
 
     // Minimal RePoE-shaped payloads: only the fields Acquisition reads.
     QByteArray itemClassesJson(const QString &class_name)
@@ -57,7 +64,7 @@ namespace {
     QByteArray baseItemsJson()
     {
         return QString(
-                   R"({"Metadata/Items/Rings/Ring1":{"item_class":"Ring","name":"%1","release_state":"released"}})")
+                   R"({"Metadata/Items/Rings/Ring1":{"domain":"item","item_class":"Ring","name":"%1","release_state":"released","tags":["ring","default"]}})")
             .arg(kBaseType)
             .toUtf8();
     }
@@ -67,10 +74,17 @@ namespace {
         return R"([{"English":[{"format":["#"],"string":"+{0} to maximum Life"}]}])";
     }
 
+    // One prefix a ring rolls, which shows the line above.
+    QByteArray modsJson()
+    {
+        return R"({"IncreasedLife1":{"domain":"item","generation_type":"prefix","is_essence_only":false,"spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],"stats":[{"id":"base_maximum_life","max":9,"min":3}],"text":"+(3-9) to maximum Life"}})";
+    }
+
     std::map<QString, QByteArray> dataFiles(const QString &class_name)
     {
         return {{"item_classes.min.json", itemClassesJson(class_name)},
                 {"base_items.min.json", baseItemsJson()},
+                {"mods.min.json", modsJson()},
                 {"stat_translations.min.json", statTranslationsJson()},
                 {"stat_translations/necropolis.min.json", statTranslationsJson()}};
     }
@@ -130,6 +144,15 @@ namespace {
         files.append("version.txt");
         files.sort();
         return files;
+    }
+
+    // The side the loaded game data gives the ring's life line, which only
+    // the mods file says.
+    AffixSide lifeSide(const RePoE &repoe)
+    {
+        const auto data = repoe.game_data();
+        return data->SideOf(data->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt),
+                            "+52 to maximum Life");
     }
 
 } // namespace
@@ -266,6 +289,78 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
     QCOMPARE(repoeTree(temp.path()), expectedTree());
     QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("fresh rings"));
+    // The mods were downloaded and read with the rest.
+    QCOMPARE(lifeSide(repoe), AffixSide::Prefix);
+}
+
+// An installation from before #551 holds four files and the version they
+// came from. The first start after the upgrade finds the new file, the mods,
+// missing and downloads every file again, though the version has not moved:
+// the files are only ever replaced together.
+void RePoETest::anInstallationWithoutTheModsDownloadsThem()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Rings Before The Upgrade");
+    for (const QString &name : kAffixFiles) {
+        QVERIFY(QFile::remove(temp.filePath("repoe/" + name)));
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+
+    repoe.Init(temp.path());
+    network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v1");
+
+    const auto fresh = dataFiles("Rings After The Upgrade");
+    QStringList requested;
+    for (int i = 1; i <= int(fresh.size()); ++i) {
+        QCOMPARE(network.count(), i + 1);
+        const QString name = requestedFile(network.sent(i));
+        requested.append(name);
+        network.sent(i).reply->finish({}, 200, QNetworkReply::NoError, fresh.at(name));
+    }
+    requested.sort();
+    QStringList expected_requests = kDataFiles;
+    expected_requests.sort();
+    QCOMPARE(requested, expected_requests);
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
+    QCOMPARE(repoeTree(temp.path()), expectedTree());
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+             QString("rings after the upgrade"));
+    QCOMPARE(lifeSide(repoe), AffixSide::Prefix);
+}
+
+// The same installation started without the network: it runs on the four
+// files it has, as before the upgrade, and no line has a side.
+void RePoETest::withoutTheModsAndWithoutTheNetworkItRunsOn()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Rings Before The Upgrade");
+    for (const QString &name : kAffixFiles) {
+        QVERIFY(QFile::remove(temp.filePath("repoe/" + name)));
+    }
+    const QStringList before = repoeTree(temp.path());
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+
+    repoe.Init(temp.path());
+    network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
+
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(repoe.IsInitialized());
+    QCOMPARE(network.count(), 1);
+    QCOMPARE(repoeTree(temp.path()), before);
+    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+             QString("rings before the upgrade"));
+    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QCOMPARE(lifeSide(repoe), AffixSide::Undecided);
 }
 
 ACQ_TEST_GUILESS_MAIN(RePoETest)

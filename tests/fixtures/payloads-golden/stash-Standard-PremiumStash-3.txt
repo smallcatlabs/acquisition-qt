@@ -132,7 +132,7 @@ path of building:
   +20% to Chaos Resistance
   { Explicit Modifier }
   13% increased Stun and Block Recovery
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +65 to maximum Life
   Searing Exarch Item
   Eater of Worlds Item

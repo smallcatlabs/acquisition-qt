@@ -308,12 +308,12 @@ path of building:
   26% increased Attack Speed
   { Explicit Modifier }
   Minions deal 91% increased Damage
-  { Master Crafted Modifier }
+  { Master Crafted Suffix Modifier }
   Can have up to 3 Crafted Modifiers
-  { Master Crafted Modifier }
+  { Master Crafted Suffix Modifier }
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
   Spells Triggered this way have 150% more Cost
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   Hits can't be Evaded
   --------
   Synthesised Item

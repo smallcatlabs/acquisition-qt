@@ -373,7 +373,9 @@ The first replaces character names and fails if a character's or the
 account's name is found in a file it wrote. The second prints the census
 that `census.txt` holds for the sample (items without a category, mod lines
 that reach no mod name) and what the application logged at warning or above,
-each line with its reply and its item, for all of the store. Something it
+each line with its reply and its item, for all of the store. It also prints
+how many of the fractured, crafted and rare-only lines got an affix side
+from the game data, and each such line with its side (#551). Something it
 shows that is wrong is an issue, and the reply that shows it, cut to the
 items concerned, comes into the sample or the scenes with the fix. #560
 turns this into a report of its own.

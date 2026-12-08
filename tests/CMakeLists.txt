@@ -146,6 +146,19 @@ foreach(benchmark m2m2_benchmark m3_holdpoint_benchmark m1m2_benchmark)
     endif()
 endforeach()
 
+# What reading the game data costs at start (#551): reads a directory of the
+# RePoE files named on the command line and builds the game data from them,
+# with and without the mods. Hand-run like the harnesses above, compiled by
+# the default build and left out of it on Windows for the same reasons. It
+# needs nothing of the tests or the GUI, so it links the core alone, which
+# keeps a Release build for it short.
+qt_add_executable(gamedata_benchmark gamedata_benchmark.cpp)
+acq_first_party(gamedata_benchmark)
+target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
+if(WIN32)
+    set_target_properties(gamedata_benchmark PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()
+
 # The live capture (#378): builds the real Application on a data directory in
 # which the user has logged in and refreshes one league against the real API.
 # Not a test: ctest never runs it, because it talks to the live API under the

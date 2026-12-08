@@ -14,6 +14,7 @@
 #include <set>
 #include <vector>
 
+#include "affixtable.h"
 #include "modcatalogue.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
@@ -25,11 +26,14 @@ struct GameDataFiles
     QByteArray item_classes{};
     QByteArray base_items{};
     std::vector<QByteArray> stat_translations{};
+    // mods.min.json: what gives a mod line's side (SideOf, #551).
+    QByteArray mods{};
 };
 
 // The game data an Item is built from (#296): the item classes, the base
-// items and the mod names of the stat translations. Immutable once built, so
-// any thread may read one; it is handed around as a shared_ptr to const.
+// items, the mod names of the stat translations and the sides of the affixes
+// that show them. Immutable once built, so any thread may read one; it is
+// handed around as a shared_ptr to const.
 //
 // A default-constructed GameData is the one no file gave anything: Captured
 // Beasts as its only category, and the pseudo-mods as its only mod names.
@@ -44,6 +48,13 @@ public:
     // empty) gives no entries, the others still do, and errors() says which
     // failed; the application runs on with what loaded, as it always has.
     // The pseudo-mods are mod names whatever the files hold.
+    //
+    // The sides of mod lines (SideOf) are the one thing that needs more
+    // than its own file: a side is what every mod that shows a line agrees
+    // on, so none is given unless the mods were read whole. Entries read
+    // before an error are never used. The base items say which domains are
+    // a base item's, and an item of a base that was not read has no side.
+    // The stat translations are not read for the sides.
     static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
 
     // One line for each file that could not be parsed, in the order read.
@@ -71,6 +82,9 @@ public:
         // Whether Path of Building imports the item
         // (IsPathOfBuildingItemClass).
         bool path_of_building{false};
+        // The domain of the base item ("item", "flask", "jewel", "area"),
+        // which says which affixes can be on the item (SideOf).
+        QString domain;
 
         // The class's name in lower case: the item's category.
         QString category() const { return name.toLower(); }
@@ -100,6 +114,16 @@ public:
                       std::optional<poe::FrameType> frame,
                       const std::optional<std::vector<poe::ItemProperty>> &properties) const;
 
+    // Which side of the item the affix behind one of its mod lines takes
+    // (#551): the game's reply does not say, and the game's own copy of the
+    // item does. `line` is the line as the item holds it, without markup.
+    // Undecided when no affix shows the line, when none that does can be on
+    // the item, and when those that can do not all take one side
+    // (AffixTable says which affixes are asked, and how a line is compared
+    // with a mod's text). What the game flags the line, crafted or
+    // fractured, changes nothing.
+    AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
+
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
     const QStringList &item_categories() const { return m_categories; }
@@ -119,15 +143,23 @@ private:
 
     QStringList m_errors;
 
+    // What is kept of a base item: its item class key and its domain.
+    struct BaseItem
+    {
+        QString class_id;
+        QString domain;
+    };
+
     std::map<QString, QString> m_class_names; // item class key -> name
-    // Base item name -> the item class keys of its entries, in key order.
-    std::map<QString, std::vector<QString>> m_base_type_classes;
+    // Base item name -> its entries, in key order.
+    std::map<QString, std::vector<BaseItem>> m_base_items;
     // Class ids that carry influence_tags: the gear classes.
     std::set<QString> m_gear_class_ids;
     QStringList m_categories;
 
     ModCatalogue m_mods;
     QStringList m_mod_names;
+    AffixTable m_affixes;
 };
 
 // The item classes, besides gear, whose items Path of Building imports:

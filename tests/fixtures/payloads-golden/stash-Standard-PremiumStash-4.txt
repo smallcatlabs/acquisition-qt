@@ -62,7 +62,7 @@ path of building:
   +35% to Chaos Resistance
   { Master Crafted Modifier }
   21% increased Armour and Energy Shield
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +15 to maximum Life
   --------
   Split

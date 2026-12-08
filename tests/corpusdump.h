@@ -77,6 +77,7 @@ namespace corpus {
             .base_items = readFile(dir.filePath("base_items.min.json")),
             .stat_translations = {readFile(dir.filePath("stat_translations.min.json")),
                                   readFile(dir.filePath("stat_translations/necropolis.min.json"))},
+            .mods = readFile(dir.filePath("mods.min.json")),
         });
     }
 

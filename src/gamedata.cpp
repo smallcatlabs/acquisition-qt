@@ -15,6 +15,7 @@
 #include "pseudomods.h"
 #include "repoe/baseitem.h"
 #include "repoe/itemclass.h"
+#include "repoe/mod.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -124,6 +125,40 @@ namespace {
         }
     }
 
+    // The side a mod of the game data takes, by its generation type; a mod
+    // that is not an affix (a unique's, an implicit, an enchantment) has
+    // none.
+    AffixSide SideNamed(const QString &generation_type)
+    {
+        if (generation_type == QLatin1StringView{"prefix"}) {
+            return AffixSide::Prefix;
+        }
+        if (generation_type == QLatin1StringView{"suffix"}) {
+            return AffixSide::Suffix;
+        }
+        return AffixSide::Undecided;
+    }
+
+    // The affix table of the whole mods file (#551). The file is by far the
+    // largest read, and nearly all of it is left behind: of each prefix and
+    // suffix only its side and its domain are kept (AffixTable), under the
+    // lines of its own text. A mod the game data gives no text shows no
+    // line, and is filed nowhere.
+    AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
+                            std::set<QString> item_domains)
+    {
+        AffixTable table(std::move(item_domains));
+        for (const auto &[mod_key, mod] : mods) {
+            const AffixSide side = SideNamed(mod.generation_type);
+            if ((side == AffixSide::Undecided) || !mod.text) {
+                continue;
+            }
+            // Items hold their lines without the game's markup (#391).
+            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side);
+        }
+        return table;
+    }
+
     // Whether an item of this frame can be of this item class, as far as the
     // frame says: a gem's frame is the gem classes', and theirs only. A reply
     // that sends no frame says nothing.
@@ -210,18 +245,24 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // item classes, and ClassOf takes the last of those the frame leaves. In an
     // unordered table that depended on what else was loaded (#390).
     std::map<QString, repoe::BaseItem> base_items;
+    // The domains base items have, which say where a mod of one of them can
+    // be (AffixTable): those of every entry, also of one no item is found
+    // by.
+    std::set<QString> item_domains;
     if (const auto error = Parse(files.base_items, base_items)) {
         data->m_errors.append("Error parsing RePoE base items: " + *error);
     } else {
         // An entry marked unreleased is kept: an item in a stash has been
         // released, whatever its entry says (Blade Trap, #561).
         for (const auto &[item_key, item_info] : base_items) {
+            item_domains.insert(item_info.domain);
             const QString &name{item_info.name};
             if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")
                 || name.startsWith("[DNT")) {
                 continue;
             }
-            data->m_base_type_classes[name].push_back(item_info.item_class);
+            data->m_base_items[name].push_back(
+                {.class_id = item_info.item_class, .domain = item_info.domain});
         }
     }
 
@@ -239,6 +280,19 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     }
     data->SetModNames(mod_names);
 
+    // The affixes (#551). A line's side is the one every mod that can show
+    // it agrees on, so the table answers only when it holds every such mod:
+    // it is built from the whole mods file or not at all. A parse that
+    // fails can leave the entries read before the error in `mods`, and they
+    // are not used. Base items that failed need no such care: no item then
+    // has a domain to ask with. The stat translations are not read for it.
+    std::unordered_map<QString, repoe::Mod> mods;
+    if (const auto error = Parse(files.mods, mods)) {
+        data->m_errors.append("Error parsing RePoE mods: " + *error);
+    } else {
+        data->m_affixes = BuildAffixes(mods, std::move(item_domains));
+    }
+
     return data;
 }
 
@@ -248,11 +302,14 @@ GameData::ItemClass GameData::ClassOf(
     const std::optional<std::vector<poe::ItemProperty>> &properties) const
 {
     if (IsCapturedBeast(properties)) {
-        return {.base_name = {}, .name = CapturedBeastsClassName(), .path_of_building = false};
+        return {.base_name = {},
+                .name = CapturedBeastsClassName(),
+                .path_of_building = false,
+                .domain = {}};
     }
 
-    auto found = m_base_type_classes.find(base_type);
-    if (found == m_base_type_classes.end()) {
+    auto found = m_base_items.find(base_type);
+    if (found == m_base_items.end()) {
         // The game names some items by a base item and a word the game
         // data does not have: "Blighted Map (Tier 1)", "Blight-ravaged Map
         // (Tier 16)", "Greater Justicar's Helm" (#561). These words only:
@@ -260,44 +317,50 @@ GameData::ItemClass GameData::ClassOf(
         static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greater "};
         for (const QString &prefix : prefixes) {
             if (base_type.startsWith(prefix)) {
-                found = m_base_type_classes.find(base_type.sliced(prefix.size()));
+                found = m_base_items.find(base_type.sliced(prefix.size()));
                 break;
             }
         }
     }
-    if (found == m_base_type_classes.end()) {
+    if (found == m_base_items.end()) {
         // A transfigured gem is named after its gem: "Summon Stone Golem of
         // Safeguarding". Its suffix comes last, and the gem's own name can
         // hold an " of ": "Eye of Winter of Transience" (#561).
         const auto of = base_type.lastIndexOf(" of ");
         if (of >= 0) {
-            found = m_base_type_classes.find(base_type.first(of));
+            found = m_base_items.find(base_type.first(of));
         }
     }
     // A table a file failed to fill is empty, and logs nothing: errors() said
     // once that the file failed, and every item asks.
-    if (found == m_base_type_classes.end()) {
+    if (found == m_base_items.end()) {
         spdlog::trace("GameData::ClassOf: no base item is named '{}'", base_type);
         return {};
     }
 
-    const auto &[name, classes] = *found;
-    const auto last_first = classes | std::views::reverse;
-    const auto by_frame = std::ranges::find_if(last_first, [frame](const QString &class_id) {
-        return FrameFits(frame, class_id);
+    const auto &[name, entries] = *found;
+    const auto last_first = entries | std::views::reverse;
+    const auto by_frame = std::ranges::find_if(last_first, [frame](const BaseItem &entry) {
+        return FrameFits(frame, entry.class_id);
     });
-    const QString &class_id = by_frame != last_first.end() ? *by_frame : classes.back();
-    const auto class_name = m_class_names.find(class_id);
+    const BaseItem &entry = by_frame != last_first.end() ? *by_frame : entries.back();
+    const auto class_name = m_class_names.find(entry.class_id);
     return {.base_name = name,
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
-            .path_of_building = IsPathOfBuildingItemClass(class_id)};
+            .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
+            .domain = entry.domain};
+}
+
+AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
+{
+    return m_affixes.SideOf(line, item_class.domain);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const
 {
     QStringList names;
-    for (const auto &[name, classes] : m_base_type_classes) {
-        if (std::ranges::find(classes, class_id) != classes.end()) {
+    for (const auto &[name, entries] : m_base_items) {
+        if (std::ranges::contains(entries, class_id, &BaseItem::class_id)) {
             names.append(name);
         }
     }

@@ -56,7 +56,7 @@ path of building:
   +28% to Fire Resistance
   { Explicit Modifier }
   +27% to Cold Resistance
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +52 to maximum Mana
   Searing Exarch Item
 tooltip:
@@ -142,7 +142,7 @@ path of building:
   +44% to Cold Resistance
   { Explicit Modifier }
   30% increased Movement Speed
-  { Master Crafted Modifier }
+  { Master Crafted Suffix Modifier }
   +20% to Fire and Lightning Resistances
   Searing Exarch Item
   Eater of Worlds Item

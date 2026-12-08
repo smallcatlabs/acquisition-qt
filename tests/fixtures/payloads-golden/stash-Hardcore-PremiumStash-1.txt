@@ -121,7 +121,7 @@ path of building:
   Regenerate 3.9 Life per second
   { Explicit Modifier }
   +10% to Fire Resistance
-  { Master Crafted Modifier }
+  { Master Crafted Suffix Modifier }
   +11% to Cold and Chaos Resistances
 tooltip:
   <center><font color='#fff'>Viper Suit Loricated Ringmail</font><hr>

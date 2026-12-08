@@ -23,6 +23,49 @@ jewel's notable, `1 Added Passive Skill is Bodyguards`), and 861, 1264,
 1265, 2033 and 9194: the entries nearest to the lines `tst_item` shows to
 fit no mod name (#429), and the one for Item Rarity, which does.
 
+## `mods.json`
+
+Whole entries of `mods.min.json`, copied byte for byte, one source entry
+(key and value) per line, cut the same way from the file as served on
+2026-12-07, game version 3.30.0.6. The file gives the affix side of a mod
+line (#551).
+
+The entries are every one that is a prefix or a suffix (`generation_type`)
+and has one of these stats, 175 in all:
+`base_lightning_damage_resistance_%`, `additional_intelligence`,
+`base_item_found_rarity_+%`, `map_azmeri_league`,
+`minion_critical_strike_multiplier_+` and
+`trigger_socketed_spell_on_skill_use_%` (96 entries, in file order), then
+`chaos_damage_+%`, `base_avoid_freeze_%` and
+`local_affliction_notable_bodyguards` (79, in file order). Every one,
+whatever its domain. A mod is asked for the lines of its own `text`, the
+numbers taken out, and for each line named below these are every prefix and
+suffix of the whole file whose text shows it, so the line has the side here
+that the whole file gives it, on a base item of this directory. That holds
+for those lines only: the second line of a hybrid mod here ("#% chance to
+Poison on Hit") is shown by mods this file does not have.
+
+- Intelligence is a suffix wherever it is, the Wildwood is a rare map's
+  suffix, the trigger is the bench's alone and a suffix, and the notable
+  Bodyguards is a cluster jewel's prefix (`AfflictionNotableBodyguards`,
+  whose spawn weights name `affliction_minion_life`, a tag no base item
+  has).
+- Item Rarity is a prefix and a suffix on the same items.
+- Lightning resistance is a suffix, but for
+  `DelveArmourLightningResistance1`, a prefix no item rolls today: every
+  weight of it is zero, under `quiver`, `shield`, `body_armour`, `boots` and
+  `gloves`.
+- Chaos damage is a regular jewel's prefix (`ChaosDamageJewel`) and a
+  fossil's suffix on one (`DelveJewelChaosDamage1`).
+- Avoiding being frozen is a suffix gear rolls and a prefix the bench adds
+  to boots (`JunMaster2AvoidFreeze2_`).
+
+A mod is asked for a line's side on the items of its domain, or on every
+item if no base item has its domain. Some of these mods are of a domain the
+base items had none of (`brequel_graft`, `sanctum_relic`), which would have
+made them mods for every item here and for their own items alone in the
+whole file: `base_items.json` got a base item of each.
+
 ## `item_classes.min.json`
 
 The whole file, unchanged, as served on 2026-12-01, game version 3.30.0.6:
@@ -72,6 +115,32 @@ word the game puts before their names (#561).
 `Metadata/Items/Gems/SkillGemBladeTrap` was added the same way from the file
 as served on 2026-12-01, the same game version: an entry marked
 `"release_state":"unreleased"` whose gem players hold (#561).
+
+`Metadata/Items/Rings/Ring16` (Bone Ring),
+`Metadata/Items/Weapons/OneHandWeapons/Wands/WandAtlas1` (Convoking Wand)
+and `Metadata/Items/Maps/MapKeyTier6` (Map (Tier 6)) were added the same way
+from the file as served on 2026-12-07, the same game version: the bases of
+real items with a fractured, a crafted and a rare-only mod (the scenes
+`stash-in-folder.json`, `character-guardian.json` and
+`character-wickerman.json`), whose domain says which affixes can be on them
+(#551).
+
+`Metadata/Items/Armours/Boots/BootsStr1` (Iron Greaves) was added the same
+way from the same file: boots, which the retired prefix for lightning
+resistance names and the bench crafts a prefix on (#551).
+
+`Metadata/Items/Jewels/JewelDex` (Viridian Jewel) and
+`Metadata/Items/Jewels/JewelPassiveTreeExpansionLarge` (Large Cluster Jewel)
+were added the same way from the same file: a regular jewel, of the domain
+`jewel`, and a cluster jewel, of the domain `affliction_jewel` (#551). The
+Cobalt Jewel above is of the file of 3.29.3.6, which gave a jewel the domain
+`misc`.
+
+`Metadata/Items/Relics/SanctumSpecialRelic1` (Sanctified Relic) and
+`Metadata/Items/Chayula/TutorialGraft` (Fleshgraft) were added the same way
+from the same file: the first base item of each of the domains
+`sanctum_relic` and `brequel_graft`, so that the mods of `mods.json` of those
+domains are a base item's here as they are in the whole file (#551).
 
 ## `base_items_several_classes.json`
 

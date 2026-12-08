@@ -16,7 +16,10 @@
 // game's [id|text] markup is read as its text. The second
 // rule keeps the translations a line nearly matches, so that a change to the
 // matching which lets a line reach a different translation shows on the
-// excerpt too. Entries are copied byte for byte.
+// excerpt too. Of the mods it writes those that are asked for the affix
+// side of a line whose side an item asks for (#551: a fractured, a crafted
+// and a rare-only line): the prefixes and suffixes whose own text shows the
+// line, on an item of that domain. Entries are copied byte for byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -27,6 +30,11 @@
 // what the application logged at warning or above while it built the items
 // and wrote them out, each line with its reply and its item. Those are the
 // lines the dump holds, so the comparison covers them too.
+//
+// It prints how many of the lines that ask for an affix side got one, with
+// the whole game data and with the excerpt, and the lines that got none.
+// The dump holds the side of a line only for an item Path of Building
+// takes, in the header above it; a map's rare-only line is compared here.
 
 #include <QCoreApplication>
 #include <QDir>
@@ -34,16 +42,25 @@
 #include <QRegularExpression>
 #include <QStringList>
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <utility>
 #include <vector>
 
+#include "affixtable.h"
 #include "corpusdump.h"
+#include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
+#include "repoe/mod.h"
 #include "util/json_glaze.h"
+#include "util/util.h"
 
 namespace {
 
@@ -58,34 +75,108 @@ namespace {
         }
     }
 
-    // The name of the base items each item reached, by the application's
-    // own lookup (GameData::ClassOf), and those of the items socketed in it.
-    // The base type is read as Item reads it, after any <<set:...>> marker.
-    void addBaseNames(const GameData &game_data, const poe::Item &item, std::set<QString> &names)
+    // A mod line whose affix side an item asks the game data for, as
+    // Item::LoadModifiers asks: an explicit line the game flags fractured,
+    // crafted or rare-only. A line of one item is one line, in however many
+    // replies the item is: an item is known again by its id. An item the
+    // game sent without one is not known again, and each of its lines
+    // counts where it is.
+    struct SidedLine
+    {
+        QString kind; // "crafted", "fractured", "rare-only"
+        std::optional<QString> item_id;
+        QString item_name;
+        GameData::ItemClass item_class;
+        QString line;
+    };
+
+    // The item class of one item of a reply, by the application's own lookup
+    // (GameData::ClassOf). The base type is read as Item reads it, after any
+    // <<set:...>> marker.
+    GameData::ItemClass classOf(const GameData &game_data, const poe::Item &item)
     {
         QString name = item.baseType;
         const auto marker = name.lastIndexOf(">>");
         if (marker >= 0) {
             name = name.sliced(marker + 2);
         }
-        const QString found = game_data.ClassOf(name, item.frameType, item.properties).base_name;
-        if (!found.isEmpty()) {
-            names.insert(found);
+        return game_data.ClassOf(name, item.frameType, item.properties);
+    }
+
+    // What the items of a reply ask of the game data beyond their mod
+    // names: the base items they are found by, and the sides of their lines.
+    struct Asked
+    {
+        std::set<QString> base_names;
+        // In the order the replies hold them.
+        std::vector<SidedLine> sided_lines;
+        // The kind, item id and text of each line above whose item has an
+        // id: what a line of an item seen before is known by, looked up
+        // without reading the lines again.
+        std::set<std::tuple<QString, QString, QString>> seen_lines;
+    };
+
+    // The lines of one item that ask for a side. A line goes where
+    // Item::LoadModifiers files it: fractured before crafted, and a mutated
+    // or a vestigial line asks nothing.
+    void addSidedLines(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
+    {
+        if (!item.explicitMods) {
+            return;
         }
+        for (const poe::ItemMod &mod : *item.explicitMods) {
+            const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
+            QString kind;
+            if (flags.fractured.value_or(false)) {
+                kind = "fractured";
+            } else if (flags.mutated.value_or(false)) {
+                continue;
+            } else if (flags.crafted.value_or(false)) {
+                kind = "crafted";
+            } else if (flags.vestigial.value_or(false)) {
+                continue;
+            } else if (flags.rareonly.value_or(false)) {
+                kind = "rare-only";
+            } else {
+                continue;
+            }
+            SidedLine line{
+                .kind = kind,
+                .item_id = item.id,
+                .item_name = item.name + " " + item.typeLine,
+                .item_class = item_class,
+                .line = Util::WithoutMarkup(mod.description),
+            };
+            if (line.item_id
+                && !asked.seen_lines.emplace(line.kind, *line.item_id, line.line).second) {
+                continue; // this line of this item, in an earlier reply
+            }
+            asked.sided_lines.push_back(std::move(line));
+        }
+    }
+
+    // What each item asks, and what the items socketed in it ask.
+    void addAsked(const GameData &game_data, const poe::Item &item, Asked &asked)
+    {
+        const GameData::ItemClass item_class = classOf(game_data, item);
+        if (!item_class.base_name.isEmpty()) {
+            asked.base_names.insert(item_class.base_name);
+        }
+        addSidedLines(item, item_class, asked);
         if (item.socketedItems) {
             for (const poe::Item &socketed : *item.socketedItems) {
-                addBaseNames(game_data, socketed, names);
+                addAsked(game_data, socketed, asked);
             }
         }
     }
 
-    void addBaseNames(const GameData &game_data,
-                      const std::optional<std::vector<poe::Item>> &items,
-                      std::set<QString> &names)
+    void addAsked(const GameData &game_data,
+                  const std::optional<std::vector<poe::Item>> &items,
+                  Asked &asked)
     {
         if (items) {
             for (const poe::Item &item : *items) {
-                addBaseNames(game_data, item, names);
+                addAsked(game_data, item, asked);
             }
         }
     }
@@ -130,7 +221,7 @@ namespace {
         corpus::Census census;
         std::set<QString> mod_names;
         std::set<QString> mod_line_skeletons;
-        std::set<QString> base_names;
+        Asked asked;
     };
 
     // Build every item of the corpus from this game data.
@@ -155,14 +246,14 @@ namespace {
             }
             if (name.startsWith("character-")) {
                 const auto character = json::readCharacter(json);
-                addBaseNames(game_data, character->equipment, result.base_names);
-                addBaseNames(game_data, character->inventory, result.base_names);
-                addBaseNames(game_data, character->rucksack, result.base_names);
-                addBaseNames(game_data, character->jewels, result.base_names);
-                addBaseNames(game_data, character->guardian, result.base_names);
-                addBaseNames(game_data, character->wickerman, result.base_names);
+                addAsked(game_data, character->equipment, result.asked);
+                addAsked(game_data, character->inventory, result.asked);
+                addAsked(game_data, character->rucksack, result.asked);
+                addAsked(game_data, character->jewels, result.asked);
+                addAsked(game_data, character->guardian, result.asked);
+                addAsked(game_data, character->wickerman, result.asked);
             } else {
-                addBaseNames(game_data, json::readStash(json)->items, result.base_names);
+                addAsked(game_data, json::readStash(json)->items, result.asked);
             }
         }
         return result;
@@ -243,6 +334,188 @@ namespace {
         return kept;
     }
 
+    // Base items that have, between them, every domain the base items of
+    // `file` have, and nothing else: no name, so no item is found by one.
+    // Which domains are a base item's decides where a mod is asked
+    // (AffixTable).
+    QByteArray domainsOf(const QString &file)
+    {
+        const std::string text = corpus::readFile(file).toStdString();
+        std::map<std::string, repoe::BaseItem> entries;
+        if (const auto error = glz::read<permissive>(entries, text)) {
+            qFatal("cannot parse %s: %s", qPrintable(file), glz::format_error(error, text).c_str());
+        }
+        std::set<QString> domains;
+        for (const auto &[key, base] : entries) {
+            domains.insert(base.domain);
+        }
+        QByteArray out = "{";
+        for (const QString &domain : domains) {
+            std::string quoted;
+            (void) glz::write_json(domain, quoted);
+            out += (out.size() == 1 ? "" : ",") + QByteArray::fromStdString(quoted)
+                   + R"(:{"domain":)" + QByteArray::fromStdString(quoted)
+                   + R"(,"item_class":"","name":"","release_state":"released"})";
+        }
+        return out + "}";
+    }
+
+    // Cut the mods that are asked for a side: an entry is kept when, loaded
+    // alone beside the domains of the whole game data's base items, it
+    // gives one of the corpus's lines a side. Alone, a mod is the only one
+    // a line can ask, so it gives the line its side exactly when the
+    // application counts it among the affixes that show the line and can be
+    // on the item: the rule is GameData's own, and the excerpt holds every
+    // mod the whole game data lets a line of the corpus ask, and no other.
+    // A mod kept is of the domain of an item of the corpus, whose base item
+    // the excerpt has, or of a domain no base item has, so it is asked in
+    // the excerpt where it is asked in the whole. Returns the keys of those
+    // kept.
+    //
+    // A mod gives a line a side only if it is filed under the line's key,
+    // so the lines are indexed by key once, and an entry is loaded alone
+    // only when one of the keys of its text (AffixTable::KeysOf, as the
+    // table files it) is a line's, and asked those lines only. The work
+    // is one reading of each entry, whatever the number of lines.
+    std::set<QString> cutMods(const QString &from,
+                              const QString &to,
+                              const std::vector<SidedLine> &lines,
+                              const QByteArray &domains)
+    {
+        // What a line asks depends on its key and on the item's domain:
+        // two rolls of one line on two rings ask the same, and one of them
+        // stands for both.
+        std::map<QString, std::vector<SidedLine>> asks;
+        for (const SidedLine &line : lines) {
+            auto &of_key = asks[AffixTable::KeyOf(line.line)];
+            const auto same_domain = [&line](const SidedLine &other) {
+                return other.item_class.domain == line.item_class.domain;
+            };
+            if (std::ranges::none_of(of_key, same_domain)) {
+                of_key.push_back(line);
+            }
+        }
+
+        const std::string text = corpus::readFile(from).toStdString();
+        std::map<std::string, glz::raw_json> entries;
+        if (const auto error = glz::read<permissive>(entries, text)) {
+            qFatal("cannot parse %s: %s", qPrintable(from), glz::format_error(error, text).c_str());
+        }
+        QByteArray out = "{";
+        std::set<QString> kept;
+        for (const auto &[key, entry] : entries) {
+            // An entry that cannot be read is not an entry without text:
+            // the application takes no side from a mods file with one.
+            repoe::Mod mod;
+            if (const auto error = glz::read<permissive>(mod, entry.str)) {
+                qFatal("cannot parse the mod %s of %s: %s",
+                       key.c_str(),
+                       qPrintable(from),
+                       glz::format_error(error, entry.str).c_str());
+            }
+            if (!mod.text) {
+                continue; // filed under no line
+            }
+            std::vector<const SidedLine *> asked;
+            for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
+                const auto of_key = asks.find(mod_key);
+                if (of_key != asks.end()) {
+                    for (const SidedLine &line : of_key->second) {
+                        asked.push_back(&line);
+                    }
+                }
+            }
+            if (asked.empty()) {
+                continue;
+            }
+            std::string quoted;
+            (void) glz::write_json(key, quoted);
+            const QByteArray written = QByteArray::fromStdString(quoted) + ":"
+                                       + QByteArray::fromStdString(entry.str);
+            // No item classes and no stat translations: neither is read
+            // for a side. A file the application could not read would give
+            // no line a side, which must not pass for a mod that is not
+            // asked.
+            const auto alone = GameData::Build({
+                .item_classes = "{}",
+                .base_items = domains,
+                .mods = "{" + written + "}",
+            });
+            if (!alone->errors().isEmpty()) {
+                qFatal("the mod %s of %s, loaded alone: %s",
+                       key.c_str(),
+                       qPrintable(from),
+                       qPrintable(alone->errors().join("; ")));
+            }
+            if (std::ranges::none_of(asked, [&alone](const SidedLine *line) {
+                    return alone->SideOf(line->item_class, line->line) != AffixSide::Undecided;
+                })) {
+                continue;
+            }
+            out += (kept.empty() ? "\n" : ",\n") + written;
+            kept.insert(QString::fromStdString(key));
+        }
+        out += "\n}\n";
+        writeFile(to, out);
+        return kept;
+    }
+
+    // The game data of `dir`, every file of it read. The application runs
+    // on with what loaded, and so would the tool: a mods file it could not
+    // read gives no line a side, with the whole game data and with the
+    // excerpt alike, and the two would agree over nothing.
+    std::shared_ptr<const GameData> loadWhole(const QDir &dir)
+    {
+        auto data = corpus::loadGameData(dir);
+        if (!data->errors().isEmpty()) {
+            qFatal("the game data of %s was not read whole: %s",
+                   qPrintable(dir.path()),
+                   qPrintable(data->errors().join("; ")));
+        }
+        return data;
+    }
+
+    QString sideName(AffixSide side)
+    {
+        switch (side) {
+        case AffixSide::Undecided:
+            return "no side";
+        case AffixSide::Prefix:
+            return "prefix";
+        case AffixSide::Suffix:
+            return "suffix";
+        }
+        return {};
+    }
+
+    // What the game data makes of the lines that ask for a side: how many
+    // of each kind got one, then every line with what it got.
+    QStringList sidesOf(const GameData &game_data, const std::vector<SidedLine> &lines)
+    {
+        QStringList counts;
+        QStringList each;
+        for (const QString kind : {"crafted", "fractured", "rare-only"}) {
+            int asked = 0;
+            int decided = 0;
+            for (const SidedLine &line : lines) {
+                if (line.kind != kind) {
+                    continue;
+                }
+                const AffixSide side = game_data.SideOf(line.item_class, line.line);
+                ++asked;
+                decided += (side != AffixSide::Undecided) ? 1 : 0;
+                each << QString("  %1, %2: %3 (%4, %5)")
+                            .arg(kind,
+                                 sideName(side),
+                                 corpus::oneLine(line.line),
+                                 line.item_name.trimmed(),
+                                 line.item_class.name);
+            }
+            counts << QString("  %1: %2 of %3 have a side").arg(kind).arg(decided).arg(asked);
+        }
+        return counts + each;
+    }
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -256,7 +529,7 @@ int main(int argc, char *argv[])
     const QDir payloads(QString::fromLocal8Bit(argv[2]));
     const QDir out(QString::fromLocal8Bit(argv[3]));
 
-    const auto whole_data = corpus::loadGameData(repoe);
+    const auto whole_data = loadWhole(repoe);
     const Corpus whole = readCorpus(*whole_data, payloads);
 
     std::set<QString> pseudo;
@@ -266,7 +539,7 @@ int main(int argc, char *argv[])
 
     // A mod name can hold a support gem's name, which the application takes
     // from the base items (#419): those gems are wanted too.
-    std::set<QString> base_names = whole.base_names;
+    std::set<QString> base_names = whole.asked.base_names;
     for (const QString &gem : whole_data->BaseTypesOfClass("Support Skill Gem")) {
         for (const QString &mod : whole.mod_names) {
             if (mod.contains(gem)) {
@@ -291,14 +564,22 @@ int main(int argc, char *argv[])
     writeFile(out.filePath("item_classes.min.json"),
               corpus::readFile(repoe.filePath("item_classes.min.json")));
     writeFile(out.filePath("version.txt"), corpus::readFile(repoe.filePath("version.txt")));
+    const std::set<QString> mods = cutMods(repoe.filePath("mods.min.json"),
+                                           out.filePath("mods.min.json"),
+                                           whole.asked.sided_lines,
+                                           domainsOf(repoe.filePath("base_items.min.json")));
 
-    const Corpus excerpt = readCorpus(*corpus::loadGameData(out), payloads);
+    const auto excerpt_data = loadWhole(out);
+    const Corpus excerpt = readCorpus(*excerpt_data, payloads);
+    const QStringList whole_sides = sidesOf(*whole_data, whole.asked.sided_lines);
+    const QStringList excerpt_sides = sidesOf(*excerpt_data, excerpt.asked.sided_lines);
 
     std::printf("game data version: %s\n",
                 corpus::readFile(repoe.filePath("version.txt")).trimmed().constData());
     std::printf("base items kept: %zu\n", base_items);
     std::printf("stat translations kept: %zu\n", translations);
     std::printf("necropolis stat translations kept: %zu\n", necropolis);
+    std::printf("mods kept: %zu\n", mods.size());
     std::printf("\ncensus with the whole game data:\n");
     for (const QString &line : whole.census.lines()) {
         std::printf("%s\n", qPrintable(line));
@@ -310,13 +591,27 @@ int main(int argc, char *argv[])
         std::printf("%s\n", qPrintable(line));
     }
 
-    if (whole.dump == excerpt.dump) {
-        std::printf("\nthe excerpt gives the same %lld lines as the whole game data\n",
+    std::printf("\naffix sides with the whole game data, a line of an item counted once:\n");
+    for (const QString &line : whole_sides) {
+        std::printf("%s\n", qPrintable(line));
+    }
+
+    if ((whole.dump == excerpt.dump) && (whole_sides == excerpt_sides)) {
+        std::printf("\nthe excerpt gives the same %lld lines as the whole game data, and the "
+                    "same affix sides\n",
                     static_cast<long long>(whole.dump.size()));
         return 0;
     }
     std::printf("\nTHE EXCERPT GIVES A DIFFERENT RESULT\n");
     int shown = 0;
+    for (qsizetype i = 0; i < std::max(whole_sides.size(), excerpt_sides.size()); ++i) {
+        const QString a = whole_sides.value(i);
+        const QString b = excerpt_sides.value(i);
+        if (a != b) {
+            std::printf("affix side\n  whole:   %s\n  excerpt: %s\n", qPrintable(a), qPrintable(b));
+            ++shown;
+        }
+    }
     for (qsizetype i = 0; i < std::max(whole.dump.size(), excerpt.dump.size()); ++i) {
         const QString a = whole.dump.value(i);
         const QString b = excerpt.dump.value(i);

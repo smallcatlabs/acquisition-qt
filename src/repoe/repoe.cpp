@@ -18,7 +18,12 @@
 
 constexpr const char *REPOE_URL = "https://repoe-fork.github.io";
 
-constexpr std::array REPOE_FILES = {"item_classes.min.json", "base_items.min.json"};
+// A file added here is missing from every installation older than it: the
+// first start after the upgrade then downloads every file again, whatever
+// the version (OnVersionReceived), and until that has succeeded the game data
+// is built without the file. mods.min.json is 23 MB, 1.6 MB as served
+// compressed (#551).
+constexpr std::array REPOE_FILES = {"item_classes.min.json", "base_items.min.json", "mods.min.json"};
 
 // Appended to a file's name while its download waits to be moved into place.
 constexpr const char *PART_SUFFIX = ".part";
@@ -246,7 +251,9 @@ void RePoE::FinishUpdate()
                       "RePoE updating item classes, base types, and mods");
 
     GameDataFiles files{.item_classes = ReadFile("item_classes.min.json"),
-                        .base_items = ReadFile("base_items.min.json")};
+                        .base_items = ReadFile("base_items.min.json"),
+                        .stat_translations = {},
+                        .mods = ReadFile("mods.min.json")};
     for (const auto &filename : STAT_TRANSLATIONS) {
         files.stat_translations.push_back(ReadFile(QString(filename)));
     }
