@@ -28,6 +28,11 @@ namespace {
     // A row's backup: its place among the backups as they were last read.
     constexpr int kBackupRole = Qt::UserRole;
 
+    // How many of the chosen folders the question names in its text. A
+    // message box's text does not scroll, and a box that names sixty is
+    // taller than a screen, with its buttons off it.
+    constexpr qsizetype kFoldersNamedInQuestion = 10;
+
     // Puts the backup `folder` among those its move left where they were,
     // with the reason TrashBackup gave, by which outcome it was.
     struct SortLeft
@@ -180,6 +185,16 @@ void BackupsDialog::TrashSelected()
     // The question names the folders and the data directory as they are
     // written. Its format is set before either text is, so neither is ever
     // looked at for markup: a name can hold what reads as a tag.
+    //
+    // It names all of up to ten folders. Of more it names the first ten and
+    // says how many more there are, and every name is in its details, which
+    // are plain text too, and scroll.
+    QStringList named = folders.mid(0, kFoldersNamedInQuestion);
+    if (folders.size() > named.size()) {
+        named << QString("and %1 more (\"Show Details...\" lists all %2)")
+                     .arg(folders.size() - named.size())
+                     .arg(folders.size());
+    }
     const bool one = folders.size() == 1;
     QMessageBox ask(this);
     ask.setTextFormat(Qt::PlainText);
@@ -196,7 +211,10 @@ void BackupsDialog::TrashSelected()
             .arg(one ? "This folder is" : "These folders are",
                  QDir::toNativeSeparators(m_app_data_dir.path()),
                  one ? "it uses" : "they use",
-                 folders.join('\n')));
+                 named.join('\n')));
+    if (folders.size() > kFoldersNamedInQuestion) {
+        ask.setDetailedText(folders.join('\n'));
+    }
     const QPushButton *confirmed = ask.addButton("Move to trash", QMessageBox::AcceptRole);
     ask.setDefaultButton(QMessageBox::Cancel);
     ask.setEscapeButton(QMessageBox::Cancel);

@@ -47,6 +47,7 @@ private slots:
     void dataDirectoryThatCannotBeReadIsSaid();
     void moveNeedsASelection();
     void moveAsksFirstAndCancelMovesNothing();
+    void questionNamesAFewOfManyAndKeepsTheRestInItsDetails();
     void confirmedMovePutsTheSelectedInTheTrashAndReadsTheListAgain();
     void backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder();
     void manyBackupsNotMovedAreSaidInOneLineForEachReason();
@@ -343,6 +344,68 @@ void BackupsDialogTest::moveAsksFirstAndCancelMovesNothing()
              QString("Move 1 backup, 30 bytes, to the trash?"));
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(trash.handed, QStringList());
+}
+
+// The question does not grow with the number of backups chosen: it names up
+// to ten of them, and with more it names the first ten, says how many more
+// there are, and has every name in its details, which scroll. (Sixty names
+// in the text itself made a box taller than the screen, its buttons off
+// it.) The number and the size are of all of them, and so is the move.
+void BackupsDialogTest::questionNamesAFewOfManyAndKeepsTheRestInItsDetails()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    QStringList names;
+    for (int i = 0; i < 60; ++i) {
+        names << QString("data-backup-1.%1.0").arg(i);
+        writeTestBackup(dir, names.last(), 100 + i);
+    }
+    const QString intro = QString("These folders are moved from %1 to the trash, and can be "
+                                  "brought back from there. The space they use is freed when the "
+                                  "trash is emptied:")
+                              .arg(QDir::toNativeSeparators(dir.path()));
+
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+
+    // Ten: all of them in the text, and no details.
+    parts.select(names.mid(0, 10));
+    QString details = "not looked at";
+    bool cancel_is_default = false;
+    const auto look = [&](QMessageBox &box) {
+        details = box.detailedText();
+        cancel_is_default = (box.defaultButton() == box.button(QMessageBox::Cancel))
+                            && (box.escapeButton() == box.button(QMessageBox::Cancel));
+    };
+    Asked asked = pressMove(*parts.remove, "Cancel", look);
+    QVERIFY(asked.shown);
+    QCOMPARE(asked.text, QString("Move 10 backups, 300 bytes, to the trash?"));
+    QCOMPARE(asked.detail.split('\n'), QStringList({intro, ""}) + names.mid(0, 10));
+    QCOMPARE(details, QString());
+
+    // Sixty: ten in the text, all sixty in the details.
+    parts.rows->selectAll();
+    asked = pressMove(*parts.remove, "Cancel", look);
+    QVERIFY(asked.shown);
+    QCOMPARE(asked.text, QString("Move 60 backups, 1.8 kB, to the trash?"));
+    QCOMPARE(asked.detail.split('\n'),
+             QStringList({intro, ""}) + names.mid(0, 10)
+                 + QStringList{"and 50 more (\"Show Details...\" lists all 60)"});
+    QCOMPARE(details.split('\n'), names);
+    // The details bring a button of their own; Cancel is still the answer
+    // of Enter and Escape.
+    QVERIFY(cancel_is_default);
+    QCOMPARE(trash.handed, QStringList());
+
+    // Confirmed, all sixty go.
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+    QCOMPARE(trash.handed.size(), 60);
+    QCOMPARE(parts.rows->topLevelItemCount(), 0);
 }
 
 // Confirmed, the selected backups are handed to the trash, whole, and

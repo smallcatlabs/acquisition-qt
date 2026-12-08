@@ -183,7 +183,8 @@ be one your data still passes through, bring it back from the trash.
 
 To remove backups, select their rows (with Ctrl or Shift for more than one),
 click **Move to trash...** and confirm. The question says how many backups
-and how much space, and names the folders; **Cancel**, which Enter and Escape
+and how much space, and names the folders (of more than ten, the first ten, with
+all of them under **Show Details...**); **Cancel**, which Enter and Escape
 also choose, moves nothing. Each selected folder is moved, whole, to the trash
 of your system (the Recycle Bin on Windows): Acquisition deletes no backup for
 good. A backup moved by mistake can be brought back from the trash, and the
