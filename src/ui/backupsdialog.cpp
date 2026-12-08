@@ -49,7 +49,10 @@ BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent)
     m_rows->setHeaderLabels({"Version", "Made", "Size", "Folder", "Note"});
     m_rows->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
+    // What is shown of a path or a folder's name is shown as it is written:
+    // a name may hold what a label left to decide would take for markup.
     m_total->setObjectName("backupsTotal");
+    m_total->setTextFormat(Qt::PlainText);
     m_total->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_total->setWordWrap(true);
     m_failures->setObjectName("backupsNotRemoved");
@@ -133,13 +136,17 @@ void BackupsDialog::DeleteSelected()
         return;
     }
 
-    QMessageBox ask(QMessageBox::Warning,
-                    "Delete backups",
-                    QString(folders.size() == 1 ? "Delete %1 backup, %2?" : "Delete %1 backups, %2?")
-                        .arg(folders.size())
-                        .arg(BackupsSizeText(chosen)),
-                    QMessageBox::Cancel,
-                    this);
+    // The question names the folders and the data directory as they are
+    // written. Its format is set before either text is, so neither is ever
+    // looked at for markup: a name can hold what reads as a tag.
+    QMessageBox ask(this);
+    ask.setTextFormat(Qt::PlainText);
+    ask.setIcon(QMessageBox::Warning);
+    ask.setWindowTitle("Delete backups");
+    ask.setText(QString(folders.size() == 1 ? "Delete %1 backup, %2?" : "Delete %1 backups, %2?")
+                    .arg(folders.size())
+                    .arg(BackupsSizeText(chosen)));
+    ask.setStandardButtons(QMessageBox::Cancel);
     ask.setInformativeText(QString("%1 removed from %2 and cannot be brought back:\n\n%3")
                                .arg(folders.size() == 1 ? "This folder is" : "These folders are",
                                     QDir::toNativeSeparators(m_app_data_dir.path()),

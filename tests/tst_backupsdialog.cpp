@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QTextDocumentFragment>
 #include <QTimer>
 #include <QTreeWidget>
 
@@ -47,6 +48,7 @@ private slots:
     void backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelete();
     void folderInUseByTheDataFolderCannotBeDeleted_data();
     void folderInUseByTheDataFolderCannotBeDeleted();
+    void namesThatReadAsMarkupAreShownAsTheyAre();
 };
 
 namespace {
@@ -90,6 +92,17 @@ namespace {
         QLabel *failures;
         QPushButton *remove;
     };
+
+    // What a label draws: its text as it is, or, where the label takes the
+    // text for markup (by Qt's own rule for a label left to decide), what
+    // the markup reads as.
+    QString drawn(const QLabel &label)
+    {
+        const bool markup = (label.textFormat() == Qt::RichText)
+                            || ((label.textFormat() == Qt::AutoText)
+                                && Qt::mightBeRichText(label.text()));
+        return markup ? QTextDocumentFragment::fromHtml(label.text()).toPlainText() : label.text();
+    }
 
     // What the confirmation said, and whether it was shown at all.
     struct Asked
@@ -569,6 +582,56 @@ void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
     QFile store(dir.filePath("data/userstore-TestAccount.db"));
     QVERIFY(store.open(QIODevice::ReadOnly));
     QCOMPARE(store.readAll().size(), qsizetype(1024));
+}
+
+// A folder's name, and the path of the data directory, are shown as they
+// are written, also where they read as markup: before a delete the user
+// sees the name of what goes, not what a tag in it would draw. The total,
+// the question with its list of folders, and what is said of a removal
+// that failed all show a path.
+void BackupsDialogTest::namesThatReadAsMarkupAreShownAsTheyAre()
+{
+#ifdef Q_OS_WIN
+    QSKIP("'<' and '>' cannot be in a name on Windows");
+#endif
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("<b>profile"));
+    const QDir dir(temp.filePath("<b>profile"));
+    const QString where = QDir::toNativeSeparators(dir.path());
+    writeTestBackup(dir, "data-backup-<i>old", 100);
+    writeTestBackup(dir, "data-backup-1.2.0", 300);
+    // A backup that holds a folder is refused, which is said with its path.
+    QVERIFY(dir.mkpath("data-backup-<i>old/<u>folder"));
+
+    BackupsDialog dialog(dir);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.rows->topLevelItem(0)->text(3), QString("data-backup-<i>old"));
+    QCOMPARE(drawn(*parts.total), QString("2 backups use 60 bytes in %1").arg(where));
+
+    parts.select({"data-backup-<i>old"});
+    QStringList said;
+    const Asked asked = pressDelete(*parts.remove, "Delete", [&said](QMessageBox &box) {
+        for (const QLabel *label : box.findChildren<QLabel *>()) {
+            if (!label->text().isEmpty()) {
+                said << drawn(*label);
+            }
+        }
+    });
+    QVERIFY(asked.shown);
+    QVERIFY2(said.contains("Delete 1 backup, 30 bytes?"), qPrintable(said.join(" / ")));
+    QVERIFY2(said.contains(QString("This folder is removed from %1 and cannot be brought "
+                                   "back:\n\ndata-backup-<i>old")
+                               .arg(where)),
+             qPrintable(said.join(" / ")));
+
+    QVERIFY(parts.failures->isVisible());
+    QVERIFY2(drawn(*parts.failures).contains(dir.filePath("data-backup-<i>old/<u>folder")),
+             qPrintable(drawn(*parts.failures)));
+    QCOMPARE(drawn(*parts.total), QString("2 backups use 60 bytes in %1").arg(where));
 }
 
 ACQ_TEST_MAIN(BackupsDialogTest)
