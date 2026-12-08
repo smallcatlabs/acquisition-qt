@@ -141,7 +141,8 @@ struct BackupListing
     // old pre-release's, a folder of the user's own.
     QString version;
     // When the folder was last written. That is when the backup was made:
-    // nothing is written into one afterwards.
+    // nothing is written into one afterwards. Not valid when it could not
+    // be read (BackupMadeText).
     QDateTime made;
     // Whether this is a backup whose removal began and did not finish, as
     // its name says ("data-backup.removed-..."): it may hold only some of
@@ -179,6 +180,12 @@ struct BackupListing
 // the one exception to the user deciding is a folder the data in use is in.
 // Not listed: a file or a link under such a name, the staging folder
 // "data-backup.unfinished", and anything else.
+//
+// A name of that kind under which nothing could be looked at (the directory
+// can be listed and not searched) is not known to be a folder, and is not
+// left out as if it were known to be none: it is listed as a row with no
+// date, `contents` and `used_by_data` both giving the one reason, so its
+// size is not known, every sum with it says so, and it cannot be removed.
 std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir);
 
 // What the list says of a backup beyond its numbers: that it is in use by
@@ -191,6 +198,10 @@ QString BackupNote(const BackupListing &backup);
 // Whether the list offers `backup` for removal: only one known not to be in
 // use by the data folder. RemoveBackup decides the same again, by itself.
 bool BackupRemovable(const BackupListing &backup);
+
+// When a backup was made, as its row shows it: "2026-12-07 16:20", or "not
+// known" when the folder's date could not be read.
+QString BackupMadeText(const BackupListing &backup);
 
 // A size as the list and the notice write it: "37.6 MB".
 QString BackupSizeText(qint64 bytes);

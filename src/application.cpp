@@ -231,13 +231,16 @@ namespace {
     // the data directory now holds, how much space they use, and the menu
     // item that lists them, for the user who wants some of it back
     // (ui/backupsdialog.h). Logged here, and given for the window's status
-    // bar. None if the backups cannot be listed, which the log then says.
-    std::optional<QString> BackupNotice(const QDir &dataDir)
+    // bar. A backup was made, so there is always a line: when the backups
+    // cannot be listed it says that, where no line would read as no backup,
+    // and the log has the reason.
+    QString BackupNotice(const QDir &dataDir)
     {
         const auto backups = ListBackups(dataDir);
         if (!backups) {
-            spdlog::warn("Application: the backups could not be counted: {}", backups.error());
-            return std::nullopt;
+            const QString line = "The backups could not be counted (Settings > Backups...)";
+            spdlog::warn("{}: {}", line, backups.error());
+            return line;
         }
         const QString line = BackupsSummary(*backups) + " (Settings > Backups...)";
         spdlog::info("{}", line);

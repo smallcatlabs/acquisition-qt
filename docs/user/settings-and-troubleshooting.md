@@ -128,8 +128,9 @@ Acquisition never deletes a backup by itself, so they add up, each about the
 size of `data/` when it was made. When a start has made one, a line such as
 *14 backups use 512.3 MB (Settings > Backups...)* is written to the log, and
 after you log in it stands at the right of the status bar, where refresh
-progress and other messages do not cover it. Clicking it opens the list of
-backups. It goes away once that list has been opened, from the line or from
+progress and other messages do not cover it. If the backups could not be
+counted, the line says that instead, and the log says why. Clicking it opens
+the list of backups. It goes away once that list has been opened, from the line or from
 the menu, or when Acquisition is closed, and is not shown at later starts:
 only a start that made a backup shows it.
 
@@ -139,7 +140,7 @@ list says how many there are and how much space they use together:
 | Column | What it shows |
 |---|---|
 | Version | The version whose data the backup holds, when the folder's name says so. Empty for `data-backup-UNKNOWN-VERSION`, for a backup of some old pre-releases, and for a folder you named yourself |
-| Made | When the folder was last written to, which is when the backup was made |
+| Made | When the folder was last written to, which is when the backup was made; *not known* when that could not be read |
 | Size | The sizes of the files in the folder, added up; *not known* when the folder or something in it could not be read, and **Note** then says what |
 | Folder | The folder's name in the data directory |
 | Note | *in use by the data folder*, or that this is not known (below); *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
@@ -150,6 +151,11 @@ it from a backup. A file or a link under such a name is not listed, and
 neither is `data-backup.unfinished/`. The list does not say whether a backup
 is a complete copy: a backup holds the copied files and nothing that says
 how many there should be.
+
+If Acquisition can read the names in the data directory but may not look at
+what is under them, it cannot tell which of those names are backups. It does
+not then say there are none: each such name is listed with *not known* as its
+date and size and the reason in its note, and its row cannot be selected.
 
 A backup whose size is not known is left out of every sum, and the sum then
 says so: the line under the list, the line in the status bar and the question

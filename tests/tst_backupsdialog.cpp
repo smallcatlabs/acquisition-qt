@@ -44,6 +44,7 @@ private slots:
     void backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
+    void backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelete();
     void folderInUseByTheDataFolderCannotBeDeleted_data();
     void folderInUseByTheDataFolderCannotBeDeleted();
 };
@@ -458,6 +459,45 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
     // Of it alone nothing is known, and no number is given.
     parts.select({"data-backup-UNKNOWN-VERSION"});
     QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, size not known?"));
+}
+
+// A data directory that can be listed and not searched: the window does
+// not say "No backups". Each name a backup has is a row with nothing known
+// of it and the reason in its note, no row can be selected, and the total
+// gives no number.
+void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelete()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeThree(dir);
+    const RestrictedFolder closed(dir.path(), QFile::ReadOwner);
+    if (!closed.enforced()) {
+        QSKIP("the folder can be read without permission here (Windows, or running as root)");
+    }
+
+    BackupsDialog dialog(dir);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.rows->topLevelItemCount(), 3);
+    for (int i = 0; i < parts.rows->topLevelItemCount(); ++i) {
+        const QTreeWidgetItem *row = parts.rows->topLevelItem(i);
+        QCOMPARE(row->text(1), QString("not known"));
+        QCOMPARE(row->text(2), QString("not known"));
+        QVERIFY2(row->text(4).startsWith("could not read what '" + dir.filePath(row->text(3))),
+                 qPrintable(row->text(4)));
+        QVERIFY(!row->flags().testFlag(Qt::ItemIsSelectable));
+    }
+    QCOMPARE(parts.total->text(),
+             QString("3 backups of a size that is not known in %1")
+                 .arg(QDir::toNativeSeparators(dir.path())));
+
+    parts.rows->selectAll();
+    QCOMPARE(parts.rows->selectedItems().size(), 0);
+    QVERIFY(!parts.remove->isEnabled());
 }
 
 // A folder the data in use is in ('data' leads to it, or one file in 'data'

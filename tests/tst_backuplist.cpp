@@ -3,6 +3,7 @@
 
 #include <QTest>
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -39,6 +40,8 @@ private slots:
     void sizesAreWrittenAsTheListShowsThem();
     void summaryCountsTheBackupsAndAddsTheirSizes();
     void sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast();
+    void dateThatIsNotKnownIsSaidInWords();
+    void backupThatCannotBeLookedAtIsListedWithNothingKnown();
     void backupThatCannotBeReadHasNoSize_data();
     void backupThatCannotBeReadHasNoSize();
     void folderTheDataIsInIsSaidAndNotCounted_data();
@@ -321,6 +324,70 @@ void BackupListTest::sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast()
     QCOMPARE(BackupsSummary({unread}), QString("1 backup of a size that is not known"));
     QCOMPARE(BackupsSummary({unread, unread}), QString("2 backups of a size that is not known"));
     QCOMPARE(BackupsSummary({}), QString("0 backups use 0 bytes"));
+}
+
+// A date that could not be read is not shown as an empty cell.
+void BackupListTest::dateThatIsNotKnownIsSaidInWords()
+{
+    BackupListing backup = listingOf("data-backup-1.2.0", BackupContents{2, 30, 0});
+    QCOMPARE(BackupMadeText(backup), QString("not known"));
+    backup.made = QDateTime(QDate(2026, 12, 7), QTime(16, 20, 59));
+    QCOMPARE(BackupMadeText(backup), QString("2026-12-07 16:20"));
+}
+
+// A data directory that can be listed and not searched gives the names in
+// it and nothing of what is under them. A name a backup has may be a
+// backup: it is listed, with nothing known of it and the reason said once,
+// it is not offered for removal, and RemoveBackup refuses it for the same
+// reason and not as something that is no backup. The total has no number.
+void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeTestBackup(dir, "data-backup-1.2.0", 20);
+    writeTestBackup(dir, "data-backup.removed-1.2.1", 10);
+    writeBackupFile(dir.filePath("settings.ini"), "[General]");
+    const QStringList before = folderTree(dir.path());
+    {
+        const RestrictedFolder closed(dir.path(), QFile::ReadOwner);
+        if (!closed.enforced()) {
+            QSKIP("the folder can be read without permission here (Windows, or running as root)");
+        }
+
+        const auto backups = ListBackups(dir);
+        QVERIFY(backups);
+        QCOMPARE(backups->size(), size_t(2));
+        // By name: no date is known.
+        QCOMPARE(backups->at(0).folder, QString("data-backup-1.2.0"));
+        QCOMPARE(backups->at(0).version, QString("1.2.0"));
+        QCOMPARE(backups->at(1).folder, QString("data-backup.removed-1.2.1"));
+        QCOMPARE(backups->at(1).version, QString("1.2.1"));
+        for (const BackupListing &backup : *backups) {
+            const QString reason = "could not read what '" + dir.filePath(backup.folder) + "' is: ";
+            QVERIFY(!backup.contents);
+            QVERIFY(!backup.used_by_data);
+            QVERIFY(!BackupRemovable(backup));
+            QCOMPARE(BackupMadeText(backup), QString("not known"));
+            QCOMPARE(BackupSizeText(backup), QString("not known"));
+            const QString note = BackupNote(backup);
+            QVERIFY2(note.startsWith(backup.removal_unfinished ? "removal not finished; " + reason
+                                                               : reason),
+                     qPrintable(note));
+            QCOMPARE(note.count("could not"), 1);
+        }
+        QCOMPARE(BackupsSummary(*backups), QString("2 backups of a size that is not known"));
+
+        const LogCapture log(spdlog::level::warn);
+        const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
+        QVERIFY(stopped);
+        QVERIFY2(stopped->contains("could not read what '" + dir.filePath("data-backup-1.2.0"))
+                     && !stopped->contains("not a backup's folder"),
+                 qPrintable(*stopped));
+        QCOMPARE(warnings(log).size(), 1);
+    }
+    QCOMPARE(folderTree(dir.path()), before);
 }
 
 // A backup's folder that cannot be listed, and one that can be listed while

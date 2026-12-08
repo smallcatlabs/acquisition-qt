@@ -52,13 +52,28 @@ namespace {
     }
 
     // Whether `path` is a folder, itself: not a link or a junction to one.
-    bool isFolderItself(const QString &path)
+    // Or why that could not be told: a lookup that fails is neither a yes
+    // nor a no. Nothing being there is a no, which the library may give
+    // with an error code beside it.
+    //
+    // isLink asks Qt, which says no where its own lookup fails. It is
+    // asked only of what the standard library has just called a folder,
+    // and only for a junction that library takes for one: where the
+    // library tells junctions apart, it has said already that this is none.
+    std::expected<bool, QString> isFolderItself(const QString &path)
     {
         namespace fs = std::filesystem;
         const QFileInfo info(path);
         std::error_code error;
         const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
-        return !error && (type == fs::file_type::directory) && !isLink(info);
+        if (type == fs::file_type::not_found) {
+            return false;
+        }
+        if (error) {
+            return std::unexpected(QString("could not read what '%1' is: %2")
+                                       .arg(path, QString::fromLocal8Bit(error.message())));
+        }
+        return (type == fs::file_type::directory) && !isLink(info);
     }
 
     // The entries of the folder `path`, in one traversal that reports a
@@ -120,7 +135,11 @@ namespace {
     std::expected<std::vector<std::filesystem::path>, QString> copiesToRemove(const QString &path)
     {
         namespace fs = std::filesystem;
-        if (!isFolderItself(path)) {
+        const auto itself = isFolderItself(path);
+        if (!itself) {
+            return std::unexpected(itself.error());
+        }
+        if (!*itself) {
             return std::unexpected(QString("'%1' is not a folder itself").arg(path));
         }
         QString failure;
@@ -595,14 +614,26 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
             continue;
         }
         const QString path = base.filePath(name);
-        if (!isFolderItself(path)) {
+        const auto itself = isFolderItself(path);
+        if (itself && !*itself) {
             continue;
         }
         BackupListing backup;
         backup.folder = name;
         backup.version = versionNamed(name);
-        backup.made = QFileInfo(path).lastModified();
         backup.removal_unfinished = leaving;
+        if (!itself) {
+            // What is under the name could not be looked at. It may be a
+            // backup, so it is listed, with nothing known of it: no date,
+            // no size, and not whether the data is in it. One reason
+            // stands behind both of those.
+            backup.used_by_data = std::unexpected(itself.error());
+            backup.contents = std::unexpected(itself.error());
+            backups.push_back(std::move(backup));
+            continue;
+        }
+        // No date where Qt could not read one: BackupMadeText says so.
+        backup.made = QFileInfo(path).lastModified();
         if (const auto through = dataIn(path, places)) {
             backup.used_by_data = through->has_value();
         } else {
@@ -611,6 +642,7 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         backup.contents = measure(path);
         backups.push_back(std::move(backup));
     }
+    // A date that is not known is no date: those rows come last, by name.
     std::ranges::sort(backups, [](const BackupListing &a, const BackupListing &b) {
         return (a.made != b.made) ? (a.made > b.made) : (a.folder < b.folder);
     });
@@ -620,8 +652,15 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
 QString BackupNote(const BackupListing &backup)
 {
     QStringList notes;
+    // A folder that could not be looked at has one reason for everything
+    // that is not known of it, and the reason is said once, as why it could
+    // not be read.
+    const bool unseen = !backup.used_by_data && !backup.contents
+                        && (backup.used_by_data.error() == backup.contents.error());
     if (!backup.used_by_data) {
-        notes << "not known whether in use by the data folder: " + backup.used_by_data.error();
+        if (!unseen) {
+            notes << "not known whether in use by the data folder: " + backup.used_by_data.error();
+        }
     } else if (*backup.used_by_data) {
         notes << "in use by the data folder";
     }
@@ -643,6 +682,11 @@ QString BackupNote(const BackupListing &backup)
 bool BackupRemovable(const BackupListing &backup)
 {
     return backup.used_by_data && !*backup.used_by_data;
+}
+
+QString BackupMadeText(const BackupListing &backup)
+{
+    return backup.made.isValid() ? backup.made.toString("yyyy-MM-dd HH:mm") : QString("not known");
 }
 
 QString BackupSizeText(qint64 bytes)
@@ -726,8 +770,13 @@ std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &fol
     // with no path in it, that begins as a backup's does.
     const QString path = base.filePath(folder);
     const bool leaving = folder.startsWith(kLeavingPrefix);
-    if ((!leaving && !folder.startsWith(kBackupPrefix)) || (QFileInfo(path).fileName() != folder)
-        || !isFolderItself(path)) {
+    const bool named = (leaving || folder.startsWith(kBackupPrefix))
+                       && (QFileInfo(path).fileName() == folder);
+    const auto itself = named ? isFolderItself(path) : std::expected<bool, QString>(false);
+    if (!itself) {
+        return notRemoved(itself.error());
+    }
+    if (!*itself) {
         return notRemoved(QString("it is not a backup's folder in '%1'").arg(base.path()));
     }
     // It is looked at where it is, and left there if it will not go.
@@ -749,6 +798,10 @@ std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &fol
     QString leaving_path = path;
     if (!leaving) {
         leaving_path = base.filePath(kLeavingPrefix + folder.mid(kBackupPrefix.size()));
+        // `taken` says no where its lookup fails. That is safe here: the
+        // rename is then tried, replaces nothing that holds anything (at
+        // most an empty folder, where the system lets one folder take
+        // another's place), and a rename that fails is said.
         if (taken(leaving_path)) {
             return notRemoved(
                 QString("'%1', the name it is removed under, is taken").arg(leaving_path));

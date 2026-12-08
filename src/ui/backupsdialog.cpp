@@ -105,7 +105,7 @@ void BackupsDialog::Reload()
         const BackupListing &backup = m_backups[i];
         auto *row = new QTreeWidgetItem(m_rows);
         row->setText(Version, backup.version);
-        row->setText(Made, backup.made.toString("yyyy-MM-dd HH:mm"));
+        row->setText(Made, BackupMadeText(backup));
         row->setText(Size, BackupSizeText(backup));
         row->setTextAlignment(Size, Qt::AlignRight | Qt::AlignVCenter);
         row->setText(Folder, backup.folder);

@@ -140,6 +140,7 @@ private slots:
     void backupMadeAtStartIsSaidInOneLine();
     void backupLineSaysAtLeastWhenASizeIsNotKnown();
     void backupLineLeavesOutTheFolderInUseAsTheDataFolder();
+    void backupLineSaysSoWhenTheBackupsCannotBeCounted();
     void backupNoticeStaysUntilTheListIsOpened();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
@@ -2192,6 +2193,41 @@ void ShellTest::backupLineLeavesOutTheFolderInUseAsTheDataFolder()
     const QString line = *opened.backup_notice;
     QVERIFY2(line.startsWith("1 backup uses 3.0 MB "), qPrintable(line));
     QCOMPARE(backupLinesLogged(log), QStringList{"[info] " + line});
+}
+
+// A data directory that can be written to and not listed: the backup is
+// made, and the backups cannot be counted. The start does not stay silent
+// as if it had made none: the line says that they could not be counted and
+// names the menu item, and the log has it with the reason.
+void ShellTest::backupLineSaysSoWhenTheBackupsCannotBeCounted()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath("profile"));
+    const QDir data_dir(dir.filePath("profile"));
+    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    {
+        const RestrictedFolder closed(data_dir.path(), QFile::WriteOwner | QFile::ExeOwner);
+        if (!closed.enforced()) {
+            QSKIP("the folder can be read without permission here (Windows, or running as root)");
+        }
+
+        const LogCapture log(spdlog::level::info);
+        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        QVERIFY(opened.store);
+        QVERIFY(!opened.refusal);
+        QVERIFY(opened.backup_notice);
+        const QString line = *opened.backup_notice;
+        QCOMPARE(line, QString("The backups could not be counted (Settings > Backups...)"));
+        const QStringList logged = backupLinesLogged(log);
+        QCOMPARE(logged.size(), 1);
+        QVERIFY2(logged.front().startsWith("[warning] " + line + ": could not read the folder '"),
+                 qPrintable(logged.front()));
+    }
+    QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.9.0"});
 }
 
 // The window shows the line it is given at the right of its status bar,
