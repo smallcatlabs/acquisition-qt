@@ -137,13 +137,25 @@ void BuyoutPanel::finishEditing()
 
 void BuyoutPanel::readHeld()
 {
-    // Read only now, after any commit: what the panel shows is the stored
-    // price of its first target, never a price read before a commit. It is
-    // not editable when the game set the price, nor for an item that cannot
+    // Read only now, after any commit: what the panel shows is a stored
+    // price of its targets, never a price read before a commit. It is that
+    // of the first target that can be priced in Acquisition: a row is left
+    // out when the game set its price, and when it is an item that cannot
     // be listed for sale where it is (#418), which has no price at all.
+    // With no row that can be priced the first target's is shown, and
+    // nothing of it is edited (ruling 2 of #638).
     std::vector<EffectivePrice> rows;
-    if (!m_targets.empty() && m_lookup) {
-        rows.push_back(m_lookup(m_targets.rows.front()));
+    if (m_lookup) {
+        for (const PriceTarget &target : m_targets.rows) {
+            const EffectivePrice price = m_lookup(target);
+            if (price.Editable()) {
+                rows = {price};
+                break;
+            }
+            if (rows.empty()) {
+                rows = {price};
+            }
+        }
     }
     m_held = ReadHeldPrice(rows);
 

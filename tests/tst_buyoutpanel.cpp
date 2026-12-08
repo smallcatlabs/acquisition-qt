@@ -37,7 +37,7 @@ private slots:
     void numberWithoutCurrencyWaitsForOne();
     void noTargetsDisablesThePanel();
     void itemThatCannotBeListedCannotBePriced();
-    void firstSelectedRowDecidesWhetherAMixedSelectionCanBePriced();
+    void anyRowThatCanBePricedEnablesTheEditor();
     void finishEditingKeepsTextItCouldNotCommit();
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
     void currencyBoxSelectsByTag();
@@ -385,22 +385,47 @@ void BuyoutPanelTest::itemThatCannotBeListedCannotBePriced()
     QCOMPARE(p.value->text(), QString());
 }
 
-// #418, on record with #361 (item 6): the panel shows, and enables its
-// controls by, the first selected row. A selection whose first row is an
-// item that cannot be listed cannot be priced; one whose first row is an
-// ordinary item can (the commit then leaves the other alone, ApplyBuyout).
-void BuyoutPanelTest::firstSelectedRowDecidesWhetherAMixedSelectionCanBePriced()
+// Ruling 2 of #638 (the first selected row decided, #418): one selected row
+// that can be priced enables the editor, wherever it comes among the rows,
+// and the editor shows it. A row that cannot be listed and a row the game
+// priced are not what the editor shows, and a price entered leaves them
+// alone. With no row that can be priced, the editor shows what the rows
+// have, and is disabled.
+void BuyoutPanelTest::anyRowThatCanBePricedEnablesTheEditor()
 {
     Panel p;
     p.unlistable.insert("item-a");
-    p.panel.showTargets(items({"item-a", "item-b"}));
-    QVERIFY(!p.type->isEnabled());
-    QVERIFY(!p.value->isEnabled());
+    // A note, as the game sends it.
+    p.prices["item-n"] = ParseGamePrice("~b/o 9 divine");
+    const Buyout noted = p.prices.at("item-n");
 
-    p.panel.showTargets(items({"item-b", "item-a"}));
-    QVERIFY(p.type->isEnabled());
-    QVERIFY(p.value->isEnabled());
-    QCOMPARE(p.value->text(), QString("12"));
+    for (const PriceTargets &rows : {items({"item-a", "item-b"}),
+                                     items({"item-b", "item-a"}),
+                                     items({"item-n", "item-b"}),
+                                     items({"item-a", "item-n", "item-b"})}) {
+        p.panel.showTargets(rows);
+        QVERIFY(p.type->isEnabled());
+        QVERIFY(p.currency->isEnabled());
+        QVERIFY(p.value->isEnabled());
+        QCOMPARE(p.value->text(), QString("12"));
+        QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    }
+
+    typeAmount(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(p.prices.at("item-b"), makeChaosBuyout(7.0));
+    QCOMPARE(p.prices.at("item-n"), noted);
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(5.0));
+
+    for (const PriceTargets &rows : {items({"item-n"}), items({"item-n", "item-a"})}) {
+        p.panel.showTargets(rows);
+        QVERIFY(!p.type->isEnabled());
+        QVERIFY(!p.currency->isEnabled());
+        QVERIFY(!p.value->isEnabled());
+    }
+    p.panel.showTargets(items({"item-n"}));
+    QCOMPARE(p.value->text(), QString("9"));
+    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
 }
 
 // finishEditing() (the window closing, a manual shop update, a clipboard

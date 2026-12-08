@@ -50,10 +50,11 @@ public:
 
     void setPriceLookup(PriceLookup lookup);
     // Shows `targets`: what was entered for other targets is committed (or,
-    // when it cannot be, dropped with a notice) first; then the first
-    // target's price is read and shown. The controls are editable unless
-    // that price was set in the game or the item cannot be listed. With no
-    // targets nothing is editable.
+    // when it cannot be, dropped with a notice) first; then the price of the
+    // first target that can be priced in Acquisition is read and shown. A
+    // target cannot be when the game set its price or the item cannot be
+    // listed. With no target that can be, the first target's price is shown
+    // and nothing is editable, as with no targets.
     void showTargets(const PriceTargets &targets);
     // Commits what was entered now (the window closing, a manual shop
     // update, a clipboard copy). What cannot be committed stays entered, and
@@ -79,7 +80,7 @@ private:
     };
     enum class Trigger { Enter, Choice, Finish };
 
-    // Reads m_held from the first target's price, now.
+    // Reads m_held from the price of the target shown, now.
     void readHeld();
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.

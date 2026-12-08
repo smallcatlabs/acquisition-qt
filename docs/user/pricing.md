@@ -12,8 +12,9 @@ tabs inside it instead. The same holds for the *All Items* row at the top of the
 or only folders and that row) the controls are disabled; if a refresh removes
 the item you had selected, they are cleared and disabled until a row is
 selected again. With several rows selected, the controls show the price of
-the row you clicked last if it is still selected, otherwise of the first
-selected row. The three controls under the list are:
+the row you clicked last if it is still selected and can be priced in
+Acquisition, otherwise of the first selected row that can be. The three
+controls under the list are:
 
 1. **Buyout type**
 2. **Currency**
@@ -60,8 +61,11 @@ digits, such as `1,000`, is not saved either, because it could mean one
 thousand or one; type `1000` or `1.0` instead.
 
 Rows priced in the game (see below) keep their price when you price a selection
-that includes them; the status line says so. When the row whose price the
-controls show is one of them, the controls are disabled.
+that includes them; the status line says so. The controls show the selected
+rows that can be priced in Acquisition, and one such row is enough to use
+them. Only when every selected row is priced in the game, or cannot be
+priced at all, are the controls disabled; they then show what those rows
+have.
 
 ### When prices cannot be saved
 
@@ -223,9 +227,10 @@ show under the character, their names ending in *(Guardian)* or
 listed for sale where they are: a guardian's gear cannot be taken off it, and
 a Wickerman part has to be taken off before it can be listed. Such an item
 has no price at all, whatever its note, a price you set on it or its
-character's price says, and it is never posted to the forum shop. With such
-an item selected first, the buyout controls are disabled; with another item
-first, a price set for the selection leaves it alone and says so. A price you
+character's price says, and it is never posted to the forum shop. With only
+such items selected, the buyout controls are disabled; selected with rows
+that can be priced, such an item is left alone by a price set for the
+selection, and the status line says so. A price you
 set on an item before it went onto the guardian or the Wickerman is kept: take
 the item off and, once its new place is refreshed, the price shows again.
 The forum shop waits a little longer: while the character's last refresh
