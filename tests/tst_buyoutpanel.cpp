@@ -89,11 +89,11 @@ namespace {
         return targets;
     }
 
-    // A panel over a little store of prices by item id: what its writer
-    // writes, the panel reads back, as it does from the buyout manager. The
-    // writer writes each row the price composed for it, as ApplyBuyout does,
-    // every one of them composed before any is written, and counts the rows
-    // as ApplyBuyout does.
+    // A panel over a little store of prices by item id: what is written
+    // there when the panel sends an edit, the panel reads back, as it does
+    // from the buyout manager. The plan of an edit is the one ApplyBuyout
+    // makes (PlanPriceEdit), over the store's prices, and the rows it says
+    // take a price are written it.
     struct Panel
     {
         Panel()
@@ -106,33 +106,42 @@ namespace {
             }
             panel.setPriceLookup(
                 [this](const PriceTarget &target) { return inForce(target.item->id()); });
-            panel.setPriceWriter([this](const PriceTargets &targets, const PriceEdit &edit) {
-                ApplyBuyoutResult result;
-                if (copies_conflict) {
-                    result.conflicting = static_cast<int>(targets.rows.size());
-                    return result;
-                }
-                std::map<QString, Buyout> composed;
-                for (const PriceTarget &row : targets.rows) {
-                    const QString id = row.item->id();
-                    const auto price = ComposePrice(inForce(id), edit);
-                    if (price) {
-                        composed[id] = *price;
-                        ++result.applied;
-                    } else if (LacksAField(price.error())) {
-                        ++result.skipped;
-                    }
-                }
-                for (const auto &[id, price] : composed) {
-                    prices[id] = price;
-                }
-                return result;
+            panel.setPricePlanner([this](const PriceTargets &targets, const PriceEdit &edit) {
+                return planFor(targets, edit);
             });
+            QObject::connect(&panel,
+                             &BuyoutPanel::committed,
+                             &panel,
+                             [this](const PriceTargets &targets, const PriceEdit &edit) {
+                                 const PricePlan plan = planFor(targets, edit);
+                                 for (size_t i = 0; i < targets.rows.size(); ++i) {
+                                     if (plan.rows[i].plan == RowPlan::Write) {
+                                         prices[targets.rows[i].item->id()] = plan.rows[i].price;
+                                     }
+                                 }
+                             });
             // An editable chaos price for one item.
             prices["item-a"] = makeChaosBuyout(5.0);
             prices["item-b"] = makeChaosBuyout(12.0);
             prices["item-c"] = makeChaosBuyout(13.0);
             panel.showTargets(items({"item-a"}));
+        }
+
+        PricePlan planFor(const PriceTargets &targets, const PriceEdit &edit) const
+        {
+            std::vector<PriceRow> rows;
+            for (const PriceTarget &row : targets.rows) {
+                const QString id = row.item->id();
+                rows.push_back(PriceRow{.price = inForce(id), .item_id = id});
+            }
+            PricePlan plan = PlanPriceEdit(rows, edit);
+            if (copies_conflict) {
+                plan.lack.reset();
+                for (PricePlan::Row &row : plan.rows) {
+                    row = PricePlan::Row{.plan = RowPlan::CopiesDiffer, .price = Buyout()};
+                }
+            }
+            return plan;
         }
 
         // The price in force of the item with this id.
@@ -157,8 +166,8 @@ namespace {
         std::map<QString, Buyout> prices;
         // Ids whose item cannot be listed where it is (#418).
         std::set<QString> unlistable;
-        // The writer refuses every row, as ApplyBuyout refuses the copies
-        // of one item that an edit would give different prices.
+        // The plan refuses every row, as it refuses the copies of one item
+        // that an edit would give different prices.
         bool copies_conflict{false};
         BuyoutPanel panel;
         MenuChoiceButton *type{nullptr};

@@ -61,6 +61,7 @@ class StashRepo;
 class UpdateChecker;
 
 struct ApplyBuyoutResult;
+struct PricePlan;
 struct LegacyImportContext;
 struct PriceEdit;
 struct PriceTargets;
@@ -96,6 +97,8 @@ public:
     // for, says in the status line what was not applied, and returns what
     // became of the rows: the editor's writer.
     ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit);
+    // What OnBuyoutCommitted() would do with this edit, and nothing done.
+    PricePlan PlanBuyoutEdit(const PriceTargets &targets, const PriceEdit &edit) const;
 
 signals:
     void UpdateCheckRequested();

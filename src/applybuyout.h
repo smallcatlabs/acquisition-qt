@@ -12,13 +12,12 @@
 #include <vector>
 
 #include "buyout.h"
+#include "buyoutmanager.h"
 #include "itemlocation.h"
 
-class BuyoutManager;
 class Item;
 class ItemsManager;
 class LocationInventory;
-struct EffectivePrice;
 
 // One row a price editor shows a price for: an item where it is shown (the
 // copy shown, and its location, which says what it was fetched from) or a
@@ -169,6 +168,83 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
                                     const std::vector<std::shared_ptr<Item>> &items,
                                     const LocationInventory &locations);
 
+// One row an edit is planned for: its price in force and, for an item, its
+// id. A tab or character has none. An item's price is stored by its id, so
+// the rows of one id are one item (its copies, where a refresh has read
+// only one of two places since it moved) and are planned together.
+struct PriceRow
+{
+    EffectivePrice price;
+    std::optional<QString> item_id;
+};
+
+// What an edit does to one row.
+enum class RowPlan {
+    // It takes the price composed for it (ComposePrice).
+    Write,
+    // It is left as it is. No edit changes it here: the game priced it, or
+    // it cannot be listed for sale where it is.
+    PricedInGame,
+    CannotBeListed,
+    // It can be priced, and lacks a type, a currency or an amount that the
+    // edit does not supply. More of a price has it take it.
+    LacksAField,
+    // It is a copy of an item, and the copies would take different prices,
+    // each from its own price in force. An item has one price; an edit of
+    // all three fields gives them one.
+    CopiesDiffer,
+    // It is a copy of an item of which one copy, and not every copy, cannot
+    // be priced in Acquisition: the game prices that copy, or else it is
+    // where it cannot be listed. No edit gives the copies one price; a
+    // refresh of the tab or character the item left leaves one copy.
+    CopyPricedInGame,
+    CopyCannotBeListed,
+};
+
+// What an edit does to a set of rows, worked out before anything is
+// written and without writing anything. There is one of these, and both
+// the writer and a price editor go by it: ApplyBuyout makes the plan and
+// writes it, and the editor asks for the same plan to know whether to send
+// what was entered and whether to keep it. Neither classifies a row itself.
+struct PricePlan
+{
+    struct Row
+    {
+        RowPlan plan{RowPlan::Write};
+        // The price it takes, for RowPlan::Write. It has no date; the
+        // writer gives it one.
+        Buyout price{};
+    };
+    // One for each row planned, in their order.
+    std::vector<Row> rows{};
+    // The first field lacking over the rows that lack one, in the order
+    // ComposePrice looks for them.
+    std::optional<PriceRefusal> lack{};
+    // Targets that were no longer there to be planned (ResolvePriceTargets).
+    // PlanPriceEdit never sets it.
+    int missing{0};
+
+    int count(RowPlan plan) const;
+    // The edit is a first step: a row lacks a field, and nothing else would
+    // happen. No row would be written, and no copies of an item would be
+    // refused as copies, which is to be said (ApplyBuyoutNotice). More is
+    // to be entered before there is something to send.
+    bool NothingToSendYet() const;
+    // Sent, the edit leaves a row that more of a price would have it take:
+    // one that lacks a field (ruling 3 of #638), or copies that would take
+    // different prices, which take one once the type, the currency and the
+    // amount are all entered. What was entered is kept for it, to go again
+    // with what is entered next. No other row left is one that more of a
+    // price changes.
+    bool LeavesRowsToComplete() const;
+};
+
+// Plans `edit` for `rows`. Each row's price is composed from the edit and
+// the row's own (ComposePrice). The rows of one item come to one thing
+// together, whatever their order: where they all take one price it is that
+// price, and where they do not none of them is written.
+PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit);
+
 struct ApplyBuyoutResult
 {
     // Targets that took the edit: the price composed for each is stored.
@@ -213,22 +289,22 @@ struct ApplyBuyoutResult
     int missing{0};
 };
 
+// The plan of `edit` for the targets as the manager prices them now: the
+// tabs' rows, then the items', each with its price in force.
+PricePlan PlanBuyout(const BuyoutManager &buyouts,
+                     const BuyoutTargets &targets,
+                     const PriceEdit &edit);
+
 // Applies one price edit to its targets as one user command: one buyout
 // batch (M3 R2-5) that also encloses the recomputed refresh locks
-// (ItemsManager::PropagateTabBuyouts). Each target's price is composed from
-// the edit and the target's own (ComposePrice), every one of them before
-// any is written: a tab and an item that shows its price, edited together,
-// are each composed from what they had. The prices carry one date. The
-// targets skipped for a field they lack are counted, and logged as one
-// warning.
-//
-// An item's price is stored by its id, and `targets.items` may hold several
-// rows of one id: copies in two tabs, or one copy twice. Each is composed
-// from its own price in force. Where they all come to one thing it is done
-// once, and counted for each row; where they do not, nothing is written for
-// that item, whatever the order of the rows, and its rows are counted as
-// copies of which one cannot be priced (`unpriceable_copy`), or else as
-// conflicting; each is logged as one warning.
+// (ItemsManager::PropagateTabBuyouts). It makes the plan (PlanBuyout) and
+// writes it: every price is composed before any is written, so a tab and an
+// item that shows its price, edited together, are each composed from what
+// they had. The prices carry one date. An item's price is stored by its id:
+// the rows of one item that take a price take one, written once and counted
+// for each row. The rows left as they are are counted by the reason, and
+// those a refresh or more of a price would change are logged, one warning a
+// reason.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,

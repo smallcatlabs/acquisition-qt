@@ -23,7 +23,7 @@ class QLineEdit;
 // The price editor under the item list: the buyout type, currency and value
 // controls. The window shows it the rows a price is for (its targets); the
 // panel reads what it displays from those targets itself, and sends an edit
-// to the writer with them, so it can only display prices of its targets,
+// with them (committed()), so it can only display prices of its targets,
 // read after any write, and an edit can only reach rows it was shown.
 //
 // Of each field it shows what the targets have (#638): the value every row
@@ -41,10 +41,13 @@ class QLineEdit;
 // when it re-adopts the selection, leaves it untouched. Nothing else sends:
 // not focus, not window activation, not a redraw.
 //
-// Sent, it is no longer entered, unless the writer says it left a target
-// that more of a price would have it take: one that lacks a field the edit
-// did not supply, or the copies of one item that would take different
-// prices (ApplyBuyout). Then it stays shown, and goes again, whole, when the
+// What the edit does to the targets is not for the panel to say. It asks
+// for the plan of it (PricePlan), the one the writer writes, and goes by
+// that: an edit that is only a first step is not sent yet, and one that is
+// sent is no longer entered unless the plan leaves a target that more of a
+// price would have it take, one that lacks a field the edit did not supply
+// or the copies of one item that would take different prices
+// (PricePlan::LeavesRowsToComplete). Then it stays shown, and goes again, whole, when the
 // user chooses a type or currency or presses Enter, which is what can make
 // that target take it. It does not go again for being shown other targets
 // or for finishEditing(): nothing was entered since it went, and it would
@@ -60,14 +63,15 @@ class BuyoutPanel : public QWidget
 public:
     // Reads a target's price in force and where it comes from.
     using PriceLookup = std::function<EffectivePrice(const PriceTarget &)>;
-    // Writes an edit to the targets, and says what became of the rows.
-    using PriceWriter = std::function<ApplyBuyoutResult(const PriceTargets &, const PriceEdit &)>;
+    // Says what an edit would do to the targets, and writes nothing: the
+    // plan the writer makes for them, and then writes, when it is sent.
+    using PricePlanner = std::function<PricePlan(const PriceTargets &, const PriceEdit &)>;
 
     explicit BuyoutPanel(QWidget *parent = nullptr);
 
     void setPriceLookup(PriceLookup lookup);
-    // Without a writer nothing is written, and what is sent is dropped.
-    void setPriceWriter(PriceWriter writer);
+    // Without a planner every edit is sent, and dropped once sent.
+    void setPricePlanner(PricePlanner planner);
     // Shows `targets`: what was entered for other targets is sent to them
     // (or, when it cannot be, dropped with a notice) first; then what the
     // targets have is read and shown. The controls take an edit when one
@@ -81,8 +85,8 @@ public:
     void finishEditing();
 
 signals:
-    // An edit went to the writer: the fields the user entered, for these
-    // targets. Emitted after the write.
+    // An edit to write: the fields the user entered, for these targets.
+    // The panel reads what it shows once the signal has returned.
     void committed(const PriceTargets &targets, const PriceEdit &edit);
     // Something the status line should say: why nothing was sent.
     void notice(const QString &text);
@@ -119,22 +123,22 @@ private:
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.
     void render();
-    // Sends what is entered: to the writer, for the targets, unless it is
-    // not an edit (text that is no price) or no target could take it, which
-    // the status line then says, except of a first step. What was entered
-    // is dropped here once the writer has left no target that more of a
-    // price would have it take, and otherwise only when showTargets() drops
-    // it.
+    // Sends what is entered, for the targets, unless it is not an edit
+    // (text that is no price) or its plan says there is nothing to send yet
+    // (PricePlan::NothingToSendYet), which the status line then says,
+    // except of a first step. What was entered is dropped here unless the
+    // plan leaves a target that more of a price would have it take, and
+    // otherwise only when showTargets() drops it.
     void commit(Trigger trigger);
-    // Says why an edit that no target could take was not sent: `lack` is
-    // the first field the targets lack.
+    // Says why an edit was not sent: `lack` is the first field the targets
+    // lack (PricePlan::lack).
     void sayWhatIsMissing(PriceRefusal lack, Trigger trigger);
 
     MenuChoiceButton *m_type;
     MenuChoiceButton *m_currency;
     QLineEdit *m_value;
     PriceLookup m_lookup;
-    PriceWriter m_writer;
+    PricePlanner m_planner;
 
     // The rows a price is for, in no order.
     PriceTargets m_targets;
@@ -144,7 +148,8 @@ private:
     // What the user entered for them.
     Entered m_entered;
     // What of it has gone to them as it is: all of it, when it was sent and
-    // a target was left for a field it lacks; else nothing. So what is
+    // a target was left that more of a price would have it take; else
+    // nothing. So what is
     // entered and not sent yet is m_entered where it differs from this.
     Entered m_sent;
     // The currency last used as readHeld() last kept it, for when neither

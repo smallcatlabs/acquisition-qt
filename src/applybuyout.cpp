@@ -64,6 +64,28 @@ namespace {
         }
     }
 
+    // Why a row of a plan takes no price, for the log.
+    const char *reasonFor(RowPlan plan)
+    {
+        switch (plan) {
+        case RowPlan::Write:
+            return "it takes one";
+        case RowPlan::PricedInGame:
+            return "it is priced in the game";
+        case RowPlan::CannotBeListed:
+            return "it cannot be listed where it is";
+        case RowPlan::LacksAField:
+            return "it lacks a field the edit does not supply";
+        case RowPlan::CopiesDiffer:
+            return "the copies of the item would take different prices";
+        case RowPlan::CopyPricedInGame:
+            return "one copy of the item is priced in the game";
+        case RowPlan::CopyCannotBeListed:
+            return "one copy of the item cannot be listed where it is";
+        }
+        return "";
+    }
+
     std::vector<TargetKey> sortedKeys(const PriceTargets &targets)
     {
         std::vector<TargetKey> keys;
@@ -214,154 +236,200 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
     return resolved;
 }
 
+int PricePlan::count(RowPlan plan) const
+{
+    return static_cast<int>(std::ranges::count(rows, plan, &Row::plan));
+}
+
+bool PricePlan::NothingToSendYet() const
+{
+    return (count(RowPlan::LacksAField) > 0) && (count(RowPlan::Write) == 0)
+           && (count(RowPlan::CopiesDiffer) == 0) && (count(RowPlan::CopyPricedInGame) == 0)
+           && (count(RowPlan::CopyCannotBeListed) == 0);
+}
+
+bool PricePlan::LeavesRowsToComplete() const
+{
+    return (count(RowPlan::LacksAField) > 0) || (count(RowPlan::CopiesDiffer) > 0);
+}
+
+PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit)
+{
+    // The price a row takes, or why it takes none. Only the price in force
+    // decides: an item's own price wins over its tab's name (T12, #365),
+    // and a note wins over both (PriceSource).
+    using Outcome = std::expected<Buyout, PriceRefusal>;
+    std::vector<Outcome> outcomes;
+    outcomes.reserve(rows.size());
+    for (const PriceRow &row : rows) {
+        outcomes.push_back(ComposePrice(row.price, edit));
+    }
+
+    // An item has one stored price, by its id, and the rows of one id are
+    // one item: until a refresh has read the place it left it is listed in
+    // two, each copy showing the price in force where it is. They are
+    // planned together, in the order of the rows; a tab or character is
+    // planned alone.
+    std::vector<std::vector<size_t>> together;
+    std::unordered_map<QString, size_t> by_id;
+    for (size_t i = 0; i < rows.size(); ++i) {
+        if (!rows[i].item_id) {
+            together.push_back({i});
+            continue;
+        }
+        const auto [it, first] = by_id.try_emplace(*rows[i].item_id, together.size());
+        if (first) {
+            together.emplace_back();
+        }
+        together[it->second].push_back(i);
+    }
+
+    // What the rows of one item come to, which is what becomes of each of
+    // them. For one row it is what becomes of that row. In this order:
+    const auto planFor = [&outcomes](const std::vector<size_t> &group) {
+        const auto every = [&](const auto &is) {
+            return std::ranges::all_of(group, [&](size_t i) { return is(outcomes[i]); });
+        };
+        const auto some = [&](const auto &is) {
+            return std::ranges::any_of(group, [&](size_t i) { return is(outcomes[i]); });
+        };
+        const auto refusedAs = [](PriceRefusal why) {
+            return [why](const Outcome &o) { return !o && (o.error() == why); };
+        };
+        // No row can be priced in Acquisition, all for the one reason.
+        if (every(refusedAs(PriceRefusal::PricedInGame))) {
+            return RowPlan::PricedInGame;
+        }
+        if (every(refusedAs(PriceRefusal::CannotBeListed))) {
+            return RowPlan::CannotBeListed;
+        }
+        // One copy cannot be, and not every copy for that reason: the game
+        // prices it (a note written, or taken off, since the item left the
+        // place that still lists it), or it is where it cannot be listed
+        // (put on a guardian or the Wickerman, or taken off, since). No
+        // edit gives the copies one price. The game's price is named first.
+        if (some(refusedAs(PriceRefusal::PricedInGame))) {
+            return RowPlan::CopyPricedInGame;
+        }
+        if (some(refusedAs(PriceRefusal::CannotBeListed))) {
+            return RowPlan::CopyCannotBeListed;
+        }
+        // Every row lacks a field, the same one or not: more of a price
+        // has them take it.
+        if (every([](const Outcome &o) { return !o && LacksAField(o.error()); })) {
+            return RowPlan::LacksAField;
+        }
+        // Every row takes a price, and the same in every field, with the
+        // amounts exactly equal (PriceAmount, as a price editor compares
+        // the amounts it shows). Buyout's own comparison calls amounts
+        // within a millionth of each other equal, and the item would be
+        // given that of the row that came first.
+        const Outcome &first = outcomes[group.front()];
+        if (every([&first](const Outcome &o) {
+                return first && o && (*first == *o) && (first->Amount() == o->Amount());
+            })) {
+            return RowPlan::Write;
+        }
+        // Different prices, or a price beside a row that lacks a field: an
+        // edit of all three fields gives them one.
+        return RowPlan::CopiesDiffer;
+    };
+
+    PricePlan plan;
+    plan.rows.resize(rows.size());
+    for (const std::vector<size_t> &group : together) {
+        const RowPlan what = planFor(group);
+        for (const size_t i : group) {
+            plan.rows[i].plan = what;
+            if (what == RowPlan::Write) {
+                plan.rows[i].price = *outcomes[i];
+            } else if (what == RowPlan::LacksAField) {
+                const PriceRefusal lack = outcomes[i].error();
+                if (!plan.lack || (lack < *plan.lack)) {
+                    plan.lack = lack;
+                }
+            }
+        }
+    }
+    return plan;
+}
+
+PricePlan PlanBuyout(const BuyoutManager &buyouts,
+                     const BuyoutTargets &targets,
+                     const PriceEdit &edit)
+{
+    std::vector<PriceRow> rows;
+    rows.reserve(targets.tabs.size() + targets.items.size());
+    for (const ItemLocation &tab : targets.tabs) {
+        rows.push_back(PriceRow{.price = buyouts.EffectiveTab(tab), .item_id = std::nullopt});
+    }
+    for (const Item *item : targets.items) {
+        rows.push_back(PriceRow{.price = buyouts.Effective(*item), .item_id = item->id()});
+    }
+    return PlanPriceEdit(rows, edit);
+}
+
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
                               const PriceEdit &edit)
 {
-    ApplyBuyoutResult result;
-    const QDateTime now = QDateTime::currentDateTime();
-    // The price a target takes, or why it takes none. Only the price in
-    // force decides: an item's own price wins over its tab's name (T12,
-    // #365), and a note wins over both (PriceSource).
-    using Outcome = std::expected<Buyout, PriceRefusal>;
-    // Counts `rows` targets that took no price, by the reason.
-    const auto refused = [&result](PriceRefusal why, int rows, const char *kind, const QString &id) {
-        switch (why) {
-        case PriceRefusal::PricedInGame:
-            spdlog::trace("ApplyBuyout: {} {} is priced in the game", kind, id);
-            result.locked += rows;
-            break;
-        case PriceRefusal::CannotBeListed:
-            spdlog::trace("ApplyBuyout: {} {} cannot be listed", kind, id);
-            result.unlistable += rows;
-            break;
-        case PriceRefusal::NoType:
-        case PriceRefusal::NoAmount:
-        case PriceRefusal::NoCurrency:
-            spdlog::trace("ApplyBuyout: {} {} lacks a field the edit does not supply", kind, id);
-            result.skipped += rows;
-            break;
-        }
-    };
-
-    // Every price is composed before any is written, so that an item which
+    // The plan is whole before anything is written, so that an item which
     // shows its tab's price keeps the fields the tab had before this edit,
     // whichever of the two is written first.
-    std::vector<std::pair<const ItemLocation *, Buyout>> tab_prices;
-    for (const ItemLocation &tab : targets.tabs) {
-        if (const Outcome price = ComposePrice(buyouts.EffectiveTab(tab), edit)) {
-            tab_prices.emplace_back(&tab, *price);
-        } else {
-            refused(price.error(), 1, "tab", tab.id());
-        }
-    }
+    const PricePlan plan = PlanBuyout(buyouts, targets, edit);
 
-    // An item has one stored price, by its id, and the rows of one id are
-    // one item: until a refresh has read the tab it left it is in two
-    // tabs, each copy showing its own tab's price. Each row is composed
-    // from its own price in force. What they all come to is done once;
-    // where they come to different things nothing is, so that no order of
-    // rows chooses the price.
-    struct ItemRows
-    {
-        const Item *item;
-        // One for each row of the id, in the order of the rows.
-        std::vector<Outcome> outcomes;
-    };
-    // What the rows of one item come to, together.
-    enum class Copies {
-        // One thing: a price, or a reason for none.
-        Agree,
-        // One copy cannot be priced in Acquisition, and not every copy for
-        // that reason: the game prices it (a note written, or taken off,
-        // since the item left the place that still lists it), or it is
-        // where it cannot be listed (put on a guardian or the Wickerman,
-        // or taken off, since). No edit gives them one price.
-        OneCannotBePriced,
-        // Different things otherwise: an edit of all three fields would
-        // give them one price.
-        Differ,
-    };
-    // Whether two rows of one item come to one thing: the same refusal, or
-    // the same price in every field, with the amounts exactly equal
-    // (PriceAmount, as a price editor compares the amounts it shows).
-    // Buyout's own comparison calls amounts within a millionth of each
-    // other equal, and the item would be given that of the row that came
-    // first.
-    const auto same = [](const Outcome &a, const Outcome &b) {
-        if (!a || !b) {
-            return !a && !b && (a.error() == b.error());
-        }
-        return (*a == *b) && (a->Amount() == b->Amount());
-    };
-    const auto anyRefused = [](const std::vector<Outcome> &outcomes, PriceRefusal why) {
-        return std::ranges::any_of(outcomes,
-                                   [why](const Outcome &o) { return !o && (o.error() == why); });
-    };
-    const auto together = [&same, &anyRefused](const std::vector<Outcome> &outcomes) {
-        const Outcome &first = outcomes.front();
-        if (std::ranges::all_of(outcomes, [&](const Outcome &o) { return same(first, o); })) {
-            return Copies::Agree;
-        }
-        const bool one_cannot = anyRefused(outcomes, PriceRefusal::PricedInGame)
-                                || anyRefused(outcomes, PriceRefusal::CannotBeListed);
-        return one_cannot ? Copies::OneCannotBePriced : Copies::Differ;
-    };
-    std::vector<ItemRows> item_rows;
-    std::unordered_map<QString, size_t> by_id;
-    for (const Item *item : targets.items) {
-        const auto [it, first] = by_id.try_emplace(item->id(), item_rows.size());
-        if (first) {
-            item_rows.push_back(ItemRows{.item = item, .outcomes = {}});
-        }
-        item_rows[it->second].outcomes.push_back(ComposePrice(buyouts.Effective(*item), edit));
-    }
+    ApplyBuyoutResult result;
+    result.locked = plan.count(RowPlan::PricedInGame);
+    result.unlistable = plan.count(RowPlan::CannotBeListed);
+    result.skipped = plan.count(RowPlan::LacksAField);
+    result.unpriceable_copy.priced_in_game = plan.count(RowPlan::CopyPricedInGame);
+    result.unpriceable_copy.unlistable = plan.count(RowPlan::CopyCannotBeListed);
+    result.conflicting = plan.count(RowPlan::CopiesDiffer);
 
-    const auto count = [&result](bool saved, int rows) {
+    const QDateTime now = QDateTime::currentDateTime();
+    const auto dated = [&now](Buyout price) {
+        price.last_update = now;
+        return price;
+    };
+    const auto count = [&result](bool saved) {
         if (saved) {
-            result.applied += rows;
+            ++result.applied;
         } else {
-            result.not_saved += rows;
+            ++result.not_saved;
         }
+    };
+    const auto left = [](const char *kind, const QString &id, RowPlan why) {
+        spdlog::trace("ApplyBuyout: {} {} takes no price: {}", kind, id, reasonFor(why));
     };
     // One command, one batch: the edits and the trailing propagation pass
     // reach the model as one update. The pass's own boundary nests inside
     // this one and emits nothing (M3 R3-3).
     const BuyoutBatch batch(buyouts);
-    for (auto &[tab, price] : tab_prices) {
-        price.last_update = now;
-        count(buyouts.SetTab(*tab, price), 1);
-    }
-    for (ItemRows &item : item_rows) {
-        const int rows = static_cast<int>(item.outcomes.size());
-        switch (together(item.outcomes)) {
-        case Copies::Agree:
-            if (Outcome &outcome = item.outcomes.front()) {
-                outcome->last_update = now;
-                count(buyouts.Set(*item.item, *outcome), rows);
-            } else {
-                refused(outcome.error(), rows, "item", item.item->id());
-            }
-            break;
-        case Copies::OneCannotBePriced:
-            spdlog::trace("ApplyBuyout: of the {} copies of item {} one cannot be priced",
-                          rows,
-                          item.item->id());
-            // Said by the reason; the game's price first where both are.
-            if (anyRefused(item.outcomes, PriceRefusal::PricedInGame)) {
-                result.unpriceable_copy.priced_in_game += rows;
-            } else {
-                result.unpriceable_copy.unlistable += rows;
-            }
-            break;
-        case Copies::Differ:
-            spdlog::trace("ApplyBuyout: the {} copies of item {} would take different prices",
-                          rows,
-                          item.item->id());
-            result.conflicting += rows;
-            break;
+    // The plan's rows are the tabs and then the items (PlanBuyout).
+    size_t row = 0;
+    for (const ItemLocation &tab : targets.tabs) {
+        const PricePlan::Row &planned = plan.rows[row++];
+        if (planned.plan == RowPlan::Write) {
+            count(buyouts.SetTab(tab, dated(planned.price)));
+        } else {
+            left("tab", tab.id(), planned.plan);
         }
+    }
+    // The rows of one item take one price, which is written once and
+    // counted for each of them.
+    std::unordered_map<QString, bool> saved;
+    for (const Item *item : targets.items) {
+        const PricePlan::Row &planned = plan.rows[row++];
+        if (planned.plan != RowPlan::Write) {
+            left("item", item->id(), planned.plan);
+            continue;
+        }
+        const auto [it, first] = saved.try_emplace(item->id(), false);
+        if (first) {
+            it->second = buyouts.Set(*item, dated(planned.price));
+        }
+        count(it->second);
     }
     items.PropagateTabBuyouts();
     if (result.skipped > 0) {

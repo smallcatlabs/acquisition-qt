@@ -55,6 +55,8 @@ private slots:
     void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict_data();
     void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict();
     void copiesThatTakeOnePriceAreOneWrite();
+    void thePlanSaysWhatAnEditDoesToEachRow();
+    void thePlanSaysWhenThereIsNothingToSendYet();
     void copiesWithAmountsAMillionthApartAreNotOnePrice_data();
     void copiesWithAmountsAMillionthApartAreNotOnePrice();
 };
@@ -1070,6 +1072,120 @@ void ApplyBuyoutTest::aCopyThatCannotBeListedBesideOneThatCanIsNoConflict()
     QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
                  && warnings.front().contains("guardian"),
              qPrintable(warnings.front()));
+}
+
+// The plan of an edit, which the writer writes and a price editor goes by:
+// what becomes of each row, the rows of one item together.
+void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
+{
+    const auto item = [](const EffectivePrice &price, const char *id) {
+        return PriceRow{.price = price, .item_id = QString(id)};
+    };
+    const auto tab = [](const EffectivePrice &price) {
+        return PriceRow{.price = price, .item_id = std::nullopt};
+    };
+    const EffectivePrice three = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "chaos"));
+    const EffectivePrice nine = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 9.0, "chaos"));
+    const EffectivePrice unpriced;
+    const PriceEdit divine{.currency = tagged("divine")};
+
+    // Rows that are not one item are planned each alone, in their order.
+    const PricePlan apart = PlanPriceEdit({tab(three),
+                                           item(nine, "a"),
+                                           item(unpriced, "b"),
+                                           item(notesPrice("~b/o 5 chaos"), "c"),
+                                           item(cannotBeListed(), "d")},
+                                          divine);
+    QCOMPARE(apart.rows.size(), size_t(5));
+    QCOMPARE(apart.rows[0].plan, RowPlan::Write);
+    QCOMPARE(apart.rows[0].price.AsText(), QString("b/o 3 divine"));
+    QCOMPARE(apart.rows[1].plan, RowPlan::Write);
+    QCOMPARE(apart.rows[1].price.AsText(), QString("b/o 9 divine"));
+    QCOMPARE(apart.rows[2].plan, RowPlan::LacksAField);
+    QCOMPARE(apart.rows[3].plan, RowPlan::PricedInGame);
+    QCOMPARE(apart.rows[4].plan, RowPlan::CannotBeListed);
+    QCOMPARE(apart.lack, std::optional(PriceRefusal::NoType));
+    QCOMPARE(apart.count(RowPlan::Write), 2);
+    QCOMPARE(apart.missing, 0);
+
+    // The rows of one item, in either order, with another row between.
+    for (const bool reversed : {false, true}) {
+        const EffectivePrice &first = reversed ? nine : three;
+        const EffectivePrice &second = reversed ? three : nine;
+        const PricePlan differ = PlanPriceEdit({item(first, "x"), tab(three), item(second, "x")},
+                                               divine);
+        QCOMPARE(differ.rows[0].plan, RowPlan::CopiesDiffer);
+        QCOMPARE(differ.rows[1].plan, RowPlan::Write);
+        QCOMPARE(differ.rows[2].plan, RowPlan::CopiesDiffer);
+        QVERIFY(differ.LeavesRowsToComplete());
+
+        const PricePlan one = PlanPriceEdit({item(first, "x"), item(second, "x")},
+                                            makeChaosEdit(7.0));
+        QCOMPARE(one.count(RowPlan::Write), 2);
+        QCOMPARE(one.rows[0].price.AsText(), QString("b/o 7 chaos"));
+        QCOMPARE(one.rows[1].price.AsText(), QString("b/o 7 chaos"));
+        QVERIFY(!one.LeavesRowsToComplete());
+    }
+
+    // Copies that all lack a field, and not the same one, lack a field:
+    // none of them would take a price, so they would take no two.
+    const EffectivePrice ratio = tabNamesPrice("~price 22/10 chaos");
+    QCOMPARE(ComposePrice(unpriced, divine).error(), PriceRefusal::NoType);
+    QCOMPARE(ComposePrice(ratio, divine).error(), PriceRefusal::NoAmount);
+    const PricePlan lacking = PlanPriceEdit({item(ratio, "x"), item(unpriced, "x")}, divine);
+    QCOMPARE(lacking.count(RowPlan::LacksAField), 2);
+    QCOMPARE(lacking.lack, std::optional(PriceRefusal::NoType));
+}
+
+// A price editor asks the plan whether to send what was entered, and
+// whether to keep it once sent; it works out neither from the rows.
+void ApplyBuyoutTest::thePlanSaysWhenThereIsNothingToSendYet()
+{
+    const auto item = [](const EffectivePrice &price, const char *id) {
+        return PriceRow{.price = price, .item_id = QString(id)};
+    };
+    const EffectivePrice unpriced;
+    const EffectivePrice noted = notesPrice("~b/o 5 chaos");
+    const PriceEdit buyout{.type = Buyout::BUYOUT_TYPE_BUYOUT};
+
+    // Buyout chosen for a row with no price: a first step. It lacks an
+    // amount, and nothing else would happen.
+    const PricePlan step = PlanPriceEdit({item(unpriced, "x")}, buyout);
+    QCOMPARE(step.count(RowPlan::LacksAField), 1);
+    QCOMPARE(step.lack, std::optional(PriceRefusal::NoAmount));
+    QVERIFY(step.NothingToSendYet());
+    // And beside another item, which the game prices.
+    QVERIFY(PlanPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout).NothingToSendYet());
+
+    // The same two rows as copies of one item are not a first step: no
+    // amount entered next would be written. The edit is sent, for the
+    // writer to say that one copy is priced in the game, and is not kept.
+    for (const bool reversed : {false, true}) {
+        const PricePlan copies = PlanPriceEdit({item(reversed ? unpriced : noted, "x"),
+                                                item(reversed ? noted : unpriced, "x")},
+                                               buyout);
+        QCOMPARE(copies.count(RowPlan::CopyPricedInGame), 2);
+        QVERIFY(!copies.lack);
+        QVERIFY(!copies.NothingToSendYet());
+        QVERIFY(!copies.LeavesRowsToComplete());
+    }
+    // Likewise with a copy that cannot be listed where it is.
+    const PricePlan unlistable = PlanPriceEdit({item(cannotBeListed(), "x"), item(unpriced, "x")},
+                                               buyout);
+    QCOMPARE(unlistable.count(RowPlan::CopyCannotBeListed), 2);
+    QVERIFY(!unlistable.NothingToSendYet());
+
+    // An edit some row takes is sent, and kept while another lacks a field.
+    const PricePlan some = PlanPriceEdit({item(ownPrice(makeChaosBuyout(5.0)), "a"),
+                                          item(unpriced, "b")},
+                                         PriceEdit{.amount = 7.0});
+    QVERIFY(!some.NothingToSendYet());
+    QVERIFY(some.LeavesRowsToComplete());
+    // An edit every row takes is sent and dropped; so is one for no rows.
+    const PricePlan all = PlanPriceEdit({item(unpriced, "a")}, makeChaosEdit(7.0));
+    QVERIFY(!all.NothingToSendYet());
+    QVERIFY(!all.LeavesRowsToComplete());
+    QVERIFY(!PlanPriceEdit({}, buyout).NothingToSendYet());
 }
 
 // Copies that the edit gives one price are one write: an edit that names

@@ -301,6 +301,7 @@ private slots:
     void theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets();
     void noEntryIsKeptForACopyPricedInTheGame();
     void noEntryIsKeptForACopyThatCannotBeListed();
+    void aTypeChosenForACopyPricedInTheGameAndOneWithNoPriceIsNotKept();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7253,6 +7254,60 @@ void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
     clickRow(fixture, model->index(1, 0, bucket));
 
     QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
+}
+
+// And where the copy that can be priced has no price at all. *Buyout*,
+// chosen for the two, is for the one a first step that lacks an amount, and
+// the editor read it so over its own rows: it kept the choice and said
+// nothing, though no amount entered after it could be written. The editor
+// now asks what the writer would do (PlanPriceEdit), and the writer would
+// leave the two for the copy the game prices: the edit is sent, the status
+// line says so, and nothing stays chosen.
+void MainWindowTest::aTypeChosenForACopyPricedInTheGameAndOneWithNoPriceIsNotKept()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItemWithNote("item-x",
+                                                                     "Mover",
+                                                                     "Sword",
+                                                                     to,
+                                                                     "~b/o 5 exalted"),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto &manager = *fixture.buyoutFixture.manager;
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+    clickRow(fixture, rowFrom);
+    clickRow(fixture, rowTo, Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.type->isEnabled());
+    const QVariant shown = editor.type->shownData();
+    QVERIFY(shown.toInt() != int(Buyout::BUYOUT_TYPE_BUYOUT));
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("2 row(s) are copies of one item listed in two places, and one copy "
+                             "is priced in the game"),
+             qPrintable(status));
+    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
+    QCOMPARE(editor.type->shownData(), shown);
+    QVERIFY(manager.Get(*left).IsNull());
 }
 
 // The same where one copy is on the character's guardian, and so cannot be

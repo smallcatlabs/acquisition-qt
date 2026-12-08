@@ -111,9 +111,9 @@ void BuyoutPanel::setPriceLookup(PriceLookup lookup)
     m_lookup = std::move(lookup);
 }
 
-void BuyoutPanel::setPriceWriter(PriceWriter writer)
+void BuyoutPanel::setPricePlanner(PricePlanner planner)
 {
-    m_writer = std::move(writer);
+    m_planner = std::move(planner);
 }
 
 void BuyoutPanel::showTargets(const PriceTargets &targets)
@@ -286,7 +286,7 @@ void BuyoutPanel::commit(Trigger trigger)
     if ((trigger == Trigger::Finish) && (m_entered == m_sent)) {
         return;
     }
-    const std::vector<EffectivePrice> rows = readHeld();
+    readHeld();
 
     // The edit is what was entered, and nothing the controls show of the rows.
     // A type that asks no amount is all of its price (ruling 4 of #638).
@@ -315,37 +315,22 @@ void BuyoutPanel::commit(Trigger trigger)
         }
     }
 
-    // Who takes it (the writer composes each row's price the same way), and
-    // the first field missing over the rows that lack one.
-    bool taken = false;
-    std::optional<PriceRefusal> lack;
-    for (const EffectivePrice &row : rows) {
-        const std::expected<Buyout, PriceRefusal> price = ComposePrice(row, edit);
-        if (price) {
-            taken = true;
-        } else if (LacksAField(price.error()) && (!lack || (price.error() < *lack))) {
-            lack = price.error();
-        }
-    }
-    if (!taken && lack) {
-        // Nothing to write, and something to enter first.
-        sayWhatIsMissing(*lack, trigger);
+    // What the edit would do to the targets is the writer's to say, and it
+    // says it here as it will when it writes: one plan. The panel composes
+    // no row's price and sorts no row itself.
+    const PricePlan plan = m_planner ? m_planner(m_targets, edit) : PricePlan{};
+    if (plan.NothingToSendYet()) {
+        sayWhatIsMissing(*plan.lack, trigger);
         return;
     }
 
-    const ApplyBuyoutResult written = m_writer ? m_writer(m_targets, edit) : ApplyBuyoutResult{};
     emit committed(m_targets, edit);
     // Before what was entered is dropped: the currency last used may be it.
     readHeld();
-    // While the writer left a row that more of a price would have it take
-    // (the window says how many), what was entered stays, to go again with
-    // what is entered next: a row that lacks a field the edit did not
-    // supply (ruling 3 of #638), and the copies of one item that would
-    // take different prices, which take one price once the type, the
-    // currency and the amount are all entered. It has gone as it is. No
-    // other refusal is one that more of a price changes (copies of which
-    // one cannot be priced, among them), and for those nothing stays.
-    if ((written.skipped > 0) || (written.conflicting > 0)) {
+    // What was entered stays, to go again with what is entered next, while
+    // the plan leaves a row that more of a price would have it take (the
+    // window says how many). It has gone as it is.
+    if (plan.LeavesRowsToComplete()) {
         m_sent = m_entered;
     } else {
         dropEntered();

@@ -173,7 +173,7 @@ MainWindow::~MainWindow()
 {
     // Destroying the widgets moves focus off the price editor; nothing it
     // sends or emits then may reach this half-destroyed window.
-    ui->buyoutPanel->setPriceWriter({});
+    ui->buyoutPanel->setPricePlanner({});
     disconnect(ui->buyoutPanel, nullptr, this, nullptr);
     // Detach the log panel's sinks while its widgets are still alive: child
     // cleanup destroys the panel's QTextEdit before ~LogPanel would run, and
@@ -238,9 +238,10 @@ void MainWindow::InitializeUi()
         return target.isItem() ? m_buyout_manager.Effective(*target.item)
                                : m_buyout_manager.EffectiveTab(target.location);
     });
-    ui->buyoutPanel->setPriceWriter([this](const PriceTargets &targets, const PriceEdit &edit) {
-        return OnBuyoutCommitted(targets, edit);
+    ui->buyoutPanel->setPricePlanner([this](const PriceTargets &targets, const PriceEdit &edit) {
+        return PlanBuyoutEdit(targets, edit);
     });
+    connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::OnBuyoutCommitted);
     connect(ui->buyoutPanel, &BuyoutPanel::notice, this, [this](const QString &text) {
         statusBar()->showMessage(text, PRICE_NOT_SAVED_TIMEOUT_MS);
     });
@@ -663,6 +664,18 @@ PriceTargets MainWindow::SelectedPriceTargets() const
         }
     }
     return targets;
+}
+
+PricePlan MainWindow::PlanBuyoutEdit(const PriceTargets &targets, const PriceEdit &edit) const
+{
+    // As OnBuyoutCommitted() goes about it, and nothing is written: the
+    // rows as they are now, and the plan ApplyBuyout makes for them.
+    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+                                                         m_items_manager.items(),
+                                                         m_items_manager.locationInventory());
+    PricePlan plan = PlanBuyout(m_buyout_manager, resolved.targets, edit);
+    plan.missing = resolved.missing;
+    return plan;
 }
 
 ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit)
