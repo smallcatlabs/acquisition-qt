@@ -7,6 +7,7 @@
 #include <QTest>
 
 #include "applybuyout.h"
+#include "buyoutmanager.h"
 #include "itemsmanager.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -28,6 +29,17 @@ private slots:
     void resolvesTargetsThatAreStillThere();
     void resolvesToTheCopyWhereItWasShown();
     void noticeStatesEveryReason();
+    void aRowsPriceIsComposedFromTheEditAndItsOwn();
+    void aCurrencyAloneLeavesEachRowItsAmount();
+    void noPriceIgnoreAndInheritAreATypeAndNothingElse();
+    void aRowThatLacksAFieldTakesNoPrice();
+    void aRetiredTypeOrCurrencyIsNotKept();
+    void aRowPricedInTheGameTakesNoPrice();
+    void anItemShowingItsTabsPriceKeepsThatPricesOtherFields();
+    void aComposedPriceNeverCarriesTheGamesSourceOrALot();
+    void heldPriceIsReadFieldByField();
+    void rowsPricedInTheGameStayOutOfWhatIsHeld();
+    void withNoRowToPriceEveryRowIsRead();
 };
 
 namespace {
@@ -69,6 +81,46 @@ namespace {
                                     .arg(id, note_field)
                                     .toUtf8();
         return std::make_shared<Item>(makeTestItem(json.constData(), location));
+    }
+
+    // A price set in Acquisition, by the tag its currency is stored under.
+    Buyout price(Buyout::BuyoutType type, double amount, const char *tag)
+    {
+        return Buyout(amount, type, Currency::FromTag(tag), QDateTime::fromSecsSinceEpoch(1));
+    }
+
+    // The price in force of a row, by where it comes from.
+    EffectivePrice ownPrice(const Buyout &buyout)
+    {
+        return EffectivePrice{.buyout = buyout, .source = PriceSource::ManualItem};
+    }
+
+    EffectivePrice tabsPrice(Buyout buyout)
+    {
+        buyout.inherited = true;
+        return EffectivePrice{.buyout = buyout, .source = PriceSource::ManualTab};
+    }
+
+    EffectivePrice tabNamesPrice(const char *name)
+    {
+        Buyout buyout = ParseGamePrice(name);
+        buyout.inherited = true;
+        return EffectivePrice{.buyout = buyout, .source = PriceSource::TabName};
+    }
+
+    EffectivePrice notesPrice(const char *note)
+    {
+        return EffectivePrice{.buyout = ParseGamePrice(note), .source = PriceSource::Note};
+    }
+
+    EffectivePrice cannotBeListed()
+    {
+        return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
+    }
+
+    Currency tagged(const char *tag)
+    {
+        return Currency::FromTag(tag);
     }
 
 } // namespace
@@ -294,6 +346,303 @@ void ApplyBuyoutTest::noticeStatesEveryReason()
     QVERIFY2(notice.contains("2 row(s) are priced in the game"), qPrintable(notice));
     QVERIFY2(notice.contains("not saved for 3 row"), qPrintable(notice));
     QVERIFY2(notice.contains("4 row(s)"), qPrintable(notice));
+}
+
+// #638: an edit holds the fields that were entered. Each field of a row's
+// new price is the edit's, or else the row's own.
+void ApplyBuyoutTest::aRowsPriceIsComposedFromTheEditAndItsOwn()
+{
+    const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+
+    const auto typed = ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
+    QVERIFY(typed.has_value());
+    QCOMPARE(typed->type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(typed->value, 5.0);
+    QCOMPARE(typed->currency.AsTag(), QString("chaos"));
+
+    const auto amount = ComposePrice(row, PriceEdit{.amount = 2.5});
+    QVERIFY(amount.has_value());
+    QCOMPARE(amount->type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(amount->value, 2.5);
+    QCOMPARE(amount->currency.AsTag(), QString("chaos"));
+
+    // A row with no price takes one whose three fields are all the edit's.
+    const PriceEdit whole{.type = Buyout::BUYOUT_TYPE_FIXED,
+                          .currency = tagged("divine"),
+                          .amount = 3.0};
+    for (const EffectivePrice &any : {EffectivePrice{}, row}) {
+        const auto all = ComposePrice(any, whole);
+        QVERIFY(all.has_value());
+        QCOMPARE(*all, price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "divine"));
+    }
+    // The writer dates it.
+    QVERIFY(typed->last_update.isNull());
+}
+
+// The case of #638: a currency chosen over rows at 150 and 12 leaves each
+// its amount, and its type.
+void ApplyBuyoutTest::aCurrencyAloneLeavesEachRowItsAmount()
+{
+    const PriceEdit edit{.currency = tagged("divine")};
+
+    const auto dear = ComposePrice(ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "chaos")),
+                                   edit);
+    const auto cheap = ComposePrice(ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "alch")), edit);
+
+    QVERIFY(dear.has_value() && cheap.has_value());
+    QCOMPARE(*dear, price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "divine"));
+    QCOMPARE(*cheap, price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine"));
+}
+
+// Ruling 4 of #638: these types store no currency and no amount, whatever
+// the row had and whatever the edit holds beside the type.
+void ApplyBuyoutTest::noPriceIgnoreAndInheritAreATypeAndNothingElse()
+{
+    const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+    for (const Buyout::BuyoutType type :
+         {Buyout::BUYOUT_TYPE_NO_PRICE, Buyout::BUYOUT_TYPE_IGNORE, Buyout::BUYOUT_TYPE_INHERIT}) {
+        for (const PriceEdit &edit :
+             {PriceEdit{.type = type},
+              PriceEdit{.type = type, .currency = tagged("divine"), .amount = 9.0}}) {
+            const auto composed = ComposePrice(row, edit);
+            QVERIFY(composed.has_value());
+            QCOMPARE(composed->type, type);
+            QCOMPARE(composed->value, 0.0);
+            QVERIFY(composed->currency.IsNone());
+            QVERIFY(composed->IsValid());
+        }
+    }
+    // Back on a priced type, the row has no amount to keep.
+    const auto none = ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_NO_PRICE});
+    const auto back = ComposePrice(ownPrice(*none), PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
+    QVERIFY(!back.has_value());
+    QCOMPARE(back.error(), PriceRefusal::NoAmount);
+
+    // A row an earlier version stored as No price with an amount and a
+    // currency is read as what it is, and keeps neither.
+    const EffectivePrice old = ownPrice(price(Buyout::BUYOUT_TYPE_NO_PRICE, 5.0, "chaos"));
+    QCOMPARE(ReadHeldPrice({old}).type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_NO_PRICE));
+    QVERIFY(std::holds_alternative<std::monostate>(ReadHeldPrice({old}).amount));
+    QCOMPARE(ComposePrice(old, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
+             PriceRefusal::NoAmount);
+}
+
+// Ruling 3 of #638: a row that lacks a field the edit does not supply takes
+// no price, and the reason is the first field missing.
+void ApplyBuyoutTest::aRowThatLacksAFieldTakesNoPrice()
+{
+    const EffectivePrice unpriced;
+    const EffectivePrice none = ownPrice(price(Buyout::BUYOUT_TYPE_NO_PRICE, 0.0, ""));
+
+    for (const EffectivePrice &row : {unpriced, none}) {
+        QCOMPARE(ComposePrice(row, PriceEdit{.amount = 5.0}).error(), PriceRefusal::NoType);
+        QCOMPARE(ComposePrice(row, PriceEdit{.currency = tagged("chaos")}).error(),
+                 PriceRefusal::NoType);
+        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
+                 PriceRefusal::NoAmount);
+        QCOMPARE(ComposePrice(row,
+                              PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,
+                                        .currency = tagged("chaos")})
+                     .error(),
+                 PriceRefusal::NoAmount);
+        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 5.0})
+                     .error(),
+                 PriceRefusal::NoCurrency);
+    }
+    for (const PriceRefusal lack :
+         {PriceRefusal::NoType, PriceRefusal::NoAmount, PriceRefusal::NoCurrency}) {
+        QVERIFY(LacksAField(lack));
+    }
+
+    // No currency chosen (the blank entry of the list) is no currency, and
+    // an amount of nothing is no amount.
+    const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+    QCOMPARE(ComposePrice(row, PriceEdit{.currency = Currency()}).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(ComposePrice(row, PriceEdit{.amount = 0.0}).error(), PriceRefusal::NoAmount);
+}
+
+// #568, #590: what is retired is shown and never written again. A row on
+// Current Offer keeps its amount and currency under a type chosen for it; a
+// row in a retired currency keeps its type and amount under a currency
+// chosen for it; neither takes an edit that would keep what is retired.
+void ApplyBuyoutTest::aRetiredTypeOrCurrencyIsNotKept()
+{
+    const EffectivePrice offer = ownPrice(price(Buyout::BUYOUT_TYPE_CURRENT_OFFER, 5.0, "chaos"));
+    QCOMPARE(ComposePrice(offer, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoType);
+    QCOMPARE(ComposePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_CURRENT_OFFER}).error(),
+             PriceRefusal::NoType);
+    QCOMPARE(*ComposePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}),
+             price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "chaos"));
+
+    for (const char *tag : {"chisel", "coin", "silver"}) {
+        const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, tag));
+        QCOMPARE(ComposePrice(row, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoCurrency);
+        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}).error(),
+                 PriceRefusal::NoCurrency);
+        QCOMPARE(ComposePrice(row, PriceEdit{.currency = tagged(tag)}).error(),
+                 PriceRefusal::NoCurrency);
+        QCOMPARE(*ComposePrice(row, PriceEdit{.currency = tagged("vaal")}),
+                 price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "vaal"));
+    }
+}
+
+// A row the game priced, or one that cannot be listed for sale where it is,
+// takes no price from any edit.
+void ApplyBuyoutTest::aRowPricedInTheGameTakesNoPrice()
+{
+    const PriceEdit whole{.type = Buyout::BUYOUT_TYPE_FIXED,
+                          .currency = tagged("divine"),
+                          .amount = 3.0};
+    QCOMPARE(ComposePrice(notesPrice("~b/o 5 chaos"), whole).error(), PriceRefusal::PricedInGame);
+    // A tab's own row, priced by its name.
+    const Buyout named = ParseGamePrice("~price 2 chaos");
+    QCOMPARE(ComposePrice(EffectivePrice{.buyout = named, .source = PriceSource::TabName}, whole)
+                 .error(),
+             PriceRefusal::PricedInGame);
+    QCOMPARE(ComposePrice(cannotBeListed(), whole).error(), PriceRefusal::CannotBeListed);
+    QVERIFY(!LacksAField(PriceRefusal::PricedInGame));
+    QVERIFY(!LacksAField(PriceRefusal::CannotBeListed));
+}
+
+// Ruling 5 of #638: an item that shows its tab's price keeps that price's
+// other fields when one field is edited, and so gets a price of its own.
+void ApplyBuyoutTest::anItemShowingItsTabsPriceKeepsThatPricesOtherFields()
+{
+    const EffectivePrice set = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "chaos"));
+    const auto own = ComposePrice(set, PriceEdit{.currency = tagged("divine")});
+    QVERIFY(own.has_value());
+    QCOMPARE(*own, price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine"));
+    QVERIFY(!own->inherited);
+
+    // The tab's name, as the game sends it.
+    const auto named = ComposePrice(tabNamesPrice("~price 2 chaos"), PriceEdit{.amount = 4.0});
+    QVERIFY(named.has_value());
+    QCOMPARE(*named, price(Buyout::BUYOUT_TYPE_FIXED, 4.0, "chaos"));
+}
+
+// A price is built from its three fields, not copied from the one the row
+// shows: it is set in Acquisition, for one item, and is the row's own. A
+// ratio is no amount a row keeps, and a currency that only notes name is
+// none it keeps.
+void ApplyBuyoutTest::aComposedPriceNeverCarriesTheGamesSourceOrALot()
+{
+    const EffectivePrice named = tabNamesPrice("~price 2 chaos");
+    QVERIFY(named.buyout.IsGameSet());
+    const auto typed = ComposePrice(named, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
+    QVERIFY(typed.has_value());
+    QCOMPARE(typed->source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QVERIFY(!typed->IsGameSet());
+    QVERIFY(!typed->inherited);
+    QVERIFY(typed->IsPostable());
+
+    // The text is from a real store (#563).
+    const EffectivePrice ratio = tabNamesPrice("~price 22/10 chaos");
+    QVERIFY(ratio.buyout.IsRatio());
+    QCOMPARE(ComposePrice(ratio, PriceEdit{.currency = tagged("divine")}).error(),
+             PriceRefusal::NoAmount);
+    const auto whole = ComposePrice(ratio, PriceEdit{.amount = 3.0});
+    QVERIFY(whole.has_value());
+    QVERIFY(!whole->IsRatio());
+    QCOMPARE(whole->AmountAsText(), QString("3"));
+    QCOMPARE(whole->UnitValue(), 3.0);
+
+    const EffectivePrice annul = tabNamesPrice("~b/o 5 annul");
+    QVERIFY(!annul.buyout.currency.IsNone());
+    QCOMPARE(ComposePrice(annul, PriceEdit{.amount = 3.0}).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(*ComposePrice(annul, PriceEdit{.currency = tagged("chaos")}),
+             price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+}
+
+// What the editor shows of each field: the value every row has, nothing
+// when no row has one, or that the rows differ.
+void ApplyBuyoutTest::heldPriceIsReadFieldByField()
+{
+    const EffectivePrice five = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+    const EffectivePrice twelve = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 12.0, "chaos"));
+    const EffectivePrice fixed = ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "divine"));
+    const EffectivePrice unpriced;
+
+    const HeldPrice one = ReadHeldPrice({five});
+    QCOMPARE(one.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(one.currency, Held<Currency>(tagged("chaos")));
+    QCOMPARE(one.amount, Held<QString>(QString("5")));
+    QVERIFY(one.editable);
+    QVERIFY(one.asks_an_amount);
+
+    const HeldPrice amounts = ReadHeldPrice({five, twelve});
+    QCOMPARE(amounts.type, one.type);
+    QCOMPARE(amounts.currency, one.currency);
+    QCOMPARE(amounts.amount, Held<QString>(RowsDiffer{}));
+
+    const HeldPrice others = ReadHeldPrice({five, fixed});
+    QCOMPARE(others.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
+    QCOMPARE(others.currency, Held<Currency>(RowsDiffer{}));
+    QCOMPARE(others.amount, one.amount);
+
+    // A row with no price has a type, and no currency or amount: beside a
+    // row that has them, the rows differ, in either order.
+    for (const std::vector<EffectivePrice> &rows :
+         {std::vector{five, unpriced}, std::vector{unpriced, five}}) {
+        const HeldPrice mixed = ReadHeldPrice(rows);
+        QCOMPARE(mixed.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
+        QCOMPARE(mixed.currency, Held<Currency>(RowsDiffer{}));
+        QCOMPARE(mixed.amount, Held<QString>(RowsDiffer{}));
+        QVERIFY(mixed.asks_an_amount);
+    }
+
+    const HeldPrice none = ReadHeldPrice({unpriced, unpriced});
+    QCOMPARE(none.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_INHERIT));
+    QVERIFY(std::holds_alternative<std::monostate>(none.currency));
+    QVERIFY(std::holds_alternative<std::monostate>(none.amount));
+    QVERIFY(none.editable);
+    QVERIFY(!none.asks_an_amount);
+
+    QCOMPARE(ReadHeldPrice({}), HeldPrice());
+    QVERIFY(!HeldPrice().editable);
+
+    // A ratio is shown as the game wrote it. The retired type asks an
+    // amount, and is none a price can be given.
+    QCOMPARE(ReadHeldPrice({tabNamesPrice("~price 22/10 chaos")}).amount,
+             Held<QString>(QString("22/10")));
+    const HeldPrice offer = ReadHeldPrice(
+        {ownPrice(price(Buyout::BUYOUT_TYPE_CURRENT_OFFER, 5.0, "chaos"))});
+    QCOMPARE(offer.amount, Held<QString>(QString("5")));
+    QVERIFY(!offer.asks_an_amount);
+}
+
+// Ruling 2 of #638: a row the game priced, or one that cannot be listed, is
+// not among the rows whose fields are compared, and one row that can be
+// priced is enough for the editor.
+void ApplyBuyoutTest::rowsPricedInTheGameStayOutOfWhatIsHeld()
+{
+    const EffectivePrice five = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
+    const HeldPrice alone = ReadHeldPrice({five});
+    for (const std::vector<EffectivePrice> &rows :
+         {std::vector{notesPrice("~price 9 divine"), five, cannotBeListed()},
+          std::vector{five, notesPrice("~price 9 divine")},
+          std::vector{cannotBeListed(), five}}) {
+        QCOMPARE(ReadHeldPrice(rows), alone);
+    }
+}
+
+// With no row that can be priced the editor shows what the rows have, and
+// edits nothing.
+void ApplyBuyoutTest::withNoRowToPriceEveryRowIsRead()
+{
+    const HeldPrice noted = ReadHeldPrice({notesPrice("~b/o 5 chaos")});
+    QVERIFY(!noted.editable);
+    QVERIFY(!noted.asks_an_amount);
+    QCOMPARE(noted.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(noted.currency, Held<Currency>(tagged("chaos")));
+    QCOMPARE(noted.amount, Held<QString>(QString("5")));
+
+    const HeldPrice two = ReadHeldPrice({notesPrice("~b/o 5 chaos"), notesPrice("~b/o 6 chaos")});
+    QVERIFY(!two.editable);
+    QCOMPARE(two.amount, Held<QString>(RowsDiffer{}));
+
+    const HeldPrice unlistable = ReadHeldPrice({cannotBeListed()});
+    QVERIFY(!unlistable.editable);
+    QVERIFY(std::holds_alternative<std::monostate>(unlistable.amount));
 }
 
 ACQ_TEST_GUILESS_MAIN(ApplyBuyoutTest)

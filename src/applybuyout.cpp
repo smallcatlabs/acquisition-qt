@@ -21,6 +21,24 @@ namespace {
     // A target's identity: an item's id, or a location's type and id.
     using TargetKey = std::pair<bool, std::pair<ItemLocationType, QString>>;
 
+    // One row's value of a field joins what the rows before it hold.
+    template<typename T>
+    void join(Held<T> &held, bool first, const std::optional<T> &value)
+    {
+        if (first) {
+            if (value) {
+                held = *value;
+            }
+            return;
+        }
+        const T *same = std::get_if<T>(&held);
+        const bool agrees = value ? (same && (*same == *value))
+                                  : std::holds_alternative<std::monostate>(held);
+        if (!agrees) {
+            held = RowsDiffer{};
+        }
+    }
+
     std::vector<TargetKey> sortedKeys(const PriceTargets &targets)
     {
         std::vector<TargetKey> keys;
@@ -50,6 +68,80 @@ PriceTarget PriceTarget::ForLocation(const ItemLocation &location)
 bool PriceTargets::operator==(const PriceTargets &other) const
 {
     return (rows.size() == other.rows.size()) && (sortedKeys(*this) == sortedKeys(other));
+}
+
+bool AsksAnAmount(Buyout::BuyoutType type)
+{
+    return (type == Buyout::BUYOUT_TYPE_BUYOUT) || (type == Buyout::BUYOUT_TYPE_FIXED);
+}
+
+bool LacksAField(PriceRefusal refusal)
+{
+    return (refusal == PriceRefusal::NoType) || (refusal == PriceRefusal::NoAmount)
+           || (refusal == PriceRefusal::NoCurrency);
+}
+
+std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row, const PriceEdit &edit)
+{
+    if (row.CannotBeListed()) {
+        return std::unexpected(PriceRefusal::CannotBeListed);
+    }
+    if (!row.Editable()) {
+        return std::unexpected(PriceRefusal::PricedInGame);
+    }
+    const Buyout &own = row.buyout;
+
+    // The type: the edit's, or the row's own if a price can still be given
+    // it. The retired type is written by no route.
+    std::optional<Buyout::BuyoutType> type = edit.type;
+    if (!type && AsksAnAmount(own.type)) {
+        type = own.type;
+    }
+    if (!type || (*type == Buyout::BUYOUT_TYPE_CURRENT_OFFER)) {
+        return std::unexpected(PriceRefusal::NoType);
+    }
+    if (!AsksAnAmount(*type)) {
+        return Buyout(0.0, *type, Currency(), QDateTime());
+    }
+
+    std::optional<double> amount = edit.amount;
+    if (!amount && own.IsPriced() && !own.IsRatio()) {
+        amount = own.value;
+    }
+    if (!amount || !(*amount > 0.0)) {
+        return std::unexpected(PriceRefusal::NoAmount);
+    }
+
+    std::optional<Currency> currency = edit.currency;
+    if (!currency && own.IsPriced()) {
+        currency = own.currency;
+    }
+    const CurrencyInfo *info = currency ? currency->Info() : nullptr;
+    if (!info || !info->IsOffered()) {
+        return std::unexpected(PriceRefusal::NoCurrency);
+    }
+
+    return Buyout(*amount, *type, *currency, QDateTime());
+}
+
+HeldPrice ReadHeldPrice(const std::vector<EffectivePrice> &rows)
+{
+    HeldPrice held;
+    held.editable = std::ranges::any_of(rows, &EffectivePrice::Editable);
+    bool first = true;
+    for (const EffectivePrice &row : rows) {
+        if (held.editable && !row.Editable()) {
+            continue;
+        }
+        const Buyout &price = row.buyout;
+        const bool priced = price.IsPriced();
+        join(held.type, first, std::optional(price.type));
+        join(held.currency, first, priced ? std::optional(price.currency) : std::nullopt);
+        join(held.amount, first, priced ? std::optional(price.AmountAsText()) : std::nullopt);
+        held.asks_an_amount = held.asks_an_amount || (held.editable && AsksAnAmount(price.type));
+        first = false;
+    }
+    return held;
 }
 
 ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,

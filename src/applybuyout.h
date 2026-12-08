@@ -5,16 +5,20 @@
 
 #include <QString>
 
+#include <expected>
 #include <memory>
+#include <optional>
+#include <variant>
 #include <vector>
 
+#include "buyout.h"
 #include "itemlocation.h"
 
 class BuyoutManager;
 class Item;
 class ItemsManager;
 class LocationInventory;
-struct Buyout;
+struct EffectivePrice;
 
 // One row a price editor shows a price for: an item (the copy shown, which
 // also says where it was) or a tab or character (its location).
@@ -42,6 +46,95 @@ struct PriceTargets
     // The same rows, in any order.
     bool operator==(const PriceTargets &other) const;
 };
+
+// One edit made in a price editor: the fields the user entered, and no
+// other. A field the edit lacks is not changed by it: each row keeps its own
+// (ComposePrice). So one edit cannot write one row's type, currency or
+// amount over another's (#638).
+struct PriceEdit
+{
+    // Each with an initializer, so that an edit can name the fields it has.
+    std::optional<Buyout::BuyoutType> type{};
+    std::optional<Currency> currency{};
+    std::optional<double> amount{};
+
+    bool empty() const { return !type && !currency && !amount; }
+    bool operator==(const PriceEdit &other) const = default;
+};
+
+// A type that asks a currency and an amount, and that a price can still be
+// given: Buyout or Fixed price. The retired Current Offer (#568) asks them
+// too, and is never written.
+bool AsksAnAmount(Buyout::BuyoutType type);
+
+// Why a row takes no price from an edit.
+enum class PriceRefusal {
+    // The row is not priced in Acquisition at all (EffectivePrice::Editable):
+    // the game priced it, or it cannot be listed for sale where it is.
+    PricedInGame,
+    CannotBeListed,
+    // The row can be priced, and the price lacks a field: the edit does not
+    // supply it and the row has none of its own to keep. In the order they
+    // are looked for.
+    NoType,
+    NoAmount,
+    NoCurrency,
+};
+// The row can be priced, and the edit made no price for it.
+bool LacksAField(PriceRefusal refusal);
+
+// The price `edit` gives a row whose price in force is `row`, or why the
+// row takes none. Each field is the edit's, or else the row's own, which is
+// the field of its price in force: an item that shows its tab's price keeps
+// that price's other fields, and so gets a price of its own.
+//
+// - No price, [Ignore] and [Inherit] are a type and nothing else: such a
+//   price has no currency and no amount, whatever the row had.
+// - Buyout and Fixed price need an amount and a currency. A row keeps its
+//   own only from a price that has them (Buyout::IsPriced): an amount only
+//   if it is not a ratio, and a currency only if it can still be chosen
+//   (CurrencyInfo::IsOffered).
+// - A row keeps its own type only if it is Buyout or Fixed price: an edit
+//   of a currency or an amount alone gives no price to a row that has none,
+//   and none to a row on the retired Current Offer.
+//
+// The price is built from the three fields and never copied from the row's:
+// it is one set in Acquisition, for one item, whatever the row showed. It
+// has no date; the writer gives it one (ApplyBuyout).
+std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row, const PriceEdit &edit);
+
+// What a price editor shows of one field over its rows: no row has it
+// (std::monostate), every row has it and the same (the value), or the rows
+// differ, a row that has none beside one that has included.
+struct RowsDiffer
+{
+    bool operator==(const RowsDiffer &) const = default;
+};
+template<typename T>
+using Held = std::variant<std::monostate, T, RowsDiffer>;
+
+// The price a price editor shows over its rows, field by field.
+struct HeldPrice
+{
+    Held<Buyout::BuyoutType> type;
+    // These two exist only in a price that has them (Buyout::IsPriced).
+    Held<Currency> currency;
+    // As it is written: "5", or the game's ratio, "22/10".
+    Held<QString> amount;
+    // Some row can be priced in Acquisition. The fields are then those of
+    // the rows that can be, and of no other.
+    bool editable{false};
+    // Some row that can be priced is on Buyout or Fixed price.
+    bool asks_an_amount{false};
+
+    bool operator==(const HeldPrice &) const = default;
+};
+
+// Reads what an editor shows over `rows`, each the price in force of one
+// row. The rows that can be priced in Acquisition decide: a row the game
+// priced, or one that cannot be listed, is left out. When no row can be
+// priced, every row is read, and nothing of it is edited.
+HeldPrice ReadHeldPrice(const std::vector<EffectivePrice> &rows);
 
 // What one price edit applies to, resolved to the current objects.
 struct BuyoutTargets
