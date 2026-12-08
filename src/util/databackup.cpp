@@ -423,30 +423,111 @@ namespace {
     constexpr QLatin1StringView kBackupPrefix{"data-backup-"};
     constexpr QLatin1StringView kLeavingPrefix{"data-backup.removed-"};
 
-    // Whether the folder 'data' of `base` is, through whatever links, the
-    // folder `path`: then what is in `path` is the data in use. A 'data'
-    // that is not there, or is a link that leads nowhere, is no folder at
-    // all; one that cannot be looked up, or compared, is not known to be
-    // another folder, and the reason is given.
-    std::expected<bool, QString> isTheDataFolder(const QDir &base, const QString &path)
+    // A place the data in use is at, with every link on the way followed,
+    // and the path that leads there: 'data', or an entry directly in it.
+    struct DataPlace
+    {
+        QString from;
+        std::filesystem::path at;
+    };
+
+    // Where the data in use is: the folder 'data' of `base` leads to, and
+    // what each entry directly in that folder leads to when that is
+    // somewhere else. That deep and no deeper: every store is a file
+    // directly in 'data', opened by its name there, and SQLite keeps its
+    // journals beside the file that name leads to. A 'data' that is not
+    // there, and a link that leads nowhere, are places of no data. Anything
+    // that could not be looked up or followed is given as the reason the
+    // places are not known: it is not read as leading nowhere.
+    //
+    // Only links are followed. A second name for a file (a hard link) is
+    // not looked for: removing one name of a file removes no data.
+    std::expected<std::vector<DataPlace>, QString> placesOfTheData(const QDir &base)
     {
         namespace fs = std::filesystem;
+        const auto notKnown = [](const QString &what, const QString &path, std::error_code error) {
+            return std::unexpected(QString("could not %1 '%2': %3")
+                                       .arg(what, path, QString::fromLocal8Bit(error.message())));
+        };
         const QString data_path = base.filePath("data");
         const fs::path data = QFileInfo(data_path).filesystemFilePath();
         std::error_code error;
         if (!fs::exists(data, error)) {
             if (error) {
-                return std::unexpected(QString("could not look for the folder '%1': %2")
-                                           .arg(data_path, QString::fromLocal8Bit(error.message())));
+                return notKnown("look for the folder", data_path, error);
             }
-            return false;
+            return std::vector<DataPlace>{};
         }
-        const bool same = fs::equivalent(data, QFileInfo(path).filesystemFilePath(), error);
+        const fs::path data_at = fs::canonical(data, error);
         if (error) {
-            return std::unexpected(QString("could not tell whether '%1' leads to it: %2")
-                                       .arg(data_path, QString::fromLocal8Bit(error.message())));
+            return notKnown("read where the folder leads,", data_path, error);
         }
-        return same;
+        std::vector<DataPlace> places{{data_path, data_at}};
+        const bool folder = fs::is_directory(data_at, error);
+        if (error) {
+            return notKnown("read what is at", data_path, error);
+        }
+        if (!folder) {
+            return places;
+        }
+        QString failure;
+        const auto entries = listFolder(data_path, failure);
+        if (!entries) {
+            return std::unexpected(failure);
+        }
+        for (const fs::path &entry : *entries) {
+            const QString entry_path = QFileInfo(entry).filePath();
+            if (!fs::exists(entry, error)) {
+                if (error) {
+                    return notKnown("read what is at", entry_path, error);
+                }
+                continue;
+            }
+            fs::path at = fs::canonical(entry, error);
+            if (error) {
+                return notKnown("read where it leads,", entry_path, error);
+            }
+            // An entry that is no link is in the folder 'data' leads to,
+            // under its own name: that place is in the list already.
+            if (at != data_at / entry.filename()) {
+                places.push_back({entry_path, std::move(at)});
+            }
+        }
+        return places;
+    }
+
+    // What leads to the data in the folder `path`: the path of the first of
+    // `places` that is that folder or is inside it, or none when no data
+    // in use is there. A folder is the same by what it is
+    // (std::filesystem::equivalent), not by how its path is written. A
+    // comparison that fails, and places that are not known, are given as
+    // the reason this is not known.
+    std::expected<std::optional<QString>, QString> dataIn(
+        const QString &path, const std::expected<std::vector<DataPlace>, QString> &places)
+    {
+        namespace fs = std::filesystem;
+        if (!places) {
+            return std::unexpected(places.error());
+        }
+        const fs::path folder = QFileInfo(path).filesystemFilePath();
+        for (const DataPlace &place : *places) {
+            for (fs::path up = place.at;; up = up.parent_path()) {
+                std::error_code error;
+                const bool same = fs::equivalent(up, folder, error);
+                if (error) {
+                    return std::unexpected(
+                        QString("could not tell whether '%1' leads into it: %2")
+                            .arg(place.from, QString::fromLocal8Bit(error.message())));
+                }
+                if (same) {
+                    return place.from;
+                }
+                if (!up.has_relative_path()) {
+                    break;
+                }
+            }
+        }
+        return std::nullopt;
     }
 
     // The version in a backup's name, when the name is one Acquisition
@@ -504,6 +585,8 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
     if (!entries) {
         return std::unexpected(failure);
     }
+    // Where the data in use is, looked up once for all the rows.
+    const auto places = placesOfTheData(base);
     std::vector<BackupListing> backups;
     for (const std::filesystem::path &entry : *entries) {
         const QString name = QFileInfo(entry).fileName();
@@ -520,9 +603,11 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         backup.version = versionNamed(name);
         backup.made = QFileInfo(path).lastModified();
         backup.removal_unfinished = leaving;
-        // Not known is not shown as in use: RemoveBackup looks again, and
-        // refuses what it cannot tell.
-        backup.in_use_as_data = isTheDataFolder(base, path).value_or(false);
+        if (const auto through = dataIn(path, places)) {
+            backup.used_by_data = through->has_value();
+        } else {
+            backup.used_by_data = std::unexpected(through.error());
+        }
         backup.contents = measure(path);
         backups.push_back(std::move(backup));
     }
@@ -535,8 +620,10 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
 QString BackupNote(const BackupListing &backup)
 {
     QStringList notes;
-    if (backup.in_use_as_data) {
-        notes << "in use as the data folder";
+    if (!backup.used_by_data) {
+        notes << "not known whether in use by the data folder: " + backup.used_by_data.error();
+    } else if (*backup.used_by_data) {
+        notes << "in use by the data folder";
     }
     if (backup.removal_unfinished) {
         notes << "removal not finished";
@@ -551,6 +638,11 @@ QString BackupNote(const BackupListing &backup)
         notes << "holds no files";
     }
     return notes.join("; ");
+}
+
+bool BackupRemovable(const BackupListing &backup)
+{
+    return backup.used_by_data && !*backup.used_by_data;
 }
 
 QString BackupSizeText(qint64 bytes)
@@ -583,7 +675,7 @@ QString BackupsSummary(const std::vector<BackupListing> &backups)
 {
     std::vector<BackupListing> counted;
     std::ranges::copy_if(backups, std::back_inserter(counted), [](const BackupListing &backup) {
-        return !backup.in_use_as_data;
+        return !backup.used_by_data || !*backup.used_by_data;
     });
     return QString(counted.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
         .arg(counted.size())
@@ -615,14 +707,15 @@ std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &fol
     }
     // The data in use is no backup, whatever the folder is called and
     // whatever the caller was shown. Looked up here, last before the
-    // rename: the rename alone would leave 'data' leading nowhere.
-    const auto in_use = isTheDataFolder(base, path);
-    if (!in_use) {
-        return notRemoved("it may be in use as the data folder: " + in_use.error());
+    // rename: the rename alone would leave what leads here leading nowhere.
+    // Not known is refused as in use is.
+    const auto through = dataIn(path, placesOfTheData(base));
+    if (!through) {
+        return notRemoved("it may be in use by the data folder: " + through.error());
     }
-    if (*in_use) {
+    if (*through) {
         return notRemoved(
-            QString("it is in use as the data folder: '%1' leads to it").arg(base.filePath("data")));
+            QString("it is in use by the data folder: '%1' leads into it").arg(**through));
     }
     QString leaving_path = path;
     if (!leaving) {

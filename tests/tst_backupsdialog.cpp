@@ -44,7 +44,8 @@ private slots:
     void backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
-    void folderInUseAsTheDataFolderCannotBeDeleted();
+    void folderInUseByTheDataFolderCannotBeDeleted_data();
+    void folderInUseByTheDataFolderCannotBeDeleted();
 };
 
 namespace {
@@ -455,20 +456,37 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
     QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
 }
 
-// The folder 'data' leads to is shown and said to be in use, and is not
-// counted among the backups. Its row cannot be selected, alone or with
-// every other row, so Delete never has it: with everything selected, the
-// question is of the others, and they alone are removed.
-void BackupsDialogTest::folderInUseAsTheDataFolderCannotBeDeleted()
+// A folder the data in use is in ('data' leads to it, or one file in 'data'
+// leads into it) is shown and said to be in use, and is not counted among
+// the backups. Its row cannot be selected, alone or with every other row,
+// so Delete never has it: with everything selected, the question is of the
+// others, and they alone are removed.
+void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted_data()
+{
+    QTest::addColumn<QString>("link");
+    QTest::addColumn<QString>("leads_to");
+    QTest::newRow("'data' leads to it") << "data" << "data-backup-UNKNOWN-VERSION";
+    QTest::newRow("one file in 'data' leads into it")
+        << "data/userstore-TestAccount.db"
+        << "../data-backup-UNKNOWN-VERSION/userstore-TestAccount.db";
+}
+
+void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
 {
 #ifdef Q_OS_WIN
     QSKIP("a link needs a privilege on Windows");
 #endif
+    QFETCH(QString, link);
+    QFETCH(QString, leads_to);
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QDir dir(temp.path());
     writeThree(dir);
-    QVERIFY(QFile::link("data-backup-UNKNOWN-VERSION", dir.filePath("data")));
+    if (link != "data") {
+        QVERIFY(dir.mkpath("data"));
+        writeBackupFile(dir.filePath("data/global.db"), "its own rows");
+    }
+    QVERIFY(QFile::link(leads_to, dir.filePath(link)));
     const QStringList used = folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"))
                              + folderTree(dir.filePath("data"));
 
@@ -479,7 +497,7 @@ void BackupsDialogTest::folderInUseAsTheDataFolderCannotBeDeleted()
     QVERIFY(parts.all());
     QCOMPARE(parts.lines(),
              QStringList({"1.2.1-beta.2 | 2.0 kB | data-backup-1.2.1-beta.2 | ",
-                          " | 1.0 kB | data-backup-UNKNOWN-VERSION | in use as the data folder",
+                          " | 1.0 kB | data-backup-UNKNOWN-VERSION | in use by the data folder",
                           "1.2.0 | 30 bytes | data-backup-1.2.0 | "}));
     QCOMPARE(parts.total->text(),
              QString("2 backups use 2.0 kB in %1").arg(QDir::toNativeSeparators(dir.path())));
@@ -501,8 +519,12 @@ void BackupsDialogTest::folderInUseAsTheDataFolderCannotBeDeleted()
                  + folderTree(dir.filePath("data")),
              used);
     QCOMPARE(parts.lines(),
-             QStringList{" | 1.0 kB | data-backup-UNKNOWN-VERSION | in use as the data folder"});
+             QStringList{" | 1.0 kB | data-backup-UNKNOWN-VERSION | in use by the data folder"});
     QVERIFY(parts.failures->isHidden());
+    // What the link leads to is still read through it.
+    QFile store(dir.filePath("data/userstore-TestAccount.db"));
+    QVERIFY(store.open(QIODevice::ReadOnly));
+    QCOMPARE(store.readAll().size(), qsizetype(1024));
 }
 
 ACQ_TEST_MAIN(BackupsDialogTest)
