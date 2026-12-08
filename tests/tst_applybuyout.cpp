@@ -48,6 +48,8 @@ private slots:
     void copiesThatWouldTakeDifferentPricesAreNotWritten_data();
     void copiesThatWouldTakeDifferentPricesAreNotWritten();
     void copiesThatTakeOnePriceAreOneWrite();
+    void copiesWithAmountsAMillionthApartAreNotOnePrice_data();
+    void copiesWithAmountsAMillionthApartAreNotOnePrice();
 };
 
 namespace {
@@ -876,6 +878,49 @@ void ApplyBuyoutTest::copiesThatTakeOnePriceAreOneWrite()
     QCOMPARE(result.applied, 2);
     QCOMPARE(result.conflicting, 0);
     QCOMPARE(manager.Get(*in_from), price(Buyout::BUYOUT_TYPE_BUYOUT, 7.0, "divine"));
+}
+
+// Two prices are compared as equal when their amounts are within a millionth
+// (Buyout::operator==). Copies whose tabs are priced 1.0000001 and 1.0000002
+// chaos passed as agreeing, and the item was given the amount of the copy
+// that came first among the rows. What the copies come to is compared
+// exactly: these two differ, and neither is written, whichever comes first.
+void ApplyBuyoutTest::copiesWithAmountsAMillionthApartAreNotOnePrice_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy at 1.0000001 chaos first") << false;
+    QTest::newRow("the copy at 1.0000002 chaos first") << true;
+}
+
+void ApplyBuyoutTest::copiesWithAmountsAMillionthApartAreNotOnePrice()
+{
+    QFETCH(bool, reversed);
+    Fixture f;
+    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
+    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
+    const auto in_from = makeItem("item-twice", from);
+    const auto in_to = makeItem("item-twice", to);
+    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
+    auto &manager = *f.buyouts.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(1.0000001)));
+    QVERIFY(manager.SetTab(to, makeChaosBuyout(1.0000002)));
+    QCOMPARE(manager.Effective(*in_from).buyout.value, 1.0000001);
+    QCOMPARE(manager.Effective(*in_to).buyout.value, 1.0000002);
+    // The comparison that let them pass.
+    QVERIFY(manager.Effective(*in_from).buyout == manager.Effective(*in_to).buyout);
+
+    BuyoutTargets targets;
+    targets.items = reversed ? std::vector<const Item *>{in_to.get(), in_from.get()}
+                             : std::vector<const Item *>{in_from.get(), in_to.get()};
+    const ApplyBuyoutResult result = ApplyBuyout(manager,
+                                                 f.items,
+                                                 targets,
+                                                 PriceEdit{.currency = tagged("divine")});
+
+    QVERIFY2(manager.Get(*in_from).IsNull(),
+             qPrintable(QString("stored %1 divine").arg(manager.Get(*in_from).value, 0, 'f', 7)));
+    QCOMPARE(result.applied, 0);
+    QCOMPARE(result.conflicting, 2);
 }
 
 ACQ_TEST_GUILESS_MAIN(ApplyBuyoutTest)

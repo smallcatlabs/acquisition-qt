@@ -262,6 +262,17 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         int rows{1};
         bool agree{true};
     };
+    // Whether two rows of one item come to one thing: the same refusal, or
+    // the same price in every field, with the amounts exactly equal.
+    // Buyout's own comparison calls amounts within a millionth of each
+    // other equal, and the item would be given that of the row that came
+    // first.
+    const auto same = [](const Outcome &a, const Outcome &b) {
+        if (!a || !b) {
+            return !a && !b && (a.error() == b.error());
+        }
+        return (*a == *b) && (a->value == b->value);
+    };
     std::vector<ItemRows> item_rows;
     std::unordered_map<QString, size_t> by_id;
     for (const Item *item : targets.items) {
@@ -273,7 +284,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         }
         ItemRows &seen = item_rows[it->second];
         ++seen.rows;
-        seen.agree = seen.agree && (seen.outcome == outcome);
+        seen.agree = seen.agree && same(seen.outcome, outcome);
     }
 
     const auto count = [&result](bool saved, int rows) {
