@@ -285,6 +285,7 @@ private slots:
     void invalidTextOnTargetChangeSaysWhy();
     void clickFromTabToItemShowsTheCommittedPrice();
     void refreshRemovingOneSelectedRowCommitsToTheTypedRows();
+    void rowsNoLongerThereAreSaidWhenTheRestLacksAField();
     void deselectedCurrentRowIsNotShown();
     void emptySelectionDisablesTheEditor();
     void numberWithoutCurrencySaysSo();
@@ -6783,6 +6784,37 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     chooseEntry(currency, QString("divine"));
     QCOMPARE(manager.Get(*r.b).value, 15.0);
     QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
+}
+
+// A is priced and B is not, both are selected, and 15 is typed: an amount
+// alone, which B, with no type, cannot take. A refresh then delivers the
+// tab without A. Nothing is left that takes the amount, and the row it was
+// typed for that is gone is still said, in the status line and in the log,
+// beside the row that lacks a type. Only the missing type was said.
+void MainWindowTest::rowsNoLongerThereAreSaidWhenTheRestLacksAField()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
+    clickRow(fixture, r.rowA);
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
+    typeAmount(value, "15");
+
+    LogCapture log(spdlog::level::warn);
+    fixture.itemsManager->OnTabRefreshed(r.tab,
+                                         {makeMainWindowItem("three-b", "Bravo", "Sword", r.tab),
+                                          makeMainWindowItem("three-c", "Charlie", "Sword", r.tab)});
+    const QStringList warnings = LogCapture::withLevels(log.take());
+
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(1.0));
+    QVERIFY(manager.Get(*r.b).IsNull());
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s) the price was typed for are no longer there"),
+             qPrintable(status));
+    QVERIFY2(status.contains("1 row(s) need a type"), qPrintable(status));
+    QVERIFY2(!warnings.filter("no longer there").isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 // Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows

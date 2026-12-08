@@ -1028,6 +1028,10 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     const PricePlan step = PlanPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout);
     QCOMPARE(step.lack, std::optional(PriceRefusal::NoAmount));
     QVERIFY(step.NothingToSendYet());
+    // With a row that is no longer there it is sent, for that to be said.
+    PricePlan gone = step;
+    gone.missing = 1;
+    QVERIFY(!gone.NothingToSendYet());
     // For two rows of one item it is none: no amount entered next would be
     // written. It is sent, for the copies to be said, and is not kept.
     const PricePlan both = PlanPriceEdit({item(unpriced, "x"), item(unpriced, "x")}, buyout);

@@ -222,8 +222,9 @@ struct PricePlan
     int count(RowPlan plan) const;
     // The edit is a first step: a row lacks a field, and nothing else would
     // happen. No row would be written, and there are no copies of an item
-    // to be told of (ApplyBuyoutNotice). More is to be entered before there
-    // is something to send.
+    // and no rows no longer there to be told of (ApplyBuyoutNotice): those
+    // are said and logged whatever else the plan holds. More is to be
+    // entered before there is something to send.
     bool NothingToSendYet() const;
     // Sent, the edit leaves a row that more of a price would have it take:
     // one that lacks a field (ruling 3 of #638). What was entered is kept

@@ -240,7 +240,7 @@ int PricePlan::count(RowPlan plan) const
 bool PricePlan::NothingToSendYet() const
 {
     return (count(RowPlan::LacksAField) > 0) && (count(RowPlan::Write) == 0)
-           && (count(RowPlan::Copy) == 0);
+           && (count(RowPlan::Copy) == 0) && (missing == 0);
 }
 
 bool PricePlan::LeavesRowsToComplete() const
