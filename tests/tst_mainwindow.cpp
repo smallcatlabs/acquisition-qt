@@ -300,6 +300,7 @@ private slots:
     void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
     void theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets();
     void noEntryIsKeptForACopyPricedInTheGame();
+    void noEntryIsKeptForACopyThatCannotBeListed();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7212,7 +7213,7 @@ void MainWindowTest::noEntryIsKeptForACopyPricedInTheGame()
     QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("one copy is priced in the game"), qPrintable(status));
-    QVERIFY2(status.contains("Refresh the tab the item left"), qPrintable(status));
+    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
 
     // Nothing waits to go again: Enter writes nothing and says nothing new.
@@ -7252,6 +7253,50 @@ void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
     clickRow(fixture, model->index(1, 0, bucket));
 
     QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
+}
+
+// The same where one copy is on the character's guardian, and so cannot be
+// listed for sale, and the other in a tab: the item was put on the guardian
+// since the tab was read.
+void MainWindowTest::noEntryIsKeptForACopyThatCannotBeListed()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    poe::Character character;
+    character.id = "character-418";
+    character.name = "Builder";
+    const ItemLocation self(character);
+    const ItemLocation guardian = self.inContainer(ItemLocation::Container::Guardian);
+    const ItemLocation tab = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const auto in_tab = makeMainWindowItem("item-x", "Mover", "Sword", tab);
+    fixture.itemsManager
+        ->OnItemsRefreshed({in_tab, makeMainWindowItem("item-x", "Mover", "Sword", guardian)},
+                           {tab, self},
+                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(3.0)));
+    auto *model = tree->model();
+    const QModelIndex bucketTab = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucketSelf = findBucket(*model, self.GetHeader());
+    tree->expand(bucketTab);
+    tree->expand(bucketSelf);
+    const QModelIndex rowTab = findItemRow(*model, bucketTab, "Mover Sword");
+    const QModelIndex rowGuardian = findItemRow(*model, bucketSelf, "Mover Sword (Guardian)");
+    QVERIFY(rowTab.isValid());
+    QVERIFY2(rowGuardian.isValid(), qPrintable(bucketItemNames(*model, bucketSelf).join(" | ")));
+    clickRow(fixture, rowTab);
+    clickRow(fixture, rowGuardian, Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    chooseEntry(editor.currency, QString("divine"));
+
+    QVERIFY2(manager.Get(*in_tab).IsNull(), qPrintable(manager.Get(*in_tab).AsText()));
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("one copy is on a guardian or the Wickerman"), qPrintable(status));
+    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
 }
 
 // The way out of that, which the status line names: enter the type, the

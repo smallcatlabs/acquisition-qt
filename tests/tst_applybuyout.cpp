@@ -51,6 +51,8 @@ private slots:
     void copiesThatWouldTakeDifferentPricesAreNotWritten();
     void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict_data();
     void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict();
+    void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict_data();
+    void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict();
     void copiesThatTakeOnePriceAreOneWrite();
     void copiesWithAmountsAMillionthApartAreNotOnePrice_data();
     void copiesWithAmountsAMillionthApartAreNotOnePrice();
@@ -973,17 +975,72 @@ void ApplyBuyoutTest::aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict()
     QCOMPARE(result.applied, 0);
     QCOMPARE(result.conflicting, 0);
     QCOMPARE(result.locked, 0);
-    QCOMPARE(result.locked_copy, 2);
+    QCOMPARE(result.unpriceable_copy.priced_in_game, 2);
+    QCOMPARE(result.unpriceable_copy.unlistable, 0);
     const QString notice = ApplyBuyoutNotice(result, true);
-    QVERIFY2(notice.contains("2 row(s) are copies of one item in two tabs, and one copy is priced "
-                             "in the game"),
+    QVERIFY2(notice.contains("2 row(s) are copies of one item listed in two places, and one copy "
+                             "is priced in the game"),
              qPrintable(notice));
-    QVERIFY2(notice.contains("Refresh the tab the item left"), qPrintable(notice));
+    QVERIFY2(notice.contains("Refresh the tab or character the item left"), qPrintable(notice));
     QVERIFY2(!notice.contains("Enter the type"), qPrintable(notice));
     const QStringList warnings = LogCapture::withLevels(log.take());
     QCOMPARE(warnings.size(), 1);
     QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
                  && warnings.front().contains("priced in the game"),
+             qPrintable(warnings.front()));
+}
+
+// The same for a copy on a guardian or the Wickerman, where an item cannot
+// be listed for sale (#418), beside one in a tab: the item was put on, or
+// taken off, since the other place was read. No edit gives the two one
+// price, and the notice says which it is and what to do.
+void ApplyBuyoutTest::aCopyThatCannotBeListedBesideOneThatCanIsNoConflict_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy in the tab first") << false;
+    QTest::newRow("the copy on the guardian first") << true;
+}
+
+void ApplyBuyoutTest::aCopyThatCannotBeListedBesideOneThatCanIsNoConflict()
+{
+    QFETCH(bool, reversed);
+    Fixture f;
+    poe::Character character;
+    character.id = "character-418";
+    character.name = "Builder";
+    const ItemLocation self(character);
+    const ItemLocation guardian = self.inContainer(ItemLocation::Container::Guardian);
+    const ItemLocation tab = makeTestStashLocation("stash-to", "To", 1);
+    const auto on_guardian = makeItem("item-twice", guardian);
+    const auto in_tab = makeItem("item-twice", tab);
+    f.items.OnItemsRefreshed({on_guardian, in_tab}, {tab, self}, false);
+    auto &manager = *f.buyouts.manager;
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(3.0)));
+    QVERIFY(manager.Effective(*on_guardian).CannotBeListed());
+
+    BuyoutTargets targets;
+    targets.items = reversed ? std::vector<const Item *>{on_guardian.get(), in_tab.get()}
+                             : std::vector<const Item *>{in_tab.get(), on_guardian.get()};
+    LogCapture log(spdlog::level::warn);
+    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
+
+    QVERIFY2(manager.Get(*in_tab).IsNull(), qPrintable(manager.Get(*in_tab).AsText()));
+    QCOMPARE(result.applied, 0);
+    QCOMPARE(result.conflicting, 0);
+    QCOMPARE(result.unlistable, 0);
+    QCOMPARE(result.unpriceable_copy.unlistable, 2);
+    QCOMPARE(result.unpriceable_copy.priced_in_game, 0);
+    const QString notice = ApplyBuyoutNotice(result, true);
+    QVERIFY2(notice.contains("2 row(s) are copies of one item listed in two places, and one copy "
+                             "is on a guardian or the Wickerman"),
+             qPrintable(notice));
+    QVERIFY2(notice.contains("Refresh the tab or character the item left"), qPrintable(notice));
+    QVERIFY2(!notice.contains("Enter the type"), qPrintable(notice));
+    QVERIFY2(!notice.contains("priced in the game"), qPrintable(notice));
+    const QStringList warnings = LogCapture::withLevels(log.take());
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
+                 && warnings.front().contains("guardian"),
              qPrintable(warnings.front()));
 }
 

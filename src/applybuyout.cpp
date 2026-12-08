@@ -273,10 +273,12 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     enum class Copies {
         // One thing: a price, or a reason for none.
         Agree,
-        // The game prices one copy and not every copy: the note was
-        // written, or taken off, after the item left the tab that still
-        // lists it. No edit gives them one price.
-        OnePricedInGame,
+        // One copy cannot be priced in Acquisition, and not every copy for
+        // that reason: the game prices it (a note written, or taken off,
+        // since the item left the place that still lists it), or it is
+        // where it cannot be listed (put on a guardian or the Wickerman,
+        // or taken off, since). No edit gives them one price.
+        OneCannotBePriced,
         // Different things otherwise: an edit of all three fields would
         // give them one price.
         Differ,
@@ -292,15 +294,18 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         }
         return (*a == *b) && (a->value == b->value);
     };
-    const auto together = [&same](const std::vector<Outcome> &outcomes) {
+    const auto anyRefused = [](const std::vector<Outcome> &outcomes, PriceRefusal why) {
+        return std::ranges::any_of(outcomes,
+                                   [why](const Outcome &o) { return !o && (o.error() == why); });
+    };
+    const auto together = [&same, &anyRefused](const std::vector<Outcome> &outcomes) {
         const Outcome &first = outcomes.front();
         if (std::ranges::all_of(outcomes, [&](const Outcome &o) { return same(first, o); })) {
             return Copies::Agree;
         }
-        const bool priced_in_game = std::ranges::any_of(outcomes, [](const Outcome &o) {
-            return !o && (o.error() == PriceRefusal::PricedInGame);
-        });
-        return priced_in_game ? Copies::OnePricedInGame : Copies::Differ;
+        const bool one_cannot = anyRefused(outcomes, PriceRefusal::PricedInGame)
+                                || anyRefused(outcomes, PriceRefusal::CannotBeListed);
+        return one_cannot ? Copies::OneCannotBePriced : Copies::Differ;
     };
     std::vector<ItemRows> item_rows;
     std::unordered_map<QString, size_t> by_id;
@@ -338,11 +343,16 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                 refused(outcome.error(), rows, "item", item.item->id());
             }
             break;
-        case Copies::OnePricedInGame:
-            spdlog::trace("ApplyBuyout: of the {} copies of item {} the game prices one",
+        case Copies::OneCannotBePriced:
+            spdlog::trace("ApplyBuyout: of the {} copies of item {} one cannot be priced",
                           rows,
                           item.item->id());
-            result.locked_copy += rows;
+            // Said by the reason; the game's price first where both are.
+            if (anyRefused(item.outcomes, PriceRefusal::PricedInGame)) {
+                result.unpriceable_copy.priced_in_game += rows;
+            } else {
+                result.unpriceable_copy.unlistable += rows;
+            }
             break;
         case Copies::Differ:
             spdlog::trace("ApplyBuyout: the {} copies of item {} would take different prices",
@@ -358,11 +368,19 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                      "an amount that was not entered and that the row does not have.",
                      result.skipped);
     }
-    if (result.locked_copy > 0) {
+    if (result.unpriceable_copy.priced_in_game > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
-                     "is in two tabs until a refresh has read both, and one copy is priced in the "
-                     "game. Refreshing the tab the item left leaves one.",
-                     result.locked_copy);
+                     "is listed in two places until a refresh has read both, and one copy is "
+                     "priced in the game. Refreshing the tab or character the item left leaves "
+                     "one.",
+                     result.unpriceable_copy.priced_in_game);
+    }
+    if (result.unpriceable_copy.unlistable > 0) {
+        spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
+                     "is listed in two places until a refresh has read both, and one copy is on "
+                     "a guardian or the Wickerman, where it cannot be listed for sale. "
+                     "Refreshing the tab or character the item left leaves one.",
+                     result.unpriceable_copy.unlistable);
     }
     if (result.conflicting > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
@@ -409,10 +427,17 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
                         "and were not changed.")
                          .arg(result.skipped));
     }
-    if (result.locked_copy > 0) {
-        parts.append(tr("%1 row(s) are copies of one item in two tabs, and one copy is priced in "
-                        "the game: they were not changed. Refresh the tab the item left.")
-                         .arg(result.locked_copy));
+    if (result.unpriceable_copy.priced_in_game > 0) {
+        parts.append(tr("%1 row(s) are copies of one item listed in two places, and one copy is "
+                        "priced in the game: they were not changed. Refresh the tab or "
+                        "character the item left.")
+                         .arg(result.unpriceable_copy.priced_in_game));
+    }
+    if (result.unpriceable_copy.unlistable > 0) {
+        parts.append(tr("%1 row(s) are copies of one item listed in two places, and one copy is "
+                        "on a guardian or the Wickerman, where it cannot be listed for sale: "
+                        "they were not changed. Refresh the tab or character the item left.")
+                         .arg(result.unpriceable_copy.unlistable));
     }
     if (result.conflicting > 0) {
         parts.append(tr("%1 row(s) are copies of one item in two tabs, which a refresh has not "

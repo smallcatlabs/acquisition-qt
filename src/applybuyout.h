@@ -182,13 +182,20 @@ struct ApplyBuyoutResult
     // that the edit does not supply (ComposePrice). Left alone.
     int skipped{0};
     // Item rows that are copies of one item (until a refresh has read the
-    // tab an item left, its id is in two tabs), of which the game prices
-    // one and not every one: a note written, or taken off, since the item
-    // left. Left alone, all of them. They are not `locked`: one of the rows
-    // is not priced in the game, and the price is not changed there but by
-    // a refresh of the tab the item left, which leaves one copy. They are
-    // not `conflicting`: no edit gives them one price.
-    int locked_copy{0};
+    // place an item left, its id is listed in two), of which one cannot be
+    // priced in Acquisition and not every one for that reason. Left alone,
+    // all of them. They are not `locked` or `unlistable`: one of the rows
+    // can be priced, and what helps is a refresh of the tab or character
+    // the item left, which leaves one copy. They are not `conflicting`: no
+    // edit gives them one price. Counted by why the one copy cannot be.
+    struct UnpriceableCopy
+    {
+        // The game prices it: its note has a price.
+        int priced_in_game{0};
+        // It is on a guardian or the Wickerman, and the game prices no copy.
+        int unlistable{0};
+    };
+    UnpriceableCopy unpriceable_copy{};
     // Item rows that are copies of one item and that the edit would give
     // different prices, each from its own price in force. An item has one
     // price: left alone, all of them. An edit of all three fields gives
@@ -217,7 +224,7 @@ struct ApplyBuyoutResult
 // from its own price in force. Where they all come to one thing it is done
 // once, and counted for each row; where they do not, nothing is written for
 // that item, whatever the order of the rows, and its rows are counted as
-// copies of which one is priced in the game (`locked_copy`), or else as
+// copies of which one cannot be priced (`unpriceable_copy`), or else as
 // conflicting; each is logged as one warning.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,

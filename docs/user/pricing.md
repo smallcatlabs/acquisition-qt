@@ -99,11 +99,12 @@ neither is changed, and the status line and the log file say so. What you
 entered stays in the controls, as it does for a row that lacks part of a
 price: choose the type and the currency and type the amount, one after the
 other, and once the three are entered both rows take that one price. Or
-refresh first. If one of the two rows is priced in the game (its note has a
-price) and the other is not, nothing you enter can give them one price:
-neither is changed, nothing stays in the controls, and the status line says
-that one copy is priced in the game. Refresh the tab the item left, and one
-row remains.
+refresh first. If one of the two rows cannot be priced here and the other
+can (one is priced in the game, by a price in its note, or is on a guardian
+or the Wickerman), nothing you enter can give them one price: neither is
+changed, nothing stays in the controls, and the status line says which of
+the two it is. Refresh the tab or character the item left, and one row
+remains.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example
