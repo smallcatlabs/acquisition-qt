@@ -71,6 +71,8 @@ From top to bottom:
   their item stays where it is; an item that was sold or moved to another tab
   is no longer selected, and nor may one moved between the sub-tabs of a map
   or unique tab. A price you set applies to the rows selected at that moment.
+  The selection's known limitations are listed under
+  [Pricing](pricing.md#known-limitations-of-the-selection).
 - **Buyout controls** under the list — see [Pricing](pricing.md).
 - **Item panel** on the right: the item's name, an in-game-style **Tooltip** tab,
   a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
