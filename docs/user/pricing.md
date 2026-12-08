@@ -66,18 +66,19 @@ controls show is one of them, the controls are disabled.
 ### Known limitations of the selection
 
 The selection and the price controls have these known limitations. None of
-them saves a price to a row that is not selected, but the first gives a
-selected row a price nobody typed for it. Before you price several rows at
+them saves a price to an item that is not selected, but the first gives a
+selected item a price nobody typed for it. Before you price several rows at
 once, check which rows are selected and what the controls show.
 
 - **A type or currency chosen for several rows gives all of them the price
   shown.** With several rows selected, the controls show one row's price (see
   above). Choosing a buyout type or a currency saves at once the price the
   controls then show, amount and currency included, to every selected row
-  (but not to the rows priced in the game or that cannot be priced). A
-  selected row whose amount or currency was different gets the one shown. To
-  change the type or currency of rows whose prices differ, price them one at
-  a time.
+  (but not to the rows priced in the game or that cannot be priced), as long
+  as the controls hold a price that can be saved: a choice that still waits
+  for an amount, or for a currency, saves nothing. A selected row whose
+  amount or currency was different gets the one shown. To change the type or
+  currency of rows whose prices differ, price them one at a time.
 - **Rows can move while the mouse button is still down.** In a list sorted by
   *Price* or *Last Update*, or with the *Priced* filter on, clicking another
   row saves a price being typed, and the list can be sorted or filtered again
@@ -112,12 +113,12 @@ once, check which rows are selected and what the controls show.
   (see [Searching](searching.md)).
 - **An item the game sends without an id** can lose its selection when a
   refresh replaces its tab, when a refresh ends, or when you come back to a
-  search that a refresh changed while you were away. Only items with an id
-  are selected again.
+  search that a refresh changed while you were away.
 - **An item in two tabs at once.** While a refresh runs, an item that moved
   can be shown in its new tab and in its old one, until the old tab is
-  fetched again. If it is the row you are on, a refresh of its tab can leave
-  both rows selected, with the row you are on moved to the other copy, and a
+  fetched again. The two rows are one item: a price you set on either shows
+  on both. If it is the row you are on, a refresh of its tab can leave both
+  rows selected, with the row you are on moved to the other copy, and a
   change to the search can also move the row you are on to the other copy.
 
 ### When prices cannot be saved
