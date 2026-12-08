@@ -156,6 +156,9 @@ If Acquisition can read the names in the data directory but may not look at
 what is under them, it cannot tell which of those names are backups. It does
 not then say there are none: each such name is listed with *not known* as its
 date and size and the reason in its note, and its row cannot be selected.
+The same goes for a folder whose name is not text (on Linux a name may hold
+bytes that are not UTF-8): Acquisition cannot write such a name again, so it
+neither looks at the folder nor moves it. Rename the folder to manage it here.
 
 A backup whose size is not known is left out of every sum, and the sum then
 says so: the line under the list, the line in the status bar and the question

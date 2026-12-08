@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QTemporaryDir>
 
+#include <filesystem>
 #include <memory>
 #include <optional>
 
@@ -31,6 +32,28 @@ void setBackupMade(const QString &path, int hours_ago);
 // The folder `name` of `dir`, holding a user store of `store_bytes` bytes
 // and a global store of 10, made `hours_ago` hours ago.
 void writeTestBackup(const QDir &dir, const QString &name, int hours_ago, int store_bytes = 20);
+
+// A folder in `dir` whose name is `name` and then one byte that is not
+// UTF-8, holding one file of 4 bytes, while this lives; a name of that kind
+// is no text, and Qt reads the byte as U+FFFD. It has no path where there
+// is no such name: on Windows, where a name is text, and on a file system
+// that refuses one (macOS). It removes the folder when it goes, which Qt,
+// and so the test's temporary directory, cannot: declare it after that
+// directory.
+class FolderWhoseNameIsNotText
+{
+public:
+    FolderWhoseNameIsNotText(const QDir &dir, const QByteArray &name);
+    ~FolderWhoseNameIsNotText();
+    FolderWhoseNameIsNotText(const FolderWhoseNameIsNotText &) = delete;
+    FolderWhoseNameIsNotText &operator=(const FolderWhoseNameIsNotText &) = delete;
+
+    // The folder, or nothing where none could be made.
+    const std::optional<std::filesystem::path> &path() const { return m_path; }
+
+private:
+    std::optional<std::filesystem::path> m_path;
+};
 
 // Leaves the folder `path` with only `kept` of its owner's permissions while
 // it lives, and gives the others back when it goes, so that the test's

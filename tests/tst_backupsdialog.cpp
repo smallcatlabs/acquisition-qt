@@ -19,7 +19,9 @@
 #include <QTreeWidget>
 #include <QUrl>
 
+#include <filesystem>
 #include <functional>
+#include <system_error>
 
 #include <spdlog/spdlog.h>
 
@@ -50,6 +52,7 @@ private slots:
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
     void backupsThatCannotBeLookedAtAreShownAndNotOffered();
+    void folderWhoseNameIsNotTextCannotBeChosenAndAnotherIsNotMovedForIt();
     void folderInUseByTheDataFolderCannotBeChosen_data();
     void folderInUseByTheDataFolderCannotBeChosen();
     void namesThatReadAsMarkupAreShownAsTheyAre();
@@ -686,6 +689,50 @@ void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOffered()
     parts.rows->selectAll();
     QCOMPARE(parts.rows->selectedItems().size(), 0);
     QVERIFY(!parts.remove->isEnabled());
+}
+
+// A folder whose name is not text (bytes that are not UTF-8) is read under
+// another name, which a second folder may really have. Its row says so and
+// cannot be selected; with every row selected, the folder that has the name
+// goes to the trash, once, and the one whose name only reads so stays.
+void BackupsDialogTest::folderWhoseNameIsNotTextCannotBeChosenAndAnotherIsNotMovedForIt()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    const FolderWhoseNameIsNotText made(dir, "data-backup-1.2.0-");
+    const auto &not_text = made.path();
+    if (!not_text) {
+        QSKIP("no folder's name can be other than text here (Windows, or a file system that "
+              "refuses the name, as on macOS)");
+    }
+    const QString read_as = QString("data-backup-1.2.0-") + QChar(0xFFFD);
+    const QString unread = " | not known | " + read_as
+                           + " | its name is not text (it holds bytes that are not UTF-8), so "
+                             "it cannot be looked at or moved here";
+    writeTestBackup(dir, read_as, 20, 100);
+
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.lines(), QStringList({" | 110 bytes | " + read_as + " | ", unread}));
+    QVERIFY(!parts.rows->topLevelItem(1)->flags().testFlag(Qt::ItemIsSelectable));
+
+    parts.rows->selectAll();
+    QCOMPARE(parts.rows->selectedItems().size(), 1);
+    const Asked asked = pressMove(*parts.remove, "Move to trash");
+    QVERIFY(asked.shown);
+    QCOMPARE(asked.text, QString("Move 1 backup, 110 bytes, to the trash?"));
+
+    QCOMPARE(trash.handed, QStringList{dir.filePath(read_as)});
+    QVERIFY(parts.failures->isHidden());
+    std::error_code error;
+    QVERIFY(std::filesystem::is_directory(*not_text, error));
+    QVERIFY(std::filesystem::exists(*not_text / "global.db", error));
+    QCOMPARE(parts.lines(), QStringList{unread});
 }
 
 // A folder the data in use is in ('data' leads to it, or one file in 'data'

@@ -183,6 +183,12 @@ struct BackupListing
 // left out as if it were known to be none: it is listed as a row with no
 // date, `contents` and `used_by_data` both giving the one reason, so its
 // size is not known, every sum with it says so, and it cannot be chosen.
+//
+// So is a name that is not text: on Unix a name may hold bytes that are not
+// UTF-8, Qt reads each as U+FFFD, and the name written again is another
+// entry's, or no one's. Its `folder` is the name as read, which TrashBackup
+// would take for that other entry: the row cannot be chosen, and nothing
+// is looked up or moved by a name that did not come back as it was read.
 std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir);
 
 // What the list says of a backup beyond its numbers: that it is in use by

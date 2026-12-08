@@ -48,6 +48,7 @@ private slots:
     void sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast();
     void dateThatIsNotKnownIsSaidInWords();
     void backupThatCannotBeLookedAtIsListedWithNothingKnown();
+    void folderWhoseNameIsNotTextIsListedAndNeverTakenForAnother();
     void backupThatCannotBeReadHasNoSize_data();
     void backupThatCannotBeReadHasNoSize();
     void folderTheDataIsInIsSaidAndNotCounted_data();
@@ -399,6 +400,65 @@ void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
     }
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(dir.path()), before);
+}
+
+// A folder's name may hold bytes that are no text (not UTF-8, on Unix). Qt
+// reads each as U+FFFD, and that name written again is another name: of no
+// folder, or of another one. Such a folder is not left out, and is not
+// shown with the facts of the folder its name reads as: it is a row with
+// nothing known of it and the reason in its note, and it cannot be chosen.
+// The folder that really has the name it reads as is a backup like any
+// other, and it alone goes when that name is handed to TrashBackup.
+void BackupListTest::folderWhoseNameIsNotTextIsListedAndNeverTakenForAnother()
+{
+    namespace fs = std::filesystem;
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    const FolderWhoseNameIsNotText made(dir, "data-backup-1.2.0-");
+    const auto &not_text = made.path();
+    if (!not_text) {
+        QSKIP("no folder's name can be other than text here (Windows, or a file system that "
+              "refuses the name, as on macOS)");
+    }
+    const QString read_as = QString("data-backup-1.2.0-") + QChar(0xFFFD);
+    const QString note = "its name is not text (it holds bytes that are not UTF-8), so it "
+                         "cannot be looked at or moved here";
+
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          read_as + " |  | contents not known | " + note}));
+    {
+        const auto backups = ListBackups(dir);
+        QVERIFY(backups);
+        QVERIFY(!BackupRemovable(backups->at(1)));
+        QCOMPARE(BackupMadeText(backups->at(1)), QString("not known"));
+        QCOMPARE(BackupsSummary(*backups), QString("2 backups use at least 30 bytes"));
+    }
+
+    // Beside it, the folder whose name is what the other's reads as.
+    writeTestBackup(dir, read_as, 20, 100);
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          read_as + " |  | 2 files | 110 bytes | ",
+                          read_as + " |  | contents not known | " + note}));
+    const auto backups = ListBackups(dir);
+    QVERIFY(backups);
+    QVERIFY(BackupRemovable(backups->at(1)));
+    QVERIFY(!BackupRemovable(backups->at(2)));
+
+    TestTrash trash(temp.filePath("trash"));
+    QCOMPARE(outcome(TrashBackup(dir, read_as, trash.asTrash())), QString("trashed"));
+    QCOMPARE(trash.handed, QStringList{dir.filePath(read_as)});
+    QCOMPARE(folderTree(trash.holding(read_as)).size(), 3);
+    std::error_code error;
+    QVERIFY(fs::is_directory(*not_text, error));
+    QCOMPARE(fs::file_size(*not_text / "global.db", error), std::uintmax_t(4));
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          read_as + " |  | contents not known | " + note}));
 }
 
 // A backup's folder that cannot be listed, and one that can be listed while

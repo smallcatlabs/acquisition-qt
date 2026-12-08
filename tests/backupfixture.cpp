@@ -11,7 +11,9 @@
 #include <chrono>
 #include <expected>
 #include <filesystem>
+#include <fstream>
 #include <memory>
+#include <string>
 #include <system_error>
 
 void writeBackupFile(const QString &path, const QByteArray &bytes)
@@ -45,6 +47,37 @@ void writeTestBackup(const QDir &dir, const QString &name, int hours_ago, int st
     writeBackupFile(dir.filePath(name + "/userstore-TestAccount.db"), QByteArray(store_bytes, 'u'));
     writeBackupFile(dir.filePath(name + "/global.db"), QByteArray(10, 'g'));
     setBackupMade(dir.filePath(name), hours_ago);
+}
+
+FolderWhoseNameIsNotText::FolderWhoseNameIsNotText(const QDir &dir, const QByteArray &name)
+{
+#ifdef Q_OS_WIN
+    Q_UNUSED(dir);
+    Q_UNUSED(name);
+#else
+    namespace fs = std::filesystem;
+    const fs::path folder = QFileInfo(dir.absolutePath()).filesystemFilePath()
+                            / fs::path(name.toStdString() + "\xff");
+    std::error_code error;
+    if (!fs::create_directory(folder, error) || error) {
+        return;
+    }
+    m_path = folder;
+    std::ofstream file(folder / "global.db", std::ios::binary);
+    file << "rows";
+    file.close();
+    if (!file) {
+        qFatal("backupfixture: cannot write into a folder whose name is not text");
+    }
+#endif
+}
+
+FolderWhoseNameIsNotText::~FolderWhoseNameIsNotText()
+{
+    if (m_path) {
+        std::error_code error;
+        std::filesystem::remove_all(*m_path, error);
+    }
 }
 
 RestrictedFolder::RestrictedFolder(const QString &path, QFile::Permissions kept)

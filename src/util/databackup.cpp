@@ -399,6 +399,19 @@ namespace {
         return (type == fs::file_type::directory) && !isLink(info);
     }
 
+    // Whether the name Qt reads for `entry`, which a listing gave, is that
+    // entry's name when it is written again. It is not on Unix for a name
+    // with bytes that are not UTF-8: Qt reads each as U+FFFD, and that name
+    // written again is the name of another entry, or of none. A folder is
+    // looked at and moved here by the name Qt has for it (QFile::moveToTrash
+    // takes no other), so one whose name does not come back can be neither,
+    // and must not be taken for the folder its name reads as.
+    bool nameIsText(const std::filesystem::path &entry)
+    {
+        const QString name = QFileInfo(entry).fileName();
+        return QFileInfo(name).filesystemFilePath().native() == entry.filename().native();
+    }
+
     // A place the data in use is at, with every link on the way followed,
     // and the path that leads there: 'data', or an entry directly in it.
     struct DataPlace
@@ -579,8 +592,15 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         if (!name.startsWith(kBackupPrefix)) {
             continue;
         }
+        // `path` is written from the name as Qt reads it. Where that is
+        // not the entry's name it is another entry's path, or no one's, and
+        // nothing is asked of it.
         const QString path = base.filePath(name);
-        const auto itself = isFolderItself(path);
+        const auto itself = nameIsText(entry)
+                                ? isFolderItself(path)
+                                : std::unexpected(
+                                      QString("its name is not text (it holds bytes that are not "
+                                              "UTF-8), so it cannot be looked at or moved here"));
         if (itself && !*itself) {
             continue;
         }
@@ -588,10 +608,11 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         backup.folder = name;
         backup.version = versionNamed(name);
         if (!itself) {
-            // What is under the name could not be looked at. It may be a
-            // backup, so it is listed, with nothing known of it: no date,
-            // no size, and not whether the data is in it. One reason
-            // stands behind both of those.
+            // What is under the name could not be looked at, or the name
+            // is not one it can be looked at by. It may be a backup, so it
+            // is listed, with nothing known of it: no date, no size, and
+            // not whether the data is in it. One reason stands behind both
+            // of those, and the row cannot be chosen (BackupRemovable).
             backup.used_by_data = std::unexpected(itself.error());
             backup.contents = std::unexpected(itself.error());
             backups.push_back(std::move(backup));
