@@ -51,6 +51,7 @@
 #include "itemsfromwire.h"
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
+#include "priceeditordriver.h"
 #include "replytimeout.h"
 #include "testsuite.h"
 #include "ui/itemdetailspanel.h"
@@ -496,26 +497,16 @@ static void switchToByItemView(MainWindowFixture &fixture)
     emit viewCombo->activated(1);
 }
 
-// One user buyout command (M3 R2-5): the widget states a user would leave
-// behind, then the command boundary itself: the type box's activated(), as
-// when the user picks a type. setCurrentIndex/setText emit no activated or
-// editingFinished, so this commits exactly once — the command applies to
-// whatever the tree's selection model holds.
+// One price entered for whatever the tree's selection model holds, as a
+// user enters it (enterPrice): the fields the editor does not show already,
+// and Enter. For rows with no price, and for a type that asks no amount,
+// that is one buyout command (M3 R2-5).
 static void applyBuyoutCommand(MainWindowFixture &fixture,
                                Buyout::BuyoutType type,
-                               int currencyIndex,
+                               Currency currency,
                                const QString &value)
 {
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *buyoutCurrency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QVERIFY(buyoutType);
-    QVERIFY(buyoutCurrency);
-    QVERIFY(buyoutValue);
-    buyoutType->setCurrentIndex(buyoutType->findData(type));
-    buyoutCurrency->setCurrentIndex(currencyIndex);
-    buyoutValue->setText(value);
-    emit buyoutType->activated(buyoutType->currentIndex());
+    enterPrice(*fixture.window, type, currency.AsTag(), value);
 }
 
 // The search form's Priced check box, found beside its caption.
@@ -5856,9 +5847,8 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     return item;
 }
 
@@ -6060,9 +6050,8 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     return {first, second};
 }
 
@@ -6118,9 +6107,8 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
 
     value->setFocus();
     QTRY_VERIFY(value->hasFocus());
@@ -6222,9 +6210,8 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
                                                 | QItemSelectionModel::Rows);
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     auto *value = focusPriceBox(fixture);
     QTest::keyClicks(value, "150");
 
@@ -6275,9 +6262,8 @@ static void typePrice(MainWindowFixture &fixture, const QString &text)
 {
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QTest::keyClicks(focusPriceBox(fixture), text);
 }
 
@@ -6470,9 +6456,8 @@ static QLineEdit *typeUnfinished(MainWindowFixture &fixture, const QString &text
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QTest::keyClicks(value, text);
     return value;
 }
@@ -6592,8 +6577,7 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     QTest::qWait(50);
     currency->hidePopup();
     QTest::qWait(50);
-    currency->setCurrentIndex(currency->findData(QString("divine")));
-    emit currency->activated(currency->currentIndex());
+    chooseEntry(currency, QString("divine"));
     QTest::qWait(50);
 
     QCOMPARE(changes.count(), 1);
@@ -6662,8 +6646,8 @@ void MainWindowTest::clickFromTabToItemShowsTheCommittedPrice()
 // tab without A, so the selection really changes. The typed value is
 // committed to the rows it was typed for: B takes 15, and A, no longer
 // there, keeps what it had while the status line says so. The box then
-// shows B's stored price, 15, and a currency chosen with the keyboard
-// writes 15 in that currency, not B's old 2.
+// shows B's stored price, 15, and a currency chosen from its list writes 15
+// in that currency, not B's old 2.
 void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
 {
     MainWindowFixture fixture;
@@ -6691,9 +6675,9 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     QCOMPARE(value->text(), "15");
 
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    QTest::keyClick(currency, Qt::Key_Down);
+    chooseEntry(currency, QString("divine"));
     QCOMPARE(manager.Get(*r.b).value, 15.0);
-    QVERIFY(manager.Get(*r.b).currency.type != Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
 }
 
 // Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows a
@@ -6742,7 +6726,7 @@ void MainWindowTest::emptySelectionDisablesTheEditor()
 
 // A number typed with no currency chosen is not dropped in silence: Enter
 // says a currency is needed and leaves the number in the box; choosing the
-// currency with the keyboard then saves it.
+// currency from its list then saves it.
 void MainWindowTest::numberWithoutCurrencySaysSo()
 {
     MainWindowFixture fixture;
@@ -6751,8 +6735,7 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(currency->currentIndex(), currency->findData(QString()));
     QTest::keyClicks(value, "5");
 
@@ -6762,7 +6745,7 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("currency"), qPrintable(status));
 
-    QTest::keyClick(currency, Qt::Key_Down);
+    chooseEntry(currency, QString("alt"));
     const Buyout stored = fixture.buyoutFixture.manager->Get(*r.a);
     QCOMPARE(stored.value, 5.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
@@ -6779,10 +6762,8 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
     auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit type->activated(type->currentIndex());
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit currency->activated(currency->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
     fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));

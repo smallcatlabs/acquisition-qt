@@ -21,6 +21,8 @@ qt_add_library(acq_testsupport_core STATIC
 target_link_libraries(acq_testsupport_core PUBLIC acquisition_core Qt6::Test)
 
 qt_add_library(acq_testsupport STATIC
+    priceeditordriver.cpp
+    priceeditordriver.h
     viewtranscript.cpp
     viewtranscript.h
 )

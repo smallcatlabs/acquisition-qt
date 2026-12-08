@@ -40,6 +40,7 @@
 #include "items_model.h"
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
+#include "priceeditordriver.h"
 #include "testsuite.h"
 #include "viewtranscript.h"
 
@@ -2095,14 +2096,7 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
     auto &buyouts = *h.fixture.buyoutFixture.manager;
     selectRows(*h.tree,
                {headerFor(*h.model, "#6, \"Delta\""), headerFor(*h.model, "#1, \"Folder F\"")});
-    auto *type = h.fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = h.fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QVERIFY(type && currency && value);
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    value->setText("7");
-    emit type->activated(type->currentIndex());
+    enterPrice(*h.fixture.window, Buyout::BUYOUT_TYPE_BUYOUT, "chaos", "7");
 
     QVERIFY(buyouts.GetTab(h.world.tab("tab-d")).IsActive());
     QVERIFY(!buyouts.GetTab(h.world.tab("folder-f")).IsActive());

@@ -10,6 +10,7 @@
 #include <set>
 
 #include "buyout.h"
+#include "priceeditordriver.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/buyoutpanel.h"
@@ -221,8 +222,7 @@ void BuyoutPanelTest::comboChoiceCommitsAtOnce()
 
     p.value->clear();
     QTest::keyClicks(p.value, "150");
-    p.currency->setCurrentIndex(p.currency->findData(QString("divine")));
-    emit p.currency->activated(p.currency->currentIndex());
+    chooseEntry(p.currency, QString("divine"));
 
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_DIVINE_ORB);
@@ -334,10 +334,10 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     p.panel.showTargets(items({"item-d"}));
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
-    // An unpriced row keeps the currency box as it was; here none is set.
-    p.currency->setCurrentIndex(p.currency->findData(QString()));
-    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit p.type->activated(p.type->currentIndex());
+    // An unpriced row keeps the currency box as it was; here the user
+    // chooses its blank entry, which is no currency.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(p.currency, QString());
     QTest::keyClicks(p.value, "5");
 
     QTest::keyClick(p.value, Qt::Key_Return);
@@ -345,7 +345,7 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     QVERIFY(notices.back().front().toString().contains("currency"));
     QCOMPARE(p.value->text(), "5");
 
-    QTest::keyClick(p.currency, Qt::Key_Down);
+    chooseEntry(p.currency, QString("alt"));
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedBuyout(committed).value, 5.0);
     QCOMPARE(committedBuyout(committed).currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
@@ -425,8 +425,7 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
 
-    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit p.type->activated(p.type->currentIndex());
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(notices.count(), 0);
     QVERIFY(p.value->isEnabled());
 
@@ -454,10 +453,7 @@ void BuyoutPanelTest::currencyBoxSelectsByTag()
     QCOMPARE(p.currency->currentText(), QString("Mirror of Kalandra"));
 
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
-    const int vaal = p.currency->findData(QString("vaal"));
-    QVERIFY(vaal > 0);
-    p.currency->setCurrentIndex(vaal);
-    emit p.currency->activated(vaal);
+    chooseEntry(p.currency, QString("vaal"));
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedBuyout(committed).currency.AsTag(), QString("vaal"));
     QCOMPARE(committedBuyout(committed).value, 2.0);
@@ -499,9 +495,7 @@ void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
     QCOMPARE(p.prices["item-d"], offer);
 
     // Choosing a type replaces it, keeping what it asked.
-    const int fixed = p.type->findData(Buyout::BUYOUT_TYPE_FIXED);
-    p.type->setCurrentIndex(fixed);
-    emit p.type->activated(fixed);
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices["item-d"].type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(p.prices["item-d"].value, 5.0);
@@ -564,9 +558,7 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     QCOMPARE(p.prices["item-d"], stored);
 
     // Choosing a currency replaces it, keeping what it asked.
-    const int vaal = p.currency->findData(QString("vaal"));
-    p.currency->setCurrentIndex(vaal);
-    emit p.currency->activated(vaal);
+    chooseEntry(p.currency, QString("vaal"));
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices["item-d"].type, stored.type);
     QCOMPARE(p.prices["item-d"].value, 5.0);
@@ -590,8 +582,7 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     const Buyout::BuyoutType other = (stored.type == Buyout::BUYOUT_TYPE_FIXED)
                                          ? Buyout::BUYOUT_TYPE_BUYOUT
                                          : Buyout::BUYOUT_TYPE_FIXED;
-    p.type->setCurrentIndex(p.type->findData(other));
-    emit p.type->activated(p.type->currentIndex());
+    chooseEntry(p.type, other);
     QCOMPARE(committed.count(), 0);
     QCOMPARE(notices.count(), 1);
     QVERIFY2(notices.back().front().toString().contains(name),
@@ -601,9 +592,7 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
 
     // A type with no price replaces it, and the box then reads no currency
     // it does not offer.
-    const int none = p.type->findData(Buyout::BUYOUT_TYPE_NO_PRICE);
-    p.type->setCurrentIndex(none);
-    emit p.type->activated(none);
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_NO_PRICE);
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices["item-e"].type, Buyout::BUYOUT_TYPE_NO_PRICE);
     QCOMPARE(p.currency->placeholderText(), QString());
