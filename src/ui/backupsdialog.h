@@ -48,11 +48,14 @@ private:
     // Asks, and moves the selected rows' backups to the trash if the answer
     // is yes.
     void TrashSelected();
-    // Says which backups were not moved, each with its reason: the ones
-    // TrashBackup refused, and the ones the trash did not take. The folder
-    // is offered when the trash did not take one, and only then. With
-    // neither, nothing is said and nothing offered.
-    void SayNotMoved(const QStringList &refused, const QStringList &not_taken);
+    // Says which backups were not moved and why: the ones TrashBackup
+    // refused, and the ones the trash did not take. What is said is bounded
+    // however many they are (BackupsLeftText), so that it does not push the
+    // buttons off the screen. The folder is offered when the trash did not
+    // take one, and only then. With neither, nothing is said and nothing
+    // offered.
+    void SayNotMoved(const std::vector<BackupLeft> &refused,
+                     const std::vector<BackupLeft> &not_taken);
     // Opens the folder the backups are in, in the system's file manager.
     void OpenFolder();
 

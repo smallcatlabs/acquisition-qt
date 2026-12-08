@@ -16,8 +16,10 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace {
 
@@ -26,16 +28,20 @@ namespace {
     // A row's backup: its place among the backups as they were last read.
     constexpr int kBackupRole = Qt::UserRole;
 
-    // The backups of one move that are still where they were, each by the
-    // sentence TrashBackup gave, sorted by which outcome it was.
-    struct NotMoved
+    // Puts the backup `folder` among those its move left where they were,
+    // with the reason TrashBackup gave, by which outcome it was.
+    struct SortLeft
     {
-        void operator()(const BackupTrashed &) {}
-        void operator()(const BackupRefused &backup) { refused << backup.reason; }
-        void operator()(const BackupNotTaken &backup) { not_taken << backup.reason; }
+        void operator()(const BackupTrashed &) const {}
+        void operator()(const BackupRefused &no) const { refused.push_back({folder, no.reason}); }
+        void operator()(const BackupNotTaken &no) const
+        {
+            not_taken.push_back({folder, no.reason});
+        }
 
-        QStringList refused;
-        QStringList not_taken;
+        const QString &folder;
+        std::vector<BackupLeft> &refused;
+        std::vector<BackupLeft> &not_taken;
     };
 
 } // namespace
@@ -152,10 +158,19 @@ void BackupsDialog::Reload()
 
 void BackupsDialog::TrashSelected()
 {
+    // The selected rows as the view gives them, which leaves out a row that
+    // cannot be selected (a row asked whether it is selected does not, once
+    // everything was selected). From the top: what is said of them names
+    // them in the order the list has them.
+    std::vector<size_t> rows;
+    for (const QTreeWidgetItem *row : m_rows->selectedItems()) {
+        rows.push_back(size_t(row->data(0, kBackupRole).toULongLong()));
+    }
+    std::ranges::sort(rows);
     std::vector<BackupListing> chosen;
     QStringList folders;
-    for (const QTreeWidgetItem *row : m_rows->selectedItems()) {
-        chosen.push_back(m_backups.at(size_t(row->data(0, kBackupRole).toULongLong())));
+    for (const size_t row : rows) {
+        chosen.push_back(m_backups.at(row));
         folders << chosen.back().folder;
     }
     if (chosen.empty()) {
@@ -192,37 +207,40 @@ void BackupsDialog::TrashSelected()
 
     // Each of them, whatever became of the one before: one the trash did
     // not take does not keep the others.
-    NotMoved not_moved;
+    std::vector<BackupLeft> refused;
+    std::vector<BackupLeft> not_taken;
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
     for (const QString &folder : folders) {
-        std::visit(not_moved, TrashBackup(m_app_data_dir, folder, m_trash));
+        std::visit(SortLeft{folder, refused, not_taken},
+                   TrashBackup(m_app_data_dir, folder, m_trash));
     }
     QGuiApplication::restoreOverrideCursor();
     Reload();
-    SayNotMoved(not_moved.refused, not_moved.not_taken);
+    SayNotMoved(refused, not_taken);
 }
 
-void BackupsDialog::SayNotMoved(const QStringList &refused, const QStringList &not_taken)
+void BackupsDialog::SayNotMoved(const std::vector<BackupLeft> &refused,
+                                const std::vector<BackupLeft> &not_taken)
 {
     // A backup that was refused is in use by the data folder, or may be:
     // the list has been read again since, and its row now says so. It is
     // not for removing by hand, so nothing here points to the folder.
     QStringList said;
-    if (!refused.isEmpty()) {
-        said << refused
+    if (!refused.empty()) {
+        said << BackupsLeftText(refused)
              << "A backup that was refused is left as it is. The list has been read again: a "
                 "folder in use by the data folder says so in its Note, and cannot be selected.";
     }
     // One the trash did not take is the user's to remove: the words about
     // that and the offer of the folder are there together, or neither is.
-    if (!not_taken.isEmpty()) {
-        said << not_taken
+    if (!not_taken.empty()) {
+        said << BackupsLeftText(not_taken)
              << "Nothing was deleted. To remove a backup the trash did not take, open the "
                 "folder it is in.";
     }
     m_failures->setText(said.join('\n'));
     m_failures->setVisible(!said.isEmpty());
-    m_open_folder->setVisible(!not_taken.isEmpty());
+    m_open_folder->setVisible(!not_taken.empty());
 }
 
 void BackupsDialog::OpenFolder()

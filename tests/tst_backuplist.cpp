@@ -66,6 +66,7 @@ private slots:
     void nameThatIsNotAListedFolderIsRefused();
     void fileOrLinkUnderABackupsNameIsRefused();
     void backupTheTrashDoesNotTakeStaysAsItIs();
+    void backupsNotMovedAreSaidInOneLineForEachReason();
     void systemTrashTakesABackupWhole();
 };
 
@@ -92,7 +93,7 @@ namespace {
     }
 
     // What became of a backup handed to the trash, as a test compares it:
-    // "trashed", or "refused: " or "not taken: " and the sentence given.
+    // "trashed", or "refused: " or "not taken: " and the reason given.
     QString outcome(const TrashOutcome &outcome)
     {
         struct Said
@@ -755,8 +756,7 @@ void BackupListTest::folderInUseByTheDataFolderIsNotTrashed()
     LogCapture log(spdlog::level::warn);
     const QString moved = outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
     QCOMPARE(moved,
-             QString("refused: The backup 'data-backup-1.2.0' is not moved to the trash: it is in "
-                     "use by the data folder: '%1' leads into it.")
+             QString("refused: it is in use by the data folder: '%1' leads into it")
                  .arg(dir.filePath(link)));
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
@@ -807,8 +807,7 @@ void BackupListTest::backupWhoseUseCannotBeToldIsSaidAndNotTrashed()
 
     LogCapture log(spdlog::level::warn);
     const QString moved = outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
-    QVERIFY2(moved.startsWith("refused: The backup 'data-backup-1.2.0' is not moved to the "
-                              "trash: it may be in use by the data folder: could not read"),
+    QVERIFY2(moved.startsWith("refused: it may be in use by the data folder: could not read"),
              qPrintable(moved));
     QCOMPARE(warnings(log).size(), 1);
     QCOMPARE(trash.handed, QStringList());
@@ -947,13 +946,14 @@ void BackupListTest::nameThatIsNotAListedFolderIsRefused()
 
     LogCapture log(spdlog::level::warn);
     const QString moved = outcome(TrashBackup(dir, name, trash.asTrash()));
-    QVERIFY2(moved.startsWith("refused: The backup '" + name
-                              + "' is not moved to the trash: it "
-                                "is not a backup's folder in '"),
-             qPrintable(moved));
+    QCOMPARE(moved, QString("refused: it is not a backup's folder in '%1'").arg(dir.path()));
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
-    QCOMPARE(warnings(log).size(), 1);
+    // The log has the sentence with the name in it.
+    QCOMPARE(warnings(log),
+             QStringList{QString("[warning] Application: The backup '%1' is not moved to the "
+                                 "trash: it is not a backup's folder in '%2'.")
+                             .arg(name, dir.path())});
 }
 
 void BackupListTest::fileOrLinkUnderABackupsNameIsRefused()
@@ -977,7 +977,8 @@ void BackupListTest::fileOrLinkUnderABackupsNameIsRefused()
 
     for (const QString &name : names) {
         const QString moved = outcome(TrashBackup(dir, name, trash.asTrash()));
-        QVERIFY2(moved.startsWith("refused: ") && moved.contains(name), qPrintable(moved));
+        QVERIFY2(moved.startsWith("refused: it is not a backup's folder in '"),
+                 qPrintable(name + ": " + moved));
     }
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
@@ -1004,11 +1005,68 @@ void BackupListTest::backupTheTrashDoesNotTakeStaysAsItIs()
     const QString sentence = "The backup 'data-backup-1.2.0' is not moved to the trash: there is "
                              "no trash on this disk.";
     QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash())),
-             "not taken: " + sentence);
+             QString("not taken: there is no trash on this disk"));
     QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.0")});
     QCOMPARE(warnings(log), QStringList{"[warning] Application: " + sentence});
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(listed(dir), listed_before);
+}
+
+// What is said of the backups one move left where they were is bounded,
+// however many they are: one sentence for each reason, in the order the
+// reasons first came. A reason of up to three backups names them, one of
+// more gives their number, and after three reasons the rest are counted
+// together. The log has a sentence for each backup (TrashBackup).
+void BackupListTest::backupsNotMovedAreSaidInOneLineForEachReason()
+{
+    const QString no_trash = "there is no trash on this disk";
+    const QString full = "the trash is full";
+    QCOMPARE(BackupsLeftText({}), QStringList());
+    QCOMPARE(BackupsLeftText(std::vector<BackupLeft>{{"data-backup-1.2.0", no_trash}}),
+             QStringList{"The backup 'data-backup-1.2.0' is not moved to the trash: there is no "
+                         "trash on this disk."});
+    QCOMPARE(BackupsLeftText(std::vector<BackupLeft>{
+                 {"data-backup-1.2.0", no_trash},
+                 {"data-backup-1.2.1", no_trash},
+                 {"data-backup-1.2.2", no_trash},
+             }),
+             QStringList{"The backups 'data-backup-1.2.0', 'data-backup-1.2.1', "
+                         "'data-backup-1.2.2' are not moved to the trash: there is no trash on "
+                         "this disk."});
+
+    std::vector<BackupLeft> twenty;
+    for (int i = 0; i < 20; ++i) {
+        twenty.push_back({QString("data-backup-1.2.%1").arg(i), no_trash});
+    }
+    QCOMPARE(BackupsLeftText(twenty),
+             QStringList{"20 backups are not moved to the trash: there is no trash on this disk. "
+                         "The log names each one."});
+
+    // Two reasons, in the order they first came, whatever the order of
+    // the backups.
+    twenty[1].reason = full;
+    twenty[7].reason = full;
+    QCOMPARE(BackupsLeftText(twenty),
+             QStringList({"18 backups are not moved to the trash: there is no trash on this "
+                          "disk. The log names each one.",
+                          "The backups 'data-backup-1.2.1', 'data-backup-1.2.7' are not moved to "
+                          "the trash: the trash is full."}));
+
+    // A reason of its own for each backup: three are said, the others
+    // counted.
+    for (int i = 0; i < 20; ++i) {
+        twenty[size_t(i)].reason = QString("could not read what '/profile/data-backup-1.2.%1' is")
+                                       .arg(i);
+    }
+    QCOMPARE(BackupsLeftText(twenty),
+             QStringList({"The backup 'data-backup-1.2.0' is not moved to the trash: could not "
+                          "read what '/profile/data-backup-1.2.0' is.",
+                          "The backup 'data-backup-1.2.1' is not moved to the trash: could not "
+                          "read what '/profile/data-backup-1.2.1' is.",
+                          "The backup 'data-backup-1.2.2' is not moved to the trash: could not "
+                          "read what '/profile/data-backup-1.2.2' is.",
+                          "17 more backups are not moved to the trash, for other reasons. The "
+                          "log names each one."}));
 }
 
 // The trash of the system, where a test can keep it to itself: on Linux Qt

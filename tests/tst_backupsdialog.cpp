@@ -19,6 +19,7 @@
 #include <QTreeWidget>
 #include <QUrl>
 
+#include <expected>
 #include <filesystem>
 #include <functional>
 #include <system_error>
@@ -48,6 +49,7 @@ private slots:
     void moveAsksFirstAndCancelMovesNothing();
     void confirmedMovePutsTheSelectedInTheTrashAndReadsTheListAgain();
     void backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder();
+    void manyBackupsNotMovedAreSaidInOneLineForEachReason();
     void backupThatCameIntoUseSinceTheListWasReadIsRefusedWithNoWayToItsFolder();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
@@ -441,22 +443,18 @@ void BackupsDialogTest::backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder()
              chosen);
     QCOMPARE(parts.lines(), QStringList{"1.2.2 | 512 bytes | data-backup-1.2.2 | "} + kThree);
     QVERIFY(parts.failures->isVisible());
-    const QStringList said = parts.failures->text().split('\n');
-    QCOMPARE(said.size(), 3);
-    const QStringList reasons = QStringList(said.mid(0, 2));
-    QVERIFY2(reasons.contains("The backup 'data-backup-1.2.0' is not moved to the trash: there is "
-                              "no trash on this disk.")
-                 && reasons.contains("The backup 'data-backup-UNKNOWN-VERSION' is not moved to "
-                                     "the trash: there is no trash on this disk."),
-             qPrintable(parts.failures->text()));
-    QCOMPARE(said.at(2),
-             QString("Nothing was deleted. To remove a backup the trash did not take, open the "
-                     "folder it is in."));
-    const QStringList warned = LogCapture::withLevels(log.lines());
-    QCOMPARE(warned.size(), 2);
-    for (const QString &reason : reasons) {
-        QVERIFY2(warned.contains("[warning] Application: " + reason), qPrintable(warned.join('\n')));
-    }
+    // One reason, one sentence, the backups in the order of their rows.
+    QCOMPARE(parts.failures->text().split('\n'),
+             QStringList({"The backups 'data-backup-UNKNOWN-VERSION', 'data-backup-1.2.0' are not "
+                          "moved to the trash: there is no trash on this disk.",
+                          "Nothing was deleted. To remove a backup the trash did not take, open "
+                          "the folder it is in."}));
+    // The log has a sentence for each.
+    QCOMPARE(LogCapture::withLevels(log.lines()),
+             QStringList({"[warning] Application: The backup 'data-backup-UNKNOWN-VERSION' is not "
+                          "moved to the trash: there is no trash on this disk.",
+                          "[warning] Application: The backup 'data-backup-1.2.0' is not moved to "
+                          "the trash: there is no trash on this disk."}));
 
     // The offer opens the folder the backups are in.
     QVERIFY(parts.open->isVisible());
@@ -485,6 +483,68 @@ void BackupsDialogTest::backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder()
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     QVERIFY(parts.failures->isHidden());
     QVERIFY(parts.open->isHidden());
+}
+
+// A trash that takes nothing, with many backups chosen: what the window
+// says does not grow with their number. One reason is one sentence, with
+// the number of backups; the words about the folder and its button are as
+// they are for one backup; the log has a sentence for each backup. Two
+// reasons are two sentences.
+void BackupsDialogTest::manyBackupsNotMovedAreSaidInOneLineForEachReason()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    for (int i = 0; i < 20; ++i) {
+        writeTestBackup(dir, QString("data-backup-1.%1.0").arg(i), 100 + i);
+    }
+    const QStringList before = folderTree(dir.path());
+    const QString not_deleted = "Nothing was deleted. To remove a backup the trash did not take, "
+                                "open the folder it is in.";
+
+    // The trash of this test: it takes nothing, and has two reasons.
+    // Once `no_trash_for` names some backups, the others meet a full trash.
+    QStringList handed;
+    QStringList no_trash_for;
+    const BackupTrash trash = [&](const QString &path) -> std::expected<void, QString> {
+        handed << path;
+        const bool full = !no_trash_for.isEmpty()
+                          && !no_trash_for.contains(QFileInfo(path).fileName());
+        return std::unexpected(
+            QString(full ? "the trash is full" : "there is no trash on this disk"));
+    };
+    BackupsDialog dialog(dir, nullptr, trash);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.rows->topLevelItemCount(), 20);
+
+    parts.rows->selectAll();
+    LogCapture log(spdlog::level::warn);
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+    QCOMPARE(handed.size(), 20);
+    QCOMPARE(folderTree(dir.path()), before);
+    QCOMPARE(parts.failures->text().split('\n'),
+             QStringList({"20 backups are not moved to the trash: there is no trash on this "
+                          "disk. The log names each one.",
+                          not_deleted}));
+    QVERIFY(parts.open->isVisible());
+    QCOMPARE(parts.open->text(), QString("Open folder"));
+    QCOMPARE(log.lines().size(), size_t(20));
+
+    // Two reasons.
+    no_trash_for = {"data-backup-1.0.0", "data-backup-1.2.0", "data-backup-1.3.0"};
+    parts.rows->selectAll();
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+    QCOMPARE(parts.failures->text().split('\n'),
+             QStringList({"The backups 'data-backup-1.0.0', 'data-backup-1.2.0', "
+                          "'data-backup-1.3.0' are not moved to the trash: there is no trash on "
+                          "this disk.",
+                          "17 backups are not moved to the trash: the trash is full. The log "
+                          "names each one.",
+                          not_deleted}));
+    QVERIFY(parts.open->isVisible());
 }
 
 // The list is as it was read: a backup can come into use by the data folder

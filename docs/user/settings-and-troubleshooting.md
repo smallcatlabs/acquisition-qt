@@ -192,9 +192,11 @@ space a backup uses is freed only when you empty the trash.
 When a folder cannot be moved to the trash, for example because the disk it is
 on has no trash or the system has none Acquisition can use, it stays where it
 was, as it was: nothing is deleted in the trash's place. The window says which
-backup and why under the list, the log says the same, and **Open folder** opens
-the data directory in your file manager, where you can remove the folder
-yourself.
+backup and why under the list, and **Open folder** opens the data directory in
+your file manager, where you can remove the folder yourself. When more than
+three backups stay behind for one reason, the window gives their number in
+place of their names, as in *12 backups are not moved to the trash: ...*; the
+log has a line for each backup, with its name.
 
 The list shows the folders as they were when it was read. If one of them has
 come into use by the data folder since, for example because you pointed a file

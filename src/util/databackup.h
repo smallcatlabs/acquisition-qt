@@ -5,6 +5,7 @@
 
 #include <QDateTime>
 #include <QString>
+#include <QStringList>
 
 #include <expected>
 #include <filesystem>
@@ -261,9 +262,10 @@ using BackupTrash = std::function<std::expected<void, QString>(const QString &pa
 std::expected<void, QString> MoveToSystemTrash(const QString &path);
 
 // What became of a backup handed to TrashBackup: one of these three. In the
-// last two the folder is where it was, as it was, and `reason` is the
-// sentence that says so, naming the backup; the log has it as a warning.
-// They are two outcomes and not one, because what the user can do differs.
+// last two the folder is where it was, as it was, and `reason` says why, in
+// words that follow "is not moved to the trash: " (BackupsLeftText); the
+// log has that sentence, with the backup's name, as a warning. They are two
+// outcomes and not one, because what the user can do differs.
 
 // The trash took it: it is there, whole.
 struct BackupTrashed
@@ -287,6 +289,24 @@ struct BackupNotTaken
 };
 
 using TrashOutcome = std::variant<BackupTrashed, BackupRefused, BackupNotTaken>;
+
+// A backup that a move left where it was: its folder, and the `reason` of
+// its outcome.
+struct BackupLeft
+{
+    QString folder;
+    QString reason;
+};
+
+// What is said of the backups one move left where they were. It is bounded,
+// however many they are: a sentence for each reason, in the order the
+// reasons first came, and no more than three of those; the backups of any
+// further reasons are counted in one sentence more. A reason of up to three
+// backups names them ("The backup 'data-backup-1.2.0' is not moved to the
+// trash: <reason>."), one of more gives their number ("12 backups are not
+// moved to the trash: <reason>. The log names each one."). For one backup
+// it is the sentence the log has.
+QStringList BackupsLeftText(std::span<const BackupLeft> left);
 
 // Moves the backup `folder` of app_data_dir, which the user chose in the
 // list, to the trash, whole: Acquisition deletes no backup for good (#292).

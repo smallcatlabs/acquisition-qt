@@ -766,17 +766,65 @@ std::expected<void, QString> MoveToSystemTrash(const QString &path)
     return {};
 }
 
+QStringList BackupsLeftText(std::span<const BackupLeft> left)
+{
+    // How many backups of one reason are named, and how many reasons are
+    // said, before a number stands for them.
+    constexpr qsizetype named = 3;
+    constexpr size_t reasons_said = 3;
+
+    // The reasons in the order they first came, each with its backups.
+    struct Reason
+    {
+        QString reason;
+        QStringList folders;
+    };
+    std::vector<Reason> reasons;
+    for (const BackupLeft &backup : left) {
+        auto known = std::ranges::find(reasons, backup.reason, &Reason::reason);
+        if (known == reasons.end()) {
+            known = reasons.insert(reasons.end(), Reason{backup.reason, {}});
+        }
+        known->folders << backup.folder;
+    }
+
+    QStringList said;
+    qsizetype others = 0;
+    for (size_t i = 0; i < reasons.size(); ++i) {
+        const auto &[reason, folders] = reasons[i];
+        if (i >= reasons_said) {
+            others += folders.size();
+        } else if (folders.size() == 1) {
+            said << QString("The backup '%1' is not moved to the trash: %2.")
+                        .arg(folders.constFirst(), reason);
+        } else if (folders.size() <= named) {
+            said << QString("The backups '%1' are not moved to the trash: %2.")
+                        .arg(folders.join("', '"), reason);
+        } else {
+            said << QString("%1 backups are not moved to the trash: %2. The log names each one.")
+                        .arg(QString::number(folders.size()), reason);
+        }
+    }
+    if (others == 1) {
+        said << "1 more backup is not moved to the trash, for another reason. The log names it.";
+    } else if (others > 1) {
+        said << QString("%1 more backups are not moved to the trash, for other reasons. The log "
+                        "names each one.")
+                    .arg(others);
+    }
+    return said;
+}
+
 TrashOutcome TrashBackup(const QDir &app_data_dir, const QString &folder, const BackupTrash &trash)
 {
     const QDir base{app_data_dir.absolutePath()};
-    // The sentence that says the folder was not moved and why, logged as
-    // it is given. Which of the two outcomes it belongs to is said where it
-    // is returned.
+    // Logs that the folder was not moved and why, in the sentence a window
+    // says of one backup, and gives the reason back for the outcome. Which
+    // of the two outcomes that is is said where it is returned.
     const auto notMoved = [&folder](const QString &reason) {
-        const QString said = QString("The backup '%1' is not moved to the trash: %2.")
-                                 .arg(folder, reason);
-        spdlog::warn("Application: {}", said);
-        return said;
+        const BackupLeft left{folder, reason};
+        spdlog::warn("Application: {}", BackupsLeftText({&left, 1}).constFirst());
+        return reason;
     };
 
     // Only a folder the list lists: a name directly in the data directory,
