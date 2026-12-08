@@ -82,6 +82,8 @@ private slots:
     void fixtureConstructsOffline();
     void legacyImportPropagationRefreshesPricingState();
     void legacyImportDropsAWaitingShopCapture();
+    void onlyAPriceEditThatWritesDropsAWaitingShopCapture_data();
+    void onlyAPriceEditThatWritesDropsAWaitingShopCapture();
 #ifdef ACQ_LEGACY_IMPORT
     // #257: nothing writes buyouts while they are not loaded.
     void legacyImportRefusedWhenBuyoutsNotLoaded();
@@ -688,6 +690,81 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
                                   forumPage("after-edit-thread.html"));
     drain();
     QCOMPARE(limiter.futureCount(), size_t(1));
+}
+
+// A price edit changes what the shop would post, and drops a capture
+// waiting behind a running submission, when it writes a price. One that
+// writes nothing (here the two rows of one item, which are left alone)
+// leaves the capture: it is a newer clean refresh, and nothing the user did
+// has made it old.
+void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture_data()
+{
+    QTest::addColumn<bool>("writes");
+    QTest::newRow("two rows of one item: nothing is written") << false;
+    QTest::newRow("one row: its price is written") << true;
+}
+
+void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
+{
+    QFETCH(bool, writes);
+    MainWindowFixture fixture(MainWindowFixture::Network::Fake);
+    auto &limiter = static_cast<FakeRateLimiter &>(*fixture.rateLimiter);
+    auto &network = static_cast<FakeNetworkManager &>(*fixture.networkManager);
+    const auto drain = [] {
+        for (int i = 0; i < 20; ++i) {
+            QCoreApplication::processEvents();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        }
+    };
+    const auto forumPage = [](const char *name) {
+        QFile file(QFINDTESTDATA(QString("fixtures/forum/") + name));
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    fixture.settings->setValue("session_id", "fake-poesessid");
+    fixture.shop->SetThread({"3445874"});
+    fixture.shop->SetAutoUpdate(true);
+    const std::shared_ptr<Item> item = std::make_shared<Item>(makeTestItem("edit-capture"));
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 1);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 2);
+    const auto in_from = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    const auto in_to = makeMainWindowItem("item-x", "Mover", "Sword", to);
+    fixture.itemsManager->OnItemsRefreshed({item, in_from, in_to},
+                                           {item->location(), from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*item, makeChaosBuyout(1)));
+
+    // An automatic submission goes active, and a second clean refresh's
+    // capture waits behind it.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(limiter.futureCount(), size_t(1));
+    QVERIFY(manager.Set(*item, makeChaosBuyout(2)));
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(limiter.futureCount(), size_t(1));
+
+    PriceTargets targets;
+    if (writes) {
+        targets.rows = {PriceTarget::ForItem(item)};
+    } else {
+        targets.rows = {PriceTarget::ForItem(in_from), PriceTarget::ForItem(in_to)};
+    }
+    const ApplyBuyoutResult result = fixture.window->OnBuyoutCommitted(targets, makeChaosEdit(7.0));
+    QCOMPARE(result.applied, writes ? 1 : 0);
+    QCOMPARE(result.copies, writes ? 0 : 2);
+
+    // The running submission completes. The capture that waited behind it
+    // is posted next, unless the edit wrote a price.
+    limiter.resolve(0, R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})");
+    drain();
+    QCOMPARE(network.count(), 1);
+    network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
+    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    network.sent(1).reply->finish({},
+                                  200,
+                                  QNetworkReply::NoError,
+                                  forumPage("after-edit-thread.html"));
+    drain();
+    QCOMPARE(limiter.futureCount(), size_t(writes ? 1 : 2));
 }
 
 // Leaves the fixture's manager in the state a failed item read leaves it

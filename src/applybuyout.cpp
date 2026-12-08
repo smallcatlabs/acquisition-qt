@@ -354,7 +354,11 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
             [&](const Buyout &price) { return buyouts.Set(*item, price); },
             item->id());
     }
-    items.PropagateTabBuyouts();
+    // The refresh locks follow the prices in force: nothing written, and
+    // they are as they were.
+    if (result.applied > 0) {
+        items.PropagateTabBuyouts();
+    }
     if (result.skipped > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "
                      "an amount that was not entered and that the row does not have.",

@@ -691,10 +691,15 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, con
     // before it was committed is not dropped in silence. The notice is a
     // temporary status message, so it never replaces refresh progress for
     // long, and the next edit that every row takes clears it.
-    ApplyBuyoutResult result;
-    if (!resolved.targets.tabs.empty() || !resolved.targets.items.empty()) {
+    ApplyBuyoutResult result = ApplyBuyout(m_buyout_manager,
+                                           m_items_manager,
+                                           resolved.targets,
+                                           edit);
+    // What follows a price is for a price that was written. An edit no row
+    // took has changed nothing the shop would post: a capture waiting
+    // behind a running submission is a newer clean refresh, and stays.
+    if (result.applied > 0) {
         m_shop.DropWaitingCapture();
-        result = ApplyBuyout(m_buyout_manager, m_items_manager, resolved.targets, edit);
         ScheduleResizeTreeColumns();
     }
     result.missing = resolved.missing;
