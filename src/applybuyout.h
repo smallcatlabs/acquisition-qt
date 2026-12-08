@@ -179,9 +179,18 @@ struct ApplyBuyoutResult
     // Targets that can be priced and lack a type, a currency or an amount
     // that the edit does not supply (ComposePrice). Left alone.
     int skipped{0};
-    // Item rows that are copies of one item (mid-refresh an id can be in two
-    // tabs) and that the edit would give different prices, each from its
-    // own price in force. An item has one price: left alone, all of them.
+    // Item rows that are copies of one item (until a refresh has read the
+    // tab an item left, its id is in two tabs), of which the game prices
+    // one and not every one: a note written, or taken off, since the item
+    // left. Left alone, all of them. They are not `locked`: one of the rows
+    // is not priced in the game, and the price is not changed there but by
+    // a refresh of the tab the item left, which leaves one copy. They are
+    // not `conflicting`: no edit gives them one price.
+    int locked_copy{0};
+    // Item rows that are copies of one item and that the edit would give
+    // different prices, each from its own price in force. An item has one
+    // price: left alone, all of them. An edit of all three fields gives
+    // them one.
     int conflicting{0};
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.
@@ -206,7 +215,8 @@ struct ApplyBuyoutResult
 // from its own price in force. Where they all come to one thing it is done
 // once, and counted for each row; where they do not, nothing is written for
 // that item, whatever the order of the rows, and its rows are counted as
-// conflicting, and logged as one warning.
+// copies of which one is priced in the game (`locked_copy`), or else as
+// conflicting; each is logged as one warning.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,

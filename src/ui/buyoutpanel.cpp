@@ -342,7 +342,9 @@ void BuyoutPanel::commit(Trigger trigger)
     // what is entered next: a row that lacks a field the edit did not
     // supply (ruling 3 of #638), and the copies of one item that would
     // take different prices, which take one price once the type, the
-    // currency and the amount are all entered. It has gone as it is.
+    // currency and the amount are all entered. It has gone as it is. No
+    // other refusal is one that more of a price changes (copies of which
+    // the game prices one, among them), and for those nothing stays.
     if ((written.skipped > 0) || (written.conflicting > 0)) {
         m_sent = m_entered;
     } else {

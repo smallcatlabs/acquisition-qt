@@ -240,16 +240,28 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     }
 
     // An item has one stored price, by its id, and the rows of one id are
-    // one item: mid-refresh it can be in two tabs, each copy showing its
-    // own tab's price. Each row is composed from its own price in force.
-    // What they all come to is done once; where they come to different
-    // things nothing is, so that no order of rows chooses the price.
+    // one item: until a refresh has read the tab it left it is in two
+    // tabs, each copy showing its own tab's price. Each row is composed
+    // from its own price in force. What they all come to is done once;
+    // where they come to different things nothing is, so that no order of
+    // rows chooses the price.
     struct ItemRows
     {
         const Item *item;
-        Outcome outcome;
-        int rows{1};
-        bool agree{true};
+        // One for each row of the id, in the order of the rows.
+        std::vector<Outcome> outcomes;
+    };
+    // What the rows of one item come to, together.
+    enum class Copies {
+        // One thing: a price, or a reason for none.
+        Agree,
+        // The game prices one copy and not every copy: the note was
+        // written, or taken off, after the item left the tab that still
+        // lists it. No edit gives them one price.
+        OnePricedInGame,
+        // Different things otherwise: an edit of all three fields would
+        // give them one price.
+        Differ,
     };
     // Whether two rows of one item come to one thing: the same refusal, or
     // the same price in every field, with the amounts exactly equal.
@@ -262,18 +274,24 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         }
         return (*a == *b) && (a->value == b->value);
     };
+    const auto together = [&same](const std::vector<Outcome> &outcomes) {
+        const Outcome &first = outcomes.front();
+        if (std::ranges::all_of(outcomes, [&](const Outcome &o) { return same(first, o); })) {
+            return Copies::Agree;
+        }
+        const bool priced_in_game = std::ranges::any_of(outcomes, [](const Outcome &o) {
+            return !o && (o.error() == PriceRefusal::PricedInGame);
+        });
+        return priced_in_game ? Copies::OnePricedInGame : Copies::Differ;
+    };
     std::vector<ItemRows> item_rows;
     std::unordered_map<QString, size_t> by_id;
     for (const Item *item : targets.items) {
-        Outcome outcome = ComposePrice(buyouts.Effective(*item), edit);
         const auto [it, first] = by_id.try_emplace(item->id(), item_rows.size());
         if (first) {
-            item_rows.push_back(ItemRows{.item = item, .outcome = std::move(outcome)});
-            continue;
+            item_rows.push_back(ItemRows{.item = item, .outcomes = {}});
         }
-        ItemRows &seen = item_rows[it->second];
-        ++seen.rows;
-        seen.agree = seen.agree && same(seen.outcome, outcome);
+        item_rows[it->second].outcomes.push_back(ComposePrice(buyouts.Effective(*item), edit));
     }
 
     const auto count = [&result](bool saved, int rows) {
@@ -291,17 +309,29 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         price.last_update = now;
         count(buyouts.SetTab(*tab, price), 1);
     }
-    for (ItemRows &rows : item_rows) {
-        if (!rows.agree) {
+    for (ItemRows &item : item_rows) {
+        const int rows = static_cast<int>(item.outcomes.size());
+        switch (together(item.outcomes)) {
+        case Copies::Agree:
+            if (Outcome &outcome = item.outcomes.front()) {
+                outcome->last_update = now;
+                count(buyouts.Set(*item.item, *outcome), rows);
+            } else {
+                refused(outcome.error(), rows, "item", item.item->id());
+            }
+            break;
+        case Copies::OnePricedInGame:
+            spdlog::trace("ApplyBuyout: of the {} copies of item {} the game prices one",
+                          rows,
+                          item.item->id());
+            result.locked_copy += rows;
+            break;
+        case Copies::Differ:
             spdlog::trace("ApplyBuyout: the {} copies of item {} would take different prices",
-                          rows.rows,
-                          rows.item->id());
-            result.conflicting += rows.rows;
-        } else if (rows.outcome) {
-            rows.outcome->last_update = now;
-            count(buyouts.Set(*rows.item, *rows.outcome), rows.rows);
-        } else {
-            refused(rows.outcome.error(), rows.rows, "item", rows.item->id());
+                          rows,
+                          item.item->id());
+            result.conflicting += rows;
+            break;
         }
     }
     items.PropagateTabBuyouts();
@@ -309,6 +339,12 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "
                      "an amount that was not entered and that the row does not have.",
                      result.skipped);
+    }
+    if (result.locked_copy > 0) {
+        spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
+                     "is in two tabs until a refresh has read both, and one copy is priced in the "
+                     "game. Refreshing the tab the item left leaves one.",
+                     result.locked_copy);
     }
     if (result.conflicting > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: they are copies of one item that "
@@ -354,6 +390,11 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
         parts.append(tr("%1 row(s) need a type, a currency or an amount that was not entered, "
                         "and were not changed.")
                          .arg(result.skipped));
+    }
+    if (result.locked_copy > 0) {
+        parts.append(tr("%1 row(s) are copies of one item in two tabs, and one copy is priced in "
+                        "the game: they were not changed. Refresh the tab the item left.")
+                         .arg(result.locked_copy));
     }
     if (result.conflicting > 0) {
         parts.append(tr("%1 row(s) are copies of one item in two tabs, which a refresh has not "

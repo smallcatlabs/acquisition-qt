@@ -48,6 +48,8 @@ private slots:
     void twoCopiesSelectedResolveEachToItsOwn();
     void copiesThatWouldTakeDifferentPricesAreNotWritten_data();
     void copiesThatWouldTakeDifferentPricesAreNotWritten();
+    void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict_data();
+    void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict();
     void copiesThatTakeOnePriceAreOneWrite();
     void copiesWithAmountsAMillionthApartAreNotOnePrice_data();
     void copiesWithAmountsAMillionthApartAreNotOnePrice();
@@ -890,6 +892,55 @@ void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten()
     const QString notice = ApplyBuyoutNotice(result, true);
     QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
     QVERIFY2(notice.contains("2 row(s) are copies of one item in two tabs"), qPrintable(notice));
+}
+
+// One copy of an item has a price in its note and the other has not: the
+// note was written, or taken off, after the item left the tab that still
+// lists it. The game prices one of them, so no edit gives the two one
+// price, a whole price included: nothing is written, and the rows are not
+// counted with those that would take different prices, whose way out
+// (enter all three) does nothing here. The notice names the one that works.
+void ApplyBuyoutTest::aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy with no note first") << false;
+    QTest::newRow("the copy the game prices first") << true;
+}
+
+void ApplyBuyoutTest::aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict()
+{
+    QFETCH(bool, reversed);
+    Fixture f;
+    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
+    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
+    const auto in_from = makeItem("item-twice", from);
+    const auto in_to = makeItem("item-twice", to, "~b/o 5 chaos");
+    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
+    auto &manager = *f.buyouts.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+
+    BuyoutTargets targets;
+    targets.items = reversed ? std::vector<const Item *>{in_to.get(), in_from.get()}
+                             : std::vector<const Item *>{in_from.get(), in_to.get()};
+    LogCapture log(spdlog::level::warn);
+    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
+
+    QVERIFY2(manager.Get(*in_from).IsNull(), qPrintable(manager.Get(*in_from).AsText()));
+    QCOMPARE(result.applied, 0);
+    QCOMPARE(result.conflicting, 0);
+    QCOMPARE(result.locked, 0);
+    QCOMPARE(result.locked_copy, 2);
+    const QString notice = ApplyBuyoutNotice(result, true);
+    QVERIFY2(notice.contains("2 row(s) are copies of one item in two tabs, and one copy is priced "
+                             "in the game"),
+             qPrintable(notice));
+    QVERIFY2(notice.contains("Refresh the tab the item left"), qPrintable(notice));
+    QVERIFY2(!notice.contains("Enter the type"), qPrintable(notice));
+    const QStringList warnings = LogCapture::withLevels(log.take());
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
+                 && warnings.front().contains("priced in the game"),
+             qPrintable(warnings.front()));
 }
 
 // Copies that the edit gives one price are one write: an edit that names

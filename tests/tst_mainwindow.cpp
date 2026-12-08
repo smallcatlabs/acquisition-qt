@@ -298,6 +298,7 @@ private slots:
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
     void whatIsTypedForOneCopyIsNotCarriedToTheOther();
     void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
+    void noEntryIsKeptForACopyPricedInTheGame();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7162,6 +7163,60 @@ void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
     QCOMPARE(warnings.size(), 1);
     QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("1 row(s)"),
              qPrintable(warnings.front()));
+}
+
+// Both rows of an item that is in two tabs are selected, and the copy in
+// the tab it went to has a price in its note. Nothing entered can give the
+// two one price: nothing is written, the status line says that one copy is
+// priced in the game and what to do, and what was entered is not kept to go
+// again, as it is for copies that would take different prices.
+void MainWindowTest::noEntryIsKeptForACopyPricedInTheGame()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItemWithNote("item-x",
+                                                                     "Mover",
+                                                                     "Sword",
+                                                                     to,
+                                                                     "~b/o 5 exalted"),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+    clickRow(fixture, rowFrom);
+    clickRow(fixture, rowTo, Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    // The row that can be priced decides what is shown (ruling 2).
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    chooseEntry(editor.currency, QString("divine"));
+
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("one copy is priced in the game"), qPrintable(status));
+    QVERIFY2(status.contains("Refresh the tab the item left"), qPrintable(status));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    // Nothing waits to go again: Enter writes nothing and says nothing new.
+    QTest::keyClick(editor.value, Qt::Key_Return);
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
 }
 
 // The way out of that, which the status line names: enter the type, the
