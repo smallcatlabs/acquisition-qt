@@ -63,6 +63,67 @@ Rows priced in the game (see below) keep their price when you price a selection
 that includes them; the status line says so. When the row whose price the
 controls show is one of them, the controls are disabled.
 
+### Known limitations of the selection
+
+The selection and the price controls have these known limitations. None of
+them saves a price to an item that is not selected, but the first gives a
+selected item a price nobody typed for it. Before you price several rows at
+once, check which rows are selected and what the controls show.
+
+- **A type or currency chosen for several rows gives all of them the price
+  shown.** With several rows selected, the controls show one row's price (see
+  above). Choosing a buyout type or a currency saves at once the price the
+  controls then show, amount and currency included, to every selected row
+  (but not to the rows priced in the game or that cannot be priced), as long
+  as the controls hold a price that can be saved: a choice that still waits
+  for an amount, or for a currency, saves nothing. A selected row whose
+  amount or currency was different gets the one shown. To change the type or
+  currency of rows whose prices differ, price them one at a time.
+- **Rows can move while the mouse button is still down.** In a list sorted by
+  *Price* or *Last Update*, or with the *Priced* filter on, clicking another
+  row saves a price being typed, and the list can be sorted or filtered again
+  by it before you release the button. The row you clicked is the one
+  selected, but it can move away from under the pointer. If the pointer
+  moves before you release the button, the selection is dragged from where
+  you pressed over the rows that are there now, and other items end up
+  selected.
+- **A refresh in the middle of a Shift or Ctrl selection.** If a refresh
+  replaces rows you have selected while you are extending the selection
+  (Shift+click, Shift with the arrow keys, or dragging with Ctrl held), the
+  rest of that selection does not go as it would have: rows you then move
+  back over stay selected, and the next Shift+click or Shift+arrow can
+  unselect the rows the refresh selected again.
+- **The item panel and the price controls can show different rows.** Ctrl+click
+  the row you are on to unselect it while other rows stay selected: the item
+  panel goes on showing that row, and the price controls show the first
+  selected item, tab or character (folders and the *All Items* row are
+  passed over). A price you set goes to the selected rows only.
+- **A change to the search selects the row you are on again.** If you
+  unselected the row you are on, a change to the search, or a switch between
+  *By Tab* and *By Item*, that still shows it selects it again and lets the
+  other selected rows go. The price controls then show its price.
+- **A click on empty space does not let go of an item during a refresh.** If
+  the item you are on leaves the list during a refresh and comes back before
+  the refresh ends (it moved to another tab, say), it is the row you are on
+  again, and selected if it was. Clicking the empty space below the rows,
+  while the list already has the keyboard focus, does not stop this;
+  selecting another row does.
+- **Items that move during a refresh.** A selected item that a refresh moves
+  to another tab is no longer selected, and nor may one moved between the
+  sub-tabs of a map or unique tab; only the row you are on follows its item
+  (see [Searching](searching.md)).
+- **An item the game sends without an id** can lose its selection when a
+  refresh replaces its tab, when a refresh ends, or when you come back to a
+  search that a refresh changed while you were away.
+- **An item in two tabs at once.** While a refresh runs, an item that moved
+  can be shown in its new tab and in its old one, until the old tab is
+  fetched again. The two rows are one item: a price you set in Acquisition
+  on either is stored once, for both, though each row still shows its own
+  note's price first. If it is the row you are on, a refresh of its tab can
+  leave both rows selected, with the row you are on moved to the other copy,
+  and a change to the search can also move the row you are on to the other
+  copy.
+
 ### When prices cannot be saved
 
 If the account's database cannot be used at all (a newer version of
