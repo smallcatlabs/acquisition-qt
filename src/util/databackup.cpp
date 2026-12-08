@@ -51,31 +51,6 @@ namespace {
         return info.isSymLink() || info.isJunction();
     }
 
-    // Whether `path` is a folder, itself: not a link or a junction to one.
-    // Or why that could not be told: a lookup that fails is neither a yes
-    // nor a no. Nothing being there is a no, which the library may give
-    // with an error code beside it.
-    //
-    // isLink asks Qt, which says no where its own lookup fails. It is
-    // asked only of what the standard library has just called a folder,
-    // and only for a junction that library takes for one: where the
-    // library tells junctions apart, it has said already that this is none.
-    std::expected<bool, QString> isFolderItself(const QString &path)
-    {
-        namespace fs = std::filesystem;
-        const QFileInfo info(path);
-        std::error_code error;
-        const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
-        if (type == fs::file_type::not_found) {
-            return false;
-        }
-        if (error) {
-            return std::unexpected(QString("could not read what '%1' is: %2")
-                                       .arg(path, QString::fromLocal8Bit(error.message())));
-        }
-        return (type == fs::file_type::directory) && !isLink(info);
-    }
-
     // The entries of the folder `path`, in one traversal that reports a
     // read that fails, where a listing would give a short or empty list.
     std::optional<std::vector<std::filesystem::path>> listFolder(const QString &path,
@@ -125,71 +100,6 @@ namespace {
                && marker.flush();
     }
 
-    // The entries of the folder `path`, which holds copies of files, each
-    // looked at as itself: a folder among them, or a listing that fails, is
-    // given as what stops the folder's removal. So is a `path` that is not
-    // a folder itself: the entries are found, and then removed, by their
-    // names under `path`, and behind a link those would be another
-    // folder's. Its callers have looked already; this look is the one made
-    // last before anything is removed.
-    std::expected<std::vector<std::filesystem::path>, QString> copiesToRemove(const QString &path)
-    {
-        namespace fs = std::filesystem;
-        const auto itself = isFolderItself(path);
-        if (!itself) {
-            return std::unexpected(itself.error());
-        }
-        if (!*itself) {
-            return std::unexpected(QString("'%1' is not a folder itself").arg(path));
-        }
-        QString failure;
-        auto copies = listFolder(path, failure);
-        if (!copies) {
-            return std::unexpected(failure);
-        }
-        for (const fs::path &copy : *copies) {
-            std::error_code error;
-            const fs::file_type type = fs::symlink_status(copy, error).type();
-            if (error) {
-                return std::unexpected(
-                    QString("could not read what '%1' is: %2")
-                        .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message())));
-            }
-            if (type == fs::file_type::directory) {
-                return std::unexpected(
-                    QString("'%1' is a folder, which Acquisition does not put there")
-                        .arg(QFileInfo(copy).filePath()));
-            }
-        }
-        return std::move(*copies);
-    }
-
-    // Removes the folder `path`, which holds copies of files: each copy as
-    // itself, then the folder. Every entry is looked at before any is
-    // removed, and a folder among them, or a listing that fails, stops it
-    // with nothing removed. Nothing is removed as a tree and no link or
-    // junction is followed, so what a link among the copies leads to
-    // stays. Gives what stopped it, or nothing once the folder is removed.
-    std::optional<QString> removeFolderOfCopies(const QString &path)
-    {
-        namespace fs = std::filesystem;
-        const auto copies = copiesToRemove(path);
-        if (!copies) {
-            return copies.error();
-        }
-        for (const fs::path &copy : *copies) {
-            std::error_code error;
-            if (!fs::remove(copy, error) || error) {
-                return QString("could not remove '%1': %2")
-                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
-            }
-        }
-        if (!QDir().rmdir(path)) {
-            return QString("could not remove the folder '%1'").arg(path);
-        }
-        return std::nullopt;
-    }
-
     // Removes a staging folder, and only what Acquisition puts in one: the
     // marker, and 'files' holding copies, which are files. Everything is
     // looked at before anything is removed: anything else in it (a folder
@@ -226,11 +136,36 @@ namespace {
                     .arg(QFileInfo(entry).filePath());
             }
         }
-        // The copies are looked at next, and are the first to go.
+        std::vector<fs::path> copies;
         if (files_info.isDir()) {
-            if (const auto stopped = removeFolderOfCopies(files_path)) {
-                return stopped;
+            const auto listed = listFolder(files_path, failure);
+            if (!listed) {
+                return failure;
             }
+            for (const fs::path &copy : *listed) {
+                std::error_code error;
+                const fs::file_type type = fs::symlink_status(copy, error).type();
+                if (error) {
+                    return QString("could not read what '%1' is: %2")
+                        .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
+                }
+                if (type == fs::file_type::directory) {
+                    return QString("'%1' is a folder, which Acquisition does not put there")
+                        .arg(QFileInfo(copy).filePath());
+                }
+            }
+            copies = *listed;
+        }
+
+        for (const fs::path &copy : copies) {
+            std::error_code error;
+            if (!fs::remove(copy, error) || error) {
+                return QString("could not remove '%1': %2")
+                    .arg(QFileInfo(copy).filePath(), QString::fromLocal8Bit(error.message()));
+            }
+        }
+        if (files_info.isDir() && !QDir().rmdir(files_path)) {
+            return QString("could not remove the folder '%1'").arg(files_path);
         }
         const QString marker = staging.filePath(kMarkerName);
         if (taken(marker) && !QFile::remove(marker)) {
@@ -438,6 +373,31 @@ namespace {
 
     // What a backup's name begins with.
     constexpr QLatin1StringView kBackupPrefix{"data-backup-"};
+
+    // Whether `path` is a folder, itself: not a link or a junction to one.
+    // Or why that could not be told: a lookup that fails is neither a yes
+    // nor a no. Nothing being there is a no, which the library may give
+    // with an error code beside it.
+    //
+    // isLink asks Qt, which says no where its own lookup fails. It is
+    // asked only of what the standard library has just called a folder,
+    // and only for a junction that library takes for one: where the
+    // library tells junctions apart, it has said already that this is none.
+    std::expected<bool, QString> isFolderItself(const QString &path)
+    {
+        namespace fs = std::filesystem;
+        const QFileInfo info(path);
+        std::error_code error;
+        const fs::file_type type = fs::symlink_status(info.filesystemFilePath(), error).type();
+        if (type == fs::file_type::not_found) {
+            return false;
+        }
+        if (error) {
+            return std::unexpected(QString("could not read what '%1' is: %2")
+                                       .arg(path, QString::fromLocal8Bit(error.message())));
+        }
+        return (type == fs::file_type::directory) && !isLink(info);
+    }
 
     // A place the data in use is at, with every link on the way followed,
     // and the path that leads there: 'data', or an entry directly in it.
