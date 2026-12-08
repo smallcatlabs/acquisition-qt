@@ -7,7 +7,9 @@
 #include <QString>
 
 #include <expected>
+#include <filesystem>
 #include <functional>
+#include <optional>
 #include <span>
 #include <variant>
 #include <vector>
@@ -218,6 +220,28 @@ QString BackupsSizeText(std::span<const BackupListing> backups);
 // nor added. One of which that is not known is counted as a backup.
 QString BackupsSummary(const std::vector<BackupListing> &backups);
 
+// The path above `place`, or `place` itself, that is as deep as `folder`:
+// that has as many parts. None when `place` is less deep. Nothing is looked
+// up: the parts are counted as the paths are written.
+//
+// It is how the in-use fact asks whether a place of the data is a backup's
+// folder or in it, both with every link followed: if it is, the folder is
+// the ancestor of the place at the folder's own depth, so that one path is
+// compared with the folder, by what it is (std::filesystem::equivalent: a
+// name written in another case, or a share named in another way, is still
+// the same folder). Nothing above that depth is asked about. What is there
+// is not the folder (but for the case below), and not everything there can
+// be asked: of "\\server\share\profile" on Windows the library gives
+// "\\server\" as the root, which is no folder, and a comparison with it
+// fails, which left the fact not known and an ordinary backup not movable.
+//
+// Not seen by this: a folder that, with every link followed, still has two
+// paths of different depths (one disk mounted twice, a share of this
+// computer's own disk). As with the chain of links (TrashBackup), the
+// folder is then in the trash and is brought back from it.
+std::optional<std::filesystem::path> AncestorAsDeepAs(const std::filesystem::path &place,
+                                                      const std::filesystem::path &folder);
+
 // What moves a folder to the trash: given the folder's path, it moves the
 // folder there whole, or says why it did not. Then the folder is as it was,
 // under its name.
@@ -246,8 +270,9 @@ std::expected<void, QString> MoveToSystemTrash(const QString &path);
 //
 // That guard looks where 'data' and each entry directly in it finally lead,
 // and not at every link on the way there, so a store reached through a
-// chain of links that passes through a backup is missed; the folder is then
-// in the trash, and is brought back from it.
+// chain of links that passes through a backup is not detected. That is
+// accepted (ruled on #292): the folder is then in the trash, and is put
+// back from it.
 std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
                                          const QString &folder,
                                          const BackupTrash &trash = &MoveToSystemTrash);

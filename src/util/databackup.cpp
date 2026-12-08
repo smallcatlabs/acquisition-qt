@@ -417,8 +417,11 @@ namespace {
     // places are not known: it is not read as leading nowhere.
     //
     // Only links are followed, and each to where it finally leads, not
-    // step by step. A second name for a file (a hard link) is not looked
-    // for: the file keeps its name in 'data' wherever the backup goes.
+    // step by step: a chain of links that passes through a backup on its
+    // way elsewhere is not detected, which is accepted because the backup
+    // goes to the trash and can be put back (TrashBackup, databackup.h). A
+    // second name for a file (a hard link) is not looked for: the file
+    // keeps its name in 'data' wherever the backup goes.
     std::expected<std::vector<DataPlace>, QString> placesOfTheData(const QDir &base)
     {
         namespace fs = std::filesystem;
@@ -475,10 +478,13 @@ namespace {
 
     // What leads to the data in the folder `path`: the path of the first of
     // `places` that is that folder or is inside it, or none when no data
-    // in use is there. A folder is the same by what it is
-    // (std::filesystem::equivalent), not by how its path is written. A
-    // comparison that fails, and places that are not known, are given as
-    // the reason this is not known.
+    // in use is there. Of each place one path is compared with the folder,
+    // the one as deep as the folder is (AncestorAsDeepAs says why that is
+    // enough, and why nothing above it is asked about), and by what it is
+    // (std::filesystem::equivalent), not by how it is written. The folder's
+    // depth is that of where it is, every link followed, as the places'
+    // are. A lookup or a comparison that fails, and places that are not
+    // known, are given as the reason this is not known.
     std::expected<std::optional<QString>, QString> dataIn(
         const QString &path, const std::expected<std::vector<DataPlace>, QString> &places)
     {
@@ -486,22 +492,25 @@ namespace {
         if (!places) {
             return std::unexpected(places.error());
         }
-        const fs::path folder = QFileInfo(path).filesystemFilePath();
+        std::error_code error;
+        const fs::path folder = fs::canonical(QFileInfo(path).filesystemFilePath(), error);
+        if (error) {
+            return std::unexpected(QString("could not read where '%1' is: %2")
+                                       .arg(path, QString::fromLocal8Bit(error.message())));
+        }
         for (const DataPlace &place : *places) {
-            for (fs::path up = place.at;; up = up.parent_path()) {
-                std::error_code error;
-                const bool same = fs::equivalent(up, folder, error);
-                if (error) {
-                    return std::unexpected(
-                        QString("could not tell whether '%1' leads into it: %2")
-                            .arg(place.from, QString::fromLocal8Bit(error.message())));
-                }
-                if (same) {
-                    return place.from;
-                }
-                if (!up.has_relative_path()) {
-                    break;
-                }
+            const auto level = AncestorAsDeepAs(place.at, folder);
+            if (!level) {
+                continue;
+            }
+            const bool same = fs::equivalent(*level, folder, error);
+            if (error) {
+                return std::unexpected(
+                    QString("could not tell whether '%1' leads into it: %2")
+                        .arg(place.from, QString::fromLocal8Bit(error.message())));
+            }
+            if (same) {
+                return place.from;
             }
         }
         return std::nullopt;
@@ -706,6 +715,21 @@ QString BackupsSummary(const std::vector<BackupListing> &backups)
     return QString(counted.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
         .arg(counted.size())
         .arg(BackupsSizeText(counted));
+}
+
+std::optional<std::filesystem::path> AncestorAsDeepAs(const std::filesystem::path &place,
+                                                      const std::filesystem::path &folder)
+{
+    auto above = std::distance(place.begin(), place.end())
+                 - std::distance(folder.begin(), folder.end());
+    if (above < 0) {
+        return std::nullopt;
+    }
+    std::filesystem::path up = place;
+    for (; above > 0; --above) {
+        up = up.parent_path();
+    }
+    return up;
 }
 
 std::expected<void, QString> MoveToSystemTrash(const QString &path)

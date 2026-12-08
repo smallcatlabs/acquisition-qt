@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <expected>
 #include <filesystem>
+#include <iterator>
+#include <optional>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -50,6 +52,9 @@ private slots:
     void folderTheDataIsInIsSaidAndNotCounted_data();
     void folderTheDataIsInIsSaidAndNotCounted();
     void dataThatIsElsewhereMarksNoBackup();
+    void onlyThePathAsDeepAsABackupIsComparedWithIt_data();
+    void onlyThePathAsDeepAsABackupIsComparedWithIt();
+    void dataDirectoryReachedThroughALinkSeesTheSameUse();
     void folderInUseByTheDataFolderIsNotTrashed_data();
     void folderInUseByTheDataFolderIsNotTrashed();
     void backupWhoseUseCannotBeToldIsSaidAndNotTrashed();
@@ -535,6 +540,102 @@ void BackupListTest::dataThatIsElsewhereMarksNoBackup()
     QVERIFY(QFile::link(temp.filePath("nowhere"), dir.filePath("data")));
     QVERIFY(noneInUse());
 #endif
+}
+
+// Whether a place of the data is a backup's folder or in it is asked of one
+// path: the ancestor of the place that is as deep as the folder. Nothing
+// above that is asked about, the root least of all. A place less deep than
+// the folder has no such ancestor, and is not in it.
+//
+// The rows with a server and a share are the reason (a data directory on a
+// Windows share): there the library names "//server" the root's name, so
+// the top of the path, "//server/", is no folder and cannot be asked about.
+// Here they are read as on the system the test runs on: with that root name
+// on Windows, as ordinary folders elsewhere. Either way what is compared is
+// as deep as the backup, which lies under the share.
+void BackupListTest::onlyThePathAsDeepAsABackupIsComparedWithIt_data()
+{
+    QTest::addColumn<QString>("place");
+    QTest::addColumn<QString>("folder");
+    QTest::addColumn<QString>("compared");
+    const QString backup = "/home/user/profile/data-backup-1.2.0";
+    QTest::newRow("a file in the backup") << (backup + "/global.db") << backup << backup;
+    QTest::newRow("the backup itself") << backup << backup << backup;
+    QTest::newRow("the data folder beside it")
+        << "/home/user/profile/data" << backup << "/home/user/profile/data";
+    QTest::newRow("a file of the data folder beside it")
+        << "/home/user/profile/data/global.db" << backup << "/home/user/profile/data";
+    QTest::newRow("a file far below another folder")
+        << "/mnt/disk/kept/stores/2026/december/global.db" << backup << "/mnt/disk/kept/stores";
+    QTest::newRow("a file less deep than the backup") << "/mnt/global.db" << backup << "";
+    QTest::newRow("the root") << "/" << backup << "";
+    const QString shared = "//server/share/profile/data-backup-1.2.0";
+    QTest::newRow("on a share, a file of the data folder")
+        << "//server/share/profile/data/global.db" << shared << "//server/share/profile/data";
+    QTest::newRow("on a share, the folder above the backup")
+        << "//server/share/profile" << shared << "";
+    const QString top = "//server/share/data-backup-1.2.0";
+    QTest::newRow("a backup at the top of a share, a file in it")
+        << (top + "/global.db") << top << top;
+    QTest::newRow("a backup at the top of a share, the data folder beside it")
+        << "//server/share/data" << top << "//server/share/data";
+    QTest::newRow("a backup at the top of a share, the share") << "//server/share" << top << "";
+}
+
+void BackupListTest::onlyThePathAsDeepAsABackupIsComparedWithIt()
+{
+    namespace fs = std::filesystem;
+    QFETCH(QString, place);
+    QFETCH(QString, folder);
+    QFETCH(QString, compared);
+    const fs::path at(place.toStdString());
+    const fs::path backup(folder.toStdString());
+    const std::optional<fs::path> level = AncestorAsDeepAs(at, backup);
+    // Compared part by part, as paths are: how the slashes at the start are
+    // written is the library's.
+    const QString said = level ? QString::fromStdString(level->generic_string()) : QString("none");
+    QVERIFY2(level.has_value() == !compared.isEmpty(), qPrintable(said));
+    if (level) {
+        QVERIFY2(*level == fs::path(compared.toStdString()), qPrintable(said));
+        // As deep as the backup, and so below the root.
+        QCOMPARE(std::distance(level->begin(), level->end()),
+                 std::distance(backup.begin(), backup.end()));
+        QVERIFY(level->has_relative_path());
+        QVERIFY(*level != level->root_path());
+    }
+}
+
+// The data directory may itself be reached through a link, and is then
+// written less deep, or deeper, than where it is. What is in use is told
+// from where the folders are, not from how the directory was written.
+void BackupListTest::dataDirectoryReachedThroughALinkSeesTheSameUse()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("kept/deeper/down/profile"));
+    const QDir real(temp.filePath("kept/deeper/down/profile"));
+    writeTestBackup(real, "data-backup-1.2.0", 20, 1000);
+    writeTestBackup(real, "data-backup-1.2.1", 10);
+    QVERIFY(real.mkpath("data"));
+    QVERIFY(QFile::link("../data-backup-1.2.0/userstore-TestAccount.db",
+                        real.filePath("data/userstore-TestAccount.db")));
+    QVERIFY(QFile::link(real.path(), temp.filePath("profile")));
+    const QDir dir(temp.filePath("profile"));
+
+    QCOMPARE(listed(dir),
+             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
+                          "data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | in use by the data "
+                          "folder"}));
+    TestTrash trash(temp.filePath("trash"));
+    QVERIFY(!TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
+    QVERIFY(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash()));
+    QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
+    QCOMPARE(listed(dir),
+             QStringList{"data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | in use by the data "
+                         "folder"});
 }
 
 // A folder the data in use is in is refused, whoever asks: the trash is not
