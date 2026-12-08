@@ -15,9 +15,9 @@
 // The amount of a price: its value and, for a ratio, the lot it prices.
 // Two of them are equal when they are the same numbers, exactly. That is
 // the comparison wherever two prices have to be one: the amount a price
-// editor shows for several rows, and the price that copies of one item take
-// (ApplyBuyout). Buyout's own comparison is for "has the price changed",
-// and calls values within a millionth of each other equal.
+// editor shows for several rows, and whether a price is the one stored
+// (Buyout::IsExactly). Buyout's own comparison calls values within a
+// millionth of each other equal.
 struct PriceAmount
 {
     double value{0.0};
@@ -95,11 +95,9 @@ public:
     PriceAmount Amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
     // The same price, to the number: equal as operator== has it, which
     // looks at everything but the date and lets the amount be a millionth
-    // off, and with the same amount exactly (PriceAmount). It is the
-    // question wherever a price is to be stored or shown as one: a price is
+    // off, and with the same amount exactly (PriceAmount). A price is
     // written unless it is exactly the one stored (BuyoutManager::Set,
-    // SetTab), and copies of an item take one price when the prices
-    // composed for them are exactly one (PlanPriceEdit).
+    // SetTab).
     bool IsExactly(const Buyout &o) const { return (*this == o) && (Amount() == o.Amount()); }
     // The amount as it is written: "5", "1.5", or a ratio, "22/10".
     QString AmountAsText() const { return Amount().AsText(); }
