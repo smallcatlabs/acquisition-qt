@@ -59,8 +59,8 @@ namespace {
 
 BuyoutPanel::BuyoutPanel(QWidget *parent)
     : QWidget(parent)
-    , m_type(new FittedComboBox(this))
-    , m_currency(new FittedComboBox(this))
+    , m_type(new ListChoiceComboBox(this))
+    , m_currency(new ListChoiceComboBox(this))
     , m_value(new QLineEdit(this))
 {
     // The object names are the ones the controls had in mainwindow.ui.

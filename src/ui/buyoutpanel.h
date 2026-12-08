@@ -17,7 +17,7 @@
 #include "buyout.h"
 #include "buyoutmanager.h"
 
-class FittedComboBox;
+class ListChoiceComboBox;
 class QLineEdit;
 
 // The price editor under the item list: the buyout type, currency and value
@@ -108,8 +108,8 @@ private:
     // the first field the targets lack.
     void sayWhatIsMissing(PriceRefusal lack, Trigger trigger);
 
-    FittedComboBox *m_type;
-    FittedComboBox *m_currency;
+    ListChoiceComboBox *m_type;
+    ListChoiceComboBox *m_currency;
     QLineEdit *m_value;
     PriceLookup m_lookup;
 

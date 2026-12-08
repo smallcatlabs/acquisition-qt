@@ -6,10 +6,12 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QFontMetrics>
+#include <QKeyEvent>
 #include <QScrollBar>
 #include <QStyle>
 #include <QStyleOptionComboBox>
 #include <QStyledItemDelegate>
+#include <QWheelEvent>
 
 FittedComboBox::FittedComboBox(QWidget *parent)
     : QComboBox(parent)
@@ -72,4 +74,71 @@ void FittedComboBox::showPopup()
     }
     list->setMinimumWidth(width);
     QComboBox::showPopup();
+}
+
+ListChoiceComboBox::ListChoiceComboBox(QWidget *parent)
+    : FittedComboBox(parent)
+{}
+
+void ListChoiceComboBox::keyPressEvent(QKeyEvent *event)
+{
+    // What QComboBox does with a key, sorted by what it does to the entry.
+    enum class Key { Opens, Harmless, Dropped };
+    Key key = Key::Dropped;
+    switch (event->key()) {
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+    case Qt::Key_PageUp:
+    case Qt::Key_PageDown:
+    case Qt::Key_Home:
+    case Qt::Key_End:
+        // QComboBox goes to another entry.
+        key = Key::Opens;
+        break;
+    case Qt::Key_Enter:
+    case Qt::Key_Return:
+    case Qt::Key_Escape:
+    case Qt::Key_F4:
+        // QComboBox leaves these to the window, or opens the list.
+        key = Key::Harmless;
+        break;
+    default: {
+        const QString text = event->text();
+        if (text.isEmpty()) {
+            // A key that types nothing (a modifier, Left, F1): QComboBox
+            // opens the list for the platform's press keys and ignores the
+            // rest.
+            key = Key::Harmless;
+        } else if (text.front().isPrint()
+                   && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier))) {
+            // A character typed: QComboBox searches the entries for it.
+            key = Key::Opens;
+        }
+        // Anything else that makes text (Ctrl+C) would be searched for
+        // too, and is dropped.
+        break;
+    }
+    }
+
+    switch (key) {
+    case Key::Opens:
+        if (!view()->isVisible()) {
+            showPopup();
+        }
+        event->accept();
+        break;
+    case Key::Harmless:
+        FittedComboBox::keyPressEvent(event);
+        break;
+    case Key::Dropped:
+        event->ignore();
+        break;
+    }
+}
+
+void ListChoiceComboBox::wheelEvent(QWheelEvent *event)
+{
+    // Not QComboBox's, which goes to the next entry where the style allows
+    // it. Ignored, so that what the box is in may scroll.
+    event->ignore();
 }

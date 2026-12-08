@@ -47,3 +47,32 @@ private:
     QStyledItemDelegate *m_plain{nullptr};
     QStringList m_unlisted;
 };
+
+// A fitted combo box whose entry changes only through its open list
+// (ruling 7 of #638): a choice in it is written at once, to every selected
+// row, so nothing that reaches the closed box may make one.
+//
+// A plain QComboBox, closed, goes to another entry on Up, Down, Page Up,
+// Page Down, Home, End, a typed character (the next entry that begins with
+// it) and, where the style allows it, a turn of the wheel, and emits
+// activated() for it as for a choice. Here each of those keys opens the
+// list and changes nothing, and the wheel does nothing. In the open list a
+// click or Enter chooses and Escape closes it, as in any combo box: those
+// go to the list, not to the box.
+//
+// Those keys never reach QComboBox: the box opens the list itself, so it
+// makes no difference what a platform's QComboBox does with an arrow key
+// (whether Qt opens the list for it on macOS was not confirmed, #638).
+// QComboBox is given only Enter, Return, Escape, F4 and the keys that type
+// nothing, with which it opens the list or does nothing.
+class ListChoiceComboBox : public FittedComboBox
+{
+    Q_OBJECT
+
+public:
+    explicit ListChoiceComboBox(QWidget *parent = nullptr);
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+};
