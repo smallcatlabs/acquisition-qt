@@ -47,7 +47,7 @@ private slots:
     void aChoiceOverRowsThatDifferSendsOnlyThatField();
     void typedValueAndEnterKeepEachRowsTypeAndCurrency();
     void whatWasEnteredStaysWhileARowLacksAField();
-    void whatStayedGoesOnceMoreWhenOtherRowsAreShown();
+    void whatStayedIsSentAgainOnlyByWhatIsEnteredNext();
     void theCurrencyLastUsedIsTheOneEntered_data();
     void theCurrencyLastUsedIsTheOneEntered();
     void rowsWithNoPriceTakeTheCurrencyLastUsed();
@@ -908,10 +908,13 @@ void BuyoutPanelTest::whatWasEnteredStaysWhileARowLacksAField()
     QCOMPARE(notices.count(), 0);
 }
 
-// What stayed entered because a row lacked a field is sent once more, to
-// the rows it was entered for, when other rows are shown, and is then
-// dropped.
-void BuyoutPanelTest::whatStayedGoesOnceMoreWhenOtherRowsAreShown()
+// What stayed entered because a row lacked a field has been sent as it is.
+// It goes again when the user enters something more or presses Enter, which
+// is what can make a row take it. Other rows being shown, and
+// finishEditing(), are not that: they send what was entered and not sent
+// yet, and of what stayed there is nothing. So the rows are not written,
+// and the status line and the log not told, a second time for one edit.
+void BuyoutPanelTest::whatStayedIsSentAgainOnlyByWhatIsEnteredNext()
 {
     Panel p;
     p.prices["item-d"] = Buyout();
@@ -921,15 +924,41 @@ void BuyoutPanelTest::whatStayedGoesOnceMoreWhenOtherRowsAreShown()
     QTest::keyClicks(p.value, "7");
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.value->text(), QString("7"));
 
+    // Nothing more was entered: nothing more is sent, and it stays shown.
+    p.panel.finishEditing();
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.value->text(), QString("7"));
+
+    // Enter asks for it again.
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 2);
+    QCOMPARE(committedEdit(committed, 1), PriceEdit{.amount = 7.0});
+
+    // Other rows: what stayed is dropped, unsent.
     p.panel.showTargets(items({"item-b"}));
     QCOMPARE(committed.count(), 2);
-    QVERIFY(committedTargets(committed, 1) == items({"item-a", "item-d"}));
-    QCOMPARE(committedEdit(committed, 1), PriceEdit{.amount = 7.0});
     QCOMPARE(p.value->text(), QString("12"));
     QCOMPARE(p.prices.at("item-b"), makeChaosBuyout(12.0));
+    QVERIFY(p.prices.at("item-d").IsNull());
 
+    // Something typed after the send has not been sent, and other rows
+    // being shown sends it, with what stayed, to the rows it was typed for.
+    p.panel.showTargets(items({"item-a", "item-d"}));
+    committed.clear();
+    QTest::keyClicks(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 1);
+    typeAmount(p.value, "8");
     p.panel.showTargets(items({"item-c"}));
+    QCOMPARE(committed.count(), 2);
+    QVERIFY(committedTargets(committed, 1) == items({"item-a", "item-d"}));
+    QCOMPARE(committedEdit(committed, 1), PriceEdit{.amount = 8.0});
+    QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(8.0));
+    QCOMPARE(p.value->text(), QString("13"));
+
+    p.panel.showTargets(items({"item-b"}));
     p.panel.finishEditing();
     QCOMPARE(committed.count(), 2);
 }

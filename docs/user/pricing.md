@@ -74,11 +74,11 @@ A row that lacks part of a price you did not enter is left as it was, and
 the others are saved: a value alone cannot price a row that has no type and
 no currency. The status line says how many rows were left, and the log file
 has a warning. What you entered stays in the controls and is applied again,
-whole, with the next thing you enter. To price rows with and without a
-price in one go, enter all three: once every row has taken what you
-entered, nothing is waiting any more. If you select other rows first, what
-you entered is applied once more to the rows it was entered for, and then
-dropped.
+whole, when you choose a type or a currency or press Enter. To price rows
+with and without a price in one go, enter all three: once every row has
+taken what you entered, nothing is waiting any more. If you select other
+rows first, what stayed in the controls is dropped; it has been applied,
+and is not applied a second time.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example

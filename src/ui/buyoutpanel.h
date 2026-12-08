@@ -42,10 +42,13 @@ class QLineEdit;
 // not focus, not window activation, not a redraw.
 //
 // Sent, it is no longer entered, unless a target was left out for a field it
-// lacks: then it stays shown, and goes again, whole, with the next thing
-// entered, until every target has taken it or other targets are shown.
+// lacks: then it stays shown, and goes again, whole, when the user chooses
+// a type or currency or presses Enter, which is what can make that target
+// take it. It does not go again for being shown other targets or for
+// finishEditing(): nothing was entered since it went, and it would write
+// the same rows and report the same rows left. Other targets drop it.
 //
-// The panel's state is the four values below its controls. Everything the
+// The panel's state is the five values below its controls. Everything the
 // controls show is worked out from them, in render(), and nothing is read
 // back from a control: a control tells the panel what the user entered
 // through its signal, and is told what to show.
@@ -88,6 +91,7 @@ private:
         std::optional<QString> text;
 
         bool empty() const { return !type && !currency && !text; }
+        bool operator==(const Entered &other) const = default;
     };
     enum class Trigger { Enter, Choice, Finish };
 
@@ -103,6 +107,8 @@ private:
     // from before (m_last_currency). Rows with no currency show it, and a
     // price entered for them is in it.
     Currency currencyLastUsed() const;
+    // Forgets what was entered, and that it was sent.
+    void dropEntered();
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.
     void render();
@@ -128,6 +134,10 @@ private:
     HeldPrice m_held;
     // What the user entered for them.
     Entered m_entered;
+    // What of it has gone to them as it is: all of it, when it was sent and
+    // a target was left for a field it lacks; else nothing. So what is
+    // entered and not sent yet is m_entered where it differs from this.
+    Entered m_sent;
     // The currency last used as readHeld() last kept it, for when neither
     // what is entered nor what the targets have says (currencyLastUsed()).
     Currency m_last_currency;

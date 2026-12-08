@@ -107,9 +107,9 @@ void BuyoutPanel::setPriceLookup(PriceLookup lookup)
 void BuyoutPanel::showTargets(const PriceTargets &targets)
 {
     // The same rows again leave what is entered as it is. Other rows: the
-    // rows it was entered for are going, so what is entered is sent to
-    // them, and is dropped whether or not it could be (commit() said why
-    // not).
+    // rows it was entered for are going, so what is entered and not sent yet
+    // is sent to them, and all of it is dropped, whether or not it could be
+    // sent (commit() said why not).
     const bool others = !(targets == m_targets);
     if (others) {
         commit(Trigger::Finish);
@@ -120,7 +120,7 @@ void BuyoutPanel::showTargets(const PriceTargets &targets)
     // Before what was entered is dropped: the currency last used may be it.
     readHeld();
     if (others) {
-        m_entered = Entered();
+        dropEntered();
     }
     render();
 }
@@ -153,6 +153,12 @@ Currency BuyoutPanel::currencyLastUsed() const
         return isOffered(*own) ? *own : Currency();
     }
     return m_last_currency;
+}
+
+void BuyoutPanel::dropEntered()
+{
+    m_entered = Entered();
+    m_sent = Entered();
 }
 
 std::vector<EffectivePrice> BuyoutPanel::readHeld()
@@ -261,6 +267,13 @@ void BuyoutPanel::commit(Trigger trigger)
     if (m_entered.empty()) {
         return;
     }
+    // What stayed entered after it was sent, for a row that lacks a field,
+    // goes again when the user enters more or presses Enter: that is what
+    // can make the row take it. Being finished is neither, and what has
+    // gone as it is does not go again for it.
+    if ((trigger == Trigger::Finish) && (m_entered == m_sent)) {
+        return;
+    }
     const std::vector<EffectivePrice> rows = readHeld();
 
     // The edit is what was entered, and nothing the boxes show of the rows.
@@ -313,9 +326,11 @@ void BuyoutPanel::commit(Trigger trigger)
     readHeld();
     // While a row was left for a field it lacks (ruling 3 of #638; the
     // window says how many), what was entered stays, to go again with what
-    // is entered next.
-    if (!lack) {
-        m_entered = Entered();
+    // is entered next. It has gone as it is.
+    if (lack) {
+        m_sent = m_entered;
+    } else {
+        dropEntered();
     }
 }
 
