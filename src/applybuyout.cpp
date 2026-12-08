@@ -17,6 +17,7 @@
 
 #include "buyout.h"
 #include "buyoutmanager.h"
+#include "fetchsourcekey.h"
 #include "item.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
@@ -24,9 +25,26 @@
 
 namespace {
 
-    // A target's identity: the type and id of its location, and for an
-    // item its id as well. A tab or character has no item id.
-    using TargetKey = std::tuple<LocationInventory::Key, bool, QString>;
+    // Where a row shows an item: the item's id in the fetch source it is in
+    // (M2 D2), the unit one reply replaces. That is the grain at which an
+    // id can be listed twice: once in each of two sources, of which a
+    // refresh has read one since the item moved. A reply is one reading of
+    // one tab, child or character, and the game lists an item once in it;
+    // each item of a reply is taken once (AppendWireItems), and a source
+    // holds one reply (SourceKeyedItems::ReplaceSource; the cache loads one
+    // row a source). The display tab is too coarse: the children of a Map
+    // or Unique tab share it (ItemLocation::id()).
+    using Shown = std::pair<FetchSourceKey, QString>;
+    Shown shownAt(const ItemLocation &location, const Item &item)
+    {
+        return {FetchSourceKey::ForLocation(location), item.id()};
+    }
+
+    // A target's identity: an item where it is shown (its source's type
+    // and id, and its own id), or the type and id of a tab or character,
+    // which has no item id. A tuple and no variant of the two keys: GCC 16
+    // warns of an uninitialized read in a sort of variants, optimised.
+    using TargetKey = std::tuple<bool, ItemLocationType, QString, QString>;
 
     // One row's value of a field joins what the rows before it hold.
     template<typename T>
@@ -51,9 +69,13 @@ namespace {
         std::vector<TargetKey> keys;
         keys.reserve(targets.rows.size());
         for (const PriceTarget &row : targets.rows) {
-            keys.emplace_back(LocationInventory::KeyFor(row.location),
-                              row.isItem(),
-                              row.isItem() ? row.item->id() : QString());
+            if (row.isItem()) {
+                const Shown shown = shownAt(row.location, *row.item);
+                keys.emplace_back(true, shown.first.type, shown.first.fetch_id, shown.second);
+            } else {
+                const LocationInventory::Key tab = LocationInventory::KeyFor(row.location);
+                keys.emplace_back(false, tab.first, tab.second, QString());
+            }
         }
         std::sort(keys.begin(), keys.end());
         return keys;
@@ -156,22 +178,18 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
                                     const LocationInventory &locations)
 {
     // One pass over the published items for the rows wanted: the item with
-    // a row's id in the tab or character the row showed it in. Two rows of
-    // one id, shown in two tabs, each find their own, and a row whose item
-    // is only somewhere else finds none.
-    using Shown = std::pair<LocationInventory::Key, QString>;
-    const auto shown = [](const ItemLocation &location, const Item &item) {
-        return Shown{LocationInventory::KeyFor(location), item.id()};
-    };
+    // a row's id in the fetch source the row showed it in. Two rows of one
+    // id, shown in two tabs or in two children of one tab, each find their
+    // own, and a row whose item is only somewhere else finds none.
     std::map<Shown, const Item *> found;
     for (const PriceTarget &row : targets.rows) {
         if (row.isItem()) {
-            found.emplace(shown(row.location, *row.item), nullptr);
+            found.emplace(shownAt(row.location, *row.item), nullptr);
         }
     }
     if (!found.empty()) {
         for (const auto &item : items) {
-            const auto it = found.find(shown(item->location(), *item));
+            const auto it = found.find(shownAt(item->location(), *item));
             if ((it != found.end()) && (it->second == nullptr)) {
                 it->second = item.get();
             }
@@ -182,7 +200,7 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
     const auto &known = locations.entries();
     for (const PriceTarget &row : targets.rows) {
         if (row.isItem()) {
-            if (const Item *item = found.at(shown(row.location, *row.item))) {
+            if (const Item *item = found.at(shownAt(row.location, *row.item))) {
                 resolved.targets.items.push_back(item);
             } else {
                 ++resolved.missing;

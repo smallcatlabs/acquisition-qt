@@ -30,6 +30,7 @@ private slots:
     void resolvesTargetsThatAreStillThere();
     void resolvesToTheCopyWhereItWasShown();
     void anItemNoLongerWhereItWasShownIsMissing();
+    void copiesInTwoChildrenOfOneTabAreTwoTargets();
     void noticeStatesEveryReason();
     void aRowsPriceIsComposedFromTheEditAndItsOwn();
     void aCurrencyAloneLeavesEachRowItsAmount();
@@ -384,6 +385,49 @@ void ApplyBuyoutTest::anItemNoLongerWhereItWasShownIsMissing()
 
     QCOMPARE(resolved.missing, 1);
     QVERIFY(resolved.targets.items.empty());
+}
+
+// The children of a Map or Unique tab show under the one tab
+// (ItemLocation::id() is the parent's) and are fetched each by its own id
+// (fetch_id()). An item moved from one child to another is in both until
+// the child it left is read again: two copies under one tab. Each is its
+// own target, and resolves to itself: by the tab alone the second resolved
+// to the first, and with a price note on one of them the writer was given
+// the wrong one to refuse or to price.
+void ApplyBuyoutTest::copiesInTwoChildrenOfOneTabAreTwoTargets()
+{
+    Fixture f;
+    const ItemLocation maps = makeTestStashLocation("stash-maps", "Maps", 0);
+    ItemLocation left = maps;
+    left.setFetchId("child-left");
+    ItemLocation went = maps;
+    went.setFetchId("child-went");
+    const auto in_left = makeItem("item-twice", left);
+    const auto in_went = makeItem("item-twice", went, "~b/o 5 chaos");
+    QCOMPARE(in_left->location().fetch_id(), QString("child-left"));
+    QCOMPARE(in_went->location().id(), in_left->location().id());
+    f.items.OnItemsRefreshed({in_left, in_went}, {maps}, false);
+
+    PriceTargets shown_left;
+    shown_left.rows = {PriceTarget::ForItem(in_left)};
+    PriceTargets shown_went;
+    shown_went.rows = {PriceTarget::ForItem(in_went)};
+    const auto resolve = [&f](const PriceTargets &targets) {
+        return ResolvePriceTargets(targets, f.items.items(), f.items.locationInventory());
+    };
+    QCOMPARE(resolve(shown_left).targets.items, std::vector<const Item *>{in_left.get()});
+    QCOMPARE(resolve(shown_went).targets.items, std::vector<const Item *>{in_went.get()});
+    QVERIFY(!(shown_left == shown_went));
+
+    // A reply that replaces the object in the same child leaves the target.
+    PriceTargets read_again;
+    read_again.rows = {PriceTarget::ForItem(makeItem("item-twice", went))};
+    QVERIFY(shown_went == read_again);
+    // And the copy a reply took out of its child is gone, though the other
+    // child, under the same tab, has one.
+    f.items.OnTabRefreshed(left, {});
+    QCOMPARE(resolve(shown_left).missing, 1);
+    QVERIFY(resolve(shown_left).targets.items.empty());
 }
 
 // Every reason that applies is stated, with its count, not just the first.

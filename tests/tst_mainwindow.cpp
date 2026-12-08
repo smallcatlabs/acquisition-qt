@@ -298,6 +298,7 @@ private slots:
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
     void whatIsTypedForOneCopyIsNotCarriedToTheOther();
     void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
+    void theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets();
     void noEntryIsKeptForACopyPricedInTheGame();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
@@ -7217,6 +7218,40 @@ void MainWindowTest::noEntryIsKeptForACopyPricedInTheGame()
     // Nothing waits to go again: Enter writes nothing and says nothing new.
     QTest::keyClick(editor.value, Qt::Key_Return);
     QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+}
+
+// An item moved between two children of a Map tab is listed twice under
+// that one tab until the child it left is read again. Its two rows are two
+// targets, as in two tabs: clicking the second finishes what was typed for
+// the first, which is saved without Enter. Taken for one target, the amount
+// stayed in the box, waiting.
+void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation maps = makeTestStashLocation("stash-mmmm", "Maps", 0);
+    ItemLocation left = maps;
+    left.setFetchId("child-left");
+    ItemLocation went = maps;
+    went.setFetchId("child-went");
+    const auto in_left = makeMainWindowItem("item-x", "Mover", "Sword", left);
+    fixture.itemsManager->OnItemsRefreshed({in_left}, {maps}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(maps, makeChaosBuyout(3.0)));
+    fixture.itemsManager->OnTabRefreshed(went,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", went)});
+    auto *model = tree->model();
+    const QModelIndex bucket = findBucket(*model, maps.GetHeader());
+    tree->expand(bucket);
+    QCOMPARE(model->rowCount(bucket), 2);
+    const PriceEditorControls editor(*fixture.window);
+
+    clickRow(fixture, model->index(0, 0, bucket));
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*in_left).IsNull());
+    clickRow(fixture, model->index(1, 0, bucket));
+
+    QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
 }
 
 // The way out of that, which the status line names: enter the type, the

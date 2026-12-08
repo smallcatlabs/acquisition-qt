@@ -21,10 +21,11 @@ class LocationInventory;
 struct EffectivePrice;
 
 // One row a price editor shows a price for: an item where it is shown (the
-// copy shown, and its tab or character) or a tab or character (its
-// location). An item's id alone is no target: until a refresh has read the
-// tab an item left, the item is listed in that tab and in the one it went
-// to, and its two rows are two targets.
+// copy shown, and its location, which says what it was fetched from) or a
+// tab or character (its location). An item's id alone is no target: until
+// a refresh has read the tab an item left, the item is listed in that tab
+// and in the one it went to, and its two rows are two targets. So are its
+// rows in two children of one Map or Unique tab, which show under one tab.
 struct PriceTarget
 {
     std::shared_ptr<const Item> item;
@@ -37,9 +38,10 @@ struct PriceTarget
 
 // The rows a price editor shows a price for, and the only rows a price
 // typed there can be written to. They are compared by identity that
-// survives a refresh: an item by its id and the type and id of where it is
-// (a refresh that replaces it there with the same id leaves it the same
-// target), a tab or character by type and id.
+// survives a refresh: an item by its id and the fetch source it is in, the
+// tab, child of a tab or character one reply replaces (M2 D2; a reply that
+// replaces it there with the same id leaves it the same target), a tab or
+// character by type and id.
 // They are in no order: the editor shows what all of them have. Rows that
 // cannot be priced (folders, the By-Item header) are left out by the caller.
 struct PriceTargets
@@ -148,10 +150,10 @@ struct BuyoutTargets
 };
 
 // Resolves targets against the current items and locations. An item
-// resolves to the item with its id in the tab or character its row showed
-// it in, and to nothing else: two rows of one id, in two tabs, each resolve
-// to their own copy, and a row whose item is by now only in another tab
-// resolves to none. What was entered for a row is about the price that row
+// resolves to the item with its id in the fetch source its row showed it
+// in, and to nothing else: two rows of one id, in two tabs or in two
+// children of one, each resolve to their own copy, and a row whose item is
+// by now only in another tab resolves to none. What was entered for a row is about the price that row
 // showed, which is its tab's where the item has none of its own; the item
 // as it is elsewhere is another row. Targets no longer there are left out
 // and counted in `missing`.
