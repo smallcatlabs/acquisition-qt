@@ -46,9 +46,9 @@ you can see why a refresh is paused.
 ## Settings menu
 
 - **Theme** — Dark, Light, or Default. Applied immediately. Under Dark and
-  Light, the price and view drop-downs open as plain lists wide enough for
-  their entries; one opened that way stays a plain list if you switch back
-  to Default, until Acquisition is restarted.
+  Light, the view drop-down opens as a plain list wide enough for its
+  entries; once opened that way it stays a plain list if you switch back to
+  Default, until Acquisition is restarted.
 - **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE. The default is
   INFO.
 - **POESESSID** — Show or edit the session cookie used for forum posting.

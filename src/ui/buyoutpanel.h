@@ -17,7 +17,7 @@
 #include "buyout.h"
 #include "buyoutmanager.h"
 
-class ListChoiceComboBox;
+class MenuChoiceButton;
 class QLineEdit;
 
 // The price editor under the item list: the buyout type, currency and value
@@ -28,7 +28,7 @@ class QLineEdit;
 //
 // Of each field it shows what the targets have (#638): the value every row
 // has, nothing where no row has one, and "(mixed)" where the rows differ.
-// What the user enters (a type or a currency chosen from its list, text
+// What the user enters (a type or a currency chosen in its menu, text
 // typed in the value box) is shown in its place, and is all that is sent: a
 // field the user did not enter is no part of the edit, and each row keeps
 // its own (ComposePrice). So nothing one row shows is written to another.
@@ -82,8 +82,8 @@ signals:
 
 private:
     // What the user entered that is still to be sent, or to be sent again.
-    // A field is set only by its control's signal for the user:
-    // chosenInList() of a list, textEdited() of the value box.
+    // A field is set only by its control's signal for the user: chosen()
+    // of a menu button, textEdited() of the value box.
     struct Entered
     {
         std::optional<Buyout::BuyoutType> type;
@@ -102,7 +102,7 @@ private:
     // held price it is worked out from is replaced.
     std::vector<EffectivePrice> readHeld();
     // The currency last used: the one entered, while one is entered; else
-    // the one the targets all have, which is none when the list does not
+    // the one the targets all have, which is none when the menu does not
     // offer it; else, for targets that differ or have none, the one kept
     // from before (m_last_currency). Rows with no currency show it, and a
     // price entered for them is in it.
@@ -122,8 +122,8 @@ private:
     // the first field the targets lack.
     void sayWhatIsMissing(PriceRefusal lack, Trigger trigger);
 
-    ListChoiceComboBox *m_type;
-    ListChoiceComboBox *m_currency;
+    MenuChoiceButton *m_type;
+    MenuChoiceButton *m_currency;
     QLineEdit *m_value;
     PriceLookup m_lookup;
 

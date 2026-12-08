@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-#include <QAbstractItemView>
+#include <QAction>
 #include <QApplication>
-#include <QComboBox>
 #include <QInputMethodEvent>
 #include <QLineEdit>
+#include <QMenu>
 #include <QSignalSpy>
 #include <QTest>
 #include <QWheelEvent>
@@ -18,6 +18,7 @@
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/buyoutpanel.h"
+#include "ui/menuchoicebutton.h"
 
 // The price editor on its own (#252): what it commits, when, and to which
 // rows. Nothing here gives the panel focus or shows it: no commit depends on
@@ -32,7 +33,7 @@ private slots:
     void showingAPriceCommitsNothing();
     void textThatIsNotAPriceCommitsNothingAndShows();
     void shownPriceIsNeverMarked();
-    void comboChoiceCommitsAtOnce();
+    void aChoiceCommitsAtOnce();
     void sameTargetsKeepTheTypedValue();
     void otherTargetsCommitTheTypedValueToTheOldOnes();
     void otherTargetsDropTextThatIsNotAPrice();
@@ -53,21 +54,22 @@ private slots:
     void rowsWithNoPriceTakeTheCurrencyLastUsed();
     void anItemShowingItsTabsPriceKeepsItsOtherFields();
     void aRatioShownIsNoAmountARowKeeps();
-    void aKeyOnAClosedBoxOpensItsListAndChangesNothing_data();
-    void aKeyOnAClosedBoxOpensItsListAndChangesNothing();
-    void theWheelOverAClosedBoxDoesNothing_data();
-    void theWheelOverAClosedBoxDoesNothing();
-    void enterInTheOpenListAppliesAtOnce();
-    void aClickInTheOpenListAppliesAtOnce();
-    void escapeClosesTheListWithNoChange();
-    void textFromAnInputMethodOnAClosedBoxChangesNothing_data();
-    void textFromAnInputMethodOnAClosedBoxChangesNothing();
-    void anEntrySetOnAClosedBoxIsPutBack_data();
-    void anEntrySetOnAClosedBoxIsPutBack();
-    void aBoxReadingMixedIsPutBackToo();
+    void aKeyOnAClosedButtonChangesNothing_data();
+    void aKeyOnAClosedButtonChangesNothing();
+    void theWheelOverAClosedButtonDoesNothing_data();
+    void theWheelOverAClosedButtonDoesNothing();
+    void textFromAnInputMethodOnAClosedButtonChangesNothing_data();
+    void textFromAnInputMethodOnAClosedButtonChangesNothing();
+    void enterInTheOpenMenuAppliesAtOnce();
+    void aClickInTheOpenMenuAppliesAtOnce();
+    void escapeClosesTheMenuWithNoChange();
+    void aKeyInTheOpenMenuThatIsNoChoiceChoosesNothing_data();
+    void aKeyInTheOpenMenuThatIsNoChoiceChoosesNothing();
+    void theMenuMarksTheEntryShown();
+    void tabGoesFromTheTypeToTheCurrencyToTheAmount();
     void finishEditingKeepsTextItCouldNotCommit();
     void typeChoiceWithEmptyBoxStaysPendingQuietly();
-    void currencyBoxSelectsByTag();
+    void currencyButtonSelectsByTag();
     void currentOfferIsShownForAStoredPriceAndNeverOffered();
     void retiredCurrencyIsShownForAStoredPriceAndNeverOffered_data();
     void retiredCurrencyIsShownForAStoredPriceAndNeverOffered();
@@ -93,8 +95,8 @@ namespace {
     {
         Panel()
         {
-            type = panel.findChild<QComboBox *>("buyoutTypeComboBox");
-            currency = panel.findChild<QComboBox *>("buyoutCurrencyComboBox");
+            type = panel.findChild<MenuChoiceButton *>("buyoutTypeButton");
+            currency = panel.findChild<MenuChoiceButton *>("buyoutCurrencyButton");
             value = panel.findChild<QLineEdit *>("buyoutValueLineEdit");
             if (!type || !currency || !value) {
                 qFatal("BuyoutPanelTest: a control is missing");
@@ -145,8 +147,8 @@ namespace {
         // Ids whose item cannot be listed where it is (#418).
         std::set<QString> unlistable;
         BuyoutPanel panel;
-        QComboBox *type{nullptr};
-        QComboBox *currency{nullptr};
+        MenuChoiceButton *type{nullptr};
+        MenuChoiceButton *currency{nullptr};
         QLineEdit *value{nullptr};
     };
 
@@ -268,7 +270,7 @@ void BuyoutPanelTest::shownPriceIsNeverMarked()
 
 // The type and currency are choices, not typing: they commit when chosen,
 // with the value the box holds, typed or not, once.
-void BuyoutPanelTest::comboChoiceCommitsAtOnce()
+void BuyoutPanelTest::aChoiceCommitsAtOnce()
 {
     Panel p;
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
@@ -424,10 +426,10 @@ void BuyoutPanelTest::noTargetsDisablesThePanel()
     QCOMPARE(p.value->text(), QString());
     // The three read nothing: no type, not [Inherit] either, and no
     // currency.
-    QCOMPARE(p.type->currentText(), QString());
-    QCOMPARE(p.type->placeholderText(), QString());
-    QCOMPARE(p.currency->currentText(), QString());
-    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.type->shownEntry(), -1);
+    QCOMPARE(p.type->text(), QString());
+    QCOMPARE(p.currency->shownData().toString(), QString());
+    QCOMPARE(p.currency->text(), QString());
     QCOMPARE(p.value->placeholderText(), QString());
 }
 
@@ -467,7 +469,7 @@ void BuyoutPanelTest::anyRowThatCanBePricedEnablesTheEditor()
         QVERIFY(p.currency->isEnabled());
         QVERIFY(p.value->isEnabled());
         QCOMPARE(p.value->text(), QString("12"));
-        QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+        QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
     }
 
     typeAmount(p.value, "7");
@@ -484,7 +486,7 @@ void BuyoutPanelTest::anyRowThatCanBePricedEnablesTheEditor()
     }
     p.panel.showTargets(items({"item-n"}));
     QCOMPARE(p.value->text(), QString("9"));
-    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
 }
 
 // finishEditing() (the window closing, a manual shop update, a clipboard
@@ -523,7 +525,7 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
     QVERIFY(p.value->isEnabled());
 
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(p.value->isEnabled());
 
     QTest::keyClicks(p.value, "5");
@@ -535,15 +537,15 @@ void BuyoutPanelTest::typeChoiceWithEmptyBoxStaysPendingQuietly()
 }
 
 // The currency box shows and reads a currency by its tag.
-void BuyoutPanelTest::currencyBoxSelectsByTag()
+void BuyoutPanelTest::currencyButtonSelectsByTag()
 {
     Panel p;
     Buyout mirror = makeChaosBuyout(2.0);
     mirror.currency = Currency::FromTag("mirror");
     p.prices["item-d"] = mirror;
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.currency->currentData().toString(), QString("mirror"));
-    QCOMPARE(p.currency->currentText(), QString("Mirror of Kalandra"));
+    QCOMPARE(p.currency->shownData().toString(), QString("mirror"));
+    QCOMPARE(p.currency->text(), QString("Mirror of Kalandra"));
 
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     chooseEntry(p.currency, QString("vaal"));
@@ -560,7 +562,9 @@ void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
 {
     Panel p;
     QCOMPARE(p.type->findData(Buyout::BUYOUT_TYPE_CURRENT_OFFER), -1);
-    QCOMPARE(p.type->findText("Current Offer"), -1);
+    for (int i = 0; i < p.type->count(); ++i) {
+        QVERIFY(p.type->entryText(i) != "Current Offer");
+    }
     QCOMPARE(p.type->count(), 5);
 
     // A price stored with it by an earlier version.
@@ -569,11 +573,11 @@ void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
     p.prices["item-d"] = offer;
     p.panel.showTargets(items({"item-d"}));
     // With no entry current, the box reads its placeholder text.
-    QCOMPARE(p.type->currentIndex(), -1);
-    QCOMPARE(p.type->placeholderText(), QString("Current Offer"));
+    QCOMPARE(p.type->shownEntry(), -1);
+    QCOMPARE(p.type->text(), QString("Current Offer"));
     QVERIFY(p.type->isEnabled());
     QCOMPARE(p.value->text(), QString("5"));
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
 
     // Its amount and currency are shown and take no edit: an edit would
     // write the type again, and to every row selected with this one.
@@ -596,7 +600,7 @@ void BuyoutPanelTest::currentOfferIsShownForAStoredPriceAndNeverOffered()
 
     // From end to end, the list has no entry that is Current Offer.
     for (int i = 0; i < p.type->count(); ++i) {
-        QVERIFY(p.type->itemData(i).toInt() != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
+        QVERIFY(p.type->entryData(i).toInt() != Buyout::BUYOUT_TYPE_CURRENT_OFFER);
     }
 }
 
@@ -619,7 +623,9 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     QFETCH(QString, name);
     Panel p;
     QCOMPARE(p.currency->findData(tag), -1);
-    QCOMPARE(p.currency->findText(name), -1);
+    for (int i = 0; i < p.currency->count(); ++i) {
+        QVERIFY(p.currency->entryText(i) != name);
+    }
 
     // A price stored in it by an earlier version.
     Buyout stored = makeChaosBuyout(5.0);
@@ -629,9 +635,9 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     p.prices["item-e"] = stored;
     p.panel.showTargets(items({"item-d"}));
     // With no entry current, the box reads its placeholder text.
-    QCOMPARE(p.currency->currentIndex(), -1);
-    QCOMPARE(p.currency->placeholderText(), name);
-    QCOMPARE(p.type->currentData().toInt(), static_cast<int>(stored.type));
+    QCOMPARE(p.currency->shownEntry(), -1);
+    QCOMPARE(p.currency->text(), name);
+    QCOMPARE(p.type->shownData().toInt(), static_cast<int>(stored.type));
     QCOMPARE(p.value->text(), QString("5"));
     QVERIFY(p.type->isEnabled());
     QVERIFY(p.currency->isEnabled());
@@ -654,17 +660,17 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     QCOMPARE(p.prices["item-d"].value, 5.0);
     QCOMPARE(p.prices["item-d"].currency.AsTag(), QString("vaal"));
     QVERIFY(p.value->isEnabled());
-    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
 
     // From end to end, the list has no entry that is such a currency.
     for (int i = 0; i < p.currency->count(); ++i) {
-        QVERIFY(p.currency->itemData(i).toString() != tag);
+        QVERIFY(p.currency->entryData(i).toString() != tag);
     }
 
     // Another priced type would write the currency again too. It is not
     // applied, and the status line names the currency.
     p.panel.showTargets(items({"item-e"}));
-    QCOMPARE(p.currency->placeholderText(), name);
+    QCOMPARE(p.currency->text(), name);
     committed.clear();
     notices.clear();
     const Buyout::BuyoutType other = (stored.type == Buyout::BUYOUT_TYPE_FIXED)
@@ -683,9 +689,9 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     chooseEntry(p.type, Buyout::BUYOUT_TYPE_NO_PRICE);
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices["item-e"].type, Buyout::BUYOUT_TYPE_NO_PRICE);
-    QCOMPARE(p.currency->placeholderText(), QString());
-    QCOMPARE(p.currency->currentData().toString(), QString());
-    QCOMPARE(p.currency->currentIndex(), p.currency->findData(QString()));
+    QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
+    QCOMPARE(p.currency->shownData().toString(), QString());
+    QCOMPARE(p.currency->shownEntry(), p.currency->findData(QString()));
 }
 
 // A price the game set in one of them (a note such as "~price 5 chisel") is
@@ -700,8 +706,8 @@ void BuyoutPanelTest::retiredCurrencyOfAGamePriceIsShownByName()
     QVERIFY(noted.IsGameSet());
     p.prices["item-d"] = noted;
     p.panel.showTargets(items({"item-d"}));
-    QCOMPARE(p.currency->currentIndex(), -1);
-    QCOMPARE(p.currency->placeholderText(), QString("Cartographer's Chisel"));
+    QCOMPARE(p.currency->shownEntry(), -1);
+    QCOMPARE(p.currency->text(), QString("Cartographer's Chisel"));
     QCOMPARE(p.value->text(), QString("5"));
     QVERIFY(!p.type->isEnabled());
     QVERIFY(!p.currency->isEnabled());
@@ -709,20 +715,20 @@ void BuyoutPanelTest::retiredCurrencyOfAGamePriceIsShownByName()
 
     // The next row's own currency is shown in its entry again.
     p.panel.showTargets(items({"item-a"}));
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
-    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
 }
 
-// A control that was set, and not by the user (a test's setCurrentIndex, a
-// stray setText), has entered nothing: the panel sends what the user
-// entered, and shows its own state again.
+// A control that was set, and not by the user (a test's showEntry, a stray
+// setText), has entered nothing: the panel sends what the user entered, and
+// shows its own state again.
 void BuyoutPanelTest::aControlSetWithoutTheUserIsNotAnEntry()
 {
     Panel p;
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
 
-    p.type->setCurrentIndex(p.type->findData(Buyout::BUYOUT_TYPE_FIXED));
-    p.currency->setCurrentIndex(p.currency->findData(QString("divine")));
+    p.type->showEntry(p.type->findData(Buyout::BUYOUT_TYPE_FIXED));
+    p.currency->showEntry(p.currency->findData(QString("divine")));
     p.value->setText("99");
     QTest::keyClick(p.value, Qt::Key_Return);
     p.panel.finishEditing();
@@ -734,8 +740,8 @@ void BuyoutPanelTest::aControlSetWithoutTheUserIsNotAnEntry()
     QCOMPARE(committed.count(), 1);
     QCOMPARE(committedEdit(committed), PriceEdit{.amount = 7.0});
     QCOMPARE(p.prices.at("item-a"), makeChaosBuyout(7.0));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
     QCOMPARE(p.value->text(), QString("7"));
 }
 
@@ -751,17 +757,16 @@ void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
 
     // 5 chaos and 12 chaos: only the amounts differ.
     p.panel.showTargets(items({"item-a", "item-b"}));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
     QCOMPARE(p.value->text(), QString());
     QCOMPARE(p.value->placeholderText(), MIXED);
 
     // 5 chaos and 5 divine: only the currencies differ.
     p.panel.showTargets(items({"item-a", "item-g"}));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(p.currency->currentIndex(), -1);
-    QCOMPARE(p.currency->currentText(), QString());
-    QCOMPARE(p.currency->placeholderText(), MIXED);
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->shownEntry(), -1);
+    QCOMPARE(p.currency->text(), MIXED);
     QCOMPARE(p.value->text(), QString("5"));
     QCOMPARE(p.value->placeholderText(), QString());
 
@@ -772,11 +777,10 @@ void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
                                      items({"item-a", "item-d"}),
                                      items({"item-d", "item-a"})}) {
         p.panel.showTargets(rows);
-        QCOMPARE(p.type->currentIndex(), -1);
-        QCOMPARE(p.type->currentText(), QString());
-        QCOMPARE(p.type->placeholderText(), MIXED);
-        QCOMPARE(p.currency->currentIndex(), -1);
-        QCOMPARE(p.currency->placeholderText(), MIXED);
+        QCOMPARE(p.type->shownEntry(), -1);
+        QCOMPARE(p.type->text(), MIXED);
+        QCOMPARE(p.currency->shownEntry(), -1);
+        QCOMPARE(p.currency->text(), MIXED);
         QCOMPARE(p.value->text(), QString());
         QCOMPARE(p.value->placeholderText(), MIXED);
         // One of the rows asks an amount: all three take an edit.
@@ -788,10 +792,10 @@ void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
 
     // One row again: its own, and nothing mixed.
     p.panel.showTargets(items({"item-a"}));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(p.type->placeholderText(), QString());
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
-    QCOMPARE(p.currency->placeholderText(), QString());
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->text(), p.type->entryText(p.type->shownEntry()));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
     QCOMPARE(p.value->text(), QString("5"));
     QCOMPARE(p.value->placeholderText(), QString());
 }
@@ -814,10 +818,10 @@ void BuyoutPanelTest::aChoiceOverRowsThatDifferSendsOnlyThatField()
         QCOMPARE(committedEdit(committed), PriceEdit{.currency = Currency::FromTag("divine")});
         QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "divine"));
         QCOMPARE(p.prices.at("item-f"), price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine"));
-        QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+        QCOMPARE(p.currency->shownData().toString(), QString("divine"));
         QCOMPARE(p.value->text(), QString());
         QCOMPARE(p.value->placeholderText(), MIXED);
-        QCOMPARE(p.type->placeholderText(), MIXED);
+        QCOMPARE(p.type->text(), MIXED);
 
         chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
         QCOMPARE(committed.count(), 2);
@@ -852,8 +856,8 @@ void BuyoutPanelTest::typedValueAndEnterKeepEachRowsTypeAndCurrency()
     // Every row now has the amount, and the others still differ.
     QCOMPARE(p.value->text(), QString("7"));
     QCOMPARE(p.value->placeholderText(), QString());
-    QCOMPARE(p.type->placeholderText(), MIXED);
-    QCOMPARE(p.currency->placeholderText(), MIXED);
+    QCOMPARE(p.type->text(), MIXED);
+    QCOMPARE(p.currency->text(), MIXED);
     QTest::keyClick(p.value, Qt::Key_Return);
     QCOMPARE(committed.count(), 1);
 }
@@ -890,7 +894,7 @@ void BuyoutPanelTest::whatWasEnteredStaysWhileARowLacksAField()
     QCOMPARE(committedEdit(committed, 1),
              (PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 7.0}));
     QVERIFY(p.prices.at("item-d").IsNull());
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(p.value->text(), QString("7"));
 
     chooseEntry(p.currency, QString("chaos"));
@@ -987,20 +991,20 @@ void BuyoutPanelTest::theCurrencyLastUsedIsTheOneEntered()
     p.prices["item-d"] = Buyout();
     p.panel.showTargets(items({"item-r"}));
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
 
     chooseEntry(p.currency, QString("divine"));
     QCOMPARE(committed.count(), 0);
-    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
 
     if (refreshed) {
         p.panel.showTargets(items({"item-r"}));
-        QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+        QCOMPARE(p.currency->shownData().toString(), QString("divine"));
     }
 
     p.panel.showTargets(items({"item-d"}));
     QCOMPARE(committed.count(), 0);
-    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
 
     // And a price entered for the row is in it.
     chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
@@ -1020,8 +1024,8 @@ void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
     p.panel.showTargets(items({"item-d", "item-e"}));
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
-    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
+    QCOMPARE(p.currency->shownData().toString(), QString("chaos"));
     QVERIFY(!p.currency->isEnabled());
     QVERIFY(!p.value->isEnabled());
 
@@ -1046,7 +1050,7 @@ void BuyoutPanelTest::rowsWithNoPriceTakeTheCurrencyLastUsed()
     p.prices["item-g"] = price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine");
     p.prices["item-h"] = Buyout();
     p.panel.showTargets(items({"item-g", "item-h"}));
-    QCOMPARE(p.currency->placeholderText(), MIXED);
+    QCOMPARE(p.currency->text(), MIXED);
     committed.clear();
     QTest::keyClicks(p.value, "8");
     QTest::keyClick(p.value, Qt::Key_Return);
@@ -1115,9 +1119,9 @@ void BuyoutPanelTest::aRatioShownIsNoAmountARowKeeps()
 
 namespace {
 
-    // The panel shown, as its lists open only for a box on the screen, with
-    // one row at a buyout of 5 chaos; and what must not change when a key
-    // or the wheel reaches a closed box.
+    // The panel shown, as a menu opens only for a button on the screen,
+    // with one row at a buyout of 5 chaos; and what must not change when a
+    // key or the wheel reaches a closed button.
     struct ShownPanel : Panel
     {
         ShownPanel()
@@ -1131,279 +1135,397 @@ namespace {
         }
         ~ShownPanel()
         {
-            type->hidePopup();
-            currency->hidePopup();
+            type->menu()->hide();
+            currency->menu()->hide();
         }
 
-        QComboBox *box(const QString &name) const { return name == "type" ? type : currency; }
-        // Nothing was sent and nothing written, and each box reads what it
-        // read: a buyout, in chaos.
+        MenuChoiceButton *button(const QString &name) const
+        {
+            return name == "type" ? type : currency;
+        }
+        // Nothing was sent and nothing written, and each button reads what
+        // it read: a buyout, in chaos.
         bool unchanged() const
         {
             return committed.isEmpty() && (prices == before)
-                   && (type->currentData().toInt() == Buyout::BUYOUT_TYPE_BUYOUT)
-                   && (currency->currentData().toString() == "chaos");
+                   && (type->shownData().toInt() == Buyout::BUYOUT_TYPE_BUYOUT)
+                   && (type->text() == "Buyout") && (currency->shownData().toString() == "chaos")
+                   && (currency->text() == "Chaos Orb");
+        }
+        // What a failed check says of it.
+        QByteArray state() const
+        {
+            return QString("the type button reads %1, the currency button %2, %3 sent")
+                .arg(type->text(), currency->text())
+                .arg(committed.count())
+                .toUtf8();
         }
 
         QSignalSpy committed;
         std::map<QString, Buyout> before;
     };
 
+    // The texts of the entries a menu marks.
+    QStringList marked(const QMenu *menu)
+    {
+        QStringList texts;
+        for (const QAction *action : menu->actions()) {
+            if (action->isChecked()) {
+                texts.append(action->text());
+            }
+        }
+        return texts;
+    }
+
+    QString highlighted(const QMenu *menu)
+    {
+        return menu->activeAction() ? menu->activeAction()->text() : QString("(none)");
+    }
+
 } // namespace
 
 // Ruling 7 of #638: the type and the currency change only through the open
-// list. Each key that changed a closed box, and with it the price of every
-// selected row at once (Up from Buyout is [Ignore]), now opens the box's
-// list and changes nothing; Escape then closes the list, and nothing has
-// been entered.
-void BuyoutPanelTest::aKeyOnAClosedBoxOpensItsListAndChangesNothing_data()
+// list. Each is a button that shows an entry and opens a menu of them, and
+// a closed button has no entry to move to: no key changes what it shows or
+// the price of a row (on a combo box, Up from Buyout was [Ignore] for every
+// selected row at once). Up and Down open the menu, as the keys that press
+// a button do; no other key does anything, a typed letter included.
+// Escape then closes the menu, and nothing has been entered.
+void BuyoutPanelTest::aKeyOnAClosedButtonChangesNothing_data()
 {
-    QTest::addColumn<QString>("box");
+    QTest::addColumn<QString>("name");
     QTest::addColumn<int>("key");
+    QTest::addColumn<int>("modifiers");
     QTest::addColumn<QString>("text");
-    for (const char *box : {"type", "currency"}) {
-        const auto row = [box](const char *name, Qt::Key key, const QString &text = {}) {
-            QTest::addRow("%s box, %s", box, name) << QString(box) << int(key) << text;
+    QTest::addColumn<bool>("opens");
+    for (const char *name : {"type", "currency"}) {
+        const auto row = [name](const char *key_name,
+                                Qt::Key key,
+                                bool opens,
+                                Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+            QTest::addRow("%s button, %s", name, key_name)
+                << QString(name) << int(key) << int(modifiers) << QString() << opens;
         };
-        row("Up", Qt::Key_Up);
-        row("Down", Qt::Key_Down);
-        row("Page Up", Qt::Key_PageUp);
-        row("Page Down", Qt::Key_PageDown);
-        row("Home", Qt::Key_Home);
-        row("End", Qt::Key_End);
+        row("Up", Qt::Key_Up, true);
+        row("Down", Qt::Key_Down, true);
+        row("Alt+Down", Qt::Key_Down, true, Qt::AltModifier);
+        row("Space", Qt::Key_Space, true);
+        row("Return", Qt::Key_Return, true);
+        row("Enter", Qt::Key_Enter, true, Qt::KeypadModifier);
+        row("Page Up", Qt::Key_PageUp, false);
+        row("Page Down", Qt::Key_PageDown, false);
+        row("Home", Qt::Key_Home, false);
+        row("End", Qt::Key_End, false);
+        row("Left", Qt::Key_Left, false);
+        row("Right", Qt::Key_Right, false);
+        row("F4", Qt::Key_F4, false);
     }
-    // A letter typed went to the next entry that begins with it.
-    QTest::newRow("type box, the letter f") << "type" << int(Qt::Key_F) << "f";
-    QTest::newRow("type box, the letter n") << "type" << int(Qt::Key_N) << "n";
-    QTest::newRow("type box, a bracket") << "type" << int(Qt::Key_BracketLeft) << "[";
-    QTest::newRow("currency box, the letter d") << "currency" << int(Qt::Key_D) << "d";
-    QTest::newRow("currency box, the letter e") << "currency" << int(Qt::Key_E) << "e";
-    QTest::newRow("currency box, a capital V") << "currency" << int(Qt::Key_V) << "V";
+    // A letter typed went to the next entry of a combo box that begins
+    // with it.
+    const auto letter = [](const char *name, const char *text, Qt::Key key) {
+        QTest::addRow("%s button, the character %s", name, text)
+            << QString(name) << int(key) << int(Qt::NoModifier) << QString(text) << false;
+    };
+    letter("type", "f", Qt::Key_F);
+    letter("type", "n", Qt::Key_N);
+    letter("type", "[", Qt::Key_BracketLeft);
+    letter("currency", "d", Qt::Key_D);
+    letter("currency", "e", Qt::Key_E);
+    letter("currency", "V", Qt::Key_V);
 }
 
-void BuyoutPanelTest::aKeyOnAClosedBoxOpensItsListAndChangesNothing()
+void BuyoutPanelTest::aKeyOnAClosedButtonChangesNothing()
 {
-    QFETCH(QString, box);
+    QFETCH(QString, name);
     QFETCH(int, key);
+    QFETCH(int, modifiers);
     QFETCH(QString, text);
+    QFETCH(bool, opens);
     ShownPanel p;
-    QComboBox *list = p.box(box);
-    QVERIFY(list->isEnabled());
-    QVERIFY(!list->view()->isVisible());
+    MenuChoiceButton *button = p.button(name);
+    QMenu *menu = button->menu();
+    QVERIFY(button->isEnabled());
+    QVERIFY(!menu->isVisible());
 
     if (text.isEmpty()) {
-        QTest::keyClick(list, static_cast<Qt::Key>(key));
+        QTest::keyClick(button, static_cast<Qt::Key>(key), Qt::KeyboardModifiers(modifiers));
     } else {
-        QTest::keyClicks(list, text);
+        QTest::keyClicks(button, text);
     }
 
-    QVERIFY2(p.unchanged(),
-             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
-                            .arg(p.type->currentText(), p.currency->currentText())
-                            .arg(p.committed.count())));
-    QVERIFY(list->view()->isVisible());
+    QVERIFY2(p.unchanged(), p.state().constData());
+    QCOMPARE(menu->isVisible(), opens);
 
-    QTest::keyClick(list->view(), Qt::Key_Escape);
-    QVERIFY(!list->view()->isVisible());
+    if (opens) {
+        QTest::keyClick(menu, Qt::Key_Escape);
+        QVERIFY(!menu->isVisible());
+    }
     p.panel.finishEditing();
-    QVERIFY(p.unchanged());
+    QVERIFY2(p.unchanged(), p.state().constData());
 }
 
-// The wheel turned over a closed box went to the next entry, or the one
-// before, and wrote it to every selected row. It does nothing now.
-void BuyoutPanelTest::theWheelOverAClosedBoxDoesNothing_data()
+// The wheel turned over a closed combo box went to the next entry, or the
+// one before, and wrote it to every selected row. Over a button it does
+// nothing.
+void BuyoutPanelTest::theWheelOverAClosedButtonDoesNothing_data()
 {
-    QTest::addColumn<QString>("box");
+    QTest::addColumn<QString>("name");
     QTest::addColumn<int>("turn");
-    QTest::newRow("type box, away") << "type" << 120;
-    QTest::newRow("type box, towards") << "type" << -120;
-    QTest::newRow("currency box, away") << "currency" << 120;
-    QTest::newRow("currency box, towards") << "currency" << -120;
+    QTest::newRow("type button, away") << "type" << 120;
+    QTest::newRow("type button, towards") << "type" << -120;
+    QTest::newRow("currency button, away") << "currency" << 120;
+    QTest::newRow("currency button, towards") << "currency" << -120;
 }
 
-void BuyoutPanelTest::theWheelOverAClosedBoxDoesNothing()
+void BuyoutPanelTest::theWheelOverAClosedButtonDoesNothing()
 {
-    QFETCH(QString, box);
+    QFETCH(QString, name);
     QFETCH(int, turn);
     ShownPanel p;
-    QComboBox *list = p.box(box);
-    const QPoint at = list->rect().center();
+    MenuChoiceButton *button = p.button(name);
+    const QPoint at = button->rect().center();
 
     // Three notches, as a turn of the wheel sends them.
     for (int notch = 0; notch < 3; ++notch) {
         QWheelEvent wheel(at,
-                          list->mapToGlobal(at),
+                          button->mapToGlobal(at),
                           QPoint(),
                           QPoint(0, turn),
                           Qt::NoButton,
                           Qt::NoModifier,
                           Qt::NoScrollPhase,
                           false);
-        QApplication::sendEvent(list, &wheel);
+        QApplication::sendEvent(button, &wheel);
     }
 
-    QVERIFY2(p.unchanged(),
-             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
-                            .arg(p.type->currentText(), p.currency->currentText())
-                            .arg(p.committed.count())));
-    QVERIFY(!list->view()->isVisible());
+    QVERIFY2(p.unchanged(), p.state().constData());
+    QVERIFY(!button->menu()->isVisible());
     p.panel.finishEditing();
-    QVERIFY(p.unchanged());
+    QVERIFY2(p.unchanged(), p.state().constData());
 }
 
-// In the open list the arrow keys move the highlight, which changes
-// nothing, and Enter applies the entry at once, as a choice always did.
-void BuyoutPanelTest::enterInTheOpenListAppliesAtOnce()
+// Text an input method commits reaches a control as an event of its own,
+// not as a key: a combo box searched its entries for it, went to the one
+// found and said the user chose it, with its list never opened. A button
+// takes no text.
+void BuyoutPanelTest::textFromAnInputMethodOnAClosedButtonChangesNothing_data()
 {
-    ShownPanel p;
-    QTest::keyClick(p.type, Qt::Key_Down);
-    QVERIFY(p.type->view()->isVisible());
-    QCOMPARE(p.type->view()->currentIndex().data().toString(), QString("Buyout"));
-
-    QTest::keyClick(p.type->view(), Qt::Key_Down);
-    QCOMPARE(p.type->view()->currentIndex().data().toString(), QString("Fixed price"));
-    QVERIFY(p.unchanged());
-
-    QTest::keyClick(p.type->view(), Qt::Key_Return);
-    QVERIFY(!p.type->view()->isVisible());
-    QCOMPARE(p.committed.count(), 1);
-    QCOMPARE(committedEdit(p.committed), PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
-    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "chaos"));
-    QCOMPARE(p.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
-}
-
-// A click on an entry of the open list applies it at once.
-void BuyoutPanelTest::aClickInTheOpenListAppliesAtOnce()
-{
-    ShownPanel p;
-    QTest::keyClick(p.currency, Qt::Key_Down);
-    QAbstractItemView *view = p.currency->view();
-    QVERIFY(view->isVisible());
-    QVERIFY(p.unchanged());
-
-    const QModelIndex divine = view->model()->index(p.currency->findData(QString("divine")),
-                                                    p.currency->modelColumn(),
-                                                    view->rootIndex());
-    view->scrollTo(divine);
-    const QPoint at = view->visualRect(divine).center();
-    QTest::mouseMove(view->viewport(), at);
-    QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, at);
-
-    QTRY_VERIFY(!view->isVisible());
-    QCOMPARE(p.committed.count(), 1);
-    QCOMPARE(committedEdit(p.committed), PriceEdit{.currency = Currency::FromTag("divine")});
-    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
-    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
-}
-
-// Escape closes the open list wherever its highlight was moved to, and
-// nothing is changed or entered.
-void BuyoutPanelTest::escapeClosesTheListWithNoChange()
-{
-    for (const char *name : {"type", "currency"}) {
-        ShownPanel p;
-        QComboBox *list = p.box(name);
-        QTest::keyClick(list, Qt::Key_Up);
-        QVERIFY(list->view()->isVisible());
-        const QModelIndex first = list->view()->currentIndex();
-        QTest::keyClick(list->view(), Qt::Key_Down);
-        QTest::keyClick(list->view(), Qt::Key_Down);
-        QVERIFY(list->view()->currentIndex() != first);
-
-        QTest::keyClick(list->view(), Qt::Key_Escape);
-        QVERIFY(!list->view()->isVisible());
-        QVERIFY(p.unchanged());
-        QTest::keyClick(p.value, Qt::Key_Return);
-        p.panel.finishEditing();
-        QVERIFY(p.unchanged());
-    }
-}
-
-// Text an input method commits reaches the box as an event of its own, not
-// as a key: QComboBox searched its entries for it, went to the one found
-// and said the user chose it, with the list never opened. The box says so
-// only of an entry chosen in its open list, and its entry is put back.
-void BuyoutPanelTest::textFromAnInputMethodOnAClosedBoxChangesNothing_data()
-{
-    QTest::addColumn<QString>("box");
+    QTest::addColumn<QString>("name");
     QTest::addColumn<QString>("text");
-    QTest::newRow("type box, f") << "type" << "f";
-    QTest::newRow("type box, [") << "type" << "[";
-    QTest::newRow("currency box, d") << "currency" << "d";
-    QTest::newRow("currency box, e") << "currency" << "e";
+    QTest::newRow("type button, f") << "type" << "f";
+    QTest::newRow("type button, [") << "type" << "[";
+    QTest::newRow("currency button, d") << "currency" << "d";
+    QTest::newRow("currency button, e") << "currency" << "e";
 }
 
-void BuyoutPanelTest::textFromAnInputMethodOnAClosedBoxChangesNothing()
+void BuyoutPanelTest::textFromAnInputMethodOnAClosedButtonChangesNothing()
 {
-    QFETCH(QString, box);
+    QFETCH(QString, name);
     QFETCH(QString, text);
     ShownPanel p;
-    QComboBox *list = p.box(box);
+    MenuChoiceButton *button = p.button(name);
 
     QInputMethodEvent typed;
     typed.setCommitString(text);
-    QApplication::sendEvent(list, &typed);
+    QApplication::sendEvent(button, &typed);
 
-    QVERIFY2(p.unchanged(),
-             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
-                            .arg(p.type->currentText(), p.currency->currentText())
-                            .arg(p.committed.count())));
-    QVERIFY(!list->view()->isVisible());
+    QVERIFY2(p.unchanged(), p.state().constData());
+    QVERIFY(!button->menu()->isVisible());
     p.panel.finishEditing();
-    QVERIFY(p.unchanged());
+    QVERIFY2(p.unchanged(), p.state().constData());
 }
 
-// An entry made current by anything but a choice in the open list (here by
-// code, as a route into QComboBox not thought of would) is no choice: the
-// box reads again what the panel had it read, and nothing is sent.
-void BuyoutPanelTest::anEntrySetOnAClosedBoxIsPutBack_data()
+// A menu opened from the keys starts at the entry shown. The arrow keys
+// move the highlight, which changes nothing, and Enter applies the entry
+// at once, as a choice always did.
+void BuyoutPanelTest::enterInTheOpenMenuAppliesAtOnce()
 {
-    QTest::addColumn<QString>("box");
-    QTest::addColumn<int>("entry");
-    QTest::newRow("type box, its first entry") << "type" << 0;
-    QTest::newRow("type box, its last entry") << "type" << 4;
-    QTest::newRow("type box, no entry") << "type" << -1;
-    QTest::newRow("currency box, its first entry") << "currency" << 0;
-    QTest::newRow("currency box, another currency") << "currency" << 3;
-    QTest::newRow("currency box, no entry") << "currency" << -1;
-}
-
-void BuyoutPanelTest::anEntrySetOnAClosedBoxIsPutBack()
-{
-    QFETCH(QString, box);
-    QFETCH(int, entry);
     ShownPanel p;
-    QComboBox *list = p.box(box);
-    QVERIFY(list->currentIndex() != entry);
+    QMenu *menu = p.type->menu();
+    QTest::keyClick(p.type, Qt::Key_Down);
+    QVERIFY(menu->isVisible());
+    QCOMPARE(highlighted(menu), QString("Buyout"));
 
-    list->setCurrentIndex(entry);
+    QTest::keyClick(menu, Qt::Key_Down);
+    QCOMPARE(highlighted(menu), QString("Fixed price"));
+    QVERIFY2(p.unchanged(), p.state().constData());
 
-    QVERIFY2(p.unchanged(),
-             qPrintable(QString("the type box reads %1, the currency box %2, %3 sent")
-                            .arg(p.type->currentText(), p.currency->currentText())
-                            .arg(p.committed.count())));
-    QTest::keyClick(p.value, Qt::Key_Return);
-    p.panel.finishEditing();
-    QVERIFY(p.unchanged());
+    QTest::keyClick(menu, Qt::Key_Return);
+    QVERIFY(!menu->isVisible());
+    QCOMPARE(p.committed.count(), 1);
+    QCOMPARE(committedEdit(p.committed), PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
+    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "chaos"));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
+    QCOMPARE(p.type->text(), QString("Fixed price"));
 }
 
-// A box that reads (mixed) has no entry current, and is put back to that.
-void BuyoutPanelTest::aBoxReadingMixedIsPutBackToo()
+// A click on the button opens its menu, and a click on an entry there
+// applies it at once.
+void BuyoutPanelTest::aClickInTheOpenMenuAppliesAtOnce()
 {
-    Panel p;
-    p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine");
-    p.panel.showTargets(items({"item-a", "item-f"}));
-    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    ShownPanel p;
+    QMenu *menu = p.currency->menu();
+    QTest::mouseClick(p.currency, Qt::LeftButton);
+    QVERIFY(menu->isVisible());
+    QVERIFY2(p.unchanged(), p.state().constData());
 
-    for (QComboBox *list : {p.type, p.currency}) {
-        QCOMPARE(list->placeholderText(), MIXED);
-        list->setCurrentIndex(1);
-        QCOMPARE(list->currentIndex(), -1);
-        QCOMPARE(list->currentText(), QString());
-        QCOMPARE(list->placeholderText(), MIXED);
+    QAction *divine = menu->actions().at(p.currency->findData(QString("divine")));
+    QCOMPARE(divine->text(), QString("Divine Orb"));
+    const QPoint at = menu->actionGeometry(divine).center();
+    QTest::mouseMove(menu, at);
+    QTest::mouseClick(menu, Qt::LeftButton, Qt::NoModifier, at);
+
+    QTRY_VERIFY(!menu->isVisible());
+    QCOMPARE(p.committed.count(), 1);
+    QCOMPARE(committedEdit(p.committed), PriceEdit{.currency = Currency::FromTag("divine")});
+    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
+    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
+    QCOMPARE(p.currency->text(), QString("Divine Orb"));
+}
+
+// Escape closes the open menu wherever its highlight was moved to, and
+// nothing is changed or entered.
+void BuyoutPanelTest::escapeClosesTheMenuWithNoChange()
+{
+    for (const char *name : {"type", "currency"}) {
+        ShownPanel p;
+        QMenu *menu = p.button(name)->menu();
+        QTest::keyClick(p.button(name), Qt::Key_Up);
+        QVERIFY(menu->isVisible());
+        const QString first = highlighted(menu);
+        QTest::keyClick(menu, Qt::Key_Down);
+        QTest::keyClick(menu, Qt::Key_Down);
+        QVERIFY(highlighted(menu) != first);
+
+        QTest::keyClick(menu, Qt::Key_Escape);
+        QVERIFY(!menu->isVisible());
+        QVERIFY2(p.unchanged(), p.state().constData());
+        QTest::keyClick(p.value, Qt::Key_Return);
+        p.panel.finishEditing();
+        QVERIFY2(p.unchanged(), p.state().constData());
     }
+}
+
+// In the open menu only Enter and a click choose. The open list of a combo
+// box also took its highlighted entry when F4 or Alt+Down closed it: over
+// rows that differ the box read (mixed), its list opened with its first
+// entry highlighted, and closing it so made every selected row [Ignore].
+// Here no key but Enter chooses, whether the menu opened at an entry (one
+// row) or at none (rows that differ).
+void BuyoutPanelTest::aKeyInTheOpenMenuThatIsNoChoiceChoosesNothing_data()
+{
+    QTest::addColumn<bool>("differ");
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<int>("key");
+    QTest::addColumn<int>("modifiers");
+    for (const bool differ : {true, false}) {
+        for (const char *name : {"type", "currency"}) {
+            const auto row = [differ, name](const char *key_name,
+                                            Qt::Key key,
+                                            Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+                QTest::addRow("%s, %s menu, %s", differ ? "rows that differ" : "one row", name, key_name)
+                    << differ << QString(name) << int(key) << int(modifiers);
+            };
+            row("F4", Qt::Key_F4);
+            row("Alt+Down", Qt::Key_Down, Qt::AltModifier);
+            row("Escape", Qt::Key_Escape);
+            row("Left", Qt::Key_Left);
+            row("Right", Qt::Key_Right);
+            row("Tab", Qt::Key_Tab);
+            row("the letter f", Qt::Key_F);
+            row("the letter d", Qt::Key_D);
+        }
+    }
+}
+
+void BuyoutPanelTest::aKeyInTheOpenMenuThatIsNoChoiceChoosesNothing()
+{
+    QFETCH(bool, differ);
+    QFETCH(QString, name);
+    QFETCH(int, key);
+    QFETCH(int, modifiers);
+    Panel p;
+    if (differ) {
+        p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "divine");
+        p.panel.showTargets(items({"item-a", "item-f"}));
+    }
+    p.panel.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&p.panel));
+    MenuChoiceButton *button = name == "type" ? p.type : p.currency;
+    QMenu *menu = button->menu();
+    QCOMPARE(button->text(), differ ? MIXED : button->entryText(button->shownEntry()));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    const std::map<QString, Buyout> before = p.prices;
+    const QString shown = button->text();
+
+    QTest::keyClick(button, Qt::Key_Down);
+    QVERIFY(menu->isVisible());
+    // Where the rows differ no entry is shown, and none is highlighted.
+    QCOMPARE(highlighted(menu), differ ? QString("(none)") : shown);
+    QTest::keyClick(menu, static_cast<Qt::Key>(key), Qt::KeyboardModifiers(modifiers));
+    menu->hide();
     p.panel.finishEditing();
+
     QCOMPARE(committed.count(), 0);
+    QVERIFY(p.prices == before);
+    QCOMPARE(button->text(), shown);
+}
+
+// The open menu marks the entry its button shows, so that the user sees
+// where they are; and none where the button shows none.
+void BuyoutPanelTest::theMenuMarksTheEntryShown()
+{
+    ShownPanel p;
+    const auto marks = [](MenuChoiceButton *button) {
+        button->showMenu();
+        const QStringList texts = button->menu()->isVisible()
+                                      ? marked(button->menu())
+                                      : QStringList{"(the menu did not open)"};
+        button->menu()->hide();
+        return texts;
+    };
+    QCOMPARE(marks(p.type), QStringList{"Buyout"});
+    QCOMPARE(marks(p.currency), QStringList{"Chaos Orb"});
+
+    // A choice is marked when the button shows it, and the one before it
+    // no longer.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_FIXED);
+    chooseEntry(p.currency, QString("divine"));
+    QCOMPARE(marks(p.type), QStringList{"Fixed price"});
+    QCOMPARE(marks(p.currency), QStringList{"Divine Orb"});
+
+    // Rows that differ: (mixed) is no entry.
+    p.panel.showTargets(items({"item-a", "item-b"}));
+    QCOMPARE(p.type->text(), MIXED);
+    QCOMPARE(p.currency->text(), MIXED);
+    QCOMPARE(marks(p.type), QStringList());
+    QCOMPARE(marks(p.currency), QStringList());
+
+    // A choice made and refused (a buyout wants an amount the unpriced row
+    // has not) marks what the button shows, which is what was entered.
+    p.prices["item-d"] = Buyout();
+    p.panel.showTargets(items({"item-d"}));
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(marks(p.type), QStringList{"Buyout"});
+}
+
+// The three controls are reached by Tab in the order they stand in, as the
+// boxes were.
+void BuyoutPanelTest::tabGoesFromTheTypeToTheCurrencyToTheAmount()
+{
+    ShownPanel p;
+    p.panel.activateWindow();
+    p.type->setFocus();
+    QTRY_VERIFY(p.type->hasFocus());
+    QTest::keyClick(p.type, Qt::Key_Tab);
+    QVERIFY(p.currency->hasFocus());
+    QTest::keyClick(p.currency, Qt::Key_Tab);
+    QVERIFY(p.value->hasFocus());
+    QTest::keyClick(p.value, Qt::Key_Backtab);
+    QVERIFY(p.currency->hasFocus());
+    QVERIFY(!p.type->menu()->isVisible());
+    QVERIFY(!p.currency->menu()->isVisible());
+    QVERIFY2(p.unchanged(), p.state().constData());
 }
 
 ACQ_TEST_MAIN(BuyoutPanelTest)

@@ -8,19 +8,21 @@
 
 #include "buyout.h"
 
-class QComboBox;
+class MenuChoiceButton;
 class QLineEdit;
 class QWidget;
 
 // The price editor's controls, driven the way a user drives them (#638):
-// a type or a currency is chosen in its open list, an amount is typed. A
-// test that sets a control (setCurrentIndex, setText) has entered nothing,
-// and the editor sends nothing of it.
+// a type or a currency is chosen in its button's menu, an amount is typed.
+// A test that sets a control (showEntry, setText) has entered nothing, and
+// the editor sends nothing of it.
 
-// Chooses the entry of `box` that carries `data` in its open list: the list
-// is opened, and Enter is pressed on the entry. Fatal when the box has no
-// such entry or its list does not open.
-void chooseEntry(QComboBox *box, const QVariant &data);
+// Chooses the entry of `button` that carries `data` in its menu: the
+// entry's action is triggered, which is what a click on it in the open
+// menu does, or Enter (BuyoutPanelTest shows both on the open menu). Fatal
+// when the button has no such entry, or is disabled: the menu of a
+// disabled button cannot be opened.
+void chooseEntry(MenuChoiceButton *button, const QVariant &data);
 
 // The three controls of the price editor in `parent`: the panel, or a
 // window that holds it. Fatal when one is missing.
@@ -28,8 +30,8 @@ struct PriceEditorControls
 {
     explicit PriceEditorControls(const QWidget &parent);
 
-    QComboBox *type{nullptr};
-    QComboBox *currency{nullptr};
+    MenuChoiceButton *type{nullptr};
+    MenuChoiceButton *currency{nullptr};
     QLineEdit *value{nullptr};
 };
 
@@ -38,7 +40,7 @@ void typeAmount(QLineEdit *value, const QString &text);
 
 // Enters one price for the rows the editor in `parent` shows, field by
 // field: the type and then the currency (by its tag) are chosen from their
-// lists, each only where its box does not read it already; then, for a type
+// menus, each only where its button does not show it already; then, for a type
 // that asks an amount, `amount` is typed where the box does not read it, and
 // Enter is pressed. What the editor sends, and how often, is the editor's
 // affair: a field it shows already is not entered again.

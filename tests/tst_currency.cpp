@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-#include <QComboBox>
+#include <QString>
 #include <QTest>
 
 #include <algorithm>
+#include <utility>
+#include <vector>
 
 #include "currency.h"
 #include "testsuite.h"
@@ -19,8 +21,8 @@ class CurrencyTest : public QObject
 private slots:
     void existingCurrenciesKeepTagsNamesAndOrder();
     void currenciesSortByWorth();
-    void comboCarriesTheTag();
-    void comboOffersOnlyTheCurrenciesAPriceCanBeSetIn();
+    void entriesCarryTheTag();
+    void entriesOfferOnlyTheCurrenciesAPriceCanBeSetIn();
     void gameWordsAreRecognised_data();
     void gameWordsAreRecognised();
     void wordsMatchInAnyCase();
@@ -178,44 +180,49 @@ void CurrencyTest::currenciesSortByWorth()
     QVERIFY(key(order.last()) > Currency().SortKey());
 }
 
-// The currency box says which currency each entry is by its tag, so code
+// The currency menu says which currency each entry is by its tag, so code
 // selects an entry by tag, not by its position.
-void CurrencyTest::comboCarriesTheTag()
+void CurrencyTest::entriesCarryTheTag()
 {
-    QComboBox combo;
-    Util::PopulateBuyoutCurrencyComboBox(&combo);
-    QCOMPARE(combo.itemData(0).toString(), QString());
-    QCOMPARE(combo.itemText(0), QString());
+    const std::vector<std::pair<QString, QString>> entries = Util::BuyoutCurrencyEntries();
+    QVERIFY(!entries.empty());
+    QCOMPARE(entries[0].second, QString());
+    QCOMPARE(entries[0].first, QString());
     // After the blank "no currency": the existing ones that are still
     // offered, in table order, each by its name.
-    int entry = 1;
+    size_t entry = 1;
     for (const Existing &row : existing()) {
         if (retired().contains(row.tag)) {
             continue;
         }
-        QCOMPARE(combo.itemData(entry).toString(), QString(row.tag));
-        QCOMPARE(combo.itemText(entry), QString(row.name));
+        QVERIFY(entry < entries.size());
+        QCOMPARE(entries[entry].second, QString(row.tag));
+        QCOMPARE(entries[entry].first, QString(row.name));
         ++entry;
     }
-    QCOMPARE(combo.count(), entry);
+    QCOMPARE(entries.size(), entry);
 }
 
-// The combo offers the currencies a price can be set in: those of the
+// The menu offers the currencies a price can be set in: those of the
 // original 19 (which the forum reads) that are still in the game. Not those
 // only read from notes (T32: the trade site does not even read `facetors`),
 // and not Cartographer's Chisel, Perandus Coin or Silver Coin, which are no
 // longer in the game (#590). All of them are still read, from a stored price
 // and from a note.
-void CurrencyTest::comboOffersOnlyTheCurrenciesAPriceCanBeSetIn()
+void CurrencyTest::entriesOfferOnlyTheCurrenciesAPriceCanBeSetIn()
 {
-    QComboBox combo;
-    Util::PopulateBuyoutCurrencyComboBox(&combo);
-    QCOMPARE(combo.count(), 16 + 1);
-    QCOMPARE(combo.findData(QString("annul")), -1);
-    QCOMPARE(combo.findData(QString("facetors")), -1);
+    const std::vector<std::pair<QString, QString>> entries = Util::BuyoutCurrencyEntries();
+    const auto offers = [&entries](const QString &tag) {
+        return std::ranges::any_of(entries,
+                                   [&tag](const auto &entry) { return entry.second == tag; });
+    };
+    QCOMPARE(entries.size(), size_t(16 + 1));
+    QVERIFY(!offers("annul"));
+    QVERIFY(!offers("facetors"));
+    QVERIFY(offers("chaos"));
     QVERIFY(!Currency::FromWord(u"annul").IsNone());
     for (const QString &tag : retired()) {
-        QVERIFY2(combo.findData(tag) == -1, qPrintable(tag));
+        QVERIFY2(!offers(tag), qPrintable(tag));
         QVERIFY2(!Currency::FromTag(tag).IsNone(), qPrintable(tag));
         QVERIFY2(Currency::FromWord(tag) == Currency::FromTag(tag), qPrintable(tag));
     }

@@ -42,6 +42,7 @@
 #include "modelprobes.h"
 #include "priceeditordriver.h"
 #include "testsuite.h"
+#include "ui/menuchoicebutton.h"
 #include "viewtranscript.h"
 
 class FolderTreeTest : public QObject
@@ -2064,8 +2065,8 @@ void FolderTreeTest::folderHeaderDisablesBuyoutWidgets()
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
     buyouts.SetTab(h.world.tab("folder-g"), makeChaosBuyout(5));
-    auto *type = h.fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = h.fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = h.fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = h.fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(type && currency && value);
 

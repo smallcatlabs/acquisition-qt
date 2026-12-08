@@ -3,7 +3,6 @@
 
 #include "ui/buyoutpanel.h"
 
-#include <QComboBox>
 #include <QHBoxLayout>
 #include <QLineEdit>
 
@@ -14,27 +13,27 @@
 #include "buyout.h"
 #include "currency.h"
 #include "ui/fieldvalidity.h"
-#include "ui/fittedcombobox.h"
 #include "ui/mainwindowhelpers.h"
+#include "ui/menuchoicebutton.h"
 #include "ui/widgetutil.h"
 #include "util/util.h"
 
 namespace {
 
-    // What a box reads where the selected rows differ (ruling 1 of #638).
+    // What a control reads where the selected rows differ (ruling 1 of #638).
     QString mixedText()
     {
         return BuyoutPanel::tr("(mixed)");
     }
 
-    // The name of the retired type (#568), which the type list has no entry
+    // The name of the retired type (#568), which the type menu has no entry
     // for.
     QString currentOfferText()
     {
         return BuyoutPanel::tr("Current Offer");
     }
 
-    // The currency list has an entry for it: a price can be set in it.
+    // The currency menu has an entry for it: a price can be set in it.
     bool isOffered(const Currency &currency)
     {
         const CurrencyInfo *info = currency.Info();
@@ -45,14 +44,18 @@ namespace {
 
 BuyoutPanel::BuyoutPanel(QWidget *parent)
     : QWidget(parent)
-    , m_type(new ListChoiceComboBox(this))
-    , m_currency(new ListChoiceComboBox(this))
+    , m_type(new MenuChoiceButton(this))
+    , m_currency(new MenuChoiceButton(this))
     , m_value(new QLineEdit(this))
 {
-    // The object names are the ones the controls had in mainwindow.ui.
-    m_type->setObjectName("buyoutTypeComboBox");
-    m_currency->setObjectName("buyoutCurrencyComboBox");
+    m_type->setObjectName("buyoutTypeButton");
+    m_currency->setObjectName("buyoutCurrencyButton");
+    // The name the box had in mainwindow.ui.
     m_value->setObjectName("buyoutValueLineEdit");
+    // A button's name, to a screen reader, is its text: the entry shown.
+    // What it is a choice of is said beside it.
+    m_type->setAccessibleDescription(tr("Buyout type"));
+    m_currency->setAccessibleDescription(tr("Currency"));
 
     auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -60,9 +63,13 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
     layout->addWidget(m_currency);
     layout->addWidget(m_value);
 
-    Util::PopulateBuyoutTypeComboBox(m_type);
-    Util::PopulateBuyoutCurrencyComboBox(m_currency);
-    // What a box reads with no entry current (render): that the rows
+    for (const auto &[name, type] : Util::BuyoutTypeEntries()) {
+        m_type->addEntry(name, static_cast<int>(type));
+    }
+    for (const auto &[name, tag] : Util::BuyoutCurrencyEntries()) {
+        m_currency->addEntry(name, tag);
+    }
+    // What a button reads when it shows no entry (render): that the rows
     // differ, the retired type (#568), a retired currency (#590).
     m_type->setUnlistedTexts({mixedText(), currentOfferText()});
     QStringList unlisted{mixedText()};
@@ -81,13 +88,13 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
         m_entered.text = text;
         render();
     });
-    connect(m_type, &ListChoiceComboBox::chosenInList, this, [this](int entry) {
-        m_entered.type = static_cast<Buyout::BuyoutType>(m_type->itemData(entry).toInt());
+    connect(m_type, &MenuChoiceButton::chosen, this, [this](int entry) {
+        m_entered.type = static_cast<Buyout::BuyoutType>(m_type->entryData(entry).toInt());
         commit(Trigger::Choice);
         render();
     });
-    connect(m_currency, &ListChoiceComboBox::chosenInList, this, [this](int entry) {
-        m_entered.currency = Currency::FromTag(m_currency->itemData(entry).toString());
+    connect(m_currency, &MenuChoiceButton::chosen, this, [this](int entry) {
+        m_entered.currency = Currency::FromTag(m_currency->entryData(entry).toString());
         commit(Trigger::Choice);
         render();
     });
@@ -149,7 +156,7 @@ Currency BuyoutPanel::currencyLastUsed() const
         return *m_entered.currency;
     }
     if (const Currency *own = std::get_if<Currency>(&m_held.currency)) {
-        // One the list does not offer has no entry, and is not used again.
+        // One the menu does not offer has no entry, and is not used again.
         return isOffered(*own) ? *own : Currency();
     }
     return m_last_currency;
@@ -172,7 +179,7 @@ std::vector<EffectivePrice> BuyoutPanel::readHeld()
     // can be priced in Acquisition decide (ruling 2 of #638).
     std::vector<EffectivePrice> rows = targetPrices();
     m_held = ReadHeldPrice(rows);
-    // With nothing selected the box reads no currency, and none is kept.
+    // With nothing selected the button reads no currency, and none is kept.
     if (rows.empty()) {
         m_last_currency = Currency();
     }
@@ -185,8 +192,8 @@ void BuyoutPanel::render()
     // the value they all have, nothing where no row has one, and that they
     // differ where they do, which is no row's value (ruling 1 of #638).
 
-    // A type the list does not offer (the retired Current Offer, #568) has
-    // no entry. The box then reads its name, and the price is shown but not
+    // A type the menu does not offer (the retired Current Offer, #568) has
+    // no entry. The button then reads its name, and the price is shown but not
     // edited: choosing a type replaces it, and the row keeps its amount and
     // currency. So the panel never sends a type that is not offered.
     int type_entry = -1;
@@ -203,11 +210,11 @@ void BuyoutPanel::render()
     }
     m_type->showEntry(type_entry, type_text);
 
-    // A currency the list does not offer has no entry either. For a retired
-    // one (#590) the box reads its name, and the price is shown with its
+    // A currency the menu does not offer has no entry either. For a retired
+    // one (#590) the button reads its name, and the price is shown with its
     // amount not edited: choosing a currency replaces it, and the row keeps
     // its type and amount. (The other kind, named only by notes, comes in a
-    // price the game set; for it the box stays blank.) Rows with no price
+    // price the game set; for it the button stays blank.) Rows with no price
     // show the currency last used (ruling 6 of #638).
     int currency_entry = -1;
     QString currency_text;
@@ -252,7 +259,7 @@ void BuyoutPanel::render()
 
     // The type takes an edit when a row can be priced. The currency and the
     // amount are for a type that asks them: the one entered, or one a row
-    // has. Beside a currency the list does not offer, the amount is shown
+    // has. Beside a currency the menu does not offer, the amount is shown
     // and not edited: an edit of it would leave the row in that currency.
     const bool asks_an_amount = m_held.editable
                                 && ((m_entered.type && AsksAnAmount(*m_entered.type))
@@ -276,7 +283,7 @@ void BuyoutPanel::commit(Trigger trigger)
     }
     const std::vector<EffectivePrice> rows = readHeld();
 
-    // The edit is what was entered, and nothing the boxes show of the rows.
+    // The edit is what was entered, and nothing the controls show of the rows.
     // A type that asks no amount is all of its price (ruling 4 of #638).
     PriceEdit edit{.type = m_entered.type};
     if (!edit.type || AsksAnAmount(*edit.type)) {

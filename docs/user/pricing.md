@@ -21,16 +21,19 @@ With several rows selected, each control shows what the rows have in common.
 Where they differ it reads *(mixed)*, in grey in the value box, and shows no
 row's value: two buyouts of 5 and 12 chaos show *Buyout*, *Chaos Orb* and
 *(mixed)*. A row with no price counts as differing from a row that has one.
-For rows that all have no price, the currency box keeps the currency it last
-showed, and a price you enter for them is in it.
+For rows that all have no price, the currency keeps the one it last showed,
+and a price you enter for them is in it.
 
-The buyout type and the currency change only through their open lists.
-Click a box, or with the box focused press an arrow key or type a letter:
-the list opens, and nothing changes yet. In the open list a click or Enter
-applies the entry at once; Escape closes the list and changes nothing.
-Turning the mouse wheel over a closed box does nothing. (In earlier
-versions an arrow key, a letter or the wheel on a closed box changed its
-entry, and with it the price of every selected row.)
+The buyout type and the currency are each a button that shows what the rows
+have and opens a menu of the choices. The menu marks the entry the button
+shows, and none where the rows differ. Click the button, or with it focused
+press the Up or Down arrow key, Space or Enter: the menu opens, and nothing
+changes yet. In the open menu a click or Enter on an entry applies it at
+once; Escape, or a click anywhere else, closes the menu and changes
+nothing. Nothing else changes a type or a currency: a letter typed on the
+button and the mouse wheel turned over it do nothing. (In earlier versions
+these were drop-down boxes, where an arrow key, a letter or the wheel on the
+closed box changed its entry, and with it the price of every selected row.)
 
 A choice of buyout type or currency applies at once, to every selected row,
 together with anything else you have entered and not yet saved. Only what

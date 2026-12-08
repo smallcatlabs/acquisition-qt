@@ -48,6 +48,7 @@
 #include "testfixtures.h"
 #include "ui/logindialog.h"
 #include "ui/mainwindow.h"
+#include "ui/menuchoicebutton.h"
 #include "util/json_readers.h"
 
 // The real Application in a test (#377): everything main() builds, over a
@@ -395,8 +396,8 @@ public:
     QLineEdit &priceBox(int type = Buyout::BUYOUT_TYPE_BUYOUT,
                         const QString &currency = QStringLiteral("chaos")) const
     {
-        auto *types = window().findChild<QComboBox *>("buyoutTypeComboBox");
-        auto *currencies = window().findChild<QComboBox *>("buyoutCurrencyComboBox");
+        auto *types = window().findChild<MenuChoiceButton *>("buyoutTypeButton");
+        auto *currencies = window().findChild<MenuChoiceButton *>("buyoutCurrencyButton");
         auto *value = window().findChild<QLineEdit *>("buyoutValueLineEdit");
         if (!types || !currencies || !value) {
             qFatal("AppFixture: the main window has no price editor");

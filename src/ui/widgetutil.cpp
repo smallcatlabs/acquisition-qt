@@ -3,7 +3,6 @@
 
 #include "ui/widgetutil.h"
 
-#include <QComboBox>
 #include <QFontMetrics>
 #include <QLineEdit>
 #include <QString>
@@ -16,38 +15,34 @@
 #include "buyout.h"
 #include "currency.h"
 
-void Util::PopulateBuyoutTypeComboBox(QComboBox *combobox)
+std::vector<std::pair<QString, Buyout::BuyoutType>> Util::BuyoutTypeEntries()
 {
-    // The types a price can be given, each entry carrying its type: select
-    // an entry by type (findData), never by position.
-    const std::array<std::pair<const char *, Buyout::BuyoutType>, 5> offered = {{
+    // Select an entry by its type, never by its position. Current Offer is
+    // retired (#568) and has no entry: it cannot be chosen. The price
+    // editor shows a price stored with it by the type's name (BuyoutPanel).
+    return {
         {"[Ignore]", Buyout::BUYOUT_TYPE_IGNORE},
         {"Buyout", Buyout::BUYOUT_TYPE_BUYOUT},
         {"Fixed price", Buyout::BUYOUT_TYPE_FIXED},
         {"No price", Buyout::BUYOUT_TYPE_NO_PRICE},
         {"[Inherit]", Buyout::BUYOUT_TYPE_INHERIT},
-    }};
-    for (const auto &[name, type] : offered) {
-        combobox->addItem(name, static_cast<int>(type));
-    }
-    // Current Offer is retired (#568) and has no entry: it cannot be chosen.
-    // The price editor shows a price stored with it by the type's name
-    // (BuyoutPanel).
+    };
 }
 
-void Util::PopulateBuyoutCurrencyComboBox(QComboBox *combobox)
+std::vector<std::pair<QString, QString>> Util::BuyoutCurrencyEntries()
 {
     // A blank entry for no currency, then the currencies a price can be set
-    // in, in table order, each carrying its tag: select an entry by tag
-    // (findData), never by position. A retired currency (#590) has no entry:
-    // it cannot be chosen. The price editor shows a price stored in one by
-    // the currency's name (BuyoutPanel).
-    combobox->addItem(QString(), QString());
+    // in, in table order; select an entry by its tag, never by its
+    // position. A retired currency (#590) has no entry: it cannot be
+    // chosen. The price editor shows a price stored in one by the
+    // currency's name (BuyoutPanel).
+    std::vector<std::pair<QString, QString>> entries{{QString(), QString()}};
     for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
         if (currency.IsOffered()) {
-            combobox->addItem(currency.name, currency.tag);
+            entries.emplace_back(currency.name, currency.tag);
         }
     }
+    return entries;
 }
 
 constexpr std::array width_strings = {"max#", "Map Tier", "R##", "Defense", "Master-crafted"};

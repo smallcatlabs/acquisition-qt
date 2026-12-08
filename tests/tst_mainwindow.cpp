@@ -56,9 +56,11 @@
 #include "priceeditordriver.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "ui/buyoutpanel.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
+#include "ui/menuchoicebutton.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
 
@@ -294,6 +296,8 @@ private slots:
     void aRowPricedInTheGameStaysOutOfWhatTheEditorShows();
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data();
     void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
+    void priceButtonsHaveRoomForEveryText_data();
+    void priceButtonsHaveRoomForEveryText();
     void priceReadersInTheWindow();
     void byItemViewResortsOnTabPrice();
     void headerSelectionSurvivesItemDetailsTimer();
@@ -1570,8 +1574,9 @@ void MainWindowTest::currentViewStatePins()
         auto *tree = fixture.window->findChild<QTreeView *>("treeView");
         auto *name = findNameFilter(*fixture.window);
         auto *nameLabel = fixture.window->findChild<QLabel *>("nameLabel");
-        auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-        auto *buyoutCurrency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+        auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+        auto *buyoutCurrency = fixture.window->findChild<MenuChoiceButton *>(
+            "buyoutCurrencyButton");
         auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
         QVERIFY(tabs);
         QVERIFY(tree);
@@ -1608,9 +1613,9 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
         // No row, no type: not [Inherit] either, which is a row's (#638).
-        QCOMPARE(buyoutType->currentIndex(), -1);
-        QCOMPARE(buyoutType->currentText(), QString());
-        QCOMPARE(buyoutCurrency->currentIndex(), buyoutCurrency->findData(QString()));
+        QCOMPARE(buyoutType->shownEntry(), -1);
+        QCOMPARE(buyoutType->text(), QString());
+        QCOMPARE(buyoutCurrency->shownEntry(), buyoutCurrency->findData(QString()));
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
         QVERIFY(!buyoutCurrency->isEnabled());
@@ -2033,9 +2038,10 @@ void MainWindowTest::containerItemSaysWhereItIs()
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.GetHeader(), 2000);
 }
 
-// The price type, price currency and view boxes have room for their
-// longest entry, closed and open, under each theme. On macOS the Dark and
-// Light themes cut their text off (0.18.12-beta.1).
+// The view box has room for its longest entry, closed and open, under each
+// theme. On macOS the Dark and Light themes cut their text off
+// (0.18.12-beta.1). The price editor's type and currency, which were boxes
+// too, are buttons now: priceButtonsHaveRoomForEveryText.
 void MainWindowTest::comboBoxesFitTheirEntries_data()
 {
     QTest::addColumn<QString>("styleSheet");
@@ -2065,7 +2071,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
 
     const bool nativeMenu = QGuiApplication::platformName() == "cocoa" && style.isEmpty();
-    for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
+    for (const char *name : {"viewComboBox"}) {
         auto *box = fixture.window->findChild<QComboBox *>(name);
         QVERIFY2(box, name);
         QString longest;
@@ -2078,16 +2084,8 @@ void MainWindowTest::comboBoxesFitTheirEntries()
             }
         }
         // What the closed box reads with no entry current needs its room
-        // too, and is its placeholder text only while it is shown: that
-        // the selected rows differ (#638), the retired Current Offer
-        // (#568), and in the currency box the name of a currency that is
-        // no longer offered (#590).
-        QStringList unlistedTexts;
-        if (QLatin1StringView(name) == "buyoutTypeComboBox") {
-            unlistedTexts = {"(mixed)", "Current Offer"};
-        } else if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
-            unlistedTexts = {"(mixed)", "Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
-        }
+        // too.
+        const QStringList unlistedTexts = {box->placeholderText()};
         QString widestUnlisted;
         int unlisted = 0;
         for (const QString &text : std::as_const(unlistedTexts)) {
@@ -2684,7 +2682,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     // The row that left was the selection: nothing is selected, and the
     // editor has no target.
     QVERIFY(tree->selectionModel()->selectedRows().isEmpty());
-    QVERIFY(!fixture.window->findChild<QComboBox *>("buyoutTypeComboBox")->isEnabled());
+    QVERIFY(!fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton")->isEnabled());
 }
 
 // A price set on a tab reaches the items that inherit it: they enter the
@@ -2897,7 +2895,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     QVERIFY(tree);
     QVERIFY(viewCombo);
     QVERIFY(value);
@@ -2954,7 +2952,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QCoreApplication::processEvents();
     QCOMPARE(sortedItemNames(*model, flat()), QStringList({"Bravo Sword", "Charlie Sword"}));
     QCOMPARE(selectedNames(), QStringList({"Charlie Sword"}));
-    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
+    QCOMPARE(type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
     QVERIFY(type->isEnabled());
     QCOMPARE(value->text(), QString("2"));
 }
@@ -5861,8 +5859,8 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
     tree->selectionModel()->setCurrentIndex(row,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
     return item;
@@ -5933,7 +5931,7 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *nameLabel = fixture.window->findChild<QLabel *>("nameLabel");
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(tree);
     QVERIFY(nameLabel);
@@ -5973,7 +5971,7 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
 {
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     QVERIFY(tree);
     QVERIFY(buyoutType);
 
@@ -5990,7 +5988,9 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
                                                 | QItemSelectionModel::Rows);
     QVERIFY(!buyoutType->isEnabled());
 
-    applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "5");
+    // Nobody can open the menu of a disabled button. An entry of it
+    // triggered all the same, by code, prices nothing.
+    buyoutType->menu()->actions().at(buyoutType->findData(Buyout::BUYOUT_TYPE_BUYOUT))->trigger();
     QVERIFY(fixture.buyoutFixture.manager->GetTab(ItemLocation()).IsNull());
 
     fixture.window->OnUncheckAll();
@@ -6064,8 +6064,8 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
                                                 | QItemSelectionModel::Rows);
     tree->selectionModel()->select(findItemRow(*model, bucket, "Second Sword"),
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
     return {first, second};
@@ -6121,8 +6121,8 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
     tree->selectionModel()->setCurrentIndex(typedRow,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
 
@@ -6224,8 +6224,8 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
     tree->selectionModel()->setCurrentIndex(bucket,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
     auto *value = focusPriceBox(fixture);
@@ -6276,8 +6276,8 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> twoSearchesTwoSel
 // Types a chaos price into the focused value box without finishing it.
 static void typePrice(MainWindowFixture &fixture, const QString &text)
 {
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
     QTest::keyClicks(focusPriceBox(fixture), text);
@@ -6476,8 +6476,8 @@ static Items threeRowsAgain(const ThreeRows &r)
 // No focus is needed: the keys go to the box itself.
 static QLineEdit *typeUnfinished(MainWindowFixture &fixture, const QString &text)
 {
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
@@ -6592,13 +6592,14 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     MainWindowFixture fixture;
     const auto item = selectItemForPricing(fixture);
     auto *value = focusPriceBox(fixture);
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     QTest::keyClicks(value, "150");
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
     QTest::mouseClick(currency, Qt::LeftButton);
     QTest::qWait(50);
-    currency->hidePopup();
+    QVERIFY(currency->menu()->isVisible());
+    currency->menu()->hide();
     QTest::qWait(50);
     chooseEntry(currency, QString("divine"));
     QTest::qWait(50);
@@ -6697,7 +6698,7 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     QVERIFY2(status.contains("no longer there"), qPrintable(status));
     QCOMPARE(value->text(), "15");
 
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(currency, QString("divine"));
     QCOMPARE(manager.Get(*r.b).value, 15.0);
     QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
@@ -6744,7 +6745,7 @@ void MainWindowTest::emptySelectionDisablesTheEditor()
     clickRow(fixture, r.rowA, Qt::ControlModifier);
     QVERIFY(tree->selectionModel()->selectedRows().isEmpty());
 
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(!type->isEnabled());
     QVERIFY(!value->isEnabled());
@@ -6758,11 +6759,11 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     clickRow(fixture, r.rowA);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QCOMPARE(currency->currentIndex(), currency->findData(QString()));
+    QCOMPARE(currency->shownEntry(), currency->findData(QString()));
     QTest::keyClicks(value, "5");
 
     QTest::keyClick(value, Qt::Key_Return);
@@ -6785,15 +6786,15 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     clickRow(fixture, r.rowA);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
     chooseEntry(currency, QString("chaos"));
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
     fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
-    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(value->isEnabled());
 
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
@@ -6893,9 +6894,9 @@ void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount()
     QCOMPARE(b.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(b.currency.type, Currency::CURRENCY_DIVINE_ORB);
     // The rows now agree in their currency, and in nothing else.
-    QCOMPARE(editor.currency->currentData().toString(), QString("divine"));
-    QCOMPARE(editor.type->currentIndex(), -1);
-    QCOMPARE(editor.type->placeholderText(), QString("(mixed)"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
+    QCOMPARE(editor.type->shownEntry(), -1);
+    QCOMPARE(editor.type->text(), QString("(mixed)"));
     QCOMPARE(shownValue(editor.value), QString("(mixed)"));
     QVERIFY(editor.value->isEnabled());
     // Both rows took it: the status line has nothing to say.
@@ -6972,7 +6973,7 @@ void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
     QVERIFY(editor.type->isEnabled());
     QVERIFY(editor.value->isEnabled());
     QCOMPARE(editor.value->text(), QString("5"));
-    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
 
     typeAmount(editor.value, "7");
     QTest::keyClick(editor.value, Qt::Key_Return);
@@ -7029,7 +7030,7 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
     const PriceEditorControls editor(*fixture.window);
     QCOMPARE(shownValue(editor.value), QString("(mixed)"));
-    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
 
     chooseEntry(editor.currency, QString("divine"));
 
@@ -7039,7 +7040,123 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("2 row(s) are copies of one item in two tabs"), qPrintable(status));
     QCOMPARE(shownValue(editor.value), QString("(mixed)"));
-    QCOMPARE(editor.currency->currentData().toString(), QString("chaos"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+}
+
+// The two buttons of the price editor are as wide as the widest text they
+// may read needs, under each theme: an entry, that the selected rows differ
+// (#638), the retired Current Offer (#568), the name of a currency that is
+// no longer offered (#590). A button as wide as the text it reads now would
+// change its width with the selection, and the editor with it. Judged
+// against a plain button with a menu that reads the text, which Qt gives
+// the width the style needs for it.
+//
+// With ACQ_TEST_SCREENSHOT_DIR set (BUILD.md) it saves what the editor looks
+// like: closed, each menu open, and over rows that differ.
+void MainWindowTest::priceButtonsHaveRoomForEveryText_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::priceButtonsHaveRoomForEveryText()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    const QRect screen = fixture.window->screen()->availableGeometry();
+    fixture.window->setGeometry(screen.x(), screen.y(), 760, 480);
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    QVERIFY(manager.Set(*r.b,
+                        Buyout(12.0,
+                               Buyout::BUYOUT_TYPE_FIXED,
+                               Currency::FromTag("divine"),
+                               QDateTime::fromSecsSinceEpoch(1))));
+    clickRow(fixture, r.rowA);
+    auto *panel = fixture.window->findChild<BuyoutPanel *>();
+    QVERIFY(panel);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.type->text(), QString("Buyout"));
+    QCOMPARE(editor.currency->text(), QString("Chaos Orb"));
+
+    const auto texts = [](const MenuChoiceButton *button, QStringList unlisted) {
+        for (int entry = 0; entry < button->count(); ++entry) {
+            unlisted.append(button->entryText(entry));
+        }
+        return unlisted;
+    };
+    const std::vector<std::pair<MenuChoiceButton *, QStringList>> buttons = {
+        {editor.type, texts(editor.type, {"(mixed)", "Current Offer"})},
+        {editor.currency,
+         texts(editor.currency,
+               {"(mixed)", "Cartographer's Chisel", "Perandus Coin", "Silver Coin"})},
+    };
+    // The width each button asks for: what its widest text needs, and
+    // the same whatever it shows.
+    std::map<MenuChoiceButton *, int> asked;
+    for (const auto &[button, may_read] : buttons) {
+        QPushButton plain(button->parentWidget());
+        QMenu menu;
+        plain.setMenu(&menu);
+        int needed = 0;
+        for (const QString &text : may_read) {
+            plain.setText(text);
+            needed = qMax(needed, plain.sizeHint().width());
+            QVERIFY2(plain.sizeHint().width() <= button->width(),
+                     qPrintable(QString("%1 is %2 px wide, and \"%3\" needs %4")
+                                    .arg(button->objectName())
+                                    .arg(button->width())
+                                    .arg(text)
+                                    .arg(plain.sizeHint().width())));
+        }
+        QCOMPARE(button->sizeHint().width(), needed);
+        QCOMPARE(button->minimumSizeHint().width(), needed);
+        asked[button] = needed;
+    }
+
+    saveTestScreenshot(*panel, "closed");
+    saveTestScreenshot(*fixture.window, "window");
+    for (MenuChoiceButton *button : {editor.type, editor.currency}) {
+        button->showMenu();
+        QVERIFY2(button->menu()->isVisible(), qPrintable(button->objectName()));
+        // The menu is in the window's screen whole, and at least as wide
+        // as its button.
+        QVERIFY(screen.contains(button->menu()->geometry()));
+        QVERIFY(button->menu()->width() >= button->width());
+        saveTestScreenshot(*button->menu(), button == editor.type ? "type-menu" : "currency-menu");
+        button->menu()->hide();
+    }
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    QCOMPARE(editor.type->text(), QString("(mixed)"));
+    QCOMPARE(editor.currency->text(), QString("(mixed)"));
+    QCOMPARE(editor.type->sizeHint().width(), asked.at(editor.type));
+    QCOMPARE(editor.currency->sizeHint().width(), asked.at(editor.currency));
+    saveTestScreenshot(*panel, "mixed");
+
+    // Nothing selected: the buttons read nothing, and are as wide.
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    tree->selectionModel()->clear();
+    QCOMPARE(editor.type->text(), QString());
+    QVERIFY(!editor.type->isEnabled());
+    QCOMPARE(editor.type->sizeHint().width(), asked.at(editor.type));
+    QCOMPARE(editor.currency->sizeHint().width(), asked.at(editor.currency));
+    saveTestScreenshot(*panel, "nothing-selected");
 }
 
 void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
@@ -7056,7 +7173,7 @@ void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
 
     clickRow(fixture, r.rowA);
     const PriceEditorControls editor(*fixture.window);
-    QCOMPARE(editor.type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_NO_PRICE));
+    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_NO_PRICE));
     QCOMPARE(editor.value->text(), QString());
     QVERIFY(!editor.value->isEnabled());
     QVERIFY(manager.Effective(*r.a).IsPostable());
@@ -7077,7 +7194,7 @@ void MainWindowTest::priceReadersInTheWindow()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     const ItemLocation named = makeTestStashLocation("stash-named", "~price 2 chaos", 0);
     const ItemLocation manual_tab = makeTestStashLocation("stash-manual", "Manual", 1);
     const ItemLocation plain = makeTestStashLocation("stash-plain", "Plain", 2);

@@ -3,35 +3,32 @@
 
 #include "priceeditordriver.h"
 
-#include <QAbstractItemView>
-#include <QComboBox>
+#include <QAction>
 #include <QLineEdit>
+#include <QMenu>
 #include <QTest>
 
 #include "applybuyout.h"
+#include "ui/menuchoicebutton.h"
 
-void chooseEntry(QComboBox *box, const QVariant &data)
+void chooseEntry(MenuChoiceButton *button, const QVariant &data)
 {
-    const int entry = box->findData(data);
+    const int entry = button->findData(data);
     if (entry < 0) {
         qFatal("chooseEntry: %s has no entry for '%s'",
-               qPrintable(box->objectName()),
+               qPrintable(button->objectName()),
                qPrintable(data.toString()));
     }
-    // Through the open list, the only way the editor hears a choice: the
-    // list is opened, the entry highlighted, and Enter pressed on it.
-    box->showPopup();
-    QAbstractItemView *list = box->view();
-    if (!list->isVisible()) {
-        qFatal("chooseEntry: the list of %s did not open", qPrintable(box->objectName()));
+    if (!button->isEnabled()) {
+        qFatal("chooseEntry: %s is disabled, and its menu cannot be opened",
+               qPrintable(button->objectName()));
     }
-    list->setCurrentIndex(box->model()->index(entry, box->modelColumn(), box->rootModelIndex()));
-    QTest::keyClick(list, Qt::Key_Return);
+    button->menu()->actions().at(entry)->trigger();
 }
 
 PriceEditorControls::PriceEditorControls(const QWidget &parent)
-    : type(parent.findChild<QComboBox *>("buyoutTypeComboBox"))
-    , currency(parent.findChild<QComboBox *>("buyoutCurrencyComboBox"))
+    : type(parent.findChild<MenuChoiceButton *>("buyoutTypeButton"))
+    , currency(parent.findChild<MenuChoiceButton *>("buyoutCurrencyButton"))
     , value(parent.findChild<QLineEdit *>("buyoutValueLineEdit"))
 {
     if (!type || !currency || !value) {
@@ -55,14 +52,14 @@ void enterPrice(const QWidget &parent,
                 const QString &amount)
 {
     const PriceEditorControls editor(parent);
-    if ((editor.type->currentIndex() < 0) || (editor.type->currentData().toInt() != type)) {
+    if ((editor.type->shownEntry() < 0) || (editor.type->shownData().toInt() != type)) {
         chooseEntry(editor.type, type);
     }
     if (!AsksAnAmount(type)) {
         return;
     }
-    if ((editor.currency->currentIndex() < 0)
-        || (editor.currency->currentData().toString() != currency_tag)) {
+    if ((editor.currency->shownEntry() < 0)
+        || (editor.currency->shownData().toString() != currency_tag)) {
         chooseEntry(editor.currency, currency_tag);
     }
     if (editor.value->text() != amount) {
