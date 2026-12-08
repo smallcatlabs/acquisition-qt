@@ -96,7 +96,8 @@ once, check which rows are selected and what the controls show.
 - **The item panel and the price controls can show different rows.** Ctrl+click
   the row you are on to unselect it while other rows stay selected: the item
   panel goes on showing that row, and the price controls show the first
-  selected row. A price you set goes to the selected rows only.
+  selected row that can be priced. A price you set goes to the selected rows
+  only.
 - **A change to the search selects the row you are on again.** If you
   unselected the row you are on, a change to the search that still shows it,
   or a switch between *By Tab* and *By Item*, selects it again and lets the
@@ -116,10 +117,12 @@ once, check which rows are selected and what the controls show.
   search that a refresh changed while you were away.
 - **An item in two tabs at once.** While a refresh runs, an item that moved
   can be shown in its new tab and in its old one, until the old tab is
-  fetched again. The two rows are one item: a price you set on either shows
-  on both. If it is the row you are on, a refresh of its tab can leave both
-  rows selected, with the row you are on moved to the other copy, and a
-  change to the search can also move the row you are on to the other copy.
+  fetched again. The two rows are one item: a price you set in Acquisition
+  on either is stored once, for both, though each row still shows its own
+  note's price first. If it is the row you are on, a refresh of its tab can
+  leave both rows selected, with the row you are on moved to the other copy,
+  and a change to the search can also move the row you are on to the other
+  copy.
 
 ### When prices cannot be saved
 
