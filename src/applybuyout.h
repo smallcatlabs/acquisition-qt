@@ -170,8 +170,8 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
 
 // One row an edit is planned for: its price in force and, for an item, its
 // id. A tab or character has none. An item's price is stored by its id, so
-// the rows of one id are one item (its copies, where a refresh has read
-// only one of two places since it moved) and are planned together.
+// the rows of one id are one item: its copies, where a refresh has read
+// only one of two places since it moved.
 struct PriceRow
 {
     EffectivePrice price;
@@ -189,16 +189,11 @@ enum class RowPlan {
     // It can be priced, and lacks a type, a currency or an amount that the
     // edit does not supply. More of a price has it take it.
     LacksAField,
-    // It is a copy of an item, and the copies would take different prices,
-    // each from its own price in force. An item has one price; an edit of
-    // all three fields gives them one.
-    CopiesDiffer,
-    // It is a copy of an item of which one copy, and not every copy, cannot
-    // be priced in Acquisition: the game prices that copy, or else it is
-    // where it cannot be listed. No edit gives the copies one price; a
-    // refresh of the tab or character the item left leaves one copy.
-    CopyPricedInGame,
-    CopyCannotBeListed,
+    // It is one of several rows of one item among those planned: copies of
+    // an item that is shown in two places. None of them is written,
+    // whatever the edit and whatever each shows; a refresh of the tab or
+    // character the item left leaves one row, which is priced as any other.
+    Copy,
 };
 
 // What an edit does to a set of rows, worked out before anything is
@@ -226,23 +221,20 @@ struct PricePlan
 
     int count(RowPlan plan) const;
     // The edit is a first step: a row lacks a field, and nothing else would
-    // happen. No row would be written, and no copies of an item would be
-    // refused as copies, which is to be said (ApplyBuyoutNotice). More is
-    // to be entered before there is something to send.
+    // happen. No row would be written, and there are no copies of an item
+    // to be told of (ApplyBuyoutNotice). More is to be entered before there
+    // is something to send.
     bool NothingToSendYet() const;
     // Sent, the edit leaves a row that more of a price would have it take:
-    // one that lacks a field (ruling 3 of #638), or copies that would take
-    // different prices, which take one once the type, the currency and the
-    // amount are all entered. What was entered is kept for it, to go again
-    // with what is entered next. No other row left is one that more of a
-    // price changes.
+    // one that lacks a field (ruling 3 of #638). What was entered is kept
+    // for it, to go again with what is entered next. No other row left is
+    // one that more of a price changes.
     bool LeavesRowsToComplete() const;
 };
 
 // Plans `edit` for `rows`. Each row's price is composed from the edit and
-// the row's own (ComposePrice). The rows of one item come to one thing
-// together, whatever their order: where they all take one price it is that
-// price, and where they do not none of them is written.
+// the row's own (ComposePrice), except for the rows of an item that has
+// more than one row here, which are left as they are (RowPlan::Copy).
 PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit);
 
 struct ApplyBuyoutResult
@@ -260,26 +252,10 @@ struct ApplyBuyoutResult
     // Targets that can be priced and lack a type, a currency or an amount
     // that the edit does not supply (ComposePrice). Left alone.
     int skipped{0};
-    // Item rows that are copies of one item (until a refresh has read the
-    // place an item left, its id is listed in two), of which one cannot be
-    // priced in Acquisition and not every one for that reason. Left alone,
-    // all of them. They are not `locked` or `unlistable`: one of the rows
-    // can be priced, and what helps is a refresh of the tab or character
-    // the item left, which leaves one copy. They are not `conflicting`: no
-    // edit gives them one price. Counted by why the one copy cannot be.
-    struct UnpriceableCopy
-    {
-        // The game prices it: its note has a price.
-        int priced_in_game{0};
-        // It is on a guardian or the Wickerman, and the game prices no copy.
-        int unlistable{0};
-    };
-    UnpriceableCopy unpriceable_copy{};
-    // Item rows that are copies of one item and that the edit would give
-    // different prices, each from its own price in force. An item has one
-    // price: left alone, all of them. An edit of all three fields gives
-    // them one.
-    int conflicting{0};
+    // Item rows that are copies of one item, selected together (until a
+    // refresh has read the place an item left, it is shown in two). Left
+    // alone, all of them (RowPlan::Copy).
+    int copies{0};
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.
     int not_saved{0};
@@ -300,11 +276,9 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
 // (ItemsManager::PropagateTabBuyouts). It makes the plan (PlanBuyout) and
 // writes it: every price is composed before any is written, so a tab and an
 // item that shows its price, edited together, are each composed from what
-// they had. The prices carry one date. An item's price is stored by its id:
-// the rows of one item that take a price take one, written once and counted
-// for each row. The rows left as they are are counted by the reason, and
-// those a refresh or more of a price would change are logged, one warning a
-// reason.
+// they had. The prices carry one date. The rows left as they are are
+// counted by the reason, and those a refresh or more of a price would
+// change are logged, one warning a reason.
 ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,

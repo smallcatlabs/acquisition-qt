@@ -88,26 +88,19 @@ and is not applied a second time.
 
 An item you moved to another tab in the game is listed in both tabs until
 the tab it left has been refreshed too; one moved between the sub-tabs of a
-map or unique tab is listed twice in that tab. It is one item with one price,
-shown in two rows, and each row is the item in that tab or sub-tab. What you type with one
-row selected is saved to that row when you click the other, as it is when
-you click any other row; it is not carried over. And when a refresh finds
-that the item has left the tab of the row you were typing for, that row is
-no longer there, though the item is still listed in the other tab: nothing
-is saved, and the status line and the log file say so.
+map or unique tab is listed twice in that tab. It is one item with one
+price, shown in two rows, and each row is the item in that tab or sub-tab.
+Select one of the two rows and it is priced as any other row. What you type
+with one row selected is saved to that row when you click the other, as it
+is when you click any other row; it is not carried over. And when a refresh
+finds that the item has left the tab of the row you were typing for, that
+row is no longer there, though the item is still listed in the other tab:
+nothing is saved, and the status line and the log file say so.
 
-If you select both rows and what you enter would give them different prices
-(each shows its own tab's price, say, and you choose only a currency),
-neither is changed, and the status line and the log file say so. What you
-entered stays in the controls, as it does for a row that lacks part of a
-price: choose the type and the currency and type the amount, one after the
-other, and once the three are entered both rows take that one price. Or
-refresh first. If one of the two rows cannot be priced here and the other
-can (one is priced in the game, by a price in its note, or is on a guardian
-or the Wickerman), nothing you enter can give them one price: neither is
-changed, nothing stays in the controls, and the status line says which of
-the two it is. Refresh the tab or character the item left, and one row
-remains.
+If you select both rows, neither is changed, whatever you enter: the status
+line and the log file say how many rows are copies of one item, and nothing
+stays in the controls. The other rows you selected are saved as usual.
+Refresh the tab or character the item left, and one row remains.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example

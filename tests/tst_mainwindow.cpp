@@ -299,12 +299,7 @@ private slots:
     void whatIsTypedForOneCopyIsNotCarriedToTheOther();
     void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
     void theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets();
-    void noEntryIsKeptForACopyPricedInTheGame();
-    void noEntryIsKeptForACopyThatCannotBeListed();
-    void aTypeChosenForACopyPricedInTheGameAndOneWithNoPriceIsNotKept();
     void anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth();
-    void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
-    void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
     void priceButtonsHaveRoomForEveryText();
     void priceReadersInTheWindow();
@@ -6995,8 +6990,9 @@ void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
 // An item moved to another tab is in both while a refresh has read only the
 // tab it went to: the tab it left still lists it. With both rows selected,
 // one showing its tab's 3 chaos and the other its tab's 9 chaos, a currency
-// chosen gave the item the amount of whichever row came first. The item has
-// one price, so it is given none; the status line says why.
+// chosen gave the item the amount of whichever row came first. Two rows of
+// one item are not priced together: neither is changed, whatever is entered,
+// the status line says to refresh, and nothing stays entered.
 void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data()
 {
     QTest::addColumn<bool>("reversed");
@@ -7046,12 +7042,20 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
     QCOMPARE(manager.GetTab(from), makeChaosBuyout(3.0));
     QCOMPARE(manager.GetTab(to), makeChaosBuyout(9.0));
-    const QString status = statusText(fixture);
-    QVERIFY2(status.contains("2 row(s) are copies of one item in two tabs"), qPrintable(status));
+    const QString refusal = "2 row(s) are copies of one item shown in two places";
+    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
+    QVERIFY2(statusText(fixture).contains("Refresh the tab or character the item left"),
+             qPrintable(statusText(fixture)));
     QCOMPARE(shownValue(editor.value), QString("(mixed)"));
-    // What was entered stays, to go again with what is entered next
-    // (whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice).
-    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    // A whole price is no different: it would be one price, and the rows
+    // are still two of one item.
+    enterPrice(*fixture.window, Buyout::BUYOUT_TYPE_FIXED, "divine", "5");
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
 }
 
 // The two rows of an item that is in two tabs are two targets. An amount
@@ -7169,60 +7173,6 @@ void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
              qPrintable(warnings.front()));
 }
 
-// Both rows of an item that is in two tabs are selected, and the copy in
-// the tab it went to has a price in its note. Nothing entered can give the
-// two one price: nothing is written, the status line says that one copy is
-// priced in the game and what to do, and what was entered is not kept to go
-// again, as it is for copies that would take different prices.
-void MainWindowTest::noEntryIsKeptForACopyPricedInTheGame()
-{
-    MainWindowFixture fixture;
-    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
-    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
-    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
-                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
-                                           {from, to},
-                                           false);
-    auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    fixture.itemsManager->OnTabRefreshed(to,
-                                         {makeMainWindowItemWithNote("item-x",
-                                                                     "Mover",
-                                                                     "Sword",
-                                                                     to,
-                                                                     "~b/o 5 exalted"),
-                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
-    auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
-    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
-    tree->expand(bucketFrom);
-    tree->expand(bucketTo);
-    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
-    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
-    QVERIFY(rowFrom.isValid());
-    QVERIFY(rowTo.isValid());
-    clickRow(fixture, rowFrom);
-    clickRow(fixture, rowTo, Qt::ControlModifier);
-    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
-    const PriceEditorControls editor(*fixture.window);
-    // The row that can be priced decides what is shown (ruling 2).
-    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
-
-    chooseEntry(editor.currency, QString("divine"));
-
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-    const QString status = statusText(fixture);
-    QVERIFY2(status.contains("one copy is priced in the game"), qPrintable(status));
-    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
-    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
-
-    // Nothing waits to go again: Enter writes nothing and says nothing new.
-    QTest::keyClick(editor.value, Qt::Key_Return);
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-}
-
 // An item moved between two children of a Map tab is listed twice under
 // that one tab until the child it left is read again. Its two rows are two
 // targets, as in two tabs: clicking the second finishes what was typed for
@@ -7257,104 +7207,6 @@ void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
     QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
 }
 
-// And where the copy that can be priced has no price at all. *Buyout*,
-// chosen for the two, is for the one a first step that lacks an amount, and
-// the editor read it so over its own rows: it kept the choice and said
-// nothing, though no amount entered after it could be written. The editor
-// now asks what the writer would do (PlanPriceEdit), and the writer would
-// leave the two for the copy the game prices: the edit is sent, the status
-// line says so, and nothing stays chosen.
-void MainWindowTest::aTypeChosenForACopyPricedInTheGameAndOneWithNoPriceIsNotKept()
-{
-    MainWindowFixture fixture;
-    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
-    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
-    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
-                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
-                                           {from, to},
-                                           false);
-    fixture.itemsManager->OnTabRefreshed(to,
-                                         {makeMainWindowItemWithNote("item-x",
-                                                                     "Mover",
-                                                                     "Sword",
-                                                                     to,
-                                                                     "~b/o 5 exalted"),
-                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
-    auto &manager = *fixture.buyoutFixture.manager;
-    auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
-    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
-    tree->expand(bucketFrom);
-    tree->expand(bucketTo);
-    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
-    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
-    QVERIFY(rowFrom.isValid());
-    QVERIFY(rowTo.isValid());
-    clickRow(fixture, rowFrom);
-    clickRow(fixture, rowTo, Qt::ControlModifier);
-    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
-    const PriceEditorControls editor(*fixture.window);
-    QVERIFY(editor.type->isEnabled());
-    const QVariant shown = editor.type->shownData();
-    QVERIFY(shown.toInt() != int(Buyout::BUYOUT_TYPE_BUYOUT));
-
-    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
-
-    const QString status = statusText(fixture);
-    QVERIFY2(status.contains("2 row(s) are copies of one item listed in two places, and one copy "
-                             "is priced in the game"),
-             qPrintable(status));
-    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
-    QCOMPARE(editor.type->shownData(), shown);
-    QVERIFY(manager.Get(*left).IsNull());
-}
-
-// The same where one copy is on the character's guardian, and so cannot be
-// listed for sale, and the other in a tab: the item was put on the guardian
-// since the tab was read.
-void MainWindowTest::noEntryIsKeptForACopyThatCannotBeListed()
-{
-    MainWindowFixture fixture;
-    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    poe::Character character;
-    character.id = "character-418";
-    character.name = "Builder";
-    const ItemLocation self(character);
-    const ItemLocation guardian = self.inContainer(ItemLocation::Container::Guardian);
-    const ItemLocation tab = makeTestStashLocation("stash-aaaa", "Alpha", 0);
-    const auto in_tab = makeMainWindowItem("item-x", "Mover", "Sword", tab);
-    fixture.itemsManager
-        ->OnItemsRefreshed({in_tab, makeMainWindowItem("item-x", "Mover", "Sword", guardian)},
-                           {tab, self},
-                           false);
-    auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(3.0)));
-    auto *model = tree->model();
-    const QModelIndex bucketTab = findBucket(*model, tab.GetHeader());
-    const QModelIndex bucketSelf = findBucket(*model, self.GetHeader());
-    tree->expand(bucketTab);
-    tree->expand(bucketSelf);
-    const QModelIndex rowTab = findItemRow(*model, bucketTab, "Mover Sword");
-    const QModelIndex rowGuardian = findItemRow(*model, bucketSelf, "Mover Sword (Guardian)");
-    QVERIFY(rowTab.isValid());
-    QVERIFY2(rowGuardian.isValid(), qPrintable(bucketItemNames(*model, bucketSelf).join(" | ")));
-    clickRow(fixture, rowTab);
-    clickRow(fixture, rowGuardian, Qt::ControlModifier);
-    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
-    const PriceEditorControls editor(*fixture.window);
-    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
-
-    chooseEntry(editor.currency, QString("divine"));
-
-    QVERIFY2(manager.Get(*in_tab).IsNull(), qPrintable(manager.Get(*in_tab).AsText()));
-    const QString status = statusText(fixture);
-    QVERIFY2(status.contains("one copy is on a guardian or the Wickerman"), qPrintable(status));
-    QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
-    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
-}
-
 // Two rows at 1 chaos and 1.0000005 chaos show (mixed): they are two
 // amounts. 1, entered to make them one, was not stored for the second row:
 // the manager took a price within a millionth of the stored one for no
@@ -7378,98 +7230,6 @@ void MainWindowTest::anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth()
     QVERIFY2(manager.Get(*r.a).value == 1.0, qPrintable(manager.Get(*r.a).AmountAsText()));
     QVERIFY2(manager.Get(*r.b).value == 1.0, qPrintable(manager.Get(*r.b).AmountAsText()));
     QCOMPARE(shownValue(editor.value), QString("1"));
-}
-
-// The way out of that, which the status line names: enter the type, the
-// currency and the amount. Each choice is sent at once, so they are entered
-// one after another, and what was entered has to stay while the copies are
-// refused, as it stays for a row that lacks a field. It was dropped after
-// each refusal, so no more than one field was ever sent and the copies could
-// not be priced at all. Here one copy shows its tab's buyout of 3 chaos and
-// the other its tab's fixed price of 9 alchemy; a currency, then a type,
-// then an amount end with the item at a buyout of 5 divine.
-void MainWindowTest::whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data()
-{
-    QTest::addColumn<bool>("reversed");
-    QTest::newRow("the copy it left clicked first") << false;
-    QTest::newRow("the copy it went to clicked first") << true;
-}
-
-void MainWindowTest::whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice()
-{
-    QFETCH(bool, reversed);
-    MainWindowFixture fixture;
-    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
-    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
-    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
-                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
-                                           {from, to},
-                                           false);
-    auto &manager = *fixture.buyoutFixture.manager;
-    const Buyout fixed(9.0,
-                       Buyout::BUYOUT_TYPE_FIXED,
-                       Currency::FromTag("alch"),
-                       QDateTime::fromSecsSinceEpoch(1));
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(to, fixed));
-    fixture.itemsManager->OnTabRefreshed(to,
-                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
-                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
-    auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
-    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
-    tree->expand(bucketFrom);
-    tree->expand(bucketTo);
-    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
-    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
-    QVERIFY(rowFrom.isValid());
-    QVERIFY(rowTo.isValid());
-    clickRow(fixture, reversed ? rowTo : rowFrom);
-    clickRow(fixture, reversed ? rowFrom : rowTo, Qt::ControlModifier);
-    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
-    const PriceEditorControls editor(*fixture.window);
-    QCOMPARE(editor.type->text(), QString("(mixed)"));
-    QCOMPARE(editor.currency->text(), QString("(mixed)"));
-    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
-    const QString refusal = "2 row(s) are copies of one item in two tabs";
-
-    // The currency alone: a buyout of 3 divine and a fixed price of 9.
-    chooseEntry(editor.currency, QString("divine"));
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
-    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
-    QCOMPARE(editor.type->text(), QString("(mixed)"));
-
-    // With the type: buyouts of 3 and of 9 divine.
-    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
-    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
-    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
-
-    // With the amount it is one price, and both copies have it.
-    QSignalSpy changes(&manager, &BuyoutManager::BuyoutsChanged);
-    typeAmount(editor.value, "5");
-    QTest::keyClick(editor.value, Qt::Key_Return);
-    QCOMPARE(manager.Get(*left).AsText(), QString("b/o 5 divine"));
-    QVERIFY(!manager.Get(*left).inherited);
-    QVERIFY2(!statusText(fixture).contains("row(s)"), qPrintable(statusText(fixture)));
-    QCOMPARE(model->index(rowFrom.row(), 1, bucketFrom).data().toString(), QString("b/o 5 divine"));
-    QCOMPARE(model->index(rowTo.row(), 1, bucketTo).data().toString(), QString("b/o 5 divine"));
-    QCOMPARE(manager.GetTab(from), makeChaosBuyout(3.0));
-    QCOMPARE(manager.GetTab(to), fixed);
-    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
-    QCOMPARE(editor.value->text(), QString("5"));
-
-    // Nothing is waiting any more: selecting another row sends nothing.
-    QCOMPARE(changes.count(), 1);
-    clickRow(fixture, findItemRow(*model, bucketTo, "Stayer Shield"));
-    QCOMPARE(changes.count(), 1);
-    QCOMPARE(manager.Get(*left).AsText(), QString("b/o 5 divine"));
 }
 
 // The two buttons of the price editor are as wide as the widest text they

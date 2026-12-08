@@ -48,17 +48,9 @@ private slots:
     void rowsThatLackAFieldAreSkippedCountedAndLogged();
     void aTypeThatAsksNoAmountIsStoredAlone();
     void twoCopiesSelectedResolveEachToItsOwn();
-    void copiesThatWouldTakeDifferentPricesAreNotWritten_data();
-    void copiesThatWouldTakeDifferentPricesAreNotWritten();
-    void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict_data();
-    void aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict();
-    void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict_data();
-    void aCopyThatCannotBeListedBesideOneThatCanIsNoConflict();
-    void copiesThatTakeOnePriceAreOneWrite();
+    void rowsOfOneItemSelectedTogetherAreNotWritten_data();
+    void rowsOfOneItemSelectedTogetherAreNotWritten();
     void thePlanSaysWhatAnEditDoesToEachRow();
-    void thePlanSaysWhenThereIsNothingToSendYet();
-    void copiesWithAmountsAMillionthApartAreNotOnePrice_data();
-    void copiesWithAmountsAMillionthApartAreNotOnePrice();
 };
 
 namespace {
@@ -914,22 +906,26 @@ void ApplyBuyoutTest::twoCopiesSelectedResolveEachToItsOwn()
     }
 }
 
-// An item has one stored price, by its id. Its two copies show the prices
-// of two tabs, 3 and 9 chaos, and a currency alone is entered: one copy
-// would be 3 divine, the other 9 divine, and the item cannot be both. It
-// was given the price of the copy that came first among the rows. Nothing
-// is written for it now, whichever comes first; the rows are counted, and
-// said in the status line and in the log. A row beside them is written.
-void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten_data()
+// An item has one stored price, by its id, and until a refresh has read
+// the place it left it is listed in two. With both of its rows selected
+// neither is written, whatever is entered and whatever each row shows: the
+// rows are counted, and the status line and the log say to refresh. A row
+// beside them is written, and one of the two selected alone is priced as
+// any row is.
+void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten_data()
 {
     QTest::addColumn<bool>("reversed");
-    QTest::newRow("the copy at 3 chaos first") << false;
-    QTest::newRow("the copy at 9 chaos first") << true;
+    QTest::addColumn<bool>("whole");
+    QTest::newRow("a currency alone, the copy it left first") << false << false;
+    QTest::newRow("a currency alone, the copy it went to first") << true << false;
+    QTest::newRow("a whole price, the copy it left first") << false << true;
+    QTest::newRow("a whole price, the copy it went to first") << true << true;
 }
 
-void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten()
+void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten()
 {
     QFETCH(bool, reversed);
+    QFETCH(bool, whole);
     Fixture f;
     const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
     const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
@@ -941,24 +937,21 @@ void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten()
     QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
     QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
     QVERIFY(manager.Set(*once, makeChaosBuyout(5.0)));
-    QCOMPARE(manager.Effective(*in_from).buyout.value, 3.0);
-    QCOMPARE(manager.Effective(*in_to).buyout.value, 9.0);
 
     BuyoutTargets targets;
     targets.items = reversed ? std::vector<const Item *>{in_to.get(), once.get(), in_from.get()}
                              : std::vector<const Item *>{in_from.get(), once.get(), in_to.get()};
+    const PriceEdit edit = whole ? makeChaosEdit(7.0) : PriceEdit{.currency = tagged("divine")};
     LogCapture log(spdlog::level::warn);
-    const ApplyBuyoutResult result = ApplyBuyout(manager,
-                                                 f.items,
-                                                 targets,
-                                                 PriceEdit{.currency = tagged("divine")});
+    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, edit);
 
     QVERIFY2(manager.Get(*in_from).IsNull(), qPrintable(manager.Get(*in_from).AsText()));
     QCOMPARE(manager.Effective(*in_from).buyout.AsText(), QString("b/o 3 chaos"));
     QCOMPARE(manager.Effective(*in_to).buyout.AsText(), QString("b/o 9 chaos"));
-    QCOMPARE(manager.Get(*once), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
+    QCOMPARE(manager.Get(*once),
+             whole ? makeChaosBuyout(7.0) : price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
     QCOMPARE(result.applied, 1);
-    QCOMPARE(result.conflicting, 2);
+    QCOMPARE(result.copies, 2);
     QCOMPARE(result.skipped, 0);
     const QStringList warnings = LogCapture::withLevels(log.take());
     QCOMPARE(warnings.size(), 1);
@@ -967,115 +960,20 @@ void ApplyBuyoutTest::copiesThatWouldTakeDifferentPricesAreNotWritten()
              qPrintable(warnings.front()));
     const QString notice = ApplyBuyoutNotice(result, true);
     QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
-    QVERIFY2(notice.contains("2 row(s) are copies of one item in two tabs"), qPrintable(notice));
-}
-
-// One copy of an item has a price in its note and the other has not: the
-// note was written, or taken off, after the item left the tab that still
-// lists it. The game prices one of them, so no edit gives the two one
-// price, a whole price included: nothing is written, and the rows are not
-// counted with those that would take different prices, whose way out
-// (enter all three) does nothing here. The notice names the one that works.
-void ApplyBuyoutTest::aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict_data()
-{
-    QTest::addColumn<bool>("reversed");
-    QTest::newRow("the copy with no note first") << false;
-    QTest::newRow("the copy the game prices first") << true;
-}
-
-void ApplyBuyoutTest::aCopyPricedInTheGameBesideOneThatIsNotIsNoConflict()
-{
-    QFETCH(bool, reversed);
-    Fixture f;
-    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
-    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
-    const auto in_from = makeItem("item-twice", from);
-    const auto in_to = makeItem("item-twice", to, "~b/o 5 chaos");
-    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
-    auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-
-    BuyoutTargets targets;
-    targets.items = reversed ? std::vector<const Item *>{in_to.get(), in_from.get()}
-                             : std::vector<const Item *>{in_from.get(), in_to.get()};
-    LogCapture log(spdlog::level::warn);
-    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
-
-    QVERIFY2(manager.Get(*in_from).IsNull(), qPrintable(manager.Get(*in_from).AsText()));
-    QCOMPARE(result.applied, 0);
-    QCOMPARE(result.conflicting, 0);
-    QCOMPARE(result.locked, 0);
-    QCOMPARE(result.unpriceable_copy.priced_in_game, 2);
-    QCOMPARE(result.unpriceable_copy.unlistable, 0);
-    const QString notice = ApplyBuyoutNotice(result, true);
-    QVERIFY2(notice.contains("2 row(s) are copies of one item listed in two places, and one copy "
-                             "is priced in the game"),
+    QVERIFY2(notice.contains("2 row(s) are copies of one item shown in two places"),
              qPrintable(notice));
     QVERIFY2(notice.contains("Refresh the tab or character the item left"), qPrintable(notice));
-    QVERIFY2(!notice.contains("Enter the type"), qPrintable(notice));
-    const QStringList warnings = LogCapture::withLevels(log.take());
-    QCOMPARE(warnings.size(), 1);
-    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
-                 && warnings.front().contains("priced in the game"),
-             qPrintable(warnings.front()));
-}
 
-// The same for a copy on a guardian or the Wickerman, where an item cannot
-// be listed for sale (#418), beside one in a tab: the item was put on, or
-// taken off, since the other place was read. No edit gives the two one
-// price, and the notice says which it is and what to do.
-void ApplyBuyoutTest::aCopyThatCannotBeListedBesideOneThatCanIsNoConflict_data()
-{
-    QTest::addColumn<bool>("reversed");
-    QTest::newRow("the copy in the tab first") << false;
-    QTest::newRow("the copy on the guardian first") << true;
-}
-
-void ApplyBuyoutTest::aCopyThatCannotBeListedBesideOneThatCanIsNoConflict()
-{
-    QFETCH(bool, reversed);
-    Fixture f;
-    poe::Character character;
-    character.id = "character-418";
-    character.name = "Builder";
-    const ItemLocation self(character);
-    const ItemLocation guardian = self.inContainer(ItemLocation::Container::Guardian);
-    const ItemLocation tab = makeTestStashLocation("stash-to", "To", 1);
-    const auto on_guardian = makeItem("item-twice", guardian);
-    const auto in_tab = makeItem("item-twice", tab);
-    f.items.OnItemsRefreshed({on_guardian, in_tab}, {tab, self}, false);
-    auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(3.0)));
-    QVERIFY(manager.Effective(*on_guardian).CannotBeListed());
-
-    BuyoutTargets targets;
-    targets.items = reversed ? std::vector<const Item *>{on_guardian.get(), in_tab.get()}
-                             : std::vector<const Item *>{in_tab.get(), on_guardian.get()};
-    LogCapture log(spdlog::level::warn);
-    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
-
-    QVERIFY2(manager.Get(*in_tab).IsNull(), qPrintable(manager.Get(*in_tab).AsText()));
-    QCOMPARE(result.applied, 0);
-    QCOMPARE(result.conflicting, 0);
-    QCOMPARE(result.unlistable, 0);
-    QCOMPARE(result.unpriceable_copy.unlistable, 2);
-    QCOMPARE(result.unpriceable_copy.priced_in_game, 0);
-    const QString notice = ApplyBuyoutNotice(result, true);
-    QVERIFY2(notice.contains("2 row(s) are copies of one item listed in two places, and one copy "
-                             "is on a guardian or the Wickerman"),
-             qPrintable(notice));
-    QVERIFY2(notice.contains("Refresh the tab or character the item left"), qPrintable(notice));
-    QVERIFY2(!notice.contains("Enter the type"), qPrintable(notice));
-    QVERIFY2(!notice.contains("priced in the game"), qPrintable(notice));
-    const QStringList warnings = LogCapture::withLevels(log.take());
-    QCOMPARE(warnings.size(), 1);
-    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
-                 && warnings.front().contains("guardian"),
-             qPrintable(warnings.front()));
+    // One of the two rows alone is priced as any row is.
+    BuyoutTargets alone;
+    alone.items = {in_to.get()};
+    QCOMPARE(ApplyBuyout(manager, f.items, alone, makeChaosEdit(4.0)).applied, 1);
+    QCOMPARE(manager.Get(*in_from), makeChaosBuyout(4.0));
 }
 
 // The plan of an edit, which the writer writes and a price editor goes by:
-// what becomes of each row, the rows of one item together.
+// what becomes of each row, and whether there is anything to send and to
+// keep. A price editor works out neither from its rows.
 void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
 {
     const auto item = [](const EffectivePrice &price, const char *id) {
@@ -1087,13 +985,14 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     const EffectivePrice three = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "chaos"));
     const EffectivePrice nine = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 9.0, "chaos"));
     const EffectivePrice unpriced;
+    const EffectivePrice noted = notesPrice("~b/o 5 chaos");
     const PriceEdit divine{.currency = tagged("divine")};
+    const PriceEdit buyout{.type = Buyout::BUYOUT_TYPE_BUYOUT};
 
-    // Rows that are not one item are planned each alone, in their order.
     const PricePlan apart = PlanPriceEdit({tab(three),
                                            item(nine, "a"),
                                            item(unpriced, "b"),
-                                           item(notesPrice("~b/o 5 chaos"), "c"),
+                                           item(noted, "c"),
                                            item(cannotBeListed(), "d")},
                                           divine);
     QCOMPARE(apart.rows.size(), size_t(5));
@@ -1105,159 +1004,41 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     QCOMPARE(apart.rows[3].plan, RowPlan::PricedInGame);
     QCOMPARE(apart.rows[4].plan, RowPlan::CannotBeListed);
     QCOMPARE(apart.lack, std::optional(PriceRefusal::NoType));
-    QCOMPARE(apart.count(RowPlan::Write), 2);
     QCOMPARE(apart.missing, 0);
+    // Sent, for the rows that take it, and kept for the one that lacks a
+    // field.
+    QVERIFY(!apart.NothingToSendYet());
+    QVERIFY(apart.LeavesRowsToComplete());
 
-    // The rows of one item, in either order, with another row between.
-    for (const bool reversed : {false, true}) {
-        const EffectivePrice &first = reversed ? nine : three;
-        const EffectivePrice &second = reversed ? three : nine;
-        const PricePlan differ = PlanPriceEdit({item(first, "x"), tab(three), item(second, "x")},
-                                               divine);
-        QCOMPARE(differ.rows[0].plan, RowPlan::CopiesDiffer);
-        QCOMPARE(differ.rows[1].plan, RowPlan::Write);
-        QCOMPARE(differ.rows[2].plan, RowPlan::CopiesDiffer);
-        QVERIFY(differ.LeavesRowsToComplete());
-
-        const PricePlan one = PlanPriceEdit({item(first, "x"), item(second, "x")},
-                                            makeChaosEdit(7.0));
-        QCOMPARE(one.count(RowPlan::Write), 2);
-        QCOMPARE(one.rows[0].price.AsText(), QString("b/o 7 chaos"));
-        QCOMPARE(one.rows[1].price.AsText(), QString("b/o 7 chaos"));
-        QVERIFY(!one.LeavesRowsToComplete());
-    }
-
-    // Copies that all lack a field, and not the same one, lack a field:
-    // none of them would take a price, so they would take no two.
-    const EffectivePrice ratio = tabNamesPrice("~price 22/10 chaos");
-    QCOMPARE(ComposePrice(unpriced, divine).error(), PriceRefusal::NoType);
-    QCOMPARE(ComposePrice(ratio, divine).error(), PriceRefusal::NoAmount);
-    const PricePlan lacking = PlanPriceEdit({item(ratio, "x"), item(unpriced, "x")}, divine);
-    QCOMPARE(lacking.count(RowPlan::LacksAField), 2);
-    QCOMPARE(lacking.lack, std::optional(PriceRefusal::NoType));
-}
-
-// A price editor asks the plan whether to send what was entered, and
-// whether to keep it once sent; it works out neither from the rows.
-void ApplyBuyoutTest::thePlanSaysWhenThereIsNothingToSendYet()
-{
-    const auto item = [](const EffectivePrice &price, const char *id) {
-        return PriceRow{.price = price, .item_id = QString(id)};
-    };
-    const EffectivePrice unpriced;
-    const EffectivePrice noted = notesPrice("~b/o 5 chaos");
-    const PriceEdit buyout{.type = Buyout::BUYOUT_TYPE_BUYOUT};
-
-    // Buyout chosen for a row with no price: a first step. It lacks an
-    // amount, and nothing else would happen.
-    const PricePlan step = PlanPriceEdit({item(unpriced, "x")}, buyout);
-    QCOMPARE(step.count(RowPlan::LacksAField), 1);
-    QCOMPARE(step.lack, std::optional(PriceRefusal::NoAmount));
-    QVERIFY(step.NothingToSendYet());
-    // And beside another item, which the game prices.
-    QVERIFY(PlanPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout).NothingToSendYet());
-
-    // The same two rows as copies of one item are not a first step: no
-    // amount entered next would be written. The edit is sent, for the
-    // writer to say that one copy is priced in the game, and is not kept.
-    for (const bool reversed : {false, true}) {
-        const PricePlan copies = PlanPriceEdit({item(reversed ? unpriced : noted, "x"),
-                                                item(reversed ? noted : unpriced, "x")},
-                                               buyout);
-        QCOMPARE(copies.count(RowPlan::CopyPricedInGame), 2);
+    // Rows of one item are copies, wherever they stand among the rows and
+    // whatever the edit would make of each: a whole price included.
+    for (const PriceEdit &edit : {divine, makeChaosEdit(7.0)}) {
+        const PricePlan copies = PlanPriceEdit({item(three, "x"), tab(three), item(noted, "x")},
+                                               edit);
+        QCOMPARE(copies.rows[0].plan, RowPlan::Copy);
+        QCOMPARE(copies.rows[1].plan, RowPlan::Write);
+        QCOMPARE(copies.rows[2].plan, RowPlan::Copy);
         QVERIFY(!copies.lack);
-        QVERIFY(!copies.NothingToSendYet());
         QVERIFY(!copies.LeavesRowsToComplete());
     }
-    // Likewise with a copy that cannot be listed where it is.
-    const PricePlan unlistable = PlanPriceEdit({item(cannotBeListed(), "x"), item(unpriced, "x")},
-                                               buyout);
-    QCOMPARE(unlistable.count(RowPlan::CopyCannotBeListed), 2);
-    QVERIFY(!unlistable.NothingToSendYet());
 
-    // An edit some row takes is sent, and kept while another lacks a field.
-    const PricePlan some = PlanPriceEdit({item(ownPrice(makeChaosBuyout(5.0)), "a"),
-                                          item(unpriced, "b")},
-                                         PriceEdit{.amount = 7.0});
-    QVERIFY(!some.NothingToSendYet());
-    QVERIFY(some.LeavesRowsToComplete());
+    // Buyout chosen for a row with no price is a first step: it lacks an
+    // amount, and nothing else would happen. Beside a row the game prices
+    // too.
+    const PricePlan step = PlanPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout);
+    QCOMPARE(step.lack, std::optional(PriceRefusal::NoAmount));
+    QVERIFY(step.NothingToSendYet());
+    // For two rows of one item it is none: no amount entered next would be
+    // written. It is sent, for the copies to be said, and is not kept.
+    const PricePlan both = PlanPriceEdit({item(unpriced, "x"), item(unpriced, "x")}, buyout);
+    QCOMPARE(both.count(RowPlan::Copy), 2);
+    QVERIFY(!both.NothingToSendYet());
+    QVERIFY(!both.LeavesRowsToComplete());
     // An edit every row takes is sent and dropped; so is one for no rows.
     const PricePlan all = PlanPriceEdit({item(unpriced, "a")}, makeChaosEdit(7.0));
     QVERIFY(!all.NothingToSendYet());
     QVERIFY(!all.LeavesRowsToComplete());
     QVERIFY(!PlanPriceEdit({}, buyout).NothingToSendYet());
-}
-
-// Copies that the edit gives one price are one write: an edit that names
-// all three fields, or one field over copies whose other fields agree.
-void ApplyBuyoutTest::copiesThatTakeOnePriceAreOneWrite()
-{
-    Fixture f;
-    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
-    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
-    const auto in_from = makeItem("item-twice", from);
-    const auto in_to = makeItem("item-twice", to);
-    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
-    auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
-    BuyoutTargets targets;
-    targets.items = {in_from.get(), in_to.get()};
-
-    ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(7.0));
-    QCOMPARE(result.applied, 2);
-    QCOMPARE(result.conflicting, 0);
-    QCOMPARE(manager.Get(*in_from), makeChaosBuyout(7.0));
-    QCOMPARE(manager.Effective(*in_to).buyout.AsText(), QString("b/o 7 chaos"));
-
-    // Both copies show the item's own price now, and agree in every field.
-    result = ApplyBuyout(manager, f.items, targets, PriceEdit{.currency = tagged("divine")});
-    QCOMPARE(result.applied, 2);
-    QCOMPARE(result.conflicting, 0);
-    QCOMPARE(manager.Get(*in_from), price(Buyout::BUYOUT_TYPE_BUYOUT, 7.0, "divine"));
-}
-
-// Two prices are compared as equal when their amounts are within a millionth
-// (Buyout::operator==). Copies whose tabs are priced 1.0000001 and 1.0000002
-// chaos passed as agreeing, and the item was given the amount of the copy
-// that came first among the rows. What the copies come to is compared
-// exactly: these two differ, and neither is written, whichever comes first.
-void ApplyBuyoutTest::copiesWithAmountsAMillionthApartAreNotOnePrice_data()
-{
-    QTest::addColumn<bool>("reversed");
-    QTest::newRow("the copy at 1.0000001 chaos first") << false;
-    QTest::newRow("the copy at 1.0000002 chaos first") << true;
-}
-
-void ApplyBuyoutTest::copiesWithAmountsAMillionthApartAreNotOnePrice()
-{
-    QFETCH(bool, reversed);
-    Fixture f;
-    const ItemLocation from = makeTestStashLocation("stash-from", "From", 0);
-    const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
-    const auto in_from = makeItem("item-twice", from);
-    const auto in_to = makeItem("item-twice", to);
-    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
-    auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(1.0000001)));
-    QVERIFY(manager.SetTab(to, makeChaosBuyout(1.0000002)));
-    QCOMPARE(manager.Effective(*in_from).buyout.value, 1.0000001);
-    QCOMPARE(manager.Effective(*in_to).buyout.value, 1.0000002);
-    // The comparison that let them pass.
-    QVERIFY(manager.Effective(*in_from).buyout == manager.Effective(*in_to).buyout);
-
-    BuyoutTargets targets;
-    targets.items = reversed ? std::vector<const Item *>{in_to.get(), in_from.get()}
-                             : std::vector<const Item *>{in_from.get(), in_to.get()};
-    const ApplyBuyoutResult result = ApplyBuyout(manager,
-                                                 f.items,
-                                                 targets,
-                                                 PriceEdit{.currency = tagged("divine")});
-
-    QVERIFY2(manager.Get(*in_from).IsNull(),
-             qPrintable(QString("stored %1 divine").arg(manager.Get(*in_from).value, 0, 'f', 7)));
-    QCOMPARE(result.applied, 0);
-    QCOMPARE(result.conflicting, 2);
 }
 
 ACQ_TEST_GUILESS_MAIN(ApplyBuyoutTest)

@@ -50,7 +50,6 @@ private slots:
     void typedValueAndEnterKeepEachRowsTypeAndCurrency();
     void whatWasEnteredStaysWhileARowLacksAField();
     void whatStayedIsSentAgainOnlyByWhatIsEnteredNext();
-    void whatWasEnteredStaysWhileTheWriterRefusesCopies();
     void theCurrencyLastUsedIsTheOneEntered_data();
     void theCurrencyLastUsedIsTheOneEntered();
     void rowsWithNoPriceTakeTheCurrencyLastUsed();
@@ -134,14 +133,7 @@ namespace {
                 const QString id = row.item->id();
                 rows.push_back(PriceRow{.price = inForce(id), .item_id = id});
             }
-            PricePlan plan = PlanPriceEdit(rows, edit);
-            if (copies_conflict) {
-                plan.lack.reset();
-                for (PricePlan::Row &row : plan.rows) {
-                    row = PricePlan::Row{.plan = RowPlan::CopiesDiffer, .price = Buyout()};
-                }
-            }
-            return plan;
+            return PlanPriceEdit(rows, edit);
         }
 
         // The price in force of the item with this id.
@@ -166,9 +158,6 @@ namespace {
         std::map<QString, Buyout> prices;
         // Ids whose item cannot be listed where it is (#418).
         std::set<QString> unlistable;
-        // The plan refuses every row, as it refuses the copies of one item
-        // that an edit would give different prices.
-        bool copies_conflict{false};
         BuyoutPanel panel;
         MenuChoiceButton *type{nullptr};
         MenuChoiceButton *currency{nullptr};
@@ -1004,64 +993,6 @@ void BuyoutPanelTest::whatStayedIsSentAgainOnlyByWhatIsEnteredNext()
     p.panel.showTargets(items({"item-b"}));
     p.panel.finishEditing();
     QCOMPARE(committed.count(), 2);
-}
-
-// The currency last used is the one the user entered, while it is entered;
-// else the one the rows shown have. An item shows its tab's name price, a
-// ratio in chaos, and Divine Orb is chosen for it: the choice waits for an
-// amount, as a ratio is none. Rows with no price shown next read Divine
-// Orb, also when a refresh that kept the selection came in between, which
-// read the item's chaos again and made that the currency last used.
-// The writer refuses the copies of one item that an edit would give
-// different prices, and says so in what it returns. What was entered stays
-// then, as for a row that lacks a field: each choice is sent with the ones
-// before it, so that the type, the currency and the amount, which make the
-// copies one price, can be entered one after another.
-void BuyoutPanelTest::whatWasEnteredStaysWhileTheWriterRefusesCopies()
-{
-    Panel p;
-    p.prices["item-f"] = price(Buyout::BUYOUT_TYPE_FIXED, 9.0, "alch");
-    p.panel.showTargets(items({"item-a", "item-f"}));
-    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
-    const std::map<QString, Buyout> before = p.prices;
-    p.copies_conflict = true;
-
-    chooseEntry(p.currency, QString("divine"));
-    QCOMPARE(committed.count(), 1);
-    QCOMPARE(committedEdit(committed, 0), PriceEdit{.currency = Currency::FromTag("divine")});
-    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
-    QCOMPARE(p.type->text(), MIXED);
-
-    // Being finished sends nothing again: nothing was entered since.
-    p.panel.finishEditing();
-    QCOMPARE(committed.count(), 1);
-
-    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QCOMPARE(committed.count(), 2);
-    QCOMPARE(committedEdit(committed, 1),
-             (PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,
-                        .currency = Currency::FromTag("divine")}));
-    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
-    QCOMPARE(p.currency->shownData().toString(), QString("divine"));
-    QVERIFY(p.prices == before);
-
-    // The third field makes them one price, and the writer takes it.
-    p.copies_conflict = false;
-    typeAmount(p.value, "5");
-    QTest::keyClick(p.value, Qt::Key_Return);
-    QCOMPARE(committed.count(), 3);
-    QCOMPARE(committedEdit(committed, 2),
-             (PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,
-                        .currency = Currency::FromTag("divine"),
-                        .amount = 5.0}));
-    QCOMPARE(p.prices.at("item-a"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
-    QCOMPARE(p.prices.at("item-f"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
-
-    // Nothing is entered any more.
-    QTest::keyClick(p.value, Qt::Key_Return);
-    p.panel.finishEditing();
-    p.panel.showTargets(items({"item-b"}));
-    QCOMPARE(committed.count(), 3);
 }
 
 void BuyoutPanelTest::theCurrencyLastUsedIsTheOneEntered_data()

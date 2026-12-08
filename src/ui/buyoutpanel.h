@@ -46,7 +46,6 @@ class QLineEdit;
 // that: an edit that is only a first step is not sent yet, and one that is
 // sent is no longer entered unless the plan leaves a target that more of a
 // price would have it take, one that lacks a field the edit did not supply
-// or the copies of one item that would take different prices
 // (PricePlan::LeavesRowsToComplete). Then it stays shown, and goes again, whole, when the
 // user chooses a type or currency or presses Enter, which is what can make
 // that target take it. It does not go again for being shown other targets
