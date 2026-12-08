@@ -193,6 +193,15 @@ backup and why under the list, the log says the same, and **Open folder** opens
 the data directory in your file manager, where you can remove the folder
 yourself.
 
+The list shows the folders as they were when it was read. If one of them has
+come into use by the data folder since, for example because you pointed a file
+in `data/` at it while the window was open, Acquisition refuses to move it when
+you confirm, and moves the others you chose. The window says which backup was
+refused and why, and here it does not offer **Open folder**: that folder now
+holds your data, and is not one to remove. The list is read again, the folder
+has the note *in use by the data folder*, and its row can no longer be
+selected.
+
 The list is read when the window opens and again after every move.
 
 ## Common problems

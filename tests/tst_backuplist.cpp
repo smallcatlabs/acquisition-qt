@@ -18,6 +18,7 @@
 #include <optional>
 #include <system_error>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <spdlog/spdlog.h>
@@ -87,6 +88,19 @@ namespace {
                          .join(" | ");
         }
         return lines;
+    }
+
+    // What became of a backup handed to the trash, as a test compares it:
+    // "trashed", or "refused: " or "not taken: " and the sentence given.
+    QString outcome(const TrashOutcome &outcome)
+    {
+        struct Said
+        {
+            QString operator()(const BackupTrashed &) const { return "trashed"; }
+            QString operator()(const BackupRefused &no) const { return "refused: " + no.reason; }
+            QString operator()(const BackupNotTaken &no) const { return "not taken: " + no.reason; }
+        };
+        return std::visit(Said{}, outcome);
     }
 
     // The warnings logged, each as "[warning] text".
@@ -376,11 +390,11 @@ void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
         QCOMPARE(BackupsSummary(*backups), QString("2 backups of a size that is not known"));
 
         const LogCapture log(spdlog::level::warn);
-        const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
-        QVERIFY(!moved);
-        QVERIFY2(moved.error().contains("could not read what '" + dir.filePath("data-backup-1.2.0"))
-                     && !moved.error().contains("not a backup's folder"),
-                 qPrintable(moved.error()));
+        const QString moved = outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
+        QVERIFY2(moved.startsWith("refused: ")
+                     && moved.contains("could not read what '" + dir.filePath("data-backup-1.2.0"))
+                     && !moved.contains("not a backup's folder"),
+                 qPrintable(moved));
         QCOMPARE(warnings(log).size(), 1);
     }
     QCOMPARE(trash.handed, QStringList());
@@ -630,8 +644,9 @@ void BackupListTest::dataDirectoryReachedThroughALinkSeesTheSameUse()
                           "data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | in use by the data "
                           "folder"}));
     TestTrash trash(temp.filePath("trash"));
-    QVERIFY(!TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
-    QVERIFY(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash()));
+    QVERIFY(std::holds_alternative<BackupRefused>(
+        TrashBackup(dir, "data-backup-1.2.0", trash.asTrash())));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash())), QString("trashed"));
     QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
     QCOMPARE(listed(dir),
              QStringList{"data-backup-1.2.0 | 1.2.0 | 2 files | 1010 bytes | in use by the data "
@@ -678,12 +693,11 @@ void BackupListTest::folderInUseByTheDataFolderIsNotTrashed()
     QCOMPARE(dataRead(), qsizetype(20));
 
     LogCapture log(spdlog::level::warn);
-    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
-    QVERIFY(!moved);
-    QVERIFY2(moved.error().contains("data-backup-1.2.0")
-                 && moved.error().contains("in use by the data folder")
-                 && moved.error().contains(dir.filePath(link)),
-             qPrintable(moved.error()));
+    const QString moved = outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
+    QCOMPARE(moved,
+             QString("refused: The backup 'data-backup-1.2.0' is not moved to the trash: it is in "
+                     "use by the data folder: '%1' leads into it.")
+                 .arg(dir.filePath(link)));
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(warnings(log).size(), 1);
@@ -691,7 +705,7 @@ void BackupListTest::folderInUseByTheDataFolderIsNotTrashed()
     QCOMPARE(dataRead(), qsizetype(20));
 
     // A backup beside it goes as any other.
-    QVERIFY(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash()));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash())), QString("trashed"));
     QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
     QVERIFY(!dir.exists("data-backup-1.2.1"));
     QCOMPARE(dataRead(), qsizetype(20));
@@ -732,11 +746,10 @@ void BackupListTest::backupWhoseUseCannotBeToldIsSaidAndNotTrashed()
     QCOMPARE(BackupsSummary(*backups), QString("2 backups use 60 bytes"));
 
     LogCapture log(spdlog::level::warn);
-    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
-    QVERIFY(!moved);
-    QVERIFY2(moved.error().contains("data-backup-1.2.0")
-                 && moved.error().contains("may be in use by the data folder: could not read"),
-             qPrintable(moved.error()));
+    const QString moved = outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash()));
+    QVERIFY2(moved.startsWith("refused: The backup 'data-backup-1.2.0' is not moved to the "
+                              "trash: it may be in use by the data folder: could not read"),
+             qPrintable(moved));
     QCOMPARE(warnings(log).size(), 1);
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::NoDotAndDotDot),
@@ -768,8 +781,7 @@ void BackupListTest::onlyTheBackupChosenGoesToTheTrash()
     const QStringList chosen = folderTree(dir.filePath("data-backup-1.2.1"));
 
     LogCapture log(spdlog::level::info);
-    const auto moved = TrashBackup(dir, "data-backup-1.2.1", trash.asTrash());
-    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash())), QString("trashed"));
     QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
     QCOMPARE(LogCapture::withLevels(log.lines()),
              QStringList{"[info] Application: moved the backup '"
@@ -787,7 +799,7 @@ void BackupListTest::onlyTheBackupChosenGoesToTheTrash()
     QCOMPARE(trashed, chosen);
 
     // A folder of the user's own under a backup's name goes when chosen.
-    QVERIFY(TrashBackup(dir, "data-backup-mine", trash.asTrash()));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-mine", trash.asTrash())), QString("trashed"));
     QVERIFY(!dir.exists("data-backup-mine"));
     QVERIFY(QFileInfo(trash.holding("data-backup-mine")).isDir());
 }
@@ -816,8 +828,7 @@ void BackupListTest::backupGoesToTheTrashWholeWhateverItHolds()
     const QStringList outside_before = folderTree(outside);
     const QStringList whole = folderTree(dir.filePath("data-backup-mine"));
 
-    const auto moved = TrashBackup(dir, "data-backup-mine", trash.asTrash());
-    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-mine", trash.asTrash())), QString("trashed"));
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
              QStringList());
     QStringList trashed = folderTree(trash.holding("data-backup-mine"));
@@ -875,9 +886,11 @@ void BackupListTest::nameThatIsNotAListedFolderIsRefused()
     const QStringList before = folderTree(temp.path());
 
     LogCapture log(spdlog::level::warn);
-    const auto moved = TrashBackup(dir, name, trash.asTrash());
-    QVERIFY(!moved);
-    QVERIFY(!moved.error().isEmpty());
+    const QString moved = outcome(TrashBackup(dir, name, trash.asTrash()));
+    QVERIFY2(moved.startsWith("refused: The backup '" + name
+                              + "' is not moved to the trash: it "
+                                "is not a backup's folder in '"),
+             qPrintable(moved));
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(warnings(log).size(), 1);
@@ -903,9 +916,8 @@ void BackupListTest::fileOrLinkUnderABackupsNameIsRefused()
     const QStringList before = folderTree(temp.path());
 
     for (const QString &name : names) {
-        const auto moved = TrashBackup(dir, name, trash.asTrash());
-        QVERIFY2(!moved, qPrintable(name));
-        QVERIFY2(moved.error().contains(name), qPrintable(moved.error()));
+        const QString moved = outcome(TrashBackup(dir, name, trash.asTrash()));
+        QVERIFY2(moved.startsWith("refused: ") && moved.contains(name), qPrintable(moved));
     }
     QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
@@ -929,13 +941,12 @@ void BackupListTest::backupTheTrashDoesNotTakeStaysAsItIs()
     const QStringList listed_before = listed(dir);
 
     LogCapture log(spdlog::level::warn);
-    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
-    QVERIFY(!moved);
-    QCOMPARE(moved.error(),
-             QString("The backup 'data-backup-1.2.0' is not moved to the trash: there is no "
-                     "trash on this disk."));
+    const QString sentence = "The backup 'data-backup-1.2.0' is not moved to the trash: there is "
+                             "no trash on this disk.";
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.0", trash.asTrash())),
+             "not taken: " + sentence);
     QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.0")});
-    QCOMPARE(warnings(log), QStringList{"[warning] Application: " + moved.error()});
+    QCOMPARE(warnings(log), QStringList{"[warning] Application: " + sentence});
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(listed(dir), listed_before);
 }
@@ -976,8 +987,7 @@ void BackupListTest::systemTrashTakesABackupWhole()
     // unless that is inside the temporary directory.
     QCOMPARE(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation), xdg);
 
-    const auto moved = TrashBackup(dir, "data-backup-1.2.0");
-    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
+    QCOMPARE(outcome(TrashBackup(dir, "data-backup-1.2.0")), QString("trashed"));
     QCOMPARE(listed(dir), QStringList{"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | "});
     QVERIFY(!QFileInfo::exists(dir.filePath("data-backup-1.2.0")));
     const QString in_trash = QDir(xdg).filePath("Trash/files/data-backup-1.2.0");

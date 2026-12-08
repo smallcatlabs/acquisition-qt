@@ -254,10 +254,38 @@ using BackupTrash = std::function<std::expected<void, QString>(const QString &pa
 // for the disk the folder is on, and then says so.
 std::expected<void, QString> MoveToSystemTrash(const QString &path);
 
+// What became of a backup handed to TrashBackup: one of these three. In the
+// last two the folder is where it was, as it was, and `reason` is the
+// sentence that says so, naming the backup; the log has it as a warning.
+// They are two outcomes and not one, because what the user can do differs.
+
+// The trash took it: it is there, whole.
+struct BackupTrashed
+{};
+
+// It was not handed to the trash, because it is not for moving: it is in
+// use by the data folder, or that could not be told, or it is no folder
+// the list lists (a name it does not list, or nothing, a file or a link
+// under the name by now). It is not for the user to remove by hand either:
+// the list, read again, says what it is.
+struct BackupRefused
+{
+    QString reason;
+};
+
+// It was handed to the trash, which did not take it. Nothing was deleted in
+// the trash's place. The folder is one the user can remove where it is.
+struct BackupNotTaken
+{
+    QString reason;
+};
+
+using TrashOutcome = std::variant<BackupTrashed, BackupRefused, BackupNotTaken>;
+
 // Moves the backup `folder` of app_data_dir, which the user chose in the
 // list, to the trash, whole: Acquisition deletes no backup for good (#292).
-// Gives nothing once `trash` has taken it, or why it is still where it was,
-// which the log has too. `trash` is the system's; a test hands in its own.
+// Says what became of it (TrashOutcome). `trash` is the system's; a test
+// hands in its own.
 //
 // `folder` must be one ListBackups lists: a name, with no path in it, that
 // begins as a backup's does and is a folder, itself and no link. What the
@@ -265,14 +293,15 @@ std::expected<void, QString> MoveToSystemTrash(const QString &path);
 // too, and nothing in it is looked at or removed here. A folder in use by
 // the data folder (BackupListing::used_by_data) is not moved, and neither
 // is one of which that could not be told: this is looked up here, again,
-// whatever the list said. Every refusal changes nothing, and so does a
-// trash that does not take the folder: nothing is deleted in its place.
+// whatever the list said, which was read before the user chose. Every
+// refusal changes nothing, and so does a trash that does not take the
+// folder: nothing is deleted in its place.
 //
 // That guard looks where 'data' and each entry directly in it finally lead,
 // and not at every link on the way there, so a store reached through a
 // chain of links that passes through a backup is not detected. That is
 // accepted (ruled on #292): the folder is then in the trash, and is put
 // back from it.
-std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
-                                         const QString &folder,
-                                         const BackupTrash &trash = &MoveToSystemTrash);
+TrashOutcome TrashBackup(const QDir &app_data_dir,
+                         const QString &folder,
+                         const BackupTrash &trash = &MoveToSystemTrash);

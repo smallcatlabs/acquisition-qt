@@ -745,16 +745,17 @@ std::expected<void, QString> MoveToSystemTrash(const QString &path)
     return {};
 }
 
-std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
-                                         const QString &folder,
-                                         const BackupTrash &trash)
+TrashOutcome TrashBackup(const QDir &app_data_dir, const QString &folder, const BackupTrash &trash)
 {
     const QDir base{app_data_dir.absolutePath()};
+    // The sentence that says the folder was not moved and why, logged as
+    // it is given. Which of the two outcomes it belongs to is said where it
+    // is returned.
     const auto notMoved = [&folder](const QString &reason) {
         const QString said = QString("The backup '%1' is not moved to the trash: %2.")
                                  .arg(folder, reason);
         spdlog::warn("Application: {}", said);
-        return std::unexpected(said);
+        return said;
     };
 
     // Only a folder the list lists: a name directly in the data directory,
@@ -763,27 +764,28 @@ std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
     const bool named = folder.startsWith(kBackupPrefix) && (QFileInfo(path).fileName() == folder);
     const auto itself = named ? isFolderItself(path) : std::expected<bool, QString>(false);
     if (!itself) {
-        return notMoved(itself.error());
+        return BackupRefused{notMoved(itself.error())};
     }
     if (!*itself) {
-        return notMoved(QString("it is not a backup's folder in '%1'").arg(base.path()));
+        return BackupRefused{
+            notMoved(QString("it is not a backup's folder in '%1'").arg(base.path()))};
     }
     // The data in use is no backup, whatever the folder is called and
     // whatever the caller was shown. Looked up here, last before the folder
     // is handed over. Not known is refused as in use is.
     const auto through = dataIn(path, placesOfTheData(base));
     if (!through) {
-        return notMoved("it may be in use by the data folder: " + through.error());
+        return BackupRefused{notMoved("it may be in use by the data folder: " + through.error())};
     }
     if (*through) {
-        return notMoved(
-            QString("it is in use by the data folder: '%1' leads into it").arg(**through));
+        return BackupRefused{notMoved(
+            QString("it is in use by the data folder: '%1' leads into it").arg(**through))};
     }
     // It goes whole, or stays whole: nothing in it is touched here, and
     // nothing is deleted where the trash does not take it.
     if (const auto moved = trash(path); !moved) {
-        return notMoved(moved.error());
+        return BackupNotTaken{notMoved(moved.error())};
     }
     spdlog::info("Application: moved the backup '{}' to the trash", path);
-    return {};
+    return BackupTrashed{};
 }

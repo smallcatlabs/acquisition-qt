@@ -17,6 +17,7 @@
 #include <QVBoxLayout>
 
 #include <utility>
+#include <variant>
 
 namespace {
 
@@ -24,6 +25,18 @@ namespace {
 
     // A row's backup: its place among the backups as they were last read.
     constexpr int kBackupRole = Qt::UserRole;
+
+    // The backups of one move that are still where they were, each by the
+    // sentence TrashBackup gave, sorted by which outcome it was.
+    struct NotMoved
+    {
+        void operator()(const BackupTrashed &) {}
+        void operator()(const BackupRefused &backup) { refused << backup.reason; }
+        void operator()(const BackupNotTaken &backup) { not_taken << backup.reason; }
+
+        QStringList refused;
+        QStringList not_taken;
+    };
 
 } // namespace
 
@@ -71,7 +84,7 @@ BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent, BackupTr
     auto *offer = new QHBoxLayout;
     offer->addWidget(m_open_folder);
     offer->addStretch(1);
-    SayNotMoved({});
+    SayNotMoved({}, {});
 
     m_move->setObjectName("trashBackups");
     m_move->setAutoDefault(false);
@@ -99,7 +112,7 @@ void BackupsDialog::showEvent(QShowEvent *event)
     // Shown by the user, not put back by the window system: what an earlier
     // move said has been read, and the folders may have changed since.
     if (!event->spontaneous()) {
-        SayNotMoved({});
+        SayNotMoved({}, {});
         Reload();
     }
     QDialog::showEvent(event);
@@ -179,28 +192,37 @@ void BackupsDialog::TrashSelected()
 
     // Each of them, whatever became of the one before: one the trash did
     // not take does not keep the others.
-    QStringList failures;
+    NotMoved not_moved;
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
     for (const QString &folder : folders) {
-        if (const auto moved = TrashBackup(m_app_data_dir, folder, m_trash); !moved) {
-            failures << moved.error();
-        }
+        std::visit(not_moved, TrashBackup(m_app_data_dir, folder, m_trash));
     }
     QGuiApplication::restoreOverrideCursor();
     Reload();
-    SayNotMoved(failures);
+    SayNotMoved(not_moved.refused, not_moved.not_taken);
 }
 
-void BackupsDialog::SayNotMoved(const QStringList &failures)
+void BackupsDialog::SayNotMoved(const QStringList &refused, const QStringList &not_taken)
 {
-    // The words and the offer are there together, or neither is.
-    const bool any = !failures.isEmpty();
-    m_failures->setText(any ? failures.join('\n')
-                                  + "\nNothing was deleted. To remove a backup yourself, open "
-                                    "the folder it is in."
-                            : QString());
-    m_failures->setVisible(any);
-    m_open_folder->setVisible(any);
+    // A backup that was refused is in use by the data folder, or may be:
+    // the list has been read again since, and its row now says so. It is
+    // not for removing by hand, so nothing here points to the folder.
+    QStringList said;
+    if (!refused.isEmpty()) {
+        said << refused
+             << "A backup that was refused is left as it is. The list has been read again: a "
+                "folder in use by the data folder says so in its Note, and cannot be selected.";
+    }
+    // One the trash did not take is the user's to remove: the words about
+    // that and the offer of the folder are there together, or neither is.
+    if (!not_taken.isEmpty()) {
+        said << not_taken
+             << "Nothing was deleted. To remove a backup the trash did not take, open the "
+                "folder it is in.";
+    }
+    m_failures->setText(said.join('\n'));
+    m_failures->setVisible(!said.isEmpty());
+    m_open_folder->setVisible(!not_taken.isEmpty());
 }
 
 void BackupsDialog::OpenFolder()

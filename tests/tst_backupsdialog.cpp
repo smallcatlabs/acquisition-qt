@@ -46,6 +46,7 @@ private slots:
     void moveAsksFirstAndCancelMovesNothing();
     void confirmedMovePutsTheSelectedInTheTrashAndReadsTheListAgain();
     void backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder();
+    void backupThatCameIntoUseSinceTheListWasReadIsRefusedWithNoWayToItsFolder();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
     void backupsThatCannotBeLookedAtAreShownAndNotOffered();
@@ -446,8 +447,8 @@ void BackupsDialogTest::backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder()
                                      "the trash: there is no trash on this disk."),
              qPrintable(parts.failures->text()));
     QCOMPARE(said.at(2),
-             QString("Nothing was deleted. To remove a backup yourself, open the folder it is "
-                     "in."));
+             QString("Nothing was deleted. To remove a backup the trash did not take, open the "
+                     "folder it is in."));
     const QStringList warned = LogCapture::withLevels(log.lines());
     QCOMPARE(warned.size(), 2);
     for (const QString &reason : reasons) {
@@ -481,6 +482,99 @@ void BackupsDialogTest::backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder()
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     QVERIFY(parts.failures->isHidden());
     QVERIFY(parts.open->isHidden());
+}
+
+// The list is as it was read: a backup can come into use by the data folder
+// afterwards (one store of 'data' made a link to the file in it). When the
+// move is then confirmed that backup is refused, and that is not said as a
+// trash that failed is: the window says why, and that the list, read again,
+// now says so, and it does not offer the folder, where the user would
+// remove by hand the very folder the data is in. The row can no longer be
+// selected. The others chosen still go.
+//
+// A refusal and a trash that did not take another backup, in one move: each
+// is said with its own words, and the folder is offered for the second.
+void BackupsDialogTest::backupThatCameIntoUseSinceTheListWasReadIsRefusedWithNoWayToItsFolder()
+{
+#ifdef Q_OS_WIN
+    QSKIP("a link needs a privilege on Windows");
+#endif
+    const QString refused_is_said = "A backup that was refused is left as it is. The list has "
+                                    "been read again: a folder in use by the data folder says so "
+                                    "in its Note, and cannot be selected.";
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QDir dir(temp.path());
+    writeThree(dir);
+    QVERIFY(dir.mkpath("data"));
+    writeBackupFile(dir.filePath("data/global.db"), "its own rows");
+
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    const Parts parts(dialog);
+    QVERIFY(parts.all());
+    QCOMPARE(parts.lines(), kThree);
+    parts.select({"data-backup-1.2.0", "data-backup-UNKNOWN-VERSION"});
+    QCOMPARE(parts.rows->selectedItems().size(), 2);
+
+    // After the list was read.
+    QVERIFY(QFile::link("../data-backup-1.2.0/userstore-TestAccount.db",
+                        dir.filePath("data/userstore-TestAccount.db")));
+    const QStringList used = folderTree(dir.filePath("data-backup-1.2.0"));
+
+    LogCapture log(spdlog::level::warn);
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+
+    QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-UNKNOWN-VERSION")});
+    QCOMPARE(folderTree(dir.filePath("data-backup-1.2.0")), used);
+    const QString refusal = QString("The backup 'data-backup-1.2.0' is not moved to the trash: it "
+                                    "is in use by the data folder: '%1' leads into it.")
+                                .arg(dir.filePath("data/userstore-TestAccount.db"));
+    QVERIFY(parts.failures->isVisible());
+    QCOMPARE(parts.failures->text().split('\n'), QStringList({refusal, refused_is_said}));
+    QVERIFY(parts.open->isHidden());
+    QCOMPARE(LogCapture::withLevels(log.lines()), QStringList{"[warning] Application: " + refusal});
+    // The list was read again: it says what the refusal said, and the row
+    // is not offered any more.
+    QCOMPARE(parts.lines(),
+             QStringList({"1.2.1-beta.2 | 2.0 kB | data-backup-1.2.1-beta.2 | ",
+                          "1.2.0 | 30 bytes | data-backup-1.2.0 | in use by the data folder"}));
+    QVERIFY(!parts.rows->topLevelItem(1)->flags().testFlag(Qt::ItemIsSelectable));
+    parts.rows->selectAll();
+    QCOMPARE(parts.rows->selectedItems().size(), 1);
+
+    // One refused and one the trash does not take, in one move.
+    writeTestBackup(dir, "data-backup-1.2.2", 50);
+    dialog.hide();
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    QVERIFY(parts.failures->isHidden());
+    parts.select({"data-backup-1.2.2", "data-backup-1.2.1-beta.2"});
+    QCOMPARE(parts.rows->selectedItems().size(), 2);
+    QVERIFY(QFile::link("../data-backup-1.2.2/global.db", dir.filePath("data/another-name.db")));
+    trash.refusal = "there is no trash on this disk";
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+
+    QCOMPARE(trash.handed,
+             QStringList({dir.filePath("data-backup-UNKNOWN-VERSION"),
+                          dir.filePath("data-backup-1.2.1-beta.2")}));
+    QCOMPARE(parts.failures->text().split('\n'),
+             QStringList(
+                 {QString("The backup 'data-backup-1.2.2' is not moved to the trash: it is in use "
+                          "by the data folder: '%1' leads into it.")
+                      .arg(dir.filePath("data/another-name.db")),
+                  refused_is_said,
+                  "The backup 'data-backup-1.2.1-beta.2' is not moved to the trash: there is no "
+                  "trash on this disk.",
+                  "Nothing was deleted. To remove a backup the trash did not take, open the "
+                  "folder it is in."}));
+    QVERIFY(parts.open->isVisible());
+    QCOMPARE(parts.lines(),
+             QStringList({"1.2.2 | 30 bytes | data-backup-1.2.2 | in use by the data folder",
+                          "1.2.1-beta.2 | 2.0 kB | data-backup-1.2.1-beta.2 | ",
+                          "1.2.0 | 30 bytes | data-backup-1.2.0 | in use by the data folder"}));
 }
 
 // The window is kept between uses: shown again, it lists what is there

@@ -26,8 +26,11 @@ class QTreeWidget;
 // is shown and after every move. A backup the trash did not take is where
 // it was: the window says which and why under the list, the log has it too,
 // and beside it the window offers to open the folder the backups are in,
-// for the user to remove it there. `trash` is the system's trash; a test
-// hands in its own.
+// for the user to remove it there. A backup that was refused, because the
+// data folder came to use it after the list was read, is said too, and with
+// no such offer: it is not for removing by hand, and the list, read again,
+// shows it as in use. `trash` is the system's trash; a test hands in its
+// own.
 class BackupsDialog : public QDialog
 {
     Q_OBJECT
@@ -45,9 +48,11 @@ private:
     // Asks, and moves the selected rows' backups to the trash if the answer
     // is yes.
     void TrashSelected();
-    // Says which backups were not moved, each with its reason, and offers
-    // the folder; with none, takes both away.
-    void SayNotMoved(const QStringList &failures);
+    // Says which backups were not moved, each with its reason: the ones
+    // TrashBackup refused, and the ones the trash did not take. The folder
+    // is offered when the trash did not take one, and only then. With
+    // neither, nothing is said and nothing offered.
+    void SayNotMoved(const QStringList &refused, const QStringList &not_taken);
     // Opens the folder the backups are in, in the system's file manager.
     void OpenFolder();
 
