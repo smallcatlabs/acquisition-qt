@@ -3,14 +3,17 @@
 
 #include "ui/backupsdialog.h"
 
+#include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QShowEvent>
 #include <QTreeWidget>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <utility>
@@ -24,13 +27,15 @@ namespace {
 
 } // namespace
 
-BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent)
+BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent, BackupTrash trash)
     : QDialog(parent)
     , m_app_data_dir(app_data_dir.absolutePath())
+    , m_trash(std::move(trash))
     , m_rows(new QTreeWidget(this))
     , m_total(new QLabel(this))
     , m_failures(new QLabel(this))
-    , m_delete(new QPushButton("Delete selected...", this))
+    , m_open_folder(new QPushButton("Open folder", this))
+    , m_move(new QPushButton("Move to trash...", this))
 {
     setObjectName("backupsDialog");
     setWindowTitle("Backups");
@@ -38,7 +43,9 @@ BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent)
 
     auto *about = new QLabel("When a new version of Acquisition first starts, it copies its data "
                              "folder before it changes anything in it. These are the copies. "
-                             "Acquisition removes none of them by itself.",
+                             "Acquisition removes none of them by itself. The ones you choose "
+                             "here are moved to the trash, and the space they use is freed when "
+                             "you empty the trash.",
                              this);
     about->setWordWrap(true);
 
@@ -55,38 +62,44 @@ BackupsDialog::BackupsDialog(const QDir &app_data_dir, QWidget *parent)
     m_total->setTextFormat(Qt::PlainText);
     m_total->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_total->setWordWrap(true);
-    m_failures->setObjectName("backupsNotRemoved");
+    m_failures->setObjectName("backupsNotMoved");
     m_failures->setTextFormat(Qt::PlainText);
     m_failures->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_failures->setWordWrap(true);
-    m_failures->hide();
+    m_open_folder->setObjectName("openBackupsFolder");
+    m_open_folder->setAutoDefault(false);
+    auto *offer = new QHBoxLayout;
+    offer->addWidget(m_open_folder);
+    offer->addStretch(1);
+    SayNotMoved({});
 
-    m_delete->setObjectName("deleteBackups");
-    m_delete->setAutoDefault(false);
+    m_move->setObjectName("trashBackups");
+    m_move->setAutoDefault(false);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    buttons->addButton(m_delete, QDialogButtonBox::ActionRole);
+    buttons->addButton(m_move, QDialogButtonBox::ActionRole);
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(about);
     layout->addWidget(m_rows, 1);
     layout->addWidget(m_total);
     layout->addWidget(m_failures);
+    layout->addLayout(offer);
     layout->addWidget(buttons);
 
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::close);
-    connect(m_delete, &QPushButton::clicked, this, &BackupsDialog::DeleteSelected);
+    connect(m_move, &QPushButton::clicked, this, &BackupsDialog::TrashSelected);
+    connect(m_open_folder, &QPushButton::clicked, this, &BackupsDialog::OpenFolder);
     connect(m_rows, &QTreeWidget::itemSelectionChanged, this, [this] {
-        m_delete->setEnabled(!m_rows->selectedItems().isEmpty());
+        m_move->setEnabled(!m_rows->selectedItems().isEmpty());
     });
 }
 
 void BackupsDialog::showEvent(QShowEvent *event)
 {
     // Shown by the user, not put back by the window system: what an earlier
-    // delete said has been read, and the folders may have changed since.
+    // move said has been read, and the folders may have changed since.
     if (!event->spontaneous()) {
-        m_failures->clear();
-        m_failures->hide();
+        SayNotMoved({});
         Reload();
     }
     QDialog::showEvent(event);
@@ -96,7 +109,7 @@ void BackupsDialog::Reload()
 {
     const QString where = QDir::toNativeSeparators(m_app_data_dir.path());
     m_rows->clear();
-    m_delete->setEnabled(false);
+    m_move->setEnabled(false);
     m_backups.clear();
     auto backups = ListBackups(m_app_data_dir);
     if (!backups) {
@@ -114,8 +127,8 @@ void BackupsDialog::Reload()
         row->setText(Folder, backup.folder);
         row->setText(Note, BackupNote(backup));
         row->setData(0, kBackupRole, qulonglong(i));
-        // The data in use is shown, and is not for Delete: its row cannot
-        // be selected, alone or with the others.
+        // The data in use is shown, and is not for the trash: its row
+        // cannot be selected, alone or with the others.
         if (!BackupRemovable(backup)) {
             row->setFlags(row->flags() & ~Qt::ItemIsSelectable);
         }
@@ -124,7 +137,7 @@ void BackupsDialog::Reload()
                                        : BackupsSummary(m_backups) + " in " + where);
 }
 
-void BackupsDialog::DeleteSelected()
+void BackupsDialog::TrashSelected()
 {
     std::vector<BackupListing> chosen;
     QStringList folders;
@@ -139,19 +152,24 @@ void BackupsDialog::DeleteSelected()
     // The question names the folders and the data directory as they are
     // written. Its format is set before either text is, so neither is ever
     // looked at for markup: a name can hold what reads as a tag.
+    const bool one = folders.size() == 1;
     QMessageBox ask(this);
     ask.setTextFormat(Qt::PlainText);
-    ask.setIcon(QMessageBox::Warning);
-    ask.setWindowTitle("Delete backups");
-    ask.setText(QString(folders.size() == 1 ? "Delete %1 backup, %2?" : "Delete %1 backups, %2?")
-                    .arg(folders.size())
-                    .arg(BackupsSizeText(chosen)));
+    ask.setIcon(QMessageBox::Question);
+    ask.setWindowTitle("Move backups to the trash");
+    ask.setText(
+        QString(one ? "Move %1 backup, %2, to the trash?" : "Move %1 backups, %2, to the trash?")
+            .arg(folders.size())
+            .arg(BackupsSizeText(chosen)));
     ask.setStandardButtons(QMessageBox::Cancel);
-    ask.setInformativeText(QString("%1 removed from %2 and cannot be brought back:\n\n%3")
-                               .arg(folders.size() == 1 ? "This folder is" : "These folders are",
-                                    QDir::toNativeSeparators(m_app_data_dir.path()),
-                                    folders.join('\n')));
-    const QPushButton *confirmed = ask.addButton("Delete", QMessageBox::DestructiveRole);
+    ask.setInformativeText(
+        QString("%1 moved from %2 to the trash, and can be brought back from there. The space "
+                "%3 is freed when the trash is emptied:\n\n%4")
+            .arg(one ? "This folder is" : "These folders are",
+                 QDir::toNativeSeparators(m_app_data_dir.path()),
+                 one ? "it uses" : "they use",
+                 folders.join('\n')));
+    const QPushButton *confirmed = ask.addButton("Move to trash", QMessageBox::AcceptRole);
     ask.setDefaultButton(QMessageBox::Cancel);
     ask.setEscapeButton(QMessageBox::Cancel);
     ask.exec();
@@ -159,17 +177,38 @@ void BackupsDialog::DeleteSelected()
         return;
     }
 
-    // Each of them, whatever became of the one before: one that could not
-    // be removed does not keep the others.
+    // Each of them, whatever became of the one before: one the trash did
+    // not take does not keep the others.
     QStringList failures;
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
     for (const QString &folder : folders) {
-        if (const auto stopped = RemoveBackup(m_app_data_dir, folder)) {
-            failures << *stopped;
+        if (const auto moved = TrashBackup(m_app_data_dir, folder, m_trash); !moved) {
+            failures << moved.error();
         }
     }
     QGuiApplication::restoreOverrideCursor();
     Reload();
-    m_failures->setText(failures.join('\n'));
-    m_failures->setVisible(!failures.isEmpty());
+    SayNotMoved(failures);
+}
+
+void BackupsDialog::SayNotMoved(const QStringList &failures)
+{
+    // The words and the offer are there together, or neither is.
+    const bool any = !failures.isEmpty();
+    m_failures->setText(any ? failures.join('\n')
+                                  + "\nNothing was deleted. To remove a backup yourself, open "
+                                    "the folder it is in."
+                            : QString());
+    m_failures->setVisible(any);
+    m_open_folder->setVisible(any);
+}
+
+void BackupsDialog::OpenFolder()
+{
+    // A folder that does not open is said, in place of nothing happening.
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(m_app_data_dir.path()))) {
+        m_failures->setText(m_failures->text()
+                            + QString("\nThe folder '%1' could not be opened.")
+                                  .arg(QDir::toNativeSeparators(m_app_data_dir.path())));
+    }
 }

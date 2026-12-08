@@ -7,6 +7,12 @@
 #include <QFile>
 #include <QString>
 #include <QStringList>
+#include <QTemporaryDir>
+
+#include <memory>
+#include <optional>
+
+#include "util/databackup.h"
 
 class QDir;
 
@@ -50,6 +56,35 @@ private:
     QFile::Permissions m_before;
     QFile::Permissions m_kept;
     bool m_set;
+};
+
+// Stands in for the system's trash: a folder of the test's own, which it
+// makes, and into which a folder handed to it is moved whole, under its
+// name, by one rename. So nothing a test trashes reaches a real trash, and
+// what was trashed can be looked at. It keeps what it was handed, in
+// order; with a `refusal` it moves nothing and gives that as its reason.
+// It must outlive what `asTrash` gives.
+class TestTrash
+{
+public:
+    // In a temporary directory of its own, which goes with it.
+    TestTrash();
+    // The folder `folder`, in a directory the test has.
+    explicit TestTrash(const QString &folder);
+    TestTrash(const TestTrash &) = delete;
+    TestTrash &operator=(const TestTrash &) = delete;
+
+    // What TrashBackup and the backups window take as their trash.
+    BackupTrash asTrash();
+    // Where a folder of that name is once it was moved here.
+    QString holding(const QString &name) const;
+
+    QStringList handed;
+    std::optional<QString> refusal;
+
+private:
+    std::unique_ptr<QTemporaryDir> m_own;
+    QString m_folder;
 };
 
 // What is at `path` and, for a folder, everything under it, sorted: what

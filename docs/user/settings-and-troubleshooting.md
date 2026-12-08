@@ -53,8 +53,8 @@ you can see why a refresh is paused.
   INFO.
 - **POESESSID** — Show or edit the session cookie used for forum posting.
 - **Backups...** — Lists the copies of `data/` that new versions of
-  Acquisition made, with their sizes, and deletes the ones you choose; see
-  [Backups](#backups).
+  Acquisition made, with their sizes, and moves the ones you choose to the
+  trash; see [Backups](#backups).
 
 ## Logging
 
@@ -124,7 +124,7 @@ opened as at every start, and a renewed login is saved there. Free some
 space or fix the permissions, then quit Acquisition and start it again; it
 tries the backup again at every start until it is made.
 
-Acquisition never deletes a backup by itself, so they add up, each about the
+Acquisition never removes a backup by itself, so they add up, each about the
 size of `data/` when it was made. When a start has made one, a line such as
 *14 backups use 512.3 MB (Settings > Backups...)* is written to the log, and
 after you log in it stands at the right of the status bar, where refresh
@@ -143,7 +143,7 @@ list says how many there are and how much space they use together:
 | Made | When the folder was last written to, which is when the backup was made; *not known* when that could not be read |
 | Size | The sizes of the files in the folder, added up; *not known* when the folder or something in it could not be read, and **Note** then says what |
 | Folder | The folder's name in the data directory |
-| Note | *in use by the data folder*, or that this is not known (below); *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; *removal not finished* (below); or why the folder could not be read. Usually empty |
+| Note | *in use by the data folder*, or that this is not known (below); *holds no files*; *holds N entries that are not files*, for folders or links in it, which Acquisition puts in no backup and which **Size** leaves out; or why the folder could not be read. Usually empty |
 
 Every folder in the data directory whose name begins `data-backup-` is
 listed, one you made yourself under such a name too: Acquisition cannot tell
@@ -159,7 +159,7 @@ date and size and the reason in its note, and its row cannot be selected.
 
 A backup whose size is not known is left out of every sum, and the sum then
 says so: the line under the list, the line in the status bar and the question
-before a delete read *at least 512.3 MB* in place of *512.3 MB*. When no
+before a move to the trash read *at least 512.3 MB* in place of *512.3 MB*. When no
 size at all is known they give no number: *2 backups of a size that is not
 known*.
 
@@ -167,33 +167,33 @@ If `data/` is a link (a symbolic link, or a junction on Windows) to one of
 the listed folders, or a file in `data/` is a link to a file in one, as after
 restoring a backup by pointing `data/` or one of its files at it, that folder
 holds data Acquisition is using. It is listed with the note *in use by the
-data folder*, its row cannot be selected, and Acquisition refuses to delete
+data folder*, its row cannot be selected, and Acquisition refuses to move
 it. It is not a backup, so it is counted in neither the line under the list
 nor the line in the status bar.
 
 If Acquisition cannot tell, because `data/` or something in it could not be
 read, the note says *not known whether in use by the data folder* and why,
-and the row cannot be selected either: Acquisition deletes only a folder it
-knows the data is not in.
+and the row cannot be selected either: Acquisition moves only a folder it
+knows the data is not in. It looks at where `data/` and each file in it
+lead, not at every link on the way there; if a backup you moved turns out to
+be one your data still passes through, bring it back from the trash.
 
-To delete backups, select their rows (with Ctrl or Shift for more than one),
-click **Delete selected...** and confirm. The question says how many backups
+To remove backups, select their rows (with Ctrl or Shift for more than one),
+click **Move to trash...** and confirm. The question says how many backups
 and how much space, and names the folders; **Cancel**, which Enter and Escape
-also choose, deletes nothing. A deleted backup does not go to the recycle bin
-and cannot be brought back. Only the selected folders are deleted, and only
-the files in them: a link in a backup is removed and what it leads to stays,
-and a folder that itself holds a folder is refused and left as it is, for you
-to remove yourself.
+also choose, moves nothing. Each selected folder is moved, whole, to the trash
+of your system (the Recycle Bin on Windows): Acquisition deletes no backup for
+good. A backup moved by mistake can be brought back from the trash, and the
+space a backup uses is freed only when you empty the trash.
 
-A backup being deleted is first renamed from `data-backup-...` to
-`data-backup.removed-...`, so that a backup with some of its files gone is
-never left under a backup's name. If a deletion cannot be finished, for
-example because one of the files may not be removed, the window says which
-backup and why under the list, the log says the same, and what is left
-is listed under its new name with the note *removal not finished*: select it
-and delete it again, or remove the folder yourself.
+When a folder cannot be moved to the trash, for example because the disk it is
+on has no trash or the system has none Acquisition can use, it stays where it
+was, as it was: nothing is deleted in the trash's place. The window says which
+backup and why under the list, the log says the same, and **Open folder** opens
+the data directory in your file manager, where you can remove the folder
+yourself.
 
-The list is read when the window opens and again after every delete.
+The list is read when the window opens and again after every move.
 
 ## Common problems
 

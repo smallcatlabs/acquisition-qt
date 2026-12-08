@@ -6,6 +6,7 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -16,6 +17,7 @@
 #include <QTextDocumentFragment>
 #include <QTimer>
 #include <QTreeWidget>
+#include <QUrl>
 
 #include <functional>
 
@@ -28,9 +30,10 @@
 #include "viewtranscript.h"
 
 // Settings > Backups... (#292), the window alone, over a temporary data
-// directory: what it lists, and that it removes what the user selected and
-// confirmed, and nothing else. What is a backup and how one is removed is
-// tst_backuplist's.
+// directory: what it lists, and that it moves to the trash what the user
+// selected and confirmed, and nothing else. What is a backup and how one is
+// moved is tst_backuplist's. The trash of every window here is a folder of
+// the test's own (TestTrash), never the system's.
 class BackupsDialogTest : public QObject
 {
     Q_OBJECT
@@ -39,16 +42,32 @@ private slots:
     void backupsAreListedNewestFirstWithTheirTotal();
     void nothingToListIsSaid();
     void dataDirectoryThatCannotBeReadIsSaid();
-    void deleteNeedsASelection();
-    void deleteAsksFirstAndCancelRemovesNothing();
-    void confirmedDeleteRemovesTheSelectedAndReadsTheListAgain();
-    void backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain();
+    void moveNeedsASelection();
+    void moveAsksFirstAndCancelMovesNothing();
+    void confirmedMovePutsTheSelectedInTheTrashAndReadsTheListAgain();
+    void backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder();
     void listIsReadAgainWhenTheWindowIsShownAgain();
     void sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion();
-    void backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelete();
-    void folderInUseByTheDataFolderCannotBeDeleted_data();
-    void folderInUseByTheDataFolderCannotBeDeleted();
+    void backupsThatCannotBeLookedAtAreShownAndNotOffered();
+    void folderInUseByTheDataFolderCannotBeChosen_data();
+    void folderInUseByTheDataFolderCannotBeChosen();
     void namesThatReadAsMarkupAreShownAsTheyAre();
+};
+
+// Receives the folders QDesktopServices would open, so that no file manager
+// is started by a test.
+class FolderCatcher : public QObject
+{
+    Q_OBJECT
+
+public:
+    FolderCatcher() { QDesktopServices::setUrlHandler("file", this, "open"); }
+    ~FolderCatcher() override { QDesktopServices::unsetUrlHandler("file"); }
+
+    QList<QUrl> urls;
+
+public slots:
+    void open(const QUrl &url) { urls.append(url); }
 };
 
 namespace {
@@ -59,11 +78,12 @@ namespace {
         explicit Parts(BackupsDialog &dialog)
             : rows(dialog.findChild<QTreeWidget *>("backupRows"))
             , total(dialog.findChild<QLabel *>("backupsTotal"))
-            , failures(dialog.findChild<QLabel *>("backupsNotRemoved"))
-            , remove(dialog.findChild<QPushButton *>("deleteBackups"))
+            , failures(dialog.findChild<QLabel *>("backupsNotMoved"))
+            , open(dialog.findChild<QPushButton *>("openBackupsFolder"))
+            , remove(dialog.findChild<QPushButton *>("trashBackups"))
         {}
 
-        bool all() const { return rows && total && failures && remove; }
+        bool all() const { return rows && total && failures && open && remove; }
 
         // The rows, each as "version | size | folder | note": every column
         // but the date.
@@ -90,6 +110,7 @@ namespace {
         QTreeWidget *rows;
         QLabel *total;
         QLabel *failures;
+        QPushButton *open;
         QPushButton *remove;
     };
 
@@ -112,11 +133,11 @@ namespace {
         QString detail;
     };
 
-    // Presses Delete and answers the confirmation by the button labelled
-    // `choice`, after `look` has seen it standing.
-    Asked pressDelete(QPushButton &remove,
-                      const QString &choice,
-                      const std::function<void(QMessageBox &)> &look = {})
+    // Presses "Move to trash..." and answers the confirmation by the button
+    // labelled `choice`, after `look` has seen it standing.
+    Asked pressMove(QPushButton &remove,
+                    const QString &choice,
+                    const std::function<void(QMessageBox &)> &look = {})
     {
         Asked asked;
         QTimer poll;
@@ -169,7 +190,8 @@ void BackupsDialogTest::backupsAreListedNewestFirstWithTheirTotal()
     QVERIFY(dir.mkpath("data"));
     writeThree(dir);
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     QCOMPARE(dialog.objectName(), QString("backupsDialog"));
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
@@ -201,7 +223,8 @@ void BackupsDialogTest::nothingToListIsSaid()
     const QDir dir(temp.path());
     QVERIFY(dir.mkpath("data"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -218,7 +241,8 @@ void BackupsDialogTest::dataDirectoryThatCannotBeReadIsSaid()
     QVERIFY(temp.isValid());
     const QString missing = temp.filePath("missing");
 
-    BackupsDialog dialog{QDir(missing)};
+    TestTrash trash;
+    BackupsDialog dialog(QDir(missing), nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -230,22 +254,24 @@ void BackupsDialogTest::dataDirectoryThatCannotBeReadIsSaid()
     QVERIFY(!parts.remove->isEnabled());
 }
 
-// Delete is for the selected rows: with none it cannot be pressed, and
-// more than one row can be selected.
-void BackupsDialogTest::deleteNeedsASelection()
+// "Move to trash..." is for the selected rows: with none it cannot be
+// pressed, and more than one row can be selected.
+void BackupsDialogTest::moveNeedsASelection()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QDir dir(temp.path());
     writeThree(dir);
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
     QVERIFY(parts.all());
     QCOMPARE(parts.rows->selectedItems().size(), 0);
     QVERIFY(!parts.remove->isEnabled());
+    QCOMPARE(parts.remove->text(), QString("Move to trash..."));
 
     parts.select({"data-backup-1.2.0", "data-backup-1.2.1-beta.2"});
     QCOMPARE(parts.rows->selectedItems().size(), 2);
@@ -255,10 +281,11 @@ void BackupsDialogTest::deleteNeedsASelection()
     QVERIFY(!parts.remove->isEnabled());
 }
 
-// Delete asks before anything is removed, saying how many backups and how
-// much, and which. Cancel, the answer Enter and Escape give, removes
-// nothing.
-void BackupsDialogTest::deleteAsksFirstAndCancelRemovesNothing()
+// It asks before anything is moved, saying how many backups and how much,
+// which, that they go to the trash and can be brought back from it, and
+// that the space is freed when the trash is emptied. Cancel, the answer
+// Enter and Escape give, moves nothing: the trash is handed nothing.
+void BackupsDialogTest::moveAsksFirstAndCancelMovesNothing()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
@@ -268,17 +295,18 @@ void BackupsDialogTest::deleteAsksFirstAndCancelRemovesNothing()
     writeThree(dir);
     const QStringList before = folderTree(temp.path());
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
     QVERIFY(parts.all());
     parts.select({"data-backup-1.2.0", "data-backup-UNKNOWN-VERSION"});
 
-    // While the question stands, nothing is removed yet.
+    // While the question stands, nothing is moved yet.
     QStringList standing;
     QString keys;
-    const Asked asked = pressDelete(*parts.remove, "Cancel", [&](QMessageBox &box) {
+    const Asked asked = pressMove(*parts.remove, "Cancel", [&](QMessageBox &box) {
         standing = folderTree(temp.path());
         if (box.defaultButton() && box.escapeButton()) {
             keys = "Enter: " + box.defaultButton()->text().remove('&')
@@ -289,26 +317,32 @@ void BackupsDialogTest::deleteAsksFirstAndCancelRemovesNothing()
     QVERIFY(asked.shown);
     QCOMPARE(standing, before);
     QCOMPARE(keys, QString("Enter: Cancel, Escape: Cancel"));
-    QCOMPARE(asked.text, QString("Delete 2 backups, 1.0 kB?"));
+    QCOMPARE(asked.text, QString("Move 2 backups, 1.0 kB, to the trash?"));
     QVERIFY2(asked.detail.contains("data-backup-1.2.0")
                  && asked.detail.contains("data-backup-UNKNOWN-VERSION")
                  && !asked.detail.contains("data-backup-1.2.1-beta.2")
-                 && asked.detail.contains(QDir::toNativeSeparators(dir.path())),
+                 && asked.detail.contains(QDir::toNativeSeparators(dir.path()))
+                 && asked.detail.contains("to the trash")
+                 && asked.detail.contains("can be brought back from there")
+                 && asked.detail.contains("freed when the trash is emptied"),
              qPrintable(asked.detail));
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(parts.lines(), kThree);
     QVERIFY(parts.failures->isHidden());
 
     // One backup is asked about as one.
     parts.select({"data-backup-1.2.0"});
-    QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
+    QCOMPARE(pressMove(*parts.remove, "Cancel").text,
+             QString("Move 1 backup, 30 bytes, to the trash?"));
     QCOMPARE(folderTree(temp.path()), before);
+    QCOMPARE(trash.handed, QStringList());
 }
 
-// Confirmed, the selected backups are removed and nothing else is; the
-// list is then read again, so it shows what is there now, a backup that
-// appeared meanwhile included.
-void BackupsDialogTest::confirmedDeleteRemovesTheSelectedAndReadsTheListAgain()
+// Confirmed, the selected backups are handed to the trash, whole, and
+// nothing else is; the list is then read again, so it shows what is there
+// now, a backup that appeared meanwhile included.
+void BackupsDialogTest::confirmedMovePutsTheSelectedInTheTrashAndReadsTheListAgain()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
@@ -321,7 +355,8 @@ void BackupsDialogTest::confirmedDeleteRemovesTheSelectedAndReadsTheListAgain()
                              + folderTree(dir.filePath("settings.ini"))
                              + folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -331,10 +366,18 @@ void BackupsDialogTest::confirmedDeleteRemovesTheSelectedAndReadsTheListAgain()
     writeTestBackup(dir, "data-backup-1.2.2", 50, 502);
 
     LogCapture log(spdlog::level::info);
-    const Asked asked = pressDelete(*parts.remove, "Delete");
+    const Asked asked = pressMove(*parts.remove, "Move to trash");
     QVERIFY(asked.shown);
-    QCOMPARE(asked.text, QString("Delete 2 backups, 2.0 kB?"));
+    QCOMPARE(asked.text, QString("Move 2 backups, 2.0 kB, to the trash?"));
 
+    QStringList handed = trash.handed;
+    handed.sort();
+    QCOMPARE(handed,
+             QStringList(
+                 {dir.filePath("data-backup-1.2.0"), dir.filePath("data-backup-1.2.1-beta.2")}));
+    // Each is in the trash with what it held.
+    QCOMPARE(folderTree(trash.holding("data-backup-1.2.0")).size(), 3);
+    QCOMPARE(folderTree(trash.holding("data-backup-1.2.1-beta.2")).size(), 3);
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
              QStringList(
                  {"data", "data-backup-1.2.2", "data-backup-UNKNOWN-VERSION", "settings.ini"}));
@@ -347,64 +390,97 @@ void BackupsDialogTest::confirmedDeleteRemovesTheSelectedAndReadsTheListAgain()
     QCOMPARE(parts.total->text(),
              QString("2 backups use 1.5 kB in %1").arg(QDir::toNativeSeparators(dir.path())));
     QVERIFY(parts.failures->isHidden());
+    QVERIFY(parts.open->isHidden());
     QVERIFY(!parts.remove->isEnabled());
-    // The log names each backup removed.
+    // The log names each backup moved.
     const QStringList lines = LogCapture::withLevels(log.lines());
     QCOMPARE(lines.size(), 2);
-    QVERIFY2(lines.at(0).contains("data-backup-1.2.") && lines.at(1).contains("data-backup-1.2."),
+    QVERIFY2(lines.at(0).contains("data-backup-1.2.") && lines.at(0).endsWith("to the trash")
+                 && lines.at(1).contains("data-backup-1.2.")
+                 && lines.at(1).endsWith("to the trash"),
              qPrintable(lines.join('\n')));
 }
 
-// A backup that could not be removed, here a folder of the user's own that
-// holds a folder, is said in the window with its reason, and in the log.
-// The others selected are removed all the same, and the list is read again.
-void BackupsDialogTest::backupThatCouldNotBeRemovedIsSaidAndTheListReadAgain()
+// A trash that does not take a backup: the window says which backup and
+// why, that nothing was deleted, and offers to open the folder the backups
+// are in; the log has each failure. Each selected backup is still handed
+// over, whatever became of the one before, every one of them is where it
+// was, and the list is read again. The offer opens the data directory. A
+// move that then goes through, and the window shown again, take the words
+// and the offer away.
+void BackupsDialogTest::backupTheTrashDoesNotTakeIsSaidWithAWayToItsFolder()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QDir dir(temp.path());
     writeThree(dir);
-    writeTestBackup(dir, "data-backup-mine", 400);
-    QVERIFY(dir.mkpath("data-backup-mine/photos"));
-    writeBackupFile(dir.filePath("data-backup-mine/photos/one"), "kept");
-    setBackupMade(dir.filePath("data-backup-mine"), 400);
-    const QStringList mine = folderTree(dir.filePath("data-backup-mine"));
+    const QStringList chosen = folderTree(dir.filePath("data-backup-1.2.0"))
+                               + folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    trash.refusal = "there is no trash on this disk";
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
     QVERIFY(parts.all());
-    QCOMPARE(parts.lines(),
-             kThree
-                 + QStringList{
-                     " | 30 bytes | data-backup-mine | holds 1 entry that is not a file"});
-    parts.select({"data-backup-mine", "data-backup-1.2.0"});
+    QVERIFY(parts.open->isHidden());
+    parts.select({"data-backup-1.2.0", "data-backup-UNKNOWN-VERSION"});
+    writeTestBackup(dir, "data-backup-1.2.2", 50, 502);
 
     LogCapture log(spdlog::level::warn);
-    QVERIFY(pressDelete(*parts.remove, "Delete").shown);
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
 
-    QCOMPARE(folderTree(dir.filePath("data-backup-mine")), mine);
-    QVERIFY(!dir.exists("data-backup-1.2.0"));
-    QCOMPARE(parts.lines(),
-             kThree.mid(0, 2)
-                 + QStringList{
-                     " | 30 bytes | data-backup-mine | holds 1 entry that is not a file"});
-    QVERIFY(!parts.failures->isHidden());
-    QVERIFY2(parts.failures->text().startsWith("The backup 'data-backup-mine' is not removed: ")
-                 && parts.failures->text().contains("photos"),
+    QCOMPARE(trash.handed.size(), 2);
+    QCOMPARE(folderTree(dir.filePath("data-backup-1.2.0"))
+                 + folderTree(dir.filePath("data-backup-UNKNOWN-VERSION")),
+             chosen);
+    QCOMPARE(parts.lines(), QStringList{"1.2.2 | 512 bytes | data-backup-1.2.2 | "} + kThree);
+    QVERIFY(parts.failures->isVisible());
+    const QStringList said = parts.failures->text().split('\n');
+    QCOMPARE(said.size(), 3);
+    const QStringList reasons = QStringList(said.mid(0, 2));
+    QVERIFY2(reasons.contains("The backup 'data-backup-1.2.0' is not moved to the trash: there is "
+                              "no trash on this disk.")
+                 && reasons.contains("The backup 'data-backup-UNKNOWN-VERSION' is not moved to "
+                                     "the trash: there is no trash on this disk."),
              qPrintable(parts.failures->text()));
+    QCOMPARE(said.at(2),
+             QString("Nothing was deleted. To remove a backup yourself, open the folder it is "
+                     "in."));
     const QStringList warned = LogCapture::withLevels(log.lines());
-    QCOMPARE(warned.size(), 1);
-    QVERIFY2(warned.front().contains(parts.failures->text()), qPrintable(warned.front()));
+    QCOMPARE(warned.size(), 2);
+    for (const QString &reason : reasons) {
+        QVERIFY2(warned.contains("[warning] Application: " + reason), qPrintable(warned.join('\n')));
+    }
 
-    // A delete that then removes everything it was asked to says nothing.
-    QVERIFY(QFile::remove(dir.filePath("data-backup-mine/photos/one")));
-    QVERIFY(dir.rmdir("data-backup-mine/photos"));
-    parts.select({"data-backup-mine"});
-    QVERIFY(pressDelete(*parts.remove, "Delete").shown);
-    QCOMPARE(parts.lines(), kThree.mid(0, 2));
+    // The offer opens the folder the backups are in.
+    QVERIFY(parts.open->isVisible());
+    QCOMPARE(parts.open->text(), QString("Open folder"));
+    {
+        FolderCatcher opened;
+        parts.open->click();
+        QCOMPARE(opened.urls, QList<QUrl>{QUrl::fromLocalFile(dir.path())});
+    }
+
+    // A move that puts everything it was asked to in the trash says nothing.
+    trash.refusal.reset();
+    parts.select({"data-backup-1.2.0"});
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+    QVERIFY(QFileInfo(trash.holding("data-backup-1.2.0")).isDir());
     QVERIFY(parts.failures->isHidden());
+    QVERIFY(parts.open->isHidden());
+
+    // Shown again, the window has forgotten what an earlier move said.
+    trash.refusal = "the trash is full";
+    parts.select({"data-backup-1.2.2"});
+    QVERIFY(pressMove(*parts.remove, "Move to trash").shown);
+    QVERIFY(parts.failures->isVisible() && parts.open->isVisible());
+    dialog.hide();
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    QVERIFY(parts.failures->isHidden());
+    QVERIFY(parts.open->isHidden());
 }
 
 // The window is kept between uses: shown again, it lists what is there
@@ -416,7 +492,8 @@ void BackupsDialogTest::listIsReadAgainWhenTheWindowIsShownAgain()
     const QDir dir(temp.path());
     writeThree(dir);
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -431,8 +508,8 @@ void BackupsDialogTest::listIsReadAgainWhenTheWindowIsShownAgain()
 }
 
 // A backup that cannot be read has no size to show: its row says "not
-// known" and why, and the total and the question before a delete, which
-// add it to others, say "at least".
+// known" and why, and the total and the question before a move, which add
+// it to others, say "at least".
 void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
 {
     QTemporaryDir temp;
@@ -445,7 +522,8 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
     }
     const QStringList before = folderTree(dir.filePath("data-backup-1.2.0"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -460,25 +538,27 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
                  .arg(QDir::toNativeSeparators(dir.path())));
 
     parts.select({"data-backup-1.2.0", "data-backup-UNKNOWN-VERSION"});
-    const Asked asked = pressDelete(*parts.remove, "Cancel");
+    const Asked asked = pressMove(*parts.remove, "Cancel");
     QVERIFY(asked.shown);
-    QCOMPARE(asked.text, QString("Delete 2 backups, at least 30 bytes?"));
+    QCOMPARE(asked.text, QString("Move 2 backups, at least 30 bytes, to the trash?"));
     QCOMPARE(folderTree(dir.filePath("data-backup-1.2.0")), before);
 
     // Without it the question is of what is known.
     parts.select({"data-backup-1.2.0"});
-    QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
+    QCOMPARE(pressMove(*parts.remove, "Cancel").text,
+             QString("Move 1 backup, 30 bytes, to the trash?"));
 
     // Of it alone nothing is known, and no number is given.
     parts.select({"data-backup-UNKNOWN-VERSION"});
-    QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, size not known?"));
+    QCOMPARE(pressMove(*parts.remove, "Cancel").text,
+             QString("Move 1 backup, size not known, to the trash?"));
 }
 
 // A data directory that can be listed and not searched: the window does
 // not say "No backups". Each name a backup has is a row with nothing known
 // of it and the reason in its note, no row can be selected, and the total
 // gives no number.
-void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelete()
+void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOffered()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
@@ -490,7 +570,8 @@ void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelet
         QSKIP("the folder can be read without permission here (Windows, or running as root)");
     }
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -516,9 +597,9 @@ void BackupsDialogTest::backupsThatCannotBeLookedAtAreShownAndNotOfferedForDelet
 // A folder the data in use is in ('data' leads to it, or one file in 'data'
 // leads into it) is shown and said to be in use, and is not counted among
 // the backups. Its row cannot be selected, alone or with every other row,
-// so Delete never has it: with everything selected, the question is of the
-// others, and they alone are removed.
-void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted_data()
+// so it is never moved: with everything selected, the question is of the
+// others, and they alone go to the trash.
+void BackupsDialogTest::folderInUseByTheDataFolderCannotBeChosen_data()
 {
     QTest::addColumn<QString>("link");
     QTest::addColumn<QString>("leads_to");
@@ -528,7 +609,7 @@ void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted_data()
         << "../data-backup-UNKNOWN-VERSION/userstore-TestAccount.db";
 }
 
-void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
+void BackupsDialogTest::folderInUseByTheDataFolderCannotBeChosen()
 {
 #ifdef Q_OS_WIN
     QSKIP("a link needs a privilege on Windows");
@@ -547,7 +628,8 @@ void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
     const QStringList used = folderTree(dir.filePath("data-backup-UNKNOWN-VERSION"))
                              + folderTree(dir.filePath("data"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -565,9 +647,9 @@ void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
 
     parts.rows->selectAll();
     QCOMPARE(parts.rows->selectedItems().size(), 2);
-    const Asked asked = pressDelete(*parts.remove, "Delete");
+    const Asked asked = pressMove(*parts.remove, "Move to trash");
     QVERIFY(asked.shown);
-    QCOMPARE(asked.text, QString("Delete 2 backups, 2.0 kB?"));
+    QCOMPARE(asked.text, QString("Move 2 backups, 2.0 kB, to the trash?"));
     QVERIFY2(!asked.detail.contains("UNKNOWN-VERSION"), qPrintable(asked.detail));
 
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
@@ -587,8 +669,8 @@ void BackupsDialogTest::folderInUseByTheDataFolderCannotBeDeleted()
 // A folder's name, and the path of the data directory, are shown as they
 // are written, also where they read as markup: before a delete the user
 // sees the name of what goes, not what a tag in it would draw. The total,
-// the question with its list of folders, and what is said of a removal
-// that failed all show a path.
+// the question with its list of folders, and what is said of a backup the
+// trash did not take all show a name or a path.
 void BackupsDialogTest::namesThatReadAsMarkupAreShownAsTheyAre()
 {
 #ifdef Q_OS_WIN
@@ -601,10 +683,10 @@ void BackupsDialogTest::namesThatReadAsMarkupAreShownAsTheyAre()
     const QString where = QDir::toNativeSeparators(dir.path());
     writeTestBackup(dir, "data-backup-<i>old", 100);
     writeTestBackup(dir, "data-backup-1.2.0", 300);
-    // A backup that holds a folder is refused, which is said with its path.
-    QVERIFY(dir.mkpath("data-backup-<i>old/<u>folder"));
 
-    BackupsDialog dialog(dir);
+    TestTrash trash;
+    trash.refusal = "the trash of <u>this disk is full";
+    BackupsDialog dialog(dir, nullptr, trash.asTrash());
     dialog.show();
     QVERIFY(QTest::qWaitForWindowExposed(&dialog));
     const Parts parts(dialog);
@@ -614,7 +696,7 @@ void BackupsDialogTest::namesThatReadAsMarkupAreShownAsTheyAre()
 
     parts.select({"data-backup-<i>old"});
     QStringList said;
-    const Asked asked = pressDelete(*parts.remove, "Delete", [&said](QMessageBox &box) {
+    const Asked asked = pressMove(*parts.remove, "Move to trash", [&said](QMessageBox &box) {
         for (const QLabel *label : box.findChildren<QLabel *>()) {
             if (!label->text().isEmpty()) {
                 said << drawn(*label);
@@ -622,14 +704,17 @@ void BackupsDialogTest::namesThatReadAsMarkupAreShownAsTheyAre()
         }
     });
     QVERIFY(asked.shown);
-    QVERIFY2(said.contains("Delete 1 backup, 30 bytes?"), qPrintable(said.join(" / ")));
-    QVERIFY2(said.contains(QString("This folder is removed from %1 and cannot be brought "
-                                   "back:\n\ndata-backup-<i>old")
+    QVERIFY2(said.contains("Move 1 backup, 30 bytes, to the trash?"), qPrintable(said.join(" / ")));
+    QVERIFY2(said.contains(QString("This folder is moved from %1 to the trash, and can be "
+                                   "brought back from there. The space it uses is freed when "
+                                   "the trash is emptied:\n\ndata-backup-<i>old")
                                .arg(where)),
              qPrintable(said.join(" / ")));
 
     QVERIFY(parts.failures->isVisible());
-    QVERIFY2(drawn(*parts.failures).contains(dir.filePath("data-backup-<i>old/<u>folder")),
+    QVERIFY2(drawn(*parts.failures)
+                 .startsWith("The backup 'data-backup-<i>old' is not moved to the trash: the "
+                             "trash of <u>this disk is full."),
              qPrintable(drawn(*parts.failures)));
     QCOMPARE(drawn(*parts.total), QString("2 backups use 60 bytes in %1").arg(where));
 }

@@ -436,11 +436,8 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
 
 namespace {
 
-    // A backup's name begins with the first. The second is what a backup
-    // that is being removed is renamed to begin with; no backup is made
-    // under it, since the first is no part of it.
+    // What a backup's name begins with.
     constexpr QLatin1StringView kBackupPrefix{"data-backup-"};
-    constexpr QLatin1StringView kLeavingPrefix{"data-backup.removed-"};
 
     // A place the data in use is at, with every link on the way followed,
     // and the path that leads there: 'data', or an entry directly in it.
@@ -459,8 +456,9 @@ namespace {
     // that could not be looked up or followed is given as the reason the
     // places are not known: it is not read as leading nowhere.
     //
-    // Only links are followed. A second name for a file (a hard link) is
-    // not looked for: removing one name of a file removes no data.
+    // Only links are followed, and each to where it finally leads, not
+    // step by step. A second name for a file (a hard link) is not looked
+    // for: the file keeps its name in 'data' wherever the backup goes.
     std::expected<std::vector<DataPlace>, QString> placesOfTheData(const QDir &base)
     {
         namespace fs = std::filesystem;
@@ -554,7 +552,7 @@ namespace {
     QString versionNamed(const QString &folder)
     {
         static const QRegularExpression named(QRegularExpression::anchoredPattern(
-            "data-backup(?:\\.removed)?-"
+            "data-backup-"
             "(?<version>(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)"
             "(?:-(?:dev|(?:alpha|beta|rc)\\.(?:0|[1-9][0-9]*)))?)"
             "(?:-(?:[1-9]|1[0-9]|20))?"));
@@ -609,8 +607,7 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
     std::vector<BackupListing> backups;
     for (const std::filesystem::path &entry : *entries) {
         const QString name = QFileInfo(entry).fileName();
-        const bool leaving = name.startsWith(kLeavingPrefix);
-        if (!leaving && !name.startsWith(kBackupPrefix)) {
+        if (!name.startsWith(kBackupPrefix)) {
             continue;
         }
         const QString path = base.filePath(name);
@@ -621,7 +618,6 @@ std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_d
         BackupListing backup;
         backup.folder = name;
         backup.version = versionNamed(name);
-        backup.removal_unfinished = leaving;
         if (!itself) {
             // What is under the name could not be looked at. It may be a
             // backup, so it is listed, with nothing known of it: no date,
@@ -664,16 +660,13 @@ QString BackupNote(const BackupListing &backup)
     } else if (*backup.used_by_data) {
         notes << "in use by the data folder";
     }
-    if (backup.removal_unfinished) {
-        notes << "removal not finished";
-    }
     if (!backup.contents) {
         notes << backup.contents.error();
     } else if (backup.contents->others == 1) {
         notes << "holds 1 entry that is not a file";
     } else if (backup.contents->others > 1) {
         notes << QString("holds %1 entries that are not files").arg(backup.contents->others);
-    } else if ((backup.contents->files == 0) && !backup.removal_unfinished) {
+    } else if (backup.contents->files == 0) {
         notes << "holds no files";
     }
     return notes.join("; ");
@@ -755,66 +748,58 @@ QString BackupsSummary(const std::vector<BackupListing> &backups)
         .arg(BackupsSizeText(counted));
 }
 
-std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder)
+std::expected<void, QString> MoveToSystemTrash(const QString &path)
+{
+    if (!QFile::supportsMoveToTrash()) {
+        return std::unexpected(QString("this system has no trash that Acquisition can use"));
+    }
+    QFile folder(path);
+    if (!folder.moveToTrash()) {
+        return std::unexpected(
+            QString("the system did not take it into its trash (%1)").arg(folder.errorString()));
+    }
+    return {};
+}
+
+std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
+                                         const QString &folder,
+                                         const BackupTrash &trash)
 {
     const QDir base{app_data_dir.absolutePath()};
-    const auto refused = [](const QString &said) -> std::optional<QString> {
+    const auto notMoved = [&folder](const QString &reason) {
+        const QString said = QString("The backup '%1' is not moved to the trash: %2.")
+                                 .arg(folder, reason);
         spdlog::warn("Application: {}", said);
-        return said;
-    };
-    const auto notRemoved = [&](const QString &reason) {
-        return refused(QString("The backup '%1' is not removed: %2.").arg(folder, reason));
+        return std::unexpected(said);
     };
 
     // Only a folder the list lists: a name directly in the data directory,
     // with no path in it, that begins as a backup's does.
     const QString path = base.filePath(folder);
-    const bool leaving = folder.startsWith(kLeavingPrefix);
-    const bool named = (leaving || folder.startsWith(kBackupPrefix))
-                       && (QFileInfo(path).fileName() == folder);
+    const bool named = folder.startsWith(kBackupPrefix) && (QFileInfo(path).fileName() == folder);
     const auto itself = named ? isFolderItself(path) : std::expected<bool, QString>(false);
     if (!itself) {
-        return notRemoved(itself.error());
+        return notMoved(itself.error());
     }
     if (!*itself) {
-        return notRemoved(QString("it is not a backup's folder in '%1'").arg(base.path()));
-    }
-    // It is looked at where it is, and left there if it will not go.
-    if (const auto copies = copiesToRemove(path); !copies) {
-        return notRemoved(copies.error());
+        return notMoved(QString("it is not a backup's folder in '%1'").arg(base.path()));
     }
     // The data in use is no backup, whatever the folder is called and
-    // whatever the caller was shown. Looked up here, last before the
-    // rename: the rename alone would leave what leads here leading nowhere.
-    // Not known is refused as in use is.
+    // whatever the caller was shown. Looked up here, last before the folder
+    // is handed over. Not known is refused as in use is.
     const auto through = dataIn(path, placesOfTheData(base));
     if (!through) {
-        return notRemoved("it may be in use by the data folder: " + through.error());
+        return notMoved("it may be in use by the data folder: " + through.error());
     }
     if (*through) {
-        return notRemoved(
+        return notMoved(
             QString("it is in use by the data folder: '%1' leads into it").arg(**through));
     }
-    QString leaving_path = path;
-    if (!leaving) {
-        leaving_path = base.filePath(kLeavingPrefix + folder.mid(kBackupPrefix.size()));
-        // `taken` says no where its lookup fails. That is safe here: the
-        // rename is then tried, replaces nothing that holds anything (at
-        // most an empty folder, where the system lets one folder take
-        // another's place), and a rename that fails is said.
-        if (taken(leaving_path)) {
-            return notRemoved(
-                QString("'%1', the name it is removed under, is taken").arg(leaving_path));
-        }
-        if (!QDir().rename(path, leaving_path)) {
-            return notRemoved(QString("could not rename it to '%1'").arg(leaving_path));
-        }
+    // It goes whole, or stays whole: nothing in it is touched here, and
+    // nothing is deleted where the trash does not take it.
+    if (const auto moved = trash(path); !moved) {
+        return notMoved(moved.error());
     }
-    if (const auto stopped = removeFolderOfCopies(leaving_path)) {
-        return refused(QString("The backup '%1' is not removed completely: %2. What is left of "
-                               "it is the folder '%3'.")
-                           .arg(folder, *stopped, leaving_path));
-    }
-    spdlog::info("Application: removed the backup '{}'", path);
-    return std::nullopt;
+    spdlog::info("Application: moved the backup '{}' to the trash", path);
+    return {};
 }

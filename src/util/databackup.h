@@ -7,7 +7,7 @@
 #include <QString>
 
 #include <expected>
-#include <optional>
+#include <functional>
 #include <span>
 #include <variant>
 #include <vector>
@@ -111,8 +111,8 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
                                      bool (*copy_file)(const QString &,
                                                        const QString &) = &CopyBackupFile);
 
-// Acquisition removes no backup by itself (#292). It lists them, and
-// removes the ones the user chooses in the list (ui/backupsdialog.h).
+// Acquisition removes no backup by itself (#292). It lists them, and moves
+// the ones the user chooses in the list to the trash (ui/backupsdialog.h).
 
 // What a backup's folder holds.
 struct BackupContents
@@ -131,7 +131,7 @@ struct BackupContents
 // which a backup's folder cannot tell: it holds the copies and nothing else.
 struct BackupListing
 {
-    // The folder's name. It is what RemoveBackup takes.
+    // The folder's name. It is what TrashBackup takes.
     QString folder;
     // The version whose data the backup holds, when the name is one
     // Acquisition gives with a version in it: "data-backup-", a version as
@@ -144,24 +144,20 @@ struct BackupListing
     // nothing is written into one afterwards. Not valid when it could not
     // be read (BackupMadeText).
     QDateTime made;
-    // Whether this is a backup whose removal began and did not finish, as
-    // its name says ("data-backup.removed-..."): it may hold only some of
-    // its files.
-    bool removal_unfinished{false};
     // Whether the data Acquisition is using is in this folder, whatever the
     // folder's name: 'data' leads to it or into it, or an entry directly in
     // 'data' does, as after a restore made by linking the folder or one
     // file of it. Or why that could not be told. A folder in use is listed,
     // and said to be so, and is not counted among the backups
     // (BackupsSummary); neither it nor one of which this could not be told
-    // can be removed (BackupRemovable, RemoveBackup).
+    // can be moved to the trash (BackupRemovable, TrashBackup).
     //
     // 'data' is flat: every store is a file directly in it, opened by its
     // name there, and SQLite's journals lie beside the file a store's name
     // leads to. So the look goes that deep and no deeper: 'data', and each
     // entry directly in it. A second name for a backup's file (a hard link)
-    // in 'data' is not looked for: removing the backup's name for it
-    // removes no data.
+    // in 'data' is not looked for: the file keeps its name in 'data'
+    // wherever the backup goes.
     std::expected<bool, QString> used_by_data{false};
     // What it holds, or why that could not be read: the folder or one of
     // its entries could not be looked at. Its size is then not known, and
@@ -174,9 +170,8 @@ struct BackupListing
 // by name among those of one date), or why the directory could not be read.
 //
 // Listed is every folder directly in it, itself and no link or junction,
-// whose name begins "data-backup-", and every one whose name begins
-// "data-backup.removed-" (see RemoveBackup). The user decides what goes, so
-// a folder of the user's own under such a name is listed too, by its name;
+// whose name begins "data-backup-". The user decides what goes, so a folder
+// of the user's own under such a name is listed too, by its name;
 // the one exception to the user deciding is a folder the data in use is in.
 // Not listed: a file or a link under such a name, the staging folder
 // "data-backup.unfinished", and anything else.
@@ -185,18 +180,18 @@ struct BackupListing
 // can be listed and not searched) is not known to be a folder, and is not
 // left out as if it were known to be none: it is listed as a row with no
 // date, `contents` and `used_by_data` both giving the one reason, so its
-// size is not known, every sum with it says so, and it cannot be removed.
+// size is not known, every sum with it says so, and it cannot be chosen.
 std::expected<std::vector<BackupListing>, QString> ListBackups(const QDir &app_data_dir);
 
 // What the list says of a backup beyond its numbers: that it is in use by
-// the data folder, or why that is not known; that its removal did not
-// finish, that it holds no files, that it holds what is not a file, or why
-// it could not be read. Empty when there is nothing to say; that is not a
-// statement that the backup is complete.
+// the data folder, or why that is not known; that it holds no files, that
+// it holds what is not a file, or why it could not be read. Empty when
+// there is nothing to say; that is not a statement that the backup is
+// complete.
 QString BackupNote(const BackupListing &backup);
 
-// Whether the list offers `backup` for removal: only one known not to be in
-// use by the data folder. RemoveBackup decides the same again, by itself.
+// Whether the list offers `backup` for the trash: only one known not to be
+// in use by the data folder. TrashBackup decides the same again, by itself.
 bool BackupRemovable(const BackupListing &backup);
 
 // When a backup was made, as its row shows it: "2026-12-07 16:20", or "not
@@ -223,35 +218,36 @@ QString BackupsSizeText(std::span<const BackupListing> backups);
 // nor added. One of which that is not known is counted as a backup.
 QString BackupsSummary(const std::vector<BackupListing> &backups);
 
-// Removes the backup `folder` of app_data_dir, which the user chose in the
-// list. Gives what stopped it, which the log has too, or nothing once the
-// backup is gone.
+// What moves a folder to the trash: given the folder's path, it moves the
+// folder there whole, or says why it did not. Then the folder is as it was,
+// under its name.
+using BackupTrash = std::function<std::expected<void, QString>(const QString &path)>;
+
+// The trash of the system: the Recycle Bin on Windows, the Trash on macOS,
+// and elsewhere the trash of the desktop (QFile::moveToTrash). Nothing is
+// freed by it: the space a folder uses is free once the user empties the
+// trash. It does not take a folder where the system has no trash, or none
+// for the disk the folder is on, and then says so.
+std::expected<void, QString> MoveToSystemTrash(const QString &path);
+
+// Moves the backup `folder` of app_data_dir, which the user chose in the
+// list, to the trash, whole: Acquisition deletes no backup for good (#292).
+// Gives nothing once `trash` has taken it, or why it is still where it was,
+// which the log has too. `trash` is the system's; a test hands in its own.
 //
 // `folder` must be one ListBackups lists: a name, with no path in it, that
-// begins as a backup's does and is a folder, itself and no link. A folder
-// that holds a folder is not removed: Acquisition puts none in a backup,
-// and nothing here removes a tree. A folder in use by the data folder
-// (BackupListing::used_by_data) is not removed, and neither is one of which
-// that could not be told: this is looked up here, again, whatever the list
-// said, and before the rename, which alone would cut the data off from it.
-// Every refusal changes nothing.
+// begins as a backup's does and is a folder, itself and no link. What the
+// folder holds does not matter: it goes as it is, a folder or a link in it
+// too, and nothing in it is looked at or removed here. A folder in use by
+// the data folder (BackupListing::used_by_data) is not moved, and neither
+// is one of which that could not be told: this is looked up here, again,
+// whatever the list said. Every refusal changes nothing, and so does a
+// trash that does not take the folder: nothing is deleted in its place.
 //
-// The folder is first renamed where it is, its "data-backup-" becoming
-// "data-backup.removed-", which no backup's name begins with; then each
-// entry in it is removed as itself, a link too, and then the folder. So no
-// link is followed, nothing outside app_data_dir is reached, and a removal
-// that stops partway leaves no part of a backup under a backup's name: what
-// is left is listed as a removal that did not finish, and can be chosen
-// again. A folder already under that name is removed without a rename.
-//
-// Under its new name the folder is looked at once more, as a folder itself
-// and no link, and only then are its entries listed and removed, each by
-// its name under that folder, one at a time, never as a tree. The folder
-// is found by its path each time: nothing holds it open. So this is safe
-// against what is there, and not against another process that can write to
-// app_data_dir and puts a link in the folder's place between that look and
-// a removal: files of the same names behind the link would then be
-// removed. Such a process can remove the data itself, and closing that
-// window takes removal relative to an open folder, which Qt and the
-// standard library do not have.
-std::optional<QString> RemoveBackup(const QDir &app_data_dir, const QString &folder);
+// That guard looks where 'data' and each entry directly in it finally lead,
+// and not at every link on the way there, so a store reached through a
+// chain of links that passes through a backup is missed; the folder is then
+// in the trash, and is brought back from it.
+std::expected<void, QString> TrashBackup(const QDir &app_data_dir,
+                                         const QString &folder,
+                                         const BackupTrash &trash = &MoveToSystemTrash);

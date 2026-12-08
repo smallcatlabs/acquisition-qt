@@ -9,7 +9,9 @@
 #include <QFileInfo>
 
 #include <chrono>
+#include <expected>
 #include <filesystem>
+#include <memory>
 #include <system_error>
 
 void writeBackupFile(const QString &path, const QByteArray &bytes)
@@ -68,6 +70,42 @@ bool RestrictedFolder::enforced() const
     const bool searched = QFileInfo::exists(m_path + "/.");
     return (m_kept.testFlag(QFile::ReadOwner) || !listed)
            && (m_kept.testFlag(QFile::ExeOwner) || !searched);
+}
+
+TestTrash::TestTrash()
+    : m_own(std::make_unique<QTemporaryDir>())
+    , m_folder(m_own->path())
+{
+    if (!m_own->isValid()) {
+        qFatal("backupfixture: cannot create a temporary directory for a trash");
+    }
+}
+
+TestTrash::TestTrash(const QString &folder)
+    : m_folder(folder)
+{
+    if (!QDir().mkpath(folder)) {
+        qFatal("backupfixture: cannot create %s", qPrintable(folder));
+    }
+}
+
+BackupTrash TestTrash::asTrash()
+{
+    return [this](const QString &path) -> std::expected<void, QString> {
+        handed << path;
+        if (refusal) {
+            return std::unexpected(*refusal);
+        }
+        if (!QDir().rename(path, holding(QFileInfo(path).fileName()))) {
+            return std::unexpected(QString("the test's trash could not take it"));
+        }
+        return {};
+    };
+}
+
+QString TestTrash::holding(const QString &name) const
+{
+    return QDir(m_folder).filePath(name);
 }
 
 QStringList folderTree(const QString &path)

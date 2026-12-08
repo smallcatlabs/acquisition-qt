@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QScopeGuard>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <algorithm>
@@ -24,8 +25,10 @@
 #include "testsuite.h"
 #include "util/databackup.h"
 
-// The list of the backups beside the data folder, and the removal of one
-// the user chose (#292): ListBackups and RemoveBackup, without a window.
+// The list of the backups beside the data folder, and the move to the trash
+// of one the user chose (#292): ListBackups and TrashBackup, without a
+// window. The trash is a folder of the test's own (TestTrash); one test,
+// on Linux, uses the system's, kept inside the test's temporary directory.
 class BackupListTest : public QObject
 {
     Q_OBJECT
@@ -47,18 +50,16 @@ private slots:
     void folderTheDataIsInIsSaidAndNotCounted_data();
     void folderTheDataIsInIsSaidAndNotCounted();
     void dataThatIsElsewhereMarksNoBackup();
-    void folderInUseByTheDataFolderIsNotRemoved_data();
-    void folderInUseByTheDataFolderIsNotRemoved();
-    void backupWhoseUseCannotBeToldIsSaidAndNotRemoved();
-    void onlyTheBackupChosenIsRemoved();
-    void removalFollowsNoLink();
+    void folderInUseByTheDataFolderIsNotTrashed_data();
+    void folderInUseByTheDataFolderIsNotTrashed();
+    void backupWhoseUseCannotBeToldIsSaidAndNotTrashed();
+    void onlyTheBackupChosenGoesToTheTrash();
+    void backupGoesToTheTrashWholeWhateverItHolds();
     void nameThatIsNotAListedFolderIsRefused_data();
     void nameThatIsNotAListedFolderIsRefused();
     void fileOrLinkUnderABackupsNameIsRefused();
-    void backupThatHoldsAFolderIsNeitherRemovedNorRenamed();
-    void backupWhoseRemovalStoppedIsListedAsSuch();
-    void backupLeftByARemovalIsListedAndCanBeRemoved();
-    void backupWhoseWayOutIsTakenStaysWhole();
+    void backupTheTrashDoesNotTakeStaysAsItIs();
+    void systemTrashTakesABackupWhole();
 };
 
 namespace {
@@ -87,12 +88,6 @@ namespace {
     QStringList warnings(const LogCapture &log)
     {
         return LogCapture::withLevels(log.lines());
-    }
-
-    bool anyNames(const QStringList &lines, const QString &text)
-    {
-        return std::ranges::any_of(lines,
-                                   [&text](const QString &line) { return line.contains(text); });
     }
 
 } // namespace
@@ -144,7 +139,6 @@ void BackupListTest::foldersNamedAsBackupsAreListedNewestFirst()
     for (const BackupListing &backup : *backups) {
         QCOMPARE(backup.made, QFileInfo(dir.filePath(backup.folder)).lastModified());
         QVERIFY(backup.made.isValid());
-        QVERIFY(!backup.removal_unfinished);
     }
 
     // Backups of one date are listed by their names.
@@ -167,11 +161,10 @@ void BackupListTest::whatIsNotABackupFolderIsLeftOut()
     QVERIFY(dir.mkpath("data"));
     writeTestBackup(dir, "data-backup-1.2.0", 10);
     writeBackupFile(dir.filePath("data-backup-1.0.0"), "a file");
-    writeBackupFile(dir.filePath("data-backup.removed-1.0.0"), "a file");
     for (const char *name : {"data-backup.unfinished",
                              "data-backup.unfinished-1.0.0",
                              "data-backup",
-                             "data-backup.removed",
+                             "data-backup.removed-1.0.0",
                              "data-backup.1.0.0",
                              "my-data-backup-1.0.0",
                              "backup-1.0.0"}) {
@@ -183,7 +176,6 @@ void BackupListTest::whatIsNotABackupFolderIsLeftOut()
     QVERIFY(QDir().mkpath(outside));
     writeBackupFile(QDir(outside).filePath("userstore-TestAccount.db"), "kept");
     QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.0.1")));
-    QVERIFY(QFile::link(outside, dir.filePath("data-backup.removed-1.0.1")));
     QVERIFY(QFile::link(temp.filePath("nowhere"), dir.filePath("data-backup-1.0.2")));
 #endif
 
@@ -338,7 +330,7 @@ void BackupListTest::dateThatIsNotKnownIsSaidInWords()
 // A data directory that can be listed and not searched gives the names in
 // it and nothing of what is under them. A name a backup has may be a
 // backup: it is listed, with nothing known of it and the reason said once,
-// it is not offered for removal, and RemoveBackup refuses it for the same
+// it is not offered for the trash, and TrashBackup refuses it for the same
 // reason and not as something that is no backup. The total has no number.
 void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
 {
@@ -347,9 +339,10 @@ void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
     QVERIFY(QDir(temp.path()).mkpath("profile"));
     const QDir dir(temp.filePath("profile"));
     writeTestBackup(dir, "data-backup-1.2.0", 20);
-    writeTestBackup(dir, "data-backup.removed-1.2.1", 10);
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
     writeBackupFile(dir.filePath("settings.ini"), "[General]");
     const QStringList before = folderTree(dir.path());
+    TestTrash trash(temp.filePath("trash"));
     {
         const RestrictedFolder closed(dir.path(), QFile::ReadOwner);
         if (!closed.enforced()) {
@@ -362,7 +355,7 @@ void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
         // By name: no date is known.
         QCOMPARE(backups->at(0).folder, QString("data-backup-1.2.0"));
         QCOMPARE(backups->at(0).version, QString("1.2.0"));
-        QCOMPARE(backups->at(1).folder, QString("data-backup.removed-1.2.1"));
+        QCOMPARE(backups->at(1).folder, QString("data-backup-1.2.1"));
         QCOMPARE(backups->at(1).version, QString("1.2.1"));
         for (const BackupListing &backup : *backups) {
             const QString reason = "could not read what '" + dir.filePath(backup.folder) + "' is: ";
@@ -372,21 +365,20 @@ void BackupListTest::backupThatCannotBeLookedAtIsListedWithNothingKnown()
             QCOMPARE(BackupMadeText(backup), QString("not known"));
             QCOMPARE(BackupSizeText(backup), QString("not known"));
             const QString note = BackupNote(backup);
-            QVERIFY2(note.startsWith(backup.removal_unfinished ? "removal not finished; " + reason
-                                                               : reason),
-                     qPrintable(note));
+            QVERIFY2(note.startsWith(reason), qPrintable(note));
             QCOMPARE(note.count("could not"), 1);
         }
         QCOMPARE(BackupsSummary(*backups), QString("2 backups of a size that is not known"));
 
         const LogCapture log(spdlog::level::warn);
-        const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
-        QVERIFY(stopped);
-        QVERIFY2(stopped->contains("could not read what '" + dir.filePath("data-backup-1.2.0"))
-                     && !stopped->contains("not a backup's folder"),
-                 qPrintable(*stopped));
+        const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
+        QVERIFY(!moved);
+        QVERIFY2(moved.error().contains("could not read what '" + dir.filePath("data-backup-1.2.0"))
+                     && !moved.error().contains("not a backup's folder"),
+                 qPrintable(moved.error()));
         QCOMPARE(warnings(log).size(), 1);
     }
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(dir.path()), before);
 }
 
@@ -445,15 +437,10 @@ void BackupListTest::folderTheDataIsInIsSaidAndNotCounted_data()
         << "data-backup-1.2.0" << "data" << "%1/data-backup-1.2.0";
     QTest::newRow("'data' leads to it, by its name")
         << "data-backup-1.2.0" << "data" << "data-backup-1.2.0";
-    QTest::newRow("'data' leads to what a removal left")
-        << "data-backup.removed-1.2.0" << "data" << "%1/data-backup.removed-1.2.0";
     QTest::newRow("one file in 'data' leads into it, by its whole path")
         << "data-backup-1.2.0" << ("data" + file) << ("%1/data-backup-1.2.0" + file);
     QTest::newRow("one file in 'data' leads into it, from where it is")
         << "data-backup-1.2.0" << ("data" + file) << ("../data-backup-1.2.0" + file);
-    QTest::newRow("one file in 'data' leads into what a removal left")
-        << "data-backup.removed-1.2.0" << ("data" + file)
-        << ("%1/data-backup.removed-1.2.0" + file);
     QTest::newRow("a file in 'data' under another name leads into it")
         << "data-backup-1.2.0" << "data/another-name.db" << ("%1/data-backup-1.2.0" + file);
 }
@@ -550,38 +537,32 @@ void BackupListTest::dataThatIsElsewhereMarksNoBackup()
 #endif
 }
 
-// A folder the data in use is in is refused, whoever asks: it and the link
-// stay as they are, under their names, the refusal says why, and what the
-// link leads to can still be read.
-void BackupListTest::folderInUseByTheDataFolderIsNotRemoved_data()
+// A folder the data in use is in is refused, whoever asks: the trash is not
+// handed it, it and the link stay as they are, under their names, the
+// refusal says why, and what the link leads to can still be read.
+void BackupListTest::folderInUseByTheDataFolderIsNotTrashed_data()
 {
-    QTest::addColumn<QString>("folder");
     QTest::addColumn<QString>("link");
     QTest::addColumn<QString>("leads_to");
     const QString file = "/userstore-TestAccount.db";
-    QTest::newRow("'data' leads to a backup") << "data-backup-1.2.0" << "data"
-                                              << "data-backup-1.2.0";
-    QTest::newRow("'data' leads to what a removal left")
-        << "data-backup.removed-1.2.0" << "data" << "data-backup.removed-1.2.0";
-    QTest::newRow("one file in 'data' leads into a backup")
-        << "data-backup-1.2.0" << ("data" + file) << ("../data-backup-1.2.0" + file);
-    QTest::newRow("one file in 'data' leads into what a removal left")
-        << "data-backup.removed-1.2.0" << ("data" + file)
-        << ("../data-backup.removed-1.2.0" + file);
+    QTest::newRow("'data' leads to it") << "data" << "data-backup-1.2.0";
+    QTest::newRow("one file in 'data' leads into it")
+        << ("data" + file) << ("../data-backup-1.2.0" + file);
 }
 
-void BackupListTest::folderInUseByTheDataFolderIsNotRemoved()
+void BackupListTest::folderInUseByTheDataFolderIsNotTrashed()
 {
 #ifdef Q_OS_WIN
     QSKIP("a link needs a privilege on Windows");
 #endif
-    QFETCH(QString, folder);
     QFETCH(QString, link);
     QFETCH(QString, leads_to);
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
-    writeTestBackup(dir, folder, 20);
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    TestTrash trash(temp.filePath("trash"));
+    writeTestBackup(dir, "data-backup-1.2.0", 20);
     writeTestBackup(dir, "data-backup-1.2.1", 10);
     if (link != "data") {
         QVERIFY(dir.mkpath("data"));
@@ -596,31 +577,36 @@ void BackupListTest::folderInUseByTheDataFolderIsNotRemoved()
     QCOMPARE(dataRead(), qsizetype(20));
 
     LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, folder);
-    QVERIFY(stopped);
-    QVERIFY2(stopped->contains(folder) && stopped->contains("in use by the data folder")
-                 && stopped->contains(dir.filePath(link)),
-             qPrintable(*stopped));
+    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
+    QVERIFY(!moved);
+    QVERIFY2(moved.error().contains("data-backup-1.2.0")
+                 && moved.error().contains("in use by the data folder")
+                 && moved.error().contains(dir.filePath(link)),
+             qPrintable(moved.error()));
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(warnings(log).size(), 1);
     // The data is still read through the link.
     QCOMPARE(dataRead(), qsizetype(20));
 
     // A backup beside it goes as any other.
-    QVERIFY(!RemoveBackup(dir, "data-backup-1.2.1"));
+    QVERIFY(TrashBackup(dir, "data-backup-1.2.1", trash.asTrash()));
+    QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
     QVERIFY(!dir.exists("data-backup-1.2.1"));
     QCOMPARE(dataRead(), qsizetype(20));
 }
 
 // A 'data' that cannot be read may lead into any backup: of each it is not
-// known whether it is in use, the list says so and why, offers none for
-// removal, and RemoveBackup refuses with the same reason, changing nothing.
+// known whether it is in use, the list says so and why, offers none for the
+// trash, and TrashBackup refuses with the same reason, changing nothing.
 // They are still counted: they are backups unless shown to be in use.
-void BackupListTest::backupWhoseUseCannotBeToldIsSaidAndNotRemoved()
+void BackupListTest::backupWhoseUseCannotBeToldIsSaidAndNotTrashed()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    TestTrash trash(temp.filePath("trash"));
     writeTestBackup(dir, "data-backup-1.2.0", 20);
     writeTestBackup(dir, "data-backup-1.2.1", 10);
     QVERIFY(dir.mkpath("data"));
@@ -645,25 +631,29 @@ void BackupListTest::backupWhoseUseCannotBeToldIsSaidAndNotRemoved()
     QCOMPARE(BackupsSummary(*backups), QString("2 backups use 60 bytes"));
 
     LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
-    QVERIFY(stopped);
-    QVERIFY2(stopped->contains("data-backup-1.2.0")
-                 && stopped->contains("may be in use by the data folder: could not read"),
-             qPrintable(*stopped));
+    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
+    QVERIFY(!moved);
+    QVERIFY2(moved.error().contains("data-backup-1.2.0")
+                 && moved.error().contains("may be in use by the data folder: could not read"),
+             qPrintable(moved.error()));
     QCOMPARE(warnings(log).size(), 1);
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::NoDotAndDotDot),
              QStringList({"data", "data-backup-1.2.0", "data-backup-1.2.1"}));
     QCOMPARE(folderTree(dir.filePath("data-backup-1.2.0")).size(), 3);
 }
 
-// Removing a backup removes that backup: the others, the data folder and
-// everything else beside it are as they were, and nothing is left of it
-// under any name.
-void BackupListTest::onlyTheBackupChosenIsRemoved()
+// The backup chosen is handed to the trash, once, by its whole path, and is
+// there afterwards with everything it held. The others, the data folder
+// and everything else beside it are as they were, nothing is left of it
+// in the data directory under any name, and the log says where it went.
+void BackupListTest::onlyTheBackupChosenGoesToTheTrash()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    TestTrash trash(temp.filePath("trash"));
     QVERIFY(dir.mkpath("data"));
     writeBackupFile(dir.filePath("data/userstore-TestAccount.db"), "rows");
     writeBackupFile(dir.filePath("settings.ini"), "[General]");
@@ -674,9 +664,15 @@ void BackupListTest::onlyTheBackupChosenIsRemoved()
                              + folderTree(dir.filePath("settings.ini"))
                              + folderTree(dir.filePath("data-backup-1.2.0"))
                              + folderTree(dir.filePath("data-backup-mine"));
+    const QStringList chosen = folderTree(dir.filePath("data-backup-1.2.1"));
 
-    const auto stopped = RemoveBackup(dir, "data-backup-1.2.1");
-    QVERIFY2(!stopped, qPrintable(stopped.value_or(QString())));
+    LogCapture log(spdlog::level::info);
+    const auto moved = TrashBackup(dir, "data-backup-1.2.1", trash.asTrash());
+    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
+    QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.1")});
+    QCOMPARE(LogCapture::withLevels(log.lines()),
+             QStringList{"[info] Application: moved the backup '"
+                         + dir.filePath("data-backup-1.2.1") + "' to the trash"});
 
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
              QStringList({"data", "data-backup-1.2.0", "data-backup-mine", "settings.ini"}));
@@ -684,40 +680,54 @@ void BackupListTest::onlyTheBackupChosenIsRemoved()
                  + folderTree(dir.filePath("data-backup-1.2.0"))
                  + folderTree(dir.filePath("data-backup-mine")),
              kept);
+    // It is in the trash as it was, but for where it is.
+    QStringList trashed = folderTree(trash.holding("data-backup-1.2.1"));
+    trashed.replaceInStrings(trash.holding("data-backup-1.2.1"), dir.filePath("data-backup-1.2.1"));
+    QCOMPARE(trashed, chosen);
 
     // A folder of the user's own under a backup's name goes when chosen.
-    QVERIFY(!RemoveBackup(dir, "data-backup-mine"));
+    QVERIFY(TrashBackup(dir, "data-backup-mine", trash.asTrash()));
     QVERIFY(!dir.exists("data-backup-mine"));
+    QVERIFY(QFileInfo(trash.holding("data-backup-mine")).isDir());
 }
 
-// A link in a backup is removed as itself: what it leads to, outside the
-// data directory, stays.
-void BackupListTest::removalFollowsNoLink()
+// A backup goes whole, whatever it holds: a folder in it, which Acquisition
+// puts in none, and links, which go as themselves. Nothing in it is looked
+// at or removed on the way, and what a link leads to stays where it is.
+void BackupListTest::backupGoesToTheTrashWholeWhateverItHolds()
 {
-#ifdef Q_OS_WIN
-    QSKIP("a link needs a privilege on Windows");
-#endif
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     QVERIFY(QDir(temp.path()).mkpath("profile"));
     const QDir dir(temp.filePath("profile"));
+    TestTrash trash(temp.filePath("trash"));
     const QString outside = temp.filePath("outside");
     QVERIFY(QDir().mkpath(outside));
     writeBackupFile(QDir(outside).filePath("keep"), "kept");
-    writeTestBackup(dir, "data-backup-1.2.0", 10);
-    QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.2.0/folder-link")));
-    QVERIFY(QFile::link(QDir(outside).filePath("keep"), dir.filePath("data-backup-1.2.0/link")));
+    writeTestBackup(dir, "data-backup-mine", 10);
+    QVERIFY(dir.mkpath("data-backup-mine/photos"));
+    writeBackupFile(dir.filePath("data-backup-mine/photos/one"), "a picture");
+#ifndef Q_OS_WIN
+    // A link needs a privilege on Windows.
+    QVERIFY(QFile::link(outside, dir.filePath("data-backup-mine/folder-link")));
+    QVERIFY(QFile::link(QDir(outside).filePath("keep"), dir.filePath("data-backup-mine/link")));
+#endif
     const QStringList outside_before = folderTree(outside);
+    const QStringList whole = folderTree(dir.filePath("data-backup-mine"));
 
-    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
-    QVERIFY2(!stopped, qPrintable(stopped.value_or(QString())));
+    const auto moved = TrashBackup(dir, "data-backup-mine", trash.asTrash());
+    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
     QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
              QStringList());
+    QStringList trashed = folderTree(trash.holding("data-backup-mine"));
+    trashed.replaceInStrings(trash.holding("data-backup-mine"), dir.filePath("data-backup-mine"));
+    QCOMPARE(trashed, whole);
     QCOMPARE(folderTree(outside), outside_before);
 }
 
-// Only a folder the list lists is removed: a name with a path in it, or one
-// that does not begin as a backup's does, is refused, and nothing changes.
+// Only a folder the list lists goes: a name with a path in it, or one that
+// does not begin as a backup's does, is refused, the trash is not handed
+// anything, and nothing changes.
 void BackupListTest::nameThatIsNotAListedFolderIsRefused_data()
 {
     QTest::addColumn<QString>("name");
@@ -737,7 +747,7 @@ void BackupListTest::nameThatIsNotAListedFolderIsRefused_data()
                              "data-backup-",
                              "data-backup-9.9.9",
                              "data-backup.unfinished",
-                             "data-backup.removed-",
+                             "data-backup.removed-1.2.0",
                              "my-data-backup-1.0.0"}) {
         QTest::newRow(*name ? name : "(empty)") << QString(name);
     }
@@ -756,15 +766,18 @@ void BackupListTest::nameThatIsNotAListedFolderIsRefused()
     writeBackupFile(dir.filePath("settings.ini"), "[General]");
     writeTestBackup(dir, "data-backup-1.2.0", 10);
     writeTestBackup(dir, "data-backup.unfinished", 10);
+    writeTestBackup(dir, "data-backup.removed-1.2.0", 10);
     writeTestBackup(dir, "my-data-backup-1.0.0", 10);
     QVERIFY(QDir(temp.path()).mkpath("outside"));
     writeBackupFile(temp.filePath("outside/keep"), "kept");
+    TestTrash trash(temp.filePath("trash"));
     const QStringList before = folderTree(temp.path());
 
     LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, name);
-    QVERIFY(stopped);
-    QVERIFY(!stopped->isEmpty());
+    const auto moved = TrashBackup(dir, name, trash.asTrash());
+    QVERIFY(!moved);
+    QVERIFY(!moved.error().isEmpty());
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
     QCOMPARE(warnings(log).size(), 1);
 }
@@ -783,136 +796,95 @@ void BackupListTest::fileOrLinkUnderABackupsNameIsRefused()
     QVERIFY(QDir().mkpath(outside));
     writeBackupFile(QDir(outside).filePath("userstore-TestAccount.db"), "kept");
     QVERIFY(QFile::link(outside, dir.filePath("data-backup-1.0.1")));
-    QVERIFY(QFile::link(outside, dir.filePath("data-backup.removed-1.0.1")));
-    names << "data-backup-1.0.1"
-          << "data-backup.removed-1.0.1";
+    names << "data-backup-1.0.1";
 #endif
+    TestTrash trash(temp.filePath("trash"));
     const QStringList before = folderTree(temp.path());
 
     for (const QString &name : names) {
-        const auto stopped = RemoveBackup(dir, name);
-        QVERIFY2(stopped, qPrintable(name));
-        QVERIFY2(stopped->contains(name), qPrintable(*stopped));
+        const auto moved = TrashBackup(dir, name, trash.asTrash());
+        QVERIFY2(!moved, qPrintable(name));
+        QVERIFY2(moved.error().contains(name), qPrintable(moved.error()));
     }
+    QCOMPARE(trash.handed, QStringList());
     QCOMPARE(folderTree(temp.path()), before);
 }
 
-// Acquisition puts files in a backup, and nothing removes a tree: a folder
-// under a backup's name that holds a folder is left as it is, under its own
-// name, and the refusal names what is in the way.
-void BackupListTest::backupThatHoldsAFolderIsNeitherRemovedNorRenamed()
+// A trash that does not take the backup: it stays as it is, under its own
+// name, whole, and is listed as before, with no note. What is given back
+// names the backup and the trash's reason, the log has the same, and
+// nothing is deleted in the trash's place.
+void BackupListTest::backupTheTrashDoesNotTakeStaysAsItIs()
 {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
-    writeTestBackup(dir, "data-backup-mine", 10);
-    QVERIFY(dir.mkpath("data-backup-mine/photos"));
-    writeBackupFile(dir.filePath("data-backup-mine/photos/one"), "kept");
-    const QStringList before = folderTree(temp.path());
-
-    LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, "data-backup-mine");
-    QVERIFY(stopped);
-    QVERIFY2(stopped->contains("photos"), qPrintable(*stopped));
-    QCOMPARE(folderTree(temp.path()), before);
-    QVERIFY2(anyNames(warnings(log), "data-backup-mine"), qPrintable(warnings(log).join('\n')));
-}
-
-// A backup whose files cannot be removed, here because its folder may not
-// be written to, has left its name: it is not listed as the backup it was,
-// but as one whose removal did not finish, with what it still holds. The
-// failure names both names, in what is given back and in the log. Chosen
-// again with the obstacle gone, it is removed.
-void BackupListTest::backupWhoseRemovalStoppedIsListedAsSuch()
-{
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    const QDir dir(temp.filePath("profile"));
+    TestTrash trash(temp.filePath("trash"));
+    trash.refusal = "there is no trash on this disk";
     writeTestBackup(dir, "data-backup-1.2.0", 20);
     writeTestBackup(dir, "data-backup-1.2.1", 10);
-    const QString stuck = dir.filePath("data-backup-1.2.0");
-    const QString left = dir.filePath("data-backup.removed-1.2.0");
-    const auto permissions = QFile::permissions(stuck);
-    QVERIFY(QFile::setPermissions(stuck, QFile::ReadOwner | QFile::ExeOwner));
-    const auto restore = qScopeGuard([&] {
-        QFile::setPermissions(stuck, permissions);
-        QFile::setPermissions(left, permissions);
-    });
-    QFile probe(QDir(stuck).filePath("probe"));
-    if (probe.open(QIODevice::WriteOnly)) {
-        probe.close();
-        QVERIFY(probe.remove());
-        QSKIP("the folder can be written to without permission here (Windows, or running as "
-              "root)");
-    }
-    const QStringList other = folderTree(dir.filePath("data-backup-1.2.1"));
-
-    LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
-    QVERIFY(stopped);
-    QVERIFY2(stopped->contains("data-backup-1.2.0")
-                 && stopped->contains("data-backup.removed-1.2.0"),
-             qPrintable(*stopped));
-    QVERIFY2(anyNames(warnings(log), "data-backup.removed-1.2.0"),
-             qPrintable(warnings(log).join('\n')));
-    QCOMPARE(listed(dir),
-             QStringList({"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | ",
-                          "data-backup.removed-1.2.0 | 1.2.0 | 2 files | 30 bytes | removal not "
-                          "finished"}));
-    QCOMPARE(folderTree(dir.filePath("data-backup-1.2.1")), other);
-
-    QVERIFY(QFile::setPermissions(left, permissions));
-    QVERIFY(!RemoveBackup(dir, "data-backup.removed-1.2.0"));
-    QCOMPARE(listed(dir), QStringList{"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | "});
-}
-
-// What a removal that stopped left, with some of its files gone or all of
-// them, is listed as a removal that did not finish, whatever the name after
-// "data-backup.removed-", and is removed when chosen.
-void BackupListTest::backupLeftByARemovalIsListedAndCanBeRemoved()
-{
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
-    writeTestBackup(dir, "data-backup.removed-1.2.0-beta.1-2", 30);
-    QVERIFY(QFile::remove(dir.filePath("data-backup.removed-1.2.0-beta.1-2/global.db")));
-    setBackupMade(dir.filePath("data-backup.removed-1.2.0-beta.1-2"), 30);
-    QVERIFY(dir.mkpath("data-backup.removed-mine"));
-    setBackupMade(dir.filePath("data-backup.removed-mine"), 20);
-
-    const auto backups = ListBackups(dir);
-    QVERIFY(backups);
-    QCOMPARE(backups->size(), size_t(2));
-    QVERIFY(backups->at(0).removal_unfinished && backups->at(1).removal_unfinished);
-    QCOMPARE(listed(dir),
-             QStringList(
-                 {"data-backup.removed-mine |  | 0 files | 0 bytes | removal not finished",
-                  "data-backup.removed-1.2.0-beta.1-2 | 1.2.0-beta.1 | 1 files | 20 bytes | "
-                  "removal not finished"}));
-
-    QVERIFY(!RemoveBackup(dir, "data-backup.removed-1.2.0-beta.1-2"));
-    QVERIFY(!RemoveBackup(dir, "data-backup.removed-mine"));
-    QCOMPARE(dir.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot),
-             QStringList());
-}
-
-// The name a backup would leave under is taken. The backup is refused and
-// stays under its own name, whole; what has the other name is not touched.
-void BackupListTest::backupWhoseWayOutIsTakenStaysWhole()
-{
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    const QDir dir(temp.path());
-    writeTestBackup(dir, "data-backup-1.2.0", 20);
-    writeTestBackup(dir, "data-backup.removed-1.2.0", 10, 7);
     const QStringList before = folderTree(temp.path());
+    const QStringList listed_before = listed(dir);
 
     LogCapture log(spdlog::level::warn);
-    const auto stopped = RemoveBackup(dir, "data-backup-1.2.0");
-    QVERIFY(stopped);
-    QVERIFY2(stopped->contains("data-backup.removed-1.2.0"), qPrintable(*stopped));
+    const auto moved = TrashBackup(dir, "data-backup-1.2.0", trash.asTrash());
+    QVERIFY(!moved);
+    QCOMPARE(moved.error(),
+             QString("The backup 'data-backup-1.2.0' is not moved to the trash: there is no "
+                     "trash on this disk."));
+    QCOMPARE(trash.handed, QStringList{dir.filePath("data-backup-1.2.0")});
+    QCOMPARE(warnings(log), QStringList{"[warning] Application: " + moved.error()});
     QCOMPARE(folderTree(temp.path()), before);
-    QVERIFY2(anyNames(warnings(log), "data-backup-1.2.0"), qPrintable(warnings(log).join('\n')));
+    QCOMPARE(listed(dir), listed_before);
+}
+
+// The trash of the system, where a test can keep it to itself: on Linux Qt
+// moves a folder into $XDG_DATA_HOME/Trash by one rename, and here that is
+// a folder of the test's temporary directory, beside the data directory and
+// so on one file system with it. The backup is there afterwards, whole, and
+// the list no longer has it. Where the trash would be is checked before
+// anything is handed to it.
+void BackupListTest::systemTrashTakesABackupWhole()
+{
+#ifndef Q_OS_LINUX
+    QSKIP("only on Linux can a test keep the system's trash inside its temporary directory");
+#else
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath("profile"));
+    QVERIFY(QDir(temp.path()).mkpath("xdg-data"));
+    const QDir dir(temp.filePath("profile"));
+    const QString xdg = temp.filePath("xdg-data");
+    writeTestBackup(dir, "data-backup-1.2.0", 20);
+    writeTestBackup(dir, "data-backup-1.2.1", 10);
+    QVERIFY(dir.mkpath("data-backup-1.2.0/folder"));
+    writeBackupFile(dir.filePath("data-backup-1.2.0/folder/file"), "in a folder");
+    const QStringList chosen = folderTree(dir.filePath("data-backup-1.2.0"));
+
+    const bool was_set = qEnvironmentVariableIsSet("XDG_DATA_HOME");
+    const QByteArray was = qgetenv("XDG_DATA_HOME");
+    const bool test_mode = QStandardPaths::isTestModeEnabled();
+    const auto restore = qScopeGuard([&] {
+        was_set ? qputenv("XDG_DATA_HOME", was) : qunsetenv("XDG_DATA_HOME");
+        QStandardPaths::setTestModeEnabled(test_mode);
+    });
+    QStandardPaths::setTestModeEnabled(false);
+    qputenv("XDG_DATA_HOME", QFile::encodeName(xdg));
+    // Qt's trash is "Trash" under this location. Nothing is handed to it
+    // unless that is inside the temporary directory.
+    QCOMPARE(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation), xdg);
+
+    const auto moved = TrashBackup(dir, "data-backup-1.2.0");
+    QVERIFY2(moved, qPrintable(moved ? QString() : moved.error()));
+    QCOMPARE(listed(dir), QStringList{"data-backup-1.2.1 | 1.2.1 | 2 files | 30 bytes | "});
+    QVERIFY(!QFileInfo::exists(dir.filePath("data-backup-1.2.0")));
+    const QString in_trash = QDir(xdg).filePath("Trash/files/data-backup-1.2.0");
+    QStringList trashed = folderTree(in_trash);
+    trashed.replaceInStrings(in_trash, dir.filePath("data-backup-1.2.0"));
+    QCOMPARE(trashed, chosen);
+    QVERIFY(QFileInfo::exists(QDir(xdg).filePath("Trash/info/data-backup-1.2.0.trashinfo")));
+#endif
 }
 
 ACQ_TEST_GUILESS_MAIN(BackupListTest)
