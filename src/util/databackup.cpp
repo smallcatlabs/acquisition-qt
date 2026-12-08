@@ -655,20 +655,44 @@ QString BackupSizeText(const BackupListing &backup)
     return backup.contents ? BackupSizeText(backup.contents->bytes) : QString("not known");
 }
 
+namespace {
+
+    // The sizes of backups added up: the sum of those that are known, and
+    // how many are known and are not. The sum is the whole sum when all are
+    // known, a lower bound when some are, and nothing when none is.
+    struct SizeSum
+    {
+        qint64 bytes{0};
+        int known{0};
+        int not_known{0};
+
+        bool whole() const { return not_known == 0; }
+        bool nothing() const { return (known == 0) && (not_known > 0); }
+    };
+
+    SizeSum sumOf(std::span<const BackupListing> backups)
+    {
+        SizeSum sum;
+        for (const BackupListing &backup : backups) {
+            if (backup.contents) {
+                sum.bytes += backup.contents->bytes;
+                ++sum.known;
+            } else {
+                ++sum.not_known;
+            }
+        }
+        return sum;
+    }
+
+} // namespace
+
 QString BackupsSizeText(std::span<const BackupListing> backups)
 {
-    // The sum is of the sizes that are known, and is the whole sum only
-    // when all of them are.
-    qint64 bytes = 0;
-    bool whole = true;
-    for (const BackupListing &backup : backups) {
-        if (backup.contents) {
-            bytes += backup.contents->bytes;
-        } else {
-            whole = false;
-        }
+    const SizeSum sum = sumOf(backups);
+    if (sum.whole()) {
+        return BackupSizeText(sum.bytes);
     }
-    return whole ? BackupSizeText(bytes) : "at least " + BackupSizeText(bytes);
+    return sum.nothing() ? QString("size not known") : "at least " + BackupSizeText(sum.bytes);
 }
 
 QString BackupsSummary(const std::vector<BackupListing> &backups)
@@ -677,6 +701,11 @@ QString BackupsSummary(const std::vector<BackupListing> &backups)
     std::ranges::copy_if(backups, std::back_inserter(counted), [](const BackupListing &backup) {
         return !backup.used_by_data || !*backup.used_by_data;
     });
+    if (sumOf(counted).nothing()) {
+        return QString(counted.size() == 1 ? "%1 backup of a size that is not known"
+                                           : "%1 backups of a size that is not known")
+            .arg(counted.size());
+    }
     return QString(counted.size() == 1 ? "%1 backup uses %2" : "%1 backups use %2")
         .arg(counted.size())
         .arg(BackupsSizeText(counted));

@@ -454,6 +454,10 @@ void BackupsDialogTest::sizeThatIsNotKnownIsSaidInTheRowTheTotalAndTheQuestion()
     // Without it the question is of what is known.
     parts.select({"data-backup-1.2.0"});
     QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, 30 bytes?"));
+
+    // Of it alone nothing is known, and no number is given.
+    parts.select({"data-backup-UNKNOWN-VERSION"});
+    QCOMPARE(pressDelete(*parts.remove, "Cancel").text, QString("Delete 1 backup, size not known?"));
 }
 
 // A folder the data in use is in ('data' leads to it, or one file in 'data'

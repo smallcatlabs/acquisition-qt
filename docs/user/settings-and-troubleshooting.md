@@ -153,7 +153,9 @@ how many there should be.
 
 A backup whose size is not known is left out of every sum, and the sum then
 says so: the line under the list, the line in the status bar and the question
-before a delete read *at least 512.3 MB* in place of *512.3 MB*.
+before a delete read *at least 512.3 MB* in place of *512.3 MB*. When no
+size at all is known they give no number: *2 backups of a size that is not
+known*.
 
 If `data/` is a link (a symbolic link, or a junction on Windows) to one of
 the listed folders, or a file in `data/` is a link to a file in one, as after

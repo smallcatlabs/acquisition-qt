@@ -201,11 +201,13 @@ QString BackupSizeText(const BackupListing &backup);
 
 // The sizes of `backups` added up: "512.3 MB". When the size of one of
 // them is not known, the sum is of the others and says so: "at least
-// 512.3 MB".
+// 512.3 MB". When none of them is known there is no sum: "size not known",
+// not "at least 0 bytes".
 QString BackupsSizeText(std::span<const BackupListing> backups);
 
 // "14 backups use 512.3 MB", or "1 backup uses 37.6 MB"; "14 backups use at
-// least 512.3 MB" when the size of one of them is not known. A folder in
+// least 512.3 MB" when the size of one of them is not known, and "14 backups
+// of a size that is not known" when none is known. A folder in
 // use by the data folder is not one of the backups: it is neither counted
 // nor added. One of which that is not known is counted as a backup.
 QString BackupsSummary(const std::vector<BackupListing> &backups);

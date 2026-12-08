@@ -295,7 +295,8 @@ namespace {
 
 // A backup whose contents could not be read has no size: its row says "not
 // known", never a number, and a total it is part of is the sum of the
-// others and says "at least".
+// others and says "at least". A total of which no part is known is not
+// known, and is not written as "at least" nothing.
 void BackupListTest::sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast()
 {
     const BackupListing small = listingOf("data-backup-1.2.0", BackupContents{2, 30, 0});
@@ -309,12 +310,17 @@ void BackupListTest::sizeThatIsNotKnownIsSaidInWordsAndATotalWithItSaysAtLeast()
 
     QCOMPARE(BackupsSizeText(std::vector{small, large}), QString("2.0 kB"));
     QCOMPARE(BackupsSizeText(std::vector{small, unread, large}), QString("at least 2.0 kB"));
-    QCOMPARE(BackupsSizeText(std::vector{unread}), QString("at least 0 bytes"));
+    QCOMPARE(BackupsSizeText(std::vector{unread}), QString("size not known"));
+    QCOMPARE(BackupsSizeText(std::vector{unread, unread}), QString("size not known"));
+    const BackupListing empty = listingOf("data-backup-1.2.3", BackupContents{});
+    QCOMPARE(BackupsSizeText(std::vector{empty, unread}), QString("at least 0 bytes"));
     QCOMPARE(BackupsSizeText(std::vector<BackupListing>{}), QString("0 bytes"));
 
     QCOMPARE(BackupsSummary({small, large}), QString("2 backups use 2.0 kB"));
     QCOMPARE(BackupsSummary({small, unread, large}), QString("3 backups use at least 2.0 kB"));
-    QCOMPARE(BackupsSummary({unread}), QString("1 backup uses at least 0 bytes"));
+    QCOMPARE(BackupsSummary({unread}), QString("1 backup of a size that is not known"));
+    QCOMPARE(BackupsSummary({unread, unread}), QString("2 backups of a size that is not known"));
+    QCOMPARE(BackupsSummary({}), QString("0 backups use 0 bytes"));
 }
 
 // A backup's folder that cannot be listed, and one that can be listed while
