@@ -172,7 +172,8 @@ MainWindow::MainWindow(QSettings &settings,
 MainWindow::~MainWindow()
 {
     // Destroying the widgets moves focus off the price editor; nothing it
-    // emits then may reach this half-destroyed window.
+    // sends or emits then may reach this half-destroyed window.
+    ui->buyoutPanel->setPriceWriter({});
     disconnect(ui->buyoutPanel, nullptr, this, nullptr);
     // Detach the log panel's sinks while its widgets are still alive: child
     // cleanup destroys the panel's QTextEdit before ~LogPanel would run, and
@@ -237,7 +238,9 @@ void MainWindow::InitializeUi()
         return target.isItem() ? m_buyout_manager.Effective(*target.item)
                                : m_buyout_manager.EffectiveTab(target.location);
     });
-    connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::OnBuyoutCommitted);
+    ui->buyoutPanel->setPriceWriter([this](const PriceTargets &targets, const PriceEdit &edit) {
+        return OnBuyoutCommitted(targets, edit);
+    });
     connect(ui->buyoutPanel, &BuyoutPanel::notice, this, [this](const QString &text) {
         statusBar()->showMessage(text, PRICE_NOT_SAVED_TIMEOUT_MS);
     });
@@ -662,7 +665,7 @@ PriceTargets MainWindow::SelectedPriceTargets() const
     return targets;
 }
 
-void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit)
+ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit)
 {
     spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
@@ -688,6 +691,7 @@ void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit 
     } else {
         statusBar()->showMessage(notice, PRICE_NOT_SAVED_TIMEOUT_MS);
     }
+    return result;
 }
 
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)

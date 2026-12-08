@@ -111,6 +111,11 @@ void BuyoutPanel::setPriceLookup(PriceLookup lookup)
     m_lookup = std::move(lookup);
 }
 
+void BuyoutPanel::setPriceWriter(PriceWriter writer)
+{
+    m_writer = std::move(writer);
+}
+
 void BuyoutPanel::showTargets(const PriceTargets &targets)
 {
     // The same rows again leave what is entered as it is. Other rows: the
@@ -328,13 +333,17 @@ void BuyoutPanel::commit(Trigger trigger)
         return;
     }
 
+    const ApplyBuyoutResult written = m_writer ? m_writer(m_targets, edit) : ApplyBuyoutResult{};
     emit committed(m_targets, edit);
     // Before what was entered is dropped: the currency last used may be it.
     readHeld();
-    // While a row was left for a field it lacks (ruling 3 of #638; the
-    // window says how many), what was entered stays, to go again with what
-    // is entered next. It has gone as it is.
-    if (lack) {
+    // While the writer left a row that more of a price would have it take
+    // (the window says how many), what was entered stays, to go again with
+    // what is entered next: a row that lacks a field the edit did not
+    // supply (ruling 3 of #638), and the copies of one item that would
+    // take different prices, which take one price once the type, the
+    // currency and the amount are all entered. It has gone as it is.
+    if ((written.skipped > 0) || (written.conflicting > 0)) {
         m_sent = m_entered;
     } else {
         dropEntered();

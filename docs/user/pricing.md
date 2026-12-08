@@ -87,8 +87,11 @@ An item you moved to another tab in the game is listed in both tabs until
 the tab it left has been refreshed too. It is one item with one price. If
 you select both rows and what you enter would give them different prices
 (each shows its own tab's price, say, and you choose only a currency),
-neither is changed, and the status line and the log file say so. Enter the
-type, the currency and the amount together, or refresh first.
+neither is changed, and the status line and the log file say so. What you
+entered stays in the controls, as it does for a row that lacks part of a
+price: choose the type and the currency and type the amount, one after the
+other, and once the three are entered both rows take that one price. Or
+refresh first.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example

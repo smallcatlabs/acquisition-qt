@@ -22,9 +22,9 @@ class QLineEdit;
 
 // The price editor under the item list: the buyout type, currency and value
 // controls. The window shows it the rows a price is for (its targets); the
-// panel reads what it displays from those targets itself, and emits
-// committed() with them, so it can only display prices of its targets, read
-// after any commit, and an edit can only reach rows it was shown.
+// panel reads what it displays from those targets itself, and sends an edit
+// to the writer with them, so it can only display prices of its targets,
+// read after any write, and an edit can only reach rows it was shown.
 //
 // Of each field it shows what the targets have (#638): the value every row
 // has, nothing where no row has one, and "(mixed)" where the rows differ.
@@ -41,12 +41,14 @@ class QLineEdit;
 // when it re-adopts the selection, leaves it untouched. Nothing else sends:
 // not focus, not window activation, not a redraw.
 //
-// Sent, it is no longer entered, unless a target was left out for a field it
-// lacks: then it stays shown, and goes again, whole, when the user chooses
-// a type or currency or presses Enter, which is what can make that target
-// take it. It does not go again for being shown other targets or for
-// finishEditing(): nothing was entered since it went, and it would write
-// the same rows and report the same rows left. Other targets drop it.
+// Sent, it is no longer entered, unless the writer says it left a target
+// that more of a price would have it take: one that lacks a field the edit
+// did not supply, or the copies of one item that would take different
+// prices (ApplyBuyout). Then it stays shown, and goes again, whole, when the
+// user chooses a type or currency or presses Enter, which is what can make
+// that target take it. It does not go again for being shown other targets
+// or for finishEditing(): nothing was entered since it went, and it would
+// write the same rows and report the same rows left. Other targets drop it.
 //
 // The panel's state is the five values below its controls. Everything the
 // controls show is worked out from them, in render(), and nothing is read
@@ -58,10 +60,14 @@ class BuyoutPanel : public QWidget
 public:
     // Reads a target's price in force and where it comes from.
     using PriceLookup = std::function<EffectivePrice(const PriceTarget &)>;
+    // Writes an edit to the targets, and says what became of the rows.
+    using PriceWriter = std::function<ApplyBuyoutResult(const PriceTargets &, const PriceEdit &)>;
 
     explicit BuyoutPanel(QWidget *parent = nullptr);
 
     void setPriceLookup(PriceLookup lookup);
+    // Without a writer nothing is written, and what is sent is dropped.
+    void setPriceWriter(PriceWriter writer);
     // Shows `targets`: what was entered for other targets is sent to them
     // (or, when it cannot be, dropped with a notice) first; then what the
     // targets have is read and shown. The controls take an edit when one
@@ -75,7 +81,8 @@ public:
     void finishEditing();
 
 signals:
-    // The fields the user entered, for these targets.
+    // An edit went to the writer: the fields the user entered, for these
+    // targets. Emitted after the write.
     void committed(const PriceTargets &targets, const PriceEdit &edit);
     // Something the status line should say: why nothing was sent.
     void notice(const QString &text);
@@ -112,11 +119,12 @@ private:
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.
     void render();
-    // Sends what is entered: emits committed() with it for the targets,
-    // unless it is not an edit (text that is no price) or no target could
-    // take it, which the status line then says, except of a first step.
-    // What was entered is dropped here once every target that can be priced
-    // has taken it, and otherwise only when showTargets() drops it.
+    // Sends what is entered: to the writer, for the targets, unless it is
+    // not an edit (text that is no price) or no target could take it, which
+    // the status line then says, except of a first step. What was entered
+    // is dropped here once the writer has left no target that more of a
+    // price would have it take, and otherwise only when showTargets() drops
+    // it.
     void commit(Trigger trigger);
     // Says why an edit that no target could take was not sent: `lack` is
     // the first field the targets lack.
@@ -126,6 +134,7 @@ private:
     MenuChoiceButton *m_currency;
     QLineEdit *m_value;
     PriceLookup m_lookup;
+    PriceWriter m_writer;
 
     // The rows a price is for, in no order.
     PriceTargets m_targets;

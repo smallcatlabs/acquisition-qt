@@ -60,6 +60,7 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
+struct ApplyBuyoutResult;
 struct LegacyImportContext;
 struct PriceEdit;
 struct PriceTargets;
@@ -90,6 +91,11 @@ public:
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
     void OnGameDataLoaded(const GameData &game_data);
+
+    // Applies an edit the price editor sent to the rows it was entered
+    // for, says in the status line what was not applied, and returns what
+    // became of the rows: the editor's writer.
+    ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit);
 
 signals:
     void UpdateCheckRequested();
@@ -128,8 +134,6 @@ public slots:
     // What the login's state means for the user (#500): a note in the status
     // bar whenever it is not Active, and a message when it has ended.
     void OnLoginStateChanged(OAuthManager::LoginState state);
-    // Applies a price the editor committed to the rows it was typed for.
-    void OnBuyoutCommitted(const PriceTargets &targets, const PriceEdit &edit);
     // The M3 S2 buyout batch response: one per outer batch boundary
     // (BuyoutManager::BuyoutsChanged).
     void OnBuyoutsChanged(const BuyoutChangeSet &changes);
