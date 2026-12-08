@@ -79,8 +79,8 @@ signals:
 
 private:
     // What the user entered that is still to be sent, or to be sent again.
-    // A field is set only by its control's signal for the user: activated()
-    // of a list, textEdited() of the value box.
+    // A field is set only by its control's signal for the user:
+    // chosenInList() of a list, textEdited() of the value box.
     struct Entered
     {
         std::optional<Buyout::BuyoutType> type;
@@ -93,8 +93,16 @@ private:
 
     // The price in force of each target, read now.
     std::vector<EffectivePrice> targetPrices() const;
-    // Reads m_held, and with it the currency last used.
-    void readHeld();
+    // Reads m_held from the targets' prices, which it returns. The only
+    // place m_last_currency is set: to the currency last used, before the
+    // held price it is worked out from is replaced.
+    std::vector<EffectivePrice> readHeld();
+    // The currency last used: the one entered, while one is entered; else
+    // the one the targets all have, which is none when the list does not
+    // offer it; else, for targets that differ or have none, the one kept
+    // from before (m_last_currency). Rows with no currency show it, and a
+    // price entered for them is in it.
+    Currency currencyLastUsed() const;
     // Shows the state: what each control reads, whether it takes an edit,
     // and whether the value box is marked as holding no price.
     void render();
@@ -120,8 +128,7 @@ private:
     HeldPrice m_held;
     // What the user entered for them.
     Entered m_entered;
-    // The currency last used: the one the user last chose, or the one the
-    // rows last shown were all priced in. Rows with no price show it, and a
-    // price entered for them is in it.
+    // The currency last used as readHeld() last kept it, for when neither
+    // what is entered nor what the targets have says (currencyLastUsed()).
     Currency m_last_currency;
 };

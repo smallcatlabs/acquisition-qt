@@ -48,6 +48,8 @@ private slots:
     void typedValueAndEnterKeepEachRowsTypeAndCurrency();
     void whatWasEnteredStaysWhileARowLacksAField();
     void whatStayedGoesOnceMoreWhenOtherRowsAreShown();
+    void theCurrencyLastUsedIsTheOneEntered_data();
+    void theCurrencyLastUsedIsTheOneEntered();
     void rowsWithNoPriceTakeTheCurrencyLastUsed();
     void anItemShowingItsTabsPriceKeepsItsOtherFields();
     void aRatioShownIsNoAmountARowKeeps();
@@ -930,6 +932,52 @@ void BuyoutPanelTest::whatStayedGoesOnceMoreWhenOtherRowsAreShown()
     p.panel.showTargets(items({"item-c"}));
     p.panel.finishEditing();
     QCOMPARE(committed.count(), 2);
+}
+
+// The currency last used is the one the user entered, while it is entered;
+// else the one the rows shown have. An item shows its tab's name price, a
+// ratio in chaos, and Divine Orb is chosen for it: the choice waits for an
+// amount, as a ratio is none. Rows with no price shown next read Divine
+// Orb, also when a refresh that kept the selection came in between, which
+// read the item's chaos again and made that the currency last used.
+void BuyoutPanelTest::theCurrencyLastUsedIsTheOneEntered_data()
+{
+    QTest::addColumn<bool>("refreshed");
+    QTest::newRow("no refresh") << false;
+    QTest::newRow("a refresh that keeps the selection") << true;
+}
+
+void BuyoutPanelTest::theCurrencyLastUsedIsTheOneEntered()
+{
+    QFETCH(bool, refreshed);
+    Panel p;
+    // The text is from a real store (#563).
+    Buyout named = ParseGamePrice("~price 22/10 chaos");
+    named.inherited = true;
+    p.prices["item-r"] = named;
+    p.prices["item-d"] = Buyout();
+    p.panel.showTargets(items({"item-r"}));
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QCOMPARE(p.currency->currentData().toString(), QString("chaos"));
+
+    chooseEntry(p.currency, QString("divine"));
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+
+    if (refreshed) {
+        p.panel.showTargets(items({"item-r"}));
+        QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+    }
+
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(p.currency->currentData().toString(), QString("divine"));
+
+    // And a price entered for the row is in it.
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QTest::keyClicks(p.value, "5");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(p.prices.at("item-d"), price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
 }
 
 // Ruling 6 of #638: rows with no price show the currency last used, and a

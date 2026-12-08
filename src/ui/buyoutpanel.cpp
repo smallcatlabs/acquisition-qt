@@ -88,7 +88,6 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
     });
     connect(m_currency, &ListChoiceComboBox::chosenInList, this, [this](int entry) {
         m_entered.currency = Currency::FromTag(m_currency->itemData(entry).toString());
-        m_last_currency = *m_entered.currency;
         commit(Trigger::Choice);
         render();
     });
@@ -107,17 +106,22 @@ void BuyoutPanel::setPriceLookup(PriceLookup lookup)
 
 void BuyoutPanel::showTargets(const PriceTargets &targets)
 {
-    if (!(targets == m_targets)) {
-        // The rows it was entered for are going: what is entered is sent to
-        // them, and is dropped whether or not it could be (commit() said
-        // why not). The same rows again leave what is entered as it is.
+    // The same rows again leave what is entered as it is. Other rows: the
+    // rows it was entered for are going, so what is entered is sent to
+    // them, and is dropped whether or not it could be (commit() said why
+    // not).
+    const bool others = !(targets == m_targets);
+    if (others) {
         commit(Trigger::Finish);
-        m_entered = Entered();
     }
     // The same rows may be other objects: a refresh replaces an item by one
     // with its id, and a price is read from the item shown.
     m_targets = targets;
+    // Before what was entered is dropped: the currency last used may be it.
     readHeld();
+    if (others) {
+        m_entered = Entered();
+    }
     render();
 }
 
@@ -139,23 +143,34 @@ std::vector<EffectivePrice> BuyoutPanel::targetPrices() const
     return rows;
 }
 
-void BuyoutPanel::readHeld()
+Currency BuyoutPanel::currencyLastUsed() const
 {
+    if (m_entered.currency) {
+        return *m_entered.currency;
+    }
+    if (const Currency *own = std::get_if<Currency>(&m_held.currency)) {
+        // One the list does not offer has no entry, and is not used again.
+        return isOffered(*own) ? *own : Currency();
+    }
+    return m_last_currency;
+}
+
+std::vector<EffectivePrice> BuyoutPanel::readHeld()
+{
+    // What the held price is about to stop saying is kept first: the
+    // currency last used, which the rows read next may not have.
+    m_last_currency = currencyLastUsed();
+
     // Read only now, after anything was sent: what the panel shows is what
     // its targets have, never a price read before an edit. The rows that
     // can be priced in Acquisition decide (ruling 2 of #638).
-    const std::vector<EffectivePrice> rows = targetPrices();
+    std::vector<EffectivePrice> rows = targetPrices();
     m_held = ReadHeldPrice(rows);
-
-    // Rows with no price keep the currency the box last read by an entry,
-    // for the next price. A currency the list does not offer has no entry,
-    // and with nothing selected the box reads none. Where the rows differ,
-    // or have none, it stays.
+    // With nothing selected the box reads no currency, and none is kept.
     if (rows.empty()) {
         m_last_currency = Currency();
-    } else if (const Currency *own = std::get_if<Currency>(&m_held.currency)) {
-        m_last_currency = isOffered(*own) ? *own : Currency();
     }
+    return rows;
 }
 
 void BuyoutPanel::render()
@@ -203,7 +218,7 @@ void BuyoutPanel::render()
     } else if (std::holds_alternative<RowsDiffer>(m_held.currency)) {
         currency_text = mixedText();
     } else {
-        currency_entry = m_currency->findData(m_last_currency.AsTag());
+        currency_entry = m_currency->findData(currencyLastUsed().AsTag());
     }
     m_currency->showEntry(currency_entry, currency_text);
 
@@ -246,8 +261,7 @@ void BuyoutPanel::commit(Trigger trigger)
     if (m_entered.empty()) {
         return;
     }
-    const std::vector<EffectivePrice> rows = targetPrices();
-    m_held = ReadHeldPrice(rows);
+    const std::vector<EffectivePrice> rows = readHeld();
 
     // The edit is what was entered, and nothing the boxes show of the rows.
     // A type that asks no amount is all of its price (ruling 4 of #638).
@@ -271,8 +285,8 @@ void BuyoutPanel::commit(Trigger trigger)
         // Rows with no currency at all show the one last used, and a price
         // made for them is in it: it replaces no row's currency.
         if (!edit.currency && std::holds_alternative<std::monostate>(m_held.currency)
-            && !m_last_currency.IsNone()) {
-            edit.currency = m_last_currency;
+            && !currencyLastUsed().IsNone()) {
+            edit.currency = currencyLastUsed();
         }
     }
 
@@ -295,13 +309,14 @@ void BuyoutPanel::commit(Trigger trigger)
     }
 
     emit committed(m_targets, edit);
+    // Before what was entered is dropped: the currency last used may be it.
+    readHeld();
     // While a row was left for a field it lacks (ruling 3 of #638; the
     // window says how many), what was entered stays, to go again with what
     // is entered next.
     if (!lack) {
         m_entered = Entered();
     }
-    readHeld();
 }
 
 void BuyoutPanel::sayWhatIsMissing(PriceRefusal lack, Trigger trigger)
