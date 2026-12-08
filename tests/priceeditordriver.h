@@ -18,8 +18,9 @@ class QWidget;
 // the editor sends nothing of it.
 
 // Chooses the entry of `button` that carries `data` in its menu: the
-// entry's action is triggered, which is what a click on it in the open
-// menu does, or Enter (BuyoutPanelTest shows both on the open menu). Fatal
+// entry's action is triggered, which is what choosing it in the open menu
+// does, by a click or by a key the menu chooses its highlighted entry for
+// (BuyoutPanelTest shows a click and Enter on the open menu). Fatal
 // when the button has no such entry, or is disabled: the menu of a
 // disabled button cannot be opened.
 void chooseEntry(MenuChoiceButton *button, const QVariant &data);

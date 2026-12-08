@@ -158,8 +158,8 @@ void MenuChoiceButton::keyPressEvent(QKeyEvent *event)
     case Qt::Key_Enter:
         showMenu();
         // The keys start from the entry shown. Where none is shown none is
-        // highlighted, and Enter has nothing to choose until a key has
-        // moved to an entry.
+        // highlighted, and there is nothing for a key to choose until one
+        // has moved to an entry.
         if (menu()->isVisible() && (m_entry >= 0)) {
             menu()->setActiveAction(m_entries[static_cast<size_t>(m_entry)].action);
         }

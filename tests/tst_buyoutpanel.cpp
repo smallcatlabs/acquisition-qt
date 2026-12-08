@@ -1497,12 +1497,15 @@ void BuyoutPanelTest::escapeClosesTheMenuWithNoChange()
     }
 }
 
-// In the open menu only Enter and a click choose. The open list of a combo
-// box also took its highlighted entry when F4 or Alt+Down closed it: over
-// rows that differ the box read (mixed), its list opened with its first
-// entry highlighted, and closing it so made every selected row [Ignore].
-// Here no key but Enter chooses, whether the menu opened at an entry (one
-// row) or at none (rows that differ).
+// In the open menu only choosing an entry chooses, and these keys are none
+// that a menu chooses its highlighted entry for (a menu does that for
+// Enter, and under some styles for Space; the keys are the menu's own, and
+// the button adds and removes none). The open list of a combo box also took
+// its highlighted entry when F4 or Alt+Down closed it: over rows that
+// differ the box read (mixed), its list opened with its first entry
+// highlighted, and closing it so made every selected row [Ignore]. Here
+// none of these keys chooses, whether the menu opened at an entry (one row)
+// or at none (rows that differ).
 void BuyoutPanelTest::aKeyInTheOpenMenuThatIsNoChoiceChoosesNothing_data()
 {
     QTest::addColumn<bool>("differ");

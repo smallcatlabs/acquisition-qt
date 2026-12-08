@@ -17,14 +17,19 @@ class QActionGroup;
 // the control for a choice that is written the moment it is made (the type
 // and the currency of a price, ruling 7 of #638).
 //
-// Its only output is chosen(): the user picked an entry in the open menu,
-// by a click or by Enter on it. Nothing else can pick one. A button has no
-// entry to move to, so the wheel, a typed character and text from an input
-// method do nothing to it, and a menu that is closed by Escape, by a click
-// elsewhere or by any other key triggers nothing. A QComboBox was not kept
-// to this: closed, it goes to another entry for keys, the wheel and
-// input-method text, and its open list also commits the highlighted entry
-// when F4 or Alt+Down closes it.
+// Its only output is chosen(): the user chose an entry in the open menu.
+// What chooses one there is the menu's own to say, and chosen() is its
+// QAction::triggered: a click on the entry, and the keys with which the
+// platform's style activates the highlighted entry of a menu, which is
+// Enter, and Space as well under a style that has it so
+// (QStyle::SH_Menu_SpaceActivatesItem). No key is taken from the open menu
+// and none is added to it. A closed button changes nothing: it has no entry
+// to move to, so the wheel, a typed character and text from an input method
+// do nothing to it. A menu closed without a choice, by Escape or by a click
+// elsewhere, triggers nothing. A QComboBox was not kept to this: closed, it
+// goes to another entry for keys, the wheel and input-method text, and its
+// open list also commits the highlighted entry when F4 or Alt+Down closes
+// it.
 //
 // What it shows, its owner has it show (showEntry): an entry's text, or
 // another text in its place (one that the rows differ, say), or nothing. A

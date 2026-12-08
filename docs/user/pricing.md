@@ -28,10 +28,13 @@ The buyout type and the currency are each a button that shows what the rows
 have and opens a menu of the choices. The menu marks the entry the button
 shows, and none where the rows differ. Click the button, or with it focused
 press the Up or Down arrow key, Space or Enter: the menu opens, and nothing
-changes yet. In the open menu a click or Enter on an entry applies it at
-once; Escape, or a click anywhere else, closes the menu and changes
-nothing. Nothing else changes a type or a currency: a letter typed on the
-button and the mouse wheel turned over it do nothing. (In earlier versions
+changes yet. Choosing an entry in the open menu applies it at once: click
+it, or move to it with the arrow keys and press Enter (or whatever key
+chooses an entry of a menu on your system; on some that is Space as well).
+Escape, or a click anywhere else, closes the menu and changes nothing. A
+type or a currency changes only when you choose an entry in the open menu;
+the closed button changes nothing, whatever you type on it and however you
+turn the mouse wheel over it. (In earlier versions
 these were drop-down boxes, where an arrow key, a letter or the wheel on the
 closed box changed its entry, and with it the price of every selected row.)
 
