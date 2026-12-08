@@ -96,11 +96,11 @@ once, check which rows are selected and what the controls show.
 - **The item panel and the price controls can show different rows.** Ctrl+click
   the row you are on to unselect it while other rows stay selected: the item
   panel goes on showing that row, and the price controls show the first
-  selected row that can be priced. A price you set goes to the selected rows
-  only.
+  selected item, tab or character (folders and the *All Items* row are
+  passed over). A price you set goes to the selected rows only.
 - **A change to the search selects the row you are on again.** If you
-  unselected the row you are on, a change to the search that still shows it,
-  or a switch between *By Tab* and *By Item*, selects it again and lets the
+  unselected the row you are on, a change to the search, or a switch between
+  *By Tab* and *By Item*, that still shows it selects it again and lets the
   other selected rows go. The price controls then show its price.
 - **A click on empty space does not let go of an item during a refresh.** If
   the item you are on leaves the list during a refresh and comes back before
