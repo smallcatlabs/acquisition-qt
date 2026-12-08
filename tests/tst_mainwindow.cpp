@@ -302,6 +302,7 @@ private slots:
     void noEntryIsKeptForACopyPricedInTheGame();
     void noEntryIsKeptForACopyThatCannotBeListed();
     void aTypeChosenForACopyPricedInTheGameAndOneWithNoPriceIsNotKept();
+    void anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice_data();
     void whatWasEnteredForTwoCopiesStaysUntilTheyTakeOnePrice();
     void priceButtonsHaveRoomForEveryText_data();
@@ -7352,6 +7353,31 @@ void MainWindowTest::noEntryIsKeptForACopyThatCannotBeListed()
     QVERIFY2(status.contains("one copy is on a guardian or the Wickerman"), qPrintable(status));
     QVERIFY2(status.contains("Refresh the tab or character the item left"), qPrintable(status));
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+}
+
+// Two rows at 1 chaos and 1.0000005 chaos show (mixed): they are two
+// amounts. 1, entered to make them one, was not stored for the second row:
+// the manager took a price within a millionth of the stored one for no
+// change and answered that it was saved. The row was counted as taking the
+// price, the entry was dropped, and the box still read (mixed).
+void MainWindowTest::anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
+    QVERIFY(manager.Set(*r.b, makeChaosBuyout(1.0000005)));
+    clickRow(fixture, r.rowA);
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+
+    typeAmount(editor.value, "1");
+    QTest::keyClick(editor.value, Qt::Key_Return);
+
+    QVERIFY2(manager.Get(*r.a).value == 1.0, qPrintable(manager.Get(*r.a).AmountAsText()));
+    QVERIFY2(manager.Get(*r.b).value == 1.0, qPrintable(manager.Get(*r.b).AmountAsText()));
+    QCOMPARE(shownValue(editor.value), QString("1"));
 }
 
 // The way out of that, which the status line names: enter the type, the

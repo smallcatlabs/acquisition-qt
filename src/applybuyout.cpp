@@ -319,15 +319,13 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows, const PriceEdit &edit
         if (every([](const Outcome &o) { return !o && LacksAField(o.error()); })) {
             return RowPlan::LacksAField;
         }
-        // Every row takes a price, and the same in every field, with the
-        // amounts exactly equal (PriceAmount, as a price editor compares
-        // the amounts it shows). Buyout's own comparison calls amounts
+        // Every row takes a price, and the same to the number
+        // (Buyout::IsExactly; a price editor compares the amounts it shows
+        // the same way, PriceAmount). Buyout's own comparison calls amounts
         // within a millionth of each other equal, and the item would be
         // given that of the row that came first.
         const Outcome &first = outcomes[group.front()];
-        if (every([&first](const Outcome &o) {
-                return first && o && (*first == *o) && (first->Amount() == o->Amount());
-            })) {
+        if (every([&first](const Outcome &o) { return first && o && first->IsExactly(*o); })) {
             return RowPlan::Write;
         }
         // Different prices, or a price beside a row that lacks a field: an

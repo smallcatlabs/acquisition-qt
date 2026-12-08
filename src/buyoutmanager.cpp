@@ -117,7 +117,11 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
         return true;
     }
 
-    if ((it != m_buyouts.end()) && (it->second == buyout)) {
+    // The price stored already, to the number (Buyout::IsExactly), is not
+    // written again and keeps its date. One a millionth off is another
+    // price, though Buyout's comparison calls the two equal: the user
+    // entered it, and it is stored.
+    if ((it != m_buyouts.end()) && it->second.IsExactly(buyout)) {
         return true;
     }
     // Likewise the map takes the new price only once the row is saved, so
@@ -281,7 +285,7 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
         return true;
     }
 
-    if (stored && (*it->second.manual == buyout)) {
+    if (stored && it->second.manual->IsExactly(buyout)) {
         return true;
     }
     if (!m_repo.saveLocationBuyout(buyout, location)) {

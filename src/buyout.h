@@ -93,6 +93,14 @@ public:
 
     QString AsText() const;
     PriceAmount Amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
+    // The same price, to the number: equal as operator== has it, which
+    // looks at everything but the date and lets the amount be a millionth
+    // off, and with the same amount exactly (PriceAmount). It is the
+    // question wherever a price is to be stored or shown as one: a price is
+    // written unless it is exactly the one stored (BuyoutManager::Set,
+    // SetTab), and copies of an item take one price when the prices
+    // composed for them are exactly one (PlanPriceEdit).
+    bool IsExactly(const Buyout &o) const { return (*this == o) && (Amount() == o.Amount()); }
     // The amount as it is written: "5", "1.5", or a ratio, "22/10".
     QString AmountAsText() const { return Amount().AsText(); }
     // What one item costs: the value, or for a ratio the value over its lot.
