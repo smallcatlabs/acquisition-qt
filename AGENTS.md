@@ -99,10 +99,9 @@ for the change in hand:
 - **Pull requests** must pass the Linux Tests check, which builds the
   `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
   check gates a merge. The Windows and GCC 14 jobs beside it do not gate;
-  a pull request says so if either is red. CodeQL and the sanitizer run happen on release tags (the
-  sanitizer job also runs, without gating, on a pull request that touches the
-  refresh or network code); a finding on a beta tag is fixed before the final
-  release. Split work into separate pull requests only where each can merge
+  a pull request says so if either is red. A pull request that touches the
+  refresh or network code also gets a sanitizer run, which does not gate;
+  what release tags run is in `RELEASE.md`. Split work into separate pull requests only where each can merge
   and be reverted without the others. Work that cannot be separated that way
   goes in one pull request, one commit per step, each commit building and
   passing its tests. Unrelated changes never share a pull request. The
@@ -115,12 +114,21 @@ for the change in hand:
   `uv run clang-format`), respect existing `// clang-format off/on` blocks, and keep
   nearby naming and organization.
 - Prefer existing Qt and local helper patterns over new abstractions.
+- **State is explicit.** When a fix needs edge cases, flags, "tell once"
+  bookkeeping or clock checks spread across components, look first for the
+  one owner whose states and transitions they are. Make that an explicit
+  state machine the others read, and propose it with its transition table and
+  what it removes. The login is the model (F77).
 - Keep generated logs, `settings.ini`, OAuth tokens, and other user-local
   state out of commits.
 - For release changes, compare `CMakeLists.txt`, `installer.iss`, and the
   relevant workflow so version and packaging assumptions stay aligned. The
   version has one source: `project(VERSION ...)` plus `app_version_suffix` in
   `CMakeLists.txt`. How a release is tagged and published is in `RELEASE.md`.
+- Two workflow files that must agree on a rare, deliberate edit carry a
+  "change both" comment at each line, not a script that reads the YAML
+  (#631). Scripted checks are kept for what drifts often or silently, such
+  as the Qt pin.
 
 ## Where To Look
 
@@ -129,9 +137,9 @@ for the change in hand:
 | Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically. Only accepted replies are persisted (F62). |
 | Rate limiting and network | `src/ratelimit/`, `src/poe/poeapiclient.*`, `src/poe/poe_utils.*`, `src/replytimeout.h`, `src/util/networkmanager.*` | `docs/design/network-redesign.md` (frozen); `docs/design/network-ground-truth.md` (N-claims) | One HEAD in flight at a time (F5). The hub lives on the main thread. Every API request carries the transfer timeout (F60). Owners are destroyed only after the event loop stops. The refresh pipeline holds no request or reply of a rate-limited call (network-redesign D7; the `worker_network_boundary` test). |
 | Search and model | `src/search.*`, `src/search_tree.cpp`, `src/bucket.*`, `src/items_model.*`, `src/column.*`, `src/filters/`, `src/ui/treeviewcontroller.*` | `docs/design/items-pipeline-m3.md`; `docs/design/folder-tree.md` | Refresh deltas reach the model as row operations, never a reset. `src/filters/` stays free of widgets (the `filters_boundary` test). |
-| Items | `src/item.*`, `src/gamedata.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items` | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze is included only through `util/json_glaze.h`, from `.cpp` files; what glaze must know about a type (a renamed or skipped key, a custom reader) is declared in a `glaze_meta.h`, never beside the struct (the `glaze_boundary` test). |
-| Pricing and shop | `src/*buyout*`, `src/shop*`, `src/currency*` | `docs/user/pricing.md`, `docs/user/forum-shop.md`; `docs/design/trade-ground-truth.md` (T-claims) | Prices set in the game are never posted to the forum. Automatic shop submission happens only after a clean completed refresh. User-authored prices are never dropped. |
-| Storage | `src/datastore/`, `src/legacy/` | F22, F64 and F66 in `findings.md` | Any change to a repo table's DDL bumps `SCHEMA_VERSION` and adds a step to `UserStore::migrate()` in the same commit (F64; the `everyShippedStoreOpensToTheFreshShape` test). Buyout tables are never dropped or rebuilt (the `everyShippedStoreKeepsItsPrices` test). A session starts only on a user store `UserStore::open` gave and league settings `LeagueSettings::open` gave; one refused is said at login, never used. Only `LeagueSettings` knows the per-league keys and file, and stores their values byte for byte as earlier versions read them. |
+| Items | `src/item.*`, `src/gamedata.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items` | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze stays behind `util/json_glaze.h` and the `glaze_meta.h` files (the `glaze_boundary` test). |
+| Pricing and shop | `src/*buyout*`, `src/shop*`, `src/currency*` | `docs/user/pricing.md`, `docs/user/forum-shop.md`; `docs/design/trade-ground-truth.md` (T-claims) | Prices set in the game are never posted to the forum. Automatic shop submission happens only after a clean completed refresh. User-authored prices are never dropped. The currency overview (`src/currency*`, `src/ui/currencydialog.*`) gets the smallest fix an issue needs, and no follow-ups unless asked: dedicated tools cover it better. |
+| Storage | `src/datastore/`, `src/legacy/` | F22, F64 and F66 in `findings.md` | Any change to a repo table's DDL bumps `SCHEMA_VERSION` and adds a step to `UserStore::migrate()` in the same commit (F64; the `everyShippedStoreOpensToTheFreshShape` test). Buyout tables are never dropped or rebuilt (the `everyShippedStoreKeepsItsPrices` test). A session starts only on a user store `UserStore::open` gave and league settings `LeagueSettings::open` gave; one refused is said at login, never used. Only `LeagueSettings` knows the per-league keys and file, and stores their values byte for byte as earlier versions read them. Data a user could want back (backups, prices, stored rows, the image cache) is removed only by the user's own action, after the application has shown it with its size; never by a retention rule (#292). |
 | Shell | `src/main.cpp`, `src/application.*`, `src/ui/logindialog.*`, `src/util/` | "Standing constraints" in `findings.md` | Logging teardown comes last (F29). Never mutate `logger->sinks()` outside `logging::init` (F42). One user session per process. Credentials never reach the log. |
 | UI | `src/ui/` | `docs/user/` | — |
 | Build, CI, release | `CMakeLists.txt`, `CMakePresets.json`, `.github/workflows/`, `installer.iss` | `BUILD.md` | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` stays a global definition ahead of `FetchContent` (F78; `cmake/mutex_definition.cmake` and the `mutex_definition` tests). `acquisition_core` links no Qt Widgets; widgets and `Application` live in `acquisition_gui` (the `core_boundary` test). |
