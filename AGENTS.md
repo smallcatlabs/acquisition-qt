@@ -37,11 +37,11 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
   machine with other builds or agents, or run under a limit CMake cannot see,
   configure with `-DACQ_COMPILE_JOBS=<n>`, about one job for every 2 GB that
   is yours to use (`BUILD.md`, "Memory and parallel jobs").
-- Never read or write a real Acquisition data directory (the platform's
-  application-data location), in the app, in tests, or in investigation
-  scripts. It holds the user's tokens, prices and account data.
-- Run the `acquisition` executable only with `--data-dir <temporary
-  directory>`. To exercise the application, use the app fixture below.
+- Use a real Acquisition data directory (the platform's application-data
+  location: tokens, prices, account data) only with the user's permission
+  for the task, and back up what you change. Tests never use one; run
+  `acquisition` with `--data-dir <temporary directory>`, or use the app
+  fixture below.
 - Enable the commit hook once per clone: `git config core.hooksPath .githooks`.
 
 ## Test
