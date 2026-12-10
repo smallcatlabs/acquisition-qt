@@ -197,6 +197,9 @@ private slots:
     void OnSetLogging(spdlog::level::level_enum level);
 
 private:
+    // Opens the backups folder in the system's file manager, making it
+    // first if there is none yet (#292).
+    void OpenBackupsFolder();
     // The window's part of a delta's tail (S4): the caption renders the
     // maintained count, and `model_changed` (any model operation, not just
     // item rows — S6 review round 1) gates the column resize, so a

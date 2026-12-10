@@ -344,11 +344,10 @@ void MainWindow::InitializeUi()
     statusBar()->addPermanentWidget(&m_backup_notice);
     connect(&m_backup_notice, &QPushButton::clicked, this, [this]() {
         m_backup_notice.hide();
-        const QString folder = BackupsFolder(m_app_data_dir);
-        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
-            spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
-        }
+        OpenBackupsFolder();
     });
+    // For the user who wants the folder after the notice has gone (#292).
+    connect(ui->actionOpenBackupsFolder, &QAction::triggered, this, &MainWindow::OpenBackupsFolder);
 
     // How the tree keeps its place: expansion (and with it the D2
     // materialization hooks), scroll, and the selection. Made before the
@@ -1521,6 +1520,17 @@ void MainWindow::closeEvent(QCloseEvent *event)
         event->accept();
     } else {
         event->ignore();
+    }
+}
+
+void MainWindow::OpenBackupsFolder()
+{
+    // Made when it is not there yet (no backup made since #292), so that
+    // there is a folder to open.
+    const QString folder = BackupsFolder(m_app_data_dir);
+    QDir().mkpath(folder);
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
+        spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
     }
 }
 
