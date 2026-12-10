@@ -126,6 +126,7 @@ private slots:
     void failedBackupRecordsNoVersionAndRefuses();
     void backupMadeAtStartIsAnnounced();
     void backupNoticeOpensTheBackupsFolder();
+    void settingsMenuOpensTheBackupsFolder();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
     void imageCacheKeysOnRequestedUrl();
@@ -2037,6 +2038,28 @@ void ShellTest::backupNoticeOpensTheBackupsFolder()
     QCOMPARE(files.urls,
              QList<QUrl>{QUrl::fromLocalFile(BackupsFolder(QDir(fixture.tempDir.path())))});
     QVERIFY(!notice->isVisible());
+}
+
+// #292: Settings > Open backups folder, the last item of the menu, opens
+// the backups folder whenever the user wants to find it, the notice gone or
+// never shown. A data directory with no backups yet gets the empty folder,
+// so there is something to open.
+void ShellTest::settingsMenuOpensTheBackupsFolder()
+{
+    MainWindowFixture fixture;
+    const QDir data_dir(fixture.tempDir.path());
+    QVERIFY(!data_dir.exists("backups"));
+    const auto *menu = fixture.window->findChild<QMenu *>("menuSettings");
+    QVERIFY(menu);
+    auto *action = fixture.window->findChild<QAction *>("actionOpenBackupsFolder");
+    QVERIFY(action);
+    QCOMPARE(menu->actions().last(), action);
+    QCOMPARE(action->text(), QString("Open backups folder"));
+
+    UrlCatcher files("file");
+    action->trigger();
+    QCOMPARE(files.urls, QList<QUrl>{QUrl::fromLocalFile(BackupsFolder(data_dir))});
+    QVERIFY(QFileInfo(BackupsFolder(data_dir)).isDir());
 }
 
 ACQ_TEST_MAIN(ShellTest)

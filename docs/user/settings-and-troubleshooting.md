@@ -52,6 +52,8 @@ you can see why a refresh is paused.
 - **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE. The default is
   INFO.
 - **POESESSID** — Show or edit the session cookie used for forum posting.
+- **Open backups folder** — Opens the folder that holds the backups of your
+  data in your file manager (see [Backups](#backups)).
 
 ## Logging
 
@@ -107,7 +109,7 @@ these folders beside `data/`; the first start that makes a backup moves them
 into `backups/`, and leaves one there, with a line in the log, if a folder of
 its name is already in `backups/`. That start also says how much space the
 backups use, in the log and at the right of the status bar; click it to open
-the folder.
+the folder. **Settings → Open backups folder** opens it at any time.
 
 Acquisition never deletes a backup. Each one is a full copy of `data/`, so
 they add up over many versions: delete the ones you no longer want from

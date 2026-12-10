@@ -154,6 +154,8 @@
     <addaction name="menuTheme"/>
     <addaction name="menuLogging"/>
     <addaction name="menuSessionID"/>
+    <addaction name="separator"/>
+    <addaction name="actionOpenBackupsFolder"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
@@ -289,6 +291,11 @@
    </property>
    <property name="text">
     <string>Default</string>
+   </property>
+  </action>
+  <action name="actionOpenBackupsFolder">
+   <property name="text">
+    <string>Open backups folder</string>
    </property>
   </action>
   <action name="actionOpenUserGuide">
