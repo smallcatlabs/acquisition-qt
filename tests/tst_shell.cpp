@@ -89,8 +89,6 @@ private slots:
     void backupThatCannotBeMovedStays();
     void backupsMoveOnlyWhenABackupIsMade();
     void backupsSizeAddsUpTheBackupsFolder();
-    void backupsSizeLogsAFolderItCannotRead();
-    void backupsSizeLogsABackupsFolderItCannotRead();
     void backupSkipsAFolderInData();
     void backupWithNoFreeNameIsSaid();
     void failedCopyLeavesNoBackup();
@@ -723,58 +721,6 @@ void ShellTest::backupsSizeAddsUpTheBackupsFolder()
     QCOMPARE(BackupsSizeText(1500), QString("1.5 kB"));
     QCOMPARE(BackupsSizeText(512'300'000), QString("512.3 MB"));
     QCOMPARE(BackupsSizeText(1'234'000'000), QString("1.2 GB"));
-}
-
-// #292: a folder in the backups folder that cannot be read is left out of
-// the size, the log names it, and the others are still counted.
-void ShellTest::backupsSizeLogsAFolderItCannotRead()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0"));
-    QVERIFY(app_dir.mkpath("backups/data-backup-1.1.0"));
-    writeFile(app_dir.filePath("backups/data-backup-1.0.0/a.db"), "123");
-    writeFile(app_dir.filePath("backups/data-backup-1.1.0/b.db"), "12345");
-    const QString unreadable = app_dir.filePath("backups/data-backup-1.0.0");
-    const auto permissions = QFile::permissions(unreadable);
-    QVERIFY(QFile::setPermissions(unreadable, QFile::WriteOwner | QFile::ExeOwner));
-    const auto restore = qScopeGuard([&] { QFile::setPermissions(unreadable, permissions); });
-    if (!QDir(unreadable).entryList(QDir::Files).isEmpty()) {
-        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
-    }
-
-    const LogCapture log(spdlog::level::warn);
-    QCOMPARE(BackupsSize(app_dir), qint64(5));
-    const QStringList said = LogCapture::withLevels(log.lines());
-    QCOMPARE(said.size(), 1);
-    QVERIFY2(said.first().startsWith("[warning] "), qPrintable(said.first()));
-    QVERIFY2(said.first().contains(unreadable), qPrintable(said.first()));
-}
-
-// #292: so is the backups folder itself, which may be searched (so a
-// backup can be made in it) and not read.
-void ShellTest::backupsSizeLogsABackupsFolderItCannotRead()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0"));
-    writeFile(app_dir.filePath("backups/data-backup-1.0.0/a.db"), "123");
-    const QString unreadable = BackupsFolder(app_dir);
-    const auto permissions = QFile::permissions(unreadable);
-    QVERIFY(QFile::setPermissions(unreadable, QFile::WriteOwner | QFile::ExeOwner));
-    const auto restore = qScopeGuard([&] { QFile::setPermissions(unreadable, permissions); });
-    if (!QDir(unreadable).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()) {
-        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
-    }
-
-    const LogCapture log(spdlog::level::warn);
-    QCOMPARE(BackupsSize(app_dir), qint64(0));
-    const QStringList said = LogCapture::withLevels(log.lines());
-    QCOMPARE(said.size(), 1);
-    QVERIFY2(said.first().startsWith("[warning] "), qPrintable(said.first()));
-    QVERIFY2(said.first().contains(unreadable), qPrintable(said.first()));
 }
 
 // Nothing Acquisition writes in the data folder is a folder: one there is

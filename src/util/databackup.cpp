@@ -404,28 +404,12 @@ QString BackupsFolder(const QDir &app_data_dir)
 
 qint64 BackupsSize(const QDir &app_data_dir)
 {
-    // A folder that cannot be read is passed over by the iterator without a
-    // word; the log names it, so the total says what it left out. The
-    // backups folder itself is one of them.
-    const auto unreadable = [](const QFileInfo &folder) {
-        if (folder.isDir() && !folder.isReadable()) {
-            spdlog::warn("Application: the size of '{}' is not counted: it cannot be read",
-                         folder.filePath());
-        }
-    };
-    unreadable(QFileInfo(BackupsFolder(app_data_dir)));
     qint64 bytes = 0;
     QDirIterator it(BackupsFolder(app_data_dir),
-                    QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System
-                        | QDir::NoSymLinks,
+                    QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks,
                     QDirIterator::Subdirectories);
     while (it.hasNext()) {
-        const QFileInfo entry = it.nextFileInfo();
-        if (entry.isDir()) {
-            unreadable(entry);
-        } else {
-            bytes += entry.size();
-        }
+        bytes += it.nextFileInfo().size();
     }
     return bytes;
 }

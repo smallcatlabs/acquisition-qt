@@ -169,21 +169,14 @@ The F-numbers refer to the ledger below.
   across translation units and the process dies on its first lock against an
   old `msvcp140.dll`. The installer runs the Visual C++ redistributable as a
   mandatory prerequisite for the same reason.
-- **#292 — backups are a convenience, under a stated threat model.**
-  Acquisition never deletes a backup; it may move one within the data
-  directory. The data directory belongs to Acquisition and its user and is
-  not treated as hostile: links and junctions, a `data` folder that points
-  into a backup, unusual names, and changes made while Acquisition runs are
-  unsupported, and in them Acquisition only has to keep the first rule. What
-  it says about backups (where they are, how much space they use) is
-  approximate: what it cannot read is left out of the size, and a folder it
-  cannot move stays where it is, with a line in the log. Neither stops a
-  start. The log may say more where it is cheap to; that it does not say
-  something is no defect. A review finding about backups is in scope only if
-  it breaks one of these rules in a supported setup, or if it loses or
-  exposes data. Unchanged: a backup that
-  cannot be made refuses every login (#577). #651 is the history of what
-  happens without this rule.
+- **#292 — backups are a convenience.** Before a new version uses `data/`,
+  Acquisition copies it into `backups/`, says how much space the backups
+  use, and leaves the rest to the user; it never deletes a backup. When it
+  notices something going wrong, it logs it and moves on; only a copy that
+  could not be made stops anything (the login is refused, #577). It does not
+  try to handle every arrangement of links, permissions or file systems. A
+  review finding is in scope only if it loses data, exposes data, or stops a
+  normal start.
 
 ---
 
