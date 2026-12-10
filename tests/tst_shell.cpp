@@ -90,6 +90,7 @@ private slots:
     void backupsMoveOnlyWhenABackupIsMade();
     void backupsSizeAddsUpTheBackupsFolder();
     void backupsSizeLogsAFolderItCannotRead();
+    void backupsSizeLogsABackupsFolderItCannotRead();
     void backupSkipsAFolderInData();
     void backupWithNoFreeNameIsSaid();
     void failedCopyLeavesNoBackup();
@@ -745,6 +746,31 @@ void ShellTest::backupsSizeLogsAFolderItCannotRead()
 
     const LogCapture log(spdlog::level::warn);
     QCOMPARE(BackupsSize(app_dir), qint64(5));
+    const QStringList said = LogCapture::withLevels(log.lines());
+    QCOMPARE(said.size(), 1);
+    QVERIFY2(said.first().startsWith("[warning] "), qPrintable(said.first()));
+    QVERIFY2(said.first().contains(unreadable), qPrintable(said.first()));
+}
+
+// #292: so is the backups folder itself, which may be searched (so a
+// backup can be made in it) and not read.
+void ShellTest::backupsSizeLogsABackupsFolderItCannotRead()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0"));
+    writeFile(app_dir.filePath("backups/data-backup-1.0.0/a.db"), "123");
+    const QString unreadable = BackupsFolder(app_dir);
+    const auto permissions = QFile::permissions(unreadable);
+    QVERIFY(QFile::setPermissions(unreadable, QFile::WriteOwner | QFile::ExeOwner));
+    const auto restore = qScopeGuard([&] { QFile::setPermissions(unreadable, permissions); });
+    if (!QDir(unreadable).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()) {
+        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
+    }
+
+    const LogCapture log(spdlog::level::warn);
+    QCOMPARE(BackupsSize(app_dir), qint64(0));
     const QStringList said = LogCapture::withLevels(log.lines());
     QCOMPARE(said.size(), 1);
     QVERIFY2(said.first().startsWith("[warning] "), qPrintable(said.first()));

@@ -92,8 +92,9 @@ your stored login and each league's settings (the forum shop, the tabs
 **Refresh checked tabs** fetches, and the currency); deleting `cache/` only
 loses cached item images; `settings.ini` holds the options from the login
 window and the menus. A leftover `network_cache/` from
-an earlier version is safe to delete. `settings.ini`, `data/` and the
-`backups/` folder below also hold your sign-in unencrypted; see
+an earlier version is safe to delete. `settings.ini`, `data/`, the
+`backups/` folder below and any `data-backup-*` folder still beside `data/`
+also hold your sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
 sharing any of them.
 
