@@ -90,6 +90,11 @@ public:
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
     void OnGameDataLoaded(const GameData &game_data);
+    // Shows `line`, which says how much space the backups use after this
+    // start made one (#292, OpenGlobalDataStore), at the right of the status
+    // bar, where what the status bar says meanwhile does not cover it. A
+    // click opens the backups folder, and the line goes.
+    void ShowBackupNotice(const QString &line);
 
 signals:
     void UpdateCheckRequested();
@@ -277,6 +282,7 @@ private:
     QMenu m_context_menu;
     QAction *m_copy_for_pob{nullptr}; // in m_context_menu
     QPushButton m_update_button;
+    QPushButton m_backup_notice;
     QLabel m_login_label;
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;

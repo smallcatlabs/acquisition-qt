@@ -15,10 +15,12 @@
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QStatusBar>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
@@ -29,11 +31,16 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
+#include "datastore/sqlitedatastore.h"
 #include "liverecord.h"
+#include "logcapture.h"
 #include "shop.h"
 #include "shopupdate.h"
 #include "testsuite.h"
+#include "util/databackup.h"
+#include "version_defines.h"
 #include "viewtranscript.h"
 
 class AppSmokeTest : public QObject
@@ -75,6 +82,11 @@ private slots:
     // Shop > Update history...: this session's updates, newest first, and
     // the last post from before it.
     void shopUpdateHistoryListsTheSessionsUpdates();
+    // Not smoke steps (#292): a start that backed up the data of an
+    // earlier version says in the window's status bar how much space the
+    // backups use, and one that made no backup says nothing.
+    void backupOfAnEarlierVersionIsSaidInTheStatusBar();
+    void startWithoutABackupSaysNothingOfBackups();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1179,6 +1191,64 @@ void AppSmokeTest::shopUpdateHistoryListsTheSessionsUpdates()
              QString("Shop update (by hand) refused: no POESESSID is set. Nothing was posted."));
     window->close();
     QCOMPARE(surprisesBeyond(fixture, 1), QString());
+}
+
+namespace {
+
+    // Records `version` as the one that last used the fixture's data. Only
+    // before the application is built.
+    void recordVersion(const AppFixture &fixture, const QString &version)
+    {
+        SqliteDataStore(fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")))
+            .Set(DataStore::ReplaceOnly::Version, version);
+    }
+
+    QPushButton *backupNotice(const AppFixture &fixture)
+    {
+        return fixture.window().statusBar()->findChild<QPushButton *>("backupNotice");
+    }
+
+} // namespace
+
+// Started on the data of an earlier version, the application backs the
+// data up into the backups folder before anyone logs in. The log says once
+// how much space the backups use, and the window the login opens has the
+// same line in its status bar. (What a click on it does is in tst_shell:
+// here it would open a real file manager.)
+void AppSmokeTest::backupOfAnEarlierVersionIsSaidInTheStatusBar()
+{
+    const LogCapture log(spdlog::level::info);
+    AppFixture fixture([](AppFixture &f) { recordVersion(f, "0.18.10"); });
+    const QDir dir(fixture.dir.path());
+    QVERIFY(dir.exists("backups/data-backup-0.18.10"));
+    const QString line = "Backups use " + BackupsSizeText(BackupsSize(dir));
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use").size(), 1);
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QPushButton *notice = backupNotice(fixture);
+    QVERIFY(notice);
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), line);
+    saveTestScreenshot(fixture.window(), "notice");
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use").size(), 1);
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// Started by the version that last used the data, the application makes
+// no backup, and neither the log nor the window says anything of backups.
+void AppSmokeTest::startWithoutABackupSaysNothingOfBackups()
+{
+    const LogCapture log(spdlog::level::info);
+    AppFixture fixture([](AppFixture &f) { recordVersion(f, APP_VERSION_STRING); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QVERIFY(!QDir(fixture.dir.path()).exists("backups"));
+    QPushButton *notice = backupNotice(fixture);
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
+    QCOMPARE(surprises(fixture), QString());
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)

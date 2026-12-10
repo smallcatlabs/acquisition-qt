@@ -169,6 +169,14 @@ The F-numbers refer to the ledger below.
   across translation units and the process dies on its first lock against an
   old `msvcp140.dll`. The installer runs the Visual C++ redistributable as a
   mandatory prerequisite for the same reason.
+- **#292 — backups are a convenience.** Before a new version uses `data/`,
+  Acquisition copies it into `backups/`, says how much space the backups
+  use, and leaves the rest to the user; it never deletes a backup. When it
+  notices something going wrong, it logs it and moves on; only a copy that
+  could not be made stops anything (the login is refused, #577). It does not
+  try to handle every arrangement of links, permissions or file systems. A
+  review finding is in scope only if it loses data, exposes data, or stops a
+  normal start.
 
 ---
 
