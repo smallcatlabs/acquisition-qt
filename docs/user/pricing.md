@@ -11,17 +11,45 @@ tabs inside it instead. The same holds for the *All Items* row at the top of the
 *By Item* view, which is not a tab. With nothing priceable selected (nothing,
 or only folders and that row) the controls are disabled; if a refresh removes
 the item you had selected, they are cleared and disabled until a row is
-selected again. With several rows selected, the controls show the price of
-the row you clicked last if it is still selected, otherwise of the first
-selected row. The three controls under the list are:
+selected again. The three controls under the list are:
 
 1. **Buyout type**
 2. **Currency**
 3. **Value**
 
-A choice of buyout type or currency applies at once, with the value in the
-box; when a price needs a value and the box is still empty, the choice waits
-for you to type one (a refresh does not undo it). A value you type is saved, to the rows that were selected when you began
+With several rows selected, each control shows what the rows have in common.
+Where they differ it reads *(mixed)*, in grey in the value box, and shows no
+row's value: two buyouts of 5 and 12 chaos show *Buyout*, *Chaos Orb* and
+*(mixed)*. A row with no price counts as differing from a row that has one.
+For rows that all have no price, the currency keeps the one it last showed,
+and a price you enter for them is in it. It is not something you chose, so
+it never replaces a currency a row has.
+
+The buyout type and the currency are each a button that shows what the rows
+have and opens a menu of the choices. The menu marks the entry the button
+shows, and none where the rows differ. Click the button, or with it focused
+press the Up or Down arrow key, Space or Enter: the menu opens, and nothing
+changes yet. Choosing an entry in the open menu applies it at once: click
+it, or move to it with the arrow keys and press Enter (or whatever key
+chooses an entry of a menu on your system; on some that is Space as well).
+Escape, or a click anywhere else, closes the menu and changes nothing. A
+type or a currency changes only when you choose an entry in the open menu;
+the closed button changes nothing, whatever you type on it and however you
+turn the mouse wheel over it. (In earlier versions
+these were drop-down boxes, where an arrow key, a letter or the wheel on the
+closed box changed its entry, and with it the price of every selected row.)
+
+A choice of buyout type or currency applies at once, to every selected row,
+together with anything else you have entered and not yet saved. Only what
+you entered is changed; each row keeps the rest of its own price. With a
+buyout of 150 chaos and a fixed price of 12 alchemy selected, choosing
+*Divine Orb* gives a buyout of 150 divine and a fixed price of 12 divine. An
+item that shows its tab's price keeps the tab's type, currency and amount
+for whatever you did not enter, and has a price of its own from then on.
+When a price needs a value and the rows have none, a choice waits for you
+to type one (a refresh does not undo it).
+
+A value you type is saved, to the rows that were selected when you began
 typing it and to no others, when you:
 
 - press Enter;
@@ -34,19 +62,46 @@ typing it and to no others, when you:
   (*Shop > Update forum shop(s)*), or copy the shop to the clipboard
   (*Shop > Copy shop data to clipboard*).
 
-After it is saved, the box shows the stored price. With the *Priced* filter on,
+After it is saved, the controls show what the rows now have. With the *Priced* filter on,
 the search is filtered again when a price is saved: a row whose price you
-cleared leaves the list, and the box then shows the rows still selected (see
+cleared leaves the list, and the controls then show the rows still selected (see
 [Searching](searching.md)).
 
 Nothing else saves it: moving between the three controls, a message window
 appearing, or a refresh, a switch between *By Tab* and *By Item* or a search
 change that keeps the same rows selected leaves it in the box.
-So you can select several rows, type one value and press Enter to price them
-all. A refresh that changes which rows are selected (one of them was sold, say)
+So you can select several priced rows, type one value and press Enter to give
+them all that amount, each in its own type and currency. A refresh that
+changes which rows are selected (one of them was sold, say)
 saves the value as typed so far, to the rows it was typed for; rows that are
 no longer there are skipped, and the status line says how many.
 The *Price* and *Last Update* columns in the item table show the result.
+
+A row that lacks part of a price you did not enter is left as it was, and
+the others are saved: a value alone cannot price a row that has no type and
+no currency. The status line says how many rows were left, and the log file
+has a warning. What you entered stays in the controls and is applied again,
+whole, when you choose a type or a currency or press Enter. To price rows
+with and without a price in one go, enter all three: once every row has
+taken what you entered, nothing is waiting any more. If you select other
+rows first, what stayed in the controls is dropped; it has been applied,
+and is not applied a second time.
+
+An item you moved to another tab in the game is listed in both tabs until
+the tab it left has been refreshed too; one moved between the sub-tabs of a
+map or unique tab is listed twice in that tab. It is one item with one
+price, shown in two rows, and each row is the item in that tab or sub-tab.
+Select one of the two rows and it is priced as any other row. What you type
+with one row selected is saved to that row when you click the other, as it
+is when you click any other row; it is not carried over. And when a refresh
+finds that the item has left the tab of the row you were typing for, that
+row is no longer there, though the item is still listed in the other tab:
+nothing is saved, and the status line and the log file say so.
+
+If you select both rows, neither is changed, whatever you enter: the status
+line and the log file say how many rows are copies of one item, and nothing
+stays in the controls. The other rows you selected are saved as usual.
+Refresh the tab or character the item left, and one row remains.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example
@@ -60,8 +115,11 @@ digits, such as `1,000`, is not saved either, because it could mean one
 thousand or one; type `1000` or `1.0` instead.
 
 Rows priced in the game (see below) keep their price when you price a selection
-that includes them; the status line says so. When the row whose price the
-controls show is one of them, the controls are disabled.
+that includes them; the status line says so. The controls show the selected
+rows that can be priced in Acquisition, and one such row is enough to use
+them. Only when every selected row is priced in the game, or cannot be
+priced at all, are the controls disabled; they then show what those rows
+have.
 
 ### Known limitations of the selection
 
@@ -151,6 +209,14 @@ after a few seconds, or as soon as an edit is saved.
 | No price | — | Listed in the shop with no price |
 | [Ignore] | — | Excluded from the shop entirely |
 | [Inherit] | — | Use the tab's buyout (the default for items) |
+
+*No price*, *[Ignore]* and *[Inherit]* are a type and nothing else. Choosing
+one for a row that had an amount and a currency drops both: they are not
+stored, the *Price* column sorts the row with the rows that have no currency,
+and choosing *Buyout* or *Fixed price* for the row later does not bring the
+old amount back. (Earlier versions stored the amount and currency of a *No
+price* or *[Ignore]* row, out of sight. Such a row is read as before, and
+keeps them, unseen, until you edit it.)
 
 Earlier versions also offered *Current Offer* (`~c/o`), the best offer
 received so far. It is retired and can no longer be chosen. A price you set
@@ -276,9 +342,10 @@ show under the character, their names ending in *(Guardian)* or
 listed for sale where they are: a guardian's gear cannot be taken off it, and
 a Wickerman part has to be taken off before it can be listed. Such an item
 has no price at all, whatever its note, a price you set on it or its
-character's price says, and it is never posted to the forum shop. With such
-an item selected first, the buyout controls are disabled; with another item
-first, a price set for the selection leaves it alone and says so. A price you
+character's price says, and it is never posted to the forum shop. With only
+such items selected, the buyout controls are disabled; selected with rows
+that can be priced, such an item is left alone by a price set for the
+selection, and the status line says so. A price you
 set on an item before it went onto the guardian or the Wickerman is kept: take
 the item off and, once its new place is refreshed, the price shows again.
 The forum shop waits a little longer: while the character's last refresh

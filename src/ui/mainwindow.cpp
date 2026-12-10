@@ -173,7 +173,8 @@ MainWindow::MainWindow(QSettings &settings,
 MainWindow::~MainWindow()
 {
     // Destroying the widgets moves focus off the price editor; nothing it
-    // emits then may reach this half-destroyed window.
+    // sends or emits then may reach this half-destroyed window.
+    ui->buyoutPanel->setPricePlanner({});
     disconnect(ui->buyoutPanel, nullptr, this, nullptr);
     // Detach the log panel's sinks while its widgets are still alive: child
     // cleanup destroys the panel's QTextEdit before ~LogPanel would run, and
@@ -238,6 +239,10 @@ void MainWindow::InitializeUi()
         return target.isItem() ? m_buyout_manager.Effective(*target.item)
                                : m_buyout_manager.EffectiveTab(target.location);
     });
+    ui->buyoutPanel->setPricePlanner(
+        [this](const PriceTargets &targets, const PriceEdit &edit, const Currency &last_used) {
+            return PlanBuyoutEdit(targets, edit, last_used);
+        });
     connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::OnBuyoutCommitted);
     connect(ui->buyoutPanel, &BuyoutPanel::notice, this, [this](const QString &text) {
         statusBar()->showMessage(text, PRICE_NOT_SAVED_TIMEOUT_MS);
@@ -650,14 +655,13 @@ PriceTargets MainWindow::SelectedPriceTargets() const
 {
     // The selection, as targets: folders take no buyout and nothing
     // cascades to their members (folder-tree D11, R7); the By-Item header row has no
-    // location to price. The current row goes first when it is among them,
-    // since the editor shows the first target's price.
+    // location to price. They are in no order: the editor shows what all
+    // of them have, and no row's price before another's (#638).
     PriceTargets targets;
     if (!CurrentSearch() || !ui->treeView->selectionModel()) {
         return targets;
     }
     const QItemSelectionModel &selection = *ui->treeView->selectionModel();
-    const QModelIndex current = selection.currentIndex().siblingAtColumn(0);
     for (const auto &index : selection.selectedRows()) {
         const ItemsModel::RowRef ref = CurrentSearch()->model().Locate(index);
         std::optional<PriceTarget> row;
@@ -672,19 +676,30 @@ PriceTargets MainWindow::SelectedPriceTargets() const
                 row = PriceTarget::ForLocation(location);
             }
         }
-        if (!row) {
-            continue;
-        }
-        if (index == current) {
-            targets.rows.insert(targets.rows.begin(), *row);
-        } else {
+        if (row) {
             targets.rows.push_back(*row);
         }
     }
     return targets;
 }
 
-void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo)
+PricePlan MainWindow::PlanBuyoutEdit(const PriceTargets &targets,
+                                     const PriceEdit &edit,
+                                     const Currency &last_used) const
+{
+    // As OnBuyoutCommitted() goes about it, and nothing is written: the
+    // rows as they are now, and the plan ApplyBuyout makes for them.
+    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+                                                         m_items_manager.items(),
+                                                         m_items_manager.locationInventory());
+    PricePlan plan = PlanBuyout(m_buyout_manager, resolved.targets, edit, last_used);
+    plan.missing = resolved.missing;
+    return plan;
+}
+
+ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
+                                                const PriceEdit &edit,
+                                                const Currency &last_used)
 {
     spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
@@ -697,19 +712,31 @@ void MainWindow::OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo
     // before it was committed is not dropped in silence. The notice is a
     // temporary status message, so it never replaces refresh progress for
     // long, and the next edit that every row takes clears it.
-    ApplyBuyoutResult result;
-    if (!resolved.targets.tabs.empty() || !resolved.targets.items.empty()) {
+    ApplyBuyoutResult result = ApplyBuyout(m_buyout_manager,
+                                           m_items_manager,
+                                           resolved.targets,
+                                           edit,
+                                           last_used);
+    // What follows a price is for a price that was written. An edit no row
+    // took has changed nothing the shop would post: a capture waiting
+    // behind a running submission is a newer clean refresh, and stays.
+    if (result.applied > 0) {
         m_shop.DropWaitingCapture();
-        result = ApplyBuyout(m_buyout_manager, m_items_manager, resolved.targets, bo);
         ScheduleResizeTreeColumns();
     }
     result.missing = resolved.missing;
+    if (result.missing > 0) {
+        spdlog::warn("A price edit saved nothing for {} row(s) that are no longer there: an "
+                     "item is no longer in the tab its row showed it in, or the tab is gone.",
+                     result.missing);
+    }
     const QString notice = ApplyBuyoutNotice(result, m_buyout_manager.BuyoutsLoaded());
     if (notice.isEmpty()) {
         statusBar()->clearMessage();
     } else {
         statusBar()->showMessage(notice, PRICE_NOT_SAVED_TIMEOUT_MS);
     }
+    return result;
 }
 
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)

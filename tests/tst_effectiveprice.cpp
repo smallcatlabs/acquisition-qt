@@ -196,10 +196,7 @@ namespace {
 
         BuyoutTargets targets;
         targets.items.push_back(item.get());
-        const ApplyBuyoutResult result = ApplyBuyout(manager,
-                                                     f.items,
-                                                     targets,
-                                                     makeChaosBuyout(9.0));
+        const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(9.0));
         QCOMPARE(result.locked == 1, e.locked);
         // The edit rule is one predicate: the edit is made exactly when the
         // price in force says it may be (#459).
@@ -469,7 +466,7 @@ void EffectivePriceTest::tabTargetsAreLockedAsBefore()
     const ApplyBuyoutResult result = ApplyBuyout(*f.buyouts.manager,
                                                  f.items,
                                                  targets,
-                                                 makeChaosBuyout(9.0));
+                                                 makeChaosEdit(9.0));
     QCOMPARE(result.locked, 1);
     QCOMPARE(result.applied, 2);
     QCOMPARE(f.buyouts.manager->EffectiveTab(named).buyout.value, 2.0);
@@ -584,7 +581,7 @@ void EffectivePriceTest::itemThatCannotBeListedHasNoPrice()
     const ApplyBuyoutResult result = ApplyBuyout(manager,
                                                  f.items,
                                                  resolved.targets,
-                                                 makeChaosBuyout(9.0));
+                                                 makeChaosEdit(9.0));
     QCOMPARE(result.unlistable, 1);
     QCOMPARE(result.applied, 1);
     QCOMPARE(result.locked, 0);
@@ -758,7 +755,7 @@ void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
     QCOMPARE(std::get<1>(std::get<ItemSortKey::PriceHead>(column.key(*stack).head)), 2.2);
     BuyoutTargets targets;
     targets.items.push_back(stack.get());
-    const ApplyBuyoutResult edit = ApplyBuyout(manager, f.items, targets, makeChaosBuyout(9));
+    const ApplyBuyoutResult edit = ApplyBuyout(manager, f.items, targets, makeChaosEdit(9));
     QCOMPARE(edit.locked, 1);
     QCOMPARE(edit.applied, 0);
     QCOMPARE(manager.Get(*stack).AsText(), QString("b/o 7 chaos"));

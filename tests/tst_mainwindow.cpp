@@ -46,16 +46,21 @@
 #include <spdlog/spdlog.h>
 
 #include "buyout.h"
+#include "column.h"
 #include "currency.h"
 #include "itemconstants.h"
 #include "itemsfromwire.h"
+#include "logcapture.h"
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
+#include "priceeditordriver.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "ui/buyoutpanel.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
+#include "ui/menuchoicebutton.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
 
@@ -77,6 +82,8 @@ private slots:
     void fixtureConstructsOffline();
     void legacyImportPropagationRefreshesPricingState();
     void legacyImportDropsAWaitingShopCapture();
+    void onlyAPriceEditThatWritesDropsAWaitingShopCapture_data();
+    void onlyAPriceEditThatWritesDropsAWaitingShopCapture();
 #ifdef ACQ_LEGACY_IMPORT
     // #257: nothing writes buyouts while they are not loaded.
     void legacyImportRefusedWhenBuyoutsNotLoaded();
@@ -278,10 +285,27 @@ private slots:
     void invalidTextOnTargetChangeSaysWhy();
     void clickFromTabToItemShowsTheCommittedPrice();
     void refreshRemovingOneSelectedRowCommitsToTheTypedRows();
+    void theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow();
+    void rowsNoLongerThereAreSaidWhenTheRestLacksAField();
     void deselectedCurrentRowIsNotShown();
     void emptySelectionDisablesTheEditor();
     void numberWithoutCurrencySaysSo();
     void typeChoiceSurvivesARefresh();
+    void noPriceAndIgnoreStoreNoCurrencyAndNoAmount_data();
+    void noPriceAndIgnoreStoreNoCurrencyAndNoAmount();
+    void noPriceStoredWithAnAmountIsStillRead();
+    void currencyChoiceOverTwoPricedRowsKeepsEachAmount_data();
+    void currencyChoiceOverTwoPricedRowsKeepsEachAmount();
+    void aRowThatLacksAFieldIsSkippedAndSaid();
+    void aRowPricedInTheGameStaysOutOfWhatTheEditorShows();
+    void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data();
+    void twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows();
+    void whatIsTypedForOneCopyIsNotCarriedToTheOther();
+    void aPriceForACopyARefreshRemovedIsNotWrittenToTheOther();
+    void theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets();
+    void anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth();
+    void priceButtonsHaveRoomForEveryText_data();
+    void priceButtonsHaveRoomForEveryText();
     void priceReadersInTheWindow();
     void byItemViewResortsOnTabPrice();
     void headerSelectionSurvivesItemDetailsTimer();
@@ -496,26 +520,16 @@ static void switchToByItemView(MainWindowFixture &fixture)
     emit viewCombo->activated(1);
 }
 
-// One user buyout command (M3 R2-5): the widget states a user would leave
-// behind, then the command boundary itself: the type box's activated(), as
-// when the user picks a type. setCurrentIndex/setText emit no activated or
-// editingFinished, so this commits exactly once — the command applies to
-// whatever the tree's selection model holds.
+// One price entered for whatever the tree's selection model holds, as a
+// user enters it (enterPrice): the fields the editor does not show already,
+// and Enter. For rows with no price, and for a type that asks no amount,
+// that is one buyout command (M3 R2-5).
 static void applyBuyoutCommand(MainWindowFixture &fixture,
                                Buyout::BuyoutType type,
-                               int currencyIndex,
+                               Currency currency,
                                const QString &value)
 {
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *buyoutCurrency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QVERIFY(buyoutType);
-    QVERIFY(buyoutCurrency);
-    QVERIFY(buyoutValue);
-    buyoutType->setCurrentIndex(buyoutType->findData(type));
-    buyoutCurrency->setCurrentIndex(currencyIndex);
-    buyoutValue->setText(value);
-    emit buyoutType->activated(buyoutType->currentIndex());
+    enterPrice(*fixture.window, type, currency.AsTag(), value);
 }
 
 // The search form's Priced check box, found beside its caption.
@@ -678,6 +692,81 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
                                   forumPage("after-edit-thread.html"));
     drain();
     QCOMPARE(limiter.futureCount(), size_t(1));
+}
+
+// A price edit changes what the shop would post, and drops a capture
+// waiting behind a running submission, when it writes a price. One that
+// writes nothing (here the two rows of one item, which are left alone)
+// leaves the capture: it is a newer clean refresh, and nothing the user did
+// has made it old.
+void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture_data()
+{
+    QTest::addColumn<bool>("writes");
+    QTest::newRow("two rows of one item: nothing is written") << false;
+    QTest::newRow("one row: its price is written") << true;
+}
+
+void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
+{
+    QFETCH(bool, writes);
+    MainWindowFixture fixture(MainWindowFixture::Network::Fake);
+    auto &limiter = static_cast<FakeRateLimiter &>(*fixture.rateLimiter);
+    auto &network = static_cast<FakeNetworkManager &>(*fixture.networkManager);
+    const auto drain = [] {
+        for (int i = 0; i < 20; ++i) {
+            QCoreApplication::processEvents();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        }
+    };
+    const auto forumPage = [](const char *name) {
+        QFile file(QFINDTESTDATA(QString("fixtures/forum/") + name));
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    fixture.settings->setValue("session_id", "fake-poesessid");
+    fixture.shop->SetThread({"3445874"});
+    fixture.shop->SetAutoUpdate(true);
+    const std::shared_ptr<Item> item = std::make_shared<Item>(makeTestItem("edit-capture"));
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 1);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 2);
+    const auto in_from = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    const auto in_to = makeMainWindowItem("item-x", "Mover", "Sword", to);
+    fixture.itemsManager->OnItemsRefreshed({item, in_from, in_to},
+                                           {item->location(), from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*item, makeChaosBuyout(1)));
+
+    // An automatic submission goes active, and a second clean refresh's
+    // capture waits behind it.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(limiter.futureCount(), size_t(1));
+    QVERIFY(manager.Set(*item, makeChaosBuyout(2)));
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(limiter.futureCount(), size_t(1));
+
+    PriceTargets targets;
+    if (writes) {
+        targets.rows = {PriceTarget::ForItem(item)};
+    } else {
+        targets.rows = {PriceTarget::ForItem(in_from), PriceTarget::ForItem(in_to)};
+    }
+    const ApplyBuyoutResult result = fixture.window->OnBuyoutCommitted(targets, makeChaosEdit(7.0));
+    QCOMPARE(result.applied, writes ? 1 : 0);
+    QCOMPARE(result.copies, writes ? 0 : 2);
+
+    // The running submission completes. The capture that waited behind it
+    // is posted next, unless the edit wrote a price.
+    limiter.resolve(0, R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})");
+    drain();
+    QCOMPARE(network.count(), 1);
+    network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
+    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    network.sent(1).reply->finish({},
+                                  200,
+                                  QNetworkReply::NoError,
+                                  forumPage("after-edit-thread.html"));
+    drain();
+    QCOMPARE(limiter.futureCount(), size_t(writes ? 1 : 2));
 }
 
 // Leaves the fixture's manager in the state a failed item read leaves it
@@ -1568,8 +1657,9 @@ void MainWindowTest::currentViewStatePins()
         auto *tree = fixture.window->findChild<QTreeView *>("treeView");
         auto *name = findNameFilter(*fixture.window);
         auto *nameLabel = fixture.window->findChild<QLabel *>("nameLabel");
-        auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-        auto *buyoutCurrency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+        auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+        auto *buyoutCurrency = fixture.window->findChild<MenuChoiceButton *>(
+            "buyoutCurrencyButton");
         auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
         QVERIFY(tabs);
         QVERIFY(tree);
@@ -1605,8 +1695,10 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(!findBucket(*tree->model(), alphaTab.GetHeader()).isValid());
         QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
-        QCOMPARE(buyoutType->currentData().toInt(), int(Buyout::BUYOUT_TYPE_INHERIT));
-        QCOMPARE(buyoutCurrency->currentIndex(), buyoutCurrency->findData(QString()));
+        // No row, no type: not [Inherit] either, which is a row's (#638).
+        QCOMPARE(buyoutType->shownEntry(), -1);
+        QCOMPARE(buyoutType->text(), QString());
+        QCOMPARE(buyoutCurrency->shownEntry(), buyoutCurrency->findData(QString()));
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
         QVERIFY(!buyoutCurrency->isEnabled());
@@ -2029,9 +2121,10 @@ void MainWindowTest::containerItemSaysWhereItIs()
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.GetHeader(), 2000);
 }
 
-// The price type, price currency and view boxes have room for their
-// longest entry, closed and open, under each theme. On macOS the Dark and
-// Light themes cut their text off (0.18.12-beta.1).
+// The view box has room for its longest entry, closed and open, under each
+// theme. On macOS the Dark and Light themes cut their text off
+// (0.18.12-beta.1). The price editor's type and currency, which were boxes
+// too, are buttons now: priceButtonsHaveRoomForEveryText.
 void MainWindowTest::comboBoxesFitTheirEntries_data()
 {
     QTest::addColumn<QString>("styleSheet");
@@ -2061,7 +2154,7 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
 
     const bool nativeMenu = QGuiApplication::platformName() == "cocoa" && style.isEmpty();
-    for (const char *name : {"buyoutTypeComboBox", "buyoutCurrencyComboBox", "viewComboBox"}) {
+    for (const char *name : {"viewComboBox"}) {
         auto *box = fixture.window->findChild<QComboBox *>(name);
         QVERIFY2(box, name);
         QString longest;
@@ -2074,13 +2167,8 @@ void MainWindowTest::comboBoxesFitTheirEntries()
             }
         }
         // What the closed box reads with no entry current needs its room
-        // too: the retired Current Offer (#568), and in the currency box
-        // the name of a currency that is no longer offered (#590), which is
-        // its placeholder text only while a price in it is shown.
-        QStringList unlistedTexts = {box->placeholderText()};
-        if (QLatin1StringView(name) == "buyoutCurrencyComboBox") {
-            unlistedTexts += {"Cartographer's Chisel", "Perandus Coin", "Silver Coin"};
-        }
+        // too.
+        const QStringList unlistedTexts = {box->placeholderText()};
         QString widestUnlisted;
         int unlisted = 0;
         for (const QString &text : std::as_const(unlistedTexts)) {
@@ -2677,7 +2765,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     // The row that left was the selection: nothing is selected, and the
     // editor has no target.
     QVERIFY(tree->selectionModel()->selectedRows().isEmpty());
-    QVERIFY(!fixture.window->findChild<QComboBox *>("buyoutTypeComboBox")->isEnabled());
+    QVERIFY(!fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton")->isEnabled());
 }
 
 // A price set on a tab reaches the items that inherit it: they enter the
@@ -2890,7 +2978,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     QVERIFY(tree);
     QVERIFY(viewCombo);
     QVERIFY(value);
@@ -2947,7 +3035,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QCoreApplication::processEvents();
     QCOMPARE(sortedItemNames(*model, flat()), QStringList({"Bravo Sword", "Charlie Sword"}));
     QCOMPARE(selectedNames(), QStringList({"Charlie Sword"}));
-    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
+    QCOMPARE(type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_FIXED));
     QVERIFY(type->isEnabled());
     QCOMPARE(value->text(), QString("2"));
 }
@@ -5854,11 +5942,10 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
     tree->selectionModel()->setCurrentIndex(row,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     return item;
 }
 
@@ -5927,7 +6014,7 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *nameLabel = fixture.window->findChild<QLabel *>("nameLabel");
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     auto *buyoutValue = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(tree);
     QVERIFY(nameLabel);
@@ -5967,7 +6054,7 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
 {
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    auto *buyoutType = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *buyoutType = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     QVERIFY(tree);
     QVERIFY(buyoutType);
 
@@ -5984,7 +6071,9 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
                                                 | QItemSelectionModel::Rows);
     QVERIFY(!buyoutType->isEnabled());
 
-    applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "5");
+    // Nobody can open the menu of a disabled button. An entry of it
+    // triggered all the same, by code, prices nothing.
+    buyoutType->menu()->actions().at(buyoutType->findData(Buyout::BUYOUT_TYPE_BUYOUT))->trigger();
     QVERIFY(fixture.buyoutFixture.manager->GetTab(ItemLocation()).IsNull());
 
     fixture.window->OnUncheckAll();
@@ -6058,11 +6147,10 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
                                                 | QItemSelectionModel::Rows);
     tree->selectionModel()->select(findItemRow(*model, bucket, "Second Sword"),
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     return {first, second};
 }
 
@@ -6116,11 +6204,10 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
     tree->selectionModel()->setCurrentIndex(typedRow,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
 
     value->setFocus();
     QTRY_VERIFY(value->hasFocus());
@@ -6220,11 +6307,10 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
     tree->selectionModel()->setCurrentIndex(bucket,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     auto *value = focusPriceBox(fixture);
     QTest::keyClicks(value, "150");
 
@@ -6273,11 +6359,10 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> twoSearchesTwoSel
 // Types a chaos price into the focused value box without finishing it.
 static void typePrice(MainWindowFixture &fixture, const QString &text)
 {
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QTest::keyClicks(focusPriceBox(fixture), text);
 }
 
@@ -6380,7 +6465,7 @@ void MainWindowTest::refreshRunsNoCommitWhileTyping()
     QTest::keyClicks(value, "150");
     auto *panel = fixture.window->findChild<QObject *>("buyoutPanel");
     QVERIFY(panel);
-    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, Buyout)));
+    QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, PriceEdit, Currency)));
     QVERIFY(committed.isValid());
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
@@ -6430,6 +6515,13 @@ static void clickRow(MainWindowFixture &fixture,
     QTest::mouseClick(tree->viewport(), Qt::LeftButton, modifiers, rect.center());
 }
 
+// What the value box reads: its text, or with none the grey text in its
+// place, which says that the selected rows differ (#638).
+static QString shownValue(const QLineEdit *value)
+{
+    return value->text().isEmpty() ? value->placeholderText() : value->text();
+}
+
 // Three unpriced items of one tab, the tab expanded; nothing selected yet.
 struct ThreeRows
 {
@@ -6467,12 +6559,11 @@ static Items threeRowsAgain(const ThreeRows &r)
 // No focus is needed: the keys go to the box itself.
 static QLineEdit *typeUnfinished(MainWindowFixture &fixture, const QString &text)
 {
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit type->activated(type->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QTest::keyClicks(value, text);
     return value;
 }
@@ -6584,16 +6675,16 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     MainWindowFixture fixture;
     const auto item = selectItemForPricing(fixture);
     auto *value = focusPriceBox(fixture);
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     QTest::keyClicks(value, "150");
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
     QTest::mouseClick(currency, Qt::LeftButton);
     QTest::qWait(50);
-    currency->hidePopup();
+    QVERIFY(currency->menu()->isVisible());
+    currency->menu()->hide();
     QTest::qWait(50);
-    currency->setCurrentIndex(currency->findData(QString("divine")));
-    emit currency->activated(currency->currentIndex());
+    chooseEntry(currency, QString("divine"));
     QTest::qWait(50);
 
     QCOMPARE(changes.count(), 1);
@@ -6662,8 +6753,8 @@ void MainWindowTest::clickFromTabToItemShowsTheCommittedPrice()
 // tab without A, so the selection really changes. The typed value is
 // committed to the rows it was typed for: B takes 15, and A, no longer
 // there, keeps what it had while the status line says so. The box then
-// shows B's stored price, 15, and a currency chosen with the keyboard
-// writes 15 in that currency, not B's old 2.
+// shows B's stored price, 15, and a currency chosen from its list writes 15
+// in that currency, not B's old 2.
 void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
 {
     MainWindowFixture fixture;
@@ -6690,30 +6781,108 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     QVERIFY2(status.contains("no longer there"), qPrintable(status));
     QCOMPARE(value->text(), "15");
 
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    QTest::keyClick(currency, Qt::Key_Down);
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
+    chooseEntry(currency, QString("divine"));
     QCOMPARE(manager.Get(*r.b).value, 15.0);
-    QVERIFY(manager.Get(*r.b).currency.type != Currency::CURRENCY_CHAOS_ORB);
+    QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
 }
 
-// Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows a
-// price of the selected rows (A's), not that of C, which is current but no
-// longer selected. The details pane shows C, the current row: the two
-// disagree, a known limitation (#361 item 4), pinned for #298.
+// A is priced and B is not, both are selected, and 15 is typed: an amount
+// alone, which B, with no type, cannot take. A refresh then delivers the
+// tab without A. Nothing is left that takes the amount, and the row it was
+// typed for that is gone is still said, in the status line and in the log,
+// beside the row that lacks a type. Only the missing type was said.
+void MainWindowTest::rowsNoLongerThereAreSaidWhenTheRestLacksAField()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
+    clickRow(fixture, r.rowA);
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
+    typeAmount(value, "15");
+
+    LogCapture log(spdlog::level::warn);
+    fixture.itemsManager->OnTabRefreshed(r.tab,
+                                         {makeMainWindowItem("three-b", "Bravo", "Sword", r.tab),
+                                          makeMainWindowItem("three-c", "Charlie", "Sword", r.tab)});
+    const QStringList warnings = LogCapture::withLevels(log.take());
+
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(1.0));
+    QVERIFY(manager.Get(*r.b).IsNull());
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s) the price was typed for are no longer there"),
+             qPrintable(status));
+    QVERIFY2(status.contains("1 row(s) need a type"), qPrintable(status));
+    QVERIFY2(!warnings.filter("no longer there").isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+// The currency last used is for a row that has none, as the row is when
+// the price is written. A and B are selected: A has no price, and B is
+// priced in the game by its note, over a price of its own of 3 divine. The
+// currency shown is the one last used, chaos. Buyout is chosen and 8 typed;
+// a refresh then delivers the tab without A, and B without its note. B is
+// the row left, at 3 divine: it takes 8 divine. It took 8 chaos, the
+// currency last used sent as though it had been chosen.
+void MainWindowTest::theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation tab = makeTestStashLocation("stash-three", "Three", 0);
+    const auto a = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
+    const auto b = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 5 chaos");
+    const auto c = makeMainWindowItem("three-c", "Charlie", "Sword", tab);
+    fixture.itemsManager->OnItemsRefreshed({a, b, c}, {tab}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(3.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.Set(*b, divine));
+    QVERIFY(manager.Set(*c, makeChaosBuyout(1.0)));
+    auto *model = tree->model();
+    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    tree->expand(bucket);
+    clickRow(fixture, findItemRow(*model, bucket, "Charlie Sword"));
+    clickRow(fixture, findItemRow(*model, bucket, "Alpha Sword"));
+    clickRow(fixture, findItemRow(*model, bucket, "Bravo Sword"), Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QTest::keyClicks(editor.value, "8");
+
+    fixture.itemsManager->OnTabRefreshed(tab,
+                                         {makeMainWindowItem("three-b", "Bravo", "Sword", tab),
+                                          makeMainWindowItem("three-c", "Charlie", "Sword", tab)});
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
+    QCOMPARE(manager.Get(*b).AsText(), QString("b/o 8 divine"));
+    QVERIFY(manager.Get(*a).IsNull());
+    QVERIFY2(statusText(fixture).contains("no longer there"), qPrintable(statusText(fixture)));
+}
+
+// Click A, ctrl-click B, ctrl-click C, ctrl-click C again: the box shows
+// what the selected rows have (A and B, at 3 each), and nothing of C, which
+// is current but no longer selected: with C's 9 the amounts would differ.
+// The details pane shows C, the current row: the two disagree, a known
+// limitation (#361 item 4), pinned for #298.
 void MainWindowTest::deselectedCurrentRowIsNotShown()
 {
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
     QVERIFY(manager.Set(*r.a, makeChaosBuyout(3.0)));
+    QVERIFY(manager.Set(*r.b, makeChaosBuyout(3.0)));
     QVERIFY(manager.Set(*r.c, makeChaosBuyout(9.0)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     clickRow(fixture, r.rowC, Qt::ControlModifier);
+    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
+    QCOMPARE(shownValue(value), QString("(mixed)"));
     clickRow(fixture, r.rowC, Qt::ControlModifier);
 
-    auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QCOMPARE(value->text(), "3");
+    QCOMPARE(shownValue(value), QString("3"));
     auto *firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
     QVERIFY(firstLine);
     QTRY_COMPARE_WITH_TIMEOUT(firstLine->text(), QString("Charlie"), 1000);
@@ -6734,7 +6903,7 @@ void MainWindowTest::emptySelectionDisablesTheEditor()
     clickRow(fixture, r.rowA, Qt::ControlModifier);
     QVERIFY(tree->selectionModel()->selectedRows().isEmpty());
 
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(!type->isEnabled());
     QVERIFY(!value->isEnabled());
@@ -6742,18 +6911,17 @@ void MainWindowTest::emptySelectionDisablesTheEditor()
 
 // A number typed with no currency chosen is not dropped in silence: Enter
 // says a currency is needed and leaves the number in the box; choosing the
-// currency with the keyboard then saves it.
+// currency from its list then saves it.
 void MainWindowTest::numberWithoutCurrencySaysSo()
 {
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     clickRow(fixture, r.rowA);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit type->activated(type->currentIndex());
-    QCOMPARE(currency->currentIndex(), currency->findData(QString()));
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(currency->shownEntry(), currency->findData(QString()));
     QTest::keyClicks(value, "5");
 
     QTest::keyClick(value, Qt::Key_Return);
@@ -6762,7 +6930,7 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("currency"), qPrintable(status));
 
-    QTest::keyClick(currency, Qt::Key_Down);
+    chooseEntry(currency, QString("alt"));
     const Buyout stored = fixture.buyoutFixture.manager->Get(*r.a);
     QCOMPARE(stored.value, 5.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
@@ -6776,17 +6944,15 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     clickRow(fixture, r.rowA);
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    emit type->activated(type->currentIndex());
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    emit currency->activated(currency->currentIndex());
+    chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
+    chooseEntry(currency, QString("chaos"));
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
     fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
-    QCOMPARE(type->currentData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(value->isEnabled());
 
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
@@ -6798,6 +6964,570 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     QCOMPARE(stored.currency.type, Currency::CURRENCY_CHAOS_ORB);
 }
 
+void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount_data()
+{
+    QTest::addColumn<int>("type");
+    QTest::newRow("No price") << int(Buyout::BUYOUT_TYPE_NO_PRICE);
+    QTest::newRow("[Ignore]") << int(Buyout::BUYOUT_TYPE_IGNORE);
+}
+
+// Ruling 4 of #638: No price and [Ignore] are a type and nothing else. A row
+// priced 5 chaos and then given one of them stores no currency and no
+// amount (it stored the 5 chaos, unseen, and the Price column sorted the
+// row by them), also when read from the database again; and a priced type
+// chosen for it afterwards does not bring the 5 back.
+void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
+{
+    QFETCH(int, type);
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    clickRow(fixture, r.rowA);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.value->text(), QString("5"));
+
+    chooseEntry(editor.type, type);
+
+    for (const bool reloaded : {false, true}) {
+        if (reloaded) {
+            manager.ReloadBuyouts();
+        }
+        const Buyout stored = manager.Get(*r.a);
+        QCOMPARE(int(stored.type), type);
+        QCOMPARE(stored.value, 0.0);
+        QVERIFY2(stored.currency.IsNone(), qPrintable(stored.currency.AsTag()));
+        QVERIFY(stored.IsValid());
+    }
+    // The row sorts where a row with no price does.
+    const PriceColumn column(manager);
+    QVERIFY(!column.lt(r.a.get(), r.b.get()) || !column.lt(r.b.get(), r.a.get()));
+    QCOMPARE(std::get<ItemSortKey::PriceHead>(column.key(*r.a).head),
+             std::get<ItemSortKey::PriceHead>(column.key(*r.b).head));
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(editor.value->text(), QString());
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(int(manager.Get(*r.a).type), type);
+}
+
+// A No price stored with a currency and an amount, as versions before #638
+// stored it, is read as before: shown as No price with nothing beside it,
+// kept as it is until it is edited, and its amount no part of a price
+// chosen for the row.
+// #638: with a buyout of 150 chaos and a fixed price of 12 alch selected, a
+// currency chosen wrote the type and amount of the row the box showed to
+// both. Each row now keeps its type and its amount, whichever was clicked
+// last, and the box shows no row's amount.
+void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the buyout clicked first") << false;
+    QTest::newRow("the fixed price clicked first") << true;
+}
+
+void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount()
+{
+    QFETCH(bool, reversed);
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const QDateTime set = QDateTime::fromSecsSinceEpoch(1);
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(150.0)));
+    QVERIFY(
+        manager.Set(*r.b, Buyout(12.0, Buyout::BUYOUT_TYPE_FIXED, Currency::FromTag("alch"), set)));
+    clickRow(fixture, reversed ? r.rowB : r.rowA);
+    clickRow(fixture, reversed ? r.rowA : r.rowB, Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.currency->isEnabled());
+    chooseEntry(editor.currency, QString("divine"));
+
+    const Buyout a = manager.Get(*r.a);
+    QCOMPARE(a.value, 150.0);
+    QCOMPARE(a.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(a.currency.type, Currency::CURRENCY_DIVINE_ORB);
+    const Buyout b = manager.Get(*r.b);
+    QCOMPARE(b.value, 12.0);
+    QCOMPARE(b.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(b.currency.type, Currency::CURRENCY_DIVINE_ORB);
+    // The rows now agree in their currency, and in nothing else.
+    QCOMPARE(editor.currency->shownData().toString(), QString("divine"));
+    QCOMPARE(editor.type->shownEntry(), -1);
+    QCOMPARE(editor.type->text(), QString("(mixed)"));
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QVERIFY(editor.value->isEnabled());
+    // Both rows took it: the status line has nothing to say.
+    const QString status = statusText(fixture);
+    QVERIFY2(!status.contains("row(s)"), qPrintable(status));
+}
+
+// Ruling 3 of #638: an amount typed over a row at 5 chaos and a row with no
+// price is the first row's new amount. The second has no type and no
+// currency to go with it: it is left as it was, the status line says that
+// one row was, and the log has a warning. What was typed stays in the box
+// and goes again with the type and the currency chosen next, which price
+// the second row too.
+void MainWindowTest::aRowThatLacksAFieldIsSkippedAndSaid()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    clickRow(fixture, r.rowB);
+    clickRow(fixture, r.rowA, Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QTest::keyClicks(editor.value, "7");
+    QStringList warnings;
+    {
+        LogCapture log(spdlog::level::warn);
+        QTest::keyClick(editor.value, Qt::Key_Return);
+        warnings = LogCapture::withLevels(log.take());
+    }
+
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
+    QVERIFY(manager.Get(*r.b).IsNull());
+    QString status = statusText(fixture);
+    QVERIFY2(status.contains("Price saved for 1 row(s)"), qPrintable(status));
+    QVERIFY2(status.contains("1 row(s) need a type, a currency or an amount that was not entered"),
+             qPrintable(status));
+    QCOMPARE(warnings.filter("[warning] A price edit left 1 row(s) as they were").size(), 1);
+    QCOMPARE(editor.value->text(), QString("7"));
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QVERIFY(manager.Get(*r.b).IsNull());
+    chooseEntry(editor.currency, QString("chaos"));
+    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
+    QCOMPARE(manager.Get(*r.b), makeChaosBuyout(7.0));
+    status = statusText(fixture);
+    QVERIFY2(!status.contains("need a type"), qPrintable(status));
+}
+
+// Ruling 2 of #638, in the window: an item whose note prices it, clicked
+// last, is the current row, and is no part of what the editor shows. The
+// editor shows the row beside it, enabled, and a price entered leaves the
+// note's alone, which the status line says.
+void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
+{
+    MainWindowFixture fixture;
+    const ItemLocation tab = makeTestStashLocation("stash-three", "Three", 0);
+    auto plain = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
+    auto noted = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 9 divine");
+    fixture.itemsManager->OnItemsRefreshed({plain, noted}, {tab}, false);
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    tree->expand(bucket);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*plain, makeChaosBuyout(5.0)));
+    QVERIFY(!manager.Effective(*noted).Editable());
+
+    clickRow(fixture, findItemRow(*tree->model(), bucket, "Alpha Sword"));
+    clickRow(fixture, findItemRow(*tree->model(), bucket, "Bravo Sword"), Qt::ControlModifier);
+
+    const PriceEditorControls editor(*fixture.window);
+    QVERIFY(editor.type->isEnabled());
+    QVERIFY(editor.value->isEnabled());
+    QCOMPARE(editor.value->text(), QString("5"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    typeAmount(editor.value, "7");
+    QTest::keyClick(editor.value, Qt::Key_Return);
+    QCOMPARE(manager.Get(*plain), makeChaosBuyout(7.0));
+    QCOMPARE(manager.Effective(*noted).buyout.value, 9.0);
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s) are priced in the game"), qPrintable(status));
+}
+
+// An item moved to another tab is in both while a refresh has read only the
+// tab it went to: the tab it left still lists it. With both rows selected,
+// one showing its tab's 3 chaos and the other its tab's 9 chaos, a currency
+// chosen gave the item the amount of whichever row came first. Two rows of
+// one item are not priced together: neither is changed, whatever is entered,
+// the status line says to refresh, and nothing stays entered.
+void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows_data()
+{
+    QTest::addColumn<bool>("reversed");
+    QTest::newRow("the copy it left clicked first") << false;
+    QTest::newRow("the copy it went to clicked first") << true;
+}
+
+void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
+{
+    QFETCH(bool, reversed);
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
+
+    // The refresh reads the tab the item went to, and not yet the other.
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+
+    clickRow(fixture, reversed ? rowTo : rowFrom);
+    clickRow(fixture, reversed ? rowFrom : rowTo, Qt::ControlModifier);
+    QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    chooseEntry(editor.currency, QString("divine"));
+
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QCOMPARE(manager.GetTab(from), makeChaosBuyout(3.0));
+    QCOMPARE(manager.GetTab(to), makeChaosBuyout(9.0));
+    const QString refusal = "2 row(s) are copies of one item shown in two places";
+    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
+    QVERIFY2(statusText(fixture).contains("Refresh the tab or character the item left"),
+             qPrintable(statusText(fixture)));
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+
+    // A whole price is no different: it would be one price, and the rows
+    // are still two of one item.
+    enterPrice(*fixture.window, Buyout::BUYOUT_TYPE_FIXED, "divine", "5");
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+}
+
+// The two rows of an item that is in two tabs are two targets. An amount
+// typed with the row in one tab selected stayed in the box when the row in
+// the other was clicked, because the editor took the two for the same
+// target (they have one id), and Enter then wrote it there, in that tab's
+// currency: 7, typed beside *Chaos Orb*, became a buyout of 7 divine. Going
+// to the other row is now a change of rows like any other: what was typed
+// is saved to the row it was typed for.
+void MainWindowTest::whatIsTypedForOneCopyIsNotCarriedToTheOther()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(9.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.SetTab(to, divine));
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    tree->expand(bucketFrom);
+    tree->expand(bucketTo);
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    const QModelIndex rowTo = findItemRow(*model, bucketTo, "Mover Sword");
+    QVERIFY(rowFrom.isValid());
+    QVERIFY(rowTo.isValid());
+    const PriceEditorControls editor(*fixture.window);
+
+    clickRow(fixture, rowFrom);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*left).IsNull());
+
+    clickRow(fixture, rowTo);
+    QTest::keyClick(editor.value, Qt::Key_Return);
+
+    QCOMPARE(manager.Get(*left).AsText(), QString("b/o 7 chaos"));
+    QCOMPARE(manager.GetTab(to), divine);
+    // Nothing typed is left in the box: it shows the item's price.
+    QCOMPARE(editor.value->text(), QString("7"));
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+}
+
+// A price is being entered for the copy of an item in the tab it left,
+// which has no price: a type, an amount, and the currency last used, chaos.
+// A refresh then reads that tab, and the copy is gone. The item is still in
+// the tab it went to, whose price is in divine, and the entry was written
+// there, as 7 chaos, because the row resolved to any copy of the id. The
+// row is gone: nothing is written, and the status line and the log say so.
+void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
+    const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
+    const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
+    const auto keeper = makeMainWindowItem("item-c", "Keeper", "Axe", from);
+    fixture.itemsManager->OnItemsRefreshed({left,
+                                            keeper,
+                                            makeMainWindowItem("item-b", "Stayer", "Shield", to)},
+                                           {from, to},
+                                           false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    const Buyout divine(9.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::FromTag("divine"),
+                        QDateTime::fromSecsSinceEpoch(1));
+    QVERIFY(manager.Set(*keeper, makeChaosBuyout(2.0)));
+    QVERIFY(manager.SetTab(to, divine));
+    fixture.itemsManager->OnTabRefreshed(to,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", to),
+                                          makeMainWindowItem("item-b", "Stayer", "Shield", to)});
+    auto *model = tree->model();
+    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    tree->expand(bucketFrom);
+    const QModelIndex rowKeeper = findItemRow(*model, bucketFrom, "Keeper Axe");
+    const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
+    QVERIFY(rowKeeper.isValid());
+    QVERIFY(rowFrom.isValid());
+    const PriceEditorControls editor(*fixture.window);
+
+    // Chaos is the currency last used, and the row that has none shows it.
+    clickRow(fixture, rowKeeper);
+    clickRow(fixture, rowFrom);
+    QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*left).IsNull());
+
+    LogCapture log(spdlog::level::warn);
+    fixture.itemsManager->OnTabRefreshed(from,
+                                         {makeMainWindowItem("item-c", "Keeper", "Axe", from)});
+
+    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QCOMPARE(manager.GetTab(to), divine);
+    const QString status = statusText(fixture);
+    QVERIFY2(status.contains("1 row(s)") && status.contains("no longer in that tab"),
+             qPrintable(status));
+    const QStringList warnings = LogCapture::withLevels(log.take());
+    QCOMPARE(warnings.size(), 1);
+    QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("1 row(s)"),
+             qPrintable(warnings.front()));
+}
+
+// An item moved between two children of a Map tab is listed twice under
+// that one tab until the child it left is read again. Its two rows are two
+// targets, as in two tabs: clicking the second finishes what was typed for
+// the first, which is saved without Enter. Taken for one target, the amount
+// stayed in the box, waiting.
+void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    const ItemLocation maps = makeTestStashLocation("stash-mmmm", "Maps", 0);
+    ItemLocation left = maps;
+    left.setFetchId("child-left");
+    ItemLocation went = maps;
+    went.setFetchId("child-went");
+    const auto in_left = makeMainWindowItem("item-x", "Mover", "Sword", left);
+    fixture.itemsManager->OnItemsRefreshed({in_left}, {maps}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.SetTab(maps, makeChaosBuyout(3.0)));
+    fixture.itemsManager->OnTabRefreshed(went,
+                                         {makeMainWindowItem("item-x", "Mover", "Sword", went)});
+    auto *model = tree->model();
+    const QModelIndex bucket = findBucket(*model, maps.GetHeader());
+    tree->expand(bucket);
+    QCOMPARE(model->rowCount(bucket), 2);
+    const PriceEditorControls editor(*fixture.window);
+
+    clickRow(fixture, model->index(0, 0, bucket));
+    typeAmount(editor.value, "7");
+    QVERIFY(manager.Get(*in_left).IsNull());
+    clickRow(fixture, model->index(1, 0, bucket));
+
+    QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
+}
+
+// Two rows at 1 chaos and 1.0000005 chaos show (mixed): they are two
+// amounts. 1, entered to make them one, was not stored for the second row:
+// the manager took a price within a millionth of the stored one for no
+// change and answered that it was saved. The row was counted as taking the
+// price, the entry was dropped, and the box still read (mixed).
+void MainWindowTest::anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
+    QVERIFY(manager.Set(*r.b, makeChaosBuyout(1.0000005)));
+    clickRow(fixture, r.rowA);
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+
+    typeAmount(editor.value, "1");
+    QTest::keyClick(editor.value, Qt::Key_Return);
+
+    QVERIFY2(manager.Get(*r.a).value == 1.0, qPrintable(manager.Get(*r.a).AmountAsText()));
+    QVERIFY2(manager.Get(*r.b).value == 1.0, qPrintable(manager.Get(*r.b).AmountAsText()));
+    QCOMPARE(shownValue(editor.value), QString("1"));
+}
+
+// The two buttons of the price editor are as wide as the widest text they
+// may read needs, under each theme: an entry, that the selected rows differ
+// (#638), the retired Current Offer (#568), the name of a currency that is
+// no longer offered (#590). A button as wide as the text it reads now would
+// change its width with the selection, and the editor with it. Judged
+// against a plain button with a menu that reads the text, which Qt gives
+// the width the style needs for it.
+//
+// With ACQ_TEST_SCREENSHOT_DIR set (BUILD.md) it saves what the editor looks
+// like: closed, each menu open, and over rows that differ.
+void MainWindowTest::priceButtonsHaveRoomForEveryText_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::priceButtonsHaveRoomForEveryText()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    const QRect screen = fixture.window->screen()->availableGeometry();
+    fixture.window->setGeometry(screen.x(), screen.y(), 760, 480);
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    QVERIFY(manager.Set(*r.b,
+                        Buyout(12.0,
+                               Buyout::BUYOUT_TYPE_FIXED,
+                               Currency::FromTag("divine"),
+                               QDateTime::fromSecsSinceEpoch(1))));
+    clickRow(fixture, r.rowA);
+    auto *panel = fixture.window->findChild<BuyoutPanel *>();
+    QVERIFY(panel);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.type->text(), QString("Buyout"));
+    QCOMPARE(editor.currency->text(), QString("Chaos Orb"));
+
+    const auto texts = [](const MenuChoiceButton *button, QStringList unlisted) {
+        for (int entry = 0; entry < button->count(); ++entry) {
+            unlisted.append(button->entryText(entry));
+        }
+        return unlisted;
+    };
+    const std::vector<std::pair<MenuChoiceButton *, QStringList>> buttons = {
+        {editor.type, texts(editor.type, {"(mixed)", "Current Offer"})},
+        {editor.currency,
+         texts(editor.currency,
+               {"(mixed)", "Cartographer's Chisel", "Perandus Coin", "Silver Coin"})},
+    };
+    // The width each button asks for: what its widest text needs, and
+    // the same whatever it shows.
+    std::map<MenuChoiceButton *, int> asked;
+    for (const auto &[button, may_read] : buttons) {
+        QPushButton plain(button->parentWidget());
+        QMenu menu;
+        plain.setMenu(&menu);
+        int needed = 0;
+        for (const QString &text : may_read) {
+            plain.setText(text);
+            needed = qMax(needed, plain.sizeHint().width());
+            QVERIFY2(plain.sizeHint().width() <= button->width(),
+                     qPrintable(QString("%1 is %2 px wide, and \"%3\" needs %4")
+                                    .arg(button->objectName())
+                                    .arg(button->width())
+                                    .arg(text)
+                                    .arg(plain.sizeHint().width())));
+        }
+        QCOMPARE(button->sizeHint().width(), needed);
+        QCOMPARE(button->minimumSizeHint().width(), needed);
+        asked[button] = needed;
+    }
+
+    saveTestScreenshot(*panel, "closed");
+    saveTestScreenshot(*fixture.window, "window");
+    for (MenuChoiceButton *button : {editor.type, editor.currency}) {
+        button->showMenu();
+        QVERIFY2(button->menu()->isVisible(), qPrintable(button->objectName()));
+        // The menu is in the window's screen whole, and at least as wide
+        // as its button.
+        QVERIFY(screen.contains(button->menu()->geometry()));
+        QVERIFY(button->menu()->width() >= button->width());
+        saveTestScreenshot(*button->menu(), button == editor.type ? "type-menu" : "currency-menu");
+        button->menu()->hide();
+    }
+    clickRow(fixture, r.rowB, Qt::ControlModifier);
+    QCOMPARE(editor.type->text(), QString("(mixed)"));
+    QCOMPARE(editor.currency->text(), QString("(mixed)"));
+    QCOMPARE(editor.type->sizeHint().width(), asked.at(editor.type));
+    QCOMPARE(editor.currency->sizeHint().width(), asked.at(editor.currency));
+    saveTestScreenshot(*panel, "mixed");
+
+    // Nothing selected: the buttons read nothing, and are as wide.
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    tree->selectionModel()->clear();
+    QCOMPARE(editor.type->text(), QString());
+    QVERIFY(!editor.type->isEnabled());
+    QCOMPARE(editor.type->sizeHint().width(), asked.at(editor.type));
+    QCOMPARE(editor.currency->sizeHint().width(), asked.at(editor.currency));
+    saveTestScreenshot(*panel, "nothing-selected");
+}
+
+void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
+{
+    MainWindowFixture fixture;
+    const ThreeRows r = threeRows(fixture);
+    auto &manager = *fixture.buyoutFixture.manager;
+    Buyout old = makeChaosBuyout(5.0);
+    old.type = Buyout::BUYOUT_TYPE_NO_PRICE;
+    QVERIFY(manager.Set(*r.a, old));
+    manager.ReloadBuyouts();
+    QCOMPARE(manager.Get(*r.a), old);
+    QCOMPARE(manager.Get(*r.a).value, 5.0);
+
+    clickRow(fixture, r.rowA);
+    const PriceEditorControls editor(*fixture.window);
+    QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_NO_PRICE));
+    QCOMPARE(editor.value->text(), QString());
+    QVERIFY(!editor.value->isEnabled());
+    QVERIFY(manager.Effective(*r.a).IsPostable());
+
+    chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(editor.value->text(), QString());
+    QCOMPARE(manager.Get(*r.a), old);
+    // A first step, as on any row with no amount: nothing is said.
+    QCOMPARE(fixture.window->statusBar()->currentMessage(), QString());
+}
+
 // #293 step 1 pin: what the window shows of a price, for each way a row
 // comes by one: the tab header's suffix, and the price editor's value and
 // whether it can be edited. Recorded from the code before the effective
@@ -6807,7 +7537,7 @@ void MainWindowTest::priceReadersInTheWindow()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    auto *type = fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
+    auto *type = fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     const ItemLocation named = makeTestStashLocation("stash-named", "~price 2 chaos", 0);
     const ItemLocation manual_tab = makeTestStashLocation("stash-manual", "Manual", 1);
     const ItemLocation plain = makeTestStashLocation("stash-plain", "Plain", 2);
@@ -7777,7 +8507,7 @@ void MainWindowTest::searchSwitchKeepsTheSelection()
         s.deselectCurrent();
     }
     QTRY_COMPARE_WITH_TIMEOUT(s.firstLine->text(), QString("Item 34"), 1000);
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
     const QStringList before = viewTranscript(*s.tree, 1);
 
     s.tabs->setCurrentIndex(1); // "+": Search 2
@@ -7805,7 +8535,7 @@ void MainWindowTest::searchSwitchKeepsTheSelection()
     QVERIFY(s.nameLabel->isHidden());
     // The editor shows the first selected row: the current row when it is
     // selected (item 34, priced 5), else item 02 (priced 2).
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
 }
 
 // #298: a refilter carries the current row alone (M3 D6). Preserved: the
@@ -8030,7 +8760,7 @@ void MainWindowTest::viewModeSwitchCarriesOnlyTheCurrentRow()
     if (deselected) {
         s.deselectCurrent();
     }
-    QCOMPARE(s.value->text(), deselected ? QString("2") : QString("5"));
+    QCOMPARE(shownValue(s.value), deselected ? QString("2") : QString("(mixed)"));
     const QStringList before = viewTranscript(*s.tree, 1);
 
     for (const int mode : {1, 0}) {

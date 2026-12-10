@@ -58,6 +58,7 @@ private slots:
     void itemBuyoutRoundTrip();
     void aJewellersPriceIsStoredUnderItsOldKey();
     void tabBuyoutRoundTrip();
+    void aPriceAMillionthFromTheStoredOneIsStored();
     void itemShowsItsTabsPrice();
     void clearingItemBuyoutRemovesInMemoryValue();
     void clearingTabBuyoutRemovesInMemoryValue();
@@ -521,7 +522,7 @@ void BuyoutManagerTest::tabPriceWritesOneRow()
     const ApplyBuyoutResult result = ApplyBuyout(*fixture.buyouts.manager,
                                                  fixture.items,
                                                  targets,
-                                                 makeChaosBuyout(4.0));
+                                                 makeChaosEdit(4.0));
     QCOMPARE(result.applied, 1);
 
     QCOMPARE(fixture.buyouts.repo->loadItemBuyouts().value().size(), size_t(0));
@@ -747,7 +748,7 @@ void BuyoutManagerTest::noteInAGameWordPricesTheItem()
 
     BuyoutTargets targets;
     targets.items.push_back(item.get());
-    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosBuyout(9.0)).locked, 1);
+    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
 }
 
 // A price set in Acquisition on such an item stays stored under the note
@@ -860,6 +861,34 @@ void BuyoutManagerTest::tabBuyoutRoundTrip()
     fixture.manager->SetTab(location, buyout);
 
     QCOMPARE(fixture.manager->GetTab(location), buyout);
+}
+
+// A price is not written again when it is the one stored. "The one
+// stored" was Buyout's comparison, which calls amounts within a millionth
+// of each other equal: 1 set over a stored 1.0000005 was taken for no
+// change, answered as saved, and not stored. It is the same number or it
+// is written (Buyout::IsExactly).
+void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    const Item item = makeTestItem("item-nearly");
+    const ItemLocation tab = makeTestStashLocation();
+    QVERIFY(manager.Set(item, makeChaosBuyout(1.0000005)));
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0000005)));
+    int changes = 0;
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&changes] { ++changes; });
+
+    QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
+    QVERIFY2(manager.Get(item).value == 1.0, qPrintable(manager.Get(item).AmountAsText()));
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
+    QVERIFY2(manager.GetTab(tab).value == 1.0, qPrintable(manager.GetTab(tab).AmountAsText()));
+    QCOMPARE(changes, 2);
+
+    // The same price again is still no write.
+    QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
+    QCOMPARE(changes, 2);
 }
 
 // An item without its own price shows its tab's, read when asked, marked

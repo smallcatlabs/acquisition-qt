@@ -42,11 +42,13 @@
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
 #include "poe/types/stashtab.h"
+#include "priceeditordriver.h"
 #include "refreshoutcome.h"
 #include "scriptednetwork.h"
 #include "testfixtures.h"
 #include "ui/logindialog.h"
 #include "ui/mainwindow.h"
+#include "ui/menuchoicebutton.h"
 #include "util/json_readers.h"
 
 // The real Application in a test (#377): everything main() builds, over a
@@ -394,18 +396,16 @@ public:
     QLineEdit &priceBox(int type = Buyout::BUYOUT_TYPE_BUYOUT,
                         const QString &currency = QStringLiteral("chaos")) const
     {
-        auto *types = window().findChild<QComboBox *>("buyoutTypeComboBox");
-        auto *currencies = window().findChild<QComboBox *>("buyoutCurrencyComboBox");
+        auto *types = window().findChild<MenuChoiceButton *>("buyoutTypeButton");
+        auto *currencies = window().findChild<MenuChoiceButton *>("buyoutCurrencyButton");
         auto *value = window().findChild<QLineEdit *>("buyoutValueLineEdit");
         if (!types || !currencies || !value) {
             qFatal("AppFixture: the main window has no price editor");
         }
         if (types->isEnabled()) {
-            types->setCurrentIndex(types->findData(type));
-            emit types->activated(types->currentIndex());
+            chooseEntry(types, type);
             if (currencies->isEnabled()) {
-                currencies->setCurrentIndex(currencies->findData(currency));
-                emit currencies->activated(currencies->currentIndex());
+                chooseEntry(currencies, currency);
             }
         }
         return *value;
