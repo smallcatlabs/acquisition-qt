@@ -121,8 +121,9 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
 QString BackupsFolder(const QDir &app_data_dir);
 
 // The space the backups use: the sizes of the files in the backups folder,
-// at any depth, added up. It is approximate: what cannot be read is left
-// out, and no link is followed. None when there is no backups folder.
+// at any depth, added up. It is approximate: a folder that cannot be read
+// is left out, and the log names it; no link is followed. None when there
+// is no backups folder.
 qint64 BackupsSize(const QDir &app_data_dir);
 
 // A size as the notice writes it, the same in every locale: "512.3 MB".
