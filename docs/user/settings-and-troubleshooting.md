@@ -115,18 +115,18 @@ they add up over many versions: delete the ones you no longer want from
 files in `data/` with the files of the backup, and start the version that made
 the data in it.
 
-From this version on, the files are copied into a folder inside
-`data-backup.unfinished/` first, and that folder takes the backup's name only
-once every file is copied, so a backup it makes is a complete copy. Backup
-folders made by earlier versions were not checked: look inside one before
-relying on it. Acquisition removes a `data-backup.unfinished/` folder only if
-it is empty, or if Acquisition made it and it holds nothing else; any other
-folder of that name is left alone, and the backup fails. When all twenty names are taken, no copy is
-made, the log says so, and Acquisition goes on.
+The files are copied into a folder whose name ends in `.partial`, which
+takes the backup's name once every file is copied, so a folder under a
+backup's name is a complete copy. A `.partial` folder left when Acquisition
+was stopped while copying is not complete; Acquisition leaves it alone, and
+you can delete it. So can you a `data-backup.unfinished/` folder an earlier
+version left beside `data/`. Backups made by older versions of Acquisition
+were not checked: look inside one before relying on it. When all twenty names are
+taken, no copy is made, the log says so, and Acquisition goes on.
 
 When the copy cannot be made, for example because the disk is full or
-Acquisition may not read `data/` or write to the data directory, nothing is
-left of it, the log says what failed, and the login window refuses every
+Acquisition may not read `data/` or write to the data directory, what was
+copied is removed, the log says what failed, and the login window refuses every
 **Login** with a message that names the data directory: no account is
 opened, so no account's data is read, changed or brought up to date, until
 the backup is made. The file in `data/` that holds your stored login is
@@ -142,7 +142,7 @@ tries the backup again at every start until it is made.
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
 | Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |
-| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a `data-backup.unfinished` folder Acquisition did not make, then quit and start Acquisition again (see [Backups](#backups)) |
+| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a file named `backups` in the data directory, then quit and start Acquisition again (see [Backups](#backups)) |
 | *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
 | *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
 | *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |
