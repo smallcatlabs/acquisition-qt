@@ -92,15 +92,29 @@ your stored login and each league's settings (the forum shop, the tabs
 **Refresh checked tabs** fetches, and the currency); deleting `cache/` only
 loses cached item images; `settings.ini` holds the options from the login
 window and the menus. A leftover `network_cache/` from
-an earlier version is safe to delete. `settings.ini`, `data/` and the backup
-folders below also hold your sign-in unencrypted; see
+an earlier version is safe to delete. `settings.ini`, `data/` and the
+`backups/` folder below also hold your sign-in unencrypted; see
 [Where your data lives](getting-started.md#where-your-data-lives) before
 sharing any of them.
 
+### Backups
+
 A version of Acquisition other than the one that last used the data directory
-first copies the files in `data/` into `data-backup-<that version>/` beside it
-(adding `-1`, `-2` and so on if that folder exists), and never deletes these
-copies. From this version on, the files are copied into a folder inside
+first copies the files in `data/` into `backups/data-backup-<that version>/`
+(adding `-1`, `-2` and so on if that folder exists). Earlier versions made
+these folders beside `data/`; the first start that makes a backup moves them
+into `backups/`, and leaves one there, with a line in the log, if a folder of
+its name is already in `backups/`. That start also says how much space the
+backups use, in the log and at the right of the status bar; click it to open
+the folder.
+
+Acquisition never deletes a backup. Each one is a full copy of `data/`, so
+they add up over many versions: delete the ones you no longer want from
+`backups/` yourself. To go back to a backup, quit Acquisition, replace the
+files in `data/` with the files of the backup, and start the version that made
+the data in it.
+
+From this version on, the files are copied into a folder inside
 `data-backup.unfinished/` first, and that folder takes the backup's name only
 once every file is copied, so a backup it makes is a complete copy. Backup
 folders made by earlier versions were not checked: look inside one before
@@ -127,7 +141,7 @@ tries the backup again at every start until it is made.
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
 | Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |
-| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a `data-backup.unfinished` folder Acquisition did not make, then quit and start Acquisition again (see [Files and where to find them](#files-and-where-to-find-them)) |
+| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a `data-backup.unfinished` folder Acquisition did not make, then quit and start Acquisition again (see [Backups](#backups)) |
 | *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
 | *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
 | *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |

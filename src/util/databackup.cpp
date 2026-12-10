@@ -4,8 +4,10 @@
 #include "util/databackup.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QLocale>
 
 #include <filesystem>
 #include <optional>
@@ -15,6 +17,9 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 namespace {
+
+    // The folder in the data directory that holds the backups (#292).
+    constexpr const char *kBackupsName = "backups";
 
     // Where a backup is made before it takes its name. No backup's name can
     // be this one: those all begin "data-backup-".
@@ -83,6 +88,27 @@ namespace {
         }
         const QByteArray content = marker.read(text.size() + 1);
         return (marker.error() == QFileDevice::NoError) && text.startsWith(content);
+    }
+
+    // Moves every folder directly in `base` whose name begins
+    // "data-backup-", where earlier versions made the backups, into
+    // `backups` under its own name (#292). One that cannot be moved stays
+    // where it is, and the log says why.
+    void moveEarlierBackups(const QDir &base, const QDir &backups)
+    {
+        const QStringList names = base.entryList({"data-backup-*"},
+                                                 QDir::Dirs | QDir::Hidden | QDir::NoDotAndDotDot);
+        for (const QString &name : names) {
+            const QString from = base.filePath(name);
+            const QString to = backups.filePath(name);
+            if (taken(to)) {
+                spdlog::warn("Application: the backup '{}' is not moved: '{}' is taken", from, to);
+            } else if (!QDir().rename(from, to)) {
+                spdlog::warn("Application: the backup '{}' could not be moved to '{}'", from, to);
+            } else {
+                spdlog::info("Application: moved the backup '{}' to '{}'", from, to);
+            }
+        }
     }
 
     bool writeMarker(const QDir &staging)
@@ -279,8 +305,17 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
     files.sort();
     left_out.sort();
 
+    // The backups are kept in one folder (#292). Those of earlier versions
+    // are moved into it first, so the new one's name is chosen among them.
+    const QString backups_path = base.filePath(kBackupsName);
+    if (!QDir().mkpath(backups_path)) {
+        return failed(QString("could not create the folder '%1'").arg(backups_path));
+    }
+    const QDir backups{backups_path};
+    moveEarlierBackups(base, backups);
+
     // Find a backup directory we can use.
-    const QString dst_base = base.filePath("data-backup-" + previous_version);
+    const QString dst_base = backups.filePath("data-backup-" + previous_version);
     QString dst_path = dst_base;
     int n{0};
     while (taken(dst_path)) {
@@ -360,4 +395,26 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
     }
     spdlog::info("Your data is backed up into '{}'", dst_path);
     return BackupMade{dst_path};
+}
+
+QString BackupsFolder(const QDir &app_data_dir)
+{
+    return app_data_dir.absoluteFilePath(kBackupsName);
+}
+
+qint64 BackupsSize(const QDir &app_data_dir)
+{
+    qint64 bytes = 0;
+    QDirIterator it(BackupsFolder(app_data_dir),
+                    QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        bytes += it.nextFileInfo().size();
+    }
+    return bytes;
+}
+
+QString BackupsSizeText(qint64 bytes)
+{
+    return QLocale::c().formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat);
 }

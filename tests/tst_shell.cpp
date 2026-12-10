@@ -20,6 +20,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QStatusBar>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -43,6 +44,7 @@
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "imagecache.h"
+#include "logcapture.h"
 #include "mainwindowfixture.h"
 #include "testsuite.h"
 #include "ui/logindialog.h"
@@ -56,6 +58,7 @@
 #include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/oauthmanager.h"
+#include "util/programstate.h"
 #include "util/updatechecker.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
@@ -82,6 +85,10 @@ private slots:
     void backupSkippedWithoutDataDir();
     void backupSkippedForEmptyDataDir();
     void backupTakenOnNewVersion();
+    void existingBackupsMoveIntoTheBackupsFolder();
+    void backupThatCannotBeMovedStays();
+    void backupsMoveOnlyWhenABackupIsMade();
+    void backupsSizeAddsUpTheBackupsFolder();
     void backupSkipsAFolderInData();
     void backupWithNoFreeNameIsSaid();
     void failedCopyLeavesNoBackup();
@@ -130,6 +137,8 @@ private slots:
     void clearedSettingsTakeNoBackup();
     void settingsVersionMovesIntoTheStore();
     void failedBackupRecordsNoVersionAndRefuses();
+    void backupMadeAtStartIsAnnounced();
+    void backupNoticeOpensTheBackupsFolder();
     void imageCacheSignalsFailedFetch();
     void imageCacheKeepsNoFileForUndecodableBody();
     void imageCacheKeysOnRequestedUrl();
@@ -510,9 +519,11 @@ void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
 
 namespace {
 
+    // The folders in the backups folder of app_data_dir (#292).
     QStringList backupDirs(const QDir &app_data_dir)
     {
-        return app_data_dir.entryList({"data-backup-*"}, QDir::Dirs | QDir::NoDotAndDotDot);
+        return QDir(app_data_dir.filePath("backups"))
+            .entryList({"data-backup-*"}, QDir::Dirs | QDir::NoDotAndDotDot);
     }
 
     void writeFile(const QString &path, const QByteArray &bytes)
@@ -613,10 +624,103 @@ void ShellTest::backupTakenOnNewVersion()
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
-    QCOMPARE(made->path, app_dir.filePath("data-backup-1.2.2"));
+    QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2"));
     QCOMPARE(backupDirs(app_dir), QStringList{"data-backup-1.2.2"});
     checkCompleteBackup(app_dir, made->path);
     QVERIFY(!app_dir.exists(kUnfinishedBackup));
+}
+
+// #292: a start that makes a backup first moves the backups beside 'data'
+// into the backups folder, under their own names and with what they hold:
+// every folder whose name begins "data-backup-", a user's own among them.
+// A file under such a name, the staging folder's name and other folders
+// stay where they are.
+void ShellTest::existingBackupsMoveIntoTheBackupsFolder()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    QVERIFY(app_dir.mkpath("data-backup-1.0.0"));
+    writeFile(app_dir.filePath("data-backup-1.0.0/userstore-TestAccount.db"), "old rows");
+    QVERIFY(app_dir.mkpath("data-backup-mine"));
+    writeFile(app_dir.filePath("data-backup-file"), "a file");
+    QVERIFY(app_dir.mkpath("my-backup"));
+
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    QVERIFY(std::holds_alternative<BackupMade>(outcome));
+    QCOMPARE(backupDirs(app_dir),
+             QStringList({"data-backup-1.0.0", "data-backup-1.2.2", "data-backup-mine"}));
+    QCOMPARE(readFile(app_dir.filePath("backups/data-backup-1.0.0/userstore-TestAccount.db")),
+             QByteArray("old rows"));
+    QCOMPARE(entriesOf(app_dir.path()),
+             QStringList({"backups", "data", "data-backup-file", "my-backup"}));
+}
+
+// #292: a backup whose name is taken in the backups folder stays where it
+// is, as it is, and the log says so. The start goes on and makes its own.
+void ShellTest::backupThatCannotBeMovedStays()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    QVERIFY(app_dir.mkpath("data-backup-1.0.0"));
+    writeFile(app_dir.filePath("data-backup-1.0.0/userstore-TestAccount.db"), "beside");
+    QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0"));
+    writeFile(app_dir.filePath("backups/data-backup-1.0.0/userstore-TestAccount.db"), "inside");
+
+    const LogCapture log(spdlog::level::warn);
+    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    QVERIFY(std::holds_alternative<BackupMade>(outcome));
+    QCOMPARE(readFile(app_dir.filePath("data-backup-1.0.0/userstore-TestAccount.db")),
+             QByteArray("beside"));
+    QCOMPARE(readFile(app_dir.filePath("backups/data-backup-1.0.0/userstore-TestAccount.db")),
+             QByteArray("inside"));
+    QCOMPARE(backupDirs(app_dir), QStringList({"data-backup-1.0.0", "data-backup-1.2.2"}));
+    const QStringList said = LogCapture::withLevels(log.lines()).filter("data-backup-1.0.0");
+    QCOMPARE(said.size(), 1);
+    QVERIFY2(said.first().startsWith("[warning] "), qPrintable(said.first()));
+}
+
+// #292: backups are moved only at a start that makes one.
+void ShellTest::backupsMoveOnlyWhenABackupIsMade()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    QVERIFY(app_dir.mkpath("data-backup-1.0.0"));
+
+    QVERIFY(
+        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
+    QCOMPARE(entriesOf(app_dir.path()), QStringList({"data", "data-backup-1.0.0"}));
+}
+
+// #292: the space the backups use is the size of every file in the backups
+// folder, at any depth; 'data' is not counted. With no folder it is none.
+void ShellTest::backupsSizeAddsUpTheBackupsFolder()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir app_dir(dir.path());
+    writeData(app_dir);
+    QCOMPARE(BackupsFolder(app_dir), app_dir.absoluteFilePath("backups"));
+    QCOMPARE(BackupsSize(app_dir), qint64(0));
+
+    QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0/inner"));
+    QVERIFY(app_dir.mkpath("backups/data-backup-1.1.0"));
+    writeFile(app_dir.filePath("backups/data-backup-1.0.0/a.db"), "123");
+    writeFile(app_dir.filePath("backups/data-backup-1.0.0/inner/b.db"), "12345");
+    writeFile(app_dir.filePath("backups/data-backup-1.1.0/.hidden"), "1234567");
+    writeFile(app_dir.filePath("backups/notes.txt"), "12");
+    QCOMPARE(BackupsSize(app_dir), qint64(17));
+
+    QCOMPARE(BackupsSizeText(0), QString("0 bytes"));
+    QCOMPARE(BackupsSizeText(999), QString("999 bytes"));
+    QCOMPARE(BackupsSizeText(1500), QString("1.5 kB"));
+    QCOMPARE(BackupsSizeText(512'300'000), QString("512.3 MB"));
+    QCOMPARE(BackupsSizeText(1'234'000'000), QString("1.2 GB"));
 }
 
 // Nothing Acquisition writes in the data folder is a folder: one there is
@@ -654,7 +758,7 @@ void ShellTest::backupWithNoFreeNameIsSaid()
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *no_name = std::get_if<BackupNoFreeName>(&outcome);
     QVERIFY(no_name);
-    QCOMPARE(no_name->base, app_dir.filePath("data-backup-1.2.2"));
+    QCOMPARE(no_name->base, app_dir.filePath("backups/data-backup-1.2.2"));
     QCOMPARE(backupDirs(app_dir).size(), 21);
     QVERIFY(!app_dir.exists(kUnfinishedBackup));
 }
@@ -801,7 +905,7 @@ namespace {
     {
         const auto *made = std::get_if<BackupMade>(&outcome);
         QVERIFY(made);
-        QCOMPARE(made->path, app_dir.filePath("data-backup-1.2.2"));
+        QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2"));
         checkCompleteBackup(app_dir, made->path);
         QVERIFY(!app_dir.exists(kUnfinishedBackup));
     }
@@ -999,12 +1103,13 @@ void ShellTest::relativeDataDirFindsTheNextFreeName()
     // names without the links on the way to it; the temporary directory's
     // own name may have one, and on macOS always does (/var is a link to
     // /private/var). Both must exist, or each would resolve to nothing.
-    const QString expected = dir.filePath("profile/data-backup-1.2.2-1");
+    const QString expected = dir.filePath("profile/backups/data-backup-1.2.2-1");
     QVERIFY2(QFileInfo(made->path).isDir(), qPrintable(made->path));
     QVERIFY2(QFileInfo(expected).isDir(), qPrintable(expected));
     QCOMPARE(QFileInfo(made->path).canonicalFilePath(), QFileInfo(expected).canonicalFilePath());
-    QCOMPARE(entriesOf(dir.filePath("profile/data-backup-1.2.2")), QStringList());
-    checkCompleteBackup(QDir(dir.filePath("profile")), dir.filePath("profile/data-backup-1.2.2-1"));
+    QCOMPARE(entriesOf(dir.filePath("profile/backups/data-backup-1.2.2")), QStringList());
+    checkCompleteBackup(QDir(dir.filePath("profile")),
+                        dir.filePath("profile/backups/data-backup-1.2.2-1"));
 }
 
 // #577: a marked leftover that holds something Acquisition does not put
@@ -1200,14 +1305,15 @@ void ShellTest::linkThatLeadsNowhereTakesABackupName()
     QVERIFY(dir.isValid());
     const QDir app_dir(dir.path());
     writeData(app_dir);
-    const QString link = app_dir.filePath("data-backup-1.2.2");
+    QVERIFY(app_dir.mkpath("backups"));
+    const QString link = app_dir.filePath("backups/data-backup-1.2.2");
     const QString nowhere = app_dir.filePath("nowhere");
     QVERIFY(QFile::link(nowhere, link));
 
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
-    QCOMPARE(made->path, app_dir.filePath("data-backup-1.2.2-1"));
+    QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2-1"));
     checkCompleteBackup(app_dir, made->path);
     QVERIFY(QFileInfo(link).isSymLink());
     QCOMPARE(QFileInfo(link).symLinkTarget(), nowhere);
@@ -1897,11 +2003,14 @@ void ShellTest::freshDataDirTakesNoBackup()
     const QDir data_dir(dir.path());
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
 
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    const auto &store = opened.store;
     QVERIFY(store);
-    const QStringList backups = data_dir.entryList({"data-backup-*"}, QDir::AllEntries);
+    const QStringList backups = data_dir.entryList({"data-backup-*", "backups"}, QDir::AllEntries);
     QVERIFY2(backups.isEmpty(), qPrintable(backups.join(", ")));
     QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    // No backup, so nothing is said of backups (#292).
+    QVERIFY(!opened.backup_notice);
 }
 
 void ShellTest::legacyStoreVersionNamesTheBackup()
@@ -1916,7 +2025,7 @@ void ShellTest::legacyStoreVersionNamesTheBackup()
 
     const auto store = OpenGlobalDataStore(data_dir, settings).store;
     QVERIFY(store);
-    QVERIFY(data_dir.exists("data-backup-0.9.0"));
+    QVERIFY(data_dir.exists("backups/data-backup-0.9.0"));
     QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
 }
 
@@ -1942,15 +2051,17 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
         QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
         // The application goes on, and a login is accepted.
         QVERIFY(!opened.refusal);
+        // No backup was made, so none is said.
+        QVERIFY(!opened.backup_notice);
     }
     QCOMPARE(backupDirs(data_dir).size(), 21);
 
     // With a name free again, a start that still saw an unknown version would
     // fill it.
-    QVERIFY(QDir(data_dir.filePath("data-backup-UNKNOWN-VERSION-20")).removeRecursively());
+    QVERIFY(QDir(data_dir.filePath("backups/data-backup-UNKNOWN-VERSION-20")).removeRecursively());
     const auto store = OpenGlobalDataStore(data_dir, settings).store;
     QVERIFY(store);
-    QVERIFY(!data_dir.exists("data-backup-UNKNOWN-VERSION-20"));
+    QVERIFY(!data_dir.exists("backups/data-backup-UNKNOWN-VERSION-20"));
 }
 
 void ShellTest::clearedSettingsTakeNoBackup()
@@ -2017,6 +2128,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
         QVERIFY(opened.refusal);
         QVERIFY2(opened.refusal->contains(QDir::toNativeSeparators(data_dir.absolutePath())),
                  qPrintable(*opened.refusal));
+        QVERIFY(!opened.backup_notice);
         QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString("0.9.0"));
         QCOMPARE(settings.value("version").toString(), QString("0.0.1-old"));
         QCOMPARE(backupDirs(data_dir), QStringList());
@@ -2029,6 +2141,48 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
     QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+}
+
+// #292: a start that backs up the data of an earlier version says how much
+// space the backups use, once in the log, with the folder they are in, and
+// in what it returns for the session's window. The next start, of the same
+// version, makes no backup and says nothing.
+void ShellTest::backupMadeAtStartIsAnnounced()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
+    // An earlier upgrade's backup, beside 'data' as earlier versions left it.
+    QVERIFY(data_dir.mkpath("data-backup-0.8.0"));
+    writeFile(data_dir.filePath("data-backup-0.8.0/userstore-TestAccount.db"),
+              QByteArray(3000, 'x'));
+    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+
+    {
+        const LogCapture log(spdlog::level::info);
+        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        QVERIFY(opened.store);
+        QVERIFY(!opened.refusal);
+        QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
+        QVERIFY(BackupsSize(data_dir) > 3000);
+        const QString line = "Backups use " + BackupsSizeText(BackupsSize(data_dir));
+        QVERIFY(opened.backup_notice);
+        QCOMPARE(*opened.backup_notice, line);
+        const QStringList said = LogCapture::withLevels(log.lines()).filter("Backups use");
+        QCOMPARE(said.size(), 1);
+        QVERIFY2(said.first().startsWith("[info] " + line), qPrintable(said.first()));
+        QVERIFY2(said.first().contains(QDir::toNativeSeparators(BackupsFolder(data_dir))),
+                 qPrintable(said.first()));
+    }
+
+    const LogCapture log(spdlog::level::info);
+    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    QVERIFY(opened.store);
+    QVERIFY(!opened.backup_notice);
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
 }
 
 void ShellTest::imageCacheSignalsFailedFetch()
@@ -2263,6 +2417,33 @@ void ShellTest::dataDirLockRefusalNamesHolderAndFile()
     QVERIFY2(unknown.contains(
                  QDir::toNativeSeparators(QDir(other.path()).filePath("acquisition.lock"))),
              qPrintable(unknown));
+}
+
+// #292: the window shows the line it is given at the right of its status
+// bar, where what the status bar says meanwhile leaves it, and none when it
+// is given none. A click opens the backups folder, and the line goes.
+void ShellTest::backupNoticeOpensTheBackupsFolder()
+{
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *notice = fixture.window->statusBar()->findChild<QPushButton *>("backupNotice");
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+
+    fixture.window->ShowBackupNotice("Backups use 1.2 GB");
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), QString("Backups use 1.2 GB"));
+    fixture.window->statusBar()->showMessage("Price saved", 60000);
+    fixture.window->OnStatusUpdate(ProgramState::Ready, "Ready");
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), QString("Backups use 1.2 GB"));
+
+    UrlCatcher files("file");
+    notice->click();
+    QCOMPARE(files.urls,
+             QList<QUrl>{QUrl::fromLocalFile(BackupsFolder(QDir(fixture.tempDir.path())))});
+    QVERIFY(!notice->isVisible());
 }
 
 ACQ_TEST_MAIN(ShellTest)

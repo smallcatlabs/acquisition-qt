@@ -47,7 +47,14 @@ using BackupOutcome = std::variant<BackupNotNeeded, BackupMade, BackupNoFreeName
 bool CopyBackupFile(const QString &from, const QString &to);
 
 // Backs up the 'data' folder inside app_data_dir when previous_version, the
-// version that last used that data, differs from current_version.
+// version that last used that data, differs from current_version, into
+// 'backups/data-backup-<previous_version>' (BackupsFolder).
+//
+// Before choosing the name, a start that backs up moves every folder
+// directly in app_data_dir whose name begins "data-backup-", where earlier
+// versions made the backups, into the backups folder under its own name. A
+// folder that cannot be moved, its name being taken there or the rename
+// failing, stays where it is and the log says so; that stops nothing.
 //
 // The backup is made in the staging folder 'data-backup.unfinished', which
 // no backup's name can be (those all begin "data-backup-"):
@@ -105,3 +112,18 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
                                      const QString &current_version,
                                      bool (*copy_file)(const QString &,
                                                        const QString &) = &CopyBackupFile);
+
+// Backups are a convenience (#292; findings.md, "Standing constraints").
+// They are kept in one folder, which Acquisition never deletes from, and a
+// start that makes one says how much space they use.
+
+// The folder that holds the backups: 'backups' in app_data_dir.
+QString BackupsFolder(const QDir &app_data_dir);
+
+// The space the backups use: the sizes of the files in the backups folder,
+// at any depth, added up. It is approximate: what cannot be read is left
+// out, and no link is followed. None when there is no backups folder.
+qint64 BackupsSize(const QDir &app_data_dir);
+
+// A size as the notice writes it, the same in every locale: "512.3 MB".
+QString BackupsSizeText(qint64 bytes);

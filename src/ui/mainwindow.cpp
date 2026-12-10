@@ -67,6 +67,7 @@
 #include "ui/shophistorydialog.h"
 #include "ui/treeviewcontroller.h"
 #include "ui/verticalscrollarea.h"
+#include "util/databackup.h"
 #include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
@@ -331,6 +332,22 @@ void MainWindow::InitializeUi()
     statusBar()->addPermanentWidget(&m_update_button);
     connect(&m_update_button, &QPushButton::clicked, this, [=, this]() {
         emit UpdateCheckRequested();
+    });
+
+    // Shown only when a backup was made at this start (ShowBackupNotice).
+    m_backup_notice.setObjectName("backupNotice");
+    m_backup_notice.setFlat(true);
+    m_backup_notice.setToolTip(
+        QString("A backup of your data was made at this start. Open the backups folder:\n%1")
+            .arg(QDir::toNativeSeparators(BackupsFolder(m_app_data_dir))));
+    m_backup_notice.hide();
+    statusBar()->addPermanentWidget(&m_backup_notice);
+    connect(&m_backup_notice, &QPushButton::clicked, this, [this]() {
+        m_backup_notice.hide();
+        const QString folder = BackupsFolder(m_app_data_dir);
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
+            spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
+        }
     });
 
     // How the tree keeps its place: expansion (and with it the D2
@@ -1505,4 +1522,10 @@ void MainWindow::closeEvent(QCloseEvent *event)
     } else {
         event->ignore();
     }
+}
+
+void MainWindow::ShowBackupNotice(const QString &line)
+{
+    m_backup_notice.setText(line);
+    m_backup_notice.show();
 }

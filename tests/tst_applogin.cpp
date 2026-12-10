@@ -3804,8 +3804,9 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
         f.network->answer(kTokenUrl,
                           tokenAnswer(200, grantedToken(kRefreshedAccess, kRefreshedRefresh)));
     });
-    const QString backup = fixture.dir.filePath(QString("data-backup-") + kEarlierVersion);
-    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries),
+    const QString backup = fixture.dir.filePath(QString("backups/data-backup-") + kEarlierVersion);
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries), QStringList());
+    QCOMPARE(QDir(fixture.dir.filePath("backups")).entryList({"data-backup*"}, QDir::AllEntries),
              QStringList{QFileInfo(backup).fileName()});
     QCOMPARE(fileBytes(QDir(backup).filePath(QFileInfo(userStorePath(fixture)).fileName())),
              store_bytes);
