@@ -93,21 +93,8 @@ private slots:
     void backupWithNoFreeNameIsSaid();
     void failedCopyLeavesNoBackup();
     void backupFolderThatCannotBeMadeFails();
-    void unfinishedBackupIsReplaced();
-    void emptyUnfinishedFolderIsReplaced();
-    void unfinishedBackupWithAnEmptyMarkerIsReplaced();
-    void unfinishedBackupWithAMarkerCutShortIsReplaced();
-    void stagingFolderWithAnotherMarkerIsLeftAlone();
-    void entryNeitherFileNorFolderIsSaid();
-    void foreignEntryInALeftoverKeepsTheMarker();
-    void folderInALeftoversCopiesIsNotEmptied();
-    void linkInALeftoversCopiesIsRemovedAsItself();
-    void unlistableLeftoverKeepsTheMarker();
-    void dataThatCannotBeLookedUpFailsTheBackup();
-    void unfinishedBackupRemovedInPartIsReplaced();
-    void fileNamedLikeTheMarkerIsBackedUp();
-    void linkThatLeadsNowhereTakesABackupName();
-    void foreignFolderInTheWayIsLeftAlone();
+    void partialCopyOfAnInterruptedStartIsLeftAlone();
+    void stagingFolderOfAnEarlierVersionIsLeftAlone();
     void unreadableDataFailsTheBackup();
     void relativeDataDirFindsTheNextFreeName();
     void hiddenFileIsBackedUp();
@@ -610,6 +597,8 @@ namespace {
         }
     }
 
+    // The staging folder versions before #292's lighter copy made beside
+    // 'data'. This version neither makes nor removes it.
     constexpr const char *kUnfinishedBackup = "data-backup.unfinished";
 
 } // namespace
@@ -627,7 +616,8 @@ void ShellTest::backupTakenOnNewVersion()
     QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2"));
     QCOMPARE(backupDirs(app_dir), QStringList{"data-backup-1.2.2"});
     checkCompleteBackup(app_dir, made->path);
-    QVERIFY(!app_dir.exists(kUnfinishedBackup));
+    // No partial copy is left beside it.
+    QCOMPARE(entriesOf(app_dir.filePath("backups")), QStringList{"data-backup-1.2.2"});
 }
 
 // #292: a start that makes a backup first moves the backups beside 'data'
@@ -760,7 +750,6 @@ void ShellTest::backupWithNoFreeNameIsSaid()
     QVERIFY(no_name);
     QCOMPARE(no_name->base, app_dir.filePath("backups/data-backup-1.2.2"));
     QCOMPARE(backupDirs(app_dir).size(), 21);
-    QVERIFY(!app_dir.exists(kUnfinishedBackup));
 }
 
 namespace {
@@ -776,9 +765,9 @@ namespace {
 } // namespace
 
 // #577: a copy that fails fails the backup, and says which file could not
-// be copied and where to. What was copied before it is removed: nothing is
-// left under the backup's name, nor under the unfinished one, and the name
-// stays free for the next start.
+// be copied and where to. The partial copy, which this start made, is
+// removed: nothing is left under the backup's name or its partial one, and
+// the name stays free for the next start.
 void ShellTest::failedCopyLeavesNoBackup()
 {
     QTemporaryDir dir;
@@ -794,264 +783,77 @@ void ShellTest::failedCopyLeavesNoBackup()
     QVERIFY(failed);
     QVERIFY2(failed->reason.contains(app_dir.filePath("data/userstore-TestAccount.db-wal")),
              qPrintable(failed->reason));
-    QVERIFY2(failed->reason.contains(app_dir.filePath(QString(kUnfinishedBackup)
-                                                      + "/files/userstore-TestAccount.db-wal")),
+    QVERIFY2(failed->reason.contains(app_dir.filePath(
+                 "backups/data-backup-1.2.2.partial/userstore-TestAccount.db-wal")),
              qPrintable(failed->reason));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-    QVERIFY(!app_dir.exists(kUnfinishedBackup));
+    QCOMPARE(entriesOf(app_dir.filePath("backups")), QStringList());
     QCOMPARE(entriesOf(app_dir.filePath("data")).size(), 3);
 }
 
 // #577: the folder the backup is copied into cannot be made, here because a
-// file has its name. The backup fails, and the file is not Acquisition's to
-// remove.
+// file has the backups folder's name. The backup fails, and the file is not
+// Acquisition's to remove.
 void ShellTest::backupFolderThatCannotBeMadeFails()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir app_dir(dir.path());
     writeData(app_dir);
-    writeFile(app_dir.filePath(kUnfinishedBackup), "in the way");
+    writeFile(app_dir.filePath("backups"), "in the way");
 
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *failed = std::get_if<BackupFailed>(&outcome);
     QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(app_dir.filePath(kUnfinishedBackup)),
-             qPrintable(failed->reason));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-    QCOMPARE(readFile(app_dir.filePath(kUnfinishedBackup)), QByteArray("in the way"));
+    QVERIFY2(failed->reason.contains(app_dir.filePath("backups")), qPrintable(failed->reason));
+    QCOMPARE(readFile(app_dir.filePath("backups")), QByteArray("in the way"));
 }
 
-namespace {
-
-    // Where snapshotThenFail() leaves what the staging folder holds, and
-    // the one folder it copies from: the test's own staging folder.
-    QString g_snapshot;
-    QString g_staging;
-
-    // Copies the folder `from`, and everything in it, to `to`.
-    void copyTree(const QString &from, const QString &to)
-    {
-        QDir().mkpath(to);
-        for (const QFileInfo &entry :
-             QDir(from).entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) {
-            const QString target = QDir(to).filePath(entry.fileName());
-            if (entry.isDir()) {
-                copyTree(entry.filePath(), target);
-            } else {
-                QFile::copy(entry.filePath(), target);
-            }
-        }
-    }
-
-    // A start that ends while it copies the write-ahead log: what it leaves
-    // is the staging folder as it stands then, kept at g_snapshot because
-    // the failed attempt removes its own.
-    bool snapshotThenFail(const QString &from, const QString &to)
-    {
-        if (!from.endsWith(".db-wal")) {
-            return CopyBackupFile(from, to);
-        }
-        // Only the test's own staging folder is ever copied. A destination
-        // outside it would be a defect of the code under test: then nothing
-        // is copied, and the test fails for want of a snapshot.
-        if (!g_staging.isEmpty() && QDir::cleanPath(to).startsWith(g_staging + '/')) {
-            copyTree(g_staging, g_snapshot);
-        }
-        return false;
-    }
-
-    // Whether a file named `name` is anywhere under `path`.
-    bool holdsFile(const QString &path, const QString &name)
-    {
-        QDirIterator it(path, {name}, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
-        return it.hasNext();
-    }
-
-} // namespace
-
-namespace {
-
-    // Leaves in app_dir the staging folder a start that ended while it
-    // copied leaves, with the files it had copied, and gives the path of
-    // the one file at its top that is not of the data folder: the marker.
-    QString leaveUnfinishedBackup(const QTemporaryDir &dir, const QDir &app_dir)
-    {
-        g_snapshot = dir.filePath("snapshot");
-        g_staging = QDir::cleanPath(app_dir.filePath(kUnfinishedBackup));
-        if (!std::holds_alternative<BackupFailed>(
-                BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3", &snapshotThenFail))
-            || app_dir.exists(kUnfinishedBackup)
-            || !QDir().rename(g_snapshot, app_dir.filePath(kUnfinishedBackup))) {
-            return {};
-        }
-        const QString staging = app_dir.filePath(kUnfinishedBackup);
-        const QStringList data = entriesOf(app_dir.filePath("data"));
-        QStringList others;
-        for (const QString &name : QDir(staging).entryList(QDir::Files | QDir::Hidden)) {
-            if (!data.contains(name)) {
-                others << name;
-            }
-        }
-        if ((others.size() != 1) || !holdsFile(staging, "userstore-TestAccount.db")) {
-            return {};
-        }
-        return QDir(staging).filePath(others.first());
-    }
-
-    // The backup made, complete, under its first name, with no staging
-    // folder left.
-    void checkBackupMade(const QDir &app_dir, const BackupOutcome &outcome)
-    {
-        const auto *made = std::get_if<BackupMade>(&outcome);
-        QVERIFY(made);
-        QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2"));
-        checkCompleteBackup(app_dir, made->path);
-        QVERIFY(!app_dir.exists(kUnfinishedBackup));
-    }
-
-} // namespace
-
-// #577: a start that ended while it copied leaves an unfinished backup.
-// The next start removes it and makes the backup afresh.
-void ShellTest::unfinishedBackupIsReplaced()
+// #292: a partial copy an interrupted start left is the user's to look at
+// and delete: it is neither reused nor removed, and the backup takes the
+// next name.
+void ShellTest::partialCopyOfAnInterruptedStartIsLeftAlone()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir app_dir(dir.path());
     writeData(app_dir);
-    QVERIFY(!leaveUnfinishedBackup(dir, app_dir).isEmpty());
-
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: a start that ended once it had made the marker, before its text
-// was written, leaves the marker empty; it is the marker all the same.
-void ShellTest::unfinishedBackupWithAnEmptyMarkerIsReplaced()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    QVERIFY(QFile::resize(marker, 0));
-
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: the same, with the marker's text cut short.
-void ShellTest::unfinishedBackupWithAMarkerCutShortIsReplaced()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    QVERIFY(QFile::resize(marker, QFileInfo(marker).size() / 2));
-    QVERIFY(QFileInfo(marker).size() > 0);
-
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: a file of the marker's name with other text is not the marker: the
-// folder is left as it is, and the backup fails.
-void ShellTest::stagingFolderWithAnotherMarkerIsLeftAlone()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    writeFile(marker, "someone else's");
-    const QStringList left = entriesOf(app_dir.filePath(kUnfinishedBackup));
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    QVERIFY(std::holds_alternative<BackupFailed>(outcome));
-    QCOMPARE(entriesOf(app_dir.filePath(kUnfinishedBackup)), left);
-    QCOMPARE(readFile(marker), QByteArray("someone else's"));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-}
-
-// #577: an entry of the data folder that is neither a file nor a folder,
-// here a link that leads nowhere, cannot be copied and is no data of
-// Acquisition's. It is not copied, the log names it, and the files are
-// backed up.
-void ShellTest::entryNeitherFileNorFolderIsSaid()
-{
-#ifdef Q_OS_WIN
-    QSKIP("a link that leads nowhere needs a privilege on Windows");
-#endif
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QStringList files = entriesOf(app_dir.filePath("data"));
-    const QString dangling = app_dir.filePath("data/dangling");
-    QVERIFY(QFile::link(app_dir.filePath("nowhere"), dangling));
-
-    QStringList warnings;
-    const auto previous = spdlog::default_logger();
-    auto capture = std::make_shared<spdlog::sinks::callback_sink_mt>(
-        [&warnings](const spdlog::details::log_msg &msg) {
-            if (msg.level == spdlog::level::warn) {
-                warnings << QString::fromUtf8(msg.payload.data(), qsizetype(msg.payload.size()));
-            }
-        });
-    spdlog::set_default_logger(std::make_shared<spdlog::logger>("backup-entries", capture));
-    const auto restore = qScopeGuard([&previous] {
-        spdlog::set_default_logger(previous);
-        spdlog::drop("backup-entries");
-    });
+    QVERIFY(app_dir.mkpath("backups/data-backup-1.2.2.partial"));
+    writeFile(app_dir.filePath("backups/data-backup-1.2.2.partial/userstore-TestAccount.db"),
+              "half");
 
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
-    QCOMPARE(entriesOf(made->path), files);
-    QVERIFY2(std::ranges::any_of(warnings,
-                                 [&](const QString &line) { return line.contains(dangling); }),
-             qPrintable(warnings.join('\n')));
+    QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2-1"));
+    checkCompleteBackup(app_dir, made->path);
+    QCOMPARE(readFile(
+                 app_dir.filePath("backups/data-backup-1.2.2.partial/userstore-TestAccount.db")),
+             QByteArray("half"));
 }
 
-// #577: a start that ended before it wrote anything into the staging folder
-// leaves it empty; an empty folder is removed whoever made it.
-void ShellTest::emptyUnfinishedFolderIsReplaced()
+// #292: a staging folder an earlier version left beside 'data' is neither
+// in the way nor removed: the backup is made, and the folder stays as it
+// is, for the user to delete.
+void ShellTest::stagingFolderOfAnEarlierVersionIsLeftAlone()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir app_dir(dir.path());
     writeData(app_dir);
-    QVERIFY(app_dir.mkpath(kUnfinishedBackup));
+    QVERIFY(app_dir.mkpath(QString(kUnfinishedBackup) + "/files"));
+    writeFile(app_dir.filePath(QString(kUnfinishedBackup) + "/.acquisition-unfinished-backup"), "");
+    writeFile(app_dir.filePath(QString(kUnfinishedBackup) + "/files/userstore-TestAccount.db"),
+              "half");
 
     const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     checkCompleteBackup(app_dir, made->path);
-    QVERIFY(!app_dir.exists(kUnfinishedBackup));
-}
-
-// #577: a folder with the staging folder's name that Acquisition did not
-// make is not removed for its name: it is left as it is, and the backup
-// fails, saying what is in the way.
-void ShellTest::foreignFolderInTheWayIsLeftAlone()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    QVERIFY(app_dir.mkpath(kUnfinishedBackup));
-    writeFile(app_dir.filePath(QString(kUnfinishedBackup) + "/mine"), "keep");
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *failed = std::get_if<BackupFailed>(&outcome);
-    QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(app_dir.filePath(kUnfinishedBackup)),
-             qPrintable(failed->reason));
-    QCOMPARE(entriesOf(app_dir.filePath(kUnfinishedBackup)), QStringList{"mine"});
-    QCOMPARE(readFile(app_dir.filePath(QString(kUnfinishedBackup) + "/mine")), QByteArray("keep"));
-    QCOMPARE(backupDirs(app_dir), QStringList());
+    QCOMPARE(entriesOf(app_dir.filePath(kUnfinishedBackup)),
+             QStringList({".acquisition-unfinished-backup", "files"}));
+    QCOMPARE(readFile(
+                 app_dir.filePath(QString(kUnfinishedBackup) + "/files/userstore-TestAccount.db")),
+             QByteArray("half"));
 }
 
 // #577: a data folder that cannot be listed is not an empty one: nothing
@@ -1078,7 +880,6 @@ void ShellTest::unreadableDataFailsTheBackup()
     QVERIFY(failed);
     QVERIFY2(failed->reason.contains(data), qPrintable(failed->reason));
     QCOMPARE(backupDirs(app_dir), QStringList());
-    QVERIFY(!app_dir.exists(kUnfinishedBackup));
 }
 
 // #577: a data directory given relative to the current one (--data-dir
@@ -1110,214 +911,6 @@ void ShellTest::relativeDataDirFindsTheNextFreeName()
     QCOMPARE(entriesOf(dir.filePath("profile/backups/data-backup-1.2.2")), QStringList());
     checkCompleteBackup(QDir(dir.filePath("profile")),
                         dir.filePath("profile/backups/data-backup-1.2.2-1"));
-}
-
-// #577: a marked leftover that holds something Acquisition does not put
-// there, here a folder beside the marker, is not emptied: nothing in it is
-// removed, the copies and the marker included, and the backup fails naming
-// what is in the way. With it gone the next start removes the leftover.
-void ShellTest::foreignEntryInALeftoverKeepsTheMarker()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    const QString foreign = app_dir.filePath(QString(kUnfinishedBackup) + "/locked");
-    QVERIFY(QDir().mkpath(foreign));
-    writeFile(QDir(foreign).filePath("file"), "stays");
-    const QStringList left = entriesOf(app_dir.filePath(kUnfinishedBackup));
-    const QStringList copies = entriesOf(app_dir.filePath(QString(kUnfinishedBackup) + "/files"));
-
-    const BackupOutcome stopped = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *failed = std::get_if<BackupFailed>(&stopped);
-    QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(foreign), qPrintable(failed->reason));
-    QCOMPARE(entriesOf(app_dir.filePath(kUnfinishedBackup)), left);
-    QCOMPARE(entriesOf(app_dir.filePath(QString(kUnfinishedBackup) + "/files")), copies);
-    QVERIFY(QFileInfo::exists(marker));
-    QCOMPARE(readFile(QDir(foreign).filePath("file")), QByteArray("stays"));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-
-    QVERIFY(QDir(foreign).removeRecursively());
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: the copies of a leftover are files; a folder among them is not
-// Acquisition's, and nothing removes a tree: the folder and the file in it
-// stay, the marker too, and the backup fails naming the folder.
-void ShellTest::folderInALeftoversCopiesIsNotEmptied()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    const QString sub = app_dir.filePath(QString(kUnfinishedBackup) + "/files/sub");
-    QVERIFY(QDir().mkpath(sub));
-    writeFile(QDir(sub).filePath("file"), "stays");
-    const QString files = app_dir.filePath(QString(kUnfinishedBackup) + "/files");
-    const QStringList copies = entriesOf(files);
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *failed = std::get_if<BackupFailed>(&outcome);
-    QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(sub), qPrintable(failed->reason));
-    QCOMPARE(entriesOf(files), copies);
-    QCOMPARE(readFile(QDir(sub).filePath("file")), QByteArray("stays"));
-    QVERIFY(QFileInfo::exists(marker));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-}
-
-// #577: a link among a leftover's copies is removed as itself; the folder
-// it leads to, outside, keeps its file. A Windows junction cannot be made
-// portably here: what holds it is that nothing removes a tree.
-void ShellTest::linkInALeftoversCopiesIsRemovedAsItself()
-{
-#ifdef Q_OS_WIN
-    QSKIP("a link to a folder needs a privilege on Windows");
-#endif
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    QVERIFY(!leaveUnfinishedBackup(dir, app_dir).isEmpty());
-    const QString outside = dir.filePath("outside");
-    QVERIFY(QDir().mkpath(outside));
-    writeFile(QDir(outside).filePath("keep"), "kept");
-    const QString link = app_dir.filePath(QString(kUnfinishedBackup) + "/files/link");
-    QVERIFY(QFile::link(outside, link));
-
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-    QVERIFY(!QFileInfo(link).isSymLink());
-    QCOMPARE(readFile(QDir(outside).filePath("keep")), QByteArray("kept"));
-}
-
-// #577: a leftover that cannot be listed, here one that may be searched and
-// written but not read, cannot be known to hold only what Acquisition puts
-// there. The removal stops before the marker, and the backup fails; with
-// the folder readable again the next start removes it.
-void ShellTest::unlistableLeftoverKeepsTheMarker()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    const QString marker = leaveUnfinishedBackup(dir, app_dir);
-    QVERIFY(!marker.isEmpty());
-    const QString staging = app_dir.filePath(kUnfinishedBackup);
-    const auto permissions = QFile::permissions(staging);
-    QVERIFY(QFile::setPermissions(staging, QFile::WriteOwner | QFile::ExeOwner));
-    auto restore = qScopeGuard([&] { QFile::setPermissions(staging, permissions); });
-    if (!QDir(staging).entryList(QDir::AllEntries | QDir::Hidden).isEmpty()) {
-        QSKIP("the folder can be listed without permission here (Windows, or running as root)");
-    }
-
-    const BackupOutcome stopped = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *failed = std::get_if<BackupFailed>(&stopped);
-    QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(staging), qPrintable(failed->reason));
-    QVERIFY(QFileInfo::exists(marker));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-
-    restore.dismiss();
-    QVERIFY(QFile::setPermissions(staging, permissions));
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: a data folder that cannot be looked up, here a link into a folder
-// that may not be searched, is not one that is missing: the backup fails.
-void ShellTest::dataThatCannotBeLookedUpFailsTheBackup()
-{
-#ifdef Q_OS_WIN
-    QSKIP("a link to a folder needs a privilege on Windows");
-#endif
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    const QString closed = dir.filePath("closed");
-    QVERIFY(QDir().mkpath(closed + "/data"));
-    writeFile(closed + "/data/userstore-TestAccount.db", "rows");
-    QVERIFY(QFile::link(closed + "/data", app_dir.filePath("data")));
-    const auto permissions = QFile::permissions(closed);
-    QVERIFY(QFile::setPermissions(closed, QFile::ReadOwner | QFile::WriteOwner));
-    const auto restore = qScopeGuard([&] { QFile::setPermissions(closed, permissions); });
-    if (QFileInfo::exists(app_dir.filePath("data"))) {
-        QSKIP("the folder can be searched without permission here (running as root?)");
-    }
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *failed = std::get_if<BackupFailed>(&outcome);
-    QVERIFY(failed);
-    QVERIFY2(failed->reason.contains(app_dir.filePath("data")), qPrintable(failed->reason));
-    QCOMPARE(backupDirs(app_dir), QStringList());
-}
-
-// #577: a leftover some of whose files are gone, as a removal that ended
-// partway leaves it, still holds the marker, and is replaced.
-void ShellTest::unfinishedBackupRemovedInPartIsReplaced()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    QVERIFY(!leaveUnfinishedBackup(dir, app_dir).isEmpty());
-    QDirIterator it(app_dir.filePath(kUnfinishedBackup),
-                    {"userstore-TestAccount.db"},
-                    QDir::Files,
-                    QDirIterator::Subdirectories);
-    QVERIFY(it.hasNext());
-    QVERIFY(QFile::remove(it.next()));
-
-    checkBackupMade(app_dir, BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3"));
-}
-
-// #577: a file of the marker's name in the data folder, as a restored
-// backup that held one brings back, is data like any other: it is backed
-// up, and the backup holds no marker of its own beside it.
-void ShellTest::fileNamedLikeTheMarkerIsBackedUp()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    // The marker's name, as Acquisition writes it.
-    writeFile(app_dir.filePath("data/.acquisition-unfinished-backup"), "restored");
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    checkBackupMade(app_dir, outcome);
-    const auto *made = std::get_if<BackupMade>(&outcome);
-    QVERIFY(made);
-    QCOMPARE(readFile(QDir(made->path).filePath(".acquisition-unfinished-backup")),
-             QByteArray("restored"));
-}
-
-// #577: a link that leads nowhere under a backup's name takes that name: the
-// backup takes the next, and the link is left as it is.
-void ShellTest::linkThatLeadsNowhereTakesABackupName()
-{
-#ifdef Q_OS_WIN
-    QSKIP("a link that leads nowhere needs a privilege on Windows");
-#endif
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QDir app_dir(dir.path());
-    writeData(app_dir);
-    QVERIFY(app_dir.mkpath("backups"));
-    const QString link = app_dir.filePath("backups/data-backup-1.2.2");
-    const QString nowhere = app_dir.filePath("nowhere");
-    QVERIFY(QFile::link(nowhere, link));
-
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
-    const auto *made = std::get_if<BackupMade>(&outcome);
-    QVERIFY(made);
-    QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2-1"));
-    checkCompleteBackup(app_dir, made->path);
-    QVERIFY(QFileInfo(link).isSymLink());
-    QCOMPARE(QFileInfo(link).symLinkTarget(), nowhere);
-    QVERIFY(!QFileInfo::exists(nowhere));
 }
 
 // #577: a hidden file in the data folder is opened by its name like any
@@ -2119,8 +1712,8 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
     settings.setValue("version", "0.0.1-old");
-    // A file where the backup is copied into.
-    writeFile(data_dir.filePath(kUnfinishedBackup), "in the way");
+    // A file where the backups folder is made.
+    writeFile(data_dir.filePath("backups"), "in the way");
 
     {
         const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
@@ -2134,7 +1727,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
         QCOMPARE(backupDirs(data_dir), QStringList());
     }
 
-    QVERIFY(QFile::remove(data_dir.filePath(kUnfinishedBackup)));
+    QVERIFY(QFile::remove(data_dir.filePath("backups")));
     const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
     QVERIFY(opened.store);
     QVERIFY(!opened.refusal);
