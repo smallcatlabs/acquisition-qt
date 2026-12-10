@@ -169,6 +169,18 @@ The F-numbers refer to the ledger below.
   across translation units and the process dies on its first lock against an
   old `msvcp140.dll`. The installer runs the Visual C++ redistributable as a
   mandatory prerequisite for the same reason.
+- **#292 — backups are a convenience, under a stated threat model.**
+  Acquisition never deletes a backup; it may move one within the data
+  directory. The data directory belongs to Acquisition and its user and is
+  not treated as hostile: links and junctions, a `data` folder that points
+  into a backup, unusual names, and changes made while Acquisition runs are
+  unsupported, and in them Acquisition only has to keep the first rule. What
+  it says about backups (where they are, how much space they use) is
+  approximate; a folder it cannot read or move is logged and skipped, and
+  never stops a start. A review finding about backups is in scope only if it
+  breaks one of these rules in a supported setup. Unchanged: a backup that
+  cannot be made refuses every login (#577). #651 is the history of what
+  happens without this rule.
 
 ---
 
