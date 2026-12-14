@@ -40,7 +40,10 @@ namespace poe {
     //
     // A realm serves what it has been seen to answer. What the documentation
     // says a realm serves, and nobody has asked, it does not serve as far as
-    // this goes. An unknown realm serves nothing.
+    // this goes. The console realms are the one exception, by ruling
+    // (2026-12-14, #695): nobody on the project can observe `sony` or `xbox`,
+    // so each serves what `pc` serves, until a console user's report says
+    // otherwise. An unknown realm serves nothing.
     bool RealmServes(QStringView realm, RealmService service);
 
 } // namespace poe

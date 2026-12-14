@@ -61,6 +61,8 @@ private slots:
     // #642: a realm is asked only for what it is known to serve.
     void whatARealmServes_data();
     void whatARealmServes();
+    void consoleRealmsFollowPc_data();
+    void consoleRealmsFollowPc();
     void requestsOfPathOfExile1AreAsTheyWere_data();
     void requestsOfPathOfExile1AreAsTheyWere();
     void characterRequestsOfPoe2CanBeBuilt();
@@ -493,6 +495,33 @@ void RealmTest::whatARealmServes()
     QTEST(poe::RealmServes(realm, poe::RealmService::Stashes), "stashes");
     QTEST(poe::RealmServes(realm, poe::RealmService::LeagueList), "league_list");
     QTEST(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex), "legacy_stash_index");
+}
+
+void RealmTest::consoleRealmsFollowPc_data()
+{
+    QTest::addColumn<QString>("realm");
+
+    QTest::newRow("sony") << "sony";
+    QTest::newRow("xbox") << "xbox";
+}
+
+// The console realms follow `pc` (ruled 2026-12-14, #695): each is of pc's
+// game and is asked what `pc` is asked, whatever that is. Nothing of them has
+// been observed, so a cell of theirs that differs from pc's stands on nothing.
+void RealmTest::consoleRealmsFollowPc()
+{
+    QFETCH(QString, realm);
+
+    const QString pc = "pc";
+    QCOMPARE(nameOf(poe::GameOfRealm(realm)), nameOf(poe::GameOfRealm(pc)));
+    QCOMPARE(poe::RealmServes(realm, poe::RealmService::Characters),
+             poe::RealmServes(pc, poe::RealmService::Characters));
+    QCOMPARE(poe::RealmServes(realm, poe::RealmService::Stashes),
+             poe::RealmServes(pc, poe::RealmService::Stashes));
+    QCOMPARE(poe::RealmServes(realm, poe::RealmService::LeagueList),
+             poe::RealmServes(pc, poe::RealmService::LeagueList));
+    QCOMPARE(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex),
+             poe::RealmServes(pc, poe::RealmService::LegacyStashIndex));
 }
 
 void RealmTest::requestsOfPathOfExile1AreAsTheyWere_data()

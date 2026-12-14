@@ -11,21 +11,21 @@ namespace {
     // be asked of it (#642).
     //
     // A realm serves what it has been seen to answer, and each yes below
-    // names the observation, a claim of docs/design/network-ground-truth.md:
+    // names the observation, a claim of docs/design/network-ground-truth.md.
+    // The console realms have none of their own and follow `pc` (a):
     //
     //   realm | characters | stashes | league list | legacy stash index
     //   ------+------------+---------+-------------+-------------------
-    //   pc    | N23, N40   | N23     | yes (a)     | N21, N23
-    //   sony  | yes (a)    | yes (a) | yes (a)     | yes (a)
-    //   xbox  | yes (a)    | yes (a) | yes (a)     | yes (a)
+    //   pc    | N23, N40   | N23     | N56         | N21, N23
+    //   sony  | follows pc (a)
+    //   xbox  | follows pc (a)
     //   poe2  | N41, N42   | no (b)  | no (b)      | no (b)
     //
-    // (a) No claim records it. The ledger's captures are of `pc` and of
-    //     `poe2`, and none is of the login's league list. These cells say
-    //     what every release has asked of these realms, and stay as they
-    //     were so that nothing changes for a session that can exist today:
-    //     the rule that a realm is asked only for what it was seen to
-    //     answer was made for `poe2` (#492).
+    // (a) Ruled 2026-12-14 (#695): `sony` and `xbox` are asked what `pc` is
+    //     asked. Neither has been observed, and nobody on the project has
+    //     the hardware to observe one. A console user's report can overturn
+    //     the rule; until one does, each of their rows is pc's under another
+    //     name (FollowsPc), so it cannot come to differ from pc's unnoticed.
     // (b) Nobody has asked. The documentation says `poe2` has stashes and
     //     an account league list, which is no observation; when one is
     //     made and recorded, its cell changes here, with the claim.
@@ -39,14 +39,21 @@ namespace {
         bool legacy_stash_index;
     };
 
+    // The two rows that stand on observations.
     // clang-format off
-    constexpr std::array kKnownRealms{
-        KnownRealm{u"pc",   poe::Game::PathOfExile1, true, true,  true,  true},
-        KnownRealm{u"sony", poe::Game::PathOfExile1, true, true,  true,  true},
-        KnownRealm{u"xbox", poe::Game::PathOfExile1, true, true,  true,  true},
-        KnownRealm{u"poe2", poe::Game::PathOfExile2, true, false, false, false},
-    };
+    constexpr KnownRealm kPc  {u"pc",   poe::Game::PathOfExile1, true, true,  true,  true};
+    constexpr KnownRealm kPoe2{u"poe2", poe::Game::PathOfExile2, true, false, false, false};
     // clang-format on
+
+    // The row of a console realm: pc's, cell for cell, under its own name (a).
+    constexpr KnownRealm FollowsPc(QStringView realm)
+    {
+        KnownRealm row = kPc;
+        row.realm = realm;
+        return row;
+    }
+
+    constexpr std::array kKnownRealms{kPc, FollowsPc(u"sony"), FollowsPc(u"xbox"), kPoe2};
 
     const KnownRealm *Find(QStringView realm)
     {
