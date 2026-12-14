@@ -21,6 +21,16 @@ QDateTime ds::timestamp()
     return now;
 }
 
+QDateTime ds::readTimestamp(const QVariant &stored)
+{
+    // Qt's SQLite driver writes a QDateTime as ISO 8601 text with
+    // milliseconds and the offset from UTC that timestamp() gave it.
+    if (stored.isNull()) {
+        return {};
+    }
+    return QDateTime::fromString(stored.toString(), Qt::ISODateWithMs);
+}
+
 QString ds::placeholders(qsizetype n)
 {
     QStringList list;

@@ -1366,7 +1366,6 @@ void AppSmokeTest::movedItemIsShownOnceWhereItWent()
              QString("/stash/Hardcore /stash/Hardcore/%1").arg(fixture.tabs[1].id));
 
     // One line for the jewel, under the second tab.
-    QEXPECT_FAIL("", "#653: the item is still published under the tab it left", Abort);
     QCOMPARE(shown(fixture),
              QStringList({
                  "  [-] #16, \"KB/CF Champ\"",
@@ -1386,8 +1385,8 @@ void AppSmokeTest::movedItemIsShownOnceWhereItWent()
              QStringList({
                  "3 removed from #16, \"KB/CF Champ\"",
                  "2 inserted in #16, \"KB/CF Champ\"",
-                 "3 removed from #22, \"~price 2 chaos\"",
-                 "4 inserted in #22, \"~price 2 chaos\"",
+                 "3 removed from #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "4 inserted in #22, \"~price 2 chaos\" [price 2 chaos]",
              }));
     QCOMPARE(surprises(fixture), QString());
 }
@@ -1425,7 +1424,6 @@ void AppSmokeTest::movedItemIsPostedOnceWhereItWent()
     // the jewel left at 4, 6, as number 15.
     const QString content = AppFixture::formField(fixture.forumPosts().last(), "content");
     const QStringList links = content.split("[linkItem ", Qt::SkipEmptyParts).mid(1);
-    QEXPECT_FAIL("", "#653: the item is still published under the tab it left", Abort);
     QCOMPARE(links.size(), 1);
     QCOMPARE(content,
              QString(R"([spoiler][spoiler=" ~b/o 7 chaos"])"
@@ -1464,7 +1462,6 @@ void AppSmokeTest::movedItemIsShownOnceAtTheNextStart()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     fixture.tree().expandAll();
-    QEXPECT_FAIL("", "#653: the item is still published under the tab it left", Abort);
     QCOMPARE(shown(fixture),
              QStringList({
                  " >[-] #16, \"KB/CF Champ\"",

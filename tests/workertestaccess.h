@@ -93,7 +93,16 @@ public:
     // harness's component attribution (it mirrors the store outside its
     // timed regions and measures the production bucket ops on the mirror).
     const Items &items() const { return m_worker.m_items.Flat(); }
-    const SourceKeyedItems &store() const { return m_worker.m_items; }
+    const SourceKeyedItems &store() const { return m_worker.m_items.store(); }
+    // The worker's index from item id to the source holding it (M2 D6 as
+    // amended, #653): the fetch id of the source holding `id`, empty when
+    // none does, and how many ids the index holds.
+    QString sourceOf(const QString &id) const
+    {
+        const FetchSourceKey *source = m_worker.m_items.SourceOf(id);
+        return source ? source->fetch_id : QString();
+    }
+    size_t indexedIds() const { return m_worker.m_items.IndexSize(); }
 
 private:
     ItemsManagerWorker &m_worker;
