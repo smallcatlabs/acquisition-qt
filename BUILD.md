@@ -370,12 +370,37 @@ python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> 
 ./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
 ```
 
-The first replaces character names and fails if a character's or the
-account's name is found in a file it wrote. The second is the audit ("The
-audit", below): a report of the keys the wire types do not name, of the
-census that `census.txt` holds for the sample, with what causes each count,
-and of what the application logged at warning or above, each line with a
-reply and an item that shows it. The third prints the census and the logged
+The first is the only way a reply leaves a store for anything that can be
+shared, and what is the account's is replaced there, once, by field (#560):
+
+| Field | Becomes | Stays as it is when |
+|---|---|---|
+| a character's name | `ExampleCharacter<n>` | never |
+| a tab's name | `Tab <n>`, with an ending `(Remove-only)` kept | it holds a `~` |
+| an item's note | `note <n>` | it holds a `~` |
+
+A text with a `~` is addressed to the trade site, and the application reads
+a price wherever the pattern stands in a name or a note, so it stays whole.
+A note is any of the three fields of an item that the game's reference calls
+user-generated text: `note`, `forum_note` and `flavourTextNote`. One tab has
+one stand-in wherever it stands, in its own reply and under its parent's
+`children`, and one note text has one. They are numbered in the
+order the replies are read, so two exports of one store are the same files.
+An item's name and id and a league's name stay. Nothing that reads the
+directory afterwards hides anything: what is not to be seen is not in it.
+
+The export reads its files back and fails if it finds a character's or the
+account's name anywhere in one, or a tab's name or a note that is neither a
+stand-in nor a text with a `~`. The script's own text says what each of the
+two checks can and cannot find. Its tests (`tests/test_export_replies.py`)
+export a store they make, and CTest runs them as `export_replies` where
+CMake finds a Python 3 interpreter.
+
+The second is the audit ("The audit", below): a report of the keys the wire
+types do not name, of the census that `census.txt` holds for the sample,
+with what causes each count, and of what the application logged at warning
+or above, each line with a reply and an item that shows it. The third prints
+the census and the logged
 lines too, and how many of the fractured, crafted and rare-only lines got an
 affix side from the game data, with each such line and its side (#551),
 which the audit does not. Something they show that is wrong is an issue, and

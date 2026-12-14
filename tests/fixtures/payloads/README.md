@@ -1,7 +1,11 @@
 # Real API replies
 
 Each file is the `stash` or `character` object of one reply the API sent,
-with items removed from its lists and the character's name replaced.
+with items removed from its lists and the character's name replaced. A file
+cut from an export made since December 14, 2026 also has a stand-in for its
+tab's name (`Tab <n>`) and for each note that holds no `~` (`note <n>`), as
+`tests/export_replies.py` writes them (#560). The files that were here
+before keep the tab names they have.
 `tst_payloads` reads every file strictly, and `tst_golden` pins what every
 item becomes (`../payloads-golden`).
 

@@ -402,15 +402,21 @@ add_test(NAME payloads_boundary_cases
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary_test.cmake")
 
 # The script that cuts a real reply to the items named (#560) is tested by a
-# script of its own, which cuts the scenes. It needs a Python interpreter and
-# nothing that is built; where CMake finds none, the test is left out.
+# script of its own, which cuts the scenes; and so is the script that writes
+# a store's replies out with its names and notes replaced, by one that
+# exports a store it makes. They need a Python interpreter and nothing that
+# is built; where CMake finds none, the tests are left out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     add_test(NAME cut_replies
         COMMAND "${Python3_EXECUTABLE}" -I
             "${CMAKE_CURRENT_SOURCE_DIR}/test_cut_replies.py")
+    add_test(NAME export_replies
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_export_replies.py")
 else()
-    message(STATUS "No Python 3 interpreter found: the cut_replies test is not registered.")
+    message(STATUS "No Python 3 interpreter found: the cut_replies and export_replies tests "
+                   "are not registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
