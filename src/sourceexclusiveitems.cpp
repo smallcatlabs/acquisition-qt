@@ -122,6 +122,12 @@ SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceK
 // with steps that cannot fail. One step is the plain store's own: its replace
 // of a source it holds allocates nothing, and for a source it does not hold
 // yet it can fail, before the index here is touched.
+//
+// The two are not one step. Between a Take and the Replace that ends the
+// reply come the slots of the losing source's delta, which allocate as they
+// please. A failure there, theirs or Replace's, leaves the items taken in
+// neither source, in memory and as published, until one of the two sources is
+// fetched; the reply that brought them is stored.
 
 std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::Take(
     const FetchSourceKey &loser, const std::unordered_set<QString> &ids)
@@ -176,7 +182,15 @@ size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &
             entries.insert_or_assign(id, source);
         }
     }
-    m_source_of.reserve(m_source_of.size() + entries.size());
+    // Room is made only when the index has none left for them, and then for
+    // twice what it holds: asked outright, a table with more room than that
+    // is laid out again, smaller, which is a pass over the whole account at
+    // every reply.
+    const size_t needed = m_source_of.size() + entries.size();
+    if (static_cast<double>(needed)
+        > static_cast<double>(m_source_of.bucket_count()) * m_source_of.max_load_factor()) {
+        m_source_of.reserve(std::max(needed, 2 * m_source_of.size()));
+    }
 
     // The change. The source lets go of what it held, and the arrivals are
     // its own.

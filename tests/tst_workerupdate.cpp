@@ -3,6 +3,7 @@
 
 #include <QTest>
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
@@ -232,6 +233,7 @@ private slots:
     void failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWhole();
     void itemBroughtByAReplyHandledInsideTheDeltaGoesBackToTheReplyUnderWay();
     void itemGoneFromItsTabIsForgottenByTheIndex();
+    void replyDoesNotLayTheWholeIndexOutAgain();
 };
 
 namespace {
@@ -6792,6 +6794,54 @@ void WorkerUpdateTest::itemGoneFromItsTabIsForgottenByTheIndex()
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(f.access().indexedIds(), indexed_before);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 and D3's bound: a reply costs what it replaces and what it brings,
+// never a pass over the collection. The index is one table for the whole
+// account, and laying it out again is such a pass. A reply that changes
+// nothing must not do it, whatever its size: here a tab of three items and
+// one of five hundred are refreshed in turn, each reply what the tab already
+// held. The store made room in the index for each reply's items before it
+// changed anything, by asking for the room outright, and a table asked for
+// less room than it has is laid out again, smaller.
+void WorkerUpdateTest::replyDoesNotLayTheWholeIndexOutAgain()
+{
+    WorkerFixture f("index-not-laid-out-again");
+    const MovedItemScene scene = movedItemScene();
+    // The second tab with five hundred more items: the jewel under ids of
+    // the game's shape.
+    poe::StashTab large = scene.to;
+    for (unsigned n = 0; n < 500; ++n) {
+        poe::Item item = scene.jewel;
+        item.id = QString::fromLatin1(
+            QCryptographicHash::hash(QByteArray::number(n), QCryptographicHash::Sha256).toHex());
+        large = holding(std::move(large), std::move(item), n % 24, n / 24);
+    }
+    storeTabs(f.dataDir(), "index-not-laid-out-again", {scene.from, large});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.access().indexedIds(), size_t(506));
+
+    int refreshes = 1;
+    const auto refresh = [&](const poe::StashTab &tab) {
+        f.worker->Update(TabSelection::Selected, {ItemLocation(tab)});
+        f.deliverStashList({asListed(scene.from), asListed(large)});
+        f.deliverStash(tab.id, tab);
+        QCOMPARE(f.refresh_count, ++refreshes);
+    };
+
+    // The first reply may find the index full, and make room once.
+    refresh(large);
+    const size_t buckets = f.access().indexBuckets();
+    for (int round = 0; round < 3; ++round) {
+        refresh(scene.from);
+        QCOMPARE(f.access().indexBuckets(), buckets);
+        refresh(large);
+        QCOMPARE(f.access().indexBuckets(), buckets);
+    }
+    QCOMPARE(f.access().indexedIds(), size_t(506));
     QCOMPARE(indexFault(f.access()), QString());
 }
 

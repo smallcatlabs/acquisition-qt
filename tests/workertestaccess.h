@@ -103,6 +103,8 @@ public:
         return source ? source->fetch_id : QString();
     }
     size_t indexedIds() const { return m_worker.m_items.IndexSize(); }
+    // Changes only when the whole index is laid out again.
+    size_t indexBuckets() const { return m_worker.m_items.IndexBuckets(); }
 
 private:
     ItemsManagerWorker &m_worker;

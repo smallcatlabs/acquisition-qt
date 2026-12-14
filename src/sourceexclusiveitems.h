@@ -131,8 +131,10 @@ public:
     // for the empty id.
     const FetchSourceKey *SourceOf(const QString &id) const;
 
-    // How many ids the index holds.
+    // How many ids the index holds, and how many buckets it keeps them in:
+    // the second changes only when the whole index is laid out again.
     size_t IndexSize() const { return m_source_of.size(); }
+    size_t IndexBuckets() const { return m_source_of.bucket_count(); }
 
     // As SourceKeyedItems: whole-collection reads, at snapshot boundaries.
     const Items &Flat() const { return m_items.Flat(); }
