@@ -566,6 +566,8 @@ set(ACQ_UI
     src/ui/mainwindow.h
     src/ui/mainwindowhelpers.cpp
     src/ui/mainwindowhelpers.h
+    src/ui/menuchoicebutton.cpp
+    src/ui/menuchoicebutton.h
     src/ui/modsfilterform.cpp
     src/ui/modsfilterform.h
     src/ui/searchcombobox.cpp

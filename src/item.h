@@ -286,6 +286,11 @@ private:
     // none of whose lines has a side has no entry here: most items have
     // none.
     std::map<QString, std::vector<AffixSide>> m_affix_sides;
+    // The places, among the lines of m_text_mods' "fracturedMods", of those
+    // the game flags crafted as well. GameText names both kinds in such a
+    // line's header (#668); everything else reads the line as a fractured
+    // one. Most items have none.
+    std::vector<size_t> m_fractured_crafted;
     std::vector<ItemSocket> m_text_sockets;
     // A flask's utility mods and an item's scourge mods, which only the
     // game's copy of the item writes.

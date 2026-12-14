@@ -1,6 +1,6 @@
-items, with those socketed in others: 239
+items, with those socketed in others: 240
 items without a category: 0
-mod lines read into mod tables: 994
+mod lines read into mod tables: 997
 mod lines that reach no mod name: 228, 159 of them different
   
   +0.2 metres to radius
@@ -197,8 +197,8 @@ mod lines filed under their own text: 42, 35 of them different
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
   Tiger Prey
-properties with a value: 568
-properties whose value is not one number: 184
+properties with a value: 572
+properties whose value is not one number: 185
   
   Any Heist member can equip this item.
   Attack Damage

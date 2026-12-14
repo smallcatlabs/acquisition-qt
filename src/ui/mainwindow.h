@@ -60,8 +60,10 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
-struct Buyout;
+struct ApplyBuyoutResult;
+struct PricePlan;
 struct LegacyImportContext;
+struct PriceEdit;
 struct PriceTargets;
 
 namespace Ui {
@@ -95,6 +97,18 @@ public:
     // bar, where what the status bar says meanwhile does not cover it. A
     // click opens the backups folder, and the line goes.
     void ShowBackupNotice(const QString &line);
+
+    // Applies an edit the price editor sent to the rows it was entered
+    // for, says in the status line what was not applied, and returns what
+    // became of the rows: the editor's writer. `last_used` is the currency
+    // last used in the editor (PlanPriceEdit).
+    ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets,
+                                        const PriceEdit &edit,
+                                        const Currency &last_used = Currency());
+    // What OnBuyoutCommitted() would do with this edit, and nothing done.
+    PricePlan PlanBuyoutEdit(const PriceTargets &targets,
+                             const PriceEdit &edit,
+                             const Currency &last_used) const;
 
 signals:
     void UpdateCheckRequested();
@@ -133,8 +147,6 @@ public slots:
     // What the login's state means for the user (#500): a note in the status
     // bar whenever it is not Active, and a message when it has ended.
     void OnLoginStateChanged(OAuthManager::LoginState state);
-    // Applies a price the editor committed to the rows it was typed for.
-    void OnBuyoutCommitted(const PriceTargets &targets, const Buyout &bo);
     // The M3 S2 buyout batch response: one per outer batch boundary
     // (BuyoutManager::BuyoutsChanged).
     void OnBuyoutsChanged(const BuyoutChangeSet &changes);

@@ -58,6 +58,7 @@ private slots:
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
     void copiedTextWritesAugmentedAndPatternedValues();
+    void copiedTextMarksARequirementAModHasChanged();
     void copiedTextPlacesInfluencesAsTheGameDoes();
     void copiedTextWritesMirroredAndTheNote();
     void copiedTextWritesTwiceCorrupted();
@@ -68,7 +69,8 @@ private slots:
     void copiedTextNamesTheSideOfAFracturedAndACraftedMod();
     void copiedTextNamesTheSidesOfRealItems();
     void copiedTextNamesNoSideItCannotDecide();
-    void copiedTextFilesALineBothCraftedAndFracturedAsFractured();
+    // #668: a line both crafted and fractured.
+    void copiedTextNamesBothKindsOfALineCraftedAndFractured();
     void copiedTextGivesACraftedAndFracturedLineNoWrongSide();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
@@ -96,6 +98,8 @@ private slots:
     // #560: a report that can repeat for every item.
     void aRepeatedReportIsAtWarningOnceAndThenAtDebug();
     void everyOccurrenceIsAtWarningWhileAskedFor();
+    // #668: fractured and crafted together are not reported.
+    void aLineCraftedAndFracturedIsReportedOnlyWithMore();
 };
 
 // Real RePoE game data, whole entries cut from its files (see
@@ -1632,6 +1636,37 @@ void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
              qPrintable(dagger->GameText()));
 }
 
+// #667: a requirement a mod on the item has changed is sent with the value
+// type of a property the game shows blue (type 1), and the game follows it
+// with " (augmented)" as it does the property. The requirements of a real
+// staff that has "40% increased Strength Requirement", as the stash API
+// sends them, and the section the game copied for such a staff. The number
+// the filters and columns read is the value alone, as before.
+void ItemTest::copiedTextMarksARequirementAModHasChanged()
+{
+    const auto staff = makeItem("staff", R"json(,
+        "requirements": [
+            {"name": "Level", "values": [["66", 0]], "displayMode": 0, "type": 62},
+            {"name": "Str", "values": [["158", 1]], "displayMode": 1, "type": 63},
+            {"name": "Int", "values": [["113", 0]], "displayMode": 1, "type": 65}
+        ],
+        "explicitMods": [{"description": "40% increased Strength Requirement"}]
+    )json");
+    QVERIFY2(staff->GameText().contains("--------\n"
+                                        "Requirements:\n"
+                                        "Level: 66\n"
+                                        "Str: 158 (augmented)\n"
+                                        "Int: 113\n"
+                                        "--------\n"),
+             qPrintable(staff->GameText()));
+
+    const auto &requirements = staff->requirements();
+    QCOMPARE(requirements.size(), size_t(3));
+    QCOMPARE(requirements.at("Level"), 66);
+    QCOMPARE(requirements.at("Str"), 158);
+    QCOMPARE(requirements.at("Int"), 113);
+}
+
 // Where the game puts an item's influence lines, which Awakened PoE Trade
 // relies on: Shaper, Elder and the conquerors share a section, and the
 // eldritch lines are appended to the last section. A section of eldritch
@@ -2037,48 +2072,63 @@ void ItemTest::copiedTextNamesNoSideItCannotDecide()
              qPrintable(section));
 }
 
-// #551, still open: the header of a line the game flags both crafted and
-// fractured, which waits for the game's own copy of such an item. Until then
-// the line is filed as fractured, as before. Its side does not depend on
-// which flag is read: every mod that can show the line is asked, the
-// bench's among them, so the line has under "Fractured" the side it has
-// under "Master Crafted". The bench's trigger craft, which a real wand
-// carries with both flags, is a suffix either way.
-void ItemTest::copiedTextFilesALineBothCraftedAndFracturedAsFractured()
+// #668: a line the game flags both crafted and fractured. The game's own
+// copy of an item that has one (a rare Thicket Bow, on the issue) heads the
+// line
+//
+//     { Fractured Master Crafted Suffix Modifier "of Craft" (Rank: 2) — Attribute }
+//
+// which is both kinds, then the side, and after them the name, the rank and
+// the tags, which the API does not send. The line stands first among the
+// explicit lines, where a fractured line stands, though the wand's other
+// line is sent before it; and it is filed as a fractured line: only its
+// header says more. Nothing is logged of it, since the pair is one the game
+// sends.
+//
+// Its side does not depend on which flag is read: every mod that can show
+// the line is asked, the bench's among them, so the line has with both flags
+// the side it has under "Master Crafted" alone. The bench's trigger craft,
+// which a real wand carries with both flags, is a suffix either way.
+void ItemTest::copiedTextNamesBothKindsOfALineCraftedAndFractured()
 {
     const auto data = realAffixes();
     const QString trigger = "Trigger a Socketed Spell when you Use a Skill, with a 8 second "
                             "Cooldown\nSpells Triggered this way have 150% more Cost";
-    const auto wand = [&data](const char *flags) {
-        const QByteArray mods
-            = QByteArray(
-                  R"json([{"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": )json")
-              + flags + "}]";
-        return makeRareItem(*data, "Convoking Wand", mods.constData());
+    const auto wand = [&data](const char *flags, const char *extra = "") {
+        const QByteArray mods = QByteArray(R"json([
+            {"description": "+38 to maximum Life"},
+            {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": )json")
+                                + flags + "}]";
+        return makeRareItem(*data, "Convoking Wand", mods.constData(), extra);
     };
 
-    // The application still reports the two flags. The report is made here
-    // as one that says nothing about later ones, so the tests of the first
-    // report below still see the first.
-    const Item::ReportEveryOccurrence every_occurrence;
     LogCapture log(spdlog::level::warn);
-    const Item both = wand(R"json({"crafted": true, "fractured": true})json");
-    QCOMPARE(log.take().size(), size_t{1});
+    const Item both = wand(R"json({"crafted": true, "fractured": true})json",
+                           R"json(, "fractured": true)json");
+    const QStringList logged = LogCapture::withLevels(log.take());
     QCOMPARE(both.text_mods().at("fracturedMods"), ItemMods{trigger});
     QVERIFY(both.text_mods().at("craftedMods").empty());
     QCOMPARE(sectionWith(both, "Spells Triggered this way have 150% more Cost"),
-             "{ Fractured Suffix Modifier }\n" + trigger);
+             "{ Fractured Master Crafted Suffix Modifier }\n" + trigger
+                 + "\n{ Explicit Modifier }\n"
+                   "+38 to maximum Life");
+    QVERIFY2(both.GameText().endsWith("--------\nFractured Item"), qPrintable(both.GameText()));
+    QCOMPARE(logged, QStringList());
 
     const Item crafted = wand(R"json({"crafted": true})json");
     QCOMPARE(sectionWith(crafted, "Spells Triggered this way have 150% more Cost"),
-             "{ Master Crafted Suffix Modifier }\n" + trigger);
+             "{ Explicit Modifier }\n"
+             "+38 to maximum Life\n"
+             "{ Master Crafted Suffix Modifier }\n"
+                 + trigger);
 }
 
 // A line with both flags is given no side by the mods an item rolls alone.
 // Boots take "chance to Avoid being Frozen" from the bench as a prefix
 // (JunMaster2AvoidFreeze2_) and roll it as a suffix: with both flags the
 // line is the bench's prefix, and its header must not call it a suffix. It
-// has no side, with both flags as with either.
+// has no side, with both flags as with either, and with both its header
+// still names both kinds (#668).
 void ItemTest::copiedTextGivesACraftedAndFracturedLineNoWrongSide()
 {
     const auto data = realAffixes();
@@ -2088,13 +2138,13 @@ void ItemTest::copiedTextGivesACraftedAndFracturedLineNoWrongSide()
               + flags + "}]";
         return makeRareItem(*data, "Iron Greaves", mods.constData());
     };
-    const Item::ReportEveryOccurrence every_occurrence;
     LogCapture log(spdlog::level::warn);
     const Item both = boots(R"json({"crafted": true, "fractured": true})json");
-    QCOMPARE(log.take().size(), size_t{1});
+    const QStringList logged = LogCapture::withLevels(log.take());
     QCOMPARE(sectionWith(both, "80% chance to Avoid being Frozen"),
-             QString("{ Fractured Modifier }\n"
+             QString("{ Fractured Master Crafted Modifier }\n"
                      "80% chance to Avoid being Frozen"));
+    QCOMPARE(logged, QStringList());
     QCOMPARE(sectionWith(boots(R"json({"fractured": true})json"),
                          "80% chance to Avoid being Frozen"),
              QString("{ Fractured Modifier }\n"
@@ -2177,7 +2227,8 @@ void ItemTest::pseudoModNeedsAValue()
 
 // An item whose one explicit mod carries `flags`, as the API writes them. A
 // line of more than one kind is something the code assumes the game does not
-// send, and building the item reports it (probe_flags, item.cpp).
+// send, and building the item reports it (probe_flags, item.cpp). The one
+// pair it knows the game to send is fractured with crafted (#668).
 static void buildItemWithFlags(const QString &flags)
 {
     makeItem("flagged",
@@ -2217,9 +2268,9 @@ void ItemTest::aRepeatedReportIsAtWarningOnceAndThenAtDebug()
 // report is the process's first.
 void ItemTest::everyOccurrenceIsAtWarningWhileAskedFor()
 {
-    const QString said = "Modifier on Test Item is explicit fractured+crafted: +30 to maximum Life";
+    const QString said = "Modifier on Test Item is explicit fractured+mutated: +30 to maximum Life";
     LogCapture log(spdlog::level::debug);
-    const char *flags = R"("fractured": true, "crafted": true)";
+    const char *flags = R"("fractured": true, "mutated": true)";
     {
         const Item::ReportEveryOccurrence every_occurrence;
         buildItemWithFlags(flags);
@@ -2237,6 +2288,34 @@ void ItemTest::everyOccurrenceIsAtWarningWhileAskedFor()
     buildItemWithFlags(flags);
     QCOMPARE(modifierReports(log),
              "[warning] " + said + " (further occurrences at debug)\n[debug] " + said);
+}
+
+// #668: an explicit line that is fractured and crafted, and nothing else, is
+// a pair the game sends, and building the item says nothing of it. With a
+// third kind the line is reported as any line of several kinds is, and so is
+// an implicit line with the two: an implicit is not expected to be either.
+// Every report is asked for, so that none here is the process's first.
+void ItemTest::aLineCraftedAndFracturedIsReportedOnlyWithMore()
+{
+    const Item::ReportEveryOccurrence every_occurrence;
+    LogCapture log(spdlog::level::debug);
+
+    buildItemWithFlags(R"("fractured": true, "crafted": true)");
+    QCOMPARE(modifierReports(log), QString());
+
+    buildItemWithFlags(R"("fractured": true, "crafted": true, "desecrated": true)");
+    QCOMPARE(modifierReports(log),
+             QString("[warning] Modifier on Test Item is explicit fractured+crafted+desecrated: "
+                     "+30 to maximum Life"));
+
+    makeItem("flagged", R"json(,
+        "implicitMods": [
+            {"description": "+30 to maximum Life", "flags": {"fractured": true, "crafted": true}}
+        ]
+    )json");
+    QCOMPARE(modifierReports(log),
+             QString("[warning] Modifier on Test Item is implicit fractured+crafted: "
+                     "+30 to maximum Life"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTest)
