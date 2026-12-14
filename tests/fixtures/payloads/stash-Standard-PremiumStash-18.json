@@ -1,0 +1,271 @@
+{
+ "id": "2a29b2d591",
+ "name": "Crucible - Challenges (Remove-only)",
+ "type": "PremiumStash",
+ "index": 189,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9NYWxlZGljdCIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/2ddc131782/Maledict.png",
+   "league": "Standard",
+   "id": "f1c971617bf246edd16cf26301136d7170532827615cd800ea88ac8667b062e6",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Obliteration",
+   "typeLine": "Imbued Wand",
+   "baseType": "Imbued Wand",
+   "rarity": "Unique",
+   "ilvl": 84,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "27-50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "188",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "33% increased Spell Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Gain 40% of Physical Damage as Extra Chaos Damage"
+    },
+    {
+     "description": "Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage"
+    }
+   ],
+   "crucibleMods": [
+    "13% increased Spell Damage",
+    "+50% to Critical Strike Multiplier for Spell Damage",
+    "10% increased maximum Mana",
+    "-2% to Spell Critical Strike Chance"
+   ],
+   "flavourText": [
+    "We forge order from the world around us\r",
+    "Wielding anarchy and destruction as our tools of genesis."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 11,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": [],
+   "crucible": {
+    "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDMxOSwiYSI6NSwibCI6MzE2NjgsInIiOjE1ODM0fV0/43223c654a/WeaponTree.png",
+    "nodes": {
+     "0": {
+      "orbit": 0,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/SavantPath.png",
+      "allocated": true,
+      "stats": [
+       "13% increased Spell Damage",
+       "10% increased maximum Mana"
+      ],
+      "in": [],
+      "out": [
+       "1",
+       "2"
+      ],
+      "skill": 39067,
+      "tier": 3
+     },
+     "1": {
+      "orbit": 1,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/strongarm.png",
+      "stats": [
+       "+12% to Quality"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "3",
+       "4"
+      ],
+      "skill": 36830,
+      "tier": 2
+     },
+     "2": {
+      "orbit": 1,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/doomcast.png",
+      "allocated": true,
+      "stats": [
+       "+50% to Critical Strike Multiplier for Spell Damage",
+       "-2% to Spell Critical Strike Chance"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "4"
+      ],
+      "skill": 34073,
+      "tier": 2
+     },
+     "3": {
+      "orbit": 2,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/BarragingProjectilesNotable.png",
+      "stats": [
+       "25% increased Projectile Speed",
+       "15% reduced Projectile Damage"
+      ],
+      "in": [
+       "1"
+      ],
+      "out": [
+       "6",
+       "7"
+      ],
+      "skill": 56727,
+      "tier": 1
+     },
+     "4": {
+      "orbit": 2,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/EvasionAndPhasingNotable.png",
+      "stats": [
+       "10% chance to gain Phasing for 4 seconds on Kill",
+       "Buffs on you expire 10% faster"
+      ],
+      "in": [
+       "1",
+       "2"
+      ],
+      "out": [
+       "7"
+      ],
+      "skill": 38951,
+      "tier": 1
+     },
+     "6": {
+      "orbit": 3,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/AttackDamangeAndEvasionNotableIcon.png",
+      "stats": [
+       "20% increased Effect of [Onslaught] on you",
+       "Buffs on you expire 10% faster"
+      ],
+      "in": [
+       "3"
+      ],
+      "out": [],
+      "skill": 48120,
+      "tier": 1
+     },
+     "7": {
+      "orbit": 3,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.png",
+      "stats": [
+       "Flasks applied to you have 10% reduced Effect",
+       "40% chance to gain a Flask Charge when you deal a Critical Strike"
+      ],
+      "in": [
+       "3",
+       "4"
+      ],
+      "out": [
+       "12"
+      ],
+      "skill": 18557,
+      "tier": 1
+     },
+     "12": {
+      "orbit": 4,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon1Active.png",
+      "isNotable": true,
+      "stats": [
+       "Enemies inflicted with Bane or Contagion are Chilled"
+      ],
+      "in": [
+       "7"
+      ],
+      "out": [],
+      "skill": 27307,
+      "tier": 1
+     }
+    }
+   }
+  }
+ ]
+}
