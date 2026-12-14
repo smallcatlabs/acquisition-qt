@@ -176,6 +176,13 @@ wins.
 - With a price-dependent filter active, a price change is followed by
   one row-operation reconciliation after the command returns, or at the
   end of a running refresh (`ReconcileAfterPriceChange`). (D1, #268)
+- While a mouse press is open on the tree's rows, a price change moves
+  none of them: the reorder and the reconciliation wait until the press
+  has ended, and the repaint does not. `TreeViewController` owns the
+  press and what waits for it (`Press`, `SortAfterPriceChange`,
+  `HoldPriceReconciliation`); nothing else moves a row for a price. A
+  refresh is not held: its deltas and its final snapshot are applied
+  when they arrive. (D1, #639)
 
 **No longer applies**
 
@@ -430,6 +437,43 @@ batch's repaint and reorder of the rows whose price changed, and both
 stay: one command can produce two model updates. During a refresh the
 reconciliation waits for the refresh's end
 (`priceCommitDuringARefreshWaitsForItsEnd`).
+
+*Amendment, 2026-12-13 (#639).* While a mouse press is open on the rows
+of the item tree, a price change moves none of them: the batch's reorder
+and the #268 reconciliation both wait until the press has ended, and are
+then each done once. The repaint does not wait, so the price shows at
+once, in the row where it is. Reason: while a button is down the view
+selects by position on every mouse move, however small
+(`moveWithTheButtonDownSelectsByPosition`), and the press is itself what
+often changes a price, because selecting another row saves the price being
+typed; a row that moved under the press was selected in place of the row
+pressed. "One batch at command end" above therefore means the end of the
+press when the command runs inside one.
+
+The press is one explicit state, `TreeViewController::Press`, and the
+window keeps none of its own: it asks the tree for the reorder
+(`SortAfterPriceChange`) and asks it before reconciling
+(`HoldPriceReconciliation`). A press opens when a button goes down on the
+rows (None to Down). It is over (Down to Ending) when the last button
+comes up there, or when the tree can no longer count on being given that
+release: a context menu is asked for on the rows, the view loses the
+focus, its window is deactivated, or the view is hidden. The rows are
+held through Ending, while the view handles the event that ended the
+press, until the event loop next turns or the next press arrives (Ending
+to None); what waited is done then, the reorder before the
+reconciliation. A reorder that waits leaves its buckets marked invalid
+and the model not sorted, as a background search's are until it is shown
+(D2), so a delta, a reset or an activation that comes first sorts them,
+and the pass at the end of the press then moves no row.
+
+A refresh is not held by a press. Its deltas and its final snapshot are
+applied when they arrive (D3), so rows can still move under an open press
+during a refresh; and a reconciliation that waits both for a press and
+for a refresh's end is done when the later of the two has ended
+(`rowPressedAfterTypingAPriceStaysUnderThePointer`,
+`rowPressedAfterTypingATabPriceStaysUnderThePointer`,
+`priceReconciliationWaitsForThePressAndTheRefresh`,
+`pressHoldsWhatAPriceChangeAsks`).
 
 **Memory.** Measured (spike section 4): ~286 B/item accounted for
 the string-heavy worst case. Under the residency rules, resident key

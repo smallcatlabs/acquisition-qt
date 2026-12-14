@@ -6,9 +6,13 @@
 
 #include <QCoreApplication>
 
+#include <QContextMenuEvent>
+#include <QFocusEvent>
 #include <QItemSelectionModel>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QScrollBar>
+#include <QSignalSpy>
 #include <QTreeView>
 
 #include <algorithm>
@@ -93,6 +97,18 @@ private slots:
     // deleted), every command the window can give does nothing.
     void commandsWithNoSearchShownDoNothing_data();
     void commandsWithNoSearchShownDoNothing();
+    // #639: while a mouse press is open on the rows, what a price change
+    // asks of them waits, and is done once when the press has ended, however
+    // it ends.
+    void pressHoldsWhatAPriceChangeAsks_data();
+    void pressHoldsWhatAPriceChangeAsks();
+    // With two buttons down, the press lasts until the second is up.
+    void pressLastsUntilTheLastButtonIsUp();
+    // A press right after another: the first is finished before the second
+    // opens, and its queued end does not end the second.
+    void nextPressFinishesTheOneBefore();
+    // A refresh is not held by a press, and ends none.
+    void refreshIsAppliedWhileAPressIsOpen();
 };
 
 namespace {
@@ -1006,15 +1022,227 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
     tree->EndRefresh();
     tree->ExpandAll();
     tree->CollapseAll();
+    tree->SortAfterPriceChange({0});
+    QVERIFY(!tree->HoldPriceReconciliation());
     tree->LeaveSearch();
 
     QVERIFY(!reset);
     QVERIFY(!applied);
     QVERIFY(!tree->refreshOpen());
+    QVERIFY(!tree->pressOpen());
     QCOMPARE(tree->search(), nullptr);
     QCOMPARE(describe(tree->currentRow()), QString("nothing"));
     QCOMPARE(drawn, 0);
     QCOMPARE(settled, 0);
+}
+
+namespace {
+
+    // The scene with a row to press, and what the controller does of a
+    // price change's two requests: `sorts` counts the passes over the
+    // shown model (each ends in layoutChanged), `due` the reconciliations
+    // it told its owner to ask for again.
+    struct PressScene : Scene
+    {
+        PressScene()
+        {
+            const QModelIndex jewel = row(alpha.items.front()->id());
+            view.scrollTo(jewel);
+            at = view.visualRect(jewel).center();
+            bucket = {search->rowForKey(LocationInventory::KeyFor(alpha.location))};
+        }
+        ~PressScene()
+        {
+            // QTest keeps the buttons it pressed; a test that ended a press
+            // some other way leaves none down for the next.
+            QTest::mouseRelease(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+        }
+
+        void press(Qt::MouseButton button = Qt::LeftButton)
+        {
+            QTest::mousePress(view.viewport(), button, Qt::NoModifier, at);
+        }
+        void release(Qt::MouseButton button = Qt::LeftButton)
+        {
+            QTest::mouseRelease(view.viewport(), button, Qt::NoModifier, at);
+        }
+        // What the window asks of the tree after a price change. Returns
+        // whether the reconciliation was held.
+        bool askBoth()
+        {
+            tree.SortAfterPriceChange(bucket);
+            return tree.HoldPriceReconciliation();
+        }
+
+        QPoint at;
+        std::vector<int> bucket;
+        QSignalSpy sorts{&search->model(), &QAbstractItemModel::layoutChanged};
+        QSignalSpy due{&tree, &TreeViewController::priceReconciliationDue};
+    };
+
+} // namespace
+
+void TreeViewControllerTest::pressHoldsWhatAPriceChangeAsks_data()
+{
+    QTest::addColumn<QString>("end");
+    QTest::newRow("the button is released") << "release";
+    QTest::newRow("a context menu is asked for") << "contextMenu";
+    QTest::newRow("the view loses the focus") << "focusOut";
+    QTest::newRow("the window is deactivated") << "deactivate";
+    QTest::newRow("the view is hidden") << "hide";
+}
+
+void TreeViewControllerTest::pressHoldsWhatAPriceChangeAsks()
+{
+    QFETCH(QString, end);
+    PressScene s;
+
+    // No press is open: the sort is done at once, and the owner may
+    // reconcile now.
+    QVERIFY(!s.tree.pressOpen());
+    QVERIFY(!s.askBoth());
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 0);
+
+    // A button goes down on a row: both wait, however often they are asked
+    // and however long the button stays down.
+    s.press();
+    QVERIFY(s.tree.pressOpen());
+    QVERIFY(s.askBoth());
+    QVERIFY(s.askBoth());
+    QCoreApplication::processEvents();
+    QVERIFY(s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 0);
+
+    if (end == "release") {
+        s.release();
+    } else if (end == "contextMenu") {
+        QContextMenuEvent menu(QContextMenuEvent::Mouse, s.at, s.view.viewport()->mapToGlobal(s.at));
+        QCoreApplication::sendEvent(s.view.viewport(), &menu);
+    } else if (end == "focusOut") {
+        QFocusEvent focus(QEvent::FocusOut, Qt::TabFocusReason);
+        QCoreApplication::sendEvent(&s.view, &focus);
+    } else if (end == "deactivate") {
+        QEvent deactivate(QEvent::WindowDeactivate);
+        QCoreApplication::sendEvent(&s.view, &deactivate);
+    } else if (end == "hide") {
+        s.view.hide();
+    } else {
+        QFAIL(qPrintable("unknown end " + end));
+    }
+    // The press is over, and the rows are held while the view handles the
+    // event that ended it: until the event loop turns.
+    QVERIFY(s.tree.pressOpen());
+    QVERIFY(s.askBoth());
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 0);
+
+    // Then each is done once.
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 2);
+    QCOMPARE(s.due.count(), 1);
+
+    // Nothing is left waiting: a press during which nothing was asked ends
+    // with nothing done, and a button that comes up with no press open
+    // (the one that was still down above) ends none.
+    s.release();
+    s.press();
+    s.release();
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 2);
+    QCOMPARE(s.due.count(), 1);
+    QVERIFY(!s.askBoth());
+    QCOMPARE(s.sorts.count(), 3);
+}
+
+void TreeViewControllerTest::pressLastsUntilTheLastButtonIsUp()
+{
+    PressScene s;
+    const auto releaseRight = qScopeGuard([&] { s.release(Qt::RightButton); });
+    s.press(Qt::LeftButton);
+    s.press(Qt::RightButton);
+    QVERIFY(s.askBoth());
+
+    s.release(Qt::RightButton);
+    QCoreApplication::processEvents();
+    QVERIFY(s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 0);
+    QCOMPARE(s.due.count(), 0);
+
+    s.release(Qt::LeftButton);
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 1);
+}
+
+void TreeViewControllerTest::nextPressFinishesTheOneBefore()
+{
+    PressScene s;
+    s.press();
+    QVERIFY(s.askBoth());
+    s.release();
+    QCOMPARE(s.sorts.count(), 0);
+
+    // The second press arrives before the event loop has turned (the
+    // second click of a double click can): the view has handled the first
+    // release by now, so what waited is done before the second press is
+    // handled, and the second holds the rows in its turn.
+    s.press();
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 1);
+    QVERIFY(s.tree.pressOpen());
+    QVERIFY(s.askBoth());
+
+    // The first press's queued end arrives now, and ends nothing.
+    QCoreApplication::processEvents();
+    QVERIFY(s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.due.count(), 1);
+
+    s.release();
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), 2);
+    QCOMPARE(s.due.count(), 2);
+}
+
+void TreeViewControllerTest::refreshIsAppliedWhileAPressIsOpen()
+{
+    PressScene s;
+    const std::shared_ptr<Item> jewel = s.alpha.items.front();
+    s.press();
+    QVERIFY(s.askBoth());
+    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+
+    // A delta takes the pressed row away while the button is down: it is
+    // applied at once, and opens the refresh as any delta does.
+    QVERIFY(s.delta(s.alpha.location, s.alphaWithoutJewel()).processed);
+    QVERIFY(s.tree.refreshOpen());
+    QVERIFY(!s.row(jewel->id()).isValid());
+    QCOMPARE(s.current(), "lapsed " + jewel->id());
+
+    // So is the final snapshot's reconciliation, and the refresh ends; the
+    // press is still open, and what waited still waits for its end.
+    Items published = Scene::refetched(s.inside, s.inside.location);
+    const Items alpha = s.alphaWithoutJewel();
+    const Items beta = Scene::refetched(s.beta, s.beta.location);
+    published.insert(published.end(), alpha.begin(), alpha.end());
+    published.insert(published.end(), beta.begin(), beta.end());
+    s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+    s.tree.EndRefresh();
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.refreshOpen());
+    QVERIFY(s.tree.pressOpen());
+    QCOMPARE(s.due.count(), 0);
+
+    s.release();
+    QCoreApplication::processEvents();
+    QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.due.count(), 1);
 }
 
 ACQ_TEST_MAIN(TreeViewControllerTest)
