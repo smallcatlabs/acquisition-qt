@@ -24,9 +24,15 @@ namespace poe {
 // into it. An item's location is the base location placed at that item; a
 // socketed item is placed relative to the item it sits in.
 //
-// These append to `out` and do nothing else: discarding a folder's items,
-// logging and reserving stay with the callers. Every item is built from
+// These append to `out`: discarding a folder's items, reserving and what is
+// logged about a payload stay with the callers. Every item is built from
 // `game_data`.
+//
+// One line is logged here, because only the walk tells an item of a
+// payload's own arrays from one socketed in another: an item of the first
+// kind that has no id is named in the log at error, each time its payload is
+// walked (#655), and is appended like any other. An item socketed in another
+// is never named, whatever its id.
 
 // Append the items of one wire array.
 void AppendWireItems(const GameData &game_data,

@@ -47,7 +47,7 @@ line again, it is the bytes that were received, but for the names.
 
 | Scene | What it is | What a test can rely on |
 |---|---|---|
-| `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), has a fractured mod and the crafting bench's trigger craft |
+| `character-guardian.json` | a Standard character | its guardian holds five items, one of them `Leer Cast` (a Festival Mask); it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), holds gems and has a fractured mod and the crafting bench's trigger craft |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts; a rare map in its inventory, `Pain Abyss` (`Map (Tier 6)`), has four explicit mods and then a rare-only one |
 | `poe2-character-granted-skill.json` | a Path of Exile 2 character of level 4, the seventh of the list in `poe2-characters-two-leagues.json` | its shield, a `Splintered Tower Shield`, grants `Raise Shield`: the skill is the first of `skills`, with no `id` and with `x`, `y` and `inventoryId` sent as `null`, and is sent again in the shield's `socketedItems`, which has no socket for it; all three of its skills carry `weaponRequirements`; no skill has a support and no item a rune |
 | `poe2-character-level-one.json` | a Path of Exile 2 character of level 1, the first of that list | the smallest reply: two flasks as `equipment`, `skills` and `jewels` empty, no `inventory`, and `passives` with nothing allocated |
@@ -61,7 +61,7 @@ line again, it is the bytes that were received, but for the names.
 | `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |
 | `stash-map-parent.json` | a map tab, as its own fetch answers | no items of its own; it lists three children, one of them the tab in `stash-map-child.json` |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
-| `stash-one-helmet.json` | a premium tab | one item, a helmet; four gems are socketed in it, the second a Frenzy |
+| `stash-one-helmet.json` | a premium tab | one item, a helmet (`Glyph Corona`, a Divine Crown); four gems are socketed in it, the second a Frenzy |
 | `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items, each with explicit mods and none with a socket |
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |

@@ -168,7 +168,9 @@ rows at once, check which rows are selected and what the controls show.
   (see [Searching](searching.md)).
 - **An item the game sends without an id** can lose its selection when a
   refresh replaces its tab, when a refresh ends, or when you come back to a
-  search that a refresh changed while you were away.
+  search that a refresh changed while you were away. Unless it is socketed
+  in another item, the log names it, as an error, when Acquisition starts and
+  each time a refresh fetches its tab or character.
 - **An item in two tabs at once.** An item you moved in the game is listed
   in its new tab and in its old one until the old tab has been refreshed too
   (see [Setting a price](#setting-a-price)). The two rows are one item: a

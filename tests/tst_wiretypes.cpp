@@ -8,6 +8,7 @@
 // 3.30.0). Where Acquisition deliberately models a field differently from the
 // documented value type, the fixture uses the modeled shape and says so.
 
+#include <QStringList>
 #include <QTest>
 
 #include <algorithm>
@@ -21,6 +22,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
+#include "logcapture.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/itemmod.h"
@@ -65,6 +67,10 @@ private slots:
     void leagueAccountMercenaryIndexIsRead();
     void ladderEntryProgressIsRead();
     void rawJsonIsWrittenAsItWasRead();
+
+    // What the walk over a reply's items says in the log.
+    void aTabsItemWithoutAnIdIsNamedInTheLog();
+    void aCharactersItemWithoutAnIdIsNamedInTheLog();
 };
 
 namespace {
@@ -123,6 +129,26 @@ namespace {
     const std::vector<QString> &textMods(const Item &item, const QString &section)
     {
         return item.text_mods().at(section);
+    }
+
+    // The walk over the items of a stash's reply or a character's: how many
+    // it built, and what it logged at warning and above. The refresh
+    // (ItemsManagerWorker) and the load of stored replies at start
+    // (LoadCachedItems) both build a reply's items with this call, so what
+    // it logs here it logs in both.
+    struct Walk
+    {
+        size_t items;
+        QStringList said;
+    };
+
+    template<typename Wire>
+    Walk walk(const Wire &wire)
+    {
+        Items items;
+        const LogCapture log(spdlog::level::warn);
+        AppendWireItems(emptyGameData(), wire, ItemLocation(wire), items);
+        return {items.size(), LogCapture::withLevels(log.lines())};
     }
 
 } // namespace
@@ -612,6 +638,79 @@ void WireTypesTest::rawJsonIsWrittenAsItWasRead()
     QVERIFY(written);
     QCOMPARE(QString::fromStdString(*written),
              QString(R"json({"layout":{"sections": [1, 2]},"map":7})json"));
+}
+
+// #655: an item the game sends without an id is built like any other, and
+// the log names it at error each time its reply is read. That is an item of
+// a tab's or a character's own, never one socketed in another, which Path of
+// Exile 2 sends without an id as a matter of course (N44). No reply in the
+// scenes holds an item without an id, so the id is taken out of one that was
+// read.
+void WireTypesTest::aTabsItemWithoutAnIdIsNamedInTheLog()
+{
+    // A helmet with four gems socketed in it.
+    const auto scene = json::readStash(readScene("stash-one-helmet.json"));
+    QVERIFY(scene && scene->items && (scene->items->size() == 1));
+    QVERIFY(scene->items->front().socketedItems);
+    const Walk as_sent = walk(*scene);
+    QCOMPARE(as_sent.items, size_t(5));
+    QCOMPARE(as_sent.said, QStringList{});
+
+    const QString names_the_helmet
+        = "[error] Glyph Corona Divine Crown in #27, \"3.28 KF Totems (Remove-only)\" has no id, "
+          "so prices and the selection cannot tell it from other items without one";
+
+    poe::StashTab tab = *scene;
+    tab.items->front().id.reset();
+    QCOMPARE(walk(tab).said, QStringList{names_the_helmet});
+
+    // A gem in a helmet that has an id.
+    tab = *scene;
+    tab.items->front().socketedItems->at(1).id.reset();
+    QCOMPARE(walk(tab).said, QStringList{});
+
+    // With neither id, the helmet is named and the gem is not.
+    tab.items->front().id.reset();
+    const Walk neither = walk(tab);
+    QCOMPARE(neither.said, QStringList{names_the_helmet});
+    QCOMPARE(neither.items, as_sent.items);
+}
+
+// The same on a character, where an item is named with the character, and
+// one on its guardian as the item panel says where it is.
+void WireTypesTest::aCharactersItemWithoutAnIdIsNamedInTheLog()
+{
+    const auto scene = json::readCharacter(readScene("character-guardian.json"));
+    QVERIFY(scene && scene->equipment && scene->guardian);
+    const Walk as_sent = walk(*scene);
+    QCOMPARE(as_sent.said, QStringList{});
+
+    // The wand and the gems socketed in it, and the guardian's mask.
+    poe::Character character = *scene;
+    const auto wand = std::ranges::find(*character.equipment,
+                                        QString("Morbid Call"),
+                                        &poe::Item::name);
+    QVERIFY(wand != character.equipment->end());
+    QVERIFY(wand->socketedItems && !wand->socketedItems->empty());
+    wand->id.reset();
+    for (poe::Item &gem : *wand->socketedItems) {
+        gem.id.reset();
+    }
+    const auto mask = std::ranges::find(*character.guardian,
+                                        QString("Festival Mask"),
+                                        &poe::Item::typeLine);
+    QVERIFY(mask != character.guardian->end());
+    mask->id.reset();
+
+    const Walk walked = walk(character);
+    const QStringList names_the_wand_and_the_mask{
+        "[error] Morbid Call Convoking Wand in ExampleCharacter2 has no id, so prices and the "
+        "selection cannot tell it from other items without one",
+        "[error] Leer Cast Festival Mask in ExampleCharacter2 (Guardian) has no id, so prices "
+        "and the selection cannot tell it from other items without one",
+    };
+    QCOMPARE(walked.said, names_the_wand_and_the_mask);
+    QCOMPARE(walked.items, as_sent.items);
 }
 
 ACQ_TEST_GUILESS_MAIN(WireTypesTest)
