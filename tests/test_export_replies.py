@@ -455,7 +455,8 @@ class ExportReplies(unittest.TestCase):
                     " the wire types give it: " + field + " belongs. ",
                     done.stderr,
                 )
-                self.assertIn(f"{out} is incomplete and is to be deleted", done.stderr)
+                # The directory as the tool spells it, with its links resolved.
+                self.assertIn(f"{out.resolve()} is incomplete and is to be deleted", done.stderr)
                 # It says the field and what kind of value is there, and
                 # nothing a reply or a store's name holds.
                 for private in ("All my maps", "Fourteen", "for a friend", "Zq"):
@@ -477,7 +478,7 @@ class ExportReplies(unittest.TestCase):
         self.assertNotIn("Traceback", done.stderr)
         self.assertIn("stash reply 1 of store 2, counted as they are read, is not", done.stderr)
         self.assertIn(": the stored text is not JSON. ", done.stderr)
-        self.assertIn(f"{self.out} is incomplete and is to be deleted", done.stderr)
+        self.assertIn(f"{self.out.resolve()} is incomplete and is to be deleted", done.stderr)
         self.assertNotIn("All my maps", done.stderr)
         self.assertNotIn("Zq", done.stderr)
         self.assertEqual([path.name for path in self.out.iterdir()], [PREMIUM_1])
