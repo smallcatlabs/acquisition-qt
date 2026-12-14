@@ -10,6 +10,7 @@
 #include <map>
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "fetchsourcekey.h"
 #include "item.h"
@@ -76,21 +77,33 @@ public:
     //
     // `told` may come back into this store: the worker's signal can have
     // another reply handled inside one of its slots (#598). Nothing is held
-    // across the call, and what the reply still has to take is looked for
-    // again after it. That includes one of `items` a reply handled inside
-    // has brought to its own source: this reply takes it back, since it
-    // installs last, though it arrived first (D6, "Each change is told
-    // before the next is made", says what that leaves).
+    // across the call but what was found to take, and that is thrown away
+    // and looked for again when the store has changed under the call. That
+    // includes one of `items` a reply handled inside has brought to its own
+    // source: this reply takes it back, since it installs last, though it
+    // arrived first (D6, "Each change is told before the next is made", says
+    // what that leaves).
     //
     // Returns how many items the source held before. O(what the source held
-    // + items), and for each source that loses, what it holds and the items
-    // once more, because of what `told` may have changed; a reply that takes
-    // nothing touches no other source.
+    // + items + what each source that loses holds); a reply that takes
+    // nothing touches no other source. Only a store changed under `told`
+    // has the items looked through again.
     template<typename Told>
     size_t ReplaceSource(const FetchSourceKey &source, const Items &items, Told told)
     {
-        while (const auto loser = TakeFromAnother(source, items)) {
-            told(*loser);
+        for (bool look = true; look;) {
+            look = false;
+            for (const auto &held : HeldByOthers(source, items)) {
+                const auto lost = Take(held.first, held.second);
+                const size_t changes = m_changes;
+                if (lost) {
+                    told(*lost);
+                }
+                if (m_changes != changes) {
+                    look = true;
+                    break;
+                }
+            }
         }
         return Replace(source, items);
     }
@@ -100,6 +113,7 @@ public:
     template<typename Pred>
     size_t EraseSourcesIf(Pred pred)
     {
+        ++m_changes;
         return m_items.EraseSourcesIf(
             [this, &pred](const FetchSourceKey &source, const ItemLocation &location) {
                 if (!pred(source, location)) {
@@ -133,12 +147,15 @@ public:
     const SourceKeyedItems &store() const { return m_items; }
 
 private:
-    // Takes from one source other than `source` every one of `items` it
-    // holds, and says which source that was; null when no other source
-    // holds any of them.
-    std::optional<Loser> TakeFromAnother(const FetchSourceKey &source, const Items &items);
+    // Which of `items` sources other than `source` hold, by the source
+    // holding them. Good until the store next changes.
+    using Held = std::map<FetchSourceKey, std::unordered_set<QString>>;
+    Held HeldByOthers(const FetchSourceKey &source, const Items &items) const;
+    // Takes the items `ids` from `loser`, which holds every one of them, and
+    // says what it was; null when it holds nothing.
+    std::optional<Loser> Take(const FetchSourceKey &loser, const std::unordered_set<QString> &ids);
     // `items` replace what `source` held. No other source holds any of
-    // them: TakeFromAnother has just said so.
+    // them.
     size_t Replace(const FetchSourceKey &source, const Items &items);
     // Removes from the index what `source` holds.
     void Forget(const FetchSourceKey &source);
@@ -147,4 +164,7 @@ private:
     // Item id to the source holding it. Non-empty ids only; an id is here
     // exactly while a source holds an item with it.
     std::unordered_map<QString, FetchSourceKey> m_source_of;
+    // Counts the changes made to the store, so that ReplaceSource can tell
+    // one made under a call it makes.
+    size_t m_changes{0};
 };

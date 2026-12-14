@@ -47,6 +47,7 @@ namespace {
 SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
                                                             const FetchTimes &fetched_at)
 {
+    ++m_changes;
     // Who keeps each item. Keeps() orders the sources, so the source an id
     // ends with does not depend on the order the items came in.
     m_source_of.clear();
@@ -93,62 +94,53 @@ SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
     return left_out;
 }
 
-std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::TakeFromAnother(
-    const FetchSourceKey &source, const Items &items)
+SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceKey &source,
+                                                              const Items &items) const
 {
-    for (;;) {
-        // The first other source found holding one of the items, and every
-        // one of them it holds.
-        std::optional<FetchSourceKey> loser;
-        std::unordered_set<QString> ids;
-        for (const auto &item : items) {
-            const QString id = item->id();
-            if (id.isEmpty()) {
-                continue;
-            }
-            const auto entry = m_source_of.find(id);
-            if ((entry == m_source_of.end()) || (entry->second == source)) {
-                continue;
-            }
-            if (!loser) {
-                loser = entry->second;
-            }
-            if (entry->second == *loser) {
-                ids.insert(id);
-            }
-        }
-        if (!loser) {
-            return std::nullopt;
-        }
-
-        // They are in no source until the reply's replacement.
-        for (const QString &id : ids) {
-            m_source_of.erase(id);
-        }
-        const auto bucket = m_items.buckets().find(*loser);
-        if (bucket == m_items.buckets().end()) {
-            // The index named a source that holds nothing: there is nothing
-            // to take and nobody to tell. Look again.
+    Held held;
+    for (const auto &item : items) {
+        const QString id = item->id();
+        if (id.isEmpty()) {
             continue;
         }
-        // The source keeps the rest: every item of it but the ones taken,
-        // the same objects in the same order.
-        Loser lost{*loser, bucket->second.front()->location()};
-        Items rest;
-        rest.reserve(bucket->second.size());
-        std::copy_if(bucket->second.begin(),
-                     bucket->second.end(),
-                     std::back_inserter(rest),
-                     [&ids](const std::shared_ptr<Item> &item) {
-                         return !ids.contains(item->id());
-                     });
-        m_items.ReplaceSource(lost.source, std::move(rest));
-        return lost;
+        const auto entry = m_source_of.find(id);
+        if ((entry != m_source_of.end()) && !(entry->second == source)) {
+            held[entry->second].insert(id);
+        }
     }
+    return held;
+}
+
+std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::Take(
+    const FetchSourceKey &loser, const std::unordered_set<QString> &ids)
+{
+    ++m_changes;
+    // They are in no source until the reply's replacement.
+    for (const QString &id : ids) {
+        m_source_of.erase(id);
+    }
+    const auto bucket = m_items.buckets().find(loser);
+    if (bucket == m_items.buckets().end()) {
+        // The index named a source that holds nothing: there is nothing to
+        // take and nobody to tell.
+        return std::nullopt;
+    }
+    // The source keeps the rest: every item of it but the ones taken, the
+    // same objects in the same order.
+    Loser lost{loser, bucket->second.front()->location()};
+    Items rest;
+    rest.reserve(bucket->second.size());
+    std::copy_if(bucket->second.begin(),
+                 bucket->second.end(),
+                 std::back_inserter(rest),
+                 [&ids](const std::shared_ptr<Item> &item) { return !ids.contains(item->id()); });
+    m_items.ReplaceSource(lost.source, std::move(rest));
+    return lost;
 }
 
 size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &items)
 {
+    ++m_changes;
     // The source lets go of what it held, and the arrivals are its own.
     Forget(source);
     for (const auto &item : items) {
