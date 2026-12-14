@@ -8,6 +8,7 @@ frame type 0, category 'maps', item level 72, 1x1, count 1
 flags: identified
 properties:
   Map Area = Arcade
+number without a property: Map Tier = 1
 mod table:
   Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
   Natural inhabitants of this area have been removed = 0
@@ -29,6 +30,7 @@ properties:
   Item Quantity = +5% (number 5)
   Map Area = City Square
   Quality (Quantity) = +5% (number 5)
+number without a property: Map Tier = 11
 number without a property: Quality = 5
 mod table:
   Area is infested with Fungal Growths\nCan be Anointed up to # times = 3

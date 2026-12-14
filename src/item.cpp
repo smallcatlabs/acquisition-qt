@@ -236,8 +236,13 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
 
     if (!m_numeric_properties.contains(QStringLiteral("Map Tier"))) {
         // Maps carry their tier in the base type, "Map (Tier 16)", and no
-        // "Map Tier" property (#229). Any other shape gives no tier.
-        static const QRegularExpression map_tier(R"(^Map \(Tier ([1-9][0-9]?)\)$)");
+        // "Map Tier" property (#229). A blighted or blight-ravaged map is
+        // named after its map, "Blighted Map (Tier 11)" (#669): the two
+        // words GameData::ClassOf takes off to find a map's class. Any other
+        // shape gives no tier, and a map the game names without one
+        // ("Nightmare Map", "Valdo Map") has none.
+        static const QRegularExpression map_tier(
+            R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)");
         const QRegularExpressionMatch match = map_tier.match(m_baseType);
         if (match.hasMatch()) {
             m_numeric_properties[QStringLiteral("Map Tier")] = match.captured(1).toInt();
