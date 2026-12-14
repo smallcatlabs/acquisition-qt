@@ -245,7 +245,7 @@ name the currency by any of the *Note words*, in any case.
 | Orb of Alchemy | `alch` | alch, alchs, alchemy |
 | Chaos Orb | `chaos` | chaos |
 | Gemcutter's Prism | `gcp` | gcp, gcps, gemcutter, gemcutters |
-| Exalted Orb | `exa` | exalted, exa |
+| Exalted Orb | `exa` | exalted, exa, exal |
 | Chromatic Orb | `chrom` | chrome, chrom, chromes, chromatic, chromatics |
 | Jeweller's Orb | `jewellers` | jewellers, jew, jewel, jewels, jeweler, jewelers |
 | Orb of Chance | `chance` | chance |

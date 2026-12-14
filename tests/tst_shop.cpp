@@ -176,6 +176,7 @@ private slots:
     void renderTwoPagesAtThePostLimit();
     void renderGroupsMixedBuyouts();
     void renderWritesJewellersInFull();
+    void renderWritesExaltedWithItsTag();
     void renderCharacterItem();
     void renderLeavesOutGameAndUnindexedItems();
     void renderShopNeverPostsAGamePrice();
@@ -1640,6 +1641,24 @@ void ShopTest::renderWritesJewellersInFull()
     QCOMPARE(pages,
              QStringList{"[spoiler]"
                          R"([spoiler=" ~b/o 5 jewellers"])"
+                         + stashLink(1, 0) + "[/spoiler][/spoiler]"});
+}
+
+// #664. A price in Exalted Orbs is posted as `exa`, its tag, as it always
+// was. `exal` is a word a note is read by (T16), and is never written.
+void ShopTest::renderWritesExaltedWithItsTag()
+{
+    ShopFixture fixture;
+    const ItemLocation tab = makeTestStashLocation();
+    const QStringList pages = renderedPages(fixture,
+                                            {{makeShopItem("exalted", tab, 0),
+                                              makeBuyout(5,
+                                                         Buyout::BUYOUT_TYPE_BUYOUT,
+                                                         CurrencyType::CURRENCY_EXALTED_ORB)}},
+                                            {tab});
+    QCOMPARE(pages,
+             QStringList{"[spoiler]"
+                         R"([spoiler=" ~b/o 5 exa"])"
                          + stashLink(1, 0) + "[/spoiler][/spoiler]"});
 }
 

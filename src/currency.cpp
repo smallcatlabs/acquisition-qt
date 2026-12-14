@@ -56,7 +56,11 @@ const CurrencyTable &CurrencyTable::Default()
         {"alch", "Orb of Alchemy", {"alch", "alchs", "alchemy"}, 7, 0, Offered},
         {"chaos", "Chaos Orb", {"chaos"}, 22, 0, Offered},
         {"gcp", "Gemcutter's Prism", {"gcp", "gcps", "gemcutter", "gemcutters"}, 26, 0, Offered},
-        {"exa", "Exalted Orb", {"exalted", "exa"}, 23, 0, Offered},
+        // `exal` is typed by hand, not written by the game: the trade site
+        // lists `~price 5 exal` at 5 Exalted Orbs (T16), so the word is read
+        // here too (#664). For that word alone: how loosely the site matches
+        // a currency word is not established.
+        {"exa", "Exalted Orb", {"exalted", "exa", "exal"}, 23, 0, Offered},
         {"chrom", "Chromatic Orb", {"chrome", "chrom", "chromes", "chromatic", "chromatics"}, 25, 0, Offered},
         {"jew", "Jeweller's Orb", {"jewellers", "jew", "jewel", "jewels", "jeweler", "jewelers"}, 2, 0, Offered, "jewellers"},
         {"chance", "Orb of Chance", {"chance"}, 18, 0, Offered},
