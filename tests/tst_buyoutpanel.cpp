@@ -6,6 +6,7 @@
 #include <QInputMethodEvent>
 #include <QLineEdit>
 #include <QMenu>
+#include <QProxyStyle>
 #include <QSignalSpy>
 #include <QTest>
 #include <QWheelEvent>
@@ -47,6 +48,7 @@ private slots:
     void anyRowThatCanBePricedEnablesTheEditor();
     void aControlSetWithoutTheUserIsNotAnEntry();
     void rowsThatDifferShowNoRowsValue();
+    void mixedIsShownWholeAtTheEditorsLeastWidth_data();
     void mixedIsShownWholeAtTheEditorsLeastWidth();
     void amountsWrittenAlikeThatDifferShowAsMixed();
     void aChoiceOverRowsThatDifferSendsOnlyThatField();
@@ -926,13 +928,50 @@ void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
     QCOMPARE(p.value->placeholderText(), QString());
 }
 
+namespace {
+
+    // A style that keeps more of a line edit's width for its frame than the
+    // size it gives for contents allows for. Qt's Windows 11 style is one
+    // (read in Qt 6.11, not run here): it keeps four pixels on either side
+    // (SE_LineEditContents), and its size for contents (CT_LineEdit) adds
+    // the width of the frame's line alone. This one keeps four more on
+    // either side than the style the tests run under.
+    class FrameKeepingStyle : public QProxyStyle
+    {
+    public:
+        QRect subElementRect(SubElement element,
+                             const QStyleOption *option,
+                             const QWidget *widget) const override
+        {
+            const QRect rect = QProxyStyle::subElementRect(element, option, widget);
+            return (element == SE_LineEditContents) ? rect.adjusted(4, 0, -4, 0) : rect;
+        }
+    };
+
+} // namespace
+
+void BuyoutPanelTest::mixedIsShownWholeAtTheEditorsLeastWidth_data()
+{
+    QTest::addColumn<bool>("frameKeeping");
+    QTest::newRow("the style the tests run under") << false;
+    QTest::newRow("a style that keeps more for the frame than its sizes allow for") << true;
+}
+
 // Ruling 1 of #638 as it looks: where the amounts differ the value box
 // reads "(mixed)", all of it, however little room the editor is given. The
 // window gives it the least it asks for when the list above it is narrow,
 // and of a QLineEdit that is room for one character: the box read "(mix".
+// The room is what the style leaves the text when the box is drawn, which
+// under some styles is less than the size they give for a text allows for:
+// asked for by that size, the box still read "(mix" under such a style.
 void BuyoutPanelTest::mixedIsShownWholeAtTheEditorsLeastWidth()
 {
+    QFETCH(bool, frameKeeping);
+    FrameKeepingStyle style; // outlives the panel
     Panel p;
+    if (frameKeeping) {
+        p.value->setStyle(&style);
+    }
     p.panel.showTargets(items({"item-a", "item-b"}));
     QCOMPARE(p.value->text(), QString());
     QCOMPARE(p.value->placeholderText(), MIXED);

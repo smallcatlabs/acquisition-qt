@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QMargins>
+#include <QRect>
 #include <QSize>
 #include <QStyle>
 #include <QStyleOptionFrame>
@@ -58,25 +59,33 @@ namespace {
 
         QSize minimumSizeHint() const override
         {
-            // The width as QLineEdit::minimumSizeHint() works it out for
-            // one character, for the text: what the text needs, the two
+            // The least width at which the box draws the text whole, worked
+            // out as QLineEdit::paintEvent() works out the room: what the
+            // style leaves of the box's width inside the frame
+            // (SE_LineEditContents), less the text margins and the two
             // pixels QLineEdit keeps on either side of its text
-            // (QLineEditPrivate::horizontalMargin) and the margins, in the
-            // frame the style draws around them. The text's width is
+            // (QLineEditPrivate::horizontalMargin). What the style keeps
+            // of a width is asked of it, for a box wider than any frame.
+            // Not the size the style gives for contents (CT_LineEdit), by
+            // which QLineEdit::minimumSizeHint() goes: a style may keep
+            // more than that size allows for. Qt's Windows 11 style keeps
+            // four pixels on either side, and its size for contents adds
+            // the width of the frame's line alone. The text's width is
             // rounded up: the box cuts a text short for a part of a pixel.
             QSize hint = QLineEdit::minimumSizeHint();
+            QStyleOptionFrame option;
+            initStyleOption(&option);
+            option.rect = QRect(0, 0, 1000, hint.height());
+            const int kept
+                = option.rect.width()
+                  - style()->subElementRect(QStyle::SE_LineEditContents, &option, this).width();
             const QMargins text = textMargins();
             const QMargins outer = contentsMargins();
             const int width = static_cast<int>(
                                   std::ceil(QFontMetricsF(font()).horizontalAdvance(mixedText())))
-                              + (2 * 2) + text.left() + text.right() + outer.left() + outer.right();
-            QStyleOptionFrame option;
-            initStyleOption(&option);
-            const QSize framed = style()->sizeFromContents(QStyle::CT_LineEdit,
-                                                           &option,
-                                                           QSize(width, fontMetrics().height()),
-                                                           this);
-            hint.setWidth(qMax(hint.width(), framed.width()));
+                              + (2 * 2) + text.left() + text.right() + kept + outer.left()
+                              + outer.right();
+            hint.setWidth(qMax(hint.width(), width));
             return hint;
         }
     };
