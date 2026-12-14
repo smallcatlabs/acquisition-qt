@@ -260,14 +260,16 @@ private:
         m_finished = true;
         m_stop.request_stop();
         // Every reply is in the limiter's record, which cannot say that it
-        // stopped being written: the list's and each character's.
+        // stopped being written: the list's and each character's. At least
+        // that many, not exactly: a request the limiter had to send again
+        // after a 429 is on the record once for each time it was sent.
         if (failure.isEmpty()) {
             QFile record(m_out.filePath(kExchangesFile));
             const qsizetype recorded = record.open(QIODevice::ReadOnly)
                                            ? record.readAll().count("\"kind\":\"reply\"")
                                            : 0;
             const qsizetype replies = 1 + m_names.size();
-            if (recorded != replies) {
+            if (recorded < replies) {
                 failure = QString("FAILED: %1 holds %2 of the %3 replies")
                               .arg(kExchangesFile)
                               .arg(recorded)
