@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
@@ -75,9 +76,14 @@ private slots:
     // #666: the allocated nodes of a crucible tree.
     void copiedTextWritesTheAllocatedCrucibleNodes();
     void copiedTextOrdersCrucibleNodesByTheirNumber();
+    void copiedTextWritesACrucibleSupportNodeWithItsLine();
+    void copiedTextWritesATreeWhoseOnlyNodeIsASupportNode();
+    void copiedTextPairsCrucibleSupportNodesAndLinesInOrder();
     void copiedTextWritesNoCrucibleNodeWithoutLines();
     void copiedTextReadsMarkupInACrucibleLine();
     void copiedTextNamesNoTierTheApiDoesNotSend();
+    void copiedTextWritesTheCrucibleSectionAfterAnInfluence();
+    void copiedTextWritesTheCrucibleSectionLastButForTheNote();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
@@ -2259,16 +2265,202 @@ static const char *const kCrucibleWand = R"json({
     }
 })json";
 
-// One of the two with other nodes of its tree allocated than the game sent:
-// these, in whatever order they are named, and no others. Nothing else of
-// the record changes, so `crucibleMods` still lists the lines of the nodes
-// the real item has allocated: the copied text is not written from it.
-// `without_tier` names nodes to take the tier from.
-static Item withCrucibleNodesAllocated(const char *record,
-                                       const QStringList &allocated,
-                                       const QStringList &without_tier = {})
+// #666: three more items the maintainer copied in the game, each as the
+// stash API sent it. The issue has the end of each copy beside the parts of
+// the record it is written from.
+//
+// A unique staff whose tree has four nodes that give a support gem, the
+// first of them allocated and no other node: such a node arrives with no
+// stat lines, and its line is in `crucibleMods` alone.
+static const char *const kCrucibleStaff = R"json({
+    "verified": false, "w": 2, "h": 4,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9TdGF2ZXMvQ3J1Y2libGVTdGFmZiIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/3eb87338bc/CrucibleStaff.png",
+    "league": "Standard",
+    "id": "2ab412f8c9d51d5c277089a4824e3720e2aa31c168e33d66b6d8fe42c65d578a",
+    "sockets": [{"group": 0, "attr": "I", "sColour": "B"}],
+    "name": "The Geomantic Gyre", "typeLine": "Highborn Staff", "baseType": "Highborn Staff", "rarity": "Unique",
+    "ilvl": 57, "identified": true,
+    "properties": [
+        {"name": "Staff", "values": [], "displayMode": 0},
+        {"name": "Physical Damage", "values": [["48-145", 0]], "displayMode": 0, "type": 9},
+        {"name": "Critical Strike Chance", "values": [["8.25%", 0]], "displayMode": 0, "type": 12},
+        {"name": "Attacks per Second", "values": [["1.15", 0]], "displayMode": 0, "type": 13},
+        {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+    ],
+    "requirements": [
+        {"name": "Level", "values": [["52", 0]], "displayMode": 0, "type": 62},
+        {"name": "Str", "values": [["89", 0]], "displayMode": 1, "type": 63},
+        {"name": "Int", "values": [["89", 0]], "displayMode": 1, "type": 65}
+    ],
+    "implicitMods": [{"description": "+18% Chance to Block Attack Damage"}],
+    "explicitMods": [
+        {"description": "Has 1 Socket"},
+        {"description": "174% increased Spell Damage"},
+        {"description": "93% increased Spell Critical Strike Chance"},
+        {"description": "+170 to maximum Mana"},
+        {"description": "Gain 150 Life per Enemy Killed"},
+        {"description": "Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed"}
+    ],
+    "crucibleMods": ["Socketed Gems are Supported by Level 30 [SupportUnleash::30|Unleash Support]"],
+    "flavourText": [
+        "For their mortal allies, the last Titans forged a mighty staff,\r",
+        "one that could safely hold the first unearthed virtue gem."
+    ],
+    "frameType": 3, "frameTypeId": "Unique",
+    "x": 19, "y": 14, "inventoryId": "Stash1", "socketedItems": [],
+    "crucible": {
+        "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MzAzLCJhIjoxLCJsIjozMTY2OCwiciI6MTU4MzR9XQ/0771a2a42f/WeaponTree.png",
+        "nodes": {
+            "0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png", "allocated": true, "stats": [], "in": [], "out": ["1", "2"], "skill": 12731, "tier": 1},
+            "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png", "stats": [], "in": ["0"], "out": ["3"], "skill": 1810, "tier": 1},
+            "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemGreen.png", "stats": [], "in": ["0"], "out": ["5"], "skill": 63124, "tier": 1},
+            "3": {"orbit": 2, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png", "stats": [], "in": ["1"], "out": [], "skill": 49734, "tier": 1},
+            "5": {"orbit": 2, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/ChaosDamage2.png", "stats": ["20% chance to gain Unholy Might for 4 seconds on Kill", "Buffs on you expire 20% faster"], "in": ["2"], "out": ["8"], "skill": 53459, "tier": 1},
+            "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSellPriceMagmaticOre.png", "isReward": true, "stats": ["Item sells for an additional Magmatic Ore"], "in": ["5"], "out": [], "skill": 47181, "tier": 1}
+        }
+    }
+})json";
+
+// A rare bow with four nodes allocated, the last of them a node that gives a
+// support gem. `crucibleMods` has that node's line first, and the lines of
+// the three others in another order than the nodes'.
+static const char *const kCrucibleBow = R"json({
+    "verified": false, "w": 2, "h": 3,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/0fcc51afcd/Bow2.png",
+    "league": "Standard",
+    "id": "3328ce336a2f2ca71d47b18e3a275e25856c2465c556331e0572fcbf02a9c5b4",
+    "sockets": [{"group": 0, "attr": "D", "sColour": "G"}, {"group": 0, "attr": "D", "sColour": "G"}],
+    "name": "Hypnotic Siege", "typeLine": "Thicket Bow", "baseType": "Thicket Bow", "rarity": "Rare",
+    "ilvl": 56, "identified": true,
+    "properties": [
+        {"name": "Bow", "values": [], "displayMode": 0},
+        {"name": "Quality", "values": [["+12%", 1]], "displayMode": 0, "type": 6},
+        {"name": "Physical Damage", "values": [["76-220", 1]], "displayMode": 0, "type": 9},
+        {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+        {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13}
+    ],
+    "requirements": [
+        {"name": "Level", "values": [["56", 0]], "displayMode": 0, "type": 62},
+        {"name": "Dex", "values": [["125", 1]], "displayMode": 1, "type": 64}
+    ],
+    "explicitMods": [
+        {"description": "75% increased Physical Damage"},
+        {"description": "+8% to Fire Resistance"},
+        {"description": "Grants 5 Life per Enemy Hit"},
+        {"description": "53% increased Elemental Damage with Attack Skills"}
+    ],
+    "crucibleMods": [
+        "Socketed Gems are Supported by Level 10 [SupportIronGrip::10|Iron Grip Support]",
+        "30% reduced Attribute Requirements",
+        "Adds 7 to 16 Physical Damage",
+        "+12% to Quality"
+    ],
+    "frameType": 2, "frameTypeId": "Rare",
+    "x": 2, "y": 17, "inventoryId": "Stash1", "socketedItems": [],
+    "crucible": {
+        "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDA3LCJhIjoyNzcsImwiOjMxNjUyLCJyIjoxNTgzNH1d/c01cce5c30/WeaponTree.png",
+        "nodes": {
+            "0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/ByTheBlade.png", "allocated": true, "stats": ["Adds 7 to 16 Physical Damage"], "in": [], "out": ["1", "2"], "skill": 37668, "tier": 3},
+            "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "stats": ["+0.6% to Critical Strike Chance"], "in": ["0"], "out": [], "skill": 49170, "tier": 2},
+            "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/strongarm.png", "allocated": true, "stats": ["+12% to Quality"], "in": ["0"], "out": ["4"], "skill": 36830, "tier": 2},
+            "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.png", "allocated": true, "stats": ["30% reduced Attribute Requirements"], "in": ["2"], "out": ["7", "8"], "skill": 13152, "tier": 2},
+            "7": {"orbit": 3, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/blastradius.png", "stats": ["32% increased Area of Effect if Intelligence is below 100"], "in": ["4"], "out": [], "skill": 54589, "tier": 2},
+            "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemRed.png", "allocated": true, "stats": [], "in": ["4"], "out": [], "skill": 24540, "tier": 1}
+        }
+    }
+})json";
+
+// A rare axe with the Redeemer's influence and three nodes allocated. The
+// five gems in its sockets are left out of the record.
+static const char *const kCrucibleAxe = R"json({
+    "verified": false, "w": 2, "h": 4,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9Ud29IYW5kQXhlNiIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/e2c34a0fb2/TwoHandAxe6.png",
+    "league": "Standard",
+    "id": "2de2aec31ff348667b808b14fbf74fbb65ceb73556dcda68e94d77647a8f94d0",
+    "influences": {"redeemer": true},
+    "sockets": [
+        {"group": 0, "attr": "D", "sColour": "G"}, {"group": 0, "attr": "S", "sColour": "R"},
+        {"group": 0, "attr": "S", "sColour": "R"}, {"group": 0, "attr": "S", "sColour": "R"},
+        {"group": 1, "attr": "S", "sColour": "R"}, {"group": 2, "attr": "S", "sColour": "R"}
+    ],
+    "name": "Damnation Etcher", "typeLine": "Despot Axe", "baseType": "Despot Axe", "rarity": "Rare",
+    "ilvl": 85, "identified": true,
+    "properties": [
+        {"name": "Two Handed Axe", "values": [], "displayMode": 0},
+        {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+        {"name": "Physical Damage", "values": [["278-439", 1]], "displayMode": 0, "type": 9},
+        {"name": "Elemental Damage", "values": [["64-145", 4], ["3-58", 6]], "displayMode": 0, "type": 10},
+        {"name": "Critical Strike Chance", "values": [["5.80%", 1]], "displayMode": 0, "type": 12},
+        {"name": "Attacks per Second", "values": [["1.67", 1]], "displayMode": 0, "type": 13},
+        {"name": "Weapon Range: {0} metres", "values": [["1.5", 1]], "displayMode": 3, "type": 14}
+    ],
+    "requirements": [
+        {"name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+        {"name": "Str", "values": [["148", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+        {"name": "Dex", "values": [["113", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+        {"name": "Int", "values": [["34", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+    ],
+    "explicitMods": [
+        {"description": "Adds 26 to 61 Physical Damage"},
+        {"description": "Adds 64 to 145 Fire Damage"},
+        {"description": "19% increased Attack Speed"},
+        {"description": "Gain 4 Mana per Enemy Killed"},
+        {"description": "21% chance to [Blind] Enemies on Hit with Attacks"},
+        {"description": "100% increased Physical Damage", "flags": {"crafted": true}},
+        {"description": "20% chance to Impale Enemies on Hit with Attacks", "flags": {"crafted": true}}
+    ],
+    "crucibleMods": [
+        "Adds 3 to 58 Lightning Damage",
+        "+0.8% to Critical Strike Chance",
+        "+0.2 metres to Weapon Range"
+    ],
+    "frameType": 2, "frameTypeId": "Rare",
+    "x": 3, "y": 2, "inventoryId": "Stash1", "socketedItems": [],
+    "crucible": {
+        "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MjQ5NSwiYSI6MTEsImwiOjMxNDEyLCJyIjoxNTcwNn1d/b987296b74/WeaponTree.png",
+        "nodes": {
+            "0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/sparkingattacks.png", "allocated": true, "stats": ["Adds 3 to 58 Lightning Damage"], "in": [], "out": ["1", "2"], "skill": 24278, "tier": 3},
+            "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "allocated": true, "stats": ["+0.8% to Critical Strike Chance"], "in": ["0"], "out": ["3", "4"], "skill": 35417, "tier": 3},
+            "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.png", "stats": ["30% increased Attack Speed", "20% less Global Damage"], "in": ["0"], "out": ["4", "5"], "skill": 32823, "tier": 1},
+            "3": {"orbit": 2, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/MeleeRange2.png", "allocated": true, "stats": ["+0.2 metres to Weapon Range"], "in": ["1"], "out": ["7"], "skill": 62540, "tier": 1},
+            "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/Poison.png", "stats": ["18% increased Poison Duration", "30% increased Poison Duration on you"], "in": ["1", "2"], "out": [], "skill": 22538, "tier": 1},
+            "5": {"orbit": 2, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/Survivalist.png", "stats": ["10% increased Explicit Speed Modifier magnitudes"], "in": ["2"], "out": ["8"], "skill": 46633, "tier": 1},
+            "7": {"orbit": 3, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/plusintelligencedexterity.png", "stats": ["10% increased Dexterity", "10% increased Intelligence"], "in": ["3"], "out": ["11"], "skill": 40721, "tier": 2},
+            "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/plusstrengthintelligence.png", "stats": ["10% increased Strength", "10% increased Intelligence"], "in": ["5"], "out": [], "skill": 24748, "tier": 2},
+            "11": {"orbit": 4, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon3Active.png", "isNotable": true, "stats": ["Knockback direction is reversed with Cyclone and Holy Sweep", "Knock Enemies Back on hit with Cyclone and Holy Sweep"], "in": ["7"], "out": [], "skill": 21178, "tier": 1}
+        }
+    }
+})json";
+
+// One of these records with fields of the item added or replaced, as the
+// API names them.
+static Item withFields(const char *record, const QJsonObject &fields)
 {
     QJsonObject item = QJsonDocument::fromJson(record).object();
+    for (auto field = fields.begin(); field != fields.end(); ++field) {
+        item.insert(field.key(), field.value());
+    }
+    return makeTestItem(emptyGameData(),
+                        QJsonDocument(item).toJson().constData(),
+                        makeTestStashLocation());
+}
+
+// One of these records with other nodes of its tree allocated than the game
+// sent: these, in whatever order they are named, and no others.
+// `without_tier` names nodes to take the tier from, and `fields` are fields
+// of the item to add or replace. Nothing else of the record changes: unless
+// `fields` names it, `crucibleMods` still lists the lines of the nodes the
+// real item has allocated. A node's stat lines are written from the node,
+// and only a node that has none takes a line of that list.
+static Item withCrucibleNodesAllocated(const char *record,
+                                       const QStringList &allocated,
+                                       const QStringList &without_tier = {},
+                                       const QJsonObject &fields = {})
+{
+    QJsonObject item = QJsonDocument::fromJson(record).object();
+    for (auto field = fields.begin(); field != fields.end(); ++field) {
+        item.insert(field.key(), field.value());
+    }
     QJsonObject crucible = item.value("crucible").toObject();
     QJsonObject nodes = crucible.value("nodes").toObject();
     for (const QString &key : nodes.keys()) {
@@ -2392,12 +2584,106 @@ void ItemTest::copiedTextOrdersCrucibleNodesByTheirNumber()
                      "Knock Enemies Back on hit with Cyclone and Holy Sweep"));
 }
 
-// Only a node with stat lines has a header. A tree none of whose nodes is
-// allocated adds no section. A node that gives a support gem has no stat
-// lines in the tree (the maul's node 8): when it is allocated, the API
-// sends its line in `crucibleMods` alone, which does not say whose line it
-// is, and what the game's copy writes for it has not been seen (#666). It
-// is left out; the nodes before it are written.
+// The bow's crucible section as the game copied it, less what the API does
+// not send: the words "— Unscalable Value" after the support gem's line, and
+// the reminder line in brackets under the third node.
+static const char *const kCrucibleBowSection
+    = "{ Allocated Crucible Passive Skill (Tier: 3) }\n"
+      "Adds 7 to 16 Physical Damage\n"
+      "{ Allocated Crucible Passive Skill (Tier: 2) }\n"
+      "+12% to Quality\n"
+      "{ Allocated Crucible Passive Skill (Tier: 2) }\n"
+      "30% reduced Attribute Requirements\n"
+      "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+      "Socketed Gems are Supported by Level 10 Iron Grip Support";
+
+// A node that gives a support gem is written like any other: its own header
+// with its tier, and its line under it. The API sends such a node with no
+// stat lines (`"stats": []`) and its line in `crucibleMods`, where it is the
+// one that no allocated node's stat lines account for, with the game's
+// markup in it. The bow's `crucibleMods` has that line first and the node
+// that gives it is the last of four, so the line is found by what the other
+// nodes leave over, not by its place. The bow has no flavour text, and the
+// section follows its mods.
+void ItemTest::copiedTextWritesACrucibleSupportNodeWithItsLine()
+{
+    const Item bow = makeTestItem(emptyGameData(), kCrucibleBow, makeTestStashLocation());
+    QVERIFY2(bow.GameText().endsWith(QString("{ Explicit Modifier }\n"
+                                             "53% increased Elemental Damage with Attack Skills\n"
+                                             "--------\n")
+                                     + kCrucibleBowSection),
+             qPrintable(bow.GameText()));
+}
+
+// The staff's only allocated node is one that gives a support gem, so its
+// `crucibleMods` is that node's line alone. Three more nodes of its tree
+// give one and are not allocated: they take no line and have no header. The
+// end of the game's copy, less "— Unscalable Value" and less the staff's
+// flavour text, which the game writes between the mods and this section.
+void ItemTest::copiedTextWritesATreeWhoseOnlyNodeIsASupportNode()
+{
+    const Item staff = makeTestItem(emptyGameData(), kCrucibleStaff, makeTestStashLocation());
+    QVERIFY2(staff.GameText().endsWith(
+                 "{ Unique Modifier }\n"
+                 "Has a Crucible Passive Skill Tree with only Support Passive Skills\n"
+                 "Crucible Passive Skill Tree is removed if this Modifier is removed\n"
+                 "--------\n"
+                 "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                 "Socketed Gems are Supported by Level 30 Unleash Support"),
+             qPrintable(staff.GameText()));
+    QCOMPARE(staff.GameText().count("Allocated Crucible Passive Skill"), 1);
+}
+
+// No copy shows an item with two such nodes allocated, and no item read has
+// them, so what is written then is a guess: the nodes without stat lines,
+// in the order of their numbers, take the lines that no node accounts for,
+// in the order `crucibleMods` has them, one each. The staff's tree with its
+// first two nodes allocated, which both give a support gem, and the two
+// support gem lines seen.
+void ItemTest::copiedTextPairsCrucibleSupportNodesAndLinesInOrder()
+{
+    const QString unleash
+        = "Socketed Gems are Supported by Level 30 [SupportUnleash::30|Unleash Support]";
+    const QString iron_grip
+        = "Socketed Gems are Supported by Level 10 [SupportIronGrip::10|Iron Grip Support]";
+    const auto section = [](const QStringList &allocated, const QStringList &crucible_mods) {
+        const Item staff = withCrucibleNodesAllocated(kCrucibleStaff,
+                                                      allocated,
+                                                      {},
+                                                      {{"crucibleMods",
+                                                        QJsonArray::fromStringList(crucible_mods)}});
+        return staff.GameText().split("\n--------\n").last();
+    };
+    QCOMPARE(section({"1", "0"}, {unleash, iron_grip}),
+             QString("{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 30 Unleash Support\n"
+                     "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 10 Iron Grip Support"));
+    QCOMPARE(section({"1", "0"}, {iron_grip, unleash}),
+             QString("{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 10 Iron Grip Support\n"
+                     "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 30 Unleash Support"));
+
+    // A node no line is left for has no header, since nothing would stand
+    // under it; a line no node is left for is not written, since nothing
+    // says whose it is.
+    QCOMPARE(section({"1", "0"}, {unleash}),
+             QString("{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 30 Unleash Support"));
+    QCOMPARE(section({"0"}, {unleash, iron_grip}),
+             QString("{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                     "Socketed Gems are Supported by Level 30 Unleash Support"));
+}
+
+// Nothing is written for a node that is not allocated, and no header stands
+// over nothing. A tree none of whose nodes is allocated adds no section. A
+// node that gives a support gem has no stat lines in the tree (the maul's
+// node 8): allocated on an item whose `crucibleMods` has no line left for
+// it, it is left out, and the nodes before it are written. And a line of
+// `crucibleMods` that no allocated node accounts for is not written where
+// no such node takes it, since nothing says whose it is: the wand's list
+// with only its first node allocated still has the two lines of the other.
 void ItemTest::copiedTextWritesNoCrucibleNodeWithoutLines()
 {
     const Item none = withCrucibleNodesAllocated(kCrucibleMaul, {});
@@ -2418,6 +2704,13 @@ void ItemTest::copiedTextWritesNoCrucibleNodeWithoutLines()
                      "20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee "
                      "Hit"));
     QVERIFY2(support.GameText().endsWith("with a Melee Hit"), qPrintable(support.GameText()));
+
+    const Item first = withCrucibleNodesAllocated(kCrucibleWand, {"0"});
+    QVERIFY2(first.GameText().endsWith("--------\n"
+                                       "{ Allocated Crucible Passive Skill (Tier: 3) }\n"
+                                       "13% increased Spell Damage\n"
+                                       "10% increased maximum Mana"),
+             qPrintable(first.GameText()));
 }
 
 // A node's stat line can carry the game's markup, as any mod line can (#391,
@@ -2454,6 +2747,83 @@ void ItemTest::copiedTextNamesNoTierTheApiDoesNotSend()
                      "{ Allocated Crucible Passive Skill }\n"
                      "+50% to Critical Strike Multiplier for Spell Damage\n"
                      "-2% to Spell Critical Strike Chance"));
+}
+
+// The crucible section is the last: an influence line stands before it, in
+// a section of its own as on any item. The end of the game's copy of the
+// axe, less the reminder line in brackets under its third node, which the
+// API does not send. The mod above the influence line is the last the API
+// sends; the game's copy has the axe's mods in another order (#551).
+void ItemTest::copiedTextWritesTheCrucibleSectionAfterAnInfluence()
+{
+    const Item axe = makeTestItem(emptyGameData(), kCrucibleAxe, makeTestStashLocation());
+    QVERIFY2(axe.GameText().endsWith("{ Master Crafted Modifier }\n"
+                                     "20% chance to Impale Enemies on Hit with Attacks\n"
+                                     "--------\n"
+                                     "Redeemer Item\n"
+                                     "--------\n"
+                                     "{ Allocated Crucible Passive Skill (Tier: 3) }\n"
+                                     "Adds 3 to 58 Lightning Damage\n"
+                                     "{ Allocated Crucible Passive Skill (Tier: 3) }\n"
+                                     "+0.8% to Critical Strike Chance\n"
+                                     "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                                     "+0.2 metres to Weapon Range"),
+             qPrintable(axe.GameText()));
+}
+
+// What no copy shows: the section beside the other lines an item can end
+// with. It is taken to be the last there too, after "Mirrored", "Corrupted",
+// "Fractured Item" and a foil's line, and the note is the last thing
+// written, as on any item. An eldritch influence line has no section of its
+// own: it is appended to the last section written before it
+// (copiedTextPlacesInfluencesAsTheGameDoes), which is never the crucible
+// section, so the line stands where it does on an item without a tree. The
+// items are the bow and the staff with fields added, as the API names them;
+// neither exists like that.
+void ItemTest::copiedTextWritesTheCrucibleSectionLastButForTheNote()
+{
+    const Item searing = withFields(kCrucibleBow, {{"searing", true}});
+    QVERIFY2(searing.GameText().endsWith(
+                 QString("{ Explicit Modifier }\n"
+                         "53% increased Elemental Damage with Attack Skills\n"
+                         "Searing Exarch Item\n"
+                         "--------\n")
+                 + kCrucibleBowSection),
+             qPrintable(searing.GameText()));
+
+    const Item ended = withFields(kCrucibleBow,
+                                  {{"duplicated", true},
+                                   {"corrupted", true},
+                                   {"fractured", true},
+                                   {"tangled", true},
+                                   {"note", "~price 5 chaos"}});
+    QVERIFY2(ended.GameText().endsWith(QString("{ Explicit Modifier }\n"
+                                               "53% increased Elemental Damage with Attack Skills\n"
+                                               "--------\n"
+                                               "Mirrored\n"
+                                               "--------\n"
+                                               "Corrupted\n"
+                                               "--------\n"
+                                               "Fractured Item\n"
+                                               "Eater of Worlds Item\n"
+                                               "--------\n")
+                                       + kCrucibleBowSection
+                                       + "\n"
+                                         "--------\n"
+                                         "Note: ~price 5 chaos"),
+             qPrintable(ended.GameText()));
+
+    const Item foil = withFields(kCrucibleStaff,
+                                 {{"frameType", 10},
+                                  {"frameTypeId", "SupporterFoil"},
+                                  {"foilVariation", 7},
+                                  {"isRelic", true}});
+    QVERIFY2(foil.GameText().endsWith("--------\n"
+                                      "Foil Unique (Celestial Quartz)\n"
+                                      "--------\n"
+                                      "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
+                                      "Socketed Gems are Supported by Level 30 Unleash Support"),
+             qPrintable(foil.GameText()));
 }
 
 // #264: the rule's two parts against the game's own class list, so a
