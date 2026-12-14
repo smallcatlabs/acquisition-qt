@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTest>
 
+#include "cruciblerecords.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/itemtooltiptext.h"
@@ -16,6 +19,7 @@ private slots:
     void displayMode3Property();
     void talismanRequirements();
     void vestigialAndDesecratedModsAreShown();
+    void allocatedCrucibleLinesAreShownInTheirColour();
 };
 
 void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
@@ -252,6 +256,85 @@ void ItemTooltipTextTest::vestigialAndDesecratedModsAreShown()
                              "+48% to Lightning Resistance</font>"
                              "</center>";
     QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+}
+
+// #675: the lines of the allocated nodes of an item's crucible tree are
+// shown in a section of their own after the item's explicit mods, where the
+// game's own tooltip has them, in the colour the game gives them,
+// rgb(255, 115, 57). They stand in the nodes' order, without the header and
+// the tier the copied text writes over each node. A node that gives a support
+// gem has its line there, the game's markup read as text. No line of a node
+// that is not allocated is shown: the bow's tree has two such nodes, with a
+// line each. The bow and the staff as the stash API sent them.
+void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
+{
+    const Item bow = makeTestItem(kCrucibleBow, makeTestStashLocation());
+    const QString fancy = GenerateItemInfo(bow, "Rare", true);
+    QCOMPARE(fancy,
+             QString("<center>"
+                     "Bow<br>"
+                     "Quality: <font color='#88f'>+12%</font><br>"
+                     "Physical Damage: <font color='#88f'>76-220</font><br>"
+                     "Critical Strike Chance: <font color='#fff'>5.00%</font><br>"
+                     "Attacks per Second: <font color='#fff'>1.50</font>"
+                     "<br><img src=':/separators/SeparatorRare.png'><br>"
+                     "Requires Level <font color='#fff'>56</font>, "
+                     "Dex <font color='#88f'>125</font>"
+                     "<br><img src=':/separators/SeparatorRare.png'><br>"
+                     "<font color='#88f'>75% increased Physical Damage<br>"
+                     "+8% to Fire Resistance<br>"
+                     "Grants 5 Life per Enemy Hit<br>"
+                     "53% increased Elemental Damage with Attack Skills</font>"
+                     "<br><img src=':/separators/SeparatorRare.png'><br>"
+                     "<font color='#ff7339'>Adds 7 to 16 Physical Damage<br>"
+                     "+12% to Quality<br>"
+                     "30% reduced Attribute Requirements<br>"
+                     "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                     "</center>"));
+    // Nodes 1 and 7 of the bow's tree, which are not allocated.
+    QVERIFY(!fancy.contains("+0.6% to Critical Strike Chance"));
+    QVERIFY(!fancy.contains("32% increased Area of Effect if Intelligence is below 100"));
+
+    // The plain text has the same section, after a rule.
+    const QString plain = GenerateItemInfo(bow, "Rare", false);
+    QVERIFY2(plain.endsWith("53% increased Elemental Damage with Attack Skills</font>"
+                            "<br><hr>"
+                            "<font color='#ff7339'>Adds 7 to 16 Physical Damage<br>"
+                            "+12% to Quality<br>"
+                            "30% reduced Attribute Requirements<br>"
+                            "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                            "</center>"),
+             qPrintable(plain));
+    QVERIFY(!plain.contains("+0.6% to Critical Strike Chance"));
+
+    // The staff's one allocated node is one that gives a support gem; three
+    // more nodes of its tree give one and are not allocated.
+    const Item staff = makeTestItem(kCrucibleStaff, makeTestStashLocation());
+    const QString unique = GenerateItemInfo(staff, "Unique", true);
+    QVERIFY2(unique.endsWith(
+                 "Has a Crucible Passive Skill Tree with only Support Passive Skills\n"
+                 "Crucible Passive Skill Tree is removed if this Modifier is removed</font>"
+                 "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                 "<font color='#ff7339'>"
+                 "Socketed Gems are Supported by Level 30 Unleash Support</font>"
+                 "</center>"),
+             qPrintable(unique));
+    QCOMPARE(unique.count("#ff7339"), 1);
+    QCOMPARE(unique.count("Socketed Gems are Supported"), 1);
+
+    // "Corrupted" stays the last section, after the crucible lines. The
+    // staff is not corrupted: the field is added to its record here.
+    QJsonObject record = QJsonDocument::fromJson(kCrucibleStaff).object();
+    record.insert("corrupted", true);
+    const Item corrupted = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                        makeTestStashLocation());
+    const QString ended = GenerateItemInfo(corrupted, "Unique", true);
+    QVERIFY2(ended.endsWith("<font color='#ff7339'>"
+                            "Socketed Gems are Supported by Level 30 Unleash Support</font>"
+                            "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                            "<font color='#d20000'>Corrupted</font>"
+                            "</center>"),
+             qPrintable(ended));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTooltipTextTest)

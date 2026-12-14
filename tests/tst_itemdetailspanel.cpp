@@ -7,10 +7,12 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTabWidget>
 #include <QTemporaryDir>
 
 #include <memory>
 
+#include "cruciblerecords.h"
 #include "imagecache.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
@@ -21,6 +23,7 @@
 #include "ui/itemdetailspanel.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
+#include "viewtranscript.h"
 
 // The item details panel on its own (#298): it draws what it was last told,
 // and a run of deferred items draws only the last. What it shows in the
@@ -41,6 +44,7 @@ private slots:
     void shownItemSupersedesADeferredOne();
     void theItemAlreadyShownIsNotDrawnAgain();
     void fetchedImageOfAnotherItemIsIgnored();
+    void allocatedCrucibleLinesAreShown();
 
 private:
     // The items of the real reply character-guardian.json, by their names.
@@ -182,6 +186,36 @@ void ItemDetailsPanelTest::fetchedImageOfAnotherItemIsIgnored()
     p.panel.clear();
     p.panel.onImageFetched(url);
     QCOMPARE(p.image->text(), QString("Loading..."));
+}
+
+// #675: the panel shows the lines of the allocated nodes of an item's
+// crucible tree on both of its tabs, the tooltip and the text, in the game's
+// orange, and no line of a node that is not allocated. The bow as the stash
+// API sent it; what the two tabs hold for any item is pinned in
+// tst_mainwindow, and the text itself in tst_itemtooltiptext.
+void ItemDetailsPanelTest::allocatedCrucibleLinesAreShown()
+{
+    const ItemLocation location = makeTestStashLocation();
+    Panel p(location);
+    auto *tabs = p.panel.findChild<QTabWidget *>("itemInfoTypeTabs");
+    auto *tooltip = p.panel.findChild<QLabel *>("propertiesLabel");
+    auto *text = p.panel.findChild<QLabel *>("itemTextTooltip");
+    QVERIFY(tabs && tooltip && text);
+
+    p.panel.showItem(std::make_shared<Item>(makeTestItem(kCrucibleBow, location)));
+    const QString crucible = "<font color='#ff7339'>Adds 7 to 16 Physical Damage<br>"
+                             "+12% to Quality<br>"
+                             "30% reduced Attribute Requirements<br>"
+                             "Socketed Gems are Supported by Level 10 Iron Grip Support</font>";
+    QVERIFY2(tooltip->text().contains(crucible), qPrintable(tooltip->text()));
+    QVERIFY2(text->text().contains(crucible), qPrintable(text->text()));
+    // Node 1 of the bow's tree, which is not allocated.
+    QVERIFY(!tooltip->text().contains("+0.6% to Critical Strike Chance"));
+    QVERIFY(!text->text().contains("+0.6% to Critical Strike Chance"));
+    tabs->setCurrentWidget(tabs->widget(0));
+    saveTestScreenshot(p.panel, "bow-tooltip");
+    tabs->setCurrentWidget(tabs->widget(1));
+    saveTestScreenshot(p.panel, "bow-text");
 }
 
 ACQ_TEST_MAIN(ItemDetailsPanelTest)
