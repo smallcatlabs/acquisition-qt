@@ -13,13 +13,27 @@
 // (b) confirms D10's click rule: clicking a partially-checked checkbox on
 //     an item that is user-checkable but not user-tristate delivers
 //     Qt::Checked to setData.
+//
+// And two the item tree's hold on its rows depends on (#639):
+//
+// (c) a press selects inside the press; while the button stays down, a
+//     mouse move of any length, one pixel included, sets the selection
+//     again from the rectangle between the pressed position and the
+//     pointer, and makes the row under the pointer current. So a row that
+//     moves under an open press is selected by the next move.
+// (d) the release reads the row under the pointer again, and is a click
+//     only on the row that was pressed. So the rows are to be where they
+//     were until the view has handled the release, and not only until it
+//     arrives.
 
 #include <QTest>
 
 #include <QAbstractItemModel>
 #include <QAbstractItemModelTester>
 #include <QPersistentModelIndex>
+#include <QSignalSpy>
 #include <QStandardItemModel>
+#include <QStringList>
 #include <QStyledItemDelegate>
 #include <QTreeView>
 
@@ -211,6 +225,9 @@ class QtAssumptionsTest : public QObject
 private slots:
     void crossParentMoveKeepsExpansionAndChildIndexes();
     void partialCheckboxClickDeliversChecked();
+    void moveWithTheButtonDownSelectsByPosition();
+    void releaseReadsTheRowUnderThePointer_data();
+    void releaseReadsTheRowUnderThePointer();
 };
 
 void QtAssumptionsTest::crossParentMoveKeepsExpansionAndChildIndexes()
@@ -315,6 +332,100 @@ void QtAssumptionsTest::partialCheckboxClickDeliversChecked()
     QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, check.center());
     QCOMPARE(model.received.size(), 2);
     QCOMPARE(model.received.back().toInt(), static_cast<int>(Qt::Unchecked));
+}
+
+void QtAssumptionsTest::moveWithTheButtonDownSelectsByPosition()
+{
+    QStandardItemModel model;
+    for (const char *name : {"Alpha", "Bravo", "Charlie"}) {
+        model.appendRow(new QStandardItem(name));
+    }
+    QTreeView view;
+    // As the item tree is set up (MainWindow).
+    view.setSelectionMode(QAbstractItemView::ExtendedSelection);
+    view.setModel(&model);
+    view.resize(300, 200);
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    const auto selected = [&] {
+        QStringList names;
+        for (const QModelIndex &index : view.selectionModel()->selectedRows()) {
+            names << index.data().toString();
+        }
+        return names;
+    };
+
+    // The press selects, before any release.
+    const QPoint at = view.visualRect(model.index(1, 0)).center();
+    QTest::mousePress(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+    const QStringList pressed = selected();
+    const QString pressedCurrent = view.currentIndex().data().toString();
+
+    // One pixel, over the same row: the row pressed stays selected.
+    QTest::mouseMove(view.viewport(), at + QPoint(0, 1));
+    const QStringList movedOverTheSameRow = selected();
+
+    // A row arrives above, so each row is one place lower and Alpha is
+    // where the pointer is. The selection follows its row, as it does
+    // through any row operation.
+    model.insertRow(0, new QStandardItem("Zero"));
+    const QStringList rowsMoved = selected();
+
+    // One pixel back: the selection is made again from where the press
+    // was to where the pointer is, which is over Alpha now.
+    QTest::mouseMove(view.viewport(), at);
+    const QStringList movedOverAnotherRow = selected();
+    const QString movedCurrent = view.currentIndex().data().toString();
+
+    // The release selects nothing.
+    QTest::mouseRelease(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+
+    QCOMPARE(pressed, QStringList({"Bravo"}));
+    QCOMPARE(pressedCurrent, QString("Bravo"));
+    QCOMPARE(movedOverTheSameRow, QStringList({"Bravo"}));
+    QCOMPARE(rowsMoved, QStringList({"Bravo"}));
+    QCOMPARE(movedOverAnotherRow, QStringList({"Alpha"}));
+    QCOMPARE(movedCurrent, QString("Alpha"));
+    QCOMPARE(selected(), QStringList({"Alpha"}));
+}
+
+void QtAssumptionsTest::releaseReadsTheRowUnderThePointer_data()
+{
+    QTest::addColumn<bool>("rowArrives");
+    QTest::addColumn<int>("clicks");
+    QTest::newRow("the rows stay where they were") << false << 1;
+    QTest::newRow("a row arrives above while the button is down") << true << 0;
+}
+
+void QtAssumptionsTest::releaseReadsTheRowUnderThePointer()
+{
+    QFETCH(bool, rowArrives);
+    QFETCH(int, clicks);
+    QStandardItemModel model;
+    for (const char *name : {"Alpha", "Bravo", "Charlie"}) {
+        model.appendRow(new QStandardItem(name));
+    }
+    QTreeView view;
+    view.setSelectionMode(QAbstractItemView::ExtendedSelection);
+    view.setModel(&model);
+    view.resize(300, 200);
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QSignalSpy clicked(&view, &QAbstractItemView::clicked);
+
+    const QPoint at = view.visualRect(model.index(1, 0)).center();
+    QTest::mousePress(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+    if (rowArrives) {
+        model.insertRow(0, new QStandardItem("Zero"));
+    }
+    QTest::mouseRelease(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+
+    // Bravo was pressed. With Alpha under the pointer at the release, the
+    // view finds another row than the one pressed, and tells of no click.
+    QCOMPARE(clicked.count(), clicks);
+    if (clicks > 0) {
+        QCOMPARE(clicked.front().front().toModelIndex().data().toString(), QString("Bravo"));
+    }
 }
 
 ACQ_TEST_MAIN(QtAssumptionsTest)

@@ -73,6 +73,16 @@ the search is filtered again when a price is saved: a row whose price you
 cleared leaves the list, and the controls then show the rows still selected (see
 [Searching](searching.md)).
 
+When a click on another row is what saves the price, the rows stay where
+they are for as long as you hold the mouse button. The price shows at once,
+in the row it was typed for. Only when you release the button is the list
+sorted again (if it is sorted by *Price* or *Last Update*) and filtered
+again (with the *Priced* filter on). So the row you clicked stays under the
+pointer while the button is down, and a small movement of the mouse during
+the click selects no other row. Right after you let go, the rows settle:
+the row you priced goes to its new place, and the row you clicked stays
+selected, wherever in the list it now is.
+
 Nothing else saves it: moving between the three controls, a message window
 appearing, or a refresh, a switch between *By Tab* and *By Item* or a search
 change that keeps the same rows selected leaves it in the box.
@@ -133,14 +143,18 @@ The selection and the price controls have these known limitations. None of
 them saves a price to an item that is not selected. Before you price several
 rows at once, check which rows are selected and what the controls show.
 
-- **Rows can move while the mouse button is still down.** In a list sorted by
-  *Price* or *Last Update*, or with the *Priced* filter on, clicking another
-  row saves a price being typed, and the list can be sorted or filtered again
-  by it before you release the button. The row you clicked is the one
-  selected, but it can move away from under the pointer. If the pointer
-  moves before you release the button, the selection is dragged from where
-  you pressed over the rows that are there now, and other items end up
-  selected.
+- **A double-click right after typing a price.** In a list sorted by *Price*
+  or *Last Update*, or with the *Priced* filter on, the first click saves the
+  price and the rows settle when you release the button (see
+  [Setting a price](#setting-a-price)). The second click then goes to the row
+  that is under the pointer by then, which can be another row, and selects
+  it.
+- **A refresh can move rows while the mouse button is down.** A price you
+  save moves no row while you hold the button, but a refresh is not held
+  back: when it replaces the rows of a tab, they can move under the pointer.
+  If the pointer then moves before you release the button, the selection is
+  dragged from where you pressed over the rows that are there now, and other
+  items end up selected.
 - **A refresh in the middle of a Shift or Ctrl selection.** If a refresh
   replaces rows you have selected while you are extending the selection
   (Shift+click, Shift with the arrow keys, or dragging with Ctrl held), the
