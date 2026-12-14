@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
-#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -50,7 +49,6 @@ namespace {
 SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
                                                             const FetchTimes &fetched_at)
 {
-    ++m_changes;
     // Who keeps each item. Keeps() orders the sources, so the source an id
     // ends with does not depend on the order the items came in.
     m_source_of.clear();
@@ -114,63 +112,51 @@ SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceK
     return held;
 }
 
-// Take and Replace change the items and the index together or not at all. A
-// handler that throws ends its update and the worker goes on (the catch-all
-// of its fetch tasks), so a change cut short for want of memory would leave
-// an index that names the wrong source until that source is fetched again.
-// Each therefore does first everything that allocates, and then changes both
-// with steps that cannot fail. One step is the plain store's own: its replace
-// of a source it holds allocates nothing, and for a source it does not hold
-// yet it can fail, before the index here is touched.
-//
-// The two are not one step. Between a Take and the Replace that ends the
-// reply come the slots of the losing source's delta, which allocate as they
-// please. A failure there, theirs or Replace's, leaves the items taken in
-// neither source, in memory and as published, until one of the two sources is
-// fetched; the reply that brought them is stored.
-
-std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::Take(
-    const FetchSourceKey &loser, const std::unordered_set<QString> &ids)
+// The items and the index change together or not at all. A handler that
+// throws ends its update and the worker goes on (the catch-all of its fetch
+// tasks), so a change cut short for want of memory would leave an item in no
+// source, or an index that names the wrong one, until a source is fetched
+// again. So this does first everything that allocates, and then changes both
+// with steps that cannot fail. One step can: the plain store's insert of a
+// source it does not hold yet. That one is made first, when nothing here has
+// changed. Its replace of a source it holds allocates nothing.
+SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const FetchSourceKey &source,
+                                                                      const Items &items)
 {
-    const auto bucket = m_items.buckets().find(loser);
-    if (bucket == m_items.buckets().end()) {
-        // The index named a source that holds nothing: there is nothing to
-        // take and nobody to tell.
-        ++m_changes;
-        for (const QString &id : ids) {
-            m_source_of.erase(id);
+    // What can fail. For each source that loses items, what it was and what
+    // it keeps: every item of it but the ones taken, the same objects in the
+    // same order.
+    Replacement done;
+    std::vector<Items> kept;
+    const Held held = HeldByOthers(source, items);
+    done.losers.reserve(held.size());
+    kept.reserve(held.size());
+    for (const auto &[loser, ids] : held) {
+        const auto bucket = m_items.buckets().find(loser);
+        if (bucket == m_items.buckets().end()) {
+            // The index named a source that holds nothing: there is nothing
+            // to take and nobody to tell.
+            continue;
         }
-        return std::nullopt;
+        Items rest;
+        rest.reserve(bucket->second.size());
+        std::copy_if(bucket->second.begin(),
+                     bucket->second.end(),
+                     std::back_inserter(rest),
+                     [&ids](const std::shared_ptr<Item> &item) {
+                         return !ids.contains(item->id());
+                     });
+        done.losers.push_back(Loser{loser, bucket->second.front()->location()});
+        kept.push_back(std::move(rest));
     }
-    // The source keeps the rest: every item of it but the ones taken, the
-    // same objects in the same order.
-    Loser lost{loser, bucket->second.front()->location()};
-    Items rest;
-    rest.reserve(bucket->second.size());
-    std::copy_if(bucket->second.begin(),
-                 bucket->second.end(),
-                 std::back_inserter(rest),
-                 [&ids](const std::shared_ptr<Item> &item) { return !ids.contains(item->id()); });
-
-    ++m_changes;
-    m_items.ReplaceSource(lost.source, std::move(rest));
-    // They are in no source until the reply's replacement.
-    for (const QString &id : ids) {
-        m_source_of.erase(id);
-    }
-    return lost;
-}
-
-size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &items)
-{
-    // What can fail: the copy of the items, the ids the source lets go of,
-    // the entries of the arrivals, and the room for them.
+    // The copy of the items, the ids the source lets go of, the entries of
+    // the arrivals, and the room for them.
     Items arrivals = items;
     std::vector<QString> let_go;
-    const auto held = m_items.buckets().find(source);
-    if (held != m_items.buckets().end()) {
-        let_go.reserve(held->second.size());
-        for (const auto &item : held->second) {
+    const auto own = m_items.buckets().find(source);
+    if (own != m_items.buckets().end()) {
+        let_go.reserve(own->second.size());
+        for (const auto &item : own->second) {
             let_go.push_back(item->id());
         }
     }
@@ -192,24 +178,27 @@ size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &
         m_source_of.reserve(std::max(needed, 2 * m_source_of.size()));
     }
 
-    // The change. The source lets go of what it held, and the arrivals are
-    // its own.
-    ++m_changes;
-    const size_t replaced = m_items.ReplaceSource(source, std::move(arrivals));
+    // The change. The arrivals are the source's own, and each source that
+    // loses items keeps the rest.
+    done.replaced = m_items.ReplaceSource(source, std::move(arrivals));
+    for (size_t i = 0; i < done.losers.size(); ++i) {
+        m_items.ReplaceSource(done.losers[i].source, std::move(kept[i]));
+    }
+    // The source lets go of what it held. The entries move over as they are,
+    // into the room made for them. One whose id the index still holds stays
+    // behind: an item taken from another source, which the index names until
+    // here.
     for (const QString &id : let_go) {
         const auto entry = m_source_of.find(id);
         if ((entry != m_source_of.end()) && (entry->second == source)) {
             m_source_of.erase(entry);
         }
     }
-    // The entries move over as they are, into the room made for them. One
-    // whose id the index still holds stays behind, and names the source
-    // there: no other source holds an arrival, so there should be none.
     m_source_of.merge(entries);
     for (const auto &left : entries) {
         m_source_of.find(left.first)->second = source;
     }
-    return replaced;
+    return done;
 }
 
 Items SourceExclusiveItems::SourceItems(const FetchSourceKey &source) const

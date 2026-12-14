@@ -955,46 +955,41 @@ void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
     // before it replaces anything.
     PersistReply(reply);
 
-    // An item of the reply that another source still holds is taken from
-    // that source first (M2 D6 as amended, #653): the item was moved in the
-    // game, and this reply, which arrived later, says where it is. Each
-    // source that loses items gets a delta of its own, the items it still
-    // holds, as soon as it has lost them and before anything else changes:
-    // whoever applies the deltas in order holds the item in one source at
-    // most, and rows leave and arrive with no snapshot in between. A slot of
-    // one of these signals may run the event loop and another reply be
-    // handled there (#598). It finds the items as the deltas so far have
-    // said, and this reply's own source still as it was.
-    //
-    // Then the atomic replace of whatever this request fetched last time:
-    // for a normal tab or a character that is its items, for a child of a
-    // special tab it is just that child's share of the parent location's
-    // items. One bucket swap in the source-keyed store — O(replaced +
-    // delta), never a pass over the collection (M2 D3, post-M2-M2).
-    const size_t replaced
-        = m_items.ReplaceSource(FetchSourceKey::ForLocation(location),
-                                items,
-                                [this](const SourceExclusiveItems::Loser &loser) {
-                                    spdlog::debug("ItemsManagerWorker: '{}' lost items to "
-                                                  "another source's reply",
-                                                  loser.source.fetch_id);
-                                    emit TabRefreshed(AnchorOf(loser),
-                                                      m_items.SourceItems(loser.source));
-                                });
+    // An item of the reply that another source still holds leaves that
+    // source (M2 D6 as amended, #653): the item was moved in the game, and
+    // this reply, which arrived later, says where it is. The store does that
+    // and the atomic replace of whatever this request fetched last time in
+    // one step: for a normal tab or a character that is its items, for a
+    // child of a special tab it is just that child's share of the parent
+    // location's items. Bucket swaps in the source-keyed store, O(replaced +
+    // delta + what each source that loses an item holds), never a pass over
+    // the collection (M2 D3, post-M2-M2).
+    const SourceExclusiveItems::Replacement replacement
+        = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), items);
     spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
-                  replaced,
+                  replacement.replaced,
                   location.fetch_id());
 
-    // Presentation lane (M2 D3): the exact replacement just applied for this
-    // fetch source, sharing its shared_ptrs, emitted after the atomic
-    // replace. The handler counts the reply as received once this returns,
-    // so the delta comes before the counter increment.
-    //
-    // If the update failed inside a slot of a delta above, it is over by
-    // now, and this delta follows its terminal event: the handler finishes
-    // what it owes the reply it accepted (ProcessIfLive), as it does for the
-    // children a parent's reply reconciles. Stopping here would leave the
-    // item in neither source.
+    // Presentation lane (M2 D3), after the replace. Each source that lost
+    // items gets a delta of its own first, the items it still holds, and the
+    // reply's source comes last: whoever applies the deltas in order holds
+    // the item in one source at most, and rows leave and arrive with no
+    // snapshot in between. No other reply is handled between these signals
+    // (network-redesign D6: a reply is handled alone), and the worker's items
+    // already are what the last of them will have said. A slot that throws
+    // ends the update with the deltas after it unsent: the published copy is
+    // behind the worker until the next final snapshot.
+    for (const auto &loser : replacement.losers) {
+        spdlog::debug("ItemsManagerWorker: '{}' lost items to another source's reply",
+                      loser.source.fetch_id);
+        emit TabRefreshed(AnchorOf(loser), m_items.SourceItems(loser.source));
+        // Fault site (test-only; no-op in production): a slot of that delta
+        // that throws.
+        FireFaultHook();
+    }
+    // The exact replacement just applied for this fetch source, sharing its
+    // shared_ptrs. The handler counts the reply as received once this
+    // returns, so the delta comes before the counter increment.
     emit TabRefreshed(location, items);
 }
 

@@ -594,8 +594,7 @@ int main(int argc, char *argv[])
             // Each mirror is given the delta as its side is in production,
             // by reference, and copies it inside the timed region.
             const qint64 t0 = g_clock.nsecsElapsed();
-            worker_mirror.ReplaceSource(key, micro_delta, [](const SourceExclusiveItems::Loser &) {
-            });
+            worker_mirror.ReplaceSource(key, micro_delta);
             const qint64 t1 = g_clock.nsecsElapsed();
             manager_mirror.ReplaceSource(key, micro_delta);
             const qint64 t2 = g_clock.nsecsElapsed();

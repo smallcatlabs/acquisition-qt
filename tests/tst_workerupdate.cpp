@@ -238,6 +238,7 @@ private slots:
     void itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot();
     void replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay_data();
     void replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay();
+    void failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersItemsWhole();
     void itemGoneFromItsTabIsForgottenByTheIndex();
     void replyDoesNotLayTheWholeIndexOutAgain();
 };
@@ -7361,6 +7362,58 @@ void WorkerUpdateTest::
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{jewel_tab});
     QCOMPARE(sourcesHolding(f.manager->items(), belt_id), QStringList{belt_tab});
     QCOMPARE(f.access().sourceOf(scene.jewel_id), jewel_tab);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 and D4: something fails between the delta of the tab that lost the
+// jewel and the delta of the reply that took it, as a slot of the first that
+// throws would; the fault hook stages it. The update ends there and the
+// reply's own delta is not sent.
+//
+// The worker's items are whole all the same. The reply took the jewel and
+// replaced its tab in one step (SourceExclusiveItems::ReplaceSource), before
+// any delta went out: the jewel is in the second tab, once, and the index
+// says so. The published copy is behind by the delta that was not sent, the
+// jewel in neither tab, until the next update that completes publishes what
+// the worker holds.
+void WorkerUpdateTest::failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersItemsWhole()
+{
+    WorkerFixture f("moved-item-delta-fault");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-delta-fault", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.access().setFaultHook([] { throw std::runtime_error("a slot of the delta exploded"); });
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+
+    // The update failed after the first tab's delta, and before the second's.
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.deltas.size(), size_t(1));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+
+    // The worker holds the jewel where the accepted reply has it.
+    QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.to.id);
+    QCOMPARE(f.access().items().size(), size_t(6));
+    QCOMPARE(indexFault(f.access()), QString());
+    // The published copy has it in neither tab.
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList());
+
+    // The next update that completes publishes what the worker holds, though
+    // it does not fetch the second tab.
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.manager->items().size(), size_t(6));
     QCOMPARE(indexFault(f.access()), QString());
 }
 

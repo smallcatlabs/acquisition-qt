@@ -8,9 +8,9 @@
 #include <QString>
 
 #include <map>
-#include <optional>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "fetchsourcekey.h"
 #include "item.h"
@@ -24,9 +24,9 @@
 // index from item id to the source holding it, and every way the items change
 // goes through here, where the index changes with them:
 //
-//   ReplaceSource   a reply's items replace their source. First an item
-//                   among them that another source still holds is taken
-//                   from that source: the reply that arrived later says
+//   ReplaceSource   a reply's items replace their source, and an item
+//                   among them that another source still holds leaves that
+//                   source, in one step: the reply that arrived later says
 //                   where it is.
 //   ResetTo         the start, from the stored replies: of two holding one
 //                   item, the one fetched later keeps it.
@@ -66,54 +66,33 @@ public:
         ItemLocation location;
     };
 
-    // An accepted reply: `items` replace everything `source` held. Before
-    // that, each of them that another source still holds is taken from that
-    // source, a source at a time, and `told` is called with the source that
-    // lost: once for each, when the items hold what they will hold without
-    // what it lost, and before anything else is changed. The replacement
-    // comes last, after `told` has returned for every one. So whoever
-    // publishes each change as it is told has said everything the items
-    // hold, at every moment something else can run.
-    //
-    // `told` may come back into this store: the worker's signal can have
-    // another reply handled inside one of its slots (#598). Nothing is held
-    // across the call but what was found to take, and that is thrown away
-    // and looked for again when the store has changed under the call. That
-    // includes one of `items` a reply handled inside has brought to its own
-    // source: this reply takes it back, since it installs last, though it
-    // arrived first (D6, "Each change is told before the next is made", says
-    // what that leaves).
-    //
-    // Returns how many items the source held before. O(what the source held
-    // + items + what each source that loses holds); a reply that takes
-    // nothing touches no other source. Only a store changed under `told`
-    // has the items looked through again.
-    template<typename Told>
-    size_t ReplaceSource(const FetchSourceKey &source, const Items &items, Told told)
+    // What an accepted reply did to the items.
+    struct Replacement
     {
-        for (bool look = true; look;) {
-            look = false;
-            for (const auto &held : HeldByOthers(source, items)) {
-                const auto lost = Take(held.first, held.second);
-                const size_t changes = m_changes;
-                if (lost) {
-                    told(*lost);
-                }
-                if (m_changes != changes) {
-                    look = true;
-                    break;
-                }
-            }
-        }
-        return Replace(source, items);
-    }
+        // How many items the reply's source held before.
+        size_t replaced{0};
+        // The sources that lost items to the reply, in the order of their
+        // keys.
+        std::vector<Loser> losers;
+    };
+
+    // An accepted reply: `items` replace everything `source` held, and each
+    // of them that another source still holds leaves that source. It is one
+    // step. Everything that can fail is done before anything is changed, so
+    // a reply moves all of its items or none, and the items and the index
+    // change together. Nothing runs between the changes: whoever publishes
+    // them, a delta for each source that lost and then the reply's own, does
+    // it afterwards, from what this returns.
+    //
+    // O(what the source held + items + what each source that loses holds);
+    // a reply that takes nothing touches no other source.
+    Replacement ReplaceSource(const FetchSourceKey &source, const Items &items);
 
     // SourceKeyedItems::EraseSourcesIf: the sources erased let go of their
     // items.
     template<typename Pred>
     size_t EraseSourcesIf(Pred pred)
     {
-        ++m_changes;
         return m_items.EraseSourcesIf(
             [this, &pred](const FetchSourceKey &source, const ItemLocation &location) {
                 if (!pred(source, location)) {
@@ -150,16 +129,9 @@ public:
 
 private:
     // Which of `items` sources other than `source` hold, by the source
-    // holding them. Good until the store next changes.
+    // holding them.
     using Held = std::map<FetchSourceKey, std::unordered_set<QString>>;
     Held HeldByOthers(const FetchSourceKey &source, const Items &items) const;
-    // Takes the items `ids` from `loser`, which holds every one of them, and
-    // says what it was; null when it holds nothing. The items and the index
-    // change together, or neither does.
-    std::optional<Loser> Take(const FetchSourceKey &loser, const std::unordered_set<QString> &ids);
-    // `items` replace what `source` held. No other source holds any of
-    // them. The items and the index change together, or neither does.
-    size_t Replace(const FetchSourceKey &source, const Items &items);
     // Removes from the index what `source` holds.
     void Forget(const FetchSourceKey &source);
 
@@ -167,7 +139,4 @@ private:
     // Item id to the source holding it. Non-empty ids only; an id is here
     // exactly while a source holds an item with it.
     std::unordered_map<QString, FetchSourceKey> m_source_of;
-    // Counts the changes made to the store, so that ReplaceSource can tell
-    // one made under a call it makes.
-    size_t m_changes{0};
 };
