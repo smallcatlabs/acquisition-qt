@@ -122,7 +122,11 @@ namespace {
     using Path = std::vector<Step>;
 
     // Whether two paths are the same but for the places in the lists they
-    // pass: the same key of two items of one list.
+    // pass: the same key of two items of one list. The id of a dictionary
+    // (passives.jewel_data) is a key like any other here, so a key under
+    // each of its ids costs a read for each: the walk does not know which
+    // keys are ids, and a key taken out where glaze did not stop at it could
+    // be one the types name.
     bool samePlace(const Path &a, const Path &b)
     {
         return std::ranges::equal(a, b, [](const Step &x, const Step &y) {
@@ -133,7 +137,8 @@ namespace {
     // A path as the report writes it: a place in a list is "[]", and on the
     // way to the last key every number is "#", so that a key under each id of
     // a dictionary (passives.jewel_data) is one key. The last key is written
-    // as the reply has it.
+    // as the reply has it. The keys are joined with ".": the game's keys
+    // hold none, and one that did would read here as two keys.
     QString shown(const Path &path)
     {
         static const QRegularExpression digits("[0-9]+");
