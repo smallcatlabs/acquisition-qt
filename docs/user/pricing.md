@@ -93,21 +93,25 @@ taken what you entered, nothing is waiting any more. If you select other
 rows first, what stayed in the controls is dropped; it has been applied,
 and is not applied a second time.
 
-An item you moved to another tab in the game is listed in both tabs until
-the tab it left has been refreshed too; one moved between the sub-tabs of a
-map or unique tab is listed twice in that tab. It is one item with one
-price, shown in two rows, and each row is the item in that tab or sub-tab.
-Select one of the two rows and it is priced as any other row. What you type
-with one row selected is saved to that row when you click the other, as it
-is when you click any other row; it is not carried over. And when a refresh
-finds that the item has left the tab of the row you were typing for, that
-row is no longer there, though the item is still listed in the other tab:
-nothing is saved, and the status line and the log file say so.
+An item you moved to another tab in the game is listed once, in the tab it
+went to, as soon as that tab has been refreshed: it leaves the tab it was in
+at the same moment, whether or not that tab is refreshed too. The same goes
+for a character, and for the sub-tabs of a map or unique tab. It is the same
+item, and keeps the price you set. When a refresh finds that the item has
+left the tab of the row you were typing for, that row is no longer there,
+and the item is a row of the tab it went to: nothing is saved, and the
+status line and the log file say so.
 
-If you select both rows, neither is changed, whatever you enter: the status
-line and the log file say how many rows are copies of one item, and nothing
-stays in the controls. The other rows you selected are saved as usual.
-Refresh the tab or character the item left, and one row remains.
+In one case an item can still be listed in two places for a while: the tab
+or character it was in has been deleted in the game, and the refresh that
+found the item elsewhere is still running, or failed. It is one item with
+one price, shown in two rows. Select one of the two rows and it is priced as
+any other row. What you type with one row selected is saved to that row when
+you click the other, as it is when you click any other row; it is not
+carried over. If you select both rows, neither is changed, whatever you
+enter: the status line and the log file say how many rows are copies of one
+item, and nothing stays in the controls. The other rows you selected are
+saved as usual. When a refresh completes, one row remains.
 
 The value must be a number greater than zero. Use a point or a comma as the
 decimal separator (`2.5` or `2,5`). Text that is not such a number, for example
@@ -170,15 +174,17 @@ rows at once, check which rows are selected and what the controls show.
   refresh replaces its tab, when a refresh ends, or when you come back to a
   search that a refresh changed while you were away.
 - **An item in two tabs at once.** An item you moved in the game is listed
-  in its new tab and in its old one until the old tab has been refreshed too
-  (see [Setting a price](#setting-a-price)). The two rows are one item: a
-  price you set in Acquisition with one of them selected is stored once, for
-  both, though each row still shows its own note's price first. With both
-  selected, a price you enter changes neither, and the status line says so.
-  If it is the row you are on, a refresh of its tab can leave both rows
-  selected, with the row you are on moved to the other copy, and a change to
-  the search can also move the row you are on to the other copy. Click one
-  of the two rows to price it, or refresh the tab the item left.
+  once, where the last refresh found it. It can be listed in its new tab and
+  in its old one only while the old tab or character has been deleted in the
+  game and no refresh has completed since
+  (see [Setting a price](#setting-a-price)). The two rows are then one item:
+  a price you set in Acquisition with one of them selected is stored once,
+  for both, though each row still shows its own note's price first. With
+  both selected, a price you enter changes neither, and the status line says
+  so. If it is the row you are on, a refresh can leave both rows selected,
+  with the row you are on moved to the other copy, and a change to the
+  search can also move the row you are on to the other copy. Click one of
+  the two rows to price it, or refresh again.
 
 ### When prices cannot be saved
 

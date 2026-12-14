@@ -86,8 +86,11 @@ These situations stop or limit a post, and Acquisition tells you about each:
   forum gives a reason, the message repeats it in the forum's own words. Two
   you may see:
   - *"Failed to find item. Did you specify the correct location and x y?"*
-    Your stash has probably changed since the last refresh. Refresh your
-    tabs and update again.
+    An item is not where the shop says it is: your stash has probably
+    changed in the game since the last refresh. Refresh your tabs and update
+    again. For an item you moved, refreshing the tab it went to is enough:
+    the shop lists an item once, where the last refresh found it, and no
+    longer also at the place it left.
   - *"Permission Denied: You don't have permission to access this area."*
     The thread number belongs to a thread another account started. Check
     the number under **Shop → Forum shop thread…**.

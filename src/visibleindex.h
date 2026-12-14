@@ -52,10 +52,12 @@ private:
     // empty id (see unindexed).
     std::set<QString> m_unindexed_ids;
 
-    // Every visible occurrence of a currently-duplicated non-empty id
-    // (mid-refresh divergence can show one id in two tabs). Kept so a
-    // delta removing one occurrence restores the survivor to the id index
-    // exactly. Empty except mid-refresh.
+    // Every visible occurrence of a currently-duplicated non-empty id.
+    // The worker holds an id in one source (M2 D6 as amended, #653); the
+    // published copy can hold it in two until the next final snapshot,
+    // when the tab or character the item left was deleted in the game
+    // (M2 D6, "What is left"). Kept so a delta removing one occurrence
+    // restores the survivor to the id index exactly. Empty otherwise.
     std::unordered_map<QString, Items> m_duplicate_ids;
     // Visible items sharing the empty id; the unindexed set carries the
     // empty id while this is nonzero.

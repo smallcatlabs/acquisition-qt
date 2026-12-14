@@ -822,9 +822,10 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
     // what a streamed replacement invalidates. Items without a server id
     // fall back to pointer identity below.
     std::shared_ptr<Item> item = current->item;
-    // A search shown again after refiltering (#298): during a refresh two
-    // tabs can hold the same id (an item moved, its old tab not refreshed
-    // yet). The occurrence in the item's own tab is preferred, as the
+    // A search shown again after refiltering (#298): two tabs can hold the
+    // same id (M2 D6, "What is left": the item moved, and the tab it left
+    // was deleted in the game with no final snapshot since). The
+    // occurrence in the item's own tab is preferred, as the
     // selection restored after it is kept by (id, tab), so that the two
     // are one row; the id is looked up across tabs only if it has left.
     std::shared_ptr<Item> adopted = m_switch ? OccurrenceInItsTab(*item) : nullptr;
