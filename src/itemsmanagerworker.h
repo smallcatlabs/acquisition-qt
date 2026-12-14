@@ -296,8 +296,8 @@ private:
     //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
     //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
     //
-    // An update starts only from Idle, and not while a reply is being handled
-    // (isHandlingReply).
+    // An update starts only from Idle. No reply is being handled then, and
+    // none waits (m_handling_reply).
     //
     // DeliveringTerminal covers an update's last signals (M2 D4): a failed
     // update's "Update failed" status, and RefreshFinished. The update is over, so the worker is not Updating, and
@@ -310,8 +310,7 @@ private:
     bool isUpdating() const { return m_state == WorkerState::Updating; }
     bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
     // A reply's handler is running (ProcessIfLive), slots of its signals
-    // included. No other reply is handled then (ReplyTurn), no update
-    // starts, and none completes.
+    // included. No other reply is handled then (ReplyTurn).
     bool isHandlingReply() const { return m_handling_reply; }
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
@@ -320,8 +319,10 @@ private:
     // one-at-a-time submission. The batch is a local vector the caller built —
     // one policy lane's worth of fetches (a list's content, or a parent reply's
     // discovered children) in source traversal order. The whole batch's needed
-    // counters are initialized before its first launch, because a ready/fail-fast
-    // future runs its completion synchronously inside the launch loop (IR2/S1-6).
+    // counters are tallied before its first launch. Only a reply's handler
+    // calls this, so a fetch of the batch that is ready at once, or fails
+    // fast, is handled when that handler has returned (ReplyTurn), and not
+    // inside the launch loop.
     void LaunchContent(std::vector<ItemsRequest> batch);
 
     // The root orchestration (network-redesign D6, rev. 10): it launches the update's required
@@ -423,9 +424,10 @@ private:
 
     void SendStatusUpdate();
     // Completes the update if nothing more of it is owed: every required
-    // list is in, every fetch launched has been counted back, and no reply
-    // handler is running (#598). No handler calls it: ProcessIfLive does,
-    // when a handler returns, and RunUpdate once the lists are launched.
+    // list is in, and every fetch launched has been counted back. No handler
+    // calls it: ProcessIfLive does, when a handler has returned, and
+    // RunUpdate once the lists are launched. So it is never made while a
+    // reply is being handled.
     void CheckUpdateFinished();
     void FinishUpdate();
 
@@ -479,7 +481,11 @@ private:
     //
     // An update ends while its reply is being handled in one way only: that
     // reply is its first failure, and the handler delivers the terminal
-    // event as its last act.
+    // event as its last act. So a handler runs under an update that is
+    // Updating, or DeliveringTerminal for its own failure, never Idle: what
+    // is refused or left undone for those states needs no question about
+    // reply handling (Update, CheckUpdateFinished, SendStatusUpdate,
+    // LaunchContent).
     bool m_handling_reply{false};
 
     // The fetches whose replies wait their turn, from the one that has

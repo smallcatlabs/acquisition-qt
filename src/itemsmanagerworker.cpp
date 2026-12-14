@@ -201,7 +201,7 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
 
 void ItemsManagerWorker::AutoUpdate()
 {
-    if (!isInitialized() || isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
+    if (!isInitialized() || isUpdating() || isDeliveringTerminal()) {
         spdlog::debug("ItemsManagerWorker: skipping an automatic refresh because the worker is "
                       "busy");
         return;
@@ -220,23 +220,22 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         return;
     }
 
-    if (isUpdating() || isDeliveringTerminal() || isHandlingReply()) {
+    if (isUpdating() || isDeliveringTerminal()) {
         // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
         // its last signals are going out. Accepting an update there could
         // nest update N+1's signals — including its own terminal — inside
         // N's fan-out. Refused exactly as if an update were active; an
         // observer that chains a restart must queue it to the next loop turn.
-        //
-        // The handling case (#598): a reply is being handled, and this call
-        // comes from a slot of a signal its handler emitted, or from an event
-        // loop such a slot runs. Either the update is active, or it failed
-        // inside that slot and is over with the handler still running. That
-        // handler has yet to count and launch what its reply discovered, and
-        // would do so into an update accepted here. Refused the same way.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
     }
+    // Idle, so no reply is being handled and none waits: a handler runs only
+    // for an update that is active, and ends one only by delivering the
+    // terminal event of its own reply's failure, after which it emits
+    // nothing more. A call from a slot of a handler's signal, or from an
+    // event loop such a slot runs, was refused above.
+    Q_ASSERT(!isHandlingReply());
 
     spdlog::debug("ItemsManagerWorker: updating {} tabs", type);
     if (spdlog::should_log(spdlog::level::trace)) {
@@ -1185,35 +1184,22 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
 void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
 {
     // The whole batch goes out at once (D6, F56): no worker-side pacing, no
-    // one-at-a-time submission. The caller owns the batch as a local vector, so a
-    // ready fetch whose handler discovers and launches its own child batch inline
-    // builds a separate local batch — there is no shared queue for the inline
-    // re-entry to mutate mid-iteration.
+    // one-at-a-time submission. Only a reply's handler calls this, for an
+    // update that is active, and no other reply is handled until that
+    // handler has returned: a fetch launched here that is ready at once, or
+    // fails fast, waits its turn like any reply (ReplyTurn). So nothing is
+    // handled in the launch loop below, and the batch is submitted whole,
+    // with the update's live token.
     if (batch.empty()) {
         // A TabsOnly update (no content) or a lane with nothing to fetch.
         return;
     }
-    if (!isUpdating()) {
-        // The update failed under the handler that built this batch (#598):
-        // inside a slot of a signal the handler emitted, where AbortUpdate
-        // ended it at once. Nothing is counted or launched for an update
-        // that is over.
-        //
-        // This is asked once, here. A batch that has begun is submitted
-        // whole, as D6 has it: if the update fails while this batch is
-        // going out (a ready fetch that fails inline, or a reply that fails
-        // inside a slot of the progress line below), the rest still
-        // launches, with the stopped token, and resolves Canceled.
-        spdlog::debug("Not launching {} item requests: the update is over.", batch.size());
-        return;
-    }
 
-    // Initialize the entire batch's needed counters BEFORE the first launch
-    // (IR2/S1-6): a ready or fail-fast future runs its completion inline in the
-    // launch loop below, and it must never observe a needed count still being
-    // tallied. These accumulate across the update's lanes — the stash list, the
-    // character list, and each parent reply's child batch each add their own
-    // and never reset a sibling lane's progress (D6).
+    // The entire batch's needed counters are tallied before the first launch,
+    // so that the progress line names the whole batch. These accumulate
+    // across the update's lanes — the stash list, the character list, and
+    // each parent reply's child batch each add their own and never reset a
+    // sibling lane's progress (D6).
     for (const auto &request : batch) {
         switch (request.location.type()) {
         case ItemLocationType::STASH:
@@ -1290,13 +1276,8 @@ void ItemsManagerWorker::SendStatusUpdate()
 {
     spdlog::trace("ItemsManagerWorker::SendStatusUpdate() entered");
 
-    // Progress is an active update's. A handler whose update failed under it
-    // (#598) reports none: the update's last status line, "Update failed",
-    // has gone out and stays the last.
-    if (!isUpdating()) {
-        return;
-    }
-
+    // Progress is an active update's: only a reply's handler reports it, and
+    // an update does not end under a handler that has more to report.
     QString message;
     if ((m_stashes_needed > 0) && (m_characters_needed > 0)) {
         message = QString("Receieved %1/%2 stash tabs and %3/%4 character locations")
@@ -1326,19 +1307,16 @@ void ItemsManagerWorker::CheckUpdateFinished()
     // directly (D6) — so by the time this runs while still Updating, no failure
     // has occurred. It is called after every reply handler returns
     // (ProcessIfLive), which covers every completion that could reconcile the
-    // counters; when they line up with both required lists received and no
-    // handler is running, the update succeeded.
+    // counters; when they line up with both required lists received, the
+    // update succeeded.
     if (m_state != WorkerState::Updating) {
         return;
     }
 
-    // A handler that is running has not said all it owes (#598): its reply is
-    // counted, and the children the reply lists may not be. The counts mean
-    // what they say only between handlers, and the check made when the
-    // outermost returns comes after this one.
-    if (isHandlingReply()) {
-        return;
-    }
+    // Never under a handler, which counts its reply before it counts the
+    // children the reply lists (F27): the counts mean what they say between
+    // handlers, and a reply is handled alone.
+    Q_ASSERT(!isHandlingReply());
 
     const bool lists_received = (!m_need_stash_list || m_has_stash_list)
                                 && (!m_need_character_list || m_has_character_list);
