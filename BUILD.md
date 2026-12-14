@@ -487,7 +487,8 @@ python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> 
 replies are of, laid out as the application keeps them; the run ends if a
 file of it does not read. Every `stash-*.json` and `character-*.json` of
 `<replies-dir>` is read, in the order of their names. The report goes to
-standard output, or to the file `--out` names. The exit code is 0 when the
+standard output, or to the file `--out` names, which is made its owner's
+only, as the export's files are. The exit code is 0 when the
 report was written, whatever it says: the audit finds, and certifies
 nothing. One account's stores (664 replies, 26,000 items) take a few
 seconds.

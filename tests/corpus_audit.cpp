@@ -93,8 +93,14 @@ int main(int argc, char *argv[])
         }
         return 0;
     }
+    // The report is the account's, as the replies it was made from are, and
+    // the export wrote those for their owner only: so is this file, also one
+    // that was there before. Windows has no such mode; there the file takes
+    // the access rules of its directory.
+    constexpr auto owner_only = QFileDevice::ReadOwner | QFileDevice::WriteOwner;
     QFile out(out_path);
-    if (!out.open(QIODevice::WriteOnly) || (out.write(text) != text.size()) || !out.flush()) {
+    if (!out.open(QIODevice::WriteOnly, owner_only) || !out.setPermissions(owner_only)
+        || (out.write(text) != text.size()) || !out.flush()) {
         std::fprintf(stderr, "cannot write %s\n", qPrintable(out_path));
         return 2;
     }
