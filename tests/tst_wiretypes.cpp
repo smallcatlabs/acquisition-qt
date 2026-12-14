@@ -8,6 +8,7 @@
 // 3.30.0). Where Acquisition deliberately models a field differently from the
 // documented value type, the fixture uses the modeled shape and says so.
 
+#include <QStringList>
 #include <QTest>
 
 #include <algorithm>
@@ -21,6 +22,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
+#include "logcapture.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/itemmod.h"
@@ -65,6 +67,10 @@ private slots:
     void leagueAccountMercenaryIndexIsRead();
     void ladderEntryProgressIsRead();
     void rawJsonIsWrittenAsItWasRead();
+
+    // What the walk over a reply's items says in the log.
+    void anItemWithoutAnIdIsNamedInTheLog_data();
+    void anItemWithoutAnIdIsNamedInTheLog();
 };
 
 namespace {
@@ -123,6 +129,83 @@ namespace {
     const std::vector<QString> &textMods(const Item &item, const QString &section)
     {
         return item.text_mods().at(section);
+    }
+
+    // The "id" member of an item, or nothing when `id` is empty: the
+    // reference has it optional (`?string`).
+    QString idMember(const QString &id)
+    {
+        return id.isEmpty() ? QString() : QString(R"("id": "%1",)").arg(id);
+    }
+
+    // A skill gem as the game sends one. `placed` is the members that say
+    // where it is: a cell of a tab, or the socket of the item holding it.
+    QString gemJson(const QString &id, const QString &placed)
+    {
+        return QString(R"json({
+            "verified": false,
+            "w": 1,
+            "h": 1,
+            "icon": "https://web.poecdn.com/gen/image/gem.png",
+            "support": false,
+            "league": "Standard",
+            %1
+            "name": "",
+            "typeLine": "Desecrate",
+            "baseType": "Desecrate",
+            "ilvl": 0,
+            "identified": true,
+            "properties": [
+                {"name": "Spell, AoE, Duration, Chaos", "values": [], "displayMode": 0},
+                {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5},
+                {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+            ],
+            "requirements": [
+                {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+                {"name": "Dex", "values": [["111", 0]], "displayMode": 1, "type": 64},
+                {"name": "Int", "values": [["75", 0]], "displayMode": 1, "type": 65}
+            ],
+            "frameType": 4,
+            "frameTypeId": "Gem",
+            %2
+        })json")
+            .arg(idMember(id), placed);
+    }
+
+    // A rare wand holding `gem` in its one socket.
+    QString wandJson(const QString &id, const QString &placed, const QString &gem)
+    {
+        return QString(R"json({
+            "verified": false,
+            "w": 1,
+            "h": 3,
+            "icon": "https://web.poecdn.com/gen/image/wand.png",
+            "league": "Standard",
+            %1
+            "sockets": [{"group": 0, "attr": "I", "sColour": "B"}],
+            "name": "Gale Song",
+            "typeLine": "Imbued Wand",
+            "baseType": "Imbued Wand",
+            "rarity": "Rare",
+            "ilvl": 84,
+            "identified": true,
+            "properties": [
+                {"name": "Wand", "values": [], "displayMode": 0},
+                {"name": "Physical Damage", "values": [["29-53", 0]], "displayMode": 0, "type": 9},
+                {"name": "Critical Strike Chance", "values": [["7.00%", 0]], "displayMode": 0, "type": 12},
+                {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13}
+            ],
+            "requirements": [
+                {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+                {"name": "Dex", "values": [["111", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+                {"name": "Int", "values": [["188", 0]], "displayMode": 1, "type": 65}
+            ],
+            "frameType": 2,
+            "frameTypeId": "Rare",
+            %2,
+            "socketedItems": [%3]
+        })json")
+            .arg(idMember(id), placed, gem);
     }
 
 } // namespace
@@ -612,6 +695,94 @@ void WireTypesTest::rawJsonIsWrittenAsItWasRead()
     QVERIFY(written);
     QCOMPARE(QString::fromStdString(*written),
              QString(R"json({"layout":{"sections": [1, 2]},"map":7})json"));
+}
+
+// #655: an item the game sends without an id is built like any other, and
+// the log names it at error each time its reply is read. That is an item of
+// a tab's or a character's own, never one socketed in another, which Path of
+// Exile 2 sends without an id as a matter of course (N44). Nothing else is
+// logged at warning or above. No scene holds an item without an id, so these
+// are written by hand.
+//
+// The refresh (ItemsManagerWorker) and the load of stored replies at start
+// (LoadCachedItems) both build a reply's items with the two calls made here,
+// so what holds here holds for both.
+void WireTypesTest::anItemWithoutAnIdIsNamedInTheLog_data()
+{
+    QTest::addColumn<QString>("container");
+    QTest::addColumn<QString>("item");
+    QTest::addColumn<int>("built");
+    QTest::addColumn<QStringList>("logged");
+
+    const QString gem_id = "00000000000000000000000000000000000000000000000000000000000000a1";
+    const QString wand_id = "00000000000000000000000000000000000000000000000000000000000000a2";
+    const QString in_tab = R"("x": 3, "y": 5, "inventoryId": "Stash5")";
+    const QString in_hand = R"("x": 0, "y": 0, "inventoryId": "Weapon")";
+    const QString in_socket = R"("socket": 0, "colour": "D")";
+
+    QTest::newRow("in a tab")
+        << "items" << gemJson({}, in_tab) << 1
+        << QStringList{"[error] Desecrate in #5, \"Gems\" has no id, so prices and the selection "
+                       "cannot tell it from other items without one"};
+    QTest::newRow("socketed in an item that has an id")
+        << "items" << wandJson(wand_id, in_tab, gemJson({}, in_socket)) << 2 << QStringList{};
+    QTest::newRow("with an id") << "items" << gemJson(gem_id, in_tab) << 1 << QStringList{};
+    // The wand is named, by its name and its type line, and the gem in it
+    // is not.
+    QTest::newRow("on a character, holding a gem without an id")
+        << "equipment" << wandJson({}, in_hand, gemJson({}, in_socket)) << 2
+        << QStringList{"[error] Gale Song Imbued Wand in TestWitch has no id, so prices and the "
+                       "selection cannot tell it from other items without one"};
+    QTest::newRow("on a guardian")
+        << "guardian" << wandJson({}, in_hand, gemJson(gem_id, in_socket)) << 2
+        << QStringList{"[error] Gale Song Imbued Wand in TestWitch (Guardian) has no id, so "
+                       "prices and the selection cannot tell it from other items without one"};
+}
+
+void WireTypesTest::anItemWithoutAnIdIsNamedInTheLog()
+{
+    QFETCH(QString, container);
+    QFETCH(QString, item);
+    QFETCH(int, built);
+    QFETCH(QStringList, logged);
+
+    Items items;
+    QStringList said;
+    if (container == "items") {
+        const auto stash = json::readStash(QString(R"json({
+            "id": "0a1b2c3d4e",
+            "name": "Gems",
+            "type": "PremiumStash",
+            "index": 4,
+            "metadata": {"colour": "638000"},
+            "items": [%1]
+        })json")
+                                               .arg(item)
+                                               .toUtf8());
+        QVERIFY(stash);
+        const LogCapture log(spdlog::level::warn);
+        AppendWireItems(emptyGameData(), *stash, ItemLocation(*stash), items);
+        said = LogCapture::withLevels(log.lines());
+    } else {
+        const auto character = json::readCharacter(QString(R"json({
+            "id": "00000000000000000000000000000000000000000000000000000000000000a3",
+            "name": "TestWitch",
+            "realm": "pc",
+            "class": "Witch",
+            "league": "Standard",
+            "level": 90,
+            "experience": 1000,
+            "%1": [%2]
+        })json")
+                                                       .arg(container, item)
+                                                       .toUtf8());
+        QVERIFY(character);
+        const LogCapture log(spdlog::level::warn);
+        AppendWireItems(emptyGameData(), *character, ItemLocation(*character), items);
+        said = LogCapture::withLevels(log.lines());
+    }
+    QCOMPARE(said, logged);
+    QCOMPARE(items.size(), size_t(built));
 }
 
 ACQ_TEST_GUILESS_MAIN(WireTypesTest)
