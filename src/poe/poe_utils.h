@@ -19,7 +19,9 @@ namespace poe {
     // What is built carries the transfer timeout (F60).
 
     // A request for the session's rate limiter, with the endpoint label the
-    // limiter knows it by.
+    // limiter knows it by. A label is the same for every realm, but for the
+    // two character requests of `poe2`, whose routes have rate-limit policies
+    // of their own (N41): the limiter keeps one policy for a label.
     using LabelledRequest = std::pair<const QString &, QNetworkRequest>;
 
     std::optional<LabelledRequest> MakeStashListRequest(const QString &realm, const QString &league);

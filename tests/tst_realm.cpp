@@ -35,6 +35,7 @@
 #include "testsuite.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
+#include "workertestaccess.h"
 
 // The realm is the coordinate (ruled in #492): the game is derived from it by
 // one function, and a location carries the realm it was read under (#641).
@@ -563,23 +564,28 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
 }
 
 // The two character requests of `poe2` are built, to the routes N41 found
-// answering, under the labels of every realm's and with the transfer
-// timeout (F60).
+// answering and with the transfer timeout (F60). Their labels are their own:
+// the routes have policies of their own (N41), and the limiter keeps one
+// policy for a label.
 void RealmTest::characterRequestsOfPoe2CanBeBuilt()
 {
     const auto list = poe::MakeCharacterListRequest("poe2");
     QVERIFY(list.has_value());
-    QCOMPARE(list->first, QString("List Characters"));
+    QCOMPARE(list->first, QString("List Characters (poe2)"));
     QCOMPARE(list->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2"));
     QCOMPARE(list->second.transferTimeout(), kPoeApiTimeout);
 
     const auto character = poe::MakeCharacterRequest("poe2", "Someone");
     QVERIFY(character.has_value());
-    QCOMPARE(character->first, QString("Get Character"));
+    QCOMPARE(character->first, QString("Get Character (poe2)"));
     QCOMPARE(character->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2/Someone"));
     QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+
+    // A limiter handed both realms' requests keeps them apart.
+    QVERIFY(list->first != poe::MakeCharacterListRequest("pc")->first);
+    QVERIFY(character->first != poe::MakeCharacterRequest("pc", "Someone")->first);
 }
 
 void RealmTest::noRequestForWhatARealmDoesNotServe_data()
@@ -643,42 +649,32 @@ void RealmTest::nothingReachesTheLimiterForWhatARealmDoesNotServe()
     QCOMPARE(limiter.futureCount(), size_t(0));
 }
 
-// A refresh of a realm that serves no stashes asks for none: every request
-// the limiter sees is a character's. No session can have the realm `poe2`
-// yet (the login does not offer it), so the worker is given one here.
+// A refresh of a realm that serves no stashes asks for none. Both lists are
+// asked for as a refresh starts, so the requests the limiter has seen by then
+// say it: one, the character list of `poe2`, at the route N41 records. And
+// the refresh goes on waiting for that list: asking the facade for a stash
+// list, which it refuses, would have ended it.
 //
-// The character is the Path of Exile 1 scene saying `poe2` as its realm,
-// which is not what that realm sends: its own scenes are not in the tree
-// yet (#640). What is counted here is the requests, whatever they answer.
+// No session can have the realm `poe2` yet (the login does not offer it), so
+// the worker is given one here. No reply is given: what `poe2` sends is not
+// what the scenes here hold, and its own are not in the tree yet (#640).
 void RealmTest::refreshOfARealmWithoutStashesAsksForNone()
 {
-    const QString realm = "poe2";
-    RefreshRig rig(realm);
-    const QByteArray character = characterOf(realm);
-    const QString name = objectOf(character).value("name").toString();
+    RefreshRig rig("poe2");
 
     rig.worker.Update(TabSelection::All);
-    QVERIFY(rig.answer("/character/poe2", characterListOf(character)));
-    QVERIFY(rig.answer("/character/poe2/" + name, replyHolding("character", character)));
+    QVERIFY(QTest::qWaitFor([&] { return rig.limiter.futureCount() > 0; }));
+    for (int i = 0; i < 20; ++i) {
+        QCoreApplication::processEvents();
+    }
 
-    // The lists are asked for as the refresh starts, so a stash list would
-    // be among the requests by now.
     const QStringList expected{
-        "List Characters https://api.pathofexile.com/character/poe2",
-        "Get Character https://api.pathofexile.com/character/poe2/" + name,
+        "List Characters (poe2) https://api.pathofexile.com/character/poe2",
     };
     QCOMPARE(rig.asked(), expected);
-    // And the refresh ends, waiting for nothing else and asking no more.
-    QTRY_COMPARE(rig.outcomes.size(), size_t(1));
-    QVERIFY(std::holds_alternative<CompletedRefresh>(rig.outcomes.front()));
-    QCOMPARE(rig.asked(), expected);
-
-    // The character is there, of the session's realm, and no stash tab is.
-    QCOMPARE(rig.tabs.size(), size_t(1));
-    QCOMPARE(rig.tabs.front().type(), ItemLocationType::CHARACTER);
-    QCOMPARE(realmsOf(rig.tabs), QStringList{realm});
-    QVERIFY(!rig.items.empty());
-    QCOMPARE(realmsOf(locationsOf(rig.items)), QStringList{realm});
+    QVERIFY(rig.outcomes.empty());
+    QVERIFY(WorkerTestAccess(rig.worker).isUpdating());
+    QCOMPARE(WorkerTestAccess(rig.worker).progressCounters().stashes_needed, size_t(0));
 }
 
 ACQ_TEST_GUILESS_MAIN(RealmTest)

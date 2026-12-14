@@ -23,6 +23,19 @@ namespace {
     constexpr const char *kOAuthGetCharacterEndpoint = "Get Character";
     constexpr const char *kOAuthGetCharacterUrl = "https://api.pathofexile.com/character";
 
+    // The limiter learns an endpoint's policy from the first request under
+    // the endpoint's label, and the character routes of `poe2` have policies
+    // of their own (N41). So they have labels of their own: a limiter that is
+    // handed a request of `poe2` and one of another realm paces each by its
+    // own policy. No other realm is known to differ.
+    constexpr const char *kOAuthListCharactersEndpointPoe2 = "List Characters (poe2)";
+    constexpr const char *kOAuthGetCharacterEndpointPoe2 = "Get Character (poe2)";
+
+    bool HasCharacterPoliciesOfItsOwn(const QString &realm)
+    {
+        return realm == "poe2";
+    }
+
     constexpr const char *kLegacyStashIndexUrl
         = "https://www.pathofexile.com/character-window/get-stash-items";
 
@@ -74,6 +87,7 @@ std::optional<poe::LabelledRequest> poe::MakeStashListRequest(const QString &rea
 std::optional<poe::LabelledRequest> poe::MakeCharacterListRequest(const QString &realm)
 {
     static const QString endpoint{kOAuthListCharactersEndpoint};
+    static const QString poe2_endpoint{kOAuthListCharactersEndpointPoe2};
 
     const std::optional<QString> url = OAuthUrlOf(kOAuthListCharactersUrl,
                                                   realm,
@@ -82,7 +96,8 @@ std::optional<poe::LabelledRequest> poe::MakeCharacterListRequest(const QString 
         return std::nullopt;
     }
 
-    return LabelledRequest{endpoint, MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{HasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
+                           MakeApiRequest(QUrl(*url))};
 }
 
 std::optional<poe::LabelledRequest> poe::MakeStashRequest(const QString &realm,
@@ -109,6 +124,7 @@ std::optional<poe::LabelledRequest> poe::MakeCharacterRequest(const QString &rea
                                                               const QString &name)
 {
     static const QString endpoint{kOAuthGetCharacterEndpoint};
+    static const QString poe2_endpoint{kOAuthGetCharacterEndpointPoe2};
 
     std::optional<QString> url = OAuthUrlOf(kOAuthGetCharacterUrl, realm, RealmService::Characters);
     if (!url) {
@@ -116,7 +132,8 @@ std::optional<poe::LabelledRequest> poe::MakeCharacterRequest(const QString &rea
     }
     *url += "/" + name;
 
-    return LabelledRequest{endpoint, MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{HasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
+                           MakeApiRequest(QUrl(*url))};
 }
 
 std::optional<poe::LabelledRequest> poe::MakeLegacyStashIndexRequest(const QString &account,
