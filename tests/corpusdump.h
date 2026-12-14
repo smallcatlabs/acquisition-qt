@@ -477,14 +477,30 @@ namespace corpus {
     class Census
     {
     public:
+        // What the census lists under four of its counts.
+        enum class Listed { NoCategory, NoModName, OwnText, TextProperty };
+
+        // Told of each thing as it is counted under one of those four: the
+        // place of its item in `items`, and the item's type line, the mod
+        // line or the property's name. For whoever says what causes a count
+        // and which item shows it (corpusaudit.h).
+        using Observer = std::function<void(Listed what, size_t item, const QString &text)>;
+
         // `items` were built from `game_data`.
-        void add(const GameData &game_data, const Items &items)
+        void add(const GameData &game_data, const Items &items, const Observer &observer = {})
         {
-            for (const auto &item : items) {
+            const auto listed = [&observer](Listed what, size_t at, const QString &text) {
+                if (observer) {
+                    observer(what, at, text);
+                }
+            };
+            for (size_t at = 0; at < items.size(); ++at) {
+                const auto &item = items[at];
                 ++m_items;
                 if (item->category().isEmpty()) {
                     m_uncategorised.insert(item->typeLine());
                     ++m_uncategorised_items;
+                    listed(Listed::NoCategory, at, item->typeLine());
                 }
                 for (const auto &[section, lines] : item->text_mods()) {
                     for (const QString &line : lines) {
@@ -501,9 +517,11 @@ namespace corpus {
                         if (filed.empty()) {
                             ++m_unmatched_lines;
                             m_unmatched.insert(oneLine(line));
+                            listed(Listed::NoModName, at, line);
                         } else {
                             ++m_own_text_lines;
                             m_own_text.insert(oneLine(line));
+                            listed(Listed::OwnText, at, line);
                         }
                     }
                 }
@@ -514,39 +532,59 @@ namespace corpus {
                     } else {
                         ++m_text_properties;
                         m_text_names.insert(name);
+                        listed(Listed::TextProperty, at, name);
                     }
                 }
             }
         }
 
-        QStringList lines() const
+        // The counts, each of the four that list something followed by its
+        // list: the census's own, or the lines `in_place` gives for it.
+        QStringList lines(const std::function<QStringList(Listed)> &in_place = {}) const
         {
             QStringList out;
+            // Under a count: what `in_place` gives, or else the census's own
+            // list, which `own` writes.
+            const auto list = [&out, &in_place](Listed what, const auto &own) {
+                if (in_place) {
+                    out << in_place(what);
+                } else {
+                    own();
+                }
+            };
             out << QString("items, with those socketed in others: %1").arg(m_items);
             out << QString("items without a category: %1").arg(m_uncategorised_items);
-            for (const QString &name : m_uncategorised) {
-                out << "  " + name;
-            }
+            list(Listed::NoCategory, [this, &out] {
+                for (const QString &name : m_uncategorised) {
+                    out << "  " + name;
+                }
+            });
             out << QString("mod lines read into mod tables: %1").arg(m_mod_lines);
             out << QString("mod lines that reach no mod name: %1, %2 of them different")
                        .arg(m_unmatched_lines)
                        .arg(m_unmatched.size());
-            for (const QString &line : m_unmatched) {
-                out << "  " + line;
-            }
+            list(Listed::NoModName, [this, &out] {
+                for (const QString &line : m_unmatched) {
+                    out << "  " + line;
+                }
+            });
             out << QString("mod lines filed under their own text: %1, %2 of them different")
                        .arg(m_own_text_lines)
                        .arg(m_own_text.size());
-            for (const QString &line : m_own_text) {
-                out << "  " + line;
-            }
+            list(Listed::OwnText, [this, &out] {
+                for (const QString &line : m_own_text) {
+                    out << "  " + line;
+                }
+            });
             out << QString("properties with a value: %1").arg(m_properties);
             out << QString("properties whose value is not one number: %1").arg(m_text_properties);
-            for (const QString &name : m_text_names) {
-                out << "  " + oneLine(name)
-                           + (m_numeric_names.contains(name) ? " (a number on other items)"
-                                                             : QString());
-            }
+            list(Listed::TextProperty, [this, &out] {
+                for (const QString &name : m_text_names) {
+                    out << "  " + oneLine(name)
+                               + (m_numeric_names.contains(name) ? " (a number on other items)"
+                                                                 : QString());
+                }
+            });
             return out;
         }
 
