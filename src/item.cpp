@@ -611,7 +611,11 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     }
 
     m_enchanted = (item.enchantMods && !item.enchantMods->empty());
-    m_crafted = !sections[static_cast<size_t>(ModSection::Crafted)].empty();
+    // A crafted line makes the item crafted, also one that is fractured as
+    // well and so filed among the fractured lines (route_mod): the game
+    // still calls it Master Crafted (#680).
+    m_crafted = !sections[static_cast<size_t>(ModSection::Crafted)].empty()
+                || !m_fractured_crafted.empty();
 
     for (const ModSection section : kModSections) {
         const auto index = static_cast<size_t>(section);

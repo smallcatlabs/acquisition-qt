@@ -643,6 +643,20 @@ void FiltersTest::booleanPredicates()
         }
     }
 
+    // #680: a bench craft that has been fractured is still a craft. The API
+    // flags the line both ways and the item fractured, so each of the two
+    // boxes finds the item, and no other box does.
+    const auto fracturedCraft = makeFilterItem(
+        "fractured-craft",
+        R"json(, "fractured": true, "explicitMods": [{"description": "+25 to Strength", "flags": {"fractured": true, "crafted": true}}])json");
+    for (const auto &current : cases) {
+        const auto *spec = findFilterSpec(catalog, current.caption);
+        QVERIFY2(spec, qPrintable(current.caption));
+        const bool expected = (current.caption == "Crafted") || (current.caption == "Fractured");
+        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{true}) == expected,
+                 qPrintable(current.caption));
+    }
+
     // The altart predicate is an icon-needle list, so check a few more needles.
     const auto *altart = findFilterSpec(catalog, "Alt. art");
     QVERIFY(altart);
