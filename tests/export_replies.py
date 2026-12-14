@@ -5,8 +5,9 @@
 
 The user store keeps the `stash` / `character` object of every reply exactly
 as the API sent it (F62), so a store that has been refreshed is a capture.
-This script writes each of them to a JSON file of its own, with character
-names replaced, into a new directory outside the repository:
+This script writes each of them to a JSON file of its own, with the names
+and notes that are the account's replaced, into a new directory outside the
+repository:
 
     python3 -I tests/export_replies.py <out-dir> <userstore.db> [<userstore.db> ...]
 
@@ -14,6 +15,9 @@ It chooses nothing and says nothing about what the replies hold. The corpus
 tools read the directory (BUILD.md, "Real replies"), and a reply that shows
 something the application gets wrong is cut from it into
 tests/fixtures/payloads or tests/fixtures/scenes (tests/cut_replies.py).
+This is the only way a reply leaves a store for anything that can be
+shared: what it replaces is replaced here, once, and nothing that reads the
+directory afterwards hides anything (#560, ruled 2026-12-14).
 
 Only stores copied out of, or created outside, the platform's
 application-data location: never point this at a real Acquisition data
@@ -21,23 +25,69 @@ directory. A store or an output directory under one of the platform's data
 directories is refused before anything is opened, as a live run refuses
 them (tests/liveguards.h).
 
-What is changed: a character's name becomes ExampleCharacter<n>, and nothing
-else, except that a reply is written back out by a JSON library, so the
-spelling of a number can differ (20.00 becomes 20.0). Notes, tab names and
-item ids are the account's own and stay.
+What is replaced, by field:
 
-The scrub is checked: the files are read back, and if a character's name
-or the account's is found in one or in its file name, in any spelling of
-upper and lower case, the script says which files and fails. A character's
-names are the one the store lists and the one its stored reply carries,
-which differ after a rename until the character is fetched again. Nothing
-of such a file goes into the repository until the place is found.
+    a character's name   ExampleCharacter<n>
+    a tab's name         Tab <n>, with an ending "(Remove-only)" kept
+    an item's note       note <n>
 
-The refusals and the check catch a slip. They prove nothing: a name spelled
-another way is not found, and a store can be reached in ways no comparison
-of paths sees. Whoever runs this keeps the rule about real data
-directories, and whoever takes a reply into the repository reads what they
-commit.
+A tab's name or a note that holds a "~" stays as it is, whole: it is
+addressed to the trade site, and the application reads a price wherever
+the pattern stands in one. The game writes "(Remove-only)" and the
+application reads it (ItemLocation). A tab's name is the `name` of a stash
+reply and of every tab under its `children`; one tab, known by its id, has
+one stand-in wherever it stands. A note is one of the three fields of an
+item that the game's reference calls user-generated text (NOTES), on an
+item of any list the wire types name (src/poe/types), an item socketed in
+another too; one text has one stand-in. The stand-ins are numbered in the
+order the replies are read, which is the same for a store every time, so
+two exports of one store are the same files.
+
+Nothing else is changed: an item's name and id and the league's name stay,
+a private league's too. A reply is written back out by a JSON library, so
+the spelling of a number can differ (20.00 becomes 20.0).
+
+A reply is replaced and written only where every field the export reads
+of it has the shape the wire types give it: lists of objects where items
+and tabs stand, texts for a tab's id and name, a character's name and a
+note, and a text for a stash's type, which names its file. At any other
+reply the export stops, and says which reply (its kind and its place in
+the order they are read, never a name), which field, and that the
+directory is incomplete and is to be deleted. This is the one way out of a
+store, so it writes no reply it cannot account for. The application stores
+only replies its reader took (F62), and the reader takes most of these
+fields in these shapes only. It is laxer about the two note fields it
+skips, a list under a key the reply's own type does not name, and a stash
+without a type, so a store can hold a reply the export stops at; none has
+been seen. The check looks at the fields the export reads and no others:
+a reply that passes can still be one the application's reader refuses.
+
+Two checks read the files back, and the script says which files and fails
+if either finds something:
+
+- A character's name or the account's, anywhere in a file or in its name,
+  in any spelling of upper and lower case. A character's names are the one
+  the store lists and the one its stored reply carries, which differ after
+  a rename until the character is fetched again. This is a search of the
+  text. It does not find a name spelled another way.
+- A tab's name or a note that is neither a stand-in nor a text with a "~".
+  This is by field: a tab called "Maps" or "1" is also the game's text, so
+  a search for it would find it in every export. It looks at the name of
+  each file's reply, the name of every tab in a list called `children`, and
+  every one of the three note fields, in any object at any depth; so it
+  finds a note in a list of items the export does not know of, one there
+  that is not a text too. It does not find a name or a note the game
+  carries under another key, a text that only looks like a stand-in, or
+  anything the account wrote that is in a field of another kind.
+
+Nothing of a file either check names goes into the repository until the
+place is found.
+
+The refusals and the checks catch a slip. They prove nothing: a store can
+be reached in ways no comparison of paths sees, and a reply can carry the
+account's text where nobody has looked. Whoever runs this keeps the rule
+about real data directories, and whoever takes a reply into the repository
+reads what they commit.
 """
 
 import collections
@@ -49,6 +99,47 @@ import sqlite3
 import sys
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
+
+# Where the wire types hold items (src/poe/types): a tab's list and a
+# character's lists, and an item's own list of what is socketed in it.
+ITEM_LISTS = (
+    "items",
+    "equipment",
+    "skills",
+    "inventory",
+    "rucksack",
+    "jewels",
+    "guardian",
+    "wickerman",
+)
+SOCKETED = "socketedItems"
+# The fields of an item that the game's reference calls user-generated text.
+NOTES = ("note", "forum_note", "flavourTextNote")
+# What the game writes at the end of the name of a tab that only gives.
+REMOVE_ONLY = "(Remove-only)"
+
+# Every field the export reads of a reply, with the shape the wire types give
+# it: a text, a [list of one shape], or an object, whose fields are these.
+# Made of the lists above, so the check goes where the replacing goes.
+ITEM = dict.fromkeys(NOTES, str)
+ITEM[SOCKETED] = [ITEM]
+TAB = {"id": str, "name": str, **{key: [ITEM] for key in ITEM_LISTS}}
+TAB["children"] = [TAB]
+STASH = {**TAB, "type": str}
+CHARACTER = {"name": str, **{key: [ITEM] for key in ITEM_LISTS}}
+# A field that is not there, or is null, holds nothing. Only a stash's type
+# has to be there: its file is named by it.
+NEEDED = ("type",)
+# What a value read from JSON is, in words.
+KINDS = {
+    type(None): "null",
+    bool: "true or false",
+    int: "a number",
+    float: "a number",
+    str: "a text",
+    list: "a list",
+    dict: "an object",
+}
 
 
 def platform_data_roots():
@@ -99,6 +190,129 @@ def open_store(path):
     return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
 
 
+def stays(text):
+    """Whether a tab's name or a note stays as it is: one with a "~" is
+    addressed to the trade site."""
+    return "~" in text
+
+
+class StandIns:
+    """The number of each tab, by its id, and of each note, by its text, in
+    the order they are first met."""
+
+    def __init__(self):
+        self.tabs = {}
+        self.notes = {}
+
+
+class NotAsExpected(Exception):
+    """A field of a stored reply is not in the shape the wire types give it.
+    It says which field and what kind of value is there, never the value."""
+
+
+def expect(value, shape, where):
+    """Raises NotAsExpected at the first place where `value`, which stands
+    at `where` in a reply, is not of `shape` (ITEM and the shapes after
+    it). This is the only place a reply's shape is looked at: what replaces
+    in a reply afterwards takes every field it reads as this passed it."""
+    kind = dict if isinstance(shape, dict) else list if isinstance(shape, list) else shape
+    if not isinstance(value, kind):
+        raise NotAsExpected(
+            f"{where or 'the reply itself'} is {KINDS[type(value)]} where {KINDS[kind]} belongs"
+        )
+    if kind is dict:
+        for key, inner in shape.items():
+            at = f"{where}.{key}" if where else key
+            if value.get(key) is not None:
+                expect(value[key], inner, at)
+            elif key in NEEDED:
+                raise NotAsExpected(f"{at} is null or not there where {KINDS[inner]} belongs")
+    elif kind is list:
+        for index, inner in enumerate(value):
+            expect(inner, shape[0], f"{where}[{index}]")
+
+
+def stored_reply(text, shape):
+    """The reply a store holds as `text`, every field the export reads of
+    it in its shape; raises NotAsExpected for any other."""
+    try:
+        reply = json.loads(text)
+    except ValueError:
+        raise NotAsExpected("the stored text is not JSON") from None
+    expect(reply, shape, "")
+    return reply
+
+
+def tab_stand_in(stand_ins, tab):
+    """What is written for the name of `tab`."""
+    name = tab["name"]
+    if stays(name):
+        return name
+    # A tab without an id is known by its name.
+    number = stand_ins.tabs.setdefault(tab.get("id") or ("name", name), len(stand_ins.tabs) + 1)
+    return f"Tab {number}" + (" " + REMOVE_ONLY if name.endswith(REMOVE_ONLY) else "")
+
+
+def note_stand_in(stand_ins, note):
+    """What is written for a note."""
+    if stays(note):
+        return note
+    return f"note {stand_ins.notes.setdefault(note, len(stand_ins.notes) + 1)}"
+
+
+def replace_in_item(item, stand_ins):
+    for key in NOTES:
+        if isinstance(item.get(key), str):
+            item[key] = note_stand_in(stand_ins, item[key])
+    for socketed in item.get(SOCKETED) or []:
+        replace_in_item(socketed, stand_ins)
+
+
+def replace_in_items(holder, stand_ins):
+    """The notes of the items of a tab or of a character."""
+    for key in ITEM_LISTS:
+        for item in holder.get(key) or []:
+            replace_in_item(item, stand_ins)
+
+
+def replace_in_tab(tab, stand_ins):
+    """The name of a tab, the names of the tabs under it, and the notes of
+    all their items."""
+    if isinstance(tab.get("name"), str):
+        tab["name"] = tab_stand_in(stand_ins, tab)
+    replace_in_items(tab, stand_ins)
+    for child in tab.get("children") or []:
+        replace_in_tab(child, stand_ins)
+
+
+def left_as_it_was(value, stand_in):
+    """Whether what a name's or a note's field holds is neither a stand-in
+    nor a text with a "~". Anything but a text is neither: the export
+    replaces a text, and what else such a field holds it has not read."""
+    return not (isinstance(value, str) and (stays(value) or re.fullmatch(stand_in, value)))
+
+
+def fields_left(value, is_tab):
+    """How many names of tabs and notes in a written reply are neither a
+    stand-in nor a text with a "~". Every object of the reply is looked at,
+    and not only the places the export replaces in. A field that is not
+    there, or is null, holds nothing."""
+    found = 0
+    if isinstance(value, dict):
+        if is_tab and value.get("name") is not None:
+            found += left_as_it_was(value["name"], r"Tab [0-9]+( \(Remove-only\))?")
+        for key, inner in value.items():
+            if key in NOTES:
+                found += inner is not None and left_as_it_was(inner, r"note [0-9]+")
+            elif key == "children" and isinstance(inner, list):
+                found += sum(fields_left(child, True) for child in inner)
+            else:
+                found += fields_left(inner, False)
+    elif isinstance(value, list):
+        found += sum(fields_left(inner, False) for inner in value)
+    return found
+
+
 def main(out, store_paths):
     # Every refusal comes before a store is opened or a file is written.
     out = refuse_platform_data(out)
@@ -123,52 +337,83 @@ def main(out, store_paths):
     out.chmod(0o700)
     names = set()  # every character and account name seen, for the check
     serial = collections.Counter()  # by file name without its number
+    stand_ins = StandIns()
 
     def write(slot, reply):
         serial[slot] += 1
         text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
         (out / f"{slot}-{serial[slot]}.json").write_text(text, encoding="utf-8")
 
+    def expected(text, shape, kind, number, store):
+        """The reply a store holds as `text`. The export stops at one that
+        is not in its shape, before anything of it is replaced or written."""
+        try:
+            return stored_reply(text, shape)
+        except NotAsExpected as found:
+            # The reply by its place, and the store too: a store's name is
+            # the account's.
+            sys.exit(
+                f"{kind} reply {number} of store {store}, counted as they are read, is not in"
+                f" the shape the wire types give it: {found}. Nothing of that reply was"
+                f" written and the export stopped there: {out} is incomplete and is to be"
+                " deleted"
+            )
+
     # A reply is written as it is read: nothing compares one with another.
-    for path, account in stores:
+    for place, (path, account) in enumerate(stores, 1):
         names.add(account)
         names.add(account.split("#")[0])
         db = open_store(path)
         for (name,) in db.execute("select name from characters"):
             names.add(name)
-        for league, text in db.execute(
+        stashes = db.execute(
             "select league, json_data from stashes where json_data is not null"
             " order by league, stash_index, id"
-        ):
-            reply = json.loads(text)
+        )
+        for number, (league, text) in enumerate(stashes, 1):
+            reply = expected(text, STASH, "stash", number, place)
+            replace_in_tab(reply, stand_ins)
             write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply)
-        for (text,) in db.execute(
+        characters = db.execute(
             "select json_data from characters where json_data is not null order by id"
-        ):
-            reply = json.loads(text)
+        )
+        for number, (text,) in enumerate(characters, 1):
+            reply = expected(text, CHARACTER, "character", number, place)
             names.add(reply.get("name"))  # the name when it was fetched
             reply["name"] = f"ExampleCharacter{serial['character'] + 1}"
+            replace_in_items(reply, stand_ins)
             write("character", reply)
+        db.close()
     names -= {"", None}
 
     written = sorted(out.glob("*.json"))
     if len(written) != sum(serial.values()):
         sys.exit(f"{sum(serial.values())} replies were written and {len(written)} files are there")
     leaks = []
+    left = []
     for path in written:
+        read = path.read_text(encoding="utf-8")
         # The file's name too: it carries the league's, which an account
         # can choose for a private league.
-        text = (path.name + "\n" + path.read_text(encoding="utf-8")).casefold()
+        text = (path.name + "\n" + read).casefold()
         found = sum(text.count(name.casefold()) for name in names)
         if found:
             leaks.append(f"{path.name} ({found})")
+        found = fields_left(json.loads(read), path.name.startswith("stash-"))
+        if found:
+            left.append(f"{path.name} ({found})")
     print(f"{len(written)} files in {out}, {len(names)} names checked")
+    print(f"{len(stand_ins.tabs)} tabs and {len(stand_ins.notes)} notes have a stand-in")
+    said = []
     if leaks:
+        said.append("a character or account name is found in: " + ", ".join(leaks))
+    if left:
+        said.append("a tab's name or a note was not replaced in: " + ", ".join(left))
+    if said:
         sys.exit(
-            "a character or account name is found in: "
-            + ", ".join(leaks)
+            "; ".join(said)
             + " (how often, in brackets). The files were written; take nothing from these"
-            " into the repository until you know where the name stands"
+            " into the repository until you know where it stands"
         )
 
 

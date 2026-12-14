@@ -29,7 +29,10 @@ them would break for no reason of its own. The rules, which the
 
 Nothing writes these files. To add a scene, copy a file of the sample (its
 character and account names are already replaced) under a name that says
-what it holds, and add a row below. A scene is replaced only when a test
+what it holds, and add a row below. A file that came into the sample after
+December 14, 2026 has a stand-in for its tab's name and for a note without
+a `~` too (`../payloads/README.md`); the scenes below keep the tab names
+they have. A scene is replaced only when a test
 needs something else of it, or when the game changes a reply so that the
 scene no longer reads; the tests that read it change in the same pull
 request.
