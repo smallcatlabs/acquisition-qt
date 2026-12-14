@@ -996,8 +996,10 @@ As he stated it that day: the game had launched a few days before, the
 API did not change with the launch, and there are no new endpoints.
 What GGG's documentation says of each endpoint for `poe2` is on #492.
 What this ledger has itself seen of that API since the launch is
-N48–N55 and no more: two endpoints, on one account, in one run. Two
-things there are not as N43 and N44 have them from September:
+N48–N55 and, a day later, N57: two endpoints, on one account, in one
+run, and then one request with no login, to the league list the login
+asks for. Two things in that run are not as N43 and N44 have them from
+September:
 `metadata.version` (N49), and the three `null` keys of a granted
 skill's copy in `skills` (N44). Whether they came with the launch, or
 anything of N50–N55 that September's notes do not mention, cannot be
@@ -1057,7 +1059,9 @@ Consequence: the list gives the leagues of a `poe2` account's
 characters without a league request, which is one way to the leagues a
 `poe2` session is offered (#643). It cannot name a league the account
 has no character in. `/account/leagues/poe2` was not asked in this run,
-and no reply of it has been seen.
+and no reply of it has been seen. The league list the login asks for is
+not another way: asked for `poe2` a day later, it answered with pc's
+leagues (N57).
 
 **N51. A `class` can be sent as `Witch3`.**
 One entry of the list, and that character's own reply, have
@@ -1252,10 +1256,10 @@ refused, and its address restricted for ten seconds. Nothing in the
 login keeps it from sending that many: each change of the realm box
 sends one at once. The login would show a refused list as it shows any
 list that could not be had. Nothing in what the login does changes with
-this claim. By the maintainer's ruling of December 14, 2026, the login
-keeps this list, asked for as it is, until it has to change. For the
-table of `src/poe/realm.cpp` this is the observation that `pc` serves a
-league list.
+this claim. By the maintainer's ruling of December 14, 2026, recorded
+on #643, the login keeps this list, asked for as it is, until it has to
+change. For the table of `src/poe/realm.cpp` this is the observation
+that `pc` serves a league list.
 
 **N57. Asked for `realm=poe2`, the same list answers 200 with pc's
 leagues: it does not serve `poe2`, and does not say so.** [OBS —
@@ -1293,7 +1297,10 @@ seen to serve. The application sends no such request:
 `poe::MakeLeagueListRequest` builds none for `poe2`, and in the table
 of `src/poe/realm.cpp` the cell stays a no, now for what was seen where
 it was for want of asking. Where a Path of Exile 2 login gets its
-leagues is for #643; this says only that it is not from here.
+leagues is for #643, and this says only that it is not from here. N50
+has one way that needs no league request: each entry of the `poe2`
+character list names its character's league. `/account/leagues/poe2`
+has still not been asked.
 
 ## Open questions
 
