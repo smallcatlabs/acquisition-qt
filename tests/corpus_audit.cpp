@@ -21,6 +21,7 @@
 #include <QFile>
 #include <QStringList>
 
+#include <algorithm>
 #include <cstdio>
 
 #include "corpusaudit.h"
@@ -37,7 +38,10 @@ int main(int argc, char *argv[])
         out_path = arguments[out_at + 1];
         arguments.remove(out_at, 2);
     }
-    if ((arguments.size() != 2) || arguments.join(' ').contains("--")) {
+    const bool option_left = std::ranges::any_of(arguments, [](const QString &argument) {
+        return argument.startsWith("--");
+    });
+    if ((arguments.size() != 2) || option_left) {
         std::fprintf(stderr, "usage: corpus_audit <repoe-dir> <replies-dir> [--out <file>]\n");
         return 2;
     }
