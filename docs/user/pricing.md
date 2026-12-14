@@ -124,19 +124,9 @@ have.
 ### Known limitations of the selection
 
 The selection and the price controls have these known limitations. None of
-them saves a price to an item that is not selected, but the first gives a
-selected item a price nobody typed for it. Before you price several rows at
-once, check which rows are selected and what the controls show.
+them saves a price to an item that is not selected. Before you price several
+rows at once, check which rows are selected and what the controls show.
 
-- **A type or currency chosen for several rows gives all of them the price
-  shown.** With several rows selected, the controls show one row's price (see
-  above). Choosing a buyout type or a currency saves at once the price the
-  controls then show, amount and currency included, to every selected row
-  (but not to the rows priced in the game or that cannot be priced), as long
-  as the controls hold a price that can be saved: a choice that still waits
-  for an amount, or for a currency, saves nothing. A selected row whose
-  amount or currency was different gets the one shown. To change the type or
-  currency of rows whose prices differ, price them one at a time.
 - **Rows can move while the mouse button is still down.** In a list sorted by
   *Price* or *Last Update*, or with the *Priced* filter on, clicking another
   row saves a price being typed, and the list can be sorted or filtered again
@@ -153,9 +143,9 @@ once, check which rows are selected and what the controls show.
   unselect the rows the refresh selected again.
 - **The item panel and the price controls can show different rows.** Ctrl+click
   the row you are on to unselect it while other rows stay selected: the item
-  panel goes on showing that row, and the price controls show the first
-  selected item, tab or character (folders and the *All Items* row are
-  passed over). A price you set goes to the selected rows only.
+  panel goes on showing that row, and the price controls show what the rows
+  still selected have, and nothing of that row (folders and the *All Items*
+  row are passed over). A price you set goes to the selected rows only.
 - **A change to the search selects the row you are on again.** If you
   unselected the row you are on, a change to the search, or a switch between
   *By Tab* and *By Item*, that still shows it selects it again and lets the
@@ -173,14 +163,16 @@ once, check which rows are selected and what the controls show.
 - **An item the game sends without an id** can lose its selection when a
   refresh replaces its tab, when a refresh ends, or when you come back to a
   search that a refresh changed while you were away.
-- **An item in two tabs at once.** While a refresh runs, an item that moved
-  can be shown in its new tab and in its old one, until the old tab is
-  fetched again. The two rows are one item: a price you set in Acquisition
-  on either is stored once, for both, though each row still shows its own
-  note's price first. If it is the row you are on, a refresh of its tab can
-  leave both rows selected, with the row you are on moved to the other copy,
-  and a change to the search can also move the row you are on to the other
-  copy.
+- **An item in two tabs at once.** An item you moved in the game is listed
+  in its new tab and in its old one until the old tab has been refreshed too
+  (see [Setting a price](#setting-a-price)). The two rows are one item: a
+  price you set in Acquisition with one of them selected is stored once, for
+  both, though each row still shows its own note's price first. With both
+  selected, a price you enter changes neither, and the status line says so.
+  If it is the row you are on, a refresh of its tab can leave both rows
+  selected, with the row you are on moved to the other copy, and a change to
+  the search can also move the row you are on to the other copy. Click one
+  of the two rows to price it, or refresh the tab the item left.
 
 ### When prices cannot be saved
 
