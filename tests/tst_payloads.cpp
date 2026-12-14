@@ -7,16 +7,26 @@
 // other tests assert on (#557). The application reads replies tolerantly, so
 // a key GGG sends that the types do not name is silently dropped; here every
 // reply of both is read strictly, and such a key fails the test and is named.
+//
+// The scenes also hold replies of Path of Exile 2 (#640), under names that
+// say the realm first. They are read strictly by patterns of their own, and
+// the last tests here pin what those replies showed when they were captured:
+// what docs/design/network-ground-truth.md says of them, N48 to N55.
 
 #include <QTest>
 
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
@@ -62,6 +72,106 @@ namespace {
         return error ? glz::format_error(error, text) : std::string();
     }
 
+    // The Path of Exile 2 scenes: one account's character list, and four of
+    // the eight characters it names (tests/fixtures/scenes/README.md).
+    const char *const kPoe2List = "poe2-characters-two-leagues.json";
+    const char *const kPoe2LevelOne = "poe2-character-level-one.json";
+    const char *const kPoe2NullOverride = "poe2-character-null-override.json";
+    const char *const kPoe2GrantedSkill = "poe2-character-granted-skill.json";
+    const char *const kPoe2SupportedSkill = "poe2-character-supported-granted-skill.json";
+
+    // A character scene as the application reads a stored reply.
+    poe::Character sceneCharacter(const QString &scene)
+    {
+        const auto character = json::readCharacter(readScene(scene));
+        if (!character) {
+            qFatal("the scene %s does not read as a character", qPrintable(scene));
+        }
+        return *character;
+    }
+
+    // A scene as JSON, for the keys the wire types skip.
+    QJsonObject sceneObject(const QString &scene)
+    {
+        return QJsonDocument::fromJson(readScene(scene)).object();
+    }
+
+    void collect(const poe::Item &item, std::vector<const poe::Item *> &into)
+    {
+        into.push_back(&item);
+        if (item.socketedItems) {
+            for (const poe::Item &socketed : *item.socketedItems) {
+                collect(socketed, into);
+            }
+        }
+    }
+
+    // Every item of a Path of Exile 2 character: its equipment, skills and
+    // jewels, each followed by what is socketed in it.
+    std::vector<const poe::Item *> itemsOf(const poe::Character &character)
+    {
+        std::vector<const poe::Item *> items;
+        for (const auto *list : {&character.equipment, &character.skills, &character.jewels}) {
+            if (*list) {
+                for (const poe::Item &item : **list) {
+                    collect(item, items);
+                }
+            }
+        }
+        return items;
+    }
+
+    // The one item of `items` with this typeLine; null when there is not
+    // exactly one.
+    const poe::Item *itemOfType(const std::vector<poe::Item> &items, const QString &type_line)
+    {
+        const poe::Item *found = nullptr;
+        for (const poe::Item &item : items) {
+            if (item.typeLine == type_line) {
+                if (found) {
+                    return nullptr;
+                }
+                found = &item;
+            }
+        }
+        return found;
+    }
+
+    // The same of a list as JSON; an empty object when there is not exactly
+    // one.
+    QJsonObject itemOfType(const QJsonArray &items, const QString &type_line)
+    {
+        QJsonObject found;
+        for (const QJsonValue &item : items) {
+            if (item["typeLine"].toString() == type_line) {
+                if (!found.isEmpty()) {
+                    return {};
+                }
+                found = item.toObject();
+            }
+        }
+        return found;
+    }
+
+    // The four character scenes: each with its place in the list, its level,
+    // how many items its equipment and its skills hold, how many it holds in
+    // all, the socketed ones counted, and how many passives it has allocated.
+    void addPoe2Characters()
+    {
+        QTest::addColumn<QString>("scene");
+        QTest::addColumn<int>("place");
+        QTest::addColumn<int>("level");
+        QTest::addColumn<int>("equipment");
+        QTest::addColumn<int>("skills");
+        QTest::addColumn<int>("items");
+        QTest::addColumn<int>("allocated");
+        QTest::newRow("level one") << kPoe2LevelOne << 1 << 1 << 2 << 0 << 2 << 0;
+        QTest::newRow("null override") << kPoe2NullOverride << 5 << 26 << 13 << 5 << 26 << 34;
+        QTest::newRow("granted skill") << kPoe2GrantedSkill << 7 << 4 << 9 << 3 << 13 << 3;
+        QTest::newRow("supported granted skill")
+            << kPoe2SupportedSkill << 8 << 33 << 13 << 8 << 34 << 38;
+    }
+
 } // namespace
 
 class PayloadsTest : public QObject
@@ -84,7 +194,22 @@ private slots:
     void strictReadAcceptsAKeyLeftOutOnPurpose();
 
     // Path of Exile 2 (#640): replies captured on December 13, 2026.
+    void everySceneIsReadStrictly();
+    void poe2CharacterListHasNoUnmodelledKey_data();
+    void poe2CharacterListHasNoUnmodelledKey();
     void poe2CharacterWithANullSkillOverrideIsRead();
+    void poe2ListNamesEachCharactersRealmAndLeague();
+    void poe2CharacterIsItsEntryOfTheList_data();
+    void poe2CharacterIsItsEntryOfTheList();
+    void poe2CharacterHasEquipmentSkillsAndJewelsAndNoInventory_data();
+    void poe2CharacterHasEquipmentSkillsAndJewelsAndNoInventory();
+    void poe2GrantedSkillHasNoIdAndIsSentTwice_data();
+    void poe2GrantedSkillHasNoIdAndIsSentTwice();
+    void poe2SupportOfAGrantedSkillHasNoIdEither();
+    void poe2RuneSitsInASocketOfItsOwnType_data();
+    void poe2RuneSitsInASocketOfItsOwnType();
+    void poe2ForgemarkedIsOnTheItemAndOnItsFirstExplicitMod();
+    void poe2SkillsNameTheWeaponsTheyNeed();
 };
 
 void PayloadsTest::bothDirectoriesHoldStashesAndCharacters()
@@ -116,7 +241,9 @@ void PayloadsTest::stashPayloadHasNoUnmodelledKey()
 void PayloadsTest::characterPayloadHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name : replies("character-*.json")) {
+    // A Path of Exile 2 character is read with the same types; its scene is
+    // found by a pattern of its own (#640).
+    for (const QString &name : replies("character-*.json") + replies("poe2-character-*.json")) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -195,8 +322,49 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
     QFAIL("no stash payload has an item");
 }
 
-// #678: one of this character's nine skill overrides is null. The reply is
-// read all the same, and the key is kept as it was sent, with no node.
+// The strict reads find a scene by its name. One that no pattern took would
+// be read strictly by nothing, so each is taken by one.
+void PayloadsTest::everySceneIsReadStrictly()
+{
+    QStringList taken;
+    for (const char *pattern :
+         {"stash-*.json", "character-*.json", "poe2-character-*.json", "poe2-characters-*.json"}) {
+        taken += replies(pattern).filter("scenes/");
+    }
+    taken.sort();
+
+    QStringList scenes;
+    const QDir files(QFINDTESTDATA("fixtures/scenes"));
+    for (const QString &name : files.entryList({"*.json"}, QDir::Files, QDir::Name)) {
+        scenes << "scenes/" + name;
+    }
+    scenes.sort();
+    QCOMPARE(taken, scenes);
+
+    for (const char *pattern : {"poe2-character-*.json", "poe2-characters-*.json"}) {
+        QVERIFY2(!replies(pattern).isEmpty(), pattern);
+    }
+}
+
+void PayloadsTest::poe2CharacterListHasNoUnmodelledKey_data()
+{
+    QTest::addColumn<QString>("file");
+    for (const QString &name : replies("poe2-characters-*.json")) {
+        QTest::newRow(qPrintable(name)) << name;
+    }
+}
+
+void PayloadsTest::poe2CharacterListHasNoUnmodelledKey()
+{
+    QFETCH(QString, file);
+    const QByteArray json = readFile(file);
+    const std::string error = strictReadError<poe::CharacterListWrapper>(json);
+    QVERIFY2(error.empty(), error.c_str());
+    QVERIFY(json::readCharacterListWrapper(json).has_value());
+}
+
+// #678, N55: one of this character's nine skill overrides is null. The reply
+// is read all the same, and the key is kept as it was sent, with no node.
 void PayloadsTest::poe2CharacterWithANullSkillOverrideIsRead()
 {
     const QByteArray scene = readScene("poe2-character-null-override.json");
@@ -221,6 +389,363 @@ void PayloadsTest::poe2CharacterWithANullSkillOverrideIsRead()
         QVERIFY(overrides.contains("8616") && overrides.at("8616"));
         QCOMPARE(overrides.at("8616")->name, std::optional<QString>("Dexterity"));
     }
+}
+
+// N50, N51: the list names each character's realm and league, and one class
+// is sent as "Witch3". The names are the scenes' own: the account's are
+// replaced, here and in each character's scene alike.
+void PayloadsTest::poe2ListNamesEachCharactersRealmAndLeague()
+{
+    const auto list = json::readCharacterListWrapper(readScene(kPoe2List));
+    QVERIFY(list);
+    QCOMPARE(list->characters.size(), size_t(8));
+
+    QStringList names;
+    QStringList leagues;
+    QStringList classes;
+    QStringList current;
+    for (const poe::Character &entry : list->characters) {
+        QCOMPARE(entry.realm, QString("poe2"));
+        QCOMPARE(entry.id.size(), 64);
+        QVERIFY(entry.league);
+        names << entry.name;
+        leagues << *entry.league;
+        classes << entry.class_;
+        if (entry.current) {
+            current << entry.name;
+        }
+        QVERIFY(!entry.expired && !entry.deleted && !entry.ruthless);
+        // An entry is not a character's reply.
+        QVERIFY(!entry.equipment && !entry.skills && !entry.jewels);
+        QVERIFY(!entry.passives && !entry.metadata);
+    }
+    QCOMPARE(names,
+             QStringList({"ExampleCharacter1",
+                          "ExampleCharacter2",
+                          "ExampleCharacter3",
+                          "ExampleCharacter4",
+                          "ExampleCharacter5",
+                          "ExampleCharacter6",
+                          "ExampleCharacter7",
+                          "ExampleCharacter8"}));
+    QCOMPARE(leagues,
+             QStringList({"Early Access",
+                          "Early Access",
+                          "Early Access",
+                          "Conquerors of Wraeclast",
+                          "Conquerors of Wraeclast",
+                          "Early Access",
+                          "Early Access",
+                          "Early Access"}));
+    QCOMPARE(classes,
+             QStringList(
+                 {"Witch", "Witch", "Witch", "Warrior", "Witch3", "Ranger", "Warrior", "Witch"}));
+    QCOMPARE(current, QStringList({"ExampleCharacter4"}));
+}
+
+void PayloadsTest::poe2CharacterIsItsEntryOfTheList_data()
+{
+    addPoe2Characters();
+}
+
+// A character's reply repeats what the list says of it (N50), and its name is
+// replaced by the same one in both scenes.
+void PayloadsTest::poe2CharacterIsItsEntryOfTheList()
+{
+    QFETCH(QString, scene);
+    QFETCH(int, place);
+    QFETCH(int, level);
+
+    const auto list = json::readCharacterListWrapper(readScene(kPoe2List));
+    QVERIFY(list && list->characters.size() == 8);
+    const poe::Character &entry = list->characters.at(size_t(place - 1));
+    const poe::Character character = sceneCharacter(scene);
+
+    QCOMPARE(character.name, QString("ExampleCharacter%1").arg(place));
+    QCOMPARE(character.name, entry.name);
+    QCOMPARE(character.id, entry.id);
+    QCOMPARE(character.realm, entry.realm);
+    QCOMPARE(character.class_, entry.class_);
+    QCOMPARE(character.league, entry.league);
+    QCOMPARE(character.level, entry.level);
+    QCOMPARE(character.level, unsigned(level));
+    QCOMPARE(character.experience, entry.experience);
+}
+
+void PayloadsTest::poe2CharacterHasEquipmentSkillsAndJewelsAndNoInventory_data()
+{
+    addPoe2Characters();
+}
+
+// N43, N49, N52: what a Path of Exile 2 character's reply holds, and what
+// every item of it carries.
+void PayloadsTest::poe2CharacterHasEquipmentSkillsAndJewelsAndNoInventory()
+{
+    QFETCH(QString, scene);
+    QFETCH(int, equipment);
+    QFETCH(int, skills);
+    QFETCH(int, items);
+    QFETCH(int, allocated);
+
+    const poe::Character character = sceneCharacter(scene);
+    QCOMPARE(character.realm, QString("poe2"));
+
+    QVERIFY(character.equipment && character.skills && character.jewels);
+    QCOMPARE(character.equipment->size(), size_t(equipment));
+    QCOMPARE(character.skills->size(), size_t(skills));
+    QVERIFY(character.jewels->empty());
+    QVERIFY(!character.inventory && !character.rucksack);
+    QVERIFY(!character.guardian && !character.wickerman);
+
+    QVERIFY(character.metadata);
+    QCOMPARE(character.metadata->version, std::optional<QString>("1.0.0"));
+    QVERIFY(character.passives);
+    QCOMPARE(character.passives->hashes.size(), size_t(allocated));
+    QVERIFY(character.passives->jewel_data.empty());
+    // An override replaces a passive the character has allocated (N55).
+    for (const auto &[node, replacement] : character.passives->skill_overrides) {
+        QVERIFY2(std::ranges::contains(character.passives->hashes, node.toUInt()), qPrintable(node));
+    }
+
+    const std::vector<const poe::Item *> all = itemsOf(character);
+    QCOMPARE(all.size(), size_t(items));
+    for (const poe::Item *item : all) {
+        QCOMPARE(item->realm, std::optional<QString>("poe2"));
+        QCOMPARE(item->league, character.league);
+        QVERIFY(item->frameType && !item->frameTypeId.isEmpty());
+    }
+    // An item at the top of a list has an id, or it is a granted skill (the
+    // test below); every piece of equipment has one.
+    for (const poe::Item &item : *character.equipment) {
+        QVERIFY2(item.id && item.inventoryId, qPrintable(item.typeLine));
+    }
+}
+
+void PayloadsTest::poe2GrantedSkillHasNoIdAndIsSentTwice_data()
+{
+    QTest::addColumn<QString>("scene");
+    QTest::addColumn<QString>("host");
+    QTest::addColumn<QString>("skill");
+    QTest::newRow("wand") << kPoe2NullOverride << "Ruinous Withered Wand of Talent"
+                          << "Chaos Bolt";
+    QTest::newRow("shield") << kPoe2GrantedSkill << "Splintered Tower Shield"
+                            << "Raise Shield";
+    QTest::newRow("sceptre") << kPoe2SupportedSkill << "Rattling Sceptre"
+                             << "Skeletal Warrior";
+}
+
+// N44: the skill a weapon or shield grants is the first of `skills`, with no
+// id and no place, and is sent again in the item that grants it.
+void PayloadsTest::poe2GrantedSkillHasNoIdAndIsSentTwice()
+{
+    QFETCH(QString, scene);
+    QFETCH(QString, host);
+    QFETCH(QString, skill);
+
+    const poe::Character character = sceneCharacter(scene);
+    const std::vector<poe::Item> &skills = *character.skills;
+    const poe::Item &granted = skills.front();
+    QCOMPARE(granted.typeLine, skill);
+    QCOMPARE(granted.frameTypeId, QString("Gem"));
+    QVERIFY(!granted.id);
+    QVERIFY(!granted.x && !granted.y && !granted.inventoryId);
+    // Every other skill is a gem of the character's own, with an id.
+    for (size_t i = 1; i < skills.size(); ++i) {
+        QVERIFY2(skills[i].id, qPrintable(skills[i].typeLine));
+        QCOMPARE(skills[i].inventoryId, std::optional<QString>("SkillSlots"));
+    }
+
+    const poe::Item *grants = itemOfType(*character.equipment, host);
+    QVERIFY(grants && grants->id);
+    QVERIFY(grants->sockets && grants->sockets->empty());
+    QVERIFY(grants->socketedItems);
+    QCOMPARE(grants->socketedItems->size(), size_t(1));
+    const poe::Item &socketed = grants->socketedItems->front();
+    QCOMPARE(socketed.typeLine, skill);
+    QVERIFY(!socketed.id && !socketed.socket);
+
+    // What the types cannot tell apart: the copy in `skills` carries `x`,
+    // `y` and `inventoryId` as null, the copy in the item does not carry
+    // them, and nothing else differs. The item says what it grants.
+    const QJsonObject reply = sceneObject(scene);
+    QJsonObject first = reply["skills"].toArray().first().toObject();
+    const QJsonObject item = itemOfType(reply["equipment"].toArray(), host);
+    const QJsonObject copy = item["socketedItems"].toArray().first().toObject();
+    QVERIFY(!copy.isEmpty());
+    for (const char *key : {"x", "y", "inventoryId"}) {
+        QVERIFY2(first.contains(key) && first.value(key).isNull(), key);
+        QVERIFY2(!copy.contains(key), key);
+        first.remove(key);
+    }
+    QCOMPARE(first, copy);
+    QCOMPARE(item["grantedSkills"].toArray().size(), 1);
+}
+
+// N44: a support socketed in a granted skill has no id, in either copy. The
+// supports of the character's own gems have one.
+void PayloadsTest::poe2SupportOfAGrantedSkillHasNoIdEither()
+{
+    const poe::Character character = sceneCharacter(kPoe2SupportedSkill);
+    const std::vector<poe::Item> &skills = *character.skills;
+
+    const auto supportOf = [](const poe::Item &skill) -> const poe::Item * {
+        const bool one = skill.socketedItems && skill.socketedItems->size() == 1;
+        return one ? &skill.socketedItems->front() : nullptr;
+    };
+    const poe::Item *sceptre = itemOfType(*character.equipment, "Rattling Sceptre");
+    QVERIFY(sceptre && sceptre->socketedItems && sceptre->socketedItems->size() == 1);
+    for (const poe::Item *granted : {&skills.front(), &sceptre->socketedItems->front()}) {
+        const poe::Item *support = supportOf(*granted);
+        QVERIFY(support);
+        QCOMPARE(support->typeLine, QString("Meat Shield I"));
+        QCOMPARE(support->support, std::optional<bool>(true));
+        QCOMPARE(support->socket, std::optional<unsigned>(0));
+        QVERIFY(!support->id && !support->inventoryId);
+    }
+
+    int supports = 0;
+    for (size_t i = 1; i < skills.size(); ++i) {
+        QVERIFY(skills[i].socketedItems);
+        for (const poe::Item &support : *skills[i].socketedItems) {
+            QVERIFY2(support.id && support.socket, qPrintable(support.typeLine));
+            QVERIFY(!support.inventoryId);
+            ++supports;
+        }
+    }
+    QCOMPARE(supports, 9);
+
+    // The granted skill and its support, each twice, and no other item.
+    const std::vector<const poe::Item *> all = itemsOf(character);
+    QCOMPARE(std::ranges::count_if(all, [](const poe::Item *item) { return !item->id; }), 4);
+}
+
+void PayloadsTest::poe2RuneSitsInASocketOfItsOwnType_data()
+{
+    QTest::addColumn<QString>("scene");
+    QTest::addColumn<QString>("host");
+    QTest::addColumn<QString>("rune");
+    QTest::newRow("boots") << kPoe2NullOverride << "Wrapped Sandals"
+                           << "Lesser Desert Rune";
+    QTest::newRow("focus") << kPoe2SupportedSkill << "Beryl Woven Focus of the Mage"
+                           << "Desert Rune";
+}
+
+// N53: a socket is its group and its type, "rune" or "gem". A rune is an
+// item with an id, socketed in the item whose mods it changes.
+void PayloadsTest::poe2RuneSitsInASocketOfItsOwnType()
+{
+    QFETCH(QString, scene);
+    QFETCH(QString, host);
+    QFETCH(QString, rune);
+
+    const poe::Character character = sceneCharacter(scene);
+    const poe::Item *holder = itemOfType(*character.equipment, host);
+    QVERIFY(holder && holder->sockets && holder->socketedItems);
+    QCOMPARE(holder->sockets->size(), size_t(1));
+    QCOMPARE(holder->sockets->front().group, 0u);
+    QCOMPARE(holder->sockets->front().type, std::optional<QString>("rune"));
+    QCOMPARE(holder->socketedItems->size(), size_t(1));
+    const poe::Item &socketed = holder->socketedItems->front();
+    QCOMPARE(socketed.typeLine, rune);
+    QCOMPARE(socketed.frameTypeId, QString("Currency"));
+    QVERIFY(socketed.id);
+    QCOMPARE(socketed.socket, std::optional<unsigned>(0));
+
+    // Every socket of the character is a rune's or a gem's, and has nothing
+    // of a Path of Exile 1 socket; a gem's two are where its supports go.
+    int runes = 0;
+    int gems = 0;
+    for (const poe::Item *item : itemsOf(character)) {
+        if (!item->sockets) {
+            continue;
+        }
+        for (const poe::ItemSocket &socket : *item->sockets) {
+            QVERIFY(!socket.attr && !socket.sColour && !socket.item);
+            QVERIFY(socket.type);
+            if (*socket.type == "rune") {
+                ++runes;
+            } else {
+                QCOMPARE(*socket.type, QString("gem"));
+                QCOMPARE(item->frameTypeId, QString("Gem"));
+                ++gems;
+            }
+        }
+    }
+    QCOMPARE(runes, 1);
+    QVERIFY(gems > 0 && gems % 2 == 0);
+
+    // The keys the types skip: the item's mods from the rune, and the rune's
+    // own list of what it gives each kind of item.
+    const QJsonObject item = itemOfType(sceneObject(scene)["equipment"].toArray(), host);
+    QVERIFY(item["runeMods"].toArray().first().isString());
+    const QJsonObject socketed_rune = item["socketedItems"].toArray().first().toObject();
+    QVERIFY(socketed_rune["bondedMods"].toArray().first().isString());
+    QVERIFY(socketed_rune["socketedIcon"].isString());
+}
+
+// N54: `forgemarked` is a key of three items and a flag of the first explicit
+// mod of each, beside `fractured` both times, and of nothing else.
+void PayloadsTest::poe2ForgemarkedIsOnTheItemAndOnItsFirstExplicitMod()
+{
+    const QJsonArray equipment = sceneObject(kPoe2NullOverride)["equipment"].toArray();
+    QStringList marked;
+    for (const QJsonValue &item : equipment) {
+        const QJsonArray mods = item["explicitMods"].toArray();
+        if (!item.toObject().contains("forgemarked")) {
+            QVERIFY(!item.toObject().contains("fractured"));
+            for (const QJsonValue &mod : mods) {
+                QVERIFY(!mod.toObject().contains("flags"));
+            }
+            continue;
+        }
+        marked << item["typeLine"].toString();
+        QCOMPARE(item["forgemarked"], QJsonValue(true));
+        QCOMPARE(item["fractured"], QJsonValue(true));
+        QVERIFY(!mods.isEmpty());
+        QCOMPARE(mods.first()["flags"].toObject(),
+                 QJsonObject({{"fractured", true}, {"forgemarked", true}}));
+        for (qsizetype i = 1; i < mods.size(); ++i) {
+            QVERIFY(!mods[i].toObject().contains("flags"));
+        }
+    }
+    QCOMPARE(marked,
+             QStringList({"Wrapped Sandals", "Ruinous Withered Wand of Talent", "Silk Robe"}));
+
+    // The application knows the line as a fractured one and no more.
+    const poe::Character character = sceneCharacter(kPoe2NullOverride);
+    const poe::Item *boots = itemOfType(*character.equipment, "Wrapped Sandals");
+    QVERIFY(boots && boots->explicitMods && !boots->explicitMods->empty());
+    QCOMPARE(boots->fractured, std::optional<bool>(true));
+    const auto &flags = boots->explicitMods->front().flags;
+    QVERIFY(flags);
+    QCOMPARE(flags->fractured, std::optional<bool>(true));
+}
+
+// N52: a skill that needs a weapon says which, in `weaponRequirements`, a key
+// the types skip. The granted skill says it in both of its copies.
+void PayloadsTest::poe2SkillsNameTheWeaponsTheyNeed()
+{
+    const QJsonObject reply = sceneObject(kPoe2GrantedSkill);
+    const QJsonArray skills = reply["skills"].toArray();
+    QCOMPARE(skills.size(), 3);
+    QStringList needs;
+    for (const QJsonValue &skill : skills) {
+        QStringList weapons;
+        for (const QJsonValue &requirement : skill["weaponRequirements"].toArray()) {
+            QCOMPARE(requirement["name"], QJsonValue(""));
+            weapons << requirement["values"][0][0].toString();
+        }
+        needs << skill["typeLine"].toString() + ": " + weapons.join(", ");
+    }
+    QCOMPARE(needs,
+             QStringList({"Raise Shield: [ArmouredShield|Armoured Shield]",
+                          "Boneshatter: [Mace|One Hand Mace], [Mace|Two Hand Mace]",
+                          "Rolling Slam: [Mace|One Hand Mace], [Mace|Two Hand Mace]"}));
+
+    const QJsonObject shield = itemOfType(reply["equipment"].toArray(), "Splintered Tower Shield");
+    const QJsonValue copy = shield["socketedItems"][0];
+    QCOMPARE(copy["weaponRequirements"], skills[0]["weaponRequirements"]);
+    QVERIFY(copy["weaponRequirements"].isArray());
 }
 
 ACQ_TEST_GUILESS_MAIN(PayloadsTest)
