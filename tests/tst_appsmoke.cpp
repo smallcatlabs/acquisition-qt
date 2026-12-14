@@ -309,6 +309,18 @@ void AppSmokeTest::startsWithCachedItems()
     // then shows what an ordinary run measures.
     qInfo().noquote() << measured;
     QVERIFY2(longest_gap < 300, qPrintable(measured));
+    // A load held inside the login is in no gap, since the gaps begin where
+    // the login returned: it shows as a login that took as long as the load.
+    // The load cannot take less than its three tabs' delays, 600 ms, so a
+    // login that returned sooner did not wait for it. That is all that is
+    // asked of the login's time, and it is not the gap's limit: a hosted
+    // Windows machine's login took 138 ms in a run that passed. A machine
+    // slow as a whole can fail this as it can fail the gap, and whether the
+    // main thread was held or starved, this test cannot tell (#646).
+    QVERIFY2(login_returned < 3 * 200,
+             qPrintable("the login took as long as the load of the cached items, which it must "
+                        "not wait for: "
+                        + measured));
     fixture.tree().expandAll();
     fixture.select("KB/CF Champ");
     saveTestScreenshot(fixture.window(), "loaded");
