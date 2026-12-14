@@ -388,6 +388,13 @@ its prices stay current; this holds even while the tab is empty or not yet
 fetched, and for remove-only tabs, whose items the forum shop lists. A tab is
 also always refreshed while it holds an item with a price of its own.
 
+A tab named with a ratio is locked like any tab priced by its name: you cannot
+set its price in Acquisition while it has that name. The name prices only the
+items in the tab that stack. To price the others, set the tab's price in
+Acquisition before you name the tab in the game (that price is kept under the
+name, and is the price of the items the name does not price), or price those
+items one by one.
+
 ## Recovering prices from old versions
 
 Before version 0.16, Acquisition stored buyouts in a different database. Two
