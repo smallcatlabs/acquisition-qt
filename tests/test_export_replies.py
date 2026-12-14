@@ -54,6 +54,7 @@ def written_as(*parts):
 
 
 PREMIUM_1 = written_as("stash", "Standard", "PremiumStash", 1)
+PREMIUM_2 = written_as("stash", "Standard", "PremiumStash", 2)
 MAPS_1 = written_as("stash", "Standard", "MapStash", 1)
 COVENS_MAPS_1 = written_as("stash", "Covens", "MapStash", 1)
 CHARACTER_1 = written_as("character", 1)
@@ -331,90 +332,177 @@ class ExportReplies(unittest.TestCase):
         # What it says holds no note.
         self.assertNotIn("for a friend", done.stdout + done.stderr)
 
-    def test_a_note_that_is_not_a_text_fails_the_check(self):
-        # The application skips two of the note fields, so a store can hold
-        # one in a shape the reference does not give it. The export replaces
-        # a text; anything else under a note's key is not a stand-in.
+    def test_a_note_that_is_not_a_text_fails_the_check_where_the_export_does_not_look(self):
+        # In a list of items the export knows, a note that is no text stops
+        # the export (the test of the shapes below). In one it does not
+        # know, the check of the fields finds it: anything but a text under
+        # a note's key is not a stand-in.
         for number, shape in enumerate((["for a friend"], {"text": "for a friend"}, 5)):
             with self.subTest(shape=shape):
                 stash = scene("stash-two-items.json")
-                stash["items"][0]["socketedItems"][0]["forum_note"] = shape
+                stash["notInTheModel"] = [dict(stash["items"][1], forum_note=shape)]
                 directory = self.directory / str(number)
                 directory.mkdir()
                 done = self.run_tool(directory / "out", Store(directory).stash(stash).close())
                 self.assertEqual(done.returncode, 1, done.stdout)
                 self.assertNotIn("Traceback", done.stderr)
                 self.assertIn("not replaced in: " + PREMIUM_1 + " (1)", done.stderr)
-        # A note that is null is no note.
-        stash = scene("stash-two-items.json")
-        stash["items"][0]["forum_note"] = None
-        self.export(self.store().stash(stash).close())
 
-    def test_a_reply_in_a_shape_the_reader_refuses_is_written_as_it_is(self):
-        # A store can hold a reply that today's reader refuses, and the
-        # audit is there to name it: the export writes it and goes on.
-        number = scene("stash-two-items.json")
-        number["items"] = 5
-        holes = scene("stash-captured-beast.json")
-        holes["items"] = [None, "text", dict(holes["items"][0], socketedItems=[None, 7])]
-        holes["children"] = [None, 3]
-        character = scene("character-wickerman.json")
-        character["name"] = CHARACTER
-        character["equipment"] = {"not": "a list"}
-        character["inventory"][0]["note"] = "for a friend"
-        written = self.export(self.store().stash(number).stash(holes).character(character).close())
+    def test_a_reply_not_in_the_shape_of_the_wire_types_stops_the_export(self):
+        # The export is the only way a reply leaves a store, so it writes
+        # none it cannot account for: where a field it reads is not in the
+        # shape the wire types give it, it says which reply and which field,
+        # and stops. No store the application wrote holds such a reply (F62).
+        def changed(name, change):
+            reply = scene(name)
+            reply["name"] = "All my maps" if "stash" in name else CHARACTER
+            change(reply)
+            return reply
 
-        wrote = {reply["id"]: reply for reply in written.values()}
-        self.assertEqual(wrote[number["id"]]["items"], 5)
-        self.assertEqual(wrote[holes["id"]]["items"], holes["items"])
-        self.assertEqual(wrote[holes["id"]]["children"], [None, 3])
-        self.assertRegex(wrote[holes["id"]]["name"], "^" + TAB + r" \(Remove-only\)$")
-        self.assertEqual(wrote[character["id"]]["equipment"], {"not": "a list"})
-        # What can be read of such a reply is replaced as in any other.
-        self.assertRegex(wrote[character["id"]]["inventory"][0]["note"], "^" + NOTE + "$")
+        def two_items(change):
+            return "stash", changed("stash-two-items.json", change)
 
-    def test_a_reply_with_no_text_where_the_export_reads_one_is_written_too(self):
-        # The export reads a tab's id, a stash's type and a character's
-        # name. A reply that has something else there, or is no object at
-        # all, is written as it is.
+        def maps(change):
+            return "stash", changed("stash-map-parent.json", change)
+
+        def wickerman(change):
+            return "character", changed("character-wickerman.json", change)
+
+        gem = "items[0].socketedItems[0]"
+        cases = (
+            # The lists the export goes through are lists of objects.
+            (two_items(lambda r: r.update(items=5)), "items is a number where a list"),
+            (two_items(lambda r: r["items"].insert(1, None)), "items[1] is null where an object"),
+            (
+                two_items(lambda r: r["items"][0].update(socketedItems={"0": {}})),
+                "items[0].socketedItems is an object where a list",
+            ),
+            (
+                two_items(lambda r: r["items"][0]["socketedItems"].insert(0, 7)),
+                gem + " is a number where an object",
+            ),
+            (maps(lambda r: r.update(children={"0": {}})), "children is an object where a list"),
+            (maps(lambda r: r["children"].insert(0, None)), "children[0] is null where an object"),
+            (
+                maps(lambda r: r["children"][2].update(items="none")),
+                "children[2].items is a text where a list",
+            ),
+            (
+                wickerman(lambda r: r.update(equipment={"not": "a list"})),
+                "equipment is an object where a list",
+            ),
+            # A note is a text.
+            (
+                two_items(lambda r: r["items"][0]["socketedItems"][0].update(forum_note=["a"])),
+                gem + ".forum_note is a list where a text",
+            ),
+            (
+                two_items(lambda r: r["items"][1].update(note={"text": "for a friend"})),
+                "items[1].note is an object where a text",
+            ),
+            (
+                two_items(lambda r: r["items"][1].update(flavourTextNote=True)),
+                "items[1].flavourTextNote is true or false where a text",
+            ),
+            (
+                wickerman(lambda r: r["inventory"][0].update(note=5)),
+                "inventory[0].note is a number where a text",
+            ),
+            # So are a tab's id and its name, and a character's name.
+            (two_items(lambda r: r.update(id=5)), "id is a number where a text"),
+            (
+                two_items(lambda r: r.update(name=["All", "my", "maps"])),
+                "name is a list where a text",
+            ),
+            (
+                maps(lambda r: r["children"][0].update(id=["not", "a text"], name="Fourteen")),
+                "children[0].id is a list where a text",
+            ),
+            (
+                maps(lambda r: r["children"][1].update(name=14)),
+                "children[1].name is a number where a text",
+            ),
+            (wickerman(lambda r: r.update(name=["Zq", "Ranger"])), "name is a list where a text"),
+            # A stash's file is named by its type, which has to be there.
+            (two_items(lambda r: r.update(type=5)), "type is a number where a text"),
+            (two_items(lambda r: r.pop("type")), "type is null or not there where a text"),
+            # And a reply is an object.
+            (("stash", [1, 2]), "the reply itself is a list where an object"),
+            (("character", "no object"), "the reply itself is a text where an object"),
+        )
+        before = dict(scene("stash-captured-beast.json"), index=0)
+        after = dict(scene("stash-priced-by-note.json"), index=2)
+        row = dict(scene("stash-two-items.json"), index=1)
+        first = dict(scene("character-guardian.json"), id="1", name="ZqWitch")
+        second = dict(scene("character-wickerman.json"), id="2", name=CHARACTER)
+        third = dict(scene("character-guardian.json"), id="3", name="ZqDuelist")
+        for number, ((kind, stored), field) in enumerate(cases):
+            with self.subTest(field=field, kind=kind):
+                directory = self.directory / str(number)
+                directory.mkdir()
+                out = directory / "out"
+                # The second of three replies of its kind is the one.
+                store = Store(directory).stash(before).stash(after).character(first)
+                if kind == "stash":
+                    store.stash(row, stored=stored)
+                else:
+                    store.character(second, stored=stored).character(third)
+                done = self.run_tool(out, store.close())
+                self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+                self.assertNotIn("Traceback", done.stderr)
+                self.assertIn(
+                    kind + " reply 2 of store 1, counted as they are read, is not in the shape"
+                    " the wire types give it: " + field + " belongs. ",
+                    done.stderr,
+                )
+                self.assertIn(f"{out} is incomplete and is to be deleted", done.stderr)
+                # It says the field and what kind of value is there, and
+                # nothing a reply or a store's name holds.
+                for private in ("All my maps", "Fourteen", "for a friend", "Zq"):
+                    self.assertNotIn(private, done.stderr)
+                # Nothing of that reply is written, and nothing after it.
+                self.assertEqual(
+                    sorted(path.name for path in out.iterdir()),
+                    [PREMIUM_1] if kind == "stash" else [CHARACTER_1, PREMIUM_1, PREMIUM_2],
+                )
+
+    def test_a_stored_text_that_is_not_json_stops_the_export_at_its_store(self):
+        whole = self.store().stash(scene("stash-captured-beast.json")).close()
+        other = self.directory / "other"
+        other.mkdir()
+        store = Store(other, account="Zqother#0002").stash(scene("stash-two-items.json"))
+        store.db.execute('update stashes set json_data = \'{"name": "All my maps\'')
+        done = self.run_tool(self.out, whole, store.close())
+        self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+        self.assertIn("stash reply 1 of store 2, counted as they are read, is not", done.stderr)
+        self.assertIn(": the stored text is not JSON. ", done.stderr)
+        self.assertIn(f"{self.out} is incomplete and is to be deleted", done.stderr)
+        self.assertNotIn("All my maps", done.stderr)
+        self.assertNotIn("Zq", done.stderr)
+        self.assertEqual([path.name for path in self.out.iterdir()], [PREMIUM_1])
+
+    def test_a_field_that_is_not_there_or_is_null_holds_nothing(self):
+        # The wire types have the lists and the notes as optional. A tab
+        # without an id is known by its name, and a character's name is
+        # written whatever the reply had.
         parent = scene("stash-map-parent.json")
-        parent["children"][0]["id"] = ["not", "a text"]
-        parent["children"][1]["id"] = {"nor": "this"}
-        parent["children"][0]["name"] = "Fourteen"
-        parent["children"][1]["name"] = "Three"
-        typeless = scene("stash-two-items.json")
-        typeless["type"] = 5
-        row = scene("stash-captured-beast.json")
+        parent["items"] = None
+        parent["children"][0]["children"] = None
+        del parent["children"][1]["id"]
+        stash = scene("stash-two-items.json")
+        stash["items"][0]["socketedItems"] = None
+        stash["items"][1]["note"] = stash["items"][1]["forum_note"] = None
         character = scene("character-wickerman.json")
-        character["name"] = CHARACTER
-        nameless = scene("character-guardian.json")
-        other = dict(nameless, name="ZqWitch")
-        nameless["name"] = ["not", "a text"]
-        store = (
-            self.store()
-            .stash(parent)
-            .stash(dict(typeless, type="PremiumStash"), stored=typeless)
-            .stash(row, league="Covens", stored=[1, 2])
-            .character(character, stored="no object")
-            .character(other, stored=nameless)
-        ).close()
-        written = self.export(store)
+        nameless = dict(character, jewels=None)
+        del nameless["name"]
+        store = self.store().stash(parent).stash(stash)
+        written = self.export(store.character(dict(character, name=CHARACTER), nameless).close())
 
-        self.assertEqual(written[written_as("stash", "Covens", "unknown", 1)], [1, 2])
-        self.assertEqual(written[written_as("stash", "Standard", "unknown", 1)]["type"], 5)
-        characters = [reply for name, reply in written.items() if name.startswith("character-")]
-        self.assertEqual(len(characters), 2)
-        self.assertIn("no object", characters)
-        named = next(reply for reply in characters if isinstance(reply, dict))
-        self.assertRegex(named["name"], "^ExampleCharacter[0-9]+$")
-        wrote_parent = written[MAPS_1]
-        first, second = wrote_parent["children"][:2]
-        self.assertEqual(first["id"], ["not", "a text"])
-        self.assertEqual(second["id"], {"nor": "this"})
-        # Without a usable id a tab is known by its name.
-        self.assertRegex(first["name"], "^" + TAB + "$")
-        self.assertRegex(second["name"], "^" + TAB + "$")
-        self.assertNotEqual(first["name"], second["name"])
+        self.assertEqual(sorted(written), [CHARACTER_1, MAPS_1, PREMIUM_1])
+        self.assertEqual(written[CHARACTER_1], dict(nameless, name="ExampleCharacter1"))
+        self.assertRegex(written[MAPS_1]["children"][1]["name"], "^" + TAB + "$")
+        self.assertIsNone(written[PREMIUM_1]["items"][1]["note"])
 
     def test_the_check_fails_on_a_name_or_a_note_left_as_it_was(self):
         parent = scene("stash-map-parent.json")

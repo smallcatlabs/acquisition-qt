@@ -388,6 +388,12 @@ order the replies are read, so two exports of one store are the same files.
 An item's name and id and a league's name stay. Nothing that reads the
 directory afterwards hides anything: what is not to be seen is not in it.
 
+The export writes a reply only where every field it reads of it has the
+shape the wire types give it. At any other it stops, says which reply (its
+kind and its place in the store, never a name) and which field, and leaves
+a directory that is incomplete and is to be deleted; no store the
+application wrote holds such a reply (F62).
+
 The export reads its files back and fails if it finds a character's or the
 account's name anywhere in one, or a tab's name or a note that is neither a
 stand-in nor a text with a `~`. The script's own text says what each of the
