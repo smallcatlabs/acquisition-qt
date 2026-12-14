@@ -84,9 +84,15 @@ public:
     // How many replies have arrived and wait for the handler under way to
     // return (#693). A test that delivers a reply from a slot of a handler's
     // signal asks this there, to tell a reply that waits from one that has
-    // not arrived. The worker has no such replies yet: one that arrives
-    // while another is being handled is handled inside it.
-    size_t repliesWaiting() const { return 0; }
+    // not arrived.
+    size_t repliesWaiting() const
+    {
+        size_t waiting = 0;
+        for (const auto *turn = m_worker.m_longest_waiting; turn; turn = turn->behind()) {
+            ++waiting;
+        }
+        return waiting;
+    }
 
     ProgressForTest progressCounters() const
     {
