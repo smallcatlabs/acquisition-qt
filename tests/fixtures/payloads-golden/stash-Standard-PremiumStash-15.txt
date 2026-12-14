@@ -20,7 +20,7 @@ mod table:
   #% increased Totem Life = 16
   #% increased Totem Placement speed = 19
   +#% total Attack Speed = 15
-  Adds # to # Physical Damage = 16.5
+  Adds # to # Physical Damage = 25
   Adds # to # Physical Damage to Attacks per 25 Dexterity = 2
   Siege Ballista has +# to maximum number of Summoned Totems per 200 Dexterity = 1
 path of building:

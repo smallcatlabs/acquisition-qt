@@ -122,6 +122,14 @@ namespace {
         return first_report_of(message) ? Occurrence::First : Occurrence::Repeat;
     }
 
+    // One allocated node of a crucible tree: its tier, when the API sends
+    // one, and its lines as the game shows them.
+    struct AllocatedCrucibleNode
+    {
+        std::optional<unsigned> tier;
+        ItemMods stats;
+    };
+
     // The allocated nodes of a crucible tree, in the order of their numbers,
     // each with the lines the game's copy writes under its header (#666).
     // The API sends the nodes as a dictionary under those numbers, which the
@@ -144,7 +152,7 @@ namespace {
     // that no line is left for is left out, since nothing would stand under
     // its header, and a line that no node is left for is not kept, since
     // nothing says whose it is.
-    std::vector<ItemCrucibleNode> allocated_crucible_nodes(
+    std::vector<AllocatedCrucibleNode> allocated_crucible_nodes(
         const poe::Item::CrucibleInfo &crucible,
         const std::optional<std::vector<QString>> &crucible_mods)
     {
@@ -172,9 +180,9 @@ namespace {
                 left_over.push_back(Util::WithoutMarkup(mod));
             }
         }
-        std::vector<ItemCrucibleNode> nodes;
+        std::vector<AllocatedCrucibleNode> nodes;
         for (const Numbered &numbered : allocated) {
-            ItemCrucibleNode node{numbered.node->tier, {}};
+            AllocatedCrucibleNode node{numbered.node->tier, {}};
             if (numbered.node->stats) {
                 for (const QString &stat : *numbered.node->stats) {
                     QString line = Util::WithoutMarkup(stat);
@@ -188,13 +196,13 @@ namespace {
             nodes.push_back(std::move(node));
         }
         auto line = left_over.begin();
-        for (ItemCrucibleNode &node : nodes) {
+        for (AllocatedCrucibleNode &node : nodes) {
             if (node.stats.empty() && line != left_over.end()) {
                 node.stats.push_back(std::move(*line));
                 ++line;
             }
         }
-        std::erase_if(nodes, [](const ItemCrucibleNode &node) { return node.stats.empty(); });
+        std::erase_if(nodes, [](const AllocatedCrucibleNode &node) { return node.stats.empty(); });
         return nodes;
     }
 
@@ -242,9 +250,6 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         for (const auto &mod : *item.scourgeMods) {
             m_scourge_mods.push_back(Util::WithoutMarkup(mod));
         }
-    }
-    if (item.crucible) {
-        m_crucible_nodes = allocated_crucible_nodes(*item.crucible, item.crucibleMods);
     }
     if (item.fractured) {
         m_fractured = *item.fractured;
@@ -385,8 +390,20 @@ void Item::LoadInfluences(const poe::Item &item)
 
 namespace {
 
-    // The sections an item's mod lines are shown and searched in.
-    enum class ModSection { Enchant, Implicit, Fractured, Explicit, Crafted, Mutated, Vestigial };
+    // The sections an item's mod lines are shown and searched in. The
+    // crucible section holds the lines of the allocated nodes of a crucible
+    // tree (#675). They arrive apart from the arrays of mods
+    // (allocated_crucible_nodes), and no line of those arrays is sent there.
+    enum class ModSection {
+        Enchant,
+        Implicit,
+        Fractured,
+        Explicit,
+        Crafted,
+        Mutated,
+        Vestigial,
+        Crucible
+    };
 
     constexpr std::array kModSections = {ModSection::Enchant,
                                          ModSection::Implicit,
@@ -394,7 +411,8 @@ namespace {
                                          ModSection::Explicit,
                                          ModSection::Crafted,
                                          ModSection::Mutated,
-                                         ModSection::Vestigial};
+                                         ModSection::Vestigial,
+                                         ModSection::Crucible};
 
     QString section_key(ModSection section)
     {
@@ -413,6 +431,8 @@ namespace {
             return QStringLiteral("mutatedMods");
         case ModSection::Vestigial:
             return QStringLiteral("vestigialMods");
+        case ModSection::Crucible:
+            return QStringLiteral("crucibleMods");
         }
         return {};
     }
@@ -463,6 +483,7 @@ namespace {
         case ModSection::Implicit:
         case ModSection::Mutated:
         case ModSection::Vestigial:
+        case ModSection::Crucible:
             return false;
         }
         return false;
@@ -576,6 +597,19 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     addArray(item.implicitMods, ModSection::Implicit);
     addArray(item.explicitMods, ModSection::Explicit);
 
+    // The lines of the allocated nodes of the crucible tree: each node's
+    // together, the nodes in the order of their numbers. Of a node itself
+    // only what GameText writes over its lines is kept (#666).
+    if (item.crucible) {
+        for (const AllocatedCrucibleNode &node :
+             allocated_crucible_nodes(*item.crucible, item.crucibleMods)) {
+            m_crucible_nodes.push_back({node.tier, node.stats.size()});
+            for (const QString &line : node.stats) {
+                add(ModSection::Crucible, line, AffixSide::Undecided);
+            }
+        }
+    }
+
     m_enchanted = (item.enchantMods && !item.enchantMods->empty());
     m_crafted = !sections[static_cast<size_t>(ModSection::Crafted)].empty();
 
@@ -590,7 +624,9 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
 
     // Every section is counted, the vestigial one too: the trade site
     // counts a vestigial line as an implicit stat and in its pseudo totals
-    // (#360; trade-ground-truth T35).
+    // (#360; trade-ground-truth T35). So is the crucible one: an allocated
+    // node's line is part of what the item does, so it adds to the same mod
+    // of another section and feeds the pseudo-mods as any line does (#675).
     for (const auto &[name, mods] : m_text_mods) {
         for (const auto &mod : mods) {
             AddModToTable(game_data, mod, m_mod_table, unnamed_lines());
@@ -1238,12 +1274,14 @@ QString Item::GameText() const
     // note after it. It is pushed after the eldritch lines are appended, so
     // they are never appended to it.
     QStringList crucible;
+    const ItemMods &crucible_lines = m_text_mods.at("crucibleMods");
+    size_t next_line = 0;
     for (const ItemCrucibleNode &node : m_crucible_nodes) {
         crucible << (node.tier
                          ? QString("{ Allocated Crucible Passive Skill (Tier: %1) }").arg(*node.tier)
                          : QStringLiteral("{ Allocated Crucible Passive Skill }"));
-        for (const QString &stat : node.stats) {
-            crucible << stat;
+        for (size_t i = 0; i < node.lines; ++i) {
+            crucible << crucible_lines.at(next_line++);
         }
     }
     if (!crucible.isEmpty()) {

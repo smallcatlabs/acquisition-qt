@@ -18,6 +18,7 @@ dps: 117.5 (physical 98.75, elemental 18.75, chaos 0)
 requirements: Level 48, Str 155
 mod table:
   #% increased Stun Duration on Enemies = 30
+  Adds # to # Lightning Damage = 15
 path of building:
   Item Class: Two Hand Maces
   Rarity: Normal

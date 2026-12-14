@@ -24,6 +24,7 @@ mod table:
   Gain # Life per Enemy Killed = 150
   Has 1 Socket = 0
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  Socketed Gems are Supported by Level # Unleash Support = 30
 path of building:
   Item Class: Staves
   Rarity: Unique
@@ -102,12 +103,16 @@ requirements: Dex 125, Level 56
 mod table:
   #% increased Elemental Damage with Attack Skills = 53
   #% increased Physical Damage = 75
+  #% reduced Attribute Requirements = 30
   +#% to Fire Resistance = 8
+  +#% to Quality = 12
   +#% total Elemental Resistance = 8
   +#% total Resistance = 8
   +#% total increased Physical Damage = 75
   +#% total to Fire Resistance = 8
+  Adds # to # Physical Damage = 11.5
   Grants # Life per Enemy Hit = 5
+  Socketed Gems are Supported by Level # Iron Grip Support = 10
 path of building:
   Item Class: Bows
   Rarity: Rare

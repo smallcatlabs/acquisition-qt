@@ -49,7 +49,9 @@ keyed by mod name, so a single row matches the line wherever it appears on the
 item. If the same mod occurs more than once on one item (for example as both an
 implicit and an explicit), its values add up: `+30 to maximum Life` and
 `+80 to maximum Life` make `+# to maximum Life` 110. Use the `… total …`
-pseudomods below when you need different mods added together.
+pseudomods below when you need different mods added together. The lines of an
+item's allocated crucible passives are in the same table, and add up with the
+others; see [Crucible passives](#crucible-passives).
 
 The game marks some words in its texts with square brackets, such as
 `[Onslaught]`. Acquisition shows the word without them, in the tooltip and in
@@ -104,6 +106,25 @@ Building** copies. The trade site treats them
 the same way: it finds a vestigial item by such a line as an implicit and
 counts the line in its pseudo totals.
 
+### Crucible passives
+
+A weapon or a shield can carry a crucible passive tree. The lines of the
+passives that are **allocated** on it are mod lines of the item like any
+other. The Mods filter finds the item by them, under the names it has for
+the same lines elsewhere, and its list offers those names. A passive that
+supports the socketed gems is found by its line too, as
+`Socketed Gems are Supported by Level # Iron Grip Support`.
+
+A crucible line's value adds to the same mod elsewhere on the item: a wand
+with `33% increased Spell Damage` as its implicit and
+`13% increased Spell Damage` on an allocated passive has
+`#% increased Spell Damage` 46. Crucible lines count towards pseudomods as
+well: `30% increased Attack Speed` on an allocated passive is part of the
+item's `+#% total Attack Speed`.
+
+Passives that are not allocated are not searched. The crucible is gone from
+the game, so such a passive can no longer be allocated.
+
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
@@ -112,7 +133,8 @@ are always named `… total …`. They exist so you can search for "at least 100
 elemental resistance" without enumerating every combination of single, dual, and
 all-resistance lines. The list mirrors the one poe.trade used.
 
-Both implicit and explicit lines feed into the sum, with their signs, so a
+Lines of every kind feed into the sum, implicit and explicit ones and the
+lines of allocated crucible passives alike, with their signs, so a
 negative resistance lowers the totals it belongs to. A pseudomod is only
 present on an item that has at least one of its contributing mods.
 

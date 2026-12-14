@@ -68,14 +68,14 @@ typedef std::vector<QString> ItemMods;
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
 
-// One allocated node of an item's crucible tree: its tier, when the API
-// sends one, and its lines as the game shows them. They are the node's stat
-// lines, or for a node that gives a support gem, which has none, the line
-// the API sends for it in `crucibleMods`.
+// One allocated node of an item's crucible tree, as far as the header the
+// game's copy writes over its lines needs it: its tier, when the API sends
+// one, and how many lines are its own. The lines are in the item's crucible
+// section (Item::text_mods), each node's together and the nodes in order.
 struct ItemCrucibleNode
 {
     std::optional<unsigned> tier;
-    ItemMods stats;
+    size_t lines;
 };
 
 class Item
@@ -171,6 +171,14 @@ public:
     const std::map<QString, double> &numeric_properties() const { return m_numeric_properties; }
     const std::vector<ItemProperty> &text_properties() const { return m_text_properties; }
     const std::vector<ItemRequirement> &text_requirements() const { return m_text_requirements; }
+    // The item's mod lines by section, as the game shows them, its markup
+    // read as text: "enchantMods", "implicitMods", "fracturedMods",
+    // "explicitMods", "craftedMods", "mutatedMods", "vestigialMods" and
+    // "crucibleMods". Every item has every section, most of them without a
+    // line. The crucible section holds the lines of the allocated nodes of
+    // the item's crucible tree, that of a node that gives a support gem
+    // among them, and nothing of a node that is not allocated (#675). The
+    // mod table is made of the lines of all the sections.
     const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
@@ -311,11 +319,14 @@ private:
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
-    // (#666). The API's `crucibleMods` is one list of lines, in an order
-    // that takes a node's lines apart, so it is not what is kept; a node
-    // that gives a support gem takes its line from that list. With it, these
-    // are all the lines of the allocated nodes of every item seen: nothing
-    // is kept of a node that is not allocated. Only GameText reads them.
+    // (#666). Their lines are m_text_mods' "crucibleMods", each node's
+    // together and in that order, where the item's other readers find them
+    // (#675); here is what GameText writes over each node's lines, and only
+    // GameText reads it. The API's `crucibleMods` is one list of lines, in
+    // an order that takes a node's lines apart, so it is not what is kept; a
+    // node that gives a support gem takes its line from that list. With it,
+    // the section holds all the lines of the allocated nodes of every item
+    // seen: nothing is kept of a node that is not allocated.
     std::vector<ItemCrucibleNode> m_crucible_nodes;
     QString m_note;
     ModTable m_mod_table;

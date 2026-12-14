@@ -1,6 +1,6 @@
 items, with those socketed in others: 249
 items without a category: 0
-mod lines read into mod tables: 1039
+mod lines read into mod tables: 1053
 mod lines that reach no mod name: 247, 177 of them different
   
   +0.2 metres to radius
@@ -179,7 +179,7 @@ mod lines that reach no mod name: 247, 177 of them different
   You and nearby allies gain 49% more Armour
   You and nearby allies gain 54% increased Critical Strike Chance
   You and nearby allies gain 930 additional Armour
-mod lines filed under their own text: 42, 35 of them different
+mod lines filed under their own text: 44, 37 of them different
   14% increased Rogue's Marker value of primary Heist Target
   25% chance to Blind Enemies on Hit with Melee Weapons
   29% chance to inflict a Grasping Vine on Melee Weapon Hit
@@ -207,9 +207,11 @@ mod lines filed under their own text: 42, 35 of them different
   Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds
   Players have -10% to all maximum Resistances
   Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive
+  Socketed Gems are Supported by Level 10 Iron Grip Support
   Socketed Gems are Supported by Level 20 Fortify Support
   Socketed Gems are Supported by Level 20 Increased Area of Effect Support
   Socketed Gems are Supported by Level 25 Frigid Bond Support
+  Socketed Gems are Supported by Level 30 Unleash Support
   Spectral Swipe
   The Merchant has 2 additional Choices
   Threads Breaches into an Area

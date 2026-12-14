@@ -15,7 +15,10 @@ properties:
 dps: 61.6 (physical 61.6, elemental 0, chaos 0)
 requirements: Int 188, Level 59
 mod table:
-  #% increased Spell Damage = 33
+  #% increased Spell Damage = 46
+  #% increased maximum Mana = 10
+  +#% to Critical Strike Multiplier for Spell Damage = 50
+  +#% to Spell Critical Strike Chance = -2
   Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
   Gain #% of Physical Damage as Extra Chaos Damage = 40
 path of building:

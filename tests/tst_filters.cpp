@@ -4,6 +4,7 @@
 
 #include <optional>
 
+#include "cruciblerecords.h"
 #include "filters/fieldnumber.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
@@ -38,6 +39,7 @@ private slots:
     void valuelessModFilter();
     void unnamedLineFilter();
     void modsRowFindsAModWhateverItsCase();
+    void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
     // #270: number fields accept a number and nothing else.
     void fieldNumber_data();
@@ -850,6 +852,66 @@ void FiltersTest::modsRowFindsAModWhateverItsCase()
         state.rows.back().min = 8.0;
         QVERIFY2(!MatchesFilter(*item, *mods, state), qPrintable(name));
     }
+}
+
+// #675: a Mods row finds an item by a line of an allocated node of its
+// crucible tree, and its range is checked against the item's value for that
+// mod, which is the sum of its lines of that name whatever their section:
+// the wand has `33% increased Spell Damage` as its implicit and
+// `13% increased Spell Damage` on an allocated node. A node that gives a
+// support gem has its line found too, under the line's own text (#429). A
+// line of a node that is not allocated finds nothing: `+12% to Quality` is
+// on such a node of the wand's tree and on an allocated one of the bow's.
+// Both items as the stash API sent them; the game data's own entries.
+void FiltersTest::modsRowFindsAnItemByACrucibleLine()
+{
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Spell Damage"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Spell Damage"}],
+         "ids":["spell_damage_+%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Critical Strike Multiplier for Spell Damage"}],
+         "ids":["base_spell_critical_strike_multiplier_+"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Quality"}],
+         "ids":["local_item_quality_+"]}
+    ])json"}});
+    const Item wand = makeTestItem(*data, kCrucibleWand, makeTestStashLocation());
+    const Item bow = makeTestItem(*data, kCrucibleBow, makeTestStashLocation());
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    const auto finds = [mods](const Item &item, const ModRow &row) {
+        ModsState state;
+        state.rows.push_back(row);
+        return MatchesFilter(item, *mods, state);
+    };
+
+    // A line the wand has from a node alone.
+    const QString multiplier = "+#% to Critical Strike Multiplier for Spell Damage";
+    QVERIFY(finds(wand, ModRow{multiplier, std::nullopt, std::nullopt}));
+    QVERIFY(finds(wand, ModRow{multiplier, 50.0, 50.0}));
+    QVERIFY(!finds(wand, ModRow{multiplier, 51.0, std::nullopt}));
+    QVERIFY(!finds(bow, ModRow{multiplier, std::nullopt, std::nullopt}));
+
+    // The implicit's 33 and the node's 13.
+    const QString spell_damage = "#% increased Spell Damage";
+    QVERIFY(finds(wand, ModRow{spell_damage, 46.0, 46.0}));
+    QVERIFY(!finds(wand, ModRow{spell_damage, std::nullopt, 45.0}));
+    QVERIFY(!finds(wand, ModRow{spell_damage, 47.0, std::nullopt}));
+
+    // The bow's node that gives a support gem.
+    const QString support = "Socketed Gems are Supported by Level # Iron Grip Support";
+    QVERIFY(finds(bow, ModRow{support, 10.0, 10.0}));
+    QVERIFY(!finds(wand, ModRow{support, std::nullopt, std::nullopt}));
+
+    // Allocated on the bow, not allocated on the wand.
+    const QString quality = "+#% to Quality";
+    QVERIFY(finds(bow, ModRow{quality, 12.0, 12.0}));
+    QVERIFY(!finds(wand, ModRow{quality, std::nullopt, std::nullopt}));
 }
 
 // #229: maps carry no "Map Tier" property; the tier is only in the base

@@ -23,9 +23,12 @@ mod table:
   #% chance to Impale Enemies on Hit with Attacks = 20
   #% increased Attack Speed = 19
   #% increased Physical Damage = 100
+  +# metres to Weapon Range = 0.2
+  +#% to Critical Strike Chance = 0.8
   +#% total Attack Speed = 19
   +#% total increased Physical Damage = 100
   Adds # to # Fire Damage = 104.5
+  Adds # to # Lightning Damage = 30.5
   Adds # to # Physical Damage = 43.5
   Gain # Mana per Enemy Killed = 4
 path of building:

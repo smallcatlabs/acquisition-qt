@@ -85,6 +85,11 @@ private slots:
     void copiedTextNamesNoTierTheApiDoesNotSend();
     void copiedTextWritesTheCrucibleSectionAfterAnInfluence();
     void copiedTextWritesTheCrucibleSectionLastButForTheNote();
+    // #675: the lines of those nodes among the item's mod lines.
+    void allocatedCrucibleLinesAreASectionOfTheItem();
+    void aCrucibleLineIsSummedWithTheSameModElsewhere();
+    void crucibleLinesFeedThePseudoMods();
+    void theModsFilterOffersTheNameOfACrucibleLine();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
@@ -2186,11 +2191,13 @@ static Item withFields(const char *record, const QJsonObject &fields)
 // of the item to add or replace. Nothing else of the record changes: unless
 // `fields` names it, `crucibleMods` still lists the lines of the nodes the
 // real item has allocated. A node's stat lines are written from the node,
-// and only a node that has none takes a line of that list.
+// and only a node that has none takes a line of that list. The item is
+// built from `game_data`.
 static Item withCrucibleNodesAllocated(const char *record,
                                        const QStringList &allocated,
                                        const QStringList &without_tier = {},
-                                       const QJsonObject &fields = {})
+                                       const QJsonObject &fields = {},
+                                       const GameData &game_data = emptyGameData())
 {
     QJsonObject item = QJsonDocument::fromJson(record).object();
     for (auto field = fields.begin(); field != fields.end(); ++field) {
@@ -2211,7 +2218,7 @@ static Item withCrucibleNodesAllocated(const char *record,
     }
     crucible.insert("nodes", nodes);
     item.insert("crucible", crucible);
-    return makeTestItem(emptyGameData(),
+    return makeTestItem(game_data,
                         QJsonDocument(item).toJson().constData(),
                         makeTestStashLocation());
 }
@@ -2559,6 +2566,196 @@ void ItemTest::copiedTextWritesTheCrucibleSectionLastButForTheNote()
                                       "{ Allocated Crucible Passive Skill (Tier: 1) }\n"
                                       "Socketed Gems are Supported by Level 30 Unleash Support"),
              qPrintable(foil.GameText()));
+}
+
+// The lines of an item's crucible section, in their order.
+static QStringList crucibleLines(const Item &item)
+{
+    const auto section = item.text_mods().find("crucibleMods");
+    if (section == item.text_mods().end()) {
+        return {"the item has no crucible section"};
+    }
+    return QStringList(section->second.begin(), section->second.end());
+}
+
+// The game data's entries for the lines these tests name, each whole as
+// stat_translations.min.json has it (game version 3.30.0.6), but for the
+// reminder texts.
+static std::shared_ptr<const GameData> crucibleStatTranslations()
+{
+    return statTranslations(R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Spell Damage"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Spell Damage"}],
+         "ids":["spell_damage_+%"]},
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased maximum Mana"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced maximum Mana"}],
+         "ids":["maximum_mana_+%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Critical Strike Multiplier for Spell Damage"}],
+         "ids":["base_spell_critical_strike_multiplier_+"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[["divide_by_one_hundred"]],
+                     "string":"{0}% to Spell Critical Strike Chance"}],
+         "ids":["spell_additional_critical_strike_chance_permyriad"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Quality"}],
+         "ids":["local_item_quality_+"]},
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Attack Speed"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Attack Speed"}],
+         "ids":["local_attack_speed_+%"]}
+    ])json");
+}
+
+// #675: the lines of the allocated nodes of a crucible tree are one of the
+// sections of the item's mod lines, "crucibleMods", beside the implicit, the
+// explicit and the others: the tooltip shows a section, and the mod table is
+// made of the lines of all of them. They stand in the order of the nodes,
+// each node's lines together, as the game's copy of the item has them
+// (#666); the API's `crucibleMods` has the wand's four in another order and
+// the bow's support line first. The line of a node that gives a support gem
+// is one of them, with the game's markup read as text.
+//
+// Nothing is there of a node that is not allocated: the maul's tree has ten
+// nodes and the item one line, the staff's has four nodes that give a
+// support gem and the item one such line. An item without a tree has the
+// section with no line, as it has every section, and so has a tree none of
+// whose nodes is allocated.
+void ItemTest::allocatedCrucibleLinesAreASectionOfTheItem()
+{
+    const Item bow = makeTestItem(emptyGameData(), kCrucibleBow, makeTestStashLocation());
+    QCOMPARE(crucibleLines(bow),
+             QStringList({"Adds 7 to 16 Physical Damage",
+                          "+12% to Quality",
+                          "30% reduced Attribute Requirements",
+                          "Socketed Gems are Supported by Level 10 Iron Grip Support"}));
+    // They are the bow's lines once: its four explicit mods are as they were.
+    QCOMPARE(bow.text_mods().at("explicitMods"),
+             ItemMods({"75% increased Physical Damage",
+                       "+8% to Fire Resistance",
+                       "Grants 5 Life per Enemy Hit",
+                       "53% increased Elemental Damage with Attack Skills"}));
+
+    const Item staff = makeTestItem(emptyGameData(), kCrucibleStaff, makeTestStashLocation());
+    QCOMPARE(crucibleLines(staff),
+             QStringList({"Socketed Gems are Supported by Level 30 Unleash Support"}));
+
+    const Item wand = makeTestItem(emptyGameData(), kCrucibleWand, makeTestStashLocation());
+    QCOMPARE(crucibleLines(wand),
+             QStringList({"13% increased Spell Damage",
+                          "10% increased maximum Mana",
+                          "+50% to Critical Strike Multiplier for Spell Damage",
+                          "-2% to Spell Critical Strike Chance"}));
+
+    const Item maul = makeTestItem(emptyGameData(), kCrucibleMaul, makeTestStashLocation());
+    QCOMPARE(crucibleLines(maul), QStringList({"Adds 1 to 29 Lightning Damage"}));
+
+    QCOMPARE(crucibleLines(withCrucibleNodesAllocated(kCrucibleMaul, {})), QStringList());
+    QCOMPARE(crucibleLines(*makeItem("no-tree", "")), QStringList());
+
+    // The copied text still writes each node's lines under its header: the
+    // wand's two nodes of two lines each, the second without a tier.
+    QCOMPARE(sectionWith(withCrucibleNodesAllocated(kCrucibleWand, {"0", "2"}, {"2"}),
+                         "13% increased Spell Damage"),
+             QString("{ Allocated Crucible Passive Skill (Tier: 3) }\n"
+                     "13% increased Spell Damage\n"
+                     "10% increased maximum Mana\n"
+                     "{ Allocated Crucible Passive Skill }\n"
+                     "+50% to Critical Strike Multiplier for Spell Damage\n"
+                     "-2% to Spell Critical Strike Chance"));
+}
+
+// #675: a crucible line is in the mod table under its mod name, as a line of
+// any other section is, and the same mod in another section adds to it
+// (#262): the wand has `33% increased Spell Damage` as its implicit and
+// `13% increased Spell Damage` on an allocated node, and its value for that
+// mod is 46. A negative line keeps its sign. The line of a node that is not
+// allocated is not in the table: the wand's node 1, `+12% to Quality`.
+void ItemTest::aCrucibleLineIsSummedWithTheSameModElsewhere()
+{
+    const auto data = crucibleStatTranslations();
+    const Item wand = makeTestItem(*data, kCrucibleWand, makeTestStashLocation());
+    const ModTable &table = wand.mod_table();
+
+    QVERIFY(table.contains("#% increased Spell Damage"));
+    QCOMPARE(table.at("#% increased Spell Damage"), 46.0);
+    QVERIFY(table.contains("#% increased maximum Mana"));
+    QCOMPARE(table.at("#% increased maximum Mana"), 10.0);
+    QVERIFY(table.contains("+#% to Critical Strike Multiplier for Spell Damage"));
+    QCOMPARE(table.at("+#% to Critical Strike Multiplier for Spell Damage"), 50.0);
+    QVERIFY(table.contains("+#% to Spell Critical Strike Chance"));
+    QCOMPARE(table.at("+#% to Spell Critical Strike Chance"), -2.0);
+    QVERIFY(!table.contains("+#% to Quality"));
+
+    // With node 1 allocated in place of node 2, the line is there.
+    const Item quality = withCrucibleNodesAllocated(kCrucibleWand, {"0", "1"}, {}, {}, *data);
+    QVERIFY(quality.mod_table().contains("+#% to Quality"));
+    QCOMPARE(quality.mod_table().at("+#% to Quality"), 12.0);
+    QVERIFY(!quality.mod_table().contains("+#% to Spell Critical Strike Chance"));
+}
+
+// #675: a pseudo-mod sums the lines of every section (pseudomods.h), and a
+// crucible line is one of them. No allocated node of the five items feeds a
+// pseudo-mod, so the axe's tree has its node 2 allocated here in place of
+// nodes 1 and 3: `30% increased Attack Speed`, beside the axe's own explicit
+// `19% increased Attack Speed`. As the game sent it, the axe's total is 19.
+void ItemTest::crucibleLinesFeedThePseudoMods()
+{
+    const auto data = crucibleStatTranslations();
+    const Item axe = makeTestItem(*data, kCrucibleAxe, makeTestStashLocation());
+    QCOMPARE(axe.mod_table().at("#% increased Attack Speed"), 19.0);
+    QCOMPARE(axe.mod_table().at("+#% total Attack Speed"), 19.0);
+
+    const Item faster = withCrucibleNodesAllocated(kCrucibleAxe, {"0", "2"}, {}, {}, *data);
+    QCOMPARE(crucibleLines(faster),
+             QStringList({"Adds 3 to 58 Lightning Damage",
+                          "30% increased Attack Speed",
+                          "20% less Global Damage"}));
+    QCOMPARE(faster.mod_table().at("#% increased Attack Speed"), 49.0);
+    QCOMPARE(faster.mod_table().at("+#% total Attack Speed"), 49.0);
+}
+
+// #675: the Mods filter's list offers the name of a crucible line as it
+// offers any other line's. A line the game data has no name for is offered
+// under its own text (#429): the support line of the bow's fourth node, for
+// which the game data has only a placeholder where the gem is named (#430).
+// And an item counts for the names of its crucible lines, which orders the
+// list (#541): the maul with its node 1 allocated has
+// `9% increased Attack Speed` from that node alone, and brings that name
+// before the shorter one that no item has. It counts for the pseudo-mod the
+// line feeds as well, which is the shortest of the three and stays first.
+void ItemTest::theModsFilterOffersTheNameOfACrucibleLine()
+{
+    const auto data = crucibleStatTranslations();
+    const QString support = "Socketed Gems are Supported by Level # Iron Grip Support";
+    const auto bow = std::make_shared<Item>(
+        makeTestItem(*data, kCrucibleBow, makeTestStashLocation()));
+    QVERIFY(bow->mod_table().contains(support));
+    QCOMPARE(bow->mod_table().at(support), 10.0);
+    QVERIFY(std::ranges::contains(bow->own_text_mods(), support));
+
+    ModNameList names;
+    names.SetGameData(*data);
+    QVERIFY(!names.contains(support));
+    names.AddOwnTextNames({bow});
+    QVERIFY(names.contains(support));
+    QCOMPARE(names.Matches("iron grip", 50), QStringList({support}));
+
+    const QStringList uncounted = {"+#% total Attack Speed",
+                                   "#% reduced Attack Speed",
+                                   "#% increased Attack Speed"};
+    QCOMPARE(names.Matches("attack speed", 50), uncounted);
+    const auto maul = std::make_shared<Item>(
+        withCrucibleNodesAllocated(kCrucibleMaul, {"0", "1"}, {}, {}, *data));
+    names.CountItems({bow, maul});
+    QCOMPARE(names.Matches("attack speed", 50),
+             QStringList({"+#% total Attack Speed",
+                          "#% increased Attack Speed",
+                          "#% reduced Attack Speed"}));
 }
 
 // #264: the rule's two parts against the game's own class list, so a
