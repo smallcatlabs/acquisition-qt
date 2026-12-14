@@ -14,12 +14,12 @@ namespace {
     // names the observation, a claim of docs/design/network-ground-truth.md.
     // The console realms have none of their own and follow `pc` (a):
     //
-    //   realm | characters | stashes | league list | legacy stash index
-    //   ------+------------+---------+-------------+-------------------
-    //   pc    | N23, N40   | N23     | N56         | N21, N23
+    //   realm | characters    | stashes | league list | legacy stash index
+    //   ------+---------------+---------+-------------+-------------------
+    //   pc    | N23, N40      | N23     | N56         | N21, N23
     //   sony  | follows pc (a)
     //   xbox  | follows pc (a)
-    //   poe2  | N41, N42   | no (b)  | no (c)      | no (b)
+    //   poe2  | N41, N42, N48 | no (b)  | no (c)      | no (b)
     //
     // (a) Ruled 2026-12-14 (#695): `sony` and `xbox` are asked what `pc` is
     //     asked. Neither has been observed, and nobody on the project has

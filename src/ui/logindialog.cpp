@@ -208,7 +208,8 @@ void LoginDialog::RequestLeagues()
     // is rate limited by address: its first limit is five requests in five
     // seconds, and one more is refused, for ten seconds (`ladder-view`, N56).
     // The request is sent from here, outside the rate limiter, and by ruling
-    // of 2026-12-14 the login keeps this endpoint until it has to change.
+    // of 2026-12-14 (#643) the login keeps this endpoint until it has to
+    // change.
     const QString realm = ui->realmComboBox->currentText();
     const std::optional<QNetworkRequest> request = poe::MakeLeagueListRequest(realm);
     if (!request) {

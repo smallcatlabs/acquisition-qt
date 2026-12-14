@@ -479,8 +479,8 @@ void RealmTest::whatARealmServes_data()
     QTest::newRow("pc") << "pc" << true << true << true << true;
     QTest::newRow("sony") << "sony" << true << true << true << true;
     QTest::newRow("xbox") << "xbox" << true << true << true << true;
-    // Characters are all `poe2` is known to serve (N41, N42). Its league
-    // list was asked, and answered with pc's leagues (N57).
+    // Characters are all `poe2` is known to serve (N41, N42, N48). Its
+    // league list was asked, and answered with pc's leagues (N57).
     QTest::newRow("poe2") << "poe2" << true << false << false << false;
     // A realm nobody knows serves nothing.
     QTest::newRow("empty") << "" << false << false << false << false;
