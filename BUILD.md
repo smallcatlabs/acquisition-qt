@@ -496,7 +496,8 @@ The report gives the game data's version and then three parts:
 
 1. **Strict read.** How many replies there are; the replies the
    application's reader refuses, each by its file, of which nothing else is
-   read; and every key the wire types do not name (`src/poe/types`), with
+   read (what the reader said of one goes to standard error, beside the
+   report); and every key the wire types do not name (`src/poe/types`), with
    the number of replies that carry it. A key is written with its path from
    the top of the reply. `items[].socketedItems[].newKey` is a key of an
    item socketed in an item of a stash; a number on the way to the key is
@@ -514,7 +515,10 @@ The report gives the game data's version and then three parts:
    map and the rolls of a mod are one cause. `(empty)` is a line or a name
    that is the empty text.
 3. **Logged.** What the application logged at warning or above while the
-   items were built and written out ("Golden files"), by message.
+   items were built and written out ("Golden files"), by message: each line
+   as it was logged, with its numbers written `#` as in part 2, so that
+   lines that differ in a number are one. Nothing else is done to a line: one
+   that says an item's name is a line of its own for each name.
 
 A line under a count begins with how many there are and ends with one
 example in square brackets, the file of a reply and the id of an item in it,
@@ -534,27 +538,26 @@ same game data give the same report, so two reports can be compared with
 `diff`. The examples change from one export to the next, where a reply's
 number may be another; `sed -E 's/  \[[^]]*\]$//'` takes them off.
 
-**What the report may hold.** It is made to be pasted into an issue. It
-holds the names of the reply files, item ids, JSON keys, and the game's own
-text: base types, mod lines and property names. It does not hold an item's
-own name, a note, the name of a tab or of a character, or the value of a
-property. Parts 1 and 2 are made of nothing else. A logged message can quote
-any of them, so part 3 prints it with them taken out (`corpus::without`,
-`tests/corpusaudit.h`): `<name>` stands for the item's own name where the
-message has the whole of it, and `<note>`, `<tab>` and `<character>` for
-every four or more characters in a row that the message shares with the
-item's note or with the name of its tab or character, so a part of a note
-that a message quotes goes as the whole does. A name of fewer than four
-characters goes where it stands alone. This takes out too much rather than
-too little: an item in a tab named `~price 5 chaos` loses the word `price`
-from a message about its note. What is left over is the application's own
-words and the game's.
+**What the report holds.** The audit takes nothing out of what it prints.
+What may be seen of a store is settled where the replies leave it, at the
+export ("Real replies"), and a name that is not in what the audit reads is
+not in what it prints. So run the audit on an export. Its report then holds:
 
-The file names are the export's: the kind, the league, the tab's type and a
-number, so they carry the name an account gave a private league. Item ids
-are the account's own, as they are in the sample. The taking out is a rule
-about text and knows nothing of what a message means: read part 3 before
-you paste it.
+- the names of the reply files, which are the export's: the kind, the
+  league, the tab's type and a number, so they carry the name an account
+  gave a private league;
+- item ids, which are the account's own, as they are in the sample;
+- JSON keys, and the game's own text: base types, mod lines and property
+  names;
+- in part 3, whatever the application said in a logged line: an item's
+  name, the stand-in of a tab, a note or a tab's name with a `~`.
+
+It does not hold a character's name, a tab's name or a note without a `~`:
+the export wrote stand-ins for them. Nor does it hold the value of a
+property. Run on replies that did not come from the export, as the API sent
+them or cut from a store by hand, the report holds their tab names and
+notes as they are, wherever a logged line says one; such a report is not
+for an issue.
 
 How the strict read goes on: `tst_payloads` reads the sample and the scenes
 with glaze told to refuse a key the type does not name, and glaze stops at
