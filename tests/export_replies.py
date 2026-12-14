@@ -54,9 +54,13 @@ note, and a text for a stash's type, which names its file. At any other
 reply the export stops, and says which reply (its kind and its place in
 the order they are read, never a name), which field, and that the
 directory is incomplete and is to be deleted. This is the one way out of a
-store, and no store the application wrote holds such a reply (F62); it
-looks at the fields the export reads and no others, so a reply that passes
-can still be one the application's reader refuses.
+store, so it writes no reply it cannot account for. The application stores
+only replies its reader took (F62), and the reader takes most of these
+fields in these shapes only. It is laxer about the two note fields it
+skips, a list under a key the reply's own type does not name, and a stash
+without a type, so a store can hold a reply the export stops at; none has
+been seen. The check looks at the fields the export reads and no others:
+a reply that passes can still be one the application's reader refuses.
 
 Two checks read the files back, and the script says which files and fails
 if either finds something:
