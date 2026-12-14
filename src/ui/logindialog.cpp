@@ -204,9 +204,11 @@ void LoginDialog::RequestLeagues()
     // The league box waits for the realm's list.
     ui->leagueComboBox->setEnabled(false);
 
-    // Make a non-API request to get the list of leagues. This currently uses
-    // a legacy endpoint that is not rate limited and does not require
-    // authentication. It lists the leagues of one realm.
+    // The leagues of one realm, from the list that needs no login. That list
+    // is rate limited by address: five requests in five seconds, then ten
+    // seconds refused (`ladder-view`, N56). The request is sent from here,
+    // outside the rate limiter, and by ruling of 2026-12-14 the login keeps
+    // this endpoint until it has to change.
     const QString realm = ui->realmComboBox->currentText();
     const std::optional<QNetworkRequest> request = poe::MakeLeagueListRequest(realm);
     if (!request) {
