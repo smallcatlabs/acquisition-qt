@@ -591,12 +591,13 @@ int main(int argc, char *argv[])
                                                base_location.getItemLocation(poe_item)));
                 }
             }
-            Items manager_delta = micro_delta;
+            // Each mirror is given the delta as its side is in production,
+            // by reference, and copies it inside the timed region.
             const qint64 t0 = g_clock.nsecsElapsed();
             worker_mirror.ReplaceSource(key, micro_delta, [](const SourceExclusiveItems::Loser &) {
             });
             const qint64 t1 = g_clock.nsecsElapsed();
-            manager_mirror.ReplaceSource(key, std::move(manager_delta));
+            manager_mirror.ReplaceSource(key, micro_delta);
             const qint64 t2 = g_clock.nsecsElapsed();
             if (!warmup) {
                 sample.micro_worker_replace = t1 - t0;
