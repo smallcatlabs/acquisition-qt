@@ -55,14 +55,17 @@ in `tst_shop`, `tst_buyoutmanager`, `tst_currencymanager` and
 (`oauth_token`, `version`) stays `DataStore` / `SqliteDataStore`.
 
 Still to do (#536): tables for these settings in the user store, keyed by
-game, realm and league (`SCHEMA_VERSION` 4), and the copy of each
+realm and league (`SCHEMA_VERSION` 4), and the copy of each
 per-league file into them, after which the file is importer input only.
+No game is stored: the realm is the coordinate, and the game is derived
+from it (ruled on #492, December 7, 2026).
 The schema bump makes every older build refuse the user store, so by
 ruling (Tom, November 28, 2026) it goes in a release of its own and does
-not ride with a pre-release; which release is the decision #536 waits on. The swap is behind
+not ride with a pre-release. It ships in 0.19.0 and lands on `master`
+after 0.18.12 final is tagged (ruled on #536, December 7, 2026). The swap is behind
 `LeagueSettings` alone: its accessors and the scope it is opened with
 (`SessionIdentity`) stay. The file's name hashes account and league only,
-with no realm or game: one account's sessions on two realms with a league
+with no realm: one account's sessions on two realms with a league
 of the same name, such as Standard, open one file today, and PoE 1 and
 PoE 2 sessions would too, so it must land before Path of Exile 2 sessions
 (#492).

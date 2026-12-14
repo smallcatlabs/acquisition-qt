@@ -19,6 +19,14 @@
 // With --out it leaves what the window shows when the refresh has ended, as
 // text and as a picture (tests/liverecord.h).
 //
+// With --poe2-characters it refreshes nothing (#640). It logs in the same
+// way, asks for the account's Path of Exile 2 characters and nothing else of
+// that realm, and leaves each reply in --out as it arrived
+// (tests/poe2capture.h):
+//
+//   live_capture --poe2-characters --data-dir <dir> --account <name#1234>
+//                --league <league> --out <dir>
+//
 // It refuses (tests/liveguards.h) a directory under the platform's
 // application-data location, a directory logged in as another account, a
 // session that could post to the forum, and a source tree whose branch
@@ -45,6 +53,7 @@
 #include <chrono>
 #include <clocale>
 #include <cstdlib>
+#include <memory>
 #include <optional>
 #include <variant>
 
@@ -55,6 +64,7 @@
 #include "itemsmanager.h"
 #include "liveguards.h"
 #include "liverecord.h"
+#include "poe2capture.h"
 #include "refreshoutcome.h"
 #include "shop.h"
 #include "ui/logindialog.h"
@@ -76,6 +86,10 @@ namespace {
     // inside the event loop, and stops the loop when the refresh has ended or
     // something went wrong. Nothing here runs a nested event loop: the
     // Application is destroyed only after QApplication::exec has returned.
+    //
+    // With `poe2_characters` there is no refresh: once logged in it asks for
+    // the Path of Exile 2 characters (poe2capture.h) and stops the loop when
+    // that has ended.
     class Capture : public QObject
     {
     public:
@@ -83,11 +97,13 @@ namespace {
                 QString account,
                 QString league,
                 QString out,
+                bool poe2_characters,
                 std::chrono::minutes limit)
             : m_access(app)
             , m_account(std::move(account))
             , m_league(std::move(league))
             , m_out(std::move(out))
+            , m_poe2_characters(poe2_characters)
             , m_limit(limit)
         {
             m_clock.start();
@@ -126,7 +142,8 @@ namespace {
             }
             if (m_clock.durationElapsed() > m_limit) {
                 fail(m_stage == Stage::LoggingIn ? "timed out waiting to log in"
-                                                 : "timed out waiting for the refresh to finish");
+                     : m_poe2_characters ? "timed out waiting for the Path of Exile 2 characters"
+                                         : "timed out waiting for the refresh to finish");
                 return;
             }
             if (m_stage == Stage::LoggingIn) {
@@ -183,6 +200,19 @@ namespace {
                 fail("the session is for league '" + m_access.identity().league() + "'");
                 return;
             }
+            if (m_poe2_characters) {
+                // Before the session has asked the API for anything: the
+                // capture's record of the exchanges starts with the first.
+                say("Logged in to '" + m_league + "'; asking for the Path of Exile 2 characters.");
+                m_stage = Stage::Refreshing;
+                m_poe2_capture = std::make_unique<Poe2CharacterCapture>(m_access.rateLimiter(),
+                                                                        QDir(m_out),
+                                                                        [this](bool complete) {
+                                                                            onPoe2Captured(complete);
+                                                                        });
+                m_poe2_capture->start();
+                return;
+            }
             auto *refresh = m_access.mainWindow().findChild<QAction *>("actionRefreshAllTabs");
             if (!refresh) {
                 fail("the main window has no 'Refresh All Tabs' action");
@@ -221,6 +251,23 @@ namespace {
             QTimer::singleShot(1s, this, &Capture::recordAndLeave);
         }
 
+        void onPoe2Captured(bool complete)
+        {
+            if (m_stage != Stage::Refreshing) {
+                return;
+            }
+            // The summary names no character; the replies do.
+            for (const QString &line : m_poe2_capture->summary()) {
+                say(line);
+            }
+            m_succeeded = complete;
+            say(QString("%1; the replies are in %2.")
+                    .arg(QString(complete ? "Every reply arrived"
+                                          : "FAILED: the capture ended early"),
+                         m_out));
+            leave();
+        }
+
         void recordAndLeave()
         {
             auto *tree = m_access.mainWindow().findChild<QTreeView *>("treeView");
@@ -243,11 +290,15 @@ namespace {
         const QString m_account;
         const QString m_league;
         const QString m_out;
+        const bool m_poe2_characters;
         const std::chrono::minutes m_limit;
         QElapsedTimer m_clock;
         QTimer m_tick;
         Stage m_stage{Stage::LoggingIn};
         bool m_succeeded{false};
+        // Last, so that it goes first: what it still waits for is withdrawn
+        // while the session it asked is there.
+        std::unique_ptr<Poe2CharacterCapture> m_poe2_capture;
     };
 
 } // namespace
@@ -272,9 +323,13 @@ int main(int argc, char *argv[])
     QCommandLineOption option_league("league", "The league to refresh.", "league");
     QCommandLineOption option_out("out", "Where to leave what the window shows.", "dir");
     QCommandLineOption option_minutes("minutes", "Give up after this many minutes.", "n", "30");
+    QCommandLineOption option_poe2("poe2-characters",
+                                   "Refresh nothing: ask for the account's Path of Exile 2 "
+                                   "characters and leave the replies in --out.");
     QCommandLineParser parser;
     parser.addHelpOption();
-    parser.addOptions({option_data_dir, option_account, option_league, option_out, option_minutes});
+    parser.addOptions(
+        {option_data_dir, option_account, option_league, option_out, option_minutes, option_poe2});
     parser.process(a);
     // The directory and the account are local settings: given here, or set
     // once in the environment so that they are not typed into commands.
@@ -283,6 +338,11 @@ int main(int argc, char *argv[])
     if (dir_given.isEmpty() || account.isEmpty() || !parser.isSet(option_league)) {
         say("FAILED: --league is required, and so are --data-dir and --account unless "
             "ACQ_LIVE_DIR and ACQ_LIVE_ACCOUNT are set");
+        return EXIT_FAILURE;
+    }
+
+    if (parser.isSet(option_poe2) && !parser.isSet(option_out)) {
+        say("FAILED: --poe2-characters leaves the replies in --out, which is required with it");
         return EXIT_FAILURE;
     }
 
@@ -298,9 +358,21 @@ int main(int argc, char *argv[])
         say("FAILED: " + branch_refusal);
         return EXIT_FAILURE;
     }
+    if (parser.isSet(option_poe2)) {
+        const QString refresh_refusal = LiveAutoRefreshRefusal(dir);
+        if (!refresh_refusal.isEmpty()) {
+            say("FAILED: " + refresh_refusal);
+            return EXIT_FAILURE;
+        }
+    }
     if (parser.isSet(option_out)) {
-        const QString out_refusal = LiveOutputRefusal(QDir(parser.value(option_out)),
-                                                      PlatformDataRoots() << ACQ_SOURCE_DIR);
+        QStringList forbidden = PlatformDataRoots() << ACQ_SOURCE_DIR;
+        // The replies of a Path of Exile 2 capture are stored nowhere in the
+        // live directory.
+        if (parser.isSet(option_poe2)) {
+            forbidden << dir.absolutePath();
+        }
+        const QString out_refusal = LiveOutputRefusal(QDir(parser.value(option_out)), forbidden);
         if (!out_refusal.isEmpty()) {
             say("FAILED: " + out_refusal);
             return EXIT_FAILURE;
@@ -332,6 +404,7 @@ int main(int argc, char *argv[])
                     parser.value(option_league),
                     parser.isSet(option_out) ? QDir(parser.value(option_out)).absolutePath()
                                              : QString(),
+                    parser.isSet(option_poe2),
                     std::chrono::minutes(parser.value(option_minutes).toInt()));
     a.exec();
     return capture.succeeded() ? EXIT_SUCCESS : EXIT_FAILURE;

@@ -955,10 +955,19 @@ QString Item::GameText() const
         sections.push_back(properties);
     }
 
+    // A requirement a mod on the item has changed has the value type the
+    // game shows blue (type 1), and is followed by " (augmented)" as such a
+    // property is (#667). The suffix the API sends with a requirement,
+    // "(gem)" or "(jewel)", is not in the game's text and is not written
+    // (#586).
     if (!m_text_requirements.empty()) {
         QStringList requirements{QStringLiteral("Requirements:")};
         for (const auto &requirement : m_text_requirements) {
-            requirements << requirement.name + ": " + requirement.value.str;
+            QString line = requirement.name + ": " + requirement.value.str;
+            if (requirement.value.type == 1) {
+                line += QStringLiteral(" (augmented)");
+            }
+            requirements << line;
         }
         sections.push_back(requirements);
     }

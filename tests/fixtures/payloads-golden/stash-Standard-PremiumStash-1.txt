@@ -131,7 +131,7 @@ path of building:
   --------
   Requirements:
   Level: 66
-  Str: 158
+  Str: 158 (augmented)
   Int: 113
   --------
   Sockets: W B-W 

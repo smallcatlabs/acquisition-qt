@@ -58,6 +58,7 @@ private slots:
     void copiedTextIsTheGamesOwnFormat();
     void copiedTextHasTheItemsProperties();
     void copiedTextWritesAugmentedAndPatternedValues();
+    void copiedTextMarksARequirementAModHasChanged();
     void copiedTextPlacesInfluencesAsTheGameDoes();
     void copiedTextWritesMirroredAndTheNote();
     void copiedTextWritesTwiceCorrupted();
@@ -1639,6 +1640,37 @@ void ItemTest::copiedTextWritesAugmentedAndPatternedValues()
                                          "Weapon Range: 1 metre\n"
                                          "--------\n"),
              qPrintable(dagger->GameText()));
+}
+
+// #667: a requirement a mod on the item has changed is sent with the value
+// type of a property the game shows blue (type 1), and the game follows it
+// with " (augmented)" as it does the property. The requirements of a real
+// staff that has "40% increased Strength Requirement", as the stash API
+// sends them, and the section the game copied for such a staff. The number
+// the filters and columns read is the value alone, as before.
+void ItemTest::copiedTextMarksARequirementAModHasChanged()
+{
+    const auto staff = makeItem("staff", R"json(,
+        "requirements": [
+            {"name": "Level", "values": [["66", 0]], "displayMode": 0, "type": 62},
+            {"name": "Str", "values": [["158", 1]], "displayMode": 1, "type": 63},
+            {"name": "Int", "values": [["113", 0]], "displayMode": 1, "type": 65}
+        ],
+        "explicitMods": [{"description": "40% increased Strength Requirement"}]
+    )json");
+    QVERIFY2(staff->GameText().contains("--------\n"
+                                        "Requirements:\n"
+                                        "Level: 66\n"
+                                        "Str: 158 (augmented)\n"
+                                        "Int: 113\n"
+                                        "--------\n"),
+             qPrintable(staff->GameText()));
+
+    const auto &requirements = staff->requirements();
+    QCOMPARE(requirements.size(), size_t(3));
+    QCOMPARE(requirements.at("Level"), 66);
+    QCOMPARE(requirements.at("Str"), 158);
+    QCOMPARE(requirements.at("Int"), 113);
 }
 
 // Where the game puts an item's influence lines, which Awakened PoE Trade

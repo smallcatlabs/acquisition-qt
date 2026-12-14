@@ -302,6 +302,13 @@ Buyout makeChaosBuyout(double value)
                   QDateTime::fromSecsSinceEpoch(1));
 }
 
+PriceEdit makeChaosEdit(double value)
+{
+    return PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,
+                     .currency = Currency(Currency::CURRENCY_CHAOS_ORB),
+                     .amount = value};
+}
+
 QByteArray readScene(const QString &name)
 {
     QFile scene(QFINDTESTDATA("fixtures/scenes/" + name));

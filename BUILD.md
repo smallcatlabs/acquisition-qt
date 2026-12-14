@@ -491,6 +491,49 @@ usable it stops and says so. It does not start Sentry. Do not run it while
 another Acquisition is using the same account: the rate-limit counters are
 per account (N37).
 
+**The Path of Exile 2 characters (#640).** With `--poe2-characters` it
+refreshes nothing. It needs the same live directory and account, logs in the
+same way to a league of the directory's own realm, and then asks for the
+character list of the realm `poe2` and for each character the list names, one
+at a time (`tests/poe2capture.h`):
+
+```sh
+./build/dev/tests/live_capture --poe2-characters --data-dir <dir> --account '<name#1234>' --league <league> --out <dir>
+```
+
+It asks for nothing else of that realm: no stash, no league list, nothing of
+the website. Nobody has seen those answer for `poe2` (#642), and the
+`tst_appsmoke.poe2CaptureAsksForTheCharactersAndNothingElse` scenario holds
+the capture to it. The two requests are made under endpoint labels of their
+own, so the rate limiter learns their policies from their own replies (N41)
+and not from the session's realm.
+
+`--out` is required. It is refused as above, and also inside the live
+directory, and when it already holds a file of an earlier capture: a second
+run into it would add to the record of the exchanges and leave the first
+run's surplus replies beside its own. A live directory with **Auto refresh
+checked tabs** on is refused too, since its session would refresh during a
+long capture; turn it off there first. It leaves in `--out`:
+
+| File | What it holds |
+|---|---|
+| `poe2-characters.json` | the list's reply, byte for byte |
+| `poe2-character.NN.json` | one character's reply, byte for byte, numbered in the list's order |
+| `poe2-exchanges.jsonl` | the rate limiter's record of each exchange, probes included: URL, status, times and the rate-limit headers |
+| `poe2-summary.txt` | a line for each request: its file, its size, and whether the application's reader takes the reply |
+
+A reply is written before anything reads it, so one the wire types refuse is
+kept like any other. None is stored in the live directory; its `log.txt`
+names the routes asked, as it does for a refresh. The first failure ends the
+run, and nothing is asked after it: a request refused, a list that is none
+or leaves an entry unnamed, a file that cannot be written.
+
+The replies and the exchanges hold your account's character names and their
+leagues; the summary names nobody. Keep `--out` out of the repository, and
+replace the names, as the scenes have them
+(`tests/fixtures/scenes/README.md`), before any of it becomes a scene or is
+quoted in an issue.
+
 ### Windows from another machine
 
 The pull-request job shows whether Windows builds and passes. To work on a

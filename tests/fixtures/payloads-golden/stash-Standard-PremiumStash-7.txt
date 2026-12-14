@@ -23,7 +23,7 @@ path of building:
   --------
   Requirements:
   Level: 68
-  Str: 158
+  Str: 158 (augmented)
   --------
   Item Level: 74
   --------

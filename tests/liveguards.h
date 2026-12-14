@@ -70,6 +70,12 @@ QString LiveBranchRefusal(const QDir &source);
 // locations.
 QString LiveOutputRefusal(const QDir &out, const QStringList &forbidden_roots);
 
+// Checked before anything is opened, for a live run that must refresh
+// nothing (the Path of Exile 2 capture, poe2capture.h). A session of a
+// directory set to refresh its tabs automatically starts that timer at
+// login, and a run that outlasted the interval would then refresh.
+QString LiveAutoRefreshRefusal(const QDir &dir);
+
 // A local setting of a live run: what was given on the command line, or else
 // the environment variable `variable`. The live directory and the account
 // are set once, outside the repository, and need not be typed into commands.
@@ -326,6 +332,17 @@ inline QString LiveOutputRefusal(const QDir &out, const QStringList &forbidden_r
     if (!root.isEmpty()) {
         return "what a live run writes down names the user's tabs, characters and items, and "
                + out.absolutePath() + " is " + root + " or inside it";
+    }
+    return {};
+}
+
+inline QString LiveAutoRefreshRefusal(const QDir &dir)
+{
+    const QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    if (settings.value("autoupdate", false).toBool()) {
+        return dir.absolutePath()
+               + " refreshes its tabs automatically, and this run must refresh nothing; turn "
+                 "\"Auto refresh checked tabs\" off in it first";
     }
     return {};
 }

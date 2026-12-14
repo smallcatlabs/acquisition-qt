@@ -21,6 +21,8 @@ qt_add_library(acq_testsupport_core STATIC
 target_link_libraries(acq_testsupport_core PUBLIC acquisition_core Qt6::Test)
 
 qt_add_library(acq_testsupport STATIC
+    priceeditordriver.cpp
+    priceeditordriver.h
     viewtranscript.cpp
     viewtranscript.h
 )
@@ -610,7 +612,11 @@ acq_add_scenario_test(tst_appsmoke
     shopUpdateSaysWhatAnUnloadedTabDropped
     shopUpdateHistoryListsTheSessionsUpdates
     backupOfAnEarlierVersionIsSaidInTheStatusBar
-    startWithoutABackupSaysNothingOfBackups)
+    startWithoutABackupSaysNothingOfBackups
+    poe2CaptureAsksForTheCharactersAndNothingElse
+    poe2CaptureAsksNothingAfterARefusal
+    poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed
+    poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord)
 
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test

@@ -9,6 +9,7 @@
 #include <QSqlDatabase>
 #include <QTemporaryDir>
 
+#include "applybuyout.h"
 #include "buyoutmanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -162,3 +163,5 @@ Item makeTestItem(const char *id);
 QString serializeTestToken(const OAuthToken &token);
 
 Buyout makeChaosBuyout(double value);
+// A whole price entered in the price editor: a buyout of `value` chaos.
+PriceEdit makeChaosEdit(double value);
