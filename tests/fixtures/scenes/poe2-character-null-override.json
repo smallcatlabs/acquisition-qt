@@ -1,0 +1,2364 @@
+{
+ "id": "fee2140ff3c35802a928fb001b6b7f5136793a0e4f0f8a5b3583314ca8dc08c1",
+ "name": "ExampleCharacter5",
+ "realm": "poe2",
+ "class": "Witch3",
+ "league": "Conquerors of Wraeclast",
+ "level": 26,
+ "experience": 2538904,
+ "equipment": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9CYXNldHlwZXMvQm9vdHNJbnQwMiIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8a97a69384/BootsInt02.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "8c3922d20e7cbc8475016e57b9cf390acdfe755cf935384e715cc2d23dd9e2fd",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "type": "rune"
+    }
+   ],
+   "name": "Vortex Span",
+   "typeLine": "Wrapped Sandals",
+   "baseType": "Wrapped Sandals",
+   "rarity": "Rare",
+   "ilvl": 22,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Boots",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "17",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "17",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "runeMods": [
+    "+10% to [Resistances|Fire Resistance]",
+    "[ShamanOnlyMods|Bonded]: +20 to maximum Life",
+    "[ShamanOnlyMods|Bonded]: +20 to maximum Mana"
+   ],
+   "explicitMods": [
+    {
+     "description": "20% increased Movement Speed",
+     "flags": {
+      "fractured": true,
+      "forgemarked": true
+     }
+    },
+    {
+     "description": "+32 to maximum Life"
+    },
+    {
+     "description": "+11 to maximum Mana"
+    },
+    {
+     "description": "+16 to [Intelligence|Intelligence]"
+    },
+    {
+     "description": "+6% to [Resistances|Lightning Resistance]"
+    },
+    {
+     "description": "+27 to [StunThreshold|Stun Threshold]"
+    }
+   ],
+   "forgemarked": true,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Boots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvRmlyZVJ1bmVUaWVyMSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9802df9d3d/FireRuneTier1.png",
+     "stackSize": 1,
+     "maxStackSize": 10,
+     "league": "Conquerors of Wraeclast",
+     "id": "16cd14947389849855dfc4da982e0c70845c97963867fa3d1f88466647c5a3dc",
+     "name": "",
+     "typeLine": "Lesser Desert Rune",
+     "baseType": "Lesser Desert Rune",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "[Rune|Rune]",
+       "values": [],
+       "displayMode": 0
+      }
+     ],
+     "explicitMods": [
+      {
+       "description": "[MartialWeapon|Martial Weapon]: Adds 4 to 6 [Fire|Fire] Damage"
+      },
+      {
+       "description": "Wand or Staff: [Gain] 12% of Damage as Extra [Fire] Damage"
+      },
+      {
+       "description": "Armour: +10% to [Resistances|Fire Resistance]"
+      }
+     ],
+     "bondedMods": [
+      "[ShamanOnlyMods|Bonded]:",
+      "[MartialWeapon|Martial Weapon]: 30% increased [Ignite|Ignite] [BuffMagnitude|Magnitude]",
+      "Wand or Staff: 30% increased [Ignite|Ignite] [BuffMagnitude|Magnitude]",
+      "Armour:",
+      "+20 to maximum Life",
+      "+20 to maximum Mana"
+     ],
+     "descrText": "Place into an empty [Augment] Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other [Augment] items.",
+     "frameType": 5,
+     "frameTypeId": "Currency",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9SdW5lU29ja2V0RmlsbGVkIiwicmVhbG0iOiJwb2UyIn1d/d02d26cbf0/RuneSocketFilled.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXREZXhJbnQwMyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0d5504ae23/HelmetDexInt03.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "b9d22d63a67e600c4c40b31c6d57a284439553f0fbc0839ffa66c4aade3f9b13",
+   "name": "Tempest Shelter",
+   "typeLine": "Hooded Mask",
+   "baseType": "Hooded Mask",
+   "rarity": "Rare",
+   "ilvl": 20,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Helmet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Evasion|Evasion Rating]",
+     "values": [
+      [
+       "46",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Dexterity|Dex]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+39 to [Accuracy|Accuracy] Rating"
+    },
+    {
+     "description": "+12 to maximum Mana"
+    },
+    {
+     "description": "9% increased [ItemRarity|Rarity of Items] found"
+    },
+    {
+     "description": "10% increased [Critical|Critical Hit] Chance"
+    },
+    {
+     "description": "5.1 Life Regeneration per second"
+    },
+    {
+     "description": "10% increased [LightRadius|Light Radius]"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Helm"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTWFuYTA0IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/e945ac03b2/FlaskMana04.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "5aba963784bcc238b46eff4f8cd028c09ab56903b7fd413f2dae78e2a6b09ab8",
+   "name": "",
+   "typeLine": "Dense Grand Mana Flask of the Copious",
+   "baseType": "Grand Mana Flask",
+   "rarity": "Magic",
+   "ilvl": 16,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Quality]",
+     "values": [
+      [
+       "+6%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Recovers {0} Mana over {1} Seconds",
+     "values": [
+      [
+       "117",
+       1
+      ],
+      [
+       "1.80",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "103",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "103",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "42% increased Recovery rate"
+    },
+    {
+     "description": "38% increased maximum Charges"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL1NhcHBoaXJlUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/14608c24b1/SapphireRing.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "644215b402fadbe465fab83d8ba9fb1cbe0b5ce67c726da5a9f70cf21f267ce5",
+   "name": "",
+   "typeLine": "Glinting Sapphire Ring of the Seal",
+   "baseType": "Sapphire Ring",
+   "rarity": "Magic",
+   "ilvl": 12,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Ring",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+29% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 2 to 3 [Physical|Physical] Damage to [Attack|Attacks]"
+    },
+    {
+     "description": "+8% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Ring"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTGlmZTA0IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/51e426e0ec/FlaskLife04.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "1befbb78daf522f78037f5bc73662d0f47d277ef37d52336fee9311d89363c7f",
+   "name": "",
+   "typeLine": "Grand Life Flask of the Medic",
+   "baseType": "Grand Life Flask",
+   "rarity": "Magic",
+   "ilvl": 19,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Life over {1} Seconds",
+     "values": [
+      [
+       "260",
+       0
+      ],
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "22% Chance to gain a charge when you kill an enemy"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "d6ccd833f8f29bc77091a2140267cc968b78d57b14419f4eadf4fe80bed7a61b",
+   "name": "",
+   "typeLine": "Jade Amulet",
+   "baseType": "Jade Amulet",
+   "rarity": "Normal",
+   "ilvl": 9,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Amulet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+10 to [Dexterity|Dexterity]"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Amulet"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvQmFzZXR5cGVzL0dsb3Zlc1N0cjAxIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9087556afe/GlovesStr01.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "c1f01d7031ecbfe945fe5469c51be94c7f61f01dbf5a692600f561e0ea9684e1",
+   "name": "",
+   "typeLine": "Beryl Stocky Mitts",
+   "baseType": "Stocky Mitts",
+   "rarity": "Magic",
+   "ilvl": 7,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Gloves",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+10 to maximum Mana"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Gloves"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwMiIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/45c1e6bfa2/Belt02.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "ad3c7e402903729528a26d01416a52dfedfb85af7a676d05008b4586e5431317",
+   "name": "",
+   "typeLine": "Beryl Linen Belt of the Squall",
+   "baseType": "Linen Belt",
+   "rarity": "Magic",
+   "ilvl": 14,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Belt",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Has 1 [Charm] Slot"
+    },
+    {
+     "description": "40% increased Mana Recovery from [Flask|Flasks]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+12 to maximum Mana"
+    },
+    {
+     "description": "+13% to [Resistances|Lightning Resistance]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Belt"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9CYXNldHlwZXMvV2FuZDAxIiwidyI6MSwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8b127e7050/Wand01.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "041a59494bcae86ee18cc084f2179f6092f8fd4099e18654f592d0180ba94e60",
+   "fractured": true,
+   "sockets": [],
+   "name": "",
+   "typeLine": "Ruinous Withered Wand of Talent",
+   "baseType": "Withered Wand",
+   "rarity": "Magic",
+   "ilvl": 15,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Wand]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "9",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "grantedSkills": [
+    {
+     "name": "Grants Skill",
+     "values": [
+      [
+       "Level 5 Chaos Bolt",
+       25
+      ]
+     ],
+     "displayMode": 0,
+     "icon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQ2hhb3NCb2x0V2VhcG9uU2tpbGwiLCJyZWFsbSI6InBvZTIifV0/fa196653c2/ChaosBoltWeaponSkill.png"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+2 to Level of all [Chaos|Chaos] [Spell|Spell] Skills",
+     "flags": {
+      "fractured": true,
+      "forgemarked": true
+     }
+    },
+    {
+     "description": "10% increased Cast Speed"
+    }
+   ],
+   "forgemarked": true,
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvQmxhbmtHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/250ec3ed08/BlankGem.png",
+     "support": false,
+     "league": "Conquerors of Wraeclast",
+     "gemSockets": [
+      "W",
+      "W"
+     ],
+     "sockets": [
+      {
+       "group": 0,
+       "type": "gem"
+      },
+      {
+       "group": 1,
+       "type": "gem"
+      }
+     ],
+     "name": "",
+     "typeLine": "Chaos Bolt",
+     "baseType": "Chaos Bolt",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[Spell], [Projectile], [Chaos], [Repeat|Repeatable]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "5",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "0 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.75s",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "[Critical|Critical Hit] Chance",
+       "values": [
+        [
+         "7.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "14",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "[Intelligence|Int]",
+       "values": [
+        [
+         "28",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Fire a burst of [Chaos] energy at the target.",
+     "gemTabs": [
+      {
+       "name": "Chaos Bolt",
+       "pages": [
+        {
+         "stats": [
+          "Deals 18 to 32 [Chaos|Chaos] Damage",
+          "Inflicts [Withered] on [Hit]",
+          "[Withered] lasts 4 seconds"
+         ],
+         "skillName": "Chaos Bolt"
+        }
+       ]
+      }
+     ],
+     "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQ2hhb3NCb2x0V2VhcG9uU2tpbGwiLCJyZWFsbSI6InBvZTIifV0/fa196653c2/ChaosBoltWeaponSkill.png",
+     "descrText": "Skills can be managed in the Skills Panel.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socketedItems": []
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvT2ZmaGFuZC9Gb2NpL0Jhc2V0eXBlcy9Gb2N1czA0IiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ca0ebdbac2/Focus04.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "d952bc9c0c4d036196658d343ae47976728430aa9e827f85352c2900e40439ac",
+   "name": "Corpse Chant",
+   "typeLine": "Engraved Focus",
+   "baseType": "Engraved Focus",
+   "rarity": "Rare",
+   "ilvl": 16,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Focus]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "67",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "25",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+27 to maximum [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "36% increased [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "+11 to maximum Mana"
+    },
+    {
+     "description": "13% increased Cast Speed"
+    },
+    {
+     "description": "+15% to [Resistances|Fire Resistance]"
+    },
+    {
+     "description": "+7% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CYXNldHlwZXMvQm9keUludDA1IiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/759bf548dc/BodyInt05.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "b31daac6995756c88382034949c0e8f18abd8c126226be6bd60f49bd78acc1a0",
+   "fractured": true,
+   "name": "Golem Carapace",
+   "typeLine": "Silk Robe",
+   "baseType": "Silk Robe",
+   "rarity": "Rare",
+   "ilvl": 24,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Body Armour",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "90",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "37",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+47 to maximum Life",
+     "flags": {
+      "fractured": true,
+      "forgemarked": true
+     }
+    },
+    {
+     "description": "+26 to maximum [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "4.8 Life Regeneration per second"
+    },
+    {
+     "description": "+45 to [StunThreshold|Stun Threshold]"
+    }
+   ],
+   "forgemarked": true,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "BodyArmour"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ2hhcm1zL0Jhc2V0eXBlcy9TYXBwaGlyZUNoYXJtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b2d6e7a108/SapphireCharm.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "6ce89ac63a092b9967e359cae0a050db98985bf28b40b25bc02a1399f03f8e18",
+   "name": "",
+   "typeLine": "Sapphire Charm",
+   "baseType": "Sapphire Charm",
+   "rarity": "Normal",
+   "ilvl": 11,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Charm",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "4",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+25% to [Resistances|Cold Resistance]"
+   ],
+   "implicitMods": [
+    {
+     "description": "Used when you take [Cold] damage from a [Hit]"
+    }
+   ],
+   "descrText": "Used automatically when condition is met. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL0FtZXRoeXN0UmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/352427171d/AmethystRing.png",
+   "league": "Conquerors of Wraeclast",
+   "id": "20486401568f5a4f4adeef4420cd115bff9df7361d29aec05b1001fc82785a3e",
+   "name": "Empyrean Finger",
+   "typeLine": "Amethyst Ring",
+   "baseType": "Amethyst Ring",
+   "rarity": "Rare",
+   "ilvl": 20,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Ring",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+12% to [Resistances|Chaos Resistance]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 2 to 6 [Physical|Physical] Damage to [Attack|Attacks]"
+    },
+    {
+     "description": "+24 to maximum Life"
+    },
+    {
+     "description": "+12 to [Intelligence|Intelligence]"
+    },
+    {
+     "description": "+13% to [Resistances|Fire Resistance]"
+    },
+    {
+     "description": "Gain 4 Life per enemy killed"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Ring2"
+  }
+ ],
+ "skills": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvQmxhbmtHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/250ec3ed08/BlankGem.png",
+   "support": false,
+   "league": "Conquerors of Wraeclast",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Chaos Bolt",
+   "baseType": "Chaos Bolt",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [Projectile], [Chaos], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "0 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.75s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "7.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Fire a burst of [Chaos] energy at the target.",
+   "gemTabs": [
+    {
+     "name": "Chaos Bolt",
+     "pages": [
+      {
+       "stats": [
+        "Deals 18 to 32 [Chaos|Chaos] Damage",
+        "Inflicts [Withered] on [Hit]",
+        "[Withered] lasts 4 seconds"
+       ],
+       "skillName": "Chaos Bolt"
+      }
+     ]
+    }
+   ],
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQ2hhb3NCb2x0V2VhcG9uU2tpbGwiLCJyZWFsbSI6InBvZTIifV0/fa196653c2/ChaosBoltWeaponSkill.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": null,
+   "y": null,
+   "inventoryId": null,
+   "socketedItems": []
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hCb25lU3Rvcm1Ta2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/199ec9b0e7/WitchBoneStormSkillGem.png",
+   "support": false,
+   "league": "Conquerors of Wraeclast",
+   "id": "5c7db4985aad153e1cf617bf913e4b9eb5fce27195a5c649a6471d0ebf7851e3",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Bonestorm",
+   "baseType": "Bonestorm",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [Projectile], [AoESkill|AoE], [Physical], [Channelling], [BoneSkill|Bone]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "6",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "12.6 Mana per second",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.12s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "15.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "35",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "[Channelling|Channel] to conjure a swarm of bone spikes in the air, then release to fire them at enemies and explode. Shrapnel [Impale|Impales] enemies [Hit], causing subsequent [Attack] [Hit|Hits] against those targets to deal extra damage. Consumes your [Charges|Power Charges] to cause much larger explosions.",
+   "gemTabs": [
+    {
+     "name": "Projectile",
+     "pages": [
+      {
+       "stats": [
+        "Deals 16 to 24 [Physical|Physical] Damage",
+        "200% more [Impale] [BuffMagnitude|Magnitude]",
+        "[Impale|Impales] on [Hit]",
+        "Modifiers to cast speed also affect this skill's cost",
+        "Can fire up to 20 [Projectile|Projectiles]"
+       ],
+       "skillName": "Projectile"
+      },
+      {
+       "properties": [],
+       "stats": [
+        "Deals 12 to 18 [Physical|Physical] Damage",
+        "200% more [Impale] [BuffMagnitude|Magnitude]",
+        "[Impale|Impales] on [Hit]",
+        "Modifiers to cast speed also affect this skill's cost",
+        "Explosion radius is 0.5 metres",
+        "40% more Area of Effect per [Charges|Power Charge] Consumed",
+        "+0.7 metres to explosion radius if a\n[Charges|Power Charge] was Consumed"
+       ],
+       "skillName": "Explosion"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZUJvbmVzdG9ybSIsInJlYWxtIjoicG9lMiJ9XQ/0e7d48708c/GemHoverImageBonestorm.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hCb25lU3Rvcm0iLCJyZWFsbSI6InBvZTIifV0/b92c8d053e/WitchBoneStorm.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 3,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9DaGFubmVsbGluZ0RhbWFnZVN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/970a9098a9/ChannellingDamageSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Conquerors of Wraeclast",
+     "id": "58ef22df0e63cce432223223a0c8a0328114936a0b7b0d27bc2b9887707d0ba5",
+     "name": "",
+     "typeLine": "Burgeon I",
+     "baseType": "Burgeon I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Channelling]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Burgeon",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports [Channelling] Skills you use yourself, causing them to deal more damage the longer they have been [Channelling|Channelled].",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills deal 10% more Damage per second spent [Channelling], up to 40%"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hSYXZlbm91c1N3YXJtU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/6ea4d43b31/WitchRavenousSwarmSkillGem.png",
+   "support": false,
+   "league": "Conquerors of Wraeclast",
+   "id": "2bb9f122f2d82643502aa10823f62379724212952ad8f7e1b5278b6489cab550",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Ravenous Swarm",
+   "baseType": "Ravenous Swarm",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Buff], [Minion], [Persistent], [Physical], [Chaos], [DurationSkill|Duration]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "4",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "30 [Spirit]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 104
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "21",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "While active and enemies are present, swarms of insects emerge from your body to pursue nearby enemies. The swarms are untargetable [Minion|Minions] that [Attack] enemies [Poison|poisoning] them and [ArmourBreak|Breaking] their [Armour].",
+   "gemTabs": [
+    {
+     "name": "Ravenous Swarm",
+     "pages": [
+      {
+       "stats": [
+        "Swarms [Attack] enemies within 4 metre radius of you",
+        "Spawn a new Swarm once every 0.5 seconds",
+        "Modifiers to Cooldown Recovery Rate also apply to\nSwarm spawning frequency",
+        "Summons 3 Swarms"
+       ],
+       "skillName": "Ravenous Swarm"
+      }
+     ]
+    }
+   ],
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hSYXZlbm91c1N3YXJtIiwicmVhbG0iOiJwb2UyIn1d/2aa101ae71/WitchRavenousSwarm.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9Db3Jyb3Npb25TdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c822a200d3/CorrosionSupportGem.png",
+     "support": true,
+     "league": "Conquerors of Wraeclast",
+     "id": "eeaf9c36a3fb016182999df7f2d39c76e843b2694f53da2ec733f6e894b7186d",
+     "name": "",
+     "typeLine": "Corrosion",
+     "baseType": "Corrosion",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Physical], [Chaos]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Corrosion",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "110%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Dexterity|Dex]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports any Skill that [Hit|Hits], causing [Poison] it applies to also [ArmourBreak|Break] target [Armour|Armour]. Cannot Support Skills that [Consume] [ArmourBreak|Fully Broken] [Armour].",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "[Poison|Poison] applied by supported Skills also\n[ArmourBreak|Breaks] [Armour|Armour] equal to 30% of [Poison|Poison] damage"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hDb250YWdpb25Ta2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/146966a691/WitchContagionSkillGem.png",
+   "support": false,
+   "league": "Conquerors of Wraeclast",
+   "id": "3229c0bce3a6ab765f962204e9cd6c097c0158f422644ed2af548844faa55ad2",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Contagion",
+   "baseType": "Contagion",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [AoESkill|AoE], [Chaos], [DurationSkill|Duration], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "6",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "17 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "1.00s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "35",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Afflict a single enemy with a [Debuff] that deals [Chaos|Chaos] damage over time. If the enemy dies while affected by Contagion, it spreads itself, [Curse|Curses], and other [Chaos|Chaos] damage over time [Debuff|Debuffs] on the target to nearby enemies. Each [Poison][AilmentSpread|Spread] this way is spread to one target in range, other spread [Debuffs] are spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the [Minion] or explosion to spread Contagion on hit.",
+   "gemTabs": [
+    {
+     "name": "Contagion",
+     "pages": [
+      {
+       "stats": [
+        "Deals 9.1 [Chaos|Chaos] damage per second",
+        "Inflicts 4.5 [Decay] per second",
+        "Modifiers to [Spell] Damage apply to [Debuff]'s Damage over Time",
+        "[Debuff] deals 100% more Damage for each\ntime it has spread, up to 300%",
+        "Spread radius is 1.7 metres",
+        "[Debuff] duration is 5 seconds"
+       ],
+       "skillName": "Contagion"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZUNvbnRhZ2lvbiIsInJlYWxtIjoicG9lMiJ9XQ/1cf0d5d925/GemHoverImageContagion.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hDb250YWdpb24iLCJyZWFsbSI6InBvZTIifV0/3e339e90c4/WitchContagion.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JbmNyZWFzZWRBcmVhT2ZFZmZlY3RTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a6082d5155/IncreasedAreaOfEffectSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Conquerors of Wraeclast",
+     "id": "887f29a1e228b9b7e7b3a66b2ac053348b8e6d536bc30aa3dbc32f43e3921088",
+     "name": "",
+     "typeLine": "Magnified Area I",
+     "baseType": "Magnified Area I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [AoESkill|AoE]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Increased Area of Effect",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any Skill with an area of effect, making it larger.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills have 35% increased Area of Effect"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9VbmxlYXNoU3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/809a539b35/UnleashSupportGem.png",
+     "support": true,
+     "league": "Conquerors of Wraeclast",
+     "id": "1436a385f4e18e302b1550ac9b8f70bfef3788e3039ad9ae191c5cd47cd0e2ea",
+     "name": "",
+     "typeLine": "Unleash",
+     "baseType": "Unleash",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Spell]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Seal",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "150%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports [Repeat|Repeatable] [Spell|Spells] you cast yourself, [Seal|Sealing] them over time. The [Seal|Seals] are broken when cast, each causing the [Spell] to [Repeat]. Cannot Support Skills with a Cooldown or which already gain Seals.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Spells gain a [Seal] every 200% of cast time",
+          "Supported Skills have a maximum of 2 [Seal|Seals]",
+          "Supported Skills [Repeat] 1 time per [Seal] broken",
+          "Supported Skills deal 50% less Damage when [Repeat|Repeating]"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hFc3NlbmNlRHJhaW5Ta2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8e785bcd0/WitchEssenceDrainSkillGem.png",
+   "support": false,
+   "league": "Conquerors of Wraeclast",
+   "id": "77ed99220cdd5dab15d46eb593622c036001d46fc43b0376baa38ba9826ee3df",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Essence Drain",
+   "baseType": "Essence Drain",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [Projectile], [Chaos], [DurationSkill|Duration], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "7",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "[Quality]",
+     "values": [
+      [
+       "+5%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "13 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.80s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "7.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "41",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Fire a [Projectile|Projectile] that applies a powerful [Chaos|Chaos] damage over time debuff to enemies it hits.",
+   "gemTabs": [
+    {
+     "name": "Projectile",
+     "pages": [
+      {
+       "stats": [
+        "Deals 21 to 38 [Chaos|Chaos] Damage"
+       ],
+       "skillName": "Projectile"
+      },
+      {
+       "properties": [],
+       "stats": [
+        "Deals 46.8 [Chaos|Chaos] damage per second",
+        "Inflicts 23.4 [Decay] per second",
+        "Modifiers to [Spell] Damage apply to [Debuff]'s Damage over Time",
+        "[Debuff] duration is 4 seconds"
+       ],
+       "skillName": "Damage over Time"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZUVzc2VuY2VEcmFpbiIsInJlYWxtIjoicG9lMiJ9XQ/4172677e20/GemHoverImageEssenceDrain.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hFc3NlbmNlRHJhaW4iLCJyZWFsbSI6InBvZTIifV0/bcb36acd83/WitchEssenceDrain.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9DaGFpblN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/73c4e98976/ChainSupportGem.png",
+     "support": true,
+     "iconTierText": "II",
+     "league": "Conquerors of Wraeclast",
+     "id": "cec07c0bc7c2797bd9be3c3bd8684d426d7126ce8d2647c4e98d4ee7171213c9",
+     "name": "",
+     "typeLine": "Chain II",
+     "baseType": "Chain II",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Projectile], [Chain|Chaining]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Chain",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Dexterity|Dex]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports [Projectile|Projectile] Skills and any other Skills that [Chain|Chain], causing them to [Chain|Chain] additional times.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills [Chain] +2 times",
+          "Supported Skills deal 50% less [Hit] damage after [Chain|Chaining]"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9Td2lmdEFmZmxpY3Rpb25TdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8bd5b03bf8/SwiftAfflictionSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Conquerors of Wraeclast",
+     "id": "44f7af64978f6db26b1b5dbefc12bb1e321416fe3cbdd8cbb5bcb1298f5da247",
+     "name": "",
+     "typeLine": "Swift Affliction I",
+     "baseType": "Swift Affliction I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [DurationSkill|Duration]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Swift Affliction",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Dexterity|Dex]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports any Skill that deals damage, causing it to deal more damage over time but have a shorter duration.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills deal 30% more non-[Ailments|Ailment] Damage over Time",
+          "30% more [BuffMagnitude|Magnitude] of [DamagingAilments|Damaging Ailments] inflicted with Supported Skills",
+          "20% less Duration of Supported Skills and Damaging [Ailments] they inflict"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  }
+ ],
+ "jewels": [],
+ "passives": {
+  "hashes": [
+   1755,
+   2254,
+   4739,
+   7424,
+   8616,
+   11679,
+   14543,
+   15885,
+   17386,
+   18845,
+   19125,
+   22314,
+   22820,
+   29502,
+   33141,
+   33254,
+   33570,
+   34570,
+   36302,
+   36994,
+   41965,
+   45522,
+   46213,
+   46819,
+   47307,
+   49512,
+   51184,
+   53975,
+   55104,
+   55909,
+   56935,
+   57710,
+   60230,
+   64046
+  ],
+  "specialisations": {},
+  "skill_overrides": {
+   "8616": {
+    "id": "generic_attribute_dexterity",
+    "name": "Dexterity",
+    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
+    "grantedDexterity": 5,
+    "stats": [
+     "+5 to [Dexterity]"
+    ]
+   },
+   "11679": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "14543": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "15885": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "22820": null,
+   "46819": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   },
+   "49512": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "56935": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   },
+   "57710": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   }
+  },
+  "jewel_data": {},
+  "quest_stats": [
+   "20 [BrokenFace|Broken Boss Faces]"
+  ]
+ },
+ "metadata": {
+  "version": "1.0.0"
+ }
+}

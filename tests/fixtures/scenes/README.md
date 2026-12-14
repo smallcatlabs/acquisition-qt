@@ -15,6 +15,12 @@ them would break for no reason of its own. The rules, which the
   case letters and hyphens. `tst_payloads` finds it by those patterns and
   reads it strictly, as it reads the sample; a file of the sample ends its
   name in a number, so the two are told apart by name.
+- The scene of a Path of Exile 2 reply says the realm first:
+  `poe2-character-<what>.json`, or `poe2-characters-<what>.json` for a
+  character list. The two patterns above do not take such a name, so what
+  reads every `character-*.json` as a Path of Exile 1 reply does not read
+  one. `tst_payloads` reads these strictly too, by those two patterns of
+  their own, and fails if a scene is taken by no pattern.
 - Every scene is named by a test. One that nothing reads is deleted.
 - What is made from the sample changes with it: the game-data
   excerpt in `../payloads-repoe` and the golden files in
@@ -28,10 +34,26 @@ needs something else of it, or when the game changes a reply so that the
 scene no longer reads; the tests that read it change in the same pull
 request.
 
+The Path of Exile 2 scenes are not from the sample, which holds no such
+reply. They are replies of the capture of December 13, 2026 (#640; N48 to
+N55 in `docs/design/network-ground-truth.md` say what it showed), each one
+whole: the character list as it was sent, and of a character's reply the
+`character` object, as a user store would hold it. They are one account's
+list and four of the eight characters it names. A character's name is
+replaced as the export replaces one, by `ExampleCharacter<n>`, where n is
+the character's place in the list, in the list and in the character's own
+reply alike. Each is spelled as the export spells a reply; written on one
+line again, it is the bytes that were received, but for the names.
+
 | Scene | What it is | What a test can rely on |
 |---|---|---|
 | `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), has a fractured mod and the crafting bench's trigger craft |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts; a rare map in its inventory, `Pain Abyss` (`Map (Tier 6)`), has four explicit mods and then a rare-only one |
+| `poe2-character-granted-skill.json` | a Path of Exile 2 character of level 4, the seventh of the list in `poe2-characters-two-leagues.json` | its shield, a `Splintered Tower Shield`, grants `Raise Shield`: the skill is the first of `skills`, with no `id` and with `x`, `y` and `inventoryId` sent as `null`, and is sent again in the shield's `socketedItems`, which has no socket for it; all three of its skills carry `weaponRequirements`; no skill has a support and no item a rune |
+| `poe2-character-level-one.json` | a Path of Exile 2 character of level 1, the first of that list | the smallest reply: two flasks as `equipment`, `skills` and `jewels` empty, no `inventory`, and `passives` with nothing allocated |
+| `poe2-character-null-override.json` | a Path of Exile 2 character of level 26, the fifth of that list, in the league `Conquerors of Wraeclast`; its `class` is `Witch3` | one of its nine `passives.skill_overrides`, `22820`, is `null`, and the other eight are nodes, each with an `id` (#678); three items carry `forgemarked` and `fractured`, and the first explicit mod of each has both as its `flags`: `Wrapped Sandals`, `Ruinous Withered Wand of Talent` and `Silk Robe`; the sandals have one socket, of type `rune`, with a `Lesser Desert Rune` in it, `runeMods` of their own and `bondedMods` on the rune; the wand grants `Chaos Bolt`, as the shield above grants its skill |
+| `poe2-character-supported-granted-skill.json` | a Path of Exile 2 character of level 33, the eighth of that list | its `Rattling Sceptre` grants `Skeletal Warrior`, in which a support is socketed, `Meat Shield I`: skill and support have no `id`, in `skills` and in the sceptre alike, and are its only items without one; nine more supports sit in its other seven skills, each with an `id`; its `Beryl Woven Focus of the Mage` holds a `Desert Rune` in a socket of type `rune` |
+| `poe2-characters-two-leagues.json` | the character list of a Path of Exile 2 account, the whole reply | eight entries, `ExampleCharacter1` to `ExampleCharacter8`, every one with `realm` `poe2`; six name the league `Early Access` and two `Conquerors of Wraeclast`; the fourth is `current`; the fifth's `class` is `Witch3` |
 | `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
