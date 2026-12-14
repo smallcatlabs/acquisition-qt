@@ -157,6 +157,11 @@ accepts. Check boxes match only when checked.
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.
 
+*Crafted* means the item has a crafted mod. A crafted mod that has since been
+fractured still counts, since the game still calls it Master Crafted: such an
+item is found by *Crafted* and by *Fractured*, and has its mark in the *Mast*
+column.
+
 *Priced* follows the prices: when you save a price, on an item or a tab, the
 search is filtered again at once, so an item whose price you cleared leaves
 it and an item that now has a price joins it. The rows you had selected that
