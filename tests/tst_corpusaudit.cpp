@@ -145,6 +145,7 @@ private slots:
 
     // Part 3.
     void aLoggedLineIsReportedWithoutTheNameAndTheNote();
+    void aNameIsTakenOutAsTheApplicationSaysItToo();
 
     // The whole.
     void aDirectoryIsReportedInThreeParts();
@@ -367,6 +368,32 @@ void CorpusAuditTest::aLoggedLineIsReportedWithoutTheNameAndTheNote()
              two.armour),
     };
     QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
+}
+
+// The game can put markup before a name, and the application keeps and says
+// the name without it: of an item without an id (#655) it says the name and
+// the type. The report holds the name in neither form.
+void CorpusAuditTest::aNameIsTakenOutAsTheApplicationSaysItToo()
+{
+    const TwoItems two;
+    const QString name = two.reply["items"][0]["name"].toString();
+    const QString type = two.reply["items"][0]["typeLine"].toString();
+    QVERIFY(!name.isEmpty() && !type.isEmpty());
+    QJsonValue reply = two.reply;
+    reply = with(reply, {"items", 0}, "name", "<<set:MS>><<set:M>><<set:S>>" + name);
+    reply = with(reply, {"items", 0}, "id", QJsonValue(QJsonValue::Undefined));
+    QVERIFY(!reply["items"][0].toObject().contains("id"));
+
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(reply));
+    const QStringList logged = audit.logged();
+    QCOMPARE(logged.size(), 2);
+    QCOMPARE(logged.first(), QString("lines logged: 1, 1 of them different"));
+    const QString said = "[error] <name> " + type + " in ";
+    QVERIFY2(logged.last().contains(said), qPrintable(logged.last()));
+    QVERIFY2(logged.last().endsWith("[" + stashFile(1) + " an item without an id]"),
+             qPrintable(logged.last()));
+    QVERIFY2(!audit.report().join('\n').contains(name), qPrintable(logged.last()));
 }
 
 // A directory as the export writes one, with one reply that holds a key no

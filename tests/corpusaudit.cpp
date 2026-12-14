@@ -513,13 +513,22 @@ struct corpus::Audit::State
 
     // What the application logged, with what the report may not hold taken
     // out: the name of the reply's tab or character, and the name and the
-    // note of each item given.
+    // note of each item from `from` up to `to`. A name is taken out as the
+    // reply sent it and as the application keeps it, which is without the
+    // markup the game can put before a name ("<<set:MS>>"): a message says
+    // either, the second with the item's type after it.
     template<typename Wire>
-    static QString sayable(QString line, const Wire &wire, const WireItems &items)
+    static QString sayable(QString line,
+                           const Wire &wire,
+                           const WireItems &sent,
+                           const Items &built,
+                           size_t from,
+                           size_t to)
     {
-        for (const poe::Item *item : items) {
-            line = corpus::withoutWhole(line, item->name, "<name>");
-            line = corpus::without(line, item->note.value_or(QString()), "<note>");
+        for (size_t i = from; i < to; ++i) {
+            line = corpus::withoutWhole(line, sent[i]->name, "<name>");
+            line = corpus::withoutWhole(line, built[i]->name(), "<name>");
+            line = corpus::without(line, sent[i]->note.value_or(QString()), "<note>");
         }
         return corpus::without(line, wire.name, placeMark(wire));
     }
@@ -584,11 +593,11 @@ struct corpus::Audit::State
 
         // Part 3.
         for (const QString &line : reply.logged.no_item + reply.logged.shop) {
-            logged.add(sayable(line, *wire, sent), example(file));
+            logged.add(sayable(line, *wire, sent, reply.items, 0, sent.size()), example(file));
         }
         for (size_t i = 0; i < sent.size(); ++i) {
             for (const QString &line : reply.logged.built[i] + reply.logged.written[i]) {
-                logged.add(sayable(line, *wire, {sent[i]}), shows(i));
+                logged.add(sayable(line, *wire, sent, reply.items, i, i + 1), shows(i));
             }
         }
     }
