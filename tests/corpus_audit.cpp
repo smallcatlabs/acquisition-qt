@@ -78,12 +78,18 @@ int main(int argc, char *argv[])
     report << QString() << corpus::auditOf(*game_data, replies)->report();
     const QByteArray text = (report.join('\n') + '\n').toUtf8();
 
+    // The report is written when the last of it has left the buffer: a full
+    // disk or a closed pipe is found there, and is no report.
     if (out_path.isEmpty()) {
-        std::fwrite(text.constData(), 1, static_cast<size_t>(text.size()), stdout);
+        const auto size = static_cast<size_t>(text.size());
+        if ((std::fwrite(text.constData(), 1, size, stdout) != size) || (std::fflush(stdout) != 0)) {
+            std::fprintf(stderr, "cannot write the report to the standard output\n");
+            return 2;
+        }
         return 0;
     }
     QFile out(out_path);
-    if (!out.open(QIODevice::WriteOnly) || (out.write(text) != text.size())) {
+    if (!out.open(QIODevice::WriteOnly) || (out.write(text) != text.size()) || !out.flush()) {
         std::fprintf(stderr, "cannot write %s\n", qPrintable(out_path));
         return 2;
     }
