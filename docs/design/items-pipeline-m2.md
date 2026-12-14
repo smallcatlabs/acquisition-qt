@@ -121,10 +121,10 @@ wins.
   only an accepted reply moves an item: the reply that arrived later
   says where it is. An item without an id is in no index. (D6, #653
   amendment)
-- A source that loses an item is told with a `TabRefreshed` of its
-  own, before anything else changes; the reply's own source is
-  replaced and told last. A reply handled inside a slot of one of
-  these finds the items as the deltas so far have said. (D6, #653
+- A reply takes what it brings and replaces its own source in one
+  step, all of it or none. Then each source that lost an item is
+  told with a `TabRefreshed` of its own, and the reply's own source
+  last. No other reply is handled between these signals. (D6, #653
   amendment; network-redesign D6)
 - At the start, of two stored replies holding one item the one
   fetched later (`json_fetched_at`) keeps it; one without a time is
@@ -795,32 +795,21 @@ Exhaustively, by worker mutation:
     `TabRefreshed` therefore says what a source holds now, not that
     the source was fetched**; an empty one still empties its source
     and deletes nothing.
-  - **Each change is told before the next is made.** The worker takes
-    the items from one source and sends that source's delta, then the
-    next source's, and only then replaces the reply's own source and
-    sends its delta (`SourceExclusiveItems::ReplaceSource`). A slot of
-    one of these signals may run the event loop and have another
-    reply handled inside it (network-redesign D6, #598; no slot does
-    today). That reply finds the worker's items exactly as the deltas
-    sent so far have said, so what it takes and tells is right for
-    the published copy as well. With the reply's source replaced
-    first and told afterwards, a reply handled in between would have
-    found nothing to take from it, and the published copy would have
-    held an item twice. Two things are left to such a slot, because
-    one reply's changes are several signals and it can be entered
-    between them; applying replies one at a time would end both, and
-    is network-redesign D6's to rule (#598):
-    - If the update fails inside the slot, the handler still finishes
-      what it owes the reply it accepted, as network-redesign D6 has
-      it: the reply replaces its source, and its delta follows the
-      update's terminal event. Stopping there would leave the item in
-      neither source, with its reply stored.
-    - If the reply handled inside brings the very item the reply
-      under way is taking (both replies of one update hold it), the
-      reply under way takes it back when it goes on: it installs
-      last, though it arrived first. The item is published once at
-      every delta, and the next start has it under the other source,
-      whose reply was stored later, until either is fetched again.
+  - **One step, then the deltas.** *(Rewritten December 14, 2026,
+    with network-redesign D6's amendment of that day, #693: a reply
+    is handled alone.)* The store takes the items from the sources
+    that lose them and replaces the reply's own source in one step
+    (`SourceExclusiveItems::ReplaceSource`). Everything that can
+    fail is done before anything is changed, so a reply moves all of
+    its items or none, and the index changes with them. Then the
+    worker sends the delta of each source that lost, and the reply's
+    own last. No reply is handled between these signals: one that
+    arrives in a slot of them waits until the reply under way has
+    sent its own (network-redesign D6), so no reply meets another
+    half told. A slot that throws between two of the deltas ends the
+    update (D4) with the rest unsent. The worker's items are whole
+    then, and the published copy is behind them, the item in neither
+    source, until the next final snapshot.
   - **Both sources in one update.** If the source the item left
     answers first, its reply no longer holds the item and the other
     reply simply brings it. If the source it went to answers first,
