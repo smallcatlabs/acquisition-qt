@@ -31,12 +31,13 @@ std::vector<std::pair<QString, Buyout::BuyoutType>> Util::BuyoutTypeEntries()
 
 std::vector<std::pair<QString, QString>> Util::BuyoutCurrencyEntries()
 {
-    // A blank entry for no currency, then the currencies a price can be set
-    // in, in table order; select an entry by its tag, never by its
-    // position. A retired currency (#590) has no entry: it cannot be
-    // chosen. The price editor shows a price stored in one by the
-    // currency's name (BuyoutPanel).
-    std::vector<std::pair<QString, QString>> entries{{QString(), QString()}};
+    // The currencies a price can be set in, in table order; select an
+    // entry by its tag, never by its position. A retired currency (#590)
+    // has no entry: it cannot be chosen. The price editor shows a price
+    // stored in one by the currency's name (BuyoutPanel). No currency has
+    // no entry either: it is nothing to choose (#638), and the editor shows
+    // it by a button that reads nothing.
+    std::vector<std::pair<QString, QString>> entries;
     for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
         if (currency.IsOffered()) {
             entries.emplace_back(currency.name, currency.tag);

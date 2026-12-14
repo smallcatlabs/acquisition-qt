@@ -261,7 +261,9 @@ void BuyoutPanel::render()
     // amount not edited: choosing a currency replaces it, and the row keeps
     // its type and amount. (The other kind, named only by notes, comes in a
     // price the game set; for it the button stays blank.) Rows with no price
-    // show the currency last used (ruling 6 of #638).
+    // show the currency last used (ruling 6 of #638). No currency has no
+    // entry: the button reads nothing where none was used yet, and for a
+    // price stored in a currency this build does not know.
     int currency_entry = -1;
     QString currency_text;
     const Currency *own_currency = m_entered.currency ? nullptr
@@ -307,12 +309,15 @@ void BuyoutPanel::render()
     // amount are for a type that asks them: the one entered, or one a row
     // has. Beside a currency the menu does not offer, the amount is shown
     // and not edited: an edit of it would leave the row in that currency.
+    // No currency is none to be left in: the amount takes an edit, which
+    // is answered that a currency is to be chosen.
     const bool asks_an_amount = m_held.editable
                                 && ((m_entered.type && AsksAnAmount(*m_entered.type))
                                     || m_held.asks_an_amount);
+    const bool not_offered = own_currency && !own_currency->IsNone() && (currency_entry < 0);
     m_type->setEnabled(m_held.editable);
     m_currency->setEnabled(asks_an_amount);
-    m_value->setEnabled(asks_an_amount && !(own_currency && (currency_entry < 0)));
+    m_value->setEnabled(asks_an_amount && !not_offered);
 }
 
 void BuyoutPanel::commit(Trigger trigger)

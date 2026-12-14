@@ -39,6 +39,12 @@ turn the mouse wheel over it. (In earlier versions
 these were drop-down boxes, where an arrow key, a letter or the wheel on the
 closed box changed its entry, and with it the price of every selected row.)
 
+The currency menu lists the currencies a price can be set in (see
+[Currencies](#currencies)), and has no blank entry for no currency. Where
+there is no currency to show, the button reads nothing. A price loses its
+currency only together with its amount, when you choose *No price*,
+*[Ignore]* or *[Inherit]* (see [Buyout types](#buyout-types)).
+
 A choice of buyout type or currency applies at once, to every selected row,
 together with anything else you have entered and not yet saved. Only what
 you entered is changed; each row keeps the rest of its own price. With a

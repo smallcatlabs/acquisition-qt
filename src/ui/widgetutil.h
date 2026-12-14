@@ -15,8 +15,8 @@
 namespace Util {
     // The entries of the price editor's two menus, in order: the name an
     // entry reads, and what it is. The types a price can be given, each
-    // with its type; and a blank entry for no currency, then the
-    // currencies a price can be set in, each with its tag.
+    // with its type; and the currencies a price can be set in, each with
+    // its tag.
     std::vector<std::pair<QString, Buyout::BuyoutType>> BuyoutTypeEntries();
     std::vector<std::pair<QString, QString>> BuyoutCurrencyEntries();
 

@@ -40,6 +40,8 @@ private slots:
     void shownPriceIsReadAfterTheCommit();
     void emptiedBoxSaysSo();
     void numberWithoutCurrencyWaitsForOne();
+    void theCurrencyMenuOffersNoEntryForNoCurrency();
+    void aPriceInNoCurrencyIsShownAndItsAmountTakesAnEdit();
     void noTargetsDisablesThePanel();
     void itemThatCannotBeListedCannotBePriced();
     void anyRowThatCanBePricedEnablesTheEditor();
@@ -428,13 +430,17 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
 {
     Panel p;
     p.prices["item-d"] = Buyout();
+    // An unpriced row shows the currency last used. None is kept while
+    // nothing is selected, and the row selected next shows none: the
+    // button reads nothing, and no entry of its menu is the one shown.
+    p.panel.showTargets(items({}));
     p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.currency->shownEntry(), -1);
+    QCOMPARE(p.currency->text(), QString());
     QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
     QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
-    // An unpriced row keeps the currency box as it was; here the user
-    // chooses its blank entry, which is no currency.
     chooseEntry(p.type, Buyout::BUYOUT_TYPE_BUYOUT);
-    chooseEntry(p.currency, QString());
+    QVERIFY(p.currency->isEnabled());
     QTest::keyClicks(p.value, "5");
 
     QTest::keyClick(p.value, Qt::Key_Return);
@@ -446,6 +452,76 @@ void BuyoutPanelTest::numberWithoutCurrencyWaitsForOne()
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices.at("item-d").value, 5.0);
     QCOMPARE(p.prices.at("item-d").currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
+}
+
+// The currency menu lists the currencies a price can be set in and nothing
+// else. It had a blank first entry for no currency, kept from the box it
+// replaced; an entry that is chosen is written at once, and this one could
+// only be answered "No currency chosen". It is removed (ruled on #638,
+// 2026-12-13).
+void BuyoutPanelTest::theCurrencyMenuOffersNoEntryForNoCurrency()
+{
+    Panel p;
+    QCOMPARE(p.currency->findData(QString()), -1);
+    const QList<QAction *> actions = p.currency->menu()->actions();
+    QCOMPARE(actions.size(), qsizetype(p.currency->count()));
+    QCOMPARE(p.currency->count(), 16);
+    for (int entry = 0; entry < p.currency->count(); ++entry) {
+        const QString tag = p.currency->entryData(entry).toString();
+        QVERIFY2(!p.currency->entryText(entry).isEmpty(), qPrintable(tag));
+        QVERIFY2(!actions.at(entry)->text().isEmpty(), qPrintable(tag));
+        QVERIFY2(!Currency::FromTag(tag).IsNone(), qPrintable(p.currency->entryText(entry)));
+    }
+
+    // A row's currency goes, with its amount, when a type that asks none is
+    // chosen for it (ruling 4): nothing of either is stored. The button
+    // takes no edit then, and reads the currency last used (ruling 6).
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    chooseEntry(p.type, Buyout::BUYOUT_TYPE_NO_PRICE);
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices.at("item-a").type, Buyout::BUYOUT_TYPE_NO_PRICE);
+    QVERIFY(p.prices.at("item-a").currency.IsNone());
+    QCOMPARE(p.prices.at("item-a").value, 0.0);
+    QVERIFY(!p.currency->isEnabled());
+    QCOMPARE(p.currency->text(), QString("Chaos Orb"));
+}
+
+// A buyout stored in a currency this build does not know (a newer version
+// stored it, say) is read as a buyout in no currency. The button reads
+// nothing for it and shows no entry, and the amount still takes an edit, as
+// it did while the menu had a blank entry for the button to show: only
+// beside a currency that is one, and that the menu does not offer, is the
+// amount shown and not edited. An amount alone is answered that a currency
+// is needed, and a currency chosen then saves both.
+void BuyoutPanelTest::aPriceInNoCurrencyIsShownAndItsAmountTakesAnEdit()
+{
+    Panel p;
+    p.prices["item-d"] = Buyout(5.0,
+                                Buyout::BUYOUT_TYPE_BUYOUT,
+                                Currency(),
+                                QDateTime::fromSecsSinceEpoch(1));
+    p.panel.showTargets(items({"item-d"}));
+    QCOMPARE(p.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
+    QCOMPARE(p.currency->shownEntry(), -1);
+    QCOMPARE(p.currency->text(), QString());
+    QCOMPARE(p.value->text(), QString("5"));
+    QVERIFY(p.type->isEnabled());
+    QVERIFY(p.currency->isEnabled());
+    QVERIFY(p.value->isEnabled());
+
+    QSignalSpy committed(&p.panel, &BuyoutPanel::committed);
+    QSignalSpy notices(&p.panel, &BuyoutPanel::notice);
+    typeAmount(p.value, "7");
+    QTest::keyClick(p.value, Qt::Key_Return);
+    QCOMPARE(committed.count(), 0);
+    QCOMPARE(notices.count(), 1);
+    QVERIFY2(notices.back().front().toString().contains("No currency chosen"),
+             qPrintable(notices.back().front().toString()));
+    QCOMPARE(p.value->text(), QString("7"));
+
+    chooseEntry(p.currency, QString("divine"));
+    QCOMPARE(committed.count(), 1);
+    QCOMPARE(p.prices.at("item-d"), price(Buyout::BUYOUT_TYPE_BUYOUT, 7.0, "divine"));
 }
 
 // No targets: nothing to edit.
@@ -723,9 +799,9 @@ void BuyoutPanelTest::retiredCurrencyIsShownForAStoredPriceAndNeverOffered()
     chooseEntry(p.type, Buyout::BUYOUT_TYPE_NO_PRICE);
     QCOMPARE(committed.count(), 1);
     QCOMPARE(p.prices["item-e"].type, Buyout::BUYOUT_TYPE_NO_PRICE);
-    QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
+    QCOMPARE(p.currency->text(), QString());
     QCOMPARE(p.currency->shownData().toString(), QString());
-    QCOMPARE(p.currency->shownEntry(), p.currency->findData(QString()));
+    QCOMPARE(p.currency->shownEntry(), -1);
 }
 
 // A price the game set in one of them (a note such as "~price 5 chisel") is

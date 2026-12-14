@@ -181,16 +181,21 @@ void CurrencyTest::currenciesSortByWorth()
 }
 
 // The currency menu says which currency each entry is by its tag, so code
-// selects an entry by tag, not by its position.
+// selects an entry by tag, not by its position. Every entry is a currency:
+// the menu had a blank first entry for no currency, as the box before it
+// did, and choosing it led only to "No currency chosen" (removed as ruled
+// on #638, 2026-12-13).
 void CurrencyTest::entriesCarryTheTag()
 {
     const std::vector<std::pair<QString, QString>> entries = Util::BuyoutCurrencyEntries();
     QVERIFY(!entries.empty());
-    QCOMPARE(entries[0].second, QString());
-    QCOMPARE(entries[0].first, QString());
-    // After the blank "no currency": the existing ones that are still
-    // offered, in table order, each by its name.
-    size_t entry = 1;
+    for (const auto &[name, tag] : entries) {
+        QVERIFY2(!name.isEmpty(), qPrintable(tag));
+        QVERIFY2(!tag.isEmpty(), qPrintable(name));
+    }
+    // The existing ones that are still offered, in table order, each by
+    // its name.
+    size_t entry = 0;
     for (const Existing &row : existing()) {
         if (retired().contains(row.tag)) {
             continue;
@@ -216,7 +221,7 @@ void CurrencyTest::entriesOfferOnlyTheCurrenciesAPriceCanBeSetIn()
         return std::ranges::any_of(entries,
                                    [&tag](const auto &entry) { return entry.second == tag; });
     };
-    QCOMPARE(entries.size(), size_t(16 + 1));
+    QCOMPARE(entries.size(), size_t(16));
     QVERIFY(!offers("annul"));
     QVERIFY(!offers("facetors"));
     QVERIFY(offers("chaos"));

@@ -1698,7 +1698,8 @@ void MainWindowTest::currentViewStatePins()
         // No row, no type: not [Inherit] either, which is a row's (#638).
         QCOMPARE(buyoutType->shownEntry(), -1);
         QCOMPARE(buyoutType->text(), QString());
-        QCOMPARE(buyoutCurrency->shownEntry(), buyoutCurrency->findData(QString()));
+        QCOMPARE(buyoutCurrency->shownEntry(), -1);
+        QCOMPARE(buyoutCurrency->text(), QString());
         QCOMPARE(buyoutValue->text(), "");
         QVERIFY(!buyoutType->isEnabled());
         QVERIFY(!buyoutCurrency->isEnabled());
@@ -6921,7 +6922,11 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     chooseEntry(type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QCOMPARE(currency->shownEntry(), currency->findData(QString()));
+    // No currency was used yet: the button reads nothing, and shows no
+    // entry of its menu, which has none for no currency.
+    QCOMPARE(currency->shownEntry(), -1);
+    QCOMPARE(currency->text(), QString());
+    QCOMPARE(currency->findData(QString()), -1);
     QTest::keyClicks(value, "5");
 
     QTest::keyClick(value, Qt::Key_Return);
