@@ -479,7 +479,8 @@ void RealmTest::whatARealmServes_data()
     QTest::newRow("pc") << "pc" << true << true << true << true;
     QTest::newRow("sony") << "sony" << true << true << true << true;
     QTest::newRow("xbox") << "xbox" << true << true << true << true;
-    // Characters are all that was seen to answer for `poe2` (N41, N42).
+    // Characters are all `poe2` is known to serve (N41, N42). Its league
+    // list was asked, and answered with pc's leagues (N57).
     QTest::newRow("poe2") << "poe2" << true << false << false << false;
     // A realm nobody knows serves nothing.
     QTest::newRow("empty") << "" << false << false << false << false;
@@ -622,9 +623,9 @@ void RealmTest::noRequestForWhatARealmDoesNotServe_data()
     QTest::addColumn<QString>("realm");
     QTest::addColumn<bool>("characters");
 
-    // Nobody has seen a stash, a league list or the website's stash index
-    // answer for `poe2`. The documentation says some do; that is no
-    // observation.
+    // Nobody has seen a stash or the website's stash index answer for
+    // `poe2`. The documentation says some do; that is no observation. The
+    // league list was asked, and answered `poe2` with pc's leagues (N57).
     QTest::newRow("poe2") << "poe2" << true;
     QTest::newRow("an unknown realm") << "poe3" << false;
     QTest::newRow("no realm") << "" << false;

@@ -19,16 +19,21 @@ namespace {
     //   pc    | N23, N40   | N23     | N56         | N21, N23
     //   sony  | follows pc (a)
     //   xbox  | follows pc (a)
-    //   poe2  | N41, N42   | no (b)  | no (b)      | no (b)
+    //   poe2  | N41, N42   | no (b)  | no (c)      | no (b)
     //
     // (a) Ruled 2026-12-14 (#695): `sony` and `xbox` are asked what `pc` is
     //     asked. Neither has been observed, and nobody on the project has
     //     the hardware to observe one. A console user's report can overturn
     //     the rule; until one does, each of their rows is pc's under another
     //     name (FollowsPc), so it cannot come to differ from pc's unnoticed.
-    // (b) Nobody has asked. The documentation says `poe2` has stashes and
-    //     an account league list, which is no observation; when one is
-    //     made and recorded, its cell changes here, with the claim.
+    // (b) Nobody has asked. The documentation says `poe2` has stashes,
+    //     which is no observation; when one is made and recorded, its cell
+    //     changes here, with the claim.
+    // (c) Asked, and not served (N57): the list answers `realm=poe2` with
+    //     success and pc's leagues, every entry saying `pc`, so a login
+    //     that asked would offer Path of Exile 1 leagues. The account
+    //     league list the documentation gives `poe2` is another request,
+    //     which nobody has asked and the application does not make.
     struct KnownRealm
     {
         QStringView realm;
