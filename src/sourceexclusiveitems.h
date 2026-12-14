@@ -77,11 +77,15 @@ public:
     // `told` may come back into this store: the worker's signal can have
     // another reply handled inside one of its slots (#598). Nothing is held
     // across the call, and what the reply still has to take is looked for
-    // again after it.
+    // again after it. That includes one of `items` a reply handled inside
+    // has brought to its own source: this reply takes it back, since it
+    // installs last, though it arrived first (D6, "Each change is told
+    // before the next is made", says what that leaves).
     //
     // Returns how many items the source held before. O(what the source held
     // + items), and for each source that loses, what it holds and the items
-    // once more; a reply that takes nothing touches no other source.
+    // once more, because of what `told` may have changed; a reply that takes
+    // nothing touches no other source.
     template<typename Told>
     size_t ReplaceSource(const FetchSourceKey &source, const Items &items, Told told)
     {

@@ -230,6 +230,7 @@ private slots:
     void itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot();
     void replyHandledInsideTheDeltaOfATabThatLostAnItemPublishesNothingTwice();
     void failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWhole();
+    void itemBroughtByAReplyHandledInsideTheDeltaGoesBackToTheReplyUnderWay();
 };
 
 namespace {
@@ -6665,6 +6666,91 @@ void WorkerUpdateTest::failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWho
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(f.access().items().size(), size_t(7));
     QCOMPARE(f.manager->items().size(), size_t(7));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 beside #598, and what is left of it (M2 D6, "Each change is told
+// before the next is made"). This pins what the worker does, not what is
+// wanted: a rule that replies are applied one at a time would change it, and
+// this test with it.
+//
+// Both replies of one update hold the jewel: the second tab's, and the
+// third's, which arrives later and is handled inside a slot of the first
+// tab's delta, while the second tab's reply is under way. The third installs
+// the jewel. The second's reply then goes on, finds the jewel in the third
+// tab and takes it, as it takes anything another source holds: the reply
+// under way installs last, though it arrived first. The jewel is published
+// once at every delta, and ends in the second tab. The third tab's reply is
+// the one stored later, so the next start has the jewel there, until either
+// tab is fetched again.
+void WorkerUpdateTest::itemBroughtByAReplyHandledInsideTheDeltaGoesBackToTheReplyUnderWay()
+{
+    WorkerFixture f("moved-item-nested-same-item");
+    const MovedItemScene scene = movedItemScene();
+    const auto third = json::readStash(readScene("stash-priced-by-note.json"));
+    QVERIFY(third && third->items);
+    storeTabs(f.dataDir(), "moved-item-nested-same-item", {scene.from, scene.to, *third});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    QStringList published;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &location, const Items &) {
+                         published.append(
+                             QString("%1: jewel in %2")
+                                 .arg(location.fetch_id())
+                                 .arg(sourcesHolding(f.manager->items(), scene.jewel_id).size()));
+                     });
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
+    QVERIFY(f.hasPendingStash(scene.to.id));
+    QVERIFY(f.hasPendingStash(third->id));
+
+    bool handled_in_slot = false;
+    QMetaObject::Connection in_slot;
+    in_slot = QObject::connect(f.worker.get(),
+                               &ItemsManagerWorker::TabRefreshed,
+                               f.worker.get(),
+                               [&](const ItemLocation &location, const Items &) {
+                                   QObject::disconnect(in_slot);
+                                   if (location.fetch_id() != scene.from.id) {
+                                       return;
+                                   }
+                                   const size_t received
+                                       = f.access().progressCounters().stashes_received;
+                                   f.api.resolveStash(f.api.pendingStash(third->id),
+                                                      holding(*third, scene.jewel, 0, 0));
+                                   for (int pass = 0; pass < 100; ++pass) {
+                                       QCoreApplication::processEvents();
+                                       if (f.access().progressCounters().stashes_received
+                                           != received) {
+                                           handled_in_slot = true;
+                                           break;
+                                       }
+                                   }
+                               });
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QVERIFY(handled_in_slot);
+    QCOMPARE(f.refresh_count, 2);
+
+    // Never twice: it leaves the first tab, the third has it, the third loses
+    // it to the reply under way, and the second has it.
+    QCOMPARE(published.join('\n'),
+             QStringList({
+                             scene.from.id + ": jewel in 0",
+                             third->id + ": jewel in 1",
+                             third->id + ": jewel in 0",
+                             scene.to.id + ": jewel in 1",
+                         })
+                 .join('\n'));
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.last_items.size(), size_t(7));
     QCOMPARE(indexFault(f.access()), QString());
 }
 

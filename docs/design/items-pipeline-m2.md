@@ -806,11 +806,21 @@ Exhaustively, by worker mutation:
     the published copy as well. With the reply's source replaced
     first and told afterwards, a reply handled in between would have
     found nothing to take from it, and the published copy would have
-    held an item twice. If the update fails inside such a slot, the
-    handler still finishes what it owes the reply it accepted, as
-    network-redesign D6 has it: the reply replaces its source, and
-    its delta follows the update's terminal event. Stopping there
-    would leave the item in neither source, with its reply stored.
+    held an item twice. Two things are left to such a slot, because
+    one reply's changes are several signals and it can be entered
+    between them; applying replies one at a time would end both, and
+    is network-redesign D6's to rule (#598):
+    - If the update fails inside the slot, the handler still finishes
+      what it owes the reply it accepted, as network-redesign D6 has
+      it: the reply replaces its source, and its delta follows the
+      update's terminal event. Stopping there would leave the item in
+      neither source, with its reply stored.
+    - If the reply handled inside brings the very item the reply
+      under way is taking (both replies of one update hold it), the
+      reply under way takes it back when it goes on: it installs
+      last, though it arrived first. The item is published once at
+      every delta, and the next start has it under the other source,
+      whose reply was stored later, until either is fetched again.
   - **Both sources in one update.** If the source the item left
     answers first, its reply no longer holds the item and the other
     reply simply brings it. If the source it went to answers first,
