@@ -46,11 +46,12 @@ struct ItemProperty
     int display_mode;
 };
 
-struct ItemRequirement
-{
-    QString name;
-    ItemPropertyValue value;
-};
+// A requirement has the shape of a property, in the API too, and at least
+// one value: one the API sends without any is not kept. Most are a name and
+// a value to follow it ("Level", "68"). The name of one with display mode 3
+// is a pattern its values go into: "Level {0} in {1}" with "4" and "Any
+// Job", on heist gear (#677).
+using ItemRequirement = ItemProperty;
 
 // What a socket is, decided once from the game's socket attribute: "S",
 // "D", "I", "G", "A" or "DV" (or the colour "R", "G", "B", "W", "A", "DV").
@@ -187,7 +188,10 @@ public:
         return m_elemental_damage;
     }
     // Requirement values by name, with "Strength", "Dexterity" and
-    // "Intelligence" stored under "Str", "Dex" and "Int".
+    // "Intelligence" stored under "Str", "Dex" and "Int". A requirement
+    // whose name is a pattern ("Level {0} in {1}", a level in a heist job)
+    // is under the pattern as sent, with its first value: it is not the
+    // "Level" a character needs, and no filter asks for it (#677).
     const std::map<QString, int> &requirements() const { return m_requirements; }
     double DPS() const;
     double pDPS() const;

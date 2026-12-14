@@ -17,6 +17,7 @@ private slots:
     void rareWithImplicitAndExplicitMods();
     void corruptedUnidentifiedItem();
     void displayMode3Property();
+    void displayMode3Requirement();
     void talismanRequirements();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
@@ -154,6 +155,76 @@ void ItemTooltipTextTest::displayMode3Property()
                              "maximum level</font>"
                              "</center>";
     QCOMPARE(GenerateItemInfo(item, "Currency", true), expected);
+}
+
+// #677: a heist item's requirement has a pattern for a name and a value for
+// each of its places: a level, and the job it is a level in. The values go
+// in their places, each in its colour, as those of a property of the same
+// display mode do: "Requires Level 4 in Any Job". The brooch as the stash
+// API sends it.
+//
+// The number the filters read is as it was: the first value, under the name
+// as sent. It is a level in a job and not the level a character needs, so it
+// is not under "Level", where the R. Level filter would find it.
+void ItemTooltipTextTest::displayMode3Requirement()
+{
+    const Item item = makeTestItem(R"json({
+        "baseType": "Enamel Brooch",
+        "descrText": "Can only be equipped to Heist members.",
+        "explicitMods": [
+            {"description": "Heist Chests have a 7% chance to Duplicate contained Essences"},
+            {"description": "8% increased Job Experience gain"}
+        ],
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png",
+        "id": "display-mode-3-requirement",
+        "identified": true,
+        "ilvl": 81,
+        "implicitMods": [{"description": "21% increased Rarity of Items dropped in Heists"}],
+        "inventoryId": "Stash1",
+        "name": "Armageddon Collar",
+        "properties": [
+            {
+                "displayMode": 3,
+                "name": "Any Heist member can equip this item.",
+                "values": [["", 0]]
+            }
+        ],
+        "requirements": [
+            {
+                "displayMode": 3,
+                "name": "Level {0} in {1}",
+                "values": [["4", 0], ["Any Job", 0]]
+            }
+        ],
+        "typeLine": "Enamel Brooch",
+        "verified": false,
+        "w": 1,
+        "x": 6,
+        "y": 0
+    })json",
+                                   makeTestStashLocation());
+
+    const QString expected = "<center>"
+                             "Any Heist member can equip this item."
+                             "<br><img src=':/separators/SeparatorRare.png'><br>"
+                             "Requires Level <font color='#fff'>4</font> in "
+                             "<font color='#fff'>Any Job</font>"
+                             "<br><img src=':/separators/SeparatorRare.png'><br>"
+                             "<font color='#88f'>21% increased Rarity of Items dropped in "
+                             "Heists</font>"
+                             "<br><img src=':/separators/SeparatorRare.png'><br>"
+                             "<font color='#88f'>Heist Chests have a 7% chance to Duplicate "
+                             "contained Essences<br>"
+                             "8% increased Job Experience gain</font>"
+                             "</center>";
+    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+
+    const auto &requirements = item.requirements();
+    QCOMPARE(requirements.size(), size_t(1));
+    QCOMPARE(requirements.at("Level {0} in {1}"), 4);
 }
 
 void ItemTooltipTextTest::talismanRequirements()
