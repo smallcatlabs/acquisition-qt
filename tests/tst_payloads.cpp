@@ -13,11 +13,14 @@
 #include <QDir>
 #include <QFile>
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
+#include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_glaze.h"
 #include "util/json_readers.h"
@@ -79,6 +82,9 @@ private slots:
     void applicationReadToleratesAnUnmodelledKey();
     // A key left out of the types on purpose is not unmodelled (#422).
     void strictReadAcceptsAKeyLeftOutOnPurpose();
+
+    // Path of Exile 2 (#640): replies captured on December 13, 2026.
+    void poe2CharacterWithANullSkillOverrideIsRead();
 };
 
 void PayloadsTest::bothDirectoriesHoldStashesAndCharacters()
@@ -187,6 +193,34 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
         return;
     }
     QFAIL("no stash payload has an item");
+}
+
+// #678: one of this character's nine skill overrides is null. The reply is
+// read all the same, and the key is kept as it was sent, with no node.
+void PayloadsTest::poe2CharacterWithANullSkillOverrideIsRead()
+{
+    const QByteArray scene = readScene("poe2-character-null-override.json");
+
+    // As the store holds it, and as a fetch reads it out of the reply.
+    const auto stored = json::readCharacter(scene);
+    QVERIFY(stored);
+    const auto fetched = json::readCharacterPayload("{\"character\":" + scene + "}");
+    QVERIFY(fetched);
+
+    for (const poe::Character &character : {*stored, fetched->character}) {
+        QVERIFY(character.passives);
+        const auto &overrides = character.passives->skill_overrides;
+        QCOMPARE(overrides.size(), size_t(9));
+        QVERIFY(overrides.contains("22820"));
+        QVERIFY(!overrides.at("22820"));
+        const auto nodes = std::ranges::count_if(overrides, [](const auto &entry) {
+            return entry.second.has_value();
+        });
+        QCOMPARE(nodes, 8);
+        // One that has a node, to see that the others are read as before.
+        QVERIFY(overrides.contains("8616") && overrides.at("8616"));
+        QCOMPARE(overrides.at("8616")->name, std::optional<QString>("Dexterity"));
+    }
 }
 
 ACQ_TEST_GUILESS_MAIN(PayloadsTest)

@@ -15,6 +15,11 @@ them would break for no reason of its own. The rules, which the
   case letters and hyphens. `tst_payloads` finds it by those patterns and
   reads it strictly, as it reads the sample; a file of the sample ends its
   name in a number, so the two are told apart by name.
+- The scene of a Path of Exile 2 reply says the realm first:
+  `poe2-character-<what>.json`, or `poe2-characters-<what>.json` for a
+  character list. The two patterns above do not take such a name, so what
+  reads every `character-*.json` as a Path of Exile 1 reply does not read
+  one: a test reads it by its name.
 - Every scene is named by a test. One that nothing reads is deleted.
 - What is made from the sample changes with it: the game-data
   excerpt in `../payloads-repoe` and the golden files in
@@ -28,10 +33,19 @@ needs something else of it, or when the game changes a reply so that the
 scene no longer reads; the tests that read it change in the same pull
 request.
 
+The Path of Exile 2 scenes are not from the sample, which holds no such
+reply. They are replies of the capture of December 13, 2026 (#640), each one
+whole: of a character's reply the `character` object, as a user store would
+hold it. A character's name is replaced as the export replaces one, by
+`ExampleCharacter<n>`, where n is the character's place in the account's
+character list. Each is spelled as the export spells a reply; written on one
+line again, it is the bytes that were received, but for the name.
+
 | Scene | What it is | What a test can rely on |
 |---|---|---|
 | `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), has a fractured mod and the crafting bench's trigger craft |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts; a rare map in its inventory, `Pain Abyss` (`Map (Tier 6)`), has four explicit mods and then a rare-only one |
+| `poe2-character-null-override.json` | a Path of Exile 2 character of level 26, the fifth of its account's list, in the league `Conquerors of Wraeclast`; its `class` is `Witch3` | one of its nine `passives.skill_overrides`, `22820`, is `null`, and the other eight are nodes (#678) |
 | `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
