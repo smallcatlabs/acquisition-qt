@@ -62,8 +62,11 @@ public:
             }
             m_flat_dirty = true;
         } else if (!items.empty()) {
-            m_size += items.size();
+            // The insert can fail, and then nothing was added: the count
+            // follows it.
+            const size_t added = items.size();
             m_buckets.emplace(key, std::move(items));
+            m_size += added;
             m_flat_dirty = true;
         }
         return removed;

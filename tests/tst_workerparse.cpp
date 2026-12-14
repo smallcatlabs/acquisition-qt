@@ -2,6 +2,7 @@
 
 #include <QTest>
 
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QJsonDocument>
@@ -10,6 +11,7 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 
+#include <algorithm>
 #include <stop_token>
 #include <unordered_map>
 #include <unordered_set>
@@ -18,7 +20,10 @@
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
+#include "fetchsourcekey.h"
+#include "poe/types/character.h"
 #include "poe/types/item.h"
+#include "poe/types/stashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -38,6 +43,7 @@ private slots:
     void unreadableStashListIsNotComplete();
     void unreadableTabAfterALoadedOneIsNotComplete();
     void loadReadsPastAnOpenWriteTransaction();
+    void loadSaysWhenEachStoredReplyWasFetched();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -525,6 +531,88 @@ void WorkerParseTest::loadReadsPastAnOpenWriteTransaction()
         QCOMPARE(result.items.size(), size_t(1));
     }
     QSqlDatabase::removeDatabase(connection);
+}
+
+// #653: the load says when each stored reply was fetched, by the source its
+// items are keyed by, so that the worker can tell which of two replies
+// holding one item is the later. The store writes the time as Qt's driver
+// spells a QDateTime; this is the test that it reads back as that time. A
+// source whose row has no time, or text that is not one, is left out, and
+// its items load all the same.
+void WorkerParseTest::loadSaysWhenEachStoredReplyWasFetched()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString account = "worker-parse-fetched-at";
+    const QString realm = "pc";
+    const QString league = "Standard";
+    const QString dataDir = dir.filePath("data");
+
+    const auto tab = json::readStash(readScene("stash-two-items.json"));
+    const auto parent = json::readStash(readScene("stash-map-parent.json"));
+    const auto child = json::readStash(readScene("stash-map-child.json"));
+    auto character = json::readCharacter(readScene("character-guardian.json"));
+    QVERIFY(tab && parent && child && child->parent && character);
+    character->realm = realm;
+    character->league = league;
+    poe::StashTab listed_tab = *tab;
+    listed_tab.items.reset();
+    poe::StashTab listed_parent = *parent;
+    listed_parent.items.reset();
+    listed_parent.children.reset();
+
+    // A second either side of the saves: the store keeps milliseconds.
+    const QDateTime before = QDateTime::currentDateTime().addSecs(-1);
+    {
+        const auto store = openTestUserStore(QDir(dataDir), account);
+        QVERIFY(store->stashes().saveStashList({listed_tab, listed_parent}, realm, league));
+        QVERIFY(saveStashFixture(store->stashes(), *tab, realm, league));
+        QVERIFY(saveStashFixture(store->stashes(), *child, realm, league));
+        QVERIFY(store->characters().saveCharacterList({*character}));
+        QVERIFY(saveCharacterFixture(store->characters(), *character));
+    }
+    const QDateTime after = QDateTime::currentDateTime().addSecs(1);
+
+    const FetchSourceKey tab_source{ItemLocationType::STASH, tab->id};
+    const FetchSourceKey child_source{ItemLocationType::STASH, child->id};
+    const FetchSourceKey character_source{ItemLocationType::CHARACTER, character->id};
+    const SessionIdentity identity = makeTestIdentity(account, realm, league);
+    {
+        const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        QCOMPARE(result.status, CachedItems::Status::Complete);
+        // The tab, the child of the map tab and the character. The map tab
+        // itself is listed and was never fetched.
+        QCOMPARE(result.fetched_at.size(), size_t(3));
+        for (const FetchSourceKey &source : {tab_source, child_source, character_source}) {
+            const auto fetched = result.fetched_at.find(source);
+            QVERIFY2(fetched != result.fetched_at.end(), qPrintable(source.fetch_id));
+            QVERIFY(fetched->second.isValid());
+            QVERIFY2((before <= fetched->second) && (fetched->second <= after),
+                     qPrintable(fetched->second.toString(Qt::ISODateWithMs)));
+        }
+    }
+
+    // A row that does not say when, and one whose text is not a time.
+    const QString file = QDir(dataDir).filePath("userstore-" + account + ".db");
+    QVERIFY(runOnSqliteFile(file,
+                            {QString("UPDATE stashes SET json_fetched_at = NULL WHERE id = '%1'")
+                                 .arg(tab->id),
+                             QString("UPDATE stashes SET json_fetched_at = 'yesterday'"
+                                     " WHERE id = '%1'")
+                                 .arg(child->id)}));
+    {
+        const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        QCOMPARE(result.status, CachedItems::Status::Complete);
+        QCOMPARE(result.fetched_at.size(), size_t(1));
+        QVERIFY(result.fetched_at.contains(character_source));
+        const auto held = [&result](const FetchSourceKey &source) {
+            return std::count_if(result.items.begin(), result.items.end(), [&](const auto &item) {
+                return FetchSourceKey::ForLocation(item->location()) == source;
+            });
+        };
+        QVERIFY(held(tab_source) > 0);
+        QVERIFY(held(child_source) > 0);
+    }
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerParseTest)

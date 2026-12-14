@@ -335,7 +335,8 @@ void ApplyBuyoutTest::resolvesTargetsThatAreStillThere()
     QCOMPARE(resolved.targets.tabs.front().id(), tab.id());
 }
 
-// Mid-refresh an id can sit in two tabs. The target resolves to the copy in
+// An id can sit in two tabs of the published items (M2 D6, "What is
+// left"). The target resolves to the copy in
 // the tab it was shown in, so the lock check sees that copy's tab: shown in
 // an ordinary tab, it is not refused because another copy sits in a tab
 // priced in the game.
@@ -879,7 +880,7 @@ void ApplyBuyoutTest::aTypeThatAsksNoAmountIsStoredAlone()
     QVERIFY(manager.GetTab(tab).IsNull());
 }
 
-// Mid-refresh an id can sit in two tabs (resolvesToTheCopyWhereItWasShown),
+// An id can sit in two tabs (resolvesToTheCopyWhereItWasShown),
 // and both copies can be selected. Each row resolves to the copy in the tab
 // it was shown in: the lookup was by id alone, and gave both rows the copy
 // the first of them was shown in.

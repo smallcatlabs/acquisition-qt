@@ -580,8 +580,8 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
     // bucket) (M2 hard constraint). The flat By-Item bucket holds the
     // whole visible result and is scanned once — the same O(n) shape as
     // M3 D4's stated merge exception. An affected id the index cannot fully
-    // represent — duplicated across buckets mid-refresh, or the empty id
-    // shared by id-less items — forces the same every-bucket scan, so
+    // represent — published in two sources (M2 D6, "What is left"), or the
+    // empty id shared by id-less items — forces the same every-bucket scan, so
     // every visible occurrence repaints; unique indexed ids (the steady
     // state) keep the bucket-scoped fast path.
     const bool by_item = (m_search.GetViewMode() == Search::ViewMode::ByItem);

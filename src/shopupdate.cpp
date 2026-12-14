@@ -60,9 +60,11 @@ namespace {
                < std::tie(b.id, b.location, b.price, b.name);
     }
 
-    // One item per id: mid-refresh an id can be published twice (an item
-    // moved, M2 D6), and both copies are posted; the comparison takes the
-    // first by ById's order.
+    // One item per id. An item is published once (M2 D6 as amended,
+    // #653), but for one case: the tab or character it left was deleted in
+    // the game and no final snapshot has followed (M2 D6, "What is left").
+    // Both copies are then in the post, and the comparison takes the first
+    // by ById's order.
     std::map<QString, const PostedItem *> ByIdOnce(const ShopPost &post)
     {
         std::map<QString, const PostedItem *> items;

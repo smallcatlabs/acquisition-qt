@@ -3,6 +3,7 @@
 
 #include <QTest>
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
@@ -10,12 +11,15 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <stop_token>
 #include <thread>
+#include <utility>
 
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
@@ -213,6 +217,30 @@ private slots:
     void unloadedSeedKeepsManualTabPrices_data();
     void unloadedSeedKeepsManualTabPrices();
     void refreshOfOneListKeepsManualPricesOfTheOther();
+
+    // #653: an item id is published under one fetch source. A reply that
+    // brings an item another source still holds takes it from that source.
+    void movedItemIsPublishedOnceUnderTheTabItWentTo();
+    void sourceThatLosesAnItemGetsItsOwnDelta();
+    void itemMovesFromATabToACharacterAndBack();
+    void itemsLeavingTwoTabsInOneReplyLeaveBoth();
+    void itemLeavingAMapChildGetsItsDeltaUnderTheMapTab();
+    void movedItemIsNeverPublishedTwiceWhenBothItsTabsAreFetched_data();
+    void movedItemIsNeverPublishedTwiceWhenBothItsTabsAreFetched();
+    void itemInTwoRepliesOfOneUpdateIsWhereTheLaterReplyHasIt_data();
+    void itemInTwoRepliesOfOneUpdateIsWhereTheLaterReplyHasIt();
+    void failedUpdateKeepsTheMoveItsAcceptedReplyMade();
+    void itemInTwoStoredRepliesStartsWhereTheLaterOneHasIt_data();
+    void itemInTwoStoredRepliesStartsWhereTheLaterOneHasIt();
+    void replyThatIsNotAcceptedMovesNothing_data();
+    void replyThatIsNotAcceptedMovesNothing();
+    void itemWithoutAnIdStaysInBothSources();
+    void itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot();
+    void replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay_data();
+    void replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay();
+    void failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersItemsWhole();
+    void itemGoneFromItsTabIsForgottenByTheIndex();
+    void replyDoesNotLayTheWholeIndexOutAgain();
 };
 
 namespace {
@@ -6453,6 +6481,1028 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
         }
     }
     QVERIFY(posted);
+}
+
+namespace {
+
+    // The item of a reply named `name`, as the game sent it.
+    poe::Item wireItemNamed(const poe::StashTab &stash, const QString &name)
+    {
+        if (stash.items) {
+            for (const poe::Item &item : *stash.items) {
+                if (item.name == name) {
+                    return item;
+                }
+            }
+        }
+        qFatal("test bug: stash %s has no item named %s", qPrintable(stash.id), qPrintable(name));
+    }
+
+    // #653's scene: two real tabs, and the jewel of the first, which is moved
+    // in the game. `from` holds a body armour with a gem socketed in it, then
+    // the jewel; `to` holds three other items.
+    struct MovedItemScene
+    {
+        poe::StashTab from;
+        poe::StashTab to;
+        poe::Item jewel;
+        QString jewel_id;
+    };
+    MovedItemScene movedItemScene()
+    {
+        const auto from = json::readStash(readScene("stash-two-items.json"));
+        const auto to = json::readStash(readScene("stash-priced-by-name.json"));
+        if (!from || !from->items || !to || !to->items) {
+            qFatal("test bug: the scenes of a moved item are not stashes with items");
+        }
+        MovedItemScene scene{*from, *to, wireItemNamed(*from, "Hollow Vision"), {}};
+        if (!scene.jewel.id || scene.jewel.id->isEmpty()) {
+            qFatal("test bug: the jewel has no id");
+        }
+        scene.jewel_id = *scene.jewel.id;
+        return scene;
+    }
+
+    // The reply of a tab once `item` has been put into it, at x and y: the
+    // item as the game sent it from where it was, with the new position.
+    poe::StashTab holding(poe::StashTab stash, poe::Item item, unsigned x, unsigned y)
+    {
+        item.x = x;
+        item.y = y;
+        if (!stash.items) {
+            stash.items.emplace();
+        }
+        stash.items->push_back(std::move(item));
+        return stash;
+    }
+
+    // The reply of a tab once the item `id` has left it.
+    poe::StashTab lacking(poe::StashTab stash, const QString &id)
+    {
+        if (!stash.items
+            || (std::erase_if(*stash.items,
+                              [&id](const poe::Item &item) { return item.id && (*item.id == id); })
+                != 1)) {
+            qFatal("test bug: stash %s does not hold item %s once",
+                   qPrintable(stash.id),
+                   qPrintable(id));
+        }
+        return stash;
+    }
+
+    // Where the items hold `id`: the fetch id of the source of each copy,
+    // sorted. One entry for an item that is held once.
+    QStringList sourcesHolding(const Items &items, const QString &id)
+    {
+        QStringList sources;
+        for (const auto &item : items) {
+            if (item->id() == id) {
+                sources.append(item->location().fetch_id());
+            }
+        }
+        sources.sort();
+        return sources;
+    }
+
+    // How many of the items were fetched from the source `fetch_id`.
+    size_t heldBy(const Items &items, const QString &fetch_id)
+    {
+        return static_cast<size_t>(
+            std::count_if(items.begin(), items.end(), [&fetch_id](const auto &item) {
+                return item->location().fetch_id() == fetch_id;
+            }));
+    }
+
+    // The tabs as an earlier refresh left them in the store: listed, each
+    // with its reply.
+    void storeTabs(const QString &data_dir,
+                   const QString &account,
+                   const std::vector<poe::StashTab> &tabs)
+    {
+        const auto store = openTestUserStore(QDir(data_dir), account);
+        std::vector<poe::StashTab> listed;
+        for (const poe::StashTab &tab : tabs) {
+            // A child of a map tab is in no list; its row comes with its reply.
+            if (!tab.parent) {
+                listed.push_back(asListed(tab));
+            }
+        }
+        if (!store->stashes().saveStashList(listed, kRealm, kLeague)) {
+            qFatal("test bug: could not save the stash list");
+        }
+        for (const poe::StashTab &tab : tabs) {
+            if (!saveStashFixture(store->stashes(), tab, kRealm, kLeague)) {
+                qFatal("test bug: could not save stash %s", qPrintable(tab.id));
+            }
+        }
+    }
+
+    // Sets when the stored reply of a stash was fetched: a time as the store
+    // writes one, or none for an empty `when`. For a store no session has
+    // open.
+    void setStashFetchedAt(const QString &data_dir,
+                           const QString &account,
+                           const QString &id,
+                           const QString &when)
+    {
+        const QString path = QDir(data_dir).filePath("userstore-" + account + ".db");
+        const QString value = when.isEmpty() ? QString("NULL") : "'" + when + "'";
+        if (!runOnSqliteFile(path,
+                             {QString("UPDATE stashes SET json_fetched_at = %1 WHERE id = '%2'")
+                                  .arg(value, id)})) {
+            qFatal("test bug: could not set when stash %s was fetched", qPrintable(id));
+        }
+    }
+
+    FetchSourceKey stashSource(const QString &id)
+    {
+        return {ItemLocationType::STASH, id};
+    }
+
+    // What is wrong with the worker's index from item id to source; empty
+    // when it names, for each item that has an id, the source holding it,
+    // and holds no other id.
+    QString indexFault(const WorkerTestAccess &access)
+    {
+        std::set<QString> ids;
+        for (const auto &item : access.items()) {
+            if (item->id().isEmpty()) {
+                continue;
+            }
+            ids.insert(item->id());
+            if (access.sourceOf(item->id()) != item->location().fetch_id()) {
+                return QString("item %1 is held by '%2' and indexed under '%3'")
+                    .arg(item->id(), item->location().fetch_id(), access.sourceOf(item->id()));
+            }
+        }
+        if (access.indexedIds() != ids.size()) {
+            return QString("%1 ids are indexed for %2 held").arg(access.indexedIds()).arg(ids.size());
+        }
+        return {};
+    }
+
+} // namespace
+
+// #653, as the issue has it: an item moved between two stash tabs in the game
+// is published once when only the tab it went to is refreshed. The worker
+// starts from the first tab holding the jewel. The second tab alone is
+// selected, and its reply holds the jewel; the first tab is not fetched, so
+// nothing but that reply says the jewel has left it.
+void WorkerUpdateTest::movedItemIsPublishedOnceUnderTheTabItWentTo()
+{
+    WorkerFixture f("moved-item-once");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-once", {scene.from, scene.to});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.from.id});
+    const size_t items_before = f.last_items.size();
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    // The selected tab is the only one fetched.
+    QCOMPARE(f.callCount(), size_t(2));
+    QVERIFY(f.hasPendingStash(scene.to.id));
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QCOMPARE(f.refresh_count, 2);
+    QVERIFY(!f.last_initial);
+
+    // Once, under the tab it went to.
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    // Nothing else went with it: the armour and its gem are where they were.
+    QCOMPARE(f.last_items.size(), items_before);
+    QCOMPARE(heldBy(f.last_items, scene.from.id), size_t(2));
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.to.id);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653: the source that loses an item gets a delta of its own. It is what
+// every delta is (D3): the source's complete replacement, here the items it
+// still holds, the same objects as before, under the tab as the update's list
+// names it. It goes out before the delta of the reply that took the item, so
+// the published copy holds the item in one source at most at every delta, and
+// both are row operations to the model: nothing waits for the final snapshot.
+void WorkerUpdateTest::sourceThatLosesAnItemGetsItsOwnDelta()
+{
+    WorkerFixture f("moved-item-delta");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-delta", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    // What the first tab holds besides the jewel: the objects themselves.
+    Items staying;
+    for (const auto &item : f.last_items) {
+        if ((item->location().fetch_id() == scene.from.id) && (item->id() != scene.jewel_id)) {
+            staying.push_back(item);
+        }
+    }
+    QCOMPARE(staying.size(), size_t(2));
+    std::sort(staying.begin(), staying.end());
+
+    // The sources the published copy holds the jewel in, at each delta the
+    // manager passes on.
+    QList<QStringList> published_at_delta;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &, const Items &) {
+                         published_at_delta.append(
+                             sourcesHolding(f.manager->items(), scene.jewel_id));
+                     });
+
+    // The second tab alone is refreshed. The list renames the first.
+    poe::StashTab renamed = asListed(scene.from);
+    renamed.name = "Renamed In The Game";
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({renamed, asListed(scene.to)});
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QCOMPARE(f.refresh_count, 2);
+
+    // Two deltas, both before the final snapshot: the tab the jewel left,
+    // then the tab whose reply holds it.
+    QCOMPARE(f.deltas.size(), size_t(2));
+    const auto &left = f.deltas[0];
+    const auto &went = f.deltas[1];
+    QVERIFY(left.seq < went.seq);
+    QCOMPARE(left.refresh_count_at_emit, 1);
+    QCOMPARE(went.refresh_count_at_emit, 1);
+
+    QVERIFY(FetchSourceKey::ForLocation(left.location) == stashSource(scene.from.id));
+    QCOMPARE(left.location.id(), scene.from.id);
+    QCOMPARE(left.location.tab_label(), QString("Renamed In The Game"));
+    Items left_items = left.items;
+    std::sort(left_items.begin(), left_items.end());
+    QVERIFY(left_items == staying);
+
+    QVERIFY(FetchSourceKey::ForLocation(went.location) == stashSource(scene.to.id));
+    QCOMPARE(went.items.size(), size_t(4));
+    QCOMPARE(sourcesHolding(went.items, scene.jewel_id), QStringList{scene.to.id});
+
+    // The published copy followed both, and never held the jewel twice.
+    QCOMPARE(f.manager_delta_reemits, 2);
+    QCOMPARE(published_at_delta, (QList<QStringList>{{}, {scene.to.id}}));
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+}
+
+// #653: the sources are not only stash tabs. The jewel goes from a tab into a
+// character's inventory, and the character alone is refreshed; then it goes
+// back, and the tab alone is refreshed. Each time the reply that arrived says
+// where it is, and the source it left gets its delta first.
+void WorkerUpdateTest::itemMovesFromATabToACharacterAndBack()
+{
+    WorkerFixture f("moved-item-character");
+    const MovedItemScene scene = movedItemScene();
+    const poe::Character character = inventoryCharacter("character-guardian.json");
+    storeTabs(f.dataDir(), "moved-item-character", {scene.from});
+    {
+        const auto store = openTestUserStore(QDir(f.dataDir()), "moved-item-character");
+        QVERIFY(store->characters().saveCharacterList({asListed(character)}));
+        QVERIFY(saveCharacterFixture(store->characters(), character));
+    }
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.from.id});
+    const size_t items_before = f.last_items.size();
+    const FetchSourceKey character_source{ItemLocationType::CHARACTER, character.id};
+
+    // Into the character's inventory.
+    poe::Character carrying = character;
+    poe::Item carried = scene.jewel;
+    carried.inventoryId = QString("MainInventory");
+    carried.x = 11;
+    carried.y = 4;
+    carrying.inventory->push_back(carried);
+    f.worker->Update(TabSelection::Selected, {ItemLocation(character)});
+    QVERIFY(!f.hasPendingStashList());
+    f.deliverCharacterList({asListed(character)});
+    QVERIFY(f.hasPendingCharacter(character.name));
+    f.deliverCharacter(character.name, carrying);
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{character.id});
+    QCOMPARE(f.last_items.size(), items_before);
+    QCOMPARE(f.deltas.size(), size_t(2));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+    QCOMPARE(f.deltas[0].items.size(), size_t(2));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == character_source);
+
+    // And back into the tab, as the tab's own reply has it.
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    QVERIFY(!f.hasPendingCharacterList());
+    f.deliverStashList({asListed(scene.from)});
+    f.deliverStash(scene.from.id, scene.from);
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.from.id});
+    QCOMPARE(f.last_items.size(), items_before);
+    QCOMPARE(f.deltas.size(), size_t(4));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[2].location) == character_source);
+    QCOMPARE(f.deltas[2].location.character(), character.name);
+    QCOMPARE(sourcesHolding(f.deltas[2].items, scene.jewel_id), QStringList{});
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[3].location) == stashSource(scene.from.id));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653: one reply can take items from several sources, and all of a source's.
+// The third tab's reply holds everything the first tab held, the armour with
+// the gem still socketed in it and the jewel, and the belt of the second.
+// Each of the two tabs gets its own delta before the third's: the first an
+// empty one, which empties it and does not delete it (D3), and the gem left
+// with the armour it sits in.
+void WorkerUpdateTest::itemsLeavingTwoTabsInOneReplyLeaveBoth()
+{
+    WorkerFixture f("moved-items-two-tabs");
+    const MovedItemScene scene = movedItemScene();
+    const auto third = json::readStash(readScene("stash-priced-by-note.json"));
+    QVERIFY(third && third->items);
+    const poe::Item armour = wireItemNamed(scene.from, "Viper Suit");
+    const poe::Item belt = wireItemNamed(scene.to, "Sol Buckle");
+    QVERIFY(armour.id && armour.socketedItems && (armour.socketedItems->size() == 1));
+    QVERIFY(armour.socketedItems->front().id && belt.id);
+    const QString armour_id = *armour.id;
+    const QString gem_id = *armour.socketedItems->front().id;
+    const QString belt_id = *belt.id;
+    storeTabs(f.dataDir(), "moved-items-two-tabs", {scene.from, scene.to, *third});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(heldBy(f.last_items, scene.from.id), size_t(3));
+    QCOMPARE(heldBy(f.last_items, scene.to.id), size_t(3));
+    const size_t items_before = f.last_items.size();
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(*third)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
+    QCOMPARE(f.callCount(), size_t(2));
+    f.deliverStash(third->id,
+                   holding(holding(holding(*third, armour, 0, 0), scene.jewel, 3, 0), belt, 0, 4));
+    QCOMPARE(f.refresh_count, 2);
+
+    // Each is held once, by the third tab.
+    for (const QString &id : {armour_id, gem_id, scene.jewel_id, belt_id}) {
+        QCOMPARE(sourcesHolding(f.last_items, id), QStringList{third->id});
+    }
+    QCOMPARE(f.last_items.size(), items_before);
+    QCOMPARE(heldBy(f.last_items, scene.from.id), size_t(0));
+    QCOMPARE(heldBy(f.last_items, scene.to.id), size_t(2));
+
+    // Three deltas: the two tabs that lost items, then the reply's own.
+    QCOMPARE(f.deltas.size(), size_t(3));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[2].location) == stashSource(third->id));
+    const auto deltaFor = [&f](const QString &id) -> const WorkerFixture::DeltaRecord * {
+        for (size_t i = 0; i < 2; ++i) {
+            if (FetchSourceKey::ForLocation(f.deltas[i].location) == stashSource(id)) {
+                return &f.deltas[i];
+            }
+        }
+        return nullptr;
+    };
+    const auto *emptied = deltaFor(scene.from.id);
+    const auto *lessened = deltaFor(scene.to.id);
+    QVERIFY(emptied && lessened);
+    QVERIFY(emptied->items.empty());
+    QCOMPARE(emptied->location.tab_label(), scene.from.name);
+    QCOMPARE(lessened->items.size(), size_t(2));
+    QCOMPARE(sourcesHolding(lessened->items, belt_id), QStringList{});
+
+    // The emptied tab is still a tab.
+    QCOMPARE(f.last_tabs.size(), size_t(3));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653: a source need not be a tab of its own. A map leaves a child of the
+// map tab for an ordinary tab, which alone is refreshed. The child is the
+// source that loses it (D2), so the delta is the child's: under the map tab,
+// where the child's items are shown, and keyed by the child.
+void WorkerUpdateTest::itemLeavingAMapChildGetsItsDeltaUnderTheMapTab()
+{
+    WorkerFixture f("moved-item-map-child");
+    const auto parent = json::readStash(readScene("stash-map-parent.json"));
+    const auto child = json::readStash(readScene("stash-map-child.json"));
+    const auto tab = json::readStash(readScene("stash-one-belt.json"));
+    QVERIFY(parent && child && child->parent && child->items && tab && tab->items);
+    QCOMPARE(*child->parent, parent->id);
+    QCOMPARE(child->items->size(), size_t(1));
+    const poe::Item map = child->items->front();
+    QVERIFY(map.id);
+    poe::StashTab listed_parent = asListed(*parent);
+    listed_parent.children.reset();
+    storeTabs(f.dataDir(), "moved-item-map-child", {listed_parent, *child, *tab});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(sourcesHolding(f.last_items, *map.id), QStringList{child->id});
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab)});
+    f.deliverStashList({listed_parent, asListed(*tab)});
+    QCOMPARE(f.callCount(), size_t(2));
+    f.deliverStash(tab->id, holding(*tab, map, 0, 0));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.last_items, *map.id), QStringList{tab->id});
+
+    QCOMPARE(f.deltas.size(), size_t(2));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(child->id));
+    QCOMPARE(f.deltas[0].location.id(), parent->id);
+    QCOMPARE(f.deltas[0].location.tab_label(), parent->name);
+    QVERIFY(f.deltas[0].items.empty());
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == stashSource(tab->id));
+    // A reply of an ordinary tab reconciles no children of the map tab.
+    QCOMPARE(f.reconciles.size(), size_t(1));
+    QCOMPARE(f.reconciles[0].parent.id(), tab->id);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+void WorkerUpdateTest::movedItemIsNeverPublishedTwiceWhenBothItsTabsAreFetched_data()
+{
+    QTest::addColumn<bool>("left_answers_first");
+    QTest::newRow("the tab it left answers first") << true;
+    QTest::newRow("the tab it went to answers first") << false;
+}
+
+// #653: one update's selection holds both the tab an item left and the tab it
+// went to. Their replies agree, the first without the jewel and the second
+// with it, and arrive in either order. Whichever comes first, the published
+// copy holds the jewel in one source at most at every delta: when the tab it
+// went to answers first, that reply takes it from the tab it left, whose own
+// reply then confirms it.
+void WorkerUpdateTest::movedItemIsNeverPublishedTwiceWhenBothItsTabsAreFetched()
+{
+    QFETCH(bool, left_answers_first);
+
+    WorkerFixture f("moved-item-both-fetched");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-both-fetched", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    QList<QStringList> published_at_delta;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &, const Items &) {
+                         published_at_delta.append(
+                             sourcesHolding(f.manager->items(), scene.jewel_id));
+                     });
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    QVERIFY(f.hasPendingStash(scene.from.id));
+    QVERIFY(f.hasPendingStash(scene.to.id));
+    const poe::StashTab left = lacking(scene.from, scene.jewel_id);
+    const poe::StashTab went = holding(scene.to, scene.jewel, 0, 0);
+    if (left_answers_first) {
+        f.deliverStash(scene.from.id, left);
+        f.deliverStash(scene.to.id, went);
+    } else {
+        f.deliverStash(scene.to.id, went);
+        f.deliverStash(scene.from.id, left);
+    }
+    QCOMPARE(f.refresh_count, 2);
+
+    QVERIFY(!published_at_delta.isEmpty());
+    for (const QStringList &sources : std::as_const(published_at_delta)) {
+        QVERIFY2(sources.size() <= 1, qPrintable("published in " + sources.join(" and ")));
+    }
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+}
+
+void WorkerUpdateTest::itemInTwoRepliesOfOneUpdateIsWhereTheLaterReplyHasIt_data()
+{
+    QTest::addColumn<bool>("second_tab_answers_last");
+    QTest::newRow("the second tab answers last") << true;
+    QTest::newRow("the first tab answers last") << false;
+}
+
+// #653: two replies of one update hold the same item, as when it is moved in
+// the game between the two fetches. Nothing in a reply says when the game
+// read the tab, so the reply that arrived later says where the item is.
+void WorkerUpdateTest::itemInTwoRepliesOfOneUpdateIsWhereTheLaterReplyHasIt()
+{
+    QFETCH(bool, second_tab_answers_last);
+
+    WorkerFixture f("moved-item-both-hold");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-both-hold", {scene.from, scene.to});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    const poe::StashTab second_with_it = holding(scene.to, scene.jewel, 0, 0);
+    if (second_tab_answers_last) {
+        f.deliverStash(scene.from.id, scene.from);
+        f.deliverStash(scene.to.id, second_with_it);
+    } else {
+        f.deliverStash(scene.to.id, second_with_it);
+        f.deliverStash(scene.from.id, scene.from);
+    }
+    QCOMPARE(f.refresh_count, 2);
+
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id),
+             QStringList{second_tab_answers_last ? scene.to.id : scene.from.id});
+    QCOMPARE(f.last_items.size(), size_t(6));
+}
+
+// #653 beside D4: nothing is rolled back. The reply of the tab the jewel went
+// to is accepted, and then the fetch of the tab it left fails and the update
+// with it. The jewel stays where the accepted reply has it, once: in the
+// worker's memory, and in the published copy, which got both deltas and no
+// final snapshot.
+void WorkerUpdateTest::failedUpdateKeepsTheMoveItsAcceptedReplyMade()
+{
+    WorkerFixture f("moved-item-failed-update");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-failed-update", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    f.failStash(scene.from.id);
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+
+    QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().items().size(), size_t(6));
+    QCOMPARE(f.manager->items().size(), size_t(6));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+void WorkerUpdateTest::itemInTwoStoredRepliesStartsWhereTheLaterOneHasIt_data()
+{
+    // When each tab's stored reply was fetched, as the store writes a time;
+    // empty for a row that has none.
+    QTest::addColumn<QString>("first_fetched_at");
+    QTest::addColumn<QString>("second_fetched_at");
+    QTest::addColumn<bool>("second_keeps_it");
+
+    const QString morning = "2026-12-12T09:00:00.000+01:00";
+    const QString evening = "2026-12-12T21:30:00.250+01:00";
+    QTest::newRow("the second was fetched later") << morning << evening << true;
+    QTest::newRow("the first was fetched later") << evening << morning << false;
+    // The second is forty minutes later, and the earlier of the two as
+    // text: the times are compared, not their spelling.
+    QTest::newRow("later, with the clocks put back between them")
+        << "2026-10-25T02:30:00.000+02:00"
+        << "2026-10-25T02:10:00.000+01:00" << true;
+    // Nothing says which is later: the source whose key orders first keeps it.
+    QTest::newRow("fetched at the same time") << morning << morning << false;
+    QTest::newRow("neither says when") << QString() << QString() << false;
+    // A reply that does not say when it was fetched is the earlier one.
+    QTest::newRow("the first does not say when") << QString() << morning << true;
+    QTest::newRow("the second does not say when") << morning << QString() << false;
+}
+
+// #653, at the start. Stored replies stay as the game sent them (F62), so the
+// reply of the tab an item left still holds it after the tab it went to was
+// refreshed. Both are in the store here, as an earlier session left them. The
+// worker starts with the item once: under the tab whose reply was fetched
+// later.
+void WorkerUpdateTest::itemInTwoStoredRepliesStartsWhereTheLaterOneHasIt()
+{
+    QFETCH(QString, first_fetched_at);
+    QFETCH(QString, second_fetched_at);
+    QFETCH(bool, second_keeps_it);
+
+    WorkerFixture f("moved-item-start");
+    const MovedItemScene scene = movedItemScene();
+    QVERIFY(stashSource(scene.from.id) < stashSource(scene.to.id));
+    storeTabs(f.dataDir(), "moved-item-start", {scene.from, holding(scene.to, scene.jewel, 0, 0)});
+    setStashFetchedAt(f.dataDir(), "moved-item-start", scene.from.id, first_fetched_at);
+    setStashFetchedAt(f.dataDir(), "moved-item-start", scene.to.id, second_fetched_at);
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QVERIFY(f.last_initial);
+
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id),
+             QStringList{second_keeps_it ? scene.to.id : scene.from.id});
+    // The other copy is all that was left out.
+    QCOMPARE(f.last_items.size(), size_t(6));
+    // The cached load publishes one snapshot and no delta (D3).
+    QVERIFY(f.deltas.empty());
+    QCOMPARE(indexFault(f.access()), QString());
+
+    // Both stored replies still hold it (F62).
+    const auto store = openTestUserStore(QDir(f.dataDir()), "moved-item-start");
+    QVERIFY(storedStashItemIds(*store, scene.from.id).contains(scene.jewel_id));
+    QVERIFY(storedStashItemIds(*store, scene.to.id).contains(scene.jewel_id));
+}
+
+void WorkerUpdateTest::replyThatIsNotAcceptedMovesNothing_data()
+{
+    QTest::addColumn<bool>("update_is_over");
+    QTest::newRow("a reply of an update that is over") << true;
+    QTest::newRow("a reply whose items cannot be built") << false;
+}
+
+// #653 beside F28 and F62: only an accepted reply takes an item from the
+// source holding it. The reply of the tab the jewel went to arrives as a
+// value both times. Once its update is over by then, ended by the failure of
+// another fetch, and the reply is discarded at the gate. Once the build of its
+// items fails. The jewel is where it was, in memory, in the index and in the
+// published copy, and no delta went out.
+void WorkerUpdateTest::replyThatIsNotAcceptedMovesNothing()
+{
+    QFETCH(bool, update_is_over);
+
+    WorkerFixture f("moved-item-not-accepted");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-not-accepted", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.from.id);
+
+    const poe::StashTab went = holding(scene.to, scene.jewel, 0, 0);
+    if (update_is_over) {
+        f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+        f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+        f.failStash(scene.from.id);
+        QCOMPARE(f.api.stoppedStragglerCount(), size_t(1));
+        f.resolveStragglerStash(scene.to.id, went);
+    } else {
+        f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+        f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+        f.access().setItemBuildFaultHook(
+            [] { throw std::runtime_error("the item build exploded"); });
+        f.deliverStash(scene.to.id, went);
+    }
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+
+    QVERIFY(f.deltas.empty());
+    QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.from.id});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.from.id);
+    QCOMPARE(indexFault(f.access()), QString());
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.from.id});
+    QCOMPARE(f.manager->items().size(), size_t(6));
+}
+
+// #653 beside #655: an item the game sends without an id is in no index and
+// is never taken from a source. Two stored replies hold one each, and the
+// worker starts with both. A reply that brings one again leaves the other
+// source alone, whichever of the two tabs is fetched: one delta each time,
+// for the tab that was fetched.
+void WorkerUpdateTest::itemWithoutAnIdStaysInBothSources()
+{
+    WorkerFixture f("moved-item-no-id");
+    const MovedItemScene scene = movedItemScene();
+    poe::Item nameless = scene.jewel;
+    nameless.id.reset();
+    const poe::StashTab first = holding(lacking(scene.from, scene.jewel_id), nameless, 4, 6);
+    const poe::StashTab second = holding(scene.to, nameless, 0, 0);
+    storeTabs(f.dataDir(), "moved-item-no-id", {first, second});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(sourcesHolding(f.last_items, QString()), (QStringList{first.id, second.id}));
+    QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(f.access().indexedIds(), size_t(5));
+    QCOMPARE(f.access().sourceOf(QString()), QString());
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(second)});
+    f.deliverStashList({asListed(first), asListed(second)});
+    f.deliverStash(second.id, second);
+    QCOMPARE(f.refresh_count, 2);
+
+    QCOMPARE(sourcesHolding(f.last_items, QString()), (QStringList{first.id, second.id}));
+    QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(f.deltas.size(), size_t(1));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(second.id));
+    QCOMPARE(f.access().sourceOf(QString()), QString());
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(first)});
+    f.deliverStashList({asListed(first), asListed(second)});
+    f.deliverStash(first.id, first);
+    QCOMPARE(f.refresh_count, 3);
+
+    QCOMPARE(sourcesHolding(f.last_items, QString()), (QStringList{first.id, second.id}));
+    QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(f.deltas.size(), size_t(2));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == stashSource(first.id));
+    QCOMPARE(f.access().sourceOf(QString()), QString());
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// What #653 leaves (M2 D6, "What is left"). The tab the jewel left has been
+// deleted in the game. The list drops it from the worker's memory at once,
+// and from the published copy only at the final snapshot (M2 D6), so the
+// reply that brings the jewel finds nothing to take it from and no delta goes
+// out for the deleted tab. Until the snapshot the published copy holds the
+// jewel twice, which is why readers that go by id still expect two copies.
+// The snapshot leaves it once.
+void WorkerUpdateTest::itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot()
+{
+    WorkerFixture f("moved-item-deleted-tab");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-deleted-tab", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    QList<QStringList> published_at_delta;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &, const Items &) {
+                         published_at_delta.append(
+                             sourcesHolding(f.manager->items(), scene.jewel_id));
+                     });
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.to)});
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QCOMPARE(f.refresh_count, 2);
+
+    QCOMPARE(f.deltas.size(), size_t(1));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.to.id));
+    QCOMPARE(published_at_delta, (QList<QStringList>{{scene.from.id, scene.to.id}}));
+
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.last_items.size(), size_t(4));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 beside #693: a slot of a handler's signal can run the event loop, and
+// the update's other replies arrive there. A reply is handled alone
+// (network-redesign D6), so one that arrives inside a slot of the delta of a
+// tab that lost an item waits, and is handled when the reply under way has
+// sent its own delta. It meets nothing half told, and at every delta an item
+// is published once, or is on its way and nowhere.
+//
+// In the game the jewel went from the first tab to the second. The second
+// and third tabs are refreshed. The second's reply takes the jewel from the
+// first, and the third's arrives inside a slot of the first tab's delta.
+//
+// In one row the belt has gone from the second tab to the third as well, and
+// the third's reply brings it. By its turn the second's reply, which no
+// longer holds the belt, has replaced its tab: there is nothing to take the
+// belt from.
+//
+// In the other row both replies hold the jewel. The third's arrived later
+// and is handled later, so it takes the jewel from the second tab: the later
+// arrival has it (M2 D6), in memory and as published, as the next start will,
+// where the third's reply is the one stored later.
+void WorkerUpdateTest::
+    replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay_data()
+{
+    QTest::addColumn<bool>("brings_the_same_item");
+    QTest::newRow("it brings another item, which the tab under way no longer holds") << false;
+    QTest::newRow("it brings the item the reply under way took") << true;
+}
+
+void WorkerUpdateTest::
+    replyThatArrivesInsideTheDeltaOfATabThatLostAnItemIsHandledAfterTheReplyUnderWay()
+{
+    QFETCH(bool, brings_the_same_item);
+    WorkerFixture f("moved-item-reply-waits");
+    const MovedItemScene scene = movedItemScene();
+    const auto third = json::readStash(readScene("stash-priced-by-note.json"));
+    QVERIFY(third && third->items);
+    const poe::Item belt = wireItemNamed(scene.to, "Sol Buckle");
+    QVERIFY(belt.id);
+    const QString belt_id = *belt.id;
+    storeTabs(f.dataDir(), "moved-item-reply-waits", {scene.from, scene.to, *third});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    // The sources the published copy holds each of the two in, at each delta
+    // the manager passes on.
+    QStringList published;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &location, const Items &) {
+                         published.append(
+                             QString("%1: jewel in %2, belt in %3")
+                                 .arg(location.fetch_id())
+                                 .arg(sourcesHolding(f.manager->items(), scene.jewel_id).size())
+                                 .arg(sourcesHolding(f.manager->items(), belt_id).size()));
+                     });
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
+    QVERIFY(f.hasPendingStash(scene.to.id));
+    QVERIFY(f.hasPendingStash(third->id));
+
+    // The first delta the second tab's reply sends is the first tab's. The
+    // third tab's reply arrives inside a slot of it, and waits there.
+    struct
+    {
+        size_t waiting{0};
+        size_t deltas{0};
+        size_t received{0};
+    } in_slot;
+    QMetaObject::Connection once;
+    once = QObject::connect(f.worker.get(),
+                            &ItemsManagerWorker::TabRefreshed,
+                            f.worker.get(),
+                            [&](const ItemLocation &location, const Items &) {
+                                QObject::disconnect(once);
+                                if (location.fetch_id() != scene.from.id) {
+                                    return;
+                                }
+                                f.api.resolveStash(f.api.pendingStash(third->id),
+                                                   holding(*third,
+                                                           brings_the_same_item ? scene.jewel : belt,
+                                                           0,
+                                                           0));
+                                runEventLoopInSlot([&] { return f.access().repliesWaiting() == 1; });
+                                in_slot.waiting = f.access().repliesWaiting();
+                                in_slot.deltas = f.deltas.size();
+                                in_slot.received = f.access().progressCounters().stashes_received;
+                            });
+    f.deliverStash(scene.to.id,
+                   brings_the_same_item ? holding(scene.to, scene.jewel, 0, 0)
+                                        : holding(lacking(scene.to, belt_id), scene.jewel, 0, 0));
+    QCOMPARE(in_slot.waiting, size_t(1));
+    QCOMPARE(in_slot.deltas, size_t(1));
+    QCOMPARE(in_slot.received, size_t(0));
+    QCOMPARE(f.refresh_count, 2);
+
+    // At every delta each is published once, or on its way and nowhere. The
+    // second tab's own delta comes before anything of the third's reply.
+    const QStringList expected = brings_the_same_item
+                                     ? QStringList({
+                                           scene.from.id + ": jewel in 0, belt in 1",
+                                           scene.to.id + ": jewel in 1, belt in 1",
+                                           scene.to.id + ": jewel in 0, belt in 1",
+                                           third->id + ": jewel in 1, belt in 1",
+                                       })
+                                     : QStringList({
+                                           scene.from.id + ": jewel in 0, belt in 1",
+                                           scene.to.id + ": jewel in 1, belt in 0",
+                                           third->id + ": jewel in 1, belt in 1",
+                                       });
+    QCOMPARE(published.join('\n'), expected.join('\n'));
+
+    const QString jewel_tab = brings_the_same_item ? third->id : scene.to.id;
+    const QString belt_tab = brings_the_same_item ? scene.to.id : third->id;
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{jewel_tab});
+    QCOMPARE(sourcesHolding(f.last_items, belt_id), QStringList{belt_tab});
+    QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{jewel_tab});
+    QCOMPARE(sourcesHolding(f.manager->items(), belt_id), QStringList{belt_tab});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), jewel_tab);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 and D4: something fails between the delta of the tab that lost the
+// jewel and the delta of the reply that took it, as a slot of the first that
+// throws would; the fault hook stages it. The update ends there and the
+// reply's own delta is not sent.
+//
+// The worker's items are whole all the same. The reply took the jewel and
+// replaced its tab in one step (SourceExclusiveItems::ReplaceSource), before
+// any delta went out: the jewel is in the second tab, once, and the index
+// says so. The published copy is behind by the delta that was not sent, the
+// jewel in neither tab, until the next update that completes publishes what
+// the worker holds.
+void WorkerUpdateTest::failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersItemsWhole()
+{
+    WorkerFixture f("moved-item-delta-fault");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-delta-fault", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.access().setFaultHook([] { throw std::runtime_error("a slot of the delta exploded"); });
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+
+    // The update failed after the first tab's delta, and before the second's.
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.deltas.size(), size_t(1));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+
+    // The worker holds the jewel where the accepted reply has it.
+    QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.to.id);
+    QCOMPARE(f.access().items().size(), size_t(6));
+    QCOMPARE(indexFault(f.access()), QString());
+    // The published copy has it in neither tab.
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList());
+
+    // The next update that completes publishes what the worker holds, though
+    // it does not fetch the second tab.
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.manager->items().size(), size_t(6));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653, the index's other half: an id leaves it when its source's reply no
+// longer holds the item. The jewel is sold, and the first tab's reply comes
+// without it: the index holds no id that no source holds. In a later update
+// the jewel is back in the game, in the second tab. Nothing holds it, so the
+// reply takes it from nowhere: one delta, the second tab's, and the first
+// tab, which let it go long ago, is not told again.
+void WorkerUpdateTest::itemGoneFromItsTabIsForgottenByTheIndex()
+{
+    WorkerFixture f("moved-item-forgotten");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-forgotten", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.from.id);
+    const size_t indexed_before = f.access().indexedIds();
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), QString());
+    QCOMPARE(f.access().indexedIds(), indexed_before - 1);
+    QCOMPARE(indexFault(f.access()), QString());
+
+    const size_t deltas_before = f.deltas.size();
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(f.deltas.size(), deltas_before + 1);
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas.back().location) == stashSource(scene.to.id));
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().indexedIds(), indexed_before);
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 and D3's bound: a reply costs what it replaces and what it brings,
+// never a pass over the collection. The index is one table for the whole
+// account, and laying it out again is such a pass. A reply that changes
+// nothing must not do it, whatever its size: here a tab of three items and
+// one of five hundred are refreshed in turn, each reply what the tab already
+// held. The store made room in the index for each reply's items before it
+// changed anything, by asking for the room outright, and a table asked for
+// less room than it has is laid out again, smaller.
+void WorkerUpdateTest::replyDoesNotLayTheWholeIndexOutAgain()
+{
+    WorkerFixture f("index-not-laid-out-again");
+    const MovedItemScene scene = movedItemScene();
+    // The second tab with five hundred more items: the jewel under ids of
+    // the game's shape.
+    poe::StashTab large = scene.to;
+    for (unsigned n = 0; n < 500; ++n) {
+        poe::Item item = scene.jewel;
+        item.id = QString::fromLatin1(
+            QCryptographicHash::hash(QByteArray::number(n), QCryptographicHash::Sha256).toHex());
+        large = holding(std::move(large), std::move(item), n % 24, n / 24);
+    }
+    storeTabs(f.dataDir(), "index-not-laid-out-again", {scene.from, large});
+
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.access().indexedIds(), size_t(506));
+
+    int refreshes = 1;
+    const auto refresh = [&](const poe::StashTab &tab) {
+        f.worker->Update(TabSelection::Selected, {ItemLocation(tab)});
+        f.deliverStashList({asListed(scene.from), asListed(large)});
+        f.deliverStash(tab.id, tab);
+        QCOMPARE(f.refresh_count, ++refreshes);
+    };
+
+    // The first reply may find the index full, and make room once.
+    refresh(large);
+    const size_t buckets = f.access().indexBuckets();
+    for (int round = 0; round < 3; ++round) {
+        refresh(scene.from);
+        QCOMPARE(f.access().indexBuckets(), buckets);
+        refresh(large);
+        QCOMPARE(f.access().indexBuckets(), buckets);
+    }
+    QCOMPARE(f.access().indexedIds(), size_t(506));
+    QCOMPARE(indexFault(f.access()), QString());
 }
 
 ACQ_TEST_GUILESS_MAIN(WorkerUpdateTest)

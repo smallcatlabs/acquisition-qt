@@ -3289,8 +3289,9 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
 
 // M3 S2, review round 1: the rule-5 repaint must reach EVERY visible
 // occurrence of an affected id. The R6-3 id index keeps only the first
-// occurrence of a duplicated id (mid-refresh divergence can show one id in
-// two tabs) and holds no entry for id-less items, so affected ids the
+// occurrence of a duplicated id (the published copy can hold one id in two
+// tabs: M2 D6, "What is left") and holds no entry for id-less items, so
+// affected ids the
 // index cannot fully represent fall back to an every-bucket scan.
 void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
 {

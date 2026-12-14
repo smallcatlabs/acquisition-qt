@@ -44,13 +44,15 @@ public:
     // Arm a one-shot fault hook (verification §3, W-THROW). It fires once at the
     // next fault site reached: the root orchestration body (RunUpdate); a
     // failure handler right after it stops the token, before it finishes its
-    // failure bookkeeping; or the terminal delivery (DeliverTerminal), after
-    // the worker enters DeliveringTerminal and before the update's last
-    // signals, a failed update's status and then RefreshFinished. So a test
-    // can prove that each catch-all contains a throw and drives a terminal
-    // AbortUpdate(), and that a throw out of those last signals leaves the
-    // worker Idle (#575), without relying on Qt's undefined slot-throwing
-    // behavior. Null in production.
+    // failure bookkeeping; after the delta of a source that lost an item to
+    // a reply, before the next delta of that reply (ApplyAcceptedReply); or
+    // the terminal delivery (DeliverTerminal), after the worker enters
+    // DeliveringTerminal and before the update's last signals, a failed
+    // update's status and then RefreshFinished. So a test can prove that
+    // each catch-all contains a throw and drives a terminal AbortUpdate(),
+    // and that a throw out of those last signals leaves the worker Idle
+    // (#575), without relying on Qt's undefined slot-throwing behavior.
+    // Null in production.
     void setFaultHook(std::function<void()> hook) { m_worker.m_fault_hook = std::move(hook); }
 
     // Arm a one-shot fault at the very end of a content handler's build of a
@@ -106,7 +108,18 @@ public:
     // harness's component attribution (it mirrors the store outside its
     // timed regions and measures the production bucket ops on the mirror).
     const Items &items() const { return m_worker.m_items.Flat(); }
-    const SourceKeyedItems &store() const { return m_worker.m_items; }
+    const SourceKeyedItems &store() const { return m_worker.m_items.store(); }
+    // The worker's index from item id to the source holding it (M2 D6 as
+    // amended, #653): the fetch id of the source holding `id`, empty when
+    // none does, and how many ids the index holds.
+    QString sourceOf(const QString &id) const
+    {
+        const FetchSourceKey *source = m_worker.m_items.SourceOf(id);
+        return source ? source->fetch_id : QString();
+    }
+    size_t indexedIds() const { return m_worker.m_items.IndexSize(); }
+    // Changes only when the whole index is laid out again.
+    size_t indexBuckets() const { return m_worker.m_items.IndexBuckets(); }
 
 private:
     ItemsManagerWorker &m_worker;

@@ -217,9 +217,11 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
 std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePrices(
     const Items &items) const
 {
-    // By id: mid-refresh one id can have two published copies (an item
-    // moved, the new tab's delta in, the old tab's not). A note travels with
-    // its copy, so while the game prices any copy of an id, none is posted.
+    // By id: one id can have two published copies, when the tab or
+    // character the item left was deleted in the game and no final snapshot
+    // has followed (D6, "What is left"; otherwise an item is published
+    // once, #653). A note travels with its copy, so while the game prices
+    // any copy of an id, none is posted.
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postable;
     std::unordered_set<QString> game_priced;
     // Likewise while any copy sits where it cannot be listed (#418): the

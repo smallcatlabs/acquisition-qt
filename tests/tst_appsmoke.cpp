@@ -95,6 +95,12 @@ private slots:
     void poe2CaptureAsksNothingAfterARefusal();
     void poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed();
     void poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord();
+    // Not smoke steps (#653): an item moved in the game is shown, and
+    // posted, once, where it went, when only that tab is refreshed, and it
+    // is shown once at the next start.
+    void movedItemIsShownOnceWhereItWent();
+    void movedItemIsPostedOnceWhereItWent();
+    void movedItemIsShownOnceAtTheNextStart();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -183,6 +189,30 @@ namespace {
             qFatal("without: tab %s has no item named %s", qPrintable(tab.name), qPrintable(name));
         }
         stash.insert("items", kept);
+        return QJsonDocument(stash).toJson(QJsonDocument::Compact);
+    }
+
+    // The item named `name` of a tab's reply, as the game sent it.
+    QJsonObject itemNamed(const AppFixture::Tab &tab, const QString &name)
+    {
+        const QJsonArray items = QJsonDocument::fromJson(tab.reply).object().value("items").toArray();
+        for (const QJsonValue &item : items) {
+            if (item.toObject().value("name").toString() == name) {
+                return item.toObject();
+            }
+        }
+        qFatal("itemNamed: tab %s has no item named %s", qPrintable(tab.name), qPrintable(name));
+    }
+
+    // The reply for a tab once `item` has been put into it, at x and y.
+    QByteArray with(const AppFixture::Tab &tab, QJsonObject item, int x, int y)
+    {
+        item.insert("x", x);
+        item.insert("y", y);
+        QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
+        QJsonArray items = stash.value("items").toArray();
+        items.append(item);
+        stash.insert("items", items);
         return QJsonDocument(stash).toJson(QJsonDocument::Compact);
     }
 
@@ -1271,6 +1301,195 @@ void AppSmokeTest::startWithoutABackupSaysNothingOfBackups()
     QVERIFY(notice);
     QVERIFY(!notice->isVisible());
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    // The model's own account of what it was told: one line for each run of
+    // rows removed or inserted, under which header, and one for a reset.
+    class ModelRecord : public QObject
+    {
+    public:
+        explicit ModelRecord(const QAbstractItemModel &model)
+        {
+            connect(&model, &QAbstractItemModel::modelReset, this, [this] { lines << "reset"; });
+            connect(&model,
+                    &QAbstractItemModel::rowsRemoved,
+                    this,
+                    [this](const QModelIndex &parent, int first, int last) {
+                        lines << QString("%1 removed from %2")
+                                     .arg(last - first + 1)
+                                     .arg(parent.data().toString());
+                    });
+            connect(&model,
+                    &QAbstractItemModel::rowsInserted,
+                    this,
+                    [this](const QModelIndex &parent, int first, int last) {
+                        lines << QString("%1 inserted in %2")
+                                     .arg(last - first + 1)
+                                     .arg(parent.data().toString());
+                    });
+        }
+        QStringList lines;
+    };
+
+    // From now on the API serves the scene as it is once the jewel of the
+    // first tab has been moved to a free place in the second, at 0, 0.
+    void moveTheJewelToTheSecondTab(AppFixture &fixture)
+    {
+        const QJsonObject jewel = itemNamed(fixture.tabs[0], "Hollow Vision");
+        fixture.serveStash(fixture.tabs[0].id, without(fixture.tabs[0], "Hollow Vision"));
+        fixture.serveStash(fixture.tabs[1].id, with(fixture.tabs[1], jewel, 0, 0));
+    }
+
+} // namespace
+
+// #653, on the application. The jewel of the first tab has been moved in the
+// game to the second, and the second alone is refreshed. The tree shows it
+// once, under the second tab, whose name prices it. The first tab's rows are
+// replaced by row operations, before the second's, and the model is never
+// reset.
+void AppSmokeTest::movedItemIsShownOnceWhereItWent()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    fixture.select("~price 2 chaos");
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 "  [-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "        Hollow Vision Hypnotic Eye Jewel",
+                 "*>[-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
+
+    moveTheJewelToTheSecondTab(fixture);
+    ModelRecord told(*fixture.tree().model());
+    const auto outcome = fixture.refresh([&] { fixture.menuAction("Refresh Selected").trigger(); });
+    QVERIFY(AppFixture::isClean(outcome));
+    saveTestScreenshot(fixture.window(), "refreshed");
+    // The selected tab is the only one fetched.
+    QCOMPARE(fixture.apiGets().join(' '),
+             QString("/stash/Hardcore /stash/Hardcore/%1").arg(fixture.tabs[1].id));
+
+    // One line for the jewel, under the second tab.
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 "  [-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "*>[-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Hollow Vision Hypnotic Eye Jewel | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
+    // The tab it left was told first, by row operations: a source's rows
+    // leave and what it still holds comes back (M3 D3).
+    QCOMPARE(told.lines,
+             QStringList({
+                 "3 removed from #16, \"KB/CF Champ\"",
+                 "2 inserted in #16, \"KB/CF Champ\"",
+                 "3 removed from #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "4 inserted in #22, \"~price 2 chaos\" [price 2 chaos]",
+             }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// #653, in the shop. The same move and the same refresh; then the user types
+// a price for the jewel, which is its price whatever the tab's name says, and
+// updates the shop. The post links it once, where it is, and has no link to
+// the place it left.
+void AppSmokeTest::movedItemIsPostedOnceWhereItWent()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    fixture.serveForum();
+    QVERIFY(fixture.answerMenuDialog("Forum shop thread...", AppFixture::kForumThread));
+    QVERIFY(fixture.answerMenuDialog("Update shop POESESSID", kTestSessionId));
+
+    moveTheJewelToTheSecondTab(fixture);
+    fixture.select("~price 2 chaos");
+    const auto outcome = fixture.refresh([&] { fixture.menuAction("Refresh Selected").trigger(); });
+    QVERIFY(AppFixture::isClean(outcome));
+    QCOMPARE(fixture.apiGets().join(' '),
+             QString("/stash/Hardcore /stash/Hardcore/%1").arg(fixture.tabs[1].id));
+
+    fixture.select("Hollow Vision");
+    fixture.typePrice("7");
+    fixture.menuAction("Update forum shop(s)").trigger();
+    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15000),
+             qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
+    QCOMPARE(fixture.forumPosts().size(), 1);
+
+    // The website lists the second tab as number 21, and the first, which
+    // the jewel left at 4, 6, as number 15.
+    const QString content = AppFixture::formField(fixture.forumPosts().last(), "content");
+    const QStringList links = content.split("[linkItem ", Qt::SkipEmptyParts).mid(1);
+    QCOMPARE(links.size(), 1);
+    QCOMPARE(content,
+             QString(R"([spoiler][spoiler=" ~b/o 7 chaos"])"
+                     R"([linkItem location="Stash22" league="Hardcore" x="0" y="0" realm="pc"])"
+                     R"([/spoiler][/spoiler])"));
+    QCOMPARE(surprisesBeyond(fixture, 0), QString());
+}
+
+// #653, at the next start. An earlier session refreshed the second tab alone
+// after the jewel had gone to it. The stored replies stay as the game sent
+// them (F62): the second tab's holds the jewel, and so does the first's,
+// fetched before it. The tree shows the jewel once, under the tab whose reply
+// was fetched later.
+void AppSmokeTest::movedItemIsShownOnceAtTheNextStart()
+{
+    AppFixture fixture([](AppFixture &f) {
+        const QByteArray reply = with(f.tabs[1], itemNamed(f.tabs[0], "Hollow Vision"), 0, 0);
+        {
+            const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+            const auto stash = json::readStash(reply);
+            if (!stash
+                || !store->stashes().saveStash(*stash,
+                                               reply,
+                                               AppFixture::kRealm,
+                                               AppFixture::kLeague)) {
+                qFatal("movedItemIsShownOnceAtTheNextStart: cannot store the second tab's reply");
+            }
+        }
+        // When each reply was fetched, as the store writes a time.
+        const QString fetched = "UPDATE stashes SET json_fetched_at = '%1' WHERE id = '%2'";
+        alterStore(f,
+                   {fetched.arg("2026-12-12T09:00:00.000+01:00", f.tabs[0].id),
+                    fetched.arg("2026-12-12T21:30:00.250+01:00", f.tabs[1].id),
+                    fetched.arg("2026-12-12T09:00:00.000+01:00", f.tabs[2].id)});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 " >[-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "  [-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Hollow Vision Hypnotic Eye Jewel | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
     QCOMPARE(surprises(fixture), QString());
 }
 
