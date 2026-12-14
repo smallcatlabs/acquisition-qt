@@ -996,8 +996,9 @@ What the request shows:
   and how this policy's windows are bucketed is not known (N11, N12),
   so the margin is not exact.
 
-Not asked: the realms `sony`, `xbox` and `poe2`; `/account/leagues`
-(N39 has it, from August 30); a HEAD of this address.
+Not asked by this request: the realms `sony` and `xbox`;
+`/account/leagues` (N39 has it, from August 30); a HEAD of this
+address. `poe2` was asked fifteen minutes later (N57).
 
 **What the application sends.** [CODE — read December 14, 2026, at pull
 request #695] The login sends this request itself, through the
@@ -1032,6 +1033,44 @@ this claim. By the maintainer's ruling of December 14, 2026, the login
 keeps this list, asked for as it is, until it has to change. For the
 table of `src/poe/realm.cpp` this is the observation that `pc` serves a
 league list.
+
+**N57. Asked for `realm=poe2`, the same list answers 200 with pc's
+leagues: it does not serve `poe2`, and does not say so.** [OBS —
+Confirmed for this one request. One request, by `curl`, December 14,
+2026]
+One request, made at the maintainer's request at 17:38:43 GMT as N56's
+was: by `curl` 8.21.0 under its own `User-Agent`, with no login and no
+cookie sent.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=poe2`
+
+The answer was 200 over HTTP/2, `content-type: application/json`. The
+body is byte for byte the body the `realm=pc` request of N56 got
+fifteen minutes earlier (the same 2,640 bytes, the same SHA-256): the
+same 16 leagues, every entry saying `realm: "pc"`. No entry says
+`poe2`, and no Path of Exile 2 league is in it. The headers are those
+of N56: `ladder-view`, `Ip`, `5:5:10,10:10:30,15:10:300`, and the state
+`1:5:0,1:10:0,1:10:0`, the earlier request having left its windows by
+then.
+
+Not asked, by this request or by N56's: any other value of `realm`,
+known or made up. So it is not known whether the endpoint treats `poe2`
+in particular this way, or answers any realm it does not know with
+pc's list.
+
+Consequence: this list does not serve `poe2`, and nothing in its answer
+says so. The status is a success and the body is a list that reads,
+with another realm's leagues in it: a login that asked it for `poe2`
+would offer Path of Exile 1 leagues. The login would not notice
+[CODE — read December 14, 2026]: it fills its league box from each
+entry's `id` and does not look at the entry's `realm`
+(`LoginDialog::OnLeaguesReceived`). That is the kind of answer the rule
+of #492 was made for, that a realm is asked only for what it has been
+seen to serve. The application sends no such request:
+`poe::MakeLeagueListRequest` builds none for `poe2`, and in the table
+of `src/poe/realm.cpp` the cell stays a no, now for what was seen where
+it was for want of asking. Where a Path of Exile 2 login gets its
+leagues is for #643; this says only that it is not from here.
 
 ## Open questions
 
