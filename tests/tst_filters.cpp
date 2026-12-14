@@ -4,6 +4,7 @@
 
 #include <optional>
 
+#include "cruciblerecords.h"
 #include "filters/fieldnumber.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
@@ -38,7 +39,9 @@ private slots:
     void valuelessModFilter();
     void unnamedLineFilter();
     void modsRowFindsAModWhateverItsCase();
+    void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
+    void mapTierFindsBlightedMaps();
     // #270: number fields accept a number and nothing else.
     void fieldNumber_data();
     void fieldNumber();
@@ -641,6 +644,20 @@ void FiltersTest::booleanPredicates()
         }
     }
 
+    // #680: a bench craft that has been fractured is still a craft. The API
+    // flags the line both ways and the item fractured, so each of the two
+    // boxes finds the item, and no other box does.
+    const auto fracturedCraft = makeFilterItem(
+        "fractured-craft",
+        R"json(, "fractured": true, "explicitMods": [{"description": "+25 to Strength", "flags": {"fractured": true, "crafted": true}}])json");
+    for (const auto &current : cases) {
+        const auto *spec = findFilterSpec(catalog, current.caption);
+        QVERIFY2(spec, qPrintable(current.caption));
+        const bool expected = (current.caption == "Crafted") || (current.caption == "Fractured");
+        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{true}) == expected,
+                 qPrintable(current.caption));
+    }
+
     // The altart predicate is an icon-needle list, so check a few more needles.
     const auto *altart = findFilterSpec(catalog, "Alt. art");
     QVERIFY(altart);
@@ -852,6 +869,66 @@ void FiltersTest::modsRowFindsAModWhateverItsCase()
     }
 }
 
+// #675: a Mods row finds an item by a line of an allocated node of its
+// crucible tree, and its range is checked against the item's value for that
+// mod, which is the sum of its lines of that name whatever their section:
+// the wand has `33% increased Spell Damage` as its implicit and
+// `13% increased Spell Damage` on an allocated node. A node that gives a
+// support gem has its line found too, under the line's own text (#429). A
+// line of a node that is not allocated finds nothing: `+12% to Quality` is
+// on such a node of the wand's tree and on an allocated one of the bow's.
+// Both items as the stash API sent them; the game data's own entries.
+void FiltersTest::modsRowFindsAnItemByACrucibleLine()
+{
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Spell Damage"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Spell Damage"}],
+         "ids":["spell_damage_+%"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Critical Strike Multiplier for Spell Damage"}],
+         "ids":["base_spell_critical_strike_multiplier_+"]},
+        {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
+                     "string":"{0}% to Quality"}],
+         "ids":["local_item_quality_+"]}
+    ])json"}});
+    const Item wand = makeTestItem(*data, kCrucibleWand, makeTestStashLocation());
+    const Item bow = makeTestItem(*data, kCrucibleBow, makeTestStashLocation());
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    const auto finds = [mods](const Item &item, const ModRow &row) {
+        ModsState state;
+        state.rows.push_back(row);
+        return MatchesFilter(item, *mods, state);
+    };
+
+    // A line the wand has from a node alone.
+    const QString multiplier = "+#% to Critical Strike Multiplier for Spell Damage";
+    QVERIFY(finds(wand, ModRow{multiplier, std::nullopt, std::nullopt}));
+    QVERIFY(finds(wand, ModRow{multiplier, 50.0, 50.0}));
+    QVERIFY(!finds(wand, ModRow{multiplier, 51.0, std::nullopt}));
+    QVERIFY(!finds(bow, ModRow{multiplier, std::nullopt, std::nullopt}));
+
+    // The implicit's 33 and the node's 13.
+    const QString spell_damage = "#% increased Spell Damage";
+    QVERIFY(finds(wand, ModRow{spell_damage, 46.0, 46.0}));
+    QVERIFY(!finds(wand, ModRow{spell_damage, std::nullopt, 45.0}));
+    QVERIFY(!finds(wand, ModRow{spell_damage, 47.0, std::nullopt}));
+
+    // The bow's node that gives a support gem.
+    const QString support = "Socketed Gems are Supported by Level # Iron Grip Support";
+    QVERIFY(finds(bow, ModRow{support, 10.0, 10.0}));
+    QVERIFY(!finds(wand, ModRow{support, std::nullopt, std::nullopt}));
+
+    // Allocated on the bow, not allocated on the wand.
+    const QString quality = "+#% to Quality";
+    QVERIFY(finds(bow, ModRow{quality, 12.0, 12.0}));
+    QVERIFY(!finds(wand, ModRow{quality, std::nullopt, std::nullopt}));
+}
+
 // #229: maps carry no "Map Tier" property; the tier is only in the base
 // type. The census in that issue found the property on 0 of 7,273 maps in
 // the maintainer's corpus, with base types such as "Map (Tier 16)". The
@@ -903,6 +980,38 @@ void FiltersTest::mapTierFromBaseType()
         QVERIFY2(!MatchesFilter(*makeFilterItem("odd", "", 0, "Normal", kIcon, base), *tier, state),
                  qPrintable(base));
     }
+}
+
+// #669: a blighted map is named after its map, "Blighted Map (Tier 11)",
+// and the filter finds it by the tier in that name. The scene is a Blight
+// tab's reply: two blighted maps, of tiers 1 and 11.
+void FiltersTest::mapTierFindsBlightedMaps()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *tier = findMinMaxFilterSpec(catalog, "Map Tier");
+    QVERIFY(tier);
+
+    const SceneTab tab = readSceneTab("stash-blighted-maps.json", emptyGameData());
+    QCOMPARE(tab.items.size(), size_t{2});
+    // The scene's maps the filter finds, by their type lines, sorted.
+    const auto found = [&tab, tier](const MinMaxState &state) {
+        QStringList names;
+        for (const auto &item : tab.items) {
+            if (MatchesFilter(*item, *tier, state)) {
+                names << item->typeLine();
+            }
+        }
+        names.sort();
+        return names;
+    };
+    const QString tier1 = "Blighted Map (Tier 1)";
+    const QString tier11 = "Blighted Map (Tier 11)";
+
+    QCOMPARE(found({.min = 1.0, .max = std::nullopt}), QStringList({tier1, tier11}));
+    QCOMPARE(found({.min = 11.0, .max = std::nullopt}), QStringList({tier11}));
+    QCOMPARE(found({.min = 12.0, .max = std::nullopt}), QStringList());
+    QCOMPARE(found({.min = std::nullopt, .max = 10.0}), QStringList({tier1}));
 }
 
 void FiltersTest::fieldNumber_data()

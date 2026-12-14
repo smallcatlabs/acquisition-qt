@@ -84,6 +84,7 @@ struct glz::meta<poe::Item>
         "lockedToCharacter", glz::skip{}, // ?bool; always true if present
         "lockedToAccount", glz::skip{}, // ?bool; always true if present
         "sanctified", glz::skip{}, // ?bool; PoE2 only; always true if present
+        "forgemarked", glz::skip{}, // not in the reference; seen on PoE2 items, true beside fractured (#640)
         "cisRaceReward", glz::skip{}, // ?bool; always true if present
         "seaRaceReward", glz::skip{}, // ?bool; always true if present
         "thRaceReward", glz::skip{}, // ?bool; always true if present
@@ -110,6 +111,18 @@ struct glz::meta<poe::Item>
 };
 
 // ----- poe::ItemMod -----
+
+// A flag that nothing reads, skipped whatever its shape (#422; see
+// glz::meta<poe::Item> above).
+template<>
+struct glz::meta<poe::ItemMod::FlagFields>
+{
+    // clang-format off
+    static constexpr auto modify = glz::object(
+        "forgemarked", glz::skip{} // not in the reference; seen on a mod of a forgemarked PoE2 item, true beside fractured (#640)
+    );
+    // clang-format on
+};
 
 namespace glz {
 
@@ -239,7 +252,8 @@ struct glz::meta<poe::PassiveNode>
         "isMultipleChoiceOption", glz::skip{}, // ?bool; always true if present
         "grantedPassivePoints", glz::skip{}, // ?uint
         "flavourText", glz::skip{}, // ?array of string
-        "classStartIndex", glz::skip{} // ?uint
+        "classStartIndex", glz::skip{}, // ?uint
+        "id", glz::skip{} // not in the reference; seen on PoE2 skill overrides, a string such as generic_attribute_strength (#640)
     );
     // clang-format on
 };

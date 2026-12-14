@@ -75,7 +75,12 @@ From top to bottom:
   [Pricing](pricing.md#known-limitations-of-the-selection).
 - **Buyout controls** under the list — see [Pricing](pricing.md).
 - **Item panel** on the right: the item's name, an in-game-style **Tooltip** tab,
-  a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
+  a plain **Text** tab, and **Hide**. Both tabs show the lines of the
+  allocated passives of an item's crucible tree in a block of their own
+  after the explicit mods, in the game's orange; passives that are not
+  allocated are not shown (see
+  [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
+  **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
   copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted
   into Path of Building or Awakened PoE Trade. Only gear, flasks and jewels
@@ -108,7 +113,17 @@ From top to bottom:
   mods (without their reminder text), *Mirrored*, *Twice Corrupted*,
   *Scourged*, a foil's *Foil Unique* line and the item's note. Path of
   Building reads a twice-corrupted item as not corrupted, from the game's
-  own copy too. The flavour text is not written.
+  own copy too. The allocated passives of an item's crucible tree are
+  written as the game writes them, in a section of their own at the end of
+  the text, with only the item's note after it: each passive under a header
+  that names its tier (*Allocated Crucible Passive Skill (Tier: 2)*), with
+  its lines below it. Path of Building reads them from that header. A
+  passive that supports the socketed gems with a support gem is written the
+  same way. Two things the game adds there are not written, because the API
+  does not send them: the words *Unscalable Value* after such a support
+  line, and the reminder text in brackets under some passives. Nothing is
+  written for a passive that is not allocated.
+  The flavour text is not written.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to
@@ -146,7 +161,7 @@ accepts. Check boxes match only when checked.
 | Requirements | R. Level, R. Str, R. Dex, R. Int | Requirement values |
 | Misc | Quality | Quality (unlisted quality counts as 0) |
 | | Level | Gem level, or the *Level* property on other items |
-| | Map Tier | Map tier |
+| | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
 | | ilvl | Item level |
 | Flags | Alt. art | Alternate-art items |
 | | Priced | Items with an active buyout |
@@ -154,17 +169,31 @@ accepts. Check boxes match only when checked.
 | | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
 | Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
 
+*R. Level* is the level a character needs for the item. Heist gear needs a
+level in a job instead, which the item panel shows as the game's API sends it
+(*Requires Level 4 in Any Job*): it is not a character's level, and *R. Level*
+does not read it.
+
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.
+
+*Crafted* means the item has a crafted mod. A crafted mod that has since been
+fractured still counts, since the game still calls it Master Crafted: such an
+item is found by *Crafted* and by *Fractured*, and has its mark in the *Mast*
+column.
 
 *Priced* follows the prices: when you save a price, on an item or a tab, the
 search is filtered again at once, so an item whose price you cleared leaves
 it and an item that now has a price joins it. The rows you had selected that
 are still shown stay selected, and a tab you collapsed stays collapsed for as
-long as it stays in the results. A price saved while a refresh is running is
-followed when the refresh ends. A refresh, an item's note or a tab's name
-priced in the game, and an import of old prices are followed too. Other
-searches that use *Priced* are filtered again when you next open them.
+long as it stays in the results. A price saved by clicking another row is
+followed when you release the mouse button, so that no row moves under the
+pointer during the click (see [Pricing](pricing.md#setting-a-price)); the
+same goes for the order of a list sorted by *Price* or *Last Update*. A
+price saved while a refresh is running is followed when the refresh ends. A
+refresh, an item's note or a tab's name priced in the game, and an import of
+old prices are followed too. Other searches that use *Priced* are filtered
+again when you next open them.
 
 ## Item table columns
 

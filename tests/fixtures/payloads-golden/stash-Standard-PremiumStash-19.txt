@@ -1,0 +1,256 @@
+6 item(s)
+
+=== Damnation Etcher Despot Axe
+id: 2de2aec31ff348667b808b14fbf74fbb65ceb73556dcda68e94d77647a8f94d0
+location: #193, "3.21 Boneshatter Jug (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 2, category 'two hand axes', item level 85, 2x4, count 1
+flags: identified, crafted, path of building item
+influence: redeemer, redeemer
+sockets: G-R-R-R R R (6 sockets, 4 linked; r5 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r3 g1 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Attacks per Second = 1.67 (number 1.67)
+  Critical Strike Chance = 5.80% (number 5.8)
+  Physical Damage = 278-439
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.5 (number 1.5)
+elemental damage: 64-145 (type 4), 3-58 (type 6)
+dps: 824.145 (physical 598.695, elemental 225.45, chaos 0)
+requirements: Dex 113, Int 34, Level 67, Str 148
+mod table:
+  #% chance to Blind Enemies on Hit with Attacks = 21
+  #% chance to Impale Enemies on Hit with Attacks = 20
+  #% increased Attack Speed = 19
+  #% increased Physical Damage = 100
+  +# metres to Weapon Range = 0.2
+  +#% to Critical Strike Chance = 0.8
+  +#% total Attack Speed = 19
+  +#% total increased Physical Damage = 100
+  Adds # to # Fire Damage = 104.5
+  Adds # to # Lightning Damage = 30.5
+  Adds # to # Physical Damage = 43.5
+  Gain # Mana per Enemy Killed = 4
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Rare
+  Damnation Etcher
+  Despot Axe
+  --------
+  Two Handed Axe
+  Quality: +20% (augmented)
+  Physical Damage: 278-439 (augmented)
+  Elemental Damage: 64-145 (augmented), 3-58 (augmented)
+  Critical Strike Chance: 5.80% (augmented)
+  Attacks per Second: 1.67 (augmented)
+  Weapon Range: 1.5 (augmented) metres
+  --------
+  Requirements:
+  Level: 67
+  Str: 148
+  Dex: 113
+  Int: 34
+  --------
+  Sockets: G-R-R-R R R 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Adds 26 to 61 Physical Damage
+  { Explicit Modifier }
+  Adds 64 to 145 Fire Damage
+  { Explicit Modifier }
+  19% increased Attack Speed
+  { Explicit Modifier }
+  Gain 4 Mana per Enemy Killed
+  { Explicit Modifier }
+  21% chance to Blind Enemies on Hit with Attacks
+  { Master Crafted Modifier }
+  100% increased Physical Damage
+  { Master Crafted Prefix Modifier }
+  20% chance to Impale Enemies on Hit with Attacks
+  --------
+  Redeemer Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  Adds 3 to 58 Lightning Damage
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  +0.8% to Critical Strike Chance
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  +0.2 metres to Weapon Range
+tooltip:
+  <center><font color='#fff'>Damnation Etcher Despot Axe</font><hr>
+  Two Handed Axe<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>278-439</font><br>
+  Elemental Damage: <font color='#960000'>64-145</font>, <font color='gold'>3-58</font><br>
+  Critical Strike Chance: <font color='#88f'>5.80%</font><br>
+  Attacks per Second: <font color='#88f'>1.67</font><br>
+  Weapon Range: <font color='#88f'>1.5</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>148</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>34</font><br>
+  <hr>
+  <font color='#88f'>Adds 26 to 61 Physical Damage<br>
+  Adds 64 to 145 Fire Damage<br>
+  19% increased Attack Speed<br>
+  Gain 4 Mana per Enemy Killed<br>
+  21% chance to Blind Enemies on Hit with Attacks</font><br>
+  <font color='#b4b4ff'>100% increased Physical Damage<br>
+  20% chance to Impale Enemies on Hit with Attacks</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 3 to 58 Lightning Damage<br>
+  +0.8% to Critical Strike Chance<br>
+  +0.2 metres to Weapon Range</font></center>
+hash: 4cac68ae2299f369865d312c618fff44
+
+=== Precision
+id: 02f9b3f276f51305b28bd7b5d94a6744835251d0dd961b3882154dee389ce80f
+location: #193, "3.21 Boneshatter Jug (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 18 (number 18)
+  Quality = 20 (number 20)
+  Reservation = 167 Mana
+requirements: Dex 113, Level 66
+mod table:
+  #% increased Area of Effect = 40
+tooltip:
+  <center><font color='#fff'>Precision</font><hr>
+  Aura, Critical, Spell, AoE<br>
+  Level: <font color='#fff'>18</font><br>
+  Reservation: <font color='#fff'>167 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Dex <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>+1.7 metres to radius<br>
+  40% increased Area of Effect<br>
+  You and nearby allies gain 54% increased Critical Strike Chance<br>
+  You and nearby allies gain +653 to Accuracy Rating</font></center>
+hash: 9d1d1f002c2ca58f8cd8e4782c78bf72
+
+=== Arrogance Support
+id: 2471a35e37db0591f61ff1618a142287435deb8d8cdc53424181f13b29b00814
+location: #193, "3.21 Boneshatter Jug (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 203% (number 203)
+  Level = 18 (number 18)
+  Quality = 20 (number 20)
+requirements: Level 66, Str 105
+tooltip:
+  <center><font color='#fff'>Arrogance Support</font><hr>
+  Aura, Support<br>
+  Level: <font color='#fff'>18</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>203%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Str <font color='#fff'>105</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 23% increased Aura effect<br>
+  Supported Skills Reserve Life instead of Mana</font></center>
+hash: 686e8baa3dece741b6087be8ab769c66
+
+=== Warlord's Mark
+id: bdcd25368efa877b1beb4444b6233e6b8399b1b65541e7bd869b1f77469dffe1
+location: #193, "3.21 Boneshatter Jug (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 25 Mana
+  Level = 9 (number 9)
+requirements: Dex 43, Level 43, Str 62
+tooltip:
+  <center><font color='#fff'>Warlord's Mark</font><hr>
+  Spell, Curse, Mark<br>
+  Level: <font color='#fff'>9</font><br>
+  Cost: <font color='#fff'>25 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>43</font>, Str <font color='#fff'>62</font>, Dex <font color='#fff'>43</font><br>
+  <hr>
+  <font color='#88f'>Cursed enemies grant 2.4% Life Leech when Hit by Attacks<br>
+  Cursed enemies grant 2.4% Mana Leech when Hit by Attacks<br>
+  Cursed enemies have a 100% chance to grant an Endurance Charge when slain<br>
+  Hits against Cursed Enemies have 48% chance to double Stun Duration<br>
+  Cursed Enemies grant 10 Rage when Stunned</font></center>
+hash: 75a066dcbe2e3d04ad2b6b0823380ca1
+
+=== Cast when Damage Taken Support
+id: 024d6d36e0b50ce05f3e322d4c1c00c59a23dabf1f2ab3621ecd6922909029bc
+location: #193, "3.21 Boneshatter Jug (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cooldown Time = 0.25 sec
+  Cost & Reservation Multiplier = 250% (number 250)
+  Level = 6 (number 6)
+requirements: Int 34, Level 48, Str 49
+mod table:
+  This Gem can only Support Skill Gems requiring Level # or lower = 48
+tooltip:
+  <center><font color='#fff'>Cast when Damage Taken Support</font><hr>
+  Support, Spell, Trigger<br>
+  Level: <font color='#fff'>6</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>250%</font><br>
+  Cooldown Time: <font color='#fff'>0.25 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>48</font>, Str <font color='#fff'>49</font>, Int <font color='#fff'>34</font><br>
+  <hr>
+  <font color='#88f'>This Gem can only Support Skill Gems requiring Level 48 or lower<br>
+  Supported Skills deal 55% less Damage<br>
+  Trigger Supported Spells when you take 897 total Damage from Hits</font></center>
+hash: 7815d874ccf0214b4a944be40a8548b2
+
+=== War Banner
+id: 89f4f638bdafbf254f5fb557829c6f68a9edd95d44dcf530b4b143bca4fc1c45
+location: #193, "3.21 Boneshatter Jug (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Cost = 19 Mana
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Level 67, Str 148
+tooltip:
+  <center><font color='#fff'>War Banner</font><hr>
+  AoE, Spell, Duration, Aura, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>19 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>148</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 12.00 seconds<br>
+  Base radius is 2.4 metres<br>
+  While you have no placed Banner, you can gain Valour<br>
+  9% more Area of Effect per Valour consumed<br>
+  10% more Aura effect per Valour consumed<br>
+  Banner grants 8% increased Accuracy Rating to You and Allies<br>
+  Banner grants 4% more Physical Damage with Melee Skills to You and Allies</font></center>
+hash: 5bfd1a39b3cdaa076cf63f90d23224eb
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"][/spoiler][/spoiler]

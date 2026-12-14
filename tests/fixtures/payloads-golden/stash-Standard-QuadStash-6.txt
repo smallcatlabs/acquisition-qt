@@ -1,0 +1,179 @@
+2 item(s)
+
+=== The Geomantic Gyre Highborn Staff
+id: 2ab412f8c9d51d5c277089a4824e3720e2aa31c168e33d66b6d8fe42c65d578a
+location: #191, "Crucible - Duds (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="19" y="14" realm="pc"]
+frame type 3, category 'staves', item level 57, 2x4, count 1
+flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 1.15 (number 1.15)
+  Critical Strike Chance = 8.25% (number 8.25)
+  Physical Damage = 48-145
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 110.975 (physical 110.975, elemental 0, chaos 0)
+requirements: Int 89, Level 52, Str 89
+mod table:
+  #% increased Spell Critical Strike Chance = 93
+  #% increased Spell Damage = 174
+  +# to maximum Mana = 170
+  +#% Chance to Block Attack Damage = 18
+  +#% total Critical Strike Chance for Spells = 93
+  Gain # Life per Enemy Killed = 150
+  Has 1 Socket = 0
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  Socketed Gems are Supported by Level # Unleash Support = 30
+path of building:
+  Item Class: Staves
+  Rarity: Unique
+  The Geomantic Gyre
+  Highborn Staff
+  --------
+  Staff
+  Physical Damage: 48-145
+  Critical Strike Chance: 8.25%
+  Attacks per Second: 1.15
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 52
+  Str: 89
+  Int: 89
+  --------
+  Sockets: B 
+  --------
+  Item Level: 57
+  --------
+  { Implicit Modifier }
+  +18% Chance to Block Attack Damage
+  --------
+  { Unique Modifier }
+  Has 1 Socket
+  { Unique Modifier }
+  174% increased Spell Damage
+  { Unique Modifier }
+  93% increased Spell Critical Strike Chance
+  { Unique Modifier }
+  +170 to maximum Mana
+  { Unique Modifier }
+  Gain 150 Life per Enemy Killed
+  { Unique Modifier }
+  Has a Crucible Passive Skill Tree with only Support Passive Skills
+  Crucible Passive Skill Tree is removed if this Modifier is removed
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Socketed Gems are Supported by Level 30 Unleash Support
+tooltip:
+  <center><font color='#fff'>The Geomantic Gyre Highborn Staff</font><hr>
+  Staff<br>
+  Physical Damage: <font color='#fff'>48-145</font><br>
+  Critical Strike Chance: <font color='#fff'>8.25%</font><br>
+  Attacks per Second: <font color='#fff'>1.15</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font>, Str <font color='#fff'>89</font>, Int <font color='#fff'>89</font><br>
+  <hr>
+  <font color='#88f'>+18% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Socket<br>
+  174% increased Spell Damage<br>
+  93% increased Spell Critical Strike Chance<br>
+  +170 to maximum Mana<br>
+  Gain 150 Life per Enemy Killed<br>
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
+  <hr>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+hash: d24dead10785c5b71b81ebb781990d17
+
+=== Hypnotic Siege Thicket Bow
+id: 3328ce336a2f2ca71d47b18e3a275e25856c2465c556331e0572fcbf02a9c5b4
+location: #191, "Crucible - Duds (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="17" realm="pc"]
+frame type 2, category 'bows', item level 56, 2x3, count 1
+flags: identified, path of building item
+sockets: G-G (2 sockets, 2 linked; r0 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g2 b0 w0
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 76-220
+  Quality = 12 (number 12)
+dps: 222 (physical 222, elemental 0, chaos 0)
+requirements: Dex 125, Level 56
+mod table:
+  #% increased Elemental Damage with Attack Skills = 53
+  #% increased Physical Damage = 75
+  #% reduced Attribute Requirements = 30
+  +#% to Fire Resistance = 8
+  +#% to Quality = 12
+  +#% total Elemental Resistance = 8
+  +#% total Resistance = 8
+  +#% total increased Physical Damage = 75
+  +#% total to Fire Resistance = 8
+  Adds # to # Physical Damage = 11.5
+  Grants # Life per Enemy Hit = 5
+  Socketed Gems are Supported by Level # Iron Grip Support = 10
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Hypnotic Siege
+  Thicket Bow
+  --------
+  Bow
+  Quality: +12% (augmented)
+  Physical Damage: 76-220 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 56
+  Dex: 125 (augmented)
+  --------
+  Sockets: G-G 
+  --------
+  Item Level: 56
+  --------
+  { Explicit Modifier }
+  75% increased Physical Damage
+  { Explicit Modifier }
+  +8% to Fire Resistance
+  { Explicit Modifier }
+  Grants 5 Life per Enemy Hit
+  { Explicit Modifier }
+  53% increased Elemental Damage with Attack Skills
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  Adds 7 to 16 Physical Damage
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +12% to Quality
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  30% reduced Attribute Requirements
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Socketed Gems are Supported by Level 10 Iron Grip Support
+tooltip:
+  <center><font color='#fff'>Hypnotic Siege Thicket Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+12%</font><br>
+  Physical Damage: <font color='#88f'>76-220</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>56</font>, Dex <font color='#88f'>125</font><br>
+  <hr>
+  <font color='#88f'>75% increased Physical Damage<br>
+  +8% to Fire Resistance<br>
+  Grants 5 Life per Enemy Hit<br>
+  53% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
+  +12% to Quality<br>
+  30% reduced Attribute Requirements<br>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
+hash: f8beec34c8fd1979838b11031335b995
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="17" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="19" y="14" realm="pc"][/spoiler][/spoiler]

@@ -202,6 +202,7 @@ void UiSmallTest::buyoutValue_data()
     QTest::newRow("negative") << "-3" << false << 0.0;
     QTest::newRow("ratio") << "79/20" << false << 0.0;
     QTest::newRow("letters") << "abc" << false << 0.0;
+    QTest::newRow("a number and a currency word") << "5 exal" << false << 0.0;
     QTest::newRow("lone point") << "." << false << 0.0;
     QTest::newRow("thousands comma") << "1,000" << false << 0.0;
     QTest::newRow("thousands comma, zero lead") << "0,500" << false << 0.0;

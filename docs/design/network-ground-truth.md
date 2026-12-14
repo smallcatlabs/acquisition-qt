@@ -843,6 +843,11 @@ nothing but would pace PoE2 sends against pc's counters, wasting
 capacity. N24's free-HEAD pattern holds on both PoE2 routes (against
 N39's counted HEAD on `/account/leagues`).
 
+**Seen again after the launch (December 13, 2026; N48).** [OBS —
+Confirmed for that run; this application's own client] The same two
+policy names, the same limits and `Account` rules, and both HEADs
+answered 204 and uncounted.
+
 **N42. The character list is per realm and reports `realm` as
 `"poe2"` for PoE2 characters; the pc list omits them.** [OBSERVED —
 High; two pc listings and two PoE2 listings, September 2, 2026]
@@ -865,6 +870,13 @@ spike keys characters by `id` and stores the *request's* realm beside
 the body's. A "which characters are gone" question cannot be answered
 from flags — only a listing that no longer names the id says so.
 
+**Seen again after the launch (December 13, 2026; N50).** [OBS —
+Confirmed for that run] `GET /character/poe2` returned eight entries,
+every one `realm: "poe2"`, with the keys above; `current` is a key of
+the one entry that has it and absent from the other seven, and none had
+`deleted` or `expired`. The pc list was not asked in that run, so that
+it omits these characters was not seen again.
+
 **N43. PoE2 items carry `realm: "poe2"`; pc items carry no `realm`
 field. A PoE2 character body has `equipment`, `jewels`, and `skills`
 (no `inventory`), and its skill-panel gems have ids and slot-named
@@ -885,6 +897,16 @@ item's json cannot say which array it came from. Ten of 41 pc
 Standard characters (levels 86–100) answered with empty `equipment`,
 `inventory`, and `jewels` — stripped characters are an ordinary body,
 not an error.
+
+**Seen again after the launch (December 13, 2026; N49, N52).** [OBS —
+Confirmed for that run; eight PoE2 bodies and no pc body] All 159 items
+carry `realm: "poe2"`, and `frameTypeId` beside `frameType`. Each body
+has `equipment`, `skills` and `jewels` and no `inventory`; `jewels` is
+empty on all eight, and `skills` on the one character of level 1. The
+33 entries of `skills` that have ids have `inventoryId` `SkillSlots`
+(32) or `DefaultAttackSkills` (one, `Bow Shot`), and the 27 supports
+socketed into them have ids and no `inventoryId`. What is not as it
+was: `metadata.version` is `1.0.0` (N49).
 
 **N44. An item-granted skill has no `id` — the documented-optional
 `Item.id`, observed. A PoE2 weapon or shield that grants a skill
@@ -914,6 +936,22 @@ the envelope, counted and never lifted; every other id-less shape is
 still refused. Whether GGG ever assigns ids to granted skills is
 unknown; if it does, the shape simply stops matching and the entries
 become ordinary socketed gems.
+
+**Seen again after the launch, with one difference (December 13,
+2026).** [OBS — Confirmed for that run; five of eight bodies] The four
+pairs above again, and a magic Withered Wand that grants `Chaos Bolt`.
+In each body the host's `sockets` is `[]`, the host carries
+`grantedSkills`, and its `socketedItems` holds the granted skill with
+no `id` and no `socket`. The difference: `skills[0]` is that object
+with three keys more, `x`, `y` and `inventoryId`, each `null`, where
+September's was the identical object and had no `inventoryId`.
+`Meat Shield I` under `Skeletal Warrior` is id-less in both copies.
+These twelve are the only items of the 159 without an `id`; the six
+socketed runes have one.
+
+Consequence for this application: a walk that takes `skills` as a list
+of rows (#643) meets, first in the list, an item that has no id by
+design. The error that #655 asks for is not meant for it.
 
 **N45. Two policies on one account pace independently, and a hold
 ends when the window expires, not at a fixed length.** [OBSERVED —
@@ -947,6 +985,191 @@ refresh grant is the signal to stop refreshing and ask for a login
 (the spike's rail 2), not a transient to retry; a headless refresh
 loop cannot recover from it on its own. The 400 counted against
 `token-request-limit` (`1:30:0`) and the invalid-request budget (N27).
+
+### Path of Exile 2 after the launch (December 13, 2026)
+
+**N47. Path of Exile 2 has launched; its API did not change with the
+launch, and it has no new endpoints.** [TOM — Provisional; the
+maintainer's statement of December 13, 2026, recorded as a statement
+and not as an observation]
+As he stated it that day: the game had launched a few days before, the
+API did not change with the launch, and there are no new endpoints.
+What GGG's documentation says of each endpoint for `poe2` is on #492.
+What this ledger has itself seen of that API since the launch is
+N48–N55 and no more: two endpoints, on one account, in one run. Two
+things there are not as N43 and N44 have them from September:
+`metadata.version` (N49), and the three `null` keys of a granted
+skill's copy in `skills` (N44). Whether they came with the launch, or
+anything of N50–N55 that September's notes do not mention, cannot be
+told here: the replies of September were not kept in this repository.
+
+Source for N48–N55: one run of this application's capture tool on
+December 13, 2026 [OBS — Confirmed for this run; one account, one
+machine, this application's own OAuth registration]. The tool is
+`live_capture --poe2-characters` of pull request #673, at `51b0604e`.
+Logged in as the application logs in, it sends `GET /character/poe2`
+and one `GET /character/poe2/{name}` for each character the list names,
+through the session's rate limiter, and keeps the bytes of each reply
+and the limiter's record of each exchange (the records of
+"Instrumentation" below). The record holds eleven exchanges: one HEAD
+and one GET of the list, one HEAD of a character and eight GETs, one for
+each character. Every GET was answered 200 and both HEADs 204, between
+01:44:50 and 01:45:07 GMT on December 14 by the replies' `Date`. The
+nine replies and the record are kept on the maintainer's machine and
+are not committed: they name his characters. Five of the replies are
+scenes, with those names replaced (`tests/fixtures/scenes/README.md`,
+the `poe2-` files), and `tst_payloads` pins what those five show of the
+claims below. Counts are of all eight characters: 159 items, the ones
+socketed in others included.
+
+**N48. After the launch both PoE2 character endpoints answer this
+application's own client, under the policies of N41 and with its
+rules.**
+The record, each line as the headers were sent:
+
+| Request | Status | `x-rate-limit-policy` | `x-rate-limit-rules` | `x-rate-limit-account` | `x-rate-limit-account-state` |
+|---|---|---|---|---|---|
+| `HEAD /character/poe2` | 204 | `character-list-request-limit-poe2` | `Account` | `2:10:60,5:300:300` | `0:10:0,0:300:0` |
+| `GET /character/poe2` | 200 | the same | `Account` | the same | `1:10:0,1:300:0` |
+| `HEAD /character/poe2/{name}` | 204 | `character-request-limit-poe2` | `Account` | `5:10:60,30:300:300` | `0:10:0,0:300:0` |
+| `GET /character/poe2/{name}`, the first five | 200 | the same | `Account` | the same | `1:10:0,1:300:0` to `5:10:0,5:300:0` |
+| the same, the last three | 200 | the same | `Account` | the same | `1:10:0,6:300:0` to `3:10:0,8:300:0` |
+
+Neither HEAD was counted: the GET after each read 1 in both windows.
+The limiter sent the first five character GETs within 1.2 s
+(01:44:51.236 to 01:44:52.354) and the sixth at 01:45:07.300, 16.1 s
+after the first, when the 10 s window read 1 again. No reply was a 429,
+and no request was sent twice.
+
+**N49. A PoE2 character's `metadata.version` is `1.0.0`.**
+On all eight. N43 read `4.5.4f` on September 2.
+
+**N50. Each entry of the PoE2 character list names its character's
+league; this account's eight characters were in two.**
+The reply has one key, `characters`, and eight entries. Seven carry
+`id name realm class league level experience`, in that order, and the
+eighth `current: true` after them; none carries `expired`, `deleted` or
+`ruthless`. `realm` is `poe2` on all eight. `league` is `Early Access`
+on six and `Conquerors of Wraeclast` on two. A character's own reply
+begins with the same seven values as its entry.
+
+Consequence: the list gives the leagues of a `poe2` account's
+characters without a league request, which is one way to the leagues a
+`poe2` session is offered (#643). It cannot name a league the account
+has no character in. `/account/leagues/poe2` was not asked in this run,
+and no reply of it has been seen.
+
+**N51. A `class` can be sent as `Witch3`.**
+One entry of the list, and that character's own reply, have
+`class: "Witch3"`: level 26, in `Conquerors of Wraeclast`. The other
+seven are `Witch` (four), `Warrior` (two) and `Ranger`. GGG's reference
+gives `class` as a string and lists no values [DOC, read December 13,
+2026]. What the `3` says is not known here; the value is recorded as it
+was sent. Consequence: a class is text to show, not one of a set of
+names a client can know beforehand.
+
+**N52. What a PoE2 item carries.**
+All 159 items carry fourteen keys: `realm` (always `poe2`), `verified`,
+`w`, `h`, `icon`, `league` (its character's), `name`, `typeLine`,
+`baseType`, `ilvl`, `identified`, `properties`, `frameType` and
+`frameTypeId`. `id` is on 147; N44 has the other twelve. `x`, `y` and
+`inventoryId` are on the 119 at the top of `equipment` and `skills`
+and on none that is socketed in another. `frameTypeId` is `Gem` on 72,
+`Magic` on 38, `Rare` on 24, `Normal` on 18, `Currency` on 6 and
+`Unique` on 1, and `frameType` is the matching number each time (4, 1,
+2, 0, 5, 3).
+
+Thirteen keys are on no item of this repository's PoE1 scenes and
+sample (384 items on December 13, 2026, counted the same way):
+
+| Key | Items | In the wire types (`src/poe/types`) before this capture |
+|---|---|---|
+| `realm` | 159 | read |
+| `gemTabs` | 72 | named as skipped |
+| `gemSkill` | 43 | named as skipped |
+| `gemSockets` | 41 | named as skipped; always `["W","W"]` |
+| `socketedIcon` | 35 | named as skipped |
+| `supportGemRequirements` | 29 | named as skipped |
+| `gemBackground` | 25 | named as skipped |
+| `iconTierText` | 24 | named as skipped; `I` on 23 and `II` on one; the reference does not call it PoE2 only |
+| `weaponRequirements` | 12 | named as skipped |
+| `runeMods` | 6 | named as skipped |
+| `bondedMods` | 6 | named as skipped |
+| `grantedSkills` | 5 | named as skipped |
+| `forgemarked` | 3 | in neither list: N54 |
+
+The other keys are ones PoE1 items carry too: `descrText` 100,
+`requirements` 99, `rarity` 81, `support` 72, `secDescrText` 72,
+`explicitMods` 69, `sockets` 52, `socketedItems` 52, `socket` 35,
+`implicitMods` 28, `stackSize` 6, `maxStackSize` 6, `utilityMods` 5,
+`fractured` 3 and `flavourText` 1. Of the keys the wire types mark
+"PoE2 only", three are on no item here: `sanctified`,
+`tamedBeastProperties` and `desecrated`.
+
+An entry of `explicitMods` or `implicitMods` is an object with a
+`description`, as PoE1 sends it since 3.29. Three of the 233 have
+`flags` as well (N54), and none has `"flags": []`. `runeMods`,
+`bondedMods`, `utilityMods` and `flavourText` hold strings. An entry of
+`weaponRequirements` has an empty `name`, one value such as
+`[Mace|One Hand Mace]` or `[Bow]`, and `type` 96; it is on eleven
+skills of `skills` and on one granted skill's copy in its shield.
+
+**N53. A PoE2 socket is its `group` and its `type`, and nothing
+else.**
+88 sockets on 47 items. `type` is `gem` on 82 of them, two on each of
+41 skill gems (`frameTypeId: "Gem"`), in groups 0 and 1: a support gem
+socketed there has `socket` 0 or 1. It is `rune` on six, one on each of
+six pieces of equipment (four magic, two rare), in group 0. No socket
+has `item`, which the reference lists for PoE2, nor PoE1's `attr` or
+`sColour`, and no `type` is `jewel`.
+
+A rune in its socket: the item's `sockets` is
+`[{"group":0,"type":"rune"}]`, the item carries `runeMods`, and its
+`socketedItems` holds the rune, a `Currency` item with an `id`,
+`socket: 0`, `stackSize` and `maxStackSize`, `bondedMods` and
+`socketedIcon`. Five more items have `sockets: []` and one socketed
+item with no `socket`: the hosts of N44.
+
+**N54. `forgemarked` is sent as a key of an item and as a flag of a mod
+line, and GGG's reference has neither.**
+Three items, all worn by the character of N51, carry
+`forgemarked: true` between `explicitMods` and `frameType`: rare boots,
+a magic wand and a rare body armour. Each carries `fractured: true` as
+well, and the first of its `explicitMods` has
+`flags: {"fractured": true, "forgemarked": true}`. No other item of the
+capture has `fractured` or `forgemarked`, and no other mod line has
+`flags`. The reference has the word nowhere [DOC, read December 13,
+2026]. What it marks is not known here.
+
+Neither key was in the wire types. That by itself refuses no reply:
+the application's reader tolerates a key it does not know. But the
+three items are all in the one reply that reader refused whole, for the
+`null` of N55, so the application had read none of them. Since that is
+mended it reads the reply, and knows each such line as a fractured one
+and no more. The strict read of `tst_payloads` refuses a key no type
+names, so both are now named as skipped (`src/poe/types/glaze_meta.h`),
+which changes nothing the application's reader makes of the reply.
+Whether the application shows the mark or searches by it is #645.
+
+**N55. A value of `passives.skill_overrides` can be `null`, and an
+override that is there carries an `id`.**
+`passives` has `hashes`, `specialisations`, `skill_overrides`,
+`jewel_data` and `quest_stats` on all eight characters;
+`specialisations` and `jewel_data` are `{}` and `jewels` is `[]` on
+each. Five characters have overrides, 31 in all, and each one's key is
+among that character's `hashes`. Thirty are objects with `id`, `name`,
+`icon`, `stats` and one of `grantedStrength`, `grantedDexterity` and
+`grantedIntelligence`. The `id` is `generic_attribute_strength`,
+`generic_attribute_dexterity` or `generic_attribute_intelligence_`
+(with that underscore at its end); the reference's `PassiveNode` has no
+such key [DOC, read December 13, 2026]. The thirty-first, one of nine on
+the character of N51, is `null`.
+
+The reference gives the dictionary's values as `PassiveNode`, and the
+wire type had them so: the application's reader refused that character
+whole, at the `null` (#678). A value is now optional there, so the
+reply is read and the key is kept with no node; the `id` is named as
+skipped.
 
 ## Open questions
 

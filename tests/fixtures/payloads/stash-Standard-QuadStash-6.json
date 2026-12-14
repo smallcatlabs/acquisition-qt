@@ -1,0 +1,472 @@
+{
+ "id": "b734b9002e",
+ "name": "Crucible - Duds (Remove-only)",
+ "type": "QuadStash",
+ "index": 190,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9TdGF2ZXMvQ3J1Y2libGVTdGFmZiIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/3eb87338bc/CrucibleStaff.png",
+   "league": "Standard",
+   "id": "2ab412f8c9d51d5c277089a4824e3720e2aa31c168e33d66b6d8fe42c65d578a",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "The Geomantic Gyre",
+   "typeLine": "Highborn Staff",
+   "baseType": "Highborn Staff",
+   "rarity": "Unique",
+   "ilvl": 57,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Staff",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "48-145",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.25%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "89",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "89",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+18% Chance to Block Attack Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Has 1 Socket"
+    },
+    {
+     "description": "174% increased Spell Damage"
+    },
+    {
+     "description": "93% increased Spell Critical Strike Chance"
+    },
+    {
+     "description": "+170 to maximum Mana"
+    },
+    {
+     "description": "Gain 150 Life per Enemy Killed"
+    },
+    {
+     "description": "Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed"
+    }
+   ],
+   "crucibleMods": [
+    "Socketed Gems are Supported by Level 30 [SupportUnleash::30|Unleash Support]"
+   ],
+   "flavourText": [
+    "For their mortal allies, the last Titans forged a mighty staff,\r",
+    "one that could safely hold the first unearthed virtue gem."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 19,
+   "y": 14,
+   "inventoryId": "Stash1",
+   "socketedItems": [],
+   "crucible": {
+    "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MzAzLCJhIjoxLCJsIjozMTY2OCwiciI6MTU4MzR9XQ/0771a2a42f/WeaponTree.png",
+    "nodes": {
+     "0": {
+      "orbit": 0,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png",
+      "allocated": true,
+      "stats": [],
+      "in": [],
+      "out": [
+       "1",
+       "2"
+      ],
+      "skill": 12731,
+      "tier": 1
+     },
+     "1": {
+      "orbit": 1,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png",
+      "stats": [],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "3"
+      ],
+      "skill": 1810,
+      "tier": 1
+     },
+     "2": {
+      "orbit": 1,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemGreen.png",
+      "stats": [],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "5"
+      ],
+      "skill": 63124,
+      "tier": 1
+     },
+     "3": {
+      "orbit": 2,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemBlue.png",
+      "stats": [],
+      "in": [
+       "1"
+      ],
+      "out": [],
+      "skill": 49734,
+      "tier": 1
+     },
+     "5": {
+      "orbit": 2,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/passives/ChaosDamage2.png",
+      "stats": [
+       "20% chance to gain Unholy Might for 4 seconds on Kill",
+       "Buffs on you expire 20% faster"
+      ],
+      "in": [
+       "2"
+      ],
+      "out": [
+       "8"
+      ],
+      "skill": 53459,
+      "tier": 1
+     },
+     "8": {
+      "orbit": 3,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSellPriceMagmaticOre.png",
+      "isReward": true,
+      "stats": [
+       "Item sells for an additional Magmatic Ore"
+      ],
+      "in": [
+       "5"
+      ],
+      "out": [],
+      "skill": 47181,
+      "tier": 1
+     }
+    }
+   }
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/0fcc51afcd/Bow2.png",
+   "league": "Standard",
+   "id": "3328ce336a2f2ca71d47b18e3a275e25856c2465c556331e0572fcbf02a9c5b4",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Hypnotic Siege",
+   "typeLine": "Thicket Bow",
+   "baseType": "Thicket Bow",
+   "rarity": "Rare",
+   "ilvl": 56,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+12%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "76-220",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "56",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "125",
+       1
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "75% increased Physical Damage"
+    },
+    {
+     "description": "+8% to Fire Resistance"
+    },
+    {
+     "description": "Grants 5 Life per Enemy Hit"
+    },
+    {
+     "description": "53% increased Elemental Damage with Attack Skills"
+    }
+   ],
+   "crucibleMods": [
+    "Socketed Gems are Supported by Level 10 [SupportIronGrip::10|Iron Grip Support]",
+    "30% reduced Attribute Requirements",
+    "Adds 7 to 16 Physical Damage",
+    "+12% to Quality"
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 2,
+   "y": 17,
+   "inventoryId": "Stash1",
+   "socketedItems": [],
+   "crucible": {
+    "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDA3LCJhIjoyNzcsImwiOjMxNjUyLCJyIjoxNTgzNH1d/c01cce5c30/WeaponTree.png",
+    "nodes": {
+     "0": {
+      "orbit": 0,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/ByTheBlade.png",
+      "allocated": true,
+      "stats": [
+       "Adds 7 to 16 Physical Damage"
+      ],
+      "in": [],
+      "out": [
+       "1",
+       "2"
+      ],
+      "skill": 37668,
+      "tier": 3
+     },
+     "1": {
+      "orbit": 1,
+      "orbitIndex": 0,
+      "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png",
+      "stats": [
+       "+0.6% to Critical Strike Chance"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [],
+      "skill": 49170,
+      "tier": 2
+     },
+     "2": {
+      "orbit": 1,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/strongarm.png",
+      "allocated": true,
+      "stats": [
+       "+12% to Quality"
+      ],
+      "in": [
+       "0"
+      ],
+      "out": [
+       "4"
+      ],
+      "skill": 36830,
+      "tier": 2
+     },
+     "4": {
+      "orbit": 2,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.png",
+      "allocated": true,
+      "stats": [
+       "30% reduced Attribute Requirements"
+      ],
+      "in": [
+       "2"
+      ],
+      "out": [
+       "7",
+       "8"
+      ],
+      "skill": 13152,
+      "tier": 2
+     },
+     "7": {
+      "orbit": 3,
+      "orbitIndex": 1,
+      "icon": "Art/2DArt/SkillIcons/passives/blastradius.png",
+      "stats": [
+       "32% increased Area of Effect if Intelligence is below 100"
+      ],
+      "in": [
+       "4"
+      ],
+      "out": [],
+      "skill": 54589,
+      "tier": 2
+     },
+     "8": {
+      "orbit": 3,
+      "orbitIndex": 2,
+      "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemRed.png",
+      "allocated": true,
+      "stats": [],
+      "in": [
+       "4"
+      ],
+      "out": [],
+      "skill": 24540,
+      "tier": 1
+     }
+    }
+   }
+  }
+ ]
+}
