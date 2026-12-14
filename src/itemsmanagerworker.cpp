@@ -591,6 +591,10 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // leaks, and then gives the replies that waited their turn
 // (HandleRepliesThatWaited): after the catch-all, so that an update this
 // fetch's handler ended by throwing is over before the next reply is taken.
+// The catch-all's AbortUpdate() runs under another reply's handler in one
+// case, which nothing provides for: the inner catch itself throws, for want
+// of memory to build its error, in a fetch that resumed while that handler
+// was running. The handler then goes on under an update that is over.
 QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
 {
     try {
