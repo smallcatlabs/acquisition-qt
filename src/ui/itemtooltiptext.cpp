@@ -85,7 +85,13 @@ QString GenerateRequirements(const Item &item)
     for (auto &requirement : item.text_requirements()) {
         text += first ? "Requires " : ", ";
         first = false;
-        text += requirement.name + " " + ColorPropertyValue(requirement.value);
+        if (requirement.display_mode == 3) {
+            // "Level {0} in {1}", on heist gear: the values go in their
+            // places, as a property's do (#677).
+            text += FormatProperty(requirement);
+        } else {
+            text += requirement.name + " " + ColorPropertyValue(requirement.values.front());
+        }
     }
     return text;
 }

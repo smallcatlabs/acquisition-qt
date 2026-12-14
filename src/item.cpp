@@ -632,7 +632,19 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
             key = QStringLiteral("Int");
         }
         m_requirements[key] = str.toInt();
-        m_text_requirements.push_back({name, ItemPropertyValue{str, type}});
+
+        // The display list keeps every value and the display mode: where
+        // the mode is 3 the name is a pattern, "Level {0} in {1}", and the
+        // values go in its places (#677). A requirement sent without a mode
+        // is shown as one with mode 0 is, the name and then the value.
+        ItemRequirement requirement;
+        requirement.name = name;
+        requirement.display_mode = static_cast<int>(
+            req.displayMode.value_or(poe::DisplayMode::NameFirst));
+        for (const auto &[value, value_type] : values) {
+            requirement.values.emplace_back(value, value_type);
+        }
+        m_text_requirements.push_back(requirement);
     }
 }
 
@@ -913,12 +925,15 @@ QString Item::GameText() const
     // game shows blue (type 1), and is followed by " (augmented)" as such a
     // property is (#667). The suffix the API sends with a requirement,
     // "(gem)" or "(jewel)", is not in the game's text and is not written
-    // (#586).
+    // (#586). A name that is a pattern for its values is not filled here:
+    // only heist gear has one, which is not copied (#264), and what the
+    // game's copy writes for it has not been seen (#677).
     if (!m_text_requirements.empty()) {
         QStringList requirements{QStringLiteral("Requirements:")};
         for (const auto &requirement : m_text_requirements) {
-            QString line = requirement.name + ": " + requirement.value.str;
-            if (requirement.value.type == 1) {
+            const ItemPropertyValue &value = requirement.values.front();
+            QString line = requirement.name + ": " + value.str;
+            if (value.type == 1) {
                 line += QStringLiteral(" (augmented)");
             }
             requirements << line;

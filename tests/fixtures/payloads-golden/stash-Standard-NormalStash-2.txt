@@ -19,7 +19,7 @@ tooltip:
   <center><font color='#fff'>Armageddon Collar Enamel Brooch</font><hr>
   Any Heist member can equip this item.<br>
   <hr>
-  Requires Level {0} in {1} <font color='#fff'>4</font><br>
+  Requires Level <font color='#fff'>4</font> in <font color='#fff'>Any Job</font><br>
   <hr>
   <font color='#88f'>21% increased Rarity of Items dropped in Heists</font><br>
   <hr>
@@ -46,7 +46,7 @@ tooltip:
   <center><font color='#fff'>Dusk Material Fragmenting Arrowhead</font><hr>
   Any Heist member can equip this item.<br>
   <hr>
-  Requires Level {0} in {1} <font color='#fff'>3</font><br>
+  Requires Level <font color='#fff'>3</font> in <font color='#fff'>Any Job</font><br>
   <hr>
   <font color='#88f'>19% increased Projectile Attack Damage</font><br>
   <hr>
@@ -73,7 +73,7 @@ tooltip:
   <center><font color='#fff'>Fate Material Voltaxic Flashpowder</font><hr>
   This item can be equipped by:\n<font color='#fff'>Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler</font><br>
   <hr>
-  Requires Level {0} in {1} <font color='#fff'>2</font><br>
+  Requires Level <font color='#fff'>2</font> in <font color='#fff'>Demolition</font><br>
   <hr>
   <font color='#88f'>5% increased Demolition speed</font><br>
   <hr>
