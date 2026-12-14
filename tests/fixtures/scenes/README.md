@@ -30,7 +30,7 @@ request.
 
 | Scene | What it is | What a test can rely on |
 |---|---|---|
-| `character-guardian.json` | a Standard character | its guardian holds five items; it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), has a fractured mod and the crafting bench's trigger craft |
+| `character-guardian.json` | a Standard character | its guardian holds five items, one of them `Leer Cast` (a Festival Mask); it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), holds gems and has a fractured mod and the crafting bench's trigger craft |
 | `character-wickerman.json` | a Covens character | its Wickerman holds two parts; a rare map in its inventory, `Pain Abyss` (`Map (Tier 6)`), has four explicit mods and then a rare-only one |
 | `stash-blighted-maps.json` | a Blight tab | two items, both blighted maps (`Blighted Map (Tier 1)`, `Blighted Map (Tier 11)`) |
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
@@ -39,7 +39,7 @@ request.
 | `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |
 | `stash-map-parent.json` | a map tab, as its own fetch answers | no items of its own; it lists three children, one of them the tab in `stash-map-child.json` |
 | `stash-one-belt.json` | a premium tab | one item, a belt |
-| `stash-one-helmet.json` | a premium tab | one item, a helmet; four gems are socketed in it, the second a Frenzy |
+| `stash-one-helmet.json` | a premium tab | one item, a helmet (`Glyph Corona`, a Divine Crown); four gems are socketed in it, the second a Frenzy |
 | `stash-priced-by-name.json` | a premium tab | named `~price 2 chaos`; three items, each with explicit mods and none with a socket |
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
