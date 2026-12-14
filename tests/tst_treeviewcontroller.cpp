@@ -16,12 +16,14 @@
 #include <QTreeView>
 
 #include <algorithm>
+#include <initializer_list>
 #include <memory>
 #include <variant>
 #include <vector>
 
 #include "currentrow.h"
 #include "filters/filterspec.h"
+#include "items_model.h"
 #include "locationinventory.h"
 #include "search.h"
 #include "testfixtures.h"
@@ -109,6 +111,9 @@ private slots:
     void nextPressFinishesTheOneBefore();
     // A refresh is not held by a press, and ends none.
     void refreshIsAppliedWhileAPressIsOpen();
+    // The sort that waited is of the buckets still to sort, in their scope.
+    void sortThatWaitedIsDoneInTheScopeItHas_data();
+    void sortThatWaitedIsDoneInTheScopeItHas();
     // The window destroys the view before the controller.
     void viewDestroyedFirstIsAskedNothing();
 };
@@ -1041,9 +1046,9 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
 namespace {
 
     // The scene with a row to press, and what the controller does of a
-    // price change's two requests: `sorts` counts the passes over the
-    // shown model (each ends in layoutChanged), `due` the reconciliations
-    // it told its owner to ask for again.
+    // price change's two requests: `sorts` holds the sorts of the shown
+    // model (each ends in layoutChanged), `due` the reconciliations it told
+    // its owner to ask for again.
     struct PressScene : Scene
     {
         PressScene()
@@ -1051,7 +1056,6 @@ namespace {
             const QModelIndex jewel = row(alpha.items.front()->id());
             view.scrollTo(jewel);
             at = view.visualRect(jewel).center();
-            bucket = {search->rowForKey(LocationInventory::KeyFor(alpha.location))};
         }
         ~PressScene()
         {
@@ -1068,16 +1072,34 @@ namespace {
         {
             QTest::mouseRelease(view.viewport(), button, Qt::NoModifier, at);
         }
-        // What the window asks of the tree after a price change. Returns
-        // whether the reconciliation was held.
-        bool askBoth()
+        // What the window does after a price change of the first item of
+        // each of `changed`: the order of their buckets is invalid, the tree
+        // is asked to sort them, and is asked whether the reconciliation is
+        // to wait, which is returned.
+        bool priceChanged(std::initializer_list<const SceneTab *> changed)
         {
-            tree.SortAfterPriceChange(bucket);
+            BuyoutChangeSet changes;
+            for (const SceneTab *tab : changed) {
+                changes.item_ids.insert(tab->items.front()->id());
+            }
+            const int column = search->model().GetSortColumn();
+            tree.SortAfterPriceChange(search->InvalidateBuyoutOrder(changes, column));
             return tree.HoldPriceReconciliation();
+        }
+        bool askBoth() { return priceChanged({&alpha}); }
+        // The headers of the buckets the last sort was of: none for a pass
+        // over the whole view.
+        QStringList lastSortScope() const
+        {
+            QStringList headers;
+            const auto parents = sorts.back().front().value<QList<QPersistentModelIndex>>();
+            for (const QPersistentModelIndex &parent : parents) {
+                headers << parent.data().toString();
+            }
+            return headers;
         }
 
         QPoint at;
-        std::vector<int> bucket;
         QSignalSpy sorts{&search->model(), &QAbstractItemModel::layoutChanged};
         QSignalSpy due{&tree, &TreeViewController::priceReconciliationDue};
     };
@@ -1140,10 +1162,12 @@ void TreeViewControllerTest::pressHoldsWhatAPriceChangeAsks()
     QCOMPARE(s.sorts.count(), 1);
     QCOMPARE(s.due.count(), 0);
 
-    // Then each is done once.
+    // Then each is done once; the sort is the one tab's, as it is with no
+    // press open.
     QCoreApplication::processEvents();
     QVERIFY(!s.tree.pressOpen());
     QCOMPARE(s.sorts.count(), 2);
+    QCOMPARE(s.lastSortScope(), QStringList{s.header(s.alpha).data().toString()});
     QCOMPARE(s.due.count(), 1);
 
     // Nothing is left waiting: a press during which nothing was asked ends
@@ -1241,10 +1265,50 @@ void TreeViewControllerTest::refreshIsAppliedWhileAPressIsOpen()
     QVERIFY(s.tree.pressOpen());
     QCOMPARE(s.due.count(), 0);
 
+    // The delta sorted the tab it replaced the rows of, so the sort that
+    // waited finds nothing to sort, and does no pass.
+    const qsizetype sorts = s.sorts.count();
     s.release();
     QCoreApplication::processEvents();
     QVERIFY(!s.tree.pressOpen());
+    QCOMPARE(s.sorts.count(), sorts);
     QCOMPARE(s.due.count(), 1);
+}
+
+void TreeViewControllerTest::sortThatWaitedIsDoneInTheScopeItHas_data()
+{
+    QTest::addColumn<bool>("both");
+    QTest::newRow("one tab's order changed") << false;
+    QTest::newRow("two tabs' order changed") << true;
+}
+
+void TreeViewControllerTest::sortThatWaitedIsDoneInTheScopeItHas()
+{
+    QFETCH(bool, both);
+    PressScene s;
+    s.press();
+    QVERIFY(s.priceChanged({&s.alpha}));
+    if (both) {
+        QVERIFY(s.priceChanged({&s.beta}));
+    }
+    // Asked again for a tab that waits already: it is sorted once.
+    QVERIFY(s.priceChanged({&s.alpha}));
+    QCOMPARE(s.sorts.count(), 0);
+
+    s.release();
+    QCoreApplication::processEvents();
+    // One tab is sorted as one tab, which leaves the rest of the view as it
+    // is laid out; several are one pass over the view.
+    QCOMPARE(s.sorts.count(), 1);
+    QCOMPARE(s.lastSortScope(),
+             both ? QStringList{} : QStringList{s.header(s.alpha).data().toString()});
+
+    // Nothing is left to sort, and the model knows: the indicator's own
+    // request, which every reset and every search switch makes, is skipped
+    // as it is for a model that waited for nothing.
+    ItemsModel &model = s.search->model();
+    model.sort(model.GetSortColumn(), model.GetSortOrder());
+    QCOMPARE(s.sorts.count(), 1);
 }
 
 // The filter is called with the events of a view that is being destroyed

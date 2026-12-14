@@ -463,8 +463,12 @@ press, until the event loop next turns or the next press arrives (Ending
 to None); what waited is done then, the reorder before the
 reconciliation. A reorder that waits leaves its buckets marked invalid
 and the model not sorted, as a background search's are until it is shown
-(D2), so a delta, a reset or an activation that comes first sorts them,
-and the pass at the end of the press then moves no row.
+(D2), so a delta, a reset or an activation that comes first sorts them.
+The end of the press sorts the materialized buckets still marked, in the
+scope rule 4 gives a batch: none, and no layout operation; one, and the
+operation is that bucket's; several, and one view-wide pass
+(`ItemsModel::SortInvalidBuckets`,
+`sortThatWaitedIsDoneInTheScopeItHas`).
 
 A refresh is not held by a press. Its deltas and its final snapshot are
 applied when they arrive (D3), so rows can still move under an open press

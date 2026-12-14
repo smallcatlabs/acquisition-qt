@@ -216,7 +216,10 @@ private:
     // change or a hide is part of.
     void EndPress();
     // Lets the rows go, and does what waited: the sort, then the
-    // reconciliation.
+    // reconciliation. The sort is of the materialized buckets of the shown
+    // search whose order is still invalid, in the scope they have
+    // (ItemsModel::SortInvalidBuckets): a delta or a reset that came first
+    // has sorted its own.
     void FinishPress();
 
     // One delta's view of the selection (M3 R1-3 as amended, #282). The

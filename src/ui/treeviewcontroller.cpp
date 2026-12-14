@@ -113,9 +113,7 @@ void TreeViewController::FinishPress()
     const PriceWork waited = std::exchange(m_waiting, PriceWork{});
     m_press = Press::None;
     if (waited.sort && m_search) {
-        // One pass over the materialized buckets still marked. A delta or a
-        // reset that came first has sorted them, and this then moves no row.
-        m_search->model().Resort();
+        m_search->model().SortInvalidBuckets();
     }
     if (waited.reconcile) {
         emit priceReconciliationDue();
@@ -132,7 +130,8 @@ void TreeViewController::SortAfterPriceChange(const std::vector<int> &bucket_row
         // The buckets keep their rows where they are, with the mark that
         // their order is invalid, and the model is not sorted: as a
         // background search waits for its activation (M3 D2), and whatever
-        // sorts first finds them, FinishPress or a delta or a reset.
+        // sorts first finds them, a delta, a reset or FinishPress, which
+        // sorts the ones still marked.
         m_waiting.sort = true;
         model.SetSorted(false);
         return;

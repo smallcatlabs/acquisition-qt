@@ -184,6 +184,21 @@ void Search::Sort(int column, Qt::SortOrder order)
     }
 }
 
+std::vector<int> Search::InvalidMaterializedRows() const
+{
+    // The condition Sort has.
+    std::vector<int> rows;
+    const bool by_item = (m_current_mode == ViewMode::ByItem);
+    const auto &bucket_list = buckets();
+    for (size_t row = 0; row < bucket_list.size(); ++row) {
+        const Bucket &bucket = bucket_list[row];
+        if ((by_item || bucket.expanded()) && !bucket.sorted()) {
+            rows.push_back(static_cast<int>(row));
+        }
+    }
+    return rows;
+}
+
 void Search::SortBucket(int row, int column, Qt::SortOrder order)
 {
     const int column_count = static_cast<int>(m_columns.size());
