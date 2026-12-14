@@ -40,7 +40,9 @@
 #include "items_model.h"
 #include "mainwindowfixture.h"
 #include "modelprobes.h"
+#include "priceeditordriver.h"
 #include "testsuite.h"
+#include "ui/menuchoicebutton.h"
 #include "viewtranscript.h"
 
 class FolderTreeTest : public QObject
@@ -2063,8 +2065,8 @@ void FolderTreeTest::folderHeaderDisablesBuyoutWidgets()
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
     buyouts.SetTab(h.world.tab("folder-g"), makeChaosBuyout(5));
-    auto *type = h.fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = h.fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
+    auto *type = h.fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
+    auto *currency = h.fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(type && currency && value);
 
@@ -2095,14 +2097,7 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
     auto &buyouts = *h.fixture.buyoutFixture.manager;
     selectRows(*h.tree,
                {headerFor(*h.model, "#6, \"Delta\""), headerFor(*h.model, "#1, \"Folder F\"")});
-    auto *type = h.fixture.window->findChild<QComboBox *>("buyoutTypeComboBox");
-    auto *currency = h.fixture.window->findChild<QComboBox *>("buyoutCurrencyComboBox");
-    auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
-    QVERIFY(type && currency && value);
-    type->setCurrentIndex(type->findData(Buyout::BUYOUT_TYPE_BUYOUT));
-    currency->setCurrentIndex(currency->findData(QString("chaos")));
-    value->setText("7");
-    emit type->activated(type->currentIndex());
+    enterPrice(*h.fixture.window, Buyout::BUYOUT_TYPE_BUYOUT, "chaos", "7");
 
     QVERIFY(buyouts.GetTab(h.world.tab("tab-d")).IsActive());
     QVERIFY(!buyouts.GetTab(h.world.tab("folder-f")).IsActive());
@@ -2208,12 +2203,11 @@ void FolderTreeTest::importedPriceRepaintsLockedChecks()
 void FolderTreeTest::typedPriceRepaintsLockedChecks()
 {
     UncheckedAlpha f;
-    Buyout price = makeChaosBuyout(5.0);
-    price.source = Buyout::BUYOUT_SOURCE_MANUAL;
     const auto item = f.h.world.items.at("tab-a").front();
 
     QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
-    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}}, price);
+    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}},
+                                          makeChaosEdit(5.0));
     QVERIFY(f.h.fixture.buyoutFixture.manager->GetRefreshLocked(f.h.world.tab("tab-a")));
     f.checkRepaintedLocked(changed);
 }

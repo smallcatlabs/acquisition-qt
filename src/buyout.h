@@ -12,6 +12,22 @@
 
 #include "currency.h"
 
+// The amount of a price: its value and, for a ratio, the lot it prices.
+// Two of them are equal when they are the same numbers, exactly. That is
+// the comparison wherever two prices have to be one: the amount a price
+// editor shows for several rows, and whether a price is the one stored
+// (Buyout::IsExactly). Buyout's own comparison calls values within a
+// millionth of each other equal.
+struct PriceAmount
+{
+    double value{0.0};
+    std::optional<double> lot{};
+
+    bool operator==(const PriceAmount &) const = default;
+    // As it is written: "5", "1.5", or a ratio, "22/10".
+    QString AsText() const;
+};
+
 struct Buyout
 {
     Q_GADGET
@@ -76,8 +92,15 @@ public:
     static BuyoutSource TagAsBuyoutSource(QString tag);
 
     QString AsText() const;
+    PriceAmount Amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
+    // The same price, to the number: equal as operator== has it, which
+    // looks at everything but the date and lets the amount be a millionth
+    // off, and with the same amount exactly (PriceAmount). A price is
+    // written unless it is exactly the one stored (BuyoutManager::Set,
+    // SetTab).
+    bool IsExactly(const Buyout &o) const { return (*this == o) && (Amount() == o.Amount()); }
     // The amount as it is written: "5", "1.5", or a ratio, "22/10".
-    QString AmountAsText() const;
+    QString AmountAsText() const { return Amount().AsText(); }
     // What one item costs: the value, or for a ratio the value over its lot.
     double UnitValue() const;
     // The price is a ratio, for a lot of the item. Such a price is one only

@@ -100,12 +100,12 @@ QString Buyout::AsText() const
     }
 }
 
-QString Buyout::AmountAsText() const
+QString PriceAmount::AsText() const
 {
     // 'g' with wide precision: QString::number(double) defaults to six
     // significant digits, turning large prices into scientific notation.
     const auto number = [](double n) { return QString::number(n, 'g', 15); };
-    return m_lot ? number(value) + "/" + number(*m_lot) : number(value);
+    return lot ? number(value) + "/" + number(*lot) : number(value);
 }
 
 double Buyout::UnitValue() const
