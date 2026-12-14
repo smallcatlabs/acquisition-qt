@@ -39,6 +39,11 @@ struct PriceEditorControls
 // Types `text` over whatever the value box holds. Nothing is sent by it.
 void typeAmount(QLineEdit *value, const QString &text);
 
+// The grey text the value box shows in place of an amount ("(mixed)",
+// #638), as the box draws it at the width it has: whole, or cut short and
+// ended with an ellipsis where the box has less room than the text needs.
+QString placeholderAsDrawn(const QLineEdit &value);
+
 // Enters one price for the rows the editor in `parent` shows, field by
 // field: the type and then the currency (by its tag) are chosen from their
 // menus, each only where its button does not show it already; then, for a type

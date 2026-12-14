@@ -3,9 +3,15 @@
 
 #include "ui/buyoutpanel.h"
 
+#include <QFontMetricsF>
 #include <QHBoxLayout>
 #include <QLineEdit>
+#include <QMargins>
+#include <QSize>
+#include <QStyle>
+#include <QStyleOptionFrame>
 
+#include <cmath>
 #include <optional>
 #include <variant>
 #include <vector>
@@ -40,13 +46,48 @@ namespace {
         return info && info->IsOffered();
     }
 
+    // The value box. It asks, at the least, for the room "(mixed)" needs:
+    // where the amounts differ the box reads it, and the window gives the
+    // editor no more than the least it asks for when the list above it is
+    // narrow. A QLineEdit asks for the room of one character there, and the
+    // box read "(mix".
+    class ValueBox : public QLineEdit
+    {
+    public:
+        using QLineEdit::QLineEdit;
+
+        QSize minimumSizeHint() const override
+        {
+            // The width as QLineEdit::minimumSizeHint() works it out for
+            // one character, for the text: what the text needs, the two
+            // pixels QLineEdit keeps on either side of its text
+            // (QLineEditPrivate::horizontalMargin) and the margins, in the
+            // frame the style draws around them. The text's width is
+            // rounded up: the box cuts a text short for a part of a pixel.
+            QSize hint = QLineEdit::minimumSizeHint();
+            const QMargins text = textMargins();
+            const QMargins outer = contentsMargins();
+            const int width = static_cast<int>(
+                                  std::ceil(QFontMetricsF(font()).horizontalAdvance(mixedText())))
+                              + (2 * 2) + text.left() + text.right() + outer.left() + outer.right();
+            QStyleOptionFrame option;
+            initStyleOption(&option);
+            const QSize framed = style()->sizeFromContents(QStyle::CT_LineEdit,
+                                                           &option,
+                                                           QSize(width, fontMetrics().height()),
+                                                           this);
+            hint.setWidth(qMax(hint.width(), framed.width()));
+            return hint;
+        }
+    };
+
 } // namespace
 
 BuyoutPanel::BuyoutPanel(QWidget *parent)
     : QWidget(parent)
     , m_type(new MenuChoiceButton(this))
     , m_currency(new MenuChoiceButton(this))
-    , m_value(new QLineEdit(this))
+    , m_value(new ValueBox(this))
 {
     m_type->setObjectName("buyoutTypeButton");
     m_currency->setObjectName("buyoutCurrencyButton");

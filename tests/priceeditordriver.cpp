@@ -6,6 +6,8 @@
 #include <QAction>
 #include <QLineEdit>
 #include <QMenu>
+#include <QStyle>
+#include <QStyleOptionFrame>
 #include <QTest>
 
 #include "applybuyout.h"
@@ -44,6 +46,30 @@ void typeAmount(QLineEdit *value, const QString &text)
     } else {
         QTest::keyClicks(value, text);
     }
+}
+
+QString placeholderAsDrawn(const QLineEdit &value)
+{
+    // The room as QLineEdit::paintEvent() works it out, from the option
+    // QLineEdit::initStyleOption() fills in: what the style leaves inside
+    // the frame, less the text margins and the two pixels QLineEdit keeps
+    // on either side of its text (QLineEditPrivate::horizontalMargin). It
+    // then draws the placeholder elided to that room, at the right.
+    QStyleOptionFrame option;
+    option.initFrom(&value);
+    option.rect = value.contentsRect();
+    option.lineWidth = value.hasFrame() ? value.style()->pixelMetric(QStyle::PM_DefaultFrameWidth,
+                                                                     &option,
+                                                                     &value)
+                                        : 0;
+    option.midLineWidth = 0;
+    option.state |= QStyle::State_Sunken;
+    option.features = QStyleOptionFrame::None;
+    const QRect contents = value.style()
+                               ->subElementRect(QStyle::SE_LineEditContents, &option, &value)
+                               .marginsRemoved(value.textMargins());
+    const int room = contents.width() - (2 * 2);
+    return value.fontMetrics().elidedText(value.placeholderText(), Qt::ElideRight, room);
 }
 
 void enterPrice(const QWidget &parent,

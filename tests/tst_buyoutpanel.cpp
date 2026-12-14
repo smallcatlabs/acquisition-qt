@@ -45,6 +45,7 @@ private slots:
     void anyRowThatCanBePricedEnablesTheEditor();
     void aControlSetWithoutTheUserIsNotAnEntry();
     void rowsThatDifferShowNoRowsValue();
+    void mixedIsShownWholeAtTheEditorsLeastWidth();
     void amountsWrittenAlikeThatDifferShowAsMixed();
     void aChoiceOverRowsThatDifferSendsOnlyThatField();
     void typedValueAndEnterKeepEachRowsTypeAndCurrency();
@@ -847,6 +848,29 @@ void BuyoutPanelTest::rowsThatDifferShowNoRowsValue()
     QCOMPARE(p.currency->text(), p.currency->entryText(p.currency->shownEntry()));
     QCOMPARE(p.value->text(), QString("5"));
     QCOMPARE(p.value->placeholderText(), QString());
+}
+
+// Ruling 1 of #638 as it looks: where the amounts differ the value box
+// reads "(mixed)", all of it, however little room the editor is given. The
+// window gives it the least it asks for when the list above it is narrow,
+// and of a QLineEdit that is room for one character: the box read "(mix".
+void BuyoutPanelTest::mixedIsShownWholeAtTheEditorsLeastWidth()
+{
+    Panel p;
+    p.panel.showTargets(items({"item-a", "item-b"}));
+    QCOMPARE(p.value->text(), QString());
+    QCOMPARE(p.value->placeholderText(), MIXED);
+
+    p.panel.resize(p.panel.minimumSizeHint());
+    p.panel.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&p.panel));
+    QCOMPARE(p.panel.width(), p.panel.minimumSizeHint().width());
+    QCOMPARE(p.value->width(), p.value->minimumSizeHint().width());
+
+    QCOMPARE(placeholderAsDrawn(*p.value), MIXED);
+    // The helper tells a box that is too narrow: it is not always whole.
+    p.value->setFixedWidth(p.value->width() / 2);
+    QVERIFY(placeholderAsDrawn(*p.value) != MIXED);
 }
 
 // #638 itself: a currency chosen over a buyout of 150 chaos and a fixed

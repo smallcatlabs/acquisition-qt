@@ -7490,6 +7490,10 @@ void MainWindowTest::priceButtonsHaveRoomForEveryText()
     QCOMPARE(editor.type->sizeHint().width(), asked.at(editor.type));
     QCOMPARE(editor.currency->sizeHint().width(), asked.at(editor.currency));
     saveTestScreenshot(*panel, "mixed");
+    // The value box reads it whole too, in the little room a window this
+    // narrow leaves it: it read "(mix".
+    QCOMPARE(shownValue(editor.value), QString("(mixed)"));
+    QCOMPARE(placeholderAsDrawn(*editor.value), QString("(mixed)"));
 
     // Nothing selected: the buttons read nothing, and are as wide.
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
