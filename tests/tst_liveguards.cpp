@@ -44,6 +44,8 @@ private slots:
     void refusesASessionWithAShopThread();
     void refusesASessionWithShopAutoUpdate();
 
+    void refusesADirectoryThatRefreshesItsTabsAutomatically();
+
     void aSettingComesFromTheCommandLineOrElseTheEnvironment();
 
     void acceptsAnOutputDirectoryOutsideTheRoots();
@@ -266,6 +268,24 @@ void LiveGuardsTest::refusesASessionWithAShopThread()
 void LiveGuardsTest::refusesASessionWithShopAutoUpdate()
 {
     QVERIFY(!LiveSessionRefusal(ACCOUNT, ACCOUNT, {}, true).isEmpty());
+}
+
+void LiveGuardsTest::refusesADirectoryThatRefreshesItsTabsAutomatically()
+{
+    // As the application leaves it: the setting is absent until the user
+    // first turns "Auto refresh checked tabs" on.
+    const QString dir = loggedInDir("live", ACCOUNT);
+    QCOMPARE(LiveAutoRefreshRefusal(QDir(dir)), QString());
+
+    QSettings settings(QDir(dir).filePath("settings.ini"), QSettings::IniFormat);
+    settings.setValue("autoupdate", true);
+    settings.sync();
+    const QString refusal = LiveAutoRefreshRefusal(QDir(dir));
+    QVERIFY2(refusal.contains("Auto refresh checked tabs"), qPrintable(refusal));
+
+    settings.setValue("autoupdate", false);
+    settings.sync();
+    QCOMPARE(LiveAutoRefreshRefusal(QDir(dir)), QString());
 }
 
 void LiveGuardsTest::aSettingComesFromTheCommandLineOrElseTheEnvironment()

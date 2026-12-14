@@ -93,6 +93,7 @@ private slots:
     // characters and nothing else, and what it leaves of the replies.
     void poe2CaptureAsksForTheCharactersAndNothingElse();
     void poe2CaptureAsksNothingAfterARefusal();
+    void poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1263,9 +1264,10 @@ namespace {
     // Path of Exile 2 reply is in the repository yet: the capture tested
     // here is how the first are got (#640). So the characters are the two
     // character scenes, Path of Exile 1's, which the capture does not look
-    // into; the list names them with the fields a list entry carries (N42);
-    // and the policies have the names seen on these routes (N41), with the
-    // fixture's one roomy rule.
+    // into; the list names them with the fields a list entry carries, in
+    // the realm `poe2` and the first of them the current one (N42); and the
+    // policies have the names seen on these routes (N41), with the fixture's
+    // one roomy rule.
     struct Poe2Routes
     {
         static constexpr const char *kList = "https://api.pathofexile.com/character/poe2";
@@ -1282,9 +1284,12 @@ namespace {
                 const QByteArray character = readScene(scene);
                 const QJsonObject read = QJsonDocument::fromJson(character).object();
                 QJsonObject entry;
-                for (const char *key :
-                     {"id", "name", "realm", "class", "league", "level", "experience"}) {
+                for (const char *key : {"id", "name", "class", "league", "level", "experience"}) {
                     entry.insert(key, read.value(key));
+                }
+                entry.insert("realm", "poe2");
+                if (entries.isEmpty()) {
+                    entry.insert("current", true);
                 }
                 entries.append(entry);
                 names << read.value("name").toString();
@@ -1442,7 +1447,7 @@ void AppSmokeTest::poe2CaptureAsksForTheCharactersAndNothingElse()
     QVERIFY(summary.endsWith('\n'));
     const QStringList lines = summary.chopped(1).split('\n');
     QCOMPARE(lines.size(), 3);
-    QVERIFY2(lines.at(0).contains("reader takes it; it lists 2 character(s)"), qPrintable(summary));
+    QVERIFY2(lines.at(0).contains("reader takes it; it has 2 entries"), qPrintable(summary));
     QVERIFY2(lines.at(1).contains("reader takes it"), qPrintable(summary));
     QVERIFY2(lines.at(2).contains("reader REFUSES it"), qPrintable(summary));
     for (const QString &name : routes.names) {
@@ -1512,7 +1517,56 @@ void AppSmokeTest::poe2CaptureAsksNothingAfterARefusal()
     QCOMPARE(lines.size(), 2);
     QCOMPARE(lines.at(1), QString("character 1: FAILED (Http, HTTP status 403)"));
     QVERIFY2(!summary.contains(routes.names.at(0)), qPrintable(summary));
+
+    // A directory that holds a capture is not written to again: a second
+    // run would be mixed with the first. It is refused before anything is
+    // asked, and what the first left stays as it was.
+    const QByteArray exchanges = fileBytes(dir.filePath(Poe2CharacterCapture::kExchangesFile));
+    const std::optional<bool> again = capturePoe2(fixture, dir);
+    QVERIFY2(again.has_value(), "the second capture did not end");
+    QVERIFY(!*again);
+    QCOMPARE(poe2Requests(fixture), asked);
+    QCOMPARE(QString::fromUtf8(fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile))),
+             summary);
+    QCOMPARE(fileBytes(dir.filePath(Poe2CharacterCapture::kExchangesFile)), exchanges);
     QCOMPARE(fixture.dialogs, QStringList());
+}
+
+// A list with an entry that names no character is kept, and no character
+// is asked for: the numbered replies would no longer follow the list.
+void AppSmokeTest::poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed()
+{
+    Poe2Routes routes;
+    QJsonObject list = QJsonDocument::fromJson(routes.list).object();
+    QJsonArray entries = list.value("characters").toArray();
+    QJsonObject unnamed = entries.at(1).toObject();
+    unnamed.remove("name");
+    entries.replace(1, unnamed);
+    list.insert("characters", entries);
+    routes.list = QJsonDocument(list).toJson(QJsonDocument::Compact);
+
+    QTemporaryDir out;
+    QVERIFY(out.isValid());
+    const QDir dir(out.path());
+    AppFixture fixture([&routes](AppFixture &f) { routes.serve(*f.network); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+
+    const std::optional<bool> complete = capturePoe2(fixture, dir);
+    QVERIFY2(complete.has_value(), "the capture did not end");
+    QVERIFY(!*complete);
+
+    const QStringList asked{
+        QString("HEAD ") + Poe2Routes::kList,
+        QString("GET ") + Poe2Routes::kList,
+    };
+    QCOMPARE(poe2Requests(fixture), asked);
+    QCOMPARE(fileBytes(dir.filePath(Poe2CharacterCapture::kListFile)), routes.list);
+    const QString summary = QString::fromUtf8(
+        fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile)));
+    QVERIFY2(summary.contains("FAILED (1 of its 2 entries names no character)"),
+             qPrintable(summary));
+    QCOMPARE(surprises(fixture), QString());
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)

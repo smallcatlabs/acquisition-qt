@@ -508,7 +508,12 @@ the capture to it. The two requests are made under endpoint labels of their
 own, so the rate limiter learns their policies from their own replies (N41)
 and not from the session's realm.
 
-`--out` is required, and is refused as above. It leaves there:
+`--out` is required. It is refused as above, and also inside the live
+directory, and when it already holds a file of an earlier capture: a second
+run into it would add to the record of the exchanges and leave the first
+run's surplus replies beside its own. A live directory with **Auto refresh
+checked tabs** on is refused too, since its session would refresh during a
+long capture; turn it off there first. It leaves in `--out`:
 
 | File | What it holds |
 |---|---|
@@ -520,8 +525,8 @@ and not from the session's realm.
 A reply is written before anything reads it, so one the wire types refuse is
 kept like any other. None is stored in the live directory; its `log.txt`
 names the routes asked, as it does for a refresh. The first failure ends the
-run, and nothing is asked after it: a request refused, a reply that does not
-list its characters, a file that cannot be written.
+run, and nothing is asked after it: a request refused, a list that is none
+or leaves an entry unnamed, a file that cannot be written.
 
 The replies and the exchanges hold your account's character names and their
 leagues; the summary names nobody. Keep `--out` out of the repository, and

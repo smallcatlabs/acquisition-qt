@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFuture>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -52,9 +53,17 @@
 // nobody. `out` is checked by LiveOutputRefusal (liveguards.h) before
 // anything is run.
 //
-// The first failure ends the capture: a request refused, a reply that does
-// not list its characters, a file that cannot be written. Nothing is asked
-// after it.
+// The first failure ends the capture: a request refused, a list that is none
+// or leaves an entry unnamed, a file that cannot be written. Nothing is
+// asked after it.
+//
+// `out` must hold nothing of an earlier capture: a second run into it would
+// add to the record of the exchanges and leave the first run's surplus
+// replies beside its own. Such a directory is refused before anything is
+// asked or written.
+//
+// One capture for each session: start() replaces the limiter's record of the
+// exchanges, which is only safe before the session's first request.
 //
 // No Q_OBJECT: no signals, slots or properties.
 class Poe2CharacterCapture : public QObject
@@ -79,8 +88,9 @@ public:
         return QString("poe2-character.%1.json").arg(number, 2, 10, QChar('0'));
     }
 
-    // `done` is called once, from the event loop, when the capture has
-    // ended: with true when every reply arrived and was written.
+    // `done` is called once, when the capture has ended: with true when
+    // every reply arrived and all of it was written. A directory refused at
+    // the start is said from inside start().
     Poe2CharacterCapture(RateLimiter &limiter, const QDir &out, std::function<void(bool)> done)
         : m_limiter(limiter)
         , m_out(out)
@@ -94,7 +104,22 @@ public:
     // has to be in place before its first request (RateLimiter::EnableCapture).
     void start()
     {
-        m_limiter.EnableCapture(m_out.filePath(kExchangesFile));
+        const QStringList earlier = m_out.entryList({"poe2-*"},
+                                                    QDir::AllEntries | QDir::Hidden | QDir::System
+                                                        | QDir::NoDotAndDotDot);
+        if (!earlier.isEmpty()) {
+            refuse(QString("FAILED: %1 holds an earlier capture (%2); nothing was asked")
+                       .arg(m_out.absolutePath(), earlier.join(", ")));
+            return;
+        }
+        // The limiter's record cannot say that it could not be opened.
+        QFile exchanges(m_out.filePath(kExchangesFile));
+        if (!exchanges.open(QIODevice::Append)) {
+            refuse(QString("FAILED: cannot write %1; nothing was asked").arg(kExchangesFile));
+            return;
+        }
+        exchanges.close();
+        m_limiter.EnableCapture(exchanges.fileName());
         submit(kListEndpoint,
                poe::MakeCharacterListRequest(kRealm).second,
                [this](const QByteArray &reply) { onList(reply); });
@@ -133,19 +158,31 @@ private:
         // The names are read here, not by the application's reader: a list
         // the reader refuses still says whom to ask for.
         const QJsonValue listed = QJsonDocument::fromJson(reply).object().value("characters");
-        for (const QJsonValue &character : listed.toArray()) {
+        const QJsonArray entries = listed.toArray();
+        for (const QJsonValue &character : entries) {
             const QString name = character.toObject().value("name").toString();
             if (!name.isEmpty()) {
                 m_names.append(name);
             }
         }
-        say(QString("%1: %2 bytes in %3; the application's reader %4 it; it lists %5 character(s)")
-                .arg(m_asking)
-                .arg(reply.size())
-                .arg(QString(kListFile), verdict(json::readCharacterListWrapper(reply).has_value()))
-                .arg(m_names.size()));
+        if (!say(QString("%1: %2 bytes in %3; the application's reader %4 it; it has %5 entries")
+                     .arg(m_asking)
+                     .arg(reply.size())
+                     .arg(QString(kListFile),
+                          verdict(json::readCharacterListWrapper(reply).has_value()))
+                     .arg(entries.size()))) {
+            return;
+        }
         if (!listed.isArray()) {
             finish("the character list: FAILED (the reply has no list of characters)");
+            return;
+        }
+        // The replies are numbered by the list's order, so every entry has
+        // to say whom to ask for.
+        if (m_names.size() != entries.size()) {
+            finish(QString("the character list: FAILED (%1 of its %2 entries names no character)")
+                       .arg(entries.size() - m_names.size())
+                       .arg(entries.size()));
             return;
         }
         askForNext();
@@ -170,11 +207,12 @@ private:
         if (!write(file, reply)) {
             return;
         }
-        say(QString("%1: %2 bytes in %3; the application's reader %4 it")
-                .arg(m_asking)
-                .arg(reply.size())
-                .arg(file, verdict(json::readCharacterPayload(reply).has_value())));
-        askForNext();
+        if (say(QString("%1: %2 bytes in %3; the application's reader %4 it")
+                    .arg(m_asking)
+                    .arg(reply.size())
+                    .arg(file, verdict(json::readCharacterPayload(reply).has_value())))) {
+            askForNext();
+        }
     }
 
     static QString verdict(bool taken) { return taken ? "takes" : "REFUSES"; }
@@ -191,29 +229,46 @@ private:
     }
 
     // Adds a line to the summary and writes the summary out again, so that a
-    // run that is cut short has said what it got.
-    void say(const QString &line)
+    // run that is cut short has said what it got. False, and the capture has
+    // ended, when the summary could not be written.
+    bool say(const QString &line)
     {
         m_summary.append(line);
-        QFile file(m_out.filePath(kSummaryFile));
-        const QByteArray text = (m_summary.join('\n') + '\n').toUtf8();
-        m_summary_written = file.open(QIODevice::WriteOnly) && (file.write(text) == text.size())
-                            && file.flush();
+        return write(kSummaryFile, (m_summary.join('\n') + '\n').toUtf8());
+    }
+
+    // Ends a capture that never started: nothing was asked, and nothing is
+    // written, since `out` is not this capture's to write to.
+    void refuse(const QString &why)
+    {
+        m_finished = true;
+        m_summary.append(why);
+        if (m_done) {
+            m_done(false);
+        }
     }
 
     // Ends the capture: with `failure` when there is one to say.
-    void finish(const QString &failure)
+    void finish(QString failure)
     {
         if (m_finished) {
             return;
         }
         m_finished = true;
         m_stop.request_stop();
+        // Each request that was answered is in the limiter's record.
+        if (failure.isEmpty() && (QFileInfo(m_out.filePath(kExchangesFile)).size() == 0)) {
+            failure = QString("FAILED: %1 is empty").arg(kExchangesFile);
+        }
         if (!failure.isEmpty()) {
-            say(failure);
+            m_summary.append(failure);
+            QFile summary(m_out.filePath(kSummaryFile));
+            if (summary.open(QIODevice::WriteOnly)) {
+                summary.write((m_summary.join('\n') + '\n').toUtf8());
+            }
         }
         if (m_done) {
-            m_done(failure.isEmpty() && m_summary_written);
+            m_done(failure.isEmpty());
         }
     }
 
@@ -225,6 +280,5 @@ private:
     qsizetype m_asked{0};
     QString m_asking{"the character list"};
     QStringList m_summary;
-    bool m_summary_written{false};
     bool m_finished{false};
 };

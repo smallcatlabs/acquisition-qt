@@ -358,9 +358,21 @@ int main(int argc, char *argv[])
         say("FAILED: " + branch_refusal);
         return EXIT_FAILURE;
     }
+    if (parser.isSet(option_poe2)) {
+        const QString refresh_refusal = LiveAutoRefreshRefusal(dir);
+        if (!refresh_refusal.isEmpty()) {
+            say("FAILED: " + refresh_refusal);
+            return EXIT_FAILURE;
+        }
+    }
     if (parser.isSet(option_out)) {
-        const QString out_refusal = LiveOutputRefusal(QDir(parser.value(option_out)),
-                                                      PlatformDataRoots() << ACQ_SOURCE_DIR);
+        QStringList forbidden = PlatformDataRoots() << ACQ_SOURCE_DIR;
+        // The replies of a Path of Exile 2 capture are stored nowhere in the
+        // live directory.
+        if (parser.isSet(option_poe2)) {
+            forbidden << dir.absolutePath();
+        }
+        const QString out_refusal = LiveOutputRefusal(QDir(parser.value(option_out)), forbidden);
         if (!out_refusal.isEmpty()) {
             say("FAILED: " + out_refusal);
             return EXIT_FAILURE;
