@@ -59,6 +59,7 @@ private slots:
     void aJewellersPriceIsStoredUnderItsOldKey();
     void tabBuyoutRoundTrip();
     void aPriceAMillionthFromTheStoredOneIsStored();
+    void aTabRenamedToAPriceAMillionthOffHasTheNewPrice();
     void itemShowsItsTabsPrice();
     void clearingItemBuyoutRemovesInMemoryValue();
     void clearingTabBuyoutRemovesInMemoryValue();
@@ -864,10 +865,10 @@ void BuyoutManagerTest::tabBuyoutRoundTrip()
 }
 
 // A price is not written again when it is the one stored. "The one
-// stored" was Buyout's comparison, which calls amounts within a millionth
-// of each other equal: 1 set over a stored 1.0000005 was taken for no
-// change, answered as saved, and not stored. It is the same number or it
-// is written (Buyout::IsExactly).
+// stored" was Buyout's comparison when it called amounts within a
+// millionth of each other equal: 1 set over a stored 1.0000005 was taken
+// for no change, answered as saved, and not stored. It is the same number
+// or it is written (Buyout::operator==, exact since #672).
 void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
 {
     BuyoutManagerFixture fixture;
@@ -889,6 +890,35 @@ void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
     QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
     QCOMPARE(changes, 2);
+}
+
+// The same for the price a tab's name gives. A tab renamed from one price
+// to another less than a millionth from it kept the old one: the name's
+// price was replaced only when Buyout's comparison called the two unequal,
+// and it called these equal (#672).
+void BuyoutManagerTest::aTabRenamedToAPriceAMillionthOffHasTheNewPrice()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    const ItemLocation nearly = makeTestStashLocation("stash-nearly", "~price 1.0000005 chaos", 0);
+    const ItemLocation one = makeTestStashLocation("stash-nearly", "~price 1 chaos", 0);
+    manager.SetStashTabLocations({nearly});
+    QVERIFY2(manager.EffectiveTab(nearly).buyout.value == 1.0000005,
+             qPrintable(manager.EffectiveTab(nearly).buyout.AmountAsText()));
+    std::set<QString> reported;
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
+        reported.insert(c.tab_ids.begin(), c.tab_ids.end());
+    });
+
+    manager.SetStashTabLocations({one});
+    QVERIFY2(manager.EffectiveTab(one).buyout.value == 1.0,
+             qPrintable(manager.EffectiveTab(one).buyout.AmountAsText()));
+    QCOMPARE(reported, std::set<QString>{"stash-nearly"});
+
+    // The same name again is still no change.
+    reported.clear();
+    manager.SetStashTabLocations({one});
+    QVERIFY(reported.empty());
 }
 
 // An item without its own price shows its tab's, read when asked, marked
