@@ -154,6 +154,11 @@ accepts. Check boxes match only when checked.
 | | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
 | Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
 
+*R. Level* is the level a character needs for the item. Heist gear needs a
+level in a job instead, which the item panel shows as the game's API sends it
+(*Requires Level 4 in Any Job*): it is not a character's level, and *R. Level*
+does not read it.
+
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.
 
