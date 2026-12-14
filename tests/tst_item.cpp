@@ -71,6 +71,8 @@ private slots:
     void copiedTextNamesNoSideItCannotDecide();
     // #668: a line both crafted and fractured.
     void copiedTextNamesBothKindsOfALineCraftedAndFractured();
+    // #680: such a line makes its item crafted.
+    void anItemIsCraftedByALineThatIsFracturedAsWell();
     void copiedTextGivesACraftedAndFracturedLineNoWrongSide();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
@@ -2121,6 +2123,40 @@ void ItemTest::copiedTextNamesBothKindsOfALineCraftedAndFractured()
              "+38 to maximum Life\n"
              "{ Master Crafted Suffix Modifier }\n"
                  + trigger);
+}
+
+// #680: an item with a line the game calls Master Crafted is crafted, also
+// where the line is fractured as well: the game still calls it so (the
+// header above). The bow is the one of #668 as the API sends it: its bench
+// craft has been fractured, so the line has both flags, the item is flagged
+// fractured, and no other line of it is crafted. The line is filed as a
+// fractured one, and the item is crafted and fractured both. With the
+// fractured flag alone the line is no craft, and the item is not crafted.
+void ItemTest::anItemIsCraftedByALineThatIsFracturedAsWell()
+{
+    const auto bow = [](const char *flags) {
+        const QByteArray mods = QByteArray(R"json([
+            {"description": "+25 to Strength", "flags": )json")
+                                + flags + R"json(},
+            {"description": "+35% to Damage over Time Multiplier"},
+            {"description": "+36% to Lightning Resistance"}
+        ])json";
+        return makeRareItem(emptyGameData(),
+                            "Thicket Bow",
+                            mods.constData(),
+                            R"json(, "fractured": true)json");
+    };
+
+    const Item both = bow(R"json({"fractured": true, "crafted": true})json");
+    QCOMPARE(both.text_mods().at("fracturedMods"), ItemMods{"+25 to Strength"});
+    QVERIFY(both.text_mods().at("craftedMods").empty());
+    QVERIFY(both.crafted());
+    QVERIFY(both.fractured());
+
+    const Item fractured = bow(R"json({"fractured": true})json");
+    QCOMPARE(fractured.text_mods().at("fracturedMods"), ItemMods{"+25 to Strength"});
+    QVERIFY(!fractured.crafted());
+    QVERIFY(fractured.fractured());
 }
 
 // A line with both flags is given no side by the mods an item rolls alone.

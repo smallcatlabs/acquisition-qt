@@ -288,8 +288,9 @@ private:
     std::map<QString, std::vector<AffixSide>> m_affix_sides;
     // The places, among the lines of m_text_mods' "fracturedMods", of those
     // the game flags crafted as well. GameText names both kinds in such a
-    // line's header (#668); everything else reads the line as a fractured
-    // one. Most items have none.
+    // line's header (#668), and the item is crafted by it (crafted(), #680);
+    // everything else reads the line as a fractured one. Most items have
+    // none.
     std::vector<size_t> m_fractured_crafted;
     std::vector<ItemSocket> m_text_sockets;
     // A flask's utility mods and an item's scourge mods, which only the
