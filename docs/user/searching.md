@@ -94,7 +94,11 @@ From top to bottom:
   is a prefix and a suffix, and lightning resistance, which a fossil once
   gave as a prefix. Such a header names no side and Awakened PoE Trade reads
   the mod as an ordinary one: Path of Building computes with the side, so
-  Acquisition never guesses it. The game data that says the side is
+  Acquisition never guesses it. A mod can be both crafted and fractured: its
+  header then names both kinds, as the game's does (*Fractured Master
+  Crafted*). Path of Building reads both from it; Awakened PoE Trade reads
+  such a mod as an ordinary one, in the game's own copy as in Acquisition's.
+  The game data that says the side is
   downloaded at the first start after an upgrade; until then no header names
   one. A veiled mod is
   written as the game writes it. The item's properties are written as the
