@@ -3335,16 +3335,25 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
 // The character list fails inside a slot of a signal a map tab's handler
 // emits: TabRefreshed, before the reply is counted and its progress
 // reported, or ChildrenReconciled, before its children are launched.
+//
+// A fetch whose future is exceptional is a failure like any other here. It
+// is made one where the exception is caught, which is inside the slot, and
+// nothing there may end the update: it waits, and is handled as an Internal
+// failure when its turn comes.
 void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn_data()
 {
     QTest::addColumn<bool>("before_the_count");
-    QTest::newRow("in a slot of TabRefreshed, before the reply is counted") << true;
-    QTest::newRow("in a slot of ChildrenReconciled, before the children are launched") << false;
+    QTest::addColumn<bool>("fetch_threw");
+    QTest::newRow("in a slot of TabRefreshed, before the reply is counted") << true << false;
+    QTest::newRow("in a slot of ChildrenReconciled, before the children are launched")
+        << false << false;
+    QTest::newRow("a fetch that threw, in a slot of TabRefreshed") << true << true;
 }
 
 void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
 {
     QFETCH(bool, before_the_count);
+    QFETCH(bool, fetch_threw);
     WorkerFixture f("failure-waits");
     f.settings.setValue("get_map_stashes", true);
     f.start();
@@ -3373,7 +3382,11 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
     QMetaObject::Connection once;
     const auto slot = [&] {
         QObject::disconnect(once);
-        f.api.reject(f.api.pendingCharacterList(kRealm), RateLimit::FetchError::Kind::Network);
+        if (fetch_threw) {
+            f.api.throwAt(f.api.pendingCharacterList(kRealm));
+        } else {
+            f.api.reject(f.api.pendingCharacterList(kRealm), RateLimit::FetchError::Kind::Network);
+        }
         runEventLoopInSlot([&] { return f.access().repliesWaiting() == 1; });
         in_slot.waiting = f.access().repliesWaiting();
         in_slot.terminals = f.terminals.size();
@@ -3434,7 +3447,9 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
     QCOMPARE(terminals_after, size_t(1));
     const auto *failed = std::get_if<FailedRefresh>(&f.terminals[0].outcome);
     QVERIFY(failed);
-    QCOMPARE(failed->error.kind, RateLimit::FetchError::Kind::Network);
+    QCOMPARE(failed->error.kind,
+             fetch_threw ? RateLimit::FetchError::Kind::Internal
+                         : RateLimit::FetchError::Kind::Network);
     QVERIFY(!updating_after);
     QVERIFY(token.stop_requested());
     QCOMPARE(stragglers, size_t(3));

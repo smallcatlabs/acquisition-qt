@@ -564,7 +564,12 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // and wedge the update on a completion that never counts. There are two
 // layers:
 //   * the inner try converts an exceptional facade future into an ordinary
-//     Internal failure value, so it flows through the handler's failure branch;
+//     Internal failure value, so it flows through the handler's failure branch.
+//     Building that value allocates nothing: its message is a literal's own
+//     data (QStringLiteral) and the rest of it is empty. It is built where the
+//     exception is caught, which can be under another reply's handler, or in a
+//     fetch whose update is over, and a throw from there would reach the
+//     catch-all and end whatever update is active;
 //   * the outer try contains anything the handler (or a launch it triggers)
 //     throws, and calls AbortUpdate() to end the update.
 // A slot is outside this promise. Qt does not define an exception that leaves
@@ -591,10 +596,10 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // leaks, and then gives the replies that waited their turn
 // (HandleRepliesThatWaited): after the catch-all, so that an update this
 // fetch's handler ended by throwing is over before the next reply is taken.
-// The catch-all's AbortUpdate() runs under another reply's handler in one
-// case, which nothing provides for: the inner catch itself throws, for want
-// of memory to build its error, in a fetch that resumed while that handler
-// was running. The handler then goes on under an update that is over.
+// Nothing a fetch does between its resumption and its reply's turn can throw
+// (the inner try, above). So its catch-all's AbortUpdate() is reached only
+// from its own reply's turn: never under another reply's handler, and never
+// in a fetch whose update is over.
 QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
 {
     try {
@@ -604,7 +609,8 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
             auto future = m_api.listStashes(m_identity.realm(), m_identity.league(), token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
-            result = std::unexpected(MakeInternalError("the stash list fetch threw"));
+            result = std::unexpected(
+                MakeInternalError(QStringLiteral("the stash list fetch threw")));
         }
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashListReceived(result); });
@@ -633,7 +639,8 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacterList(std::stop_token token)
             auto future = m_api.listCharacters(m_identity.realm(), token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
-            result = std::unexpected(MakeInternalError("the character list fetch threw"));
+            result = std::unexpected(
+                MakeInternalError(QStringLiteral("the character list fetch threw")));
         }
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterListReceived(result); });
@@ -662,7 +669,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStash(ItemLocation location,
                                          token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
-            result = std::unexpected(MakeInternalError("the stash fetch threw"));
+            result = std::unexpected(MakeInternalError(QStringLiteral("the stash fetch threw")));
         }
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashReceived(result, location); });
@@ -685,7 +692,8 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacter(ItemLocation location,
             auto future = m_api.getCharacter(m_identity.realm(), name, token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
-            result = std::unexpected(MakeInternalError("the character fetch threw"));
+            result = std::unexpected(
+                MakeInternalError(QStringLiteral("the character fetch threw")));
         }
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterReceived(result, location); });
