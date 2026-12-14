@@ -11,6 +11,8 @@
 # are compiled against it alone (acq_add_test(... GUILESS) below);
 # acq_testsupport adds the fixtures that build windows.
 qt_add_library(acq_testsupport_core STATIC
+    cruciblerecords.cpp
+    cruciblerecords.h
     logcapture.cpp
     logcapture.h
     testfixtures.cpp

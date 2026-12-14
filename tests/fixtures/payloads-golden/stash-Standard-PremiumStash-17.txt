@@ -5,7 +5,7 @@ id: 81c49ef8a5b851c0e263e3785cf9fa11023e80fb9107e34e0c017bcc53e2e75f
 location: #96, "3.15 Icicle Mine Deadeye (Remove-only)"
 forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
 frame type 2, category 'bows', item level 88, 2x3, count 1
-flags: identified, fractured, path of building item
+flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
 sockets: W-W-W-W-W-W (6 sockets, 6 linked; r0 g0 b0 w6)
 socket groups: r0 g0 b0 w0; r0 g0 b0 w6

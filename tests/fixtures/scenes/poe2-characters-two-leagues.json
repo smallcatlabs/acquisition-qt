@@ -1,0 +1,77 @@
+{
+ "characters": [
+  {
+   "id": "8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8",
+   "name": "ExampleCharacter1",
+   "realm": "poe2",
+   "class": "Witch",
+   "league": "Early Access",
+   "level": 1,
+   "experience": 0
+  },
+  {
+   "id": "146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232",
+   "name": "ExampleCharacter2",
+   "realm": "poe2",
+   "class": "Witch",
+   "league": "Early Access",
+   "level": 15,
+   "experience": 337348
+  },
+  {
+   "id": "fb7c082d16daef3cf11da86da13e12feb1d569605fc024301e4bbdc19180731a",
+   "name": "ExampleCharacter3",
+   "realm": "poe2",
+   "class": "Witch",
+   "league": "Early Access",
+   "level": 16,
+   "experience": 386936
+  },
+  {
+   "id": "9fe5611ae577fee3c6e1068314bd6e98dfbb752e8688e0bd7fa862b20bf8df60",
+   "name": "ExampleCharacter4",
+   "realm": "poe2",
+   "class": "Warrior",
+   "league": "Conquerors of Wraeclast",
+   "level": 19,
+   "experience": 794388,
+   "current": true
+  },
+  {
+   "id": "fee2140ff3c35802a928fb001b6b7f5136793a0e4f0f8a5b3583314ca8dc08c1",
+   "name": "ExampleCharacter5",
+   "realm": "poe2",
+   "class": "Witch3",
+   "league": "Conquerors of Wraeclast",
+   "level": 26,
+   "experience": 2538904
+  },
+  {
+   "id": "6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e",
+   "name": "ExampleCharacter6",
+   "realm": "poe2",
+   "class": "Ranger",
+   "league": "Early Access",
+   "level": 5,
+   "experience": 11258
+  },
+  {
+   "id": "ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896",
+   "name": "ExampleCharacter7",
+   "realm": "poe2",
+   "class": "Warrior",
+   "league": "Early Access",
+   "level": 4,
+   "experience": 6768
+  },
+  {
+   "id": "53dc140c1b327e1ff0da3e2e6d5fae4b63414615245886203bd177ed670495a1",
+   "name": "ExampleCharacter8",
+   "realm": "poe2",
+   "class": "Witch",
+   "league": "Early Access",
+   "level": 33,
+   "experience": 7342587
+  }
+ ]
+}

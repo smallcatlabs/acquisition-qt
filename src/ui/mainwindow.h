@@ -232,8 +232,10 @@ private:
     // price change with a price-dependent filter active (#268).
     void ReconcileWithPublishedItems();
     // After a price change marked the active search (#268), once the
-    // command or pass that changed the price has returned; while a refresh
-    // runs, its end does it instead.
+    // command or pass that changed the price has returned. While a mouse
+    // press is open on the rows it waits for the press to end (#639), and
+    // the tree has it called again then; while a refresh runs, the
+    // refresh's end does it instead.
     void ReconcileAfterPriceChange();
     void FlushPendingSearchFormChange();
     // Shows the price editor the selected rows.

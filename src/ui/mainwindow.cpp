@@ -370,6 +370,12 @@ void MainWindow::InitializeUi()
         m_copy_for_pob->setEnabled(current && current->item->Wearable());
     });
     connect(m_tree, &TreeViewController::selectionSettled, this, &MainWindow::UpdateCurrentBuyout);
+    // A price reconciliation that waited for a mouse press on the rows to
+    // end (#639) is asked for again.
+    connect(m_tree,
+            &TreeViewController::priceReconciliationDue,
+            this,
+            &MainWindow::ReconcileAfterPriceChange);
     connect(m_tree, &TreeViewController::viewCurrentChanged, this, [this] {
         m_buyout_manager.Save();
     });
@@ -756,7 +762,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // active one is reconciled, as row operations, once the command or
     // pass that changed the prices has returned (never inside it: the
     // price editor is still emitting its commit, or the selection model
-    // its change).
+    // its change), and not while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
         if (search->UsesBuyoutDependentFilter()) {
             search->setItemsDirty(true);
@@ -773,7 +779,8 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // the affected items' entries in every resident key vector rebuild
     // BEFORE the batch's one reorder, so a re-sort never runs on stale
     // resident keys, and the per-bucket flags scope that reorder to the
-    // affected materialized buckets alone.
+    // affected materialized buckets alone. The reorder is the tree's to
+    // do: it waits while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
         ItemsModel &model = search->model();
         const auto &columns = search->columns();
@@ -794,18 +801,13 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
                 ++probes.model_updates;
             }
             model.RepaintBuyoutCells(changes);
-            // The layout operation matches the affected scope (S3 review
-            // round 1): none — no reorder, no layout signals, no
-            // persistent-index walk (a scoped pricing pass touching only
-            // collapsed buckets rides the delta path for free); one — the
-            // whole dance scopes to that bucket; several — one view-wide
-            // pass beats per-bucket signal storms.
-            if (buyout_ordered && !resort_rows.empty()) {
-                if (resort_rows.size() == 1) {
-                    model.ResortBucket(resort_rows.front());
-                } else {
-                    model.Resort();
-                }
+            // No affected materialized bucket: no reorder, no layout
+            // signals, no persistent-index walk (a scoped pricing pass
+            // touching only collapsed buckets rides the delta path for
+            // free). Otherwise the tree sorts them, in the scope they have
+            // (TreeViewController::SortAfterPriceChange).
+            if (buyout_ordered) {
+                m_tree->SortAfterPriceChange(resort_rows);
             }
         } else if (buyout_ordered && !resort_rows.empty()) {
             // A background search pays nothing now: its next activation's
@@ -1110,10 +1112,10 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     // A price change made during the refresh waited for its end (#268). A
     // completed refresh's final snapshot has reconciled already; one that
     // ended without it reconciles now, against the published items the
-    // applied deltas left, so the mark is honoured at once.
-    if (std::exchange(m_price_reconcile_deferred, false) && CurrentSearch()
-        && CurrentSearch()->itemsDirty()) {
-        ReconcileWithPublishedItems();
+    // applied deltas left, so the mark is honoured at once (or, with a
+    // mouse press open on the rows, when that has ended, #639).
+    if (std::exchange(m_price_reconcile_deferred, false)) {
+        ReconcileAfterPriceChange();
     }
 }
 
@@ -1172,6 +1174,12 @@ void MainWindow::ReconcileAfterPriceChange()
     // snapshot's reconciliation, decides every row and clears it, and a
     // later call then finds nothing to do.
     if (!CurrentSearch() || !CurrentSearch()->itemsDirty()) {
+        return;
+    }
+    // While a mouse press is open on the rows they do not move for a price
+    // (#639): the tree has this called again when the press has ended. The
+    // search stays marked meanwhile.
+    if (m_tree->HoldPriceReconciliation()) {
         return;
     }
     // While a refresh runs, its end decides: the final snapshot re-decides

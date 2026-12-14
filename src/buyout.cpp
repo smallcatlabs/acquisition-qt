@@ -164,9 +164,8 @@ const QString &Buyout::CurrencyAsWord() const
 
 bool Buyout::operator==(const Buyout &o) const
 {
-    static const double eps = 1e-6;
-    return std::fabs(o.value - value) < eps && o.m_lot == m_lot && o.type == type
-           && o.currency == currency && o.inherited == inherited && o.source == source;
+    return o.Amount() == Amount() && o.type == type && o.currency == currency
+           && o.inherited == inherited && o.source == source;
 }
 
 bool Buyout::operator!=(const Buyout &o) const

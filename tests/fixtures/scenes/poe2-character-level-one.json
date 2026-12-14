@@ -1,0 +1,157 @@
+{
+ "id": "8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8",
+ "name": "ExampleCharacter1",
+ "realm": "poe2",
+ "class": "Witch",
+ "league": "Early Access",
+ "level": 1,
+ "experience": 0,
+ "equipment": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTGlmZTAxIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/92a6a80574/FlaskLife01.png",
+   "league": "Early Access",
+   "id": "a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4",
+   "name": "",
+   "typeLine": "Lesser Life Flask",
+   "baseType": "Lesser Life Flask",
+   "rarity": "Normal",
+   "ilvl": 1,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Life over {1} Seconds",
+     "values": [
+      [
+       "50",
+       0
+      ],
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTWFuYTAxIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/a3294604bd/FlaskMana01.png",
+   "league": "Early Access",
+   "id": "02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096",
+   "name": "",
+   "typeLine": "Lesser Mana Flask",
+   "baseType": "Lesser Mana Flask",
+   "rarity": "Normal",
+   "ilvl": 1,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Mana over {1} Seconds",
+     "values": [
+      [
+       "50",
+       0
+      ],
+      [
+       "2",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "Flask"
+  }
+ ],
+ "skills": [],
+ "jewels": [],
+ "passives": {
+  "hashes": [],
+  "specialisations": {},
+  "skill_overrides": {},
+  "jewel_data": {},
+  "quest_stats": []
+ },
+ "metadata": {
+  "version": "1.0.0"
+ }
+}

@@ -13,6 +13,7 @@ class BuyoutTest : public QObject
 private slots:
     void nullSemantics();
     void statePredicates();
+    void pricesLessThanAMillionthApartAreNotEqual();
     void aPriceIsWrittenWithItsCurrencysWord();
     void lastUpdateCountsWholeUnits_data();
     void lastUpdateCountsWholeUnits();
@@ -83,6 +84,24 @@ void BuyoutTest::statePredicates()
     QVERIFY(!noPrice.IsInherited());
     QVERIFY(noPrice.IsActive());
     QVERIFY(noPrice.RequiresRefresh());
+}
+
+// #672. Two prices are equal when they are the same price, to the number.
+// The comparison called amounts within a millionth of each other equal
+// (since 2015, for a copying of tab prices that is gone), so 1 chaos was
+// 1.0000005 chaos. The date is no part of a price's identity, as before.
+void BuyoutTest::pricesLessThanAMillionthApartAreNotEqual()
+{
+    const QDateTime when = QDateTime::fromSecsSinceEpoch(1);
+    const Buyout one(1.0, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, when);
+    const Buyout nearly(1.0000005, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, when);
+    QVERIFY(!(one == nearly));
+    QVERIFY(one != nearly);
+
+    Buyout later = one;
+    later.last_update = QDateTime::fromSecsSinceEpoch(2);
+    QVERIFY(one == later);
+    QVERIFY(!(one != later));
 }
 
 // #426. The text of a price, as the Price column and a priced tab's title

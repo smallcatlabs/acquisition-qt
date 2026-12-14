@@ -419,6 +419,22 @@ void ItemsModel::ResortBucket(int row)
     ApplySort(m_sort_column, m_sort_order, row);
 }
 
+void ItemsModel::SortInvalidBuckets()
+{
+    if ((m_sort_column < 0) || (m_sort_column >= columnCount())) {
+        return;
+    }
+    const std::vector<int> rows = m_search.InvalidMaterializedRows();
+    if (rows.size() == 1) {
+        ApplySort(m_sort_column, m_sort_order, rows.front());
+    } else if (rows.size() > 1) {
+        ApplySort(m_sort_column, m_sort_order);
+    }
+    // sort() has nothing to do under this indicator, whichever scope the
+    // sort above had: its skip applies again.
+    SetSorted(true);
+}
+
 void ItemsModel::OnBucketExpanded(int row)
 {
     if (!m_search.has_bucket(row) || m_search.isFolderBucket(row)) {
