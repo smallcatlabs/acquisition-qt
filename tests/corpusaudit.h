@@ -38,6 +38,7 @@
 #include <QStringList>
 
 #include <memory>
+#include <vector>
 
 class GameData;
 class QDir;
@@ -77,17 +78,37 @@ namespace corpus {
     // the order of their names.
     std::unique_ptr<Audit> auditOf(const GameData &game_data, const QDir &dir);
 
-    // `text` with `secret` taken out of it. `mark` stands in the place of
-    // every four or more characters in a row that also stand, in the same
-    // order, somewhere in `secret`: so a part of the secret that a message
-    // quotes goes as the whole does. A secret of fewer than four characters
-    // goes only where the whole of it stands alone, with no letter or digit
-    // beside it. This takes out more than the secret: a word the text and the
-    // secret happen to share goes too.
+    // A text a logged line may not hold, and what the report writes in its
+    // place.
+    struct Unsaid
+    {
+        QString text;
+        QString mark;
+        // Taken out only where the whole of it stands alone, with no letter
+        // or digit beside it: an item's own name, which is only ever quoted
+        // whole. A text of fewer than four characters is taken out so too.
+        bool whole{false};
+    };
+
+    // `text` with every one of `unsaid` taken out of it. The mark of one
+    // that is not `whole` stands in the place of every four or more
+    // characters in a row that also stand, in the same order, somewhere in
+    // it: so a part of a note that a message quotes goes as the whole does.
+    // This takes out more than was to go: a word the text happens to share
+    // with a note goes too.
+    //
+    // Each is looked for in `text` as it came, not in what another left of
+    // it, and what they find is taken out together: a run that begins
+    // inside another and ends after it goes, and so does the rest of a
+    // tab's name whose beginning a note took. A place that two of them find
+    // has the mark of the first, and marks that are the same and meet are
+    // written once.
+    QString without(const QString &text, const std::vector<Unsaid> &unsaid);
+
+    // The same with one text: a note, or the name of a tab or a character.
     QString without(const QString &text, const QString &secret, const QString &mark);
 
-    // The same of a text that is only ever quoted whole, an item's own name:
-    // `mark` stands where the whole of `whole` stands alone.
+    // And with one that is only ever quoted whole, an item's own name.
     QString withoutWhole(const QString &text, const QString &whole, const QString &mark);
 
 } // namespace corpus

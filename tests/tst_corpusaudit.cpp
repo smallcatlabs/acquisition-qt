@@ -147,6 +147,7 @@ private slots:
     void aLoggedLineIsReportedWithoutTheNameAndTheNote();
     void aNameIsTakenOutAsTheApplicationSaysItToo();
     void aNoteOfSeveralLinesIsTakenOutWhole();
+    void whatANoteTakesOutDoesNotHideTheRestOfATabsName();
 
     // The whole.
     void aDirectoryIsReportedInThreeParts();
@@ -423,6 +424,29 @@ void CorpusAuditTest::aNoteOfSeveralLinesIsTakenOutWhole()
     QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
 }
 
+// A note and the name of its tab that begin alike, both written as a price.
+// The note takes the beginning of the tab's name out of a line that says
+// the name, and what is left of the name is three characters, too few to be
+// looked for. Each is looked for in the line as it was logged, so the rest
+// of the name goes as well.
+void CorpusAuditTest::whatANoteTakesOutDoesNotHideTheRestOfATabsName()
+{
+    const TwoItems two;
+    const QString type = two.reply["items"][0]["typeLine"].toString();
+    QJsonValue reply = with(two.reply, {}, "name", "~price 1 div");
+    reply = with(reply, {"items", 0}, "note", "~price 1 chaos");
+    reply = with(reply, {"items", 0}, "id", QJsonValue(QJsonValue::Undefined));
+
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(reply));
+    const QStringList logged = audit.logged();
+    QCOMPARE(logged.size(), 2);
+    const QString said = "[error] <name> " + type + " in #";
+    QVERIFY2(logged.last().contains(said), qPrintable(logged.last()));
+    QVERIFY2(logged.last().contains(", \"<note><tab>\" has no id"), qPrintable(logged.last()));
+    QVERIFY2(!logged.last().contains("div"), qPrintable(logged.last()));
+}
+
 // A directory as the export writes one, with one reply that holds a key no
 // type names, an item without a category and a line that reaches no mod
 // name: the report has its three parts in order, and each of the three is
@@ -567,6 +591,14 @@ void CorpusAuditTest::withoutTakesOutAPartOfTheSecretToo()
     QCOMPARE(corpus::without("chats", note, "<note>"), QString("chats"));
     QCOMPARE(corpus::without("it stays for a while", note, "<note>"),
              QString("it stay<note>a while"));
+    // A run can begin inside another and end after it: of a note with a
+    // price in quotes and a second price, a message quotes the second. The
+    // run from the quote before it ends at the "1"; the run from the "~"
+    // reaches the end, and both go.
+    QCOMPARE(corpus::without("The game's price text '~c/o 1 ax' is not read",
+                             "Selling '~c/o 1' ~c/o 1 ax",
+                             "<note>"),
+             QString("The game's price text<note>' is not read"));
     // A short secret goes where it stands alone, and only there.
     QCOMPARE(corpus::without("Cannot say: C, 4 and 14", "C", "<tab>"),
              QString("Cannot say: <tab>, 4 and 14"));

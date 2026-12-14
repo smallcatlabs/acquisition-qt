@@ -459,47 +459,69 @@ namespace {
 
 } // namespace
 
-QString corpus::withoutWhole(const QString &text, const QString &whole, const QString &mark)
+QString corpus::without(const QString &text, const std::vector<Unsaid> &unsaid)
 {
-    if (whole.trimmed().isEmpty()) {
-        return text;
-    }
+    constexpr qsizetype kRun = 4;
+    // For each character of the text, the one of `unsaid` that takes it
+    // out: the first that does.
+    constexpr size_t kNone = static_cast<size_t>(-1);
+    std::vector<size_t> taken(static_cast<size_t>(text.size()), kNone);
+    const auto take = [&taken](qsizetype from, qsizetype count, size_t by) {
+        for (auto at = static_cast<size_t>(from); at < static_cast<size_t>(from + count); ++at) {
+            taken[at] = (taken[at] == kNone) ? by : taken[at];
+        }
+    };
     const auto beside = [&text](qsizetype at) {
         return (at >= 0) && (at < text.size()) && text[at].isLetterOrNumber();
     };
-    QString out;
-    qsizetype from = 0;
-    for (qsizetype at = text.indexOf(whole); at >= 0; at = text.indexOf(whole, at + 1)) {
-        if ((at < from) || beside(at - 1) || beside(at + whole.size())) {
+    for (size_t by = 0; by < unsaid.size(); ++by) {
+        const QString &secret = unsaid[by].text;
+        if (secret.trimmed().isEmpty()) {
             continue;
         }
-        out += QStringView(text).sliced(from, at - from) + mark;
-        from = at + whole.size();
+        if (unsaid[by].whole || (secret.size() < kRun)) {
+            for (qsizetype at = text.indexOf(secret); at >= 0; at = text.indexOf(secret, at + 1)) {
+                if (!beside(at - 1) && !beside(at + secret.size())) {
+                    take(at, secret.size(), by);
+                }
+            }
+            continue;
+        }
+        // From every place, the longest run that stands in the secret: one
+        // run can begin inside another and end after it.
+        for (qsizetype at = 0; at < text.size(); ++at) {
+            qsizetype run = 0;
+            while ((at + run < text.size())
+                   && secret.contains(QStringView(text).sliced(at, run + 1))) {
+                ++run;
+            }
+            if (run >= kRun) {
+                take(at, run, by);
+            }
+        }
     }
-    return out + QStringView(text).sliced(from);
+    QString out;
+    const QString *last = nullptr;
+    for (size_t at = 0; at < taken.size(); ++at) {
+        if (taken[at] == kNone) {
+            out += text[static_cast<qsizetype>(at)];
+            last = nullptr;
+        } else if (const QString *mark = &unsaid[taken[at]].mark; !last || (*last != *mark)) {
+            out += *mark;
+            last = mark;
+        }
+    }
+    return out;
 }
 
 QString corpus::without(const QString &text, const QString &secret, const QString &mark)
 {
-    constexpr qsizetype kRun = 4;
-    if (secret.size() < kRun) {
-        return withoutWhole(text, secret, mark);
-    }
-    QString out;
-    for (qsizetype at = 0; at < text.size();) {
-        // The longest run from here that stands in the secret.
-        qsizetype run = 0;
-        while ((at + run < text.size()) && secret.contains(QStringView(text).sliced(at, run + 1))) {
-            ++run;
-        }
-        if (run >= kRun) {
-            out += mark;
-            at += run;
-        } else {
-            out += text[at++];
-        }
-    }
-    return out;
+    return without(text, {Unsaid{secret, mark, false}});
+}
+
+QString corpus::withoutWhole(const QString &text, const QString &whole, const QString &mark)
+{
+    return without(text, {Unsaid{whole, mark, true}});
 }
 
 struct corpus::Audit::State
@@ -523,9 +545,10 @@ struct corpus::Audit::State
     // markup the game can put before a name ("<<set:MS>>"): a message says
     // either, the second with the item's type after it. `line` is on one
     // line, as corpusdump.h hands it over, so each is looked for as it
-    // stands on one line.
+    // stands on one line; and all of them at once, in the line as it was
+    // logged (corpus::without).
     template<typename Wire>
-    static QString sayable(QString line,
+    static QString sayable(const QString &line,
                            const Wire &wire,
                            const WireItems &sent,
                            const Items &built,
@@ -533,12 +556,14 @@ struct corpus::Audit::State
                            size_t to)
     {
         using corpus::oneLine;
+        std::vector<corpus::Unsaid> unsaid;
         for (size_t i = from; i < to; ++i) {
-            line = corpus::withoutWhole(line, oneLine(sent[i]->name), "<name>");
-            line = corpus::withoutWhole(line, oneLine(built[i]->name()), "<name>");
-            line = corpus::without(line, oneLine(sent[i]->note.value_or(QString())), "<note>");
+            unsaid.push_back({oneLine(sent[i]->name), "<name>", true});
+            unsaid.push_back({oneLine(built[i]->name()), "<name>", true});
+            unsaid.push_back({oneLine(sent[i]->note.value_or(QString())), "<note>", false});
         }
-        return corpus::without(line, oneLine(wire.name), placeMark(wire));
+        unsaid.push_back({oneLine(wire.name), placeMark(wire), false});
+        return corpus::without(line, unsaid);
     }
 
     template<typename Wire>
