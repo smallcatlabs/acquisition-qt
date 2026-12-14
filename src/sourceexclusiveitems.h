@@ -152,10 +152,11 @@ private:
     using Held = std::map<FetchSourceKey, std::unordered_set<QString>>;
     Held HeldByOthers(const FetchSourceKey &source, const Items &items) const;
     // Takes the items `ids` from `loser`, which holds every one of them, and
-    // says what it was; null when it holds nothing.
+    // says what it was; null when it holds nothing. The items and the index
+    // change together, or neither does.
     std::optional<Loser> Take(const FetchSourceKey &loser, const std::unordered_set<QString> &ids);
     // `items` replace what `source` held. No other source holds any of
-    // them.
+    // them. The items and the index change together, or neither does.
     size_t Replace(const FetchSourceKey &source, const Items &items);
     // Removes from the index what `source` holds.
     void Forget(const FetchSourceKey &source);

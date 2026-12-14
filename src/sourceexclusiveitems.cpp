@@ -7,8 +7,11 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <optional>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -111,18 +114,26 @@ SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceK
     return held;
 }
 
+// Take and Replace change the items and the index together or not at all. A
+// handler that throws ends its update and the worker goes on (the catch-all
+// of its fetch tasks), so a change cut short for want of memory would leave
+// an index that names the wrong source until that source is fetched again.
+// Each therefore does first everything that allocates, and then changes both
+// with steps that cannot fail. One step is the plain store's own: its replace
+// of a source it holds allocates nothing, and for a source it does not hold
+// yet it can fail, before the index here is touched.
+
 std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::Take(
     const FetchSourceKey &loser, const std::unordered_set<QString> &ids)
 {
-    ++m_changes;
-    // They are in no source until the reply's replacement.
-    for (const QString &id : ids) {
-        m_source_of.erase(id);
-    }
     const auto bucket = m_items.buckets().find(loser);
     if (bucket == m_items.buckets().end()) {
         // The index named a source that holds nothing: there is nothing to
         // take and nobody to tell.
+        ++m_changes;
+        for (const QString &id : ids) {
+            m_source_of.erase(id);
+        }
         return std::nullopt;
     }
     // The source keeps the rest: every item of it but the ones taken, the
@@ -134,22 +145,57 @@ std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::Take(
                  bucket->second.end(),
                  std::back_inserter(rest),
                  [&ids](const std::shared_ptr<Item> &item) { return !ids.contains(item->id()); });
+
+    ++m_changes;
     m_items.ReplaceSource(lost.source, std::move(rest));
+    // They are in no source until the reply's replacement.
+    for (const QString &id : ids) {
+        m_source_of.erase(id);
+    }
     return lost;
 }
 
 size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &items)
 {
-    ++m_changes;
-    // The source lets go of what it held, and the arrivals are its own.
-    Forget(source);
+    // What can fail: the copy of the items, the ids the source lets go of,
+    // the entries of the arrivals, and the room for them.
+    Items arrivals = items;
+    std::vector<QString> let_go;
+    const auto held = m_items.buckets().find(source);
+    if (held != m_items.buckets().end()) {
+        let_go.reserve(held->second.size());
+        for (const auto &item : held->second) {
+            let_go.push_back(item->id());
+        }
+    }
+    std::unordered_map<QString, FetchSourceKey> entries;
+    entries.reserve(items.size());
     for (const auto &item : items) {
         const QString id = item->id();
         if (!id.isEmpty()) {
-            m_source_of.insert_or_assign(id, source);
+            entries.insert_or_assign(id, source);
         }
     }
-    return m_items.ReplaceSource(source, items);
+    m_source_of.reserve(m_source_of.size() + entries.size());
+
+    // The change. The source lets go of what it held, and the arrivals are
+    // its own.
+    ++m_changes;
+    const size_t replaced = m_items.ReplaceSource(source, std::move(arrivals));
+    for (const QString &id : let_go) {
+        const auto entry = m_source_of.find(id);
+        if ((entry != m_source_of.end()) && (entry->second == source)) {
+            m_source_of.erase(entry);
+        }
+    }
+    // The entries move over as they are, into the room made for them. One
+    // whose id the index still holds stays behind, and names the source
+    // there: no other source holds an arrival, so there should be none.
+    m_source_of.merge(entries);
+    for (const auto &left : entries) {
+        m_source_of.find(left.first)->second = source;
+    }
+    return replaced;
 }
 
 Items SourceExclusiveItems::SourceItems(const FetchSourceKey &source) const

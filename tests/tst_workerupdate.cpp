@@ -231,6 +231,7 @@ private slots:
     void replyHandledInsideTheDeltaOfATabThatLostAnItemPublishesNothingTwice();
     void failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWhole();
     void itemBroughtByAReplyHandledInsideTheDeltaGoesBackToTheReplyUnderWay();
+    void itemGoneFromItsTabIsForgottenByTheIndex();
 };
 
 namespace {
@@ -6751,6 +6752,46 @@ void WorkerUpdateTest::itemBroughtByAReplyHandledInsideTheDeltaGoesBackToTheRepl
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653, the index's other half: an id leaves it when its source's reply no
+// longer holds the item. The jewel is sold, and the first tab's reply comes
+// without it: the index holds no id that no source holds. In a later update
+// the jewel is back in the game, in the second tab. Nothing holds it, so the
+// reply takes it from nowhere: one delta, the second tab's, and the first
+// tab, which let it go long ago, is not told again.
+void WorkerUpdateTest::itemGoneFromItsTabIsForgottenByTheIndex()
+{
+    WorkerFixture f("moved-item-forgotten");
+    const MovedItemScene scene = movedItemScene();
+    storeTabs(f.dataDir(), "moved-item-forgotten", {scene.from, scene.to});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.from.id);
+    const size_t indexed_before = f.access().indexedIds();
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{});
+    QCOMPARE(f.access().sourceOf(scene.jewel_id), QString());
+    QCOMPARE(f.access().indexedIds(), indexed_before - 1);
+    QCOMPARE(indexFault(f.access()), QString());
+
+    const size_t deltas_before = f.deltas.size();
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to)});
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QCOMPARE(f.refresh_count, 3);
+    QCOMPARE(f.deltas.size(), deltas_before + 1);
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas.back().location) == stashSource(scene.to.id));
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().indexedIds(), indexed_before);
     QCOMPARE(indexFault(f.access()), QString());
 }
 
