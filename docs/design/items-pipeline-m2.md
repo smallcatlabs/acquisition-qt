@@ -121,6 +121,11 @@ wins.
   only an accepted reply moves an item: the reply that arrived later
   says where it is. An item without an id is in no index. (D6, #653
   amendment)
+- A source that loses an item is told with a `TabRefreshed` of its
+  own, before anything else changes; the reply's own source is
+  replaced and told last. A reply handled inside a slot of one of
+  these finds the items as the deltas so far have said. (D6, #653
+  amendment; network-redesign D6)
 - At the start, of two stored replies holding one item the one
   fetched later (`json_fetched_at`) keeps it; one without a time is
   the earlier; where no time decides, the source whose key orders
@@ -128,6 +133,8 @@ wins.
 - The published copy can still hold one id twice until the next final
   snapshot when the source the item left was dropped by a list
   reconciliation. Readers that go by id expect it. (D6)
+- That a source lost an item is not stored. The start leaves a stale
+  copy out only while a later stored reply holds the item. (D6)
 - Mid-refresh, published order is unspecified. Buckets key on the
   stable `(type, id)` and render the freshest metadata seen
   (`LocationInventory`, fed by every delta). (D6)
@@ -766,8 +773,9 @@ Exhaustively, by worker mutation:
     items goes through the store, so the index cannot be passed by.
   - **An accepted reply takes what it brings.** When an accepted
     reply brings an item that another source still holds, that copy
-    is removed in the same step as the replacement: the item cannot
-    be in both, and the reply that arrived later says where it is.
+    is removed before the reply replaces its own source: the item
+    cannot be in both, and the reply that arrived later says where it
+    is.
     Nothing in a reply says when the game read the source, so arrival
     order is all there is to go by, as it already is for two replies
     of one source. Only an accepted reply (F62) does this: one
@@ -787,6 +795,22 @@ Exhaustively, by worker mutation:
     `TabRefreshed` therefore says what a source holds now, not that
     the source was fetched**; an empty one still empties its source
     and deletes nothing.
+  - **Each change is told before the next is made.** The worker takes
+    the items from one source and sends that source's delta, then the
+    next source's, and only then replaces the reply's own source and
+    sends its delta (`SourceExclusiveItems::ReplaceSource`). A slot of
+    one of these signals may run the event loop and have another
+    reply handled inside it (network-redesign D6, #598; no slot does
+    today). That reply finds the worker's items exactly as the deltas
+    sent so far have said, so what it takes and tells is right for
+    the published copy as well. With the reply's source replaced
+    first and told afterwards, a reply handled in between would have
+    found nothing to take from it, and the published copy would have
+    held an item twice. If the update fails inside such a slot, the
+    handler still finishes what it owes the reply it accepted, as
+    network-redesign D6 has it: the reply replaces its source, and
+    its delta follows the update's terminal event. Stopping there
+    would leave the item in neither source, with its reply stored.
   - **Both sources in one update.** If the source the item left
     answers first, its reply no longer holds the item and the other
     reply simply brings it. If the source it went to answers first,
@@ -821,6 +845,19 @@ Exhaustively, by worker mutation:
     published copies. Whether the game can rightly send one id in
     two sources is not established; if it can, this rule publishes
     it under the later reply alone.
+  - **The move is not stored.** That a source lost an item is known
+    to the worker's memory and to no stored reply. The start leaves
+    the stale copy out only while a later stored reply holds the
+    item. Once the item has left the source it went to as well (sold,
+    or moved on to a source not fetched since), and that source has
+    been fetched again, the stale reply is the only stored one
+    holding it: the store is then exactly what it would be had the
+    item never moved, and the next start shows the item under the
+    source it first left, until that source is fetched. It is shown
+    once, as everything else in a source not fetched is shown; the
+    session that saw the moves showed it nowhere. Storing the move
+    would mean changing a stored reply (F62) or a table (F64), and is
+    not done.
 
 ### D7. Per-delta scoped pricing: yes — item-local, fail-safe, final pass stays authoritative
 
