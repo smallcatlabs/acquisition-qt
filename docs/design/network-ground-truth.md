@@ -1141,12 +1141,15 @@ capture has `fractured` or `forgemarked`, and no other mod line has
 `flags`. The reference has the word nowhere [DOC, read December 13,
 2026]. What it marks is not known here.
 
-Neither key was in the wire types. The application's reader took the
-replies all the same, since it tolerates a key it does not know, and
-read each such line as a fractured one. The strict read of
-`tst_payloads` refuses such a key, so both are now named as skipped
-(`src/poe/types/glaze_meta.h`). Whether the application shows the mark
-or searches by it is #645.
+Neither key was in the wire types. That by itself refuses no reply:
+the application's reader tolerates a key it does not know. But the
+three items are all in the one reply that reader refused whole, for the
+`null` of N55, so the application had read none of them. Since that is
+mended it reads the reply, and knows each such line as a fractured one
+and no more. The strict read of `tst_payloads` refuses a key no type
+names, so both are now named as skipped (`src/poe/types/glaze_meta.h`),
+which changes nothing the application's reader makes of the reply.
+Whether the application shows the mark or searches by it is #645.
 
 **N55. A value of `passives.skill_overrides` can be `null`, and an
 override that is there carries an `id`.**

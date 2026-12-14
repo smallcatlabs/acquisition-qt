@@ -51,6 +51,26 @@ namespace {
         return found;
     }
 
+    // What each strict read below takes. The test that every scene is read
+    // strictly asks these same three, so a pattern taken out of one of them
+    // fails it.
+    QStringList stashReplies()
+    {
+        return replies("stash-*.json");
+    }
+
+    // A Path of Exile 2 character is read with the same types; its scene is
+    // found by a pattern of its own (#640).
+    QStringList characterReplies()
+    {
+        return replies("character-*.json") + replies("poe2-character-*.json");
+    }
+
+    QStringList characterListReplies()
+    {
+        return replies("poe2-characters-*.json");
+    }
+
     QByteArray readFile(const QString &path)
     {
         QFile file(QFINDTESTDATA("fixtures/" + path));
@@ -80,15 +100,20 @@ namespace {
     const char *const kPoe2GrantedSkill = "poe2-character-granted-skill.json";
     const char *const kPoe2SupportedSkill = "poe2-character-supported-granted-skill.json";
 
-    // A character scene as the application reads a stored reply.
-    poe::Character sceneCharacter(const QString &scene)
+    // A character scene as the application reads a stored reply, with the
+    // three lists a Path of Exile 2 character has (N43), which the tests below
+    // read without asking again. Nothing when the scene does not read so: a
+    // test says that as its failure.
+    std::optional<poe::Character> sceneCharacter(const QString &scene)
     {
-        const auto character = json::readCharacter(readScene(scene));
-        if (!character) {
-            qFatal("the scene %s does not read as a character", qPrintable(scene));
+        auto character = json::readCharacter(readScene(scene));
+        if (!character || !character->equipment || !character->skills || !character->jewels) {
+            return std::nullopt;
         }
-        return *character;
+        return character;
     }
+    const char *const kNoCharacter
+        = "the scene does not read as a character with equipment, skills and jewels";
 
     // A scene as JSON, for the keys the wire types skip.
     QJsonObject sceneObject(const QString &scene)
@@ -223,7 +248,7 @@ void PayloadsTest::bothDirectoriesHoldStashesAndCharacters()
 void PayloadsTest::stashPayloadHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name : replies("stash-*.json")) {
+    for (const QString &name : stashReplies()) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -241,9 +266,7 @@ void PayloadsTest::stashPayloadHasNoUnmodelledKey()
 void PayloadsTest::characterPayloadHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    // A Path of Exile 2 character is read with the same types; its scene is
-    // found by a pattern of its own (#640).
-    for (const QString &name : replies("character-*.json") + replies("poe2-character-*.json")) {
+    for (const QString &name : characterReplies()) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -323,14 +346,11 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
 }
 
 // The strict reads find a scene by its name. One that no pattern took would
-// be read strictly by nothing, so each is taken by one.
+// be read strictly by nothing, so each is taken by one of the three reads.
 void PayloadsTest::everySceneIsReadStrictly()
 {
-    QStringList taken;
-    for (const char *pattern :
-         {"stash-*.json", "character-*.json", "poe2-character-*.json", "poe2-characters-*.json"}) {
-        taken += replies(pattern).filter("scenes/");
-    }
+    QStringList taken = (stashReplies() + characterReplies() + characterListReplies())
+                            .filter("scenes/");
     taken.sort();
 
     QStringList scenes;
@@ -341,15 +361,15 @@ void PayloadsTest::everySceneIsReadStrictly()
     scenes.sort();
     QCOMPARE(taken, scenes);
 
-    for (const char *pattern : {"poe2-character-*.json", "poe2-characters-*.json"}) {
-        QVERIFY2(!replies(pattern).isEmpty(), pattern);
-    }
+    // And the Path of Exile 2 scenes are among what two of them take.
+    QVERIFY(!characterReplies().filter("scenes/poe2-character-").isEmpty());
+    QVERIFY(!characterListReplies().isEmpty());
 }
 
 void PayloadsTest::poe2CharacterListHasNoUnmodelledKey_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name : replies("poe2-characters-*.json")) {
+    for (const QString &name : characterListReplies()) {
         QTest::newRow(qPrintable(name)) << name;
     }
 }
@@ -459,7 +479,9 @@ void PayloadsTest::poe2CharacterIsItsEntryOfTheList()
     const auto list = json::readCharacterListWrapper(readScene(kPoe2List));
     QVERIFY(list && list->characters.size() == 8);
     const poe::Character &entry = list->characters.at(size_t(place - 1));
-    const poe::Character character = sceneCharacter(scene);
+    const std::optional<poe::Character> read = sceneCharacter(scene);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
 
     QCOMPARE(character.name, QString("ExampleCharacter%1").arg(place));
     QCOMPARE(character.name, entry.name);
@@ -487,7 +509,9 @@ void PayloadsTest::poe2CharacterHasEquipmentSkillsAndJewelsAndNoInventory()
     QFETCH(int, items);
     QFETCH(int, allocated);
 
-    const poe::Character character = sceneCharacter(scene);
+    const std::optional<poe::Character> read = sceneCharacter(scene);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
     QCOMPARE(character.realm, QString("poe2"));
 
     QVERIFY(character.equipment && character.skills && character.jewels);
@@ -542,8 +566,11 @@ void PayloadsTest::poe2GrantedSkillHasNoIdAndIsSentTwice()
     QFETCH(QString, host);
     QFETCH(QString, skill);
 
-    const poe::Character character = sceneCharacter(scene);
+    const std::optional<poe::Character> read = sceneCharacter(scene);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
     const std::vector<poe::Item> &skills = *character.skills;
+    QVERIFY(!skills.empty());
     const poe::Item &granted = skills.front();
     QCOMPARE(granted.typeLine, skill);
     QCOMPARE(granted.frameTypeId, QString("Gem"));
@@ -585,8 +612,11 @@ void PayloadsTest::poe2GrantedSkillHasNoIdAndIsSentTwice()
 // supports of the character's own gems have one.
 void PayloadsTest::poe2SupportOfAGrantedSkillHasNoIdEither()
 {
-    const poe::Character character = sceneCharacter(kPoe2SupportedSkill);
+    const std::optional<poe::Character> read = sceneCharacter(kPoe2SupportedSkill);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
     const std::vector<poe::Item> &skills = *character.skills;
+    QVERIFY(!skills.empty());
 
     const auto supportOf = [](const poe::Item &skill) -> const poe::Item * {
         const bool one = skill.socketedItems && skill.socketedItems->size() == 1;
@@ -638,7 +668,9 @@ void PayloadsTest::poe2RuneSitsInASocketOfItsOwnType()
     QFETCH(QString, host);
     QFETCH(QString, rune);
 
-    const poe::Character character = sceneCharacter(scene);
+    const std::optional<poe::Character> read = sceneCharacter(scene);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
     const poe::Item *holder = itemOfType(*character.equipment, host);
     QVERIFY(holder && holder->sockets && holder->socketedItems);
     QCOMPARE(holder->sockets->size(), size_t(1));
@@ -712,7 +744,9 @@ void PayloadsTest::poe2ForgemarkedIsOnTheItemAndOnItsFirstExplicitMod()
              QStringList({"Wrapped Sandals", "Ruinous Withered Wand of Talent", "Silk Robe"}));
 
     // The application knows the line as a fractured one and no more.
-    const poe::Character character = sceneCharacter(kPoe2NullOverride);
+    const std::optional<poe::Character> read = sceneCharacter(kPoe2NullOverride);
+    QVERIFY2(read, kNoCharacter);
+    const poe::Character &character = *read;
     const poe::Item *boots = itemOfType(*character.equipment, "Wrapped Sandals");
     QVERIFY(boots && boots->explicitMods && !boots->explicitMods->empty());
     QCOMPARE(boots->fractured, std::optional<bool>(true));
