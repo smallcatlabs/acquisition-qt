@@ -185,18 +185,25 @@ def note_stand_in(stand_ins, note):
     return f"note {stand_ins.notes.setdefault(note, len(stand_ins.notes) + 1)}"
 
 
+def objects(value):
+    """The objects of a list. A store can hold a reply that today's reader
+    refuses, with a number where a list belongs or a null among its items:
+    what is not a list of objects is left as it is, for the audit to name."""
+    return [inner for inner in value if isinstance(inner, dict)] if isinstance(value, list) else []
+
+
 def replace_in_item(item, stand_ins):
     for key in NOTES:
         if isinstance(item.get(key), str):
             item[key] = note_stand_in(stand_ins, item[key])
-    for socketed in item.get(SOCKETED) or []:
+    for socketed in objects(item.get(SOCKETED)):
         replace_in_item(socketed, stand_ins)
 
 
 def replace_in_items(holder, stand_ins):
     """The notes of the items of a tab or of a character."""
     for key in ITEM_LISTS:
-        for item in holder.get(key) or []:
+        for item in objects(holder.get(key)):
             replace_in_item(item, stand_ins)
 
 
@@ -206,7 +213,7 @@ def replace_in_tab(tab, stand_ins):
     if isinstance(tab.get("name"), str):
         tab["name"] = tab_stand_in(stand_ins, tab)
     replace_in_items(tab, stand_ins)
-    for child in tab.get("children") or []:
+    for child in objects(tab.get("children")):
         replace_in_tab(child, stand_ins)
 
 

@@ -343,6 +343,29 @@ class ExportReplies(unittest.TestCase):
         stash["items"][0]["forum_note"] = None
         self.export(self.store().stash(stash).close())
 
+    def test_a_reply_in_a_shape_the_reader_refuses_is_written_as_it_is(self):
+        # A store can hold a reply that today's reader refuses, and the
+        # audit is there to name it: the export writes it and goes on.
+        number = scene("stash-two-items.json")
+        number["items"] = 5
+        holes = scene("stash-captured-beast.json")
+        holes["items"] = [None, "text", dict(holes["items"][0], socketedItems=[None, 7])]
+        holes["children"] = [None, 3]
+        character = scene("character-wickerman.json")
+        character["name"] = CHARACTER
+        character["equipment"] = {"not": "a list"}
+        character["inventory"][0]["note"] = "for a friend"
+        written = self.export(self.store().stash(number).stash(holes).character(character).close())
+
+        wrote = {reply["id"]: reply for reply in written.values()}
+        self.assertEqual(wrote[number["id"]]["items"], 5)
+        self.assertEqual(wrote[holes["id"]]["items"], holes["items"])
+        self.assertEqual(wrote[holes["id"]]["children"], [None, 3])
+        self.assertRegex(wrote[holes["id"]]["name"], "^" + TAB + r" \(Remove-only\)$")
+        self.assertEqual(wrote[character["id"]]["equipment"], {"not": "a list"})
+        # What can be read of such a reply is replaced as in any other.
+        self.assertRegex(wrote[character["id"]]["inventory"][0]["note"], "^" + NOTE + "$")
+
     def test_the_check_fails_on_a_name_or_a_note_left_as_it_was(self):
         parent = scene("stash-map-parent.json")
         stash = scene("stash-two-items.json")
