@@ -99,11 +99,11 @@ CachedItems LoadCachedItems(const GameData &game_data,
     result.tabs.reserve(stashes.size() + characters.size());
     for (const auto &stash : stashes) {
         if (!IsSpecialChild(stash)) {
-            result.tabs.push_back(ItemLocation(stash));
+            result.tabs.push_back(ItemLocation(stash, realm));
         }
     }
     for (const auto &character : characters) {
-        result.tabs.push_back(ItemLocation(character));
+        result.tabs.push_back(ItemLocation(character, realm));
     }
     result.tabs.shrink_to_fit();
     for (const auto &tab : result.tabs) {
@@ -133,7 +133,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
                 .arg(QString::number(i), QString::number(stashes.size()), stash->id, stash->name));
         ItemLocation location;
         if (!IsSpecialChild(*stash)) {
-            location = ItemLocation{*stash};
+            location = ItemLocation{*stash, realm};
         } else {
             // A special child's items display under its parent's location.
             for (const auto &tab : result.tabs) {
@@ -183,7 +183,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
                    .arg(QString::number(i), QString::number(characters.size()), name));
         AppendWireItems(game_data,
                         *character,
-                        ItemLocation(*character),
+                        ItemLocation(*character, realm),
                         result.items,
                         [&](const char *container, size_t count) {
                             result.items.reserve(result.items.size() + count);

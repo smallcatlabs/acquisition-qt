@@ -30,6 +30,12 @@ private slots:
 
     // #418, F63: a guardian's and the Wickerman's items.
     void containerIsWhereAnItemSitsNotWhichRow();
+
+    // #641: the realm a location was read under.
+    void realmIsTheOneTheLocationWasMadeWith();
+    void realmIsKeptByEveryLocationMadeFromOne();
+    void realmDoesNotAffectIdentity();
+    void forumCodeNamesTheRealmItIsHanded();
 };
 
 static poe::StashTab makeStash(const QString &id, const QString &name, unsigned index = 0)
@@ -203,6 +209,127 @@ void ItemLocationTest::containerIsWhereAnItemSitsNotWhichRow()
     placed.rebaseTabMetadata(ItemLocation(renamed));
     QVERIFY(!placed.CanBeListed());
     QCOMPARE(placed.GetItemHeader(ItemLocation(renamed)), QString("Mason (Guardian)"));
+}
+
+// #641: a location is of the realm its maker says, the realm of the request
+// it came from. One made without a realm is of none.
+void ItemLocationTest::realmIsTheOneTheLocationWasMadeWith()
+{
+    poe::Character character;
+    character.id = "abcdef0123456789";
+    character.name = "Builder";
+    // A character says its own realm. The location's is the request's: the
+    // two are the same in a refresh, which takes no character of another.
+    character.realm = "pc";
+
+    QCOMPARE(ItemLocation(makeStash("stash00001", "Test Tab"), "xbox").realm(), QString("xbox"));
+    QCOMPARE(ItemLocation(character, "poe2").realm(), QString("poe2"));
+
+    QVERIFY(ItemLocation(makeStash("stash00001", "Test Tab")).realm().isEmpty());
+    QVERIFY(ItemLocation(character).realm().isEmpty());
+    QVERIFY(ItemLocation().realm().isEmpty());
+}
+
+// An item's location, a container's, a child's fetch location and a rebased
+// one are all made from a tab's or a character's location, and are of its
+// realm.
+void ItemLocationTest::realmIsKeptByEveryLocationMadeFromOne()
+{
+    poe::Character character;
+    character.id = "abcdef0123456789";
+    character.name = "Builder";
+    const ItemLocation self(character, "sony");
+    const ItemLocation tab(makeStash("stash00001", "Test Tab", 2), "sony");
+
+    poe::Item item;
+    item.w = 1;
+    item.h = 1;
+    item.x = 3;
+    item.y = 4;
+    // A Path of Exile 2 item says its realm and a Path of Exile 1 item says
+    // none (N43). Neither is where a location's realm comes from.
+    item.realm = "poe2";
+    QCOMPARE(tab.getItemLocation(item).realm(), QString("sony"));
+    QCOMPARE(self.getItemLocation(item).realm(), QString("sony"));
+    QCOMPARE(self.inContainer(ItemLocation::Container::Guardian).realm(), QString("sony"));
+
+    ItemLocation child_fetch = tab;
+    child_fetch.setFetchId("child00001");
+    QCOMPARE(child_fetch.realm(), QString("sony"));
+
+    // The fresh metadata of a tab is the same session's, so of the same
+    // realm. A rebase is of the tab's metadata and leaves the realm alone.
+    ItemLocation placed = tab.getItemLocation(item);
+    placed.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "Renamed", 5), "sony"));
+    QCOMPARE(placed.tab_label(), QString("Renamed"));
+    QCOMPARE(placed.realm(), QString("sony"));
+    placed.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "Renamed again", 5)));
+    QCOMPARE(placed.realm(), QString("sony"));
+}
+
+// The realm is no part of what a location is to the store or the window: an
+// id alone keys a stash, a character and a price, and the legacy hash feeds
+// an item's. So the same tab read under two realms compares, sorts, hashes
+// and shows the same.
+void ItemLocationTest::realmDoesNotAffectIdentity()
+{
+    const poe::StashTab stash = makeStash("stash00001", "Test Tab", 4);
+    const ItemLocation none(stash);
+    const ItemLocation pc(stash, "pc");
+    const ItemLocation poe2(stash, "poe2");
+
+    for (const ItemLocation &other : {pc, poe2}) {
+        QVERIFY(none == other);
+        QVERIFY(!(none < other));
+        QVERIFY(!(other < none));
+        QCOMPARE(other.GetLegacyHash(), none.GetLegacyHash());
+        QCOMPARE(other.GetHeader(), none.GetHeader());
+        QVERIFY(other.RendersSameAs(none));
+        QCOMPARE(other.id(), none.id());
+        QCOMPARE(other.fetch_id(), none.fetch_id());
+    }
+    QCOMPARE(none.GetLegacyHash(), QString("stash:Test Tab"));
+
+    poe::Character character;
+    character.id = "abcdef0123456789";
+    character.name = "Builder";
+    const ItemLocation self(character);
+    const ItemLocation self_of_xbox(character, "xbox");
+    QVERIFY(self == self_of_xbox);
+    QVERIFY(!(self < self_of_xbox) && !(self_of_xbox < self));
+    QCOMPARE(self_of_xbox.GetLegacyHash(), self.GetLegacyHash());
+    QCOMPARE(self.GetLegacyHash(), QString("character:Builder"));
+}
+
+// The forum's link to an item names the realm its caller hands it, the
+// shop's (the session's), as before #641: the text does not change with the
+// realm the location carries, which the caller's is in a session anyway.
+void ItemLocationTest::forumCodeNamesTheRealmItIsHanded()
+{
+    poe::Item item;
+    item.w = 1;
+    item.h = 1;
+    item.x = 3;
+    item.y = 4;
+    item.inventoryId = "Helm";
+
+    const poe::StashTab stash = makeStash("stash00001", "Test Tab", 4);
+    const QString stash_code
+        = R"([linkItem location="Stash5" league="Standard" x="3" y="4" realm="pc"])";
+    for (const QString &realm : {QString(), QString("pc"), QString("xbox")}) {
+        const ItemLocation placed = ItemLocation(stash, realm).getItemLocation(item);
+        QCOMPARE(placed.GetForumCode("pc", "Standard", 4), stash_code);
+    }
+
+    poe::Character character;
+    character.id = "abcdef0123456789";
+    character.name = "Builder";
+    const QString character_code
+        = R"([linkItem location="Helm" character="Builder" x="3" y="4" realm="sony"])";
+    for (const QString &realm : {QString(), QString("sony"), QString("pc")}) {
+        const ItemLocation placed = ItemLocation(character, realm).getItemLocation(item);
+        QCOMPARE(placed.GetForumCode("sony", "Standard", 0), character_code);
+    }
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemLocationTest)

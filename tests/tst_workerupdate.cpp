@@ -4804,6 +4804,8 @@ void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
     QCOMPARE(location.id(), QString("folderchild1"));
     QCOMPARE(location.fetch_id(), QString("folderchild1"));
     QVERIFY(!location.IsFolder());
+    // The child's own tab is made here, of the session's realm (#641).
+    QCOMPARE(location.realm(), QString(kRealm));
     QCOMPARE(f.deltas.back().location.id(), QString("folderchild1"));
 }
 

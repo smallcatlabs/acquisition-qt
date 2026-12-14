@@ -653,7 +653,7 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
         spdlog::warn("Stash tab unique id is longer than 10 characters: {}", tab.name);
     }
 
-    ItemLocation location(tab);
+    ItemLocation location(tab, m_identity.realm());
 
     // Guard against duplicates within one list (and re-processed children).
     if (m_tab_id_index.count(location.id()) > 0) {
@@ -822,7 +822,7 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
                           m_identity.league());
             continue;
         }
-        ItemLocation location(character);
+        ItemLocation location(character, m_identity.realm());
         if (m_tab_id_index.count(location.id()) > 0) {
             spdlog::trace("Skipping {} because it appears twice in the character list.", name);
             continue;
@@ -1022,7 +1022,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
             // same children do, so no item ever displays under a folder.
             ItemLocation child_location = location;
             if (stash.type == "Folder") {
-                child_location = ItemLocation(child);
+                child_location = ItemLocation(child, m_identity.realm());
             }
             child_location.setFetchId(child.id);
             batch.push_back(ItemsRequest{StashFetch{stash.id, child.id}, child_location});

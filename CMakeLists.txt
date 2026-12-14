@@ -493,6 +493,8 @@ set(ACQ_POE
     src/poe/poe_utils.h
     src/poe/poeapiclient.cpp
     src/poe/poeapiclient.h
+    src/poe/realm.cpp
+    src/poe/realm.h
     src/poe/types/account.h
     src/poe/types/character.h
     src/poe/types/cruciblenode.h
