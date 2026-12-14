@@ -517,7 +517,9 @@ The report gives the game data's version and then three parts:
 3. **Logged.** What the application logged at warning or above while the
    items were built and written out ("Golden files"), by message: each line
    as it was logged, with its numbers written `#` as in part 2, so that
-   lines that differ in a number are one. Nothing else is done to a line: one
+   lines that differ in a number are one. The rule is the same one, the
+   application's, which takes a full stop for part of a number: a message
+   that ends in one ends in `#` here. Nothing else is done to a line: one
    that says an item's name is a line of its own for each name.
 
 A line under a count begins with how many there are and ends with one

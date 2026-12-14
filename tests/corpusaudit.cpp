@@ -33,7 +33,11 @@ namespace {
 
     // A character's, by their keys and in the order of the application's one
     // walk from a reply to items (src/itemsfromwire.cpp). The walk is what
-    // decides: wireItems below is compared with it for every reply.
+    // decides: wireItems below is compared with it for every reply. A list
+    // the walk does not read, the `skills` of a Path of Exile 2 character,
+    // is not here, so a key under it is reported with its file and no item:
+    // the example is for tests/cut_replies.py, which cuts these lists and
+    // no other.
     struct CharacterList
     {
         std::string_view key;
