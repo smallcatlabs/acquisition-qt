@@ -7441,6 +7441,20 @@ void MainWindowTest::priceButtonsHaveRoomForEveryText()
     const PriceEditorControls editor(*fixture.window);
     QCOMPARE(editor.type->text(), QString("Buyout"));
     QCOMPARE(editor.currency->text(), QString("Chaos Orb"));
+    // The window is as wide as its layout asks at the least, where that is
+    // more than the 760 pixels above. Qt holds a window to that when the
+    // event loop next runs, and a theme changes what is asked as the window
+    // is shown: until then the window can be narrower, the list's pane is
+    // squeezed, and the editor's controls with it. Under a wide enough font
+    // the themes ask for more than 760 pixels, now that the value box asks
+    // for room for "(mixed)": the CI runner's is one, and the currency
+    // button was 3 pixels short there. No user has the window so.
+    fixture.window->resize(qMax(fixture.window->width(), fixture.window->minimumSizeHint().width()),
+                           fixture.window->height());
+    QVERIFY2(panel->width() >= panel->minimumSizeHint().width(),
+             qPrintable(QString("the editor is %1 px wide, and asks for %2 at the least")
+                            .arg(panel->width())
+                            .arg(panel->minimumSizeHint().width())));
 
     const auto texts = [](const MenuChoiceButton *button, QStringList unlisted) {
         for (int entry = 0; entry < button->count(); ++entry) {
