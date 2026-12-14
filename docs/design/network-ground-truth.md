@@ -948,6 +948,86 @@ refresh grant is the signal to stop refreshing and ask for a login
 loop cannot recover from it on its own. The 400 counted against
 `token-request-limit` (`1:30:0`) and the invalid-request budget (N27).
 
+### The login's league list (December 14, 2026)
+
+**N56. The league list the login asks for,
+`GET api.pathofexile.com/leagues`, needs no login and is rate limited
+by address: `ladder-view`, `Ip`, `5:5:10, 10:10:30, 15:10:300`.** [OBS —
+Confirmed for this one request; Provisional for the application's own,
+which was not observed. One request, by `curl`, December 14, 2026]
+One request, made at the maintainer's request at 17:23:48 GMT by `curl`
+8.21.0 under its own `User-Agent`, with no login and no cookie sent. It
+is not this application's client and did not carry its `User-Agent`.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc`
+
+That is the address the login asks for `pc`
+(`poe::MakeLeagueListRequest`, `src/poe/poe_utils.cpp`). The answer was
+200 over HTTP/2, `content-type: application/json`, with these headers
+and no `x-rate-limit-account`:
+
+| Header | Value |
+|---|---|
+| `x-rate-limit-policy` | `ladder-view` |
+| `x-rate-limit-rules` | `Ip` |
+| `x-rate-limit-ip` | `5:5:10,10:10:30,15:10:300` |
+| `x-rate-limit-ip-state` | `1:5:0,1:10:0,1:10:0` |
+
+The body is a JSON list of 16 entries. Every entry has exactly the keys
+`id`, `name`, `realm`, `url`, `startAt` and `endAt`, and every `realm`
+is `pc`. The four permanent leagues carry `startAt`
+`2013-01-23T21:00:00Z`, the four Ruthless ones a null `startAt`, and the
+eight of the current challenge league `2026-11-13T19:00:00Z`; every
+`endAt` is null. The reply is not kept in this repository: what is
+recorded of it is here and on pull request #695.
+
+What the request shows:
+
+- The endpoint needs no login: nothing that names an account was sent,
+  and the list came.
+- It is rate limited, by address. The one rule is `Ip`; there is none
+  for an account. The request was counted: the state reads 1 in each of
+  the three windows.
+- The first limit reads five requests in five seconds and a restriction
+  of ten seconds (`hits:period:restriction`, N5): five within five
+  seconds from one address would be refused for ten seconds. No refusal
+  was provoked or seen.
+
+Not asked: the realms `sony`, `xbox` and `poe2`; `/account/leagues`
+(N39 has it, from August 30); a HEAD of this address.
+
+**What the application sends.** [CODE — read December 14, 2026, at pull
+request #695] The login sends this request itself, through the
+`NetworkManager` and not through the rate limiter
+(`LoginDialog::RequestLeagues`): login traffic stays outside the hub
+(network-redesign D5). It is sent once when the dialog is built, once
+for each change of the realm box (`OnRealmChanged`), and once more when
+the same realm is chosen in the box again after its list could not be
+had (`OnRealmActivated`). Nothing spaces these requests, and nothing
+reads the rate-limit headers of their replies. A request still on its
+way when the next is sent is aborted; whether an aborted one was
+counted is not known.
+
+The application's request is not the one observed. It carries the
+application's `User-Agent`; the bearer token, once the login holds one
+(`NetworkManager::createRequest` adds it to every request for
+`api.pathofexile.com`); and the session cookie the server has issued,
+once it has issued one (`PoeCookieJar`). No reply to it has been
+recorded. Whether it is counted as the observed request was, whether a
+token brings an `Account` rule with it, and whether the lists of `sony`
+and `xbox` are counted with `pc`'s are not known.
+
+Consequence: the comment at the login that called this "a legacy
+endpoint that is not rate limited" was wrong, and is corrected with
+this claim. Taking the application's requests to be counted as the
+observed one was, five changes of the realm box within five seconds
+would have the list refused for ten seconds, by address; the login
+would show that as it shows any list that could not be had. Nothing in
+what the login does changes with this claim. By the maintainer's ruling
+of December 14, 2026, the login keeps this list, asked for as it is,
+until it has to change. For the table of `src/poe/realm.cpp` this is
+the observation that `pc` serves a league list.
+
 ## Open questions
 
 - **Q1. HEAD sanction verbatim. RESOLVED July 18, 2026** — Tom
@@ -1117,8 +1197,8 @@ endpoint's policy identity (N21c).
 **Status: a dated record.** This appendix describes the client of July
 17, 2026, before the network rewrite (network-redesign phases 3 to 5,
 finished July 21, 2026). "Today", "current" and the present tense below
-mean that date, apart from the one note that carries a later date of
-its own. It is not a description of the client today:
+mean that date, apart from the two notes that carry later dates of
+their own. It is not a description of the client today:
 `docs/design/network-redesign.md` is, and its "Current rules" is the
 summary.
 
@@ -1139,7 +1219,9 @@ endpoint label, managers deduplicated by policy name):
 
 All with a 10s transfer timeout and a versioned `User-Agent`.
 
-**Bypassing the rate limiter entirely:** league list (login), OAuth
+**Bypassing the rate limiter entirely:** league list (login; but see
+N56 — in December 2026 it was seen to carry a rate-limit policy of its
+own, counted by address), OAuth
 authorize/token (but see N33 — the token endpoint does carry a
 rate-limit policy; since August 2026 `NetworkManager` observes
 token-endpoint replies and logs a maxed budget or a 429, without
