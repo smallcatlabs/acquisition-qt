@@ -4,6 +4,8 @@
 #include "ui/logindialog.h"
 #include "ui_logindialog.h"
 
+#include <optional>
+
 #include <QDesktopServices>
 #include <QFile>
 #include <QLayout>
@@ -18,11 +20,10 @@
 #include <QSettings>
 #include <QSysInfo>
 #include <QUrl>
-#include <QUrlQuery>
 
 #include "datastore/datastore.h"
+#include "poe/poe_utils.h"
 #include "poe/types/league.h"
-#include "replytimeout.h"
 #include "util/json_readers.h"
 #include "util/logging.h"
 #include "util/networkmanager.h"
@@ -33,9 +34,6 @@
 #include "version_defines.h"
 
 #include "mainwindow.h"
-
-constexpr const char *POE_LEAGUE_LIST_URL
-    = "https://api.pathofexile.com/leagues?type=main&compact=1";
 
 LoginDialog::LoginDialog(QSettings &settings,
                          NetworkManager &network_manager,
@@ -208,17 +206,19 @@ void LoginDialog::RequestLeagues()
 
     // Make a non-API request to get the list of leagues. This currently uses
     // a legacy endpoint that is not rate limited and does not require
-    // authentication. It lists the leagues of one realm: pc, unless asked.
-    QUrl url{QString(POE_LEAGUE_LIST_URL)};
-    QUrlQuery query(url);
-    query.addQueryItem("realm", ui->realmComboBox->currentText());
-    url.setQuery(query);
-    QNetworkRequest request = QNetworkRequest(url);
-    request.setTransferTimeout(kPoeApiTimeout);
+    // authentication. It lists the leagues of one realm.
+    const QString realm = ui->realmComboBox->currentText();
+    const std::optional<QNetworkRequest> request = poe::MakeLeagueListRequest(realm);
+    if (!request) {
+        // No request can be built for a realm that is not known to serve a
+        // league list (#642). Every realm the box offers is.
+        LeaguesRequestError(QString("the realm '%1' has no league list to ask for").arg(realm), {});
+        return;
+    }
 
     // Send the request and handle errors.
-    spdlog::trace("LoginDialog::RequestLeagues() sending request: {}", request.url().toString());
-    QNetworkReply *reply = m_network_manager.get(request);
+    spdlog::trace("LoginDialog::RequestLeagues() sending request: {}", request->url().toString());
+    QNetworkReply *reply = m_network_manager.get(*request);
     m_leagues_reply = reply;
     // A failed request is said when it finishes (OnLeaguesReceived).
     connect(reply, &QNetworkReply::finished, this, &LoginDialog::OnLeaguesReceived);

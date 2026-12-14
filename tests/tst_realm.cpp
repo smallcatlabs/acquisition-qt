@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QUrl>
 
 #include <algorithm>
 #include <memory>
@@ -23,11 +24,13 @@
 #include "fakenetwork.h"
 #include "gamedata.h"
 #include "itemsmanagerworker.h"
+#include "poe/poe_utils.h"
 #include "poe/poeapiclient.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "refreshoutcome.h"
+#include "replytimeout.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -53,6 +56,18 @@ private slots:
     void refreshMakesLocationsOfTheSessionsRealm();
     void startUpLoadMakesLocationsOfTheSessionsRealm_data();
     void startUpLoadMakesLocationsOfTheSessionsRealm();
+
+    // #642: a realm is asked only for what it is known to serve.
+    void whatARealmServes_data();
+    void whatARealmServes();
+    void requestsOfPathOfExile1AreAsTheyWere_data();
+    void requestsOfPathOfExile1AreAsTheyWere();
+    void characterRequestsOfPoe2CanBeBuilt();
+    void noRequestForWhatARealmDoesNotServe_data();
+    void noRequestForWhatARealmDoesNotServe();
+    void nothingReachesTheLimiterForWhatARealmDoesNotServe_data();
+    void nothingReachesTheLimiterForWhatARealmDoesNotServe();
+    void refreshOfARealmWithoutStashesAsksForNone();
 };
 
 namespace {
@@ -448,6 +463,222 @@ void RealmTest::startUpLoadMakesLocationsOfTheSessionsRealm()
 
     QCOMPARE(realmsOf(loaded.tabs), QStringList{realm});
     QCOMPARE(realmsOf(locationsOf(loaded.items)), QStringList{realm});
+}
+
+void RealmTest::whatARealmServes_data()
+{
+    QTest::addColumn<QString>("realm");
+    QTest::addColumn<bool>("characters");
+    QTest::addColumn<bool>("stashes");
+    QTest::addColumn<bool>("league_list");
+    QTest::addColumn<bool>("legacy_stash_index");
+
+    QTest::newRow("pc") << "pc" << true << true << true << true;
+    QTest::newRow("sony") << "sony" << true << true << true << true;
+    QTest::newRow("xbox") << "xbox" << true << true << true << true;
+    // Characters are all that was seen to answer for `poe2` (N41, N42).
+    QTest::newRow("poe2") << "poe2" << true << false << false << false;
+    // A realm nobody knows serves nothing.
+    QTest::newRow("empty") << "" << false << false << false << false;
+    QTest::newRow("another case") << "PC" << false << false << false << false;
+    QTest::newRow("a name of the same kind") << "poe3" << false << false << false << false;
+}
+
+void RealmTest::whatARealmServes()
+{
+    QFETCH(QString, realm);
+
+    QTEST(poe::RealmServes(realm, poe::RealmService::Characters), "characters");
+    QTEST(poe::RealmServes(realm, poe::RealmService::Stashes), "stashes");
+    QTEST(poe::RealmServes(realm, poe::RealmService::LeagueList), "league_list");
+    QTEST(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex), "legacy_stash_index");
+}
+
+void RealmTest::requestsOfPathOfExile1AreAsTheyWere_data()
+{
+    QTest::addColumn<QString>("realm");
+    // The realm's segment of an OAuth address: `pc` has none.
+    QTest::addColumn<QString>("segment");
+
+    QTest::newRow("pc") << "pc" << "";
+    QTest::newRow("sony") << "sony" << "/sony";
+    QTest::newRow("xbox") << "xbox" << "/xbox";
+}
+
+// Nothing changes for the three realms a session can have: each of the six
+// requests is built, to the address and under the label it had before a
+// realm was asked what it serves, and with the transfer timeout (F60).
+void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
+{
+    QFETCH(QString, realm);
+    QFETCH(QString, segment);
+
+    const auto text = [](const QNetworkRequest &request) {
+        return request.url().toString(QUrl::FullyEncoded);
+    };
+    const QString api = "https://api.pathofexile.com";
+
+    const auto stash_list = poe::MakeStashListRequest(realm, "Standard");
+    QVERIFY(stash_list.has_value());
+    QCOMPARE(stash_list->first, QString("List Stashes"));
+    QCOMPARE(text(stash_list->second), api + "/stash" + segment + "/Standard");
+    QCOMPARE(stash_list->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto stash = poe::MakeStashRequest(realm, "Standard", "0123456789");
+    QVERIFY(stash.has_value());
+    QCOMPARE(stash->first, QString("Get Stash"));
+    QCOMPARE(text(stash->second), api + "/stash" + segment + "/Standard/0123456789");
+    QCOMPARE(stash->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto child = poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123");
+    QVERIFY(child.has_value());
+    QCOMPARE(child->first, QString("Get Stash"));
+    QCOMPARE(text(child->second), api + "/stash" + segment + "/Standard/0123456789/abcdef0123");
+    QCOMPARE(child->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto character_list = poe::MakeCharacterListRequest(realm);
+    QVERIFY(character_list.has_value());
+    QCOMPARE(character_list->first, QString("List Characters"));
+    QCOMPARE(text(character_list->second), api + "/character" + segment);
+    QCOMPARE(character_list->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto character = poe::MakeCharacterRequest(realm, "Someone");
+    QVERIFY(character.has_value());
+    QCOMPARE(character->first, QString("Get Character"));
+    QCOMPARE(text(character->second), api + "/character" + segment + "/Someone");
+    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+
+    const QString website = "https://www.pathofexile.com/character-window/get-stash-items";
+    const auto index = poe::MakeLegacyStashIndexRequest("someone", realm, "Standard");
+    QVERIFY(index.has_value());
+    QCOMPARE(index->first, website);
+    QCOMPARE(text(index->second),
+             website + "?accountName=someone&realm=" + realm + "&league=Standard&tabs=1&tabIndex=0");
+    QCOMPARE(index->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto leagues = poe::MakeLeagueListRequest(realm);
+    QVERIFY(leagues.has_value());
+    QCOMPARE(text(*leagues), api + "/leagues?type=main&compact=1&realm=" + realm);
+    QCOMPARE(leagues->transferTimeout(), kPoeApiTimeout);
+}
+
+// The two character requests of `poe2` are built, to the routes N41 found
+// answering, under the labels of every realm's and with the transfer
+// timeout (F60).
+void RealmTest::characterRequestsOfPoe2CanBeBuilt()
+{
+    const auto list = poe::MakeCharacterListRequest("poe2");
+    QVERIFY(list.has_value());
+    QCOMPARE(list->first, QString("List Characters"));
+    QCOMPARE(list->second.url().toString(QUrl::FullyEncoded),
+             QString("https://api.pathofexile.com/character/poe2"));
+    QCOMPARE(list->second.transferTimeout(), kPoeApiTimeout);
+
+    const auto character = poe::MakeCharacterRequest("poe2", "Someone");
+    QVERIFY(character.has_value());
+    QCOMPARE(character->first, QString("Get Character"));
+    QCOMPARE(character->second.url().toString(QUrl::FullyEncoded),
+             QString("https://api.pathofexile.com/character/poe2/Someone"));
+    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+}
+
+void RealmTest::noRequestForWhatARealmDoesNotServe_data()
+{
+    QTest::addColumn<QString>("realm");
+    QTest::addColumn<bool>("characters");
+
+    // Nobody has seen a stash, a league list or the website's stash index
+    // answer for `poe2`. The documentation says some do; that is no
+    // observation.
+    QTest::newRow("poe2") << "poe2" << true;
+    QTest::newRow("an unknown realm") << "poe3" << false;
+    QTest::newRow("no realm") << "" << false;
+}
+
+// A request for what a realm is not known to serve cannot be built: the
+// function that builds it gives nothing.
+void RealmTest::noRequestForWhatARealmDoesNotServe()
+{
+    QFETCH(QString, realm);
+    QFETCH(bool, characters);
+
+    QVERIFY(!poe::MakeStashListRequest(realm, "Standard").has_value());
+    QVERIFY(!poe::MakeStashRequest(realm, "Standard", "0123456789").has_value());
+    QVERIFY(!poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123").has_value());
+    QVERIFY(!poe::MakeLegacyStashIndexRequest("someone", realm, "Standard").has_value());
+    QVERIFY(!poe::MakeLeagueListRequest(realm).has_value());
+
+    QCOMPARE(poe::MakeCharacterListRequest(realm).has_value(), characters);
+    QCOMPARE(poe::MakeCharacterRequest(realm, "Someone").has_value(), characters);
+}
+
+void RealmTest::nothingReachesTheLimiterForWhatARealmDoesNotServe_data()
+{
+    QTest::addColumn<QString>("realm");
+
+    QTest::newRow("poe2") << "poe2";
+    QTest::newRow("an unknown realm") << "poe3";
+}
+
+// What a caller of the facade gets instead: a future that is finished at
+// once and holds an Internal error naming the realm. The limiter is handed
+// nothing, so nothing is sent.
+void RealmTest::nothingReachesTheLimiterForWhatARealmDoesNotServe()
+{
+    QFETCH(QString, realm);
+
+    NetworkManager network;
+    FakeRateLimiter limiter{network};
+    PoeApiClient api{limiter};
+
+    const auto refused = [&](const auto &future) {
+        return future.isFinished() && !future.result().has_value()
+               && (future.result().error().kind == RateLimit::FetchError::Kind::Internal)
+               && future.result().error().message.contains("'" + realm + "'");
+    };
+    QVERIFY(refused(api.listStashes(realm, "Standard")));
+    QVERIFY(refused(api.getStash(realm, "Standard", "0123456789")));
+    QVERIFY(refused(api.getStash(realm, "Standard", "0123456789", "abcdef0123")));
+    QVERIFY(refused(api.getLegacyStashIndex("someone", realm, "Standard")));
+    QCOMPARE(limiter.futureCount(), size_t(0));
+}
+
+// A refresh of a realm that serves no stashes asks for none: every request
+// the limiter sees is a character's. No session can have the realm `poe2`
+// yet (the login does not offer it), so the worker is given one here.
+//
+// The character is the Path of Exile 1 scene saying `poe2` as its realm,
+// which is not what that realm sends: its own scenes are not in the tree
+// yet (#640). What is counted here is the requests, whatever they answer.
+void RealmTest::refreshOfARealmWithoutStashesAsksForNone()
+{
+    const QString realm = "poe2";
+    RefreshRig rig(realm);
+    const QByteArray character = characterOf(realm);
+    const QString name = objectOf(character).value("name").toString();
+
+    rig.worker.Update(TabSelection::All);
+    QVERIFY(rig.answer("/character/poe2", characterListOf(character)));
+    QVERIFY(rig.answer("/character/poe2/" + name, replyHolding("character", character)));
+
+    // The lists are asked for as the refresh starts, so a stash list would
+    // be among the requests by now.
+    const QStringList expected{
+        "List Characters https://api.pathofexile.com/character/poe2",
+        "Get Character https://api.pathofexile.com/character/poe2/" + name,
+    };
+    QCOMPARE(rig.asked(), expected);
+    // And the refresh ends, waiting for nothing else and asking no more.
+    QTRY_COMPARE(rig.outcomes.size(), size_t(1));
+    QVERIFY(std::holds_alternative<CompletedRefresh>(rig.outcomes.front()));
+    QCOMPARE(rig.asked(), expected);
+
+    // The character is there, of the session's realm, and no stash tab is.
+    QCOMPARE(rig.tabs.size(), size_t(1));
+    QCOMPARE(rig.tabs.front().type(), ItemLocationType::CHARACTER);
+    QCOMPARE(realmsOf(rig.tabs), QStringList{realm});
+    QVERIFY(!rig.items.empty());
+    QCOMPARE(realmsOf(locationsOf(rig.items)), QStringList{realm});
 }
 
 ACQ_TEST_GUILESS_MAIN(RealmTest)

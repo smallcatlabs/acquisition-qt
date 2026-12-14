@@ -123,9 +123,12 @@ public:
         }
         exchanges.close();
         m_limiter.EnableCapture(exchanges.fileName());
-        submit(kListEndpoint,
-               poe::MakeCharacterListRequest(kRealm).second,
-               [this](const QByteArray &reply) { onList(reply); });
+        const auto list = poe::MakeCharacterListRequest(kRealm);
+        if (!list) {
+            refuse("FAILED: no character list can be asked of the realm; nothing was asked");
+            return;
+        }
+        submit(kListEndpoint, list->second, [this](const QByteArray &reply) { onList(reply); });
     }
 
     // What the summary says so far, a line for each request.
@@ -199,9 +202,14 @@ private:
         }
         const QString name = m_names.at(m_asked++);
         m_asking = QString("character %1").arg(m_asked);
-        submit(kCharacterEndpoint,
-               poe::MakeCharacterRequest(kRealm, name).second,
-               [this](const QByteArray &reply) { onCharacter(reply); });
+        const auto character = poe::MakeCharacterRequest(kRealm, name);
+        if (!character) {
+            finish(m_asking + ": FAILED (no request for it can be built)");
+            return;
+        }
+        submit(kCharacterEndpoint, character->second, [this](const QByteArray &reply) {
+            onCharacter(reply);
+        });
     }
 
     void onCharacter(const QByteArray &reply)

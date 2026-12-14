@@ -18,6 +18,7 @@
 #include "itemlocation.h"
 #include "itemsfromwire.h"
 #include "poe/poeapiclient.h"
+#include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
@@ -283,6 +284,13 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
                 break;
             }
         }
+    }
+
+    // A realm is asked only for what it is known to serve (#642): where it
+    // serves no stashes the stash list is not asked for, and so no stash is,
+    // since a stash is asked for only when the list names it.
+    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        m_need_stash_list = false;
     }
 
     // An update that would fetch nothing is refused before it starts
