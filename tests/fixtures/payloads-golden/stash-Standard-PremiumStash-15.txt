@@ -57,6 +57,9 @@ path of building:
   Siege Ballista has +1 to maximum number of Summoned Totems per 200 Dexterity
   { Unique Modifier }
   Adds 1 to 3 Physical Damage to Attacks per 25 Dexterity
+  --------
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  Adds 6 to 11 Physical Damage
 tooltip:
   <center><font color='#fff'>Iron Commander Death Bow</font><hr>
   Bow<br>
