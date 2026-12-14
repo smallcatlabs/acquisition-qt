@@ -146,7 +146,7 @@ accepts. Check boxes match only when checked.
 | Requirements | R. Level, R. Str, R. Dex, R. Int | Requirement values |
 | Misc | Quality | Quality (unlisted quality counts as 0) |
 | | Level | Gem level, or the *Level* property on other items |
-| | Map Tier | Map tier |
+| | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
 | | ilvl | Item level |
 | Flags | Alt. art | Alternate-art items |
 | | Priced | Items with an active buyout |
