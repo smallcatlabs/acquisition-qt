@@ -40,6 +40,7 @@ on:
     paths:
       - 'src/ratelimit/**'
       - 'src/poe/poeapiclient.*'
+      - 'src/poe/realm.*'
       - 'src/poe/poe_utils.*'
       - 'src/itemsmanagerworker.*'
       - 'src/itemsfromwire.*'

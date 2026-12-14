@@ -996,8 +996,10 @@ As he stated it that day: the game had launched a few days before, the
 API did not change with the launch, and there are no new endpoints.
 What GGG's documentation says of each endpoint for `poe2` is on #492.
 What this ledger has itself seen of that API since the launch is
-N48–N55 and no more: two endpoints, on one account, in one run. Two
-things there are not as N43 and N44 have them from September:
+N48–N55 and, a day later, N57: two endpoints, on one account, in one
+run, and then one request with no login, to the league list the login
+asks for. Two things in that run are not as N43 and N44 have them from
+September:
 `metadata.version` (N49), and the three `null` keys of a granted
 skill's copy in `skills` (N44). Whether they came with the launch, or
 anything of N50–N55 that September's notes do not mention, cannot be
@@ -1057,7 +1059,9 @@ Consequence: the list gives the leagues of a `poe2` account's
 characters without a league request, which is one way to the leagues a
 `poe2` session is offered (#643). It cannot name a league the account
 has no character in. `/account/leagues/poe2` was not asked in this run,
-and no reply of it has been seen.
+and no reply of it has been seen. The league list the login asks for is
+not another way: asked for `poe2` a day later, it answered with pc's
+leagues (N57).
 
 **N51. A `class` can be sent as `Witch3`.**
 One entry of the list, and that character's own reply, have
@@ -1170,6 +1174,133 @@ wire type had them so: the application's reader refused that character
 whole, at the `null` (#678). A value is now optional there, so the
 reply is read and the key is kept with no node; the `id` is named as
 skipped.
+
+### The login's league list (December 14, 2026)
+
+**N56. The league list the login asks for,
+`GET api.pathofexile.com/leagues`, needs no login and is rate limited
+by address: `ladder-view`, `Ip`, `5:5:10, 10:10:30, 15:10:300`.** [OBS —
+Confirmed for this one request; Provisional for the application's own,
+which was not observed. One request, by `curl`, December 14, 2026]
+One request, made at the maintainer's request at 17:23:48 GMT by `curl`
+8.21.0 under its own `User-Agent`, with no login and no cookie sent. It
+is not this application's client and did not carry its `User-Agent`.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc`
+
+That is the address the login asks for `pc`
+(`poe::MakeLeagueListRequest`, `src/poe/poe_utils.cpp`). The answer was
+200 over HTTP/2, `content-type: application/json`, with these headers
+and no `x-rate-limit-account`:
+
+| Header | Value |
+|---|---|
+| `x-rate-limit-policy` | `ladder-view` |
+| `x-rate-limit-rules` | `Ip` |
+| `x-rate-limit-ip` | `5:5:10,10:10:30,15:10:300` |
+| `x-rate-limit-ip-state` | `1:5:0,1:10:0,1:10:0` |
+
+The body is a JSON list of 16 entries. Every entry has exactly the keys
+`id`, `name`, `realm`, `url`, `startAt` and `endAt`, and every `realm`
+is `pc`. The four permanent leagues carry `startAt`
+`2013-01-23T21:00:00Z`, the four Ruthless ones a null `startAt`, and the
+eight of the current challenge league `2026-11-13T19:00:00Z`; every
+`endAt` is null. The reply is not kept in this repository: what is
+recorded of it is here and on pull request #695.
+
+What the request shows:
+
+- The endpoint needs no login: nothing that names an account was sent,
+  and the list came.
+- It is rate limited, by address. The one rule is `Ip`; there is none
+  for an account. The request was counted: the state reads 1 in each of
+  the three windows.
+- The first limit reads five requests in five seconds and a restriction
+  of ten seconds (`hits:period:restriction`, N5). A state has been seen
+  to reach its limit with no refusal (N25): five within five seconds
+  from one address would be answered, and a sixth refused, with the
+  address restricted for ten seconds. No refusal was provoked or seen,
+  and how this policy's windows are bucketed is not known (N11, N12),
+  so the margin is not exact.
+
+Not asked by this request: the realms `sony` and `xbox`;
+`/account/leagues` (N39 has it, from August 30); a HEAD of this
+address. `poe2` was asked fifteen minutes later (N57).
+
+**What the application sends.** [CODE — read December 14, 2026, at pull
+request #695] The login sends this request itself, through the
+`NetworkManager` and not through the rate limiter
+(`LoginDialog::RequestLeagues`): login traffic stays outside the hub
+(network-redesign D5). It is sent once when the dialog is built, once
+for each change of the realm box (`OnRealmChanged`), and once more when
+the same realm is chosen in the box again after its list could not be
+had (`OnRealmActivated`). Nothing spaces these requests, and nothing
+reads the rate-limit headers of their replies. A request still on its
+way when the next is sent is aborted; whether an aborted one was
+counted is not known.
+
+The application's request is not the one observed. It carries the
+application's `User-Agent`; the bearer token, once the login holds one
+(`NetworkManager::createRequest` adds it to every request for
+`api.pathofexile.com`); and the session cookie the server has issued,
+once it has issued one (`PoeCookieJar`). No reply to it has been
+recorded. Whether it is counted as the observed request was, whether a
+token brings an `Account` rule with it, and whether the lists of `sony`
+and `xbox` are counted with `pc`'s are not known.
+
+Consequence: the comment at the login that called this "a legacy
+endpoint that is not rate limited" was wrong, and is corrected with
+this claim. Taking the application's requests to be counted as the
+observed one was, the sixth it sends within five seconds would be
+refused, and its address restricted for ten seconds. Nothing in the
+login keeps it from sending that many: each change of the realm box
+sends one at once. The login would show a refused list as it shows any
+list that could not be had. Nothing in what the login does changes with
+this claim. By the maintainer's ruling of December 14, 2026, recorded
+on #643, the login keeps this list, asked for as it is, until it has to
+change. For the table of `src/poe/realm.cpp` this is the observation
+that `pc` serves a league list.
+
+**N57. Asked for `realm=poe2`, the same list answers 200 with pc's
+leagues: it does not serve `poe2`, and does not say so.** [OBS —
+Confirmed for this one request. One request, by `curl`, December 14,
+2026]
+One request, made at the maintainer's request at 17:38:43 GMT as N56's
+was: by `curl` 8.21.0 under its own `User-Agent`, with no login and no
+cookie sent.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=poe2`
+
+The answer was 200 over HTTP/2, `content-type: application/json`. The
+body is byte for byte the body the `realm=pc` request of N56 got
+fifteen minutes earlier (the same 2,640 bytes, the same SHA-256): the
+same 16 leagues, every entry saying `realm: "pc"`. No entry says
+`poe2`, and no Path of Exile 2 league is in it. The headers are those
+of N56: `ladder-view`, `Ip`, `5:5:10,10:10:30,15:10:300`, and the state
+`1:5:0,1:10:0,1:10:0`, the earlier request having left its windows by
+then.
+
+Not asked, by this request or by N56's: any other value of `realm`,
+known or made up. So it is not known whether the endpoint treats `poe2`
+in particular this way, or answers any realm it does not know with
+pc's list.
+
+Consequence: this list does not serve `poe2`, and nothing in its answer
+says so. The status is a success and the body is a list that reads,
+with another realm's leagues in it: a login that asked it for `poe2`
+would offer Path of Exile 1 leagues. The login would not notice
+[CODE — read December 14, 2026]: it fills its league box from each
+entry's `id` and does not look at the entry's `realm`
+(`LoginDialog::OnLeaguesReceived`). That is the kind of answer the rule
+of #492 was made for, that a realm is asked only for what it has been
+seen to serve. The application sends no such request:
+`poe::MakeLeagueListRequest` builds none for `poe2`, and in the table
+of `src/poe/realm.cpp` the cell stays a no, now for what was seen where
+it was for want of asking. Where a Path of Exile 2 login gets its
+leagues is for #643, and this says only that it is not from here. N50
+has one way that needs no league request: each entry of the `poe2`
+character list names its character's league. `/account/leagues/poe2`
+has still not been asked.
 
 ## Open questions
 
@@ -1340,8 +1471,8 @@ endpoint's policy identity (N21c).
 **Status: a dated record.** This appendix describes the client of July
 17, 2026, before the network rewrite (network-redesign phases 3 to 5,
 finished July 21, 2026). "Today", "current" and the present tense below
-mean that date, apart from the one note that carries a later date of
-its own. It is not a description of the client today:
+mean that date, apart from the two notes that carry later dates of
+their own. It is not a description of the client today:
 `docs/design/network-redesign.md` is, and its "Current rules" is the
 summary.
 
@@ -1362,7 +1493,9 @@ endpoint label, managers deduplicated by policy name):
 
 All with a 10s transfer timeout and a versioned `User-Agent`.
 
-**Bypassing the rate limiter entirely:** league list (login), OAuth
+**Bypassing the rate limiter entirely:** league list (login; but see
+N56 — in December 2026 it was seen to carry a rate-limit policy of its
+own, counted by address), OAuth
 authorize/token (but see N33 — the token endpoint does carry a
 rate-limit policy; since August 2026 `NetworkManager` observes
 token-endpoint replies and logs a maxed budget or a 429, without

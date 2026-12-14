@@ -24,4 +24,27 @@ namespace poe {
     // it may not be; a caller has to say what it does without one.
     std::optional<Game> GameOfRealm(QStringView realm);
 
+    // What this application asks of a realm.
+    enum class RealmService {
+        Characters,       // the character list, and a character
+        Stashes,          // the stash list, and a stash or a child of one
+        LeagueList,       // the list of leagues the login offers
+        LegacyStashIndex, // the website's stash index, which the forum shop reads
+    };
+
+    // Whether `realm` is known to serve `service` (#642). The table is in
+    // realm.cpp, and it is the one place that says so: a request that names
+    // a realm is built only by a function of poe/poe_utils.h, and each asks
+    // here first, so a request for something a realm is not known to serve
+    // cannot be built.
+    //
+    // A realm serves what it has been seen to answer. What the documentation
+    // says a realm serves, and nobody has asked, it does not serve as far as
+    // this goes; nor what it was asked and answered with another realm's, as
+    // the league list answers `poe2` (N57). The console realms are the one
+    // exception, by ruling (2026-12-14, #695): nobody on the project can
+    // observe `sony` or `xbox`, so each serves what `pc` serves, until a
+    // console user's report says otherwise. An unknown realm serves nothing.
+    bool RealmServes(QStringView realm, RealmService service);
+
 } // namespace poe

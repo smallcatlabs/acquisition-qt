@@ -74,14 +74,11 @@ class Poe2CharacterCapture : public QObject
 public:
     static constexpr const char *kRealm = "poe2";
 
-    // The hub learns an endpoint's policy from the first request submitted
-    // under the endpoint's label, and the request builders give one label to
-    // every realm. Path of Exile 2's routes have policies of their own
-    // (N41), so they are submitted under labels of their own: whatever the
-    // session asks of its own realm is then paced by that realm's policy,
-    // and these by theirs.
-    static constexpr const char *kListEndpoint = "List Characters (poe2)";
-    static constexpr const char *kCharacterEndpoint = "Get Character (poe2)";
+    // Path of Exile 2's routes have policies of their own (N41), and the
+    // requests are submitted under the labels their builders give them,
+    // which are that realm's own (poe/poe_utils.h): whatever the session
+    // asks of its own realm is paced by that realm's policy, and these by
+    // theirs.
 
     static constexpr const char *kListFile = "poe2-characters.json";
     static constexpr const char *kExchangesFile = "poe2-exchanges.jsonl";
@@ -123,9 +120,12 @@ public:
         }
         exchanges.close();
         m_limiter.EnableCapture(exchanges.fileName());
-        submit(kListEndpoint,
-               poe::MakeCharacterListRequest(kRealm).second,
-               [this](const QByteArray &reply) { onList(reply); });
+        const auto list = poe::MakeCharacterListRequest(kRealm);
+        if (!list) {
+            refuse("FAILED: no character list can be asked of the realm; nothing was asked");
+            return;
+        }
+        submit(list->first, list->second, [this](const QByteArray &reply) { onList(reply); });
     }
 
     // What the summary says so far, a line for each request.
@@ -199,9 +199,14 @@ private:
         }
         const QString name = m_names.at(m_asked++);
         m_asking = QString("character %1").arg(m_asked);
-        submit(kCharacterEndpoint,
-               poe::MakeCharacterRequest(kRealm, name).second,
-               [this](const QByteArray &reply) { onCharacter(reply); });
+        const auto character = poe::MakeCharacterRequest(kRealm, name);
+        if (!character) {
+            finish(m_asking + ": FAILED (no request for it can be built)");
+            return;
+        }
+        submit(character->first, character->second, [this](const QByteArray &reply) {
+            onCharacter(reply);
+        });
     }
 
     void onCharacter(const QByteArray &reply)
