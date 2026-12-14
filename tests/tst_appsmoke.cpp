@@ -11,6 +11,7 @@
 #include <QAction>
 #include <QClipboard>
 #include <QDebug>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -36,6 +37,7 @@
 #include "datastore/sqlitedatastore.h"
 #include "liverecord.h"
 #include "logcapture.h"
+#include "poe2capture.h"
 #include "shop.h"
 #include "shopupdate.h"
 #include "testsuite.h"
@@ -87,6 +89,10 @@ private slots:
     // backups use, and one that made no backup says nothing.
     void backupOfAnEarlierVersionIsSaidInTheStatusBar();
     void startWithoutABackupSaysNothingOfBackups();
+    // Not smoke steps (#640): what a live run asks of the realm `poe2`, the
+    // characters and nothing else, and what it leaves of the replies.
+    void poe2CaptureAsksForTheCharactersAndNothingElse();
+    void poe2CaptureAsksNothingAfterARefusal();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1249,6 +1255,264 @@ void AppSmokeTest::startWithoutABackupSaysNothingOfBackups()
     QVERIFY(!notice->isVisible());
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
     QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    // The Path of Exile 2 character routes as a scenario serves them. No
+    // Path of Exile 2 reply is in the repository yet: the capture tested
+    // here is how the first are got (#640). So the characters are the two
+    // character scenes, Path of Exile 1's, which the capture does not look
+    // into; the list names them with the fields a list entry carries (N42);
+    // and the policies have the names seen on these routes (N41), with the
+    // fixture's one roomy rule.
+    struct Poe2Routes
+    {
+        static constexpr const char *kList = "https://api.pathofexile.com/character/poe2";
+
+        QByteArray list;
+        QStringList names;
+        QStringList ids;
+        std::vector<QByteArray> replies; // one for each name, in the list's order
+
+        Poe2Routes()
+        {
+            QJsonArray entries;
+            for (const char *scene : {"character-guardian.json", "character-wickerman.json"}) {
+                const QByteArray character = readScene(scene);
+                const QJsonObject read = QJsonDocument::fromJson(character).object();
+                QJsonObject entry;
+                for (const char *key :
+                     {"id", "name", "realm", "class", "league", "level", "experience"}) {
+                    entry.insert(key, read.value(key));
+                }
+                entries.append(entry);
+                names << read.value("name").toString();
+                ids << read.value("id").toString();
+                replies.push_back("{\"character\":" + character + "}");
+            }
+            list = QJsonDocument(QJsonObject{{"characters", entries}}).toJson(QJsonDocument::Compact);
+        }
+
+        QString characterUrl(qsizetype index) const
+        {
+            return QString(kList) + "/" + names.at(index);
+        }
+
+        static ScriptedNetwork::Answer answer(const QByteArray &policy, const QByteArray &body)
+        {
+            return {.body = body,
+                    .headers = {
+                        {"X-Rate-Limit-Policy", policy},
+                        {"X-Rate-Limit-Rules", "Account"},
+                        {"X-Rate-Limit-Account", "30:10:60"},
+                        {"X-Rate-Limit-Account-State", "1:10:0"},
+                        {"Date", httpDateNow()},
+                    }};
+        }
+
+        // Serves the list and every character from now on.
+        void serve(ScriptedNetwork &network) const
+        {
+            network.answer([routes = *this](QNetworkAccessManager::Operation, const QUrl &asked)
+                               -> std::optional<ScriptedNetwork::Answer> {
+                if (asked.toString() == kList) {
+                    return answer("character-list-request-limit-poe2", routes.list);
+                }
+                for (qsizetype i = 0; i < routes.names.size(); ++i) {
+                    if (asked.toString() == routes.characterUrl(i)) {
+                        return answer("character-request-limit-poe2", routes.replies.at(size_t(i)));
+                    }
+                }
+                return std::nullopt;
+            });
+        }
+    };
+
+    // Every request made so far with `poe2` anywhere in its URL, as
+    // "GET https://...", in order.
+    QStringList poe2Requests(const AppFixture &fixture)
+    {
+        QStringList found;
+        for (const ScriptedNetwork::Request &request : fixture.network->requests()) {
+            if (request.url.toString().contains("poe2", Qt::CaseInsensitive)) {
+                const bool head = (request.op == QNetworkAccessManager::HeadOperation);
+                found << (head ? "HEAD " : "GET ") + request.url.toString();
+            }
+        }
+        return found;
+    }
+
+    QByteArray fileBytes(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return "(cannot read " + path.toUtf8() + ")";
+        }
+        return file.readAll();
+    }
+
+    // The files under `dir`, at any depth, that hold `bytes`.
+    QStringList filesHolding(const QString &dir, const QByteArray &bytes)
+    {
+        QStringList found;
+        QDirIterator files(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const QString path = files.next();
+            if (fileBytes(path).contains(bytes)) {
+                found << path;
+            }
+        }
+        return found;
+    }
+
+    // Runs the capture on the fixture's session to its end. Empty when it
+    // did not end in time; otherwise whether it said every reply arrived.
+    std::optional<bool> capturePoe2(const AppFixture &fixture, const QDir &out)
+    {
+        std::optional<bool> ended;
+        Poe2CharacterCapture capture(fixture.access().rateLimiter(), out, [&ended](bool complete) {
+            ended = complete;
+        });
+        capture.start();
+        (void) QTest::qWaitFor([&ended] { return ended.has_value(); }, 30000);
+        return ended;
+    }
+
+} // namespace
+
+// A live run's Path of Exile 2 capture (poe2capture.h) asks for the list of
+// that realm's characters and for each character it names, and for nothing
+// else: nobody has seen another route answer for `poe2` (#642). It leaves
+// each reply as it arrived, one the application's reader refuses too, and
+// stores none of them anywhere else.
+void AppSmokeTest::poe2CaptureAsksForTheCharactersAndNothingElse()
+{
+    Poe2Routes routes;
+    // The second character's reply is one the reader refuses: its level is
+    // a text.
+    QByteArray &refused = routes.replies.at(1);
+    const QByteArray before = refused;
+    refused.replace("\"level\": 84,", "\"level\": \"eighty-four\",");
+    QVERIFY(refused != before);
+    QVERIFY(json::readCharacterPayload(before).has_value());
+    QVERIFY(!json::readCharacterPayload(refused).has_value());
+
+    // Before the fixture, so that it goes after the application, whose
+    // limiter holds the record of the exchanges open.
+    QTemporaryDir out;
+    QVERIFY(out.isValid());
+    const QDir dir(out.path());
+    AppFixture fixture([&routes](AppFixture &f) { routes.serve(*f.network); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+
+    const std::optional<bool> complete = capturePoe2(fixture, dir);
+    QVERIFY2(complete.has_value(), "the capture did not end");
+    QVERIFY(*complete);
+
+    // The list and the first character are each probed once, as any
+    // endpoint is; the second character is the same endpoint.
+    const QStringList asked{
+        QString("HEAD ") + Poe2Routes::kList,
+        QString("GET ") + Poe2Routes::kList,
+        "HEAD " + routes.characterUrl(0),
+        "GET " + routes.characterUrl(0),
+        "GET " + routes.characterUrl(1),
+    };
+    QCOMPARE(poe2Requests(fixture), asked);
+    // And the session asked for no stash or character of its own realm.
+    QCOMPARE(fixture.apiRequests().size(), asked.size());
+
+    const QStringList files{
+        Poe2CharacterCapture::characterFile(1),
+        Poe2CharacterCapture::characterFile(2),
+        Poe2CharacterCapture::kListFile,
+        Poe2CharacterCapture::kExchangesFile,
+        Poe2CharacterCapture::kSummaryFile,
+    };
+    QCOMPARE(dir.entryList(QDir::Files | QDir::Hidden, QDir::Name), files);
+    QCOMPARE(fileBytes(dir.filePath(Poe2CharacterCapture::kListFile)), routes.list);
+    QCOMPARE(fileBytes(dir.filePath(files.at(0))), routes.replies.at(0));
+    QCOMPARE(fileBytes(dir.filePath(files.at(1))), refused);
+
+    // The summary says which reply the reader refused and names nobody.
+    const QString summary = QString::fromUtf8(
+        fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile)));
+    QVERIFY(summary.endsWith('\n'));
+    const QStringList lines = summary.chopped(1).split('\n');
+    QCOMPARE(lines.size(), 3);
+    QVERIFY2(lines.at(0).contains("reader takes it; it lists 2 character(s)"), qPrintable(summary));
+    QVERIFY2(lines.at(1).contains("reader takes it"), qPrintable(summary));
+    QVERIFY2(lines.at(2).contains("reader REFUSES it"), qPrintable(summary));
+    for (const QString &name : routes.names) {
+        QVERIFY2(!summary.contains(name), qPrintable(summary));
+    }
+
+    // The limiter's record: each exchange with its rate-limit headers.
+    const QList<QByteArray> exchanges
+        = fileBytes(dir.filePath(Poe2CharacterCapture::kExchangesFile)).trimmed().split('\n');
+    QCOMPARE(exchanges.size(), asked.size());
+    QStringList recorded;
+    for (const QByteArray &line : exchanges) {
+        const QJsonObject exchange = QJsonDocument::fromJson(line).object();
+        const QJsonObject headers = exchange.value("headers").toObject();
+        QVERIFY2(headers.value("x-rate-limit-policy").toString().endsWith("-poe2"),
+                 line.constData());
+        QCOMPARE(headers.value("x-rate-limit-account").toString(), QString("30:10:60"));
+        recorded << QString(exchange.value("kind").toString() == "head" ? "HEAD " : "GET ")
+                        + exchange.value("url").toString();
+    }
+    QCOMPARE(recorded, asked);
+
+    // No reply was stored in the data directory: no file there holds a
+    // character's id, which only the replies carry.
+    for (const QString &id : routes.ids) {
+        QCOMPARE(filesHolding(fixture.dir.path(), id.toUtf8()), QStringList());
+        QVERIFY(!filesHolding(dir.path(), id.toUtf8()).isEmpty());
+    }
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// A request the API refuses ends the capture: what came before is kept, the
+// summary says which request it was, and nothing is asked after it.
+void AppSmokeTest::poe2CaptureAsksNothingAfterARefusal()
+{
+    const Poe2Routes routes;
+    QTemporaryDir out;
+    QVERIFY(out.isValid());
+    const QDir dir(out.path());
+    AppFixture fixture([&routes](AppFixture &f) {
+        routes.serve(*f.network);
+        // The first character is refused, probe and all.
+        f.network->answer(routes.characterUrl(0),
+                          {.status = 403, .error = QNetworkReply::ContentAccessDenied});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+
+    const std::optional<bool> complete = capturePoe2(fixture, dir);
+    QVERIFY2(complete.has_value(), "the capture did not end");
+    QVERIFY(!*complete);
+
+    const QStringList asked{
+        QString("HEAD ") + Poe2Routes::kList,
+        QString("GET ") + Poe2Routes::kList,
+        "HEAD " + routes.characterUrl(0),
+    };
+    QCOMPARE(poe2Requests(fixture), asked);
+    QCOMPARE(fixture.apiRequests().size(), asked.size());
+
+    QCOMPARE(fileBytes(dir.filePath(Poe2CharacterCapture::kListFile)), routes.list);
+    QVERIFY(!dir.exists(Poe2CharacterCapture::characterFile(1)));
+    QVERIFY(!dir.exists(Poe2CharacterCapture::characterFile(2)));
+    const QString summary = QString::fromUtf8(
+        fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile)));
+    const QStringList lines = summary.chopped(1).split('\n');
+    QCOMPARE(lines.size(), 2);
+    QCOMPARE(lines.at(1), QString("character 1: FAILED (Http, HTTP status 403)"));
+    QVERIFY2(!summary.contains(routes.names.at(0)), qPrintable(summary));
+    QCOMPARE(fixture.dialogs, QStringList());
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
