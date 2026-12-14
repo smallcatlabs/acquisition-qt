@@ -6,7 +6,6 @@
 #include <QByteArray>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 #include <QFuture>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -64,6 +63,10 @@
 //
 // One capture for each session: start() replaces the limiter's record of the
 // exchanges, which is only safe before the session's first request.
+//
+// It is run by hand, by one person, once at a time. Two captures started at
+// the same moment into one directory are not kept apart: nothing locks
+// `out`.
 //
 // No Q_OBJECT: no signals, slots or properties.
 class Poe2CharacterCapture : public QObject
@@ -256,9 +259,20 @@ private:
         }
         m_finished = true;
         m_stop.request_stop();
-        // Each request that was answered is in the limiter's record.
-        if (failure.isEmpty() && (QFileInfo(m_out.filePath(kExchangesFile)).size() == 0)) {
-            failure = QString("FAILED: %1 is empty").arg(kExchangesFile);
+        // Every reply is in the limiter's record, which cannot say that it
+        // stopped being written: the list's and each character's.
+        if (failure.isEmpty()) {
+            QFile record(m_out.filePath(kExchangesFile));
+            const qsizetype recorded = record.open(QIODevice::ReadOnly)
+                                           ? record.readAll().count("\"kind\":\"reply\"")
+                                           : 0;
+            const qsizetype replies = 1 + m_names.size();
+            if (recorded != replies) {
+                failure = QString("FAILED: %1 holds %2 of the %3 replies")
+                              .arg(kExchangesFile)
+                              .arg(recorded)
+                              .arg(replies);
+            }
         }
         if (!failure.isEmpty()) {
             m_summary.append(failure);

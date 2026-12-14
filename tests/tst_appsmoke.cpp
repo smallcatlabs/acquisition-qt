@@ -94,6 +94,7 @@ private slots:
     void poe2CaptureAsksForTheCharactersAndNothingElse();
     void poe2CaptureAsksNothingAfterARefusal();
     void poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed();
+    void poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1341,8 +1342,12 @@ namespace {
         QStringList found;
         for (const ScriptedNetwork::Request &request : fixture.network->requests()) {
             if (request.url.toString().contains("poe2", Qt::CaseInsensitive)) {
-                const bool head = (request.op == QNetworkAccessManager::HeadOperation);
-                found << (head ? "HEAD " : "GET ") + request.url.toString();
+                // The capture only reads: anything but a probe or a GET
+                // shows as what it is.
+                const char *verb = (request.op == QNetworkAccessManager::HeadOperation)  ? "HEAD "
+                                   : (request.op == QNetworkAccessManager::GetOperation) ? "GET "
+                                                                                         : "OTHER ";
+                found << verb + request.url.toString();
             }
         }
         return found;
@@ -1565,6 +1570,46 @@ void AppSmokeTest::poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed()
     const QString summary = QString::fromUtf8(
         fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile)));
     QVERIFY2(summary.contains("FAILED (1 of its 2 entries names no character)"),
+             qPrintable(summary));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// The limiter's record cannot say that it stopped being written, so the
+// capture counts it at the end: here the record is emptied while the last
+// character is asked for, and the capture, with every reply in its file,
+// is not complete.
+void AppSmokeTest::poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord()
+{
+    const Poe2Routes routes;
+    QTemporaryDir out;
+    QVERIFY(out.isValid());
+    const QDir dir(out.path());
+    const QString record = dir.filePath(Poe2CharacterCapture::kExchangesFile);
+    AppFixture fixture([&routes, record](AppFixture &f) {
+        routes.serve(*f.network);
+        f.network->answer([last = routes.characterUrl(1),
+                           record](QNetworkAccessManager::Operation,
+                                   const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
+            if (asked.toString() == last) {
+                QFile::resize(record, 0);
+            }
+            return std::nullopt; // answered by the rule before this one
+        });
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+
+    const std::optional<bool> complete = capturePoe2(fixture, dir);
+    QVERIFY2(complete.has_value(), "the capture did not end");
+    QVERIFY(!*complete);
+
+    QCOMPARE(fileBytes(dir.filePath(Poe2CharacterCapture::characterFile(2))), routes.replies.at(1));
+    const QString summary = QString::fromUtf8(
+        fileBytes(dir.filePath(Poe2CharacterCapture::kSummaryFile)));
+    const QStringList lines = summary.chopped(1).split('\n');
+    QCOMPARE(lines.size(), 4);
+    QVERIFY2(lines.at(3).startsWith("FAILED: poe2-exchanges.jsonl holds ")
+                 && lines.at(3).endsWith(" of the 3 replies"),
              qPrintable(summary));
     QCOMPARE(surprises(fixture), QString());
 }

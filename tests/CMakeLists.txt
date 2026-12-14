@@ -613,7 +613,8 @@ acq_add_scenario_test(tst_appsmoke
     startWithoutABackupSaysNothingOfBackups
     poe2CaptureAsksForTheCharactersAndNothingElse
     poe2CaptureAsksNothingAfterARefusal
-    poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed)
+    poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed
+    poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord)
 
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test
