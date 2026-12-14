@@ -7,9 +7,11 @@ maintained indefinitely. A Rust implementation is developed separately in
 there binds work here.
 
 The application will support Path of Exile 2 (ruled in #303). Today it reads
-Path of Exile 1 only; #492 tracks the work. Item and storage changes carry a
-game coordinate beside realm and league, so PoE 2 can be added without
-redoing them.
+Path of Exile 1 only; #492 tracks the work. The realm is the coordinate: item
+and storage changes carry the realm beside the league, so PoE 2 can be added
+without redoing them. The game is derived from the realm (`poe2` is Path of
+Exile 2; `pc`, `sony` and `xbox` are Path of Exile 1), and nothing stores a
+game (ruled in #492).
 
 ## Build and Run
 
