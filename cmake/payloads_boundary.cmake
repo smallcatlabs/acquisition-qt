@@ -9,11 +9,17 @@
 # with the tests that read them. So:
 #
 #   1. a reply file that a source under tests/ names, stash-<...>.json or
-#      character-<...>.json, is a scene, also where a comment names it;
+#      character-<...>.json, is a scene, also where a comment names it. So
+#      is one whose name says a realm first, poe2-character-<...>.json or
+#      poe2-characters-<...>.json: such a name is read whole;
 #   2. a scene is called stash-<what>.json or character-<what>.json, in lower
 #      case letters and hyphens: the strict read of tst_payloads finds it by
 #      those two patterns, and a file of the sample, which ends its name in
-#      a number, is never taken for one;
+#      a number, is never taken for one. The scene of a Path of Exile 2
+#      reply says the realm first (#640): poe2-character-<what>.json, or
+#      poe2-characters-<what>.json for a character list. The two patterns
+#      do not take such a name, so what reads every character-*.json as a
+#      Path of Exile 1 reply does not read one;
 #   3. every scene is named by a source under tests/: a scene nothing reads
 #      is deleted;
 #   4. what is made from the sample changes with it: the game-data
@@ -28,8 +34,9 @@
 
 # A reply file's name as a source can spell it: no quote, slash, space or
 # pattern character, so "fixtures/scenes/" + name and "stash-*.json" are not one.
-set(reply_name "(stash|character)-[^\"/ *<>%]+\\.json")
-set(scene_name "^(stash|character)-[a-z]+(-[a-z]+)*\\.json$")
+# Both begin as a scene's name may: with the kind, or with the realm poe2.
+set(reply_name "(stash|character|poe2-characters?)-[^\"/ *<>%]+\\.json")
+set(scene_name "^(stash|character|poe2-characters?)-[a-z]+(-[a-z]+)*\\.json$")
 set(derived_name "payloads-(repoe|golden)")
 set(derived_readers "^tests/(tst_golden\\.cpp|corpus[a-z_]*\\.(h|cpp))$")
 
@@ -81,7 +88,7 @@ endforeach()
 foreach(scene IN LISTS scenes)
     if(NOT scene MATCHES "${scene_name}")
         string(APPEND report
-            "\n  tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, in lower case letters and hyphens")
+            "\n  tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, or poe2-character-<what>.json or poe2-characters-<what>.json for a Path of Exile 2 reply, in lower case letters and hyphens")
     endif()
     list(FIND named "${scene}" at)
     if(at EQUAL -1)

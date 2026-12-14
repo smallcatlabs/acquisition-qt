@@ -1,0 +1,3080 @@
+{
+ "id": "53dc140c1b327e1ff0da3e2e6d5fae4b63414615245886203bd177ed670495a1",
+ "name": "ExampleCharacter8",
+ "realm": "poe2",
+ "class": "Witch",
+ "league": "Early Access",
+ "level": 33,
+ "experience": 7342587,
+ "equipment": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwMiIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/45c1e6bfa2/Belt02.png",
+   "league": "Early Access",
+   "id": "3628094e69f26a38ed72d0b54871500c64f69b4140997b03c6efb33ae4143ffc",
+   "name": "",
+   "typeLine": "Stalwart Linen Belt of the Penguin",
+   "baseType": "Linen Belt",
+   "rarity": "Magic",
+   "ilvl": 18,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Belt",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Charm Slots",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "22% increased Mana Recovery from [Flask|Flasks]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+59 to maximum Life"
+    },
+    {
+     "description": "+13% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Belt"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CYXNldHlwZXMvQm9keUludDA2IiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/f868a6a214/BodyInt06.png",
+   "league": "Early Access",
+   "id": "64255dd3f1b3f360d740a6eb2cb4f6de049dc54b5d4dae091d29275842cffeae",
+   "name": "",
+   "typeLine": "Glittering Keth Raiment of the Salamander",
+   "baseType": "Keth Raiment",
+   "rarity": "Magic",
+   "ilvl": 29,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Body Armour",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "103",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "47",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+29 to maximum [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "+14% to [Resistances|Fire Resistance]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "BodyArmour"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
+   "league": "Early Access",
+   "id": "6faf38eae7f266c934f34b36139b63003c4cd3ff073451649ee00d1095ee5657",
+   "name": "Tempest Locket",
+   "typeLine": "Jade Amulet",
+   "baseType": "Jade Amulet",
+   "rarity": "Rare",
+   "ilvl": 25,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Amulet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "13",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+13 to [Dexterity|Dexterity]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+22 to maximum [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "+1 to Level of all [Spell|Spell] Skills"
+    },
+    {
+     "description": "+9% to [Resistances|Lightning Resistance]"
+    },
+    {
+     "description": "4.1 Life Regeneration per second"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Amulet"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvT2ZmaGFuZC9Gb2NpL0Jhc2V0eXBlcy9Gb2N1czAyIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/118df6fdf5/Focus02.png",
+   "league": "Early Access",
+   "id": "f3a65c696bc0d8292b99066a30220217f67524427e883d09cc4adab780de8bfc",
+   "sockets": [
+    {
+     "group": 0,
+     "type": "rune"
+    }
+   ],
+   "name": "",
+   "typeLine": "Beryl Woven Focus of the Mage",
+   "baseType": "Woven Focus",
+   "rarity": "Magic",
+   "ilvl": 9,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Focus]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "11",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "runeMods": [
+    "+14% to [Resistances|Fire Resistance]",
+    "[ShamanOnlyMods|Bonded]: +20 to maximum Life",
+    "[ShamanOnlyMods|Bonded]: +20 to maximum Mana"
+   ],
+   "explicitMods": [
+    {
+     "description": "+10 to maximum Mana"
+    },
+    {
+     "description": "+1 to Level of all [Spell|Spell] Skills"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvRmlyZVJ1bmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b4db9cf64f/FireRune.png",
+     "stackSize": 1,
+     "maxStackSize": 10,
+     "league": "Early Access",
+     "id": "f2c04e615e3078a1daab36d3dfd142acc33a7638da33bac6bcd8ddccaea3a459",
+     "name": "",
+     "typeLine": "Desert Rune",
+     "baseType": "Desert Rune",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Stack Size",
+       "values": [
+        [
+         "1/10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 32
+      },
+      {
+       "name": "[Rune|Rune]",
+       "values": [],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "15",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      }
+     ],
+     "explicitMods": [
+      {
+       "description": "[MartialWeapon|Martial Weapon]: Adds 7 to 11 [Fire|Fire] Damage"
+      },
+      {
+       "description": "Wand or Staff: [Gain] 14% of Damage as Extra [Fire] Damage"
+      },
+      {
+       "description": "Armour: +14% to [Resistances|Fire Resistance]"
+      }
+     ],
+     "bondedMods": [
+      "[ShamanOnlyMods|Bonded]:",
+      "[MartialWeapon|Martial Weapon]: 30% increased [Ignite|Ignite] [BuffMagnitude|Magnitude]",
+      "Wand or Staff: 30% increased [Ignite|Ignite] [BuffMagnitude|Magnitude]",
+      "Armour:",
+      "+20 to maximum Life",
+      "+20 to maximum Mana"
+     ],
+     "descrText": "Place into an empty [Augment] Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other [Augment] items.",
+     "frameType": 5,
+     "frameTypeId": "Currency",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9SdW5lU29ja2V0RmlsbGVkIiwicmVhbG0iOiJwb2UyIn1d/d02d26cbf0/RuneSocketFilled.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTWFuYTA1IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/e8a2519b63/FlaskMana05.png",
+   "league": "Early Access",
+   "id": "8cc89412fb7b2c1b444d5eab125a2adb99dfcadc42f7fff9e81db90d551235fb",
+   "name": "",
+   "typeLine": "Opaque Giant Mana Flask of the Practitioner",
+   "baseType": "Giant Mana Flask",
+   "rarity": "Magic",
+   "ilvl": 26,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Mana over {1} Seconds",
+     "values": [
+      [
+       "238",
+       1
+      ],
+      [
+       "3.50",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "8",
+       1
+      ],
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "23",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "44% increased Amount Recovered"
+    },
+    {
+     "description": "18% reduced Charges per use"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTGlmZTA2IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/6fc996d87a/FlaskLife06.png",
+   "league": "Early Access",
+   "id": "cdd7261e97b9d362b55477cf15d55b45116b6e0052e17dc7a398ac61ffcdc2e8",
+   "name": "",
+   "typeLine": "Compact Colossal Life Flask of the Verdant",
+   "baseType": "Colossal Life Flask",
+   "rarity": "Magic",
+   "ilvl": 33,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Life over {1} Seconds",
+     "values": [
+      [
+       "662",
+       1
+      ],
+      [
+       "4",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "75",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "30",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Gains 0.20 Charges per Second"
+    },
+    {
+     "description": "47% increased Amount Recovered"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ2hhcm1zL0Jhc2V0eXBlcy9SdWJ5Q2hhcm0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b8ef302409/RubyCharm.png",
+   "league": "Early Access",
+   "id": "47156a6788fc40511544d856c7ff57e7c21614dc26f2143d119bed4f5adb9380",
+   "name": "",
+   "typeLine": "Soaked Ruby Charm of the Constant",
+   "baseType": "Ruby Charm",
+   "rarity": "Magic",
+   "ilvl": 19,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Charm",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "4",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "80",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "11",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+25% to [Resistances|Fire Resistance]"
+   ],
+   "implicitMods": [
+    {
+     "description": "Used when you take [Fire] damage from a [Hit]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Recover 5 Mana when Used"
+    },
+    {
+     "description": "30% increased Charges gained"
+    }
+   ],
+   "descrText": "Used automatically when condition is met. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL1NhcHBoaXJlUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/14608c24b1/SapphireRing.png",
+   "league": "Early Access",
+   "id": "0a87a0cd7c151f0a06df01581f9ab25ac54a131741428b5d4e345bc28fe88a03",
+   "name": "Tempest Loop",
+   "typeLine": "Sapphire Ring",
+   "baseType": "Sapphire Ring",
+   "rarity": "Rare",
+   "ilvl": 14,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Ring",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+30% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+23 to maximum Life"
+    },
+    {
+     "description": "10% increased Cast Speed"
+    },
+    {
+     "description": "+6% to [Resistances|Fire Resistance]"
+    },
+    {
+     "description": "Gain 7 Life per enemy killed"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Ring2"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9CYXNldHlwZXMvQm9vdHNJbnRTdHIwMiIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d3128f0287/BootsIntStr02.png",
+   "league": "Early Access",
+   "id": "29944e5af9ca4c1f759d6b1580d592c204f738fad1df6f0fc0789c257a9bbefd",
+   "name": "Sol Slippers",
+   "typeLine": "Secured Leggings",
+   "baseType": "Secured Leggings",
+   "rarity": "Rare",
+   "ilvl": 29,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Boots",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "48",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "17",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Strength|Str]",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "15% increased Movement Speed"
+    },
+    {
+     "description": "16% increased [Armour|Armour] and [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "13% increased [ItemRarity|Rarity of Items] found"
+    },
+    {
+     "description": "+6% to [Resistances|Cold Resistance]"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Boots"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL0FtZXRoeXN0UmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/352427171d/AmethystRing.png",
+   "league": "Early Access",
+   "id": "d5f6652391c9901fc8c8199129efa7165387ca1d31cc56ac43e867636e461600",
+   "name": "",
+   "typeLine": "Stalwart Amethyst Ring of Success",
+   "baseType": "Amethyst Ring",
+   "rarity": "Magic",
+   "ilvl": 19,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Ring",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+10% to [Resistances|Chaos Resistance]"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+48 to maximum Life"
+    },
+    {
+     "description": "Gain 5 Life per enemy killed"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Ring"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvQmFzZXR5cGVzL0dsb3Zlc0ludDAzIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/85766bcbe2/GlovesInt03.png",
+   "league": "Early Access",
+   "id": "2270962554a5f87cec755da7e9fe0c06f248eecbee4fd19e7357357f020955a0",
+   "name": "",
+   "typeLine": "Stout Stitched Gloves of the Thirsty",
+   "baseType": "Stitched Gloves",
+   "rarity": "Magic",
+   "ilvl": 24,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Gloves",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "26",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+62 to maximum Life"
+    },
+    {
+     "description": "[ManaLeech|Leech] 4.61% of [Physical] [Attack] Damage as Mana"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Gloves"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9CYXNldHlwZXMvU2NlcHRyZTAxIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2dc4b05095/Sceptre01.png",
+   "league": "Early Access",
+   "id": "a42efe04e7ab65d333c729a12d2cd8fc00b4d4df5066c030c53ac4afe776882c",
+   "sockets": [],
+   "name": "Blight Star",
+   "typeLine": "Rattling Sceptre",
+   "baseType": "Rattling Sceptre",
+   "rarity": "Rare",
+   "ilvl": 10,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Sceptre]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Spirit]",
+     "values": [
+      [
+       "112",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 25
+    }
+   ],
+   "grantedSkills": [
+    {
+     "name": "Grants Skill",
+     "values": [
+      [
+       "Level 4 Skeletal Warrior Minion",
+       25
+      ]
+     ],
+     "displayMode": 0,
+     "icon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hXYXJyaW9yU2tlbGV0b24iLCJyZWFsbSI6InBvZTIifV0/b1213d0796/WitchWarriorSkeleton.png"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "12% increased [Spirit|Spirit]"
+    },
+    {
+     "description": "+20 to maximum Mana"
+    },
+    {
+     "description": "[Allies|Allies] in your [Presence|Presence] deal 30% increased Damage"
+    },
+    {
+     "description": "+1 to Level of all [Minion|Minion] Skills"
+    },
+    {
+     "description": "+8 to [Intelligence|Intelligence]"
+    },
+    {
+     "description": "16% increased Mana Regeneration Rate"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hBcmNoZXJTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b176ef3976/WitchArcherSkillGem.png",
+     "support": false,
+     "league": "Early Access",
+     "gemSockets": [
+      "W",
+      "W"
+     ],
+     "sockets": [
+      {
+       "group": 0,
+       "type": "gem"
+      },
+      {
+       "group": 1,
+       "type": "gem"
+      }
+     ],
+     "name": "",
+     "typeLine": "Skeletal Warrior",
+     "baseType": "Skeletal Warrior",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[Minion], [Persistent], [Physical], [Undead]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "4",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "27 [Spirit]",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 104
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "10",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "[Intelligence|Int]",
+       "values": [
+        [
+         "21",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Activate to summon [Reviving] Skeletal Warriors.",
+     "gemTabs": [
+      {
+       "name": "Minion Info",
+       "pages": [
+        {
+         "stats": [
+          "First 2 minions summoned have no base spirit reservation"
+         ],
+         "skillName": "Minion Info"
+        }
+       ]
+      }
+     ],
+     "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVNrZWxldGFsV2FycmlvciIsInJlYWxtIjoicG9lMiJ9XQ/081275aec6/GemHoverImageSkeletalWarrior.png",
+     "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hXYXJyaW9yU2tlbGV0b24iLCJyZWFsbSI6InBvZTIifV0/b1213d0796/WitchWarriorSkeleton.png",
+     "descrText": "Skills can be managed in the Skills Panel.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socketedItems": [
+      {
+       "realm": "poe2",
+       "verified": false,
+       "w": 1,
+       "h": 1,
+       "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9NZWF0U2hpZWxkU3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/389355e2d2/MeatShieldSupportGem.png",
+       "support": true,
+       "iconTierText": "I",
+       "league": "Early Access",
+       "name": "",
+       "typeLine": "Meat Shield I",
+       "baseType": "Meat Shield I",
+       "ilvl": 0,
+       "identified": true,
+       "properties": [
+        {
+         "name": "[SupportGem|Support], [Minion]",
+         "values": [],
+         "displayMode": 0
+        },
+        {
+         "name": "[SupportGemCategory|Category]",
+         "values": [
+          [
+           "Meat Shield",
+           0
+          ]
+         ],
+         "displayMode": 0
+        }
+       ],
+       "supportGemRequirements": [
+        {
+         "name": "+5 [Strength|Str]",
+         "values": [
+          [
+           "(5)",
+           0
+          ]
+         ],
+         "displayMode": 0,
+         "type": 63
+        }
+       ],
+       "secDescrText": "Supports Skills which create damageable [Minion|Minions], making those [Minion|Minions] both take and deal less damage.",
+       "gemTabs": [
+        {
+         "name": "Support",
+         "pages": [
+          {
+           "stats": [
+            "[Minion|Minions] from Supported Skills deal 35% less Damage",
+            "[Minion|Minions] from Supported Skills take 35% less Damage"
+           ],
+           "skillName": ""
+          }
+         ]
+        }
+       ],
+       "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+       "frameType": 4,
+       "frameTypeId": "Gem",
+       "socket": 0,
+       "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRJbnRTdHIwMyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/236be52310/HelmetIntStr03.png",
+   "league": "Early Access",
+   "id": "ce37062d1ea389bdfc8ed1adbf5ab7698c41b26d88459f8833aaa0e2120c7739",
+   "name": "Viper Veil",
+   "typeLine": "Cultist Crown",
+   "baseType": "Cultist Crown",
+   "rarity": "Rare",
+   "ilvl": 20,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Helmet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "62",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "[EnergyShield|Energy Shield]",
+     "values": [
+      [
+       "22",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "19",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Strength|Str]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "15% increased [Armour|Armour] and [EnergyShield|Energy Shield]"
+    },
+    {
+     "description": "+21 to [Accuracy|Accuracy] Rating"
+    },
+    {
+     "description": "+41 to maximum Life"
+    },
+    {
+     "description": "+15 to maximum Mana"
+    },
+    {
+     "description": "+15% to [Resistances|Lightning Resistance]"
+    },
+    {
+     "description": "10% increased [LightRadius|Light Radius]"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Helm"
+  }
+ ],
+ "skills": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hBcmNoZXJTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b176ef3976/WitchArcherSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Skeletal Warrior",
+   "baseType": "Skeletal Warrior",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Minion], [Persistent], [Physical], [Undead]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "4",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "27 [Spirit]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 104
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "21",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Activate to summon [Reviving] Skeletal Warriors.",
+   "gemTabs": [
+    {
+     "name": "Minion Info",
+     "pages": [
+      {
+       "stats": [
+        "First 2 minions summoned have no base spirit reservation"
+       ],
+       "skillName": "Minion Info"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVNrZWxldGFsV2FycmlvciIsInJlYWxtIjoicG9lMiJ9XQ/081275aec6/GemHoverImageSkeletalWarrior.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hXYXJyaW9yU2tlbGV0b24iLCJyZWFsbSI6InBvZTIifV0/b1213d0796/WitchWarriorSkeleton.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": null,
+   "y": null,
+   "inventoryId": null,
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9NZWF0U2hpZWxkU3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/389355e2d2/MeatShieldSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "name": "",
+     "typeLine": "Meat Shield I",
+     "baseType": "Meat Shield I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Minion]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Meat Shield",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Strength|Str]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Supports Skills which create damageable [Minion|Minions], making those [Minion|Minions] both take and deal less damage.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "[Minion|Minions] from Supported Skills deal 35% less Damage",
+          "[Minion|Minions] from Supported Skills take 35% less Damage"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvRWxlbWVudGFsV2Vha25lc3NTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9f76295f21/ElementalWeaknessSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "17f30a5d7d7ad73728b180ff68bc662006d1040787bc09f6ce598c7335b8bdec",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Elemental Weakness",
+   "baseType": "Elemental Weakness",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [AoESkill|AoE], [Lightning], [Cold], [Fire], [DurationSkill|Duration], [Curse], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "7",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "76 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.70s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "41",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "[Curse] all targets in an area after a short delay, lowering their [ElementalDamage|Elemental] [Resistances].",
+   "gemTabs": [
+    {
+     "name": "Elemental Weakness",
+     "pages": [
+      {
+       "stats": [
+        "[Curse] applies after 1.5 seconds delay",
+        "[Curse] does not apply to enemies above level 39",
+        "[Curse] radius is 2 metres",
+        "[Curse] inflicts -46% to [ElementalDamage|Elemental] [Resistances]",
+        "[Curse] duration is 8.2 seconds"
+       ],
+       "skillName": "Elemental Weakness"
+      }
+     ]
+    }
+   ],
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvZWxlbWVudGFsd2Vha25lc3MiLCJyZWFsbSI6InBvZTIifV0/0b66785822/elementalweakness.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 5,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": []
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvRmxhbWVXYWxsU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/20c73643e6/FlameWallSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "160e98f4a86fa03f9a719864b71f55c44b4a78c273769c51a6c2de13d0ca23e6",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Flame Wall",
+   "baseType": "Flame Wall",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [AoESkill|AoE], [Fire], [DurationSkill|Duration], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "20 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "1.00s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "28",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Create a wall of [Fire|Fire] in front of you, which [Ignite|Ignites] everything within its area. Any [Projectile|Projectiles] fired through the wall by you and [Allies] deal added [Fire|Fire] damage. [Consume|Consumes] a [Lightning] [ElementalInfusion|Infusion] if possible to also add [Lightning] damage to the [Projectile|Projectiles].",
+   "gemTabs": [
+    {
+     "name": "Wall",
+     "pages": [
+      {
+       "stats": [
+        "Wall deals 5.3 [Fire] Damage per second",
+        "Wall duration is 4.9 seconds",
+        "Wall length is 5.4 metres",
+        "[Ignite|Ignites] as though dealing 16 to 24 [Fire] damage"
+       ],
+       "skillName": "Wall"
+      },
+      {
+       "properties": [],
+       "stats": [
+        "[Projectile|Projectiles] which pass through the wall deal 5 to 7 Added [Fire] Damage",
+        "[Projectile|Projectiles] which pass through the [ElementalInfusion|Infused] wall deal 1 to 12 Added [Lightning] Damage",
+        "Wall length is 5.4 metres"
+       ],
+       "skillName": "Projectile Damage"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZUZsYW1lV2FsbCIsInJlYWxtIjoicG9lMiJ9XQ/ffc471763e/GemHoverImageFlameWall.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvU29yY2VyZXNzRmxhbWVXYWxsIiwicmVhbG0iOiJwb2UyIn1d/f19f810fc5/SorceressFlameWall.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 3,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9XYWxsRm9ydHJlc3NTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/1be6f23e4c/WallFortressSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "b7b0fbc6665e689c87d5e1836cfea439d137068e0b6b38ad8f08528bdb3c61ef",
+     "name": "",
+     "typeLine": "Fortress I",
+     "baseType": "Fortress I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Fortress",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports Skills that create walls in a line, causing them to be created in a circle instead but deal less [Hit] damage.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills deal 40% less damage with [Hit|Hits]",
+          "Walls from Supported Skills are created in a Circle instead"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9GYXN0ZXJDYXN0U3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3242e80646/FasterCastSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "7cfc98c1b193bdfbfe4a41d3d8be8c7141e5583199196fa53a14683e72deff53",
+     "name": "",
+     "typeLine": "Rapid Casting I",
+     "baseType": "Rapid Casting I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Spell]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Rapid Casting",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports [Spell|Spells], causing them to cast faster.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills have 15% increased Cast Speed"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hWdWxuZXJhYmlsaXR5U2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/751cf915f6/WitchVulnerabilitySkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "e70057b39780caad124db68ab2719ec277d869b01069842f85362a0495904d09",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Vulnerability",
+   "baseType": "Vulnerability",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [AoESkill|AoE], [Physical], [DurationSkill|Duration], [Curse], [Repeat|Repeatable]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "7",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "76 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.70s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "41",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "[Curse] all targets in an area after a short delay, making [Hit|Hits] against them ignore a portion of their [Armour|Armour].",
+   "gemTabs": [
+    {
+     "name": "Vulnerability",
+     "pages": [
+      {
+       "stats": [
+        "[Curse] applies after 1.5 seconds delay",
+        "[Curse] does not apply to enemies above level 39",
+        "[Curse] radius is 2 metres",
+        "[Curse] inflicts -382 to [Total] [Armour]",
+        "[Curse] duration is 8.2 seconds"
+       ],
+       "skillName": "Vulnerability"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVZ1bG5lcmFiaWxpdHkiLCJyZWFsbSI6InBvZTIifV0/8fc6d92a82/GemHoverImageVulnerability.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvdnVsbmVyYWJpbGl0eSIsInJlYWxtIjoicG9lMiJ9XQ/94f8c1c4e6/vulnerability.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 4,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9Nb3JlRHVyYXRpb25TdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/355241f0d2/MoreDurationSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "0e4d0488af770db5bd93fa7fa9b0f9b8438739b95fcc65dda550eb9066c9ecbe",
+     "name": "",
+     "typeLine": "Prolonged Duration I",
+     "baseType": "Prolonged Duration I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [DurationSkill|Duration]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Prolonged Duration",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Strength|Str]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Supports any Skill with a duration, making that duration longer.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills have 30% more Skill Effect Duration"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9JbmNyZWFzZWRBcmVhT2ZFZmZlY3RTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/a6082d5155/IncreasedAreaOfEffectSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "cd6acdf0ba2a54f31c20114f9052580ea7ebcb030fa0c2c06bec65f919b8e74e",
+     "name": "",
+     "typeLine": "Magnified Area I",
+     "baseType": "Magnified Area I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [AoESkill|AoE]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Increased Area of Effect",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any Skill with an area of effect, making it larger.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills have 35% increased Area of Effect"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hBcnNvbmlzdFNraWxsR2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/09892f9354/WitchArsonistSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "5270eedd8737f84ce31df2a21b0a72725988efd00d1cd48cc1592bfce8a385d1",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Skeletal Arsonist",
+   "baseType": "Skeletal Arsonist",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Minion], [Persistent], [Fire], [Detonator], [Undead]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "44 [Spirit]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 104
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "26",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Activate to summon bomb-throwing, [Reviving] Skeletal Arsonists that can detonate other [Minion|Minions] on [Command].",
+   "gemTabs": [
+    {
+     "name": "Minion Info",
+     "pages": [
+      {
+       "skillName": "Minion Info"
+      }
+     ]
+    },
+    {
+     "name": "Command: Explosive Demise ",
+     "pages": [
+      {
+       "properties": [
+        {
+         "name": "Cooldown Time",
+         "values": [
+          [
+           "3.00s",
+           0
+          ]
+         ],
+         "displayMode": 0,
+         "type": 113
+        },
+        {
+         "name": "Attack Damage",
+         "values": [
+          [
+           "300%",
+           0
+          ]
+         ],
+         "displayMode": 0
+        }
+       ],
+       "description": "Detonate an allied [Minion] whose current Life is below a threshold, dealing heavy [Attack] damage to nearby enemies.",
+       "stats": [
+        "Deals additional [Fire] damage equal to 8% of [Minion]'s maximum Life",
+        "[Conversion|Converts] 100% of [Physical|Physical] damage to [Fire|Fire] damage",
+        "Can target [Minion|Minions] with 243 Life or less",
+        "Explosion radius is 2.4 metres"
+       ],
+       "skillName": "Explosive Demise"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVNrZWxldGFsQXJzb25pc3QiLCJyZWFsbSI6InBvZTIifV0/05dc8d87b5/GemHoverImageSkeletalArsonist.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hBcnNvbmlzdFNrZWxldG9uIiwicmVhbG0iOiJwb2UyIn1d/66e110e737/WitchArsonistSkeleton.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9NdWx0aXBsZVByb2plY3RpbGVzU3VwcG9ydEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0b96c13e45/MultipleProjectilesSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "822ec3c879b21e548b472cddd41c71cd0d3281f844764bc67851583ee10f6ab4",
+     "name": "",
+     "typeLine": "Multishot I",
+     "baseType": "Multishot I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Projectile]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Additional Projectiles",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Dexterity|Dex]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports [Projectile|Projectile] Skills, making them fire extra [Projectile|Projectiles]. Also lowers [Attack] and Cast speed of Supported Skills, as well as lessening their damage.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills deal 35% less Damage",
+          "Supported Skills fire 2 additional [Projectile|Projectiles]",
+          "Supported Skills have 20% less [SkillSpeed|Skill Speed]"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9GYXN0ZXJBdHRhY2tTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/1824662136/FasterAttackSupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "855ee37e1782c4630067178dc1cebfa51bce4b29edb9378223a111950aac0e7e",
+     "name": "",
+     "typeLine": "Rapid Attacks I",
+     "baseType": "Rapid Attacks I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Attack]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Rapid Attacks",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Dexterity|Dex]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports [Attack|Attacks], causing them to [Attack] faster.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills have 15% increased [Attack] Speed"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hQYWluT2ZmZXJpbmdTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b56e1f3ff6/WitchPainOfferingSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "e7dca3c68fc7fe2c0b9de3a06f66fdfb3e517f5e8008341fcc6585926f99a48c",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Pain Offering",
+   "baseType": "Pain Offering",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Minion], [Buff], [AoESkill|AoE], [DurationSkill|Duration]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "51 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "26",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Skewer a Skeleton on a bone spike to send nearby [Minion|Minions] into a frenzy as long as the spike remains, making their skills faster and harder hitting. \r\nThe bone spike is itself a [Minion]. If it dies, the effect ends immediately.",
+   "gemTabs": [
+    {
+     "name": "Pain Offering",
+     "pages": [
+      {
+       "stats": [
+        "[Limit] 1 Pain Offering Spike",
+        "[Minion] [Aura] radius is 6 metres",
+        "Spike duration is 6 seconds",
+        "[Aura] grants [Minion|Minions] 23% increased [Attack] and Cast Speed",
+        "[Aura] grants [Minion|Minions] 34% increased damage"
+       ],
+       "skillName": "Pain Offering"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVBhaW5PZmZlcmluZyIsInJlYWxtIjoicG9lMiJ9XQ/5af8692232/GemHoverImagePainOffering.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hQYWluT2ZmZXJpbmciLCJyZWFsbSI6InBvZTIifV0/11cb95f5e2/WitchPainOffering.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 6,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": []
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hVbmVhcnRoU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e2b9b4ff2e/WitchUnearthSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "78fbe03ebb37738fa16e03827d0f543fe5a9ae0b736dba159f83cdb0d1444fb9",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Unearth",
+   "baseType": "Unearth",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Spell], [Minion], [AoESkill|AoE], [Physical], [DurationSkill|Duration], [Repeat|Repeatable], [Undead], [BoneSkill|Bone]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "6",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "15 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Cast Time",
+     "values": [
+      [
+       "0.95s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "15.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "35",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "Raise spikes of bone from the earth in front of you, damaging enemies. The bones of [Corpse|Corpses] and dead [Reviving] [Minion|Minions] in the area are ripped out and reassembled into short-lived Bone Construct [Undead] [Minion|Minions] that fight for you. Larger [Corpse|Corpses] create more than one Bone Construct.",
+   "gemTabs": [
+    {
+     "name": "Unearth",
+     "pages": [
+      {
+       "stats": [
+        "Deals 14 to 22 [Physical|Physical] Damage",
+        "[Limit] 10 Bone Constructs",
+        "Cone length is 6 metres",
+        "Bone Construct duration is 15 seconds",
+        "[Reviving] [Minion|Minions] can only create\n one Bone Construct per death"
+       ],
+       "skillName": "Unearth"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZVVuZWFydGgiLCJyZWFsbSI6InBvZTIifV0/9dfd39b128/GemHoverImageUnearth.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hVbmVhcnRoIiwicmVhbG0iOiJwb2UyIn1d/358263547a/WitchUnearth.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9CcnV0YWxpdHlTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b10dfe39fd/BrutalitySupportGem.png",
+     "support": true,
+     "iconTierText": "I",
+     "league": "Early Access",
+     "id": "ef5eaa12b2b60646c5dc2710069049a41526bae0d2ded32116e55eae2db1b5c2",
+     "name": "",
+     "typeLine": "Brutality I",
+     "baseType": "Brutality I",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Physical]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Brutality",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cost Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Strength|Str]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Supports any Skill that deals damage, boosting its [Physical] damage at the expense of all other [DamageTypes|Damage Types].",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills [Gain] 25% of Damage as Extra [Physical] Damage",
+          "Supported Skills deal 50% less [ElementalDamage|Elemental] Damage"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvV2l0Y2hSZXNlcnZhdGlvblJhZ2luZ1NwaXJpdHNTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/b77aab3e51/WitchReservationRagingSpiritsSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "6a50ab77cf2cb9cbcbdb0414c4b8c89e3ace5fd07be0d7cc77863cae9a268e05",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Raging Spirits",
+   "baseType": "Raging Spirits",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Buff], [Minion], [Persistent], [Fire], [DurationSkill|Duration], [Undead]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "7",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Reservation",
+     "values": [
+      [
+       "30 [Spirit]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 104
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Intelligence|Int]",
+     "values": [
+      [
+       "41",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "secDescrText": "While active, [Fire|Fire] [Spell|Spells] you use yourself will also summon Raging Spirits, which are short-lived flaming skulls that rush at nearby enemies and rapidly [Attack|Attack] them, ignoring commands. Enemies will not directly engage these [Minion|Minions], and can pass through them.",
+   "gemTabs": [
+    {
+     "name": "Raging Spirits",
+     "pages": [
+      {
+       "stats": [
+        "Minions from this skill convert 70% of [Physical|Physical] Damage to [Fire|Fire] Damage",
+        "[Limit] 10 Summoned Raging Spirits",
+        "[Fire] Area [Spell|Spells] summon a Spirit per 1.5 metres of radius\n[Projectile|Projectiles] from [Fire] [Spell|Spells] summon a Spirit on hit",
+        "Maximum 2 Spirits summoned per [Spell] cast",
+        "Spirit duration is 5 seconds"
+       ],
+       "skillName": "Raging Spirits"
+      }
+     ]
+    }
+   ],
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvV2l0Y2hSZXNlcnZhdGlvblJhZ2luU3Bpcml0cyIsInJlYWxtIjoicG9lMiJ9XQ/f0e840f054/WitchReservationRaginSpirits.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9BZGRlZEZpcmVEYW1hZ2VTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/50a598cb35/AddedFireDamageSupportGem.png",
+     "support": true,
+     "league": "Early Access",
+     "id": "5d94ba6be80c689c0149400a68210977b928c92018f23082233ab2c19e63bbf4",
+     "name": "",
+     "typeLine": "Fire Attunement",
+     "baseType": "Fire Attunement",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Fire]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Fire Attunement",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Strength|Str]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Supports any Skill that [Hit|Hits], causing it to [Gain] [Fire] damage but deal less [Cold] and [Lightning] damage.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "Supported Skills [Gain] 25% of Damage as Extra [Fire] Damage",
+          "Supported Skills deal 50% less [Cold|Cold] and [Lightning|Lightning] Damage"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    },
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9MYXN0R2FzcFN1cHBvcnRHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/d13629275c/LastGaspSupportGem.png",
+     "support": true,
+     "league": "Early Access",
+     "id": "ecdd3437abdad2c47986320137b0099334b89a04935be2b2b896750f02743cb2",
+     "name": "",
+     "typeLine": "Last Gasp",
+     "baseType": "Last Gasp",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[SupportGem|Support], [Minion], [Persistent], [DurationSkill|Duration]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "[SupportGemCategory|Category]",
+       "values": [
+        [
+         "Last Gasp",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "supportGemRequirements": [
+      {
+       "name": "+5 [Intelligence|Int]",
+       "values": [
+        [
+         "(5)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports Skills that create [Reviving] [Minion|Minions], causing those [Minion|Minions] to fight on when they are fatally wounded, dying after a short delay.",
+     "gemTabs": [
+      {
+       "name": "Support",
+       "pages": [
+        {
+         "stats": [
+          "[Minion|Minions] from Supported Skills die 4 seconds after their Life is reduced to 0"
+         ],
+         "skillName": ""
+        }
+       ]
+      }
+     ],
+     "descrText": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "socketedIcon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9JdGVtc1N1cHBvcnRTb2NrZXRlZFdoaXRlIiwicmVhbG0iOiJwb2UyIn1d/7815336083/ItemsSupportSocketedWhite.png"
+    }
+   ]
+  }
+ ],
+ "jewels": [],
+ "passives": {
+  "hashes": [
+   1433,
+   1755,
+   3443,
+   3823,
+   4739,
+   7960,
+   8983,
+   14548,
+   15358,
+   18845,
+   22314,
+   22821,
+   28573,
+   30979,
+   31238,
+   33612,
+   34058,
+   37594,
+   40200,
+   40783,
+   41905,
+   41965,
+   44255,
+   44733,
+   46358,
+   47155,
+   48552,
+   50104,
+   51184,
+   55180,
+   56935,
+   57506,
+   57710,
+   59376,
+   59541,
+   60230,
+   61842,
+   63545
+  ],
+  "specialisations": {},
+  "skill_overrides": {
+   "1433": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "30979": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "31238": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "34058": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "40783": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   },
+   "44733": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "46358": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "48552": {
+    "id": "generic_attribute_dexterity",
+    "name": "Dexterity",
+    "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.png",
+    "grantedDexterity": 5,
+    "stats": [
+     "+5 to [Dexterity]"
+    ]
+   },
+   "50104": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "56935": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   },
+   "57506": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   },
+   "57710": {
+    "id": "generic_attribute_strength",
+    "name": "Strength",
+    "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png",
+    "grantedStrength": 5,
+    "stats": [
+     "+5 to [Strength]"
+    ]
+   },
+   "59376": {
+    "id": "generic_attribute_intelligence_",
+    "name": "Intelligence",
+    "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png",
+    "grantedIntelligence": 5,
+    "stats": [
+     "+5 to [Intelligence]"
+    ]
+   }
+  },
+  "jewel_data": {},
+  "quest_stats": [
+   "22 [BrokenFace|Broken Boss Faces]"
+  ]
+ },
+ "metadata": {
+  "version": "1.0.0"
+ }
+}

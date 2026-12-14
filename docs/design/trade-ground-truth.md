@@ -486,7 +486,10 @@ the display name, or a fixed alias list) is not established, and the
 spike does not model it (C68): acquisition writes only the table's
 tags, and a hand-typed word the table lacks reads as no effect in the
 listing state with the note shown verbatim (C69) — an alias row, cited
-to a test like this one, is the fix when one matters.
+to a test like this one, is the fix when one matters. In this
+application one did (#664): its currency table (`src/currency.cpp`),
+which read `exa`, now reads `exal` as the Exalted Orb too, for that
+word alone. It has no rule for the looser matching.
 
 **T17. The in-game price dialog stores a note whole and displays only
 the part it parsed: `~price 5 chaos (A)` is shown as `~price 5 chaos`,

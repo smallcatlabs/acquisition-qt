@@ -26,6 +26,7 @@ private slots:
     void gameWordsAreRecognised_data();
     void gameWordsAreRecognised();
     void wordsMatchInAnyCase();
+    void exalIsReadAsTheExaltedOrbAndNothingElseChanges();
     void aPriceIsWrittenWithAWordANoteReads();
     void onlyJewellersIsWrittenDifferentlyFromItsKey();
 };
@@ -300,6 +301,41 @@ void CurrencyTest::wordsMatchInAnyCase()
 {
     QVERIFY(Currency::FromWord(u"Chaos") == Currency(Currency::CURRENCY_CHAOS_ORB));
     QVERIFY(Currency::FromWord(u"DIVINE") == Currency(Currency::CURRENCY_DIVINE_ORB));
+}
+
+// #664. `exal` is no word of the game's dialog (T9): it is typed by hand,
+// and the trade site lists `~price 5 exal` at 5 Exalted Orbs
+// (trade-ground-truth T16), so a note or a tab's name in it is read as that
+// currency. For that one word: how loosely the site matches a currency word
+// is not established, and no other shortening of the name is read. The word
+// is only read. A price in Exalted Orbs is written, stored and offered as it
+// was, and `exal` is no stored tag.
+void CurrencyTest::exalIsReadAsTheExaltedOrbAndNothingElseChanges()
+{
+    const Currency exalted(Currency::CURRENCY_EXALTED_ORB);
+    QVERIFY(Currency::FromWord(u"exal") == exalted);
+    QVERIFY(Currency::FromWord(u"Exal") == exalted);
+    // The words it had, T16's other one among them.
+    QVERIFY(Currency::FromWord(u"exa") == exalted);
+    QVERIFY(Currency::FromWord(u"exalted") == exalted);
+    QVERIFY(Currency::FromWord(u"ex").IsNone());
+    QVERIFY(Currency::FromWord(u"exalt").IsNone());
+
+    QCOMPARE(exalted.AsWord(), QString("exa"));
+    QCOMPARE(exalted.AsTag(), QString("exa"));
+    QVERIFY(Currency::FromTag("exal").IsNone());
+    QVERIFY(Currency::FromTag("exa") == exalted);
+
+    // The price editor offers the currency once, under its tag.
+    int offered = 0;
+    for (const auto &[name, tag] : Util::BuyoutCurrencyEntries()) {
+        QVERIFY2(tag != "exal", qPrintable(name));
+        if (name == "Exalted Orb") {
+            QCOMPARE(tag, QString("exa"));
+            ++offered;
+        }
+    }
+    QCOMPARE(offered, 1);
 }
 
 // Whatever word a price is written with, a price note in that word names

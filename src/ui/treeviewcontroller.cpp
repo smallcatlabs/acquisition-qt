@@ -4,13 +4,16 @@
 
 #include "ui/treeviewcontroller.h"
 
+#include <QEvent>
 #include <QHeaderView>
 #include <QModelIndex>
+#include <QMouseEvent>
 #include <QScopedValueRollback>
 #include <QScrollBar>
 #include <QTreeView>
 
 #include <set>
+#include <utility>
 
 #include <spdlog/spdlog.h>
 
@@ -23,6 +26,7 @@
 TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     : QObject(parent)
     , m_view(view)
+    , m_viewport(view.viewport())
 {
     // The D2 materialization hooks (M3 S3): expanding a bucket sorts it
     // first if its flag is invalid (keys built then resident — D1);
@@ -39,6 +43,116 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     connect(&m_view, &QTreeView::collapsed, this, [this](const QModelIndex &index) {
         OnTreeExpansionChanged(index, false);
     });
+    // The press on the rows (#639): mouse events go to the viewport, focus
+    // and visibility to the view.
+    m_view.viewport()->installEventFilter(this);
+    m_view.installEventFilter(this);
+}
+
+bool TreeViewController::eventFilter(QObject *watched, QEvent *event)
+{
+    // Nothing is asked of the view here: this is also called with the
+    // events of a view that is being destroyed (m_viewport).
+    if (watched == m_viewport) {
+        switch (event->type()) {
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonDblClick:
+            OpenPress();
+            break;
+        case QEvent::MouseButtonRelease:
+            // With two buttons down, the press lasts until the second is up.
+            if (static_cast<QMouseEvent *>(event)->buttons() == Qt::NoButton) {
+                EndPress();
+            }
+            break;
+        case QEvent::ContextMenu:
+            EndPress();
+            break;
+        default:
+            break;
+        }
+    } else if (watched == &m_view) {
+        switch (event->type()) {
+        case QEvent::FocusOut:
+        case QEvent::WindowDeactivate:
+        case QEvent::Hide:
+            EndPress();
+            break;
+        default:
+            break;
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void TreeViewController::OpenPress()
+{
+    // An earlier press that is over has had its release handled by the view
+    // by now: it does not hold the rows into this one.
+    FinishPress();
+    m_press = Press::Down;
+}
+
+void TreeViewController::EndPress()
+{
+    if (m_press != Press::Down) {
+        return;
+    }
+    m_press = Press::Ending;
+    QMetaObject::invokeMethod(this, &TreeViewController::FinishPress, Qt::QueuedConnection);
+}
+
+void TreeViewController::FinishPress()
+{
+    if (m_press != Press::Ending) {
+        return; // no press is over: a queued call that a new press overtook
+    }
+    // The rows are let go before anything that waited is done: what is done
+    // can change a price in turn (a selection that settles on other rows
+    // saves the price being typed), and that is then followed at once.
+    const PriceWork waited = std::exchange(m_waiting, PriceWork{});
+    m_press = Press::None;
+    if (waited.sort && m_search) {
+        m_search->model().SortInvalidBuckets();
+    }
+    if (waited.reconcile) {
+        emit priceReconciliationDue();
+    }
+}
+
+void TreeViewController::SortAfterPriceChange(const std::vector<int> &bucket_rows)
+{
+    if (!m_search || bucket_rows.empty()) {
+        return; // no search is shown, or no visible order changed
+    }
+    ItemsModel &model = m_search->model();
+    if (pressOpen()) {
+        // The buckets keep their rows where they are, with the mark that
+        // their order is invalid, and the model is not sorted: as a
+        // background search waits for its activation (M3 D2), and whatever
+        // sorts first finds them, a delta, a reset or FinishPress, which
+        // sorts the ones still marked.
+        m_waiting.sort = true;
+        model.SetSorted(false);
+        return;
+    }
+    // The layout operation matches the affected scope (S3 review round 1):
+    // one bucket, and the whole dance scopes to it; several, and one
+    // view-wide pass beats per-bucket signal storms.
+    if (bucket_rows.size() == 1) {
+        model.ResortBucket(bucket_rows.front());
+    } else {
+        model.Resort();
+    }
+}
+
+bool TreeViewController::HoldPriceReconciliation()
+{
+    if (!pressOpen()) {
+        return false;
+    }
+    m_waiting.reconcile = true;
+    return true;
 }
 
 QItemSelectionModel &TreeViewController::SelectionModelOf(Search &search)

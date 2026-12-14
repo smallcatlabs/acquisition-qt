@@ -1,16 +1,18 @@
-items, with those socketed in others: 240
+items, with those socketed in others: 249
 items without a category: 0
-mod lines read into mod tables: 997
-mod lines that reach no mod name: 228, 159 of them different
+mod lines read into mod tables: 1053
+mod lines that reach no mod name: 247, 177 of them different
   
   +0.2 metres to radius
   +0.3 metres to radius
   +0.4 metres to radius
   +0.4 metres to radius per Stage
   +1 metre to radius
+  +1.7 metres to radius
   +1.8 metres to radius
   10% increased Effect of Curse
   10% increased Effect of Offering
+  10% more Aura effect per Valour consumed
   100% more Damage with Hits at Maximum Charge Distance
   11 maximum Stages
   165% more Spell Damage for each stage
@@ -30,6 +32,7 @@ mod lines that reach no mod name: 228, 159 of them different
   7% more Attack Damage per Frenzy Charge
   75% increased Stun Threshold reduction on enemies at Maximum charge distance
   8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
+  9% more Area of Effect per Valour consumed
   <gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}
   <uniqueitem>{Lightning Coil}
   <uniqueitem>{Staff}
@@ -41,6 +44,8 @@ mod lines that reach no mod name: 228, 159 of them different
   Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage
   Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate
   Arcane Surge lasts 4 seconds
+  Banner grants 4% more Physical Damage with Melee Skills to You and Allies
+  Banner grants 8% increased Accuracy Rating to You and Allies
   Base Aura radius is 2.8 metres
   Base duration is 0.50 seconds
   Base duration is 1.00 second
@@ -54,6 +59,7 @@ mod lines that reach no mod name: 228, 159 of them different
   Base duration is 5.00 seconds
   Base radius is 1.7 metres
   Base radius is 2.2 metres
+  Base radius is 2.4 metres
   Base radius is 6 metres
   Belt: (11-13)% increased Trap and Mine Throwing Speed
   Body Armour: (26-30)% increased Totem Placement speed
@@ -65,7 +71,11 @@ mod lines that reach no mod name: 228, 159 of them different
   Consumes one Cooldown Use per Statue Summoned
   Creates a portal to the Rogue Harbour from a Town or Hideout\nUsed as Currency for services in the Rogue Harbour
   Creates a portal to town
+  Cursed Enemies grant 10 Rage when Stunned
+  Cursed enemies grant 2.4% Life Leech when Hit by Attacks
+  Cursed enemies grant 2.4% Mana Leech when Hit by Attacks
   Cursed enemies have -30% to Chaos Resistance
+  Cursed enemies have a 100% chance to grant an Endurance Charge when slain
   Deals 1677 Base Physical Damage per second
   Deals 294 Base Chaos Damage per second
   Deals 8.2 Base Chaos Damage per second
@@ -84,6 +94,7 @@ mod lines that reach no mod name: 228, 159 of them different
   Grants an atlas passive skill refund point
   Helmet: (21-25)% increased Warcry Speed
   Hindering Flasks
+  Hits against Cursed Enemies have 48% chance to double Stun Duration
   Identifies an item
   Kill Enemies that have 10% Life or lower when Hit by Supported Skills
   Less Cooldown Recovery
@@ -126,6 +137,7 @@ mod lines that reach no mod name: 228, 159 of them different
   Summon a Sentinel of Purity when you Kill an Enemy
   Supported Channelling Skills deal 10% increased Damage
   Supported Skills Penetrate 39% Lightning Resistance
+  Supported Skills Reserve Life instead of Mana
   Supported Skills cannot inflict Elemental Ailments
   Supported Skills deal 10% increased Cold Damage
   Supported Skills deal 10% increased Elemental Damage
@@ -135,11 +147,13 @@ mod lines that reach no mod name: 228, 159 of them different
   Supported Skills deal 36% increased Spell Damage
   Supported Skills deal 38% increased Damage
   Supported Skills deal 39% more Elemental Damage
+  Supported Skills deal 55% less Damage
   Supported Skills deal 9% more Cold Damage
   Supported Skills have +130% to Critical Strike Multiplier
   Supported Skills have 10% chance to inflict Lightning Exposure on Hit
   Supported Skills have 189 to 284 added Chaos Damage
   Supported Skills have 20% increased Attack Speed per Momentum
+  Supported Skills have 23% increased Aura effect
   Supported Skills have 24 to 449 added Lightning Damage
   Supported Skills have 54% increased Attack Speed
   Supported Triggered Spells deal 10% increased Damage
@@ -149,6 +163,7 @@ mod lines that reach no mod name: 228, 159 of them different
   Trap lasts 4 seconds
   Trap lasts 4.8 seconds
   Trap lasts 5 seconds
+  Trigger Supported Spells when you take 897 total Damage from Hits
   Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills
   Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance
   Upgrades a normal item to a rare item
@@ -158,10 +173,13 @@ mod lines that reach no mod name: 228, 159 of them different
   While Channelling a Supported Skill, take 14% less Damage from Hits
   While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits
   While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura
+  While you have no placed Banner, you can gain Valour
   You and nearby Allies Regenerate 10.4 Mana per second
+  You and nearby allies gain +653 to Accuracy Rating
   You and nearby allies gain 49% more Armour
+  You and nearby allies gain 54% increased Critical Strike Chance
   You and nearby allies gain 930 additional Armour
-mod lines filed under their own text: 42, 35 of them different
+mod lines filed under their own text: 44, 37 of them different
   14% increased Rogue's Marker value of primary Heist Target
   25% chance to Blind Enemies on Hit with Melee Weapons
   29% chance to inflict a Grasping Vine on Melee Weapon Hit
@@ -189,16 +207,18 @@ mod lines filed under their own text: 42, 35 of them different
   Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds
   Players have -10% to all maximum Resistances
   Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive
+  Socketed Gems are Supported by Level 10 Iron Grip Support
   Socketed Gems are Supported by Level 20 Fortify Support
   Socketed Gems are Supported by Level 20 Increased Area of Effect Support
   Socketed Gems are Supported by Level 25 Frigid Bond Support
+  Socketed Gems are Supported by Level 30 Unleash Support
   Spectral Swipe
   The Merchant has 2 additional Choices
   Threads Breaches into an Area
   Threads an Expedition Encounter into an Area
   Tiger Prey
-properties with a value: 572
-properties whose value is not one number: 185
+properties with a value: 607
+properties whose value is not one number: 198
   
   Any Heist member can equip this item.
   Attack Damage

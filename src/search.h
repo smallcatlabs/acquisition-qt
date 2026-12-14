@@ -92,6 +92,9 @@ public:
     // Collapsed buckets are untouched — the invalidation events cleared
     // their flags, and their sort defers to expansion.
     void Sort(int column, Qt::SortOrder order);
+    // The rows of the buckets Sort would sort: the materialized buckets
+    // whose flags are invalid (D2). None while a sort would do nothing.
+    std::vector<int> InvalidMaterializedRows() const;
 
     // Sort-on-expand's per-bucket entry (D2 rule 2), called under the
     // model's layout-change protocol by ItemsModel.

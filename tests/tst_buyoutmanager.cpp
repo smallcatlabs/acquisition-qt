@@ -55,10 +55,12 @@ private slots:
     void noteInAGameWordPricesTheItem();
     void manualPriceSurvivesANoteInAGameWord();
     void noteOnlyCurrencyIsNeverPosted();
+    void aNoteInExalIsAGamePriceInExaltedOrbs();
     void itemBuyoutRoundTrip();
     void aJewellersPriceIsStoredUnderItsOldKey();
     void tabBuyoutRoundTrip();
     void aPriceAMillionthFromTheStoredOneIsStored();
+    void aTabRenamedToAPriceAMillionthOffHasTheNewPrice();
     void itemShowsItsTabsPrice();
     void clearingItemBuyoutRemovesInMemoryValue();
     void clearingTabBuyoutRemovesInMemoryValue();
@@ -795,6 +797,50 @@ void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
     QVERIFY(fixture.buyouts.manager->PostablePrices(fixture.items.items()).empty());
 }
 
+// #664. `exal` is a word the trade site reads: it lists `~price 5 exal` at
+// 5 Exalted Orbs (trade-ground-truth T16). The currency table lacked the
+// word, so here such a note was no price: the item was not locked, and a
+// price set on it in Acquisition was in force and posted to the forum
+// beside the price the site read from the note. The text is the game's
+// price now, in an item's note and in a tab's name, and the price set in
+// Acquisition is kept underneath, as under any note.
+void BuyoutManagerTest::aNoteInExalIsAGamePriceInExaltedOrbs()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation tab = makeTestStashLocation("stash-664", "Dump", 0);
+    const auto plain = makeNotedItem("item-664", tab);
+    fixture.items.OnItemsRefreshed({plain}, {tab}, false);
+    QVERIFY(manager.Set(*plain, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t(1));
+
+    const auto noted = makeNotedItem("item-664", tab, "~price 5 exal");
+    fixture.items.OnTabRefreshed(tab, {noted});
+    const EffectivePrice price = manager.Effective(*noted);
+    QCOMPARE(price.source, PriceSource::Note);
+    QVERIFY(price.buyout.IsGameSet());
+    QCOMPARE(price.buyout.type, Buyout::BUYOUT_TYPE_FIXED);
+    QCOMPARE(price.buyout.value, 5.0);
+    QCOMPARE(price.buyout.currency, Currency::CURRENCY_EXALTED_ORB);
+    // Shown with the word a price in Exalted Orbs is always written with,
+    // not the note's.
+    QCOMPARE(price.buyout.AsText(), QString("price 5 exa"));
+    QVERIFY(!price.IsPostable());
+    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+
+    BuyoutTargets targets;
+    targets.items.push_back(noted.get());
+    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
+    QCOMPARE(manager.Get(*noted).AsText(), QString("b/o 7 chaos"));
+
+    // A tab's name is read by the same words.
+    const ItemLocation named = makeTestStashLocation("stash-664-named", "~b/o 2 exal", 1);
+    fixture.items.OnItemsRefreshed({noted}, {tab, named}, false);
+    const EffectivePrice tabs = manager.EffectiveTab(named);
+    QCOMPARE(tabs.source, PriceSource::TabName);
+    QCOMPARE(tabs.buyout.AsText(), QString("b/o 2 exa"));
+}
+
 // From the currency-table review: once the parser reads more words (the
 // currency table widens the set of readable notes), a note the old build
 // ignored starts to count. It must never cost a price set in Acquisition:
@@ -867,10 +913,10 @@ void BuyoutManagerTest::tabBuyoutRoundTrip()
 }
 
 // A price is not written again when it is the one stored. "The one
-// stored" was Buyout's comparison, which calls amounts within a millionth
-// of each other equal: 1 set over a stored 1.0000005 was taken for no
-// change, answered as saved, and not stored. It is the same number or it
-// is written (Buyout::IsExactly).
+// stored" was Buyout's comparison when it called amounts within a
+// millionth of each other equal: 1 set over a stored 1.0000005 was taken
+// for no change, answered as saved, and not stored. It is the same number
+// or it is written (Buyout::operator==, exact since #672).
 void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
 {
     BuyoutManagerFixture fixture;
@@ -892,6 +938,35 @@ void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
     QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
     QCOMPARE(changes, 2);
+}
+
+// The same for the price a tab's name gives. A tab renamed from one price
+// to another less than a millionth from it kept the old one: the name's
+// price was replaced only when Buyout's comparison called the two unequal,
+// and it called these equal (#672).
+void BuyoutManagerTest::aTabRenamedToAPriceAMillionthOffHasTheNewPrice()
+{
+    BuyoutManagerFixture fixture;
+    BuyoutManager &manager = *fixture.manager;
+    const ItemLocation nearly = makeTestStashLocation("stash-nearly", "~price 1.0000005 chaos", 0);
+    const ItemLocation one = makeTestStashLocation("stash-nearly", "~price 1 chaos", 0);
+    manager.SetStashTabLocations({nearly});
+    QVERIFY2(manager.EffectiveTab(nearly).buyout.value == 1.0000005,
+             qPrintable(manager.EffectiveTab(nearly).buyout.AmountAsText()));
+    std::set<QString> reported;
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
+        reported.insert(c.tab_ids.begin(), c.tab_ids.end());
+    });
+
+    manager.SetStashTabLocations({one});
+    QVERIFY2(manager.EffectiveTab(one).buyout.value == 1.0,
+             qPrintable(manager.EffectiveTab(one).buyout.AmountAsText()));
+    QCOMPARE(reported, std::set<QString>{"stash-nearly"});
+
+    // The same name again is still no change.
+    reported.clear();
+    manager.SetStashTabLocations({one});
+    QVERIFY(reported.empty());
 }
 
 // An item without its own price shows its tab's, read when asked, marked

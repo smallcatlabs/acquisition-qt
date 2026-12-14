@@ -66,6 +66,15 @@ public:
     // signals, persistent-index walk, sort — to that bucket instead of
     // paying the view-wide dance.
     void ResortBucket(int row);
+    // Sorts the materialized buckets whose flags are invalid, whichever
+    // they are, in the scope they have: none, and no layout operation;
+    // one, and the operation is that bucket's; several, and one view-wide
+    // pass. For a caller that invalidated them earlier and cannot say
+    // which are still to sort, because a delta or an expansion may have
+    // sorted some since (a buyout batch that waited for a mouse press,
+    // #639). No materialized bucket is left invalid, so the model is
+    // sorted.
+    void SortInvalidBuckets();
     // The view's expand/collapse signals, per bucket row (D2 rules
     // 2-3): expanding marks the bucket materialized and sorts it under
     // the layout-change protocol iff its flag is invalid; collapsing

@@ -355,6 +355,17 @@ private slots:
     // selection signals are not the user's.
     void viewSignalsWhileRowsMoveAreIgnored_data();
     void viewSignalsWhileRowsMoveAreIgnored();
+    // #639: while a mouse press is open on the tree's rows, a price change
+    // moves no row; what it asks of the rows is done when the press has
+    // ended.
+    void rowPressedAfterTypingAPriceStaysUnderThePointer_data();
+    void rowPressedAfterTypingAPriceStaysUnderThePointer();
+    void rowsAreNotHeldPastAPressThatLosesTheFocus();
+    void pressOnTheRowsStartsNoDrag();
+    void refreshDeltaIsAppliedWhileAPressIsOpen();
+    void rowPressedAfterTypingATabPriceStaysUnderThePointer();
+    void priceReconciliationWaitsForThePressAndTheRefresh_data();
+    void priceReconciliationWaitsForThePressAndTheRefresh();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -6646,6 +6657,355 @@ void MainWindowTest::refreshReselectingDeselectedRowPricesTheTypedRows()
     QCOMPARE(manager.Get(*r.a).value, 150.0);
     QCOMPARE(manager.Get(*r.b).value, 150.0);
     QVERIFY(manager.Get(*r.c).IsNull());
+}
+
+// #639: a press on another row saves the price being typed, inside the
+// press, and in a view sorted by Price or by Last Update the saved price
+// changes where its row sorts. The rows do not move while the button is
+// down: the row pressed stays under the pointer, a move of one pixel before
+// the release (an ordinary click often has one) selects no other row, and
+// the rows are sorted once the view has handled the release.
+namespace {
+
+    // Three items of one tab with no price, the tab open and the window
+    // shown and active, sorted by a column that follows the prices; a price
+    // is typed for Alpha and not finished.
+    struct PriceSortedPress
+    {
+        PriceSortedPress(int column, Qt::SortOrder order)
+        {
+            tree = fixture.window->findChild<QTreeView *>("treeView");
+            fixture.window->resize(900, 500);
+            fixture.window->show();
+            if (!QTest::qWaitForWindowActive(fixture.window.get())) {
+                qFatal("PriceSortedPress: the window was not activated");
+            }
+            r = threeRows(fixture);
+            tree->header()->setSortIndicator(column, order);
+            clickRow(fixture, row("Alpha Sword"));
+            typeUnfinished(fixture, "7");
+            at = tree->visualRect(row("Bravo Sword")).center();
+        }
+        ~PriceSortedPress()
+        {
+            // QTest keeps the buttons it pressed; none stays down for the
+            // next test when a check fails with the button down.
+            QTest::mouseRelease(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at);
+        }
+
+        QModelIndex row(const char *name) const
+        {
+            const QAbstractItemModel &model = *tree->model();
+            return findItemRow(model, findBucket(model, r.tab.GetHeader()), name);
+        }
+        // The tab's header, then its rows in the order given: "Alpha" for a
+        // row, "*Alpha" for the row that is selected and current. Alpha has
+        // its price once `priced`.
+        QStringList shows(const QStringList &names, bool priced = true) const
+        {
+            QStringList lines{"  [-] " + r.tab.GetHeader()};
+            for (QString name : names) {
+                const bool marked = name.startsWith('*');
+                name.remove('*');
+                lines << QString(marked ? "*>" : "  ") + "      " + name + " Sword"
+                             + ((priced && (name == "Alpha")) ? " | b/o 7 chaos" : "");
+            }
+            return lines;
+        }
+        QStringList shown() const { return viewTranscript(*tree, 2); }
+        // The button goes down on Bravo, the row under `at`.
+        void press() { QTest::mousePress(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at); }
+
+        MainWindowFixture fixture;
+        ScreenshotOnFailure screenshot{*fixture.window};
+        QTreeView *tree = nullptr;
+        ThreeRows r;
+        QPoint at;
+    };
+
+} // namespace
+
+void MainWindowTest::rowPressedAfterTypingAPriceStaysUnderThePointer_data()
+{
+    QTest::addColumn<int>("column");
+    QTest::addColumn<Qt::SortOrder>("order");
+    QTest::addColumn<QStringList>("before");
+    QTest::addColumn<QStringList>("held");
+    QTest::addColumn<QStringList>("settled");
+    // Ascending, a row with no price sorts before a row with one.
+    QTest::newRow("sorted by Price")
+        << 1 << Qt::AscendingOrder << QStringList{"*Alpha", "Bravo", "Charlie"}
+        << QStringList{"Alpha", "*Bravo", "Charlie"} << QStringList{"*Bravo", "Charlie", "Alpha"};
+    // Descending, the row whose price was changed last comes first.
+    QTest::newRow("sorted by Last Update")
+        << 2 << Qt::DescendingOrder << QStringList{"Charlie", "Bravo", "*Alpha"}
+        << QStringList{"Charlie", "*Bravo", "Alpha"} << QStringList{"Alpha", "Charlie", "*Bravo"};
+}
+
+void MainWindowTest::rowPressedAfterTypingAPriceStaysUnderThePointer()
+{
+    QFETCH(int, column);
+    QFETCH(Qt::SortOrder, order);
+    QFETCH(QStringList, before);
+    QFETCH(QStringList, held);
+    QFETCH(QStringList, settled);
+    PriceSortedPress s(column, order);
+    QCOMPARE(s.shown(), s.shows(before, false));
+
+    // Press, one pixel, release: the three events of a click that moved.
+    QWidget *rows = s.tree->viewport();
+    s.press();
+    const QStringList pressed = s.shown();
+    saveTestScreenshot(*s.fixture.window, "pressed");
+    QTest::mouseMove(rows, s.at + QPoint(0, 1));
+    const QStringList moved = s.shown();
+    QTest::mouseRelease(rows, Qt::LeftButton, Qt::NoModifier, s.at + QPoint(0, 1));
+    const QStringList released = s.shown();
+    QCoreApplication::processEvents();
+    saveTestScreenshot(*s.fixture.window, "settled");
+
+    // The press saved the price for the row it was typed for.
+    QCOMPARE(s.fixture.buyoutFixture.manager->Get(*s.r.a).value, 7.0);
+    // While the button was down, and until the view had handled the
+    // release, the rows stayed where they were, Alpha with its new price,
+    // and the row pressed was the row selected.
+    QCOMPARE(pressed, s.shows(held));
+    QCOMPARE(moved, s.shows(held));
+    QCOMPARE(released, s.shows(held));
+    // Then the rows are sorted, and the selection goes with its row.
+    QCOMPARE(s.shown(), s.shows(settled));
+}
+
+// A press does not always end with a release that reaches the tree. Here
+// the focus goes elsewhere while the button is down: the rows are sorted
+// then, and are not left waiting for a release that may never come.
+void MainWindowTest::rowsAreNotHeldPastAPressThatLosesTheFocus()
+{
+    PriceSortedPress s(1, Qt::AscendingOrder);
+    auto *name = findNameFilter(*s.fixture.window);
+    QVERIFY(name);
+
+    s.press();
+    QVERIFY(s.tree->hasFocus());
+    QCoreApplication::processEvents();
+    QCOMPARE(s.shown(), s.shows({"Alpha", "*Bravo", "Charlie"}));
+
+    name->setFocus();
+    QVERIFY(name->hasFocus());
+    QCoreApplication::processEvents();
+    QCOMPARE(s.shown(), s.shows({"*Bravo", "Charlie", "Alpha"}));
+
+    // A price saved now, with no press open, sorts at once, as ever.
+    QVERIFY(s.fixture.buyoutFixture.manager->Set(*s.r.b, makeChaosBuyout(9)));
+    QStringList last = s.shows({"Charlie", "Alpha", "*Bravo"});
+    last.back() += " | b/o 9 chaos";
+    QCOMPARE(s.shown(), last);
+}
+
+// A drag of items would take the mouse from the tree, release included. The
+// tree starts none, so the press has no way to end for one; a tree that came
+// to allow drags would need one (TreeViewController::EndPress).
+void MainWindowTest::pressOnTheRowsStartsNoDrag()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    QVERIFY(!tree->dragEnabled());
+    QCOMPARE(tree->dragDropMode(), QAbstractItemView::NoDragDrop);
+}
+
+// A refresh is not held by a press: a delta that arrives while the button is
+// down is applied then, as it always was, and none is put off or dropped.
+// It replaces the rows of its tab, and sorts them while it does, so the sort
+// that was waiting has nothing left to do when the press ends.
+void MainWindowTest::refreshDeltaIsAppliedWhileAPressIsOpen()
+{
+    PriceSortedPress s(1, Qt::AscendingOrder);
+    s.press();
+    QCOMPARE(s.shown(), s.shows({"Alpha", "*Bravo", "Charlie"}));
+
+    s.fixture.itemsManager->OnTabRefreshed(s.r.tab, threeRowsAgain(s.r));
+    const QStringList sorted = s.shows({"*Bravo", "Charlie", "Alpha"});
+    QCOMPARE(s.shown(), sorted);
+
+    QTest::mouseRelease(s.tree->viewport(), Qt::LeftButton, Qt::NoModifier, s.at);
+    QCoreApplication::processEvents();
+    QCOMPARE(s.shown(), sorted);
+}
+
+// The route through the Priced filter (#361): the price typed for a tab is
+// saved by the press, the items of the tab that had no price now have the
+// tab's, and the list is to show them. That reconciliation is queued, so
+// it would run as soon as the event loop turns, with the button still down,
+// and every row below the tab would move down. It waits for the press to
+// end.
+namespace {
+
+    // Two tabs under the Priced filter, by name, the window shown: Dump
+    // holds Alpha, priced, and Bravo, which has no price and is not shown;
+    // Spare holds Charlie and Delta, priced. The Dump header is selected.
+    struct PricedFilterPress
+    {
+        PricedFilterPress()
+        {
+            tree = fixture.window->findChild<QTreeView *>("treeView");
+            items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", dump));
+            items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", dump));
+            items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", spare));
+            items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", spare));
+            fixture.itemsManager->OnItemsRefreshed(items, {dump, spare}, false);
+            auto &manager = *fixture.buyoutFixture.manager;
+            if (!manager.Set(*items[0], makeChaosBuyout(5))
+                || !manager.Set(*items[2], makeChaosBuyout(7))
+                || !manager.Set(*items[3], makeChaosBuyout(8))) {
+                qFatal("PricedFilterPress: a price was not set");
+            }
+            pricedCheckBox(fixture)->click();
+            // By name: the order follows no price, so only the filter moves
+            // a row.
+            tree->header()->setSortIndicator(0, Qt::AscendingOrder);
+            fixture.window->resize(900, 500);
+            fixture.window->show();
+            if (!QTest::qWaitForWindowExposed(fixture.window.get())) {
+                qFatal("PricedFilterPress: the window was not shown");
+            }
+            const QAbstractItemModel &model = *tree->model();
+            tree->selectionModel()->setCurrentIndex(findBucket(model, dump.GetHeader()),
+                                                    QItemSelectionModel::ClearAndSelect
+                                                        | QItemSelectionModel::Rows);
+            at = tree->visualRect(
+                         findItemRow(model, findBucket(model, spare.GetHeader()), "Charlie Sword"))
+                     .center();
+        }
+        ~PricedFilterPress()
+        {
+            QTest::mouseRelease(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at);
+        }
+
+        QStringList shown() const { return viewTranscript(*tree, 2); }
+        // The button goes down on Charlie, the row under `at`.
+        void press() { QTest::mousePress(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at); }
+        void release()
+        {
+            QTest::mouseRelease(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at);
+        }
+        // A delta that brings Spare's items again, which opens a refresh.
+        void openRefresh() { fixture.itemsManager->OnTabRefreshed(spare, {items[2], items[3]}); }
+        // The refresh ends with no final snapshot.
+        void failRefresh()
+        {
+            fixture.window->OnRefreshFinished(
+                RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+        }
+
+        // Before the tab has its price.
+        const QStringList before{"*>[-] #1, \"Dump\"",
+                                 "        Alpha Sword | b/o 5 chaos",
+                                 "  [-] #2, \"Spare\"",
+                                 "        Charlie Sword | b/o 7 chaos",
+                                 "        Delta Sword | b/o 8 chaos"};
+        // The tab shows its price, Charlie was pressed, and Bravo has not
+        // arrived.
+        const QStringList held{"  [-] #1, \"Dump\" [b/o 2 chaos]",
+                               "        Alpha Sword | b/o 5 chaos",
+                               "  [-] #2, \"Spare\"",
+                               "*>      Charlie Sword | b/o 7 chaos",
+                               "        Delta Sword | b/o 8 chaos"};
+        // Bravo is shown, with the tab's price, and nothing else changed.
+        const QStringList settled{"  [-] #1, \"Dump\" [b/o 2 chaos]",
+                                  "        Alpha Sword | b/o 5 chaos",
+                                  "        Bravo Sword | b/o 2 chaos",
+                                  "  [-] #2, \"Spare\"",
+                                  "*>      Charlie Sword | b/o 7 chaos",
+                                  "        Delta Sword | b/o 8 chaos"};
+
+        MainWindowFixture fixture;
+        ScreenshotOnFailure screenshot{*fixture.window};
+        QTreeView *tree = nullptr;
+        const ItemLocation dump = makeTestStashLocation("stash-press-dump", "Dump", 0);
+        const ItemLocation spare = makeTestStashLocation("stash-press-spare", "Spare", 1);
+        Items items;
+        QPoint at;
+    };
+
+} // namespace
+
+void MainWindowTest::rowPressedAfterTypingATabPriceStaysUnderThePointer()
+{
+    PricedFilterPress s;
+    typeUnfinished(s.fixture, "2");
+    QCOMPARE(s.shown(), s.before);
+
+    // Press on Charlie, the event loop turns, one pixel, release.
+    QWidget *rows = s.tree->viewport();
+    s.press();
+    QCoreApplication::processEvents();
+    const QStringList pressed = s.shown();
+    saveTestScreenshot(*s.fixture.window, "pressed");
+    QTest::mouseMove(rows, s.at + QPoint(0, 1));
+    const QStringList moved = s.shown();
+    QTest::mouseRelease(rows, Qt::LeftButton, Qt::NoModifier, s.at + QPoint(0, 1));
+    const QStringList released = s.shown();
+    QCoreApplication::processEvents();
+    saveTestScreenshot(*s.fixture.window, "settled");
+
+    // The press saved the price for the tab it was typed for.
+    QCOMPARE(s.fixture.buyoutFixture.manager->GetTab(s.dump).value, 2.0);
+    // While the button was down, and until the view had handled the
+    // release, no row arrived, and the row pressed was the row selected.
+    QCOMPARE(pressed, s.held);
+    QCOMPARE(moved, s.held);
+    QCOMPARE(released, s.held);
+    QCOMPARE(s.shown(), s.settled);
+}
+
+// A refresh that is running holds the same reconciliation until it ends
+// (#268). With a press open as well, it waits for both, whichever ends
+// last, and is done once.
+void MainWindowTest::priceReconciliationWaitsForThePressAndTheRefresh_data()
+{
+    QTest::addColumn<QString>("order");
+    QTest::newRow("the press ends first") << "pressFirst";
+    QTest::newRow("the refresh ends first") << "refreshFirst";
+    QTest::newRow("the price was saved before the press") << "savedBefore";
+}
+
+void MainWindowTest::priceReconciliationWaitsForThePressAndTheRefresh()
+{
+    QFETCH(QString, order);
+    PricedFilterPress s;
+    auto &probes = ModelProbes::instance();
+    probes.reset();
+    probes.enabled = true;
+    const auto disable = qScopeGuard([&] { probes.enabled = false; });
+    s.openRefresh();
+    if (order == "savedBefore") {
+        // Saved with Enter, and left to the refresh's end.
+        applyBuyoutCommand(s.fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "2");
+        QCoreApplication::processEvents();
+        s.press();
+    } else {
+        // Saved by the press.
+        typeUnfinished(s.fixture, "2");
+        s.press();
+        QCoreApplication::processEvents();
+    }
+    QCOMPARE(s.shown(), s.held);
+
+    if (order == "pressFirst") {
+        s.release();
+        QCoreApplication::processEvents();
+        QCOMPARE(s.shown(), s.held);
+        s.failRefresh();
+    } else {
+        s.failRefresh();
+        QCoreApplication::processEvents();
+        QCOMPARE(s.shown(), s.held);
+        s.release();
+    }
+    QCoreApplication::processEvents();
+    QCOMPARE(s.shown(), s.settled);
+    QCOMPARE(probes.final_reconciliations, 1);
 }
 
 // A search-form change that filters the typed-for row out changes what is

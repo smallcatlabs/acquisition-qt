@@ -1,0 +1,1073 @@
+{
+ "id": "ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896",
+ "name": "ExampleCharacter7",
+ "realm": "poe2",
+ "class": "Warrior",
+ "league": "Early Access",
+ "level": 4,
+ "experience": 6768,
+ "equipment": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTWFuYTAxIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/a3294604bd/FlaskMana01.png",
+   "league": "Early Access",
+   "id": "975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa",
+   "name": "",
+   "typeLine": "Lesser Mana Flask",
+   "baseType": "Lesser Mana Flask",
+   "rarity": "Normal",
+   "ilvl": 1,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Mana over {1} Seconds",
+     "values": [
+      [
+       "50",
+       0
+      ],
+      [
+       "2",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvT2ZmaGFuZC9TaGllbGRzL1Rvd2VyMDEiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/7aa530b23a/Tower01.png",
+   "league": "Early Access",
+   "id": "c8a1e22faf88be783c890afae95114421bdc71b52b9b252830d46851813ae14b",
+   "sockets": [],
+   "name": "",
+   "typeLine": "Splintered Tower Shield",
+   "baseType": "Splintered Tower Shield",
+   "rarity": "Normal",
+   "ilvl": 1,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[TowerShield|Tower Shield]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Block] chance",
+     "values": [
+      [
+       "26%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "grantedSkills": [
+    {
+     "name": "Grants Skill",
+     "values": [
+      [
+       "Level 1 Raise Shield",
+       25
+      ]
+     ],
+     "displayMode": 0,
+     "icon": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQnJ1dGVTaGllbGRCbG9jayIsInJlYWxtIjoicG9lMiJ9XQ/117cb43abb/BruteShieldBlock.png"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Offhand",
+   "socketedItems": [
+    {
+     "realm": "poe2",
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvQmxhbmtHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/250ec3ed08/BlankGem.png",
+     "support": false,
+     "league": "Early Access",
+     "name": "",
+     "typeLine": "Raise Shield",
+     "baseType": "Raise Shield",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "[ActiveBlocking|Blocking], [Attack], [Melee], [AoESkill|AoE], [Physical], [Channelling]",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "1",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "0 Mana, 0 Mana per second",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Time",
+       "values": [
+        [
+         "0.55s",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "[Critical|Critical Hit] Chance",
+       "values": [
+        [
+         "5.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Damage",
+       "values": [
+        [
+         "80%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "weaponRequirements": [
+      {
+       "name": "",
+       "values": [
+        [
+         "[ArmouredShield|Armoured Shield]",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 96
+      }
+     ],
+     "secDescrText": "Raise your [Shield] to [Block] all incoming [Block|Blockable] hits. Release immediately after [Block|Blocking] when an enemy is close to perform a Shield Bash, damaging and [Stun|Stunning] enemies. While your [Shield] is raised you cannot be [LightStun|Light Stunned] by hits you [Block], but [Block|Blocking] too much damage may [HeavyStunPlayer|Heavy Stun] you. You cannot [Evasion|Evade] while your [Shield] is raised, but [Evasion] instead grants an equal chance to avoid this [HeavyStunPlayer|Heavy Stun] buildup.",
+     "gemTabs": [
+      {
+       "name": "Raise Shield",
+       "pages": [
+        {
+         "stats": [
+          "Shield Bash causes 600% more [HeavyStun|Heavy Stun] buildup",
+          "Shield Bash always [LightStun|Light Stuns]\nShield Bash [Daze|Dazes] if holding a Tower Shield",
+          "Shield Bash can't be [Evasion|Evaded]",
+          "Shield Bash deals 3 to 4 [Physical|Physical] Damage per 5 [Armour|Armour] on [Shield|Shield]"
+         ],
+         "skillName": "Raise Shield"
+        }
+       ]
+      }
+     ],
+     "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQnJ1dGVTaGllbGRCbG9jayIsInJlYWxtIjoicG9lMiJ9XQ/117cb43abb/BruteShieldBlock.png",
+     "descrText": "Skills can be managed in the Skills Panel.",
+     "frameType": 4,
+     "frameTypeId": "Gem"
+    }
+   ]
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9CYXNldHlwZXMvQm9vdHNTdHIwMSIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/81d947fe49/BootsStr01.png",
+   "league": "Early Access",
+   "id": "55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b",
+   "name": "",
+   "typeLine": "Rough Greaves",
+   "baseType": "Rough Greaves",
+   "rarity": "Normal",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Boots",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "22",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Boots"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQmFzZXR5cGVzL0ZsYXNrTGlmZTAxIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/92a6a80574/FlaskLife01.png",
+   "league": "Early Access",
+   "id": "d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a",
+   "name": "",
+   "typeLine": "Lesser Life Flask of the Wide",
+   "baseType": "Lesser Life Flask",
+   "rarity": "Magic",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Flask]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Recovers {0} Life over {1} Seconds",
+     "values": [
+      [
+       "50",
+       0
+      ],
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "10",
+       0
+      ],
+      [
+       "76",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "76",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "27% increased maximum Charges"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refill at [Wells|Wells] or by killing monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Flask"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwMiIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/45c1e6bfa2/Belt02.png",
+   "league": "Early Access",
+   "id": "240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe",
+   "name": "",
+   "typeLine": "Linen Belt",
+   "baseType": "Linen Belt",
+   "rarity": "Normal",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Belt",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "Charm Slots",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "23% increased Mana Recovery from [Flask|Flasks]"
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Belt"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvQmFzZXR5cGVzL0dsb3Zlc1N0cjAxIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9087556afe/GlovesStr01.png",
+   "league": "Early Access",
+   "id": "1e9cd696a268f4acb558751b8123db3cde7e9f2c291780721125f1dd4aa95c86",
+   "name": "",
+   "typeLine": "Stocky Mitts",
+   "baseType": "Stocky Mitts",
+   "rarity": "Normal",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Gloves",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Gloves"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRTdHIwMSIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/43e780c05c/HelmetStr01.png",
+   "league": "Early Access",
+   "id": "fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299",
+   "name": "",
+   "typeLine": "Rusted Greathelm",
+   "baseType": "Rusted Greathelm",
+   "rarity": "Normal",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Helmet",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "29",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Helm"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CYXNldHlwZXMvQm9keVN0cjAxIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/48704d91dc/BodyStr01.png",
+   "league": "Early Access",
+   "id": "71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf",
+   "name": "",
+   "typeLine": "Lacquered Rusted Cuirass of the Cloud",
+   "baseType": "Rusted Cuirass",
+   "rarity": "Magic",
+   "ilvl": 3,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Body Armour",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Armour]",
+     "values": [
+      [
+       "64",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+19 to [Armour|Armour]"
+    },
+    {
+     "description": "+8% to [Resistances|Lightning Resistance]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "BodyArmour"
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kTWFjZXMvQmFzZXR5cGVzLzFITWFjZTAyIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/7a5fb1add8/1HMace02.png",
+   "league": "Early Access",
+   "id": "ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77",
+   "name": "",
+   "typeLine": "Heated Smithing Hammer of the Brute",
+   "baseType": "Smithing Hammer",
+   "rarity": "Magic",
+   "ilvl": 2,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Mace|One Hand Mace]",
+     "values": [],
+     "displayMode": 0,
+     "type": 109
+    },
+    {
+     "name": "[Physical] Damage",
+     "values": [
+      [
+       "5-9",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Fire Damage",
+     "values": [
+      [
+       "8-14",
+       4
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "[Strength|Strength]",
+     "values": [
+      [
+       "11",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 3 to 5 [Fire|Fire] Damage"
+    },
+    {
+     "description": "+7 to [Strength|Strength]"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Weapon"
+  }
+ ],
+ "skills": [
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvQmxhbmtHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/250ec3ed08/BlankGem.png",
+   "support": false,
+   "league": "Early Access",
+   "name": "",
+   "typeLine": "Raise Shield",
+   "baseType": "Raise Shield",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[ActiveBlocking|Blocking], [Attack], [Melee], [AoESkill|AoE], [Physical], [Channelling]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "0 Mana, 0 Mana per second",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Time",
+     "values": [
+      [
+       "0.55s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[Critical|Critical Hit] Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Damage",
+     "values": [
+      [
+       "80%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "weaponRequirements": [
+    {
+     "name": "",
+     "values": [
+      [
+       "[ArmouredShield|Armoured Shield]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 96
+    }
+   ],
+   "secDescrText": "Raise your [Shield] to [Block] all incoming [Block|Blockable] hits. Release immediately after [Block|Blocking] when an enemy is close to perform a Shield Bash, damaging and [Stun|Stunning] enemies. While your [Shield] is raised you cannot be [LightStun|Light Stunned] by hits you [Block], but [Block|Blocking] too much damage may [HeavyStunPlayer|Heavy Stun] you. You cannot [Evasion|Evade] while your [Shield] is raised, but [Evasion] instead grants an equal chance to avoid this [HeavyStunPlayer|Heavy Stun] buildup.",
+   "gemTabs": [
+    {
+     "name": "Raise Shield",
+     "pages": [
+      {
+       "stats": [
+        "Shield Bash causes 600% more [HeavyStun|Heavy Stun] buildup",
+        "Shield Bash always [LightStun|Light Stuns]\nShield Bash [Daze|Dazes] if holding a Tower Shield",
+        "Shield Bash can't be [Evasion|Evaded]",
+        "Shield Bash deals 3 to 4 [Physical|Physical] Damage per 5 [Armour|Armour] on [Shield|Shield]"
+       ],
+       "skillName": "Raise Shield"
+      }
+     ]
+    }
+   ],
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQnJ1dGVTaGllbGRCbG9jayIsInJlYWxtIjoicG9lMiJ9XQ/117cb43abb/BruteShieldBlock.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": null,
+   "y": null,
+   "inventoryId": null
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvQm9uZXNoYXR0ZXJTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/bf631a7d17/BoneshatterSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Boneshatter",
+   "baseType": "Boneshatter",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Attack], [Melee], [Strike], [AoESkill|AoE]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "2",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "10 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[AddedAttackTime|Added Attack Time]",
+     "values": [
+      [
+       "+0.45s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Damage",
+     "values": [
+      [
+       "110%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "3",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "[Strength|Str]",
+     "values": [
+      [
+       "9",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "weaponRequirements": [
+    {
+     "name": "",
+     "values": [
+      [
+       "[Mace|One Hand Mace]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 96
+    },
+    {
+     "name": "",
+     "values": [
+      [
+       "[Mace|Two Hand Mace]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 96
+    }
+   ],
+   "secDescrText": "Attack enemies with a melee [Strike|Strike]. The [Strike|Strike] will cause a [HeavyStun|Heavy Stun] on enemies that are [PrimedStun|Primed for Stun]. [HeavyStun|Heavy Stunning] enemies creates a Shockwave, dealing a large amount of damage in an area and granting an [Charges|Endurance Charge], with higher [Rarity] monsters granting additional [Charges].",
+   "gemTabs": [
+    {
+     "name": "Initial Strike",
+     "pages": [
+      {
+       "stats": [
+        "Cannot cause [HeavyStun|Stun Buildup]",
+        "While [DualWield|Dual Wielding], both weapons [Hit] separately with 30%\nless damage",
+        "[Rarity|Normal and Magic] monsters grant 1 [Charges|Endurance Charge]\n[Rarity|Rare] monsters grant 2 [Charges|Endurance Charges]\n[Rarity|Unique] monsters grant 3 [Charges|Endurance Charges]"
+       ],
+       "skillName": "Initial Strike"
+      },
+      {
+       "properties": [
+        {
+         "name": "Attack Damage",
+         "values": [
+          [
+           "220%",
+           0
+          ]
+         ],
+         "displayMode": 0
+        }
+       ],
+       "stats": [
+        "Cannot cause [HeavyStun|Stun Buildup]",
+        "While [DualWield|Dual Wielding], both weapons [Hit] separately with 30%\nless damage",
+        "Shockwave radius is 2 metres",
+        "50% more damage with [Hit|Hits] for Shockwaves originating\nfrom a [Rarity|Unique] enemy"
+       ],
+       "skillName": "Shockwave"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZUJvbmVzaGF0dGVyIiwicmVhbG0iOiJwb2UyIn1d/9100e72999/GemHoverImageBoneshatter.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQnJ1dGVCb25lc2hhdHRlciIsInJlYWxtIjoicG9lMiJ9XQ/f5f2f11cb9/BruteBoneshatter.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": []
+  },
+  {
+   "realm": "poe2",
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvRG91YmxlU2xhbVNraWxsR2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9ea13f077b/DoubleSlamSkillGem.png",
+   "support": false,
+   "league": "Early Access",
+   "id": "7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400",
+   "gemSockets": [
+    "W",
+    "W"
+   ],
+   "sockets": [
+    {
+     "group": 0,
+     "type": "gem"
+    },
+    {
+     "group": 1,
+     "type": "gem"
+    }
+   ],
+   "name": "",
+   "typeLine": "Rolling Slam",
+   "baseType": "Rolling Slam",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[Attack], [Melee], [Slam], [AoESkill|AoE]",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "14 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "[AddedAttackTime|Added Attack Time]",
+     "values": [
+      [
+       "+1.00s",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "weaponRequirements": [
+    {
+     "name": "",
+     "values": [
+      [
+       "[Mace|One Hand Mace]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 96
+    },
+    {
+     "name": "",
+     "values": [
+      [
+       "[Mace|Two Hand Mace]",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 96
+    }
+   ],
+   "secDescrText": "[Slam|Slam] the ground to [Stun|Stun] enemies and [Knockback|knock them away], then continue forward and perform a devastating second [Slam|Slam].",
+   "gemTabs": [
+    {
+     "name": "Rolling Slam",
+     "pages": [
+      {
+       "stats": [
+        "While [DualWield|Dual Wielding], both weapons [Hit] separately with 30%\nless damage"
+       ],
+       "skillName": "Rolling Slam"
+      },
+      {
+       "properties": [
+        {
+         "name": "Attack Damage",
+         "values": [
+          [
+           "75%",
+           0
+          ]
+         ],
+         "displayMode": 0
+        }
+       ],
+       "stats": [
+        "50% more [Stun] buildup",
+        "Impact radius is 1.4 metres"
+       ],
+       "skillName": "First Slam"
+      },
+      {
+       "properties": [
+        {
+         "name": "Attack Damage",
+         "values": [
+          [
+           "150%",
+           0
+          ]
+         ],
+         "displayMode": 0
+        }
+       ],
+       "stats": [
+        "50% more Damage against [HeavyStun|Heavy Stunned] Enemies",
+        "Impact radius is 1.8 metres"
+       ],
+       "skillName": "Second Slam"
+      }
+     ]
+    }
+   ],
+   "gemBackground": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1VJSW1hZ2VzL0luR2FtZS9TbWFydEhvdmVyL0dlbUhvdmVySW1hZ2UvR2VtSG92ZXJJbWFnZURvdWJsZVNsYW0iLCJyZWFsbSI6InBvZTIifV0/e80c748c20/GemHoverImageDoubleSlam.png",
+   "gemSkill": "https://web.poecdn.com/gen/image/WzIxLDE0LHsiayI6IjJEQXJ0L1NraWxsSWNvbnMvQnJ1dGVEb3VibGVTbGFtIiwicmVhbG0iOiJwb2UyIn1d/6cdda5fb3c/BruteDoubleSlam.png",
+   "descrText": "Skills can be managed in the Skills Panel.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "SkillSlots",
+   "socketedItems": []
+  }
+ ],
+ "jewels": [],
+ "passives": {
+  "hashes": [
+   3936,
+   33556,
+   46325
+  ],
+  "specialisations": {},
+  "skill_overrides": {},
+  "jewel_data": {},
+  "quest_stats": [
+   "2 [BrokenFace|Broken Boss Faces]"
+  ]
+ },
+ "metadata": {
+  "version": "1.0.0"
+ }
+}

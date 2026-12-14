@@ -52,7 +52,10 @@ exception-policy text with the realized worker: a per-fetch throw finalizes
 through the direct, counter-independent `AbortUpdate()`, not "count the
 completion then `request_stop()`" — counting a failed fetch is functionally
 dead and drove reported progress non-monotonic (P-STATUS), so the frozen text,
-not the code, was wrong. No code or observable-behavior change. The finding
+not the code, was wrong. No code or observable-behavior change. **Amended
+December 14, 2026** (#693, which revisits #598): D6 gains the rule that a
+reply is handled alone, and one that arrives while another is being handled
+waits for it. The finding
 tables (ER, IR, R4-\*,
 R5-\*, R6-\*, R7, S1, S2), the round narratives, the reversal records,
 and the revision log live in `docs/archive/network-redesign-reviews.md`; this
@@ -126,24 +129,39 @@ wins.
 
 - One `std::stop_source` per update; every call in it carries that
   token. A terminal failure goes to `AbortUpdate()`. Each per-fetch
-  coroutine checks the token right after its `co_await`
-  (`ProcessIfLive`). (D2, D6)
+  coroutine checks the token after each `co_await`: after its fetch,
+  so that a reply of an update that is over never waits, and after
+  the wait for its reply's turn (`ProcessIfLive`). (D2, D6)
 - An update's token is stopped when the update is over, however it
-  ended: its first failure stops it at once, and `DeliverTerminal`
-  stops it for every update, a completed one included. The check
-  discards whatever resumes after that. A completed update still
-  finishes only when every list and fetch it launched has come back
-  (`CheckUpdateFinished`), and never while a reply's handler is running:
-  no handler makes the check, `ProcessIfLive` makes it when a handler
-  returns, and the one made when the outermost returns decides. A
-  handler counts its reply before it counts what the reply discovered,
-  and a slot of a signal it emits in between may run the event loop.
-  No update starts while a handler is running either: one that failed
-  inside such a slot is over at once, with its handler still to return,
-  which then reports no progress and launches nothing. (D6; F27, #598)
-- The worker has no queue and no pacing: lists launch without awaiting
-  each other, and each list or parent reply launches its whole batch
-  in source order. Counters are set before the first launch. (D6; F56)
+  ended: its first failure stops it when that failure is handled, and
+  `DeliverTerminal` stops it for every update, a completed one
+  included. The check discards whatever resumes, or has its turn,
+  after that. A completed update still finishes only when every list
+  and fetch it launched has come back (`CheckUpdateFinished`). No
+  handler makes that check: `ProcessIfLive` makes it when a handler
+  has returned, because a handler counts its reply before it counts
+  what the reply discovered. (D6; F27)
+- A reply is handled alone. One that arrives while another's handler
+  is running waits (`ReplyTurn`), unless its update is over, when it
+  is discarded as it arrives. Nothing of a reply that waits is
+  looked at until its turn: it is not counted, applied or signalled,
+  and a failure does not stop the update yet. When the handler has
+  returned and the check is made, the replies that waited are
+  handled, the one that waited longest first
+  (`HandleRepliesThatWaited`). A reply arrives during a handler in
+  two ways: ready at once, for a fetch that handler launched (a
+  setup cooldown, a pump that has failed), or in a slot of the
+  handler's signal that runs the event loop, which no slot does. So
+  an update ends while a reply is being handled only when that reply
+  is its first failure, as the handler's last act; no signal of a
+  handler follows its update's terminal event; and no update starts
+  while a reply is being handled or waits. (D6, the December 14,
+  2026 amendment; #693, which revisits #598)
+- The worker has no queue of requests and no pacing: lists launch
+  without awaiting each other, and each list or parent reply launches
+  its whole batch in source order. Replies that have arrived wait
+  their turn to be handled; no request waits and nothing is paced.
+  Counters are set before the first launch. (D6; F56)
 - `m_fetch_tasks` owns every per-fetch task; `SweepTasks` runs queued
   and destroys completed tasks only. (D6)
 
@@ -777,7 +795,13 @@ forum and login traffic as-is, documented here.
   another. The complete stage is initialized before its first launch and every
   member is invoked even if an earlier synchronously ready/fail-fast result
   stops the update; later submissions receive that stopped token and complete
-  through the ordinary cancellation path. As each required list result is
+  through the ordinary cancellation path. (Amended December 14, 2026, #693:
+  that is the required lists, which are launched outside any handler. A
+  content or child batch is launched by a reply's handler, and a ready or
+  fail-fast result of one of its members waits for that handler to return,
+  "A reply is handled alone" below. So no member's result stops the update
+  while its batch goes out, and the whole batch carries the live token.) As
+  each required list result is
   processed, it independently defines and launches that list's complete
   content batch; character content is never held behind the stash list. Folder
   children discovered in the stash list join that list's batch. Map/Unique
@@ -794,7 +818,11 @@ forum and login traffic as-is, documented here.
 - Worker-side serialization is explicitly rejected: one-at-a-time
   submission *is* F56 — it recreates idle policy lanes by construction.
   Batching is also strictly less state: no `m_queue`, no
-  `SubmitNextItemRequest`, no re-entrancy dance.
+  `SubmitNextItemRequest`, no re-entrancy dance. (December 14, 2026,
+  #693: replies that have arrived wait their turn to be handled, "A reply
+  is handled alone" below. That is not this. No request waits in the
+  worker, every lane stays busy, and the main thread handled one reply at
+  a time already; what ended is a handler entered inside another.)
 - Orchestration becomes coroutines (`QCoro::Task<>` methods,
   `co_await` on facade futures): the per-fetch callback *pyramid* collapses
   into one flat coroutine per fetch, each reading top-to-bottom — await its
@@ -872,7 +900,13 @@ forum and login traffic as-is, documented here.
   without resting on the completion count, which still decides when
   an update is complete. Each
   per-fetch coroutine has essentially one await site, so the check
-  surface is small; pinned with ready-future tests.
+  surface is small; pinned with ready-future tests. (Amended December
+  14, 2026, #693: each has two await sites, its facade future and then
+  its reply's turn, and the token is asked after each: a fetch whose
+  update is over does not wait, and `ProcessIfLive` asks again after
+  the wait. Between the two it touches nothing of any update. "At
+  once" means when the failure is handled: "A reply is handled alone",
+  below.)
 - **Initialize-before-launch invariant (IR2; spike-verified S1-6):**
   Qt runs `.then` continuations synchronously when attached to an
   already-finished future, and QCoro resumes without suspending on
@@ -880,7 +914,12 @@ forum and login traffic as-is, documented here.
   shutdown) can run completion logic *during the batch-submit loop*.
   All per-update counters and batch state are initialized before the
   first submission is made. Pinned with ready-success and
-  ready-error futures.
+  ready-error futures. (Amended December 14, 2026, #693: this holds
+  the launch of the required lists, which no handler makes. A content
+  or child batch is launched by a handler, so the completion logic of
+  a ready member runs when that handler has returned, and no longer
+  during the loop. The batch is still counted before its first
+  launch.)
 - **Payload extraction (S1-7):** the worker's single-consumer path
   moves the parsed payload out with `co_await
   qCoro(future).takeResult()` (0 copies, spike-measured); plain
@@ -899,7 +938,10 @@ forum and login traffic as-is, documented here.
   failures, and cannot produce another terminal transition. The first terminal
   failure returns the worker to idle immediately rather than waiting for those
   siblings, so a new update may be active while stopped tasks from the old one
-  are still settling. Completion/status counters remain monotonic and include
+  are still settling. (December 14, 2026, #693: a failure is the update's
+  first, and stops its token, when it is handled. One that arrives while a
+  reply is being handled waits for that handler like any reply.)
+  Completion/status counters remain monotonic and include
   each child before that child is launched. Per-tab retry/durable progress
   remain M2 concerns and are not blocked by anything here.
 - The update generation tag is deleted outright, not shrunk (revised
@@ -909,6 +951,83 @@ forum and login traffic as-is, documented here.
   silently, and a straggler that resolved successfully is discarded by
   the invariant's check. `DiscardIfStale` and `m_update_generation`
   go away.
+- **A reply is handled alone.** *(Post-freeze amendment, December 14,
+  2026 — #693, which revisits #598.)* The worker handles one reply at a
+  time, and a reply that arrives while another is being handled waits
+  for it.
+  - **Why.** A handler counts its reply, emits signals, and only then
+    counts and launches what the reply discovered. A reply handled in
+    the middle of that met a worker half-way through another reply:
+    the counts agreed with children still unlaunched (F27), and a
+    failure ended the update under a handler that had more to do.
+    #598 kept such handling legal and made it safe: handlers were
+    counted, the completion check stood back while any ran, no update
+    started then, and a handler whose update had ended under it
+    reported no progress and launched nothing. Each further thing a
+    handler did between two signals had to be made safe the same way
+    (#653).
+  - **How a reply arrives during a handler.** In two ways. A fetch the
+    handler launches can be ready at once: a setup cooldown (D4) and
+    a pump in its failed state answer every submission synchronously,
+    so a list's handler that launched a batch into one had each
+    member's handler run inside its launch loop. That happens in use.
+    And a
+    slot of a signal the handler emits can run the event loop, as one
+    that opens a dialog would; no slot of the application does
+    (read December 14, 2026: the stores, `ItemsManager`, the model and
+    the window's slots write, forward and move rows, and the one
+    dialog reachable from them is behind a queued connection).
+  - **The wait.** Each per-fetch coroutine awaits its facade future and
+    then its reply's turn (`ReplyTurn`), which suspends it only while a
+    handler is running. Nothing of the reply is looked at before its
+    turn. The token, which is the update's and not the reply's, is
+    asked after each await (IR2). A fetch whose update is over does
+    not wait: its reply is discarded as it arrives, under whatever
+    handler is running, and that gives no waiting reply its turn. And
+    a reply whose update ended while it waited is discarded when its
+    turn comes. The fetches that wait are a list through their own
+    frames: waiting allocates nothing and cannot fail.
+  - **The turn.** When a handler has returned, the completion check
+    is made, and then the fetch that ran it gives the replies that
+    waited their turn, the one that has waited longest first
+    (`HandleRepliesThatWaited`), before it returns to the event loop.
+    Each is taken as a fetch that resumes at that moment, and what
+    arrives while it is handled goes behind those already waiting.
+    The order of handling is therefore the order of arrival, which is
+    not the order of launch. The turns are one loop, not a call
+    inside a call for each, so 2,000 ready replies do not deepen the
+    stack. After a handler that threw, the abort comes first and the
+    turns after it.
+  - **A failure waits like any reply.** Which failures end an update
+    is the handlers' to say (a content reply that cannot be read is
+    skipped, items-pipeline-m2 D5), and they say it when the reply is
+    handled. So a failure that arrives during a handler does not stop
+    the token then. The handler under way finishes for an update that
+    has not failed: it counts, signals, and launches its children
+    with the live token. Then the failure is handled, stops the
+    token, and delivers the terminal event; the children are
+    stragglers. Stopping the token on arrival was considered and not
+    built: it needs the failure classified twice, a terminal event
+    owed across the handler's return, and a handler running under a
+    stopped update again; it would save requests only while a slot
+    holds a handler open, which none does.
+  - **What it ends.** No handler runs inside another, so the count of
+    handlers is a flag and the completion check is simply made when a
+    handler has returned. An update ends while a reply is being
+    handled only when that reply is the failure, as its handler's
+    last act: no signal of a handler follows its update's terminal
+    event (items-pipeline-m2 D4's ordering holds by construction
+    again), and none of #598's four guards can be reached. An
+    `Update()` made from a slot of a handler's signal is refused
+    because the update is active.
+  - **What it costs.** A slot that held a handler open, by a dialog,
+    would hold every reply behind it: the progress of the refresh
+    stops until the dialog closes, a failure among them takes effect
+    only then, and meanwhile the requests already submitted go on
+    being sent and their replies wait, parsed, in memory. Such a slot
+    is safe, and stalls the refresh for as long as it runs the event
+    loop. Nothing waits past the handler's return, so no reply waits
+    when the event loop has stopped.
 
 ### D7. The typed facade: `PoeApiClient`
 
