@@ -108,7 +108,17 @@ From top to bottom:
   mods (without their reminder text), *Mirrored*, *Twice Corrupted*,
   *Scourged*, a foil's *Foil Unique* line and the item's note. Path of
   Building reads a twice-corrupted item as not corrupted, from the game's
-  own copy too. The flavour text is not written.
+  own copy too. The allocated passives of an item's crucible tree are
+  written as the game writes them, in a section of their own at the end of
+  the text, with only the item's note after it: each passive under a header
+  that names its tier (*Allocated Crucible Passive Skill (Tier: 2)*), with
+  its lines below it. Path of Building reads them from that header. A
+  passive that supports the socketed gems with a support gem is written the
+  same way. Two things the game adds there are not written, because the API
+  does not send them: the words *Unscalable Value* after such a support
+  line, and the reminder text in brackets under some passives. Nothing is
+  written for a passive that is not allocated.
+  The flavour text is not written.
 - **Status bar** with the current activity, a **Rate Limit Status** button, and
   an **Update available** button when a newer release exists.
 - **Event Log** at the bottom. Collapsed by default; its button changes to

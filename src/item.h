@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <tuple>
 #include <unordered_map>
 #include <vector>
@@ -66,6 +67,16 @@ class GameData;
 typedef std::vector<QString> ItemMods;
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
+
+// One allocated node of an item's crucible tree: its tier, when the API
+// sends one, and its lines as the game shows them. They are the node's stat
+// lines, or for a node that gives a support gem, which has none, the line
+// the API sends for it in `crucibleMods`.
+struct ItemCrucibleNode
+{
+    std::optional<unsigned> tier;
+    ItemMods stats;
+};
 
 class Item
 {
@@ -220,7 +231,9 @@ public:
     // or roll range, so each mod's header says only what kind of mod it is;
     // the header of a fractured, a crafted and a rare-only mod also names
     // its side, prefix or suffix, where the game data gave exactly one
-    // (#551).
+    // (#551). The allocated nodes of a crucible tree are a section of their
+    // own, each node under a header that names its tier; it is the last
+    // section but for the note (#666).
     QString GameText() const;
 
 private:
@@ -296,6 +309,14 @@ private:
     // game's copy of the item writes.
     std::vector<QString> m_utility_mods;
     std::vector<QString> m_scourge_mods;
+    // The allocated nodes of the item's crucible tree, in the order of their
+    // numbers in the tree, which is the order the game's copy writes them in
+    // (#666). The API's `crucibleMods` is one list of lines, in an order
+    // that takes a node's lines apart, so it is not what is kept; a node
+    // that gives a support gem takes its line from that list. With it, these
+    // are all the lines of the allocated nodes of every item seen: nothing
+    // is kept of a node that is not allocated. Only GameText reads them.
+    std::vector<ItemCrucibleNode> m_crucible_nodes;
     QString m_note;
     ModTable m_mod_table;
     std::vector<QString> m_own_text_mods;

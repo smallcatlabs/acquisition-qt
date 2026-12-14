@@ -16,7 +16,9 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
+#include <vector>
 
 #include "gamedata.h"
 #include "itemlocation.h"
@@ -120,6 +122,82 @@ namespace {
         return first_report_of(message) ? Occurrence::First : Occurrence::Repeat;
     }
 
+    // The allocated nodes of a crucible tree, in the order of their numbers,
+    // each with the lines the game's copy writes under its header (#666).
+    // The API sends the nodes as a dictionary under those numbers, which the
+    // wire type keeps in no order. The game's copy of an item with nodes 0,
+    // 2, 4 and 8 allocated writes them in that order; a node's number grows
+    // with its `orbit` in every tree seen, so no item says which of the two
+    // the game goes by.
+    //
+    // A node's lines are its `stats`. A node that gives a support gem
+    // arrives with none (`"stats": []`): its line is the one in
+    // `crucible_mods`, the item's `crucibleMods`, that no allocated node's
+    // stat lines account for, and the game writes it under that node's own
+    // header, as it writes any other node. A stat line accounts for one line
+    // of the same text, the game's markup read as text in both.
+    //
+    // One such node and one line left over is all that any item seen has.
+    // With several of each, the nodes in the order of their numbers take the
+    // lines in the order `crucibleMods` has them, one each: that pairing is
+    // a guess, which no copy from the game shows. A node without stat lines
+    // that no line is left for is left out, since nothing would stand under
+    // its header, and a line that no node is left for is not kept, since
+    // nothing says whose it is.
+    std::vector<ItemCrucibleNode> allocated_crucible_nodes(
+        const poe::Item::CrucibleInfo &crucible,
+        const std::optional<std::vector<QString>> &crucible_mods)
+    {
+        struct Numbered
+        {
+            unsigned number;
+            const QString *key;
+            const poe::CrucibleNode *node;
+        };
+        std::vector<Numbered> allocated;
+        for (const auto &[key, node] : crucible.nodes) {
+            if (node.allocated.value_or(false)) {
+                allocated.push_back({key.toUInt(), &key, &node});
+            }
+        }
+        // By the key as well, so that keys that are no numbers, which none
+        // seen is, still have one order.
+        std::ranges::sort(allocated, [](const Numbered &a, const Numbered &b) {
+            return std::tie(a.number, *a.key) < std::tie(b.number, *b.key);
+        });
+
+        std::vector<QString> left_over;
+        if (crucible_mods) {
+            for (const QString &mod : *crucible_mods) {
+                left_over.push_back(Util::WithoutMarkup(mod));
+            }
+        }
+        std::vector<ItemCrucibleNode> nodes;
+        for (const Numbered &numbered : allocated) {
+            ItemCrucibleNode node{numbered.node->tier, {}};
+            if (numbered.node->stats) {
+                for (const QString &stat : *numbered.node->stats) {
+                    QString line = Util::WithoutMarkup(stat);
+                    const auto accounted_for = std::ranges::find(left_over, line);
+                    if (accounted_for != left_over.end()) {
+                        left_over.erase(accounted_for);
+                    }
+                    node.stats.push_back(std::move(line));
+                }
+            }
+            nodes.push_back(std::move(node));
+        }
+        auto line = left_over.begin();
+        for (ItemCrucibleNode &node : nodes) {
+            if (node.stats.empty() && line != left_over.end()) {
+                node.stats.push_back(std::move(*line));
+                ++line;
+            }
+        }
+        std::erase_if(nodes, [](const ItemCrucibleNode &node) { return node.stats.empty(); });
+        return nodes;
+    }
+
 } // namespace
 
 Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location)
@@ -164,6 +242,9 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         for (const auto &mod : *item.scourgeMods) {
             m_scourge_mods.push_back(Util::WithoutMarkup(mod));
         }
+    }
+    if (item.crucible) {
+        m_crucible_nodes = allocated_crucible_nodes(*item.crucible, item.crucibleMods);
     }
     if (item.fractured) {
         m_fractured = *item.fractured;
@@ -1145,6 +1226,28 @@ QString Item::GameText() const
             spdlog::debug("Item: no name for foilVariation {}", m_foil_variation);
         }
         sections.push_back({foil});
+    }
+
+    // The allocated nodes of the crucible tree: a section of their own, each
+    // node under a header that names its tier, with its lines (#666). It is
+    // the last section of each of the game's copies seen: after the mods,
+    // after a flavour text, which is not written here, and after an
+    // influence line ("Redeemer Item"). Beside the other lines above
+    // ("Corrupted", "Mirrored", "Fractured Item", a foil's line) and beside a
+    // note no copy shows it: it is taken to be the last there too, with the
+    // note after it. It is pushed after the eldritch lines are appended, so
+    // they are never appended to it.
+    QStringList crucible;
+    for (const ItemCrucibleNode &node : m_crucible_nodes) {
+        crucible << (node.tier
+                         ? QString("{ Allocated Crucible Passive Skill (Tier: %1) }").arg(*node.tier)
+                         : QStringLiteral("{ Allocated Crucible Passive Skill }"));
+        for (const QString &stat : node.stats) {
+            crucible << stat;
+        }
+    }
+    if (!crucible.isEmpty()) {
+        sections.push_back(crucible);
     }
 
     // The note is the last section.

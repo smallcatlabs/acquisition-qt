@@ -40,6 +40,9 @@ path of building:
   --------
   { Implicit Modifier }
   30% increased Stun Duration on Enemies
+  --------
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  Adds 1 to 29 Lightning Damage
 tooltip:
   <center><font color='#fff'>Spiny Maul</font><hr>
   Two Handed Mace<br>
