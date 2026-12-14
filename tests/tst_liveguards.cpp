@@ -353,6 +353,8 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
     // (#573).
     for (const char *expected : {"src/ratelimit/**",
                                  "src/poe/poeapiclient.*",
+                                 // The table of what a realm is asked for (#642).
+                                 "src/poe/realm.*",
                                  "src/poe/poe_utils.*",
                                  "src/itemsmanagerworker.*",
                                  "src/util/networkmanager.*",
