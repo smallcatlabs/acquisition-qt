@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <clocale>
 #include <cmath>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -54,6 +55,8 @@ private slots:
     void aGemNamedLikeTwoSwordsIsAGem();
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
+    // #669: the tier of such a map.
+    void aBlightedMapHasTheTierInItsName();
     void aGemTheGameDataCallsUnreleasedIsAGem();
     void aCapturedBeastIsOfTheApplicationsOwnClass();
     void pathOfBuildingClassesMatchGameData();
@@ -1418,6 +1421,50 @@ void ItemTest::blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix()
     // not looked up again.
     map.baseType = map.typeLine = "Blessed Map (Tier 1)";
     QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString());
+}
+
+// #669: a map carries no "Map Tier" property; its tier is in its base type,
+// "Map (Tier 16)" (#229). A blighted map is named after its map with a word
+// before it, "Blighted Map (Tier 11)", and has the tier that name holds,
+// whatever game data is loaded. The words are the two that find such a map
+// its class (#561), and no other.
+void ItemTest::aBlightedMapHasTheTierInItsName()
+{
+    // An item's map tier; 0 when it has none.
+    const auto tier = [](const Item &item) {
+        const auto &numeric = item.numeric_properties();
+        const auto found = numeric.find(QStringLiteral("Map Tier"));
+        return found == numeric.end() ? 0.0 : found->second;
+    };
+
+    const auto data = realItemClasses();
+    for (const GameData *game_data : {data.get(), &emptyGameData()}) {
+        const SceneTab maps = readSceneTab("stash-blighted-maps.json", *game_data);
+        // The scene's two maps, by their type lines.
+        std::map<QString, double> tiers;
+        for (const auto &item : maps.items) {
+            tiers[item->typeLine()] = tier(*item);
+        }
+        QCOMPARE(tiers.size(), size_t{2});
+        QCOMPARE(tiers["Blighted Map (Tier 1)"], 1.0);
+        QCOMPARE(tiers["Blighted Map (Tier 11)"], 11.0);
+    }
+
+    // The reply is the scene's, and the names are the game's: #561's
+    // blight-ravaged map, and the two maps the game names without a tier,
+    // which have none. The last is a real map's name after a word the game
+    // does not use.
+    poe::Item map = readSceneTab("stash-blighted-maps.json", *data).wire.front();
+    const std::pair<const char *, double> names[] = {
+        {"Blight-ravaged Map (Tier 16)", 16.0},
+        {"Nightmare Map", 0.0},
+        {"Valdo Map", 0.0},
+        {"Blessed Map (Tier 1)", 0.0},
+    };
+    for (const auto &[name, expected] : names) {
+        map.baseType = map.typeLine = name;
+        QVERIFY2(tier(Item(*data, map, makeTestStashLocation())) == expected, name);
+    }
 }
 
 // #561: the game data marks Blade Trap unreleased, and players have it in

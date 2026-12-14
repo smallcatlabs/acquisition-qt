@@ -41,6 +41,7 @@ private slots:
     void modsRowFindsAModWhateverItsCase();
     void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
+    void mapTierFindsBlightedMaps();
     // #270: number fields accept a number and nothing else.
     void fieldNumber_data();
     void fieldNumber();
@@ -979,6 +980,38 @@ void FiltersTest::mapTierFromBaseType()
         QVERIFY2(!MatchesFilter(*makeFilterItem("odd", "", 0, "Normal", kIcon, base), *tier, state),
                  qPrintable(base));
     }
+}
+
+// #669: a blighted map is named after its map, "Blighted Map (Tier 11)",
+// and the filter finds it by the tier in that name. The scene is a Blight
+// tab's reply: two blighted maps, of tiers 1 and 11.
+void FiltersTest::mapTierFindsBlightedMaps()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *tier = findMinMaxFilterSpec(catalog, "Map Tier");
+    QVERIFY(tier);
+
+    const SceneTab tab = readSceneTab("stash-blighted-maps.json", emptyGameData());
+    QCOMPARE(tab.items.size(), size_t{2});
+    // The scene's maps the filter finds, by their type lines, sorted.
+    const auto found = [&tab, tier](const MinMaxState &state) {
+        QStringList names;
+        for (const auto &item : tab.items) {
+            if (MatchesFilter(*item, *tier, state)) {
+                names << item->typeLine();
+            }
+        }
+        names.sort();
+        return names;
+    };
+    const QString tier1 = "Blighted Map (Tier 1)";
+    const QString tier11 = "Blighted Map (Tier 11)";
+
+    QCOMPARE(found({.min = 1.0, .max = std::nullopt}), QStringList({tier1, tier11}));
+    QCOMPARE(found({.min = 11.0, .max = std::nullopt}), QStringList({tier11}));
+    QCOMPARE(found({.min = 12.0, .max = std::nullopt}), QStringList());
+    QCOMPARE(found({.min = std::nullopt, .max = 10.0}), QStringList({tier1}));
 }
 
 void FiltersTest::fieldNumber_data()
