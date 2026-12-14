@@ -263,20 +263,22 @@ void AppSmokeTest::startsWithCachedItems()
     QVERIFY(fixture.window().isEnabled());
 
     // Usable while the items load: the event loop never goes long without
-    // turning, from the login until the items are there. A load that held
-    // the main thread, in the login or after it, would show as one gap of
-    // nearly the whole load, 600 ms.
+    // turning, from the return of the login until the items are there. A
+    // load that held the main thread after the login would show as one gap
+    // of nearly the whole load, 600 ms.
     // The gap is measured, not the turns counted: how often a 10 ms timer
     // fires is the platform's, and a CI Mac fires it every 100 ms at worst
     // (#545).
-    // The first gap begins at 0, before the login was asked for, so it holds
-    // the login itself and the first showing of the window; a gap that began
-    // later is the load's. Where the longest began, and when the login
-    // returned, are said with it: a failure then tells the two apart, and a
-    // slow machine from a held main thread (#610).
-    qint64 last_turn = 0;
+    // The first gap begins where the login returned, so it holds the first
+    // showing of the window and not the login itself (ruled in #610). The
+    // login runs on the main thread, as it is meant to: while the first gap
+    // began before it, a hosted Windows machine spent 175 of the 300 ms
+    // there in a run that passed. The login's time is said beside the gap
+    // and is not held to the gap's limit; a machine slow as a whole shows
+    // as a slow login as well.
+    qint64 last_turn = login_returned;
     qint64 longest_gap = 0;
-    qint64 longest_gap_began = 0;
+    qint64 longest_gap_began = login_returned;
     bool loaded = false;
     QTimer heartbeat;
     connect(&heartbeat, &QTimer::timeout, &heartbeat, [&] {
@@ -295,8 +297,9 @@ void AppSmokeTest::startsWithCachedItems()
     QTRY_VERIFY(loaded);
     heartbeat.stop();
     const QString measured
-        = QString("the event loop stood still for %1 ms, from %2 ms to %3 ms after the login "
-                  "was asked for, of a %4 ms load; the login returned at %5 ms")
+        = QString("after the login returned, the event loop stood still for %1 ms at most, from "
+                  "%2 ms to %3 ms after the login was asked for, of a %4 ms load; the login "
+                  "itself took %5 ms")
               .arg(longest_gap)
               .arg(longest_gap_began)
               .arg(longest_gap_began + longest_gap)
