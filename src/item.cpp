@@ -644,7 +644,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         for (const auto &[value, value_type] : values) {
             requirement.values.emplace_back(value, value_type);
         }
-        m_text_requirements.push_back(requirement);
+        m_text_requirements.push_back(std::move(requirement));
     }
 }
 
