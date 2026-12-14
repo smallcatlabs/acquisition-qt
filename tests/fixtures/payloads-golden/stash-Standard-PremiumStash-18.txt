@@ -66,7 +66,12 @@ tooltip:
   <font color='#88f'>33% increased Spell Damage</font><br>
   <hr>
   <font color='#88f'>Gain 40% of Physical Damage as Extra Chaos Damage<br>
-  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage</font></center>
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage</font><br>
+  <hr>
+  <font color='#ff7339'>13% increased Spell Damage<br>
+  10% increased maximum Mana<br>
+  +50% to Critical Strike Multiplier for Spell Damage<br>
+  -2% to Spell Critical Strike Chance</font></center>
 hash: 06ab7efc94f6746372106c17a1137f58
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

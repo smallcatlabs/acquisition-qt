@@ -110,9 +110,11 @@ counts the line in its pseudo totals.
 
 A weapon or a shield can carry a crucible passive tree. The lines of the
 passives that are **allocated** on it are mod lines of the item like any
-other. The Mods filter finds the item by them, under the names it has for
-the same lines elsewhere, and its list offers those names. A passive that
-supports the socketed gems is found by its line too, as
+other. The item's tooltip shows them in a block of their own after the
+explicit mods, in the orange the game gives them. The Mods filter finds the
+item by them, under the names it has for the same lines elsewhere, and its
+list offers those names. A passive that supports the socketed gems is shown
+and found by its line too, as
 `Socketed Gems are Supported by Level # Iron Grip Support`.
 
 A crucible line's value adds to the same mod elsewhere on the item: a wand
@@ -122,8 +124,8 @@ with `33% increased Spell Damage` as its implicit and
 well: `30% increased Attack Speed` on an allocated passive is part of the
 item's `+#% total Attack Speed`.
 
-Passives that are not allocated are not searched. The crucible is gone from
-the game, so such a passive can no longer be allocated.
+Passives that are not allocated are neither shown nor searched. The crucible
+is gone from the game, so such a passive can no longer be allocated.
 
 ## Pseudomods
 

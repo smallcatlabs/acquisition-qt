@@ -75,7 +75,12 @@ From top to bottom:
   [Pricing](pricing.md#known-limitations-of-the-selection).
 - **Buyout controls** under the list — see [Pricing](pricing.md).
 - **Item panel** on the right: the item's name, an in-game-style **Tooltip** tab,
-  a plain **Text** tab, and **Hide**. **Upload to imgur** uploads the rendered
+  a plain **Text** tab, and **Hide**. Both tabs show the lines of the
+  allocated passives of an item's crucible tree in a block of their own
+  after the explicit mods, in the game's orange; passives that are not
+  allocated are not shown (see
+  [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
+  **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
   copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted
   into Path of Building or Awakened PoE Trade. Only gear, flasks and jewels

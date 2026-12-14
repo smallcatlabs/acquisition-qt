@@ -82,7 +82,9 @@ tooltip:
   93% increased Spell Critical Strike Chance<br>
   +170 to maximum Mana<br>
   Gain 150 Life per Enemy Killed<br>
-  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font></center>
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
+  <hr>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
 
 === Hypnotic Siege Thicket Bow
@@ -163,7 +165,12 @@ tooltip:
   <font color='#88f'>75% increased Physical Damage<br>
   +8% to Fire Resistance<br>
   Grants 5 Life per Enemy Hit<br>
-  53% increased Elemental Damage with Attack Skills</font></center>
+  53% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
+  +12% to Quality<br>
+  30% reduced Attribute Requirements<br>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
 hash: f8beec34c8fd1979838b11031335b995
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -55,7 +55,9 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>48</font>, Str <font color='#fff'>155</font><br>
   <hr>
-  <font color='#88f'>30% increased Stun Duration on Enemies</font></center>
+  <font color='#88f'>30% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font></center>
 hash: 055e82f0695e0fdfb46b2e9134ae51f2
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

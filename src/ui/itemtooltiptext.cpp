@@ -115,6 +115,9 @@ std::vector<QString> GenerateMods(const Item &item)
     const auto craftedMods = getTextMods(item, "craftedMods", "#b4b4ff");
     const auto mutatedMods = getTextMods(item, "mutatedMods", "#cd2285");
     const auto vestigialMods = getTextMods(item, "vestigialMods", "#88f");
+    // The lines of the allocated nodes of a crucible tree, in the colour the
+    // game gives them: rgb(255, 115, 57) (#675).
+    const auto crucibleMods = getTextMods(item, "crucibleMods", "#ff7339");
 
     // There are no spacers between fractured, explicit, and crafted mods.
     // Mutuated mods on foulborn uniques go at the bottom of this section as well.
@@ -146,6 +149,12 @@ std::vector<QString> GenerateMods(const Item &item)
     }
     if (!main_section.isEmpty()) {
         sections.push_back(main_section.join("<br>"));
+    }
+    // The crucible lines are a section of their own after the main one,
+    // where the game's own tooltip has them, and before what
+    // GenerateItemInfo ends an item with ("Corrupted").
+    if (!crucibleMods.isEmpty()) {
+        sections.push_back(crucibleMods);
     }
     return sections;
 }
