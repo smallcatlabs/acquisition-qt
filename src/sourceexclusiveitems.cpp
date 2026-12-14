@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <memory>
 #include <unordered_set>
 #include <utility>
 
@@ -92,40 +93,47 @@ SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
     return left_out;
 }
 
-SourceExclusiveItems::Replaced SourceExclusiveItems::ReplaceSource(const FetchSourceKey &source,
-                                                                   const Items &items)
+std::optional<SourceExclusiveItems::Loser> SourceExclusiveItems::TakeFromAnother(
+    const FetchSourceKey &source, const Items &items)
 {
-    // The source lets go of what it held.
-    Forget(source);
-
-    // The arrivals are this source's. One that another source still holds is
-    // taken from it.
-    std::map<FetchSourceKey, std::unordered_set<QString>> taken;
-    for (const auto &item : items) {
-        const QString id = item->id();
-        if (id.isEmpty()) {
-            continue;
+    for (;;) {
+        // The first other source found holding one of the items, and every
+        // one of them it holds.
+        std::optional<FetchSourceKey> loser;
+        std::unordered_set<QString> ids;
+        for (const auto &item : items) {
+            const QString id = item->id();
+            if (id.isEmpty()) {
+                continue;
+            }
+            const auto entry = m_source_of.find(id);
+            if ((entry == m_source_of.end()) || (entry->second == source)) {
+                continue;
+            }
+            if (!loser) {
+                loser = entry->second;
+            }
+            if (entry->second == *loser) {
+                ids.insert(id);
+            }
         }
-        const auto [entry, added] = m_source_of.try_emplace(id, source);
-        if (!added && (entry->second != source)) {
-            taken[entry->second].insert(id);
-            entry->second = source;
+        if (!loser) {
+            return std::nullopt;
         }
-    }
 
-    Replaced result;
-    result.replaced = m_items.ReplaceSource(source, items);
-
-    // Each source that lost items keeps the rest: every item of it but the
-    // ones taken, the same objects in the same order.
-    for (const auto &lost : taken) {
-        const FetchSourceKey &loser = lost.first;
-        const std::unordered_set<QString> &ids = lost.second;
-        const auto bucket = m_items.buckets().find(loser);
+        // They are in no source until the reply's replacement.
+        for (const QString &id : ids) {
+            m_source_of.erase(id);
+        }
+        const auto bucket = m_items.buckets().find(*loser);
         if (bucket == m_items.buckets().end()) {
+            // The index named a source that holds nothing: there is nothing
+            // to take and nobody to tell. Look again.
             continue;
         }
-        result.losers.push_back(Loser{loser, bucket->second.front()->location()});
+        // The source keeps the rest: every item of it but the ones taken,
+        // the same objects in the same order.
+        Loser lost{*loser, bucket->second.front()->location()};
         Items rest;
         rest.reserve(bucket->second.size());
         std::copy_if(bucket->second.begin(),
@@ -134,9 +142,22 @@ SourceExclusiveItems::Replaced SourceExclusiveItems::ReplaceSource(const FetchSo
                      [&ids](const std::shared_ptr<Item> &item) {
                          return !ids.contains(item->id());
                      });
-        m_items.ReplaceSource(loser, std::move(rest));
+        m_items.ReplaceSource(lost.source, std::move(rest));
+        return lost;
     }
-    return result;
+}
+
+size_t SourceExclusiveItems::Replace(const FetchSourceKey &source, const Items &items)
+{
+    // The source lets go of what it held, and the arrivals are its own.
+    Forget(source);
+    for (const auto &item : items) {
+        const QString id = item->id();
+        if (!id.isEmpty()) {
+            m_source_of.insert_or_assign(id, source);
+        }
+    }
+    return m_items.ReplaceSource(source, items);
 }
 
 Items SourceExclusiveItems::SourceItems(const FetchSourceKey &source) const

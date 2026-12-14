@@ -228,6 +228,8 @@ private slots:
     void replyThatIsNotAcceptedMovesNothing();
     void itemWithoutAnIdStaysInBothSources();
     void itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot();
+    void replyHandledInsideTheDeltaOfATabThatLostAnItemPublishesNothingTwice();
+    void failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWhole();
 };
 
 namespace {
@@ -6511,6 +6513,158 @@ void WorkerUpdateTest::itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot()
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(f.last_items.size(), size_t(4));
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 beside #598: a slot of a handler's signal can run the event loop, and
+// another reply is handled there. So each thing a reply does to the worker's
+// items is told before the next is done: an item is taken from a source and
+// that source's delta goes out, and only then does the reply replace its own
+// source. A reply handled inside a slot of one of these signals meets nothing
+// half applied.
+//
+// In the game the jewel went from the first tab to the second, and the belt
+// from the second to the third. The second and third tabs are refreshed. The
+// second's reply takes the jewel from the first, and the third's is handled
+// inside a slot of the first tab's delta. With the second tab already
+// replaced in the worker's memory and not yet in the published copy, the
+// third's reply found no source holding the belt, and the published copy
+// held the belt in both tabs until the second tab's delta went out.
+void WorkerUpdateTest::replyHandledInsideTheDeltaOfATabThatLostAnItemPublishesNothingTwice()
+{
+    WorkerFixture f("moved-item-nested-reply");
+    const MovedItemScene scene = movedItemScene();
+    const auto third = json::readStash(readScene("stash-priced-by-note.json"));
+    QVERIFY(third && third->items);
+    const poe::Item belt = wireItemNamed(scene.to, "Sol Buckle");
+    QVERIFY(belt.id);
+    const QString belt_id = *belt.id;
+    storeTabs(f.dataDir(), "moved-item-nested-reply", {scene.from, scene.to, *third});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    // The sources the published copy holds each of the two in, at each delta
+    // the manager passes on.
+    QStringList published;
+    QObject::connect(f.manager.get(),
+                     &ItemsManager::TabRefreshed,
+                     f.manager.get(),
+                     [&](const ItemLocation &location, const Items &) {
+                         published.append(
+                             QString("%1: jewel in %2, belt in %3")
+                                 .arg(location.fetch_id())
+                                 .arg(sourcesHolding(f.manager->items(), scene.jewel_id).size())
+                                 .arg(sourcesHolding(f.manager->items(), belt_id).size()));
+                     });
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
+    QVERIFY(f.hasPendingStash(scene.to.id));
+    QVERIFY(f.hasPendingStash(third->id));
+
+    // The first delta the second tab's reply sends is the first tab's. The
+    // third tab's reply is handled inside a slot of it.
+    bool handled_in_slot = false;
+    QMetaObject::Connection in_slot;
+    in_slot = QObject::connect(f.worker.get(),
+                               &ItemsManagerWorker::TabRefreshed,
+                               f.worker.get(),
+                               [&](const ItemLocation &location, const Items &) {
+                                   QObject::disconnect(in_slot);
+                                   if (location.fetch_id() != scene.from.id) {
+                                       return;
+                                   }
+                                   const size_t received
+                                       = f.access().progressCounters().stashes_received;
+                                   f.api.resolveStash(f.api.pendingStash(third->id),
+                                                      holding(*third, belt, 0, 0));
+                                   for (int pass = 0; pass < 100; ++pass) {
+                                       QCoreApplication::processEvents();
+                                       if (f.access().progressCounters().stashes_received
+                                           != received) {
+                                           handled_in_slot = true;
+                                           break;
+                                       }
+                                   }
+                               });
+    f.deliverStash(scene.to.id, holding(lacking(scene.to, belt_id), scene.jewel, 0, 0));
+    QVERIFY(handled_in_slot);
+    QCOMPARE(f.refresh_count, 2);
+
+    // At every delta each is published once, or on its way and nowhere.
+    QCOMPARE(published.join('\n'),
+             QStringList({
+                             scene.from.id + ": jewel in 0, belt in 1",
+                             scene.to.id + ": jewel in 0, belt in 0",
+                             third->id + ": jewel in 0, belt in 1",
+                             scene.to.id + ": jewel in 1, belt in 1",
+                         })
+                 .join('\n'));
+    QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.last_items, belt_id), QStringList{third->id});
+    QCOMPARE(f.last_items.size(), size_t(7));
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), belt_id), QStringList{third->id});
+    QCOMPARE(indexFault(f.access()), QString());
+}
+
+// #653 beside #598 and D4: the update fails inside a slot of the delta of the
+// tab that lost the jewel. The update is over there, and the handler of the
+// reply that took the jewel is not: it finishes what it owes the reply it
+// accepted (as it does for the children a parent's reply reconciles), so the
+// reply replaces its tab and its delta goes out, after the terminal event.
+// The jewel is not left in neither tab: it is where the accepted reply has
+// it, once, in memory and in the published copy.
+void WorkerUpdateTest::failureInsideTheDeltaOfATabThatLostAnItemLeavesTheMoveWhole()
+{
+    WorkerFixture f("moved-item-nested-failure");
+    const MovedItemScene scene = movedItemScene();
+    const auto third = json::readStash(readScene("stash-priced-by-note.json"));
+    QVERIFY(third && third->items);
+    storeTabs(f.dataDir(), "moved-item-nested-failure", {scene.from, scene.to, *third});
+
+    f.start();
+    f.attachManager();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
+    f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
+
+    bool failed_in_slot = false;
+    QMetaObject::Connection in_slot;
+    in_slot = QObject::connect(f.worker.get(),
+                               &ItemsManagerWorker::TabRefreshed,
+                               f.worker.get(),
+                               [&](const ItemLocation &, const Items &) {
+                                   QObject::disconnect(in_slot);
+                                   f.api.reject(f.api.pendingStash(third->id),
+                                                RateLimit::FetchError::Kind::Network);
+                                   for (int pass = 0; pass < 100 && f.terminals.empty(); ++pass) {
+                                       QCoreApplication::processEvents();
+                                   }
+                                   failed_in_slot = (f.terminals.size() == 1);
+                               });
+    f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
+    QVERIFY(failed_in_slot);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
+    QCOMPARE(f.refresh_count, 1);
+    QVERIFY(!f.access().isUpdating());
+
+    // Both deltas went out: the first tab's before the failure, the second's
+    // after it.
+    QCOMPARE(f.deltas.size(), size_t(2));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == stashSource(scene.to.id));
+    QVERIFY(f.deltas[0].seq < f.terminals[0].seq);
+    QVERIFY(f.terminals[0].seq < f.deltas[1].seq);
+
+    QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
+    QCOMPARE(f.access().items().size(), size_t(7));
+    QCOMPARE(f.manager->items().size(), size_t(7));
     QCOMPARE(indexFault(f.access()), QString());
 }
 

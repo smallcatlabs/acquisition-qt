@@ -132,7 +132,10 @@ signals:
     // that source (D6 as amended, #653). That source was not fetched, and it
     // gets a delta all the same, before the reply's own: what it holds
     // without the item, the same Item objects as before. So a delta says
-    // what a source holds now, not that the source was fetched.
+    // what a source holds now, not that the source was fetched. It is sent
+    // before the reply's own source is replaced. If the update fails inside
+    // a slot of it (#598), the reply's own delta is emitted after the
+    // terminal event.
     void TabRefreshed(const ItemLocation &location, const Items &items);
     // ChildrenReconciled: one aggregate child reconciliation per top-level
     // stash reply (fetch_id == id — the same condition as the worker's own
@@ -247,10 +250,10 @@ private:
     // which for a folder is nothing (folder-tree D12); the reply is persisted
     // whole either way.
     //
-    // The replace is also where an item is taken from a source it has left
-    // (D6 as amended, #653): one of `items` that another source still holds
-    // leaves that source in the same step, and that source's delta goes out
-    // before the reply's. Nothing else takes an item from a source, so a
+    // This is also where an item is taken from a source it has left (D6 as
+    // amended, #653): one of `items` that another source still holds leaves
+    // that source, whose delta goes out at once, before the replace and the
+    // reply's own delta. Nothing else takes an item from a source, so a
     // reply that is not accepted moves nothing: one discarded at the gate, an
     // error, or one whose items could not be built.
     template<typename Payload>

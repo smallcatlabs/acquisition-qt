@@ -8,8 +8,8 @@
 #include <QString>
 
 #include <map>
+#include <optional>
 #include <unordered_map>
-#include <vector>
 
 #include "fetchsourcekey.h"
 #include "item.h"
@@ -23,9 +23,10 @@
 // index from item id to the source holding it, and every way the items change
 // goes through here, where the index changes with them:
 //
-//   ReplaceSource   a reply's items replace their source, and an item among
-//                   them that another source still holds is taken from that
-//                   source: the reply that arrived later says where it is.
+//   ReplaceSource   a reply's items replace their source. First an item
+//                   among them that another source still holds is taken
+//                   from that source: the reply that arrived later says
+//                   where it is.
 //   ResetTo         the start, from the stored replies: of two holding one
 //                   item, the one fetched later keeps it.
 //   EraseSourcesIf  a source that is gone lets go of its items.
@@ -63,20 +64,32 @@ public:
         FetchSourceKey source;
         ItemLocation location;
     };
-    struct Replaced
-    {
-        // How many items the source held before.
-        size_t replaced{0};
-        // The other sources the reply took items from, in key order. Each
-        // now holds what it held without them.
-        std::vector<Loser> losers{};
-    };
 
-    // An accepted reply: `items` replace everything `source` held, and each
-    // of them that another source still holds is taken from that source.
-    // O(what the source held + items + what each loser holds); a reply that
-    // takes nothing from anywhere touches no other source.
-    Replaced ReplaceSource(const FetchSourceKey &source, const Items &items);
+    // An accepted reply: `items` replace everything `source` held. Before
+    // that, each of them that another source still holds is taken from that
+    // source, a source at a time, and `told` is called with the source that
+    // lost: once for each, when the items hold what they will hold without
+    // what it lost, and before anything else is changed. The replacement
+    // comes last, after `told` has returned for every one. So whoever
+    // publishes each change as it is told has said everything the items
+    // hold, at every moment something else can run.
+    //
+    // `told` may come back into this store: the worker's signal can have
+    // another reply handled inside one of its slots (#598). Nothing is held
+    // across the call, and what the reply still has to take is looked for
+    // again after it.
+    //
+    // Returns how many items the source held before. O(what the source held
+    // + items), and for each source that loses, what it holds and the items
+    // once more; a reply that takes nothing touches no other source.
+    template<typename Told>
+    size_t ReplaceSource(const FetchSourceKey &source, const Items &items, Told told)
+    {
+        while (const auto loser = TakeFromAnother(source, items)) {
+            told(*loser);
+        }
+        return Replace(source, items);
+    }
 
     // SourceKeyedItems::EraseSourcesIf: the sources erased let go of their
     // items.
@@ -116,6 +129,13 @@ public:
     const SourceKeyedItems &store() const { return m_items; }
 
 private:
+    // Takes from one source other than `source` every one of `items` it
+    // holds, and says which source that was; null when no other source
+    // holds any of them.
+    std::optional<Loser> TakeFromAnother(const FetchSourceKey &source, const Items &items);
+    // `items` replace what `source` held. No other source holds any of
+    // them: TakeFromAnother has just said so.
+    size_t Replace(const FetchSourceKey &source, const Items &items);
     // Removes from the index what `source` holds.
     void Forget(const FetchSourceKey &source);
 
