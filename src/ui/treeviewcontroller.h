@@ -345,6 +345,11 @@ private:
     bool ViewShowsSearch() const;
 
     QTreeView &m_view;
+    // The view's viewport, which is given the mouse events of the rows
+    // (eventFilter). Kept to be compared with, and never used: the window
+    // destroys the view before this, the filter is still called while it
+    // does, and the view can by then no longer be asked for its viewport.
+    const QObject *const m_viewport;
     Search *m_search{nullptr};
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes

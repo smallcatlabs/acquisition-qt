@@ -26,6 +26,7 @@
 TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     : QObject(parent)
     , m_view(view)
+    , m_viewport(view.viewport())
 {
     // The D2 materialization hooks (M3 S3): expanding a bucket sorts it
     // first if its flag is invalid (keys built then resident — D1);
@@ -50,7 +51,9 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
 
 bool TreeViewController::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched == m_view.viewport()) {
+    // Nothing is asked of the view here: this is also called with the
+    // events of a view that is being destroyed (m_viewport).
+    if (watched == m_viewport) {
         switch (event->type()) {
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:

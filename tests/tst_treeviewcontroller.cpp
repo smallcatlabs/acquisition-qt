@@ -109,6 +109,8 @@ private slots:
     void nextPressFinishesTheOneBefore();
     // A refresh is not held by a press, and ends none.
     void refreshIsAppliedWhileAPressIsOpen();
+    // The window destroys the view before the controller.
+    void viewDestroyedFirstIsAskedNothing();
 };
 
 namespace {
@@ -1243,6 +1245,21 @@ void TreeViewControllerTest::refreshIsAppliedWhileAPressIsOpen()
     QCoreApplication::processEvents();
     QVERIFY(!s.tree.pressOpen());
     QCOMPARE(s.due.count(), 1);
+}
+
+// The filter is called with the events of a view that is being destroyed
+// (QWidget's destructor sends one), when the view is no longer a tree view
+// and may be asked nothing. A sanitizer build fails this if it is.
+void TreeViewControllerTest::viewDestroyedFirstIsAskedNothing()
+{
+    auto view = std::make_unique<QTreeView>();
+    TreeViewController tree(*view);
+    view->resize(200, 100);
+    view->show();
+    QVERIFY(QTest::qWaitForWindowExposed(view.get()));
+    // Shown, so it is hidden on its way out as well: two events at least.
+    view.reset();
+    QVERIFY(!tree.pressOpen());
 }
 
 ACQ_TEST_MAIN(TreeViewControllerTest)
