@@ -366,6 +366,7 @@ of the same game version, and `<scratch>` receives an excerpt nobody needs.
 
 ```sh
 python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> --out <report.txt>
 ./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
 ```
 
@@ -402,15 +403,16 @@ two checks can and cannot find. Its tests (`tests/test_export_replies.py`)
 export a store they make, and CTest runs them as `export_replies` where
 CMake finds a Python 3 interpreter.
 
-The second prints the census that `census.txt` holds for the sample (items
-without a category, mod lines that reach no mod name) and what the
-application logged at warning or above,
-each line with its reply and its item, for all of the store. It also prints
-how many of the fractured, crafted and rare-only lines got an affix side
-from the game data, and each such line with its side (#551). Something it
-shows that is wrong is an issue, and the reply that shows it, cut to the
-items concerned, comes into the sample or the scenes with the fix. #560
-turns this into a report of its own.
+The second is the audit ("The audit", below): a report of the keys the wire
+types do not name, of the census that `census.txt` holds for the sample,
+with what causes each count, and of what the application logged at warning
+or above, each line with a reply and an item that shows it. The third prints
+the census and the logged
+lines too, and how many of the fractured, crafted and rare-only lines got an
+affix side from the game data, with each such line and its side (#551),
+which the audit does not. Something they show that is wrong is an issue, and
+the reply that shows it, cut to the items concerned, comes into the sample
+or the scenes with the fix.
 
 `tests/cut_replies.py` makes the cut, from a file of `<replies-dir>` and the
 ids of the items that show it, into a new file:
@@ -474,6 +476,113 @@ The suite runs on an excerpt of the game data,
 `tests/fixtures/payloads-repoe`; its `README.md` says what the excerpt
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
 game data instead.
+
+### The audit (hand-run, not a test)
+
+`corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the
+application's own reading over every reply of a directory and prints what it
+found (#560). `ctest` never runs it: it needs a store's replies and the whole
+game data, and neither is in the repository. Run it after an export
+("Real replies"):
+
+```sh
+python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> [--out <report.txt>]
+```
+
+`<repoe-dir>` is a directory of the RePoE files of the game version the
+replies are of, laid out as the application keeps them; the run ends if a
+file of it does not read. Every `stash-*.json` and `character-*.json` of
+`<replies-dir>` is read, in the order of their names. The report goes to
+standard output, or to the file `--out` names, which is made its owner's
+only, as the export's files are. The exit code is 0 when the
+report was written, whatever it says: the audit finds, and certifies
+nothing. One account's stores (664 replies, 26,000 items) take a few
+seconds.
+
+The report gives the game data's version and then three parts:
+
+1. **Strict read.** How many replies there are; the replies the
+   application's reader refuses, each by its file, of which nothing else is
+   read (what the reader said of one goes to standard error, beside the
+   report); and every key the wire types do not name (`src/poe/types`), with
+   the number of replies that carry it. A key is written with its path from
+   the top of the reply. `items[].socketedItems[].newKey` is a key of an
+   item socketed in an item of a stash; a number on the way to the key is
+   written `#`, so a key under each id of a dictionary is one key
+   (`passives.jewel_data.#.newKey`). A key the types name as skipped is not
+   reported, nor is one inside a value the types carry unread (a tab's
+   `layout`).
+2. **Census.** The counts `census.txt` holds for the sample ("Golden
+   files"), for these replies, and under each count that lists something,
+   what causes it: an item without a category by its frame type and its
+   base type as the reply sent it; a mod line that reaches no mod name, or
+   is filed under its own text, by the line; a property whose value is not
+   one number by its name. Every number in a base type or a line is written
+   `#`, as the application writes it to look a line up, so the tiers of a
+   map and the rolls of a mod are one cause. `(empty)` is a line or a name
+   that is the empty text.
+3. **Logged.** What the application logged at warning or above while the
+   items were built and written out ("Golden files"), by message: each line
+   as it was logged, with its numbers written `#` as in part 2, so that
+   lines that differ in a number are one. The rule is the same one, the
+   application's, which takes a full stop for part of a number: a message
+   that ends in one ends in `#` here. Nothing else is done to a line: one
+   that says an item's name is a line of its own for each name.
+
+A line under a count begins with how many there are and ends with one
+example in square brackets, the file of a reply and the id of an item in it,
+the first that showed the line:
+
+```
+     20  Base duration is # seconds  [character-1.json fa4864afbc6b...]
+```
+
+The most frequent line comes first, and lines as frequent as each other in
+the order of their text. The file and the id are what `tests/cut_replies.py`
+takes to cut the example; the id of an item socketed in another keeps that
+other, as the script says. Where no item is concerned (a key outside every
+item, a line logged about none), the example is the file alone, and an item
+the game sent without an id is said to have none. The same replies and the
+same game data give the same report, so two reports can be compared with
+`diff`. The examples change from one export to the next, where a reply's
+number may be another; `sed -E 's/  \[[^]]*\]$//'` takes them off.
+
+**What the report holds.** The audit takes nothing out of what it prints.
+What may be seen of a store is settled where the replies leave it, at the
+export ("Real replies"), and a name that is not in what the audit reads is
+not in what it prints. So run the audit on an export. Its report then holds:
+
+- the names of the reply files, which are the export's: the kind, the
+  league, the tab's type and a number, so they carry the name an account
+  gave a private league;
+- item ids, which are the account's own, as they are in the sample;
+- JSON keys, and the game's own text: base types, mod lines and property
+  names;
+- in part 3, whatever the application said in a logged line: an item's
+  name, the stand-in of a tab, a note or a tab's name with a `~`.
+
+It does not hold a character's name, a tab's name or a note without a `~`:
+the export wrote stand-ins for them. Nor does it hold the value of a
+property. Run on replies that did not come from the export, as the API sent
+them or cut from a store by hand, the report holds their tab names and
+notes as they are, wherever a logged line says one; such a report is not
+for an issue.
+
+How the strict read goes on: `tst_payloads` reads the sample and the scenes
+with glaze told to refuse a key the type does not name, and glaze stops at
+the first. The audit reads the same way, finds the key glaze stopped at in
+the text, writes spaces over it and its value wherever the reply has them at
+that path, and reads again, until glaze refuses nothing. glaze alone decides
+which key is not named; a reply is read once more for each such key path.
+
+Nothing of a report is committed. `tst_corpusaudit` runs the audit on the
+scenes, each with one thing changed that the audit has to say, and
+`tst_golden` compares what the audit says of the sample with `census.txt`
+and the golden files, so the sample's figures stay written in one place.
+#560 has more for the report, which is not there yet: the examples of the
+sample that a fresh export no longer matches, and a printout of values the
+data shows and the sample does not.
 
 ### Live capture (hand-run, not a test)
 

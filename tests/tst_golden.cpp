@@ -27,6 +27,7 @@
 
 #include <spdlog/spdlog.h>
 
+#include "corpusaudit.h"
 #include "corpusdump.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -167,6 +168,8 @@ private slots:
     void payloadBecomesWhatItDid();
     void censusIsWhatItWas();
     void everyGoldenFileHasItsPayload();
+    // #560: the audit, run on the sample, against what is pinned above.
+    void theAuditSaysOfTheSampleWhatTheGoldenFilesSay();
 
     // The comparisons above are only worth something if they can fail.
     void aChangedLineIsReported();
@@ -251,6 +254,78 @@ void GoldenTest::everyGoldenFileHasItsPayload()
     QStringList found = golden.entryList({"*.txt"}, QDir::Files);
     found.sort();
     QCOMPARE(found, expected);
+}
+
+// The audit (corpusaudit.h) reads the sample as corpus_audit reads a store's
+// replies. What it says of the sample is not written down a second time: its
+// census is census.txt's counts, each of the lists under them adds up to its
+// count, its logged lines are as many as the golden files hold, and it finds
+// no key the wire types do not name, as tst_payloads finds none.
+void GoldenTest::theAuditSaysOfTheSampleWhatTheGoldenFilesSay()
+{
+    const QStringList files = corpus::payloadFiles(payloadDir());
+    const auto audit = corpus::auditOf(*m_game_data, payloadDir());
+
+    const QStringList strict{
+        QString("replies: %1").arg(files.size()),
+        "replies the application's reader refuses: 0",
+        "keys the wire types do not name: 0, in 0 replies; each with the number of replies that "
+        "carry it",
+    };
+    QCOMPARE(audit->strictRead().join('\n'), strict.join('\n'));
+
+    // A count is a line that does not begin with two spaces; what a count
+    // lists follows it, and does.
+    static const QRegularExpression first_number(": ([0-9]+)");
+    const auto counts = [](const QStringList &lines) {
+        QStringList found;
+        for (const QString &line : lines) {
+            if (!line.startsWith("  ")) {
+                found << line;
+            }
+        }
+        return found;
+    };
+    // The numbers the lines listed under each count begin with, added up; -1
+    // for a count that lists nothing.
+    const auto listed = [](const QStringList &lines) {
+        QList<int> sums;
+        for (const QString &line : lines) {
+            if (!line.startsWith("  ")) {
+                sums << -1;
+            } else if (!sums.isEmpty()) {
+                const int count = line.trimmed().section(' ', 0, 0).toInt();
+                sums.last() = std::max(sums.last(), 0) + count;
+            }
+        }
+        return sums;
+    };
+    const QStringList golden = readGolden("census.txt");
+    const QStringList census = audit->census();
+    QCOMPARE(counts(census).join('\n'), counts(golden).join('\n'));
+    const QStringList headings = counts(census);
+    const QList<int> sums = listed(census);
+    const QList<int> golden_lists = listed(golden);
+    QCOMPARE(sums.size(), headings.size());
+    for (qsizetype i = 0; i < headings.size(); ++i) {
+        const int count = first_number.match(headings[i]).captured(1).toInt();
+        // A count the census lists something under is one the audit says
+        // the causes of, all of them.
+        const bool lists = (golden_lists.value(i, -1) >= 0);
+        QVERIFY2(sums[i] == (lists ? count : -1),
+                 qPrintable(QString("%1 listed under '%2'").arg(sums[i]).arg(headings[i])));
+    }
+
+    qsizetype logged = 0;
+    for (const QString &name : files) {
+        for (const QString &line : loggedIn(readGolden(goldenName(name)))) {
+            logged += line.startsWith("logged while ") ? 0 : 1;
+        }
+    }
+    const QStringList said = audit->logged();
+    QVERIFY2(said.first().startsWith(QString("lines logged: %1, ").arg(logged)),
+             qPrintable(said.first()));
+    QCOMPARE(listed(said).value(0), (logged > 0) ? static_cast<int>(logged) : -1);
 }
 
 void GoldenTest::aChangedLineIsReported()

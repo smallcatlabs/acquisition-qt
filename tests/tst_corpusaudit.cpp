@@ -1,0 +1,491 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+// The audit of a directory of replies (#560, corpusaudit.h), on replies that
+// are in the repository: the scenes, each as the game sent it or with one
+// thing changed that makes the audit say something. What the audit says of
+// the sample is compared with the golden files, in tst_golden.
+//
+// The game data is that of tests/fixtures/repoe, which names few base items
+// and few mods: enough for an item with a category beside one without, and
+// for a line with a mod name beside one without.
+
+#include <QTest>
+
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
+#include <QTemporaryDir>
+#include <QVariant>
+
+#include <functional>
+#include <memory>
+
+#include "corpusaudit.h"
+#include "gamedata.h"
+#include "testfixtures.h"
+#include "testsuite.h"
+
+namespace {
+
+    QByteArray repoe(const QString &name)
+    {
+        QFile file(QFINDTESTDATA("fixtures/repoe/" + name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("cannot read the game data fixture %s", qPrintable(name));
+        }
+        return file.readAll();
+    }
+
+    // The names a reply file has in a directory the export wrote: the kind,
+    // the league and the tab's type for a stash, and a number.
+    QString stashFile(int number)
+    {
+        return QString("stash-%1-%2.json").arg("Standard-PremiumStash").arg(number);
+    }
+
+    QString characterFile(int number)
+    {
+        return QString("character-%1.json").arg(number);
+    }
+
+    QJsonObject scene(const QString &name)
+    {
+        return QJsonDocument::fromJson(readScene(name)).object();
+    }
+
+    QByteArray written(const QJsonValue &reply)
+    {
+        return QJsonDocument(reply.toObject()).toJson();
+    }
+
+    // Where in a reply: keys and places in lists, from the top.
+    using Place = QList<QVariant>;
+
+    // `reply` with `key` set to `value` in the object at `place`.
+    QJsonValue with(const QJsonValue &reply,
+                    Place place,
+                    const QString &key,
+                    const QJsonValue &value)
+    {
+        if (place.isEmpty()) {
+            QJsonObject object = reply.toObject();
+            object.insert(key, value);
+            return object;
+        }
+        const QVariant step = place.takeFirst();
+        if (step.typeId() == QMetaType::Int) {
+            QJsonArray list = reply.toArray();
+            list[step.toInt()] = with(list[step.toInt()], place, key, value);
+            return list;
+        }
+        QJsonObject object = reply.toObject();
+        object[step.toString()] = with(object[step.toString()], place, key, value);
+        return object;
+    }
+
+    // A line under a count, as the report writes it: how many, what, and the
+    // example.
+    QString line(int count, const QString &what, const QString &file, const QString &id = {})
+    {
+        return QString("  %1  %2  [%3]")
+            .arg(count, 7)
+            .arg(what, id.isEmpty() ? file : file + " " + id);
+    }
+
+    // The lines under the count that begins `heading`.
+    QStringList under(const QStringList &part, const QString &heading)
+    {
+        QStringList found;
+        bool below = false;
+        for (const QString &text : part) {
+            if (!text.startsWith("  ")) {
+                below = text.startsWith(heading);
+            } else if (below) {
+                found << text;
+            }
+        }
+        return found;
+    }
+
+    // The scene of two items: a body armour with a gem socketed in it, then a
+    // jewel. With the game data of this suite the jewel alone has a base
+    // item.
+    struct TwoItems
+    {
+        QJsonObject reply = scene("stash-two-items.json");
+        QString armour = reply["items"][0]["id"].toString();
+        QString gem = reply["items"][0]["socketedItems"][0]["id"].toString();
+        QString jewel = reply["items"][1]["id"].toString();
+    };
+
+} // namespace
+
+class CorpusAuditTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void initTestCase();
+
+    // Part 1.
+    void aKeyTheTypesDoNotNameIsReportedWithItsPathAndItsItem();
+    void theStrictReadGoesOnAndAKeyIsCountedByItsReplies();
+    void aKeyUnderEachIdOfADictionaryIsOneKey();
+    void aKeyLeftOutOnPurposeAndAKeyInsideCarriedJsonAreNotReported();
+    void aReplyTheReaderRefusesIsNamedAndNotRead();
+
+    // Part 2.
+    void anItemWithoutACategoryIsReportedByItsFrameAndItsBaseType();
+    void baseTypesThatDifferInANumberAreOneCause();
+    void aLineThatReachesNoModNameIsReportedWithItsNumbersOut();
+
+    // Part 3.
+    void aLoggedLineIsReportedAsItWasLoggedWithItsNumbersOut();
+    void loggedLinesThatDifferInANumberAreOneLine();
+
+    // The whole.
+    void aDirectoryIsReportedInThreeParts();
+    void theScenesAddUpAndCarryNoKey();
+
+private:
+    std::shared_ptr<const GameData> m_game_data;
+};
+
+void CorpusAuditTest::initTestCase()
+{
+    m_game_data = GameData::Build({
+        .item_classes = repoe("item_classes.min.json"),
+        .base_items = repoe("base_items.json"),
+        .stat_translations = {repoe("stat_translations.json")},
+        .mods = repoe("mods.json"),
+    });
+    QCOMPARE(m_game_data->errors(), QStringList());
+}
+
+// A key no type names, in an item, in an item socketed in another, in a
+// property of an item, in the tab's metadata and at the top of the reply:
+// each is a line of its own, with the path of its key, and with the item
+// that holds it where one does. The value under the key is not looked at.
+void CorpusAuditTest::aKeyTheTypesDoNotNameIsReportedWithItsPathAndItsItem()
+{
+    const TwoItems two;
+    QJsonValue reply = two.reply;
+    QVERIFY(!reply["items"][0]["properties"].toArray().isEmpty());
+    reply = with(reply, {"items", 1}, "notInTheModel", 1);
+    reply = with(reply, {"items", 0, "socketedItems", 0}, "notInTheModel", true);
+    reply = with(reply, {"items", 0, "properties", 0}, "alsoNot", "text");
+    reply = with(reply, {"metadata"}, "notInTheModel", QJsonObject{{"inside", 1}});
+    reply = with(reply, {}, "notInTheModel", QJsonArray{1, QJsonObject{{"inside", 2}}});
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), stashFile(1), written(reply));
+    const QStringList expected{
+        "replies: 1",
+        "replies the application's reader refuses: 0",
+        "keys the wire types do not name: 5, in 1 replies; each with the number of replies that "
+        "carry it",
+        line(1, "items[].notInTheModel", stashFile(1), two.jewel),
+        line(1, "items[].properties[].alsoNot", stashFile(1), two.armour),
+        line(1, "items[].socketedItems[].notInTheModel", stashFile(1), two.gem),
+        line(1, "metadata.notInTheModel", stashFile(1)),
+        line(1, "notInTheModel", stashFile(1)),
+    };
+    QCOMPARE(audit.strictRead().join('\n'), expected.join('\n'));
+}
+
+// The read does not end at the first key: a reply that carries one key in
+// both its items and a second key beside it shows both. A key is counted
+// once for a reply, however many of its items carry it, and its example is
+// the first item of the first reply.
+void CorpusAuditTest::theStrictReadGoesOnAndAKeyIsCountedByItsReplies()
+{
+    const TwoItems two;
+    QJsonValue first = two.reply;
+    first = with(first, {"items", 0}, "notInTheModel", 1);
+    first = with(first, {"items", 0}, "otherKeyNotInTheModel", 1);
+    first = with(first, {"items", 1}, "notInTheModel", 1);
+    const QJsonValue second = with(two.reply, {"items", 1}, "notInTheModel", 1);
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), stashFile(1), written(first));
+    audit.read(emptyGameData(), stashFile(2), written(second));
+    audit.read(emptyGameData(), stashFile(3), written(two.reply));
+    const QStringList expected{
+        "replies: 3",
+        "replies the application's reader refuses: 0",
+        "keys the wire types do not name: 2, in 2 replies; each with the number of replies that "
+        "carry it",
+        line(2, "items[].notInTheModel", stashFile(1), two.armour),
+        line(1, "items[].otherKeyNotInTheModel", stashFile(1), two.armour),
+    };
+    QCOMPARE(audit.strictRead().join('\n'), expected.join('\n'));
+}
+
+// A character's passives describe each jewel under the place of its socket,
+// a number. A key in two of them is one key.
+void CorpusAuditTest::aKeyUnderEachIdOfADictionaryIsOneKey()
+{
+    QJsonValue reply = scene("character-guardian.json");
+    const QStringList sockets = reply["passives"]["jewel_data"].toObject().keys();
+    QVERIFY(sockets.size() >= 2);
+    for (const QString &socket : sockets.first(2)) {
+        reply = with(reply, {"passives", "jewel_data", socket}, "notInTheModel", 1);
+    }
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), characterFile(1), written(reply));
+    QCOMPARE(under(audit.strictRead(), "keys the wire types do not name").join('\n'),
+             line(1, "passives.jewel_data.#.notInTheModel", characterFile(1)));
+}
+
+// A key the types name as skipped (#422) is not one they do not name, and
+// neither is a key inside a value the types carry as it came (a tab's
+// layout).
+void CorpusAuditTest::aKeyLeftOutOnPurposeAndAKeyInsideCarriedJsonAreNotReported()
+{
+    QJsonValue reply = TwoItems().reply;
+    reply = with(reply, {"items", 0}, "foreseeing", true);
+    reply = with(reply, {"metadata"}, "layout", QJsonObject{{"notInTheModel", 1}});
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), stashFile(1), written(reply));
+    // The reply is read: one the reader refuses shows no key either.
+    const QStringList expected{
+        "replies: 1",
+        "replies the application's reader refuses: 0",
+        "keys the wire types do not name: 0, in 0 replies; each with the number of replies that "
+        "carry it",
+    };
+    QCOMPARE(audit.strictRead().join('\n'), expected.join('\n'));
+    QCOMPARE(audit.census().first(), QString("items, with those socketed in others: 3"));
+}
+
+// A reply the application's reader refuses, here one whose items are a
+// number, is named. Nothing of it is counted.
+void CorpusAuditTest::aReplyTheReaderRefusesIsNamedAndNotRead()
+{
+    const QJsonValue reply = with(TwoItems().reply, {}, "items", 5);
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), stashFile(1), written(reply));
+    const QStringList expected{
+        "replies: 1",
+        "replies the application's reader refuses: 1",
+        "  [" + stashFile(1) + "]",
+        "keys the wire types do not name: 0, in 0 replies; each with the number of replies that "
+        "carry it",
+    };
+    QCOMPARE(audit.strictRead().join('\n'), expected.join('\n'));
+    QCOMPARE(audit.census().first(), QString("items, with those socketed in others: 0"));
+}
+
+// The armour and the gem in it have no base item in this suite's game data,
+// and so no category; the jewel has one. Each of the two is a line, with its
+// frame type, its base type as the reply sent it, and its own id.
+void CorpusAuditTest::anItemWithoutACategoryIsReportedByItsFrameAndItsBaseType()
+{
+    const TwoItems two;
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(two.reply));
+    const QStringList census = audit.census();
+    QVERIFY2(census.contains("items without a category: 2"), qPrintable(census.join('\n')));
+    const QStringList expected{
+        line(1, "frame type 2, base type Loricated Ringmail", stashFile(1), two.armour),
+        line(1, "frame type 4, base type Iron Will Support", stashFile(1), two.gem),
+    };
+    QCOMPARE(under(census, "items without a category").join('\n'), expected.join('\n'));
+}
+
+// Two blighted maps of two tiers are one cause: with no game data neither
+// has a category, and their base types differ in a number alone.
+void CorpusAuditTest::baseTypesThatDifferInANumberAreOneCause()
+{
+    const QJsonObject reply = scene("stash-blighted-maps.json");
+    QCOMPARE(reply["items"][0]["baseType"].toString(), QString("Blighted Map (Tier 1)"));
+    QCOMPARE(reply["items"][1]["baseType"].toString(), QString("Blighted Map (Tier 11)"));
+
+    corpus::Audit audit;
+    audit.read(emptyGameData(), stashFile(1), written(reply));
+    QCOMPARE(under(audit.census(), "items without a category").join('\n'),
+             line(2,
+                  "frame type 0, base type Blighted Map (Tier #)",
+                  stashFile(1),
+                  reply["items"][0]["id"].toString()));
+}
+
+// The gem's two lines describe the gem and reach no mod name: each is a
+// line, its number written "#", with the gem's id and not the id of the
+// armour the gem sits in.
+void CorpusAuditTest::aLineThatReachesNoModNameIsReportedWithItsNumbersOut()
+{
+    const TwoItems two;
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(two.reply));
+    const QStringList census = audit.census();
+    QVERIFY2(census.contains("mod lines that reach no mod name: 2, 2 of them different"),
+             qPrintable(census.join('\n')));
+    const QStringList expected{
+        line(1,
+             "Strength's Damage bonus applies to all Spell Damage as well for Supported Skills",
+             stashFile(1),
+             two.gem),
+        line(1, "Supported Skills deal #% increased Spell Damage", stashFile(1), two.gem),
+    };
+    QCOMPARE(under(census, "mod lines that reach no mod name").join('\n'), expected.join('\n'));
+}
+
+// What the application logs of an item is in the report as it was logged,
+// with the item's name and with its note: what is not to be seen is not in
+// what the audit reads (tests/export_replies.py), and the audit takes
+// nothing out. The numbers of a line are written "#", as part 2 writes
+// them.
+void CorpusAuditTest::aLoggedLineIsReportedAsItWasLoggedWithItsNumbersOut()
+{
+    const TwoItems two;
+    QJsonValue reply = two.reply;
+    reply = with(reply,
+                 {"items", 0, "explicitMods", 0},
+                 "flags",
+                 QJsonObject{{"fractured", true}, {"mutated", true}});
+    reply = with(reply, {"items", 1}, "note", "~c/o 5 chaos");
+    QCOMPARE(reply["items"][0]["name"].toString(), QString("Viper Suit"));
+    QCOMPARE(reply["items"][0]["explicitMods"][0]["description"].toString(),
+             QString("65% increased Armour and Energy Shield"));
+
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(reply));
+    const QStringList expected{
+        "lines logged: 2, 2 of them different",
+        line(1,
+             "[error] The game's price text '~c/o # chaos' is not read as a price: the trade site "
+             "ignores '~c/o' (current offer)",
+             stashFile(1),
+             two.jewel),
+        line(1,
+             "[warning] Modifier on Viper Suit is explicit fractured+mutated: #% increased Armour "
+             "and Energy Shield",
+             stashFile(1),
+             two.armour),
+    };
+    QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
+}
+
+// Two lines that differ in a number are one line, counted twice, with the
+// first item as its example: here one mod with two rolls, flagged the same
+// way on two items of one name.
+void CorpusAuditTest::loggedLinesThatDifferInANumberAreOneLine()
+{
+    const TwoItems two;
+    const QJsonObject flags{{"fractured", true}, {"mutated", true}};
+    QJsonValue reply = with(two.reply, {"items", 0, "explicitMods", 0}, "flags", flags);
+    // The armour once more, with an id of its own, nothing in its sockets
+    // and another roll.
+    QJsonObject second = reply["items"][0].toObject();
+    second["id"] = QString(64, 'a');
+    second.remove("socketedItems");
+    QJsonArray items = reply["items"].toArray();
+    items.append(second);
+    reply = with(reply, {}, "items", items);
+    reply = with(reply,
+                 {"items", 2, "explicitMods", 0},
+                 "description",
+                 "80% increased Armour and Energy Shield");
+
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(reply));
+    const QStringList expected{
+        "lines logged: 2, 1 of them different",
+        line(2,
+             "[warning] Modifier on Viper Suit is explicit fractured+mutated: #% increased Armour "
+             "and Energy Shield",
+             stashFile(1),
+             two.armour),
+    };
+    QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
+}
+
+// A directory as the export writes one, with one reply that holds a key no
+// type names, an item without a category and a line that reaches no mod
+// name: the report has its three parts in order, and each of the three is
+// in it with the reply's file and the item's id.
+void CorpusAuditTest::aDirectoryIsReportedInThreeParts()
+{
+    const TwoItems two;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto write = [&dir](const QString &name, const QByteArray &json) {
+        QFile file(QDir(dir.path()).filePath(name));
+        return file.open(QIODevice::WriteOnly) && (file.write(json) == json.size());
+    };
+    QVERIFY(write(stashFile(1), written(with(two.reply, {"items", 1}, "notInTheModel", 1))));
+    QVERIFY(write(characterFile(1), readScene("character-wickerman.json")));
+    QVERIFY(write("not-a-reply.json", "{}"));
+
+    const QStringList report = corpus::auditOf(*m_game_data, QDir(dir.path()))->report();
+    const QStringList headings = report.filter(QRegularExpression("^[0-9]\\. "));
+    QCOMPARE(headings,
+             (QStringList{
+                 "1. Strict read",
+                 "2. Census",
+                 "3. Logged at warning or above while the items were built and written out",
+             }));
+    QCOMPARE(report.first(), headings.first());
+    QCOMPARE(report.at(1), QString("replies: 2"));
+    for (const QString &expected : {
+             line(1, "items[].notInTheModel", stashFile(1), two.jewel),
+             line(1, "frame type 4, base type Iron Will Support", stashFile(1), two.gem),
+             line(1, "Supported Skills deal #% increased Spell Damage", stashFile(1), two.gem),
+             QString("lines logged: 0, 0 of them different"),
+         }) {
+        QVERIFY2(report.contains(expected), qPrintable(expected + "\n" + report.join('\n')));
+    }
+    // Each part is the lines the audit gives for it, and nothing else.
+    const auto audit = corpus::auditOf(*m_game_data, QDir(dir.path()));
+    QCOMPARE(report.size(),
+             3 + audit->strictRead().size() + audit->census().size() + audit->logged().size() + 2);
+}
+
+// Over every scene as it is: no key is reported, which is what tst_payloads
+// says of them, and under each count of the census the lines add up to the
+// count.
+void CorpusAuditTest::theScenesAddUpAndCarryNoKey()
+{
+    const QDir scenes(QFINDTESTDATA("fixtures/scenes"));
+    const auto audit = corpus::auditOf(*m_game_data, scenes);
+    const QStringList files = scenes.entryList({"stash-*.json", "character-*.json"}, QDir::Files);
+    QVERIFY(files.size() >= 10);
+    const QStringList expected{
+        QString("replies: %1").arg(files.size()),
+        "replies the application's reader refuses: 0",
+        "keys the wire types do not name: 0, in 0 replies; each with the number of replies that "
+        "carry it",
+    };
+    QCOMPARE(audit->strictRead().join('\n'), expected.join('\n'));
+
+    const QStringList census = audit->census();
+    static const QRegularExpression count(": ([0-9]+)");
+    int listed = 0;
+    for (const QString &heading : census) {
+        const QStringList lines = under(census, heading);
+        if (heading.startsWith("  ") || lines.isEmpty()) {
+            continue;
+        }
+        int sum = 0;
+        for (const QString &text : lines) {
+            sum += text.trimmed().section(' ', 0, 0).toInt();
+        }
+        QCOMPARE(QString("%1 under '%2'").arg(sum).arg(heading),
+                 QString("%1 under '%2'").arg(count.match(heading).captured(1), heading));
+        ++listed;
+    }
+    // Without a category, without a mod name, under their own text, and
+    // properties that are not a number: the scenes show all four.
+    QCOMPARE(listed, 4);
+}
+
+ACQ_TEST_GUILESS_MAIN(CorpusAuditTest)
+#include "tst_corpusaudit.moc"
