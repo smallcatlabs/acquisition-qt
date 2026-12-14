@@ -146,6 +146,7 @@ private slots:
     // Part 3.
     void aLoggedLineIsReportedWithoutTheNameAndTheNote();
     void aNameIsTakenOutAsTheApplicationSaysItToo();
+    void aNoteOfSeveralLinesIsTakenOutWhole();
 
     // The whole.
     void aDirectoryIsReportedInThreeParts();
@@ -399,6 +400,27 @@ void CorpusAuditTest::aNameIsTakenOutAsTheApplicationSaysItToo()
     QVERIFY2(logged.last().endsWith("[" + stashFile(1) + " an item without an id]"),
              qPrintable(logged.last()));
     QVERIFY2(!audit.report().join('\n').contains(name), qPrintable(logged.last()));
+}
+
+// A logged line is written on one line, its line breaks as "\n", and a note
+// is looked for in it as it stands there: the parts of a note between its
+// line breaks go with it, however short they are.
+void CorpusAuditTest::aNoteOfSeveralLinesIsTakenOutWhole()
+{
+    const TwoItems two;
+    const QJsonValue reply = with(two.reply, {"items", 1}, "note", "~c/o\n1\nzq");
+
+    corpus::Audit audit;
+    audit.read(*m_game_data, stashFile(1), written(reply));
+    const QStringList expected{
+        "lines logged: 1, 1 of them different",
+        line(1,
+             "[error] The game's price text '<note>' is not read as a price: the trade site "
+             "ignores '<note>' (current offer)",
+             stashFile(1),
+             two.jewel),
+    };
+    QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
 }
 
 // A directory as the export writes one, with one reply that holds a key no

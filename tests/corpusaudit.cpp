@@ -516,7 +516,9 @@ struct corpus::Audit::State
     // note of each item from `from` up to `to`. A name is taken out as the
     // reply sent it and as the application keeps it, which is without the
     // markup the game can put before a name ("<<set:MS>>"): a message says
-    // either, the second with the item's type after it.
+    // either, the second with the item's type after it. `line` is on one
+    // line, as corpusdump.h hands it over, so each is looked for as it
+    // stands on one line.
     template<typename Wire>
     static QString sayable(QString line,
                            const Wire &wire,
@@ -525,12 +527,13 @@ struct corpus::Audit::State
                            size_t from,
                            size_t to)
     {
+        using corpus::oneLine;
         for (size_t i = from; i < to; ++i) {
-            line = corpus::withoutWhole(line, sent[i]->name, "<name>");
-            line = corpus::withoutWhole(line, built[i]->name(), "<name>");
-            line = corpus::without(line, sent[i]->note.value_or(QString()), "<note>");
+            line = corpus::withoutWhole(line, oneLine(sent[i]->name), "<name>");
+            line = corpus::withoutWhole(line, oneLine(built[i]->name()), "<name>");
+            line = corpus::without(line, oneLine(sent[i]->note.value_or(QString())), "<note>");
         }
-        return corpus::without(line, wire.name, placeMark(wire));
+        return corpus::without(line, oneLine(wire.name), placeMark(wire));
     }
 
     template<typename Wire>
