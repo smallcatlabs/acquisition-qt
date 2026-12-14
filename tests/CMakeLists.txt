@@ -192,6 +192,21 @@ target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
 
+# The audit (#560): reads every reply of a directory that
+# tests/export_replies.py wrote, as the application reads them, and prints
+# what it found. Not a test: it needs a store's replies and the whole game
+# data, neither of which is in the repository. The default build compiles it,
+# as it does corpus_gamedata. What it does is in corpusaudit.cpp, in a test
+# support library, so that its suite and tst_golden run the same code on
+# replies that are in the repository: the library that reaches the GUI
+# library, for the tooltip text, as corpus_gamedata does.
+target_sources(acq_testsupport PRIVATE corpusaudit.cpp corpusaudit.h)
+qt_add_executable(corpus_audit corpus_audit.cpp)
+acq_first_party(corpus_audit)
+target_include_directories(corpus_audit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(corpus_audit PRIVATE acq_testsupport)
+acq_add_test(tst_corpusaudit GUILESS)
+
 # Four specs number their decisions from one, so a comment that cites a number
 # says whose it is: its file declares a spec or the citation names one, and
 # the number is a heading of that spec (#574).
