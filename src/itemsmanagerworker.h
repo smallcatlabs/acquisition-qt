@@ -223,12 +223,15 @@ private:
 
     // A fetch's wait for its reply's turn (network-redesign D6): the
     // awaitable every per-fetch coroutine awaits between its reply and
-    // ProcessIfLive. While no reply is being handled it does not suspend.
-    // While one is, the fetch is suspended behind the fetches already
-    // waiting, and HandleRepliesThatWaited resumes it when its turn has
-    // come. Nothing of the reply is looked at until then: not whether it is
-    // a value or a failure, and not its token, which ProcessIfLive checks
-    // after the wait as after any await (F28).
+    // ProcessIfLive. While no reply is being handled it does not suspend,
+    // and a fetch whose update is over never does: its reply is discarded
+    // as it arrives, whatever is being handled then. Otherwise the fetch is
+    // suspended behind the fetches already waiting, and
+    // HandleRepliesThatWaited resumes it when its turn has come. Nothing of
+    // the reply is looked at until then, not whether it is a value or a
+    // failure. The token is the update's and not the reply's: it is asked
+    // here, after the fetch's own await, and again by ProcessIfLive after
+    // the wait, during which the update can end (F28).
     //
     // The object lives in the fetch's frame for as long as the fetch waits,
     // so the fetches that wait are a list through these objects: waiting
@@ -236,12 +239,16 @@ private:
     class ReplyTurn
     {
     public:
-        explicit ReplyTurn(ItemsManagerWorker &worker)
+        ReplyTurn(ItemsManagerWorker &worker, const std::stop_token &token)
             : m_worker(worker)
+            , m_token(token)
         {}
         Q_DISABLE_COPY_MOVE(ReplyTurn)
 
-        bool await_ready() const noexcept { return !m_worker.isHandlingReply(); }
+        bool await_ready() const noexcept
+        {
+            return m_token.stop_requested() || !m_worker.isHandlingReply();
+        }
         void await_suspend(std::coroutine_handle<> fetch) noexcept;
         void await_resume() const noexcept {}
 
@@ -251,6 +258,7 @@ private:
 
     private:
         ItemsManagerWorker &m_worker;
+        const std::stop_token &m_token;
         std::coroutine_handle<> m_fetch;
         ReplyTurn *m_behind{nullptr};
     };
@@ -261,7 +269,8 @@ private:
     // discarded, and an update its handler's throw ended is over. Each reply
     // is taken as a fetch that resumes now: handled if its update is live,
     // discarded if not, and what arrives while it is handled goes behind
-    // those already waiting.
+    // those already waiting. It gives no turn while a reply is being
+    // handled, which is when a fetch whose update is over comes here.
     void HandleRepliesThatWaited();
 
     void OnStashListReceived(const Result<poe::StashListWrapper> &result);
@@ -471,8 +480,10 @@ private:
     //                                 its update live: its handler runs
     //   not handling -> not handling  the same with its update over: the
     //                                 reply is discarded
-    //   handling     -> handling      another fetch resumes: it waits
-    //                                 (ReplyTurn)
+    //   handling     -> handling      another fetch resumes: with its
+    //                                 update live it waits (ReplyTurn), and
+    //                                 with its update over its reply is
+    //                                 discarded
     //   handling     -> not handling  the handler returns or throws; the
     //                                 completion check is made, or the
     //                                 throw's abort, and then the replies

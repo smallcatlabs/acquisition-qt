@@ -148,8 +148,10 @@ void ItemsManagerWorker::HandleRepliesThatWaited()
     }
     m_giving_turns = true;
     const auto given = qScopeGuard([this]() noexcept { m_giving_turns = false; });
-    // Never under a handler: a reply waits because one is running. The fetch
-    // whose handler it is comes here when that handler has returned.
+    // Never under a handler: a reply waits because one is running. A fetch
+    // whose update is over does not wait, and so comes here under whatever
+    // handler is running when its reply is discarded. The fetch whose handler
+    // that is comes here when it has returned.
     while (m_longest_waiting && !m_handling_reply) {
         // Off the list before it is resumed: the fetch resumes into its own
         // frame, where this ReplyTurn lives, and is finished when resume()
@@ -581,10 +583,10 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // resolve an instant before request_stop(), and its consumer must not touch
 // state that now belongs to a later update; the token IS the update's identity.
 // Each coroutine awaits twice: the facade future, and then its reply's turn
-// (ReplyTurn), which suspends it only while another reply is being handled.
-// The gate comes after both. Nothing of the reply is looked at in between, so
-// a failure waits its turn like any reply, and stops the update when it is
-// handled.
+// (ReplyTurn), which suspends it only while another reply is being handled,
+// and never when its own update is over. The gate comes after both. Nothing
+// of the reply is looked at in between, so a failure waits its turn like any
+// reply, and stops the update when it is handled.
 // Every exit through the catch-all schedules the sweep, so no completed handle
 // leaks, and then gives the replies that waited their turn
 // (HandleRepliesThatWaited): after the catch-all, so that an update this
@@ -600,7 +602,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
         } catch (...) {
             result = std::unexpected(MakeInternalError("the stash list fetch threw"));
         }
-        co_await ReplyTurn{*this};
+        co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashListReceived(result); });
     } catch (...) {
         spdlog::error("ItemsManagerWorker: a stash list continuation threw; aborting the update");
@@ -629,7 +631,7 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacterList(std::stop_token token)
         } catch (...) {
             result = std::unexpected(MakeInternalError("the character list fetch threw"));
         }
-        co_await ReplyTurn{*this};
+        co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterListReceived(result); });
     } catch (...) {
         spdlog::error(
@@ -658,7 +660,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStash(ItemLocation location,
         } catch (...) {
             result = std::unexpected(MakeInternalError("the stash fetch threw"));
         }
-        co_await ReplyTurn{*this};
+        co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashReceived(result, location); });
     } catch (...) {
         spdlog::error("ItemsManagerWorker: a stash continuation threw; aborting the update");
@@ -681,7 +683,7 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacter(ItemLocation location,
         } catch (...) {
             result = std::unexpected(MakeInternalError("the character fetch threw"));
         }
-        co_await ReplyTurn{*this};
+        co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterReceived(result, location); });
     } catch (...) {
         spdlog::error("ItemsManagerWorker: a character continuation threw; aborting the update");

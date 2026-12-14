@@ -129,8 +129,9 @@ wins.
 
 - One `std::stop_source` per update; every call in it carries that
   token. A terminal failure goes to `AbortUpdate()`. Each per-fetch
-  coroutine checks the token after its last `co_await`, the wait for
-  its reply's turn (`ProcessIfLive`). (D2, D6)
+  coroutine checks the token after each `co_await`: after its fetch,
+  so that a reply of an update that is over never waits, and after
+  the wait for its reply's turn (`ProcessIfLive`). (D2, D6)
 - An update's token is stopped when the update is over, however it
   ended: its first failure stops it when that failure is handled, and
   `DeliverTerminal` stops it for every update, a completed one
@@ -141,19 +142,21 @@ wins.
   has returned, because a handler counts its reply before it counts
   what the reply discovered. (D6; F27)
 - A reply is handled alone. One that arrives while another's handler
-  is running waits (`ReplyTurn`), and nothing of it is looked at until
-  its turn: it is not counted, applied or signalled, and a failure
-  does not stop the update yet. When the handler has returned and the
-  check is made, the replies that waited are handled, the one that
-  waited longest first (`HandleRepliesThatWaited`). A reply arrives
-  during a handler in two ways: ready at once, for a fetch that
-  handler launched (a setup cooldown, a pump that has failed), or in a
-  slot of the handler's signal that runs the event loop, which no slot
-  does. So an update ends while a reply is being handled only when
-  that reply is its first failure, as the handler's last act; no
-  signal of a handler follows its update's terminal event; and no
-  update starts while a reply is being handled or waits. (D6, the
-  December 14, 2026 amendment; #693, which revisits #598)
+  is running waits (`ReplyTurn`), unless its update is over, when it
+  is discarded as it arrives. Nothing of a reply that waits is
+  looked at until its turn: it is not counted, applied or signalled,
+  and a failure does not stop the update yet. When the handler has
+  returned and the check is made, the replies that waited are
+  handled, the one that waited longest first
+  (`HandleRepliesThatWaited`). A reply arrives during a handler in
+  two ways: ready at once, for a fetch that handler launched (a
+  setup cooldown, a pump that has failed), or in a slot of the
+  handler's signal that runs the event loop, which no slot does. So
+  an update ends while a reply is being handled only when that reply
+  is its first failure, as the handler's last act; no signal of a
+  handler follows its update's terminal event; and no update starts
+  while a reply is being handled or waits. (D6, the December 14,
+  2026 amendment; #693, which revisits #598)
 - The worker has no queue of requests and no pacing: lists launch
   without awaiting each other, and each list or parent reply launches
   its whole batch in source order. Replies that have arrived wait
@@ -899,9 +902,11 @@ forum and login traffic as-is, documented here.
   per-fetch coroutine has essentially one await site, so the check
   surface is small; pinned with ready-future tests. (Amended December
   14, 2026, #693: each has two await sites, its facade future and then
-  its reply's turn, and one check, after the second. Between the two it
-  touches nothing of any update. "At once" means when the failure is
-  handled: "A reply is handled alone", below.)
+  its reply's turn, and the token is asked after each: a fetch whose
+  update is over does not wait, and `ProcessIfLive` asks again after
+  the wait. Between the two it touches nothing of any update. "At
+  once" means when the failure is handled: "A reply is handled alone",
+  below.)
 - **Initialize-before-launch invariant (IR2; spike-verified S1-6):**
   Qt runs `.then` continuations synchronously when attached to an
   already-finished future, and QCoro resumes without suspending on
@@ -975,10 +980,13 @@ forum and login traffic as-is, documented here.
   - **The wait.** Each per-fetch coroutine awaits its facade future and
     then its reply's turn (`ReplyTurn`), which suspends it only while a
     handler is running. Nothing of the reply is looked at before its
-    turn. The token is checked after the wait, as after any await
-    (IR2), so a reply whose update ended while it waited is discarded.
-    The fetches that wait are a list through their own frames:
-    waiting allocates nothing and cannot fail.
+    turn. The token, which is the update's and not the reply's, is
+    asked after each await (IR2). A fetch whose update is over does
+    not wait: its reply is discarded as it arrives, under whatever
+    handler is running, and that gives no waiting reply its turn. And
+    a reply whose update ended while it waited is discarded when its
+    turn comes. The fetches that wait are a list through their own
+    frames: waiting allocates nothing and cannot fail.
   - **The turn.** When a handler has returned, the completion check
     is made, and then the fetch that ran it gives the replies that
     waited their turn, the one that has waited longest first

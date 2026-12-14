@@ -89,8 +89,8 @@ The F-numbers refer to the ledger below.
   any change to the gate's HEAD exclusivity must preserve
   one-HEAD-at-a-time deliberately.
 - **F28, F56 — an update's identity is its `std::stop_token`.** Every
-  per-fetch coroutine checks it after its last `co_await`
-  (`ProcessIfLive`), before touching worker state, and a reply replaces
+  per-fetch coroutine checks it after each `co_await`, the last time
+  in `ProcessIfLive`, before touching worker state, and a reply replaces
   its source's items atomically (network-redesign D2, D6).
 - **F29 — logging teardown comes last.** Any log call after
   `spdlog::shutdown()` crashes from any thread. Shutdown lives in a

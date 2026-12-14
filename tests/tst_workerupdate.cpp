@@ -125,6 +125,7 @@ private slots:
     void failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn_data();
     void failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn();
     void replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded();
+    void replyOfAnUpdateThatIsOverDoesNotWait();
     void replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAreDiscarded();
     void updateAskedForWhileRepliesWaitIsRefused();
 
@@ -3537,6 +3538,105 @@ void WorkerUpdateTest::replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded()
     QCOMPARE(f.access().repliesWaiting(), size_t(0));
     QCOMPARE(f.api.pendingCount(), size_t(0));
     QCOMPARE(f.refresh_count, 1);
+}
+
+// A reply of an update that is over does not wait (#693; F28: the token is
+// checked after each await, the fetch's own as well as the wait for a turn).
+// It is discarded as it arrives, whatever is being handled then, and its
+// fetch finishes: it is not kept, with its reply, behind a handler it has
+// nothing to do with. A reply of the active update that waits is not given
+// its turn by that, under the handler it waits for.
+//
+// An update fails with one fetch outstanding. In the next update, while a
+// reply is being handled, a reply of that update arrives and waits, and then
+// the fetch the first update left comes back with a reply.
+void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
+{
+    WorkerFixture f("reply-over-does-not-wait");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    const SceneStash belt = sceneStash("stash-one-belt.json");
+    const SceneStash helmet = sceneStash("stash-one-helmet.json");
+
+    QStringList saved;
+    QObject::connect(f.worker.get(),
+                     &ItemsManagerWorker::stashReceived,
+                     f.worker.get(),
+                     [&](const poe::StashTab &stash,
+                         const QByteArray &,
+                         const QString &,
+                         const QString &) { saved.append(stash.id); });
+
+    // The first update fails on one tab and leaves the other's fetch
+    // outstanding, its token stopped.
+    f.worker->Update(TabSelection::All);
+    f.deliverCharacterList({});
+    f.deliverStashList({belt.listed, helmet.listed});
+    const size_t left_outstanding = f.api.pendingStash(belt.content.id);
+    const std::stop_token over = f.api.tokenForStash(belt.content.id);
+    f.failStash(helmet.content.id);
+    QCOMPARE(f.terminals.size(), size_t(1));
+    QVERIFY(over.stop_requested());
+    QCOMPARE(f.api.stoppedStragglerCount(), size_t(1));
+
+    // The next update fetches both tabs again.
+    f.worker->Update(TabSelection::All);
+    f.deliverCharacterList({});
+    f.deliverStashList({belt.listed, helmet.listed});
+    QVERIFY(f.hasPendingStash(belt.content.id));
+    QVERIFY(f.hasPendingStash(helmet.content.id));
+
+    struct
+    {
+        size_t waiting_before{0};
+        size_t tasks_before{0};
+        size_t waiting{0};
+        size_t tasks{0};
+        size_t deltas{0};
+    } in_slot;
+    QMetaObject::Connection once;
+    once = QObject::connect(f.worker.get(),
+                            &ItemsManagerWorker::TabRefreshed,
+                            f.worker.get(),
+                            [&](const ItemLocation &, const Items &) {
+                                QObject::disconnect(once);
+                                // A reply of this update arrives and waits.
+                                f.api.resolveStash(f.api.pendingStash(belt.content.id),
+                                                   belt.content);
+                                runEventLoopInSlot([&] { return f.access().repliesWaiting() == 1; });
+                                in_slot.waiting_before = f.access().repliesWaiting();
+                                in_slot.tasks_before = f.access().outstandingFetchTasks();
+                                // Then the fetch the first update left comes back. It has
+                                // arrived when its task is finished and swept, or when it
+                                // waits.
+                                f.api.resolveStash(left_outstanding, belt.content);
+                                runEventLoopInSlot([&] {
+                                    return (f.access().outstandingFetchTasks()
+                                            < in_slot.tasks_before)
+                                           || (f.access().repliesWaiting() > 1);
+                                });
+                                in_slot.waiting = f.access().repliesWaiting();
+                                in_slot.tasks = f.access().outstandingFetchTasks();
+                                in_slot.deltas = f.deltas.size();
+                            });
+    f.deliverStash(helmet.content.id, helmet.content);
+
+    // The reply of the update that is over did not wait: its fetch was
+    // finished inside the slot. The reply that waited was still waiting
+    // there, and nothing of it had happened.
+    QCOMPARE(in_slot.waiting_before, size_t(1));
+    QCOMPARE(in_slot.waiting, size_t(1));
+    QCOMPARE(in_slot.tasks, in_slot.tasks_before - 1);
+    QCOMPARE(in_slot.deltas, size_t(1));
+
+    // The update completed on its own two replies, each saved once.
+    QCOMPARE(f.access().repliesWaiting(), size_t(0));
+    QCOMPARE(f.api.pendingCount(), size_t(0));
+    QCOMPARE(f.terminals.size(), size_t(2));
+    QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[1].outcome));
+    QCOMPARE(saved, QStringList({helmet.content.id, belt.content.id}));
+    QCOMPARE(f.deltas.size(), size_t(2));
 }
 
 // A reply that waited and then cannot be handled ends the update like any
