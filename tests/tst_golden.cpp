@@ -419,7 +419,7 @@ void GoldenTest::aLineLoggedWhileAnItemIsBuiltIsUnderThatItem()
 // the same of another item: two items of one reply with the same anomaly
 // both show it, and the reply read a second time becomes the same text. The
 // scene's three items have no sockets; the first and the last are given a
-// mod line that is both fractured and crafted, which the code assumes the
+// mod line that is both fractured and mutated, which the code assumes the
 // game does not send.
 void GoldenTest::everyItemSaysWhatIsLoggedAboutItEveryTimeTheReplyIsRead()
 {
@@ -428,14 +428,14 @@ void GoldenTest::everyItemSaysWhatIsLoggedAboutItEveryTimeTheReplyIsRead()
     for (const size_t at : {size_t{0}, size_t{2}}) {
         poe::ItemMod::Flags flags;
         flags.fractured = true;
-        flags.crafted = true;
+        flags.mutated = true;
         stash.items->at(at).explicitMods.value().front().flags = flags;
     }
     const auto said = [&stash](size_t at) {
         const poe::Item &item = stash.items->at(at);
         return QStringList{
             "logged while it was built:",
-            QString("  [warning] Modifier on %1 is explicit fractured+crafted: %2")
+            QString("  [warning] Modifier on %1 is explicit fractured+mutated: %2")
                 .arg(item.name, item.explicitMods->front().description),
         };
     };

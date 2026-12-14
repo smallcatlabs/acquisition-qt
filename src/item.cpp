@@ -340,7 +340,9 @@ namespace {
     // vestigial mods have sections of their own; every other mod, flagged or
     // not, stays in the section of the array it arrived in, so no line the
     // game sends is dropped (#266). rareonly says where a mod can roll, not
-    // what it is.
+    // what it is. A line both fractured and crafted is a fractured line: the
+    // game's copy of an item puts it where it puts one, and only the header
+    // above it names both kinds (crafted_and_fractured, #668).
     ModSection route_mod(ModSection arrived_in, const poe::ItemMod::Flags &flags)
     {
         if (flags.fractured.value_or(false)) {
@@ -363,8 +365,8 @@ namespace {
     // line. Only an explicit mod is an affix. The flags say which header the
     // line gets and nothing about the side: a line both crafted and
     // fractured is filed as fractured (route_mod) and has the side it would
-    // have with either flag alone. Which header the game writes for it is
-    // not known (#551).
+    // have with either flag alone, under a header that names both kinds
+    // (#668).
     bool side_asked(ModSection arrived_in, ModSection routed_to, const poe::ItemMod::Flags &flags)
     {
         if (arrived_in != ModSection::Explicit) {
@@ -385,10 +387,24 @@ namespace {
         return false;
     }
 
+    // Whether the game flags a line fractured and crafted, whatever else it
+    // flags it: Item::GameText then writes the header the game's copy has
+    // for such a line, which names both kinds (#668).
+    bool crafted_and_fractured(const poe::ItemMod::Flags &flags)
+    {
+        return flags.fractured.value_or(false) && flags.crafted.value_or(false);
+    }
+
     // Reports flags the code assumes the game does not send: more than one
     // kind on a line, an implicit that is fractured, mutated, crafted or
     // desecrated, and an explicit that is vestigial. The line is kept either
     // way.
+    //
+    // One pair of kinds is not reported: an explicit line that is fractured
+    // and crafted and nothing else. The game sends it and has a header of
+    // its own for it, which GameText writes (#668): nothing is assumed about
+    // it that a report could show to be wrong. With a third kind, or on an
+    // implicit, the line is reported as before.
     void probe_flags(const poe::Item &item,
                      const poe::ItemMod &mod,
                      const poe::ItemMod::Flags &flags,
@@ -410,7 +426,8 @@ namespace {
             }
         }
         const bool implicit = (arrived_in == ModSection::Implicit);
-        const bool unexpected = (count > 1)
+        const bool known_pair = (count == 2) && crafted_and_fractured(flags);
+        const bool unexpected = ((count > 1) && !known_pair)
                                 || (implicit && (count > 0) && !flags.vestigial.value_or(false))
                                 || (!implicit && flags.vestigial.value_or(false));
         if (!unexpected) {
@@ -440,9 +457,11 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     std::array<ItemMods, kModSections.size()> sections;
     // The side of each line, beside it.
     std::array<std::vector<AffixSide>, kModSections.size()> sides;
+    // Gives the place the line took among its section's.
     const auto add = [&sections, &sides](ModSection section, const QString &line, AffixSide side) {
         sections[static_cast<size_t>(section)].push_back(line);
         sides[static_cast<size_t>(section)].push_back(side);
+        return sections[static_cast<size_t>(section)].size() - 1;
     };
 
     if (item.enchantMods) {
@@ -452,8 +471,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     }
 
     const auto addArray =
-        [&item, &add, &side_of](const std::optional<std::vector<poe::ItemMod>> &mods,
-                                ModSection arrived_in) {
+        [this, &item, &add, &side_of](const std::optional<std::vector<poe::ItemMod>> &mods,
+                                      ModSection arrived_in) {
             if (!mods) {
                 return;
             }
@@ -462,9 +481,15 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
                 const QString line = Util::WithoutMarkup(mod.description);
-                add(section,
-                    line,
-                    side_asked(arrived_in, section, flags) ? side_of(line) : AffixSide::Undecided);
+                const size_t place = add(section,
+                                         line,
+                                         side_asked(arrived_in, section, flags)
+                                             ? side_of(line)
+                                             : AffixSide::Undecided);
+                // Among the fractured lines, where route_mod sent it.
+                if (crafted_and_fractured(flags)) {
+                    m_fractured_crafted.push_back(place);
+                }
             }
         };
     addArray(item.implicitMods, ModSection::Implicit);
@@ -962,29 +987,38 @@ QString Item::GameText() const
     // only with a side (#551): `sided` is the header up to the side, and a
     // line whose side the game data did not decide keeps `header`. Path of
     // Building computes with the side, so none is ever guessed.
-    const auto modLines =
-        [this](const char *section, const QString &header, const QString &sided = {}) {
-            QStringList lines;
-            const auto &mods = m_text_mods.at(section);
-            const auto sides = m_affix_sides.find(section);
-            for (size_t i = 0; i < mods.size(); ++i) {
-                const AffixSide side = (sides != m_affix_sides.end()) ? sides->second.at(i)
-                                                                      : AffixSide::Undecided;
-                switch (side) {
-                case AffixSide::Undecided:
-                    lines << header;
-                    break;
-                case AffixSide::Prefix:
-                    lines << sided + " Prefix Modifier }";
-                    break;
-                case AffixSide::Suffix:
-                    lines << sided + " Suffix Modifier }";
-                    break;
-                }
-                lines << mods[i];
+    //
+    // `master_crafted` holds the places of the section's lines that are
+    // crafted as well. The game names both kinds of such a line, the
+    // section's and then "Master Crafted", before the side or without one
+    // (#668): "{ Fractured Master Crafted Suffix Modifier }".
+    const auto modLines = [this](const char *section,
+                                 const QString &header,
+                                 const QString &sided = {},
+                                 const std::vector<size_t> &master_crafted = {}) {
+        QStringList lines;
+        const auto &mods = m_text_mods.at(section);
+        const auto sides = m_affix_sides.find(section);
+        for (size_t i = 0; i < mods.size(); ++i) {
+            const AffixSide side = (sides != m_affix_sides.end()) ? sides->second.at(i)
+                                                                  : AffixSide::Undecided;
+            const bool both = std::ranges::contains(master_crafted, i);
+            const QString kinds = both ? sided + " Master Crafted" : sided;
+            switch (side) {
+            case AffixSide::Undecided:
+                lines << (both ? kinds + " Modifier }" : header);
+                break;
+            case AffixSide::Prefix:
+                lines << kinds + " Prefix Modifier }";
+                break;
+            case AffixSide::Suffix:
+                lines << kinds + " Suffix Modifier }";
+                break;
             }
-            return lines;
-        };
+            lines << mods[i];
+        }
+        return lines;
+    };
 
     QStringList enchants;
     for (const auto &mod : m_text_mods.at("enchantMods")) {
@@ -1004,14 +1038,13 @@ QString Item::GameText() const
 
     const bool unique = (m_frameType == 3 || m_frameType == 9 || m_frameType == 10);
     // Of the explicit section's lines only a rare-only one has a side.
-    QStringList explicits = modLines("fracturedMods", "{ Fractured Modifier }", "{ Fractured")
-                            + modLines("explicitMods",
-                                       unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
-                                       "{ Rare-only")
-                            + modLines("craftedMods",
-                                       "{ Master Crafted Modifier }",
-                                       "{ Master Crafted")
-                            + modLines("mutatedMods", "{ Foulborn Unique Modifier }");
+    QStringList explicits
+        = modLines("fracturedMods", "{ Fractured Modifier }", "{ Fractured", m_fractured_crafted)
+          + modLines("explicitMods",
+                     unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
+                     "{ Rare-only")
+          + modLines("craftedMods", "{ Master Crafted Modifier }", "{ Master Crafted")
+          + modLines("mutatedMods", "{ Foulborn Unique Modifier }");
     // A veiled mod has one name on each side, which the game writes and
     // Awakened PoE Trade reads the mod by.
     for (int i = 0; i < m_veiled_prefixes; ++i) {

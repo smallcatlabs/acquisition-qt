@@ -1,0 +1,72 @@
+1 item(s)
+
+=== Wrath Reach Thicket Bow
+id: 81c49ef8a5b851c0e263e3785cf9fa11023e80fb9107e34e0c017bcc53e2e75f
+location: #96, "3.15 Icicle Mine Deadeye (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 2, category 'bows', item level 88, 2x3, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: W-W-W-W-W-W (6 sockets, 6 linked; r0 g0 b0 w6)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w6
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 42-125
+  Quality = 30 (number 30)
+dps: 125.25 (physical 125.25, elemental 0, chaos 0)
+requirements: Dex 179, Level 56
+mod table:
+  +# to Strength = 25
+  +# total to Strength = 25
+  +#% to Damage over Time Multiplier = 35
+  +#% to Lightning Resistance = 36
+  +#% total Elemental Resistance = 36
+  +#% total Resistance = 36
+  +#% total to Lightning Resistance = 36
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Wrath Reach
+  Thicket Bow
+  --------
+  Bow
+  Quality: +30% (augmented)
+  Physical Damage: 42-125 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 56
+  Dex: 179
+  --------
+  Sockets: W-W-W-W-W-W 
+  --------
+  Item Level: 88
+  --------
+  { Fractured Master Crafted Suffix Modifier }
+  +25 to Strength
+  { Explicit Modifier }
+  +35% to Damage over Time Multiplier
+  { Explicit Modifier }
+  +36% to Lightning Resistance
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Wrath Reach Thicket Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+30%</font><br>
+  Physical Damage: <font color='#88f'>42-125</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>56</font>, Dex <font color='#fff'>179</font><br>
+  <hr>
+  <font color='#a29162'>+25 to Strength</font><br>
+  <font color='#88f'>+35% to Damage over Time Multiplier<br>
+  +36% to Lightning Resistance</font></center>
+hash: bd0da48428d785e4bb5a11cba1526201
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"][/spoiler][/spoiler]
