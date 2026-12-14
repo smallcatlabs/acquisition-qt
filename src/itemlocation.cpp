@@ -15,20 +15,22 @@ ItemLocation::ItemLocation()
     : m_type(ItemLocationType::STASH)
 {}
 
-ItemLocation::ItemLocation(const poe::Character &character)
+ItemLocation::ItemLocation(const poe::Character &character, const QString &realm)
     : m_type{ItemLocationType::CHARACTER}
     , m_unique_id(character.id)
     , m_fetch_id(character.id)
+    , m_realm{realm}
     , m_character{character.name}
     , m_character_sortname{character.name.toLower()}
 {}
 
-ItemLocation::ItemLocation(const poe::StashTab &stash)
+ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     : m_removeonly{stash.name.endsWith("(Remove-only)")}
     , m_type{ItemLocationType::STASH}
     , m_tab_id{int(stash.index.value_or(0))}
     , m_unique_id{stash.id}
     , m_fetch_id{stash.id}
+    , m_realm{realm}
     , m_tab_type{stash.type}
     , m_tab_label{stash.name}
     , m_folder_id{stash.folder.value_or(QString())}
