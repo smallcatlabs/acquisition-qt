@@ -35,7 +35,8 @@ scene no longer reads; the tests that read it change in the same pull
 request.
 
 The Path of Exile 2 scenes are not from the sample, which holds no such
-reply. They are replies of the capture of December 13, 2026 (#640), each one
+reply. They are replies of the capture of December 13, 2026 (#640; N48 to
+N55 in `docs/design/network-ground-truth.md` say what it showed), each one
 whole: the character list as it was sent, and of a character's reply the
 `character` object, as a user store would hold it. They are one account's
 list and four of the eight characters it names. A character's name is
