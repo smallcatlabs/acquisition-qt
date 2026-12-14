@@ -252,15 +252,20 @@ void CorpusAuditTest::aKeyUnderEachIdOfADictionaryIsOneKey()
 void CorpusAuditTest::aKeyLeftOutOnPurposeAndAKeyInsideCarriedJsonAreNotReported()
 {
     QJsonValue reply = TwoItems().reply;
-    reply = with(reply, {"items", 0}, "foreseeing", "yes");
+    reply = with(reply, {"items", 0}, "foreseeing", true);
     reply = with(reply, {"metadata"}, "layout", QJsonObject{{"notInTheModel", 1}});
 
     corpus::Audit audit;
     audit.read(emptyGameData(), stashFile(1), written(reply));
-    QCOMPARE(under(audit.strictRead(), "keys the wire types do not name"), QStringList());
-    QVERIFY(audit.strictRead().contains(
+    // The reply is read: one the reader refuses shows no key either.
+    const QStringList expected{
+        "replies: 1",
+        "replies the application's reader refuses: 0",
         "keys the wire types do not name: 0, in 0 replies; each with the number of replies that "
-        "carry it"));
+        "carry it",
+    };
+    QCOMPARE(audit.strictRead().join('\n'), expected.join('\n'));
+    QCOMPARE(audit.census().first(), QString("items, with those socketed in others: 3"));
 }
 
 // A reply the application's reader refuses, here one whose items are a
