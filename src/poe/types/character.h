@@ -32,7 +32,10 @@ namespace poe {
             std::optional<std::unordered_map<QString, std::vector<int>>> specialisations;
             // dictionary of PassiveNode; the key is the string value of the node identifier being
             // replaced
-            std::unordered_map<QString, poe::PassiveNode> skill_overrides;
+            // NOTE: a value can be null, which the reference does not say: Path of Exile 2 sent
+            // one (#678), and a map of plain nodes refused the whole character for it. The key
+            // is kept as it was sent, with no node. Nothing reads this map but the parse.
+            std::unordered_map<QString, std::optional<poe::PassiveNode>> skill_overrides;
             // ?string; PoE1 only; one of Kraityn, Alira, Oak, or Eramir
             std::optional<QString> bandit_choice;
             // ?string; PoE1 only; one of TheBrineKing, Arakaali, Solaris, or Lunaris

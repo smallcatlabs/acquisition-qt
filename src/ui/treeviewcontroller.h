@@ -19,6 +19,7 @@
 #include "locationinventory.h"
 #include "search.h"
 
+class QEvent;
 class QModelIndex;
 class QTreeView;
 
@@ -32,6 +33,10 @@ class ItemLocation;
 // It tells its owner what is current (currentRowChanged), when the
 // selection is the user's to act on (selectionSettled), and when the view's
 // current row moved for a selection (viewCurrentChanged).
+//
+// It also holds the rows still under a mouse press (#639): what a price
+// change asks of them is asked here, and waits while a press is open
+// (SortAfterPriceChange, HoldPriceReconciliation).
 class TreeViewController : public QObject
 {
     Q_OBJECT
@@ -107,6 +112,29 @@ public:
     void ExpandAll();
     void CollapseAll();
 
+    // Whether a mouse press is open on the tree's rows (#639): from a
+    // button going down on them until the view has handled the release of
+    // the last one, or until the tree can no longer count on being given
+    // that release (EndPress). While one is open, a price change moves no
+    // row.
+    bool pressOpen() const { return m_press != Press::None; }
+    // What a price change asks of the shown search's rows. Each is done at
+    // once, or, while a press is open, when it has ended (#639); the price
+    // itself is shown at once, in the row where it is.
+    //
+    // The order (M3 D1 rule 4): `bucket_rows` are the materialized buckets
+    // whose order the change invalidated (Search::InvalidateBuyoutOrder).
+    void SortAfterPriceChange(const std::vector<int> &bucket_rows);
+    // The reconciliation with a price-dependent filter (#268), which is the
+    // owner's to do: it asks here before it does it. False: it may do it
+    // now. True: a press is open and the reconciliation waits, and
+    // priceReconciliationDue() says when to ask again.
+    bool HoldPriceReconciliation();
+
+    // Reads the mouse presses on the view's rows, and what ends one, ahead
+    // of the view. It takes no event from the view.
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 signals:
     // What is current changed, or must be drawn again as `draw` says.
     void currentRowChanged(const CurrentRow &row, CurrentRowDraw draw);
@@ -117,6 +145,9 @@ signals:
     void viewCurrentChanged();
     // Expansion was restored after a reset.
     void expansionRestored();
+    // The press that held back a price change's reconciliation has ended
+    // (HoldPriceReconciliation).
+    void priceReconciliationDue();
 
 private:
     // What the tree view's current-row and selection signals mean (#298).
@@ -143,6 +174,53 @@ private:
         // leaves a price being typed alone.
         Settling,
     };
+
+    // The mouse press on the tree's rows (#639). While a button is down the
+    // view selects by position on every mouse move, however small
+    // (QAbstractItemView::mouseMoveEvent; tst_qtassumptions), and reads the
+    // rows by position again when it handles the release. So the rows a
+    // price change would move stay where the user saw them when pressing,
+    // and the press itself is what often changes a price: selecting another
+    // row saves the price being typed. A refresh is not held: its deltas
+    // and its final snapshot are applied when they arrive, as before.
+    //
+    // Changed only by OpenPress, EndPress and FinishPress.
+    enum class Press {
+        // No press is open: a price change moves the rows at once.
+        None,
+        // A button is down on the rows.
+        Down,
+        // The press is over (EndPress), and the view may still be handling
+        // the event that ended it: the rows are held until the event loop
+        // next turns, or until the next press, whichever comes first.
+        Ending,
+    };
+    // What a price change has asked of the rows while a press was open, to
+    // be done when the press has ended (FinishPress). Nothing waits while
+    // no press is open.
+    struct PriceWork
+    {
+        // The sort of the materialized buckets whose order is invalid.
+        bool sort{false};
+        // The owner's reconciliation (priceReconciliationDue).
+        bool reconcile{false};
+    };
+    // A button went down on the rows.
+    void OpenPress();
+    // The press is over: the last button came up on the rows, or the tree
+    // can no longer count on being given that release, because a context
+    // menu was asked for there (its popup takes the mouse), or the view lost
+    // the focus, its window was deactivated, or it was hidden. What waits
+    // is done by FinishPress, queued, and not here: the view has not handled
+    // the event yet, and rows are not moved from inside whatever a focus
+    // change or a hide is part of.
+    void EndPress();
+    // Lets the rows go, and does what waited: the sort, then the
+    // reconciliation. The sort is of the materialized buckets of the shown
+    // search whose order is still invalid, in the scope they have
+    // (ItemsModel::SortInvalidBuckets): a delta or a reset that came first
+    // has sorted its own.
+    void FinishPress();
 
     // One delta's view of the selection (M3 R1-3 as amended, #282). The
     // current item follows R1-3's intent (below). Every other selected row
@@ -270,12 +348,19 @@ private:
     bool ViewShowsSearch() const;
 
     QTreeView &m_view;
+    // The view's viewport, which is given the mouse events of the rows
+    // (eventFilter). Kept to be compared with, and never used: the window
+    // destroys the view before this, the filter is still called while it
+    // does, and the view can by then no longer be asked for its viewport.
+    const QObject *const m_viewport;
     Search *m_search{nullptr};
     // The selection intent's window (R1-3): opened by the first delta,
     // closed by the final snapshot or the terminal event, whichever comes
     // first. The current row is a LapsedItem only while it is open.
     bool m_refresh_open{false};
     TreePhase m_phase{TreePhase::Idle};
+    Press m_press{Press::None};
+    PriceWork m_waiting;
     // Set while ShowSearch shows a search, for the reset it causes.
     SearchSwitch *m_switch{nullptr};
     // The two slots' connections to the view's selection model, which the

@@ -33,7 +33,7 @@ macro(allowed_tree)
 endmacro()
 
 set(not_a_scene "is not a scene: a test reads a scene (readScene), never a file of the sample")
-set(scene_name "a scene is called stash-<what>.json or character-<what>.json, in lower case letters and hyphens")
+set(scene_name "a scene is called stash-<what>.json or character-<what>.json, or poe2-character-<what>.json or poe2-characters-<what>.json for a Path of Exile 2 reply, in lower case letters and hyphens")
 set(unread "no source under tests/ names this scene: delete it")
 set(derived "only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
 
@@ -106,6 +106,48 @@ case("a scene that is neither a stash nor a character is refused")
 allowed_tree()
 source(tests/fixtures/scenes/leagues.json "{}\n")
 refused("tests/fixtures/scenes/leagues.json ${scene_name}")
+
+# A Path of Exile 2 reply's scene says the realm first (#640).
+
+case("Path of Exile 2 scenes, a character and a character list, named by a test are accepted")
+allowed_tree()
+source(tests/fixtures/scenes/poe2-character-level-one.json "{}\n")
+source(tests/fixtures/scenes/poe2-characters-two-leagues.json "{}\n")
+source(tests/tst_shop.cpp
+    "const auto one = readScene(\"poe2-character-level-one.json\")\nconst auto list = readScene(\"poe2-characters-two-leagues.json\")\n")
+accepted("The reply files tests name are the 4 scenes, each named by a test (5 files checked).")
+
+case("a Path of Exile 2 reply that is no scene is refused, by its whole name")
+allowed_tree()
+source(tests/tst_shop.cpp "// As in poe2-character-0003.json and poe2-characters-0001.json.\n")
+refused("poe2-character-0003.json ${not_a_scene}" "poe2-characters-0001.json ${not_a_scene}")
+
+case("a Path of Exile 2 scene is not the Path of Exile 1 scene its name ends in")
+allowed_tree()
+source(tests/tst_shop.cpp "const auto reply = readScene(\"poe2-character-guardian.json\")\n")
+refused("poe2-character-guardian.json ${not_a_scene}")
+
+case("a Path of Exile 2 scene that no source names is refused")
+allowed_tree()
+source(tests/fixtures/scenes/poe2-character-level-one.json "{}\n")
+source(tests/tst_shop.cpp "const auto reply = readScene(\"character-level-one.json\")\n")
+refused("tests/fixtures/scenes/poe2-character-level-one.json ${unread}"
+    "character-level-one.json ${not_a_scene}")
+
+case("a scene of a realm or a kind that no reply here has is refused")
+allowed_tree()
+source(tests/fixtures/scenes/poe2-stash-one-belt.json "{}\n")
+source(tests/fixtures/scenes/sony-character-guardian.json "{}\n")
+source(tests/fixtures/scenes/characters-two-leagues.json "{}\n")
+refused("tests/fixtures/scenes/poe2-stash-one-belt.json ${scene_name}"
+    "tests/fixtures/scenes/sony-character-guardian.json ${scene_name}"
+    "tests/fixtures/scenes/characters-two-leagues.json ${scene_name}")
+
+case("a Path of Exile 2 scene whose name ends in a number is refused")
+allowed_tree()
+source(tests/fixtures/scenes/poe2-character-level-1.json "{}\n")
+source(tests/tst_shop.cpp "const auto reply = readScene(\"poe2-character-level-1.json\")\n")
+refused("tests/fixtures/scenes/poe2-character-level-1.json ${scene_name}")
 
 # 3. Every scene is named by a source under tests/.
 
