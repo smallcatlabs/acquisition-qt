@@ -47,6 +47,6 @@ See [BUILD.md](BUILD.md) for more detailed build and release packaging guidance.
 
 ## Reporting issues
 
-If you're having problems with Acquisition, please check the issues page: https://github.com/smallcatlabs/acquisition-qt/issues
+If Acquisition does something wrong, [report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose): the form asks for your version, your system and your `log.txt`. Ideas and questions are welcome in [Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions), and a security problem goes to private reporting ([SECURITY.md](SECURITY.md)). [CONTRIBUTING.md](CONTRIBUTING.md) says how pull requests work.
 
 You can also contact me on Discord as gerwaric.

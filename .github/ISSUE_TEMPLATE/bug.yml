@@ -1,0 +1,44 @@
+name: Report a bug
+description: Acquisition did something wrong, crashed, or refused something it should do.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. An idea or a question goes to Discussions, and a security problem to private reporting: the links are on the page before this one. The [troubleshooting guide](https://github.com/smallcatlabs/acquisition-qt/blob/master/docs/user/settings-and-troubleshooting.md) may already have the answer.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The main window's title shows it, as `Acquisition [version]`.
+      placeholder: "0.18.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Can you make it happen again?
+      description: The steps, if you know them.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Set Settings > Logging to DEBUG, make it happen again, then drag `log.txt` from your data directory into this box. It can name your account, characters and leagues: read it before you post. Never attach `settings.ini`, the `data/` folder or a backup, which hold your sign-in.

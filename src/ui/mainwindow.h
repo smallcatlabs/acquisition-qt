@@ -92,6 +92,11 @@ public:
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
     void OnGameDataLoaded(const GameData &game_data);
+    // Shows `line`, which says how much space the backups use after this
+    // start made one (#292, OpenGlobalDataStore), at the right of the status
+    // bar, where what the status bar says meanwhile does not cover it. A
+    // click opens the backups folder, and the line goes.
+    void ShowBackupNotice(const QString &line);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
@@ -204,6 +209,9 @@ private slots:
     void OnSetLogging(spdlog::level::level_enum level);
 
 private:
+    // Opens the backups folder in the system's file manager, making it
+    // first if there is none yet (#292).
+    void OpenBackupsFolder();
     // The window's part of a delta's tail (S4): the caption renders the
     // maintained count, and `model_changed` (any model operation, not just
     // item rows — S6 review round 1) gates the column resize, so a
@@ -289,6 +297,7 @@ private:
     QMenu m_context_menu;
     QAction *m_copy_for_pob{nullptr}; // in m_context_menu
     QPushButton m_update_button;
+    QPushButton m_backup_notice;
     QLabel m_login_label;
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;

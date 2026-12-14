@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest an idea
+    url: https://github.com/smallcatlabs/acquisition-qt/discussions/categories/ideas
+    about: A feature or a change you would like starts as a discussion.
+  - name: Ask a question
+    url: https://github.com/smallcatlabs/acquisition-qt/discussions/categories/q-a
+    about: How to install it, use it, or read what it told you.
+  - name: Read the user guide
+    url: https://github.com/smallcatlabs/acquisition-qt/blob/master/docs/user/README.md
+    about: Logging in, searching, pricing, forum shops and troubleshooting.
+  - name: Report a security problem
+    url: https://github.com/smallcatlabs/acquisition-qt/security/advisories/new
+    about: Privately, never in a public issue. SECURITY.md says what matters most.

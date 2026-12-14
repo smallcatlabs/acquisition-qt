@@ -67,6 +67,7 @@
 #include "ui/shophistorydialog.h"
 #include "ui/treeviewcontroller.h"
 #include "ui/verticalscrollarea.h"
+#include "util/databackup.h"
 #include "util/logging.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
@@ -337,6 +338,21 @@ void MainWindow::InitializeUi()
     connect(&m_update_button, &QPushButton::clicked, this, [=, this]() {
         emit UpdateCheckRequested();
     });
+
+    // Shown only when a backup was made at this start (ShowBackupNotice).
+    m_backup_notice.setObjectName("backupNotice");
+    m_backup_notice.setFlat(true);
+    m_backup_notice.setToolTip(
+        QString("A backup of your data was made at this start. Open the backups folder:\n%1")
+            .arg(QDir::toNativeSeparators(BackupsFolder(m_app_data_dir))));
+    m_backup_notice.hide();
+    statusBar()->addPermanentWidget(&m_backup_notice);
+    connect(&m_backup_notice, &QPushButton::clicked, this, [this]() {
+        m_backup_notice.hide();
+        OpenBackupsFolder();
+    });
+    // For the user who wants the folder after the notice has gone (#292).
+    connect(ui->actionOpenBackupsFolder, &QAction::triggered, this, &MainWindow::OpenBackupsFolder);
 
     // How the tree keeps its place: expansion (and with it the D2
     // materialization hooks), scroll, and the selection. Made before the
@@ -1532,4 +1548,21 @@ void MainWindow::closeEvent(QCloseEvent *event)
     } else {
         event->ignore();
     }
+}
+
+void MainWindow::OpenBackupsFolder()
+{
+    // Made when it is not there yet (no backup made since #292), so that
+    // there is a folder to open.
+    const QString folder = BackupsFolder(m_app_data_dir);
+    QDir().mkpath(folder);
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
+        spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
+    }
+}
+
+void MainWindow::ShowBackupNotice(const QString &line)
+{
+    m_backup_notice.setText(line);
+    m_backup_notice.show();
 }

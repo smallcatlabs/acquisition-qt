@@ -278,14 +278,21 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
         spdlog::error("Application: version {} is not recorded, and no login is accepted, until "
                       "the data is backed up; the next start tries again",
                       APP_VERSION_STRING);
-        return {std::move(store), std::move(refusal)};
+        return {std::move(store), std::move(refusal), std::nullopt};
+    }
+    // A backup made at this start is announced with how much space the
+    // backups use (#292): in the log here, and in the session's window.
+    std::optional<QString> notice;
+    if (std::holds_alternative<BackupMade>(backup)) {
+        notice = "Backups use " + BackupsSizeText(BackupsSize(dataDir));
+        spdlog::info("{} in '{}'", *notice, QDir::toNativeSeparators(BackupsFolder(dataDir)));
     }
     if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
         store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
     }
     settings.remove("version");
-    return {std::move(store), std::nullopt};
+    return {std::move(store), std::nullopt, std::move(notice)};
 }
 
 Application::CoreServices::CoreServices(const QDir &appDataDir,
@@ -310,6 +317,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
     global_data = std::move(global.store);
     data_refusal = std::move(global.refusal);
+    backup_notice = std::move(global.backup_notice);
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
@@ -398,6 +406,10 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                        *shop,
                                        image_cache,
                                        dir));
+    // A backup made at this start is said in the window's status bar.
+    if (core.backup_notice) {
+        ShowBackupNotice(*main_window, *core.backup_notice);
+    }
 }
 
 void Application::OnLogin(const SessionIdentity &identity)

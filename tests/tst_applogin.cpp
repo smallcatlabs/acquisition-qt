@@ -3744,10 +3744,10 @@ namespace {
     // The version that last used the data, in the scenario.
     constexpr const char *kEarlierVersion = "0.18.10";
 
-    // Where the backup is copied before it takes its name.
-    QString unfinishedBackupPath(const AppFixture &f)
+    // Where the backups folder is made (#292): a file there is in the way.
+    QString backupsFolderPath(const AppFixture &f)
     {
-        return f.dir.filePath("data-backup.unfinished");
+        return f.dir.filePath("backups");
     }
 
     // The version recorded in the global store on disk. Read from a thread
@@ -3764,8 +3764,8 @@ namespace {
 } // namespace
 
 // #577: the data of an earlier version is backed up before this version
-// uses it. When the backup cannot be made, here because a file is where it
-// is copied into, the application stays open and every Login is refused
+// uses it. When the backup cannot be made, here because a file has the
+// backups folder's name, the application stays open and every Login is refused
 // with what happened and what to do; the user store is not opened, so not
 // migrated, and the version is not recorded. Started again with the
 // obstacle gone, the backup is made, of the store as the earlier version
@@ -3778,7 +3778,7 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
         // A store this version migrates at login.
         runOnUserStore(f, {"PRAGMA user_version = 2"});
         store_bytes = fileBytes(userStorePath(f));
-        QFile obstacle(unfinishedBackupPath(f));
+        QFile obstacle(backupsFolderPath(f));
         if (!obstacle.open(QIODevice::WriteOnly) || (obstacle.write("in the way") != 10)) {
             qFatal("failedBackupRefusesTheLoginUntilItIsMade: cannot write the obstacle");
         }
@@ -3793,19 +3793,19 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
     QCOMPARE(fileBytes(userStorePath(fixture)), store_bytes);
     QVERIFY(dumpSqliteContent(userStorePath(fixture)).contains("user_version 2"));
     QCOMPARE(storedVersion(fixture), QString(kEarlierVersion));
-    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries),
-             QStringList{"data-backup.unfinished"});
-    QVERIFY2(loggedText().contains(unfinishedBackupPath(fixture)), qPrintable(loggedText()));
+    QVERIFY(QFileInfo(backupsFolderPath(fixture)).isFile());
+    QVERIFY2(loggedText().contains(backupsFolderPath(fixture)), qPrintable(loggedText()));
 
     fixture.restart([](AppFixture &f) {
-        if (!QFile::remove(unfinishedBackupPath(f))) {
+        if (!QFile::remove(backupsFolderPath(f))) {
             qFatal("failedBackupRefusesTheLoginUntilItIsMade: cannot remove the obstacle");
         }
         f.network->answer(kTokenUrl,
                           tokenAnswer(200, grantedToken(kRefreshedAccess, kRefreshedRefresh)));
     });
-    const QString backup = fixture.dir.filePath(QString("data-backup-") + kEarlierVersion);
-    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries),
+    const QString backup = fixture.dir.filePath(QString("backups/data-backup-") + kEarlierVersion);
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"data-backup*"}, QDir::AllEntries), QStringList());
+    QCOMPARE(QDir(fixture.dir.filePath("backups")).entryList({"data-backup*"}, QDir::AllEntries),
              QStringList{QFileInfo(backup).fileName()});
     QCOMPARE(fileBytes(QDir(backup).filePath(QFileInfo(userStorePath(fixture)).fileName())),
              store_bytes);

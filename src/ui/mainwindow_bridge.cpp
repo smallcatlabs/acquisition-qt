@@ -140,6 +140,11 @@ void ConnectGameData(MainWindow &main_window, RePoE &repoe)
         Qt::SingleShotConnection);
 }
 
+void ShowBackupNotice(MainWindow &main_window, const QString &line)
+{
+    main_window.ShowBackupNotice(line);
+}
+
 void ShowMainWindow(MainWindow &window)
 {
     window.show();

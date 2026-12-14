@@ -6,6 +6,7 @@
 class QObject;
 class QDir;
 class QSettings;
+class QString;
 
 class Application;
 class BuyoutManager;
@@ -49,5 +50,8 @@ void ConnectMainWindow(Application &application,
 void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
 // Hands the window the game data: now if it is loaded, else when it is.
 void ConnectGameData(MainWindow &main_window, RePoE &repoe);
+// Hands the window the line about a backup this start made, for its status
+// bar (MainWindow::ShowBackupNotice).
+void ShowBackupNotice(MainWindow &main_window, const QString &line);
 
 void ShowMainWindow(MainWindow &window);
