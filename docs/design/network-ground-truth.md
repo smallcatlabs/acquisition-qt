@@ -989,9 +989,12 @@ What the request shows:
   for an account. The request was counted: the state reads 1 in each of
   the three windows.
 - The first limit reads five requests in five seconds and a restriction
-  of ten seconds (`hits:period:restriction`, N5): five within five
-  seconds from one address would be refused for ten seconds. No refusal
-  was provoked or seen.
+  of ten seconds (`hits:period:restriction`, N5). A state has been seen
+  to reach its limit with no refusal (N25): five within five seconds
+  from one address would be answered, and a sixth refused, with the
+  address restricted for ten seconds. No refusal was provoked or seen,
+  and how this policy's windows are bucketed is not known (N11, N12),
+  so the margin is not exact.
 
 Not asked: the realms `sony`, `xbox` and `poe2`; `/account/leagues`
 (N39 has it, from August 30); a HEAD of this address.
@@ -1020,13 +1023,15 @@ and `xbox` are counted with `pc`'s are not known.
 Consequence: the comment at the login that called this "a legacy
 endpoint that is not rate limited" was wrong, and is corrected with
 this claim. Taking the application's requests to be counted as the
-observed one was, five changes of the realm box within five seconds
-would have the list refused for ten seconds, by address; the login
-would show that as it shows any list that could not be had. Nothing in
-what the login does changes with this claim. By the maintainer's ruling
-of December 14, 2026, the login keeps this list, asked for as it is,
-until it has to change. For the table of `src/poe/realm.cpp` this is
-the observation that `pc` serves a league list.
+observed one was, the sixth it sends within five seconds would be
+refused, and its address restricted for ten seconds. Nothing in the
+login keeps it from sending that many: each change of the realm box
+sends one at once. The login would show a refused list as it shows any
+list that could not be had. Nothing in what the login does changes with
+this claim. By the maintainer's ruling of December 14, 2026, the login
+keeps this list, asked for as it is, until it has to change. For the
+table of `src/poe/realm.cpp` this is the observation that `pc` serves a
+league list.
 
 ## Open questions
 
