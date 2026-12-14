@@ -168,13 +168,22 @@ class StandIns:
         self.notes = {}
 
 
+def text_at(reply, key):
+    """What `reply` holds at `key`, where it is an object and holds a text
+    there; else nothing. A store can hold a reply that today's reader
+    refuses, and the export writes it as it is, for the audit to name."""
+    value = reply.get(key) if isinstance(reply, dict) else None
+    return value if isinstance(value, str) else None
+
+
 def tab_stand_in(stand_ins, tab):
     """What is written for the name of `tab`."""
     name = tab["name"]
     if stays(name):
         return name
     # A tab without an id is known by its name.
-    number = stand_ins.tabs.setdefault(tab.get("id") or ("name", name), len(stand_ins.tabs) + 1)
+    known_by = text_at(tab, "id") or ("name", name)
+    number = stand_ins.tabs.setdefault(known_by, len(stand_ins.tabs) + 1)
     return f"Tab {number}" + (" " + REMOVE_ONLY if name.endswith(REMOVE_ONLY) else "")
 
 
@@ -186,9 +195,9 @@ def note_stand_in(stand_ins, note):
 
 
 def objects(value):
-    """The objects of a list. A store can hold a reply that today's reader
-    refuses, with a number where a list belongs or a null among its items:
-    what is not a list of objects is left as it is, for the audit to name."""
+    """The objects of a list. Of a reply that today's reader refuses, with a
+    number where a list belongs or a null among its items, what is not a
+    list of objects is left as it is."""
     return [inner for inner in value if isinstance(inner, dict)] if isinstance(value, list) else []
 
 
@@ -202,6 +211,8 @@ def replace_in_item(item, stand_ins):
 
 def replace_in_items(holder, stand_ins):
     """The notes of the items of a tab or of a character."""
+    if not isinstance(holder, dict):
+        return
     for key in ITEM_LISTS:
         for item in objects(holder.get(key)):
             replace_in_item(item, stand_ins)
@@ -210,6 +221,8 @@ def replace_in_items(holder, stand_ins):
 def replace_in_tab(tab, stand_ins):
     """The name of a tab, the names of the tabs under it, and the notes of
     all their items."""
+    if not isinstance(tab, dict):
+        return
     if isinstance(tab.get("name"), str):
         tab["name"] = tab_stand_in(stand_ins, tab)
     replace_in_items(tab, stand_ins)
@@ -289,13 +302,15 @@ def main(out, store_paths):
         ):
             reply = json.loads(text)
             replace_in_tab(reply, stand_ins)
-            write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply)
+            kind = text_at(reply, "type") or "unknown"
+            write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{kind}"), reply)
         for (text,) in db.execute(
             "select json_data from characters where json_data is not null order by id"
         ):
             reply = json.loads(text)
-            names.add(reply.get("name"))  # the name when it was fetched
-            reply["name"] = f"ExampleCharacter{serial['character'] + 1}"
+            names.add(text_at(reply, "name"))  # the name when it was fetched
+            if isinstance(reply, dict):
+                reply["name"] = f"ExampleCharacter{serial['character'] + 1}"
             replace_in_items(reply, stand_ins)
             write("character", reply)
         db.close()

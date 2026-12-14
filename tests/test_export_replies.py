@@ -102,7 +102,9 @@ class Store:
         self.db.execute(table("stashrepo.cpp", "stashes"))
         self.db.execute(table("characterrepo.cpp", "characters"))
 
-    def stash(self, reply, league="Standard"):
+    def stash(self, reply, league="Standard", stored=None):
+        """A row for `reply`, which the store holds as it is, or holds as
+        `stored` where that is given."""
         self.db.execute(
             "insert into stashes (id, realm, league, parent, folder, name, type, stash_index,"
             " meta_public, meta_folder, json_data) values (?, 'pc', ?, ?, ?, ?, ?, ?, 0, 0, ?)",
@@ -114,16 +116,21 @@ class Store:
                 reply["name"],
                 reply["type"],
                 reply.get("index"),
-                json.dumps(reply),
+                json.dumps(reply if stored is None else stored),
             ),
         )
         return self
 
-    def character(self, reply):
+    def character(self, reply, stored=None):
         self.db.execute(
             "insert into characters (id, name, realm, league, listed_at, json_data)"
             " values (?, ?, 'pc', ?, '2026-01-01T00:00:00Z', ?)",
-            (reply["id"], reply["name"], reply.get("league"), json.dumps(reply)),
+            (
+                reply["id"],
+                reply["name"],
+                reply.get("league"),
+                json.dumps(reply if stored is None else stored),
+            ),
         )
         return self
 
@@ -365,6 +372,49 @@ class ExportReplies(unittest.TestCase):
         self.assertEqual(wrote[character["id"]]["equipment"], {"not": "a list"})
         # What can be read of such a reply is replaced as in any other.
         self.assertRegex(wrote[character["id"]]["inventory"][0]["note"], "^" + NOTE + "$")
+
+    def test_a_reply_with_no_text_where_the_export_reads_one_is_written_too(self):
+        # The export reads a tab's id, a stash's type and a character's
+        # name. A reply that has something else there, or is no object at
+        # all, is written as it is.
+        parent = scene("stash-map-parent.json")
+        parent["children"][0]["id"] = ["not", "a text"]
+        parent["children"][1]["id"] = {"nor": "this"}
+        parent["children"][0]["name"] = "Fourteen"
+        parent["children"][1]["name"] = "Three"
+        typeless = scene("stash-two-items.json")
+        typeless["type"] = 5
+        row = scene("stash-captured-beast.json")
+        character = scene("character-wickerman.json")
+        character["name"] = CHARACTER
+        nameless = scene("character-guardian.json")
+        other = dict(nameless, name="ZqWitch")
+        nameless["name"] = ["not", "a text"]
+        store = (
+            self.store()
+            .stash(parent)
+            .stash(dict(typeless, type="PremiumStash"), stored=typeless)
+            .stash(row, league="Covens", stored=[1, 2])
+            .character(character, stored="no object")
+            .character(other, stored=nameless)
+        ).close()
+        written = self.export(store)
+
+        self.assertEqual(written[written_as("stash", "Covens", "unknown", 1)], [1, 2])
+        self.assertEqual(written[written_as("stash", "Standard", "unknown", 1)]["type"], 5)
+        characters = [reply for name, reply in written.items() if name.startswith("character-")]
+        self.assertEqual(len(characters), 2)
+        self.assertIn("no object", characters)
+        named = next(reply for reply in characters if isinstance(reply, dict))
+        self.assertRegex(named["name"], "^ExampleCharacter[0-9]+$")
+        wrote_parent = written[MAPS_1]
+        first, second = wrote_parent["children"][:2]
+        self.assertEqual(first["id"], ["not", "a text"])
+        self.assertEqual(second["id"], {"nor": "this"})
+        # Without a usable id a tab is known by its name.
+        self.assertRegex(first["name"], "^" + TAB + "$")
+        self.assertRegex(second["name"], "^" + TAB + "$")
+        self.assertNotEqual(first["name"], second["name"])
 
     def test_the_check_fails_on_a_name_or_a_note_left_as_it_was(self):
         parent = scene("stash-map-parent.json")
