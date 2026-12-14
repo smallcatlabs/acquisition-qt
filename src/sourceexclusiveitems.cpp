@@ -118,8 +118,9 @@ SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceK
 // source, or an index that names the wrong one, until a source is fetched
 // again. So this does first everything that allocates, and then changes both
 // with steps that cannot fail. One step can: the plain store's insert of a
-// source it does not hold yet. That one is made first, when nothing here has
-// changed. Its replace of a source it holds allocates nothing.
+// source it does not hold yet. That one is made first, when nothing has
+// changed, and it changes nothing when it fails. Its replace of a source it
+// holds allocates nothing.
 SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const FetchSourceKey &source,
                                                                       const Items &items)
 {
