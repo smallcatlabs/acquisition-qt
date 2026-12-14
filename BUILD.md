@@ -391,8 +391,9 @@ directory afterwards hides anything: what is not to be seen is not in it.
 The export writes a reply only where every field it reads of it has the
 shape the wire types give it. At any other it stops, says which reply (its
 kind and its place in the store, never a name) and which field, and leaves
-a directory that is incomplete and is to be deleted; no store the
-application wrote holds such a reply (F62).
+a directory that is incomplete and is to be deleted. The application stores
+only replies its reader took (F62), which rules out most such replies and
+not all: the script's own text says where the reader is laxer than this.
 
 The export reads its files back and fails if it finds a character's or the
 account's name anywhere in one, or a tab's name or a note that is neither a
