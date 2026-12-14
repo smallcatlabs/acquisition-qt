@@ -60,7 +60,8 @@ if either finds something:
   a search for it would find it in every export. It looks at the name of
   each file's reply, the name of every tab in a list called `children`, and
   every one of the three note fields, in any object at any depth; so it
-  finds a note in a list of items the export does not know of. It does not
+  finds a note in a list of items the export does not know of, and one
+  that is not a text, which the export does not replace. It does not
   find a name or a note the game carries under another key, a text that
   only looks like a stand-in, or anything the account wrote that is in a
   field of another kind.
@@ -209,21 +210,25 @@ def replace_in_tab(tab, stand_ins):
         replace_in_tab(child, stand_ins)
 
 
-def left_as_it_was(text, stand_in):
-    return not (stays(text) or re.fullmatch(stand_in, text))
+def left_as_it_was(value, stand_in):
+    """Whether what a name's or a note's field holds is neither a stand-in
+    nor a text with a "~". Anything but a text is neither: the export
+    replaces a text, and what else such a field holds it has not read."""
+    return not (isinstance(value, str) and (stays(value) or re.fullmatch(stand_in, value)))
 
 
 def fields_left(value, is_tab):
     """How many names of tabs and notes in a written reply are neither a
     stand-in nor a text with a "~". Every object of the reply is looked at,
-    and not only the places the export replaces in."""
+    and not only the places the export replaces in. A field that is not
+    there, or is null, holds nothing."""
     found = 0
     if isinstance(value, dict):
-        if is_tab and isinstance(value.get("name"), str):
+        if is_tab and value.get("name") is not None:
             found += left_as_it_was(value["name"], r"Tab [0-9]+( \(Remove-only\))?")
         for key, inner in value.items():
-            if key in NOTES and isinstance(inner, str):
-                found += left_as_it_was(inner, r"note [0-9]+")
+            if key in NOTES:
+                found += inner is not None and left_as_it_was(inner, r"note [0-9]+")
             elif key == "children" and isinstance(inner, list):
                 found += sum(fields_left(child, True) for child in inner)
             else:

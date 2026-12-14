@@ -324,6 +324,25 @@ class ExportReplies(unittest.TestCase):
         # What it says holds no note.
         self.assertNotIn("for a friend", done.stdout + done.stderr)
 
+    def test_a_note_that_is_not_a_text_fails_the_check(self):
+        # The application skips two of the note fields, so a store can hold
+        # one in a shape the reference does not give it. The export replaces
+        # a text; anything else under a note's key is not a stand-in.
+        for number, shape in enumerate((["for a friend"], {"text": "for a friend"}, 5)):
+            with self.subTest(shape=shape):
+                stash = scene("stash-two-items.json")
+                stash["items"][0]["socketedItems"][0]["forum_note"] = shape
+                directory = self.directory / str(number)
+                directory.mkdir()
+                done = self.run_tool(directory / "out", Store(directory).stash(stash).close())
+                self.assertEqual(done.returncode, 1, done.stdout)
+                self.assertNotIn("Traceback", done.stderr)
+                self.assertIn("not replaced in: " + PREMIUM_1 + " (1)", done.stderr)
+        # A note that is null is no note.
+        stash = scene("stash-two-items.json")
+        stash["items"][0]["forum_note"] = None
+        self.export(self.store().stash(stash).close())
+
     def test_the_check_fails_on_a_name_or_a_note_left_as_it_was(self):
         parent = scene("stash-map-parent.json")
         stash = scene("stash-two-items.json")
