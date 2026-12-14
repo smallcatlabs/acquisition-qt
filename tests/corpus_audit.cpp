@@ -77,6 +77,11 @@ int main(int argc, char *argv[])
                   + QString::fromUtf8(corpus::readFile(repoe.filePath("version.txt")).trimmed());
     report << QString() << corpus::auditOf(*game_data, replies)->report();
     const QByteArray text = (report.join('\n') + '\n').toUtf8();
+    // What was logged about no item: why the reader refuses a reply that
+    // part 1 names.
+    for (const QString &line : LogCapture::withLevels(log.take())) {
+        std::fprintf(stderr, "%s\n", qPrintable(line));
+    }
 
     // The report is written when the last of it has left the buffer: a full
     // disk or a closed pipe is found there, and is no report.

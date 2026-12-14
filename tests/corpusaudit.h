@@ -18,27 +18,31 @@
 //      what causes it: an item without a category by its frame type and its
 //      base type, a mod line by its text, a property by its name.
 //   3. What the application logged at warning or above while the items were
-//      built and written out (corpusdump.h), by message.
+//      built and written out (corpusdump.h), by message, each as it was
+//      logged.
 //
 // A line under a count begins with how many there are and ends with one
 // example in square brackets: the reply's file and the id of an item that
-// shows it, which is what tests/cut_replies.py takes.
+// shows it, which is what tests/cut_replies.py takes. A number in a base
+// type, a mod line or a logged line is written "#", so that lines that
+// differ in a number are one.
 //
-// What the report may hold, so that it can be pasted into an issue: the
-// names of the reply files, item ids, JSON keys, and the game's own text
-// (base types, mod lines, property names), each with its numbers written
-// "#". What it may not hold: an item's own name, a note, the name of a tab or
-// of a character, a property's value. A logged message can quote any of the
-// first four, so part 3 prints it with them taken out (corpus::without).
-// The names of the files are the export's, which carry no name but the
-// league's.
+// The audit takes nothing out of what it prints. What may be seen of a
+// store is settled where the replies leave it: tests/export_replies.py
+// writes a stand-in for a character's name, for a tab's name and for a note
+// that holds no "~", and a name that is not in what the audit reads is not in
+// what it prints. So the report of an export holds the names of the reply
+// files (the export's, which carry no name but the league's), item ids, JSON
+// keys, the game's own text (base types, mod lines, property names) and, in
+// a logged line, whatever the application said there: an item's name, a
+// stand-in, a note written as a price. Run on replies that are not an
+// export, it holds their names and notes as they are.
 
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
 
 #include <memory>
-#include <vector>
 
 class GameData;
 class QDir;
@@ -77,38 +81,5 @@ namespace corpus {
     // The audit of every reply file of `dir` (corpus::payloadFiles), read in
     // the order of their names.
     std::unique_ptr<Audit> auditOf(const GameData &game_data, const QDir &dir);
-
-    // A text a logged line may not hold, and what the report writes in its
-    // place.
-    struct Unsaid
-    {
-        QString text;
-        QString mark;
-        // Taken out only where the whole of it stands alone, with no letter
-        // or digit beside it: an item's own name, which is only ever quoted
-        // whole. A text of fewer than four characters is taken out so too.
-        bool whole{false};
-    };
-
-    // `text` with every one of `unsaid` taken out of it. The mark of one
-    // that is not `whole` stands in the place of every four or more
-    // characters in a row that also stand, in the same order, somewhere in
-    // it: so a part of a note that a message quotes goes as the whole does.
-    // This takes out more than was to go: a word the text happens to share
-    // with a note goes too.
-    //
-    // Each is looked for in `text` as it came, not in what another left of
-    // it, and what they find is taken out together: a run that begins
-    // inside another and ends after it goes, and so does the rest of a
-    // tab's name whose beginning a note took. A place that two of them find
-    // has the mark of the first, and marks that are the same and meet are
-    // written once.
-    QString without(const QString &text, const std::vector<Unsaid> &unsaid);
-
-    // The same with one text: a note, or the name of a tab or a character.
-    QString without(const QString &text, const QString &secret, const QString &mark);
-
-    // And with one that is only ever quoted whole, an item's own name.
-    QString withoutWhole(const QString &text, const QString &whole, const QString &mark);
 
 } // namespace corpus

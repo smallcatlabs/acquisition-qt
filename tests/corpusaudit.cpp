@@ -18,7 +18,6 @@
 #include <vector>
 
 #include "corpusdump.h"
-#include "logcapture.h"
 #include "modcatalogue.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
@@ -96,18 +95,6 @@ namespace {
             append(character.*(list.list), out);
         }
         return out;
-    }
-
-    // The name the game shows for where a reply's items are, and what the
-    // report writes in its place.
-    const char *placeMark(const poe::StashTab &)
-    {
-        return "<tab>";
-    }
-
-    const char *placeMark(const poe::Character &)
-    {
-        return "<character>";
     }
 
     // ----- Where a key stands in a JSON text -----
@@ -459,71 +446,6 @@ namespace {
 
 } // namespace
 
-QString corpus::without(const QString &text, const std::vector<Unsaid> &unsaid)
-{
-    constexpr qsizetype kRun = 4;
-    // For each character of the text, the one of `unsaid` that takes it
-    // out: the first that does.
-    constexpr size_t kNone = static_cast<size_t>(-1);
-    std::vector<size_t> taken(static_cast<size_t>(text.size()), kNone);
-    const auto take = [&taken](qsizetype from, qsizetype count, size_t by) {
-        for (auto at = static_cast<size_t>(from); at < static_cast<size_t>(from + count); ++at) {
-            taken[at] = (taken[at] == kNone) ? by : taken[at];
-        }
-    };
-    const auto beside = [&text](qsizetype at) {
-        return (at >= 0) && (at < text.size()) && text[at].isLetterOrNumber();
-    };
-    for (size_t by = 0; by < unsaid.size(); ++by) {
-        const QString &secret = unsaid[by].text;
-        if (secret.trimmed().isEmpty()) {
-            continue;
-        }
-        if (unsaid[by].whole || (secret.size() < kRun)) {
-            for (qsizetype at = text.indexOf(secret); at >= 0; at = text.indexOf(secret, at + 1)) {
-                if (!beside(at - 1) && !beside(at + secret.size())) {
-                    take(at, secret.size(), by);
-                }
-            }
-            continue;
-        }
-        // From every place, the longest run that stands in the secret: one
-        // run can begin inside another and end after it.
-        for (qsizetype at = 0; at < text.size(); ++at) {
-            qsizetype run = 0;
-            while ((at + run < text.size())
-                   && secret.contains(QStringView(text).sliced(at, run + 1))) {
-                ++run;
-            }
-            if (run >= kRun) {
-                take(at, run, by);
-            }
-        }
-    }
-    QString out;
-    const QString *last = nullptr;
-    for (size_t at = 0; at < taken.size(); ++at) {
-        if (taken[at] == kNone) {
-            out += text[static_cast<qsizetype>(at)];
-            last = nullptr;
-        } else if (const QString *mark = &unsaid[taken[at]].mark; !last || (*last != *mark)) {
-            out += *mark;
-            last = mark;
-        }
-    }
-    return out;
-}
-
-QString corpus::without(const QString &text, const QString &secret, const QString &mark)
-{
-    return without(text, {Unsaid{secret, mark, false}});
-}
-
-QString corpus::withoutWhole(const QString &text, const QString &whole, const QString &mark)
-{
-    return without(text, {Unsaid{whole, mark, true}});
-}
-
 struct corpus::Audit::State
 {
     int replies{0};
@@ -537,34 +459,6 @@ struct corpus::Audit::State
     std::map<corpus::Census::Listed, Tallies> listed;
 
     Tallies logged;
-
-    // What the application logged, with what the report may not hold taken
-    // out: the name of the reply's tab or character, and the name and the
-    // note of each item from `from` up to `to`. A name is taken out as the
-    // reply sent it and as the application keeps it, which is without the
-    // markup the game can put before a name ("<<set:MS>>"): a message says
-    // either, the second with the item's type after it. `line` is on one
-    // line, as corpusdump.h hands it over, so each is looked for as it
-    // stands on one line; and all of them at once, in the line as it was
-    // logged (corpus::without).
-    template<typename Wire>
-    static QString sayable(const QString &line,
-                           const Wire &wire,
-                           const WireItems &sent,
-                           const Items &built,
-                           size_t from,
-                           size_t to)
-    {
-        using corpus::oneLine;
-        std::vector<corpus::Unsaid> unsaid;
-        for (size_t i = from; i < to; ++i) {
-            unsaid.push_back({oneLine(sent[i]->name), "<name>", true});
-            unsaid.push_back({oneLine(built[i]->name()), "<name>", true});
-            unsaid.push_back({oneLine(sent[i]->note.value_or(QString())), "<note>", false});
-        }
-        unsaid.push_back({oneLine(wire.name), placeMark(wire), false});
-        return corpus::without(line, unsaid);
-    }
 
     template<typename Wire>
     void read(const GameData &game_data,
@@ -624,13 +518,14 @@ struct corpus::Audit::State
                        listed[what].add(cause, shows(at));
                    });
 
-        // Part 3.
+        // Part 3. A line as it was logged, its numbers written as part 2
+        // writes them; nothing is taken out of it.
         for (const QString &line : reply.logged.no_item + reply.logged.shop) {
-            logged.add(sayable(line, *wire, sent, reply.items, 0, sent.size()), example(file));
+            logged.add(numbersOut(line), example(file));
         }
         for (size_t i = 0; i < sent.size(); ++i) {
             for (const QString &line : reply.logged.built[i] + reply.logged.written[i]) {
-                logged.add(sayable(line, *wire, sent, reply.items, i, i + 1), shows(i));
+                logged.add(numbersOut(line), shows(i));
             }
         }
     }
@@ -644,16 +539,12 @@ corpus::Audit::~Audit() = default;
 
 void corpus::Audit::read(const GameData &game_data, const QString &file, const QByteArray &json)
 {
-    // What the reader logs of a reply it refuses quotes the reply.
-    std::optional<LogCapture> quiet(std::in_place);
+    // The reader says in the log why it refuses a reply; the report names
+    // the reply.
     if (file.startsWith("character-")) {
-        const auto character = json::readCharacter(json);
-        quiet.reset();
-        m_state->read(game_data, file, json, character);
+        m_state->read(game_data, file, json, json::readCharacter(json));
     } else {
-        const auto stash = json::readStash(json);
-        quiet.reset();
-        m_state->read(game_data, file, json, stash);
+        m_state->read(game_data, file, json, json::readStash(json));
     }
 }
 

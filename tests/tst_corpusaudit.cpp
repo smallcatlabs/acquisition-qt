@@ -144,18 +144,12 @@ private slots:
     void aLineThatReachesNoModNameIsReportedWithItsNumbersOut();
 
     // Part 3.
-    void aLoggedLineIsReportedWithoutTheNameAndTheNote();
-    void aNameIsTakenOutAsTheApplicationSaysItToo();
-    void aNoteOfSeveralLinesIsTakenOutWhole();
-    void whatANoteTakesOutDoesNotHideTheRestOfATabsName();
+    void aLoggedLineIsReportedAsItWasLoggedWithItsNumbersOut();
+    void loggedLinesThatDifferInANumberAreOneLine();
 
     // The whole.
     void aDirectoryIsReportedInThreeParts();
     void theScenesAddUpAndCarryNoKey();
-    void theReportHoldsNoNameNoteOrTabName();
-
-    void withoutTakesOutAPartOfTheSecretToo();
-    void withoutWholeTakesOutTheWholeOnly();
 
 private:
     std::shared_ptr<const GameData> m_game_data;
@@ -344,11 +338,12 @@ void CorpusAuditTest::aLineThatReachesNoModNameIsReportedWithItsNumbersOut()
     QCOMPARE(under(census, "mod lines that reach no mod name").join('\n'), expected.join('\n'));
 }
 
-// What the application logs of an item quotes the item: its name where a
-// mod line is flagged in a way the code does not expect, and its note where
-// the note is written as a price and is none (#568). The report has the
-// message without either, and the item's id.
-void CorpusAuditTest::aLoggedLineIsReportedWithoutTheNameAndTheNote()
+// What the application logs of an item is in the report as it was logged,
+// with the item's name and with its note: what is not to be seen is not in
+// what the audit reads (tests/export_replies.py), and the audit takes
+// nothing out. The numbers of a line are written "#", as part 2 writes
+// them.
+void CorpusAuditTest::aLoggedLineIsReportedAsItWasLoggedWithItsNumbersOut()
 {
     const TwoItems two;
     QJsonValue reply = two.reply;
@@ -357,94 +352,60 @@ void CorpusAuditTest::aLoggedLineIsReportedWithoutTheNameAndTheNote()
                  "flags",
                  QJsonObject{{"fractured", true}, {"mutated", true}});
     reply = with(reply, {"items", 1}, "note", "~c/o 5 chaos");
-    const QString mod = reply["items"][0]["explicitMods"][0]["description"].toString();
-    QVERIFY(!mod.isEmpty());
+    QCOMPARE(reply["items"][0]["name"].toString(), QString("Viper Suit"));
+    QCOMPARE(reply["items"][0]["explicitMods"][0]["description"].toString(),
+             QString("65% increased Armour and Energy Shield"));
 
     corpus::Audit audit;
     audit.read(*m_game_data, stashFile(1), written(reply));
     const QStringList expected{
         "lines logged: 2, 2 of them different",
         line(1,
-             "[error] The game's price text '<note>' is not read as a price: the trade site "
-             "ignores '<note>' (current offer)",
+             "[error] The game's price text '~c/o # chaos' is not read as a price: the trade site "
+             "ignores '~c/o' (current offer)",
              stashFile(1),
              two.jewel),
         line(1,
-             "[warning] Modifier on <name> is explicit fractured+mutated: " + mod,
+             "[warning] Modifier on Viper Suit is explicit fractured+mutated: #% increased Armour "
+             "and Energy Shield",
              stashFile(1),
              two.armour),
     };
     QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
 }
 
-// The game can put markup before a name, and the application keeps and says
-// the name without it: of an item without an id (#655) it says the name and
-// the type. The report holds the name in neither form.
-void CorpusAuditTest::aNameIsTakenOutAsTheApplicationSaysItToo()
+// Two lines that differ in a number are one line, counted twice, with the
+// first item as its example: here one mod with two rolls, flagged the same
+// way on two items of one name.
+void CorpusAuditTest::loggedLinesThatDifferInANumberAreOneLine()
 {
     const TwoItems two;
-    const QString name = two.reply["items"][0]["name"].toString();
-    const QString type = two.reply["items"][0]["typeLine"].toString();
-    QVERIFY(!name.isEmpty() && !type.isEmpty());
-    QJsonValue reply = two.reply;
-    reply = with(reply, {"items", 0}, "name", "<<set:MS>><<set:M>><<set:S>>" + name);
-    reply = with(reply, {"items", 0}, "id", QJsonValue(QJsonValue::Undefined));
-    QVERIFY(!reply["items"][0].toObject().contains("id"));
-
-    corpus::Audit audit;
-    audit.read(*m_game_data, stashFile(1), written(reply));
-    const QStringList logged = audit.logged();
-    QCOMPARE(logged.size(), 2);
-    QCOMPARE(logged.first(), QString("lines logged: 1, 1 of them different"));
-    const QString said = "[error] <name> " + type + " in ";
-    QVERIFY2(logged.last().contains(said), qPrintable(logged.last()));
-    QVERIFY2(logged.last().endsWith("[" + stashFile(1) + " an item without an id]"),
-             qPrintable(logged.last()));
-    QVERIFY2(!audit.report().join('\n').contains(name), qPrintable(logged.last()));
-}
-
-// A logged line is written on one line, its line breaks as "\n", and a note
-// is looked for in it as it stands there: the parts of a note between its
-// line breaks go with it, however short they are.
-void CorpusAuditTest::aNoteOfSeveralLinesIsTakenOutWhole()
-{
-    const TwoItems two;
-    const QJsonValue reply = with(two.reply, {"items", 1}, "note", "~c/o\n1\nzq");
+    const QJsonObject flags{{"fractured", true}, {"mutated", true}};
+    QJsonValue reply = with(two.reply, {"items", 0, "explicitMods", 0}, "flags", flags);
+    // The armour once more, with an id of its own, nothing in its sockets
+    // and another roll.
+    QJsonObject second = reply["items"][0].toObject();
+    second["id"] = QString(64, 'a');
+    second.remove("socketedItems");
+    QJsonArray items = reply["items"].toArray();
+    items.append(second);
+    reply = with(reply, {}, "items", items);
+    reply = with(reply,
+                 {"items", 2, "explicitMods", 0},
+                 "description",
+                 "80% increased Armour and Energy Shield");
 
     corpus::Audit audit;
     audit.read(*m_game_data, stashFile(1), written(reply));
     const QStringList expected{
-        "lines logged: 1, 1 of them different",
-        line(1,
-             "[error] The game's price text '<note>' is not read as a price: the trade site "
-             "ignores '<note>' (current offer)",
+        "lines logged: 2, 1 of them different",
+        line(2,
+             "[warning] Modifier on Viper Suit is explicit fractured+mutated: #% increased Armour "
+             "and Energy Shield",
              stashFile(1),
-             two.jewel),
+             two.armour),
     };
     QCOMPARE(audit.logged().join('\n'), expected.join('\n'));
-}
-
-// A note and the name of its tab that begin alike, both written as a price.
-// The note takes the beginning of the tab's name out of a line that says
-// the name, and what is left of the name is three characters, too few to be
-// looked for. Each is looked for in the line as it was logged, so the rest
-// of the name goes as well.
-void CorpusAuditTest::whatANoteTakesOutDoesNotHideTheRestOfATabsName()
-{
-    const TwoItems two;
-    const QString type = two.reply["items"][0]["typeLine"].toString();
-    QJsonValue reply = with(two.reply, {}, "name", "~price 1 div");
-    reply = with(reply, {"items", 0}, "note", "~price 1 chaos");
-    reply = with(reply, {"items", 0}, "id", QJsonValue(QJsonValue::Undefined));
-
-    corpus::Audit audit;
-    audit.read(*m_game_data, stashFile(1), written(reply));
-    const QStringList logged = audit.logged();
-    QCOMPARE(logged.size(), 2);
-    const QString said = "[error] <name> " + type + " in #";
-    QVERIFY2(logged.last().contains(said), qPrintable(logged.last()));
-    QVERIFY2(logged.last().contains(", \"<note><tab>\" has no id"), qPrintable(logged.last()));
-    QVERIFY2(!logged.last().contains("div"), qPrintable(logged.last()));
 }
 
 // A directory as the export writes one, with one reply that holds a key no
@@ -524,99 +485,6 @@ void CorpusAuditTest::theScenesAddUpAndCarryNoKey()
     // Without a category, without a mod name, under their own text, and
     // properties that are not a number: the scenes show all four.
     QCOMPARE(listed, 4);
-}
-
-// No line of the report holds the name of a tab, an item's own name or a
-// note. The scenes are read as they are, two of them tabs named as a price,
-// beside the reply whose logged lines quote a name and a note.
-void CorpusAuditTest::theReportHoldsNoNameNoteOrTabName()
-{
-    const TwoItems two;
-    QJsonValue logging = two.reply;
-    logging = with(logging,
-                   {"items", 0, "explicitMods", 0},
-                   "flags",
-                   QJsonObject{{"fractured", true}, {"mutated", true}});
-    logging = with(logging, {"items", 1}, "note", "~c/o 5 chaos");
-    QList<QJsonObject> replies{logging.toObject()};
-    const QDir scenes(QFINDTESTDATA("fixtures/scenes"));
-    for (const QString &name : scenes.entryList({"stash-*.json"}, QDir::Files)) {
-        replies << scene(name);
-    }
-
-    corpus::Audit audit;
-    QStringList secrets;
-    const std::function<void(const QJsonArray &)> add_items = [&](const QJsonArray &items) {
-        for (const QJsonValue &item : items) {
-            secrets << item["name"].toString() << item["note"].toString();
-            add_items(item["socketedItems"].toArray());
-        }
-    };
-    for (qsizetype i = 0; i < replies.size(); ++i) {
-        audit.read(*m_game_data, stashFile(static_cast<int>(i) + 1), written(replies[i]));
-        secrets << replies[i]["name"].toString();
-        add_items(replies[i]["items"].toArray());
-    }
-    secrets.removeAll(QString());
-    secrets.removeDuplicates();
-    QVERIFY(secrets.contains("~c/o 5 chaos"));
-    QVERIFY(secrets.contains(two.reply["name"].toString()));
-    QVERIFY(secrets.contains(two.reply["items"][0]["name"].toString()));
-    QVERIFY(secrets.size() > 20);
-
-    // A name of fewer than four characters, such as the tab "1" of a scene,
-    // cannot be looked for in the whole report: corpus::without says what
-    // becomes of one in a logged line.
-    const QStringList report = audit.report();
-    QCOMPARE(report.filter("lines logged: 2").size(), 1);
-    for (const QString &secret : secrets) {
-        if (secret.size() < 4) {
-            continue;
-        }
-        const QStringList holding = report.filter(secret);
-        QVERIFY2(holding.isEmpty(), qPrintable(secret + "\n" + holding.join('\n')));
-    }
-}
-
-void CorpusAuditTest::withoutTakesOutAPartOfTheSecretToo()
-{
-    const QString note = "keep ~b/o 5 chaos for now";
-    // The part a message quotes, and the whole.
-    QCOMPARE(corpus::without("The game's price text '~b/o 5 chaos' is not read", note, "<note>"),
-             QString("The game's price text '<note>' is not read"));
-    QCOMPARE(corpus::without("said: keep ~b/o 5 chaos for now.", note, "<note>"),
-             QString("said: <note>."));
-    // Fewer than four characters in a row are no part of it; four that the
-    // text happens to share with it go too, here "s for ".
-    QCOMPARE(corpus::without("chats", note, "<note>"), QString("chats"));
-    QCOMPARE(corpus::without("it stays for a while", note, "<note>"),
-             QString("it stay<note>a while"));
-    // A run can begin inside another and end after it: of a note with a
-    // price in quotes and a second price, a message quotes the second. The
-    // run from the quote before it ends at the "1"; the run from the "~"
-    // reaches the end, and both go.
-    QCOMPARE(corpus::without("The game's price text '~c/o 1 ax' is not read",
-                             "Selling '~c/o 1' ~c/o 1 ax",
-                             "<note>"),
-             QString("The game's price text<note>' is not read"));
-    // A short secret goes where it stands alone, and only there.
-    QCOMPARE(corpus::without("Cannot say: C, 4 and 14", "C", "<tab>"),
-             QString("Cannot say: <tab>, 4 and 14"));
-    QCOMPARE(corpus::without("Cannot say: C, 4 and 14", "4", "<tab>"),
-             QString("Cannot say: C, <tab> and 14"));
-    QCOMPARE(corpus::without("nothing to take", QString(), "<tab>"), QString("nothing to take"));
-}
-
-void CorpusAuditTest::withoutWholeTakesOutTheWholeOnly()
-{
-    QCOMPARE(corpus::withoutWhole("Modifier on Lightning Coil is odd: +10% to Lightning Resistance",
-                                  "Lightning Coil",
-                                  "<name>"),
-             QString("Modifier on <name> is odd: +10% to Lightning Resistance"));
-    QCOMPARE(corpus::withoutWhole("Voices, and Voices again; not Voicesx", "Voices", "<name>"),
-             QString("<name>, and <name> again; not Voicesx"));
-    QCOMPARE(corpus::withoutWhole("nothing to take", QString(), "<name>"),
-             QString("nothing to take"));
 }
 
 ACQ_TEST_GUILESS_MAIN(CorpusAuditTest)
