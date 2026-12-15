@@ -81,6 +81,19 @@ public:
     // the same slot cannot: both states refuse it the same way.
     bool isUpdating() const { return m_worker.isUpdating(); }
 
+    // How many replies have arrived and wait for the handler under way to
+    // return (#693). A test that delivers a reply from a slot of a handler's
+    // signal asks this there, to tell a reply that waits from one that has
+    // not arrived.
+    size_t repliesWaiting() const
+    {
+        size_t waiting = 0;
+        for (const auto *turn = m_worker.m_longest_waiting; turn; turn = turn->behind()) {
+            ++waiting;
+        }
+        return waiting;
+    }
+
     ProgressForTest progressCounters() const
     {
         return {m_worker.m_stashes_received,
