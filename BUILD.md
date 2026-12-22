@@ -82,7 +82,11 @@ stricter:
 
 CMake fetches third-party libraries (sentry-native, glaze, cpp-semver, spdlog,
 QCoro, and QXlsx) at configure time via FetchContent; the vendored qdarkstyle
-lives in `deps/`. QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
+lives in `deps/`. Each is pinned by commit in `CMakeLists.txt`, with its release
+tag in a trailing comment. A tag can be moved and a commit cannot, so a build
+uses the sources that were reviewed or fails to configure.
+
+QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
 are kept out of the build with `QCORO_BUILD_EXAMPLES=OFF` and
@@ -916,7 +920,7 @@ the apt packages, the locale and clang-format already installed.
   all jobs": "Re-run failed jobs" keeps the earlier choice.
 - On the pool, `Configure` builds the FetchContent dependencies from copies
   in the runner image instead of cloning them, when the image holds the
-  exact repository and tag `CMakeLists.txt` asks for; a bumped or new
+  exact repository and commit `CMakeLists.txt` asks for; a bumped or new
   dependency downloads as usual.
 - On the pool, the steps that install Qt and packages are skipped, and
   `Check runner image` fails at once if the image's Qt or clang-format does not
