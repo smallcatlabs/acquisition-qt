@@ -25,6 +25,7 @@
 #include <QTreeWidget>
 #include <QUrlQuery>
 
+#include <algorithm>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -32,6 +33,7 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "datastore/characterrepo.h"
 #include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
@@ -56,8 +58,11 @@ private slots:
     // Step 2: start with cached items; the window is usable while they load.
     void startsWithCachedItems();
     void aLiveRunsRecordIsWhatTheWindowShows();
-    // Logging in before the game data has arrived (#386).
-    void categoryFilterWorksAfterAnEarlyLogin();
+    // The window is shown before the game data has arrived (#386).
+    void categoryFilterWorksOnceTheGameDataIsIn();
+    // The session's items are built from its own game's data (#644).
+    void aPathOfExile2SessionHasItsOwnGameData();
+    void anUnknownRealmIsRefused();
     // Step 3: a refresh keeps selection, the current row and collapsed tabs.
     void refreshCheckedKeepsTheView();
     void refreshSelectedKeepsTheView();
@@ -212,7 +217,6 @@ void AppSmokeTest::cleanupTestCase()
 void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 {
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
@@ -252,7 +256,6 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 void AppSmokeTest::startsWithCachedItems()
 {
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     // The application's own switch for a slow load: 200 ms for each cached
     // tab, so there is a while in which to be usable. The worker reads it
     // when the load starts, so it stays set until the items are in.
@@ -352,19 +355,18 @@ void AppSmokeTest::startsWithCachedItems()
     QCOMPARE(surprises(fixture), QString());
 }
 
-void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
+void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
 {
     AppFixture fixture;
-    // No event has been processed yet, so the game data has not arrived:
-    // this is the user who presses Login while it is still being fetched.
-    QVERIFY(!fixture.access().gameDataLoaded());
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
+    // The game data is asked for at the login, so the window is built
+    // without it.
+    QVERIFY(!fixture.access().gameDataLoaded());
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class, as after a login that waited for
-    // the game data: "<any>", the game data's 90 class names and the
+    // The list offers every item class: "<any>", the game data's 90 class names and the
     // application's own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
     QCOMPARE(category.count(), 92);
@@ -379,6 +381,72 @@ void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
                          "        Hollow Vision Hypnotic Eye Jewel"));
 
     QCOMPARE(surprises(fixture), QString());
+}
+
+void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
+{
+    const QString league = "Early Access"; // the scene's
+    AppFixture fixture([&](AppFixture &f) {
+        const QByteArray reply = readScene("poe2-character-granted-skill.json");
+        const auto character = json::readCharacter(reply);
+        QVERIFY(character.has_value());
+        const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+        QVERIFY(store->characters().saveCharacterList({*character}));
+        QVERIFY(store->characters().saveCharacter(*character, reply));
+
+        // Entries of Path of Exile 2's export for two of its items. Path of
+        // Exile 1's data has neither.
+        const QString poe2 = "https://repoe-fork.github.io/poe2/";
+        f.network->answer(poe2 + "version.txt", {.body = "1.0.0.5.3"});
+        f.network
+            ->answer(poe2 + "item_classes.min.json",
+                     {.body = R"({"ManaFlask":{"name":"Mana Flasks"},"Belt":{"name":"Belts"}})"});
+        f.network->answer(
+            poe2 + "base_items.min.json",
+            {.body
+             = R"({"Metadata/Items/Flasks/FourFlaskMana1":{"domain":"flask","item_class":"ManaFlask","name":"Lesser Mana Flask","release_state":"released","tags":[]},"Metadata/Items/Belts/FourBelt2":{"domain":"item","item_class":"Belt","name":"Linen Belt","release_state":"released","tags":[]}})"});
+        f.network->answer(poe2 + "mods.min.json", {.body = "{}"});
+        f.network->answer(
+            poe2 + "stat_translations/stat_descriptions.min.json",
+            {.body = R"([{"English":[{"format":["#"],"string":"+{0} to [Strength|Strength]"}]}])"});
+    });
+
+    // Nothing is loaded before a login has settled the realm.
+    QTest::qWait(300);
+    QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "repoe-fork"),
+             QStringList());
+
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, "poe2", league));
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTRY_COMPARE(fixture.tree().model()->rowCount(), 1);
+    const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
+                                                         "repoe-fork");
+    QCOMPARE(asked.size(), 5);
+    QCOMPARE(asked.filter("https://repoe-fork.github.io/poe2/").size(), 5);
+
+    // The categories offered are that data's, and a choice finds the item.
+    QComboBox &category = fixture.categoryBox();
+    QCOMPARE(category.count(), 4); // with "<any>" and Captured Beasts
+    const int mana_flasks = category.findText("Mana Flasks");
+    QVERIFY(mana_flasks > 0);
+    category.setCurrentIndex(mana_flasks);
+    QTRY_COMPARE(shown(fixture).filter("Flask").size(), 1);
+    QVERIFY2(text(fixture).contains("Lesser Mana Flask"), qPrintable(text(fixture)));
+}
+
+// A realm no game is known for starts no session: there would be no data to
+// build its items from.
+void AppSmokeTest::anUnknownRealmIsRefused()
+{
+    AppFixture fixture;
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, "poe3", AppFixture::kLeague));
+    QVERIFY(!fixture.access().hasSession());
+    const auto labels = fixture.access().login().findChildren<QLabel *>();
+    QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) {
+        return label->text().contains("does not know the realm 'poe3'");
+    }));
 }
 
 void AppSmokeTest::refreshCheckedKeepsTheView()
@@ -1033,7 +1101,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnreadableCacheDropped()
                         " ELSE json_data END AS json_data, json_version FROM stashes_stored")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(QTest::qWaitFor(
@@ -1094,7 +1161,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnloadedTabDropped()
                    {QString("UPDATE stashes SET json_version = 0 WHERE id = '%1'")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(

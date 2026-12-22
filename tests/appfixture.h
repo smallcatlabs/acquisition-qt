@@ -200,13 +200,9 @@ public:
         return *view;
     }
 
-    // Waits for the game data, as a user who has to find the Login button
-    // does, then logs in and waits until the cached items are in the tree.
+    // Logs in and waits until the cached items are in the tree.
     bool logInAndLoad()
     {
-        if (!QTest::qWaitFor([this] { return access().gameDataLoaded(); }, 10000)) {
-            return false;
-        }
         logIn();
         return QTest::qWaitFor([this] { return tree().model()->rowCount() == m_rows; }, 10000);
     }
@@ -716,8 +712,8 @@ private:
         settings.setValue("account", kAccount);
     }
 
-    // What the application asks for before anyone has logged in: the game
-    // data, the release list and the league list.
+    // What the application asks for before anyone has logged in, the release
+    // list and the league list, and at a login the game data.
     void answerStartUp()
     {
         const QString repoe = "https://repoe-fork.github.io/";
