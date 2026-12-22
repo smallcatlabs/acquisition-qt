@@ -89,6 +89,10 @@ private slots:
     // backups use, and one that made no backup says nothing.
     void backupOfAnEarlierVersionIsSaidInTheStatusBar();
     void startWithoutABackupSaysNothingOfBackups();
+    // Not smoke steps (#643): what the window offers follows what the
+    // session's realm serves.
+    void aSessionWithStashesOffersTheShopAndPrices();
+    void aSessionWithoutStashesOffersCharactersOnly();
     // Not smoke steps (#640): what a live run asks of the realm `poe2`, the
     // characters and nothing else, and what it leaves of the replies.
     void poe2CaptureAsksForTheCharactersAndNothingElse();
@@ -1271,6 +1275,101 @@ void AppSmokeTest::startWithoutABackupSaysNothingOfBackups()
     QVERIFY(notice);
     QVERIFY(!notice->isVisible());
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    const QString kCharactersOnly = "Path of Exile 2: characters only";
+
+} // namespace
+
+void AppSmokeTest::aSessionWithStashesOffersTheShopAndPrices()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+
+    QVERIFY(fixture.menuTitles().contains("Shop"));
+    QVERIFY(fixture.menuTitles().contains("Currency"));
+    const QStringList tabs = fixture.menuEntries("Tabs");
+    QVERIFY(tabs.contains("Get map stashes") && tabs.contains("Get unique stashes"));
+    QVERIFY(fixture.priceBox().isVisible());
+    QVERIFY2(!fixture.statusText().contains(kCharactersOnly), qPrintable(fixture.statusText()));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// #643: a session of `poe2`, whose realm serves characters and no stashes,
+// started with automatic shop updates on, a setting all sessions share. The
+// window offers no shop, currency or price, and says why; a refresh asks for
+// characters and nothing else, and ends with no word of the forum shop. Six
+// of the listed characters are in the league and three of those are scenes,
+// so the refresh of their items is of these three, selected.
+void AppSmokeTest::aSessionWithoutStashesOffersCharactersOnly()
+{
+    AppFixture fixture(
+        [](AppFixture &before) {
+            QSettings(before.dir.filePath("settings.ini"), QSettings::IniFormat)
+                .setValue("shop_autoupdate", true);
+        },
+        AppFixture::Scene::Poe2Characters);
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QVERIFY(fixture.access().shop().auto_update());
+
+    QCOMPARE(fixture.menuTitles(), QStringList({"Tabs", "Settings", "Help"}));
+    QCOMPARE(fixture.menuEntries("Tabs"),
+             QStringList({"Fetch tabs list",
+                          "Refresh checked tabs",
+                          "Refresh all tabs",
+                          "Auto refresh checked tabs",
+                          "Auto refresh interval..."}));
+    QVERIFY(!fixture.priceBox().isVisible());
+    QVERIFY2(fixture.statusText().contains(kCharactersOnly), qPrintable(fixture.statusText()));
+
+    auto *fetch_list = fixture.window().findChild<QAction *>("actionFetchTabsList");
+    QVERIFY(fetch_list);
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] { fetch_list->trigger(); })));
+    QCOMPARE(fixture.apiRequests(), QStringList({"HEAD /character/poe2", "GET /character/poe2"}));
+
+    const QStringList names{"ExampleCharacter1", "ExampleCharacter7", "ExampleCharacter8"};
+    fixture.select(names.first());
+    for (const QString &name : names) {
+        fixture.tree().selectionModel()->select(fixture.row(name),
+                                                QItemSelectionModel::Select
+                                                    | QItemSelectionModel::Rows);
+    }
+    const qsizetype listed = fixture.apiGets().size();
+    QAction &refresh_selected = fixture.menuAction("Refresh Selected");
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_selected.trigger(); })));
+    QStringList fetched = fixture.apiGets().mid(listed);
+    fetched.sort();
+    QCOMPARE(fetched,
+             QStringList({"/character/poe2",
+                          "/character/poe2/ExampleCharacter1",
+                          "/character/poe2/ExampleCharacter7",
+                          "/character/poe2/ExampleCharacter8"}));
+
+    // Each character's items are in its row, and an item that is selected
+    // brings no price box back.
+    const std::vector<std::pair<QString, QString>> worn{{"ExampleCharacter1", "Lesser Life Flask"},
+                                                        {"ExampleCharacter7",
+                                                         "Splintered Tower Shield"},
+                                                        {"ExampleCharacter8",
+                                                         "Blight Star Rattling Sceptre"}};
+    for (const auto &[character, item] : worn) {
+        const QModelIndex header = fixture.row(character);
+        QStringList items;
+        for (int i = 0; i < fixture.tree().model()->rowCount(header); ++i) {
+            items << fixture.tree().model()->index(i, 0, header).data().toString();
+        }
+        QVERIFY2(items.contains(item), qPrintable(character + ": " + items.join(", ")));
+    }
+    fixture.select("Splintered Tower Shield");
+    QTest::qWait(1000);
+    saveTestScreenshot(fixture.window(), "refreshed");
+    QVERIFY(!fixture.priceBox().isVisible());
+    QCOMPARE(fixture.websiteRequests(), QStringList());
+    QCOMPARE(fixture.access().shop().updates().size(), size_t(0));
     QCOMPARE(surprises(fixture), QString());
 }
 
