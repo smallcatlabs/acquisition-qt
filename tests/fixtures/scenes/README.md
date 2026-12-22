@@ -21,6 +21,10 @@ them would break for no reason of its own. The rules, which the
   reads every `character-*.json` as a Path of Exile 1 reply does not read
   one. `tst_payloads` reads these strictly too, by those two patterns of
   their own, and fails if a scene is taken by no pattern.
+- The website's list of stash tabs is called `website-stash-index.json`, or
+  `website-stash-index-<what>.json`. It is no stash tab, so it must not have
+  a name that `stash-*.json` takes. `tst_payloads` reads it strictly by a
+  pattern of its own.
 - Every scene is named by a test. One that nothing reads is deleted.
 - What is made from the sample changes with it: the game-data
   excerpt in `../payloads-repoe` and the golden files in
@@ -48,6 +52,14 @@ the character's place in the list, in the list and in the character's own
 reply alike. Each is spelled as the export spells a reply; written on one
 line again, it is the bytes that were received, but for the names.
 
+The scene of the website is not from the sample either. It is the whole
+reply of `character-window/get-stash-items`, captured by the maintainer on
+December 22, 2026, for one account in the league `Covens` (#630). Each tab's
+name is `Tab <n>`, where n is its place in the list, and each id, of a tab or
+of an item, is a made-up one, 64 characters long as sent. So its ids match no
+other scene's. It is spelled as the export spells a reply; written on one
+line again, it is the bytes that were received, but for the names and ids.
+
 | Scene | What it is | What a test can rely on |
 |---|---|---|
 | `character-guardian.json` | a Standard character | its guardian holds five items, one of them `Leer Cast` (a Festival Mask); it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), holds gems and has a fractured mod and the crafting bench's trigger craft |
@@ -71,3 +83,4 @@ line again, it is the bytes that were received, but for the names.
 | `stash-two-items.json` | a premium tab | no price; two items: a body armour with one gem socketed in it, then a jewel (`Hollow Vision`) |
 | `stash-veiled-suffix.json` | a quad tab, cut to one item from a reply of December 21, 2026 | a rare ring, `Cataclysm Spiral` (an Iron Ring), with three explicit mods and one veiled mod, a suffix, sent as an object |
 | `stash-viscera.json` | a premium tab | five items: three parts for the Wickerman, one of them `Greater Justicar's Helm`, beside boots and a ring |
+| `website-stash-index.json` | the website's list of an account's stash tabs, the whole reply | 48 tabs, numbered 0 to 47 in order, each `id` 64 characters long and unique in its first ten; no folder among them, but tabs of the map and unique types (11, 13 and 14); beside the list, the 22 items of the first tab, a quad tab, one of them a ring with a veiled suffix sent as an object |

@@ -33,7 +33,7 @@ macro(allowed_tree)
 endmacro()
 
 set(not_a_scene "is not a scene: a test reads a scene (readScene), never a file of the sample")
-set(scene_name "a scene is called stash-<what>.json or character-<what>.json, or poe2-character-<what>.json or poe2-characters-<what>.json for a Path of Exile 2 reply, in lower case letters and hyphens")
+set(scene_name "a scene is called stash-<what>.json or character-<what>.json, or poe2-character-<what>.json or poe2-characters-<what>.json for a Path of Exile 2 reply, or website-stash-index.json or website-stash-index-<what>.json for the website's tab list, in lower case letters and hyphens")
 set(unread "no source under tests/ names this scene: delete it")
 set(derived "only tst_golden and the corpus tools read what is made from the sample: game data for a test is in tests/fixtures/repoe")
 
@@ -148,6 +148,28 @@ allowed_tree()
 source(tests/fixtures/scenes/poe2-character-level-1.json "{}\n")
 source(tests/tst_shop.cpp "const auto reply = readScene(\"poe2-character-level-1.json\")\n")
 refused("tests/fixtures/scenes/poe2-character-level-1.json ${scene_name}")
+
+# The website's tab list, which is no stash tab (#630).
+
+case("the website's tab list, alone or with what it shows, named by a test is accepted")
+allowed_tree()
+source(tests/fixtures/scenes/website-stash-index.json "{}\n")
+source(tests/fixtures/scenes/website-stash-index-one-tab.json "{}\n")
+source(tests/tst_shop.cpp
+    "const auto list = readScene(\"website-stash-index.json\")\nconst auto one = readScene(\"website-stash-index-one-tab.json\")\n")
+accepted("The reply files tests name are the 4 scenes, each named by a test (5 files checked).")
+
+case("a reply of the website that is no scene is refused, by its whole name")
+allowed_tree()
+source(tests/tst_shop.cpp "// As in website-stash-index-0001.json.\n")
+refused("website-stash-index-0001.json ${not_a_scene}")
+
+case("another reply of the website, or a list whose name ends in a number, is refused")
+allowed_tree()
+source(tests/fixtures/scenes/website-stash-items.json "{}\n")
+source(tests/fixtures/scenes/website-stash-index-2.json "{}\n")
+refused("tests/fixtures/scenes/website-stash-items.json ${scene_name}"
+    "tests/fixtures/scenes/website-stash-index-2.json ${scene_name}")
 
 # 3. Every scene is named by a source under tests/.
 

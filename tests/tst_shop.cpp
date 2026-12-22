@@ -118,7 +118,6 @@ private slots:
     void unreadableItemInTheStashIndexDoesNotStopTheShop();
     void copyIgnoresAnUnreadableItemInTheStashIndex();
     void truncatedStashIndexStopsTheShop();
-    void sixtyFourCharacterTabIdIsLinked();
     void editPage403RejectsPoeSession();
     void shopPost403RejectsPoeSession();
     void continuationDoesNotRunAfterShopDestruction();
@@ -177,6 +176,10 @@ private slots:
     // tst_mainwindow has no shop test to sit beside, so the menu check
     // lives here with the main-window fixture.
     void autoUpdateMenuFollowsTheSetting();
+
+    // #630: the website's own reply, which names a tab by 64 characters and
+    // leaves folders out of its numbers.
+    void tabsAfterAFolderAreLinkedByTheWebsitesNumbers();
 
     // #300: the rendered pages, pinned exactly before the renderer moves
     // out of Shop.
@@ -639,7 +642,7 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.networkManager->count(), 0);
 
-    fixture.rateLimiter->resolve(0, R"({"tabs":[{"n":"one","i":0,"id":"0123456789abcdef"}]})");
+    fixture.rateLimiter->resolve(0, readScene("website-stash-index.json"));
     drainEvents();
 
     // Exactly one forum request: the edit-thread page for the single
@@ -699,26 +702,6 @@ void ShopTest::truncatedStashIndexStopsTheShop()
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("could not read your stash tab list"),
              qPrintable(warnings.first().first().toString()));
-}
-
-// The website names a tab by 64 characters, the API by the first ten of them.
-void ShopTest::sixtyFourCharacterTabIdIsLinked()
-{
-    ShopFixture fixture;
-    armForSubmission(fixture);
-    publishPricedItem(fixture, "item-a", 1);
-    const QString other = QString("stash00002").leftJustified(64, 'a');
-    const QString tab = QString("stash00001").leftJustified(64, 'b');
-    const QString index = QString(R"({"tabs":[{"n":"Other","i":0,"id":"%1"},)"
-                                  R"({"n":"Test Tab","i":1,"id":"%2"}]})")
-                              .arg(other, tab);
-
-    fixture.shop->SubmitShopToForum();
-    fixture.rateLimiter->resolve(0, index.toUtf8());
-    drainEvents();
-    QString posted;
-    completeForumSubmission(fixture, 0, &posted);
-    QVERIFY2(posted.contains("location=\"Stash2\""), qPrintable(posted));
 }
 
 void ShopTest::editPage403RejectsPoeSession()
@@ -789,7 +772,7 @@ void ShopTest::continuationDoesNotRunAfterShopDestruction()
     // the forum edit-thread page, so zero requests is the evidence. (No
     // crash alone would not distinguish "dropped" from "ran and happened
     // not to fault".)
-    fixture.rateLimiter->resolve(0, R"({"tabs":[{"n":"one","i":0,"id":"0123456789abcdef"}]})");
+    fixture.rateLimiter->resolve(0, readScene("website-stash-index.json"));
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 0);
     // The promise did settle, so the test cannot pass by never completing.
@@ -1654,6 +1637,50 @@ namespace {
     }
 
 } // namespace
+
+// The API lists a folder and numbers it, the website does not (T24). So past
+// the folder a link's number is the API's index, not the index plus one. The
+// tab list is the website's; the folder's place is this test's, as the API's
+// list of the same league was not captured.
+void ShopTest::tabsAfterAFolderAreLinkedByTheWebsitesNumbers()
+{
+    const QByteArray scene = readScene("website-stash-index.json");
+    const QJsonArray listed = QJsonDocument::fromJson(scene).object()["tabs"].toArray();
+    // A tab as the API names it, by the first ten characters of its id.
+    const auto apiTab = [&listed](int place, unsigned api_index) {
+        const QJsonObject tab = listed[place].toObject();
+        return makeTestStashLocation(tab["id"].toString().first(10), tab["n"].toString(), api_index);
+    };
+    poe::StashTab folder;
+    folder.id = "f01de70001";
+    folder.name = "Folder";
+    folder.type = "Folder";
+    folder.index = 1;
+    const ItemLocation before = apiTab(0, 0);
+    const ItemLocation after = apiTab(1, 2);
+    const ItemLocation last = apiTab(47, 48);
+    const Items items{makeShopItem("a", before, 0),
+                      makeShopItem("b", after, 1),
+                      makeShopItem("c", last, 2)};
+
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.itemsManager->OnItemsRefreshed(items,
+                                           {before, ItemLocation(folder), after, last},
+                                           false);
+    for (const auto &item : items) {
+        fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(1));
+    }
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, scene);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QCOMPARE(posted,
+             R"([spoiler][spoiler=" ~b/o 1 chaos"])" + stashLink(1, 0) + stashLink(2, 1)
+                 + stashLink(48, 2) + "[/spoiler][/spoiler]");
+}
 
 void ShopTest::renderOnePage()
 {
