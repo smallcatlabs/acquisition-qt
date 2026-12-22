@@ -401,6 +401,8 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
         fixture.manager->ReloadBuyouts();
         const QString said = log.text();
         QCOMPARE(said.count('\n'), 1);
+        QVERIFY2(said.contains("the trade site probably lists such an item with no price"),
+                 qPrintable(said));
         QVERIFY2(said.contains("Current Offer") && said.contains("1 on items")
                      && said.contains("1 on tabs"),
                  qPrintable(said));

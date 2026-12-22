@@ -233,13 +233,15 @@ old amount back. (Earlier versions stored the amount and currency of a *No
 price* or *[Ignore]* row, out of sight. Such a row is read as before, and
 keeps them, unseen, until you edit it.)
 
-Earlier versions also offered *Current Offer* (`~c/o`), the best offer
-received so far. It is retired and can no longer be chosen. A price you set
-with it is kept, and is posted with `~c/o` as before. The price editor shows
-it as *Current Offer*, with its amount and currency greyed out: to change
-the price, choose another type, which keeps the amount and currency and lets
-you edit them. When Acquisition loads your prices it writes one line to the
-log saying how many such prices there are.
+Earlier versions also offered *Current Offer* (`~c/o`), the best offer received
+so far. It is retired and can no longer be chosen. A price you set with it is
+kept, and is posted with `~c/o` as before. The trade site probably shows no
+price for such an item, though people who read your forum thread still see the
+offer; choose *Buyout* or *Fixed price* to have a price shown there. The price
+editor shows it as *Current Offer*, with its amount and currency greyed out: to
+change the price, choose one of those two types, which keeps the amount and
+currency and lets you edit them. When Acquisition loads your prices it writes
+one line to the log saying how many such prices there are.
 
 ### Tab prices and inheritance
 
