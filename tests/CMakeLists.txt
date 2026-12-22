@@ -590,9 +590,11 @@ acq_add_scenario_test(tst_applogin
     poe2AsksForItsLeaguesOnceSignedIn
     poe2AnswerIsKeptWhileAnotherRealmIsChosen
     poe2LeaguesAreThoseOfTheAccountSignedIn
-    poe2ListThatGivesNoLeagueIsAnError
+    poe2ListWithoutALeagueIsKept
+    poe2ListThatFailsIsAskedAgainAfterAWait
     poe2ListRefusedForTheTokenIsAskedAgain
     poe2ListTooSoonWaitsAsToldBeforeAskingAgain
+    poe2WaitOutlastsARestart
     savedPoe2LeagueIsChosenOnlyWhileItIsListed
     poe2LoginShowsItsCharacters
     apiRejectionRenewsTheLogin

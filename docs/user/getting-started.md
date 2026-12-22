@@ -165,15 +165,17 @@ is not offered. The league you used last is chosen for you while a character is
 in it; otherwise choose another. It is remembered apart from the league of the
 other realms.
 
-Acquisition asks for the leagues once for each sign-in. If you make a character
+Once it has your characters' leagues, Acquisition keeps them for as long as
+you stay signed in as that account. If you make a character
 in another league while the login window is open, restart Acquisition to see
 that league.
 
 | Message on the login window | Meaning |
 |---|---|
-| *This account has no Path of Exile 2 character in a league.* | There is nothing to show for this account. Once it has a character, choose *poe2* again |
-| *Error requesting leagues: ...* | Your characters could not be fetched. Choose *poe2* again to retry |
-| *Path of Exile allows no more requests for this account's characters for now. Acquisition asks again at ...* | Your characters were asked for too often in a short time, by Acquisition or another tool. Leave the window open until the time shown; choosing the realm again or signing in as someone else does not shorten the wait. You can use another realm meanwhile |
+| *This account has no Path of Exile 2 character in a league. Once it has one, restart Acquisition.* | There is nothing to show for this account. Sign in as another account, or restart Acquisition once this one has a character |
+| *Error requesting leagues: ... Acquisition asks again at ...* | Your characters could not be fetched. Acquisition tries again by itself after a minute and a half |
+| *Your Path of Exile 2 characters cannot be asked for yet. Acquisition asks again at ...* | You restarted Acquisition during such a wait |
+| *Path of Exile allows no more requests for this account's characters for now. Acquisition asks again at ...* | Your characters were asked for too often in a short time, by Acquisition or another tool. Leave the window open until the time shown; choosing the realm again, signing in as someone else or restarting does not shorten the wait. You can use another realm meanwhile |
 
 After the first login the window is empty: choose **Tabs → Refresh all tabs**
 to fetch your characters. Path of Exile allows the list of characters to be

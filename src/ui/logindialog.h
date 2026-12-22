@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <chrono>
 #include <expected>
 #include <variant>
 
@@ -85,15 +86,19 @@ private:
     {
         QStringList leagues;
     };
+    struct NoLeague // an answer like Have, with no league in it
+    {
+        QString error;
+    };
     struct Failed // it could not be had
     {
         QString error;
     };
-    struct Waiting // a 429: nothing is asked until m_character_leagues_wait fires
+    struct Waiting // nothing is asked until m_character_leagues_wait fires
     {
         QString error;
     };
-    using LeagueList = std::variant<NotAsked, Asking, Have, Failed, Waiting>;
+    using LeagueList = std::variant<NotAsked, Asking, Have, NoLeague, Failed, Waiting>;
     // The leagues in a reply, or why there are none, for the user.
     using LeagueReader = std::expected<QStringList, QString> (*)(const QByteArray &reply);
 
@@ -108,6 +113,10 @@ private:
     void LoginWithOAuth();
     void SendLeagueRequest(LeagueList &list, const QNetworkRequest &request, LeagueReader read);
     LeagueList LeaguesAnswered(const LeagueList &list, QNetworkReply *reply, LeagueReader read);
+    // Forbids to ask for the characters for `wait`, over a restart too.
+    // `reason` is why, for the user; it may be empty.
+    Waiting WaitForCharacters(std::chrono::milliseconds wait, const QString &reason);
+    void RestoreWaitForCharacters();
     // The one place a league list's state changes.
     void EnterLeagueList(LeagueList &list, LeagueList next);
     bool RealmHasLeagueList() const;

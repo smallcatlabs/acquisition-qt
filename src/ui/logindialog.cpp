@@ -4,6 +4,7 @@
 #include "ui/logindialog.h"
 #include "ui_logindialog.h"
 
+#include <algorithm>
 #include <chrono>
 #include <utility>
 
@@ -58,15 +59,16 @@ using namespace std::chrono_literals;
 // (#643). "Chosen" is such a realm being chosen in the box:
 //   NotAsked --chosen, and the login is Active, whichever comes last--> Asking
 //   Asking --a list with a character in a league--> Have
-//   Asking --a 429--> Waiting
-//   Asking --any other answer, or none--> Failed
-//   Failed --chosen again--> NotAsked, and on to Asking as above
+//   Asking --a list without one--> NoLeague
+//   Asking --a 429--> Waiting, for Retry-After and RETRY_PAD
+//   Asking --any other answer, or none--> Waiting, for FAILURE_WAIT
 //   Waiting --the wait is over--> NotAsked, and on to Asking as above
 //   any but Waiting --the login ended, or is another account's--> NotAsked
+//   the dialog is built during the wait of an earlier run --> Waiting
 // Nothing else moves them. Another realm chosen leaves the characters'
-// leagues as they are: a request on its way is let finish, and Have is asked
-// for once for each sign-in. The wait after a 429 holds for whatever account
-// is signed in next.
+// leagues as they are: a request on its way is let finish, and a list that
+// arrived, Have or NoLeague, serves the rest of the sign-in. A wait holds for
+// whatever account is signed in next.
 //
 // A request on its way when its list leaves Asking otherwise is dropped, and
 // its answer never arrives here (EnterLeagueList).
@@ -76,6 +78,19 @@ namespace {
     // Added to Retry-After, as the rate limiter does (network-redesign D3):
     // the server counts the longer limit in steps of a minute (N12).
     constexpr std::chrono::seconds RETRY_PAD = 61s;
+
+    // From one request that gave no list to the next. The server allows two
+    // requests in ten seconds and five in five minutes (N41), and counts the
+    // five minutes in steps of one (N12), so for six. Four requests of the
+    // login's in any six minutes leave the session's first refresh its one:
+    // 360 s / 4, and one second more.
+    constexpr std::chrono::seconds FAILURE_WAIT = 91s;
+
+    // The longest Retry-After taken. The longest seen is ten minutes (N23).
+    constexpr std::chrono::seconds RETRY_AFTER_MOST = 24h;
+
+    // The setting that holds until when nothing is asked, in UTC.
+    constexpr const char *NOT_BEFORE = "poe2_characters_not_before";
 
     QString LeaguesError(const QString &reason)
     {
@@ -98,7 +113,7 @@ namespace {
         return ids;
     }
 
-    // The leagues the characters of a list are in, each once.
+    // The leagues the characters of a list are in, each once; there may be none.
     std::expected<QStringList, QString> ReadCharacterLeagues(const QByteArray &reply)
     {
         const auto list = json::readCharacterListWrapper(reply);
@@ -111,10 +126,6 @@ namespace {
             if (!league.isEmpty() && !leagues.contains(league)) {
                 leagues << league;
             }
-        }
-        if (leagues.isEmpty()) {
-            return std::unexpected(
-                QString("This account has no Path of Exile 2 character in a league."));
         }
         return leagues;
     }
@@ -216,9 +227,11 @@ LoginDialog::LoginDialog(QSettings &settings,
     // Any other timer may fire 5% early, which can be before the server allows.
     m_character_leagues_wait->setTimerType(Qt::PreciseTimer);
     connect(m_character_leagues_wait, &QTimer::timeout, this, [this] {
+        m_settings.remove(NOT_BEFORE);
         EnterLeagueList(m_character_leagues, NotAsked{});
         FollowLogin();
     });
+    RestoreWaitForCharacters();
 
     // Listen for access from the OAuth manager, and for a login that fails.
     connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);
@@ -290,9 +303,6 @@ void LoginDialog::ChooseRealm()
         return;
     }
     EnterLeagueList(m_league_list, NotAsked{});
-    if (std::holds_alternative<Failed>(m_character_leagues)) {
-        EnterLeagueList(m_character_leagues, NotAsked{});
-    }
     ShowLeagueList();
     FollowLogin();
 }
@@ -334,8 +344,8 @@ void LoginDialog::RequestCharacterLeagues()
     // session, and so no rate limiter, yet. Nothing paces it. Two requests in
     // ten seconds and five in five minutes are allowed, and one more locks
     // the account's list for one minute or five (N41, N48). The session's
-    // refresh asks for the same list, so the login asks once for each
-    // sign-in, and after a 429 not before the server allows it.
+    // refresh asks for the same list, so the login keeps a list it got
+    // for the rest of the sign-in, and waits before it asks again without one.
     const QString realm = ui->realmComboBox->currentText();
     if (const auto request = poe::MakeCharacterListRequest(realm)) {
         SendLeagueRequest(m_character_leagues, request->second, ReadCharacterLeagues);
@@ -366,22 +376,19 @@ LoginDialog::LeagueList LoginDialog::LeaguesAnswered(const LeagueList &list,
     const QByteArray bytes = reply->readAll();
     reply->deleteLater();
 
-    if ((&list == &m_character_leagues) && (RateLimit::ParseStatus(reply) == 429)) {
+    const bool characters = (&list == &m_character_leagues);
+    if (characters && (RateLimit::ParseStatus(reply) == 429)) {
         // Without a time that can be read, the longest wait the rate limiter
         // would accept.
+        const QByteArray retry_after = reply->rawHeader("Retry-After");
         bool ok = false;
-        const int seconds = reply->rawHeader("Retry-After").toInt(&ok);
-        const auto wait = RETRY_PAD
-                          + std::chrono::seconds(
-                              (ok && (seconds >= 0)) ? seconds : RateLimit::RETRY_AFTER_CAP_SECS);
-        m_character_leagues_wait->start(wait);
-        const QDateTime until = QDateTime::currentDateTime().addDuration(wait);
-        const QString error
-            = QString("Path of Exile allows no more requests for this account's characters for "
-                      "now. Acquisition asks again at %1.")
-                  .arg(until.toString("HH:mm:ss"));
-        spdlog::error("LoginDialog: {} (Retry-After: '{}')", error, reply->rawHeader("Retry-After"));
-        return Waiting{.error = error};
+        const int seconds = retry_after.toInt(&ok);
+        const std::chrono::seconds told{(ok && (seconds >= 0)) ? seconds
+                                                               : RateLimit::RETRY_AFTER_CAP_SECS};
+        spdlog::error("LoginDialog: the character list got a 429 (Retry-After: '{}')", retry_after);
+        return WaitForCharacters(std::min(told, RETRY_AFTER_MOST) + RETRY_PAD,
+                                 "Path of Exile allows no more requests for this account's "
+                                 "characters for now.");
     }
 
     const auto leagues = reply->error() ? std::unexpected(LeaguesError(reply->errorString()))
@@ -389,9 +396,50 @@ LoginDialog::LeagueList LoginDialog::LeaguesAnswered(const LeagueList &list,
     if (!leagues) {
         spdlog::error("League reply was: {}", bytes);
         spdlog::error("LoginDialog: {}", leagues.error());
+        if (characters) {
+            return WaitForCharacters(FAILURE_WAIT, leagues.error() + ".");
+        }
         return Failed{.error = leagues.error()};
     }
+    if (leagues->isEmpty()) {
+        return NoLeague{.error = "This account has no Path of Exile 2 character in a league. "
+                                 "Once it has one, restart Acquisition."};
+    }
     return Have{.leagues = *leagues};
+}
+
+LoginDialog::Waiting LoginDialog::WaitForCharacters(std::chrono::milliseconds wait,
+                                                    const QString &reason)
+{
+    const QDateTime until = QDateTime::currentDateTime().addDuration(wait);
+    m_settings.setValue(NOT_BEFORE, until.toUTC().toString(Qt::ISODateWithMs));
+    m_character_leagues_wait->start(wait);
+    const bool today = (until.date() == QDate::currentDate());
+    const QString again = QString("Acquisition asks again at %1.")
+                              .arg(until.toString(today ? "HH:mm:ss" : "yyyy-MM-dd HH:mm:ss"));
+    const QString error = reason.isEmpty()
+                              ? "Your Path of Exile 2 characters cannot be asked for yet. " + again
+                              : reason + " " + again;
+    spdlog::warn("LoginDialog: {}", error);
+    return Waiting{.error = error};
+}
+
+void LoginDialog::RestoreWaitForCharacters()
+{
+    if (!m_settings.contains(NOT_BEFORE)) {
+        return;
+    }
+    // A time that is past, or cannot be read, holds nobody up. Nor does one
+    // further away than any the login sets: the clock was set back since.
+    const QDateTime until = QDateTime::fromString(m_settings.value(NOT_BEFORE).toString(),
+                                                  Qt::ISODateWithMs);
+    const std::chrono::milliseconds wait = until.isValid() ? until - QDateTime::currentDateTimeUtc()
+                                                           : 0ms;
+    if ((wait <= 0ms) || (wait > RETRY_AFTER_MOST + RETRY_PAD)) {
+        m_settings.remove(NOT_BEFORE);
+        return;
+    }
+    EnterLeagueList(m_character_leagues, WaitForCharacters(wait, {}));
 }
 
 void LoginDialog::EnterLeagueList(LeagueList &list, LeagueList next)
@@ -478,6 +526,9 @@ QString LoginDialog::LeagueListError(const LeagueList &list)
 {
     if (const auto *asking = std::get_if<Asking>(&list)) {
         return asking->error;
+    }
+    if (const auto *none = std::get_if<NoLeague>(&list)) {
+        return none->error;
     }
     if (const auto *failed = std::get_if<Failed>(&list)) {
         return failed->error;

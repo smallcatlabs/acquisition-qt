@@ -127,9 +127,11 @@ private slots:
     void poe2AsksForItsLeaguesOnceSignedIn();
     void poe2AnswerIsKeptWhileAnotherRealmIsChosen();
     void poe2LeaguesAreThoseOfTheAccountSignedIn();
-    void poe2ListThatGivesNoLeagueIsAnError();
+    void poe2ListWithoutALeagueIsKept();
+    void poe2ListThatFailsIsAskedAgainAfterAWait();
     void poe2ListRefusedForTheTokenIsAskedAgain();
     void poe2ListTooSoonWaitsAsToldBeforeAskingAgain();
+    void poe2WaitOutlastsARestart();
     void savedPoe2LeagueIsChosenOnlyWhileItIsListed();
     void poe2LoginShowsItsCharacters();
     void apiRejectionRenewsTheLogin();
@@ -3285,43 +3287,88 @@ void AppLoginTest::poe2LeaguesAreThoseOfTheAccountSignedIn()
     QCOMPARE(surprises(scene.fixture), QString());
 }
 
-// A character list without a league in it, or none at all, is said, and
-// `poe2` chosen again asks again. The error is not the other realms'.
-void AppLoginTest::poe2ListThatGivesNoLeagueIsAnError()
+// A list with no character in a league is the account's answer like any
+// other: it is said, and `poe2` chosen again asks nothing. Another account's
+// list is asked for.
+void AppLoginTest::poe2ListWithoutALeagueIsKept()
 {
-    const QString no_league = "This account has no Path of Exile 2 character in a league.";
-    const QString failed = "Error requesting leagues: fake network error";
-    const QString unreadable = "Error requesting leagues: the reply could not be read";
+    const QString no_league = "This account has no Path of Exile 2 character in a league. "
+                              "Once it has one, restart Acquisition.";
+    Poe2LoginScene scene;
+    QVERIFY(scene.waitUntilOffered());
+    scene.list = poe2List(R"({"characters":[]})");
+    for (int i = 0; i < 4; ++i) {
+        scene.choose("poe2");
+        QVERIFY2(scene.waitForError(no_league), qPrintable(scene.error.text()));
+        QVERIFY(scene.withheld());
+        scene.choose("poe2");
+        scene.choose("pc");
+        QVERIFY(scene.waitUntilOffered());
+        QCOMPARE(scene.error.text(), QString());
+    }
+    QCOMPARE(scene.lists(), 1);
+
+    scene.choose("poe2");
+    scene.list = poe2ListIn({});
+    scene.fixture.network
+        ->answer(kTokenUrl,
+                 tokenAnswer(200, grantedToken(kOtherAccess, kOtherRefresh, 36000, kOtherAccount)));
+    scene.authenticate(m_browser);
+    QVERIFY(QTest::qWaitFor([&] { return scene.lists() == 2; }, 10000));
+    QVERIFY(scene.waitForError(no_league));
+    QVERIFY(scene.withheld());
+    QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// A list that could not be had is asked for again by the dialog itself, after
+// a wait that keeps the login within both of the server's limits. Nothing
+// the user does in between asks sooner.
+void AppLoginTest::poe2ListThatFailsIsAskedAgainAfterAWait()
+{
+    using namespace std::chrono_literals;
     const std::vector<std::pair<ScriptedNetwork::Answer, QString>> cases{
-        {poe2List(R"({"characters":[]})"), no_league},
-        {poe2ListIn({}), no_league},
-        {{.status = 503, .error = QNetworkReply::ServiceUnavailableError}, failed},
-        {poe2List("<html>Maintenance</html>"), unreadable},
+        {{.status = 503, .error = QNetworkReply::ServiceUnavailableError},
+         "Error requesting leagues: fake network error"},
+        {poe2List("<html>Maintenance</html>"),
+         "Error requesting leagues: the reply could not be read"},
     };
     Poe2LoginScene scene;
     QVERIFY(scene.waitUntilOffered());
     qsizetype asked = 0;
     for (const auto &[answer, said] : cases) {
         scene.list = answer;
-        scene.choose("poe2");
-        QCOMPARE(scene.lists(), ++asked);
+        if (asked == 0) {
+            scene.choose("poe2");
+        } else {
+            scene.wait().start(0);
+        }
+        ++asked;
         QVERIFY2(scene.waitForError(said), qPrintable(scene.error.text()));
+        QVERIFY2(scene.error.text().contains("asks again at"), qPrintable(scene.error.text()));
         QVERIFY(scene.withheld());
+        const auto left = scene.wait().remainingTimeAsDuration();
+        QVERIFY(left > 80s && left <= 91s);
+        for (int i = 0; i < 3; ++i) {
+            scene.choose("poe2");
+            scene.choose("pc");
+            QVERIFY(scene.waitUntilOffered());
+            QCOMPARE(scene.error.text(), QString());
+            scene.choose("poe2");
+        }
+        QCOMPARE(scene.lists(), asked);
     }
-    scene.choose("pc");
-    QVERIFY(scene.waitUntilOffered());
-    QCOMPARE(scene.error.text(), QString());
 
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
-    scene.choose("poe2");
+    scene.wait().start(0);
     QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.lists(), asked + 1);
     QCOMPARE(scene.error.text(), QString());
     QCOMPARE(scene.listed(), kPoe2Leagues);
     QCOMPARE(surprises(scene.fixture), QString());
 }
 
-// A 401 renews the login. `poe2` chosen again meanwhile waits for the new
-// token, and then asks once.
+// A 401 renews the login. A wait that is over meanwhile leaves the request
+// to the new token, which sends it once.
 void AppLoginTest::poe2ListRefusedForTheTokenIsAskedAgain()
 {
     Poe2LoginScene scene;
@@ -3336,7 +3383,7 @@ void AppLoginTest::poe2ListRefusedForTheTokenIsAskedAgain()
     QCOMPARE(tokenPosts(scene.fixture).size(), 2);
 
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
-    scene.choose("poe2");
+    scene.wait().start(0);
     QTest::qWait(100);
     QCOMPARE(scene.lists(), 1);
     scene.fixture.network->release();
@@ -3392,22 +3439,90 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     QTest::qWait(100);
     QCOMPARE(scene.lists(), 1);
 
-    // Refused again, with no time that can be read, or with a longer one
-    // than the rate limiter takes. This time `poe2` stays chosen.
+    // Refused again, with no time that can be read, or with one of a month,
+    // of which a day is waited for. This time `poe2` stays chosen.
     scene.list = tooManyRequests({});
     scene.choose("poe2");
     QVERIFY(scene.waitForError(said));
     QVERIFY(scene.wait().remainingTimeAsDuration() > 900s);
-    scene.list = tooManyRequests("7200");
+    scene.list = tooManyRequests("2592000");
     scene.wait().start(0);
     QVERIFY(QTest::qWaitFor([&] { return scene.lists() == 3 && scene.wait().isActive(); }, 10000));
-    QVERIFY(scene.wait().remainingTimeAsDuration() > 7200s);
+    QVERIFY(scene.wait().remainingTimeAsDuration() > 86400s);
+    QVERIFY(scene.wait().remainingTimeAsDuration() <= 86461s);
+    // A wait that ends on another day says which.
+    const QString day = QDate::currentDate().addDays(1).toString("yyyy-MM-dd");
+    QVERIFY2(scene.error.text().contains(day), qPrintable(scene.error.text()));
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
     scene.wait().start(0);
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.lists(), 4);
     QCOMPARE(scene.error.text(), QString());
     QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// The wait is kept over a restart, whose login asks nothing before it is
+// over. A stored time that is past, no time at all, or further away than any
+// wait the login sets (a clock set back) does not hold anybody up.
+void AppLoginTest::poe2WaitOutlastsARestart()
+{
+    const QString key = "poe2_characters_not_before";
+    ScriptedNetwork::Answer list = tooManyRequests("300");
+    QString stored;
+    const auto script = [&](AppFixture &f) {
+        QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
+        settings.setValue("realm", "poe2");
+        if (!stored.isEmpty()) {
+            settings.setValue(key, stored);
+        }
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
+        f.network->answer([&list](QNetworkAccessManager::Operation,
+                                  const QUrl &url) -> std::optional<ScriptedNetwork::Answer> {
+            return (url.toString() == kPoe2List) ? std::optional(list) : std::nullopt;
+        });
+    };
+    AppFixture fixture(script);
+    const auto lists = [&] {
+        return fixture.network->requested(QNetworkAccessManager::GetOperation, kPoe2List).size();
+    };
+    const auto error = [&] { return child<QLabel>(fixture.access().login(), "errorLabel").text(); };
+    const auto wait = [&]() -> QTimer & {
+        return child<QTimer>(fixture.access().login(), "characterLeaguesWait");
+    };
+    const auto offered = [&] {
+        return child<QPushButton>(fixture.access().login(), "loginButton").isEnabled();
+    };
+    const auto active = [&] {
+        return fixture.access().oauth().state() == OAuthManager::LoginState::Active;
+    };
+    QVERIFY(QTest::qWaitFor([&] { return error().contains("asks again at"); }, 10000));
+    const QString at = error().right(9);
+
+    list = poe2List(readScene("poe2-characters-two-leagues.json"));
+    fixture.restart(script);
+    QVERIFY(QTest::qWaitFor(active, 10000));
+    QTest::qWait(100);
+    QCOMPARE(lists(), 0);
+    QVERIFY(!offered());
+    QCOMPARE(error().right(9), at);
+    QVERIFY(wait().remainingTimeAsDuration() > std::chrono::seconds(340));
+    wait().start(0);
+    QVERIFY(QTest::qWaitFor(offered, 10000));
+    QCOMPARE(lists(), 1);
+    QVERIFY(!fixture.access().settings().contains(key));
+
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    for (const QString &value : {now.addSecs(-1).toString(Qt::ISODate),
+                                 now.addDays(2).toString(Qt::ISODate),
+                                 QString("not a time")}) {
+        stored = value;
+        fixture.restart(script);
+        QVERIFY2(QTest::qWaitFor(offered, 10000), qPrintable(value + ": " + error()));
+        QCOMPARE(lists(), 1);
+        QVERIFY(!fixture.access().settings().contains(key));
+    }
+    QCOMPARE(surprises(fixture), QString());
 }
 
 // The league remembered for `poe2` is chosen again while a character is in

@@ -107,9 +107,12 @@ wins.
   catch everything and finish with one. (D1, D7)
 - One exception, by ruling of December 14, 2026 (#643): the login dialog
   sends `GET /character/poe2` itself, for the leagues of the account's
-  characters, because no session and no hub exist yet. It asks once for
-  each sign-in, and after a 429 not before `Retry-After` and the retry pad
-  are over. It is looked at again when GGG serves more of Path of Exile 2,
+  characters, because no session and no hub exist yet. A list
+  it got serves the rest of the sign-in. After a 429 it asks again only
+  when `Retry-After` and the retry pad are over, and after any other
+  failure only after 91 s, so that at most four of its requests fall into
+  the longer window and the first refresh still fits. A restart keeps
+  either wait. It is looked at again when GGG serves more of Path of Exile 2,
   or if the login takes the other realms' leagues from an OAuth endpoint.
   (D5, D7)
 - Every promise reaches a final state. `CompleteRequest` settles an
