@@ -475,17 +475,18 @@ void RealmTest::whatARealmServes_data()
     QTest::addColumn<bool>("stashes");
     QTest::addColumn<bool>("league_list");
     QTest::addColumn<bool>("legacy_stash_index");
+    QTest::addColumn<bool>("path_of_building_copy");
 
-    QTest::newRow("pc") << "pc" << true << true << true << true;
-    QTest::newRow("sony") << "sony" << true << true << true << true;
-    QTest::newRow("xbox") << "xbox" << true << true << true << true;
+    QTest::newRow("pc") << "pc" << true << true << true << true << true;
+    QTest::newRow("sony") << "sony" << true << true << true << true << true;
+    QTest::newRow("xbox") << "xbox" << true << true << true << true << true;
     // Characters are all `poe2` is known to serve (N41, N42, N48). Its
     // league list was asked, and answered with pc's leagues (N57).
-    QTest::newRow("poe2") << "poe2" << true << false << false << false;
+    QTest::newRow("poe2") << "poe2" << true << false << false << false << false;
     // A realm nobody knows serves nothing.
-    QTest::newRow("empty") << "" << false << false << false << false;
-    QTest::newRow("another case") << "PC" << false << false << false << false;
-    QTest::newRow("a name of the same kind") << "poe3" << false << false << false << false;
+    QTest::newRow("empty") << "" << false << false << false << false << false;
+    QTest::newRow("another case") << "PC" << false << false << false << false << false;
+    QTest::newRow("a name of the same kind") << "poe3" << false << false << false << false << false;
 }
 
 void RealmTest::whatARealmServes()
@@ -496,6 +497,7 @@ void RealmTest::whatARealmServes()
     QTEST(poe::RealmServes(realm, poe::RealmService::Stashes), "stashes");
     QTEST(poe::RealmServes(realm, poe::RealmService::LeagueList), "league_list");
     QTEST(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex), "legacy_stash_index");
+    QTEST(poe::RealmServes(realm, poe::RealmService::PathOfBuildingCopy), "path_of_building_copy");
 }
 
 void RealmTest::consoleRealmsFollowPc_data()
@@ -523,6 +525,8 @@ void RealmTest::consoleRealmsFollowPc()
              poe::RealmServes(pc, poe::RealmService::LeagueList));
     QCOMPARE(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex),
              poe::RealmServes(pc, poe::RealmService::LegacyStashIndex));
+    QCOMPARE(poe::RealmServes(realm, poe::RealmService::PathOfBuildingCopy),
+             poe::RealmServes(pc, poe::RealmService::PathOfBuildingCopy));
 }
 
 void RealmTest::requestsOfPathOfExile1AreAsTheyWere_data()
