@@ -583,6 +583,10 @@ acq_add_scenario_test(tst_applogin
     loginWaitsForTheLeagueList
     signInErrorKeepsTheLeagueError
     firstRunSavesTheLeagueOnlyOnceChosen
+    leagueListIsAskedForOnceForEachChoiceOfRealm
+    newRealmsListIsWaitedForWhenTheEarlierIsDropped
+    leagueListErrorStandsUntilTheNextAnswer
+    savedLeagueIsShownThoughNoListHasIt
     apiRejectionRenewsTheLogin
     refusedRenewalEndsTheLoginInTheSession
     loginIsWithdrawnWhenTheHeldLoginIsRefused

@@ -5,12 +5,14 @@
 
 #include <QDialog>
 #include <QPointer>
+#include <QString>
+
+#include <variant>
 
 #include "sessionidentity.h"
 
 class QNetworkReply;
 class QSettings;
-class QString;
 
 class NetworkManager;
 class OAuthManager;
@@ -65,10 +67,30 @@ protected:
     bool event(QEvent *e);
 
 private:
+    // The league list of the realm chosen, a state machine (logindialog.cpp
+    // has its transitions). The league box, the list's error and Login are
+    // shown from it.
+    struct Asking // its request is on its way
+    {
+        QPointer<QNetworkReply> reply;
+        QString error; // why the request before it failed; shown until this one is answered
+    };
+    struct Have // the league box holds it
+    {};
+    struct Failed // it could not be had
+    {
+        QString error;
+    };
+    using LeagueList = std::variant<Asking, Have, Failed>;
+
     void LoadSettings();
     void RequestLeagues();
     void LoginWithOAuth();
     void LeaguesRequestError(const QString &error, const QByteArray &reply);
+    // The one place the league list's state changes.
+    void EnterLeagueList(LeagueList next);
+    // Why the last answered request gave no list; empty if it gave one.
+    QString LeagueListError() const;
     void DisplayError(const QString &error);
     void DisplayAuthenticationError(const QString &error);
     void ClearError();
@@ -90,12 +112,7 @@ private:
     // about the dialog's own button, not about the login.
     bool m_authenticating = false;
 
-    // The league list request for the realm now chosen, while it is on its
-    // way; any earlier one is aborted when the realm changes, so its reply
-    // never fills the list.
-    QPointer<QNetworkReply> m_leagues_reply;
-    // Why the last league list could not be had; empty once one is in.
-    QString m_leagues_error;
+    LeagueList m_league_list; // the constructor sends the first request
     // Why the last sign-in or login attempt failed; empty until one does,
     // and again once the user tries again.
     QString m_login_error;
