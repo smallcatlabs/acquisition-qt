@@ -19,6 +19,9 @@ private slots:
     void displayMode3Property();
     void displayMode3Requirement();
     void talismanRequirements();
+    void requirementsWithMarkup();
+    void runeModsAreShown();
+    void grantedSkillsAreShown();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
 };
@@ -225,6 +228,48 @@ void ItemTooltipTextTest::displayMode3Requirement()
     const auto &requirements = item.requirements();
     QCOMPARE(requirements.size(), size_t(1));
     QCOMPARE(requirements.at("Level {0} in {1}"), 4);
+}
+
+// #645: a Path of Exile 2 item, whose requirement is sent as
+// "[Intelligence|Int]".
+void ItemTooltipTextTest::requirementsWithMarkup()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", true);
+    QVERIFY2(text.contains("Requires Level <font color='#fff'>17</font>, "
+                           "Int <font color='#fff'>17</font><br>"),
+             qPrintable(text));
+}
+
+// #645: what the rune in a Path of Exile 2 item gives it.
+void ItemTooltipTextTest::runeModsAreShown()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", false);
+    QVERIFY2(text.contains("<hr><font color='#b4b4ff'>+10% to Fire Resistance<br>"
+                           "Bonded: +20 to maximum Life<br>"
+                           "Bonded: +20 to maximum Mana</font><br><hr>"),
+             qPrintable(text));
+}
+
+// #645: the skill a Path of Exile 2 item grants, after the requirements and
+// before the mods.
+void ItemTooltipTextTest::grantedSkillsAreShown()
+{
+    const auto shield = readSceneItem("poe2-character-granted-skill.json",
+                                      "Splintered Tower Shield");
+    const QString text = GenerateItemInfo(*shield, "Normal", false);
+    QVERIFY2(text.endsWith("Armour: <font color='#fff'>18</font><br><hr>"
+                           "Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>"),
+             qPrintable(text));
+
+    const auto wand = readSceneItem("poe2-character-null-override.json",
+                                    "Ruinous Withered Wand of Talent");
+    const QString with_mods = GenerateItemInfo(*wand, "Magic", false);
+    QVERIFY2(with_mods.contains("Requires Level <font color='#fff'>9</font><br><hr>"
+                                "Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"
+                                "<br><hr><font color='#a29162'>+2 to Level of all"),
+             qPrintable(with_mods));
 }
 
 void ItemTooltipTextTest::talismanRequirements()

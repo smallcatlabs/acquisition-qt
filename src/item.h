@@ -164,6 +164,8 @@ public:
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
     // columns and other display; Quality and Level are stored stripped.
+    // What Path of Exile 2 names "Critical Hit Chance" and "Block chance" is
+    // under Path of Exile 1's names; text_properties() has the game's own.
     const std::map<QString, QString> &properties() const { return m_properties; }
     // The properties whose value is a single number, parsed: a leading "+"
     // and a trailing "%" are dropped. Ranges and other non-numbers are absent.
@@ -172,14 +174,18 @@ public:
     const std::map<QString, double> &numeric_properties() const { return m_numeric_properties; }
     const std::vector<ItemProperty> &text_properties() const { return m_text_properties; }
     const std::vector<ItemRequirement> &text_requirements() const { return m_text_requirements; }
+    // The skills a Path of Exile 2 item grants, each a line of the tooltip:
+    // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
+    // them: the skill is an item of its own, socketed in this one (#645).
+    const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
     // The item's mod lines by section, as the game shows them, its markup
-    // read as text: "enchantMods", "implicitMods", "fracturedMods",
-    // "explicitMods", "craftedMods", "mutatedMods", "vestigialMods" and
-    // "crucibleMods". Every item has every section, most of them without a
-    // line. The crucible section holds the lines of the allocated nodes of
-    // the item's crucible tree, that of a node that gives a support gem
-    // among them, and nothing of a node that is not allocated (#675). The
-    // mod table is made of the lines of all the sections.
+    // read as text: "enchantMods", "runeMods", "implicitMods",
+    // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
+    // "vestigialMods" and "crucibleMods". Every item has every section, most
+    // of them without a line. The crucible section holds the lines of the
+    // allocated nodes of the item's crucible tree, that of a node that gives
+    // a support gem among them, and nothing of a node that is not allocated
+    // (#675). The mod table is made of the lines of all the sections.
     const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
@@ -305,6 +311,7 @@ private:
     int m_ilvl{0};
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
+    std::vector<ItemProperty> m_granted_skills;
     std::map<QString, ItemMods> m_text_mods;
     // The affix side of each line of a section of m_text_mods, in the
     // lines' order, for the header GameText writes. A side is looked up

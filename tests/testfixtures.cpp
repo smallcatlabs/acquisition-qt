@@ -15,6 +15,7 @@
 
 #include "datastore/userstore.h"
 #include "gamedata.h"
+#include "itemsfromwire.h"
 #include "util/json_glaze.h"
 #include "util/json_readers.h"
 #include "util/json_writers.h"
@@ -346,4 +347,24 @@ SceneTab readSceneTab(const QString &file,
         }
     }
     return tab;
+}
+
+std::shared_ptr<Item> readSceneItem(const QString &file,
+                                    const QString &type_line,
+                                    const GameData &game_data)
+{
+    const auto character = json::readCharacter(readScene(file));
+    if (!character) {
+        qFatal("readSceneItem: %s does not read as a character", qPrintable(file));
+    }
+    Items items;
+    AppendWireItems(game_data, *character, ItemLocation(*character), items);
+    std::erase_if(items, [&type_line](const auto &item) { return item->typeLine() != type_line; });
+    if (items.size() != 1) {
+        qFatal("readSceneItem: %s has %zu items '%s'",
+               qPrintable(file),
+               items.size(),
+               qPrintable(type_line));
+    }
+    return items.front();
 }
