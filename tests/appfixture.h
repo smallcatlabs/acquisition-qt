@@ -19,6 +19,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
@@ -28,6 +29,7 @@
 #include <QTimer>
 #include <QTreeView>
 
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -38,9 +40,11 @@
 #include "applicationtestaccess.h"
 #include "buyout.h"
 #include "datastore/buyoutrepo.h"
+#include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
+#include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "priceeditordriver.h"
 #include "refreshoutcome.h"
@@ -72,12 +76,22 @@
 // The scene is three stash tabs from tests/fixtures/scenes, real replies:
 // they are in the user store before the application starts, as after an
 // earlier run, and the scripted API serves the same replies to a refresh.
+//
+// Scene::Poe2Characters is a session of the realm `poe2` instead (#643): an
+// account's real character list, of which the store holds the entries of the
+// session's league, and no character read yet. The API serves the three of
+// them that are scenes; a request for another is one the script does not
+// answer. The game data is Path of Exile 1's.
 class AppFixture
 {
 public:
     static constexpr const char *kAccount = "ExampleAccount#0000";
     static constexpr const char *kRealm = "pc";
     static constexpr const char *kLeague = "Hardcore";
+    static constexpr const char *kPoe2Realm = "poe2";
+    static constexpr const char *kPoe2League = "Early Access";
+
+    enum class Scene { StashTabs, Poe2Characters };
 
     // One tab of the scene, as the API sent it.
     struct Tab
@@ -91,22 +105,30 @@ public:
     // before the application is built: what the application reads or asks
     // for while it is built (a stored OAuth token, the token endpoint) has to
     // be there by then.
-    explicit AppFixture(const std::function<void(AppFixture &)> &before_start = {})
+    explicit AppFixture(const std::function<void(AppFixture &)> &before_start = {},
+                        Scene scene = Scene::StashTabs)
+        : m_scene(scene)
     {
         QStandardPaths::setTestModeEnabled(true);
         if (!dir.isValid()) {
             qFatal("AppFixture: no temporary directory");
         }
-        for (const char *file :
-             {"stash-two-items.json", "stash-priced-by-name.json", "stash-priced-by-note.json"}) {
-            const QByteArray reply = readScene(file);
-            const auto stash = json::readStash(reply);
-            if (!stash) {
-                qFatal("AppFixture: %s does not read as a stash", file);
+        if (m_scene == Scene::Poe2Characters) {
+            seedPoe2CharacterList();
+        } else {
+            for (const char *file : {"stash-two-items.json",
+                                     "stash-priced-by-name.json",
+                                     "stash-priced-by-note.json"}) {
+                const QByteArray reply = readScene(file);
+                const auto stash = json::readStash(reply);
+                if (!stash) {
+                    qFatal("AppFixture: %s does not read as a stash", file);
+                }
+                tabs.push_back({stash->id, stash->name, reply});
             }
-            tabs.push_back({stash->id, stash->name, reply});
+            m_rows = int(tabs.size());
+            seedUserStore();
         }
-        seedUserStore();
         seedSettings();
 
         // A modal dialog would block the test until CTest's timeout; close it
@@ -162,7 +184,9 @@ public:
     // Login. The OAuth exchange before it is tst_applogin's.
     void logIn()
     {
-        emit access().login().LoginRequested(makeTestIdentity(kAccount, kRealm, kLeague));
+        const bool poe2 = (m_scene == Scene::Poe2Characters);
+        emit access().login().LoginRequested(
+            makeTestIdentity(kAccount, poe2 ? kPoe2Realm : kRealm, poe2 ? kPoe2League : kLeague));
     }
 
     MainWindow &window() const { return access().mainWindow(); }
@@ -184,8 +208,7 @@ public:
             return false;
         }
         logIn();
-        return QTest::qWaitFor([this] { return tree().model()->rowCount() == int(tabs.size()); },
-                               10000);
+        return QTest::qWaitFor([this] { return tree().model()->rowCount() == m_rows; }, 10000);
     }
 
     // The first row, a tab's header or an item, whose name contains `text`.
@@ -399,6 +422,19 @@ public:
         return paths;
     }
 
+    // The titles of the window's menus, in the order of its menu bar, and
+    // the entries of the one titled `title`: those that are shown.
+    QStringList menuTitles() const { return shownTexts(window().menuBar()->actions()); }
+    QStringList menuEntries(const QString &title) const
+    {
+        for (const QAction *action : window().menuBar()->actions()) {
+            if (action->isVisible() && (action->text() == title)) {
+                return shownTexts(action->menu()->actions());
+            }
+        }
+        return {};
+    }
+
     // The price box under the tree, with the type and the currency (by its
     // tag) chosen the way a user picks them from the two lists.
     QLineEdit &priceBox(int type = Buyout::BUYOUT_TYPE_BUYOUT,
@@ -555,6 +591,17 @@ public:
     std::unique_ptr<Application> app;
 
 private:
+    static QStringList shownTexts(const QList<QAction *> &actions)
+    {
+        QStringList texts;
+        for (const QAction *action : actions) {
+            if (action->isVisible() && !action->isSeparator()) {
+                texts << action->text();
+            }
+        }
+        return texts;
+    }
+
     // Builds the application over the data directory, with a new script.
     void start(const std::function<void(AppFixture &)> &before_start)
     {
@@ -627,6 +674,40 @@ private:
         }
     }
 
+    void seedPoe2CharacterList()
+    {
+        const auto listed = json::readCharacterListWrapper(
+            readScene("poe2-characters-two-leagues.json"));
+        const QDir data_dir(dir.filePath("data"));
+        if (!listed || !QDir().mkpath(data_dir.path())
+            || !openTestUserStore(data_dir, kAccount)
+                    ->characters()
+                    .saveCharacterList(listed->characters)) {
+            qFatal("AppFixture: could not save the character list");
+        }
+        m_rows = int(std::ranges::count(listed->characters,
+                                        std::optional<QString>(kPoe2League),
+                                        &poe::Character::league));
+    }
+
+    void answerPoe2Characters()
+    {
+        answerApiUrl("/character/poe2",
+                     "character-list-request-limit-poe2",
+                     readScene("poe2-characters-two-leagues.json"));
+        for (const char *file : {"poe2-character-level-one.json",
+                                 "poe2-character-granted-skill.json",
+                                 "poe2-character-supported-granted-skill.json"}) {
+            const QByteArray character = readScene(file);
+            const QString name = QJsonDocument::fromJson(character).object().value("name").toString();
+            answerApiUrl("/character/poe2/" + name,
+                         "character-request-limit-poe2",
+                         "{\"character\":" + character + "}");
+        }
+    }
+
+    // The realm and league are those the login dialog can offer, whatever the
+    // session's are: it does not offer `poe2` yet (#643).
     void seedSettings()
     {
         QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
@@ -674,6 +755,10 @@ private:
     // The account's stashes and characters, as the API serves them.
     void answerApi()
     {
+        if (m_scene == Scene::Poe2Characters) {
+            answerPoe2Characters();
+            return;
+        }
         QJsonArray list;
         for (const Tab &tab : tabs) {
             list.append(withoutItems(tab.reply));
@@ -685,6 +770,8 @@ private:
         answerApiUrl("/character", "character-list-request-limit", R"({"characters":[]})");
     }
 
+    Scene m_scene;
+    int m_rows{0}; // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;
     QStringList m_input_answers; // for the next dialogs that ask for a text
 };

@@ -25,6 +25,7 @@
 #include "item.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
+#include "poe/realm.h"
 #include "poe/types/website/webstashtab.h"
 #include "ratelimit/scheduler.h"
 #include "replytimeout.h"
@@ -499,6 +500,11 @@ void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
 {
     spdlog::trace("Shop::OnRefreshFinished() entered");
     if (!m_auto_update) {
+        return;
+    }
+    // Automatic updates are one setting for every session. This session may
+    // have nothing to post: its realm serves no stashes (#643).
+    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
         return;
     }
     // The gate (M2 D8/R1-1): automatic submission requires a CLEAN

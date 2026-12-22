@@ -647,6 +647,8 @@ acq_add_scenario_test(tst_appsmoke
     shopUpdateHistoryListsTheSessionsUpdates
     backupOfAnEarlierVersionIsSaidInTheStatusBar
     startWithoutABackupSaysNothingOfBackups
+    aSessionWithStashesOffersTheShopAndPrices
+    aSessionWithoutStashesOffersCharactersOnly
     poe2CaptureAsksForTheCharactersAndNothingElse
     poe2CaptureAsksNothingAfterARefusal
     poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed
