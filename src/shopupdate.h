@@ -139,9 +139,10 @@ struct ShopUpdate
     // compares with it, and the next update posts it again.
     bool unsaved{false};
     // Posted or Unchanged: priced items not in the post because their tab
-    // has no number in pathofexile.com's list of tabs, and items on pages
-    // beyond the threads.
+    // has no number in pathofexile.com's list of tabs, because they are in
+    // two tabs (#653), and items on pages beyond the threads.
     qsizetype left_out_unlinked{0};
+    qsizetype left_out_two_tabs{0};
     qsizetype left_out_no_thread{0};
     // Posted or Unchanged: the last post before this one, and the changes
     // from it when it is known.

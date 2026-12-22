@@ -50,6 +50,8 @@ private slots:
     void manualTabPriceSurvivesAPricedName();
     void tabEntryKeepsEachPriceAcrossChanges();
     void movedItemIsNotPostableWhileANotePricesIt();
+    void itemInTwoTabsIsNotPostable();
+    void itemsWithoutAnIdAreNoCopiesOfEachOther();
     void repositoryStoresNoGamePrice();
     void manualPriceSurvivesAReadableNote();
     void noteInAGameWordPricesTheItem();
@@ -684,6 +686,52 @@ void BuyoutManagerTest::movedItemIsNotPostableWhileANotePricesIt()
     fixture.items.OnTabRefreshed(from, {});
     QCOMPARE(fixture.items.items().size(), size_t{1});
     QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+}
+
+// #653: an item moved in the game is published in both tabs until the tab it
+// left is refreshed. Which copy is old is not known here, and a link to the
+// old one names a place that is empty or holds another item, so neither is
+// postable until one is left.
+void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation from = makeTestStashLocation("stash-move-from", "Dump", 0);
+    const ItemLocation to = makeTestStashLocation("stash-move-to", "Shelf", 1);
+    const auto before = makeNotedItem("moved-item", from);
+    const auto other = makeNotedItem("other-item", from);
+    fixture.items.OnItemsRefreshed({before, other}, {from, to}, false);
+    QVERIFY(manager.Set(*before, makeChaosBuyout(7.0)));
+    QVERIFY(manager.Set(*other, makeChaosBuyout(3.0)));
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{2});
+
+    const auto after = makeNotedItem("moved-item", to);
+    fixture.items.OnTabRefreshed(to, {after});
+    const auto postable = manager.PostablePrices(fixture.items.items());
+    QCOMPARE(postable.size(), size_t{1});
+    QCOMPARE(postable.front().first->id(), QString("other-item"));
+
+    fixture.items.OnTabRefreshed(from, {other});
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{2});
+
+    // A price of one tab alone reaches one copy alone, and that copy may be
+    // the old one.
+    QVERIFY(manager.Set(*after, Buyout()));
+    QVERIFY(manager.SetTab(from, makeChaosBuyout(2.0)));
+    QCOMPARE(manager.PostablePrices({after}).size(), size_t{0});
+    QCOMPARE(manager.PostablePrices({before}).size(), size_t{1});
+    QCOMPARE(manager.PostablePrices({before, after}).size(), size_t{0});
+}
+
+// Two items the game sent without an id (#655) are two items.
+void BuyoutManagerTest::itemsWithoutAnIdAreNoCopiesOfEachOther()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation tab = makeTestStashLocation("stash-no-ids", "Shelf", 0);
+    QVERIFY(manager.SetTab(tab, makeChaosBuyout(2.0)));
+    const Items items{makeNotedItem("", tab), makeNotedItem("", tab)};
+    QCOMPARE(manager.PostablePrices(items).size(), size_t{2});
 }
 
 // Nothing writes a price the game set (#293): the repository refuses one

@@ -70,6 +70,19 @@ These situations stop or limit a post, and Acquisition tells you about each:
   out of the post. A warning says how many items were left out, the log names
   them, and the update's record counts them. It appears each time you update
   by hand, and once per session when the shop updates automatically.
+- **An item is in two tabs.** After you move an item in the game,
+  Acquisition lists it in both tabs until the tab it left has been refreshed
+  too (see [Setting a price](pricing.md#setting-a-price)). It cannot tell
+  which of the two is the old place, and a link to the old place would be
+  refused by the forum or would offer whatever lies there now. So the item is
+  left out of the post, and of a copy to the clipboard, until only one place
+  is left. A warning in the log names the item and both tabs or characters,
+  and the update's record counts such items. Refresh both and update
+  again. Do this also with automatic updates on: a refresh of the checked
+  tabs does not fetch the tab the item left if that tab is not checked and
+  nothing in it is priced. The log has the warning each time you update or
+  copy by hand; automatic updates do not repeat it while nothing about it
+  changes.
 - **A thread is listed twice.** Each thread holds a page of the shop, so a
   thread listed twice would be posted and then overwritten. If the saved
   threads name one twice (an earlier version allowed it), nothing is posted

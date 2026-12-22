@@ -416,12 +416,14 @@ void ShopUpdateTest::leftOutItemsAreCounted()
     ShopUpdate update = postedUpdate(ShopUpdate::Trigger::Automatic, 10, 1);
     update.earlier = {EarlierPost::Kind::None, 0, 0};
     update.left_out_unlinked = 2;
+    update.left_out_two_tabs = 3;
     update.left_out_no_thread = 1;
     QCOMPARE(ShopUpdateSummary(update),
              QString("Shop update (automatic): 10 items posted to 1 thread; no earlier post "
                      "recorded to compare with. 2 items were left out because their tab is not "
-                     "in pathofexile.com's list of your tabs. 1 item was left out because the "
-                     "shop needs more threads."));
+                     "in pathofexile.com's list of your tabs. 3 items were left out because they "
+                     "are in more than one tab; the log names the tabs to refresh. 1 item was "
+                     "left out because the shop needs more threads."));
 }
 
 void ShopUpdateTest::changeLinesNameItemPriceAndLocation()
