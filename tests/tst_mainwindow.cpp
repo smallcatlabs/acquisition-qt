@@ -1265,7 +1265,7 @@ static Items publishGuardianCharacter(MainWindowFixture &fixture, ItemLocation &
     if (!character) {
         qFatal("publishGuardianCharacter: cannot parse character-guardian.json");
     }
-    location = ItemLocation(*character);
+    location = ItemLocation(*character, "pc");
     Items items;
     AppendWireItems(*MainWindowTestGameData(), *character, location, items);
     fixture.itemsManager->OnItemsRefreshed(items, {location}, false);

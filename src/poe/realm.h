@@ -24,16 +24,18 @@ namespace poe {
     // it may not be; a caller has to say what it does without one.
     std::optional<Game> GameOfRealm(QStringView realm);
 
-    // What this application asks of a realm.
+    // What this application asks of a realm, and what it does with a realm's
+    // items that depends on the realm.
     enum class RealmService {
-        Characters,       // the character list, and a character
-        Stashes,          // the stash list, and a stash or a child of one
-        LeagueList,       // the list of leagues the login offers
-        LegacyStashIndex, // the website's stash index, which the forum shop reads
+        Characters,         // the character list, and a character
+        Stashes,            // the stash list, and a stash or a child of one
+        LeagueList,         // the list of leagues the login offers
+        LegacyStashIndex,   // the website's stash index, which the forum shop reads
+        PathOfBuildingCopy, // items Copy for Path of Building can write (#644)
     };
 
     // Whether `realm` is known to serve `service` (#642). The table is in
-    // realm.cpp, and it is the one place that says so: a request that names
+    // realm.cpp, and it is the one place that says so. A request that names
     // a realm is built only by a function of poe/poe_utils.h, and each asks
     // here first, so a request for something a realm is not known to serve
     // cannot be built.
