@@ -15,9 +15,12 @@
 // that line.
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include <QString>
 
@@ -186,6 +189,27 @@ namespace glz {
         {
             serialize<JSON>::op<Opts>(static_cast<const poe::ItemMod::FlagFields &>(value),
                                       std::forward<decltype(args)>(args)...);
+        }
+    };
+
+    // A null in a list of mods is skipped: one entry that says nothing must
+    // not refuse the whole tab or character (#645).
+    template<typename Mod>
+        requires(std::is_same_v<Mod, poe::ItemMod> || std::is_same_v<Mod, poe::ItemModOrText>)
+    struct from<JSON, std::vector<Mod>>
+    {
+        template<auto Opts>
+        static void op(std::vector<Mod> &value, auto &&...args)
+        {
+            std::vector<std::optional<Mod>> entries;
+            parse<JSON>::op<Opts>(entries, std::forward<decltype(args)>(args)...);
+            value.clear();
+            value.reserve(entries.size());
+            for (auto &entry : entries) {
+                if (entry) {
+                    value.push_back(std::move(*entry));
+                }
+            }
         }
     };
 

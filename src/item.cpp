@@ -167,7 +167,7 @@ namespace {
     // nothing says whose it is.
     std::vector<AllocatedCrucibleNode> allocated_crucible_nodes(
         const poe::Item::CrucibleInfo &crucible,
-        const std::optional<std::vector<QString>> &crucible_mods)
+        const std::optional<std::vector<poe::ItemModOrText>> &crucible_mods)
     {
         struct Numbered
         {
@@ -189,8 +189,8 @@ namespace {
 
         std::vector<QString> left_over;
         if (crucible_mods) {
-            for (const QString &mod : *crucible_mods) {
-                left_over.push_back(Util::WithoutMarkup(mod));
+            for (const auto &[mod] : *crucible_mods) {
+                left_over.push_back(Util::WithoutMarkup(mod.description));
             }
         }
         std::vector<AllocatedCrucibleNode> nodes;
@@ -255,13 +255,13 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_scourged = item.scourged.has_value();
     m_foil_variation = item.foilVariation.value_or(0);
     if (item.utilityMods) {
-        for (const auto &mod : *item.utilityMods) {
-            m_utility_mods.push_back(Util::WithoutMarkup(mod));
+        for (const auto &[mod] : *item.utilityMods) {
+            m_utility_mods.push_back(Util::WithoutMarkup(mod.description));
         }
     }
     if (item.scourgeMods) {
-        for (const auto &mod : *item.scourgeMods) {
-            m_scourge_mods.push_back(Util::WithoutMarkup(mod));
+        for (const auto &[mod] : *item.scourgeMods) {
+            m_scourge_mods.push_back(Util::WithoutMarkup(mod.description));
         }
     }
     if (item.fractured) {
@@ -603,8 +603,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     };
 
     if (item.enchantMods) {
-        for (const auto &mod : *item.enchantMods) {
-            add(ModSection::Enchant, Util::WithoutMarkup(mod), AffixSide::Undecided);
+        for (const auto &[mod] : *item.enchantMods) {
+            add(ModSection::Enchant, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
         }
     }
 
