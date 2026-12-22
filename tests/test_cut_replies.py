@@ -205,9 +205,9 @@ class CutReplies(unittest.TestCase):
                     self.cut(path, out, *ids)
                     self.assertEqual(bytes_of(out), bytes_of(path))
                     written_as_read.add(path.name.split("-")[0])
-        # A stash and a character, and a Path of Exile 2 character, whose
-        # scene says the realm first.
-        self.assertEqual(written_as_read, {"stash", "character", "poe2"})
+        # A stash and a character, a Path of Exile 2 character, whose scene
+        # says the realm first, and the website's tab list.
+        self.assertEqual(written_as_read, {"stash", "character", "poe2", "website"})
 
     def test_naming_a_socketed_item_keeps_the_item_it_sits_in(self):
         path, reply = scene("stash-one-helmet.json")

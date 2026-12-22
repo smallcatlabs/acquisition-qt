@@ -1,0 +1,2075 @@
+{
+ "numTabs": 48,
+ "tabs": [
+  {
+   "n": "Tab 1",
+   "i": 0,
+   "id": "48755ad7f90a146a6db387ca3fa5ef84bd0f95de114606ac990a17a2e4221efe",
+   "type": "QuadStash",
+   "selected": true,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 2",
+   "i": 1,
+   "id": "6e1550aa3bd9a5325f119975203ed42428af4fbdb93bb82619140e123f51d570",
+   "type": "CurrencyStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 3",
+   "i": 2,
+   "id": "7281194e8c6da3d89d9aefbfeb17480646800a28e777a9ac3f11f9375a5ba693",
+   "type": "CurrencyStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 4",
+   "i": 3,
+   "id": "8e643beb461dccb6ae53bdb51091f079882b441d5ff825ab3e6893b96204d863",
+   "type": "BlightStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 5",
+   "i": 4,
+   "id": "6693e48cf4e6faaa8dd4fd0ae9b1d54ffa277e1a804158a23b9f2ad7f22c42dd",
+   "type": "DeliriumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 6",
+   "i": 5,
+   "id": "069093cc0d5558d93699ff160eb13ffbfae3631c6d4aa9304c6457c534b11f08",
+   "type": "DelveStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 7",
+   "i": 6,
+   "id": "fb235129d818535dd75870ecce9173eda4a6531cbbb25603e586c4a527d265dd",
+   "type": "DivinationCardStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 8",
+   "i": 7,
+   "id": "75c179954c5cf1032bde23dcd1691688dcf17d482ceb1b92b41ca9d64b6029d6",
+   "type": "EssenceStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 9",
+   "i": 8,
+   "id": "1915fd71b278a2585ec0f82b0430d685b03500d782d56b8139618f8607d9e5a6",
+   "type": "FlaskStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 10",
+   "i": 9,
+   "id": "d77e4427eb5653a97878e075859d65c667e275116f0e5185c7a043df046fca2a",
+   "type": "GemStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 11",
+   "i": 10,
+   "id": "341eddbc3f982e5556b9b536b9bbb4c236688f3d7f0b80d1470ae2c887829d47",
+   "type": "FragmentStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 12",
+   "i": 11,
+   "id": "66a95fff0a374c2660c87b2b6e093daa699718c4e27ecfbc31c7134e5640ed1b",
+   "type": "MapStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 13",
+   "i": 12,
+   "id": "809b625cd9b5fb128fe3676955756088ebdf664c270585fcd3e3a3879f45f72e",
+   "type": "UltimatumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 14",
+   "i": 13,
+   "id": "5f94ec8adb7d63863855912c6e606747781b218bc9080beedb49958e20fb6f10",
+   "type": "UniqueStash",
+   "selected": false,
+   "colour": {
+    "r": 124,
+    "g": 84,
+    "b": 54
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODYzMzgxMDJ9XQ/73951fc1ed/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODYzMzgxMDJ9XQ/d9bc22e70a/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODYzMzgxMDJ9XQ/c9401b505e/StashTabR.png"
+  },
+  {
+   "n": "Tab 15",
+   "i": 14,
+   "id": "62e316067c1cf7f99cc6fe37c1bf02bc7c05b3fe4cef678cbb93ab46332ce311",
+   "type": "UniqueStash",
+   "selected": false,
+   "colour": {
+    "r": 124,
+    "g": 84,
+    "b": 54
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODYzMzgxMDJ9XQ/73951fc1ed/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODYzMzgxMDJ9XQ/d9bc22e70a/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODYzMzgxMDJ9XQ/c9401b505e/StashTabR.png"
+  },
+  {
+   "n": "Tab 16",
+   "i": 15,
+   "id": "5e033ad7f09b0b9ce0aa158531b7f8bb46c38589b188b293ac3edac3332868e0",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 124,
+    "g": 84,
+    "b": 54
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODYzMzgxMDJ9XQ/73951fc1ed/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODYzMzgxMDJ9XQ/d9bc22e70a/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODYzMzgxMDJ9XQ/c9401b505e/StashTabR.png"
+  },
+  {
+   "n": "Tab 17",
+   "i": 16,
+   "id": "ed46d2252d50aaf34b78bb44b9b50c81512c2126fc45eb3bdbabd76f98c942a1",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTIsInAiOnRydWV9XQ/6d44ef5e66/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTIsInAiOnRydWV9XQ/1dcbe008cc/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTIsInAiOnRydWV9XQ/97f84f3542/StashTabR.png"
+  },
+  {
+   "n": "Tab 18",
+   "i": 17,
+   "id": "295205db07e3e5e2c5a862339dd3f67ffcdf7c57e509978c878e51702f425b9d",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 19",
+   "i": 18,
+   "id": "c196349c765863e72143da1f3c03ca486d0b808d512bf9fcf3694c54f6e6d084",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 20",
+   "i": 19,
+   "id": "f0a83e5d36a280c7966236c8dab5ea2ca33213ee862bff3422025d3eb08b7a04",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 21",
+   "i": 20,
+   "id": "3f63c46d580849bad36c3b47639fa369f572a09189f23ac47e8a5644fd162284",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 22",
+   "i": 21,
+   "id": "691b19f2d156f591b8b1391cf2d9ff28e2aa73277bf675b24bafc4e247416fde",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 23",
+   "i": 22,
+   "id": "e47db4d949d37fe8745e63d218e596405fa17b6af8baa37a42f3737c4e0ea42c",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 24",
+   "i": 23,
+   "id": "be102246176e94d4eff049eb214f45db0549a9ffeaaa83f27e272d570f600ce7",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 25",
+   "i": 24,
+   "id": "d434cee8879605ae0224fe19dfc2e244e343ea7731aa03322ffad48e7fb251bf",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 26",
+   "i": 25,
+   "id": "914c806a18f4deb69d74bb3ca52aa04038f62080ea80e0e8d635ae97a02cb717",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 27",
+   "i": 26,
+   "id": "e1eb16453590a13c1f21795a9a092483bcf316e1b7b84df308d553feb7d42ee1",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 28",
+   "i": 27,
+   "id": "fbb799f704815ed8bcb2b8009b6c8837ef002a17981d45e6b1d9724c18056260",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 29",
+   "i": 28,
+   "id": "e492e22eb7911b4ee81eb1e8c2a40e2bee47236bb58b93a6b280d210c1dac6e4",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 30",
+   "i": 29,
+   "id": "11395b7b8ba1bb6854a9c9001d871477540dea67d775e4cc57522f1f7853f00a",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 31",
+   "i": 30,
+   "id": "0caae38e762d32aff125f320bde29f73a01953d08e47ea1b1f287225b790f000",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 32",
+   "i": 31,
+   "id": "c0cf94d0c230e2f8efa799035f9259941e5b66e5a625742eab247063440e0f46",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 33",
+   "i": 32,
+   "id": "6f13c9992c0a6b1a758dfeee7ffc3d543792f96d637113e019f6df6ead45a114",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 34",
+   "i": 33,
+   "id": "8ded9982e9b1d4df80f39f1839bbb555a39d6ba880cb4ef98a1cc380648e99a1",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 35",
+   "i": 34,
+   "id": "0f4b6b7c6dc557c783d34b061179e4cb77946d6f71534c39cf57e0852fc7907d",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 36",
+   "i": 35,
+   "id": "3d8f596937bd526eff4986c6f2bb6f412e6f6f9e091ce96bfac040dd49c70478",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 37",
+   "i": 36,
+   "id": "2c54c8f7f9a774ddc6aefa211f4fea726c84b0666c1a3aebf55f1a4498e390b5",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 38",
+   "i": 37,
+   "id": "85fb57839114fbfff5f92bfdd249043a9660865e79bd931e5e2b87400a1d01c2",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 39",
+   "i": 38,
+   "id": "052800a60714cac67b5412868007ba73596ec4df08ddabefbca0b69a12aadc0f",
+   "type": "QuadStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 40",
+   "i": 39,
+   "id": "1f836dba92a6dace6107c3bd22172f2a4b336cd61429a30affb620a23748da37",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 41",
+   "i": 40,
+   "id": "4976bb99c4f669efdc06e50bdebe837c99bd2366211df9d7db0f3558af890449",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 42",
+   "i": 41,
+   "id": "60c5df60532816fd7dfd17091043b54338e936e996eab8deeb1809d6758f2d75",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 43",
+   "i": 42,
+   "id": "cef21480465f4958f19fb42ec05f08619e22a42b2a36634a1c9438bf5e8ac180",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 44",
+   "i": 43,
+   "id": "f5474ed11c6fcdc36ffa663fbb76c1d89b6b5ce5f1790380b57032d983fc0a36",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 45",
+   "i": 44,
+   "id": "91ba6d61a517dadd25160d87adaed418a1a60b38a5e83dbf45dcce9279669bc9",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 46",
+   "i": 45,
+   "id": "41255302bd92ae063118d485dd5fc5d7f12065a51e2c67190ed730bdb05accf4",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 47",
+   "i": 46,
+   "id": "9c7c9b7fcd4aae80c971fae7a6c6f7fbf7c2388202b1fad737422ecec0650b7a",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  },
+  {
+   "n": "Tab 48",
+   "i": 47,
+   "id": "54d0a64d366f88ea16eecab0f6a9762d9d44976ea820e7db1bc57dbbfc1b9e04",
+   "type": "PremiumStash",
+   "selected": false,
+   "colour": {
+    "r": 99,
+    "g": 128,
+    "b": 0
+   },
+   "srcL": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibCIsImMiOjQyODQ3MTA5MTJ9XQ/a509e05467/StashTabL.png",
+   "srcC": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoibSIsImMiOjQyODQ3MTA5MTJ9XQ/118d9cff5b/StashTabM.png",
+   "srcR": "https://web.poecdn.com/gen/image/WzIzLDEseyJ0IjoiciIsImMiOjQyODQ3MTA5MTJ9XQ/235850d11f/StashTabR.png"
+  }
+ ],
+ "quadLayout": true,
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDEwIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/79abe1a202/HelmetInt10.png",
+   "league": "Covens",
+   "id": "f89532ba9ff74a9efeaf74ea86d3ef65caacbb0ebab4104a98416f13af7d281b",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "",
+   "typeLine": "Mazarine Mind Cage of Adamantite Skin",
+   "baseType": "Mind Cage",
+   "rarity": "Magic",
+   "ilvl": 71,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "78",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "138",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+62 to maximum Mana"
+    },
+    {
+     "description": "23% increased Stun and Block Recovery"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 5,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/bf29c9d45e/Ring1.png",
+   "league": "Covens",
+   "id": "d62751f63372cdeed1a13ccb0fe0c2f08726f079114044d794b7f4b3736cc71f",
+   "name": "Cataclysm Spiral",
+   "typeLine": "Iron Ring",
+   "baseType": "Iron Ring",
+   "rarity": "Rare",
+   "ilvl": 72,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "32",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Adds 1 to 4 Physical Damage to Attacks"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+26 to Intelligence"
+    },
+    {
+     "description": "Adds 1 to 2 Physical Damage to Attacks"
+    },
+    {
+     "description": "Gain 25 Life per Enemy Killed"
+    }
+   ],
+   "veiledMods": [
+    {
+     "description": "Veiled Suffix",
+     "image": "Suffix06",
+     "flags": {
+      "veiled": true
+     }
+    }
+   ],
+   "veiled": true,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1RoZVN1cHByZXNzb3IiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/c8dcd744a2/TheSuppressor.png",
+   "league": "Covens",
+   "id": "afcfd986f683a58d7433ae12c02ef6afd3b195c7aa5ffa36a7efd2a24a672e77",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 1,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "The Oppressor",
+   "typeLine": "Elegant Round Shield",
+   "baseType": "Elegant Round Shield",
+   "rarity": "Unique",
+   "ilvl": 80,
+   "identified": true,
+   "corrupted": true,
+   "doubleCorrupted": true,
+   "properties": [
+    {
+     "name": "Chance to Block",
+     "values": [
+      [
+       "37%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "504",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "504",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "You take 30% reduced Extra Damage from Critical Strikes"
+    },
+    {
+     "description": "4% increased maximum Energy Shield"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "-10% to amount of Suppressed Spell Damage Prevented"
+    },
+    {
+     "description": "+31% chance to Suppress Spell Damage"
+    },
+    {
+     "description": "223% increased Armour and Evasion"
+    },
+    {
+     "description": "+12% Chance to Block"
+    },
+    {
+     "description": "You take 20% of Damage from Blocked Hits"
+    }
+   ],
+   "flavourText": [
+    "Every clash leaves one more scar."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 18,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0RhZ2dlcjMiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MX1d/fbc18a1b4f/Dagger3.png",
+   "league": "Covens",
+   "id": "570f13b6782e55d50dd90751b94bf853c166cbbff2b0f6527a28f7554bd643ed",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "",
+   "typeLine": "Polar Slaughter Knife",
+   "baseType": "Slaughter Knife",
+   "rarity": "Magic",
+   "ilvl": 81,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Rune Dagger",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "10-86",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "55-123",
+       5
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.50%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metre",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "58",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "81",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "117",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "45% increased Global Critical Strike Chance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 55 to 123 Cold Damage"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 9,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UxIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0eb1a9d981/NewGemBase1.png",
+   "league": "Covens",
+   "id": "c3d10fd178209358b8334f5945f459a2d100d33faeda616b40194a427bfa6d62",
+   "name": "",
+   "typeLine": "Notable Small Cluster Jewel of the Crystal",
+   "baseType": "Small Cluster Jewel",
+   "rarity": "Magic",
+   "ilvl": 73,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 2 Passive Skills",
+    "Added Small Passive Skills grant: 15% increased Armour"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +2% to all Elemental Resistances"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_heart_of_iron|Heart of Iron]"
+    }
+   ],
+   "descrText": "Place into an allocated Small, Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 15,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldFN0cjExIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/d288bbe11b/HelmetStr11.png",
+   "league": "Covens",
+   "id": "1bde111aeb366b95d5f4db7fc637e0aad99c65d841fe52eb32bd0702d35773a8",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Corpse Star",
+   "typeLine": "Eternal Burgonet",
+   "baseType": "Eternal Burgonet",
+   "rarity": "Rare",
+   "ilvl": 72,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "1043",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "69",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "138",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+13 to Strength"
+    },
+    {
+     "description": "+100 to Armour"
+    },
+    {
+     "description": "105% increased Armour"
+    },
+    {
+     "description": "10% increased Stun and Block Recovery"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9BbXVsZXQ3IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/58942b1ab3/Amulet7.png",
+   "league": "Covens",
+   "id": "660c981ce1f8aadbef3f61a96b2a548408ac4262bcb855694a7e275dbfeab1a9",
+   "name": "",
+   "typeLine": "Onyx Amulet",
+   "baseType": "Onyx Amulet",
+   "rarity": "Magic",
+   "ilvl": 72,
+   "identified": false,
+   "unidentifiedTier": 3,
+   "implicitMods": [
+    {
+     "description": "+10 to all Attributes"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 0,
+   "y": 2,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
+   "league": "Covens",
+   "id": "f109a61aebde908d7f6aad967b08826eadc79a72cff9b68fbbf245203dab81be",
+   "name": "Blight Splinter",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "corrupted": true,
+   "explicitMods": [
+    {
+     "description": "+10 to Strength and Dexterity"
+    },
+    {
+     "description": "6% increased Attack Speed with Claws"
+    },
+    {
+     "description": "Gain 2 Mana per Enemy Hit with Attacks"
+    },
+    {
+     "description": "7% increased Trap Throwing Speed"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 17,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljaW50IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/510013aec2/basicint.png",
+   "league": "Covens",
+   "id": "1a4e0b4e9d5391d48e32d55490525538e333603d31fbc9a0031f72aa92b4a2ef",
+   "name": "Apocalypse Glimmer",
+   "typeLine": "Cobalt Jewel",
+   "baseType": "Cobalt Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "corrupted": true,
+   "explicitMods": [
+    {
+     "description": "12% increased Damage over Time"
+    },
+    {
+     "description": "+14% to Lightning Resistance"
+    },
+    {
+     "description": "16% increased Damage with Wands"
+    },
+    {
+     "description": "Damaging Ailments deal damage 4% [DamageFaster|Faster]"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 14,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "9956994550cd1fbb4d5708bea32d5708a578274669a9fcbc5ee4a2d5465450d3",
+   "name": "Spirit Hope",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 78,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 5 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 10% increased Projectile Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: 2% increased Damage"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +3% to all Elemental Resistances"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_streamlined|Streamlined]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 12,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
+   "league": "Covens",
+   "id": "43f52d370b0d027106918cc4e66f1529e5f8efd6f861ead92aaedeac9d422648",
+   "name": "Kraken Scar",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "corrupted": true,
+   "explicitMods": [
+    {
+     "description": "+7% to Cold Damage over Time Multiplier"
+    },
+    {
+     "description": "8% increased Attack Speed with Daggers"
+    },
+    {
+     "description": "6% increased maximum Life"
+    },
+    {
+     "description": "7% increased Ignite Duration on Enemies"
+    },
+    {
+     "description": "4% chance to Ignite"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 13,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvTW9vbnN0b25lUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/6dbab29358/MoonstoneRing.png",
+   "league": "Covens",
+   "id": "3b2dcf644722ee7832fe1bc9efb1a3550db17efd1fd3e9eeaa61e9fb1ff9bc47",
+   "name": "Mind Knot",
+   "typeLine": "Moonstone Ring",
+   "baseType": "Moonstone Ring",
+   "rarity": "Rare",
+   "ilvl": 79,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "8% increased Cast Speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+45 to Strength"
+    },
+    {
+     "description": "+41 to Dexterity"
+    },
+    {
+     "description": "Adds 3 to 43 Lightning Damage to Attacks"
+    },
+    {
+     "description": "16% increased Global Accuracy Rating"
+    },
+    {
+     "description": "22% increased Light Radius"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 16,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljZGV4IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9ed22a2b94/basicdex.png",
+   "league": "Covens",
+   "id": "c08d504f77b92173b04fd50d0f1b5121efcb6f797cfb78b141b7bf1473dd778e",
+   "name": "Plague Ichor",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
+   "doubleCorrupted": true,
+   "implicitMods": [
+    {
+     "description": "8% increased Global Critical Strike Chance"
+    },
+    {
+     "description": "22% reduced Effect of Chill on you"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "10% increased Melee Damage"
+    },
+    {
+     "description": "+15% to Critical Strike Multiplier with Two Handed Melee Weapons"
+    },
+    {
+     "description": "+8% to all Elemental Resistances"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 21,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6f90cd3c4b/Ring5.png",
+   "league": "Covens",
+   "id": "eeb6d56c6ce89f049aeaeb3055ef3bace11deae9ae9e0083800a8db5330137dc",
+   "name": "",
+   "typeLine": "Fated Topaz Ring",
+   "baseType": "Topaz Ring",
+   "rarity": "Rare",
+   "ilvl": 71,
+   "identified": false,
+   "implicitMods": [
+    {
+     "description": "+25% to Lightning Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 3,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvTW9vbnN0b25lUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/6dbab29358/MoonstoneRing.png",
+   "league": "Covens",
+   "id": "0b3407bd177e96262a1a56e57a3efa84005f2cebd6a891ee90aa278829b19f02",
+   "name": "Death Spiral",
+   "typeLine": "Moonstone Ring",
+   "baseType": "Moonstone Ring",
+   "rarity": "Rare",
+   "ilvl": 71,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "9% increased Cast Speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+25 to Strength"
+    },
+    {
+     "description": "+30 to maximum Energy Shield"
+    },
+    {
+     "description": "+57 to maximum Mana"
+    },
+    {
+     "description": "+19% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "26% increased Elemental Damage with Attack Skills"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 1,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "fd1ec88cc2d85aa72f02b080b29a75f728d68814ab37b86ceb3e5cb23ebc837e",
+   "name": "",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Normal",
+   "ilvl": 83,
+   "identified": true,
+   "enchantMods": [
+    "Adds 5 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage"
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 1,
+   "y": 4,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "aed6b546479903896b3fc5932040d113970e795edafd54dad24208203edfbc3c",
+   "name": "",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Normal",
+   "ilvl": 83,
+   "identified": true,
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 12% increased Physical Damage over Time"
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 0,
+   "y": 23,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "ab41f08077f20f2943876de81e57edd98a8fd264a8bb535e5d4bc516ce96c38a",
+   "name": "",
+   "typeLine": "Glimmering Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Magic",
+   "ilvl": 83,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 5 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 10% increased Projectile Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +8 to Maximum Energy Shield"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 1,
+   "y": 3,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Covens",
+   "id": "38f7a0986f20606fcd880313fcdd71dfe7919d28db95b0a8d63dcbb62a97060f",
+   "name": "",
+   "typeLine": "Notable Medium Cluster Jewel of the Sky",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Magic",
+   "ilvl": 83,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "54",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 5 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 12% increased Physical Damage over Time"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +3 to All Attributes"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_wound_aggravation|Wound Aggravation]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 1,
+   "y": 9,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uTXlzdGVyeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/9d785391f0/AtlasMissionMystery.png",
+   "stackSize": 1,
+   "maxStackSize": 10,
+   "league": "Covens",
+   "id": "00c4d8ae633996b97a72326364b2f3e76c84d43b7ceccbeb1c66b69a079f27d2",
+   "name": "",
+   "typeLine": "Cryptic Astrolabe",
+   "baseType": "Cryptic Astrolabe",
+   "ilvl": 0,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "1/10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "A collection of unknown Astrolabes"
+    }
+   ],
+   "descrText": "Right click to reveal a random Astrolabe.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 0,
+   "y": 22,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzU3RySW50MiIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/f09ae395f5/GlovesStrInt2.png",
+   "league": "Covens",
+   "id": "90e08996de33f777d33f33a5237572ed200ff1670d0e5ebf0f08f2518eadcf7e",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Beast Caress",
+   "typeLine": "Legion Gloves",
+   "baseType": "Legion Gloves",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "189",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "49",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "57",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "44",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "44",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+38 to Dexterity"
+    },
+    {
+     "description": "+74 to Armour"
+    },
+    {
+     "description": "+25 to maximum Energy Shield"
+    },
+    {
+     "description": "+119 to maximum Life"
+    },
+    {
+     "description": "Regenerate 54.2 Life per second"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 1,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9MaWdodG5pbmdTdHJpa2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiaW1idWVkIjp0cnVlfV0/cffdd7f8aa/LightningStrike.png",
+   "support": false,
+   "league": "Covens",
+   "id": "bad4c7c0b7348c27b35674e8581f03fd9ee837ea67b491d5a65c1081c5b1ee7c",
+   "name": "",
+   "typeLine": "Lightning Strike",
+   "baseType": "Lightning Strike",
+   "ilvl": 0,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Attack, Projectile, Melee, Strike, Lightning",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Level",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 5
+    },
+    {
+     "name": "Cost",
+     "values": [
+      [
+       "6 Mana",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Attack Damage",
+     "values": [
+      [
+       "198.5% of base",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Effectiveness of Added Damage",
+     "values": [
+      [
+       "198%",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+18%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "12",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "21",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "14",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "additionalProperties": [
+    {
+     "name": "Experience",
+     "values": [
+      [
+       "1/15249",
+       0
+      ]
+     ],
+     "displayMode": 2,
+     "progress": 0,
+     "type": 20
+    }
+   ],
+   "secDescrText": "Infuses your melee weapon with electrical energies as you swing. In addition to converting some of your physical damage to lightning damage, the stored energy is released from the weapon as projectiles as you strike, flying out to hit farther-away enemies. The projectiles cannot miss if the melee attack hit a target.",
+   "builtInSupport": "Supported by Level 1 [SupportImmolate|Immolate]",
+   "explicitMods": [
+    {
+     "description": "50% of Physical Damage Converted to Lightning Damage"
+    },
+    {
+     "description": "Fires 3 Projectiles"
+    },
+    {
+     "description": "Projectiles deal 50% less Damage with Hits and Ailments"
+    }
+   ],
+   "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+   "frameType": 4,
+   "frameTypeId": "Gem",
+   "x": 17,
+   "y": 3,
+   "inventoryId": "Stash1"
+  }
+ ]
+}
