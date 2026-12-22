@@ -115,6 +115,7 @@ std::vector<QString> GenerateMods(const Item &item)
 {
     // Create colored strings for each mod set.
     const auto enchantMods = getTextMods(item, "enchantMods", "#b4b4ff");
+    const auto runeMods = getTextMods(item, "runeMods", "#b4b4ff");
     const auto implicitMods = getTextMods(item, "implicitMods", "#88f");
     const auto fracturedMods = getTextMods(item, "fracturedMods", "#a29162");
     const auto explicitMods = getTextMods(item, "explicitMods", "#88f");
@@ -141,11 +142,14 @@ std::vector<QString> GenerateMods(const Item &item)
         main_section.push_back(mutatedMods);
     }
 
-    // There are spacers between enchants, implicits, vestigial mods (shown
-    // apart so the flag can be seen, #266) and the main section.
+    // There are spacers between enchants, rune mods, implicits, vestigial
+    // mods (shown apart so the flag can be seen, #266) and the main section.
     std::vector<QString> sections;
     if (!enchantMods.isEmpty()) {
         sections.push_back(enchantMods);
+    }
+    if (!runeMods.isEmpty()) {
+        sections.push_back(runeMods);
     }
     if (!implicitMods.isEmpty()) {
         sections.push_back(implicitMods);

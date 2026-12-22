@@ -46,6 +46,7 @@ private slots:
     // 3.30.0
     void itemModRareOnlyFlagIsRead();
     void veiledModsAreRead();
+    void runeModsAreReadAsTextAndAsMods();
     void rareOnlyAloneDoesNotMoveAnExplicitMod();
     void rareOnlyDoesNotOverrideCrafted();
     void doubleCorruptedCountsAsCorrupted();
@@ -188,6 +189,23 @@ void WireTypesTest::veiledModsAreRead()
     const QString text = ring.GameText();
     QVERIFY2(text.endsWith("{ Suffix Modifier \"of the Veil\" }\nVeiled Suffix"), qPrintable(text));
     QVERIFY2(!text.contains("Veiled Prefix"), qPrintable(text));
+}
+
+// #645: `runeMods` are strings in every reply seen, as `veiledMods` were
+// until the game made them objects and every reply with one was refused
+// (N58). Rune mods sent as objects are read as well.
+void WireTypesTest::runeModsAreReadAsTextAndAsMods()
+{
+    const auto item = buildItem(R"json(, "runeMods": [
+        "+10% to [Resistances|Fire Resistance]",
+        {"description": "+20 to maximum Life", "flags": []},
+        {"description": "+20 to maximum Mana", "flags": {"crafted": true}}
+    ])json");
+    QVERIFY(item);
+    QVERIFY(item->text_mods().contains("runeMods"));
+    QCOMPARE(textMods(*item, "runeMods"),
+             std::vector<QString>(
+                 {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
 }
 
 void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()

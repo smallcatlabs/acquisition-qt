@@ -96,6 +96,9 @@ private slots:
     void crucibleLinesFeedThePseudoMods();
     void theModsFilterOffersTheNameOfACrucibleLine();
     void pseudoModNeedsAValue();
+    // #645: the lines a rune gives the Path of Exile 2 item it is in.
+    void aRunesLinesCountAsTheItemsOwn();
+    void aBondedLineStaysUnderItsOwnText();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
     void markupInAPropertyNameIsReadAsItsText();
@@ -181,6 +184,36 @@ static std::shared_ptr<Item> makeItem(const GameData &gameData,
 static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJson)
 {
     return makeItem(emptyGameData(), id, extraJson);
+}
+
+// #645: the sandals have "+10% to [Resistances|Fire Resistance]" from their
+// rune alone. The rest of what the rune gives them begins "Bonded:" and is no
+// part of the +32 to maximum Life they have themselves.
+void ItemTest::aRunesLinesCountAsTheItemsOwn()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json",
+                                       "Wrapped Sandals",
+                                       *realStatTranslations());
+    const ModTable &table = sandals->mod_table();
+    QVERIFY(table.contains("+#% to Fire Resistance"));
+    QCOMPARE(table.at("+#% to Fire Resistance"), 10.0);
+    QCOMPARE(table.at("+#% total to Fire Resistance"), 10.0);
+    QCOMPARE(table.at("Bonded: +# to maximum Life"), 20.0);
+    QCOMPARE(table.at("+# to maximum Life"), 32.0);
+}
+
+// #645: a "Bonded:" line works for one class only, so it adds to no mod and
+// no pseudo-mod, also where the line after the word is one that would.
+void ItemTest::aBondedLineStaysUnderItsOwnText()
+{
+    const auto item = makeItem(*realStatTranslations(), "bonded", R"json(,
+        "runeMods": ["[ShamanOnlyMods|Bonded]: +20% to [Resistances|Fire Resistance]"],
+        "explicitMods": [{"description": "+5% to [Resistances|Fire Resistance]"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("Bonded: +#% to Fire Resistance"), 20.0);
+    QCOMPARE(table.at("+#% to Fire Resistance"), 5.0);
+    QCOMPARE(table.at("+#% total to Fire Resistance"), 5.0);
 }
 
 // #262: the same mod on two sections adds up. Pseudo-mods are computed per
