@@ -164,6 +164,8 @@ public:
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
     // columns and other display; Quality and Level are stored stripped.
+    // What Path of Exile 2 names "Critical Hit Chance" and "Block chance" is
+    // under Path of Exile 1's names; text_properties() has the game's own.
     const std::map<QString, QString> &properties() const { return m_properties; }
     // The properties whose value is a single number, parsed: a leading "+"
     // and a trailing "%" are dropped. Ranges and other non-numbers are absent.
