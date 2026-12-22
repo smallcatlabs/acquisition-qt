@@ -38,6 +38,7 @@ tooltip:
   Lasts <font color='#88f'>7.20</font> Seconds<br>
   Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges<br>
+  <font color='#88f'>40% increased Movement Speed</font><br>
   <hr>
   Requires Level <font color='#fff'>12</font><br>
   <hr>

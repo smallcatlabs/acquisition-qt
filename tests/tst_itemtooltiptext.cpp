@@ -22,6 +22,8 @@ private slots:
     void requirementsWithMarkup();
     void runeModsAreShown();
     void grantedSkillsAreShown();
+    void aFlasksEffectIsShown();
+    void aCharmsEffectIsShown();
     void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
@@ -250,6 +252,30 @@ void ItemTooltipTextTest::runeModsAreShown()
     QVERIFY2(text.contains("<hr><font color='#b4b4ff'>+10% to Fire Resistance<br>"
                            "Bonded: +20 to maximum Life<br>"
                            "Bonded: +20 to maximum Mana</font><br><hr>"),
+             qPrintable(text));
+}
+
+// #645: what a utility flask does ends its properties, after the charges, as
+// in the game's own copy of one (#550).
+void ItemTooltipTextTest::aFlasksEffectIsShown()
+{
+    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask");
+    const QString text = GenerateItemInfo(*flask, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>50</font> Charges<br>"
+                           "<font color='#88f'>+5% to maximum Fire Resistance<br>"
+                           "+40% to Fire Resistance</font><br><hr>"
+                           "Requires Level"),
+             qPrintable(text));
+}
+
+// #645: what a Path of Exile 2 charm does.
+void ItemTooltipTextTest::aCharmsEffectIsShown()
+{
+    const auto charm = readSceneItem("poe2-character-null-override.json", "Sapphire Charm");
+    const QString text = GenerateItemInfo(*charm, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>40</font> Charges<br>"
+                           "<font color='#88f'>+25% to Cold Resistance</font><br><hr>"
+                           "Requires Level"),
              qPrintable(text));
 }
 

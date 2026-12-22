@@ -80,6 +80,10 @@ From top to bottom:
   after the explicit mods, in the game's orange; passives that are not
   allocated are not shown (see
   [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
+  What a utility flask does while it is in use, such as
+  `40% increased Movement Speed`, is shown after its charges; the Mods filter
+  does not search it (see
+  [Utility flask effects](mods-and-pseudomods.md#utility-flask-effects)).
   **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
   copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted

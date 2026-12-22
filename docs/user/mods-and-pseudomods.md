@@ -127,6 +127,15 @@ item's `+#% total Attack Speed`.
 Passives that are not allocated are neither shown nor searched. The crucible
 is gone from the game, so such a passive can no longer be allocated.
 
+### Utility flask effects
+
+A utility flask's own effect, such as the `+40% to Fire Resistance` of a Ruby
+Flask, is shown in the item's tooltip after its charges. The Mods filter does
+not search it, and it does not count towards pseudomods: the flask gives it
+only while it is in use, and a search for fire resistance would otherwise list
+every Ruby Flask among your rings. Find such a flask by its name instead. The
+flask's other mods are searched like any item's.
+
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real

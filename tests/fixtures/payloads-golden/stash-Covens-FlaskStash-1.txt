@@ -47,6 +47,7 @@ tooltip:
   Lasts <font color='#fff'>8</font> Seconds<br>
   Consumes <font color='#fff'>40</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>20% more Armour</font><br>
   <hr>
   Requires Level <font color='#fff'>36</font><br>
   <hr>
@@ -96,6 +97,7 @@ tooltip:
   Lasts <font color='#88f'>2.30</font> Seconds<br>
   Consumes <font color='#fff'>40</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>Onslaught</font><br>
   <hr>
   Requires Level <font color='#fff'>27</font><br>
   <hr>
