@@ -162,6 +162,12 @@ public:
     // Every reader of a price reads it here.
     EffectivePrice Effective(const Item &item) const;
     EffectivePrice EffectiveTab(const ItemLocation &location) const;
+    // The price an item would have without its note: what is in force again
+    // once the note is removed in the game.
+    EffectivePrice WithoutNote(const Item &item) const;
+    // The note marks the item "Do not index" (#663) over a price the forum
+    // shop would post without it.
+    bool NoteWithholds(const Item &item) const;
     // The forum shop's input: each item whose price in force may be posted,
     // with that price, by value (M2 D8). No copy of an id is posted while two
     // are published (#653); `held_back`, when given, takes each such item

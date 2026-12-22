@@ -209,9 +209,10 @@ public:
     // current one.
     void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
     const QString &note() const { return m_note; }
-    // The price the note sets, parsed once when the item is built; a null
-    // buyout when the note sets none (ParseGamePrice returns an active price
-    // or a null one), so a type other than inherit means the note prices it.
+    // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
+    // once when the item is built; a null buyout when the note sets neither
+    // (ParseItemNote returns an active buyout or a null one), so a type other
+    // than inherit means the note prices it.
     const Buyout &note_price() const { return m_note_price; }
     // The reply gave the item a maximum stack size. A ratio prices a lot, so
     // only on such an item is it a price: on any other the trade site lists

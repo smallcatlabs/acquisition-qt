@@ -51,6 +51,11 @@ private slots:
     void tabEntryKeepsEachPriceAcrossChanges();
     void movedItemIsNotPostableWhileANotePricesIt();
     void itemInTwoTabsIsNotPostable();
+    // #663: the note "Do not index" writes.
+    void skipNoteKeepsAPricedItemOut_data();
+    void skipNoteKeepsAPricedItemOut();
+    void tabNamedSkipIsNoSetting();
+    void skipNoteOverAPriceKeepsItsTabRefreshed();
     void itemsWithoutAnIdAreNoCopiesOfEachOther();
     void repositoryStoresNoGamePrice();
     void manualPriceSurvivesAReadableNote();
@@ -202,7 +207,7 @@ void BuyoutManagerTest::stringToBuyout()
     QVERIFY(ParseGamePrice("not a buyout").IsNull());
     // A type word the trade site does not know: no price, and a null one,
     // which Item::HasNotePrice relies on.
-    const Buyout unknown_type = ParseGamePrice("~skip 5 chaos");
+    const Buyout unknown_type = ParseGamePrice("~level 5 chaos");
     QVERIFY(unknown_type.IsNull());
     QCOMPARE(unknown_type.type, Buyout::BUYOUT_TYPE_INHERIT);
     // Nor is it text written as a price: a zero in it is not an error.
@@ -212,8 +217,8 @@ void BuyoutManagerTest::stringToBuyout()
         QCOMPARE(log.text(), QString());
     }
     PricingFixture fixture;
-    const ItemLocation tab = makeTestStashLocation("stash-skip-word", "Dump", 0);
-    const auto item = makeNotedItem("skip-word-item", tab, "~skip 5 chaos");
+    const ItemLocation tab = makeTestStashLocation("stash-unknown-word", "Dump", 0);
+    const auto item = makeNotedItem("unknown-word-item", tab, "~level 5 chaos");
     QVERIFY(!item->HasNotePrice());
     fixture.items.OnItemsRefreshed({item}, {tab}, false);
     QVERIFY(fixture.buyouts.manager->Set(*item, makeChaosBuyout(7.0)));
@@ -721,6 +726,85 @@ void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
     QCOMPARE(manager.PostablePrices({after}).size(), size_t{0});
     QCOMPARE(manager.PostablePrices({before}).size(), size_t{1});
     QCOMPARE(manager.PostablePrices({before, after}).size(), size_t{0});
+}
+
+void BuyoutManagerTest::skipNoteKeepsAPricedItemOut_data()
+{
+    QTest::addColumn<QString>("note");
+    QTest::addColumn<bool>("on_the_tab");
+    // As the game writes it, with the space (T10).
+    QTest::newRow("own price") << "~skip " << false;
+    QTest::newRow("the tab's price") << "~skip " << true;
+    // Typed by hand: not seen in a reply, and the owner's word is the same.
+    QTest::newRow("no space") << "~skip" << false;
+    QTest::newRow("text after it") << "~skip 5 chaos" << false;
+}
+
+// The note wins over a price set in Acquisition, which stays stored and is
+// in force again once the note is gone.
+void BuyoutManagerTest::skipNoteKeepsAPricedItemOut()
+{
+    QFETCH(const QString, note);
+    QFETCH(const bool, on_the_tab);
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation tab = makeTestStashLocation("stash-skip", "Shelf", 0);
+    const auto marked = makeNotedItem("skip-item", tab, note);
+    fixture.items.OnItemsRefreshed({marked}, {tab}, false);
+    QVERIFY(on_the_tab ? manager.SetTab(tab, makeChaosBuyout(7.0))
+                       : manager.Set(*marked, makeChaosBuyout(7.0)));
+
+    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+    const EffectivePrice price = manager.Effective(*marked);
+    QCOMPARE(price.source, PriceSource::Note);
+    QCOMPARE(price.buyout.AsText(), QString("[ignore]"));
+    QVERIFY(!price.Editable());
+
+    fixture.items.OnTabRefreshed(tab, {makeNotedItem("skip-item", tab)});
+    const auto postable = manager.PostablePrices(fixture.items.items());
+    QCOMPARE(postable.size(), size_t{1});
+    QCOMPARE(postable.front().second.value, 7.0);
+}
+
+// The game writes it on an item. A tab that happens to be named so is not
+// hidden whole.
+void BuyoutManagerTest::tabNamedSkipIsNoSetting()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation tab = makeTestStashLocation("stash-named-skip", "~skip ", 0);
+    const auto item = makeNotedItem("in-named-skip", tab);
+    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    QCOMPARE(manager.EffectiveTab(tab).source, PriceSource::None);
+    QVERIFY(manager.Set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{1});
+}
+
+// What brings the item back is its tab's refresh after the note is cleared
+// in the game, so a price under the note keeps the tab in every checked
+// refresh, as it does without the note. An item with no price has nothing
+// to bring back and locks nothing.
+void BuyoutManagerTest::skipNoteOverAPriceKeepsItsTabRefreshed()
+{
+    PricingFixture fixture;
+    auto &manager = *fixture.buyouts.manager;
+    const ItemLocation shelf = makeTestStashLocation("stash-skip-shelf", "Shelf", 0);
+    const ItemLocation dump = makeTestStashLocation("stash-skip-dump", "Dump", 1);
+    const auto priced = makeNotedItem("skip-priced", shelf, "~skip ");
+    const auto unpriced = makeNotedItem("skip-unpriced", dump, "~skip ");
+    QVERIFY(manager.Set(*priced, makeChaosBuyout(7.0)));
+    QVERIFY(manager.SetRefreshChecked(shelf, false));
+    QVERIFY(manager.SetRefreshChecked(dump, false));
+
+    // The whole pass, and the one after a single reply.
+    fixture.items.OnItemsRefreshed({priced, unpriced}, {shelf, dump}, false);
+    QVERIFY(manager.GetRefreshChecked(shelf));
+    QVERIFY(!manager.GetRefreshChecked(dump));
+    manager.SetRefreshLocks({});
+    fixture.items.OnTabRefreshed(shelf, {priced});
+    fixture.items.OnTabRefreshed(dump, {unpriced});
+    QVERIFY(manager.GetRefreshChecked(shelf));
+    QVERIFY(!manager.GetRefreshChecked(dump));
 }
 
 // Two items the game sent without an id (#655) are two items.

@@ -691,7 +691,7 @@ void Shop::SubmitShopToForum(bool force)
     UpdateStashIndex();
 }
 
-ShopRenderInput Shop::CaptureInput(QStringList &held_back) const
+ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
 {
     ShopRenderInput input;
     input.shop_template = m_shop_template;
@@ -709,23 +709,28 @@ ShopRenderInput Shop::CaptureInput(QStringList &held_back) const
         }
         // Sorted, so that a state that lasts gives the same line each time.
         places.sort();
-        held_back << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join(", "));
+        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join(", "));
     }
-    held_back.sort();
+    held_back.in_two_tabs.sort();
+    for (const auto &item : m_items_manager.items()) {
+        if (m_buyout_manager.NoteWithholds(*item)) {
+            ++held_back.do_not_index;
+        }
+    }
     return input;
 }
 
-void Shop::LogHeldBack(const QStringList &held_back, bool automatic)
+void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
 {
-    for (const QString &line : held_back) {
-        if (!automatic || !m_held_back.contains(line)) {
+    for (const QString &line : in_two_tabs) {
+        if (!automatic || !m_in_two_tabs.contains(line)) {
             spdlog::warn("Shop: not listing {}: it is in more than one place, so it was probably "
                          "moved and the place it left was not refreshed since. Refresh them, then "
                          "update the shop again.",
                          line);
         }
     }
-    m_held_back = held_back;
+    m_in_two_tabs = in_two_tabs;
 }
 
 std::unique_ptr<Shop::ShopJob> Shop::CaptureJob(bool force) const
@@ -902,8 +907,9 @@ void Shop::OnStashIndexUpdated()
                  .arg(job.rendered.unlinked.size()));
     }
 
-    job.update.left_out_two_tabs = job.held_back.size();
-    LogHeldBack(job.held_back, job.automatic);
+    job.update.left_out_two_tabs = job.held_back.in_two_tabs.size();
+    job.update.left_out_do_not_index = job.held_back.do_not_index;
+    LogInTwoTabs(job.held_back.in_two_tabs, job.automatic);
 
     // More pages than threads (#253): the pages that fit are posted and the
     // rest are not. Checked before the unchanged-hash exit, so the user
@@ -1159,7 +1165,7 @@ void Shop::CopyToClipboard()
     }
 
     emit StatusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
-    QStringList held_back;
+    HeldBack held_back;
     const ShopRenderInput input = CaptureInput(held_back);
     // Context-bound (R6-2): the continuation never runs against a
     // destroyed Shop.
@@ -1174,7 +1180,7 @@ void Shop::CopyToClipboard()
 void Shop::OnCopyIndexReceived(
     const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result,
     ShopRenderInput input,
-    const QStringList &held_back)
+    const HeldBack &held_back)
 {
     auto index = ReadStashIndex(result);
     if (!index) {
@@ -1206,18 +1212,22 @@ void Shop::OnCopyIndexReceived(
                       item.pretty_name,
                       item.location.GetHeader());
     }
-    LogHeldBack(held_back, false);
-    // Items left out because their tab is not in the stash tab list, or
-    // because they are in two tabs.
+    LogInTwoTabs(held_back.in_two_tabs, false);
+    // Items left out because their tab is not in the stash tab list, because
+    // they are in two tabs, or because the game marks them.
     QString left_out = rendered.unlinked.empty()
                            ? QString()
                            : QString("; %1 item(s) left out, their tab is not in your stash "
                                      "tab list")
                                  .arg(rendered.unlinked.size());
-    if (!held_back.isEmpty()) {
+    if (!held_back.in_two_tabs.isEmpty()) {
         left_out += QString("; %1 item(s) left out, they are in more than one tab (the log names "
                             "them)")
-                        .arg(held_back.size());
+                        .arg(held_back.in_two_tabs.size());
+    }
+    if (held_back.do_not_index > 0) {
+        left_out += QString("; %1 priced item(s) left out, marked \"Do not index\" in the game")
+                        .arg(held_back.do_not_index);
     }
     if (rendered.pages.isEmpty()) {
         emit StatusUpdate(ProgramState::Ready,

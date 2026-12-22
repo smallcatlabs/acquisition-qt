@@ -134,5 +134,11 @@ private:
 // each is an error in the log (#568).
 Buyout ParseGamePrice(const QString &text);
 
+// What an item's note sets: a price (ParseGamePrice), or for "~skip", which
+// the game writes for "Do not index" (trade-ground-truth T10), an [Ignore]
+// with the game's source (#663). It is known only as an item's note, so a
+// tab's name is not read for it.
+Buyout ParseItemNote(const QString &note);
+
 using BuyoutType = Buyout::BuyoutType;
 using BuyoutSource = Buyout::BuyoutSource;

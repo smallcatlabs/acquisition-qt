@@ -385,6 +385,14 @@ any other item the trade site lists nothing, and Acquisition reads the ratio
 as no price. Such an item keeps the price you set in Acquisition, and in a tab
 named with a ratio it is not priced by the name. A ratio cannot be typed as a
 price in Acquisition.
+An item you set to *Do not index* in the game carries the note `~skip`.
+Acquisition shows it as `[ignore]`, locked like a price set in the game, and
+the forum shop leaves it out, also when you priced the item or its tab in
+Acquisition. Clear the setting in the game and refresh the tab, and your price
+applies again. A tab that holds such an item with a price underneath is always
+refreshed, so the next refresh of the checked tabs brings the item back. The
+*Priced* filter finds these items, as it finds those you set to *[Ignore]*. A
+tab whose name is `~skip` is not read this way.
 Two texts are not read as prices set in the game: one tagged `~c/o`, which the
 trade site ignores, and one whose amount is zero. The item or tab is then
 priced as if the text were not there, and each time Acquisition reads the text
