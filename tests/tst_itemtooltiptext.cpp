@@ -22,6 +22,7 @@ private slots:
     void requirementsWithMarkup();
     void runeModsAreShown();
     void grantedSkillsAreShown();
+    void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
 };
@@ -270,6 +271,34 @@ void ItemTooltipTextTest::grantedSkillsAreShown()
                                 "Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"
                                 "<br><hr><font color='#a29162'>+2 to Level of all"),
              qPrintable(with_mods));
+}
+
+// #645: the skill a Path of Exile 2 sceptre grants, whose reservation is sent
+// as "27 [Spirit]". The other two values are made up: no reply seen has markup
+// in the value of a granted skill or of a requirement.
+void ItemTooltipTextTest::valuesWithMarkup()
+{
+    const auto skill = readSceneItem("poe2-character-supported-granted-skill.json",
+                                     "Skeletal Warrior");
+    const QString text = GenerateItemInfo(*skill, "Gem", false);
+    QVERIFY2(text.contains("Reservation: <font color='#fff'>27 Spirit</font>"), qPrintable(text));
+    QCOMPARE(skill->properties().at("Reservation"), "27 Spirit");
+
+    const Item made_up = makeTestItem(R"json({
+        "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
+        "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
+        "requirements": [{"name": "Level {0} in {1}", "displayMode": 3,
+                          "values": [["4", 0], ["[Any|Any Job]", 0]]}],
+        "grantedSkills": [{"name": "Grants Skill", "displayMode": 0,
+                           "values": [["Level 5 [ChaosBolt|Chaos Bolt]", 25]]}]
+    })json",
+                                      makeTestStashLocation());
+    const QString made_up_text = GenerateItemInfo(made_up, "Normal", false);
+    QVERIFY2(made_up_text.contains("Level <font color='#fff'>4</font> in "
+                                   "<font color='#fff'>Any Job</font>"),
+             qPrintable(made_up_text));
+    QVERIFY2(made_up_text.contains("Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"),
+             qPrintable(made_up_text));
 }
 
 void ItemTooltipTextTest::talismanRequirements()

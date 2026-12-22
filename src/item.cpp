@@ -51,7 +51,7 @@ static ItemProperty display_property(const poe::ItemProperty &prop)
     property.display_mode = static_cast<int>(
         prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
     for (const auto &[str, type] : prop.values) {
-        property.values.emplace_back(str, type);
+        property.values.emplace_back(Util::WithoutMarkup(str), type);
     }
     return property;
 }
@@ -735,7 +735,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             }
         } else if (values.size() > 0) {
             const auto &firstValue = values[0];
-            QString strval = std::get<0>(firstValue);
+            QString strval = Util::WithoutMarkup(std::get<0>(firstValue));
             if (name == "Quality") {
                 // Quality is stored like "+23%" but we want to use "23".
                 if (strval.startsWith("+")) {
@@ -821,7 +821,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         requirement.display_mode = static_cast<int>(
             req.displayMode.value_or(poe::DisplayMode::NameFirst));
         for (const auto &[value, value_type] : values) {
-            requirement.values.emplace_back(value, value_type);
+            requirement.values.emplace_back(Util::WithoutMarkup(value), value_type);
         }
         m_text_requirements.push_back(std::move(requirement));
     }
