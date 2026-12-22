@@ -11,7 +11,9 @@ workflow.
 
 1. From the first change of a train to its first beta, `master` carries
    `-dev` (for example `0.18.12-dev`).
-2. When a train is in, one commit changes the suffix to `-beta.1`; tag it. A
+2. When a train is in, read the issue "Fetched libraries: new releases and
+   advisories", open or closed (`BUILD.md`, "Third-Party Dependencies"), and
+   decide what the train takes. Then one commit changes the suffix to `-beta.1`; tag it. A
    fix found while it soaks becomes `-beta.2`, and so on. `master` carries
    the last suffix set until the next commit that changes it, so a build of
    `master` made after a beta is tagged and before that commit reports
