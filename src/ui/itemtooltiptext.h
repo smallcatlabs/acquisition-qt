@@ -13,7 +13,6 @@ struct ItemPropertyValue;
 
 QString ColorPropertyValue(const ItemPropertyValue &value);
 QString FormatProperty(const ItemProperty &prop);
-QString GenerateProperties(const Item &item);
 QString GenerateRequirements(const Item &item);
 QString getTextMods(const Item &item, const QString &modType, const char *modColor);
 std::vector<QString> GenerateMods(const Item &item);

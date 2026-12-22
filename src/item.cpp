@@ -43,6 +43,19 @@ static QString item_unique_properties(const std::optional<std::vector<poe::ItemP
     return result;
 }
 
+// A property as the tooltip shows it.
+static ItemProperty display_property(const poe::ItemProperty &prop)
+{
+    ItemProperty property;
+    property.name = Util::WithoutMarkup(prop.name);
+    property.display_mode = static_cast<int>(
+        prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
+    for (const auto &[str, type] : prop.values) {
+        property.values.emplace_back(str, type);
+    }
+    return property;
+}
+
 // Fix up names, remove all <<set:X>> modifiers
 static QString fixup_name(const QString &name)
 {
@@ -344,6 +357,12 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
 
     if (item.requirements) {
         LoadRequirements(*item.requirements);
+    }
+
+    if (item.grantedSkills) {
+        for (const auto &skill : *item.grantedSkills) {
+            m_granted_skills.push_back(display_property(skill));
+        }
     }
 
     if (item.sockets) {
@@ -767,14 +786,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             }
         }
 
-        ItemProperty property;
-        property.name = name;
-        property.display_mode = static_cast<int>(
-            prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
-        for (const auto &[str, type] : values) {
-            property.values.emplace_back(str, type);
-        }
-        m_text_properties.push_back(property);
+        m_text_properties.push_back(display_property(prop));
     }
 }
 
