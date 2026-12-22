@@ -108,6 +108,9 @@ namespace {
         QJsonArray items = object[list].toArray();
         for (QJsonValueRef value : items) {
             QJsonObject item = value.toObject();
+            if (!item.contains("veiledMods")) {
+                continue;
+            }
             QJsonArray ids;
             for (const QJsonValue &mod : item["veiledMods"].toArray()) {
                 ids.append(mod["image"]);
@@ -402,7 +405,10 @@ void ReconcileTest::cachedStashThisVersionCannotReadIsNamedInAWarning()
     QVERIFY(f.stashes->saveStashList({*tab, makeTab("tab-other-version"), makeTab("tab-listed")},
                                      kRealm,
                                      kLeague));
-    // The veiled mods as the game sent them before December 18, 2026.
+    // As the game sends it now, it reads.
+    QVERIFY(f.stashes->saveStash(*tab, readScene("stash-veiled-suffix.json"), kRealm, kLeague));
+    QVERIFY(f.stashes->getStash(tab->id, kRealm, kLeague).value().has_value());
+    // Its veiled mod as the game sent it before December 18, 2026.
     QVERIFY(f.stashes->saveStash(*tab,
                                  withOldVeiledMods(readScene("stash-veiled-suffix.json"), "items"),
                                  kRealm,
@@ -480,17 +486,36 @@ void ReconcileTest::characterReadOfNothingCachedIsNullopt()
 void ReconcileTest::cachedCharacterThisVersionCannotReadIsNamedInAWarning()
 {
     RepoFixture f;
-    QVERIFY(f.characters->saveCharacterList({makeCharacter("charid0001", "Listed"),
-                                             makeCharacter("charid0002", "OldFormat"),
+    // No scene of a character has a veiled mod: this one wears the ring of the
+    // stash's scene in the place of its second ring.
+    QJsonObject scene = QJsonDocument::fromJson(readScene("character-wickerman.json")).object();
+    QJsonArray equipment = scene["equipment"].toArray();
+    int worn = 0;
+    for (QJsonValueRef value : equipment) {
+        if (value.toObject()["inventoryId"] == "Ring2") {
+            const auto stash = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json"));
+            QJsonObject ring = stash["items"][0].toObject();
+            for (const QString key : {"inventoryId", "x", "y"}) {
+                ring[key] = value.toObject()[key];
+            }
+            value = ring;
+            ++worn;
+        }
+    }
+    QCOMPARE(worn, 1);
+    scene["equipment"] = equipment;
+    const QByteArray reply = QJsonDocument(scene).toJson(QJsonDocument::Compact);
+    const auto character = json::readCharacter(reply);
+    QVERIFY(character);
+    QVERIFY(f.characters->saveCharacterList({*character,
+                                             makeCharacter("charid0001", "Listed"),
                                              makeCharacter("charid0003", "OtherVersion")}));
-    // No scene of a character has a veiled mod: this is the ring of the
-    // stash's scene, worn.
-    QJsonObject wearing{{"id", "charid0002"}, {"name", "OldFormat"}};
-    wearing["equipment"] = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json"))
-                               .object()["items"];
-    QVERIFY(f.characters->saveCharacter(makeCharacter("charid0002", "OldFormat"),
-                                        withOldVeiledMods(QJsonDocument(wearing).toJson(),
-                                                          "equipment")));
+
+    // It reads as the game sends it now, so it is the veiled mod alone, as
+    // the game sent it before December 18, 2026, that is refused below.
+    QVERIFY(f.characters->saveCharacter(*character, reply));
+    QVERIFY(f.characters->getCharacter(character->id).value().has_value());
+    QVERIFY(f.characters->saveCharacter(*character, withOldVeiledMods(reply, "equipment")));
     QVERIFY(saveCharacterFixture(*f.characters, makeCharacter("charid0003", "OtherVersion")));
     QSqlQuery q(*f.db);
     QVERIFY(q.exec("UPDATE characters SET json_version = json_version + 1"
@@ -505,7 +530,7 @@ void ReconcileTest::cachedCharacterThisVersionCannotReadIsNamedInAWarning()
     const QString said("[warning] The cached items of character '%1' cannot be read by this "
                        "version and were not loaded; refresh the character to load them again "
                        "(id='%2')");
-    QCOMPARE(warnings("charid0002"), QStringList{said.arg("OldFormat", "charid0002")});
+    QCOMPARE(warnings(character->id), QStringList{said.arg(character->name, character->id)});
     QCOMPARE(warnings("charid0003"), QStringList{said.arg("OtherVersion", "charid0003")});
     QCOMPARE(warnings("charid0001"), QStringList{});
 }
