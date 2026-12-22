@@ -29,6 +29,8 @@ private slots:
     void noFilesGiveOnlyThePseudoMods();
     void aDefaultValueHoldsOnlyThePseudoMods();
     void aFailedStatTranslationFileIsNamedByItsPlace();
+    void aStatThatShowsANameGivesNoModName_data();
+    void aStatThatShowsANameGivesNoModName();
     void itemsBuiltFromFilesThatFailedLogNothing();
     void theFrameChoosesAmongTheClassesOfAName();
     // #551: the side of the affix behind a mod line.
@@ -313,6 +315,51 @@ void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
     QVERIFY2(data->errors().at(0).startsWith("Unable to parse RePoE stat translations (file "
                                              + place + "): "),
              qPrintable(data->errors().at(0)));
+}
+
+// #644: a stat whose text shows a name where the game data has an index
+// gives no mod name, which no line could reach. The strings and the handlers
+// are the Path of Exile 2 export's, version 1.0.0.5.3.
+void GameDataTest::aStatThatShowsANameGivesNoModName_data()
+{
+    QTest::addColumn<QString>("handler");
+    QTest::addColumn<QString>("string");
+    QTest::addColumn<bool>("named");
+    const auto add = [](const char *handler, const char *string, bool named) {
+        QTest::newRow(handler) << handler << string << named;
+    };
+    add("conquerors_reforge_currency_hash_index", "{0}", false);
+    add("greater_affinity", "Grants {0}", false);
+    add("headhunter_indexable_monster_mod_name",
+        "When stealing {0}, instead gain a random [Shrine] buff for 20 seconds",
+        false);
+    add("lesser_affinity", "Grants {0}", false);
+    add("mages_legacy_index", "Legacy of {0}", false);
+    add("medium_affinity", "Grants {0}", false);
+    add("passive_keystone_index", "{0}", false);
+    add("soul_entrapment_soul_name",
+        "Currently [SoulTempering|Tempered] with the Soulflame of {0}",
+        false);
+    add("specific_skill", "Level of all {0} Skills", false);
+    add("ultimatum_wager_type_hash",
+        "Sacrifice up to {0} to receive double on Trial completion",
+        false);
+    // A number, by a handler that says as little about itself.
+    add("canonical_stat", "{0}% chance to Freeze", true);
+}
+
+void GameDataTest::aStatThatShowsANameGivesNoModName()
+{
+    QFETCH(QString, handler);
+    QFETCH(QString, string);
+    QFETCH(bool, named);
+    const auto data = GameData::Build({.stat_translations = {QString(R"json([
+        {"English":[{"condition":[{}],"format":["#"],"index_handlers":[["%1"]],
+                     "string":"%2"}],
+         "ids":["a_stat"]}])json")
+                                                                 .arg(handler, string)
+                                                                 .toUtf8()}});
+    QCOMPARE(data->NamesMods(), named);
 }
 
 // A session runs on whatever game data loaded, even none (RePoE logs each
