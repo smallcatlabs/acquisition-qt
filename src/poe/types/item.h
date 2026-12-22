@@ -148,6 +148,8 @@ namespace poe {
         std::optional<std::vector<poe::Item::UltimatumMods>> ultimatumMods; // ?array of object
         std::optional<std::vector<poe::ItemMod>> explicitMods;              // ?array of ItemMod
         std::optional<std::vector<poe::MercenarySkill>> mercenarySkills; // ?array of MercenarySkill
+        // ?array of string; PoE2 only
+        std::optional<std::vector<poe::ItemModOrText>> runeMods;
         // ?array of string; only allocated mods are included
         std::optional<std::vector<QString>> crucibleMods;
         // ?array of ItemMod; an array of string until December 18, 2026, a shape that is not read

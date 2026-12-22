@@ -779,8 +779,9 @@ void PayloadsTest::poe2RuneSitsInASocketOfItsOwnType()
     QCOMPARE(runes, 1);
     QVERIFY(gems > 0 && gems % 2 == 0);
 
-    // The keys the types skip: the item's mods from the rune, and the rune's
-    // own list of what it gives each kind of item.
+    // The item's mods from the rune are strings (the types take an object
+    // too), and the types skip two keys of the rune, one of them its own
+    // list of what it gives each kind of item.
     const QJsonObject item = itemOfType(sceneObject(scene)["equipment"].toArray(), host);
     QVERIFY(item["runeMods"].toArray().first().isString());
     const QJsonObject socketed_rune = item["socketedItems"].toArray().first().toObject();

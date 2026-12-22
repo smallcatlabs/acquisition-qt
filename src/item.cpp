@@ -410,6 +410,7 @@ namespace {
     // (allocated_crucible_nodes), and no line of those arrays is sent there.
     enum class ModSection {
         Enchant,
+        Rune,
         Implicit,
         Fractured,
         Explicit,
@@ -420,6 +421,7 @@ namespace {
     };
 
     constexpr std::array kModSections = {ModSection::Enchant,
+                                         ModSection::Rune,
                                          ModSection::Implicit,
                                          ModSection::Fractured,
                                          ModSection::Explicit,
@@ -433,6 +435,8 @@ namespace {
         switch (section) {
         case ModSection::Enchant:
             return QStringLiteral("enchantMods");
+        case ModSection::Rune:
+            return QStringLiteral("runeMods");
         case ModSection::Implicit:
             return QStringLiteral("implicitMods");
         case ModSection::Fractured:
@@ -494,6 +498,7 @@ namespace {
         case ModSection::Explicit:
             return flags.rareonly.value_or(false);
         case ModSection::Enchant:
+        case ModSection::Rune:
         case ModSection::Implicit:
         case ModSection::Mutated:
         case ModSection::Vestigial:
@@ -583,6 +588,14 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     if (item.enchantMods) {
         for (const auto &mod : *item.enchantMods) {
             add(ModSection::Enchant, Util::WithoutMarkup(mod), AffixSide::Undecided);
+        }
+    }
+
+    // What a rune gives the item. A line that begins "Bonded:" works for one
+    // class only; the word stays in it, so it adds to no other mod (#645).
+    if (item.runeMods) {
+        for (const auto &[mod] : *item.runeMods) {
+            add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
         }
     }
 

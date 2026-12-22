@@ -20,6 +20,7 @@ private slots:
     void displayMode3Requirement();
     void talismanRequirements();
     void requirementsWithMarkup();
+    void runeModsAreShown();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
 };
@@ -236,6 +237,17 @@ void ItemTooltipTextTest::requirementsWithMarkup()
     const QString text = GenerateItemInfo(*sandals, "Rare", true);
     QVERIFY2(text.contains("Requires Level <font color='#fff'>17</font>, "
                            "Int <font color='#fff'>17</font><br>"),
+             qPrintable(text));
+}
+
+// #645: what the rune in a Path of Exile 2 item gives it.
+void ItemTooltipTextTest::runeModsAreShown()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", false);
+    QVERIFY2(text.contains("<hr><font color='#b4b4ff'>+10% to Fire Resistance<br>"
+                           "Bonded: +20 to maximum Life<br>"
+                           "Bonded: +20 to maximum Mana</font><br><hr>"),
              qPrintable(text));
 }
 

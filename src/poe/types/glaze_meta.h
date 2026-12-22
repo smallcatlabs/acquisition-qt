@@ -94,7 +94,6 @@ struct glz::meta<poe::Item>
         "tamedBeastProperties", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "grantedSkills", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "logbookMods", glz::skip{}, // ?array of object
-        "runeMods", glz::skip{}, // ?array of string; PoE2 only
         "bondedMods", glz::skip{}, // ?array of string; PoE2 only
         "cosmeticMods", glz::skip{}, // ?array of string
         "gemTabs", glz::skip{}, // ?array of GemTab; PoE2 only
@@ -188,6 +187,35 @@ namespace glz {
         {
             serialize<JSON>::op<Opts>(static_cast<const poe::ItemMod::FlagFields &>(value),
                                       std::forward<decltype(args)>(args)...);
+        }
+    };
+
+    // Both shapes of poe::ItemModOrText. Another shape is refused.
+    template<>
+    struct from<JSON, poe::ItemModOrText>
+    {
+        template<auto Opts>
+        static void op(poe::ItemModOrText &value, is_context auto &&ctx, auto &&it, auto &&end)
+        {
+            if (skip_ws<Opts>(ctx, it, end)) {
+                return;
+            }
+            if (it != end && *it == '"') {
+                parse<JSON>::op<Opts>(value.mod.description, ctx, it, end);
+                return;
+            }
+            parse<JSON>::op<Opts>(value.mod, ctx, it, end);
+        }
+    };
+
+    // Written as an object, whichever shape it was read from.
+    template<>
+    struct to<JSON, poe::ItemModOrText>
+    {
+        template<auto Opts>
+        static void op(const poe::ItemModOrText &value, auto &&...args)
+        {
+            serialize<JSON>::op<Opts>(value.mod, std::forward<decltype(args)>(args)...);
         }
     };
 
