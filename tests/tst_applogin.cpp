@@ -138,6 +138,8 @@ private slots:
     void unwritableStoreRefusesTheLogin();
     void refusedStoreLeavesTheBrowserLoginWaiting();
     void unreadableLeagueSettingsRefuseTheLogin();
+    void loginRefusedByTheStoreWorksOnceTheStoreOpens();
+    void loginRefusedByTheStoreWorksForAnotherRealm();
     void newLeagueMakesNoSettingsFileAtLogin();
     void refusedStoreLeavesTheLeagueSettingsAlone();
     void earlierLeagueSettingsAreCopiedAtLogin();
@@ -3867,6 +3869,92 @@ void AppLoginTest::unreadableLeagueSettingsRefuseTheLogin()
                       "why. The file is:\n"
                           + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
     QCOMPARE(fileBytes(leagueSettingsPath(fixture)), QByteArray(4096, 'x'));
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+namespace {
+
+    // A login that the store refuses, for a file of the league's settings
+    // that cannot be read (#536). The refusal built nothing and asked for no
+    // game's data (#644), so the next login starts where the first did.
+    void checkRefusedForTheLeagueFile(AppFixture &fixture)
+    {
+        checkLoginRefused(fixture,
+                          "The settings of this account for this league (the forum shop, the "
+                          "Refresh Checked tabs and the currency) could not be opened or read; the "
+                          "log says why. The file is:\n"
+                              + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
+        QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "repoe-fork"),
+                 QStringList());
+        QVERIFY(!fixture.access().gameDataLoaded());
+    }
+
+    void leaveALeagueFileThatCannotBeRead(AppFixture &f)
+    {
+        leaveTheStoreAsVersion0_18_12(f);
+        QFile settings(leagueSettingsPath(f));
+        if (!settings.open(QIODevice::WriteOnly)
+            || (settings.write(QByteArray(4096, 'x')) != 4096)) {
+            qFatal("leaveALeagueFileThatCannotBeRead: cannot write the file");
+        }
+    }
+
+} // namespace
+
+// #536, #644: a login the store refused is pressed again once the store
+// opens, here once the file of an earlier version can be read, and gives
+// the session: its settings copied, and the game data of its realm's game.
+void AppLoginTest::loginRefusedByTheStoreWorksOnceTheStoreOpens()
+{
+    AppFixture fixture = refusedStoreFixture(leaveALeagueFileThatCannotBeRead);
+    checkRefusedForTheLeagueFile(fixture);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    QVERIFY(QFile::remove(leagueSettingsPath(fixture)));
+    {
+        TestDataStore settings(leagueSettingsPath(fixture));
+        QVERIFY(settings.Set("shop", "123;456"));
+    }
+    LoginDialog &dialog = fixture.access().login();
+    child<QPushButton>(dialog, "loginButton").click();
+
+    QVERIFY2(fixture.access().hasSession(), qPrintable(child<QLabel>(dialog, "errorLabel").text()));
+    QCOMPARE(fixture.access().shop().threads(), (QStringList{"123", "456"}));
+    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
+    const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
+                                                         "repoe-fork");
+    QVERIFY(!asked.isEmpty());
+    QCOMPARE(asked.filter("/poe2/"), QStringList());
+    QCOMPARE(surprises(fixture), QString());
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
+}
+
+// #536, #644: after a login the store refused, a login to a league of
+// another realm, of the other game, gives the session. The data loaded is
+// that game's alone, and the league that was refused is still not set up.
+void AppLoginTest::loginRefusedByTheStoreWorksForAnotherRealm()
+{
+    AppFixture fixture = refusedStoreFixture(leaveALeagueFileThatCannotBeRead);
+    checkRefusedForTheLeagueFile(fixture);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, AppFixture::kPoe2Realm, AppFixture::kPoe2League));
+
+    QVERIFY(fixture.access().hasSession());
+    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
+    const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
+                                                         "repoe-fork");
+    QVERIFY(!asked.isEmpty());
+    QCOMPARE(asked.filter("https://repoe-fork.github.io/poe2/"), asked);
+    QCOMPARE(querySqliteFile(userStorePath(fixture), "SELECT realm, league FROM leagues"),
+             QStringList{QString("%1|%2").arg(AppFixture::kPoe2Realm, AppFixture::kPoe2League)});
+    QCOMPARE(fileBytes(leagueSettingsPath(fixture)), QByteArray(4096, 'x'));
+    QCOMPARE(surprises(fixture), QString());
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 

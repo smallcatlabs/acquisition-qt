@@ -600,6 +600,8 @@ acq_add_scenario_test(tst_applogin
     unwritableStoreRefusesTheLogin
     refusedStoreLeavesTheBrowserLoginWaiting
     unreadableLeagueSettingsRefuseTheLogin
+    loginRefusedByTheStoreWorksOnceTheStoreOpens
+    loginRefusedByTheStoreWorksForAnotherRealm
     newLeagueMakesNoSettingsFileAtLogin
     refusedStoreLeavesTheLeagueSettingsAlone
     earlierLeagueSettingsAreCopiedAtLogin
