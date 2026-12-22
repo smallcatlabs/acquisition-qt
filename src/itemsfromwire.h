@@ -51,11 +51,12 @@ void AppendWireItems(const GameData &game_data,
 using CharacterContainerVisitor = std::function<void(const char *name, size_t count)>;
 
 // Append a character's items from every container Acquisition ingests:
-// equipment, inventory, rucksack and jewels, then guardian and wickerman, all
-// at the character's location; the last two marked as where they sit
-// (ItemLocation::Container), so they cannot be listed. This is the only place
-// that list is written down; `skills` (PoE2 only) is deliberately left out
-// (F63).
+// equipment, inventory, rucksack and jewels, then guardian, wickerman and
+// skills, all at the character's location; the last three marked as where they
+// sit (ItemLocation::Container), so they cannot be listed. This is the only
+// place that list is written down. A skill that a piece of equipment grants
+// is sent in that item and again in `skills` (N44): it is appended once, in
+// the item.
 void AppendWireItems(const GameData &game_data,
                      const poe::Character &character,
                      const ItemLocation &base,

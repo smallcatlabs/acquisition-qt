@@ -92,8 +92,9 @@ QString NameColumn::name() const
 
 QVariant NameColumn::value(const Item &item) const
 {
-    // An item on a guardian or attached to the Wickerman sits in its
-    // character's row among the character's own (#418), so its name says so.
+    // An item on a guardian, attached to the Wickerman or among the skills
+    // sits in its character's row among what the character wears and carries
+    // (#418, #643), so its name says so.
     switch (item.location().container()) {
     case ItemLocation::Container::None:
         break;
@@ -101,6 +102,8 @@ QVariant NameColumn::value(const Item &item) const
         return item.PrettyName() + " (Guardian)";
     case ItemLocation::Container::Wickerman:
         return item.PrettyName() + " (Wickerman)";
+    case ItemLocation::Container::Skills:
+        return item.PrettyName() + " (Skill)";
     }
     return item.PrettyName();
 }
