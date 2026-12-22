@@ -84,7 +84,7 @@ struct glz::meta<poe::Item>
         "lockedToCharacter", glz::skip{}, // ?bool; always true if present
         "lockedToAccount", glz::skip{}, // ?bool; always true if present
         "sanctified", glz::skip{}, // ?bool; PoE2 only; always true if present
-        "forgemarked", glz::skip{}, // not in the reference; seen on PoE2 items, true beside fractured (#640)
+        "forgemarked", glz::skip{}, // ?bool; PoE2 only; always true if present
         "cisRaceReward", glz::skip{}, // ?bool; always true if present
         "seaRaceReward", glz::skip{}, // ?bool; always true if present
         "thRaceReward", glz::skip{}, // ?bool; always true if present
@@ -110,6 +110,16 @@ struct glz::meta<poe::Item>
     // clang-format on
 };
 
+template<>
+struct glz::meta<poe::Item::IncubatingInfo>
+{
+    // clang-format off
+    static constexpr auto modify = glz::object(
+        "theme", glz::skip{} // ?string; PoE2 only; vaal or egg
+    );
+    // clang-format on
+};
+
 // ----- poe::ItemMod -----
 
 // A flag that nothing reads, skipped whatever its shape (#422; see
@@ -119,7 +129,10 @@ struct glz::meta<poe::ItemMod::FlagFields>
 {
     // clang-format off
     static constexpr auto modify = glz::object(
-        "forgemarked", glz::skip{} // not in the reference; seen on a mod of a forgemarked PoE2 item, true beside fractured (#640)
+        "veiled", glz::skip{}, // ?bool; always true if present
+        "breach", glz::skip{}, // ?bool; PoE2 only; always true if present
+        "forgemark", glz::skip{}, // ?bool; PoE2 only; always true if present
+        "forgemarked", glz::skip{} // ?bool; PoE2 only; always true if present
     );
     // clang-format on
 };
@@ -269,6 +282,7 @@ struct glz::meta<poe::Character>
     // clang-format off
     static constexpr auto modify = glz::object(
         "class", &T::class_,
+        "squire", glz::skip{}, // ?array of Item; PoE2 only
         "active_mercenary_index", glz::skip{} // ?int; PoE1 only
     );
     // clang-format on

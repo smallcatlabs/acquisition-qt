@@ -69,4 +69,5 @@ line again, it is the bytes that were received, but for the names.
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
 | `stash-two-items.json` | a premium tab | no price; two items: a body armour with one gem socketed in it, then a jewel (`Hollow Vision`) |
+| `stash-veiled-suffix.json` | a quad tab, cut to one item from a reply of December 21, 2026 | a rare ring, `Cataclysm Spiral` (an Iron Ring), with three explicit mods and one veiled mod, a suffix, sent as an object |
 | `stash-viscera.json` | a premium tab | five items: three parts for the Wickerman, one of them `Greater Justicar's Helm`, beside boots and a ring |

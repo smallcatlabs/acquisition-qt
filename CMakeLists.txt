@@ -29,7 +29,7 @@ include(GNUInstallDirs)
 # and a final release clears it. Master carries the last suffix set until the
 # next commit that changes this line: a build of master made after a beta is
 # tagged and before that commit reports itself as that beta.
-set(app_version_suffix "-beta.3")
+set(app_version_suffix "-beta.4")
 
 # Variables used in version_defines.h and platforn-specific files and properties.
 set(app_name            "${CMAKE_PROJECT_NAME}")

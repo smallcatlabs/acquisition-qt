@@ -1,6 +1,6 @@
 {
  "id": "5d51f2b1cf",
- "name": "Dump Tab",
+ "name": "Tab 42",
  "type": "QuadStash",
  "index": 0,
  "metadata": {
@@ -138,7 +138,13 @@
     }
    ],
    "veiledMods": [
-    "Suffix05"
+    {
+     "description": "Veiled Suffix",
+     "image": "Suffix02",
+     "flags": {
+      "veiled": true
+     }
+    }
    ],
    "veiled": true,
    "frameType": 2,

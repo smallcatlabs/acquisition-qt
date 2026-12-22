@@ -159,6 +159,7 @@ tries the backup again at every start until it is made.
 | Refresh seems stuck | Open the Rate Limit Status Window; the API is probably throttling |
 | *No forum threads have been set* | Set a thread under **Shop → Forum shop thread…** |
 | *POESESSID has not been set* / rejected | Enter a fresh cookie under **Shop → Update shop POESESSID** |
+| A tab or character is empty after an update of Acquisition, and the log says its cached items *cannot be read by this version* | The game changed how it sends some items; refresh that tab or character, or refresh all tabs |
 | Cannot change a price | The price comes from the game (tab name or item note); change it there |
 | Windows: crash at startup in `MSVCP140.dll` | An outdated Visual C++ runtime; re-run the installer (it updates the runtime) and reboot if asked |
 

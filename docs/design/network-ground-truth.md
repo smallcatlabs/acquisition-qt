@@ -710,7 +710,8 @@ or moved. Snapshots: the branch's `runs/2026-08-24-r10b/` and
 `~/.local/share/acquisition-playground/snapshots/ggg/Standard/`).
 
 Consequence: a consumer that diffs two snapshots to detect stash changes
-must ignore `veiledMods`, or it reports phantom changes on every pull;
+must ignore `veiledMods`, or it reports phantom changes on every pull
+(since December 18, 2026 the identifier is each mod's `image`: N58);
 the spike's pull diff now does so. More generally, "the payload differs"
 is not evidence that the stash changed, and any future change-detection
 or conditional-fetch design should assume other fields may prove
@@ -1135,7 +1136,7 @@ A rune in its socket: the item's `sockets` is
 item with no `socket`: the hosts of N44.
 
 **N54. `forgemarked` is sent as a key of an item and as a flag of a mod
-line, and GGG's reference has neither.**
+line, and GGG's reference had neither until December 18, 2026.**
 Three items, all worn by the character of N51, carry
 `forgemarked: true` between `explicitMods` and `frameType`: rare boots,
 a magic wand and a rare body armour. Each carries `fractured: true` as
@@ -1143,7 +1144,8 @@ well, and the first of its `explicitMods` has
 `flags: {"fractured": true, "forgemarked": true}`. No other item of the
 capture has `fractured` or `forgemarked`, and no other mod line has
 `flags`. The reference has the word nowhere [DOC, read December 13,
-2026]. What it marks is not known here.
+2026]; since PoE2 1.0.0's changelog entry it lists both, as "PoE2 only"
+[DOC, read December 21, 2026]. What it marks is not known here.
 
 Neither key was in the wire types. That by itself refuses no reply:
 the application's reader tolerates a key it does not know. But the
@@ -1301,6 +1303,27 @@ leagues is for #643, and this says only that it is not from here. N50
 has one way that needs no league request: each entry of the `poe2`
 character list names its character's league. `/account/leagues/poe2`
 has still not been asked.
+
+**N58. A veiled mod is sent as an object, on Path of Exile 1 items too.**
+[OBSERVED — one mod on one item, December 21, 2026; DOC]
+GGG's changelog lists the change under "PoE2 - 1.0.0", updated December
+18, 2026: `veiledMods` is an array of `ItemMod` where it was an array of
+strings [DOC, read December 21, 2026]. It holds for `pc` as well: a full
+refresh of the league Covens on December 21 (92 stash replies and 3
+characters, 904 items) has one veiled item, a rare ring, with
+`[{"description":"Veiled Suffix","image":"Suffix02","flags":{"veiled":true}}]`.
+The same ring had `["Suffix05"]` on December 1. So `image` is the
+identifier that was the whole entry, and it is still drawn anew (N36).
+The mod is not in `explicitMods` as well, and the item's `veiled: true`
+is as it was.
+
+Not seen: a veiled prefix in this shape, a veiled mod without `image`,
+and any on a `poe2` item.
+
+The reader of 0.18.12-beta.3 and before, 0.18.11 included, takes strings
+there and refuses the whole reply, so a refresh skipped the tab or the
+character. The reader now takes objects and refuses strings: a reply
+stored in the old shape is not loaded, and its tab is refreshed.
 
 ## Open questions
 
