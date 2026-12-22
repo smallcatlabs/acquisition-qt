@@ -259,6 +259,8 @@ private slots:
     // #653: an item published in two tabs is held back, and said so.
     void itemInTwoTabsIsHeldBackAndSaidSo();
     void copyLeavesOutAnItemInTwoTabs();
+    void heldBackWarningTellsTheTabsApart_data();
+    void heldBackWarningTellsTheTabsApart();
     // #663: an item marked "Do not index" in the game is left out, and
     // counted when Acquisition has a price for it.
     void itemMarkedDoNotIndexIsLeftOutAndCounted();
@@ -3679,7 +3681,8 @@ void ShopTest::itemInTwoTabsIsHeldBackAndSaidSo()
     QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
     const QStringList lines = logLines(log.text(), prefix);
     QCOMPARE(lines.size(), 1);
-    QVERIFY2(lines.first().contains(R"(tab "Dump", tab "Shelf")"), qPrintable(lines.first()));
+    QVERIFY2(lines.first().contains(R"(tab #1, "Dump"; tab #2, "Shelf")"),
+             qPrintable(lines.first()));
     QVERIFY2(lines.first().contains(fixture.itemsManager->items().front()->PrettyName()),
              qPrintable(lines.first()));
     QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back),
@@ -3726,6 +3729,43 @@ void ShopTest::copyLeavesOutAnItemInTwoTabs()
              QString("Shop copied to the clipboard: 1 page; 1 item(s) left out, they are in more "
                      "than one tab (the log names them)"));
     QCOMPARE(logLines(log.text(), "Shop: not listing ").size(), 1);
+}
+
+void ShopTest::heldBackWarningTellsTheTabsApart_data()
+{
+    QTest::addColumn<ItemLocation>("one");
+    QTest::addColumn<ItemLocation>("other");
+    QTest::addColumn<QString>("places");
+
+    // The tabs' headers, as the item tree shows them.
+    QTest::newRow("two tabs of one label")
+        << makeTestStashLocation("stash-dump", "Dump", 0)
+        << makeTestStashLocation("stash-shlf", "Dump", 4) << R"((tab #1, "Dump"; tab #5, "Dump"))";
+    // Sub-tabs are shown, and refreshed, as the one tab they are in.
+    ItemLocation first = makeTestStashLocation("stash-dump", "Maps", 2);
+    ItemLocation second = first;
+    first.setFetchId("sub-tab-1");
+    second.setFetchId("sub-tab-2");
+    QTest::newRow("two sub-tabs of one tab")
+        << first << second << R"((2 places in tab #3, "Maps"))";
+}
+
+void ShopTest::heldBackWarningTellsTheTabsApart()
+{
+    QFETCH(const ItemLocation, one);
+    QFETCH(const ItemLocation, other);
+    QFETCH(const QString, places);
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto item = itemIn("moved", one);
+    fixture.itemsManager->OnItemsRefreshed({item, itemIn("moved", other)}, {one, other}, false);
+    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(7));
+    LogCapture log(spdlog::level::warn);
+
+    copiedPages(fixture, kTwoTabsIndexJson, 0);
+    const QStringList lines = logLines(log.text(), "Shop: not listing ");
+    QCOMPARE(lines.size(), 1);
+    QVERIFY2(lines.first().contains(places), qPrintable(lines.first()));
 }
 
 void ShopTest::itemMarkedDoNotIndexIsLeftOutAndCounted()
