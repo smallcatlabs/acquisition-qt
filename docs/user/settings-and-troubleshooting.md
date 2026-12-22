@@ -118,9 +118,13 @@ the folder. **Settings → Open backups folder** opens it at any time.
 
 Acquisition never deletes a backup. Each one is a full copy of `data/`, so
 they add up over many versions: delete the ones you no longer want from
-`backups/` yourself. To go back to a backup, quit Acquisition, replace the
-files in `data/` with the files of the backup, and start the version that made
-the data in it.
+`backups/` yourself. To go back to a backup, quit Acquisition and rename
+`data/`, for example to `data-old/`. Then copy the backup's folder to where
+`data/` was, name the copy `data`, and start the version that made the data in
+it. Do not copy the backup's files over those in `data/`: a file the newer
+version left there, such as one ending in `-wal`, can damage the database you
+put back. Delete `data-old/` once everything is there; it holds your sign-in
+too.
 
 The files are copied into a folder whose name ends in `.partial`, which
 takes the backup's name once every file is copied, so a folder under a
