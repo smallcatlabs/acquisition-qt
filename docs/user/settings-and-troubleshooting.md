@@ -146,6 +146,8 @@ tries the backup again at every start until it is made.
 | Symptom | Likely cause |
 |---|---|
 | *Error requesting leagues* on the login window | The API is unreachable; check your connection or proxy |
+| *This account has no Path of Exile 2 character in a league*, or *Path of Exile allows no more requests for this account's characters for now*, on the login window | See [Path of Exile 2](getting-started.md#path-of-exile-2) |
+| No stash tabs, prices, **Shop** or **Currency** menu | You logged in to the realm *poe2*, which has characters only (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
 | Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |

@@ -707,8 +707,7 @@ private:
         }
     }
 
-    // The realm and league are those the login dialog can offer, whatever the
-    // session's are: it does not offer `poe2` yet (#643).
+    // The last login was in `pc`, whatever realm the scene's session is of.
     void seedSettings()
     {
         QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);

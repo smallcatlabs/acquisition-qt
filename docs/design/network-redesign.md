@@ -105,6 +105,16 @@ wins.
   `QNetworkRequest` or `QNetworkReply` of a rate-limited call. Errors
   are values: root coroutines, `RunUpdate` and the parse continuation
   catch everything and finish with one. (D1, D7)
+- One exception, by ruling of December 14, 2026 (#643): the login dialog
+  sends `GET /character/poe2` itself, for the leagues of the account's
+  characters, because no session and no hub exist yet. A list
+  it got serves the rest of the sign-in. After a 429 it asks again only
+  when `Retry-After` and the retry pad are over, and after any other
+  failure only after 91 s, so that at most four of its requests fall into
+  the longer window and the first refresh still fits. A restart keeps
+  either wait. It is looked at again when GGG serves more of Path of Exile 2,
+  or if the login takes the other realms' leagues from an OAuth endpoint.
+  (D5, D7)
 - Every promise reaches a final state. `CompleteRequest` settles an
   entry once; the drain's guard settles an abandoned one as
   `Internal`. (D2)
@@ -936,6 +946,9 @@ boundary between domain and network:
   failure) — otherwise a throwing continuation produces an
   exceptional `QFuture`, which crosses the value-only boundary and
   rethrows out of `co_await`.
+- (Amended December 22, 2026, #643) The login's request for the `poe2`
+  character list does not go through the facade; "Current rules" has the
+  ruling and what bounds the request.
 - The worker builds no request and holds no `QNetworkRequest` or
   `QNetworkReply`; nothing above the boundary *interprets* bytes;
   networking never sees items. `FetchError` carries Qt's error code

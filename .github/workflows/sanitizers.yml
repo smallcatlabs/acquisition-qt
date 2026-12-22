@@ -23,7 +23,7 @@ name: Sanitizers
 # Runs on release tags and on demand. On a pull request it runs only when the
 # change touches the code this runner exercises (the worker, the API client
 # and the builders of its requests, the rate-limit hub, the network manager,
-# the manager that renews the login), the runner and its build themselves, or
+# the manager that renews the login, the login dialog), the runner and its build themselves, or
 # the file that pins the Qt it builds with; that run is not a required check.
 # Every other pull request is gated by the test suite (tests.yml) alone and is
 # covered by the run on the next beta or release-candidate tag, which always
@@ -46,6 +46,7 @@ on:
       - 'src/itemsfromwire.*'
       - 'src/util/networkmanager.*'
       - 'src/util/oauthmanager.*'
+      - 'src/ui/logindialog.*'
       - 'src/replytimeout.h'
       - 'tests/tst_workerintegration.cpp'
       - 'tests/testrunner.cpp'

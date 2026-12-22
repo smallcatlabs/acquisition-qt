@@ -358,7 +358,9 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
                                  "src/poe/poe_utils.*",
                                  "src/itemsmanagerworker.*",
                                  "src/util/networkmanager.*",
-                                 "src/util/oauthmanager.*"}) {
+                                 "src/util/oauthmanager.*",
+                                 // Asks for the characters of `poe2` itself (#643).
+                                 "src/ui/logindialog.*"}) {
         QVERIFY2(patterns.contains(expected), expected);
     }
     for (const QString &pattern : patterns) {

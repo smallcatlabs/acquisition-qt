@@ -30,7 +30,8 @@ The login window has an **OAuth** tab with an **Authenticate** button.
    selected if the new list has it. A saved league that is not in the new list
    stays in the box as you typed it, so a **Private League** is kept: you can
    edit this field by hand to name one. If the list cannot be loaded, choose
-   the realm again to retry.
+   the realm again to retry. For Path of Exile 2 choose the realm *poe2*; its
+   leagues work differently (see [Path of Exile 2](#path-of-exile-2)).
 3. Click **Login**. The button is disabled until you are authenticated and the
    league list has loaded.
 
@@ -191,6 +192,45 @@ the stash tab list from the API. You can refresh **all tabs**, **checked tabs**,
 or **selected tabs** using the right click context menu and/or menubar. See
 [Settings and troubleshooting](settings-and-troubleshooting.md#refreshing-items)
 for the refresh modes and [Searching](searching.md) for the layout of the window.
+
+## Path of Exile 2
+
+Choose the realm *poe2* to see the items of your Path of Exile 2 characters.
+Path of Exile does not give applications Path of Exile 2 stashes yet, so this
+is what you get:
+
+| Works | Not available |
+|---|---|
+| What each character wears, with what is socketed in it, and its skill gems | Stash tabs, and what a character carries |
+| Searching and filtering those items | Prices, the forum shop and the currency overview |
+| Refreshing characters, by hand or automatically | **Copy for Path of Building** and **Copy for PoB** |
+
+The names of skill gems end in *(Skill)*. Some of what Path of Exile 2 adds to
+an item is not shown yet.
+
+The **League** box offers the leagues your characters are in, private leagues
+included. Acquisition has to ask for your characters to know them, so
+authenticate first. You cannot type a league, and one you have no character in
+is not offered. The league you used last is chosen for you while a character is
+in it; otherwise choose another. It is remembered apart from the league of the
+other realms.
+
+Once it has your characters' leagues, Acquisition keeps them for as long as
+you stay signed in as that account. If you make a character
+in another league while the login window is open, restart Acquisition to see
+that league.
+
+| Message on the login window | Meaning |
+|---|---|
+| *This account has no Path of Exile 2 character in a league. Once it has one, restart Acquisition.* | There is nothing to show for this account. Sign in as another account, or restart Acquisition once this one has a character |
+| *Error requesting leagues: ... Acquisition asks again at ...* | Your characters could not be fetched. Acquisition tries again by itself after a minute and a half |
+| *Your Path of Exile 2 characters cannot be asked for yet. Acquisition asks again at ...* | You restarted Acquisition during such a wait |
+| *Path of Exile allows no more requests for this account's characters for now. Acquisition asks again at ...* | Your characters were asked for too often in a short time, by Acquisition or another tool. Leave the window open until the time shown; choosing the realm again, signing in as someone else or restarting does not shorten the wait. You can use another realm meanwhile |
+
+After the first login the window is empty: choose **Tabs → Refresh all tabs**
+to fetch your characters. Path of Exile allows the list of characters to be
+fetched twice in ten seconds, and the login has used one of the two. The first
+refresh starts at once; a second one right after it waits for some seconds.
 
 ## Where your data lives
 
