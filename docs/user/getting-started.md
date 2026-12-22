@@ -129,30 +129,40 @@ tries again at your next login:
 |---|---|
 | *The settings of this account for this league ... could not be opened or read* | The file a version before 0.19 kept this league's settings in is damaged, is not an Acquisition database, or could not be opened; the log says why. What can still be kept of it is below |
 
-To log in to the league, the file has to be repaired or moved out of `data/`.
-Moving it away is final for that league in that realm: the league starts with
-no settings there, and Acquisition does not read the file for it again. So
-first take out of it what an earlier version can still read. Version 0.18.12
-reads less of the file at login than the copy does, and can show the shop
-threads and the template of a file whose currency history is damaged.
+To log in to the league, the file has to become readable or be moved out of
+`data/`. Moving it away is final for that league in that realm: Acquisition
+takes nothing from that file for it again. The league then starts with no
+settings, unless `data/` also holds the same name without the account's
+number at its end; that older file is then copied.
+
+If the file is a link, or is on a drive that is not connected, connect the
+drive or put the link's target back, and start the new version again. Do not
+start an earlier version before that: it makes an empty file where the link
+points, and the league then starts with no settings for good.
+
+Otherwise, first take out of the file what an earlier version can still read.
+Version 0.18.12 reads less of the file at login than the copy does, and can
+show the shop threads and the template of a file whose currency history is
+damaged.
 
 1. Quit Acquisition, start version 0.18.12 and log in to the league. If this
    is the first league of the account that you log in to with 0.19 or later,
    the refusal left the account's database as 0.18.12 wrote it, and 0.18.12
-   opens it.
+   opens it. 0.18.12 may rename the file: from here on its name may end in
+   the account's number, such as `-1234`.
 2. If 0.18.12 says *The data for this account was written by a newer version
    of Acquisition*, you have logged in to another league of the account with
    0.19 already. Then give 0.18.12 a copy of the file instead: make a new
-   folder with a folder named `data` in it, copy the file the message named
-   into that `data`, start 0.18.12 with `--data-dir <the new folder>`, and
-   log in to the same account and league.
+   folder with a folder named `data` in it, copy the file into that `data`,
+   start 0.18.12 with `--data-dir <the new folder>`, and log in to the same
+   account and league.
 3. Note the thread numbers under **Shop → Forum shop thread…** and copy the
    template from **Shop → Edit Shop Template**. If 0.18.12 refuses the file
    as well, nothing of it can be read this way.
-4. Quit, move the file the first message named out of your `data/`, start
-   the new version and log in. Enter the threads and the template, tick the
-   tabs for **Refresh checked tabs**, and set your currency ratios again.
-   The currency history of the file is not brought over.
+4. Quit, move the file out of your `data/`, start the new version and log
+   in. Enter the threads and the template, tick the tabs for **Refresh
+   checked tabs**, and set your currency ratios again. The currency history
+   of the file is not brought over.
 
 OAuth covers reading your stashes and characters. Posting to forum shop threads
 still needs a POESESSID cookie; see [Forum shop](forum-shop.md).
