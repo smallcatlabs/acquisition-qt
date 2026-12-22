@@ -334,16 +334,20 @@ QString RateLimitPolicy::GetHistoryReport(const std::deque<RateLimit::Event> &hi
     return lines.join("\n");
 }
 
-QDateTime RateLimitPolicy::GetNextSafeSend(const std::deque<RateLimit::Event> &history)
+QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
+                                           const std::deque<RateLimit::Event> &history,
+                                           size_t unreported)
 {
     const QDateTime now = QDateTime::currentDateTime().toLocalTime();
 
-    // We can send immediately if the status is OK.
-    if (m_status < RateLimit::Status::BORDERLINE) {
+    // We can send immediately if the status is OK and nothing was sent since.
+    if (m_status < RateLimit::Status::BORDERLINE && unreported == 0) {
         return now;
     }
 
-    spdlog::debug("Rate Limiting: calculating next send for BORDERLINE policy: {}", m_name);
+    spdlog::debug("Rate Limiting: calculating next send for {} policy: {}",
+                  Util::toString(m_status),
+                  m_name);
 
     QDateTime next_send(now);
 
@@ -352,29 +356,18 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const std::deque<RateLimit::Event> &h
     lines.append(GetPolicyReport());
     lines.append(GetHistoryReport(history));
 
-    // The state is the server's count as of the last reply, and it counts every
-    // client of the account. Our own history cannot say when those requests
-    // were made, only that none of them came after that reply (#709).
-    QDateTime last_reply(now);
-    if (history.empty()) {
-        lines.append(QString("No history: using current time: %1").arg(Timestamp(now)));
-    } else {
-        // The latest of the event's times allows for clock differences; one
-        // without a Date header has no reply_time. A time ahead of the clock
-        // means the clock was set back, or the server's is ahead of ours.
-        const auto &event = history.front();
-        last_reply = std::min(std::max({event.request_time, event.received_time, event.reply_time}),
-                              now);
-        lines.append(QString("Using the last reply (request_id=%1): %2")
-                         .arg(event.request_id)
-                         .arg(Timestamp(last_reply)));
-    }
+    // The state counts every client of the account as of the reply that brought
+    // it. Our own history cannot say when those requests were made, only that
+    // none of them came after that reply (#709).
+    lines.append(QString("State reported at %1, unreported requests since: %2")
+                     .arg(Timestamp(reported_at))
+                     .arg(unreported));
 
     for (const auto &rule : m_rules) {
         for (const auto &item : rule.items()) {
             const auto period = item.limit().period();
-            const auto max_hits = item.limit().hits();
-            const auto current_hits = item.state().hits();
+            const auto max_hits = static_cast<size_t>(item.limit().hits());
+            const auto current_hits = static_cast<size_t>(item.state().hits()) + unreported;
 
             const QString tag = QString("%1/%2[%3s]").arg(m_name, rule.name()).arg(period);
 
@@ -387,7 +380,17 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const std::deque<RateLimit::Event> &h
                 continue;
             }
 
-            const QDateTime t = last_reply.addSecs(period + LAST_REPLY_BUFFER_SECS);
+            // What the state counted is gone one period after it was reported.
+            // If the unreported requests can fill the limit alone, enough of
+            // them have to go as well.
+            QDateTime last = reported_at;
+            if (unreported >= max_hits) {
+                const auto &event = history[max_hits - 1];
+                last = std::max({event.request_time, event.received_time, event.reply_time});
+            }
+            // A time ahead of the clock means the clock was set back, or the
+            // server's is ahead of ours.
+            const QDateTime t = std::min(last, now).addSecs(period + LAST_REPLY_BUFFER_SECS);
             lines.append(QString("%1: send is %2 after adding %3 seconds for period and buffer")
                              .arg(tag, Timestamp(t))
                              .arg(period + LAST_REPLY_BUFFER_SECS));

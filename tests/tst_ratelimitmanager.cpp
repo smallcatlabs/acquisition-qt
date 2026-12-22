@@ -78,6 +78,9 @@ private slots:
     void queueDrainsFifoWithGateSpacing();
     void saturatedPolicyWaitsOnePeriodFromTheLastReply_data();
     void saturatedPolicyWaitsOnePeriodFromTheLastReply();
+    void failureAfterFullStateDoesNotRestartTheWait();
+    void unansweredRequestCountsAgainstTheLimit();
+    void laterHeadIsWhatTheWaitCountsFrom();
     void nonRetryableHttpErrorSurfacesReplyAndAdvances();
     void headerlessNetworkFailureSurfacesReplyAndAdvances();
     void successWithViolationStateEmitsViolation();
@@ -565,6 +568,85 @@ void RateLimitManagerTest::saturatedPolicyWaitsOnePeriodFromTheLastReply()
     advanceAndSettle(rig.scheduler, 250ms);
     QCOMPARE(rig.sender.count(), 1);
     QCOMPARE(c2.completions, 0);
+}
+
+void RateLimitManagerTest::failureAfterFullStateDoesNotRestartTheWait()
+{
+    // The wait counts from the reply that reported the limit full, not from
+    // a later request that brought no rate-limit headers. Wall time really
+    // passes between the two, because pacing reads the wall clock.
+    Rig rig;
+    installPolicy(rig.manager, "2:3:60", "0:3:0");
+
+    Caller c1;
+    c1.attach(rig.manager.QueueRequest(kEndpoint, request("one"), c1.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    rig.sender.sent(0).reply->finish(policyHeaders("2:3:60", "2:3:0"), 200);
+    drainEvents();
+    QCOMPARE(c1.completions, 1);
+
+    Caller c2;
+    c2.attach(rig.manager.QueueRequest(kEndpoint, request("two"), c2.token()));
+    advanceAndSettle(rig.scheduler, 4s);
+    QCOMPARE(rig.sender.count(), 2);
+    QTest::qWait(1500);
+    rig.sender.sent(1).reply->finish({}, 0, QNetworkReply::OperationCanceledError);
+    drainEvents();
+    QCOMPARE(c2.completions, 1);
+
+    Caller c3;
+    c3.attach(rig.manager.QueueRequest(kEndpoint, request("three"), c3.token()));
+    const int wait = rig.manager.msecToNextSend();
+    QVERIFY2(wait > 0, qPrintable(QString::number(wait)));
+    QVERIFY2(wait <= 2500, qPrintable(QString::number(wait)));
+}
+
+void RateLimitManagerTest::unansweredRequestCountsAgainstTheLimit()
+{
+    // The server may have counted a request whose answer never came: one hit
+    // reported and one unanswered fill a limit of two.
+    Rig rig;
+    installPolicy(rig.manager, "2:60:60", "0:60:0");
+
+    Caller c1;
+    c1.attach(rig.manager.QueueRequest(kEndpoint, request("one"), c1.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    rig.sender.sent(0).reply->finish(policyHeaders("2:60:60", "1:60:0"), 200);
+    drainEvents();
+
+    Caller c2;
+    c2.attach(rig.manager.QueueRequest(kEndpoint, request("two"), c2.token()));
+    advanceAndSettle(rig.scheduler, kGateSpacing);
+    QCOMPARE(rig.sender.count(), 2);
+    rig.sender.sent(1).reply->finish({}, 0, QNetworkReply::OperationCanceledError);
+    drainEvents();
+
+    Caller c3;
+    c3.attach(rig.manager.QueueRequest(kEndpoint, request("three"), c3.token()));
+    const int wait = rig.manager.msecToNextSend();
+    QVERIFY2(wait >= 60000, qPrintable(QString::number(wait)));
+}
+
+void RateLimitManagerTest::laterHeadIsWhatTheWaitCountsFrom()
+{
+    // A second endpoint of the same policy brings its HEAD to this pump. It
+    // reports a limit another tool has filled since our last request.
+    Rig rig;
+    installPolicy(rig.manager, "2:3:60", "0:3:0");
+
+    Caller c1;
+    c1.attach(rig.manager.QueueRequest(kEndpoint, request("one"), c1.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    rig.sender.sent(0).reply->finish(policyHeaders("2:3:60", "1:3:0"), 200);
+    drainEvents();
+    QTest::qWait(1500);
+    installPolicy(rig.manager, "2:3:60", "2:3:0");
+
+    Caller c2;
+    c2.attach(rig.manager.QueueRequest(kEndpoint, request("two"), c2.token()));
+    const int wait = rig.manager.msecToNextSend();
+    QVERIFY2(wait > 3000, qPrintable(QString::number(wait)));
+    QVERIFY2(wait <= 4000, qPrintable(QString::number(wait)));
 }
 
 void RateLimitManagerTest::nonRetryableHttpErrorSurfacesReplyAndAdvances()

@@ -41,9 +41,9 @@ while. The status bar button reads **Rate Limit Status** normally, or
 returns to **Rate Limit Status** when the wait ends or the refresh is stopped. Clicking it opens the
 **Rate Limit Status Window**, which lists each policy and rule with its current
 hits, limit, period, and timeout. Other tools on the same account share these
-limits. When a limit is full, whoever filled it, Acquisition waits one full
-period from its last request before it sends another. Nothing here needs
-configuring; it exists so you can see why a refresh is paused.
+limits. When the API reports a full limit, whoever filled it, Acquisition waits
+one full period from that report before it sends another request. Nothing here
+needs configuring; it exists so you can see why a refresh is paused.
 
 ## Settings menu
 

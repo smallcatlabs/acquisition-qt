@@ -37,9 +37,9 @@ private slots:
     void fullLimitIsWaitedOutFromTheLastReply_data();
     void fullLimitIsWaitedOutFromTheLastReply();
     void longestFullLimitOfAnyRuleDecides();
-    void fullLimitWithoutHistoryIsWaitedOutFromNow();
     void clockSetBackDoesNotLengthenTheWait();
-    void replyWithoutDateIsWaitedOutFromItsArrival();
+    void unreportedRequestsCountAgainstTheLimits_data();
+    void unreportedRequestsCountAgainstTheLimits();
 };
 
 namespace {
@@ -307,7 +307,7 @@ void RateLimitPolicyTest::fullLimitIsWaitedOutFromTheLastReply()
 
     // A few seconds old, so that a wait counted from now is told apart.
     const QDateTime last = QDateTime::currentDateTime().addSecs(-3);
-    const QDateTime next = policy->GetNextSafeSend(historyOf(last, ages));
+    const QDateTime next = policy->GetNextSafeSend(last, historyOf(last, ages), 0);
     QCOMPARE(last.msecsTo(next), qint64(expected_wait_secs) * 1000);
 }
 
@@ -326,52 +326,66 @@ void RateLimitPolicyTest::longestFullLimitOfAnyRuleDecides()
     QVERIFY(policy.has_value());
 
     const QDateTime last = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend(historyOf(last, Ages{0}));
+    const QDateTime next = policy->GetNextSafeSend(last, historyOf(last, Ages{0}), 0);
     QCOMPARE(last.msecsTo(next), qint64(1801) * 1000);
-}
-
-void RateLimitPolicyTest::fullLimitWithoutHistoryIsWaitedOutFromNow()
-{
-    // What a HEAD can report before our first request.
-    auto reply = accountReply("30:60:300", "30:60:0");
-    auto policy = RateLimitPolicy::Parse(&reply);
-    QVERIFY(policy.has_value());
-
-    const QDateTime before = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend({});
-    const QDateTime after = QDateTime::currentDateTime();
-    QCOMPARE_GE(next, before.addSecs(61));
-    QCOMPARE_LE(next, after.addSecs(61));
 }
 
 void RateLimitPolicyTest::clockSetBackDoesNotLengthenTheWait()
 {
-    // The last reply was recorded before the clock was set back an hour, so
-    // its times are ahead of the clock.
+    // The state was reported before the clock was set back an hour, so its
+    // time is ahead of the clock. No request of ours is needed for it: a HEAD
+    // can report a full limit too.
     auto reply = accountReply("30:60:300", "30:60:0");
     auto policy = RateLimitPolicy::Parse(&reply);
     QVERIFY(policy.has_value());
 
-    const auto history = historyOf(QDateTime::currentDateTime().addSecs(3600), Ages{0});
     const QDateTime before = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend(history);
+    const QDateTime next = policy->GetNextSafeSend(before.addSecs(3600), {}, 0);
     const QDateTime after = QDateTime::currentDateTime();
     QCOMPARE_GE(next, before.addSecs(61));
     QCOMPARE_LE(next, after.addSecs(61));
 }
 
-void RateLimitPolicyTest::replyWithoutDateIsWaitedOutFromItsArrival()
+void RateLimitPolicyTest::unreportedRequestsCountAgainstTheLimits_data()
 {
-    // A request that failed on the network brings no Date header.
-    auto reply = accountReply("30:60:300", "30:60:0");
+    QTest::addColumn<QByteArray>("state");
+    QTest::addColumn<Ages>("ages");
+    QTest::addColumn<int>("reported_secs_ago");
+    QTest::addColumn<int>("expected_wait_secs"); // 0 is at once
+
+    // character-list's limits. A request that got no answer may have been
+    // counted, so it is added to the state until the state is one period old,
+    // and alone after that.
+    QTest::newRow("one lost request, after the state has cleared")
+        << QByteArray("1:10:0,5:300:0") << Ages{0} << 1000 << 0;
+    QTest::newRow("four lost requests leave room for one")
+        << QByteArray("1:10:0,5:300:0") << Ages{20, 30, 40, 50} << 1000 << 0;
+    QTest::newRow("one lost request fills the short limit")
+        << QByteArray("1:10:0,1:300:0") << Ages{0} << 1 << 10;
+    QTest::newRow("two lost requests fill the short limit alone")
+        << QByteArray("0:10:0,0:300:0") << Ages{2, 5} << 1000 << 6;
+    QTest::newRow("five lost requests fill the long limit alone")
+        << QByteArray("1:10:0,5:300:0") << Ages{20, 30, 40, 50, 60} << 1000 << 241;
+}
+
+void RateLimitPolicyTest::unreportedRequestsCountAgainstTheLimits()
+{
+    QFETCH(QByteArray, state);
+    QFETCH(Ages, ages);
+    QFETCH(int, reported_secs_ago);
+    QFETCH(int, expected_wait_secs);
+
+    auto reply = accountReply("2:10:60,5:300:300", state);
     auto policy = RateLimitPolicy::Parse(&reply);
     QVERIFY(policy.has_value());
 
-    const QDateTime last = QDateTime::currentDateTime().addSecs(-20);
-    RateLimit::Event event = eventAt(last);
-    event.reply_time = QDateTime();
-    event.reply_status = 0;
-    QCOMPARE(last.msecsTo(policy->GetNextSafeSend({event})), qint64(61) * 1000);
+    const QDateTime before = QDateTime::currentDateTime();
+    const QDateTime next = policy->GetNextSafeSend(before.addSecs(-reported_secs_ago),
+                                                   historyOf(before, ages),
+                                                   ages.size());
+    const QDateTime after = QDateTime::currentDateTime();
+    QCOMPARE_GE(next, before.addSecs(expected_wait_secs));
+    QCOMPARE_LE(next, after.addSecs(expected_wait_secs));
 }
 
 ACQ_TEST_GUILESS_MAIN(RateLimitPolicyTest)

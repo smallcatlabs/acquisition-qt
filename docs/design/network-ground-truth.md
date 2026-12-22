@@ -262,7 +262,7 @@ than 2." The advice stands as quoted, about one policy's 5 s bucket;
 GGG did not say why. Traffic since does not show the need for it: a hit
 never counts for longer than its period (N59). Until #709 the client
 added bucket + 1 s to every wait. Now it waits one period + 1 s, from
-the last reply.
+the last reply that reported the state.
 
 **N14. Bucket resolutions can only be learned by asking GGG support per
 policy; there is no protocol mechanism.** [GGG-EMAIL — Confirmed]
