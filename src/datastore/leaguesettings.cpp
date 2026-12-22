@@ -76,7 +76,8 @@ CREATE TABLE IF NOT EXISTS currency_history (
     // realm is one of its realms and the file exists: under the name with
     // the account's discriminator, or else the name from before
     // discriminators, which is that name without it. Asked before the file
-    // is attached, because SQLite creates a file that does not exist.
+    // is attached, because SQLite creates a file that does not exist. A link
+    // is a file even when its target is missing: stageOldFile refuses it.
     QString findOldFile(const QDir &data_dir, const SessionIdentity &scope)
     {
         if (!kRealmsOfOldFiles.contains(scope.realm())) {
@@ -85,7 +86,8 @@ CREATE TABLE IF NOT EXISTS currency_history (
         const QString filename = data_dir.absoluteFilePath(
             SqliteDataStore::MakeFilename(scope.account(), scope.league()));
         for (const QString &name : {filename, filename.chopped(5)}) {
-            if (QFileInfo::exists(name)) {
+            const QFileInfo file(name);
+            if (file.exists() || file.isSymbolicLink()) {
                 return name;
             }
         }
@@ -168,6 +170,12 @@ std::optional<bool> LeagueSettings::copiesOldFile()
 // store's transaction begins, so that transaction takes no lock on it.
 bool LeagueSettings::stageOldFile()
 {
+    // Gone since it was found, or a link whose target is missing: SQLite
+    // would create it.
+    if (!QFileInfo::exists(m_old_file)) {
+        spdlog::error("LeagueSettings: {} is not there to be read", m_old_file);
+        return false;
+    }
     QSqlQuery q(m_db);
     q.prepare("ATTACH DATABASE ? AS old_league");
     q.addBindValue(m_old_file);

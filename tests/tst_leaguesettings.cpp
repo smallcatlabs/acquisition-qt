@@ -15,6 +15,9 @@
 #include <QTemporaryDir>
 #include <QUuid>
 
+#include <filesystem>
+#include <system_error>
+
 #include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
 #include "datastore/userstore.h"
@@ -46,6 +49,8 @@ private slots:
     void fileThatCannotBeWrittenIsCopied();
     void unreadableOldFileRefusesUntilItCanBeRead_data();
     void unreadableOldFileRefusesUntilItCanBeRead();
+    void damagedHistoryRefusesWhatAnEarlierVersionStillRead();
+    void linkWithoutItsTargetRefusesUntilItHasOne();
     void failedCopyChangesNothingAndIsDoneAgain_data();
     void failedCopyChangesNothingAndIsDoneAgain();
 
@@ -206,6 +211,47 @@ namespace {
                                  "SELECT timestamp, typeof(value), hex(value) FROM "
                                  "currency_history"
                                      + where + " ORDER BY timestamp");
+    }
+
+    // A file of an earlier version whose history has a page that cannot be
+    // read: the last page of the file, which holds rows of the history and
+    // nothing of its shape, is overwritten.
+    bool writeFileWithADamagedHistory(const QString &path)
+    {
+        QStringList rows;
+        for (int i = 0; i < 40; ++i) {
+            rows << QString("INSERT INTO currency VALUES (%1, '%2')")
+                        .arg(100 + i)
+                        .arg(QString(500, 'x'));
+        }
+        if (!writeOldFile(path) || !runOnSqliteFile(path, rows)) {
+            return false;
+        }
+        QFile file(path);
+        if (!file.open(QIODevice::ReadWrite)) {
+            return false;
+        }
+        const QByteArray header = file.read(18);
+        const qint64 page = (quint8(header.at(16)) << 8) | quint8(header.at(17));
+        return (page >= 512) && (file.size() >= 8 * page) && file.seek(file.size() - page)
+               && (file.write(QByteArray(page, '\xff')) == page);
+    }
+
+    // What version 0.18.12 read of a file at login (LeagueSettings::readAll
+    // at that tag): its tables, the shape of the history, and each setting
+    // by its key. A statement that fails leaves a line that says so.
+    QStringList readAsVersion0_18_12Did(const QString &path)
+    {
+        QStringList read
+            = querySqliteFile(path,
+                              "SELECT name FROM sqlite_master WHERE name IN ('data', 'currency') "
+                              "ORDER BY name")
+              + querySqliteFile(path, "SELECT timestamp, value FROM currency LIMIT 0");
+        for (const QString &key : kKeys) {
+            read += querySqliteFile(path,
+                                    QString("SELECT value FROM data WHERE key = '%1'").arg(key));
+        }
+        return read;
     }
 
     QStringList setUpLeagues(const QTemporaryDir &dir)
@@ -671,7 +717,10 @@ void LeagueSettingsTest::unreadableOldFileRefusesUntilItCanBeRead_data()
     QTest::addColumn<bool>("older_name");
     QTest::addColumn<bool>("existing_store");
     QTest::addColumn<QString>("fault");
-    for (const char *fault : {"not a database", "a history without its column", "a folder"}) {
+    for (const char *fault : {"not a database",
+                              "a history without its column",
+                              "a history with a damaged page",
+                              "a folder"}) {
         QTest::addRow("%s", fault) << false << false << QString(fault);
     }
     QTest::newRow("not a database, under the name from before discriminators")
@@ -698,6 +747,8 @@ void LeagueSettingsTest::unreadableOldFileRefusesUntilItCanBeRead()
         QVERIFY(writeBytes(path, QByteArray(4096, 'x')));
     } else if (fault == "a folder") {
         QVERIFY(QDir().mkpath(path));
+    } else if (fault == "a history with a damaged page") {
+        QVERIFY(writeFileWithADamagedHistory(path));
     } else {
         QVERIFY(runOnSqliteFile(path,
                                 {"CREATE TABLE data(key TEXT PRIMARY KEY, value BLOB)",
@@ -742,6 +793,66 @@ void LeagueSettingsTest::unreadableOldFileRefusesUntilItCanBeRead()
         QCOMPARE(storedBytes(dir, other_league),
                  (QStringList{"shop|text|373737", "shop_hash|text|"}));
     }
+}
+
+// Version 0.18.12 read only the shape of the history at login, so it opened
+// a file whose history has a damaged page, with its threads and template.
+// The copy takes every row of the history and is refused. The guide sends
+// the user to that version for what it still reads (getting-started.md).
+void LeagueSettingsTest::damagedHistoryRefusesWhatAnEarlierVersionStillRead()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeFileWithADamagedHistory(oldPath(dir)));
+    const QByteArray file = fileBytes(oldPath(dir));
+
+    QCOMPARE(readAsVersion0_18_12Did(oldPath(dir)), QStringList({"currency", "data"}) + kOldValues);
+    const QStringList history = querySqliteFile(oldPath(dir),
+                                                "SELECT timestamp, value FROM currency");
+    QVERIFY2(history.last().startsWith("(error: "), qPrintable(history.last()));
+
+    const auto refused = UserStore::open(QDir(dir.path()), kScope);
+    QVERIFY(!refused);
+    QCOMPARE(refused.error().kind, UserStoreError::Kind::OldSettingsUnreadable);
+    QCOMPARE(refused.error().path, oldPath(dir));
+    QCOMPARE(fileBytes(oldPath(dir)), file);
+    QCOMPARE(readAsVersion0_18_12Did(oldPath(dir)), QStringList({"currency", "data"}) + kOldValues);
+}
+
+// A link whose target is missing is a file that cannot be read, not a
+// league without a file: the open is refused, and makes no file where the
+// link points. With its target there, the league is copied.
+void LeagueSettingsTest::linkWithoutItsTargetRefusesUntilItHasOne()
+{
+    QTemporaryDir dir;
+    QTemporaryDir elsewhere;
+    QVERIFY(dir.isValid() && elsewhere.isValid());
+    const QString target = QDir(elsewhere.path()).filePath("settings");
+    std::error_code failed;
+    std::filesystem::create_symlink(std::filesystem::path(target.toStdU16String()),
+                                    std::filesystem::path(oldPath(dir).toStdU16String()),
+                                    failed);
+    if (failed) {
+        QSKIP("no symbolic link can be made here");
+    }
+    QVERIFY(QFileInfo(oldPath(dir)).isSymbolicLink());
+
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        const auto refused = UserStore::open(QDir(dir.path()), kScope);
+        QVERIFY(!refused);
+        QCOMPARE(refused.error().kind, UserStoreError::Kind::OldSettingsUnreadable);
+        QCOMPARE(refused.error().path, oldPath(dir));
+        QVERIFY(QFileInfo(oldPath(dir)).isSymbolicLink());
+        QCOMPARE(QDir(elsewhere.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot),
+                 QStringList());
+        QCOMPARE(dumpSqliteContent(storePath(dir)).mid(1), QStringList{"user_version 0"});
+    }
+
+    QVERIFY(writeOldFile(target));
+    const auto store = openStore(dir);
+    QVERIFY(store);
+    QCOMPARE(allValues(store->league()), kOldValues);
+    QCOMPARE(setUpLeagues(dir), QStringList{"pc|Standard"});
 }
 
 // The copy is one transaction with the league's row: when any part of it

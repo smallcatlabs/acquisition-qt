@@ -247,6 +247,8 @@ private slots:
     void everyShippedStoreKeepsItsPrices();
     void interruptedStepToSchema4StartsOver_data();
     void interruptedStepToSchema4StartsOver();
+    void refusedCopyLeavesTheStoreAtItsVersion_data();
+    void refusedCopyLeavesTheStoreAtItsVersion();
 
     // #250/#257/#295: a store opens, or says why it cannot be used.
     void healthyStoreOpens();
@@ -1519,6 +1521,58 @@ void UserStoreMigrationTest::interruptedStepToSchema4StartsOver()
              (QStringList{"shop='123;456'", "shop_template='Mine: [items]'"}));
     QVERIFY(file.open(QIODevice::ReadOnly));
     QCOMPARE(file.readAll(), old_bytes);
+}
+
+// #536: a league whose old file cannot be read is refused before the
+// transaction, so the refusal itself never takes the store to schema 4. A
+// store of version 0.18.12 stays one that version opens. A store that
+// another league took to schema 4 stays there, and versions 0.18.10 to
+// 0.18.12 refuse it: the guide's advice differs for the two
+// (getting-started.md).
+void UserStoreMigrationTest::refusedCopyLeavesTheStoreAtItsVersion_data()
+{
+    QTest::addColumn<bool>("another_league_copied");
+    QTest::addColumn<int>("version");
+    QTest::newRow("the first league of the account") << false << 3;
+    QTest::newRow("after another league was copied") << true << kSchemaVersion;
+}
+
+void UserStoreMigrationTest::refusedCopyLeavesTheStoreAtItsVersion()
+{
+    QFETCH(bool, another_league_copied);
+    QFETCH(int, version);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(
+        dir,
+        kVersion2Tables
+            + QStringList{"PRAGMA user_version=3",
+                          "INSERT INTO item_buyouts (item_id, location_id, location_type, currency,"
+                          " inherited, last_update, source, type, value) VALUES ('item-c', 'tab-a',"
+                          " 'stash', 'chaos', 0, '2026-07-01T12:00:00.000', 'game', 'b/o', 7.0)"});
+    if (another_league_copied) {
+        const auto other = UserStore::open(QDir(dir.path()),
+                                           makeTestIdentity(kAccount, kRealm, "Hardcore"));
+        QVERIFY2(other, other ? "" : qPrintable(other.error().message()));
+    }
+    const QString old_file = QDir(dir.path())
+                                 .filePath(SqliteDataStore::MakeFilename(kAccount, kLeague));
+    {
+        QFile file(old_file);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(QByteArray(4096, 'x')), 4096);
+    }
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
+    QVERIFY(!store);
+    QCOMPARE(store.error().kind, UserStoreError::Kind::OldSettingsUnreadable);
+    QCOMPARE(store.error().path, old_file);
+    QCOMPARE(readUserVersion(dir), version);
+    // But for the journal mode, which the open sets before it migrates.
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
+    QCOMPARE(rowCount(dir, "item_buyouts"), another_league_copied ? 0 : 1);
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)
