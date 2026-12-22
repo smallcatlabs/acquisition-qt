@@ -7,6 +7,8 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 
+#include <deque>
+
 #include "fakenetwork.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimitpolicy.h"
@@ -32,6 +34,12 @@ private slots:
     void statusReflectsWorstItem();
     void malformedHeadersFailToParse_data();
     void malformedHeadersFailToParse();
+    void fullLimitIsWaitedOutFromTheLastReply_data();
+    void fullLimitIsWaitedOutFromTheLastReply();
+    void longestFullLimitOfAnyRuleDecides();
+    void fullLimitWithoutHistoryIsWaitedOutFromNow();
+    void clockSetBackDoesNotLengthenTheWait();
+    void replyWithoutDateIsWaitedOutFromItsArrival();
 };
 
 namespace {
@@ -44,6 +52,38 @@ namespace {
                                 nullptr,
                                 headers,
                                 200);
+    }
+
+    FakeNetworkReply accountReply(const QByteArray &limit, const QByteArray &state)
+    {
+        return headerReply({
+            {"X-Rate-Limit-Policy", "test-policy"},
+            {"X-Rate-Limit-Rules", "Account"},
+            {"X-Rate-Limit-Account", limit},
+            {"X-Rate-Limit-Account-State", state},
+        });
+    }
+
+    RateLimit::Event eventAt(const QDateTime &time)
+    {
+        RateLimit::Event event{};
+        event.request_time = time;
+        event.received_time = time;
+        event.reply_time = time;
+        event.reply_status = 200;
+        return event;
+    }
+
+    // Event times, as seconds before the newest event, newest first.
+    using Ages = QList<int>;
+
+    std::deque<RateLimit::Event> historyOf(const QDateTime &newest, const Ages &ages)
+    {
+        std::deque<RateLimit::Event> history;
+        for (const int age : ages) {
+            history.push_back(eventAt(newest.addSecs(-age)));
+        }
+        return history;
     }
 
 } // namespace
@@ -229,6 +269,109 @@ void RateLimitPolicyTest::malformedHeadersFailToParse()
     const auto policy = RateLimitPolicy::Parse(&reply);
     QVERIFY(!policy.has_value());
     QVERIFY(!policy.error().isEmpty());
+}
+
+void RateLimitPolicyTest::fullLimitIsWaitedOutFromTheLastReply_data()
+{
+    QTest::addColumn<QByteArray>("limit");
+    QTest::addColumn<QByteArray>("state");
+    QTest::addColumn<Ages>("ages");
+    QTest::addColumn<int>("expected_wait_secs");
+
+    // The server counts every client of the account, so a limit can be full
+    // when few of the requests in it are ours (#709).
+    QTest::newRow("another tool filled most of the limit")
+        << QByteArray("10:15:60,30:60:300") << QByteArray("2:15:0,30:60:0") << Ages{0, 302} << 61;
+
+    Ages spread(30, 45);
+    spread.front() = 0;
+    QTest::newRow("our own requests, spread out")
+        << QByteArray("10:15:60,30:60:300") << QByteArray("1:15:0,30:60:0") << spread << 61;
+
+    QTest::newRow("stash, short limit")
+        << QByteArray("15:10:60,30:300:300") << QByteArray("15:10:0,15:300:0") << Ages(15, 0) << 11;
+    QTest::newRow("stash, long limit")
+        << QByteArray("15:10:60,30:300:300") << QByteArray("1:10:0,30:300:0") << Ages(30, 0) << 301;
+}
+
+void RateLimitPolicyTest::fullLimitIsWaitedOutFromTheLastReply()
+{
+    QFETCH(QByteArray, limit);
+    QFETCH(QByteArray, state);
+    QFETCH(Ages, ages);
+    QFETCH(int, expected_wait_secs);
+
+    auto reply = accountReply(limit, state);
+    auto policy = RateLimitPolicy::Parse(&reply);
+    QVERIFY(policy.has_value());
+
+    // A few seconds old, so that a wait counted from now is told apart.
+    const QDateTime last = QDateTime::currentDateTime().addSecs(-3);
+    const QDateTime next = policy->GetNextSafeSend(historyOf(last, ages));
+    QCOMPARE(last.msecsTo(next), qint64(expected_wait_secs) * 1000);
+}
+
+void RateLimitPolicyTest::longestFullLimitOfAnyRuleDecides()
+{
+    // The legacy website's policy: an Ip rule beside the Account rule.
+    auto reply = headerReply({
+        {"X-Rate-Limit-Policy", "backend-item-request-limit"},
+        {"X-Rate-Limit-Rules", "Account,Ip"},
+        {"X-Rate-Limit-Account", "30:60:60,100:1800:600"},
+        {"X-Rate-Limit-Account-State", "30:60:0,99:1800:0"},
+        {"X-Rate-Limit-Ip", "45:60:120,180:1800:600"},
+        {"X-Rate-Limit-Ip-State", "30:60:0,180:1800:0"},
+    });
+    auto policy = RateLimitPolicy::Parse(&reply);
+    QVERIFY(policy.has_value());
+
+    const QDateTime last = QDateTime::currentDateTime();
+    const QDateTime next = policy->GetNextSafeSend(historyOf(last, Ages{0}));
+    QCOMPARE(last.msecsTo(next), qint64(1801) * 1000);
+}
+
+void RateLimitPolicyTest::fullLimitWithoutHistoryIsWaitedOutFromNow()
+{
+    // What a HEAD can report before our first request.
+    auto reply = accountReply("30:60:300", "30:60:0");
+    auto policy = RateLimitPolicy::Parse(&reply);
+    QVERIFY(policy.has_value());
+
+    const QDateTime before = QDateTime::currentDateTime();
+    const QDateTime next = policy->GetNextSafeSend({});
+    const QDateTime after = QDateTime::currentDateTime();
+    QCOMPARE_GE(next, before.addSecs(61));
+    QCOMPARE_LE(next, after.addSecs(61));
+}
+
+void RateLimitPolicyTest::clockSetBackDoesNotLengthenTheWait()
+{
+    // The last reply was recorded before the clock was set back an hour, so
+    // its times are ahead of the clock.
+    auto reply = accountReply("30:60:300", "30:60:0");
+    auto policy = RateLimitPolicy::Parse(&reply);
+    QVERIFY(policy.has_value());
+
+    const auto history = historyOf(QDateTime::currentDateTime().addSecs(3600), Ages{0});
+    const QDateTime before = QDateTime::currentDateTime();
+    const QDateTime next = policy->GetNextSafeSend(history);
+    const QDateTime after = QDateTime::currentDateTime();
+    QCOMPARE_GE(next, before.addSecs(61));
+    QCOMPARE_LE(next, after.addSecs(61));
+}
+
+void RateLimitPolicyTest::replyWithoutDateIsWaitedOutFromItsArrival()
+{
+    // A request that failed on the network brings no Date header.
+    auto reply = accountReply("30:60:300", "30:60:0");
+    auto policy = RateLimitPolicy::Parse(&reply);
+    QVERIFY(policy.has_value());
+
+    const QDateTime last = QDateTime::currentDateTime().addSecs(-20);
+    RateLimit::Event event = eventAt(last);
+    event.reply_time = QDateTime();
+    event.reply_status = 0;
+    QCOMPARE(last.msecsTo(policy->GetNextSafeSend({event})), qint64(61) * 1000);
 }
 
 ACQ_TEST_GUILESS_MAIN(RateLimitPolicyTest)

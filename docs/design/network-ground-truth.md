@@ -250,16 +250,19 @@ answer is per-policy fact, not a global rule — and per N9 it could
 change. Provenance note: this email is the direct source of
 `INITIAL_TIMING_BUCKET_SECS = 5` and `SUSTAINED_TIMING_BUCKET_SECS =
 60` in `src/ratelimit/ratelimitpolicy.cpp`, which until this document
-had no written provenance. (The `INITIAL_VS_SUSTAINED_PERIOD_CUTOFF =
-75` used to classify a limit as initial-vs-sustained is a client-side
-heuristic calibrated by eyeballing the observed policy definitions,
-not from GGG — see Q4 for provenance and an untested alternative.)
+had no written provenance; both constants, and the 75 s cutoff that
+chose between them, are gone since #709 (Q4). The 1-minute bucket was
+since measured, on the 300 s windows and on the 60 s windows of
+`stash-list` and `league` (N59).
 
 **N13. The safe margin against bucket quantization is the full bucket
 size, added on top of the computed wait.** [GGG-EMAIL — Confirmed]
 From the N11 quote: "To be safe you'd have to add 5 more seconds rather
-than 2." The current client adds bucket + 1s
-(`TIMING_BUCKET_BUFFER_SECS`).
+than 2." The advice stands as quoted, about one policy's 5 s bucket;
+GGG did not say why. Traffic since does not show the need for it: a hit
+never counts for longer than its period (N59). Until #709 the client
+added bucket + 1 s to every wait. Now it waits one period + 1 s, from
+the last reply.
 
 **N14. Bucket resolutions can only be learned by asking GGG support per
 policy; there is no protocol mechanism.** [GGG-EMAIL — Confirmed]
@@ -275,7 +278,9 @@ client-side arithmetic was "correct", and the cause was invisible by
 construction. Open (Q5): whether the current bucket-padded pacing has
 reduced live violations to zero, or whether a residual rate remains —
 the violation counter exists because violations were still being
-observed. Instrumented sessions will answer this.
+observed. Instrumented sessions will answer this (Q5).
+Still unexplained: by N59 a wait of one period is enough, so the
+buckets alone do not account for these violations.
 
 ### Layer 4 — Sanctions and private allowances
 
@@ -553,6 +558,8 @@ those exact boundary semantics. (Both added conventions transcribed
 August 15, 2026, repairing the spike's final-audit finding SD-R8-F19;
 the §7.4 band tables are sensitive to the expiry convention by ±1 ms
 at their edges, while N13's one-second buffer dwarfs the slop.)
+**The round-up reading is refuted on the measured windows (N59):** a hit
+counts from the start of its bucket, not from its end.
 
 **N32. Reprioritization is cheap in the rate-limit-core actor shape and
 was not cheap in the superseded C++ coroutine/facade shape; the R7/D6
@@ -1325,6 +1332,40 @@ there and refuses the whole reply, so a refresh skipped the tab or the
 character. The reader now takes objects and refuses strings: a reply
 stored in the old shape is not loaded, and its tab is refreshed.
 
+**N59. A request is counted from the start of the bucket it arrived in,
+on a grid fixed to UTC, so it is never counted for longer than its
+limit's period.** [OBS — High for both windows of the stash, stash-list,
+character and league policies and for character-list's 300 s window;
+11,616 requests of this application and the Rust implementation, August
+13 to December 8, 2026, and a timed run on December 9, 2026] This is
+N62 of the ledger of `smallcatlabs/acquisition`
+(`docs/design/network-ground-truth.md` there, at e576cd876), which
+carries the evidence in full. In short:
+
+- One reading explains each of 10,593 `stash-request-limit` and 426
+  `character-request-limit` reports: a hit counts from the start of its
+  5 s bucket in the 10 s window, and of its UTC minute in the 300 s
+  window, for one period. Counting from the bucket's end, or in an exact
+  sliding window, fails on many of them, and always by the server
+  reporting fewer hits than that reading needs. Another client can only
+  raise a count, so it cannot explain that.
+- The timed run placed requests where the readings differ. In the 60 s
+  window of `stash-list` a hit was gone from the count 22 s after it
+  arrived, and in a 300 s window after 257 s.
+- 11 full 300 s windows in runs of December 12 and 13, waited out
+  without bucket padding, brought no 429.
+
+So one period after a reply, nothing that reply counted is left,
+whichever client of the account sent it. That is the wait
+`RateLimitPolicy::GetNextSafeSend` makes, plus 1 s (#709).
+
+Limits: observed, not stated by GGG. The timed run was one account on
+one day, with 29 GETs. No 60 s window has been seen full.
+`character-list`'s 10 s window is only shown not to round up. The Path
+of Exile 2, legacy website and token windows are not measured; for those
+the wait is still enough if hits count in a sliding window, and not if
+they round up. N13 and N15 stay unexplained.
+
 ## Open questions
 
 - **Q1. HEAD sanction verbatim. RESOLVED July 18, 2026** — Tom
@@ -1348,40 +1389,26 @@ stored in the old shape is not loaded, and its tab is refreshed.
   — in the parser of that date a degraded reply was undefined behavior,
   not unpaced running (see the N20 correction; N20 says what the client
   does now).
-- **Q4. Initial-vs-sustained classification.** The client classifies a
-  limit as initial (5s bucket) vs sustained (60s bucket) by `period <=
-  75s`. Provenance (Tom, July 2026): the cutoff came from eyeballing
-  the actual policy definitions, which have not changed since first
-  observed (N9 note) — calibrated to reality, but an absolute cutoff
-  misclassifies if definitions ever shift (a 60s-period sustained
-  limit would be under-padded → violations). Untested alternative
-  (Tom's idea; he may have tried it and forgotten): classify
-  *relatively* — pair up rules that differ only in period; the shorter
-  of the pair is the initial limit, the longer is sustained. Captured
-  policy definitions would let us evaluate both against the real
-  shapes. **Sharpened July 18, 2026 (N23): the danger case is live.**
-  `stash-list-request-limit`'s sustained rule is `30:60:300` — a
-  60-second period, classified as *initial* (5s bucket) by the 75s
-  cutoff. If GGG's "1 minute intervals for the sustained limit" (N12)
-  applies to that rule, it is under-padded by 55s, and it is a prime
-  suspect for the historically unexplained intermittent violations
-  (N15). Not yet observed failing (the rule never saturated in the
-  first capture); saturating stash-list — e.g. many rapid manual
-  refreshes — would test it, but see the no-active-probing
-  constraint. **Tom's hypothesis (July 18, 2026) [HYP]:**
-  classification is *positional* — when a rule carries two
-  `hits:period:restriction` triplets, the first is the initial limit
-  (5s bucket) and the second is the sustained limit (60s bucket).
-  This needs no period arithmetic, matches every rule in the first
-  capture (shorter period always listed first, N23), and classifies
-  the stash-list danger case conservatively where the 75s cutoff does
-  not. Strictly safer than the cutoff on all observed data; still
-  worth confirming with GGG alongside the bucket-tier question.
+- **Q4. Initial-vs-sustained classification. RESOLVED FOR PACING
+  December 22, 2026** (N59; #670, #709): no wait depends on the bucket's
+  size any more, so the client does not classify limits. It used to call
+  a limit initial (5 s bucket) or sustained (60 s bucket) by `period <=
+  75s`, a cutoff Tom calibrated on the policy definitions of the time.
+  The worry was `stash-list-request-limit`'s `30:60:300` (N23), which
+  the cutoff called initial. It does have the 1-minute bucket, but it
+  was not under-padded by 55 s, because a hit is not counted past its
+  period; nor is it a suspect for N15. Still open, and without effect
+  here: whether the size follows the limit's position in the rule (Tom's
+  hypothesis of July 18, 2026) or its period. Every measured window of
+  60 s or more has 60 s buckets, and those of 15 s or less fit 5 s.
 - **Q5. Current live violation rate.** With bucket-padded pacing, are
   violations actually zero in real sessions? If not, under what
   conditions? (Instrumented sessions, especially at saturation on the
   many-tab account.) First data point (July 18, 2026): a full
-  24-minute saturated refresh, zero violations.
+  24-minute saturated refresh, zero violations. Second (N59): 11,616
+  requests from August to December 2026, no 429 and no report above its
+  limit. Both were with the padding; without it there are the 11 full
+  windows of N59, from the Rust implementation.
 - **Q6. What does the reported state reflect at response time?
   LARGELY RESOLVED July 18, 2026** (N25): post-increment, 1:1 with
   requests, no backwards jumps, clean reset after the padded wait.
@@ -1498,6 +1525,8 @@ mean that date, apart from the two notes that carry later dates of
 their own. It is not a description of the client today:
 `docs/design/network-redesign.md` is, and its "Current rules" is the
 summary.
+
+The pacing arithmetic below was replaced in December 2026 (#709, N59).
 
 Condensed factual map; anchors are to code as of branch
 `network-redesign` — named `fix-f57-f59-ratelimit-retry` until the

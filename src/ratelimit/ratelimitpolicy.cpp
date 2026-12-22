@@ -13,39 +13,11 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/util.h"
 
-// GGG has stated that when they are keeping track of request times,
-// they have a timing resolution, which they called a "bucket".
-//
-// This explained some otherwise mysterious rate violations that I
-// was seeing very intermittently. Unless there's a away to find out
-// where those timing buckets begin and end precisely, all we can do
-// is use the bucket size as a minimum delay.
-//
-// GGG has also stated that this bucket resolution may be different
-// for different policies, but the one I had been asking them about
-// was 5.0 seconds. They also noted that this number is currently
-// not documented or exposed to api users in any way.
-//
-// As of June 2025, GGG has confirmed that the four API policies
-// acquisition uses have a 5 second timing bucket for the "fast" rate
-// limit, and a 1 minute bucket for the "slow" rate limit (N12). Every
-// other policy, the legacy website's included, is assumed to use the
-// same buckets (N14, N21).
-
-constexpr const int INITIAL_TIMING_BUCKET_SECS = 5;
-constexpr const int SUSTAINED_TIMING_BUCKET_SECS = 60;
-
-// There's nothing in the rate limit policy that says there's only
-// a fast and slow rate limit, but that's what email from GGG has
-// implied, so this is used as a heuristic for determining which
-// is which.
-
-constexpr const int INITIAL_VS_SUSTAINED_PERIOD_CUTOFF = 75;
-
-// Since we don't know how the server buckets are aligned or what
-// the error is, let's add a buffer.
-
-constexpr const int TIMING_BUCKET_BUFFER_SECS = 1;
+// GGG counts requests in timing "buckets" (N11, N12): a request counts from
+// the start of its bucket, so never for longer than the limit's period (N59).
+// One period after a reply, nothing that reply counted is left, whichever
+// client sent it. This second on top is for clock differences and rounding.
+constexpr const int LAST_REPLY_BUFFER_SECS = 1;
 
 //=========================================================================================
 // RateLimitItem
@@ -380,6 +352,24 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const std::deque<RateLimit::Event> &h
     lines.append(GetPolicyReport());
     lines.append(GetHistoryReport(history));
 
+    // The state is the server's count as of the last reply, and it counts every
+    // client of the account. Our own history cannot say when those requests
+    // were made, only that none of them came after that reply (#709).
+    QDateTime last_reply(now);
+    if (history.empty()) {
+        lines.append(QString("No history: using current time: %1").arg(Timestamp(now)));
+    } else {
+        // The latest of the event's times allows for clock differences; one
+        // without a Date header has no reply_time. A time ahead of the clock
+        // means the clock was set back, or the server's is ahead of ours.
+        const auto &event = history.front();
+        last_reply = std::min(std::max({event.request_time, event.received_time, event.reply_time}),
+                              now);
+        lines.append(QString("Using the last reply (request_id=%1): %2")
+                         .arg(event.request_id)
+                         .arg(Timestamp(last_reply)));
+    }
+
     for (const auto &rule : m_rules) {
         for (const auto &item : rule.items()) {
             const auto period = item.limit().period();
@@ -397,56 +387,10 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const std::deque<RateLimit::Event> &h
                 continue;
             }
 
-            // Determine how far back into the history we can look.
-            const size_t hits = static_cast<size_t>(max_hits);
-            const size_t len = history.size();
-            const size_t n = (len < hits) ? len : hits;
-            lines.append(QString("%1: n=%2/%3").arg(tag).arg(n).arg(len));
-
-            // Start with the timestamp of the earliest known
-            // reply relevant to this limitation.
-            QDateTime t;
-            if (n < 1) {
-                t = now;
-                lines.append(QString("%1: using current time: %1").arg(tag, Timestamp(t)));
-            } else {
-                const auto &event = history[n - 1];
-                lines.append(QString("%1: using history event:").arg(tag));
-                lines.append(QString("<EVENT index=%1, history_size=%2>").arg(n).arg(len));
-                lines.append(QString("  request_id    = %1").arg(event.request_id));
-                lines.append(QString("  request_url   = %1").arg(event.request_url));
-                lines.append(QString("  request_time  = %1").arg(Timestamp(event.request_time)));
-                lines.append(QString("  received_time = %1").arg(Timestamp(event.received_time)));
-                lines.append(QString("  reply_time    = %1").arg(Timestamp(event.reply_time)));
-                lines.append(QString("  reply_status  = %1").arg(event.reply_status));
-                lines.append(QString("</EVENT>"));
-                // Find the latest time and use it. This helps us avoid violations due
-                // to things like clock differences and network delays.
-                const QDateTime &request_time = event.request_time.isValid() ? event.request_time
-                                                                             : now;
-                const QDateTime &received_time = event.received_time.isValid() ? event.received_time
-                                                                               : now;
-                const QDateTime &reply_time = event.reply_time.isValid() ? event.reply_time : now;
-                t = std::max({request_time, received_time, reply_time});
-                lines.append(QString("%1: using most recent time: %2").arg(tag, Timestamp(t)));
-            }
-            // Add the measurement period.
-            t = t.addSecs(period);
-            lines.append(QString("%1: send is %2 after adding %3 seconds for period")
+            const QDateTime t = last_reply.addSecs(period + LAST_REPLY_BUFFER_SECS);
+            lines.append(QString("%1: send is %2 after adding %3 seconds for period and buffer")
                              .arg(tag, Timestamp(t))
-                             .arg(period));
-
-            // Determine which timing resolution applies.
-            const int delay = ((period <= INITIAL_VS_SUSTAINED_PERIOD_CUTOFF)
-                                   ? INITIAL_TIMING_BUCKET_SECS
-                                   : SUSTAINED_TIMING_BUCKET_SECS)
-                              + TIMING_BUCKET_BUFFER_SECS;
-
-            // Add the timing resolution.
-            t = t.addSecs(delay);
-            lines.append(QString("%1: send is %2 after adding %3 seconds for timing bucket")
-                             .arg(tag, Timestamp(t))
-                             .arg(delay));
+                             .arg(period + LAST_REPLY_BUFFER_SECS));
 
             // Check to see if we need to update the final result.
             if (next_send < t) {

@@ -115,6 +115,8 @@ public:
     const std::vector<RateLimitRule> &rules() const { return m_rules; }
     RateLimit::Status status() const { return m_status; }
     int maximum_hits() const { return m_maximum_hits; }
+    // When the next request can go, by the state of the last reply: now, or one
+    // period after that reply where a limit is full. `history` is newest first.
     QDateTime GetNextSafeSend(const std::deque<RateLimit::Event> &history);
 
     // Report generators for logging.

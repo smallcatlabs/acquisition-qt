@@ -39,8 +39,8 @@ constexpr int MAX_ATTEMPTS = 3;
 // GetNextSafeSend(history)) — D3. The pad is unconditional: 60 s is the
 // largest bucket tier GGG has named for any policy (N12), assumed to cover
 // the legacy policy too; no policy inspection, so the retry path is immune
-// to the initial-vs-sustained question (Q4). The buffer matches the timing
-// bucket buffer in ratelimitpolicy.cpp.
+// to the initial-vs-sustained question (Q4). The buffer matches the one in
+// ratelimitpolicy.cpp.
 constexpr int RETRY_BUCKET_PAD_SECS = 60;
 constexpr int RETRY_BUFFER_SECS = 1;
 
@@ -303,8 +303,8 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         co_return;
     }
 
-    // Pacing sleep: the same GetNextSafeSend arithmetic as ever (N25/N26),
-    // plus the normal buffer while the policy is below borderline.
+    // Pacing sleep: GetNextSafeSend's arithmetic (N25, N59), plus the normal
+    // buffer while the policy is below borderline.
     QDateTime next_send = m_policy->GetNextSafeSend(m_history);
     if (m_policy->status() < RateLimit::Status::BORDERLINE) {
         next_send = next_send.addMSecs(NORMAL_BUFFER_MSEC);
