@@ -164,6 +164,12 @@ wins.
   GetNextSafeSend)`. `ParseRetryAfter`
   accepts integers from 0 to 900 only; anything else makes the 429
   terminal `RateLimited`. (D3, D8; N12, N23)
+- `GetNextSafeSend` waits out a full limit for one period plus 1 s from
+  the last reply that reported the state, a HEAD's too, whoever sent the
+  requests it counted. A request since then that brought no usable state
+  may have been counted: it adds one to each limit for the same time. No
+  bucket padding is added. This replaces the arithmetic D3
+  leaves untouched, and settles Q4 for pacing. (#709; N59)
 - The reply's owner (`ReplyGuard`) is installed at dispatch, before
   the first await. (D3)
 - Every hub send acquires the `Gate`: 2 in flight, 250 ms between
