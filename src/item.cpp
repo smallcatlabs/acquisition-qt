@@ -753,11 +753,11 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         if (values.size() < 1) {
             continue;
         }
-        const auto &name = req.name;
+        const QString name = Util::WithoutMarkup(req.name);
         const auto &[str, type] = values[0];
         // The game spells stat requirements both ways ("Int" and
         // "Intelligence"); the numeric map uses the short form. The display
-        // list keeps the name as sent.
+        // list keeps the name the game shows.
         QString key = name;
         if (name == "Strength") {
             key = QStringLiteral("Str");

@@ -19,6 +19,7 @@ private slots:
     void displayMode3Property();
     void displayMode3Requirement();
     void talismanRequirements();
+    void requirementsWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
 };
@@ -225,6 +226,17 @@ void ItemTooltipTextTest::displayMode3Requirement()
     const auto &requirements = item.requirements();
     QCOMPARE(requirements.size(), size_t(1));
     QCOMPARE(requirements.at("Level {0} in {1}"), 4);
+}
+
+// #645: a Path of Exile 2 item, whose requirement is sent as
+// "[Intelligence|Int]".
+void ItemTooltipTextTest::requirementsWithMarkup()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", true);
+    QVERIFY2(text.contains("Requires Level <font color='#fff'>17</font>, "
+                           "Int <font color='#fff'>17</font><br>"),
+             qPrintable(text));
 }
 
 void ItemTooltipTextTest::talismanRequirements()

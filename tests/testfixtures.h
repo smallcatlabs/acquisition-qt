@@ -152,6 +152,13 @@ SceneTab readSceneTab(const QString &file,
                       const QString &id = {},
                       const QString &name = {});
 
+// The one item of a character scene with this type line, built against
+// `game_data` as a refresh builds it. A scene with none of it, or several,
+// ends the test run.
+std::shared_ptr<Item> readSceneItem(const QString &file,
+                                    const QString &type_line,
+                                    const GameData &game_data = emptyGameData());
+
 // An item built from the JSON of one item, as the API sends it.
 Item makeTestItem(const char *json, const ItemLocation &loc);
 Item makeTestItem(const GameData &gameData, const char *json, const ItemLocation &loc);
