@@ -5,6 +5,7 @@
 #include "ui_logindialog.h"
 
 #include <optional>
+#include <utility>
 
 #include <QDesktopServices>
 #include <QFile>
@@ -34,6 +35,17 @@
 #include "version_defines.h"
 
 #include "mainwindow.h"
+
+// The league list's state machine (LeagueList). It changes only through
+// EnterLeagueList(), and only in Have can a league be chosen or Login pressed.
+//   any --the dialog is built, or another realm is chosen--> Asking
+//   Failed --the same realm is chosen again--> Asking
+//   Asking --a list with a league in it--> Have
+//   Asking --no answer, an unreadable one, or no league--> Failed
+//   any --the realm chosen has no list to ask for--> Failed
+// Nothing else moves it: the same realm chosen again in Asking or Have asks
+// nothing. A request on its way when another realm is chosen is dropped, and
+// its answer never arrives here (RequestLeagues).
 
 LoginDialog::LoginDialog(QSettings &settings,
                          NetworkManager &network_manager,
@@ -193,16 +205,12 @@ void LoginDialog::RequestLeagues()
 {
     // A request still on its way is for a realm no longer chosen (#287): it
     // is dropped, and says nothing.
-    if (m_leagues_reply) {
-        QNetworkReply *previous = m_leagues_reply;
-        m_leagues_reply = nullptr;
+    if (const auto *asking = std::get_if<Asking>(&m_league_list); asking && asking->reply) {
+        QNetworkReply *previous = asking->reply;
         disconnect(previous, nullptr, this, nullptr);
         previous->abort();
         previous->deleteLater();
     }
-
-    // The league box waits for the realm's list.
-    ui->leagueComboBox->setEnabled(false);
 
     // The leagues of one realm, from the list that needs no login. That list
     // is rate limited by address: its first limit is five requests in five
@@ -222,7 +230,6 @@ void LoginDialog::RequestLeagues()
     // Send the request and handle errors.
     spdlog::trace("LoginDialog::RequestLeagues() sending request: {}", request->url().toString());
     QNetworkReply *reply = m_network_manager.get(*request);
-    m_leagues_reply = reply;
     // A failed request is said when it finishes (OnLeaguesReceived).
     connect(reply, &QNetworkReply::finished, this, &LoginDialog::OnLeaguesReceived);
     connect(reply, &QNetworkReply::sslErrors, this, [](const QList<QSslError> &errors) {
@@ -230,7 +237,7 @@ void LoginDialog::RequestLeagues()
             spdlog::error("SSL Error requesting leagues: {}", error.errorString());
         }
     });
-    UpdateLoginButton();
+    EnterLeagueList(Asking{.reply = reply, .error = LeagueListError()});
 }
 
 void LoginDialog::OnLeaguesReceived()
@@ -239,9 +246,6 @@ void LoginDialog::OnLeaguesReceived()
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     const QByteArray bytes = reply->readAll();
     reply->deleteLater();
-    // Only the request of the realm now chosen is connected: RequestLeagues
-    // disconnects and aborts any earlier one.
-    m_leagues_reply = nullptr;
 
     // Check for network errors.
     if (reply->error()) {
@@ -268,7 +272,6 @@ void LoginDialog::OnLeaguesReceived()
     for (const auto &league : *leagues) {
         ui->leagueComboBox->addItem(league.id);
     }
-    ui->leagueComboBox->setEnabled(true);
     // editable so private-league ids (absent from the public list) can be typed
     ui->leagueComboBox->setEditable(true);
 
@@ -291,19 +294,34 @@ void LoginDialog::OnLeaguesReceived()
             &LoginDialog::OnLeagueChanged,
             Qt::UniqueConnection);
 
-    // The list is in: an error left by an earlier request is over.
-    m_leagues_error.clear();
-    ShowErrors();
-    UpdateLoginButton();
+    EnterLeagueList(Have{});
 }
 
 void LoginDialog::LeaguesRequestError(const QString &error, const QByteArray &reply)
 {
     spdlog::error("League reply was: {}", reply);
-    m_leagues_error = "Error requesting leagues: " + error;
-    spdlog::error("LoginDialog: {}", m_leagues_error);
+    const QString said = "Error requesting leagues: " + error;
+    spdlog::error("LoginDialog: {}", said);
+    EnterLeagueList(Failed{.error = said});
+}
+
+void LoginDialog::EnterLeagueList(LeagueList next)
+{
+    m_league_list = std::move(next);
+    ui->leagueComboBox->setEnabled(std::holds_alternative<Have>(m_league_list));
     ShowErrors();
     UpdateLoginButton();
+}
+
+QString LoginDialog::LeagueListError() const
+{
+    if (const auto *asking = std::get_if<Asking>(&m_league_list)) {
+        return asking->error;
+    }
+    if (const auto *failed = std::get_if<Failed>(&m_league_list)) {
+        return failed->error;
+    }
+    return {};
 }
 
 void LoginDialog::OnAuthenticateButtonClicked()
@@ -433,7 +451,7 @@ void LoginDialog::OnRealmChanged(const QString &realm)
 void LoginDialog::OnRealmActivated(int index)
 {
     Q_UNUSED(index);
-    if (!m_leagues_error.isEmpty() && !m_leagues_reply) {
+    if (std::holds_alternative<Failed>(m_league_list)) {
         spdlog::trace("LoginDialog::OnRealmActivated() requesting leagues again");
         RequestLeagues();
     }
@@ -631,7 +649,7 @@ void LoginDialog::ShowErrors()
         break;
     }
     QStringList errors;
-    for (const QString &error : {login_state, m_login_error, m_leagues_error}) {
+    for (const QString &error : {login_state, m_login_error, LeagueListError()}) {
         if (!error.isEmpty()) {
             errors << error;
         }
@@ -641,12 +659,12 @@ void LoginDialog::ShowErrors()
 }
 
 // Login is offered exactly when the login is Active and the realm's league
-// list is in: not while the login is renewed or retried, not after it has
-// ended, not while the list is on its way, not after it could not be had.
+// list is in: not while the login is renewed or retried, nor after it has
+// ended.
 void LoginDialog::UpdateLoginButton()
 {
     ui->loginButton->setEnabled((m_oauth_manager.state() == OAuthManager::LoginState::Active)
-                                && m_leagues_error.isEmpty() && !m_leagues_reply);
+                                && std::holds_alternative<Have>(m_league_list));
 }
 
 // An authentication attempt is over without access: says why, and the

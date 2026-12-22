@@ -40,6 +40,7 @@
 #include <QTcpSocket>
 #include <QUrlQuery>
 
+#include <map>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -118,6 +119,10 @@ private slots:
     void loginWaitsForTheLeagueList();
     void signInErrorKeepsTheLeagueError();
     void firstRunSavesTheLeagueOnlyOnceChosen();
+    void leagueListIsAskedForOnceForEachChoiceOfRealm();
+    void newRealmsListIsWaitedForWhenTheEarlierIsDropped();
+    void leagueListErrorStandsUntilTheNextAnswer();
+    void savedLeagueIsShownThoughNoListHasIt();
     void apiRejectionRenewsTheLogin();
     void refusedRenewalEndsTheLoginInTheSession();
     // #577: Login follows the login's state.
@@ -2853,6 +2858,215 @@ void AppLoginTest::firstRunSavesTheLeagueOnlyOnceChosen()
     QCOMPARE(settings.value("league").toString(), QString("Hardcore"));
 
     QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    // The dialog's league list, driven as a user does, with what each realm's
+    // list is answered with set by the scenario. A realm without an answer of
+    // its own gets leagueList(). The login is a stored one.
+    struct LeagueListScene
+    {
+        std::map<QString, ScriptedNetwork::Answer> answers; // by realm
+        AppFixture fixture;
+        LoginDialog &dialog = fixture.access().login();
+        QComboBox &realm = child<QComboBox>(dialog, "realmComboBox");
+        QComboBox &league = child<QComboBox>(dialog, "leagueComboBox");
+        QPushButton &login = child<QPushButton>(dialog, "loginButton");
+        QLabel &error = child<QLabel>(dialog, "errorLabel");
+
+        explicit LeagueListScene(const QString &saved_league = AppFixture::kLeague)
+            : fixture([this, saved_league](AppFixture &f) {
+                QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
+                settings.setValue("league", saved_league);
+                storeToken(f, kStoredAccess, kStoredRefresh);
+                f.network->answer(kTokenUrl,
+                                  tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
+                f.network->answer([this](QNetworkAccessManager::Operation,
+                                         const QUrl &url) -> std::optional<ScriptedNetwork::Answer> {
+                    const auto name = leagueRealm(url);
+                    if (!name) {
+                        return std::nullopt;
+                    }
+                    const auto found = answers.find(*name);
+                    return (found != answers.end())
+                               ? found->second
+                               : ScriptedNetwork::Answer{.body = leagueList(*name)};
+                });
+            })
+        {}
+
+        // A choice in the realm box, as Qt reports a user's: the text changes
+        // if another realm was chosen, and the choice is told either way.
+        void choose(const QString &name)
+        {
+            realm.setCurrentText(name);
+            emit realm.activated(realm.currentIndex());
+        }
+
+        // The realms whose list was asked for, in order.
+        QStringList asked() const
+        {
+            QStringList realms;
+            for (const ScriptedNetwork::Request &request : fixture.network->requests()) {
+                if (const auto name = leagueRealm(request.url)) {
+                    realms << *name;
+                }
+            }
+            return realms;
+        }
+
+        QStringList listed() const
+        {
+            QStringList leagues;
+            for (int i = 0; i < league.count(); ++i) {
+                leagues << league.itemText(i);
+            }
+            return leagues;
+        }
+
+        // A league can be chosen, and Login pressed: the list is in.
+        bool offered() const { return league.isEnabled() && login.isEnabled(); }
+        // Neither can be: there is no list.
+        bool withheld() const { return !league.isEnabled() && !login.isEnabled(); }
+        bool waitUntilOffered()
+        {
+            return QTest::qWaitFor([this] { return offered(); }, 10000);
+        }
+    };
+
+} // namespace
+
+// The league list is asked for when the dialog is built and when another
+// realm is chosen, once each time, also for a realm whose list was had
+// before. The same realm chosen again asks nothing while its list is on its
+// way or in.
+void AppLoginTest::leagueListIsAskedForOnceForEachChoiceOfRealm()
+{
+    LeagueListScene scene;
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.asked(), QStringList{"pc"});
+    scene.choose("pc");
+    QCOMPARE(scene.asked(), QStringList{"pc"});
+
+    scene.choose("sony");
+    QCOMPARE(scene.asked(), (QStringList{"pc", "sony"}));
+    QVERIFY(scene.waitUntilOffered());
+
+    scene.answers["xbox"] = {.body = leagueList("xbox"), .hold = true};
+    scene.choose("xbox");
+    scene.choose("xbox");
+    QCOMPARE(scene.asked(), (QStringList{"pc", "sony", "xbox"}));
+    QCOMPARE(scene.fixture.network->release(), qsizetype(1));
+    QVERIFY(scene.waitUntilOffered());
+
+    scene.choose("pc");
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.asked(), (QStringList{"pc", "sony", "xbox", "pc"}));
+
+    QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// A realm chosen while the list of another is on its way: the earlier request
+// is dropped without a word, and the dialog waits for the new realm's list.
+void AppLoginTest::newRealmsListIsWaitedForWhenTheEarlierIsDropped()
+{
+    LeagueListScene scene;
+    QVERIFY(scene.waitUntilOffered());
+
+    scene.answers["xbox"] = {.body = R"([{"id":"Xbox Stale","realm":"xbox"}])", .hold = true};
+    scene.answers["sony"] = {.body = leagueList("sony"), .hold = true};
+    scene.choose("xbox");
+    QVERIFY(scene.withheld());
+    scene.choose("sony");
+    QTest::qWait(100);
+    QVERIFY(scene.withheld());
+    QCOMPARE(scene.error.text(), QString());
+    QCOMPARE(scene.asked(), (QStringList{"pc", "xbox", "sony"}));
+
+    QCOMPARE(scene.fixture.network->release(), qsizetype(2));
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
+    QCOMPARE(scene.league.currentText(), QString(AppFixture::kLeague));
+    QCOMPARE(scene.error.text(), QString());
+
+    QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// Why a list could not be had is said until the next request is answered, not
+// only until it is sent: by a list, which takes the error away, or by another
+// failure, whose reason replaces it. One choice sends one request.
+void AppLoginTest::leagueListErrorStandsUntilTheNextAnswer()
+{
+    const QString failed = "Error requesting leagues: fake network error";
+    const QString unreadable = "Error requesting leagues: the reply could not be read";
+    LeagueListScene scene;
+    QVERIFY(scene.waitUntilOffered());
+
+    scene.answers["xbox"] = {.status = 503, .error = QNetworkReply::ServiceUnavailableError};
+    scene.choose("xbox");
+    QVERIFY(QTest::qWaitFor([&] { return !scene.error.isHidden(); }, 10000));
+    QCOMPARE(scene.error.text(), failed);
+    QVERIFY(scene.withheld());
+    QCOMPARE(scene.asked(), (QStringList{"pc", "xbox"}));
+
+    // The same realm again, which fails in another way.
+    scene.answers["xbox"] = {.body = "<html>Maintenance</html>", .hold = true};
+    scene.choose("xbox");
+    scene.choose("xbox");
+    QCOMPARE(scene.asked(), (QStringList{"pc", "xbox", "xbox"}));
+    QCOMPARE(scene.error.text(), failed);
+    QVERIFY(!scene.error.isHidden());
+    QVERIFY(scene.withheld());
+    QCOMPARE(scene.fixture.network->release(), qsizetype(1));
+    QVERIFY(QTest::qWaitFor([&] { return scene.error.text() != failed; }, 10000));
+    QCOMPARE(scene.error.text(), unreadable);
+    QVERIFY(scene.withheld());
+
+    // Another realm, whose list arrives.
+    scene.answers["sony"] = {.body = leagueList("sony"), .hold = true};
+    scene.choose("sony");
+    QCOMPARE(scene.asked(), (QStringList{"pc", "xbox", "xbox", "sony"}));
+    QCOMPARE(scene.error.text(), unreadable);
+    QVERIFY(scene.withheld());
+    QCOMPARE(scene.fixture.network->release(), qsizetype(1));
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.error.text(), QString());
+    QVERIFY(scene.error.isHidden());
+    QCOMPARE(scene.league.currentText(), QString(AppFixture::kLeague));
+
+    QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// A saved league no list has, a private one, is shown when each realm's list
+// arrives, a failed list between them included; it is not added to the list,
+// the setting is left alone, and Login logs in to it.
+void AppLoginTest::savedLeagueIsShownThoughNoListHasIt()
+{
+    const QString saved = "Invented League (PL12345)";
+    LeagueListScene scene(saved);
+    const QSettings &settings = scene.fixture.access().settings();
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.league.currentText(), saved);
+    QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
+
+    scene.answers["xbox"] = {.status = 503, .error = QNetworkReply::ServiceUnavailableError};
+    scene.choose("xbox");
+    QVERIFY(QTest::qWaitFor([&] { return !scene.error.isHidden(); }, 10000));
+    QCOMPARE(settings.value("league").toString(), saved);
+
+    scene.choose("pc");
+    QVERIFY(scene.waitUntilOffered());
+    QCOMPARE(scene.league.currentText(), saved);
+    QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
+    QCOMPARE(settings.value("league").toString(), saved);
+
+    scene.login.click();
+    QVERIFY2(scene.fixture.access().hasSession(), qPrintable(scene.error.text()));
+    QCOMPARE(scene.fixture.access().identity().league(), saved);
+    QCOMPARE(settings.value("league").toString(), saved);
+
+    QCOMPARE(surprises(scene.fixture), QString());
 }
 
 namespace {

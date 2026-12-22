@@ -53,6 +53,7 @@
 #include "legacy/legacyimportflow.h"
 #endif
 #include "modelprobes.h"
+#include "poe/realm.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimitdialog.h"
 #include "ratelimit/ratelimiter.h"
@@ -500,6 +501,27 @@ void MainWindow::InitializeUi()
 #else
     ui->menuBuyouts->menuAction()->setVisible(false);
 #endif
+
+    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        HideWhatNeedsStashes();
+    }
+}
+
+void MainWindow::HideWhatNeedsStashes()
+{
+    for (const QMenu *menu : {ui->menuShop, ui->menuBuyouts, ui->menuCurrency}) {
+        menu->menuAction()->setVisible(false);
+    }
+    // Hidden and not unchecked: every session shares these two settings.
+    ui->actionGetMapStashes->setVisible(false);
+    ui->actionGetUniqueStashes->setVisible(false);
+    // The one place where a price is entered.
+    ui->buyoutPanel->hide();
+
+    auto *const label = new QLabel(
+        tr("Path of Exile 2: characters only, without stash tabs, prices or a forum shop"), this);
+    label->setToolTip(tr("Path of Exile does not give applications Path of Exile 2 stashes yet."));
+    statusBar()->addPermanentWidget(label);
 }
 
 void MainWindow::LoadSettings()
