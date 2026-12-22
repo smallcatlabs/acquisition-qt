@@ -89,9 +89,7 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     login().show();
 }
 
-void Application::InitUserSession(const SessionIdentity &identity,
-                                  std::unique_ptr<LeagueSettings> league_settings,
-                                  std::unique_ptr<UserStore> store)
+void Application::InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store)
 {
     // Owners (worker, hub) may only be destroyed after the event loop has
     // stopped: the coroutine-shutdown analysis in network-redesign.md
@@ -107,10 +105,7 @@ void Application::InitUserSession(const SessionIdentity &identity,
                    "event loop is running (network-redesign.md shutdown invariant)");
     }
 
-    m_session = std::make_unique<Application::UserSession>(core(),
-                                                           identity,
-                                                           std::move(league_settings),
-                                                           std::move(store));
+    m_session = std::make_unique<Application::UserSession>(core(), identity, std::move(store));
 
     auto item_mgr = &items_manager();
     auto worker = &items_worker();
@@ -334,11 +329,9 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 
 Application::UserSession::UserSession(const Application::CoreServices &core,
                                       const SessionIdentity &login_identity,
-                                      std::unique_ptr<LeagueSettings> league,
                                       std::unique_ptr<UserStore> store)
     : identity(login_identity)
     , data_dir(core.dir.filePath("data"))
-    , league_settings(std::move(league))
     , userstore(std::move(store))
 {
     spdlog::trace("Application::UserSession::UserSession() entered");
@@ -370,7 +363,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     api = std::make_unique<PoeApiClient>(*rate_limiter);
 
     spdlog::trace("Application::UserSession::UserSession() creating buyout manager");
-    buyout_manager = std::make_unique<BuyoutManager>(*league_settings, userstore->buyouts());
+    buyout_manager = std::make_unique<BuyoutManager>(userstore->league(), userstore->buyouts());
 
     spdlog::trace("Application::UserSession::UserSession() creating items manager");
     items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
@@ -385,12 +378,14 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   network_manager,
                                   *api,
                                   *shop_scheduler,
-                                  *league_settings,
+                                  userstore->league(),
                                   *items_manager,
                                   *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating currency manager");
-    currency_manager = std::make_unique<CurrencyManager>(settings, *league_settings, *items_manager);
+    currency_manager = std::make_unique<CurrencyManager>(settings,
+                                                         userstore->league(),
+                                                         *items_manager);
 
     // Prepare to show the main window now that everything is initialized.
     spdlog::trace("Application:creating main window");
@@ -423,29 +418,19 @@ void Application::OnLogin(const SessionIdentity &identity)
     // account or quit.
     //
     // Data of an earlier version that could not be backed up is refused
-    // first, before anything in it is opened: the league settings' open may
-    // create or rename a file, and the user store's open migrates the store.
+    // first, before anything in it is opened: the user store's open
+    // migrates the store.
     //
-    // The league's settings are opened next. They refuse only before they
-    // change anything; what their open then does (a missing file created, an
-    // old one renamed) is what every version does, and stays when the user
-    // store refuses. The user store's open is last, because its last step
-    // (a migration's commit) changes the store for good, and nothing after
-    // it may refuse.
+    // The user store's open is last, because its last step changes the
+    // store for good (the commit of a migration, and of the league's
+    // settings, #536), and nothing after it may refuse.
     if (core().data_refusal) {
         spdlog::error("Application: not starting the session: {}", *core().data_refusal);
         login().RefuseLogin(*core().data_refusal);
         return;
     }
     const QDir data_dir(m_data_dir.filePath("data"));
-    auto league_settings = LeagueSettings::open(data_dir, identity);
-    if (!league_settings) {
-        spdlog::error("Application: not starting the session: {}",
-                      league_settings.error().message());
-        login().RefuseLogin(league_settings.error().message());
-        return;
-    }
-    auto store = UserStore::open(data_dir, identity.account());
+    auto store = UserStore::open(data_dir, identity);
     if (!store) {
         spdlog::error("Application: not starting the session: {}", store.error().message());
         login().RefuseLogin(store.error().message());
@@ -455,7 +440,7 @@ void Application::OnLogin(const SessionIdentity &identity)
     // login.
     login().AcceptLogin(identity);
 
-    InitUserSession(identity, std::move(*league_settings), std::move(*store));
+    InitUserSession(identity, std::move(*store));
 
     // Look for an existing POESESSID.
     if (settings().contains("session_id")) {

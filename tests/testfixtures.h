@@ -36,9 +36,13 @@ SessionIdentity makeTestIdentity(const QString &account,
                                  const QString &realm,
                                  const QString &league);
 
-// The user store in `dir` for `account`, opened as the application opens it.
-// A store that does not open stops the test program (qFatal) with the
-// reason: a test that means to see a store refused calls UserStore::open.
+// The user store in `dir`, opened as the application opens it for the
+// session `scope`. A store that does not open stops the test program
+// (qFatal) with the reason: a test that means to see a store refused calls
+// UserStore::open.
+std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const SessionIdentity &scope);
+// The same for a test that uses no setting of a league: the store of
+// `account`, opened for Standard in the realm `pc`.
 std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account);
 
 // What an SQLite file holds, as text, read through a connection of its own:
@@ -48,11 +52,17 @@ std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &acc
 // bytes. A file that cannot be read gives one line saying so.
 QStringList dumpSqliteContent(const QString &path);
 
-// What a per-league settings file stores, as SQL literals (quote()), so a
-// NULL, an empty text and a blob are told apart: one line per key,
-// "key=value", in key order, then one line per history entry,
-// "currency=value", oldest first (its timestamp, the clock's, left out).
-QStringList dumpStoredSettings(const QString &path);
+// The rows `sql` gives on the SQLite file at `path`, read through a
+// connection of its own: one line per row, its columns joined by '|'. A
+// query that fails gives one line saying so.
+QStringList querySqliteFile(const QString &path, const QString &sql);
+
+// What the user store at `path` holds of the settings of `scope`'s realm
+// and league, as SQL literals (quote()), so a NULL, an empty text and a
+// blob are told apart: one line per key, "key=value", in key order, then
+// one line per history entry, "currency=value", oldest first (its
+// timestamp, the clock's, left out).
+QStringList dumpStoredSettings(const QString &path, const SessionIdentity &scope);
 
 // Runs `statements` on the SQLite file at `path`, in order, through a
 // connection of its own that is closed before it returns: a trigger that
@@ -62,7 +72,7 @@ bool runOnSqliteFile(const QString &path, const QStringList &statements);
 
 // A store whose keys a test reads and writes by name, to set up what the
 // application finds and to check what it saved: a global file, or a
-// per-league settings file as the release before LeagueSettings wrote it.
+// per-league settings file as a version before schema 4 left it (#536).
 // The application itself reaches a key only through DataStore::ReplaceOnly
 // or LeagueSettings (#458, #295).
 class TestDataStore : public SqliteDataStore
@@ -79,27 +89,62 @@ public:
     }
 };
 
+// The settings of one league in the user store at a path, which a test
+// reads and writes by key through a connection of its own, as TestDataStore
+// does a file's: to set up what the next session finds and to check what
+// this one saved.
+class TestLeagueKeys
+{
+public:
+    TestLeagueKeys(QString store_path, const SessionIdentity &scope);
+    bool Set(const QString &key, const QString &value);
+    QString Get(const QString &key, const QString &default_value = "");
+
+private:
+    const QString m_path;
+    const QString m_realm;
+    const QString m_league;
+};
+
+// A league's settings as a session reads them, with the user store that
+// has them, opened for it.
+class OpenedLeagueSettings
+{
+public:
+    explicit OpenedLeagueSettings(std::unique_ptr<UserStore> store);
+    ~OpenedLeagueSettings();
+    OpenedLeagueSettings(OpenedLeagueSettings &&) noexcept;
+    LeagueSettings *get() const;
+    LeagueSettings *operator->() const { return get(); }
+    LeagueSettings &operator*() const { return *get(); }
+
+private:
+    std::unique_ptr<UserStore> m_store;
+};
+
 // A manager over an in-memory buyout store, with the league settings of
-// `identity` in a temporary directory: `leagueSettings`, which the
-// application's types are given, and `data`, a test's own reads and writes of
-// the same file by key.
+// `identity` in a user store in a temporary directory: `leagueSettings`,
+// which the application's types are given, and `data`, a test's own reads
+// and writes of the same settings by key.
 class BuyoutManagerFixture
 {
 public:
     BuyoutManagerFixture();
     ~BuyoutManagerFixture();
 
-    // The per-league settings file.
+    // The user store that has the settings.
     QString settingsPath() const;
     // The settings opened again, as the next session reads them; a failed
     // open stops the test program (qFatal).
-    std::unique_ptr<LeagueSettings> openSettings() const;
+    OpenedLeagueSettings openSettings() const;
 
     const SessionIdentity identity = makeTestIdentity("someone", "pc", "Standard");
     QTemporaryDir tempDir;
     QString connectionName;
-    std::unique_ptr<TestDataStore> data;
-    std::unique_ptr<LeagueSettings> leagueSettings;
+    std::unique_ptr<TestLeagueKeys> data;
+    // The store `leagueSettings` is a part of.
+    std::unique_ptr<UserStore> settingsStore;
+    LeagueSettings *leagueSettings{nullptr};
     std::optional<QSqlDatabase> db;
     std::unique_ptr<BuyoutRepo> repo;
     std::unique_ptr<BuyoutManager> manager;

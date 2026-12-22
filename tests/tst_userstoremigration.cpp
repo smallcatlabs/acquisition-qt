@@ -17,6 +17,8 @@
 
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/leaguesettings.h"
+#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "poe/types/character.h"
@@ -42,6 +44,9 @@ namespace {
     constexpr const char *kRealm = "pc";
     constexpr const char *kLeague = "Standard";
     constexpr const char *kAccount = "TESTER#1234";
+
+    // The session the store is opened for.
+    const SessionIdentity kScope = makeTestIdentity(kAccount, kRealm, kLeague);
 
     // The schema version this build stamps, and the one a newer build would.
     constexpr int kSchemaVersion = 4;
@@ -240,6 +245,8 @@ private slots:
     void everyShippedStoreOpensToTheFreshShape();
     void everyShippedStoreKeepsItsPrices_data();
     void everyShippedStoreKeepsItsPrices();
+    void interruptedStepToSchema4StartsOver_data();
+    void interruptedStepToSchema4StartsOver();
 
     // #250/#257/#295: a store opens, or says why it cannot be used.
     void healthyStoreOpens();
@@ -418,8 +425,8 @@ void UserStoreMigrationTest::healthyStoreOpens()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
 
-    QVERIFY(UserStore::open(QDir(dir.path()), kAccount).has_value());
-    QVERIFY(UserStore::open(QDir(dir.path()), kAccount).has_value());
+    QVERIFY(UserStore::open(QDir(dir.path()), kScope).has_value());
+    QVERIFY(UserStore::open(QDir(dir.path()), kScope).has_value());
 }
 
 namespace {
@@ -453,7 +460,7 @@ void UserStoreMigrationTest::newerSchemaIsRefusedAndNotMigrated()
     createVersion1Database(dir);
     stampNewerVersion(dir);
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
     QCOMPARE(store.error().path, dbPath(dir));
@@ -481,7 +488,7 @@ void UserStoreMigrationTest::newerSchemaReceivesNoPriceWrites()
     openTestUserStore(QDir(dir.path()), kAccount);
     stampNewerVersion(dir);
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
 
@@ -503,7 +510,7 @@ void UserStoreMigrationTest::notADatabaseIsRefusedAsUnreadable()
         QCOMPARE(file.write(garbage), garbage.size());
     }
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind, UserStoreError::Kind::Unreadable);
     QCOMPARE(store.error().path, dbPath(dir));
@@ -558,7 +565,7 @@ void UserStoreMigrationTest::failedMigrationIsRefusedAndRolledBack()
     createUnmigratableDatabase(dir);
     const QStringList before = dumpSqliteContent(dbPath(dir));
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind, UserStoreError::Kind::MigrationFailed);
     QCOMPARE(store.error().path, dbPath(dir));
@@ -611,7 +618,7 @@ void UserStoreMigrationTest::refusedStoreKeepsItsContent()
     }
     const QStringList before = dumpSqliteContent(dbPath(dir));
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind,
              newer ? UserStoreError::Kind::NewerVersion : UserStoreError::Kind::MigrationFailed);
@@ -661,7 +668,7 @@ void UserStoreMigrationTest::unfinishedNewerLogKeepsItsContent()
     QVERIFY(expected.contains("row newer_build_table: 42"));
     QVERIFY(expected.contains(QString("user_version %1").arg(kNewerVersion)));
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(store.error().kind, UserStoreError::Kind::NewerVersion);
 
@@ -712,7 +719,7 @@ void UserStoreMigrationTest::hotJournalOfACurrentStoreIsRecovered()
     QVERIFY(QFileInfo(dbPath(dir)).size() > QFileInfo(dbPath(source)).size());
 
     {
-        const auto store = UserStore::open(QDir(dir.path()), kAccount);
+        const auto store = UserStore::open(QDir(dir.path()), kScope);
         QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
     }
     QVERIFY(!QFileInfo::exists(dbPath(dir) + "-journal"));
@@ -777,7 +784,7 @@ void UserStoreMigrationTest::unwritableStoreIsRefused()
         }
     }
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(int(store.error().kind), int(UserStoreError::Kind::NotWritable));
     QCOMPARE(store.error().path, dbPath(dir));
@@ -840,7 +847,7 @@ void UserStoreMigrationTest::blockedWalIsRefusedBeforeMigrating()
     }
     const QStringList before = dumpSqliteContent(dbPath(dir));
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY2(!store, "the store was accepted");
     QCOMPARE(int(store.error().kind), kind);
 
@@ -865,7 +872,7 @@ void UserStoreMigrationTest::folderAtTheStoresNameIsUnreadable()
     QVERIFY(dir.isValid());
     QVERIFY(QDir().mkdir(dbPath(dir)));
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY(!store);
     QCOMPARE(int(store.error().kind), int(UserStoreError::Kind::Unreadable));
     QVERIFY(QFileInfo(dbPath(dir)).isDir());
@@ -917,12 +924,12 @@ void UserStoreMigrationTest::storeOpensAgainByItsPath()
     QVERIFY(dir.isValid());
     QVERIFY(!QFileInfo::exists(dbPath(dir)));
     {
-        const auto first = UserStore::open(QDir(dir.path()), kAccount);
+        const auto first = UserStore::open(QDir(dir.path()), kScope);
         QVERIFY2(first, first ? "" : qPrintable(first.error().message()));
         QVERIFY(saveStashFixture((*first)->stashes(), makeTab("tab-again"), kRealm, kLeague));
     }
     QVERIFY(QFileInfo::exists(dbPath(dir)));
-    const auto second = UserStore::open(QDir(dir.path()), kAccount);
+    const auto second = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY2(second, second ? "" : qPrintable(second.error().message()));
     QVERIFY((*second)->stashes().getStash("tab-again", kRealm, kLeague).value().has_value());
     QCOMPARE(readUserVersion(dir), kSchemaVersion);
@@ -1286,7 +1293,7 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
     QVERIFY(dir.isValid());
     runOnStore(dir, statements + QStringList{QString("PRAGMA user_version=%1").arg(version)});
     {
-        const auto store = UserStore::open(QDir(dir.path()), kAccount);
+        const auto store = UserStore::open(QDir(dir.path()), kScope);
         QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
     }
     const auto opened = storeShape(dbPath(dir));
@@ -1401,7 +1408,7 @@ void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
         QCOMPARE(expected.size(), 4);
     }
 
-    const auto store = UserStore::open(QDir(dir.path()), kAccount);
+    const auto store = UserStore::open(QDir(dir.path()), kScope);
     QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
     QCOMPARE(seeded(), expected);
 
@@ -1430,6 +1437,88 @@ void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
     QCOMPARE(tab.source, Buyout::BUYOUT_SOURCE_MANUAL);
     QCOMPARE(tab.inherited, false);
     QCOMPARE(tab.last_update, written);
+}
+
+// #536: the step to schema 4, the deletion of the game-set prices and the
+// copy of the league's settings are one transaction. Stopped at any of them,
+// the store is refused and is as version 0.18.12 left it, game-set prices
+// included, and the file that version kept the settings in keeps every byte.
+// The next open starts over and does all of it.
+void UserStoreMigrationTest::interruptedStepToSchema4StartsOver_data()
+{
+    QTest::addColumn<QString>("obstacle");
+    QTest::addColumn<QString>("removal");
+    QTest::newRow("the game-set prices cannot be deleted")
+        << "CREATE TRIGGER obstacle BEFORE DELETE ON location_buyouts "
+           "BEGIN SELECT RAISE(ABORT, 'test: delete blocked'); END"
+        << "DROP TRIGGER obstacle";
+    // The last write of the transaction: everything before it was done.
+    QTest::newRow("the league cannot be recorded")
+        << "CREATE VIEW leagues AS SELECT 'no' AS realm, 'league' AS league" << "DROP VIEW leagues";
+}
+
+void UserStoreMigrationTest::interruptedStepToSchema4StartsOver()
+{
+    QFETCH(QString, obstacle);
+    QFETCH(QString, removal);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(
+        dir,
+        kVersion2Tables
+            + QStringList{"PRAGMA user_version=3",
+                          "INSERT INTO item_buyouts (item_id, location_id, location_type, currency,"
+                          " inherited, last_update, source, type, value) VALUES ('item-a', 'tab-a',"
+                          " 'stash', 'chaos', 0, '2026-07-01T12:00:00.000', 'manual', 'b/o', 5.0)",
+                          "INSERT INTO item_buyouts (item_id, location_id, location_type, currency,"
+                          " inherited, last_update, source, type, value) VALUES ('item-c', 'tab-a',"
+                          " 'stash', 'chaos', 0, '2026-07-01T12:00:00.000', 'game', 'b/o', 7.0)",
+                          "INSERT INTO location_buyouts (location_id, location_type, currency,"
+                          " inherited, last_update, source, type, value) VALUES ('tab-c', 'stash',"
+                          " 'chaos', 0, '2026-07-01T12:00:00.000', 'game', 'b/o', 9.0)",
+                          obstacle});
+    const QString old_file = QDir(dir.path())
+                                 .filePath(SqliteDataStore::MakeFilename(kAccount, kLeague));
+    {
+        TestDataStore old(old_file);
+        QVERIFY(old.Set("shop", "123;456"));
+        QVERIFY(old.Set("shop_template", "Mine: [items]"));
+    }
+    QFile file(old_file);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray old_bytes = file.readAll();
+    file.close();
+    const QStringList before = dumpSqliteContent(dbPath(dir));
+    QVERIFY(before.contains("user_version 3"));
+
+    {
+        const auto store = UserStore::open(QDir(dir.path()), kScope);
+        QVERIFY(!store);
+        QCOMPARE(store.error().kind, UserStoreError::Kind::MigrationFailed);
+        QCOMPARE(store.error().path, dbPath(dir));
+    }
+    // But for the journal mode, which the open sets before it migrates.
+    QCOMPARE(dumpSqliteContent(dbPath(dir)).mid(1), before.mid(1));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(file.readAll(), old_bytes);
+    file.close();
+
+    runOnStore(dir, {removal});
+    {
+        const auto store = UserStore::open(QDir(dir.path()), kScope);
+        QVERIFY2(store, store ? "" : qPrintable(store.error().message()));
+        QCOMPARE((*store)->league().shopThreads(), QString("123;456"));
+        QCOMPARE((*store)->league().shopTemplate(), QString("Mine: [items]"));
+    }
+    QCOMPARE(readUserVersion(dir), kSchemaVersion);
+    QCOMPARE(querySqliteFile(dbPath(dir), "SELECT item_id, source FROM item_buyouts"),
+             QStringList{"item-a|manual"});
+    QCOMPARE(rowCount(dir, "location_buyouts"), 0);
+    QCOMPARE(dumpStoredSettings(dbPath(dir), kScope),
+             (QStringList{"shop='123;456'", "shop_template='Mine: [items]'"}));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(file.readAll(), old_bytes);
 }
 
 ACQ_TEST_MAIN(UserStoreMigrationTest)

@@ -10,7 +10,6 @@
 #include <cstddef>
 #include <expected>
 #include <initializer_list>
-#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -27,59 +26,33 @@ struct CurrencyUpdate
     QString value;
 };
 
-// Why a session's league settings could not be opened (#295). The session is
-// not started on them, and the user is told which of these it was.
-struct LeagueSettingsError
-{
-    enum class Kind {
-        // The file could not be opened, or a setting in it could not be
-        // read.
-        Unreadable,
-        // The file, or the folder it is in, cannot be written: it could not
-        // be created, renamed to its current name, or written.
-        NotWritable,
-    };
-    Kind kind;
-    // The file, so the user can find it.
-    QString path;
-
-    // What the user is told: what happened, what to do, and the file.
-    QString message() const;
-};
-
-// The settings a session keeps per account and league (#295, F22): the forum
-// shop's threads, template, last posted hash and what that post listed
-// (#521), the Refresh Checked boxes,
-// and the currency ratios, last value and history. It is the only thing that
-// knows where and under which keys they are stored; the consumers (Shop,
-// BuyoutManager, CurrencyManager) parse and serialize the values.
+// The settings a session keeps per realm and league (#295, #536, F22): the
+// forum shop's threads, template, last posted hash and what that post listed
+// (#521), the Refresh Checked boxes, and the currency ratios, last value and
+// history. It is the only thing that knows where and under which keys they
+// are stored; the consumers (Shop, BuyoutManager, CurrencyManager) parse and
+// serialize the values.
 //
-// It exists only loaded: open() reads every setting up front, or says why it
-// could not, and the session is not started without them. A value read here
-// is the value in force until a write of it succeeds; a write that fails
-// changes nothing, here or in the file, and says so to the caller, which
+// It is a part of the user store (UserStore::league()), in the tables
+// league_settings(realm, league, key, value) and currency_history(realm,
+// league, timestamp, value), and exists only loaded: UserStore::open reads
+// every setting of the session's league, or refuses. A value read here is
+// the value in force until a write of it succeeds; a write that fails
+// changes nothing, here or in the store, and says so to the caller, which
 // must look. A write of more than one value is one transaction.
 //
-// Stored for now in the per-league key-value file of earlier versions,
+// Versions before schema 4 kept them in a file per account and league,
 // data/<SqliteDataStore::MakeFilename(account, league)>, in its tables
-// data(key, value) and currency(timestamp, value), byte for byte as before.
-// Main thread only.
+// data(key, value) and currency(timestamp, value). The store's open copies
+// them from there once for each realm and league, byte for byte: the nine
+// keys and the history, and nothing else of the file, which is only read
+// and stays as input to the buyout importer. The file's name has no realm,
+// so each realm an earlier version could log into copies it at its first
+// session; any other realm starts empty (ruled on #536). Main thread only.
 class LeagueSettings
 {
 public:
-    // Opens the settings of `scope` under `data_dir`. A missing file is a new
-    // league: the file is created and every setting is empty. The settings
-    // are read before anything in the file is changed, so a refusal leaves
-    // it as it was.
-    static std::expected<std::unique_ptr<LeagueSettings>, LeagueSettingsError> open(
-        const QDir &data_dir, const SessionIdentity &scope);
-    ~LeagueSettings();
     LeagueSettings(const LeagueSettings &) = delete;
-
-    // The tables these settings move to in the user store (#536), for a
-    // fresh store and for the step to schema 4. Nothing reads or writes
-    // them yet.
-    static bool ensureSchema(QSqlDatabase &db);
     LeagueSettings &operator=(const LeagueSettings &) = delete;
 
     // The forum shop: its threads, ';'-joined; its template; and the hash of
@@ -140,22 +113,45 @@ private:
     static constexpr std::size_t kKeyCount = static_cast<std::size_t>(Key::Count);
     using Values = std::array<QString, kKeyCount>;
 
-    explicit LeagueSettings(const QString &filename);
+    // Only the store makes one, and only its open sets it up, in the order
+    // of the steps below.
+    friend class UserStore;
+    LeagueSettings(QSqlDatabase &db, const QDir &data_dir, const SessionIdentity &scope);
+
+    // The tables, for a fresh store and for the step to schema 4.
+    static bool ensureSchema(QSqlDatabase &db);
+    // The file of an earlier version that this league's settings are copied
+    // from; empty when the realm copies none, or there is no file.
+    const QString &oldFile() const { return m_old_file; }
+    // 1. Before the store's transaction: whether the old file is still to
+    //    be copied, which it is until the store has set the league up; empty
+    //    when the store could not be asked.
+    std::optional<bool> copiesOldFile();
+    // 2. Before the store's transaction, since SQLite attaches no file
+    //    inside one: reads what the copy takes from the old file into
+    //    temporary tables. False when the file could not be read: it is
+    //    never taken for an empty one.
+    bool stageOldFile();
+    // 3. Inside the store's transaction, once the tables exist: a league
+    //    the store has not set up gets what was staged, and its row in
+    //    `leagues`, so it is copied once. Then every setting is read.
+    bool setUp();
+    // 4. After the transaction, however it ended.
+    void dropStaged();
 
     const QString &value(Key key) const { return m_values[static_cast<std::size_t>(key)]; }
+    // Whether the league has its row in `leagues`; empty when that could
+    // not be read.
+    std::optional<bool> isSetUp();
+    // Reads every setting of the league.
+    bool load();
     // Writes every value, in one transaction when there is more than one,
     // and holds them only once they are stored.
     bool write(std::initializer_list<std::pair<Key, QString>> values);
-    // Reads every setting, and the history's shape, through the open
-    // connection.
-    std::expected<Values, QString> readAll();
-    // Makes the tables the file lacks and finds a file that cannot be
-    // written, in one transaction; why not, when it cannot.
-    std::optional<LeagueSettingsError::Kind> prepareForWrites(const QString &filename);
 
-    QString m_filename;
-    // Not a member by value: the header stays free of Qt SQL for its
-    // includers.
-    std::unique_ptr<QSqlDatabase> m_db;
+    QSqlDatabase &m_db;
+    const QString m_realm;
+    const QString m_league;
+    const QString m_old_file;
     Values m_values;
 };

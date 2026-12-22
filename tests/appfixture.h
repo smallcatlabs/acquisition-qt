@@ -78,6 +78,8 @@ public:
     static constexpr const char *kAccount = "ExampleAccount#0000";
     static constexpr const char *kRealm = "pc";
     static constexpr const char *kLeague = "Hardcore";
+    // The session the fixture logs in as.
+    static SessionIdentity identity() { return makeTestIdentity(kAccount, kRealm, kLeague); }
 
     // One tab of the scene, as the API sent it.
     struct Tab
@@ -160,10 +162,7 @@ public:
 
     // What the login dialog does once the user is authenticated and presses
     // Login. The OAuth exchange before it is tst_applogin's.
-    void logIn()
-    {
-        emit access().login().LoginRequested(makeTestIdentity(kAccount, kRealm, kLeague));
-    }
+    void logIn() { emit access().login().LoginRequested(identity()); }
 
     MainWindow &window() const { return access().mainWindow(); }
 
@@ -482,14 +481,14 @@ public:
     // the prices of items by item id, and of tabs by tab id.
     std::unordered_map<QString, Buyout> storedItemPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), identity())
             ->buyouts()
             .loadItemBuyouts()
             .value();
     }
     std::unordered_map<QString, Buyout> storedTabPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), identity())
             ->buyouts()
             .loadLocationBuyouts()
             .value();
@@ -612,7 +611,7 @@ private:
         if (!QDir().mkpath(data_dir.path())) {
             qFatal("AppFixture: cannot create the data directory");
         }
-        const auto store = openTestUserStore(data_dir, kAccount);
+        const auto store = openTestUserStore(data_dir, identity());
         std::vector<poe::StashTab> list;
         for (const Tab &tab : tabs) {
             poe::StashTab stash = *json::readStash(tab.reply);

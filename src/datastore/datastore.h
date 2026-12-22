@@ -9,7 +9,7 @@
 #include <optional>
 
 // The global key-value file: the OAuth token and the version that last used
-// the data. The settings a session keeps per account and league are
+// the data. The settings a session keeps per realm and league are
 // LeagueSettings (#295).
 class DataStore
 {

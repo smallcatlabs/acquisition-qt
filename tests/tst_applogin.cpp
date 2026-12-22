@@ -52,6 +52,7 @@
 #include "datastore/sqlitedatastore.h"
 #include "oauthtestaccess.h"
 #include "replytimeout.h"
+#include "shop.h"
 #include "testsuite.h"
 #include "util/oauthtoken.h"
 #include "util/spdlog_qt.h"
@@ -132,9 +133,9 @@ private slots:
     void unwritableStoreRefusesTheLogin();
     void refusedStoreLeavesTheBrowserLoginWaiting();
     void unreadableLeagueSettingsRefuseTheLogin();
-    void missingLeagueSettingsAreCreatedAtLogin();
+    void newLeagueMakesNoSettingsFileAtLogin();
     void refusedStoreLeavesTheLeagueSettingsAlone();
-    void unwritableLeagueSettingsRefuseTheLogin();
+    void earlierLeagueSettingsAreCopiedAtLogin();
     void unreadableCurrencyHistoryRefusesTheLogin();
     // #577: data of an earlier version that could not be backed up.
     void failedBackupRefusesTheLoginUntilItIsMade();
@@ -3350,7 +3351,8 @@ namespace {
             .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount));
     }
 
-    // The settings the session keeps for its account and league.
+    // The file a version before schema 4 kept the settings of the session's
+    // account and league in (#536).
     QString leagueSettingsPath(const AppFixture &f)
     {
         return QDir(f.dir.filePath("data"))
@@ -3461,6 +3463,18 @@ namespace {
         QCOMPARE(apiRequestsBeyondLeagues(fixture).join(' '), QString());
         QCOMPARE(dumpSqliteContent(userStorePath(fixture)), content);
         QCOMPARE(surprises(fixture), QString());
+    }
+
+    // The user store as version 0.18.12 left it: at schema 3, which has no
+    // table for the settings of a league (#536). The tables it has are the
+    // ones this build makes; the three of schema 4 go.
+    void leaveTheStoreAsVersion0_18_12(AppFixture &f)
+    {
+        runOnUserStore(f,
+                       {"DROP TABLE leagues",
+                        "DROP TABLE league_settings",
+                        "DROP TABLE currency_history",
+                        "PRAGMA user_version = 3"});
     }
 
     QString newerStoreMessage(const AppFixture &f)
@@ -3617,37 +3631,36 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
                          kOtherRefresh});
 }
 
-// #295: the league's settings that cannot be read are not taken for none:
-// the login is refused and says why, before anything is built or changed.
-// They are read before the user store is opened, so the store, here an
-// empty file a session would have migrated, is not touched either.
+// #536: the settings an earlier version kept for the league are copied into
+// the user store at its first login. A file of them that cannot be read is
+// not taken for none: the login is refused and names that file, before
+// anything is built or changed. The file keeps every byte and the store is
+// not migrated, so the next login asks again.
 void AppLoginTest::unreadableLeagueSettingsRefuseTheLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
-        QDir().mkpath(f.dir.filePath("data"));
-        QFile store(userStorePath(f));
+        leaveTheStoreAsVersion0_18_12(f);
         QFile settings(leagueSettingsPath(f));
-        if (!store.open(QIODevice::WriteOnly) || !settings.open(QIODevice::WriteOnly)
+        if (!settings.open(QIODevice::WriteOnly)
             || (settings.write(QByteArray(4096, 'x')) != 4096)) {
-            qFatal("unreadableLeagueSettingsRefuseTheLogin: cannot write the files");
+            qFatal("unreadableLeagueSettingsRefuseTheLogin: cannot write the file");
         }
     });
+    QVERIFY(dumpSqliteContent(userStorePath(fixture)).contains("user_version 3"));
     checkLoginRefused(fixture,
                       "The settings of this account for this league (the forum shop, the Refresh "
                       "Checked tabs and the currency) could not be opened or read; the log says "
                       "why. The file is:\n"
                           + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
     QCOMPARE(fileBytes(leagueSettingsPath(fixture)), QByteArray(4096, 'x'));
-    QCOMPARE(fileBytes(userStorePath(fixture)), QByteArray());
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
-// #295: a league never played here has no settings yet: the login goes on,
-// and the file is made for them, with the tables earlier versions read.
-void AppLoginTest::missingLeagueSettingsAreCreatedAtLogin()
+// #536: a league never played here has no settings yet. The login goes on,
+// and no file is made for them: they are kept in the user store.
+void AppLoginTest::newLeagueMakesNoSettingsFileAtLogin()
 {
-    AppFixture fixture = refusedStoreFixture([](AppFixture &) {});
-    QVERIFY(!QFileInfo::exists(leagueSettingsPath(fixture)));
+    AppFixture fixture = refusedStoreFixture(leaveTheStoreAsVersion0_18_12);
     LoginDialog &dialog = fixture.access().login();
     auto &league = child<QComboBox>(dialog, "leagueComboBox");
     auto &login = child<QPushButton>(dialog, "loginButton");
@@ -3659,19 +3672,16 @@ void AppLoginTest::missingLeagueSettingsAreCreatedAtLogin()
     login.click();
 
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
-    const QStringList content = dumpSqliteContent(leagueSettingsPath(fixture));
-    QVERIFY2(content.contains("schema table data data: CREATE TABLE data(key TEXT PRIMARY KEY, "
-                              "value BLOB)"),
-             qPrintable(content.join('\n')));
-    QVERIFY2(content.contains("schema table currency currency: CREATE TABLE "
-                              "currency(timestamp INTEGER PRIMARY KEY, value TEXT)"),
-             qPrintable(content.join('\n')));
+    QVERIFY(!QFileInfo::exists(leagueSettingsPath(fixture)));
+    QVERIFY(!QFileInfo::exists(leagueSettingsPath(fixture).chopped(5)));
+    QCOMPARE(querySqliteFile(userStorePath(fixture), "SELECT realm, league FROM leagues"),
+             QStringList{QString("%1|%2").arg(AppFixture::kRealm, AppFixture::kLeague)});
     QCOMPARE(surprises(fixture), QString());
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
-// #295: a login refused for the user store leaves the league's settings as
-// they were.
+// #295: a login refused for the user store leaves the settings an earlier
+// version kept for the league as they were.
 void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
@@ -3688,33 +3698,48 @@ void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
-// #295: league settings that cannot be written are found at the login, not
-// by the first shop edit or snapshot that fails to save. Login is refused
-// with what the user must do, and nothing is saved.
-void AppLoginTest::unwritableLeagueSettingsRefuseTheLogin()
+// #536: the first login of a version with schema 4, on the data version
+// 0.18.12 left. The store is brought up to date and the league's settings
+// are copied into it from the file that version kept them in, so the session
+// has the shop it had. The file keeps every byte.
+void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
-        {
-            TestDataStore settings(leagueSettingsPath(f));
-            if (!settings.Set("shop", "123")) {
-                qFatal("unwritableLeagueSettingsRefuseTheLogin: cannot write the settings");
-            }
+        leaveTheStoreAsVersion0_18_12(f);
+        TestDataStore settings(leagueSettingsPath(f));
+        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "Mine: [items]")
+            || !settings.Set("buyouts", "{}")
+            || !runOnSqliteFile(leagueSettingsPath(f),
+                                {"INSERT INTO currency (timestamp, value) VALUES (10, '1;0')"})) {
+            qFatal("earlierLeagueSettingsAreCopiedAtLogin: cannot write the settings");
         }
-        QFile::setPermissions(leagueSettingsPath(f), QFile::ReadOwner | QFile::ReadUser);
     });
-    {
-        // Root, and some file systems, write whatever the permissions say.
-        QFile probe(leagueSettingsPath(fixture));
-        if (probe.open(QIODevice::ReadWrite | QIODevice::Append)) {
-            QSKIP("the permissions cannot be enforced here (running as root?)");
-        }
+    const QByteArray file = fileBytes(leagueSettingsPath(fixture));
+    LoginDialog &dialog = fixture.access().login();
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    league.setCurrentIndex(league.findText(AppFixture::kLeague));
+
+    login.click();
+
+    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
+    QCOMPARE(fixture.access().shop().threads(), (QStringList{"123", "456"}));
+    QCOMPARE(fixture.access().shop().shop_template(), QString("Mine: [items]"));
+    const QStringList stored = dumpSqliteContent(userStorePath(fixture));
+    QVERIFY2(stored.contains("user_version 4"), qPrintable(stored.join('\n')));
+    // What was copied, beside what the session has saved since; the
+    // legacy store's prices in the file are not among them.
+    const QStringList settings = dumpStoredSettings(userStorePath(fixture), AppFixture::identity());
+    for (const char *copied :
+         {"shop='123;456'", "shop_template='Mine: [items]'", "currency='1;0'"}) {
+        QVERIFY2(settings.contains(copied), qPrintable(settings.join('\n')));
     }
-    const QStringList settings = dumpSqliteContent(leagueSettingsPath(fixture));
-    checkLoginRefused(fixture,
-                      "The settings of this account for this league cannot be changed: Acquisition "
-                      "needs permission to write the file and the folder it is in. The file is:\n"
-                          + QDir::toNativeSeparators(leagueSettingsPath(fixture)));
-    QCOMPARE(dumpSqliteContent(leagueSettingsPath(fixture)), settings);
+    QVERIFY2(settings.filter("buyouts").isEmpty(), qPrintable(settings.join('\n')));
+    QCOMPARE(fileBytes(leagueSettingsPath(fixture)), file);
+    QCOMPARE(surprises(fixture), QString());
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
@@ -3723,6 +3748,7 @@ void AppLoginTest::unwritableLeagueSettingsRefuseTheLogin()
 void AppLoginTest::unreadableCurrencyHistoryRefusesTheLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
+        leaveTheStoreAsVersion0_18_12(f);
         if (!runOnSqliteFile(leagueSettingsPath(f),
                              {"CREATE TABLE data(key TEXT PRIMARY KEY, value BLOB)",
                               "CREATE TABLE currency(timestamp INTEGER PRIMARY KEY)"})) {

@@ -1627,7 +1627,7 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
         QSqlQuery q(QSqlDatabase::database(connection));
         QVERIFY2(q.exec(sql), qPrintable(q.lastError().text()));
     };
-    exec("CREATE TRIGGER block_data BEFORE INSERT ON data "
+    exec("CREATE TRIGGER block_data BEFORE INSERT ON league_settings "
          "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END");
     fixture.manager->Save();
     QCOMPARE(fixture.data->Get("refresh_checked_state"), QString());
@@ -1721,7 +1721,7 @@ void BuyoutManagerTest::storedRefreshChecksAreUnchanged()
     BuyoutManagerFixture fixture;
     QVERIFY(fixture.manager->SetRefreshChecked(makeTestStashLocation("stash-bytes", "A", 0), false));
     fixture.manager->Save();
-    QCOMPARE(dumpStoredSettings(fixture.settingsPath()),
+    QCOMPARE(dumpStoredSettings(fixture.settingsPath(), fixture.identity),
              QStringList{R"(refresh_checked_state='{"stash-bytes":false}')"});
 }
 
