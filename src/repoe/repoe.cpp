@@ -12,24 +12,50 @@
 #include "gamedata.h"
 #include "pseudomods.h"
 #include "replytimeout.h"
+#include "util/fatalerror.h"
 #include "util/networkmanager.h"
 #include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
-constexpr const char *REPOE_URL = "https://repoe-fork.github.io";
-
-// A file added here is missing from every installation older than it: the
-// first start after the upgrade then downloads every file again, whatever
-// the version (OnVersionReceived), and until that has succeeded the game data
-// is built without the file. mods.min.json is 23 MB, 1.6 MB as served
-// compressed (#551).
+// The files both games' exports have, under the same names. A file added here
+// is missing from every installation older than it: the first start after the
+// upgrade then downloads every file again, whatever the version
+// (OnVersionReceived), and until that has succeeded the game data is built
+// without the file. mods.min.json is 23 MB for Path of Exile 1, 1.6 MB as
+// served compressed (#551).
 constexpr std::array REPOE_FILES = {"item_classes.min.json", "base_items.min.json", "mods.min.json"};
 
 // Appended to a file's name while its download waits to be moved into place.
 constexpr const char *PART_SUFFIX = ".part";
 
-constexpr std::array STAT_TRANSLATIONS = {"stat_translations.min.json",
-                                          "stat_translations/necropolis.min.json"};
+struct RePoE::Source
+{
+    QString url;
+    QString folder; // under the data directory
+    // The stat translations, which the two exports name differently.
+    QStringList stat_translations;
+};
+
+// Path of Exile 1's files stay in the directory they have always been in:
+// an installation goes on using them, and so does an older version started
+// on the same data.
+const RePoE::Source &RePoE::SourceOf(poe::Game game)
+{
+    static const Source poe1{.url = "https://repoe-fork.github.io",
+                             .folder = "repoe",
+                             .stat_translations = {"stat_translations.min.json",
+                                                   "stat_translations/necropolis.min.json"}};
+    static const Source poe2{.url = "https://repoe-fork.github.io/poe2",
+                             .folder = "repoe/poe2",
+                             .stat_translations = {"stat_translations/stat_descriptions.min.json"}};
+    switch (game) {
+    case poe::Game::PathOfExile1:
+        return poe1;
+    case poe::Game::PathOfExile2:
+        return poe2;
+    }
+    FatalError("RePoE: no game data source for this game");
+}
 
 RePoE::RePoE(NetworkManager &network_manager)
     : m_network_manager(network_manager)
@@ -37,19 +63,20 @@ RePoE::RePoE(NetworkManager &network_manager)
     spdlog::trace("RePoE::RePoE() entered");
 }
 
-void RePoE::Init(const QString &data_dir)
+void RePoE::Init(const QString &data_dir, poe::Game game)
 {
-    spdlog::info("Initializing RePoE");
     if (IsInitialized()) {
         spdlog::info("RePoE is already initialized.");
         return;
     }
 
     m_data_dir = data_dir;
+    m_source = &SourceOf(game);
+    spdlog::info("Initializing RePoE from {}", m_source->url);
 
     emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE version.");
 
-    const QString url = QString(REPOE_URL) + "/version.txt";
+    const QString url = m_source->url + "/version.txt";
 
     // We start be requesting the current version from Github to see if we need to update.
     spdlog::debug("RePoE: requesting version.txt");
@@ -98,22 +125,17 @@ void RePoE::OnVersionReceived()
     const QString remote_version = QString::fromUtf8(m_remote_version);
     spdlog::debug("RePoE: remote version is {}", remote_version);
 
-    QDir repoe_dir(m_data_dir);
-    if (!repoe_dir.mkpath("repoe/stat_translations")) {
+    if (!QDir().mkpath(LocalPath("stat_translations"))) {
         FinishWithLocalFiles("cannot create the repoe directory");
         return;
     }
 
     bool update = false;
-    for (const auto &filename : REPOE_FILES) {
-        update |= !repoe_dir.exists("repoe/" + QString(filename));
-    }
-    for (const auto &filename : STAT_TRANSLATIONS) {
-        update |= !repoe_dir.exists("repoe/" + QString(filename));
+    for (const QString &filename : Filenames()) {
+        update |= !QFile::exists(LocalPath(filename));
     }
 
-    const QString version_path = repoe_dir.absoluteFilePath("repoe/version.txt");
-    QFile version_file(version_path);
+    QFile version_file(LocalPath("version.txt"));
     if (version_file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&version_file);
         const QString local_version = in.readAll();
@@ -140,29 +162,22 @@ void RePoE::BeginUpdate()
     spdlog::info("RePoE: beginning update");
     emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE item classes.");
 
-    m_needed_files.clear();
-    m_needed_files.reserve(REPOE_FILES.size() + STAT_TRANSLATIONS.size());
-    for (const auto &filename : REPOE_FILES) {
-        m_needed_files.emplace_back(filename);
-    }
-    for (const auto &filename : STAT_TRANSLATIONS) {
-        m_needed_files.emplace_back(filename);
-    }
+    m_needed_files = Filenames();
     m_downloaded_files.clear();
     RequestNextFile();
 }
 
 void RePoE::RequestNextFile()
 {
-    if (m_needed_files.empty()) {
+    if (m_needed_files.isEmpty()) {
         InstallDownloads();
 
     } else {
-        const QString &filename = m_needed_files.back();
+        const QString &filename = m_needed_files.constLast();
         emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE file: " + filename);
 
         spdlog::debug("RePoE: requesting {}", filename);
-        const QString url = QString(REPOE_URL) + "/" + filename;
+        const QString url = m_source->url + "/" + filename;
         QNetworkReply *reply = m_network_manager.get(MakeRequest(url));
         connect(reply, &QNetworkReply::finished, this, &RePoE::OnFileReceived);
     }
@@ -170,8 +185,7 @@ void RePoE::RequestNextFile()
 
 void RePoE::OnFileReceived()
 {
-    const QString filename = m_needed_files.back();
-    m_needed_files.pop_back();
+    const QString filename = m_needed_files.takeLast();
 
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     reply->deleteLater();
@@ -185,7 +199,7 @@ void RePoE::OnFileReceived()
 
     // Each download lands beside its destination under a temporary name;
     // nothing replaces a current file until every download has succeeded.
-    const QString partfile = m_data_dir + "/repoe/" + filename + PART_SUFFIX;
+    const QString partfile = LocalPath(filename) + PART_SUFFIX;
     const QByteArray data = reply->readAll();
 
     QFile file(partfile);
@@ -206,7 +220,7 @@ void RePoE::OnFileReceived()
 void RePoE::DiscardDownloads()
 {
     for (const auto &filename : m_downloaded_files) {
-        QFile::remove(m_data_dir + "/repoe/" + filename + PART_SUFFIX);
+        QFile::remove(LocalPath(filename) + PART_SUFFIX);
     }
     m_downloaded_files.clear();
     m_needed_files.clear();
@@ -233,10 +247,10 @@ void RePoE::InstallDownloads()
 
     // Move every download into place, then record the version last, so an
     // update that stops part-way is never recorded as current.
-    const QString version_path = m_data_dir + "/repoe/version.txt";
+    const QString version_path = LocalPath("version.txt");
     QFile::remove(version_path);
     for (const auto &filename : m_downloaded_files) {
-        const QString target = m_data_dir + "/repoe/" + filename;
+        const QString target = LocalPath(filename);
         const QString partfile = target + PART_SUFFIX;
         QFile::remove(target);
         if (!QFile::rename(partfile, target)) {
@@ -276,7 +290,7 @@ std::shared_ptr<const GameData> RePoE::Build(const QString &suffix)
                         .base_items = ReadFile("base_items.min.json" + suffix),
                         .stat_translations = {},
                         .mods = ReadFile("mods.min.json" + suffix)};
-    for (const auto &filename : STAT_TRANSLATIONS) {
+    for (const auto &filename : m_source->stat_translations) {
         files.stat_translations.push_back(ReadFile(filename + suffix));
     }
     return GameData::Build(files);
@@ -302,9 +316,19 @@ void RePoE::Finish(std::shared_ptr<const GameData> data)
     emit finished();
 }
 
+QStringList RePoE::Filenames() const
+{
+    return QStringList(REPOE_FILES.begin(), REPOE_FILES.end()) + m_source->stat_translations;
+}
+
+QString RePoE::LocalPath(const QString &filename) const
+{
+    return m_data_dir + "/" + m_source->folder + "/" + filename;
+}
+
 QByteArray RePoE::ReadFile(const QString &filename)
 {
-    const QString filepath = m_data_dir + "/repoe/" + filename;
+    const QString filepath = LocalPath(filename);
     QFile file(filepath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         spdlog::error("RePoE: cannot open file for reading: {}", filepath);
