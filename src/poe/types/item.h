@@ -139,6 +139,8 @@ namespace poe {
         std::optional<std::vector<poe::ItemProperty>> additionalProperties;
         // ?array of ItemProperty
         std::optional<std::vector<poe::ItemProperty>> nextLevelRequirements;
+        // ?array of ItemProperty; PoE2 only
+        std::optional<std::vector<poe::ItemProperty>> grantedSkills;
         std::optional<std::vector<poe::Item::Rewards>> rewards;             // ?array of object
         std::optional<QString> secDescrText;                                // ?string
         std::optional<std::vector<QString>> utilityMods;                    // ?array of string

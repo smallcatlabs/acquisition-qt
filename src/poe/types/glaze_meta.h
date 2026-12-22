@@ -92,7 +92,6 @@ struct glz::meta<poe::Item>
         "weaponRequirements", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "supportGemRequirements", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "tamedBeastProperties", glz::skip{}, // ?array of ItemProperty; PoE2 only
-        "grantedSkills", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "logbookMods", glz::skip{}, // ?array of object
         "bondedMods", glz::skip{}, // ?array of string; PoE2 only
         "cosmeticMods", glz::skip{}, // ?array of string

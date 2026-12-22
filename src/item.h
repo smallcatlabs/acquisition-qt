@@ -174,6 +174,10 @@ public:
     const std::map<QString, double> &numeric_properties() const { return m_numeric_properties; }
     const std::vector<ItemProperty> &text_properties() const { return m_text_properties; }
     const std::vector<ItemRequirement> &text_requirements() const { return m_text_requirements; }
+    // The skills a Path of Exile 2 item grants, each a line of the tooltip:
+    // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
+    // them: the skill is an item of its own, socketed in this one (#645).
+    const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
     // The item's mod lines by section, as the game shows them, its markup
     // read as text: "enchantMods", "runeMods", "implicitMods",
     // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
@@ -307,6 +311,7 @@ private:
     int m_ilvl{0};
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
+    std::vector<ItemProperty> m_granted_skills;
     std::map<QString, ItemMods> m_text_mods;
     // The affix side of each line of a section of m_text_mods, in the
     // lines' order, for the header GameText writes. A side is looked up

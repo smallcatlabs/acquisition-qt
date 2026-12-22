@@ -63,11 +63,11 @@ QString FormatProperty(const ItemProperty &prop)
     return text;
 }
 
-QString GenerateProperties(const Item &item)
+static QString FormatProperties(const std::vector<ItemProperty> &properties)
 {
     QString text;
     bool first = true;
-    for (auto &property : item.text_properties()) {
+    for (auto &property : properties) {
         if (!first) {
             text += "<br>";
         }
@@ -173,7 +173,7 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
 {
     std::vector<QString> sections;
 
-    QString properties_text = GenerateProperties(item);
+    QString properties_text = FormatProperties(item.text_properties());
     if (properties_text.size() > 0) {
         sections.push_back(properties_text);
     }
@@ -181,6 +181,11 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     QString requirements_text = GenerateRequirements(item);
     if (requirements_text.size() > 0) {
         sections.push_back(requirements_text);
+    }
+
+    const QString granted_skills_text = FormatProperties(item.granted_skills());
+    if (granted_skills_text.size() > 0) {
+        sections.push_back(granted_skills_text);
     }
 
     std::vector<QString> mods = GenerateMods(item);
