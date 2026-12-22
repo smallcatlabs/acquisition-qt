@@ -81,7 +81,8 @@ These situations stop or limit a post, and Acquisition tells you about each:
   refused by the forum or would offer whatever lies there now. So the item is
   left out of the post, and of a copy to the clipboard, until only one place
   is left. A warning in the log names the item and both tabs or characters,
-  and the update's record counts such items. Refresh both and update
+  a tab by its number and name as the item list shows them, and the update's
+  record counts such items. Refresh both and update
   again. Do this also with automatic updates on: a refresh of the checked
   tabs does not fetch the tab the item left if that tab is not checked and
   nothing in it is priced. The log has the warning each time you update or

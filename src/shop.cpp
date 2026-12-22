@@ -703,13 +703,21 @@ ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
         input.items.push_back({item->PrettyName(), item->location(), bo, item->id()});
     }
     for (const auto &[item, locations] : in_two_tabs) {
-        QStringList places;
+        // By the header the item tree shows, whose number tells two tabs of
+        // one label apart; PostedLocation, which the last post is stored
+        // with, has the label alone. Two sub-tabs of a map or unique tab
+        // share a header, and are refreshed with it. In a map, so that a
+        // state that lasts gives the same line each time.
+        std::map<QString, int> copies;
         for (const ItemLocation &location : locations) {
-            places << PostedLocation(location);
+            ++copies[(location.type() == ItemLocationType::STASH) ? "tab " + location.GetHeader()
+                                                                  : PostedLocation(location)];
         }
-        // Sorted, so that a state that lasts gives the same line each time.
-        places.sort();
-        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join(", "));
+        QStringList places;
+        for (const auto &[place, count] : copies) {
+            places << (count == 1 ? place : QString("%1 places in %2").arg(count).arg(place));
+        }
+        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join("; "));
     }
     held_back.in_two_tabs.sort();
     for (const auto &item : m_items_manager.items()) {
@@ -725,8 +733,8 @@ void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
     for (const QString &line : in_two_tabs) {
         if (!automatic || !m_in_two_tabs.contains(line)) {
             spdlog::warn("Shop: not listing {}: it is in more than one place, so it was probably "
-                         "moved and the place it left was not refreshed since. Refresh them, then "
-                         "update the shop again.",
+                         "moved and the place it left was not refreshed since. Refresh every tab "
+                         "or character named here, then update the shop again.",
                          line);
         }
     }
