@@ -92,6 +92,9 @@ public:
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
     void OnGameDataLoaded(const GameData &game_data);
+    // Newer game data waits for the next start (#644): a note at the right
+    // of the status bar says so until then.
+    void OnGameDataUpdateInstalled();
     // Shows `line`, which says how much space the backups use after this
     // start made one (#292, OpenGlobalDataStore), at the right of the status
     // bar, where what the status bar says meanwhile does not cover it. A
@@ -305,6 +308,7 @@ private:
     QPushButton m_update_button;
     QPushButton m_backup_notice;
     QLabel m_login_label;
+    QLabel m_game_data_label;
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
     QTimer m_delta_resize_debounce;

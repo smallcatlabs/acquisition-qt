@@ -277,8 +277,10 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             continue;
         }
         AddModNames(translations, mod_names);
+        if (i == 0) {
+            data->m_names_mods = !mod_names.empty();
+        }
     }
-    data->m_names_mods = !mod_names.empty();
     mod_names.merge(PseudoModNames());
     data->SetModNames(mod_names);
 

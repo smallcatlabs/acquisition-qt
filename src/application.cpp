@@ -28,6 +28,7 @@
 #include "itemsmanager.h"
 #include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
+#include "poe/realm.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/scheduler.h"
 #include "repoe/repoe.h"
@@ -75,10 +76,6 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
 
     spdlog::debug("Application: loading theme");
     SetTheme(settings().value("theme", "default").toString());
-
-    // Start the process of fetching RePoE data.
-    spdlog::debug("Application: initializing RePoE");
-    repoe().Init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);
 
     // Start the initial check for updates.
     spdlog::debug("Application: checking for application updates");
@@ -437,6 +434,14 @@ void Application::OnLogin(const SessionIdentity &identity)
         login().RefuseLogin(*core().data_refusal);
         return;
     }
+    const std::optional<poe::Game> game = poe::GameOfRealm(identity.realm());
+    if (!game) {
+        const QString message = QString("Acquisition does not know the realm '%1'.")
+                                    .arg(identity.realm());
+        spdlog::error("Application: not starting the session: {}", message);
+        login().RefuseLogin(message);
+        return;
+    }
     const QDir data_dir(m_data_dir.filePath("data"));
     auto league_settings = LeagueSettings::open(data_dir, identity);
     if (!league_settings) {
@@ -454,6 +459,12 @@ void Application::OnLogin(const SessionIdentity &identity)
     // Nothing can refuse the session from here on: the dialog saves the
     // login.
     login().AcceptLogin(identity);
+
+    // The session's items are built from its own game's data (#644), which is
+    // loaded once, now that its realm is settled. With files saved by an
+    // earlier start it is there when Init returns.
+    spdlog::debug("Application: initializing RePoE");
+    repoe().Init(m_data_dir.absolutePath(), *game);
 
     InitUserSession(identity, std::move(*league_settings), std::move(*store));
 
