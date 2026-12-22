@@ -178,6 +178,10 @@ public:
     // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
     // them: the skill is an item of its own, socketed in this one (#645).
     const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
+    // What a utility flask or a Path of Exile 2 charm does while it is in
+    // use: the game shows these lines after the properties. They are not in
+    // the mod table, since the item gives them only then (#645).
+    const std::vector<QString> &utility_mods() const { return m_utility_mods; }
     // The item's mod lines by section, as the game shows them, its markup
     // read as text: "enchantMods", "runeMods", "implicitMods",
     // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
@@ -326,9 +330,8 @@ private:
     // none.
     std::vector<size_t> m_fractured_crafted;
     std::vector<ItemSocket> m_text_sockets;
-    // A flask's utility mods and an item's scourge mods, which only the
-    // game's copy of the item writes.
     std::vector<QString> m_utility_mods;
+    // An item's scourge mods, which only the game's copy of the item writes.
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in

@@ -96,6 +96,12 @@ QString GenerateRequirements(const Item &item)
     return text;
 }
 
+static QString ColorLines(const std::vector<QString> &lines, const char *color)
+{
+    return QString("<font color='%1'>%2</font>")
+        .arg(color, QStringList{lines.begin(), lines.end()}.join("<br>"));
+}
+
 QString getTextMods(const Item &item, const QString &modType, const char *modColor)
 {
     const auto &item_mods = item.text_mods();
@@ -103,12 +109,10 @@ QString getTextMods(const Item &item, const QString &modType, const char *modCol
     if (it == item_mods.end()) {
         return QString();
     }
-    const auto modvec = it->second;
-    if (modvec.empty()) {
+    if (it->second.empty()) {
         return QString();
     }
-    const auto mods = QStringList{modvec.begin(), modvec.end()};
-    return QString("<font color='%1'>%2</font>").arg(modColor, mods.join("<br>"));
+    return ColorLines(it->second, modColor);
 }
 
 std::vector<QString> GenerateMods(const Item &item)
@@ -174,6 +178,11 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     std::vector<QString> sections;
 
     QString properties_text = FormatProperties(item.text_properties());
+    // Where the game's own copy of a flask has them (Item::GameText).
+    if (!item.utility_mods().empty()) {
+        properties_text += (properties_text.isEmpty() ? "" : "<br>")
+                           + ColorLines(item.utility_mods(), "#88f");
+    }
     if (properties_text.size() > 0) {
         sections.push_back(properties_text);
     }
