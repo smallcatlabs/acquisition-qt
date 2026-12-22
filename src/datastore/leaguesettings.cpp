@@ -3,6 +3,7 @@
 
 #include "datastore/leaguesettings.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -77,7 +78,8 @@ CREATE TABLE IF NOT EXISTS currency_history (
     // the account's discriminator, or else the name from before
     // discriminators, which is that name without it. Asked before the file
     // is attached, because SQLite creates a file that does not exist. A link
-    // is a file even when its target is missing: stageOldFile refuses it.
+    // is a file even when its target is missing, whatever exists() says of
+    // one on this system: stageOldFile refuses it.
     QString findOldFile(const QDir &data_dir, const SessionIdentity &scope)
     {
         if (!kRealmsOfOldFiles.contains(scope.realm())) {
@@ -170,10 +172,13 @@ std::optional<bool> LeagueSettings::copiesOldFile()
 // store's transaction begins, so that transaction takes no lock on it.
 bool LeagueSettings::stageOldFile()
 {
-    // Gone since it was found, or a link whose target is missing: SQLite
-    // would create it.
-    if (!QFileInfo::exists(m_old_file)) {
-        spdlog::error("LeagueSettings: {} is not there to be read", m_old_file);
+    // The system is asked, not SQLite, which creates what it does not find
+    // (on Windows also the missing target of a link): a file that cannot be
+    // opened for reading is refused before it is attached. The probe is
+    // closed first, since closing a second descriptor of a file drops the
+    // locks SQLite holds on it.
+    if (QFile probe(m_old_file); !probe.open(QIODevice::ReadOnly)) {
+        spdlog::error("LeagueSettings: cannot open {}: {}", m_old_file, probe.errorString());
         return false;
     }
     QSqlQuery q(m_db);
