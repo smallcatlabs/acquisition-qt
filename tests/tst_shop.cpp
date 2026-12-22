@@ -9,6 +9,9 @@
 #include <QBuffer>
 #include <QClipboard>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMap>
 #include <QPlainTextEdit>
 #include <QSettings>
@@ -111,6 +114,11 @@ private slots:
     void stashIndexFailureReleasesTheSubmitLock();
     void stashIndex403RejectsPoeSession();
     void stashIndexSuccessProceedsToShopSubmission();
+    // #703: the index reply also carries the items of the first tab.
+    void unreadableItemInTheStashIndexDoesNotStopTheShop();
+    void copyIgnoresAnUnreadableItemInTheStashIndex();
+    void truncatedStashIndexStopsTheShop();
+    void sixtyFourCharacterTabIdIsLinked();
     void editPage403RejectsPoeSession();
     void shopPost403RejectsPoeSession();
     void continuationDoesNotRunAfterShopDestruction();
@@ -287,6 +295,25 @@ namespace {
     // The legacy stash index reply for makeTestStashLocation's tab. The uid
     // the shop keys on is the first 10 characters of the id.
     constexpr const char *kStashIndexJson = R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})";
+
+    // kStashIndexJson with the items of a real tab beside the tab list, one
+    // of them in a shape the item reader refuses: `veiledMods` as the game
+    // sent it before December 18, 2026.
+    QByteArray stashIndexWithUnreadableItem()
+    {
+        QJsonObject stash = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json")).object();
+        QJsonArray items = stash["items"].toArray();
+        QJsonObject item = items.first().toObject();
+        item["veiledMods"] = QJsonArray{"Suffix02"};
+        items.replace(0, item);
+        stash["items"] = items;
+        if (json::readStash(QJsonDocument(stash).toJson())) {
+            qFatal("tst_shop: the item meant to be unreadable was read");
+        }
+        QJsonObject index = QJsonDocument::fromJson(kStashIndexJson).object();
+        index["items"] = items;
+        return QJsonDocument(index).toJson(QJsonDocument::Compact);
+    }
 
     // Pages the forum sent, captured by the maintainer and trimmed to their
     // content block (each file starts with a comment saying what was
@@ -622,6 +649,73 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
     // And the lock is still held while that submission is in flight.
     fixture.shop->SubmitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
+}
+
+void ShopTest::unreadableItemInTheStashIndexDoesNotStopTheShop()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItem(fixture, "item-a", 1);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, stashIndexWithUnreadableItem());
+    drainEvents();
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.value(0).value(0).toString()));
+    QCOMPARE(fixture.networkManager->count(), 1);
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("location=\"Stash1\""), qPrintable(posted));
+}
+
+void ShopTest::copyIgnoresAnUnreadableItemInTheStashIndex()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItem(fixture, "item-a", 1);
+
+    const QStringList pages = copiedPages(fixture, stashIndexWithUnreadableItem().constData(), 0);
+    QCOMPARE(pages.size(), 1);
+    QVERIFY2(pages.first().contains("location=\"Stash1\""), qPrintable(pages.first()));
+}
+
+// A reply cut off inside the part that is not read is still a broken reply.
+void ShopTest::truncatedStashIndexStopsTheShop()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QByteArray reply(kStashIndexJson);
+    reply.chop(1);
+    reply += R"(,"items":[{"id":"cut)";
+
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, reply);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), 0);
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY2(warnings.first().first().toString().contains("could not read your stash tab list"),
+             qPrintable(warnings.first().first().toString()));
+}
+
+// The website names a tab by 64 characters, the API by the first ten of them.
+void ShopTest::sixtyFourCharacterTabIdIsLinked()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItem(fixture, "item-a", 1);
+    const QString other = QString("stash00002").leftJustified(64, 'a');
+    const QString tab = QString("stash00001").leftJustified(64, 'b');
+    const QString index = QString(R"({"tabs":[{"n":"Other","i":0,"id":"%1"},)"
+                                  R"({"n":"Test Tab","i":1,"id":"%2"}]})")
+                              .arg(other, tab);
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, index.toUtf8());
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("location=\"Stash2\""), qPrintable(posted));
 }
 
 void ShopTest::editPage403RejectsPoeSession()

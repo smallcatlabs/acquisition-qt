@@ -8,52 +8,22 @@
 #include <optional>
 #include <vector>
 
-#include "poe/types/rawjson.h"
-
-#include "poe/types/item.h"
-
 namespace poe {
+
+    // Only what the shop reads of the website's stash index. The reply also
+    // carries the items of the first tab, tab colours and layouts; a member
+    // for any of them would refuse the whole tab list when its shape changes
+    // (#703).
 
     struct WebStashTab
     {
-        struct Colour
-        {
-            unsigned r;
-            unsigned g;
-            unsigned b;
-        };
-
-        QString n;
         unsigned i;
         QString id;
-        QString type;
-        bool selected;
-        poe::WebStashTab::Colour colour;
-        QString srcL;
-        QString srcC;
-        QString srcR;
     };
 
     struct WebStashListWrapper
     {
-        std::optional<poe::RawJson> blightLayout;
-        std::optional<poe::RawJson> currencyLayout;
-        std::optional<poe::RawJson> deliriumLayout;
-        std::optional<poe::RawJson> delveLayout;
-        std::optional<poe::RawJson> divinationLayout;
-        std::optional<poe::RawJson> essenceLayout;
-        std::optional<poe::RawJson> flaskLayout;
-        std::optional<poe::RawJson> fragmentLayout;
-        std::optional<poe::RawJson> gemLayout;
-        std::optional<poe::RawJson> mapLayout;
-        std::optional<poe::RawJson> ultimatumLayout;
-        std::optional<poe::RawJson> uniqueLayout;
-
-        std::vector<poe::Item> items;
-        unsigned numTabs;
-
         std::optional<std::vector<poe::WebStashTab>> tabs;
-        std::optional<bool> quadLayout;
     };
 
 } // namespace poe
