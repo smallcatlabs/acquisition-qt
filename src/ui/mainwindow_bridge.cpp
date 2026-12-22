@@ -128,6 +128,10 @@ void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker
 
 void ConnectGameData(MainWindow &main_window, RePoE &repoe)
 {
+    QObject::connect(&repoe,
+                     &RePoE::updateInstalled,
+                     &main_window,
+                     &MainWindow::OnGameDataUpdateInstalled);
     if (const auto game_data = repoe.game_data()) {
         main_window.OnGameDataLoaded(*game_data);
         return;

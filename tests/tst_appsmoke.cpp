@@ -25,6 +25,7 @@
 #include <QTreeWidget>
 #include <QUrlQuery>
 
+#include <algorithm>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -32,6 +33,7 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "datastore/characterrepo.h"
 #include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
@@ -42,6 +44,7 @@
 #include "shopupdate.h"
 #include "testsuite.h"
 #include "util/databackup.h"
+#include "util/programstate.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
 
@@ -56,8 +59,13 @@ private slots:
     // Step 2: start with cached items; the window is usable while they load.
     void startsWithCachedItems();
     void aLiveRunsRecordIsWhatTheWindowShows();
-    // Logging in before the game data has arrived (#386).
-    void categoryFilterWorksAfterAnEarlyLogin();
+    // The window is shown before the game data has arrived (#386).
+    void categoryFilterWorksOnceTheGameDataIsIn();
+    // The session's items are built from its own game's data (#644).
+    void aPathOfExile2SessionHasItsOwnGameData();
+    void savedGameDataNeedsNoAnswerFromItsServer();
+    void newGameDataIsSaidInTheStatusBar();
+    void anUnknownRealmIsRefused();
     // Step 3: a refresh keeps selection, the current row and collapsed tabs.
     void refreshCheckedKeepsTheView();
     void refreshSelectedKeepsTheView();
@@ -212,7 +220,6 @@ void AppSmokeTest::cleanupTestCase()
 void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 {
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
@@ -252,7 +259,6 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 void AppSmokeTest::startsWithCachedItems()
 {
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     // The application's own switch for a slow load: 200 ms for each cached
     // tab, so there is a while in which to be usable. The worker reads it
     // when the load starts, so it stays set until the items are in.
@@ -352,19 +358,18 @@ void AppSmokeTest::startsWithCachedItems()
     QCOMPARE(surprises(fixture), QString());
 }
 
-void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
+void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
 {
     AppFixture fixture;
-    // No event has been processed yet, so the game data has not arrived:
-    // this is the user who presses Login while it is still being fetched.
-    QVERIFY(!fixture.access().gameDataLoaded());
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
+    // The game data is asked for at the login, so the window is built
+    // without it.
+    QVERIFY(!fixture.access().gameDataLoaded());
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class, as after a login that waited for
-    // the game data: "<any>", the game data's 90 class names and the
+    // The list offers every item class: "<any>", the game data's 90 class names and the
     // application's own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
     QCOMPARE(category.count(), 92);
@@ -379,6 +384,134 @@ void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
                          "        Hollow Vision Hypnotic Eye Jewel"));
 
     QCOMPARE(surprises(fixture), QString());
+}
+
+void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
+{
+    AppFixture fixture([](AppFixture &f) {
+        const QByteArray reply = readScene("poe2-character-granted-skill.json");
+        const auto character = json::readCharacter(reply);
+        QVERIFY(character.has_value());
+        const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+        QVERIFY(store->characters().saveCharacterList({*character}));
+        QVERIFY(store->characters().saveCharacter(*character, reply));
+    });
+
+    // Nothing is loaded before a login has settled the realm.
+    QTest::qWait(300);
+    QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "repoe-fork"),
+             QStringList());
+
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, AppFixture::kPoe2Realm, AppFixture::kPoe2League));
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTRY_COMPARE(fixture.tree().model()->rowCount(), 1);
+    const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
+                                                         "repoe-fork");
+    QCOMPARE(asked.size(), 5);
+    QCOMPARE(asked.filter("https://repoe-fork.github.io/poe2/").size(), 5);
+
+    // The categories offered are that data's, and a choice finds the item.
+    QComboBox &category = fixture.categoryBox();
+    QCOMPARE(category.count(), 4); // with "<any>" and Captured Beasts
+    const int mana_flasks = category.findText("Mana Flasks");
+    QVERIFY(mana_flasks > 0);
+    category.setCurrentIndex(mana_flasks);
+    QTRY_COMPARE(shown(fixture).filter("Flask").size(), 1);
+    QVERIFY2(text(fixture).contains("Lesser Mana Flask"), qPrintable(text(fixture)));
+}
+
+namespace {
+
+    // The game data the fixture serves, as an earlier start saved it.
+    void saveGameData(const AppFixture &fixture, const QByteArray &version)
+    {
+        const QDir data_dir(fixture.dir.path());
+        QVERIFY(data_dir.mkpath("repoe/stat_translations"));
+        const auto save = [&](const QString &name, const QByteArray &bytes) {
+            QFile file(data_dir.filePath("repoe/" + name));
+            QVERIFY(file.open(QIODevice::WriteOnly) && (file.write(bytes) == bytes.size()));
+        };
+        save("version.txt", version);
+        save("item_classes.min.json", AppFixture::readFixture("repoe/item_classes.min.json"));
+        save("base_items.min.json", AppFixture::readFixture("repoe/base_items.json"));
+        save("mods.min.json", AppFixture::readFixture("repoe/mods.json"));
+        save("stat_translations.min.json", AppFixture::readFixture("repoe/stat_translations.json"));
+        save("stat_translations/necropolis.min.json", "[]");
+    }
+
+} // namespace
+
+// The files an earlier start saved are enough: the items are shown while the
+// server they came from has not answered.
+void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.6");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QCOMPARE(fixture.categoryBox().count(), 92);
+    QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
+
+    // Nothing newer: nothing to restart for.
+    QTest::qWait(300);
+    QVERIFY(!fixture.window().findChild<QLabel *>("gameDataLabel")->isVisible());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// Newer game data that arrives while a refresh runs is for the next start.
+// The status bar says so until then, beside what it says of the refresh.
+void AppSmokeTest::newGameDataIsSaidInTheStatusBar()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.5");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    auto *notice = fixture.window().findChild<QLabel *>("gameDataLabel");
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+
+    QAction *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
+    QVERIFY(refresh_all);
+    bool said_during_the_refresh = false;
+    const auto watch = connect(&fixture.access().itemsManager(),
+                               &ItemsManager::StatusUpdate,
+                               notice,
+                               [&](ProgramState state) {
+                                   said_during_the_refresh |= (state == ProgramState::Busy)
+                                                              && notice->isVisible();
+                               });
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] {
+        refresh_all->trigger();
+        fixture.network->release();
+    })));
+    disconnect(watch);
+    QVERIFY(said_during_the_refresh);
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), QString("New game data: restart to use it"));
+    QVERIFY2(fixture.statusText().contains("Ready"), qPrintable(fixture.statusText()));
+    saveTestScreenshot(fixture.window(), "notice");
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// A realm no game is known for starts no session: there would be no data to
+// build its items from.
+void AppSmokeTest::anUnknownRealmIsRefused()
+{
+    AppFixture fixture;
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, "poe3", AppFixture::kLeague));
+    QVERIFY(!fixture.access().hasSession());
+    const auto labels = fixture.access().login().findChildren<QLabel *>();
+    QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) {
+        return label->text().contains("does not know the realm 'poe3'");
+    }));
 }
 
 void AppSmokeTest::refreshCheckedKeepsTheView()
@@ -1028,7 +1161,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnreadableCacheDropped()
                         " ELSE json_data END AS json_data, json_version FROM stashes_stored")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(QTest::qWaitFor(
@@ -1089,7 +1221,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnloadedTabDropped()
                    {QString("UPDATE stashes SET json_version = 0 WHERE id = '%1'")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(

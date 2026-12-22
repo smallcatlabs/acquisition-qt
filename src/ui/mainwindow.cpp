@@ -331,6 +331,13 @@ void MainWindow::InitializeUi()
     m_login_label.hide();
     statusBar()->addPermanentWidget(&m_login_label);
 
+    m_game_data_label.setObjectName("gameDataLabel");
+    m_game_data_label.setText("New game data: restart to use it");
+    m_game_data_label.setToolTip("Newer game data was downloaded. After a restart, new items get "
+                                 "their category and mod names.");
+    m_game_data_label.hide();
+    statusBar()->addPermanentWidget(&m_game_data_label);
+
     m_update_button.setText("Update available");
     m_update_button.setStyleSheet("color: blue; font-weight: bold;");
     m_update_button.setFlat(true);
@@ -921,6 +928,11 @@ void MainWindow::OnGameDataLoaded(const GameData &game_data)
     if (m_search_form) {
         m_search_form->refreshChoices();
     }
+}
+
+void MainWindow::OnGameDataUpdateInstalled()
+{
+    m_game_data_label.show();
 }
 
 void MainWindow::OnShopWarning(const QString &message)

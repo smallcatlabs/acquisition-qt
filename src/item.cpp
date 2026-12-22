@@ -44,6 +44,19 @@ static QString item_unique_properties(const std::optional<std::vector<poe::ItemP
     return result;
 }
 
+// A property as the tooltip shows it.
+static ItemProperty display_property(const poe::ItemProperty &prop)
+{
+    ItemProperty property;
+    property.name = Util::WithoutMarkup(prop.name);
+    property.display_mode = static_cast<int>(
+        prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
+    for (const auto &[str, type] : prop.values) {
+        property.values.emplace_back(str, type);
+    }
+    return property;
+}
+
 // Fix up names, remove all <<set:X>> modifiers
 static QString fixup_name(const QString &name)
 {
@@ -348,6 +361,12 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         LoadRequirements(*item.requirements);
     }
 
+    if (item.grantedSkills) {
+        for (const auto &skill : *item.grantedSkills) {
+            m_granted_skills.push_back(display_property(skill));
+        }
+    }
+
     if (item.sockets) {
         LoadSockets(*item.sockets);
     }
@@ -410,6 +429,7 @@ namespace {
     // (allocated_crucible_nodes), and no line of those arrays is sent there.
     enum class ModSection {
         Enchant,
+        Rune,
         Implicit,
         Fractured,
         Explicit,
@@ -420,6 +440,7 @@ namespace {
     };
 
     constexpr std::array kModSections = {ModSection::Enchant,
+                                         ModSection::Rune,
                                          ModSection::Implicit,
                                          ModSection::Fractured,
                                          ModSection::Explicit,
@@ -433,6 +454,8 @@ namespace {
         switch (section) {
         case ModSection::Enchant:
             return QStringLiteral("enchantMods");
+        case ModSection::Rune:
+            return QStringLiteral("runeMods");
         case ModSection::Implicit:
             return QStringLiteral("implicitMods");
         case ModSection::Fractured:
@@ -494,6 +517,7 @@ namespace {
         case ModSection::Explicit:
             return flags.rareonly.value_or(false);
         case ModSection::Enchant:
+        case ModSection::Rune:
         case ModSection::Implicit:
         case ModSection::Mutated:
         case ModSection::Vestigial:
@@ -586,6 +610,14 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
         }
     }
 
+    // What a rune gives the item. A line that begins "Bonded:" works for one
+    // class only; the word stays in it, so it adds to no other mod (#645).
+    if (item.runeMods) {
+        for (const auto &[mod] : *item.runeMods) {
+            add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
+        }
+    }
+
     const auto addArray =
         [this, &item, &add, &side_of](const std::optional<std::vector<poe::ItemMod>> &mods,
                                       ModSection arrived_in) {
@@ -670,6 +702,27 @@ UnnamedLine Item::unnamed_lines() const
     }
 }
 
+// Path of Exile 1 sends the damage of every element as the values of one
+// property; Path of Exile 2 sends a property for each element (#645).
+static bool is_elemental_damage(const QString &name)
+{
+    return name == "Elemental Damage" || name == "Fire Damage" || name == "Cold Damage"
+           || name == "Lightning Damage";
+}
+
+// The name a property's value is kept under: Path of Exile 1's, where Path of
+// Exile 2 has another for the same thing (#645).
+static QString property_key(const QString &name)
+{
+    if (name == "Critical Hit Chance") {
+        return QStringLiteral("Critical Strike Chance");
+    }
+    if (name == "Block chance") {
+        return QStringLiteral("Chance to Block");
+    }
+    return name;
+}
+
 void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
 {
     bool seen_plain_quality = false;
@@ -677,8 +730,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
         const QString name = Util::WithoutMarkup(prop.name);
         const auto &values = prop.values;
 
-        if (name == "Elemental Damage") {
-            m_elemental_damage.reserve(values.size());
+        if (is_elemental_damage(name)) {
             for (const auto &value : values) {
                 // We use std::get to explicitly convert from std::tuple to std::pair.
                 m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
@@ -707,7 +759,8 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
                 const auto n = strval.indexOf("/");
                 m_count = (n >= 0 ? strval.first(n) : strval).toInt();
             }
-            m_properties[name] = strval;
+            const QString key = property_key(name);
+            m_properties[key] = strval;
 
             // The filters need numbers, but values arrive in display form:
             // "8.00%", "+20%". Keep the display string above and store the
@@ -722,7 +775,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             bool ok = false;
             const double number = numeric.toDouble(&ok);
             if (ok) {
-                m_numeric_properties[name] = number;
+                m_numeric_properties[key] = number;
                 if (name.startsWith("Quality (")) {
                     // Catalyst quality: "Quality (Attribute Modifiers)". It
                     // counts as Quality unless the item has plain Quality.
@@ -735,14 +788,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             }
         }
 
-        ItemProperty property;
-        property.name = name;
-        property.display_mode = static_cast<int>(
-            prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
-        for (const auto &[str, type] : values) {
-            property.values.emplace_back(str, type);
-        }
-        m_text_properties.push_back(property);
+        m_text_properties.push_back(display_property(prop));
     }
 }
 
@@ -753,11 +799,11 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         if (values.size() < 1) {
             continue;
         }
-        const auto &name = req.name;
+        const QString name = Util::WithoutMarkup(req.name);
         const auto &[str, type] = values[0];
         // The game spells stat requirements both ways ("Int" and
         // "Intelligence"); the numeric map uses the short form. The display
-        // list keeps the name as sent.
+        // list keeps the name the game shows.
         QString key = name;
         if (name == "Strength") {
             key = QStringLiteral("Str");

@@ -81,7 +81,7 @@
 // account's real character list, of which the store holds the entries of the
 // session's league, and no character read yet. The API serves the three of
 // them that are scenes; a request for another is one the script does not
-// answer. The game data is Path of Exile 1's.
+// answer.
 class AppFixture
 {
 public:
@@ -205,13 +205,9 @@ public:
         return *view;
     }
 
-    // Waits for the game data, as a user who has to find the Login button
-    // does, then logs in and waits until the cached items are in the tree.
+    // Logs in and waits until the cached items are in the tree.
     bool logInAndLoad()
     {
-        if (!QTest::qWaitFor([this] { return access().gameDataLoaded(); }, 10000)) {
-            return false;
-        }
         logIn();
         return QTest::qWaitFor([this] { return tree().model()->rowCount() == m_rows; }, 10000);
     }
@@ -721,8 +717,8 @@ private:
         settings.setValue("account", kAccount);
     }
 
-    // What the application asks for before anyone has logged in: the game
-    // data, the release list and the league list.
+    // What the application asks for before anyone has logged in, the release
+    // list and the league list, and at a login the game data.
     void answerStartUp()
     {
         const QString repoe = "https://repoe-fork.github.io/";
@@ -735,6 +731,20 @@ private:
         network->answer(repoe + "stat_translations.min.json",
                         {.body = readFixture("repoe/stat_translations.json")});
         network->answer(repoe + "stat_translations/necropolis.min.json", {.body = "[]"});
+        // Entries of Path of Exile 2's export for two items of its scenes.
+        // Path of Exile 1's data has neither.
+        const QString repoe2 = repoe + "poe2/";
+        network->answer(repoe2 + "version.txt", {.body = "1.0.0.5.3"});
+        network->answer(repoe2 + "item_classes.min.json",
+                        {.body = R"({"ManaFlask":{"name":"Mana Flasks"},"Belt":{"name":"Belts"}})"});
+        network->answer(
+            repoe2 + "base_items.min.json",
+            {.body
+             = R"({"Metadata/Items/Flasks/FourFlaskMana1":{"domain":"flask","item_class":"ManaFlask","name":"Lesser Mana Flask","release_state":"released","tags":[]},"Metadata/Items/Belts/FourBelt2":{"domain":"item","item_class":"Belt","name":"Linen Belt","release_state":"released","tags":[]}})"});
+        network->answer(repoe2 + "mods.min.json", {.body = "{}"});
+        network->answer(
+            repoe2 + "stat_translations/stat_descriptions.min.json",
+            {.body = R"([{"English":[{"format":["#"],"string":"+{0} to [Strength|Strength]"}]}])"});
         network->answer("https://api.github.com/repos/smallcatlabs/acquisition-qt/releases",
                         {.body = "[]"});
         network->answer("https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc",

@@ -48,7 +48,8 @@ void ConnectMainWindow(Application &application,
                        OAuthManager &oauth_manager);
 // The update checker's half of ConnectMainWindow.
 void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
-// Hands the window the game data: now if it is loaded, else when it is.
+// Hands the window the game data, now if it is loaded, else when it is; and
+// the news that newer data waits for the next start.
 void ConnectGameData(MainWindow &main_window, RePoE &repoe);
 // Hands the window the line about a backup this start made, for its status
 // bar (MainWindow::ShowBackupNotice).

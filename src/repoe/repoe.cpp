@@ -9,6 +9,9 @@
 #include <QSaveFile>
 #include <QString>
 
+#include <algorithm>
+#include <array>
+
 #include "gamedata.h"
 #include "pseudomods.h"
 #include "replytimeout.h"
@@ -32,7 +35,8 @@ struct RePoE::Source
 {
     QString url;
     QString folder; // under the data directory
-    // The stat translations, which the two exports name differently.
+    // The stat translations, which the two exports name differently, the
+    // main one first.
     QStringList stat_translations;
 };
 
@@ -57,6 +61,18 @@ const RePoE::Source &RePoE::SourceOf(poe::Game game)
     FatalError("RePoE: no game data source for this game");
 }
 
+namespace {
+
+    // Whether game data is good enough to replace what is saved, or to start
+    // on without asking for better. An export has gone out with every stat
+    // translation empty, and was filled later under the same version (#644).
+    bool IsUsable(const GameData &data)
+    {
+        return data.errors().isEmpty() && data.NamesMods();
+    }
+
+} // namespace
+
 RePoE::RePoE(NetworkManager &network_manager)
     : m_network_manager(network_manager)
 {
@@ -73,6 +89,12 @@ void RePoE::Init(const QString &data_dir, poe::Game game)
     m_data_dir = data_dir;
     m_source = &SourceOf(game);
     spdlog::info("Initializing RePoE from {}", m_source->url);
+
+    if (HaveCompleteExport()) {
+        if (auto saved = Build(); IsUsable(*saved)) {
+            Finish(std::move(saved));
+        }
+    }
 
     emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE version.");
 
@@ -130,10 +152,9 @@ void RePoE::OnVersionReceived()
         return;
     }
 
-    bool update = false;
-    for (const QString &filename : Filenames()) {
-        update |= !QFile::exists(LocalPath(filename));
-    }
+    // Saved files that are not usable are asked for again, whatever their
+    // version.
+    bool update = !IsInitialized();
 
     QFile version_file(LocalPath("version.txt"));
     if (version_file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -153,7 +174,6 @@ void RePoE::OnVersionReceived()
         BeginUpdate();
     } else {
         spdlog::info("RePoE: an update is not needed");
-        Finish(Build());
     }
 }
 
@@ -229,14 +249,20 @@ void RePoE::DiscardDownloads()
 void RePoE::InstallDownloads()
 {
     auto downloaded = Build(PART_SUFFIX);
-    if (!downloaded->NamesMods()) {
-        // An export has gone out with every stat translation empty, and was
-        // filled later under the same version (#644). It never replaces
-        // files that name mods, and its version is not recorded, so the next
-        // start asks again.
-        spdlog::warn("RePoE: version {} of the game data names no mods, so it is not recorded as "
-                     "current; the next start asks again",
+    const bool usable = IsUsable(*downloaded);
+    if (!usable) {
+        // It never replaces files that name mods, and its version is not
+        // recorded, so the next start asks again.
+        spdlog::warn("RePoE: version {} of the game data cannot be read or names no mods, so it "
+                     "is not recorded as current; the next start asks again",
                      QString::fromUtf8(m_remote_version));
+        if (IsInitialized()) {
+            for (const QString &error : downloaded->errors()) {
+                spdlog::warn("{}", error);
+            }
+            DiscardDownloads();
+            return;
+        }
         if (auto local = Build(); local->NamesMods()) {
             spdlog::warn("RePoE: using the local files, so game data may be stale");
             DiscardDownloads();
@@ -261,7 +287,7 @@ void RePoE::InstallDownloads()
     }
     m_downloaded_files.clear();
 
-    if (!downloaded->NamesMods()) {
+    if (!usable) {
         Finish(std::move(downloaded));
         return;
     }
@@ -272,13 +298,21 @@ void RePoE::InstallDownloads()
             QString("cannot write %1: %2").arg(version_path, version_file.errorString()));
         return;
     }
+    if (IsInitialized()) {
+        spdlog::warn("New game data was downloaded. Restart Acquisition to use it, so that new "
+                     "items get their category and mod names.");
+        emit updateInstalled();
+        return;
+    }
     Finish(std::move(downloaded));
 }
 
 void RePoE::FinishWithLocalFiles(const QString &reason)
 {
     spdlog::warn("RePoE: {}; using the local files, so game data may be stale or missing", reason);
-    Finish(Build());
+    if (!IsInitialized()) {
+        Finish(Build());
+    }
 }
 
 std::shared_ptr<const GameData> RePoE::Build(const QString &suffix)
@@ -311,7 +345,7 @@ void RePoE::Finish(std::shared_ptr<const GameData> data)
         }
     }
 
-    spdlog::info("RePoE: update finished");
+    spdlog::info("RePoE: the game data is loaded");
     m_game_data = std::move(data);
     emit finished();
 }
@@ -319,6 +353,14 @@ void RePoE::Finish(std::shared_ptr<const GameData> data)
 QStringList RePoE::Filenames() const
 {
     return QStringList(REPOE_FILES.begin(), REPOE_FILES.end()) + m_source->stat_translations;
+}
+
+bool RePoE::HaveCompleteExport() const
+{
+    return QFile::exists(LocalPath("version.txt"))
+           && std::ranges::all_of(Filenames(), [this](const QString &filename) {
+                  return QFile::exists(LocalPath(filename));
+              });
 }
 
 QString RePoE::LocalPath(const QString &filename) const

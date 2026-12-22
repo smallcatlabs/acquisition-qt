@@ -632,7 +632,11 @@ acq_add_scenario_test(tst_workerintegration GUILESS
 acq_add_scenario_test(tst_appsmoke
     startsWithCachedItems
     aLiveRunsRecordIsWhatTheWindowShows
-    categoryFilterWorksAfterAnEarlyLogin
+    categoryFilterWorksOnceTheGameDataIsIn
+    aPathOfExile2SessionHasItsOwnGameData
+    savedGameDataNeedsNoAnswerFromItsServer
+    newGameDataIsSaidInTheStatusBar
+    anUnknownRealmIsRefused
     refreshCheckedKeepsTheView
     refreshSelectedKeepsTheView
     typedPriceIsSavedOnEnter

@@ -14,6 +14,7 @@
 
 #include "fakenetworkmanager.h"
 #include "gamedata.h"
+#include "logcapture.h"
 #include "repoe/repoe.h"
 #include "testsuite.h"
 
@@ -33,6 +34,12 @@ class RePoETest : public QObject
 
 private slots:
     void versionFailureLoadsLocalFilesAndFinishes();
+    // #644: files saved by an earlier start are used at once, and what is
+    // downloaded beside them is for the next start.
+    void savedFilesAreUsedAtOnceAndANewerExportAtTheNextStart();
+    void closingDuringADownloadLeavesTheSavedFilesUsable();
+    void filesWithoutARecordedVersionWaitForTheDownload();
+    void filesWithoutARecordedVersionAreUsedWhenTheDownloadFails();
     void version404WritesNothingAndFinishes();
     void dataFileFailureKeepsOldFilesAndFinishes();
     void successfulUpdateWritesFilesAndVersion();
@@ -40,7 +47,9 @@ private slots:
     void anInstallationWithoutTheModsDownloadsThem();
     void withoutTheModsAndWithoutTheNetworkItRunsOn();
     // #644: an export whose stat translations are all empty.
-    void anExportThatNamesNoModsIsNotKept();
+    void aBadExportIsNotKept_data();
+    void aBadExportIsNotKept();
+    void aBadExportSavedByAnEarlierVersionIsReplaced();
     void theSameVersionWithItsNamesFilledIsTaken();
     void withNoGoodFilesAnExportWithoutNamesIsUsedButNotRecorded();
     // #644: each game's data is downloaded and kept apart.
@@ -231,7 +240,6 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     // The request carries a transfer timeout.
     QVERIFY(network.sent(0).request.transferTimeoutAsDuration().count() > 0);
 
-    QVERIFY(!repoe.game_data());
     network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
 
     QCOMPARE(finished.count(), 1);
@@ -240,6 +248,117 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("local rings"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
+}
+
+// The server need not answer for the saved files to be used. What it then
+// gives is installed and said once, and the running session keeps its data.
+void RePoETest::savedFilesAreUsedAtOnceAndANewerExportAtTheNextStart()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Saved Rings");
+    LogCapture log(spdlog::level::warn);
+
+    {
+        FakeNetworkManager network;
+        RePoE repoe(network);
+        QSignalSpy finished(&repoe, &RePoE::finished);
+        repoe.Init(temp.path(), poe::Game::PathOfExile1);
+        QCOMPARE(finished.count(), 1);
+        const auto data = repoe.game_data();
+        QVERIFY(data);
+        QCOMPARE(categoryOf(repoe), QString("saved rings"));
+
+        QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
+        QCOMPARE(finished.count(), 1);
+        QCOMPARE(repoe.game_data(), data);
+        QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v2"));
+        QCOMPARE(repoeTree(temp.path()), expectedTree());
+        QCOMPARE(int(log.lines().size()), 1);
+        QVERIFY2(log.lines().front().text.contains("Restart Acquisition"),
+                 qPrintable(log.lines().front().text));
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(repoe.game_data());
+    QCOMPARE(categoryOf(repoe), QString("new rings"));
+    QCOMPARE(serve(network, "v2", {}), QStringList());
+    QCOMPARE(int(log.lines().size()), 1);
+}
+
+void RePoETest::closingDuringADownloadLeavesTheSavedFilesUsable()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Saved Rings");
+
+    {
+        FakeNetworkManager network;
+        RePoE repoe(network);
+        repoe.Init(temp.path(), poe::Game::PathOfExile1);
+        network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v2");
+        network.sent(1).reply->finish({},
+                                      200,
+                                      QNetworkReply::NoError,
+                                      dataFiles("New Rings").at(requestedFile(network.sent(1))));
+        QCOMPARE(network.count(), 3);
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(repoe.game_data());
+    QCOMPARE(categoryOf(repoe), QString("saved rings"));
+    QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
+    QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// A process killed while it moved downloads into place leaves files of two
+// exports, or all the new ones, and no version. They are not used at once,
+// and what replaces them is this session's: there is nothing to restart for.
+void RePoETest::filesWithoutARecordedVersionWaitForTheDownload()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Old Rings");
+    writeFile(temp.filePath("repoe/item_classes.min.json"), itemClassesJson("Mixed Rings"));
+    QVERIFY(QFile::remove(temp.filePath("repoe/version.txt")));
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    QSignalSpy installed(&repoe, &RePoE::updateInstalled);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(!repoe.game_data());
+    QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(installed.count(), 0);
+    QCOMPARE(categoryOf(repoe), QString("new rings"));
+    QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v2"));
+}
+
+void RePoETest::filesWithoutARecordedVersionAreUsedWhenTheDownloadFails()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Saved Rings");
+    QVERIFY(QFile::remove(temp.filePath("repoe/version.txt")));
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(!repoe.game_data());
+    // The wait is bounded by the request's own timeout.
+    QVERIFY(network.sent(0).request.transferTimeoutAsDuration().count() > 0);
+    network.sent(0).reply->finish({}, 0, QNetworkReply::OperationCanceledError);
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(categoryOf(repoe), QString("saved rings"));
+    QVERIFY(!QFile::exists(temp.filePath("repoe/version.txt")));
 }
 
 void RePoETest::version404WritesNothingAndFinishes()
@@ -294,7 +413,6 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
                                   200,
                                   QNetworkReply::NoError,
                                   fresh.at(requestedFile(network.sent(1))));
-    QCOMPARE(finished.count(), 0);
     QCOMPARE(network.count(), 3);
     network.sent(2).reply->finish({}, 503, QNetworkReply::ServiceUnavailableError, "busy");
 
@@ -421,11 +539,28 @@ void RePoETest::withoutTheModsAndWithoutTheNetworkItRunsOn()
     QCOMPARE(lifeSide(repoe), AffixSide::Undecided);
 }
 
-// An export went out with every stat translation empty (Path of Exile 2,
-// version 1.0.0.5.3). It never replaces files that name mods: those stay, are
-// used, and keep the version they came from, so the next start asks again.
-void RePoETest::anExportThatNamesNoModsIsNotKept()
+void RePoETest::aBadExportIsNotKept_data()
 {
+    using Files = std::map<QString, QByteArray>;
+    QTest::addColumn<Files>("bad");
+
+    // An export went out this way (Path of Exile 2, version 1.0.0.5.3).
+    QTest::newRow("no stat translation has text") << withoutNames(dataFiles("Bad Rings"));
+    Files main_empty = dataFiles("Bad Rings");
+    main_empty["stat_translations.min.json"] = withoutNames(main_empty)
+                                                   .at("stat_translations.min.json");
+    QTest::newRow("the main stat translations have no text") << main_empty;
+    Files broken = dataFiles("Bad Rings");
+    broken["base_items.min.json"].chop(5);
+    QTest::newRow("a file cannot be read") << broken;
+}
+
+// A bad export never replaces good files: those stay, are used, and keep the
+// version they came from, so the next start asks again.
+void RePoETest::aBadExportIsNotKept()
+{
+    using Files = std::map<QString, QByteArray>;
+    QFETCH(Files, bad);
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     seedLocal(temp.path(), "v1", "Good Rings");
@@ -434,8 +569,7 @@ void RePoETest::anExportThatNamesNoModsIsNotKept()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
     repoe.Init(temp.path(), poe::Game::PathOfExile1);
-    QCOMPARE(serve(network, "v2", withoutNames(dataFiles("Nameless Rings"))).size(),
-             kDataFiles.size());
+    QCOMPARE(serve(network, "v2", bad).size(), kDataFiles.size());
 
     QCOMPARE(finished.count(), 1);
     QCOMPARE(categoryOf(repoe), QString("good rings"));
@@ -445,6 +579,24 @@ void RePoETest::anExportThatNamesNoModsIsNotKept()
         QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
     }
     QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// An earlier version of Acquisition recorded such an export as current. It
+// is no reason not to ask for the files again.
+void RePoETest::aBadExportSavedByAnEarlierVersionIsReplaced()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Bad Rings");
+    for (const auto &[name, data] : withoutNames(dataFiles("Bad Rings"))) {
+        writeFile(temp.filePath("repoe/" + name), data);
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QCOMPARE(serve(network, "v1", dataFiles("Filled Rings")).size(), kDataFiles.size());
+    QCOMPARE(categoryOf(repoe), QString("filled rings"));
 }
 
 // The empty export was later filled under the same version. A start that met
@@ -595,7 +747,7 @@ void RePoETest::anExportOfPathOfExile2ThatNamesNoModsIsNotKept()
     QCOMPARE(start("1.0.0.5.3", withoutNames(poe2DataFiles("Nameless Rings"))),
              QString("good rings, 5 requests, recorded: 1.0.0.4"));
     QCOMPARE(start("1.0.0.5.3", poe2DataFiles("Filled Rings")),
-             QString("filled rings, 5 requests, recorded: 1.0.0.5.3"));
+             QString("good rings, 5 requests, recorded: 1.0.0.5.3"));
     QCOMPARE(start("1.0.0.5.3", poe2DataFiles("Filled Rings")),
              QString("filled rings, 1 requests, recorded: 1.0.0.5.3"));
 }

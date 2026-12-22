@@ -26,8 +26,13 @@ public:
     RePoE(NetworkManager &network_manager);
     // Loads the game data of one game: its export is downloaded from its own
     // address and kept in its own directory, with a version of its own.
+    //
+    // Files saved by an earlier start are used at once, before Init returns,
+    // and a newer export is installed for the next start (ruled in #644).
+    // Without usable ones the export is downloaded first. The game data
+    // never changes once it is there.
     void Init(const QString &data_dir, poe::Game game);
-    // The game data, once Init has emitted finished(); null before. It holds
+    // The game data, once finished() is emitted; null before. It holds
     // whatever could be loaded, fresh or local, and its tables may be empty
     // if neither was available.
     std::shared_ptr<const GameData> game_data() const { return m_game_data; }
@@ -36,6 +41,9 @@ signals:
     void StatusUpdate(ProgramState state, const QString &status);
     // Emitted exactly once per Init, whether or not the update succeeded.
     void finished();
+    // A newer export was installed while the session runs on the saved one:
+    // the next start uses it. After finished(), at most once per Init.
+    void updateInstalled();
 public slots:
     void OnVersionReceived();
     void OnFileReceived();
@@ -53,6 +61,9 @@ private:
     void InstallDownloads();
     void FinishWithLocalFiles(const QString &reason);
     void Finish(std::shared_ptr<const GameData> data);
+    // Whether every file is saved, and the version, which is recorded last:
+    // without it the files can be of two exports.
+    bool HaveCompleteExport() const;
     // Builds the game data from the files on disk: those in use, or with
     // PART_SUFFIX those just downloaded.
     std::shared_ptr<const GameData> Build(const QString &suffix = {});

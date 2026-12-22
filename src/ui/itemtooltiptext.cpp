@@ -63,11 +63,11 @@ QString FormatProperty(const ItemProperty &prop)
     return text;
 }
 
-QString GenerateProperties(const Item &item)
+static QString FormatProperties(const std::vector<ItemProperty> &properties)
 {
     QString text;
     bool first = true;
-    for (auto &property : item.text_properties()) {
+    for (auto &property : properties) {
         if (!first) {
             text += "<br>";
         }
@@ -115,6 +115,7 @@ std::vector<QString> GenerateMods(const Item &item)
 {
     // Create colored strings for each mod set.
     const auto enchantMods = getTextMods(item, "enchantMods", "#b4b4ff");
+    const auto runeMods = getTextMods(item, "runeMods", "#b4b4ff");
     const auto implicitMods = getTextMods(item, "implicitMods", "#88f");
     const auto fracturedMods = getTextMods(item, "fracturedMods", "#a29162");
     const auto explicitMods = getTextMods(item, "explicitMods", "#88f");
@@ -141,11 +142,14 @@ std::vector<QString> GenerateMods(const Item &item)
         main_section.push_back(mutatedMods);
     }
 
-    // There are spacers between enchants, implicits, vestigial mods (shown
-    // apart so the flag can be seen, #266) and the main section.
+    // There are spacers between enchants, rune mods, implicits, vestigial
+    // mods (shown apart so the flag can be seen, #266) and the main section.
     std::vector<QString> sections;
     if (!enchantMods.isEmpty()) {
         sections.push_back(enchantMods);
+    }
+    if (!runeMods.isEmpty()) {
+        sections.push_back(runeMods);
     }
     if (!implicitMods.isEmpty()) {
         sections.push_back(implicitMods);
@@ -169,7 +173,7 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
 {
     std::vector<QString> sections;
 
-    QString properties_text = GenerateProperties(item);
+    QString properties_text = FormatProperties(item.text_properties());
     if (properties_text.size() > 0) {
         sections.push_back(properties_text);
     }
@@ -177,6 +181,11 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     QString requirements_text = GenerateRequirements(item);
     if (requirements_text.size() > 0) {
         sections.push_back(requirements_text);
+    }
+
+    const QString granted_skills_text = FormatProperties(item.granted_skills());
+    if (granted_skills_text.size() > 0) {
+        sections.push_back(granted_skills_text);
     }
 
     std::vector<QString> mods = GenerateMods(item);
