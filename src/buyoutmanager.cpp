@@ -499,7 +499,8 @@ bool BuyoutManager::LoadBuyouts()
     if ((offers_on_items > 0) || (offers_on_tabs > 0)) {
         spdlog::warn("BuyoutManager: the store holds prices of the retired type 'Current Offer' "
                      "({} on items, {} on tabs or characters). They stay in force and are posted "
-                     "as before; choose another type for one to replace it.",
+                     "as before, but the trade site probably lists such an item with no price; "
+                     "choose Buyout or Fixed price for one to replace it.",
                      offers_on_items,
                      offers_on_tabs);
     }
