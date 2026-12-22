@@ -39,9 +39,10 @@ namespace {
 
     // The index handlers of a placeholder the game fills with a name, not a
     // number: a passive, a gem, a map's boss and the like. Read from the
-    // handlers' names and strings in game data 3.30.0.4 (#429), not checked
-    // against the game. A handler wrongly here costs nothing: the lines of
-    // its strings are still filed under their own text.
+    // handlers' names and strings in game data 3.30.0.4 (#429) and in Path of
+    // Exile 2's 1.0.0.5.3 (#644), not checked against the game. A handler
+    // wrongly here costs nothing: the lines of its strings are still filed
+    // under their own text.
     //
     // Review this list whenever the game data version moves. A name handler
     // the game adds and this list misses costs a Mods drop-down entry no line
@@ -52,19 +53,29 @@ namespace {
         QLatin1StringView{"alternate_tree_version_keystone"},
         QLatin1StringView{"alternate_tree_version_name"},
         QLatin1StringView{"atlas_exile_citadel_index"},
+        QLatin1StringView{"conquerors_reforge_currency_hash_index"},
         QLatin1StringView{"display_indexable_non_active_support"},
         QLatin1StringView{"display_indexable_skill"},
         QLatin1StringView{"display_indexable_support"},
         QLatin1StringView{"elder_guardian_index"},
         QLatin1StringView{"fishing_hook_type"},
         QLatin1StringView{"fishing_lure_type"},
+        QLatin1StringView{"greater_affinity"},
+        QLatin1StringView{"headhunter_indexable_monster_mod_name"},
+        QLatin1StringView{"lesser_affinity"},
+        QLatin1StringView{"mages_legacy_index"},
+        QLatin1StringView{"medium_affinity"},
         QLatin1StringView{"minion_doubling_type"},
         QLatin1StringView{"mod_value_to_item_class"},
         QLatin1StringView{"passive_hash"},
         QLatin1StringView{"passive_jewel_radius"},
+        QLatin1StringView{"passive_keystone_index"},
         QLatin1StringView{"pelagic_pearl_slot"},
         QLatin1StringView{"shaper_apparition_ability"},
+        QLatin1StringView{"soul_entrapment_soul_name"},
+        QLatin1StringView{"specific_skill"},
         QLatin1StringView{"tree_expansion_jewel_passive"},
+        QLatin1StringView{"ultimatum_wager_type_hash"},
         QLatin1StringView{"weapon_tree_unique_base_type_name"},
     };
 

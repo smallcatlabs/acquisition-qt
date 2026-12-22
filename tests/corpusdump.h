@@ -11,6 +11,8 @@
 // tst_golden compares this with the files in tests/fixtures/payloads-golden;
 // corpus_gamedata uses it to show that the game data excerpt in
 // tests/fixtures/payloads-repoe gives the same result as the whole game data.
+// Both do the same for the Path of Exile 2 characters in
+// tests/fixtures/scenes, with poe2-golden and poe2-repoe (#644).
 //
 // Everything here is ordered and formatted the same on every platform:
 // unordered tables are sorted and numbers are written with ten significant
@@ -30,6 +32,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <utility>
 #include <vector>
 
 #include "buyout.h"
@@ -40,6 +43,7 @@
 #include "itemsfromwire.h"
 #include "logcapture.h"
 #include "modlist.h"
+#include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "pseudomods.h"
@@ -49,14 +53,29 @@
 
 namespace corpus {
 
-    // The realm and league the forum shop is rendered for. The payload files
-    // do not say which league they came from, and nothing else here reads it.
-    inline constexpr const char *kRealm = "pc";
+    // The league the forum shop is rendered for. The payload files do not say
+    // which league they came from, and nothing else here reads it.
     inline constexpr const char *kLeague = "Corpus";
 
-    inline QStringList payloadFiles(const QDir &dir)
+    // The realm of a reply file, whose name says it first when it is `poe2`
+    // (tests/fixtures/scenes/README.md).
+    inline QString realmOf(const QString &file_name)
     {
-        return dir.entryList({"stash-*.json", "character-*.json"}, QDir::Files, QDir::Name);
+        return file_name.startsWith("poe2-") ? "poe2" : "pc";
+    }
+
+    inline bool isCharacter(const QString &file_name)
+    {
+        return file_name.startsWith("character-") || file_name.startsWith("poe2-character-");
+    }
+
+    // The reply files of one game. No Path of Exile 2 stash has been seen.
+    inline QStringList payloadFiles(const QDir &dir, poe::Game game = poe::Game::PathOfExile1)
+    {
+        const QStringList names = (game == poe::Game::PathOfExile2)
+                                      ? QStringList{"poe2-character-*.json"}
+                                      : QStringList{"stash-*.json", "character-*.json"};
+        return dir.entryList(names, QDir::Files, QDir::Name);
     }
 
     inline QByteArray readFile(const QString &path)
@@ -68,15 +87,29 @@ namespace corpus {
         return file.readAll();
     }
 
-    // The game data in `dir`, which is laid out like the application's own
-    // repoe directory, read the way RePoE::FinishUpdate reads it.
-    inline std::shared_ptr<const GameData> loadGameData(const QDir &dir)
+    // The stat translation files of a game's export, as RePoE::SourceOf has
+    // them.
+    inline QStringList translationFiles(poe::Game game)
     {
+        if (game == poe::Game::PathOfExile2) {
+            return {"stat_translations/stat_descriptions.min.json"};
+        }
+        return {"stat_translations.min.json", "stat_translations/necropolis.min.json"};
+    }
+
+    // The game data in `dir`, which is laid out like the application's own
+    // directory for that game, read the way RePoE::Build reads it.
+    inline std::shared_ptr<const GameData> loadGameData(const QDir &dir,
+                                                        poe::Game game = poe::Game::PathOfExile1)
+    {
+        std::vector<QByteArray> translations;
+        for (const QString &name : translationFiles(game)) {
+            translations.push_back(readFile(dir.filePath(name)));
+        }
         return GameData::Build({
             .item_classes = readFile(dir.filePath("item_classes.min.json")),
             .base_items = readFile(dir.filePath("base_items.min.json")),
-            .stat_translations = {readFile(dir.filePath("stat_translations.min.json")),
-                                  readFile(dir.filePath("stat_translations/necropolis.min.json"))},
+            .stat_translations = std::move(translations),
             .mods = readFile(dir.filePath("mods.min.json")),
         });
     }
@@ -143,10 +176,17 @@ namespace corpus {
         return '?';
     }
 
+    // Whether the forum shop can list a realm's items: it reads the website's
+    // stash index.
+    inline bool hasForumShop(const QString &realm)
+    {
+        return poe::RealmServes(realm, poe::RealmService::LegacyStashIndex);
+    }
+
     // The forum code that links this item in a shop.
     inline QString forumCode(const Item &item)
     {
-        return item.location().GetForumCode(kRealm, kLeague, 0);
+        return item.location().GetForumCode(item.location().realm(), kLeague, 0);
     }
 
     // One item, as the application built it.
@@ -157,7 +197,9 @@ namespace corpus {
         out << "id: " + item.id();
         out << "location: " + item.location().GetHeader()
                    + (item.location().socketed() ? " (socketed)" : "");
-        out << "forum code: " + forumCode(item);
+        if (hasForumShop(item.location().realm())) {
+            out << "forum code: " + forumCode(item);
+        }
         out << QString("frame type %1, category '%2', item level %3, %4x%5, count %6")
                    .arg(item.frameType())
                    .arg(item.category())
@@ -295,7 +337,7 @@ namespace corpus {
     {
         ShopRenderInput input;
         input.shop_template = kShopTemplateItems;
-        input.realm = kRealm;
+        input.realm = "pc";
         input.league = kLeague;
         const Buyout price(1.0,
                            Buyout::BUYOUT_TYPE_BUYOUT,
@@ -346,8 +388,9 @@ namespace corpus {
         // application would show them under a parent tab.
         Items items;
         ReplyLog logged;
-        // The items and the forum shop that lists them, written out, each
-        // followed by what was logged for it: the text tst_golden compares.
+        // The items and, for a realm that has one, the forum shop that lists
+        // them, written out, each followed by what was logged for it: the
+        // text tst_golden compares.
         // A part for which nothing was logged says nothing about the log.
         QStringList dump;
     };
@@ -385,7 +428,10 @@ namespace corpus {
 
         // `Wire` is poe::StashTab or poe::Character.
         template<typename Wire>
-        Reply readReply(const GameData &game_data, const Wire &wire, const ShopDump &shop)
+        Reply readReply(const GameData &game_data,
+                        const Wire &wire,
+                        const ShopDump &shop,
+                        const QString &realm)
         {
             Reply reply;
             // Every item says what is logged about it, whatever the process
@@ -396,7 +442,7 @@ namespace corpus {
             // built, and every line captured is put in the dump.
             LogCapture log(spdlog::level::warn);
 
-            const ItemLocation base(wire, "pc");
+            const ItemLocation base(wire, realm);
             // What is logged during the walk, by how many items there were
             // by then. AppendWireItems builds an item and appends it before
             // it turns to the items socketed in it and then to the next
@@ -429,9 +475,11 @@ namespace corpus {
                 reply.dump << loggedPart("logged while it was written out:",
                                          reply.logged.written[i]);
             }
-            reply.dump << QString() << shop(reply.items);
-            reply.logged.shop = printed(log.take());
-            reply.dump << loggedPart("logged while the shop was rendered:", reply.logged.shop);
+            if (hasForumShop(realm)) {
+                reply.dump << QString() << shop(reply.items);
+                reply.logged.shop = printed(log.take());
+                reply.dump << loggedPart("logged while the shop was rendered:", reply.logged.shop);
+            }
             return reply;
         }
 
@@ -442,14 +490,15 @@ namespace corpus {
                            const poe::StashTab &stash,
                            const ShopDump &shop = dumpShop)
     {
-        return detail::readReply(game_data, stash, shop);
+        return detail::readReply(game_data, stash, shop, "pc");
     }
 
     inline Reply readReply(const GameData &game_data,
                            const poe::Character &character,
-                           const ShopDump &shop = dumpShop)
+                           const ShopDump &shop = dumpShop,
+                           const QString &realm = "pc")
     {
-        return detail::readReply(game_data, character, shop);
+        return detail::readReply(game_data, character, shop, realm);
     }
 
     // What the application makes of one payload file.
@@ -457,12 +506,12 @@ namespace corpus {
                            const QString &file_name,
                            const QByteArray &json)
     {
-        if (file_name.startsWith("character-")) {
+        if (isCharacter(file_name)) {
             const auto character = json::readCharacter(json);
             if (!character) {
                 qFatal("cannot parse %s", qPrintable(file_name));
             }
-            return readReply(game_data, *character);
+            return readReply(game_data, *character, dumpShop, realmOf(file_name));
         }
         const auto stash = json::readStash(json);
         if (!stash) {

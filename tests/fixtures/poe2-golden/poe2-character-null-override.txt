@@ -1,0 +1,566 @@
+25 item(s)
+
+=== Vortex Span Wrapped Sandals
+id: 8c3922d20e7cbc8475016e57b9cf390acdfe755cf935384e715cc2d23dd9e2fd
+location: ExampleCharacter5
+frame type 2, category 'boots', item level 22, 2x2, count 1
+flags: identified, fractured
+influence: fractured, fractured
+properties:
+  Energy Shield = 22 (number 22)
+requirements: Int 17, Level 17
+mod table:
+  #% increased Movement Speed = 20
+  +# to Intelligence = 16
+  +# to Stun Threshold = 27
+  +# to maximum Life = 32
+  +# to maximum Mana = 11
+  +# total to Intelligence = 16
+  +#% to Fire Resistance = 10
+  +#% to Lightning Resistance = 6
+  +#% total Elemental Resistance = 16
+  +#% total Resistance = 16
+  +#% total to Fire Resistance = 10
+  +#% total to Lightning Resistance = 6
+  Bonded: +# to maximum Life = 20
+  Bonded: +# to maximum Mana = 20
+tooltip:
+  <center><font color='#fff'>Vortex Span Wrapped Sandals</font><hr>
+  Boots<br>
+  Energy Shield: <font color='#fff'>22</font><br>
+  <hr>
+  Requires Level <font color='#fff'>17</font>, Int <font color='#fff'>17</font><br>
+  <hr>
+  <font color='#b4b4ff'>+10% to Fire Resistance<br>
+  Bonded: +20 to maximum Life<br>
+  Bonded: +20 to maximum Mana</font><br>
+  <hr>
+  <font color='#a29162'>20% increased Movement Speed</font><br>
+  <font color='#88f'>+32 to maximum Life<br>
+  +11 to maximum Mana<br>
+  +16 to Intelligence<br>
+  +6% to Lightning Resistance<br>
+  +27 to Stun Threshold</font></center>
+hash: 54ff7ca18e146385a48e988f4b95843e
+
+=== Lesser Desert Rune
+id: 16cd14947389849855dfc4da982e0c70845c97963867fa3d1f88466647c5a3dc
+location: ExampleCharacter5 (socketed)
+frame type 5, category 'augment', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stack Size = 1/10
+tooltip:
+  <center><font color='#fff'>Lesser Desert Rune</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  Rune<br>
+  <hr>
+  <font color='#88f'>Martial Weapon: Adds 4 to 6 Fire Damage<br>
+  Wand or Staff: Gain 12% of Damage as Extra Fire Damage<br>
+  Armour: +10% to Fire Resistance</font></center>
+hash: db92fde655d699b3130e8a965d2cab14
+
+=== Tempest Shelter Hooded Mask
+id: b9d22d63a67e600c4c40b31c6d57a284439553f0fbc0839ffa66c4aade3f9b13
+location: ExampleCharacter5
+frame type 2, category 'helmets', item level 20, 2x2, count 1
+flags: identified
+properties:
+  Energy Shield = 19 (number 19)
+  Evasion Rating = 46 (number 46)
+requirements: Dex 15, Int 15, Level 16
+mod table:
+  # Life Regeneration per second = 5.1
+  #% increased Critical Hit Chance = 10
+  #% increased Light Radius = 10
+  #% increased Rarity of Items found = 9
+  +# to Accuracy Rating = 39
+  +# to maximum Mana = 12
+tooltip:
+  <center><font color='#fff'>Tempest Shelter Hooded Mask</font><hr>
+  Helmet<br>
+  Evasion Rating: <font color='#fff'>46</font><br>
+  Energy Shield: <font color='#fff'>19</font><br>
+  <hr>
+  Requires Level <font color='#fff'>16</font>, Dex <font color='#fff'>15</font>, Int <font color='#fff'>15</font><br>
+  <hr>
+  <font color='#88f'>+39 to Accuracy Rating<br>
+  +12 to maximum Mana<br>
+  9% increased Rarity of Items found<br>
+  10% increased Critical Hit Chance<br>
+  5.1 Life Regeneration per second<br>
+  10% increased Light Radius</font></center>
+hash: e468234c671b2903e5c4e906301e5e96
+
+=== Dense Grand Mana Flask of the Copious
+id: 5aba963784bcc238b46eff4f8cd028c09ab56903b7fd413f2dae78e2a6b09ab8
+location: ExampleCharacter5
+frame type 1, category 'mana flasks', item level 16, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 103 (number 103)
+  Quality = 6 (number 6)
+  Recovers {0} Mana over {1} Seconds = 117 (number 117)
+requirements: Level 16
+mod table:
+  #% increased Recovery rate = 42
+  #% increased maximum Charges = 38
+tooltip:
+  <center><font color='#fff'>Dense Grand Mana Flask of the Copious</font><hr>
+  Flask<br>
+  Quality: <font color='#88f'>+6%</font><br>
+  Recovers <font color='#88f'>117</font> Mana over <font color='#88f'>1.80</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#88f'>103</font> Charges on use<br>
+  Currently has <font color='#fff'>103</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>16</font><br>
+  <hr>
+  <font color='#88f'>42% increased Recovery rate<br>
+  38% increased maximum Charges</font></center>
+hash: 2dfe2765021a9a7fecbf5a1774fcb5da
+
+=== Glinting Sapphire Ring of the Seal
+id: 644215b402fadbe465fab83d8ba9fb1cbe0b5ce67c726da5a9f70cf21f267ce5
+location: ExampleCharacter5
+frame type 1, category 'rings', item level 12, 1x1, count 1
+flags: identified
+requirements: Level 12
+mod table:
+  +#% to Cold Resistance = 37
+  +#% total Elemental Resistance = 37
+  +#% total Resistance = 37
+  +#% total to Cold Resistance = 37
+  Adds # to # Physical Damage to Attacks = 2.5
+tooltip:
+  <center><font color='#fff'>Glinting Sapphire Ring of the Seal</font><hr>
+  Ring<br>
+  <hr>
+  Requires Level <font color='#fff'>12</font><br>
+  <hr>
+  <font color='#88f'>+29% to Cold Resistance</font><br>
+  <hr>
+  <font color='#88f'>Adds 2 to 3 Physical Damage to Attacks<br>
+  +8% to Cold Resistance</font></center>
+hash: 8c053f9c170073bfc58a6722e45f5204
+
+=== Grand Life Flask of the Medic
+id: 1befbb78daf522f78037f5bc73662d0f47d277ef37d52336fee9311d89363c7f
+location: ExampleCharacter5
+frame type 1, category 'life flasks', item level 19, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 75 (number 75)
+  Recovers {0} Life over {1} Seconds = 260 (number 260)
+requirements: Level 16
+mod table:
+  #% Chance to gain a charge when you kill an enemy = 22
+tooltip:
+  <center><font color='#fff'>Grand Life Flask of the Medic</font><hr>
+  Flask<br>
+  Recovers <font color='#fff'>260</font> Life over <font color='#fff'>5</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#fff'>75</font> Charges on use<br>
+  Currently has <font color='#fff'>75</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>16</font><br>
+  <hr>
+  <font color='#88f'>22% Chance to gain a charge when you kill an enemy</font></center>
+hash: c1966ec5f23d25ddb76792f5cf3bb03e
+
+=== Jade Amulet
+id: d6ccd833f8f29bc77091a2140267cc968b78d57b14419f4eadf4fe80bed7a61b
+location: ExampleCharacter5
+frame type 0, category 'amulets', item level 9, 1x1, count 1
+flags: identified
+requirements: Level 8
+mod table:
+  +# to Dexterity = 10
+  +# total to Dexterity = 10
+tooltip:
+  <center><font color='#fff'>Jade Amulet</font><hr>
+  Amulet<br>
+  <hr>
+  Requires Level <font color='#fff'>8</font><br>
+  <hr>
+  <font color='#88f'>+10 to Dexterity</font></center>
+hash: f96e2194bc6adc1ebc72d25041c2f9c3
+
+=== Beryl Stocky Mitts
+id: c1f01d7031ecbfe945fe5469c51be94c7f61f01dbf5a692600f561e0ea9684e1
+location: ExampleCharacter5
+frame type 1, category 'gloves', item level 7, 2x2, count 1
+flags: identified
+properties:
+  Armour = 15 (number 15)
+mod table:
+  +# to maximum Mana = 10
+tooltip:
+  <center><font color='#fff'>Beryl Stocky Mitts</font><hr>
+  Gloves<br>
+  Armour: <font color='#fff'>15</font><br>
+  <hr>
+  <font color='#88f'>+10 to maximum Mana</font></center>
+hash: 05188b1a8b5b2c9d85ed62ad2e69b1de
+
+=== Beryl Linen Belt of the Squall
+id: ad3c7e402903729528a26d01416a52dfedfb85af7a676d05008b4586e5431317
+location: ExampleCharacter5
+frame type 1, category 'belts', item level 14, 2x1, count 1
+flags: identified
+requirements: Level 10
+mod table:
+  #% increased Mana Recovery from Flasks = 40
+  +# to maximum Mana = 12
+  +#% to Lightning Resistance = 13
+  +#% total Elemental Resistance = 13
+  +#% total Resistance = 13
+  +#% total to Lightning Resistance = 13
+  Has # Charm Slot = 1
+tooltip:
+  <center><font color='#fff'>Beryl Linen Belt of the Squall</font><hr>
+  Belt<br>
+  <hr>
+  Requires Level <font color='#fff'>10</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Charm Slot<br>
+  40% increased Mana Recovery from Flasks</font><br>
+  <hr>
+  <font color='#88f'>+12 to maximum Mana<br>
+  +13% to Lightning Resistance</font></center>
+hash: f693f4b25cca3c9856d21126e6ba8f7b
+
+=== Ruinous Withered Wand of Talent
+id: 041a59494bcae86ee18cc084f2179f6092f8fd4099e18654f592d0180ba94e60
+location: ExampleCharacter5
+frame type 1, category 'wands', item level 15, 1x3, count 1
+flags: identified, fractured
+influence: fractured, fractured
+requirements: Level 9
+mod table:
+  #% increased Cast Speed = 10
+  +# to Level of all Chaos Spell Skills = 2
+  +#% total Cast Speed = 10
+tooltip:
+  <center><font color='#fff'>Ruinous Withered Wand of Talent</font><hr>
+  Wand<br>
+  <hr>
+  Requires Level <font color='#fff'>9</font><br>
+  <hr>
+  Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font><br>
+  <hr>
+  <font color='#a29162'>+2 to Level of all Chaos Spell Skills</font><br>
+  <font color='#88f'>10% increased Cast Speed</font></center>
+hash: 3c7cccd31cafadd5c9e85ccc1ade3b85
+
+=== Chaos Bolt
+id: 
+location: ExampleCharacter5
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.75s
+  Cost = 0 Mana
+  Critical Strike Chance = 7.00% (number 7)
+  Level = 5 (number 5)
+requirements: Int 28, Level 14
+tooltip:
+  <center><font color='#fff'>Chaos Bolt</font><hr>
+  Spell, Projectile, Chaos, Repeatable<br>
+  Level: <font color='#fff'>5</font><br>
+  Cost: <font color='#fff'>0 Mana</font><br>
+  Cast Time: <font color='#fff'>0.75s</font><br>
+  Critical Hit Chance: <font color='#fff'>7.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>14</font>, Int <font color='#fff'>28</font></center>
+hash: 2297778aca405c5984a1a542e5a84986
+
+=== Corpse Chant Engraved Focus
+id: d952bc9c0c4d036196658d343ae47976728430aa9e827f85352c2900e40439ac
+location: ExampleCharacter5
+frame type 2, category 'foci', item level 16, 2x3, count 1
+flags: identified
+properties:
+  Energy Shield = 67 (number 67)
+requirements: Int 25, Level 16
+mod table:
+  #% increased Cast Speed = 13
+  #% increased Energy Shield = 36
+  +# to maximum Energy Shield = 27
+  +# to maximum Mana = 11
+  +#% to Cold Resistance = 7
+  +#% to Fire Resistance = 15
+  +#% total Cast Speed = 13
+  +#% total Elemental Resistance = 22
+  +#% total Resistance = 22
+  +#% total to Cold Resistance = 7
+  +#% total to Fire Resistance = 15
+tooltip:
+  <center><font color='#fff'>Corpse Chant Engraved Focus</font><hr>
+  Focus<br>
+  Energy Shield: <font color='#88f'>67</font><br>
+  <hr>
+  Requires Level <font color='#fff'>16</font>, Int <font color='#fff'>25</font><br>
+  <hr>
+  <font color='#88f'>+27 to maximum Energy Shield<br>
+  36% increased Energy Shield<br>
+  +11 to maximum Mana<br>
+  13% increased Cast Speed<br>
+  +15% to Fire Resistance<br>
+  +7% to Cold Resistance</font></center>
+hash: 5ae97426a229545e3c5035567c0a8781
+
+=== Golem Carapace Silk Robe
+id: b31daac6995756c88382034949c0e8f18abd8c126226be6bd60f49bd78acc1a0
+location: ExampleCharacter5
+frame type 2, category 'body armours', item level 24, 2x3, count 1
+flags: identified, fractured
+influence: fractured, fractured
+properties:
+  Energy Shield = 90 (number 90)
+requirements: Int 37, Level 22
+mod table:
+  # Life Regeneration per second = 4.8
+  +# to Stun Threshold = 45
+  +# to maximum Energy Shield = 26
+  +# to maximum Life = 47
+tooltip:
+  <center><font color='#fff'>Golem Carapace Silk Robe</font><hr>
+  Body Armour<br>
+  Energy Shield: <font color='#88f'>90</font><br>
+  <hr>
+  Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>37</font><br>
+  <hr>
+  <font color='#a29162'>+47 to maximum Life</font><br>
+  <font color='#88f'>+26 to maximum Energy Shield<br>
+  4.8 Life Regeneration per second<br>
+  +45 to Stun Threshold</font></center>
+hash: 84c70088b3b9d1b71362d432568a0725
+
+=== Sapphire Charm
+id: 6ce89ac63a092b9967e359cae0a050db98985bf28b40b25bc02a1399f03f8e18
+location: ExampleCharacter5
+frame type 0, category 'charms', item level 11, 1x1, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 40 (number 40)
+  Lasts {0} Seconds = 4 (number 4)
+requirements: Level 5
+mod table:
+  Used when you take Cold damage from a Hit = 0
+tooltip:
+  <center><font color='#fff'>Sapphire Charm</font><hr>
+  Charm<br>
+  Lasts <font color='#fff'>4</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>40</font> Charges<br>
+  <font color='#88f'>+25% to Cold Resistance</font><br>
+  <hr>
+  Requires Level <font color='#fff'>5</font><br>
+  <hr>
+  <font color='#88f'>Used when you take Cold damage from a Hit</font></center>
+hash: 68132fbd1530e817a7494770075ccc00
+
+=== Empyrean Finger Amethyst Ring
+id: 20486401568f5a4f4adeef4420cd115bff9df7361d29aec05b1001fc82785a3e
+location: ExampleCharacter5
+frame type 2, category 'rings', item level 20, 1x1, count 1
+flags: identified
+requirements: Level 20
+mod table:
+  +# to Intelligence = 12
+  +# to maximum Life = 24
+  +# total to Intelligence = 12
+  +#% to Chaos Resistance = 12
+  +#% to Fire Resistance = 13
+  +#% total Elemental Resistance = 13
+  +#% total Resistance = 25
+  +#% total to Chaos Resistance = 12
+  +#% total to Fire Resistance = 13
+  Adds # to # Physical Damage to Attacks = 4
+  Gain # Life per enemy killed = 4
+tooltip:
+  <center><font color='#fff'>Empyrean Finger Amethyst Ring</font><hr>
+  Ring<br>
+  <hr>
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+12% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>Adds 2 to 6 Physical Damage to Attacks<br>
+  +24 to maximum Life<br>
+  +12 to Intelligence<br>
+  +13% to Fire Resistance<br>
+  Gain 4 Life per enemy killed</font></center>
+hash: fbcf0fd1048c5be82c642de1fae0bd6c
+
+=== Bonestorm
+id: 5c7db4985aad153e1cf617bf913e4b9eb5fce27195a5c649a6471d0ebf7851e3
+location: ExampleCharacter5
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.12s
+  Cost = 12.6 Mana per second
+  Critical Strike Chance = 15.00% (number 15)
+  Level = 6 (number 6)
+requirements: Int 35, Level 18
+tooltip:
+  <center><font color='#fff'>Bonestorm</font><hr>
+  Spell, Projectile, AoE, Physical, Channelling, Bone<br>
+  Level: <font color='#fff'>6</font><br>
+  Cost: <font color='#fff'>12.6 Mana per second</font><br>
+  Cast Time: <font color='#fff'>0.12s</font><br>
+  Critical Hit Chance: <font color='#fff'>15.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>18</font>, Int <font color='#fff'>35</font></center>
+hash: 12d46c764c6c77bcfa7314a8face71ee
+
+=== Burgeon I
+id: 58ef22df0e63cce432223223a0c8a0328114936a0b7b0d27bc2b9887707d0ba5
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Burgeon
+  Cost Multiplier = 120% (number 120)
+tooltip:
+  <center><font color='#fff'>Burgeon I</font><hr>
+  Support, Channelling<br>
+  Category: <font color='#fff'>Burgeon</font><br>
+  Cost Multiplier: <font color='#fff'>120%</font></center>
+hash: 2bca434f7f3b32f025e0b63e63540b3e
+
+=== Ravenous Swarm
+id: 2bb9f122f2d82643502aa10823f62379724212952ad8f7e1b5278b6489cab550
+location: ExampleCharacter5
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Level = 4 (number 4)
+  Reservation = 30 Spirit
+requirements: Int 21, Level 10
+tooltip:
+  <center><font color='#fff'>Ravenous Swarm</font><hr>
+  Buff, Minion, Persistent, Physical, Chaos, Duration<br>
+  Level: <font color='#fff'>4</font><br>
+  Reservation: <font color='#fff'>30 Spirit</font><br>
+  <hr>
+  Requires Level <font color='#fff'>10</font>, Int <font color='#fff'>21</font></center>
+hash: c9b16856e078a4d6a28dae3a26087f7d
+
+=== Corrosion
+id: eeaf9c36a3fb016182999df7f2d39c76e843b2694f53da2ec733f6e894b7186d
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Corrosion
+  Cost Multiplier = 110% (number 110)
+tooltip:
+  <center><font color='#fff'>Corrosion</font><hr>
+  Support, Physical, Chaos<br>
+  Category: <font color='#fff'>Corrosion</font><br>
+  Cost Multiplier: <font color='#fff'>110%</font></center>
+hash: 4207d13b5df20ff6f9231fe447e6faa5
+
+=== Contagion
+id: 3229c0bce3a6ab765f962204e9cd6c097c0158f422644ed2af548844faa55ad2
+location: ExampleCharacter5
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00s
+  Cost = 17 Mana
+  Level = 6 (number 6)
+requirements: Int 35, Level 18
+tooltip:
+  <center><font color='#fff'>Contagion</font><hr>
+  Spell, AoE, Chaos, Duration, Repeatable<br>
+  Level: <font color='#fff'>6</font><br>
+  Cost: <font color='#fff'>17 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00s</font><br>
+  <hr>
+  Requires Level <font color='#fff'>18</font>, Int <font color='#fff'>35</font></center>
+hash: 4104ec028911a59d8aec6d16a962420d
+
+=== Magnified Area I
+id: 887f29a1e228b9b7e7b3a66b2ac053348b8e6d536bc30aa3dbc32f43e3921088
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Increased Area of Effect
+  Cost Multiplier = 130% (number 130)
+tooltip:
+  <center><font color='#fff'>Magnified Area I</font><hr>
+  Support, AoE<br>
+  Category: <font color='#fff'>Increased Area of Effect</font><br>
+  Cost Multiplier: <font color='#fff'>130%</font></center>
+hash: 6d20e766033d705a9846b784132c72a0
+
+=== Unleash
+id: 1436a385f4e18e302b1550ac9b8f70bfef3788e3039ad9ae191c5cd47cd0e2ea
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Seal
+  Cost Multiplier = 150% (number 150)
+tooltip:
+  <center><font color='#fff'>Unleash</font><hr>
+  Support, Spell<br>
+  Category: <font color='#fff'>Seal</font><br>
+  Cost Multiplier: <font color='#fff'>150%</font></center>
+hash: 281913086b436f57ca2b4df7ba99ad83
+
+=== Essence Drain
+id: 77ed99220cdd5dab15d46eb593622c036001d46fc43b0376baa38ba9826ee3df
+location: ExampleCharacter5
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.80s
+  Cost = 13 Mana
+  Critical Strike Chance = 7.00% (number 7)
+  Level = 7 (number 7)
+  Quality = 5 (number 5)
+requirements: Int 41, Level 22
+tooltip:
+  <center><font color='#fff'>Essence Drain</font><hr>
+  Spell, Projectile, Chaos, Duration, Repeatable<br>
+  Level: <font color='#fff'>7</font><br>
+  Quality: <font color='#88f'>+5%</font><br>
+  Cost: <font color='#fff'>13 Mana</font><br>
+  Cast Time: <font color='#fff'>0.80s</font><br>
+  Critical Hit Chance: <font color='#fff'>7.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
+hash: 9902c31889ff8adde5f2da076101e6c1
+
+=== Chain II
+id: cec07c0bc7c2797bd9be3c3bd8684d426d7126ce8d2647c4e98d4ee7171213c9
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Chain
+tooltip:
+  <center><font color='#fff'>Chain II</font><hr>
+  Support, Projectile, Chaining<br>
+  Category: <font color='#fff'>Chain</font></center>
+hash: cc2ba599988dbcc22f868d671f8e73b3
+
+=== Swift Affliction I
+id: 44f7af64978f6db26b1b5dbefc12bb1e321416fe3cbdd8cbb5bcb1298f5da247
+location: ExampleCharacter5 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Swift Affliction
+tooltip:
+  <center><font color='#fff'>Swift Affliction I</font><hr>
+  Support, Duration<br>
+  Category: <font color='#fff'>Swift Affliction</font></center>
+hash: f23a67b59839a591419d595acc235352

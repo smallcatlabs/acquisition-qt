@@ -16,6 +16,10 @@
 // corpus_gamedata, which also shows that the excerpt gives the same result
 // as the whole game data. A change to how mod lines are matched can make an
 // item use an entry the excerpt lacks; see that directory's README.
+//
+// The Path of Exile 2 characters of tests/fixtures/scenes are read the same
+// way (#644), with the excerpt of that game's data in
+// tests/fixtures/poe2-repoe, and compared with tests/fixtures/poe2-golden.
 
 #include <QTest>
 
@@ -45,15 +49,30 @@ namespace {
         return QDir(payloadDir().filePath(QString("../") + name));
     }
 
+    // The real replies of one game, the game data they are read with and the
+    // golden files of what they become.
+    struct Sample
+    {
+        poe::Game game;
+        const char *replies;
+        const char *game_data;
+        const char *golden;
+
+        QStringList files() const { return corpus::payloadFiles(fixtureDir(replies), game); }
+    };
+
+    constexpr Sample kPoe1{poe::Game::PathOfExile1, "payloads", "payloads-repoe", "payloads-golden"};
+    constexpr Sample kPoe2{poe::Game::PathOfExile2, "scenes", "poe2-repoe", "poe2-golden"};
+
     bool updating()
     {
         return !qEnvironmentVariableIsEmpty("ACQ_UPDATE_GOLDEN");
     }
 
     // The lines of a golden file; an empty list if there is none.
-    QStringList readGolden(const QString &name)
+    QStringList readGolden(const QString &name, const Sample &sample = kPoe1)
     {
-        QFile file(fixtureDir("payloads-golden").filePath(name));
+        QFile file(fixtureDir(sample.golden).filePath(name));
         if (!file.open(QIODevice::ReadOnly)) {
             return {};
         }
@@ -69,9 +88,9 @@ namespace {
         return lines;
     }
 
-    void writeGolden(const QString &name, const QStringList &lines)
+    void writeGolden(const QString &name, const QStringList &lines, const Sample &sample)
     {
-        const QDir dir = fixtureDir("payloads-golden");
+        const QDir dir = fixtureDir(sample.golden);
         QDir().mkpath(dir.absolutePath());
         QFile file(dir.filePath(name));
         if (!file.open(QIODevice::WriteOnly)) {
@@ -82,13 +101,15 @@ namespace {
 
     // Empty when `actual` is what the golden file `name` holds; otherwise
     // what to tell the reader. In update mode the file is rewritten instead.
-    QString goldenMismatch(const QString &name, const QStringList &actual)
+    QString goldenMismatch(const QString &name,
+                           const QStringList &actual,
+                           const Sample &sample = kPoe1)
     {
         if (updating()) {
-            writeGolden(name, actual);
+            writeGolden(name, actual, sample);
             return {};
         }
-        const QStringList expected = readGolden(name);
+        const QStringList expected = readGolden(name, sample);
         if (expected == actual) {
             return {};
         }
@@ -166,8 +187,12 @@ private slots:
 
     void payloadBecomesWhatItDid_data();
     void payloadBecomesWhatItDid();
+    void censusIsWhatItWas_data() { bothGames(); }
     void censusIsWhatItWas();
+    void everyGoldenFileHasItsPayload_data() { bothGames(); }
     void everyGoldenFileHasItsPayload();
+    // #644.
+    void everyModOfAPoe2ItemHasAModName();
     // #560: the audit, run on the sample, against what is pinned above.
     void theAuditSaysOfTheSampleWhatTheGoldenFilesSay();
 
@@ -187,12 +212,27 @@ private slots:
     void aLineBelowWarningIsNotInTheDump();
 
 private:
-    corpus::Reply replyOf(const QString &file) const
+    static void bothGames()
     {
-        return corpus::readReply(*m_game_data, file, corpus::readFile(payloadDir().filePath(file)));
+        QTest::addColumn<bool>("poe2");
+        QTest::newRow("Path of Exile 1") << false;
+        QTest::newRow("Path of Exile 2") << true;
+    }
+
+    const GameData &gameDataOf(const Sample &sample) const
+    {
+        return (sample.game == poe::Game::PathOfExile2) ? *m_poe2_game_data : *m_game_data;
+    }
+
+    corpus::Reply replyOf(const QString &file, const Sample &sample = kPoe1) const
+    {
+        return corpus::readReply(gameDataOf(sample),
+                                 file,
+                                 corpus::readFile(fixtureDir(sample.replies).filePath(file)));
     }
 
     std::shared_ptr<const GameData> m_game_data;
+    std::shared_ptr<const GameData> m_poe2_game_data;
 };
 
 void GoldenTest::initTestCase()
@@ -204,6 +244,8 @@ void GoldenTest::initTestCase()
     const QDir game_data = whole.isEmpty() ? fixtureDir("payloads-repoe") : QDir(whole);
     QVERIFY2(game_data.exists("base_items.min.json"), qPrintable(game_data.absolutePath()));
     m_game_data = corpus::loadGameData(game_data);
+    m_poe2_game_data = corpus::loadGameData(fixtureDir(kPoe2.game_data), kPoe2.game);
+    QVERIFY(!kPoe2.files().isEmpty());
     if (updating()) {
         qWarning("ACQ_UPDATE_GOLDEN is set: the golden files are being rewritten, not checked");
     }
@@ -212,36 +254,45 @@ void GoldenTest::initTestCase()
 void GoldenTest::payloadBecomesWhatItDid_data()
 {
     QTest::addColumn<QString>("file");
-    for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        QTest::newRow(qPrintable(name)) << name;
+    QTest::addColumn<bool>("poe2");
+    for (const Sample &sample : {kPoe1, kPoe2}) {
+        for (const QString &name : sample.files()) {
+            QTest::newRow(qPrintable(name)) << name << (sample.game == poe::Game::PathOfExile2);
+        }
     }
 }
 
 void GoldenTest::payloadBecomesWhatItDid()
 {
     QFETCH(QString, file);
-    const QString mismatch = goldenMismatch(goldenName(file), replyOf(file).dump);
+    QFETCH(bool, poe2);
+    const Sample &sample = poe2 ? kPoe2 : kPoe1;
+    const QString mismatch = goldenMismatch(goldenName(file), replyOf(file, sample).dump, sample);
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }
 
 void GoldenTest::censusIsWhatItWas()
 {
+    QFETCH(bool, poe2);
+    const Sample &sample = poe2 ? kPoe2 : kPoe1;
     corpus::Census census;
-    for (const QString &name : corpus::payloadFiles(payloadDir())) {
-        census.add(*m_game_data, replyOf(name).items);
+    for (const QString &name : sample.files()) {
+        census.add(gameDataOf(sample), replyOf(name, sample).items);
     }
-    const QString mismatch = goldenMismatch("census.txt", census.lines());
+    const QString mismatch = goldenMismatch("census.txt", census.lines(), sample);
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }
 
 void GoldenTest::everyGoldenFileHasItsPayload()
 {
+    QFETCH(bool, poe2);
+    const Sample &sample = poe2 ? kPoe2 : kPoe1;
     QStringList expected{"census.txt"};
-    for (const QString &name : corpus::payloadFiles(payloadDir())) {
+    for (const QString &name : sample.files()) {
         expected << goldenName(name);
     }
     expected.sort();
-    QDir golden = fixtureDir("payloads-golden");
+    QDir golden = fixtureDir(sample.golden);
     if (updating()) {
         // The sample has gained or lost files: the golden files of those it
         // has were written above, and those of files it no longer has go.
@@ -254,6 +305,33 @@ void GoldenTest::everyGoldenFileHasItsPayload()
     QStringList found = golden.entryList({"*.txt"}, QDir::Files);
     found.sort();
     QCOMPARE(found, expected);
+}
+
+// Every mod line of the Path of Exile 2 characters is found by a mod name of
+// that game's data. Said here too, because ACQ_UPDATE_GOLDEN would accept a
+// census that says otherwise. Two kinds are not, by design: a rune's own
+// description, which is dropped as any currency's lines are
+// (Item::unnamed_lines), and a "Bonded:" line, which stays under its own
+// text (#645).
+void GoldenTest::everyModOfAPoe2ItemHasAModName()
+{
+    QStringList unnamed;
+    int items_seen = 0;
+    for (const QString &name : kPoe2.files()) {
+        const Items items = replyOf(name, kPoe2).items;
+        items_seen += static_cast<int>(items.size());
+        const auto listed = [&](corpus::Census::Listed what, size_t at, const QString &text) {
+            if (what == corpus::Census::Listed::TextProperty) {
+                return;
+            }
+            if (items[at]->unnamed_lines() != UnnamedLine::Dropped && !text.startsWith("Bonded:")) {
+                unnamed << items[at]->PrettyName() + ": " + text;
+            }
+        };
+        corpus::Census().add(*m_poe2_game_data, items, listed);
+    }
+    QVERIFY(items_seen > 40);
+    QVERIFY2(unnamed.isEmpty(), qPrintable(unnamed.join('\n')));
 }
 
 // The audit (corpusaudit.h) reads the sample as corpus_audit reads a store's

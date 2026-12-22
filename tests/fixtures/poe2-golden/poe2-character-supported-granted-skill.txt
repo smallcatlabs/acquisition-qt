@@ -1,0 +1,683 @@
+32 item(s)
+
+=== Stalwart Linen Belt of the Penguin
+id: 3628094e69f26a38ed72d0b54871500c64f69b4140997b03c6efb33ae4143ffc
+location: ExampleCharacter8
+frame type 1, category 'belts', item level 18, 2x1, count 1
+flags: identified
+properties:
+  Charm Slots = 1 (number 1)
+requirements: Level 19
+mod table:
+  #% increased Mana Recovery from Flasks = 22
+  +# to maximum Life = 59
+  +#% to Cold Resistance = 13
+  +#% total Elemental Resistance = 13
+  +#% total Resistance = 13
+  +#% total to Cold Resistance = 13
+tooltip:
+  <center><font color='#fff'>Stalwart Linen Belt of the Penguin</font><hr>
+  Belt<br>
+  Charm Slots: <font color='#fff'>1</font><br>
+  <hr>
+  Requires Level <font color='#fff'>19</font><br>
+  <hr>
+  <font color='#88f'>22% increased Mana Recovery from Flasks</font><br>
+  <hr>
+  <font color='#88f'>+59 to maximum Life<br>
+  +13% to Cold Resistance</font></center>
+hash: aee82834638baba5789aa4fc16f98d0d
+
+=== Glittering Keth Raiment of the Salamander
+id: 64255dd3f1b3f360d740a6eb2cb4f6de049dc54b5d4dae091d29275842cffeae
+location: ExampleCharacter8
+frame type 1, category 'body armours', item level 29, 2x3, count 1
+flags: identified
+properties:
+  Energy Shield = 103 (number 103)
+requirements: Int 47, Level 28
+mod table:
+  +# to maximum Energy Shield = 29
+  +#% to Fire Resistance = 14
+  +#% total Elemental Resistance = 14
+  +#% total Resistance = 14
+  +#% total to Fire Resistance = 14
+tooltip:
+  <center><font color='#fff'>Glittering Keth Raiment of the Salamander</font><hr>
+  Body Armour<br>
+  Energy Shield: <font color='#88f'>103</font><br>
+  <hr>
+  Requires Level <font color='#fff'>28</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>+29 to maximum Energy Shield<br>
+  +14% to Fire Resistance</font></center>
+hash: 10ce146b4e876d70f609b9246cd18cd0
+
+=== Tempest Locket Jade Amulet
+id: 6faf38eae7f266c934f34b36139b63003c4cd3ff073451649ee00d1095ee5657
+location: ExampleCharacter8
+frame type 2, category 'amulets', item level 25, 1x1, count 1
+flags: identified
+requirements: Level 13
+mod table:
+  # Life Regeneration per second = 4.1
+  +# to Dexterity = 13
+  +# to Level of all Spell Skills = 1
+  +# to maximum Energy Shield = 22
+  +# total to Dexterity = 13
+  +#% to Lightning Resistance = 9
+  +#% total Elemental Resistance = 9
+  +#% total Resistance = 9
+  +#% total to Lightning Resistance = 9
+tooltip:
+  <center><font color='#fff'>Tempest Locket Jade Amulet</font><hr>
+  Amulet<br>
+  <hr>
+  Requires Level <font color='#fff'>13</font><br>
+  <hr>
+  <font color='#88f'>+13 to Dexterity</font><br>
+  <hr>
+  <font color='#88f'>+22 to maximum Energy Shield<br>
+  +1 to Level of all Spell Skills<br>
+  +9% to Lightning Resistance<br>
+  4.1 Life Regeneration per second</font></center>
+hash: 299d2713fc2e2bc712dc08c4b9a5260d
+
+=== Beryl Woven Focus of the Mage
+id: f3a65c696bc0d8292b99066a30220217f67524427e883d09cc4adab780de8bfc
+location: ExampleCharacter8
+frame type 1, category 'foci', item level 9, 2x3, count 1
+flags: identified
+properties:
+  Energy Shield = 15 (number 15)
+requirements: Int 11, Level 15
+mod table:
+  +# to Level of all Spell Skills = 1
+  +# to maximum Mana = 10
+  +#% to Fire Resistance = 14
+  +#% total Elemental Resistance = 14
+  +#% total Resistance = 14
+  +#% total to Fire Resistance = 14
+  Bonded: +# to maximum Life = 20
+  Bonded: +# to maximum Mana = 20
+tooltip:
+  <center><font color='#fff'>Beryl Woven Focus of the Mage</font><hr>
+  Focus<br>
+  Energy Shield: <font color='#fff'>15</font><br>
+  <hr>
+  Requires Level <font color='#fff'>15</font>, Int <font color='#fff'>11</font><br>
+  <hr>
+  <font color='#b4b4ff'>+14% to Fire Resistance<br>
+  Bonded: +20 to maximum Life<br>
+  Bonded: +20 to maximum Mana</font><br>
+  <hr>
+  <font color='#88f'>+10 to maximum Mana<br>
+  +1 to Level of all Spell Skills</font></center>
+hash: 997c66578f726e0eba1251b96c6d8ba5
+
+=== Desert Rune
+id: f2c04e615e3078a1daab36d3dfd142acc33a7638da33bac6bcd8ddccaea3a459
+location: ExampleCharacter8 (socketed)
+frame type 5, category 'augment', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stack Size = 1/10
+requirements: Level 15
+tooltip:
+  <center><font color='#fff'>Desert Rune</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  Rune<br>
+  <hr>
+  Requires Level <font color='#fff'>15</font><br>
+  <hr>
+  <font color='#88f'>Martial Weapon: Adds 7 to 11 Fire Damage<br>
+  Wand or Staff: Gain 14% of Damage as Extra Fire Damage<br>
+  Armour: +14% to Fire Resistance</font></center>
+hash: 1a326816603aa33ecc93ed331dbef3d1
+
+=== Opaque Giant Mana Flask of the Practitioner
+id: 8cc89412fb7b2c1b444d5eab125a2adb99dfcadc42f7fff9e81db90d551235fb
+location: ExampleCharacter8
+frame type 1, category 'mana flasks', item level 26, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 8 (number 8)
+  Currently has {0} Charges = 75 (number 75)
+  Recovers {0} Mana over {1} Seconds = 238 (number 238)
+requirements: Level 23
+mod table:
+  #% increased Amount Recovered = 44
+  #% reduced Charges per use = 18
+tooltip:
+  <center><font color='#fff'>Opaque Giant Mana Flask of the Practitioner</font><hr>
+  Flask<br>
+  Recovers <font color='#88f'>238</font> Mana over <font color='#fff'>3.50</font> Seconds<br>
+  Consumes <font color='#88f'>8</font> of <font color='#fff'>75</font> Charges on use<br>
+  Currently has <font color='#fff'>75</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>23</font><br>
+  <hr>
+  <font color='#88f'>44% increased Amount Recovered<br>
+  18% reduced Charges per use</font></center>
+hash: 068c18e56e385a47731fdd1c146a02f3
+
+=== Compact Colossal Life Flask of the Verdant
+id: cdd7261e97b9d362b55477cf15d55b45116b6e0052e17dc7a398ac61ffcdc2e8
+location: ExampleCharacter8
+frame type 1, category 'life flasks', item level 33, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 75 (number 75)
+  Recovers {0} Life over {1} Seconds = 662 (number 662)
+requirements: Level 30
+mod table:
+  #% increased Amount Recovered = 47
+  Gains # Charges per Second = 0.2
+tooltip:
+  <center><font color='#fff'>Compact Colossal Life Flask of the Verdant</font><hr>
+  Flask<br>
+  Recovers <font color='#88f'>662</font> Life over <font color='#fff'>4</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#fff'>75</font> Charges on use<br>
+  Currently has <font color='#fff'>75</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>30</font><br>
+  <hr>
+  <font color='#88f'>Gains 0.20 Charges per Second<br>
+  47% increased Amount Recovered</font></center>
+hash: d35ac00c12fb55bbab1e190ae5ba86cc
+
+=== Soaked Ruby Charm of the Constant
+id: 47156a6788fc40511544d856c7ff57e7c21614dc26f2143d119bed4f5adb9380
+location: ExampleCharacter8
+frame type 1, category 'charms', item level 19, 1x1, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 80 (number 80)
+  Lasts {0} Seconds = 4 (number 4)
+requirements: Level 11
+mod table:
+  #% increased Charges gained = 30
+  Recover # Mana when Used = 5
+  Used when you take Fire damage from a Hit = 0
+tooltip:
+  <center><font color='#fff'>Soaked Ruby Charm of the Constant</font><hr>
+  Charm<br>
+  Lasts <font color='#fff'>4</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>80</font> Charges<br>
+  <font color='#88f'>+25% to Fire Resistance</font><br>
+  <hr>
+  Requires Level <font color='#fff'>11</font><br>
+  <hr>
+  <font color='#88f'>Used when you take Fire damage from a Hit</font><br>
+  <hr>
+  <font color='#88f'>Recover 5 Mana when Used<br>
+  30% increased Charges gained</font></center>
+hash: f167307906c08f96c7294b318180f9a9
+
+=== Tempest Loop Sapphire Ring
+id: 0a87a0cd7c151f0a06df01581f9ab25ac54a131741428b5d4e345bc28fe88a03
+location: ExampleCharacter8
+frame type 2, category 'rings', item level 14, 1x1, count 1
+flags: identified
+requirements: Level 12
+mod table:
+  #% increased Cast Speed = 10
+  +# to maximum Life = 23
+  +#% to Cold Resistance = 30
+  +#% to Fire Resistance = 6
+  +#% total Cast Speed = 10
+  +#% total Elemental Resistance = 36
+  +#% total Resistance = 36
+  +#% total to Cold Resistance = 30
+  +#% total to Fire Resistance = 6
+  Gain # Life per enemy killed = 7
+tooltip:
+  <center><font color='#fff'>Tempest Loop Sapphire Ring</font><hr>
+  Ring<br>
+  <hr>
+  Requires Level <font color='#fff'>12</font><br>
+  <hr>
+  <font color='#88f'>+30% to Cold Resistance</font><br>
+  <hr>
+  <font color='#88f'>+23 to maximum Life<br>
+  10% increased Cast Speed<br>
+  +6% to Fire Resistance<br>
+  Gain 7 Life per enemy killed</font></center>
+hash: 0aefc0d70bf7ed3ef06cfbd510890102
+
+=== Sol Slippers Secured Leggings
+id: 29944e5af9ca4c1f759d6b1580d592c204f738fad1df6f0fc0789c257a9bbefd
+location: ExampleCharacter8
+frame type 2, category 'boots', item level 29, 2x2, count 1
+flags: identified
+properties:
+  Armour = 48 (number 48)
+  Energy Shield = 17 (number 17)
+requirements: Int 14, Level 19, Str 14
+mod table:
+  #% increased Armour and Energy Shield = 16
+  #% increased Movement Speed = 15
+  #% increased Rarity of Items found = 13
+  +#% to Cold Resistance = 6
+  +#% total Elemental Resistance = 6
+  +#% total Resistance = 6
+  +#% total to Cold Resistance = 6
+tooltip:
+  <center><font color='#fff'>Sol Slippers Secured Leggings</font><hr>
+  Boots<br>
+  Armour: <font color='#88f'>48</font><br>
+  Energy Shield: <font color='#88f'>17</font><br>
+  <hr>
+  Requires Level <font color='#fff'>19</font>, Str <font color='#fff'>14</font>, Int <font color='#fff'>14</font><br>
+  <hr>
+  <font color='#88f'>15% increased Movement Speed<br>
+  16% increased Armour and Energy Shield<br>
+  13% increased Rarity of Items found<br>
+  +6% to Cold Resistance</font></center>
+hash: 8f8e9b66f9729a011766612b188ce7d9
+
+=== Stalwart Amethyst Ring of Success
+id: d5f6652391c9901fc8c8199129efa7165387ca1d31cc56ac43e867636e461600
+location: ExampleCharacter8
+frame type 1, category 'rings', item level 19, 1x1, count 1
+flags: identified
+requirements: Level 20
+mod table:
+  +# to maximum Life = 48
+  +#% to Chaos Resistance = 10
+  +#% total Resistance = 10
+  +#% total to Chaos Resistance = 10
+  Gain # Life per enemy killed = 5
+tooltip:
+  <center><font color='#fff'>Stalwart Amethyst Ring of Success</font><hr>
+  Ring<br>
+  <hr>
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+10% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>+48 to maximum Life<br>
+  Gain 5 Life per enemy killed</font></center>
+hash: f5d509b6de6800b1cfa3a50b524d291b
+
+=== Stout Stitched Gloves of the Thirsty
+id: 2270962554a5f87cec755da7e9fe0c06f248eecbee4fd19e7357357f020955a0
+location: ExampleCharacter8
+frame type 1, category 'gloves', item level 24, 2x2, count 1
+flags: identified
+properties:
+  Energy Shield = 18 (number 18)
+requirements: Int 22, Level 26
+mod table:
+  +# to maximum Life = 62
+  Leech #% of Physical Attack Damage as Mana = 4.61
+tooltip:
+  <center><font color='#fff'>Stout Stitched Gloves of the Thirsty</font><hr>
+  Gloves<br>
+  Energy Shield: <font color='#fff'>18</font><br>
+  <hr>
+  Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>22</font><br>
+  <hr>
+  <font color='#88f'>+62 to maximum Life<br>
+  Leech 4.61% of Physical Attack Damage as Mana</font></center>
+hash: 58d60d1b62363dd049cb6ae4180f2572
+
+=== Blight Star Rattling Sceptre
+id: a42efe04e7ab65d333c729a12d2cd8fc00b4d4df5066c030c53ac4afe776882c
+location: ExampleCharacter8
+frame type 2, category 'sceptres', item level 10, 2x3, count 1
+flags: identified
+properties:
+  Spirit = 112 (number 112)
+mod table:
+  #% increased Mana Regeneration Rate = 16
+  #% increased Spirit = 12
+  +# to Intelligence = 8
+  +# to Level of all Minion Skills = 1
+  +# to maximum Mana = 20
+  +# total to Intelligence = 8
+  Allies in your Presence deal #% increased Damage = 30
+tooltip:
+  <center><font color='#fff'>Blight Star Rattling Sceptre</font><hr>
+  Sceptre<br>
+  Spirit: <font color='#88f'>112</font><br>
+  <hr>
+  Grants Skill: <font color='#fff'>Level 4 Skeletal Warrior Minion</font><br>
+  <hr>
+  <font color='#88f'>12% increased Spirit<br>
+  +20 to maximum Mana<br>
+  Allies in your Presence deal 30% increased Damage<br>
+  +1 to Level of all Minion Skills<br>
+  +8 to Intelligence<br>
+  16% increased Mana Regeneration Rate</font></center>
+hash: 5dc449d554d8daf8b06c3e425ce1e933
+
+=== Skeletal Warrior
+id: 
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Level = 4 (number 4)
+  Reservation = 27 Spirit
+requirements: Int 21, Level 10
+tooltip:
+  <center><font color='#fff'>Skeletal Warrior</font><hr>
+  Minion, Persistent, Physical, Undead<br>
+  Level: <font color='#fff'>4</font><br>
+  Reservation: <font color='#fff'>27 Spirit</font><br>
+  <hr>
+  Requires Level <font color='#fff'>10</font>, Int <font color='#fff'>21</font></center>
+hash: 269e5e2ea55b54f9146028e78f2a9741
+
+=== Meat Shield I
+id: 
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Meat Shield
+tooltip:
+  <center><font color='#fff'>Meat Shield I</font><hr>
+  Support, Minion<br>
+  Category: <font color='#fff'>Meat Shield</font></center>
+hash: ed644f53010fbfbd29effca2be1250c3
+
+=== Viper Veil Cultist Crown
+id: ce37062d1ea389bdfc8ed1adbf5ab7698c41b26d88459f8833aaa0e2120c7739
+location: ExampleCharacter8
+frame type 2, category 'helmets', item level 20, 2x2, count 1
+flags: identified
+properties:
+  Armour = 62 (number 62)
+  Energy Shield = 22 (number 22)
+requirements: Int 15, Level 19, Str 15
+mod table:
+  #% increased Armour and Energy Shield = 15
+  #% increased Light Radius = 10
+  +# to Accuracy Rating = 21
+  +# to maximum Life = 41
+  +# to maximum Mana = 15
+  +#% to Lightning Resistance = 15
+  +#% total Elemental Resistance = 15
+  +#% total Resistance = 15
+  +#% total to Lightning Resistance = 15
+tooltip:
+  <center><font color='#fff'>Viper Veil Cultist Crown</font><hr>
+  Helmet<br>
+  Armour: <font color='#88f'>62</font><br>
+  Energy Shield: <font color='#88f'>22</font><br>
+  <hr>
+  Requires Level <font color='#fff'>19</font>, Str <font color='#fff'>15</font>, Int <font color='#fff'>15</font><br>
+  <hr>
+  <font color='#88f'>15% increased Armour and Energy Shield<br>
+  +21 to Accuracy Rating<br>
+  +41 to maximum Life<br>
+  +15 to maximum Mana<br>
+  +15% to Lightning Resistance<br>
+  10% increased Light Radius</font></center>
+hash: 189f73866f72a0e608ba3953186a65ee
+
+=== Elemental Weakness
+id: 17f30a5d7d7ad73728b180ff68bc662006d1040787bc09f6ce598c7335b8bdec
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.70s
+  Cost = 76 Mana
+  Level = 7 (number 7)
+requirements: Int 41, Level 22
+tooltip:
+  <center><font color='#fff'>Elemental Weakness</font><hr>
+  Spell, AoE, Lightning, Cold, Fire, Duration, Curse, Repeatable<br>
+  Level: <font color='#fff'>7</font><br>
+  Cost: <font color='#fff'>76 Mana</font><br>
+  Cast Time: <font color='#fff'>0.70s</font><br>
+  <hr>
+  Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
+hash: d0b85295284b5b821266faa900cf7d0a
+
+=== Flame Wall
+id: 160e98f4a86fa03f9a719864b71f55c44b4a78c273769c51a6c2de13d0ca23e6
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00s
+  Cost = 20 Mana
+  Critical Strike Chance = 5.00% (number 5)
+  Level = 5 (number 5)
+requirements: Int 28, Level 14
+tooltip:
+  <center><font color='#fff'>Flame Wall</font><hr>
+  Spell, AoE, Fire, Duration, Repeatable<br>
+  Level: <font color='#fff'>5</font><br>
+  Cost: <font color='#fff'>20 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00s</font><br>
+  Critical Hit Chance: <font color='#fff'>5.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>14</font>, Int <font color='#fff'>28</font></center>
+hash: ab6583b256d53599f70a7c519c0c3793
+
+=== Fortress I
+id: b7b0fbc6665e689c87d5e1836cfea439d137068e0b6b38ad8f08528bdb3c61ef
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Fortress
+tooltip:
+  <center><font color='#fff'>Fortress I</font><hr>
+  Support<br>
+  Category: <font color='#fff'>Fortress</font></center>
+hash: f6a6b533e5eae06a05039cc62e695a11
+
+=== Rapid Casting I
+id: 7cfc98c1b193bdfbfe4a41d3d8be8c7141e5583199196fa53a14683e72deff53
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Rapid Casting
+tooltip:
+  <center><font color='#fff'>Rapid Casting I</font><hr>
+  Support, Spell<br>
+  Category: <font color='#fff'>Rapid Casting</font></center>
+hash: ad41f0540e7b0b30068b0412b0a08a0f
+
+=== Vulnerability
+id: e70057b39780caad124db68ab2719ec277d869b01069842f85362a0495904d09
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.70s
+  Cost = 76 Mana
+  Level = 7 (number 7)
+requirements: Int 41, Level 22
+tooltip:
+  <center><font color='#fff'>Vulnerability</font><hr>
+  Spell, AoE, Physical, Duration, Curse, Repeatable<br>
+  Level: <font color='#fff'>7</font><br>
+  Cost: <font color='#fff'>76 Mana</font><br>
+  Cast Time: <font color='#fff'>0.70s</font><br>
+  <hr>
+  Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
+hash: d7117d4c78ccf1f5dfd2b12476dfca48
+
+=== Prolonged Duration I
+id: 0e4d0488af770db5bd93fa7fa9b0f9b8438739b95fcc65dda550eb9066c9ecbe
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Prolonged Duration
+  Cost Multiplier = 120% (number 120)
+tooltip:
+  <center><font color='#fff'>Prolonged Duration I</font><hr>
+  Support, Duration<br>
+  Category: <font color='#fff'>Prolonged Duration</font><br>
+  Cost Multiplier: <font color='#fff'>120%</font></center>
+hash: cfcdce7e098c329e50ad8f3a94138d7c
+
+=== Magnified Area I
+id: cd6acdf0ba2a54f31c20114f9052580ea7ebcb030fa0c2c06bec65f919b8e74e
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Increased Area of Effect
+  Cost Multiplier = 130% (number 130)
+tooltip:
+  <center><font color='#fff'>Magnified Area I</font><hr>
+  Support, AoE<br>
+  Category: <font color='#fff'>Increased Area of Effect</font><br>
+  Cost Multiplier: <font color='#fff'>130%</font></center>
+hash: 315e311d52a69f233e502f7750cbce20
+
+=== Skeletal Arsonist
+id: 5270eedd8737f84ce31df2a21b0a72725988efd00d1cd48cc1592bfce8a385d1
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Level = 8 (number 8)
+  Reservation = 44 Spirit
+requirements: Int 48, Level 26
+tooltip:
+  <center><font color='#fff'>Skeletal Arsonist</font><hr>
+  Minion, Persistent, Fire, Detonator, Undead<br>
+  Level: <font color='#fff'>8</font><br>
+  Reservation: <font color='#fff'>44 Spirit</font><br>
+  <hr>
+  Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
+hash: 492cbc34048db9ce76b2913c040164fa
+
+=== Multishot I
+id: 822ec3c879b21e548b472cddd41c71cd0d3281f844764bc67851583ee10f6ab4
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Additional Projectiles
+tooltip:
+  <center><font color='#fff'>Multishot I</font><hr>
+  Support, Projectile<br>
+  Category: <font color='#fff'>Additional Projectiles</font></center>
+hash: 20597ef68cecda03f4364519de2eaa2c
+
+=== Rapid Attacks I
+id: 855ee37e1782c4630067178dc1cebfa51bce4b29edb9378223a111950aac0e7e
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Rapid Attacks
+tooltip:
+  <center><font color='#fff'>Rapid Attacks I</font><hr>
+  Support, Attack<br>
+  Category: <font color='#fff'>Rapid Attacks</font></center>
+hash: 6019a4ac1a2b07612b66b38ec9105a33
+
+=== Pain Offering
+id: e7dca3c68fc7fe2c0b9de3a06f66fdfb3e517f5e8008341fcc6585926f99a48c
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost = 51 Mana
+  Level = 8 (number 8)
+requirements: Int 48, Level 26
+tooltip:
+  <center><font color='#fff'>Pain Offering</font><hr>
+  Minion, Buff, AoE, Duration<br>
+  Level: <font color='#fff'>8</font><br>
+  Cost: <font color='#fff'>51 Mana</font><br>
+  <hr>
+  Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
+hash: c523be39bdc1ef208ac2326bb906197f
+
+=== Unearth
+id: 78fbe03ebb37738fa16e03827d0f543fe5a9ae0b736dba159f83cdb0d1444fb9
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.95s
+  Cost = 15 Mana
+  Critical Strike Chance = 15.00% (number 15)
+  Level = 6 (number 6)
+requirements: Int 35, Level 18
+tooltip:
+  <center><font color='#fff'>Unearth</font><hr>
+  Spell, Minion, AoE, Physical, Duration, Repeatable, Undead, Bone<br>
+  Level: <font color='#fff'>6</font><br>
+  Cost: <font color='#fff'>15 Mana</font><br>
+  Cast Time: <font color='#fff'>0.95s</font><br>
+  Critical Hit Chance: <font color='#fff'>15.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>18</font>, Int <font color='#fff'>35</font></center>
+hash: d6185941008316bc03e9c045866adb50
+
+=== Brutality I
+id: ef5eaa12b2b60646c5dc2710069049a41526bae0d2ded32116e55eae2db1b5c2
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Brutality
+  Cost Multiplier = 120% (number 120)
+tooltip:
+  <center><font color='#fff'>Brutality I</font><hr>
+  Support, Physical<br>
+  Category: <font color='#fff'>Brutality</font><br>
+  Cost Multiplier: <font color='#fff'>120%</font></center>
+hash: 4d9ff700cf28af0775d45f4261110541
+
+=== Raging Spirits
+id: 6a50ab77cf2cb9cbcbdb0414c4b8c89e3ace5fd07be0d7cc77863cae9a268e05
+location: ExampleCharacter8
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Level = 7 (number 7)
+  Reservation = 30 Spirit
+requirements: Int 41, Level 22
+tooltip:
+  <center><font color='#fff'>Raging Spirits</font><hr>
+  Buff, Minion, Persistent, Fire, Duration, Undead<br>
+  Level: <font color='#fff'>7</font><br>
+  Reservation: <font color='#fff'>30 Spirit</font><br>
+  <hr>
+  Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
+hash: e466d8d452ab4ae26daf1c59623af282
+
+=== Fire Attunement
+id: 5d94ba6be80c689c0149400a68210977b928c92018f23082233ab2c19e63bbf4
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Fire Attunement
+tooltip:
+  <center><font color='#fff'>Fire Attunement</font><hr>
+  Support, Fire<br>
+  Category: <font color='#fff'>Fire Attunement</font></center>
+hash: 522cc4b65e65bc2aa9d550e9b2239671
+
+=== Last Gasp
+id: ecdd3437abdad2c47986320137b0099334b89a04935be2b2b896750f02743cb2
+location: ExampleCharacter8 (socketed)
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Category = Last Gasp
+tooltip:
+  <center><font color='#fff'>Last Gasp</font><hr>
+  Support, Minion, Persistent, Duration<br>
+  Category: <font color='#fff'>Last Gasp</font></center>
+hash: 540d313760f709b4a0854dba7865c76a
