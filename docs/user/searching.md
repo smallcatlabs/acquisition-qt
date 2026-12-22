@@ -48,7 +48,8 @@ From top to bottom:
   *(Wickerman)*, and the item panel's location line reads *Name (Guardian)*
   or *Name (Wickerman)*, where Name is the character's. The **Guardian** and
   **Wickerman** check boxes find them. They cannot be priced (see
-  [Pricing](pricing.md)).
+  [Pricing](pricing.md)). The names of a Path of Exile 2 character's skill
+  gems end in *(Skill)* in the same way.
   The check box on a tab or character controls whether it is included in
   **Refresh checked tabs**. A folder's check box covers the tabs shown under it
   in the current search: it is ticked when all of them are, empty when none

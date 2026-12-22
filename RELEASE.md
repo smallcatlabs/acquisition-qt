@@ -166,6 +166,12 @@ a test does, and it does not see what one run of ctest leaves out.
      the browser opens, Path of Exile accepts the request and sends the
      browser back to Acquisition, and the token it granted logs in at the
      next start.
+   - **Path of Exile 2:** choose the realm *poe2*: the league box offers the
+     leagues of the account's characters. Log in and choose **Refresh all
+     tabs**: the characters and their items are listed, with no stash tab.
+     **Covered:** `tst_applogin::poe2LoginShowsItsCharacters`, over replies
+     from before the API change of December 18, 2026. **By hand:** the same
+     on an account with Path of Exile 2 characters.
 2. **Start from cached items.** On a data directory that holds items from an
    earlier run, log in: the main window opens and stays usable while the
    items load, then lists the tabs and items of that run. No tab or
