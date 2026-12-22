@@ -1265,7 +1265,7 @@ static Items publishGuardianCharacter(MainWindowFixture &fixture, ItemLocation &
     if (!character) {
         qFatal("publishGuardianCharacter: cannot parse character-guardian.json");
     }
-    location = ItemLocation(*character);
+    location = ItemLocation(*character, "pc");
     Items items;
     AppendWireItems(*MainWindowTestGameData(), *character, location, items);
     fixture.itemsManager->OnItemsRefreshed(items, {location}, false);
@@ -2061,10 +2061,10 @@ void MainWindowTest::selectionSurvivesReplacementByStableIdentity()
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), tabA.GetHeader(), 2000);
 }
 
-// #418: an item on a guardian or the Wickerman sits under its character's
-// row, its row's name ends in " (Guardian)" or " (Wickerman)", and the item
-// panel's location line says where it is: "<name> (Guardian)" or "<name>
-// (Wickerman)", while the character's own items read the character's name
+// #418, #643: an item on a guardian or the Wickerman, or a skill gem, sits
+// under its character's row, its row's name ends in " (Guardian)",
+// " (Wickerman)" or " (Skill)", and the item panel's location line says where
+// it is: "<name> (Guardian)", "<name> (Wickerman)" or "<name> (Skills)", while the character's own items read the character's name
 // and their rows their own names. The line is the same through a refresh delta of the
 // character and one of another tab. The replies are real ones.
 void MainWindowTest::containerItemSaysWhereItIs_data()
@@ -2078,6 +2078,9 @@ void MainWindowTest::containerItemSaysWhereItIs_data()
                               << "Darkness Enthroned Stygian Vise";
     QTest::newRow("wickerman") << "character-wickerman.json" << "Flaming Furnace (Wickerman)"
                                << "ExampleCharacter1 (Wickerman)" << "The Black Cane Royal Sceptre";
+    QTest::newRow("skill") << "poe2-character-supported-granted-skill.json"
+                           << "Flame Wall (Skill)" << "ExampleCharacter8 (Skills)"
+                           << "Skeletal Warrior";
 }
 
 void MainWindowTest::containerItemSaysWhereItIs()

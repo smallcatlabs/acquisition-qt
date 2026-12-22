@@ -17,8 +17,8 @@ another reply. Everything else of the reply is written as it was read.
 
 The lists are the ones the application's walk reads (src/itemsfromwire.cpp):
 a stash's `items`, and a character's `equipment`, `inventory`, `rucksack`,
-`jewels`, `guardian` and `wickerman`. An item is named by its `id`; an id
-named twice counts once. The items named stay and the others in those
+`jewels`, `guardian`, `wickerman` and `skills`. An item is named by its
+`id`; an id named twice counts once. The items named stay and the others in those
 lists are removed, except that:
 
 - An item socketed into another is part of that item (its `socketedItems`):
@@ -29,8 +29,7 @@ lists are removed, except that:
   named; that changes nothing.
 
 What the walk does not read is not cut: the `children` of a stash, which
-are tabs whose items come in replies of their own, and a Path of Exile 2
-character's `skills`. The reply of a map or unique tab's child carries the
+are tabs whose items come in replies of their own. The reply of a map or unique tab's child carries the
 number of its items as `metadata.items`. That number stays as the game sent
 it, so after a cut it is larger than the list.
 
@@ -86,7 +85,16 @@ import types
 # The lists of a reply that hold items, as the application's one walk from a
 # reply to items reads them (src/itemsfromwire.cpp): a stash's, then a
 # character's.
-LISTS = ("items", "equipment", "inventory", "rucksack", "jewels", "guardian", "wickerman")
+LISTS = (
+    "items",
+    "equipment",
+    "inventory",
+    "rucksack",
+    "jewels",
+    "guardian",
+    "wickerman",
+    "skills",
+)
 # The lists that stay whole whatever is named, and what is printed of each.
 WHOLE = {"jewels": "a character's jewels all stay"}
 # The key of an item under which the walk finds the items socketed into it.

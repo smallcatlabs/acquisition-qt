@@ -266,7 +266,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         }
     }
 
-    std::set<QString> mod_names = PseudoModNames();
+    std::set<QString> mod_names;
     for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
         if (const auto error = Parse(files.stat_translations[i], translations)) {
@@ -278,6 +278,8 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         }
         AddModNames(translations, mod_names);
     }
+    data->m_names_mods = !mod_names.empty();
+    mod_names.merge(PseudoModNames());
     data->SetModNames(mod_names);
 
     // The affixes (#551). A line's side is the one every mod that can show

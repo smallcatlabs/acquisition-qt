@@ -66,6 +66,10 @@ public:
     // Whether the game data, or the pseudo-mods, give this mod name.
     bool IsModName(const QString &name) const { return m_mods.contains(name); }
 
+    // Whether the stat translations gave any mod name. An export can go out
+    // with every one of them empty, which is no error in the file (#644).
+    bool NamesMods() const { return m_names_mods; }
+
     // Every mod name, sorted without regard to case: the names the Mods
     // filter offers.
     const QStringList &mod_names() const { return m_mod_names; }
@@ -159,6 +163,7 @@ private:
 
     ModCatalogue m_mods;
     QStringList m_mod_names;
+    bool m_names_mods{false};
     AffixTable m_affixes;
 };
 

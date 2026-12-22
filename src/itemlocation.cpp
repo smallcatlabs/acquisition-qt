@@ -78,6 +78,8 @@ QString ItemLocation::GetItemHeader(const ItemLocation &row) const
         return QString("%1 (Guardian)").arg(row.GetHeader());
     case Container::Wickerman:
         return QString("%1 (Wickerman)").arg(row.GetHeader());
+    case Container::Skills:
+        return QString("%1 (Skills)").arg(row.GetHeader());
     case Container::None:
         break;
     }
@@ -115,7 +117,7 @@ QRectF ItemLocation::GetRect() const
 {
     QRectF result;
     // A guardian's item names the character's own slot, and a Wickerman part
-    // a slot the picture does not have: neither is drawn.
+    // or a skill gem a slot the picture does not have: none is drawn.
     if (!CanBeListed()) {
         return result;
     }

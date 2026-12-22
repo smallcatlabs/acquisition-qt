@@ -9,7 +9,8 @@
 #include <QStringList>
 
 #include <memory>
-#include <vector>
+
+#include "poe/realm.h"
 
 class QNetworkReply;
 class QNetworkRequest;
@@ -23,7 +24,9 @@ class RePoE : public QObject
     Q_OBJECT
 public:
     RePoE(NetworkManager &network_manager);
-    void Init(const QString &data_dir);
+    // Loads the game data of one game: its export is downloaded from its own
+    // address and kept in its own directory, with a version of its own.
+    void Init(const QString &data_dir, poe::Game game);
     // The game data, once Init has emitted finished(); null before. It holds
     // whatever could be loaded, fresh or local, and its tables may be empty
     // if neither was available.
@@ -38,6 +41,10 @@ public slots:
     void OnFileReceived();
 
 private:
+    // Where one game's export is, and where it is kept (repoe.cpp).
+    struct Source;
+    static const Source &SourceOf(poe::Game game);
+
     static QNetworkRequest MakeRequest(const QString &url);
     static bool ReplySucceeded(QNetworkReply *reply, const QString &what, QString &reason);
     void BeginUpdate();
@@ -45,13 +52,21 @@ private:
     void DiscardDownloads();
     void InstallDownloads();
     void FinishWithLocalFiles(const QString &reason);
-    void FinishUpdate();
+    void Finish(std::shared_ptr<const GameData> data);
+    // Builds the game data from the files on disk: those in use, or with
+    // PART_SUFFIX those just downloaded.
+    std::shared_ptr<const GameData> Build(const QString &suffix = {});
     QByteArray ReadFile(const QString &filename);
+    // The files of the game's export, by their names there.
+    QStringList Filenames() const;
+    // Where a file of the export is kept.
+    QString LocalPath(const QString &filename) const;
 
     std::shared_ptr<const GameData> m_game_data;
     NetworkManager &m_network_manager;
     QString m_data_dir;
-    std::vector<QString> m_needed_files;
-    std::vector<QString> m_downloaded_files;
+    const Source *m_source{nullptr}; // set by Init
+    QStringList m_needed_files;
+    QStringList m_downloaded_files;
     QByteArray m_remote_version;
 };
