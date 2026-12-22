@@ -1232,6 +1232,11 @@ void ItemsManagerWorker::SweepTasks()
     // empty) coroutine; a suspended straggler is not ready and survives —
     // destroying its handle would detach the frame, not stop it (S1-1/S1-4),
     // and it would still resume later.
+    //
+    // isReady() may only be asked of a suspended coroutine. That holds
+    // because the sweep runs from the event loop and no slot of a handler's
+    // signal runs an event loop of its own. One that did could bring the
+    // sweep here while its fetch is still running, which is undefined (#699).
     std::erase_if(m_fetch_tasks, [&destroyed](const QCoro::Task<> &task) {
         if (task.isReady()) {
             ++destroyed;
