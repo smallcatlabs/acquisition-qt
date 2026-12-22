@@ -28,47 +28,7 @@ Rules of the register:
 
 ## Open findings
 
-### F22. Per-league settings beside the user store — Confirmed; one type since #295, tables wait for a schema bump
-
-Tracked as issue #536 (split from #295, closed).
-
-Buyouts persist in the user store through `BuyoutRepo`. The settings a
-session keeps per account and league persist in the per-league key-value
-file of earlier versions (`data/<SqliteDataStore::MakeFilename(account,
-league)>`, tables `data(key, value)` and `currency(timestamp, value)`):
-the forum shop's threads, template, posted hash and last post (`Shop`,
-#521), the Refresh Checked boxes (`BuyoutManager`,
-`refresh_checked_state`), and the currency ratios, the older lists
-converted once, the last value and the history (`CurrencyManager`).
-
-Since #295 (November 2026) one type, `LeagueSettings`
-(`src/datastore/leaguesettings.h`), is all that knows those keys and that
-file. It exists only read: `LeagueSettings::open(data dir, SessionIdentity)`
-reads every setting at login or the login is refused
-(`Application::OnLogin`, before the user store opens), so no consumer has
-a "did my keys load" state. Its writes are `[[nodiscard]]`; the threads with
-the hash reset, the hash with the last post, the converted currency list
-with the old one emptied, and a history entry with the last value are each
-one transaction. Values are stored byte for byte as before (the byte tests
-in `tst_shop`, `tst_buyoutmanager`, `tst_currencymanager` and
-`tst_leaguesettings`), so a file stays readable by earlier versions. The global key-value file
-(`oauth_token`, `version`) stays `DataStore` / `SqliteDataStore`.
-
-Still to do (#536): tables for these settings in the user store, keyed by
-realm and league (`SCHEMA_VERSION` 4), and the copy of each
-per-league file into them, after which the file is importer input only.
-No game is stored: the realm is the coordinate, and the game is derived
-from it (ruled on #492, December 7, 2026).
-The schema bump makes every older build refuse the user store, so by
-ruling (Tom, November 28, 2026) it goes in a release of its own and does
-not ride with a pre-release. It ships in 0.19.0 and lands on `master`
-after 0.18.12 final is tagged (ruled on #536, December 7, 2026). The swap is behind
-`LeagueSettings` alone: its accessors and the scope it is opened with
-(`SessionIdentity`) stay. The file's name hashes account and league only,
-with no realm: one account's sessions on two realms with a league
-of the same name, such as Standard, open one file today, and PoE 1 and
-PoE 2 sessions would too, so it must land before Path of Exile 2 sessions
-(#492).
+None.
 
 ## Standing constraints and lessons
 
@@ -92,6 +52,17 @@ The F-numbers refer to the ledger below.
   per-fetch coroutine checks it right after its `co_await`
   (`ProcessIfLive`), before touching worker state, and a reply replaces
   its source's items atomically (network-redesign D2, D6).
+- **F22 — scope goes in columns, not in filenames.** A setting's or a
+  row's scope (realm, league) is kept in the columns of the user store's
+  tables, never encoded in a file's name (ruled on #536, December 9, 2026).
+  Versions before schema 4 kept a league's settings in a file named from a
+  hash of account and league. The name could take no realm later, and no
+  migration could tell which league a file belonged to, so one account's
+  Standard in two realms, or in Path of Exile 1 and 2, would have been one
+  file. Since schema 4 nothing creates such a file: `LeagueSettings` is a
+  part of the user store, and `UserStore::open` copies a league's settings
+  from the old file once. `tst_leaguesettings` holds it
+  (`leaguesOfTwoRealmsShareNothing`, `newLeagueStartsEmptyAndMakesNoFile`).
 - **F29 — logging teardown comes last.** Any log call after
   `spdlog::shutdown()` crashes from any thread. Shutdown lives in a
   `qScopeGuard` declared before `Application` in `main.cpp` so it runs
@@ -212,6 +183,7 @@ above). "PR #161" refers to the post-Phase-6 follow-ups branch
 | F19 | Filter classes were widgets-plus-logic | Fixed, Phase 5 |
 | F20 | `MainWindow` owns workflow state | Scoped down and done, Phase 6 (opportunistic extraction only) |
 | F21 | Every `Item` stores its raw JSON | Overtaken by events (glaze migration); dead persistence path swept, PR #161 |
+| F22 | The settings a session keeps per league (the forum shop's threads, template, posted hash and last post, the Refresh Checked boxes, the currency ratios, last value and history) were kept beside the user store, in a file per account and league whose name was a hash of the two (`SqliteDataStore::MakeFilename`). The cause was scope encoded in a filename: the name had no realm and could take none, so two realms with a league of one name, and Path of Exile 1 and 2 with their Standard, would have shared one file. One type, `LeagueSettings`, knew the keys and the file since #295 | Fixed in #536 with schema 4, which ships in 0.19.0. The settings are in the user store, in `league_settings` and `currency_history`, keyed by realm and league; no game is stored, since the game is derived from the realm (ruled on #492). `UserStore::open` takes the session's identity and gives a store with the league's settings loaded, or refuses. In the transaction of the migration it copies the nine keys and the history from the old file, byte for byte, once for each of `pc`, `sony` and `xbox` and the league; `poe2` and any other realm start empty. The old file is opened for reading and writing, so that a journal an earlier version left is rolled back, and is only read: it stays as input to the buyout importer. One that cannot be read refuses the login and is asked again at the next. The same step deletes the game-set price rows (ruled on #292). Versions 0.18.10-beta.1 to 0.18.12 refuse a store at schema 4 (#257). Versions 0.16.0-alpha.1 to 0.18.9 have no such check and open it: they read and write the league's settings in the old file again, which is not copied a second time, and a game-set price row they store stays, since the step does not run again (`selectAuthored` still leaves such rows out). Standing constraint (above) |
 | F23 | `ModelViewRefresh` accumulated duplicate connections | Fixed, Phase 3 |
 | F24 | Dead update-cancellation members | Removed, Phase 2 |
 | F25 | `ItemsModel` minted out-of-contract indexes | Fixed, Phase 3 |

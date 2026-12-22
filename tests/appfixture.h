@@ -93,6 +93,16 @@ public:
 
     enum class Scene { StashTabs, Poe2Characters };
 
+    // The session the stash scene logs in as.
+    static SessionIdentity identity() { return makeTestIdentity(kAccount, kRealm, kLeague); }
+    // The session this fixture's scene logs in as.
+    SessionIdentity session() const
+    {
+        return (m_scene == Scene::Poe2Characters)
+                   ? makeTestIdentity(kAccount, kPoe2Realm, kPoe2League)
+                   : identity();
+    }
+
     // One tab of the scene, as the API sent it.
     struct Tab
     {
@@ -182,12 +192,7 @@ public:
 
     // What the login dialog does once the user is authenticated and presses
     // Login. The OAuth exchange before it is tst_applogin's.
-    void logIn()
-    {
-        const bool poe2 = (m_scene == Scene::Poe2Characters);
-        emit access().login().LoginRequested(
-            makeTestIdentity(kAccount, poe2 ? kPoe2Realm : kRealm, poe2 ? kPoe2League : kLeague));
-    }
+    void logIn() { emit access().login().LoginRequested(session()); }
 
     MainWindow &window() const { return access().mainWindow(); }
 
@@ -514,14 +519,14 @@ public:
     // the prices of items by item id, and of tabs by tab id.
     std::unordered_map<QString, Buyout> storedItemPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), session())
             ->buyouts()
             .loadItemBuyouts()
             .value();
     }
     std::unordered_map<QString, Buyout> storedTabPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), session())
             ->buyouts()
             .loadLocationBuyouts()
             .value();
@@ -655,7 +660,7 @@ private:
         if (!QDir().mkpath(data_dir.path())) {
             qFatal("AppFixture: cannot create the data directory");
         }
-        const auto store = openTestUserStore(data_dir, kAccount);
+        const auto store = openTestUserStore(data_dir, identity());
         std::vector<poe::StashTab> list;
         for (const Tab &tab : tabs) {
             poe::StashTab stash = *json::readStash(tab.reply);
@@ -676,7 +681,7 @@ private:
             readScene("poe2-characters-two-leagues.json"));
         const QDir data_dir(dir.filePath("data"));
         if (!listed || !QDir().mkpath(data_dir.path())
-            || !openTestUserStore(data_dir, kAccount)
+            || !openTestUserStore(data_dir, session())
                     ->characters()
                     .saveCharacterList(listed->characters)) {
             qFatal("AppFixture: could not save the character list");

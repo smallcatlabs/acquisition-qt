@@ -2793,18 +2793,20 @@ void ShopTest::storedShopSettingsAreUnchanged()
     ShopFixture fixture;
     fixture.shop->SetThread({"123", "456"});
     fixture.shop->SetShopTemplate("My shop: [items] ñ");
-    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
+                                fixture.buyoutFixture.identity),
              (QStringList{"shop='123;456'", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 
     fixture.shop->SetThread({});
-    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
+                                fixture.buyoutFixture.identity),
              (QStringList{"shop=NULL", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 }
 
 namespace {
 
     // Every write of a setting fails while it is in the file.
-    const QString kBlockSettings = "CREATE TRIGGER block_settings BEFORE INSERT ON data "
+    const QString kBlockSettings = "CREATE TRIGGER block_settings BEFORE INSERT ON league_settings "
                                    "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END";
 
 } // namespace
@@ -2856,7 +2858,7 @@ void ShopTest::threadsAndTheirHashAreSavedTogether()
     fixture.shop->SetThread({"123"});
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_hash BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_hash BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_hash' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
@@ -3069,7 +3071,7 @@ void ShopTest::failedWriteRemembersNeitherPostNorHash()
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_last_post' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
@@ -3116,7 +3118,7 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"DELETE FROM data WHERE key = 'shop_last_post'"}));
+                            {"DELETE FROM league_settings WHERE key = 'shop_last_post'"}));
     const auto reopened = fixture.buyoutFixture.openSettings();
     fixture.shop = fixture.makeShop(reopened.get());
     QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
@@ -3221,7 +3223,7 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
     const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
     fixture.shop->SetAutoUpdate(true);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_last_post' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
     size_t request = 1;

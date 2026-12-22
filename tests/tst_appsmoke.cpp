@@ -1099,30 +1099,25 @@ namespace {
     {
         const QDir data_dir(fixture.dir.filePath("data"));
         const QString viper = fixture.itemId(0, "Viper Suit");
-        {
-            const auto store = openTestUserStore(data_dir, AppFixture::kAccount);
-            if (store->buyouts().saveItemBuyout(makeChaosBuyout(7),
-                                                viper,
-                                                fixture.tabs[0].id,
-                                                ItemLocationType::STASH,
-                                                true)
-                != BuyoutSaveResult::Saved) {
-                qFatal("seedAnEarlierShop: cannot save the price");
-            }
+        const auto store = openTestUserStore(data_dir, AppFixture::identity());
+        if (store->buyouts().saveItemBuyout(makeChaosBuyout(7),
+                                            viper,
+                                            fixture.tabs[0].id,
+                                            ItemLocationType::STASH,
+                                            true)
+            != BuyoutSaveResult::Saved) {
+            qFatal("seedAnEarlierShop: cannot save the price");
         }
         const ShopPost earlier{kEarlierPostTime,
                                {{viper,
                                  "Viper Suit Loricated Ringmail",
                                  "b/o 7 chaos",
                                  R"(tab "KB/CF Champ")"}}};
-        const auto settings = LeagueSettings::open(data_dir,
-                                                   makeTestIdentity(AppFixture::kAccount,
-                                                                    AppFixture::kRealm,
-                                                                    AppFixture::kLeague));
-        if (!settings || !(*settings)->setShopThreads(AppFixture::kForumThread)
-            || !(*settings)->setShopPost("the hash of the shop an earlier session posted",
-                                         WriteShopPost(earlier))
-            || !(*settings)->setRefreshChecked(
+        LeagueSettings &settings = store->league();
+        if (!settings.setShopThreads(AppFixture::kForumThread)
+            || !settings.setShopPost("the hash of the shop an earlier session posted",
+                                     WriteShopPost(earlier))
+            || !settings.setRefreshChecked(
                 QString(R"({"%1":false,"%2":false})").arg(fixture.tabs[0].id, fixture.tabs[1].id))) {
             qFatal("seedAnEarlierShop: cannot save the league settings");
         }

@@ -16,6 +16,8 @@ class QSqlError;
 
 class BuyoutRepo;
 class CharacterRepo;
+class LeagueSettings;
+class SessionIdentity;
 class StashRepo;
 
 // Why a user store could not be opened (#295). The session is not started on
@@ -35,9 +37,15 @@ struct UserStoreError
         // The file, or the folder it is in, cannot be written. The user has
         // to give Acquisition permission to change them.
         NotWritable,
+        // The file an earlier version kept the league's settings in, which
+        // they are copied from, could not be opened or read (#536). It is
+        // not taken for an empty one, and it is asked again at the next
+        // login.
+        OldSettingsUnreadable,
     };
     Kind kind;
-    // The file, so the user can find it.
+    // The file, so the user can find it: the store, or for
+    // OldSettingsUnreadable the file of the earlier version.
     QString path;
 
     // What the user is told: what happened, what to do, and the file.
@@ -46,31 +54,41 @@ struct UserStoreError
 
 // The per-account database: data/userstore-<account>.db. There is no
 // unusable one: open() gives a store that opened, is of this build's schema
-// (migrated if it was older) and is ready for reads and writes, or says why
-// it could not (#295).
+// (migrated if it was older), has the settings of the session's league
+// loaded (copied, the first time, from the file an earlier version kept
+// them in) and is ready for reads and writes, or says why it could not
+// (#295, #536).
 class UserStore : public QObject
 {
     Q_OBJECT
 public:
-    static std::expected<std::unique_ptr<UserStore>, UserStoreError> open(const QDir &dir,
-                                                                          const QString &username);
+    // Opens the store of `scope`'s account in `dir`, for its realm and
+    // league.
+    static std::expected<std::unique_ptr<UserStore>, UserStoreError> open(
+        const QDir &dir, const SessionIdentity &scope);
     ~UserStore();
 
     StashRepo &stashes() { return *m_stashes; }
     CharacterRepo &characters() { return *m_characters; }
     BuyoutRepo &buyouts() { return *m_buyouts; }
+    // The settings of the league the store was opened for.
+    LeagueSettings &league() { return *m_league; }
 
 private:
-    explicit UserStore(const QString &username);
+    UserStore(const QDir &dir, const SessionIdentity &scope);
 
     std::optional<UserStoreError::Kind> openDatabase(const QString &filename);
     std::optional<int> userVersion(QSqlError *error = nullptr);
-    std::optional<UserStoreError::Kind> migrate();
+    // Everything the open changes in the store, in one transaction.
+    std::optional<UserStoreError::Kind> migrateAndSetUpLeague();
+    // The ladder, inside that transaction; false when a step failed.
+    bool migrate(int version);
 
     QSqlDatabase m_db;
     std::unique_ptr<StashRepo> m_stashes;
     std::unique_ptr<CharacterRepo> m_characters;
     std::unique_ptr<BuyoutRepo> m_buyouts;
+    std::unique_ptr<LeagueSettings> m_league;
 };
 
 // A connection for reading a store the session has opened (the start-up
