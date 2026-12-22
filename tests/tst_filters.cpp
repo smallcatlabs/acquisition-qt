@@ -30,6 +30,7 @@ private slots:
     void defaultAndRequiredFilters();
     void requirementSpellingsAndCatalystQuality();
     void requirementsWithMarkupAreFound();
+    void pathOfExile2DamageCritAndBlockAreFound();
     void socketColorFilters();
     void booleanFilter();
     void booleanPredicates();
@@ -446,6 +447,16 @@ void FiltersTest::defaultAndRequiredFilters()
     QVERIFY(MatchesFilter(*withoutRequirement, *required, requiredState));
 }
 
+// Whether the min/max filter with this caption reads `value` on the item.
+static bool finds(const FilterCatalog &catalog, const char *caption, const Item &item, double value)
+{
+    const auto *filter = findMinMaxFilterSpec(catalog, caption);
+    MinMaxState state;
+    state.min = value - 0.001;
+    state.max = value + 0.001;
+    return filter && MatchesFilter(item, *filter, state);
+}
+
 // #645: Path of Exile 2 names an attribute requirement in the game's markup,
 // "[Intelligence|Int]" or "[Strength|Strength]".
 void FiltersTest::requirementsWithMarkupAreFound()
@@ -453,20 +464,45 @@ void FiltersTest::requirementsWithMarkupAreFound()
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
-    const auto finds = [&catalog](const char *caption, const Item &item, double value) {
-        const auto *filter = findMinMaxFilterSpec(catalog, caption);
-        MinMaxState state;
-        state.min = value;
-        state.max = value;
-        return filter && MatchesFilter(item, *filter, state);
-    };
     const auto mask = readSceneItem("poe2-character-null-override.json", "Hooded Mask");
-    QVERIFY(finds("R. Level", *mask, 16));
-    QVERIFY(finds("R. Dex", *mask, 15));
-    QVERIFY(finds("R. Int", *mask, 15));
+    QVERIFY(finds(catalog, "R. Level", *mask, 16));
+    QVERIFY(finds(catalog, "R. Dex", *mask, 15));
+    QVERIFY(finds(catalog, "R. Int", *mask, 15));
     const auto hammer = readSceneItem("poe2-character-granted-skill.json",
                                       "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds("R. Str", *hammer, 11));
+    QVERIFY(finds(catalog, "R. Str", *hammer, 11));
+}
+
+// #645: Path of Exile 2 sends a property for each element, "Fire Damage",
+// where Path of Exile 1 sends one "Elemental Damage", and has names of its
+// own for the critical strike chance and the chance to block.
+void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    // 5-9 physical and 8-14 fire, 1.40 attacks a second.
+    const auto hammer = readSceneItem("poe2-character-granted-skill.json",
+                                      "Heated Smithing Hammer of the Brute");
+    QVERIFY(finds(catalog, "pDPS", *hammer, 9.8));
+    QVERIFY(finds(catalog, "eDPS", *hammer, 15.4));
+    QVERIFY(finds(catalog, "DPS", *hammer, 25.2));
+    QVERIFY(finds(catalog, "Crit.", *hammer, 5));
+
+    const auto shield = readSceneItem("poe2-character-granted-skill.json",
+                                      "Splintered Tower Shield");
+    QVERIFY(finds(catalog, "Block", *shield, 26));
+
+    // No scene has a weapon of two elements: these names are written after
+    // the fire damage's.
+    const auto elements = makeFilterItem("elements",
+                                         R"json(,
+        "properties": [
+            {"displayMode": 0, "name": "Cold Damage", "type": 10, "values": [["10-20", 5]]},
+            {"displayMode": 0, "name": "Lightning Damage", "type": 10, "values": [["1-29", 6]]},
+            {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["2.00", 0]]}
+        ])json");
+    QVERIFY(finds(catalog, "eDPS", *elements, 60));
 }
 
 // #263: requirements arrive as both "Int" and "Intelligence" (likewise Str

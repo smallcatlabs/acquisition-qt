@@ -670,6 +670,27 @@ UnnamedLine Item::unnamed_lines() const
     }
 }
 
+// Path of Exile 1 sends the damage of every element as the values of one
+// property; Path of Exile 2 sends a property for each element (#645).
+static bool is_elemental_damage(const QString &name)
+{
+    return name == "Elemental Damage" || name == "Fire Damage" || name == "Cold Damage"
+           || name == "Lightning Damage";
+}
+
+// The name a property's value is kept under: Path of Exile 1's, where Path of
+// Exile 2 has another for the same thing (#645).
+static QString property_key(const QString &name)
+{
+    if (name == "Critical Hit Chance") {
+        return QStringLiteral("Critical Strike Chance");
+    }
+    if (name == "Block chance") {
+        return QStringLiteral("Chance to Block");
+    }
+    return name;
+}
+
 void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
 {
     bool seen_plain_quality = false;
@@ -677,8 +698,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
         const QString name = Util::WithoutMarkup(prop.name);
         const auto &values = prop.values;
 
-        if (name == "Elemental Damage") {
-            m_elemental_damage.reserve(values.size());
+        if (is_elemental_damage(name)) {
             for (const auto &value : values) {
                 // We use std::get to explicitly convert from std::tuple to std::pair.
                 m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
@@ -707,7 +727,8 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
                 const auto n = strval.indexOf("/");
                 m_count = (n >= 0 ? strval.first(n) : strval).toInt();
             }
-            m_properties[name] = strval;
+            const QString key = property_key(name);
+            m_properties[key] = strval;
 
             // The filters need numbers, but values arrive in display form:
             // "8.00%", "+20%". Keep the display string above and store the
@@ -722,7 +743,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             bool ok = false;
             const double number = numeric.toDouble(&ok);
             if (ok) {
-                m_numeric_properties[name] = number;
+                m_numeric_properties[key] = number;
                 if (name.startsWith("Quality (")) {
                     // Catalyst quality: "Quality (Attribute Modifiers)". It
                     // counts as Quality unless the item has plain Quality.
