@@ -86,6 +86,13 @@ lives in `deps/`. Each is pinned by commit in `CMakeLists.txt`, with its release
 tag in a trailing comment. A tag can be moved and a commit cannot, so a build
 uses the sources that were reviewed or fails to configure.
 
+`.github/workflows/dependencies.yml` compares the pins once a week with what
+the libraries' projects publish. It keeps moved tags, newer releases and
+advisories in one issue, "Fetched libraries: new releases and advisories", and
+comments there only when something is new. To see the findings without the
+issue, run `.github/scripts/watch-dependencies.py`. It does not look at the
+libraries sentry-native brings as submodules, such as crashpad.
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
