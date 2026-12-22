@@ -15,7 +15,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Oldest macOS to run on")
 # tags on github are prefixed with a 'v'.
 
 project(acquisition
-    VERSION 0.18.12
+    VERSION 0.19.0
     DESCRIPTION "Stash and forum shop management for Path of Exile (TM)"
     HOMEPAGE_URL "https://github.com/smallcatlabs/acquisition-qt"
     LANGUAGES CXX
@@ -29,7 +29,7 @@ include(GNUInstallDirs)
 # and a final release clears it. Master carries the last suffix set until the
 # next commit that changes this line: a build of master made after a beta is
 # tagged and before that commit reports itself as that beta.
-set(app_version_suffix "")
+set(app_version_suffix "-dev")
 
 # Variables used in version_defines.h and platforn-specific files and properties.
 set(app_name            "${CMAKE_PROJECT_NAME}")
