@@ -90,7 +90,7 @@ void RePoE::Init(const QString &data_dir, poe::Game game)
     m_source = &SourceOf(game);
     spdlog::info("Initializing RePoE from {}", m_source->url);
 
-    if (HaveAllFiles()) {
+    if (HaveCompleteExport()) {
         if (auto saved = Build(); IsUsable(*saved)) {
             Finish(std::move(saved));
         }
@@ -355,11 +355,12 @@ QStringList RePoE::Filenames() const
     return QStringList(REPOE_FILES.begin(), REPOE_FILES.end()) + m_source->stat_translations;
 }
 
-bool RePoE::HaveAllFiles() const
+bool RePoE::HaveCompleteExport() const
 {
-    return std::ranges::all_of(Filenames(), [this](const QString &filename) {
-        return QFile::exists(LocalPath(filename));
-    });
+    return QFile::exists(LocalPath("version.txt"))
+           && std::ranges::all_of(Filenames(), [this](const QString &filename) {
+                  return QFile::exists(LocalPath(filename));
+              });
 }
 
 QString RePoE::LocalPath(const QString &filename) const

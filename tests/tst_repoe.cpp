@@ -38,6 +38,8 @@ private slots:
     // downloaded beside them is for the next start.
     void savedFilesAreUsedAtOnceAndANewerExportAtTheNextStart();
     void closingDuringADownloadLeavesTheSavedFilesUsable();
+    void filesWithoutARecordedVersionWaitForTheDownload();
+    void filesWithoutARecordedVersionAreUsedWhenTheDownloadFails();
     void version404WritesNothingAndFinishes();
     void dataFileFailureKeepsOldFilesAndFinishes();
     void successfulUpdateWritesFilesAndVersion();
@@ -311,6 +313,52 @@ void RePoETest::closingDuringADownloadLeavesTheSavedFilesUsable()
     QCOMPARE(categoryOf(repoe), QString("saved rings"));
     QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
     QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// A process killed while it moved downloads into place leaves files of two
+// exports, or all the new ones, and no version. They are not used at once,
+// and what replaces them is this session's: there is nothing to restart for.
+void RePoETest::filesWithoutARecordedVersionWaitForTheDownload()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Old Rings");
+    writeFile(temp.filePath("repoe/item_classes.min.json"), itemClassesJson("Mixed Rings"));
+    QVERIFY(QFile::remove(temp.filePath("repoe/version.txt")));
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    QSignalSpy installed(&repoe, &RePoE::updateInstalled);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(!repoe.game_data());
+    QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(installed.count(), 0);
+    QCOMPARE(categoryOf(repoe), QString("new rings"));
+    QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v2"));
+}
+
+void RePoETest::filesWithoutARecordedVersionAreUsedWhenTheDownloadFails()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Saved Rings");
+    QVERIFY(QFile::remove(temp.filePath("repoe/version.txt")));
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    QVERIFY(!repoe.game_data());
+    // The wait is bounded by the request's own timeout.
+    QVERIFY(network.sent(0).request.transferTimeoutAsDuration().count() > 0);
+    network.sent(0).reply->finish({}, 0, QNetworkReply::OperationCanceledError);
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(categoryOf(repoe), QString("saved rings"));
+    QVERIFY(!QFile::exists(temp.filePath("repoe/version.txt")));
 }
 
 void RePoETest::version404WritesNothingAndFinishes()

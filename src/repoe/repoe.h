@@ -61,7 +61,9 @@ private:
     void InstallDownloads();
     void FinishWithLocalFiles(const QString &reason);
     void Finish(std::shared_ptr<const GameData> data);
-    bool HaveAllFiles() const;
+    // Whether every file is saved, and the version, which is recorded last:
+    // without it the files can be of two exports.
+    bool HaveCompleteExport() const;
     // Builds the game data from the files on disk: those in use, or with
     // PART_SUFFIX those just downloaded.
     std::shared_ptr<const GameData> Build(const QString &suffix = {});
