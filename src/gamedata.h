@@ -25,6 +25,7 @@ struct GameDataFiles
 {
     QByteArray item_classes{};
     QByteArray base_items{};
+    // The main one first.
     std::vector<QByteArray> stat_translations{};
     // mods.min.json: what gives a mod line's side (SideOf, #551).
     QByteArray mods{};
@@ -66,8 +67,9 @@ public:
     // Whether the game data, or the pseudo-mods, give this mod name.
     bool IsModName(const QString &name) const { return m_mods.contains(name); }
 
-    // Whether the stat translations gave any mod name. An export can go out
-    // with every one of them empty, which is no error in the file (#644).
+    // Whether the first of the stat translations, the main one, gave any mod
+    // name. An export can go out with it empty, which is no error in the
+    // file (#644).
     bool NamesMods() const { return m_names_mods; }
 
     // Every mod name, sorted without regard to case: the names the Mods

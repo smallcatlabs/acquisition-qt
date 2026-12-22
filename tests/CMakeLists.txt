@@ -634,6 +634,7 @@ acq_add_scenario_test(tst_appsmoke
     aLiveRunsRecordIsWhatTheWindowShows
     categoryFilterWorksOnceTheGameDataIsIn
     aPathOfExile2SessionHasItsOwnGameData
+    savedGameDataNeedsNoAnswerFromItsServer
     anUnknownRealmIsRefused
     refreshCheckedKeepsTheView
     refreshSelectedKeepsTheView

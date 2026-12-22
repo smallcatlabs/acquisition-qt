@@ -461,7 +461,8 @@ void Application::OnLogin(const SessionIdentity &identity)
     login().AcceptLogin(identity);
 
     // The session's items are built from its own game's data (#644), which is
-    // loaded once, now that its realm is settled.
+    // loaded once, now that its realm is settled. With files saved by an
+    // earlier start it is there when Init returns.
     spdlog::debug("Application: initializing RePoE");
     repoe().Init(m_data_dir.absolutePath(), *game);
 

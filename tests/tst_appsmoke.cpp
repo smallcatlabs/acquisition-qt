@@ -62,6 +62,7 @@ private slots:
     void categoryFilterWorksOnceTheGameDataIsIn();
     // The session's items are built from its own game's data (#644).
     void aPathOfExile2SessionHasItsOwnGameData();
+    void savedGameDataNeedsNoAnswerFromItsServer();
     void anUnknownRealmIsRefused();
     // Step 3: a refresh keeps selection, the current row and collapsed tabs.
     void refreshCheckedKeepsTheView();
@@ -385,30 +386,13 @@ void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
 
 void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
 {
-    const QString league = "Early Access"; // the scene's
-    AppFixture fixture([&](AppFixture &f) {
+    AppFixture fixture([](AppFixture &f) {
         const QByteArray reply = readScene("poe2-character-granted-skill.json");
         const auto character = json::readCharacter(reply);
         QVERIFY(character.has_value());
         const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
         QVERIFY(store->characters().saveCharacterList({*character}));
         QVERIFY(store->characters().saveCharacter(*character, reply));
-
-        // Entries of Path of Exile 2's export for two of its items. Path of
-        // Exile 1's data has neither.
-        const QString poe2 = "https://repoe-fork.github.io/poe2/";
-        f.network->answer(poe2 + "version.txt", {.body = "1.0.0.5.3"});
-        f.network
-            ->answer(poe2 + "item_classes.min.json",
-                     {.body = R"({"ManaFlask":{"name":"Mana Flasks"},"Belt":{"name":"Belts"}})"});
-        f.network->answer(
-            poe2 + "base_items.min.json",
-            {.body
-             = R"({"Metadata/Items/Flasks/FourFlaskMana1":{"domain":"flask","item_class":"ManaFlask","name":"Lesser Mana Flask","release_state":"released","tags":[]},"Metadata/Items/Belts/FourBelt2":{"domain":"item","item_class":"Belt","name":"Linen Belt","release_state":"released","tags":[]}})"});
-        f.network->answer(poe2 + "mods.min.json", {.body = "{}"});
-        f.network->answer(
-            poe2 + "stat_translations/stat_descriptions.min.json",
-            {.body = R"([{"English":[{"format":["#"],"string":"+{0} to [Strength|Strength]"}]}])"});
     });
 
     // Nothing is loaded before a login has settled the realm.
@@ -417,7 +401,7 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
              QStringList());
 
     emit fixture.access().login().LoginRequested(
-        makeTestIdentity(AppFixture::kAccount, "poe2", league));
+        makeTestIdentity(AppFixture::kAccount, AppFixture::kPoe2Realm, AppFixture::kPoe2League));
     ScreenshotOnFailure screenshot{fixture.window()};
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 1);
     const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
@@ -433,6 +417,33 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
     category.setCurrentIndex(mana_flasks);
     QTRY_COMPARE(shown(fixture).filter("Flask").size(), 1);
     QVERIFY2(text(fixture).contains("Lesser Mana Flask"), qPrintable(text(fixture)));
+}
+
+// The files an earlier start saved are enough: the items are shown while the
+// server they came from has not answered.
+void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
+{
+    AppFixture fixture([](AppFixture &f) {
+        const QDir data_dir(f.dir.path());
+        QVERIFY(data_dir.mkpath("repoe/stat_translations"));
+        const auto save = [&](const QString &name, const QByteArray &bytes) {
+            QFile file(data_dir.filePath("repoe/" + name));
+            QVERIFY(file.open(QIODevice::WriteOnly) && (file.write(bytes) == bytes.size()));
+        };
+        save("version.txt", "3.29.3.6");
+        save("item_classes.min.json", AppFixture::readFixture("repoe/item_classes.min.json"));
+        save("base_items.min.json", AppFixture::readFixture("repoe/base_items.json"));
+        save("mods.min.json", AppFixture::readFixture("repoe/mods.json"));
+        save("stat_translations.min.json", AppFixture::readFixture("repoe/stat_translations.json"));
+        save("stat_translations/necropolis.min.json", "[]");
+        f.network->answer("https://repoe-fork.github.io/version.txt", {.hold = true});
+    });
+    fixture.logIn();
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
+    QCOMPARE(fixture.categoryBox().count(), 92);
+    QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
+    QCOMPARE(surprises(fixture), QString());
 }
 
 // A realm no game is known for starts no session: there would be no data to
