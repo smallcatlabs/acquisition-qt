@@ -69,8 +69,9 @@ negative roll keeps its sign: `-22% to Lightning Resistance` is
 
 The names the Mods filter offers come from the game data Acquisition downloads.
 Acquisition looks for newer game data after each login and uses it from the
-next start on; the log says when to restart. Until then, items a new league
-brings can lack their category, and their mods a name.
+next start on. When it has downloaded some, the right of the status bar says
+*New game data: restart to use it*, and the log says so too. Until then, items
+a new league brings can lack their category, and their mods a name.
 Some lines on your items fit none of them: a line that names a passive
 (`Allocates Watchtowers`), the wording a mod had in an older league, a mod
 from game data Acquisition does not load. Such a line is still searched,

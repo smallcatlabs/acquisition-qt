@@ -41,6 +41,9 @@ signals:
     void StatusUpdate(ProgramState state, const QString &status);
     // Emitted exactly once per Init, whether or not the update succeeded.
     void finished();
+    // A newer export was installed while the session runs on the saved one:
+    // the next start uses it. After finished(), at most once per Init.
+    void updateInstalled();
 public slots:
     void OnVersionReceived();
     void OnFileReceived();

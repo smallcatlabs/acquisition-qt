@@ -257,6 +257,9 @@ void RePoE::InstallDownloads()
                      "is not recorded as current; the next start asks again",
                      QString::fromUtf8(m_remote_version));
         if (IsInitialized()) {
+            for (const QString &error : downloaded->errors()) {
+                spdlog::warn("{}", error);
+            }
             DiscardDownloads();
             return;
         }
@@ -298,6 +301,7 @@ void RePoE::InstallDownloads()
     if (IsInitialized()) {
         spdlog::warn("New game data was downloaded. Restart Acquisition to use it, so that new "
                      "items get their category and mod names.");
+        emit updateInstalled();
         return;
     }
     Finish(std::move(downloaded));

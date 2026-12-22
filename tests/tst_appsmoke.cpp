@@ -44,6 +44,7 @@
 #include "shopupdate.h"
 #include "testsuite.h"
 #include "util/databackup.h"
+#include "util/programstate.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
 
@@ -63,6 +64,7 @@ private slots:
     // The session's items are built from its own game's data (#644).
     void aPathOfExile2SessionHasItsOwnGameData();
     void savedGameDataNeedsNoAnswerFromItsServer();
+    void newGameDataIsSaidInTheStatusBar();
     void anUnknownRealmIsRefused();
     // Step 3: a refresh keeps selection, the current row and collapsed tabs.
     void refreshCheckedKeepsTheView();
@@ -419,30 +421,82 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
     QVERIFY2(text(fixture).contains("Lesser Mana Flask"), qPrintable(text(fixture)));
 }
 
-// The files an earlier start saved are enough: the items are shown while the
-// server they came from has not answered.
-void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
-{
-    AppFixture fixture([](AppFixture &f) {
-        const QDir data_dir(f.dir.path());
+namespace {
+
+    // The game data the fixture serves, as an earlier start saved it.
+    void saveGameData(const AppFixture &fixture, const QByteArray &version)
+    {
+        const QDir data_dir(fixture.dir.path());
         QVERIFY(data_dir.mkpath("repoe/stat_translations"));
         const auto save = [&](const QString &name, const QByteArray &bytes) {
             QFile file(data_dir.filePath("repoe/" + name));
             QVERIFY(file.open(QIODevice::WriteOnly) && (file.write(bytes) == bytes.size()));
         };
-        save("version.txt", "3.29.3.6");
+        save("version.txt", version);
         save("item_classes.min.json", AppFixture::readFixture("repoe/item_classes.min.json"));
         save("base_items.min.json", AppFixture::readFixture("repoe/base_items.json"));
         save("mods.min.json", AppFixture::readFixture("repoe/mods.json"));
         save("stat_translations.min.json", AppFixture::readFixture("repoe/stat_translations.json"));
         save("stat_translations/necropolis.min.json", "[]");
-        f.network->answer("https://repoe-fork.github.io/version.txt", {.hold = true});
+    }
+
+} // namespace
+
+// The files an earlier start saved are enough: the items are shown while the
+// server they came from has not answered.
+void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.6");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
     });
-    fixture.logIn();
+    QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
-    QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
     QCOMPARE(fixture.categoryBox().count(), 92);
     QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
+
+    // Nothing newer: nothing to restart for.
+    QTest::qWait(300);
+    QVERIFY(!fixture.window().findChild<QLabel *>("gameDataLabel")->isVisible());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// Newer game data that arrives while a refresh runs is for the next start.
+// The status bar says so until then, beside what it says of the refresh.
+void AppSmokeTest::newGameDataIsSaidInTheStatusBar()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.5");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    auto *notice = fixture.window().findChild<QLabel *>("gameDataLabel");
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+
+    QAction *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
+    QVERIFY(refresh_all);
+    bool said_during_the_refresh = false;
+    const auto watch = connect(&fixture.access().itemsManager(),
+                               &ItemsManager::StatusUpdate,
+                               notice,
+                               [&](ProgramState state) {
+                                   said_during_the_refresh |= (state == ProgramState::Busy)
+                                                              && notice->isVisible();
+                               });
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] {
+        refresh_all->trigger();
+        fixture.network->release();
+    })));
+    disconnect(watch);
+    QVERIFY(said_during_the_refresh);
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), QString("New game data: restart to use it"));
+    QVERIFY2(fixture.statusText().contains("Ready"), qPrintable(fixture.statusText()));
+    saveTestScreenshot(fixture.window(), "notice");
     QCOMPARE(surprises(fixture), QString());
 }
 
