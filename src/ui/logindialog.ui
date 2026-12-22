@@ -83,7 +83,7 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="0">
+      <item row="2" column="0">
        <widget class="QLabel" name="leagueLabel">
         <property name="minimumSize">
          <size>
@@ -97,6 +97,16 @@
        </widget>
       </item>
       <item row="1" column="1">
+       <widget class="QLabel" name="realmNoteLabel">
+        <property name="text">
+         <string>Path of Exile 2: characters only, without stash tabs, prices or a forum shop</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
        <widget class="QComboBox" name="leagueComboBox">
         <property name="enabled">
          <bool>false</bool>
@@ -106,7 +116,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="3" column="0">
        <widget class="QCheckBox" name="advancedCheckBox">
         <property name="text">
          <string>Show Advanced Options</string>

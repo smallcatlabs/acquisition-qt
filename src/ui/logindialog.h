@@ -6,13 +6,17 @@
 #include <QDialog>
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 
+#include <expected>
 #include <variant>
 
 #include "sessionidentity.h"
 
 class QNetworkReply;
+class QNetworkRequest;
 class QSettings;
+class QTimer;
 
 class NetworkManager;
 class OAuthManager;
@@ -47,7 +51,6 @@ signals:
     // and a waiting browser login goes on (#295).
     void LoginRequested(const SessionIdentity &identity);
 private slots:
-    void OnLeaguesReceived();
     void OnAuthenticateButtonClicked();
     void OnLoginTabChanged(int index);
     void OnLoginButtonClicked();
@@ -67,30 +70,54 @@ protected:
     bool event(QEvent *e);
 
 private:
-    // The league list of the realm chosen, a state machine (logindialog.cpp
-    // has its transitions). The league box, the list's error and Login are
-    // shown from it.
+    // A list of leagues, a state machine (logindialog.cpp has its
+    // transitions). There are two: the realm chosen has a league list, or its
+    // leagues are those of the account's characters. The league box, the
+    // list's error and Login are shown from the one the realm chosen uses.
+    struct NotAsked // nothing has been asked that still counts
+    {};
     struct Asking // its request is on its way
     {
         QPointer<QNetworkReply> reply;
         QString error; // why the request before it failed; shown until this one is answered
     };
-    struct Have // the league box holds it
-    {};
+    struct Have
+    {
+        QStringList leagues;
+    };
     struct Failed // it could not be had
     {
         QString error;
     };
-    using LeagueList = std::variant<Asking, Have, Failed>;
+    struct Waiting // a 429: nothing is asked until m_character_leagues_wait fires
+    {
+        QString error;
+    };
+    using LeagueList = std::variant<NotAsked, Asking, Have, Failed, Waiting>;
+    // The leagues in a reply, or why there are none, for the user.
+    using LeagueReader = std::expected<QStringList, QString> (*)(const QByteArray &reply);
 
     void LoadSettings();
+    // Asks for the leagues of the realm chosen, if that is due.
+    void ChooseRealm();
     void RequestLeagues();
+    // Brings the characters' leagues in line with the login held, and asks
+    // for them if the realm chosen needs them.
+    void FollowLogin();
+    void RequestCharacterLeagues();
     void LoginWithOAuth();
-    void LeaguesRequestError(const QString &error, const QByteArray &reply);
-    // The one place the league list's state changes.
-    void EnterLeagueList(LeagueList next);
-    // Why the last answered request gave no list; empty if it gave one.
-    QString LeagueListError() const;
+    void SendLeagueRequest(LeagueList &list, const QNetworkRequest &request, LeagueReader read);
+    LeagueList LeaguesAnswered(const LeagueList &list, QNetworkReply *reply, LeagueReader read);
+    // The one place a league list's state changes.
+    void EnterLeagueList(LeagueList &list, LeagueList next);
+    bool RealmHasLeagueList() const;
+    // The list the realm chosen uses.
+    const LeagueList &ShownLeagueList() const;
+    void ShowLeagueList();
+    // The setting the league of a realm is remembered in.
+    static QString LeagueSetting(const QString &realm);
+    // Why there is no list; empty if there is one, or none was asked for.
+    static QString LeagueListError(const LeagueList &list);
     void DisplayError(const QString &error);
     void DisplayAuthenticationError(const QString &error);
     void ClearError();
@@ -112,7 +139,13 @@ private:
     // about the dialog's own button, not about the login.
     bool m_authenticating = false;
 
-    LeagueList m_league_list; // the constructor sends the first request
+    // The league list of the realm chosen; NotAsked while that has none.
+    LeagueList m_league_list;
+    // The leagues of the characters of m_character_leagues_account. They are
+    // kept whatever realm is chosen (#643).
+    LeagueList m_character_leagues;
+    QString m_character_leagues_account;
+    QTimer *m_character_leagues_wait;
     // Why the last sign-in or login attempt failed; empty until one does,
     // and again once the user tries again.
     QString m_login_error;

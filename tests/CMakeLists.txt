@@ -587,6 +587,14 @@ acq_add_scenario_test(tst_applogin
     newRealmsListIsWaitedForWhenTheEarlierIsDropped
     leagueListErrorStandsUntilTheNextAnswer
     savedLeagueIsShownThoughNoListHasIt
+    poe2AsksForItsLeaguesOnceSignedIn
+    poe2AnswerIsKeptWhileAnotherRealmIsChosen
+    poe2LeaguesAreThoseOfTheAccountSignedIn
+    poe2ListThatGivesNoLeagueIsAnError
+    poe2ListRefusedForTheTokenIsAskedAgain
+    poe2ListTooSoonWaitsAsToldBeforeAskingAgain
+    savedPoe2LeagueIsChosenOnlyWhileItIsListed
+    poe2LoginShowsItsCharacters
     apiRejectionRenewsTheLogin
     refusedRenewalEndsTheLoginInTheSession
     loginIsWithdrawnWhenTheHeldLoginIsRefused
