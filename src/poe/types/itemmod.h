@@ -53,6 +53,8 @@ namespace poe {
         };
 
         QString description; // string
+        // ?string; on veiled mods: a video identifier, such as Suffix02, drawn anew for each reply
+        std::optional<QString> image;
         // NOTE: GGG sometimes sends an empty array; see the reader.
         std::optional<ItemMod::Flags> flags; // ?object
     };

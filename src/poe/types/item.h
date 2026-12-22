@@ -150,10 +150,11 @@ namespace poe {
         std::optional<std::vector<poe::MercenarySkill>> mercenarySkills; // ?array of MercenarySkill
         // ?array of string; only allocated mods are included
         std::optional<std::vector<QString>> crucibleMods;
-        std::optional<std::vector<QString>> veiledMods; // ?array of string; random video identifier
-        std::optional<bool> veiled;                     // ?bool; always true if present
-        std::optional<bool> desecrated;                 // ?bool; PoE2 only; always true if present
-        std::optional<QString> descrText;               // ?string
+        // ?array of ItemMod; an array of string until December 18, 2026, a shape that is not read
+        std::optional<std::vector<poe::ItemMod>> veiledMods;
+        std::optional<bool> veiled;                      // ?bool; always true if present
+        std::optional<bool> desecrated;                  // ?bool; PoE2 only; always true if present
+        std::optional<QString> descrText;                // ?string
         std::optional<std::vector<QString>> flavourText; // ?array of string
         std::optional<bool> isRelic;                     // ?bool; always true if present
         std::optional<int> foilVariation;                // ?int

@@ -45,6 +45,7 @@ class WireTypesTest : public QObject
 private slots:
     // 3.30.0
     void itemModRareOnlyFlagIsRead();
+    void veiledModsAreRead();
     void rareOnlyAloneDoesNotMoveAnExplicitMod();
     void rareOnlyDoesNotOverrideCrafted();
     void doubleCorruptedCountsAsCorrupted();
@@ -166,6 +167,27 @@ void WireTypesTest::itemModRareOnlyFlagIsRead()
     // "no recognized flag" fallback, so the routing pins below cannot catch
     // that on their own.
     QVERIFY(!mod->flags->any());
+}
+
+// The game sends each veiled mod as an object since December 18, 2026, where
+// it sent an identifier alone (N58). The ring has one, a suffix, beside three
+// mods that are not veiled, and is shown to have it.
+void WireTypesTest::veiledModsAreRead()
+{
+    const auto stash = json::readStash(readScene("stash-veiled-suffix.json"));
+    QVERIFY(stash && stash->items);
+    QCOMPARE(stash->items->size(), size_t(1));
+    const poe::Item &wire = stash->items->front();
+    QVERIFY(wire.veiledMods);
+    QCOMPARE(wire.veiledMods->size(), size_t(1));
+    QCOMPARE(wire.veiledMods->front().description, QString("Veiled Suffix"));
+    QCOMPARE(wire.veiledMods->front().image, std::optional<QString>("Suffix02"));
+
+    const Item ring(emptyGameData(), wire, makeTestStashLocation());
+    QCOMPARE(textMods(ring, "explicitMods").size(), size_t(3));
+    const QString text = ring.GameText();
+    QVERIFY2(text.endsWith("{ Suffix Modifier \"of the Veil\" }\nVeiled Suffix"), qPrintable(text));
+    QVERIFY2(!text.contains("Veiled Prefix"), qPrintable(text));
 }
 
 void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()

@@ -2,7 +2,7 @@
 
 === Mazarine Mind Cage of Adamantite Skin
 id: 3287d1b685c331291c729bef90e44415ba161d611a4d35029aa51fb7cc0c693d
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="5" realm="pc"]
 frame type 1, category 'helmets', item level 71, 2x2, count 1
 flags: identified, path of building item
@@ -41,11 +41,11 @@ tooltip:
   <hr>
   <font color='#88f'>+62 to maximum Mana<br>
   23% increased Stun and Block Recovery</font></center>
-hash: 9f7dde24e0108a0836013b7c8ac43fbe
+hash: 71bae6703eba3ef00422dfea31c83d99
 
 === Cataclysm Spiral Iron Ring
 id: 6b8d74ec6f49522b787e37391b4dd48ddebbc93dbe4bfe34f05a82a32d4aa482
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
 frame type 2, category 'rings', item level 72, 1x1, count 1
 flags: identified, path of building item
@@ -86,11 +86,11 @@ tooltip:
   <font color='#88f'>+26 to Intelligence<br>
   Adds 1 to 2 Physical Damage to Attacks<br>
   Gain 25 Life per Enemy Killed</font></center>
-hash: 7544b2b13ee0d9e796baa852ed861a04
+hash: 815706157f058497ceee9ee1dcd226ec
 
 === The Oppressor Elegant Round Shield
 id: a7d48a8763ffd31fc01da4b0bd42b481c9f1483eb613bb37bf1a12fabd1a2b21
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="18" realm="pc"]
 frame type 3, category 'shields', item level 80, 2x3, count 1
 flags: identified, corrupted, path of building item
@@ -163,11 +163,11 @@ tooltip:
   You take 20% of Damage from Blocked Hits</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 572f74759ca8ec29d612e18e79be8499
+hash: c2b6c3683603b3d1b79f62b3520dc4f5
 
 === Polar Slaughter Knife
 id: bba723d7d2553606d04f04275ed4f11bb93d781bdf9974129c569a7a5d80c74d
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
 frame type 1, category 'rune daggers', item level 81, 1x3, count 1
 flags: identified, path of building item
@@ -225,11 +225,11 @@ tooltip:
   <font color='#88f'>45% increased Global Critical Strike Chance</font><br>
   <hr>
   <font color='#88f'>Adds 55 to 123 Cold Damage</font></center>
-hash: df15afd5dbd72816522395a0c5a3aef5
+hash: 57e71dcc82163d6f59d08c31c9eb020a
 
 === Notable Small Cluster Jewel of the Crystal
 id: b61eaedaf3b9f290b017ac35010c3f6667f65120b1d8290f59dc0e1f1b7d6bac
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="15" realm="pc"]
 frame type 1, category 'jewels', item level 73, 1x1, count 1
 flags: identified, enchanted, path of building item
@@ -265,11 +265,11 @@ tooltip:
   <hr>
   <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Heart of Iron</font></center>
-hash: 7f1acb78742e6ad89c24c278189c9225
+hash: c179a058edb1bf460a410500a90cca17
 
 === Onyx Amulet
 id: 4d95a7ae1d5a6d40e853303ba026336604b2dbf271871db3f8f9114e60753073
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
 frame type 1, category 'amulets', item level 72, 1x1, count 1
 flags: path of building item
@@ -294,11 +294,11 @@ tooltip:
   <font color='#88f'>+10 to all Attributes</font><br>
   <hr>
   <font color='#d20000'>Unidentified</font></center>
-hash: 3067acde803bfe268bbe99cc22d23190
+hash: 35e8e5f1c21f1722242fd7a0d8312d05
 
 === Plague Ichor Viridian Jewel
 id: 08b40e20cead840f0a7db50f5f73a5fad2231f7d75cbb5c0e28a759d27fae0b2
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="21" realm="pc"]
 frame type 2, category 'jewels', item level 83, 1x1, count 1
 flags: identified, corrupted, path of building item
@@ -345,11 +345,11 @@ tooltip:
   +8% to all Elemental Resistances</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 25478b6ee5688d77b453ce560bda3058
+hash: 9df4adbba366b6364b14eaa57149286a
 
 === Medium Cluster Jewel
 id: dd84e1b0910b5aa0f3e0ec98e56b97378457da76f321a18022acacc120c84ff8
-location: #1, "Dump Tab"
+location: #1, "Tab 42"
 forum code: [linkItem location="Stash1" league="Corpus" x="1" y="4" realm="pc"]
 frame type 0, category 'jewels', item level 83, 1x1, count 1
 flags: identified, enchanted, path of building item
@@ -372,7 +372,7 @@ tooltip:
   <font color='#b4b4ff'>Adds 5 Passive Skills<br>
   1 Added Passive Skill is a Jewel Socket<br>
   Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage</font></center>
-hash: 647589a12c03fcbd880c0005ee5fa393
+hash: 5895dbaafe40b903d7eeedff50f06ffe
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

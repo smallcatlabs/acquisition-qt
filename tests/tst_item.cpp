@@ -1537,7 +1537,9 @@ void ItemTest::copiedTextIsTheGamesOwnFormat()
             {"description": "31% increased Flask Charges gained"},
             {"description": "20% increased Flask Life Recovery rate"}
         ],
-        "veiledMods": ["Suffix05"],
+        "veiledMods": [
+            {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+        ],
         "veiled": true,
         "frameType": 2,
         "frameTypeId": "Rare",
@@ -1614,7 +1616,10 @@ void ItemTest::copiedTextHasTheItemsProperties()
             {"description": "Attacks have 20% chance to cause Bleeding"},
             {"description": "27% increased Damage with Bleeding"}
         ],
-        "veiledMods": ["Prefix04", "Suffix05"],
+        "veiledMods": [
+            {"description": "Veiled Prefix", "image": "Prefix04", "flags": {"veiled": true}},
+            {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+        ],
         "veiled": true,
         "frameType": 2,
         "frameTypeId": "Rare",

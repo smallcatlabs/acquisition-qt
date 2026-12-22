@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -11,6 +14,7 @@
 
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
+#include "logcapture.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
@@ -50,9 +54,11 @@ private slots:
     void savedCharacterBytesAreStoredVerbatim();
     void stashReadGivesTheCachedStash();
     void stashReadOfNothingCachedIsNullopt();
+    void cachedStashThisVersionCannotReadIsNamedInAWarning();
     void stashReadsThatFailSaySo();
     void characterReadGivesTheCachedCharacter();
     void characterReadOfNothingCachedIsNullopt();
+    void cachedCharacterThisVersionCannotReadIsNamedInAWarning();
     void characterReadsThatFailSaySo();
 };
 
@@ -93,6 +99,32 @@ namespace {
         std::unique_ptr<StashRepo> stashes;
         std::unique_ptr<CharacterRepo> characters;
     };
+
+    // `reply` with the veiled mods of its items as the game sent them before
+    // December 18, 2026: each its identifier alone, now its `image`.
+    QByteArray withOldVeiledMods(const QByteArray &reply, const QString &list)
+    {
+        QJsonObject object = QJsonDocument::fromJson(reply).object();
+        QJsonArray items = object[list].toArray();
+        for (QJsonValueRef value : items) {
+            QJsonObject item = value.toObject();
+            QJsonArray ids;
+            for (const QJsonValue &mod : item["veiledMods"].toArray()) {
+                ids.append(mod["image"]);
+            }
+            item["veiledMods"] = ids;
+            value = item;
+        }
+        object[list] = items;
+        return QJsonDocument(object).toJson(QJsonDocument::Compact);
+    }
+
+    // The warnings alone: the JSON reader logs an error of its own, with the
+    // place it stopped at.
+    QStringList warningsOf(const LogCapture &log)
+    {
+        return LogCapture::withLevels(log.lines()).filter("[warning]");
+    }
 
     poe::StashTab makeTab(const QString &id,
                           const QString &type = "PremiumStash",
@@ -359,6 +391,41 @@ void ReconcileTest::stashReadOfNothingCachedIsNullopt()
     }
 }
 
+// A cached reply this version cannot read loads nothing at start, so the log
+// names the tab to refresh. A row that was never fetched is the ordinary
+// case and says nothing.
+void ReconcileTest::cachedStashThisVersionCannotReadIsNamedInAWarning()
+{
+    RepoFixture f;
+    const auto tab = json::readStash(readScene("stash-veiled-suffix.json"));
+    QVERIFY(tab);
+    QVERIFY(f.stashes->saveStashList({*tab, makeTab("tab-other-version"), makeTab("tab-listed")},
+                                     kRealm,
+                                     kLeague));
+    // The veiled mods as the game sent them before December 18, 2026.
+    QVERIFY(f.stashes->saveStash(*tab,
+                                 withOldVeiledMods(readScene("stash-veiled-suffix.json"), "items"),
+                                 kRealm,
+                                 kLeague));
+    QVERIFY(saveStashFixture(*f.stashes, makeTab("tab-other-version"), kRealm, kLeague));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("UPDATE stashes SET json_version = json_version + 1"
+                   " WHERE id = 'tab-other-version'"));
+
+    const auto warnings = [&](const QString &id) {
+        const LogCapture log(spdlog::level::warn);
+        const auto read = f.stashes->getStash(id, kRealm, kLeague);
+        return (read && !*read) ? warningsOf(log) : QStringList{"the read gave a stash or failed"};
+    };
+    const QString said("[warning] The cached items of stash tab '%1' (Reconcile League) cannot be "
+                       "read by this version and were not loaded; refresh the tab to load them "
+                       "again (id='%2')");
+    QCOMPARE(warnings(tab->id), QStringList{said.arg(tab->name, tab->id)});
+    QCOMPARE(warnings("tab-other-version"),
+             QStringList{said.arg("Tab tab-other-version", "tab-other-version")});
+    QCOMPARE(warnings("tab-listed"), QStringList{});
+}
+
 void ReconcileTest::stashReadsThatFailSaySo()
 {
     RepoFixture f;
@@ -408,6 +475,39 @@ void ReconcileTest::characterReadOfNothingCachedIsNullopt()
         QVERIFY2(read.has_value(), qPrintable(id));
         QVERIFY2(!read->has_value(), qPrintable(id));
     }
+}
+
+void ReconcileTest::cachedCharacterThisVersionCannotReadIsNamedInAWarning()
+{
+    RepoFixture f;
+    QVERIFY(f.characters->saveCharacterList({makeCharacter("charid0001", "Listed"),
+                                             makeCharacter("charid0002", "OldFormat"),
+                                             makeCharacter("charid0003", "OtherVersion")}));
+    // No scene of a character has a veiled mod: this is the ring of the
+    // stash's scene, worn.
+    QJsonObject wearing{{"id", "charid0002"}, {"name", "OldFormat"}};
+    wearing["equipment"] = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json"))
+                               .object()["items"];
+    QVERIFY(f.characters->saveCharacter(makeCharacter("charid0002", "OldFormat"),
+                                        withOldVeiledMods(QJsonDocument(wearing).toJson(),
+                                                          "equipment")));
+    QVERIFY(saveCharacterFixture(*f.characters, makeCharacter("charid0003", "OtherVersion")));
+    QSqlQuery q(*f.db);
+    QVERIFY(q.exec("UPDATE characters SET json_version = json_version + 1"
+                   " WHERE id = 'charid0003'"));
+
+    const auto warnings = [&](const QString &id) {
+        const LogCapture log(spdlog::level::warn);
+        const auto read = f.characters->getCharacter(id);
+        return (read && !*read) ? warningsOf(log)
+                                : QStringList{"the read gave a character or failed"};
+    };
+    const QString said("[warning] The cached items of character '%1' cannot be read by this "
+                       "version and were not loaded; refresh the character to load them again "
+                       "(id='%2')");
+    QCOMPARE(warnings("charid0002"), QStringList{said.arg("OldFormat", "charid0002")});
+    QCOMPARE(warnings("charid0003"), QStringList{said.arg("OtherVersion", "charid0003")});
+    QCOMPARE(warnings("charid0001"), QStringList{});
 }
 
 void ReconcileTest::characterReadsThatFailSaySo()

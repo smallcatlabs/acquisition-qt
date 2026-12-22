@@ -196,7 +196,7 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
 
     QSqlQuery q(m_db);
 
-    if (!q.prepare("SELECT json_data, json_version FROM characters WHERE id = :id")) {
+    if (!q.prepare("SELECT json_data, json_version, name FROM characters WHERE id = :id")) {
         return std::unexpected(ds::queryFailure("CharacterRepo::getCharacter()", q));
     }
 
@@ -219,6 +219,14 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
         return std::nullopt;
     }
 
+    // As for a stash tab; see StashRepo::getStash().
+    const auto warnNotLoaded = [&] {
+        spdlog::warn("The cached items of character '{}' cannot be read by this version and were"
+                     " not loaded; refresh the character to load them again (id='{}')",
+                     q.value(2).toString(),
+                     id);
+    };
+
     // A blob written by a different payload version cannot be trusted to
     // parse, or to mean the same thing if it does, so it is treated exactly
     // like a character that was never fetched: the caller refetches it. The
@@ -228,6 +236,7 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
         spdlog::debug("CharacterRepo: character json is not payload version {}: id='{}'",
                       json::PAYLOAD_VERSION,
                       id);
+        warnNotLoaded();
         return std::nullopt;
     }
 
@@ -235,9 +244,7 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
     // StashRepo::getStash().
     auto character = json::readCharacter(q.value(0).toByteArray());
     if (!character) {
-        spdlog::error("CharacterRepo: the cached json of character id='{}' does not parse; it is"
-                      " treated as never fetched",
-                      id);
+        warnNotLoaded();
     }
     return character;
 }

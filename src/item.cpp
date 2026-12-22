@@ -267,13 +267,20 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     LoadInfluences(item);
 
     if (item.veiledMods) {
-        for (const QString &id : *item.veiledMods) {
-            if (id.startsWith(QStringLiteral("Prefix"))) {
+        // Both name the side: the image is an identifier such as Suffix02, and
+        // the description is "Veiled Suffix" (N58).
+        const auto names = [](const poe::ItemMod &mod, const QString &side) {
+            return mod.image ? mod.image->startsWith(side) : mod.description.endsWith(side);
+        };
+        for (const poe::ItemMod &mod : *item.veiledMods) {
+            if (names(mod, QStringLiteral("Prefix"))) {
                 ++m_veiled_prefixes;
-            } else if (id.startsWith(QStringLiteral("Suffix"))) {
+            } else if (names(mod, QStringLiteral("Suffix"))) {
                 ++m_veiled_suffixes;
             } else {
-                spdlog::debug("Item: a veiled mod id names no side: {}", id);
+                spdlog::debug("Item: a veiled mod names no side: '{}' ('{}')",
+                              mod.description,
+                              mod.image.value_or(QString()));
             }
         }
     }
