@@ -29,6 +29,7 @@ private slots:
     void percentPropertyFilters();
     void defaultAndRequiredFilters();
     void requirementSpellingsAndCatalystQuality();
+    void requirementsWithMarkupAreFound();
     void socketColorFilters();
     void booleanFilter();
     void booleanPredicates();
@@ -443,6 +444,29 @@ void FiltersTest::defaultAndRequiredFilters()
     requiredState.min.reset();
     requiredState.max = 0.0;
     QVERIFY(MatchesFilter(*withoutRequirement, *required, requiredState));
+}
+
+// #645: Path of Exile 2 names an attribute requirement in the game's markup,
+// "[Intelligence|Int]" or "[Strength|Strength]".
+void FiltersTest::requirementsWithMarkupAreFound()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    const auto finds = [&catalog](const char *caption, const Item &item, double value) {
+        const auto *filter = findMinMaxFilterSpec(catalog, caption);
+        MinMaxState state;
+        state.min = value;
+        state.max = value;
+        return filter && MatchesFilter(item, *filter, state);
+    };
+    const auto mask = readSceneItem("poe2-character-null-override.json", "Hooded Mask");
+    QVERIFY(finds("R. Level", *mask, 16));
+    QVERIFY(finds("R. Dex", *mask, 15));
+    QVERIFY(finds("R. Int", *mask, 15));
+    const auto hammer = readSceneItem("poe2-character-granted-skill.json",
+                                      "Heated Smithing Hammer of the Brute");
+    QVERIFY(finds("R. Str", *hammer, 11));
 }
 
 // #263: requirements arrive as both "Int" and "Intelligence" (likewise Str
