@@ -39,6 +39,10 @@ private slots:
     // #551: the mods, which an installation from before them does not have.
     void anInstallationWithoutTheModsDownloadsThem();
     void withoutTheModsAndWithoutTheNetworkItRunsOn();
+    // #644: an export whose stat translations are all empty.
+    void anExportThatNamesNoModsIsNotKept();
+    void theSameVersionWithItsNamesFilledIsTaken();
+    void withNoGoodFilesAnExportWithoutNamesIsUsedButNotRecorded();
 };
 
 namespace {
@@ -87,6 +91,19 @@ namespace {
                 {"mods.min.json", modsJson()},
                 {"stat_translations.min.json", statTranslationsJson()},
                 {"stat_translations/necropolis.min.json", statTranslationsJson()}};
+    }
+
+    // The same export as it has been published with every stat translation
+    // empty: the entries are there, and none has any English text (#644).
+    std::map<QString, QByteArray> dataFilesWithoutNames(const QString &class_name)
+    {
+        auto files = dataFiles(class_name);
+        for (auto &[name, data] : files) {
+            if (name.startsWith("stat_translations")) {
+                data = R"([{"English":[],"ids":["base_maximum_life"]}])";
+            }
+        }
+        return files;
     }
 
     void writeFile(const QString &path, const QByteArray &data)
@@ -144,6 +161,28 @@ namespace {
         files.append("version.txt");
         files.sort();
         return files;
+    }
+
+    // Answers the version check with `version` and then each file asked for
+    // from `files`, and returns the names asked for, sorted.
+    QStringList serve(FakeNetworkManager &network,
+                      const QByteArray &version,
+                      const std::map<QString, QByteArray> &files)
+    {
+        QStringList requested;
+        network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, version);
+        for (int i = 1; i < network.count(); ++i) {
+            const QString name = requestedFile(network.sent(i));
+            requested.append(name);
+            network.sent(i).reply->finish({}, 200, QNetworkReply::NoError, files.at(name));
+        }
+        requested.sort();
+        return requested;
+    }
+
+    QString categoryOf(const RePoE &repoe)
+    {
+        return repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category();
     }
 
     // The side the loaded game data gives the ring's life line, which only
@@ -361,6 +400,88 @@ void RePoETest::withoutTheModsAndWithoutTheNetworkItRunsOn()
              QString("rings before the upgrade"));
     QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
     QCOMPARE(lifeSide(repoe), AffixSide::Undecided);
+}
+
+// An export went out with every stat translation empty (Path of Exile 2,
+// version 1.0.0.5.3). It never replaces files that name mods: those stay, are
+// used, and keep the version they came from, so the next start asks again.
+void RePoETest::anExportThatNamesNoModsIsNotKept()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Good Rings");
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path());
+    QCOMPARE(serve(network, "v2", dataFilesWithoutNames("Nameless Rings")).size(),
+             kDataFiles.size());
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(categoryOf(repoe), QString("good rings"));
+    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
+    for (const auto &[name, data] : dataFiles("Good Rings")) {
+        QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
+    }
+    QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// The empty export was later filled under the same version. A start that met
+// the empty one leaves nothing that stops the next from taking the other.
+void RePoETest::theSameVersionWithItsNamesFilledIsTaken()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+
+    {
+        FakeNetworkManager network;
+        RePoE repoe(network);
+        repoe.Init(temp.path());
+        serve(network, "1.0.0.5.3", dataFilesWithoutNames("Nameless Rings"));
+        QVERIFY(repoe.IsInitialized());
+        QVERIFY(!repoe.game_data()->IsModName("+# to maximum Life"));
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path());
+    QCOMPARE(serve(network, "1.0.0.5.3", dataFiles("Filled Rings")).size(), kDataFiles.size());
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(categoryOf(repoe), QString("filled rings"));
+    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("1.0.0.5.3"));
+    QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// With no files that name mods to fall back on, the export's item classes
+// are better than nothing. A version already on disk goes with the files it
+// described, so it cannot make the empty export look current.
+void RePoETest::withNoGoodFilesAnExportWithoutNamesIsUsedButNotRecorded()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Old Rings");
+    for (const char *name :
+         {"stat_translations.min.json", "stat_translations/necropolis.min.json", "mods.min.json"}) {
+        QVERIFY(QFile::remove(temp.filePath(QString("repoe/") + name)));
+    }
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path());
+    serve(network, "v1", dataFilesWithoutNames("Nameless Rings"));
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(categoryOf(repoe), QString("nameless rings"));
+    QCOMPARE(lifeSide(repoe), AffixSide::Prefix);
+    QStringList data_files = kDataFiles;
+    data_files.sort();
+    QCOMPARE(repoeTree(temp.path()), data_files);
 }
 
 ACQ_TEST_GUILESS_MAIN(RePoETest)

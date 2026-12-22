@@ -45,7 +45,10 @@ private:
     void DiscardDownloads();
     void InstallDownloads();
     void FinishWithLocalFiles(const QString &reason);
-    void FinishUpdate();
+    void Finish(std::shared_ptr<const GameData> data);
+    // Builds the game data from the files on disk: those in use, or with
+    // PART_SUFFIX those just downloaded.
+    std::shared_ptr<const GameData> Build(const QString &suffix = {});
     QByteArray ReadFile(const QString &filename);
 
     std::shared_ptr<const GameData> m_game_data;
