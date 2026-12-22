@@ -221,11 +221,20 @@ endif()
 
 include(FetchContent)
 
+# Each library is pinned by commit, with its release tag in the comment: a tag
+# can be moved to other sources, a commit cannot (#671). For an annotated tag
+# the commit is what `git ls-remote <url> 'refs/tags/<tag>^{}'` prints; the
+# line without ^{} is the tag object. To take a new release, change both.
+#
+# CMake documents GIT_SHALLOW as not working with a commit hash. It works for
+# these because the shallow clone holds the tip of every tag, and each commit
+# here is one. If a tag is moved or deleted, a fresh configure fails.
+
 if(NOT TARGET sentry-native)
     FetchContent_Declare(
         sentry-native
         GIT_REPOSITORY https://github.com/getsentry/sentry-native
-        GIT_TAG        0.17.4
+        GIT_TAG        740313523edd50e3a0cfe2f8f931e893ed7423a5 # 0.17.4
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(sentry-native)
@@ -247,7 +256,7 @@ if(NOT TARGET glaze)
     FetchContent_Declare(
         glaze
         GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG        v8.4.0
+        GIT_TAG        2518e7570d95c88a8622ed48cd7f80ce7290ce5b # v8.4.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(glaze)
@@ -257,7 +266,7 @@ if(NOT TARGET semver)
     FetchContent_Declare(
         semver
         GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
-        GIT_TAG        v0.4.0
+        GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(semver)
@@ -283,7 +292,7 @@ if(NOT TARGET QCoro6::Core)
     FetchContent_Declare(
         qcoro
         GIT_REPOSITORY https://github.com/qcoro/qcoro.git
-        GIT_TAG        v0.13.0
+        GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(qcoro)
@@ -306,7 +315,7 @@ if(NOT TARGET spdlog)
     FetchContent_Declare(
         spdlog
         GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG        v1.17.0
+        GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(spdlog)
@@ -323,7 +332,7 @@ if(ACQ_LEGACY_IMPORT AND NOT TARGET QXlsx::QXlsx)
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
-        GIT_TAG        v1.5.1.1
+        GIT_TAG        8a13e1c86e5d4fb5e3b2fb09c7b632514f1d54ca # v1.5.1.1
         GIT_SHALLOW    TRUE
         SOURCE_SUBDIR  QXlsx
     )
