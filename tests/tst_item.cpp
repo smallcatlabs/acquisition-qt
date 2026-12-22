@@ -100,6 +100,7 @@ private slots:
     // #645: the lines a rune gives the Path of Exile 2 item it is in.
     void aRunesLinesCountAsTheItemsOwn();
     void aBondedLineStaysUnderItsOwnText();
+    void aFlasksEffectIsNotAModOfTheItem();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
     void markupInAPropertyNameIsReadAsItsText();
@@ -215,6 +216,18 @@ void ItemTest::aBondedLineStaysUnderItsOwnText()
     QCOMPARE(table.at("Bonded: +#% to Fire Resistance"), 20.0);
     QCOMPARE(table.at("+#% to Fire Resistance"), 5.0);
     QCOMPARE(table.at("+#% total to Fire Resistance"), 5.0);
+}
+
+// #645: a flask gives its effect only while it is in use, so a search for
+// fire resistance, or for total resistances, does not find the flask by it.
+void ItemTest::aFlasksEffectIsNotAModOfTheItem()
+{
+    const auto flask = readSceneItem("character-guardian.json",
+                                     "Ruby Flask",
+                                     *realStatTranslations());
+    const ModTable &table = flask->mod_table();
+    QCOMPARE(table.size(), size_t(1));
+    QVERIFY(table.contains("Used when Charges reach full"));
 }
 
 // #262: the same mod on two sections adds up. Pseudo-mods are computed per

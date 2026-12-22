@@ -42,8 +42,11 @@ returns to **Rate Limit Status** when the wait ends or the refresh is stopped. C
 **Rate Limit Status Window**, which lists each policy and rule with its current
 hits, limit, period, and timeout. Other tools on the same account share these
 limits. When the API reports a full limit, whoever filled it, Acquisition waits
-one full period from that report before it sends another request. Nothing here
-needs configuring; it exists so you can see why a refresh is paused.
+one full period from that report before it sends another request. A request that
+gets no answer counts as used, because the server may have counted it. So after a
+lost connection the next request can have to wait, for the list of characters up
+to almost 5 minutes. Nothing here needs configuring; it exists so you can see why
+a refresh is paused.
 
 ## Settings menu
 

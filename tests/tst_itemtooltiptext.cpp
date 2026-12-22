@@ -22,6 +22,9 @@ private slots:
     void requirementsWithMarkup();
     void runeModsAreShown();
     void grantedSkillsAreShown();
+    void aFlasksEffectIsShown();
+    void aCharmsEffectIsShown();
+    void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
 };
@@ -252,6 +255,30 @@ void ItemTooltipTextTest::runeModsAreShown()
              qPrintable(text));
 }
 
+// #645: what a utility flask does ends its properties, after the charges, as
+// in the game's own copy of one (#550).
+void ItemTooltipTextTest::aFlasksEffectIsShown()
+{
+    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask");
+    const QString text = GenerateItemInfo(*flask, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>50</font> Charges<br>"
+                           "<font color='#88f'>+5% to maximum Fire Resistance<br>"
+                           "+40% to Fire Resistance</font><br><hr>"
+                           "Requires Level"),
+             qPrintable(text));
+}
+
+// #645: what a Path of Exile 2 charm does.
+void ItemTooltipTextTest::aCharmsEffectIsShown()
+{
+    const auto charm = readSceneItem("poe2-character-null-override.json", "Sapphire Charm");
+    const QString text = GenerateItemInfo(*charm, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>40</font> Charges<br>"
+                           "<font color='#88f'>+25% to Cold Resistance</font><br><hr>"
+                           "Requires Level"),
+             qPrintable(text));
+}
+
 // #645: the skill a Path of Exile 2 item grants, after the requirements and
 // before the mods.
 void ItemTooltipTextTest::grantedSkillsAreShown()
@@ -270,6 +297,34 @@ void ItemTooltipTextTest::grantedSkillsAreShown()
                                 "Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"
                                 "<br><hr><font color='#a29162'>+2 to Level of all"),
              qPrintable(with_mods));
+}
+
+// #645: the skill a Path of Exile 2 sceptre grants, whose reservation is sent
+// as "27 [Spirit]". The other two values are made up: no reply seen has markup
+// in the value of a granted skill or of a requirement.
+void ItemTooltipTextTest::valuesWithMarkup()
+{
+    const auto skill = readSceneItem("poe2-character-supported-granted-skill.json",
+                                     "Skeletal Warrior");
+    const QString text = GenerateItemInfo(*skill, "Gem", false);
+    QVERIFY2(text.contains("Reservation: <font color='#fff'>27 Spirit</font>"), qPrintable(text));
+    QCOMPARE(skill->properties().at("Reservation"), "27 Spirit");
+
+    const Item made_up = makeTestItem(R"json({
+        "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
+        "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
+        "requirements": [{"name": "Level {0} in {1}", "displayMode": 3,
+                          "values": [["4", 0], ["[Any|Any Job]", 0]]}],
+        "grantedSkills": [{"name": "Grants Skill", "displayMode": 0,
+                           "values": [["Level 5 [ChaosBolt|Chaos Bolt]", 25]]}]
+    })json",
+                                      makeTestStashLocation());
+    const QString made_up_text = GenerateItemInfo(made_up, "Normal", false);
+    QVERIFY2(made_up_text.contains("Level <font color='#fff'>4</font> in "
+                                   "<font color='#fff'>Any Job</font>"),
+             qPrintable(made_up_text));
+    QVERIFY2(made_up_text.contains("Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"),
+             qPrintable(made_up_text));
 }
 
 void ItemTooltipTextTest::talismanRequirements()

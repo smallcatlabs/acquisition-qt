@@ -8,6 +8,9 @@
 // 3.30.0). Where Acquisition deliberately models a field differently from the
 // documented value type, the fixture uses the modeled shape and says so.
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStringList>
 #include <QTest>
 
@@ -47,6 +50,11 @@ private slots:
     void itemModRareOnlyFlagIsRead();
     void veiledModsAreRead();
     void runeModsAreReadAsTextAndAsMods();
+    void listsOfModLinesAreReadAsMods_data();
+    void listsOfModLinesAreReadAsMods();
+    void aMadeUpNullInAModListIsSkipped_data();
+    void aMadeUpNullInAModListIsSkipped();
+    void aMadeUpNullInAHybridGemsModsIsSkipped();
     void rareOnlyAloneDoesNotMoveAnExplicitMod();
     void rareOnlyDoesNotOverrideCrafted();
     void doubleCorruptedCountsAsCorrupted();
@@ -209,6 +217,106 @@ void WireTypesTest::runeModsAreReadAsTextAndAsMods()
     QCOMPARE(textMods(*item, "runeMods"),
              std::vector<QString>(
                  {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
+}
+
+// #645: the other lists the game sends as strings, sent as objects as
+// `runeMods` may be. The item is the same whichever shape a line came in.
+void WireTypesTest::listsOfModLinesAreReadAsMods_data()
+{
+    QTest::addColumn<QString>("fields");
+
+    QTest::newRow("utilityMods") << R"json(, "utilityMods": [%1])json";
+    QTest::newRow("enchantMods") << R"json(, "enchantMods": [%1])json";
+    QTest::newRow("scourgeMods") << R"json(, "scourgeMods": [%1])json";
+    // A node without stat lines takes its line from `crucibleMods`.
+    QTest::newRow("crucibleMods") << R"json(, "crucibleMods": [%1], "crucible": {
+        "layout": "https://web.poecdn.com/image/test.png",
+        "nodes": {"0": {"allocated": true, "stats": []}}
+    })json";
+}
+
+void WireTypesTest::listsOfModLinesAreReadAsMods()
+{
+    QFETCH(QString, fields);
+
+    const auto as_text = buildItem(fields.arg(R"json("+10% to [Resistances|Fire Resistance]")json"));
+    QVERIFY(as_text);
+    QVERIFY2(as_text->GameText().contains("+10% to Fire Resistance"),
+             qPrintable(as_text->GameText()));
+    const auto as_mod = buildItem(fields.arg(
+        R"json({"description": "+10% to [Resistances|Fire Resistance]", "flags": []})json"));
+    QVERIFY(as_mod);
+    QCOMPARE(as_mod->GameText(), as_text->GameText());
+    QCOMPARE(as_mod->text_mods(), as_text->text_mods());
+}
+
+// #645: one entry that is null does not cost the user the character. No reply
+// seen has one: the null is made up, and put before what the list of a real
+// Path of Exile 2 item has.
+void WireTypesTest::aMadeUpNullInAModListIsSkipped_data()
+{
+    QTest::addColumn<QString>("list");
+
+    for (const char *list : {"utilityMods",
+                             "enchantMods",
+                             "scourgeMods",
+                             "implicitMods",
+                             "explicitMods",
+                             "runeMods",
+                             "crucibleMods",
+                             "veiledMods"}) {
+        QTest::newRow(list) << list;
+    }
+}
+
+void WireTypesTest::aMadeUpNullInAModListIsSkipped()
+{
+    QFETCH(QString, list);
+
+    const QJsonObject character
+        = QJsonDocument::fromJson(readScene("poe2-character-null-override.json")).object();
+    const auto build = [](const QJsonObject &json) -> std::optional<Item> {
+        const auto read = json::readCharacter(QJsonDocument(json).toJson());
+        if (!read || !read->equipment) {
+            return std::nullopt;
+        }
+        const auto &worn = *read->equipment;
+        const auto sandals = std::ranges::find(worn, "Wrapped Sandals", &poe::Item::typeLine);
+        if (sandals == worn.end()) {
+            return std::nullopt;
+        }
+        return Item(emptyGameData(), *sandals, makeTestStashLocation());
+    };
+    const auto as_sent = build(character);
+    QVERIFY(as_sent);
+
+    QJsonArray equipment = character["equipment"].toArray();
+    for (QJsonValueRef worn : equipment) {
+        QJsonObject item = worn.toObject();
+        QJsonArray mods = item[list].toArray();
+        mods.prepend(QJsonValue::Null);
+        item[list] = mods;
+        worn = item;
+    }
+    QJsonObject with_null = character;
+    with_null["equipment"] = equipment;
+    const auto item = build(with_null);
+    QVERIFY(item);
+    QCOMPARE(item->text_mods(), as_sent->text_mods());
+    QCOMPARE(item->GameText(), as_sent->GameText());
+    QCOMPARE(item->hash_v4(), as_sent->hash_v4());
+}
+
+// The same for the mods of the second skill of a gem that has two.
+void WireTypesTest::aMadeUpNullInAHybridGemsModsIsSkipped()
+{
+    const auto gem = readItem(R"json(, "hybrid": {
+        "baseTypeName": "Fireball", "explicitMods": [null, "Deals 9 to 14 Fire Damage"]
+    })json");
+    QVERIFY(gem && gem->hybrid && gem->hybrid->explicitMods);
+    QCOMPARE(gem->hybrid->explicitMods->size(), size_t(1));
+    QCOMPARE(gem->hybrid->explicitMods->front().mod.description,
+             QString("Deals 9 to 14 Fire Damage"));
 }
 
 void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()
