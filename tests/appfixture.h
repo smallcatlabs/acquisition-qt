@@ -282,17 +282,25 @@ public:
     }
     void serveForum()
     {
-        // The website numbers the tabs it lists from 0 (T24). The reply is
-        // written from the fields the shop reads; no reply of this endpoint
-        // has been captured.
-        QJsonArray listed;
+        // The tab list is a real reply of the website (#630), of another
+        // league than the fixture's tabs. Each of them takes the place its
+        // own reply's `index` gives, with its name and with its id for the
+        // first ten characters of the id there. The fixture has no folder, so
+        // the website's number is that index (T24).
+        QJsonObject reply = QJsonDocument::fromJson(readScene("website-stash-index.json")).object();
+        QJsonArray listed = reply["tabs"].toArray();
         for (const Tab &tab : tabs) {
-            const QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
-            listed.append(QJsonObject{{"n", tab.name}, {"i", stash.value("index")}, {"id", tab.id}});
+            const int place = QJsonDocument::fromJson(tab.reply).object()["index"].toInt(-1);
+            QJsonObject entry = listed.at(place).toObject();
+            if (entry.isEmpty()) {
+                qFatal("AppFixture: the website's tab list has no place %d", place);
+            }
+            entry["n"] = tab.name;
+            entry["id"] = tab.id + entry["id"].toString().sliced(tab.id.size());
+            listed.replace(place, entry);
         }
-        const QByteArray index = QJsonDocument(
-                                     QJsonObject{{"numTabs", listed.size()}, {"tabs", listed}})
-                                     .toJson(QJsonDocument::Compact);
+        reply["tabs"] = listed;
+        const QByteArray index = QJsonDocument(reply).toJson(QJsonDocument::Compact);
         network->answer([index](QNetworkAccessManager::Operation,
                                 const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
             if (asked.toString(QUrl::RemoveQuery)
