@@ -52,6 +52,7 @@ private slots:
     void clusterNotableIsPresent();
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
+    void pathOfBuildingTakesNoItemOfPathOfExile2();
     void aGemNamedLikeTwoSwordsIsAGem();
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
@@ -1324,7 +1325,8 @@ void ItemTest::literalSignWinsOverSignedPlaceholder()
 
 static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
                                             const QString &baseType,
-                                            int frameType)
+                                            int frameType,
+                                            const QString &realm = "pc")
 {
     const QByteArray json = QString(R"json({
         "baseType": "%1",
@@ -1345,7 +1347,12 @@ static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
                                 .arg(baseType)
                                 .arg(frameType)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
+    poe::StashTab stash;
+    stash.id = "stash-1234";
+    stash.name = "Tab";
+    stash.type = "PremiumStash";
+    return std::make_shared<Item>(
+        makeTestItem(gameData, json.constData(), ItemLocation(stash, realm)));
 }
 
 static std::shared_ptr<const GameData> realItemClasses()
@@ -1373,6 +1380,19 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
     QVERIFY(!makeItemOfBase(*data, "Chaos Orb", 5)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "Map (Tier 16)", 2)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "The Doctor", 6)->Wearable());
+}
+
+// Ruled in #644. The game data alone would offer Path of Exile 2's flasks: its
+// export calls their class what Path of Exile 1's does.
+void ItemTest::pathOfBuildingTakesNoItemOfPathOfExile2()
+{
+    const auto data = realItemClasses();
+    for (const char *base : {"Gold Ring", "Small Life Flask", "Cobalt Jewel"}) {
+        for (const char *realm : {"pc", "sony", "xbox"}) {
+            QVERIFY2(makeItemOfBase(*data, base, 2, realm)->Wearable(), base);
+        }
+        QVERIFY2(!makeItemOfBase(*data, base, 2, "poe2")->Wearable(), base);
+    }
 }
 
 // A real gem, as the stash API sent it: the Frenzy socketed in the helmet

@@ -42,12 +42,15 @@ namespace {
         bool stashes;
         bool league_list;
         bool legacy_stash_index;
+        // No request, so no observation: off for `poe2` by ruling
+        // (2026-12-22, #644).
+        bool path_of_building_copy;
     };
 
     // The two rows that stand on observations.
     // clang-format off
-    constexpr KnownRealm kPc  {u"pc",   poe::Game::PathOfExile1, true, true,  true,  true};
-    constexpr KnownRealm kPoe2{u"poe2", poe::Game::PathOfExile2, true, false, false, false};
+    constexpr KnownRealm kPc  {u"pc",   poe::Game::PathOfExile1, true, true,  true,  true,  true};
+    constexpr KnownRealm kPoe2{u"poe2", poe::Game::PathOfExile2, true, false, false, false, false};
     // clang-format on
 
     // The row of a console realm: pc's, cell for cell, under its own name (a).
@@ -96,6 +99,8 @@ bool poe::RealmServes(QStringView realm, RealmService service)
         return known->league_list;
     case RealmService::LegacyStashIndex:
         return known->legacy_stash_index;
+    case RealmService::PathOfBuildingCopy:
+        return known->path_of_building_copy;
     }
     return false;
 }

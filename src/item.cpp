@@ -23,6 +23,7 @@
 #include "gamedata.h"
 #include "itemlocation.h"
 #include "modlist.h"
+#include "poe/realm.h"
 #include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "util/spdlog_qt.h"
@@ -317,7 +318,8 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
                                                              item.properties);
     m_item_class = item_class.name;
     m_category = item_class.category();
-    m_wearable = item_class.path_of_building;
+    m_wearable = item_class.path_of_building
+                 && poe::RealmServes(m_location.realm(), poe::RealmService::PathOfBuildingCopy);
 
     // The item's class says which affixes can be on it.
     LoadModifiers(game_data, item, [&game_data, &item_class](const QString &line) {

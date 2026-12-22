@@ -199,11 +199,14 @@ private:
     // (HoldUntil).
     std::optional<std::chrono::milliseconds> m_earliest_send;
 
-    // We use a history of the received reply times so that we can calculate
-    // when the next safe send time will be. This allows us to calculate the
-    // least delay necessary to stay compliant.
+    // Our requests, newest first. The first m_unreported of them were answered
+    // after m_policy's state, or not at all, and brought no state of their own.
     std::deque<RateLimit::Event> m_history;
     size_t m_history_size{0};
+    size_t m_unreported{0};
+
+    // When the reply that brought m_policy's state came.
+    QDateTime m_reported_at;
 
     // The drain task handle (owned member, never fire-and-forget). Only
     // replaced while no drain is running — replacing it then destroys a

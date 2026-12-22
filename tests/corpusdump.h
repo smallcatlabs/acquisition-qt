@@ -396,7 +396,7 @@ namespace corpus {
             // built, and every line captured is put in the dump.
             LogCapture log(spdlog::level::warn);
 
-            const ItemLocation base(wire);
+            const ItemLocation base(wire, "pc");
             // What is logged during the walk, by how many items there were
             // by then. AppendWireItems builds an item and appends it before
             // it turns to the items socketed in it and then to the next

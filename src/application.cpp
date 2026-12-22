@@ -78,7 +78,7 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
 
     // Start the process of fetching RePoE data.
     spdlog::debug("Application: initializing RePoE");
-    repoe().Init(m_data_dir.absolutePath());
+    repoe().Init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);
 
     // Start the initial check for updates.
     spdlog::debug("Application: checking for application updates");

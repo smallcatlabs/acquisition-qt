@@ -247,6 +247,10 @@ private:
     void InitializeLogging();
     void InitializeSearchForm();
     void InitializeUi();
+    // For a session whose realm serves no stashes (poe::RealmServes, #643):
+    // takes away what acts on stash tabs, prices or the forum shop, and says
+    // so in the status bar.
+    void HideWhatNeedsStashes();
     bool eventFilter(QObject *o, QEvent *e);
     void UpdateShopMenu();
     void closeEvent(QCloseEvent *event);

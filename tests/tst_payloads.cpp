@@ -268,6 +268,7 @@ private slots:
     void poe2CharacterListHasNoUnmodelledKey_data();
     void poe2CharacterListHasNoUnmodelledKey();
     void poe2CharacterWithANullSkillOverrideIsRead();
+    void poe2CharacterWithASquireIsRead();
     void poe2ListNamesEachCharactersRealmAndLeague();
     void poe2CharacterIsItsEntryOfTheList_data();
     void poe2CharacterIsItsEntryOfTheList();
@@ -432,6 +433,27 @@ void PayloadsTest::poe2CharacterListHasNoUnmodelledKey()
     const std::string error = strictReadError<poe::CharacterListWrapper>(json);
     QVERIFY2(error.empty(), error.c_str());
     QVERIFY(json::readCharacterListWrapper(json).has_value());
+}
+
+// Made up: the reference lists `squire`, an array of items, for a Path of
+// Exile 2 character since December 18, 2026, and no reply seen has one. The
+// key is put into a real reply, holding that reply's own shield. Nothing
+// reads it (#645), and the character is read whole beside it.
+void PayloadsTest::poe2CharacterWithASquireIsRead()
+{
+    QJsonObject reply = sceneObject(kPoe2GrantedSkill);
+    QVERIFY(!reply.contains("squire"));
+    const QJsonObject shield = itemOfType(reply["equipment"].toArray(), "Splintered Tower Shield");
+    QVERIFY(!shield.isEmpty());
+    reply["squire"] = QJsonArray{shield};
+    const QByteArray json = QJsonDocument(reply).toJson();
+
+    const std::string error = strictReadError<poe::Character>(json);
+    QVERIFY2(error.empty(), error.c_str());
+    const auto character = json::readCharacter(json);
+    QVERIFY(character && character->equipment && character->skills);
+    QCOMPARE(character->equipment->size(), size_t(9));
+    QCOMPARE(character->skills->size(), size_t(3));
 }
 
 // #678, N55: one of this character's nine skill overrides is null. The reply

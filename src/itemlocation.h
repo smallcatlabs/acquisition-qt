@@ -21,13 +21,14 @@ public:
     enum class ItemLocationType : int { STASH, CHARACTER };
     Q_ENUM(ItemLocationType)
 
-    // Where on a character an item sits when it is not the character's own
-    // (#418, F63): on its guardian, or attached to its Wickerman. Such an item
-    // shows under its character and cannot be listed for sale where it is: a
-    // guardian's gear cannot be taken off it, and a Wickerman part has to be
-    // taken off first. Like the slot and position, this is the item's own
-    // placement: it takes no part in the location's identity, order or row.
-    enum class Container { None, Guardian, Wickerman };
+    // Where on a character an item sits when it is neither worn nor carried
+    // (F63): on its guardian or attached to its Wickerman (#418), or among
+    // its skills (#643). Such an item shows under its character and cannot be
+    // listed for sale where it is: a guardian's gear cannot be taken off it,
+    // and a Wickerman part or a skill gem has to be taken out first. Like the
+    // slot and position, this is the item's own placement: it takes no part in
+    // the location's identity, order or row.
+    enum class Container { None, Guardian, Wickerman, Skills };
 
     ItemLocation();
     // `realm` is the realm the stash or character was read under (#641): the
@@ -48,8 +49,8 @@ public:
     // The same location, for the items of one of the character's containers.
     ItemLocation inContainer(Container container) const;
     Container container() const { return m_container; }
-    // False for an item on a guardian or the Wickerman: it has no price,
-    // from any source, is never posted and has no forum code.
+    // False for an item in any of those containers: it has no price, from
+    // any source, is never posted and has no forum code.
     bool CanBeListed() const;
     // The location line of an item shown under `row` (the row's current
     // metadata): the row's header, and the container the item is in.

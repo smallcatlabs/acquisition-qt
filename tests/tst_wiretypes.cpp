@@ -61,6 +61,9 @@ private slots:
     void characterWickermanIsRead();
     void guardianAndWickermanItemsAreWalked_data();
     void guardianAndWickermanItemsAreWalked();
+    void skillsAreWalkedEachOnce_data();
+    void skillsAreWalkedEachOnce();
+    void aSkillWithoutAnIdAndWithoutACopyIsShown();
     void passiveNodeVariantFieldsAreRead();
     void passiveNodeConnectionsAreRead();
     void characterWithNumericConnectionTargetIsRead();
@@ -436,6 +439,94 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     for (size_t i = 0; i < without.size(); ++i) {
         QVERIFY(items[i]->location().CanBeListed());
     }
+}
+
+void WireTypesTest::skillsAreWalkedEachOnce_data()
+{
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<QString>("granted");
+    QTest::addColumn<QStringList>("skills");
+    QTest::newRow("level one") << "poe2-character-level-one.json" << QString() << QStringList{};
+    QTest::newRow("shield") << "poe2-character-granted-skill.json" << "Raise Shield"
+                            << QStringList{"Boneshatter", "Rolling Slam"};
+    QTest::newRow("wand") << "poe2-character-null-override.json" << "Chaos Bolt"
+                          << QStringList{"Bonestorm",
+                                         "Burgeon I",
+                                         "Ravenous Swarm",
+                                         "Corrosion",
+                                         "Contagion",
+                                         "Magnified Area I",
+                                         "Unleash",
+                                         "Essence Drain",
+                                         "Chain II",
+                                         "Swift Affliction I"};
+    QTest::newRow("sceptre") << "poe2-character-supported-granted-skill.json"
+                             << "Skeletal Warrior"
+                             << QStringList{"Elemental Weakness",
+                                            "Flame Wall",
+                                            "Fortress I",
+                                            "Rapid Casting I",
+                                            "Vulnerability",
+                                            "Prolonged Duration I",
+                                            "Magnified Area I",
+                                            "Skeletal Arsonist",
+                                            "Multishot I",
+                                            "Rapid Attacks I",
+                                            "Pain Offering",
+                                            "Unearth",
+                                            "Brutality I",
+                                            "Raging Spirits",
+                                            "Fire Attunement",
+                                            "Last Gasp"};
+}
+
+// #643: a Path of Exile 2 character's skill gems, each followed by its
+// supports, are items of the character that cannot be listed. The skill a
+// weapon or shield grants is sent in that item and again in `skills` (N44):
+// it is built once, in the item, and nothing is logged of it.
+void WireTypesTest::skillsAreWalkedEachOnce()
+{
+    QFETCH(QString, file);
+    QFETCH(QString, granted);
+    QFETCH(QStringList, skills);
+    const auto character = json::readCharacter(readScene(file));
+    QVERIFY(character);
+    QCOMPARE(walk(*character).said, QStringList{});
+
+    const ItemLocation base(*character);
+    Items items;
+    AppendWireItems(emptyGameData(), *character, base, items);
+    QStringList walked;
+    int copies = 0;
+    for (const auto &item : items) {
+        QVERIFY(item->location() == base);
+        if (item->typeLine() == granted) {
+            ++copies;
+            QVERIFY(item->location().container() == ItemLocation::Container::None);
+        }
+        if (item->location().container() == ItemLocation::Container::Skills) {
+            QVERIFY(!item->location().CanBeListed());
+            walked.append(item->typeLine());
+        }
+    }
+    QCOMPARE(walked, skills);
+    QCOMPARE(copies, granted.isEmpty() ? 0 : 1);
+}
+
+// Made up: no reply seen has a skill with no id that no item grants. It is
+// shown and named in the log, as any other item without an id is (#655).
+void WireTypesTest::aSkillWithoutAnIdAndWithoutACopyIsShown()
+{
+    auto character = json::readCharacter(readScene("poe2-character-granted-skill.json"));
+    QVERIFY(character && character->skills && character->skills->size() == 3);
+    const size_t as_sent = walk(*character).items;
+    character->skills->at(1).id.reset();
+
+    const Walk walked = walk(*character);
+    QCOMPARE(walked.items, as_sent);
+    QCOMPARE(walked.said,
+             QStringList{"[error] Boneshatter in ExampleCharacter7 (Skills) has no id, so prices "
+                         "and the selection cannot tell it from other items without one"});
 }
 
 void WireTypesTest::passiveNodeVariantFieldsAreRead()

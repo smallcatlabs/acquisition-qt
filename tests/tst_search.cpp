@@ -62,7 +62,8 @@ private slots:
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
     // #418: a guardian's items show under their character.
-    void guardianItemsShowUnderTheirCharacterThroughADelta();
+    void containerItemsShowUnderTheirCharacterThroughADelta_data();
+    void containerItemsShowUnderTheirCharacterThroughADelta();
 };
 
 template<typename Payload>
@@ -910,15 +911,33 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QVERIFY(!search.defaultExpanded());
 }
 
-// #418: the real reply of character-guardian.json, whose guardian holds five
-// items. They show under the character's own row, among its items, each
-// name ending in " (Guardian)", both as
-// published and when the same reply arrives again as a refresh delta before
-// the final snapshot, which leaves the tree as it was.
-void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
+void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta_data()
 {
-    const auto character = json::readCharacter(readScene("character-guardian.json"));
-    QVERIFY(character && character->guardian);
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<QString>("suffix");
+    QTest::addColumn<QStringList>("names");
+    QTest::newRow("guardian") << "character-guardian.json" << " (Guardian)"
+                              << QStringList{"Asenath's Gentle Touch Silk Gloves",
+                                             "Cospri's Will Assassin's Garb",
+                                             "Dying Breath Iron Staff",
+                                             "Leer Cast Festival Mask",
+                                             "Windscream Reinforced Greaves"};
+    QTest::newRow("skills") << "poe2-character-granted-skill.json" << " (Skill)"
+                            << QStringList{"Boneshatter", "Rolling Slam"};
+}
+
+// #418, #643: the items on a real reply's guardian, and the skill gems of
+// another, show under the character's own row, among its items, each name
+// saying which it is, both as published and when the same reply arrives again
+// as a refresh delta before the final snapshot, which leaves the tree as it
+// was.
+void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta()
+{
+    QFETCH(QString, file);
+    QFETCH(QString, suffix);
+    QFETCH(QStringList, names);
+    const auto character = json::readCharacter(readScene(file));
+    QVERIFY(character);
     const ItemLocation location(*character);
 
     BuyoutManagerFixture buyoutFixture;
@@ -936,11 +955,15 @@ void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
     view.expandAll();
     const QStringList before = viewTranscript(view, 1);
     QCOMPARE(before.size(), qsizetype(1 + published.size()));
-    QCOMPARE(before.front(), QString("  [-] ExampleCharacter2"));
-    for (const char *name : {"        Cospri's Will Assassin's Garb (Guardian)",
-                             "        Leer Cast Festival Mask (Guardian)"}) {
-        QVERIFY2(before.contains(QString(name)), name);
+    QCOMPARE(before.front(), "  [-] " + character->name);
+    QStringList marked;
+    for (const QString &line : before) {
+        if (line.endsWith(suffix)) {
+            marked.append(line.trimmed().chopped(suffix.size()));
+        }
     }
+    marked.sort();
+    QCOMPARE(marked, names);
 
     Items delta;
     AppendWireItems(emptyGameData(), *character, location, delta);
