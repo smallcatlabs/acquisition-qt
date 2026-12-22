@@ -1,0 +1,35 @@
+2 item(s)
+
+=== Lesser Life Flask
+id: a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4
+location: ExampleCharacter1
+frame type 0, category 'life flasks', item level 1, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 60 (number 60)
+  Recovers {0} Life over {1} Seconds = 50 (number 50)
+tooltip:
+  <center><font color='#fff'>Lesser Life Flask</font><hr>
+  Flask<br>
+  Recovers <font color='#fff'>50</font> Life over <font color='#fff'>3</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>60</font> Charges</center>
+hash: 3166814464991fcac7fcfbde852cfea6
+
+=== Lesser Mana Flask
+id: 02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096
+location: ExampleCharacter1
+frame type 0, category 'mana flasks', item level 1, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 60 (number 60)
+  Recovers {0} Mana over {1} Seconds = 50 (number 50)
+tooltip:
+  <center><font color='#fff'>Lesser Mana Flask</font><hr>
+  Flask<br>
+  Recovers <font color='#fff'>50</font> Mana over <font color='#fff'>2</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>60</font> Charges</center>
+hash: 7b17fb5b5744396ad40ca7520a317492

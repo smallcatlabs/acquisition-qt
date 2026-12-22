@@ -3,23 +3,27 @@
 
 // The game data the payload corpus needs (#246): not a test, run by hand.
 //
-//   corpus_gamedata <repoe-dir> <payloads-dir> <out-dir>
+//   corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> [<realm>]
+//
+// <realm> is `pc` unless given. With `poe2` the replies are the
+// poe2-character-*.json of <payloads-dir> and the game data is Path of
+// Exile 2's (#644).
 //
 // <repoe-dir> is a directory of the RePoE files the application downloads,
 // laid out as the application keeps them (the `repoe` directory inside a data
-// directory). The tool builds every item of the corpus with that game data,
-// then writes to <out-dir> the entries those items use, in the same layout:
-// every base item of the names the items were found by, the support gems a mod name in
-// their mod tables names (#419), and every stat translation
-// that gives a mod name in their mod tables or whose text is the text of one
-// of their mod lines once numbers and signs are left out of both and the
-// game's [id|text] markup is read as its text. The second
+// directory, or the `repoe/poe2` one). The tool builds every item of the
+// corpus with that game data, then writes to <out-dir> the entries those
+// items use, in the same layout: every base item of the names the items were
+// found by, the support gems a mod name in their mod tables names (#419), and
+// every stat translation that gives a mod name in their mod tables or whose
+// text is the text of one of their mod lines once numbers and signs are left
+// out of both and the game's [id|text] markup is read as its text. The second
 // rule keeps the translations a line nearly matches, so that a change to the
 // matching which lets a line reach a different translation shows on the
-// excerpt too. Of the mods it writes those that are asked for the affix
-// side of a line whose side an item asks for (#551: a fractured, a crafted
-// and a rare-only line): the prefixes and suffixes whose own text shows the
-// line, on an item of that domain. Entries are copied byte for byte.
+// excerpt too. Of the mods it writes those that are asked for the affix side
+// of a line whose side an item asks for (#551: a fractured, a crafted and a
+// rare-only line): the prefixes and suffixes whose own text shows the line,
+// on an item of that domain. Entries are copied byte for byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -225,10 +229,10 @@ namespace {
     };
 
     // Build every item of the corpus from this game data.
-    Corpus readCorpus(const GameData &game_data, const QDir &payloads)
+    Corpus readCorpus(const GameData &game_data, const QDir &payloads, poe::Game game)
     {
         Corpus result;
-        for (const QString &name : corpus::payloadFiles(payloads)) {
+        for (const QString &name : corpus::payloadFiles(payloads, game)) {
             const QByteArray json = corpus::readFile(payloads.filePath(name));
             const corpus::Reply reply = corpus::readReply(game_data, name, json);
             result.dump << "##### " + name << reply.dump;
@@ -244,7 +248,7 @@ namespace {
                     }
                 }
             }
-            if (name.startsWith("character-")) {
+            if (corpus::isCharacter(name)) {
                 const auto character = json::readCharacter(json);
                 addAsked(game_data, character->equipment, result.asked);
                 addAsked(game_data, character->inventory, result.asked);
@@ -252,6 +256,7 @@ namespace {
                 addAsked(game_data, character->jewels, result.asked);
                 addAsked(game_data, character->guardian, result.asked);
                 addAsked(game_data, character->wickerman, result.asked);
+                addAsked(game_data, character->skills, result.asked);
             } else {
                 addAsked(game_data, json::readStash(json)->items, result.asked);
             }
@@ -464,9 +469,9 @@ namespace {
     // on with what loaded, and so would the tool: a mods file it could not
     // read gives no line a side, with the whole game data and with the
     // excerpt alike, and the two would agree over nothing.
-    std::shared_ptr<const GameData> loadWhole(const QDir &dir)
+    std::shared_ptr<const GameData> loadWhole(const QDir &dir, poe::Game game)
     {
-        auto data = corpus::loadGameData(dir);
+        auto data = corpus::loadGameData(dir, game);
         if (!data->errors().isEmpty()) {
             qFatal("the game data of %s was not read whole: %s",
                    qPrintable(dir.path()),
@@ -521,16 +526,18 @@ namespace {
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    if (argc != 4) {
-        std::fprintf(stderr, "usage: corpus_gamedata <repoe-dir> <payloads-dir> <out-dir>\n");
+    const auto game = poe::GameOfRealm(argc == 5 ? QString::fromLocal8Bit(argv[4]) : "pc");
+    if ((argc != 4 && argc != 5) || !game) {
+        std::fprintf(stderr,
+                     "usage: corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> [<realm>]\n");
         return 2;
     }
     const QDir repoe(QString::fromLocal8Bit(argv[1]));
     const QDir payloads(QString::fromLocal8Bit(argv[2]));
     const QDir out(QString::fromLocal8Bit(argv[3]));
 
-    const auto whole_data = loadWhole(repoe);
-    const Corpus whole = readCorpus(*whole_data, payloads);
+    const auto whole_data = loadWhole(repoe, *game);
+    const Corpus whole = readCorpus(*whole_data, payloads, *game);
 
     std::set<QString> pseudo;
     for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
@@ -552,15 +559,12 @@ int main(int argc, char *argv[])
     const size_t base_items = cutBaseItems(repoe.filePath("base_items.min.json"),
                                            out.filePath("base_items.min.json"),
                                            base_names);
-    const size_t translations = cutTranslations(repoe.filePath("stat_translations.min.json"),
-                                                out.filePath("stat_translations.min.json"),
-                                                whole,
-                                                pseudo);
-    const size_t necropolis = cutTranslations(repoe.filePath(
-                                                  "stat_translations/necropolis.min.json"),
-                                              out.filePath("stat_translations/necropolis.min.json"),
-                                              whole,
-                                              pseudo);
+    std::vector<std::pair<QString, size_t>> translations;
+    for (const QString &name : corpus::translationFiles(*game)) {
+        translations
+            .emplace_back(name,
+                          cutTranslations(repoe.filePath(name), out.filePath(name), whole, pseudo));
+    }
     writeFile(out.filePath("item_classes.min.json"),
               corpus::readFile(repoe.filePath("item_classes.min.json")));
     writeFile(out.filePath("version.txt"), corpus::readFile(repoe.filePath("version.txt")));
@@ -569,16 +573,17 @@ int main(int argc, char *argv[])
                                            whole.asked.sided_lines,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
-    const auto excerpt_data = loadWhole(out);
-    const Corpus excerpt = readCorpus(*excerpt_data, payloads);
+    const auto excerpt_data = loadWhole(out, *game);
+    const Corpus excerpt = readCorpus(*excerpt_data, payloads, *game);
     const QStringList whole_sides = sidesOf(*whole_data, whole.asked.sided_lines);
     const QStringList excerpt_sides = sidesOf(*excerpt_data, excerpt.asked.sided_lines);
 
     std::printf("game data version: %s\n",
                 corpus::readFile(repoe.filePath("version.txt")).trimmed().constData());
     std::printf("base items kept: %zu\n", base_items);
-    std::printf("stat translations kept: %zu\n", translations);
-    std::printf("necropolis stat translations kept: %zu\n", necropolis);
+    for (const auto &[name, kept] : translations) {
+        std::printf("entries of %s kept: %zu\n", qPrintable(name), kept);
+    }
     std::printf("mods kept: %zu\n", mods.size());
     std::printf("\ncensus with the whole game data:\n");
     for (const QString &line : whole.census.lines()) {

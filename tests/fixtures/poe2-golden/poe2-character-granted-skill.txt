@@ -1,0 +1,224 @@
+12 item(s)
+
+=== Lesser Mana Flask
+id: 975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa
+location: ExampleCharacter7
+frame type 0, category 'mana flasks', item level 1, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 60 (number 60)
+  Recovers {0} Mana over {1} Seconds = 50 (number 50)
+tooltip:
+  <center><font color='#fff'>Lesser Mana Flask</font><hr>
+  Flask<br>
+  Recovers <font color='#fff'>50</font> Mana over <font color='#fff'>2</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>60</font> Charges</center>
+hash: 62b4dd260086c85a5aae07844110d318
+
+=== Splintered Tower Shield
+id: c8a1e22faf88be783c890afae95114421bdc71b52b9b252830d46851813ae14b
+location: ExampleCharacter7
+frame type 0, category 'tower shields', item level 1, 2x4, count 1
+flags: identified
+properties:
+  Armour = 18 (number 18)
+  Chance to Block = 26% (number 26)
+tooltip:
+  <center><font color='#fff'>Splintered Tower Shield</font><hr>
+  Tower Shield<br>
+  Block chance: <font color='#fff'>26%</font><br>
+  Armour: <font color='#fff'>18</font><br>
+  <hr>
+  Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>
+hash: 7653ded45d3ac6097553f6f13ebfc44d
+
+=== Raise Shield
+id: 
+location: ExampleCharacter7
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 80% (number 80)
+  Attack Time = 0.55s
+  Cost = 0 Mana, 0 Mana per second
+  Critical Strike Chance = 5.00% (number 5)
+  Level = 1 (number 1)
+tooltip:
+  <center><font color='#fff'>Raise Shield</font><hr>
+  Blocking, Attack, Melee, AoE, Physical, Channelling<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>0 Mana, 0 Mana per second</font><br>
+  Attack Time: <font color='#fff'>0.55s</font><br>
+  Critical Hit Chance: <font color='#fff'>5.00%</font><br>
+  Attack Damage: <font color='#fff'>80%</font></center>
+hash: 96a945e5679ec6cbe972ed9cda4c7aae
+
+=== Rough Greaves
+id: 55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b
+location: ExampleCharacter7
+frame type 0, category 'boots', item level 3, 2x2, count 1
+flags: identified
+properties:
+  Armour = 22 (number 22)
+tooltip:
+  <center><font color='#fff'>Rough Greaves</font><hr>
+  Boots<br>
+  Armour: <font color='#fff'>22</font></center>
+hash: d6116578831ae3913b611babbcabb67d
+
+=== Lesser Life Flask of the Wide
+id: d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a
+location: ExampleCharacter7
+frame type 1, category 'life flasks', item level 3, 1x2, count 1
+flags: identified
+properties:
+  Consumes {0} of {1} Charges on use = 10 (number 10)
+  Currently has {0} Charges = 76 (number 76)
+  Recovers {0} Life over {1} Seconds = 50 (number 50)
+mod table:
+  #% increased maximum Charges = 27
+tooltip:
+  <center><font color='#fff'>Lesser Life Flask of the Wide</font><hr>
+  Flask<br>
+  Recovers <font color='#fff'>50</font> Life over <font color='#fff'>3</font> Seconds<br>
+  Consumes <font color='#fff'>10</font> of <font color='#88f'>76</font> Charges on use<br>
+  Currently has <font color='#fff'>76</font> Charges<br>
+  <hr>
+  <font color='#88f'>27% increased maximum Charges</font></center>
+hash: 02aec1cc3c7403bdcd5053c7ba286afe
+
+=== Linen Belt
+id: 240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe
+location: ExampleCharacter7
+frame type 0, category 'belts', item level 3, 2x1, count 1
+flags: identified
+properties:
+  Charm Slots = 1 (number 1)
+mod table:
+  #% increased Mana Recovery from Flasks = 23
+tooltip:
+  <center><font color='#fff'>Linen Belt</font><hr>
+  Belt<br>
+  Charm Slots: <font color='#fff'>1</font><br>
+  <hr>
+  <font color='#88f'>23% increased Mana Recovery from Flasks</font></center>
+hash: f807fffc5262c5809e1060f900330864
+
+=== Stocky Mitts
+id: 1e9cd696a268f4acb558751b8123db3cde7e9f2c291780721125f1dd4aa95c86
+location: ExampleCharacter7
+frame type 0, category 'gloves', item level 3, 2x2, count 1
+flags: identified
+properties:
+  Armour = 15 (number 15)
+tooltip:
+  <center><font color='#fff'>Stocky Mitts</font><hr>
+  Gloves<br>
+  Armour: <font color='#fff'>15</font></center>
+hash: d3dbb5aef2c38d34c765ac5cec1f7ca4
+
+=== Rusted Greathelm
+id: fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299
+location: ExampleCharacter7
+frame type 0, category 'helmets', item level 3, 2x2, count 1
+flags: identified
+properties:
+  Armour = 29 (number 29)
+tooltip:
+  <center><font color='#fff'>Rusted Greathelm</font><hr>
+  Helmet<br>
+  Armour: <font color='#fff'>29</font></center>
+hash: e3524ee83efd47533c39e5d67a55a279
+
+=== Lacquered Rusted Cuirass of the Cloud
+id: 71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf
+location: ExampleCharacter7
+frame type 1, category 'body armours', item level 3, 2x3, count 1
+flags: identified
+properties:
+  Armour = 64 (number 64)
+mod table:
+  +# to Armour = 19
+  +#% to Lightning Resistance = 8
+  +#% total Elemental Resistance = 8
+  +#% total Resistance = 8
+  +#% total to Lightning Resistance = 8
+tooltip:
+  <center><font color='#fff'>Lacquered Rusted Cuirass of the Cloud</font><hr>
+  Body Armour<br>
+  Armour: <font color='#88f'>64</font><br>
+  <hr>
+  <font color='#88f'>+19 to Armour<br>
+  +8% to Lightning Resistance</font></center>
+hash: d9564a1006765ce51c667089b90a2e78
+
+=== Heated Smithing Hammer of the Brute
+id: ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77
+location: ExampleCharacter7
+frame type 1, category 'one hand maces', item level 2, 2x3, count 1
+flags: identified
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 5-9
+elemental damage: 8-14 (type 4)
+dps: 25.2 (physical 9.8, elemental 15.4, chaos 0)
+requirements: Str 11
+mod table:
+  +# to Strength = 7
+  +# total to Strength = 7
+  Adds # to # Fire Damage = 4
+tooltip:
+  <center><font color='#fff'>Heated Smithing Hammer of the Brute</font><hr>
+  One Hand Mace<br>
+  Physical Damage: <font color='#fff'>5-9</font><br>
+  Fire Damage: <font color='#960000'>8-14</font><br>
+  Critical Hit Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Strength <font color='#fff'>11</font><br>
+  <hr>
+  <font color='#88f'>Adds 3 to 5 Fire Damage<br>
+  +7 to Strength</font></center>
+hash: 3e35c32f7353ce90ef4d241644f7609a
+
+=== Boneshatter
+id: d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef
+location: ExampleCharacter7
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Added Attack Time = +0.45s
+  Attack Damage = 110% (number 110)
+  Cost = 10 Mana
+  Level = 2 (number 2)
+requirements: Level 3, Str 9
+tooltip:
+  <center><font color='#fff'>Boneshatter</font><hr>
+  Attack, Melee, Strike, AoE<br>
+  Level: <font color='#fff'>2</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Added Attack Time: <font color='#fff'>+0.45s</font><br>
+  Attack Damage: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>3</font>, Str <font color='#fff'>9</font></center>
+hash: b50ed31b6fcefb882f5a0a65b023baa3
+
+=== Rolling Slam
+id: 7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400
+location: ExampleCharacter7
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Added Attack Time = +1.00s
+  Cost = 14 Mana
+  Level = 1 (number 1)
+tooltip:
+  <center><font color='#fff'>Rolling Slam</font><hr>
+  Attack, Melee, Slam, AoE<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>14 Mana</font><br>
+  Added Attack Time: <font color='#fff'>+1.00s</font></center>
+hash: 9d7e1d0d1184b85d9434f1910e476260

@@ -74,6 +74,8 @@ where it came from and how it changes.
   sample is read with, and how `corpus_gamedata` cuts it.
 - `tests/fixtures/payloads-golden/README.md` — what `tst_golden` writes
   from the sample.
+- `tests/fixtures/poe2-repoe/README.md`, `tests/fixtures/poe2-golden/README.md`
+  — the same two for the Path of Exile 2 scenes.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
 - `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake

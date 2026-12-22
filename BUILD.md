@@ -488,6 +488,12 @@ The suite runs on an excerpt of the game data,
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
 game data instead.
 
+The suite does the same for the Path of Exile 2 characters in
+`tests/fixtures/scenes`, with that game's excerpt in
+`tests/fixtures/poe2-repoe` and the golden files in
+`tests/fixtures/poe2-golden` (#644). `corpus_gamedata` cuts that excerpt when
+it is given the realm `poe2` as a fourth argument.
+
 ### The audit (hand-run, not a test)
 
 `corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the
