@@ -12,6 +12,7 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/datastore_utils.h"
+#include "datastore/leaguesettings.h"
 #include "datastore/stashrepo.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
@@ -22,7 +23,7 @@
 // payload change needs no schema bump, and this one is compared with '<'
 // (migrations replay forward) where the payload version is compared with
 // '!=' (a downgrade must not misparse newer blobs).
-static constexpr int SCHEMA_VERSION = 3;
+static constexpr int SCHEMA_VERSION = 4;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
@@ -378,6 +379,11 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             return Kind::MigrationFailed;
         }
 
+        if (!LeagueSettings::ensureSchema(m_db)) {
+            m_db.rollback();
+            return Kind::MigrationFailed;
+        }
+
     } else {
         // 1 -> 2: add the payload version column. Existing rows get NULL,
         // which never equals json::PAYLOAD_VERSION, so their cached json is
@@ -431,6 +437,30 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             if (!m_buyouts->ensureSchema()) {
                 m_db.rollback();
                 return Kind::MigrationFailed;
+            }
+        }
+
+        // 3 -> 4 (#536): the tables the per-league settings move to, and
+        // the one deletion any step makes (ruled on #292). An older build
+        // stored the prices it read from a note or a tab's name, sourced
+        // 'game'. Nothing has read such a row since #293 or can write one,
+        // so they go. Only those: a row marked inherited stays, and so does
+        // every price the user set.
+        if (version < 4) {
+            if (!LeagueSettings::ensureSchema(m_db)) {
+                m_db.rollback();
+                return Kind::MigrationFailed;
+            }
+            constexpr std::array statements{
+                "DELETE FROM item_buyouts WHERE source = 'game'",
+                "DELETE FROM location_buyouts WHERE source = 'game'",
+            };
+            for (const auto &sql : statements) {
+                if (!q.exec(sql)) {
+                    ds::logQueryError("UserStore::migrate", q);
+                    m_db.rollback();
+                    return Kind::MigrationFailed;
+                }
             }
         }
     }

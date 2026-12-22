@@ -3482,7 +3482,7 @@ namespace {
     void checkNewerStoreRefusesTheLogin(const QString &journal)
     {
         AppFixture fixture = refusedStoreFixture([journal](AppFixture &f) {
-            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 4"});
+            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 5"});
         });
         checkLoginRefused(fixture, newerStoreMessage(fixture));
 
@@ -3565,7 +3565,7 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
     AppFixture fixture([](AppFixture &f) {
         storeToken(f, kStoredAccess, kStoredRefresh);
         answerRefreshThenOtherAccount(f);
-        runOnUserStore(f, {"PRAGMA user_version = 4"});
+        runOnUserStore(f, {"PRAGMA user_version = 5"});
     });
     LoginDialog &dialog = fixture.access().login();
     auto &league = child<QComboBox>(dialog, "leagueComboBox");
@@ -3675,7 +3675,7 @@ void AppLoginTest::missingLeagueSettingsAreCreatedAtLogin()
 void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
-        runOnUserStore(f, {"PRAGMA user_version = 4"});
+        runOnUserStore(f, {"PRAGMA user_version = 5"});
         TestDataStore settings(leagueSettingsPath(f));
         if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");

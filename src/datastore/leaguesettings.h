@@ -75,6 +75,11 @@ public:
         const QDir &data_dir, const SessionIdentity &scope);
     ~LeagueSettings();
     LeagueSettings(const LeagueSettings &) = delete;
+
+    // The tables these settings move to in the user store (#536), for a
+    // fresh store and for the step to schema 4. Nothing reads or writes
+    // them yet.
+    static bool ensureSchema(QSqlDatabase &db);
     LeagueSettings &operator=(const LeagueSettings &) = delete;
 
     // The forum shop: its threads, ';'-joined; its template; and the hash of

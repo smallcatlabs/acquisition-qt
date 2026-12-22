@@ -26,6 +26,38 @@ namespace {
         {"currency", "timestamp INTEGER PRIMARY KEY, value TEXT"},
     }};
 
+    // A row of `leagues` means the store has set the league up: its settings
+    // were copied from the file of an earlier version, or it had none.
+    constexpr const char *CREATE_LEAGUES_TABLE{R"(
+CREATE TABLE IF NOT EXISTS leagues (
+    realm   TEXT NOT NULL,
+    league  TEXT NOT NULL,
+    PRIMARY KEY (realm, league)
+)
+)"};
+
+    // `value` has no affinity, as the column an earlier version kept these
+    // in had none, so a copied value keeps its storage class and bytes.
+    constexpr const char *CREATE_LEAGUE_SETTINGS_TABLE{R"(
+CREATE TABLE IF NOT EXISTS league_settings (
+    realm   TEXT NOT NULL,
+    league  TEXT NOT NULL,
+    key     TEXT NOT NULL,
+    value   BLOB,
+    PRIMARY KEY (realm, league, key)
+)
+)"};
+
+    constexpr const char *CREATE_CURRENCY_HISTORY_TABLE{R"(
+CREATE TABLE IF NOT EXISTS currency_history (
+    realm       TEXT NOT NULL,
+    league      TEXT NOT NULL,
+    timestamp   INTEGER NOT NULL,
+    value       TEXT,
+    PRIMARY KEY (realm, league, timestamp)
+)
+)"};
+
     // Closes a connection and removes it by name, once nothing uses it.
     void removeConnection(QSqlDatabase &db)
     {
@@ -111,6 +143,19 @@ LeagueSettings::LeagueSettings(const QString &filename)
 LeagueSettings::~LeagueSettings()
 {
     removeConnection(*m_db);
+}
+
+bool LeagueSettings::ensureSchema(QSqlDatabase &db)
+{
+    QSqlQuery q(db);
+    for (const char *sql :
+         {CREATE_LEAGUES_TABLE, CREATE_LEAGUE_SETTINGS_TABLE, CREATE_CURRENCY_HISTORY_TABLE}) {
+        if (!q.exec(sql)) {
+            ds::logQueryError("LeagueSettings::ensureSchema", q);
+            return false;
+        }
+    }
+    return true;
 }
 
 // The order is what keeps a refused file as it was (#295): every setting is
