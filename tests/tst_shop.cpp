@@ -245,6 +245,9 @@ private slots:
     // #521: an item left out of a post because its tab has no number is
     // counted, and the user is told.
     void itemsWithoutATabNumberAreCountedAndWarnedOnce();
+    // #653: an item published in two tabs is held back, and said so.
+    void itemInTwoTabsIsHeldBackAndSaidSo();
+    void copyLeavesOutAnItemInTwoTabs();
 };
 
 namespace {
@@ -3491,6 +3494,114 @@ void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
     QCOMPARE(warnings.count(), 1);
     postByHand(fixture, 2);
     QCOMPARE(warnings.count(), 2);
+}
+
+namespace {
+
+    // Publishes "moved" in the tab "Dump" and then, as a refresh of the
+    // tab "Shelf" alone does, in that tab too; "staying" is in "Dump".
+    // Both are priced, and kTwoTabsIndexJson numbers both tabs.
+    ItemLocation dumpTab()
+    {
+        return makeTestStashLocation("stash-dump", "Dump", 0);
+    }
+    ItemLocation shelfTab()
+    {
+        return makeTestStashLocation("stash-shlf", "Shelf", 1);
+    }
+    constexpr const char *kTwoTabsIndexJson
+        = R"({"tabs":[{"n":"Dump","i":0,"id":"stash-dump"},{"n":"Shelf","i":1,"id":"stash-shlf"}]})";
+
+    std::shared_ptr<Item> itemIn(const char *id, const ItemLocation &tab)
+    {
+        return std::make_shared<Item>(Item(emptyGameData(), makeTestWireItemWithId(id), tab));
+    }
+
+    void publishMovedItem(ShopFixture &fixture)
+    {
+        const auto moved = itemIn("moved", dumpTab());
+        const auto staying = itemIn("staying", dumpTab());
+        fixture.itemsManager->OnItemsRefreshed({moved, staying}, {dumpTab(), shelfTab()}, false);
+        fixture.buyoutFixture.manager->Set(*moved, makeChaosBuyout(7));
+        fixture.buyoutFixture.manager->Set(*staying, makeChaosBuyout(3));
+        fixture.itemsManager->OnTabRefreshed(shelfTab(), {itemIn("moved", shelfTab())});
+    }
+
+} // namespace
+
+// The post lists neither copy. The log names the item and both tabs, since
+// which one the item left is not known: when the shop is evaluated, not
+// when a capture is taken; again for each update by hand; for automatic
+// ones not again while it stays so.
+void ShopTest::itemInTwoTabsIsHeldBackAndSaidSo()
+{
+    const QString prefix = "Shop: not listing ";
+    const QString held_back = " 1 item was left out because it is in more than one tab; the log "
+                              "names the tabs to refresh.";
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.shop->SetAutoUpdate(true);
+    publishMovedItem(fixture);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    LogCapture log(spdlog::level::warn);
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(logLines(log.text(), prefix), QStringList());
+    fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("3 chaos"), qPrintable(posted));
+    QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
+    const QStringList lines = logLines(log.text(), prefix);
+    QCOMPARE(lines.size(), 1);
+    QVERIFY2(lines.first().contains(R"(tab "Dump", tab "Shelf")"), qPrintable(lines.first()));
+    QVERIFY2(lines.first().contains(fixture.itemsManager->items().front()->PrettyName()),
+             qPrintable(lines.first()));
+    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back),
+             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+    QCOMPARE(warnings.count(), 0);
+
+    // Automatic again, nothing changed: counted, not logged a second time.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kTwoTabsIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QVERIFY(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back));
+    QCOMPARE(logLines(log.text(), prefix).size(), 1);
+
+    // By hand: said again.
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(2, kTwoTabsIndexJson);
+    drainEvents();
+    QCOMPARE(logLines(log.text(), prefix).size(), 2);
+
+    // The old tab is refreshed: the item is posted from its new place.
+    fixture.itemsManager->OnTabRefreshed(dumpTab(), {itemIn("staying", dumpTab())});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(3, kTwoTabsIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, 2, &posted);
+    QVERIFY2(posted.contains("7 chaos") && posted.contains("Stash2"), qPrintable(posted));
+    QVERIFY(!ShopUpdateSummary(fixture.shop->updates().back()).contains("left out"));
+    QCOMPARE(logLines(log.text(), prefix).size(), 2);
+}
+
+void ShopTest::copyLeavesOutAnItemInTwoTabs()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishMovedItem(fixture);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    LogCapture log(spdlog::level::warn);
+
+    const QString copied = copiedPages(fixture, kTwoTabsIndexJson, 0).join("");
+    QVERIFY2(copied.contains("3 chaos"), qPrintable(copied));
+    QVERIFY2(!copied.contains("7 chaos"), qPrintable(copied));
+    QCOMPARE(lastStatus(statuses),
+             QString("Shop copied to the clipboard: 1 page; 1 item(s) left out, they are in more "
+                     "than one tab (the log names them)"));
+    QCOMPARE(logLines(log.text(), "Shop: not listing ").size(), 1);
 }
 
 // Info: one line for each update and none for an item. Debug: one for each

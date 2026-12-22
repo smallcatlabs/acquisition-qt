@@ -133,6 +133,7 @@ private:
         // (the stash index is added to it when it arrives), and the target
         // thread list.
         ShopRenderInput input;
+        QStringList held_back;
         QStringList threads;
         bool force{false};
         // Job-local transport state. Every submission renders its own
@@ -151,9 +152,13 @@ private:
     };
 
     // The postable items and every other render input but the stash index,
-    // captured by value from the published state.
-    ShopRenderInput CaptureInput() const;
+    // captured by value from the published state. `held_back` takes a line
+    // for each priced item left out because it is in two tabs (#653).
+    ShopRenderInput CaptureInput(QStringList &held_back) const;
     std::unique_ptr<ShopJob> CaptureJob(bool force) const;
+    // Logs a warning for each line of `held_back`. An automatic update leaves
+    // out those the last evaluation of the shop had too.
+    void LogHeldBack(const QStringList &held_back, bool automatic);
 
     // Automatic admission (M2 D8/R3-1): captures BEFORE applying the busy
     // policy — when a job is active, the capture becomes (or replaces) the
@@ -230,7 +235,8 @@ private:
     // copy every page, or say why nothing was copied.
     void OnCopyIndexReceived(
         const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result,
-        ShopRenderInput input);
+        ShopRenderInput input,
+        const QStringList &held_back);
 
     // The forum conversation for the current thread: GET its edit page,
     // POST the page there, and either move to the next thread or, when the
@@ -258,6 +264,8 @@ private:
     QString m_shop_template;
     bool m_auto_update;
     std::set<std::pair<Notice, int>> m_warned;
+    // The lines the last evaluation of the shop gave LogHeldBack.
+    QStringList m_held_back;
 
     // The submission desired state (M2 D8/R3-1): at most one active job and
     // at most one waiting automatic capture behind it — the newest clean

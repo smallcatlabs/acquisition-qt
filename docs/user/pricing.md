@@ -107,6 +107,7 @@ An item you moved to another tab in the game is listed in both tabs until
 the tab it left has been refreshed too; one moved between the sub-tabs of a
 map or unique tab is listed twice in that tab. It is one item with one
 price, shown in two rows, and each row is the item in that tab or sub-tab.
+While there are two, the [forum shop](forum-shop.md) lists neither.
 Select one of the two rows and it is priced as any other row. What you type
 with one row selected is saved to that row when you click the other, as it
 is when you click any other row; it is not carried over. And when a refresh
