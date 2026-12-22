@@ -314,6 +314,12 @@ QString ShopUpdateSummary(const ShopUpdate &update)
                                "item was left out because it is",
                                "items were left out because they are"));
     }
+    if (update.left_out_do_not_index > 0) {
+        line += QString(" %1 marked \"Do not index\" in the game.")
+                    .arg(Count(update.left_out_do_not_index,
+                               "priced item was left out because it is",
+                               "priced items were left out because they are"));
+    }
     if (update.left_out_no_thread > 0) {
         line += QString(" %1 left out because the shop needs more threads.")
                     .arg(Count(update.left_out_no_thread, "item was", "items were"));

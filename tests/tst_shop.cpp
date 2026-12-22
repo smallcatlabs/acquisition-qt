@@ -259,6 +259,9 @@ private slots:
     // #653: an item published in two tabs is held back, and said so.
     void itemInTwoTabsIsHeldBackAndSaidSo();
     void copyLeavesOutAnItemInTwoTabs();
+    // #663: an item marked "Do not index" in the game is left out, and
+    // counted when Acquisition has a price for it.
+    void itemMarkedDoNotIndexIsLeftOutAndCounted();
 };
 
 namespace {
@@ -3723,6 +3726,45 @@ void ShopTest::copyLeavesOutAnItemInTwoTabs()
              QString("Shop copied to the clipboard: 1 page; 1 item(s) left out, they are in more "
                      "than one tab (the log names them)"));
     QCOMPARE(logLines(log.text(), "Shop: not listing ").size(), 1);
+}
+
+void ShopTest::itemMarkedDoNotIndexIsLeftOutAndCounted()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto marked = [](const char *id) {
+        poe::Item wire = makeTestWireItemWithId(id);
+        wire.note = "~skip ";
+        return std::make_shared<Item>(Item(emptyGameData(), wire, dumpTab()));
+    };
+    const auto priced = marked("marked-priced");
+    const auto listed = itemIn("listed", dumpTab());
+    fixture.itemsManager->OnItemsRefreshed({priced, marked("marked-unpriced"), listed},
+                                           {dumpTab()},
+                                           false);
+    fixture.buyoutFixture.manager->Set(*priced, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(3));
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("3 chaos"), qPrintable(posted));
+    QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
+    const QString summary = ShopUpdateSummary(fixture.shop->updates().back());
+    QVERIFY2(summary.endsWith(
+                 " 1 priced item was left out because it is marked \"Do not index\" in "
+                 "the game."),
+             qPrintable(summary));
+
+    // A copy whose every priced item is marked says why it is empty.
+    QVERIFY(fixture.buyoutFixture.manager->Set(*listed, Buyout()));
+    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QCOMPARE(copiedPages(fixture, kTwoTabsIndexJson, 1), QStringList());
+    QCOMPARE(lastStatus(statuses),
+             QString("Shop not copied; 1 priced item(s) left out, marked \"Do not index\" in the "
+                     "game"));
 }
 
 // Info: one line for each update and none for an item. Debug: one for each

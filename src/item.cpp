@@ -317,7 +317,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_stacks = item.maxStackSize.has_value();
     if (item.note) {
         m_note = *item.note;
-        const Buyout noted = ParseGamePrice(m_note);
+        const Buyout noted = ParseItemNote(m_note);
         if (!noted.IsRatio() || m_stacks) {
             m_note_price = noted;
         }

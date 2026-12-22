@@ -561,8 +561,8 @@ if the tab has an in-game price". The first agrees with the link-code
 grammar (T7, T14: a link names one item by position); the second agrees
 with T2's "eligible items"; the third is the first evidence about a
 *relation* between the two channels and points one way only — a forum
-price against an item *note* is untested (Q2), as is a forum price
-against a game `~skip` (Q7). The precedence was read directly on
+price against an item *note* is untested (Q2), and one against a game
+`~skip` has been seen once, listed (Q7). The precedence was read directly on
 September 7, 2026: an item in the owner's public tab named `~price 222
 divine`, posted through the forum at 99 chaos, is listed by the site at
 99 chaos — the owner, verbatim: "Dread Dome is 99 chaos."; the spike's
@@ -810,8 +810,14 @@ answered.
   free text field. Half answered September 9, 2026: `~b/o a/b` is
   accepted in a tab name and offers on the exchange (T11); the forum
   half stays open.
-- **Q7. A game `~skip` against a forum price.** Does the forum price
-  list an item the game marked "Do not index" (T10, T12)?
+- **Q7. A game `~skip` against a forum price.** Observed once, on
+  September 9, 2026: yes. The owner's saved trade-site pages
+  (`crates/acquisition-plan/reference/site-listings-2026-09-09.json` of
+  `smallcatlabs/acquisition`) hold a row for an Ornate Incubator whose
+  note reads `~skip` and whose price, 6666 chaos, came through a forum
+  thread. One item, one read [SITE — Provisional]. So a forum price
+  lists an item the game marked "Do not index" (T10, T12), and the shop
+  leaves such an item out (#663).
 - **Q8. Does the forum re-resolve a linked item that moves after
   posting?** T7 shows the link is resolved at post time into
   `[item post= index=]`; whether that binding follows the item or

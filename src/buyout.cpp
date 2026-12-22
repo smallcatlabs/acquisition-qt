@@ -219,3 +219,16 @@ Buyout ParseGamePrice(const QString &text)
     parsed.source = Buyout::BUYOUT_SOURCE_GAME;
     return parsed.IsActive() ? parsed : Buyout();
 }
+
+Buyout ParseItemNote(const QString &note)
+{
+    // The game writes "~skip ", with a space. Text around it has not been
+    // seen; the item is kept out all the same.
+    static const QRegularExpression skip("(?:^|\\s)~skip(?:\\s|$)");
+    Buyout parsed = ParseGamePrice(note);
+    if (!parsed.IsActive() && skip.match(note).hasMatch()) {
+        parsed.type = Buyout::BUYOUT_TYPE_IGNORE;
+        parsed.source = Buyout::BUYOUT_SOURCE_GAME;
+    }
+    return parsed;
+}

@@ -273,6 +273,15 @@ void EffectivePriceTest::readersAgree_data()
         << "no price"    << false << nokey << 0.0 << true  << "fixed" << true  << false << true  << PS::ManualItem << true;
     QTest::newRow("ignore")                   << "Dump"          << 0.0 << ""             << int(Buyout::BUYOUT_TYPE_IGNORE) << false
         << "[ignore]"    << false << nokey << 0.0 << true  << "fixed" << true  << false << false << PS::ManualItem << false;
+    // #663: "Do not index" reads as the user's own [Ignore] does, the Priced
+    // filter included, but is the game's to change. A price under it keeps
+    // the tab refreshed.
+    QTest::newRow("skip note")                << "Dump"          << 0.0 << "~skip "       << none << false
+        << "[ignore]"    << false << nokey << 0.0 << false << "null"  << true  << true  << false << PS::Note       << false;
+    QTest::newRow("skip note, manual item")   << "Dump"          << 0.0 << "~skip "       << bo   << false
+        << "[ignore]"    << false << nokey << 0.0 << false << "null"  << true  << true  << true  << PS::Note       << false;
+    QTest::newRow("skip note, manual tab")    << "Dump"          << 3.0 << "~skip "       << none << false
+        << "[ignore]"    << false << nokey << 0.0 << false << "null"  << true  << true  << true  << PS::Note       << false;
     // The per-delta pass (ApplyScopedPricing) as the second pass.
     QTest::newRow("note, delta")              << "Dump"          << 0.0 << "~b/o 5 chaos" << none << true
         << "b/o 5 chaos" << false << chaos << 5.0 << false << "null"   << true  << true  << true  << PS::Note       << false;

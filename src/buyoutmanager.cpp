@@ -170,12 +170,17 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
     if (!item.location().CanBeListed()) {
         return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
     }
-    // The note's price; else the price set on the item in Acquisition;
-    // else its tab's, read now by the tab's id, which marks it inherited
-    // and keeps the tab price's source and date.
     if (item.HasNotePrice()) {
         return EffectivePrice{.buyout = item.note_price(), .source = PriceSource::Note};
     }
+    return WithoutNote(item);
+}
+
+EffectivePrice BuyoutManager::WithoutNote(const Item &item) const
+{
+    // The price set on the item in Acquisition; else its tab's, read now by
+    // the tab's id, which marks it inherited and keeps the tab price's
+    // source and date.
     EffectivePrice price{.buyout = Get(item), .source = PriceSource::None};
     price.source = sourceOf(price.buyout, true);
     if (price.source != PriceSource::None) {
@@ -187,6 +192,13 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
         return tab;
     }
     return price;
+}
+
+bool BuyoutManager::NoteWithholds(const Item &item) const
+{
+    const EffectivePrice price = Effective(item);
+    return (price.source == PriceSource::Note) && (price.buyout.type == Buyout::BUYOUT_TYPE_IGNORE)
+           && WithoutNote(item).IsPostable();
 }
 
 EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location) const

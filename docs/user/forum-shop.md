@@ -56,6 +56,10 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
   still posts if the shop changed.
 
 Items priced *[Ignore]* are omitted; *No price* items appear without a tag.
+Items you set to *Do not index* in the game are omitted too, whatever their
+price in Acquisition. The update's record, and the status bar after a copy,
+count those that have a price (see
+[Prices set in the game](pricing.md#prices-set-in-the-game)).
 Which tag each buyout type produces is listed in [Pricing](pricing.md).
 
 These situations stop or limit a post, and Acquisition tells you about each:
