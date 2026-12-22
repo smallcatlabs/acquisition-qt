@@ -101,18 +101,33 @@ on lines of its own; you can select it to copy it:
 | *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; its data was not changed, and the log says why |
 | *The data for this account cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
 
-Login is refused in the same way when the settings Acquisition keeps for the
-account in the league you picked cannot be read or changed: your forum shop's threads and
-template, which tabs **Refresh checked tabs** fetches, and your currency ratios and
-history. They are in the per-league database in `data/` that the message names.
-They are read before anything else of the session is opened, so a refusal
-changes neither that file nor the account's database. A league you have not
-played in Acquisition before has no settings yet; its file is made at login.
+Acquisition keeps settings for each league you log in to: your forum shop's
+threads and template, which tabs **Refresh checked tabs** fetches, and your
+currency ratios and history. Since 0.19 they are in the account's database,
+kept apart for each realm and league. A league you have not played in
+Acquisition before has no settings yet.
+
+Versions before 0.19 kept them in a file of their own for each account and
+league, in `data/`. The first time you log in to a league with 0.19 or later,
+Acquisition copies that league's settings from the file into the account's
+database. It only reads the file and leaves it where it is: **Recover legacy
+buyouts…** can still read it.
+
+The old file's name does not say which realm it was used with. So each of the
+realms `pc`, `sony` and `xbox` copies it the first time you log in to that
+league in that realm, your forum shop's threads included. A realm you first
+log in to months later gets the settings as the version before 0.19 left
+them, not as you have changed them since in another realm. Check your shop
+threads there before you update the shop. A Path of Exile 2 league never
+copies the file and starts with no settings.
+
+Login is refused when that old file cannot be read. The message names the
+file, and neither it nor the account's database is changed, so Acquisition
+tries again at your next login:
 
 | Message begins | Meaning |
 |---|---|
-| *The settings of this account for this league ... could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
-| *The settings of this account for this league cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
+| *The settings of this account for this league ... could not be opened or read* | The file a version before 0.19 kept this league's settings in is damaged, is not an Acquisition database, or could not be opened; the log says why. To log in without those settings, move the file out of `data/`. The league then starts with none in this realm, and Acquisition does not read the file for it again |
 
 OAuth covers reading your stashes and characters. Posting to forum shop threads
 still needs a POESESSID cookie; see [Forum shop](forum-shop.md).
@@ -165,10 +180,12 @@ Acquisition and copy its contents into
 `~/Library/Application Support/acquisition`.
 
 Inside it you will find `settings.ini`, `log.txt`, a `data/` folder with one
-SQLite database per account (`userstore-<account>.db`), a database per account
-and league with that league's settings (the forum shop, **Refresh checked tabs** and
-the currency; its name is a hash of the two), and a `cache/` folder for item
-images.
+SQLite database per account (`userstore-<account>.db`), which also holds each
+league's settings (the forum shop, **Refresh checked tabs** and the currency),
+and a `cache/` folder for item images. `data/` can also hold a file per
+account and league from a version before 0.19, named by a hash of the two:
+those versions kept the league's settings there. Acquisition no longer
+changes these files (see [Logging in](#logging-in)).
 
 Earlier versions also kept a `network_cache/` folder of downloaded web
 replies, in the default directory even when `--data-dir` named another one.
