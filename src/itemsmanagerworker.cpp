@@ -1039,13 +1039,15 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
 
     // The parent's reply is authoritative for its children: drop cached
     // items that display under this tab but were fetched from a child it
-    // no longer lists — or whose fetching is disabled in the settings.
-    // Their fetch ids are never re-fetched, so nothing else would ever
-    // replace or remove them, not even a full refresh.
+    // no longer lists. Their fetch ids are never re-fetched, so nothing else
+    // would ever replace or remove them, not even a full refresh. The
+    // settings decide which children are fetched, above, and never which are
+    // kept (#741). A reply without `children` lists none, as one captured from
+    // a map tab does.
     if (location.fetch_id() == location.id()) {
         std::vector<FetchSourceKey> expected{{location.type(), location.id()}};
         QStringList child_ids;
-        if (get_children && stash.children) {
+        if (stash.children) {
             for (const auto &child : *stash.children) {
                 expected.push_back({ItemLocationType::STASH, child.id});
                 child_ids.append(child.id);

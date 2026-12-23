@@ -71,6 +71,10 @@ private slots:
     void failedUpdateDoesNotRebasePublishedLocations();
     void partialRefreshSkipsNeverFetchedTabs();
     void partialRefreshFetchesChildrenOfSelectedMapParent();
+    void savedSubTabsStayWhenTheirOptionIsOff_data();
+    void savedSubTabsStayWhenTheirOptionIsOff();
+    void subTabGoneFromTheGameIsRemovedWhateverTheOption_data();
+    void subTabGoneFromTheGameIsRemovedWhateverTheOption();
     void datastoreFollowsServerDeletions();
     void datastoreFollowsCharacterDeletions();
 
@@ -746,6 +750,24 @@ namespace {
             QVERIFY(drainUntilIdle());
         }
 
+        // Refresh one Map or Unique tab, up to its own reply: the stash list
+        // names it without its children, as the live list does.
+        void refreshParent(const poe::StashTab &parent, TabSelection selection)
+        {
+            poe::StashTab listed = parent;
+            listed.items.reset();
+            listed.children.reset();
+            if (selection == TabSelection::Checked) {
+                bm.manager->SetRefreshChecked(ItemLocation(listed), true);
+            }
+            worker->Update(selection, {ItemLocation(listed)});
+            deliverStashList({listed});
+            if (selection == TabSelection::All) {
+                deliverCharacterList({});
+            }
+            deliverStash(parent.id, parent);
+        }
+
         // Fail an outstanding stash fetch. The kind is immaterial to every pin
         // here — the worker treats each non-Canceled failure the same way — so
         // these read as "this fetch died" rather than naming a transport error.
@@ -943,6 +965,18 @@ namespace {
                          &ItemsManagerWorker::stashChildrenReplaced,
                          stashes,
                          &StashRepo::reconcileStashChildren);
+    }
+
+    // Save a Map or Unique tab as its own fetch answered, with sub-tabs fetched
+    // under it, as an earlier refresh leaves them.
+    void seedSubTabs(UserStore &store,
+                     const poe::StashTab &parent,
+                     const std::vector<poe::StashTab> &sub_tabs)
+    {
+        QVERIFY(saveStashFixture(store.stashes(), parent, kRealm, kLeague));
+        for (const auto &sub_tab : sub_tabs) {
+            QVERIFY(saveStashFixture(store.stashes(), sub_tab, kRealm, kLeague));
+        }
     }
 
     QStringList storedStashIds(UserStore &store)
@@ -1526,6 +1560,144 @@ void WorkerUpdateTest::partialRefreshFetchesChildrenOfSelectedMapParent()
 
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "m1", "p1"}));
+}
+
+// #741: *Get map stashes* and *Get unique stashes* decide what a refresh
+// fetches, never what it removes. With the option off, the saved sub-tabs that
+// the parent's reply names stay: in the worker, in the published copy, in the
+// store, and so after a restart. They follow their parent's new name.
+void WorkerUpdateTest::savedSubTabsStayWhenTheirOptionIsOff_data()
+{
+    QTest::addColumn<QString>("parent_scene");
+    QTest::addColumn<QString>("child_scene");
+    QTest::addColumn<TabSelection>("selection");
+
+    const QString map_parent = "stash-map-parent.json";
+    const QString map_child = "stash-map-child.json";
+    const QString unique_parent = "stash-unique-parent.json";
+    const QString unique_child = "stash-unique-child.json";
+    QTest::newRow("map, selected") << map_parent << map_child << TabSelection::Selected;
+    QTest::newRow("map, checked") << map_parent << map_child << TabSelection::Checked;
+    QTest::newRow("map, all") << map_parent << map_child << TabSelection::All;
+    QTest::newRow("unique, selected") << unique_parent << unique_child << TabSelection::Selected;
+    QTest::newRow("unique, all") << unique_parent << unique_child << TabSelection::All;
+}
+
+void WorkerUpdateTest::savedSubTabsStayWhenTheirOptionIsOff()
+{
+    QFETCH(QString, parent_scene);
+    QFETCH(QString, child_scene);
+    QFETCH(TabSelection, selection);
+
+    const QString account = "saved-sub-tabs-stay";
+    WorkerFixture f(account);
+    const poe::StashTab parent = stashOf(readScene(parent_scene));
+    const poe::StashTab child = stashOf(readScene(child_scene));
+    const QStringList child_items{*child.items->front().id};
+    const auto store = openTestUserStore(QDir(f.dataDir()), account);
+    seedSubTabs(*store, parent, {child});
+
+    f.start();
+    f.attachManager();
+    connectPersistence(f.worker.get(), *store);
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(sortedItemIds(f.last_items), child_items);
+
+    // The tab was renamed in the game, and the reply names its children.
+    poe::StashTab renamed = parent;
+    renamed.name = "Renamed";
+    f.refreshParent(renamed, selection);
+
+    QVERIFY(!f.hasPendingStash(parent.id, child.id));
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sortedItemIds(f.last_items), child_items);
+    QCOMPARE(f.last_items.front()->location().tab_label(), QString("Renamed"));
+    QCOMPARE(f.last_items.front()->location().fetch_id(), child.id);
+    QCOMPARE(sortedItemIds(f.manager->items()), child_items);
+
+    QStringList stored{parent.id, child.id};
+    stored.sort();
+    QCOMPARE(storedStashIds(*store), stored);
+
+    const CachedItems restarted = LoadCachedItems(emptyGameData(),
+                                                  QDir(f.dataDir()),
+                                                  makeTestIdentity(account, kRealm, kLeague),
+                                                  {});
+    QCOMPARE(sortedItemIds(restarted.items), child_items);
+    QCOMPARE(restarted.items.front()->location().tab_label(), QString("Renamed"));
+    QCOMPARE(restarted.items.front()->location().fetch_id(), child.id);
+}
+
+// A sub-tab the parent's reply no longer names is gone from the game, and is
+// removed everywhere, whether or not sub-tabs are fetched. A reply without
+// `children` names none, as one with an empty list does: the game leaves the
+// field out of a map tab's own reply that lists no sub-tab.
+void WorkerUpdateTest::subTabGoneFromTheGameIsRemovedWhateverTheOption_data()
+{
+    QTest::addColumn<bool>("get_children");
+    QTest::addColumn<QString>("children");
+
+    for (const bool on : {false, true}) {
+        const char *option = on ? "on" : "off";
+        QTest::addRow("option %s, one is gone", option) << on << "one gone";
+        QTest::addRow("option %s, an empty list", option) << on << "empty";
+        QTest::addRow("option %s, no list", option) << on << "absent";
+    }
+}
+
+void WorkerUpdateTest::subTabGoneFromTheGameIsRemovedWhateverTheOption()
+{
+    QFETCH(bool, get_children);
+    QFETCH(QString, children);
+
+    const QString account = "sub-tab-gone";
+    WorkerFixture f(account);
+    f.settings.setValue("get_map_stashes", get_children);
+
+    // Two saved sub-tabs: the scene's, and one under another id its parent
+    // lists.
+    poe::StashTab parent = stashOf(readScene("stash-map-parent.json"));
+    const poe::StashTab gone = stashOf(readScene("stash-map-child.json"));
+    poe::StashTab kept = gone;
+    kept.id = parent.children->front().id;
+    kept.items->front().id = "kept-item";
+    QVERIFY(kept.id != gone.id);
+    const auto store = openTestUserStore(QDir(f.dataDir()), account);
+    seedSubTabs(*store, parent, {gone, kept});
+
+    f.start();
+    f.attachManager();
+    connectPersistence(f.worker.get(), *store);
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+    QCOMPARE(f.last_items.size(), size_t(2));
+
+    QStringList items;
+    QStringList stored{parent.id};
+    if (children == "one gone") {
+        parent.children = std::vector<poe::StashTab>{parent.children->front()};
+        items = QStringList{"kept-item"};
+        stored.append(kept.id);
+    } else if (children == "empty") {
+        parent.children->clear();
+    } else {
+        parent.children.reset();
+    }
+    stored.sort();
+
+    f.refreshParent(parent, TabSelection::All);
+    if (get_children && !items.isEmpty()) {
+        f.deliverChild(parent.id, kept.id, kept);
+    }
+
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(sortedItemIds(f.last_items), items);
+    QCOMPARE(sortedItemIds(f.manager->items()), items);
+    QCOMPARE(storedStashIds(*store), stored);
+    const CachedItems restarted = LoadCachedItems(emptyGameData(),
+                                                  QDir(f.dataDir()),
+                                                  makeTestIdentity(account, kRealm, kLeague),
+                                                  {});
+    QCOMPARE(sortedItemIds(restarted.items), items);
 }
 
 // End-to-end F53: with the persistence wiring in place, a fresh top-level
