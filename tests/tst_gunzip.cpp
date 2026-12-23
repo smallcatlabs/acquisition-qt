@@ -164,18 +164,14 @@ void GunzipTest::aDamagedMemberIsNeverReadAsSomethingElse()
 
 void GunzipTest::aMemberOverTheBoundsIsRefused()
 {
-    // 1 MiB of zeros and one more.
-    const QByteArray most = QByteArray::fromHex(
-                                "1f8b08000000000002ffedc13101000000c2a0f54f6d085fa0")
-                            + QByteArray(1016, '\x00')
-                            + QByteArray::fromHex("3e031cea38a700001000");
-    const QByteArray more = QByteArray::fromHex(
-                                "1f8b08000000000002ffedc13101000000c2a0f54f6d085fa0")
-                            + QByteArray(1016, '\x00')
-                            + QByteArray::fromHex("4e03288ba4c601001000");
+    // 32 KiB of zeros and one more.
+    const QByteArray start = QByteArray::fromHex("1f8b08000000000002ffedc101010000008090feafee080a")
+                             + QByteArray(31, '\0');
+    const QByteArray most = start + QByteArray::fromHex("18a6fc1f0100800000");
+    const QByteArray more = start + QByteArray::fromHex("68acf6b6ed01800000");
     const auto read = Util::Gunzip(most);
     QVERIFY(read);
-    QCOMPARE(read->size(), qsizetype{1024 * 1024});
+    QCOMPARE(read->size(), qsizetype{32 * 1024});
     QVERIFY(!Util::Gunzip(more));
 
     // As long as may be, by the length of its name, and one byte longer.

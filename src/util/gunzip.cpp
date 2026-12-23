@@ -13,7 +13,7 @@
 namespace {
 
     constexpr qsizetype MAX_INPUT = 64 * 1024;
-    constexpr qsizetype MAX_OUTPUT = 1024 * 1024;
+    constexpr qsizetype MAX_OUTPUT = 32 * 1024;
 
     // Reads the bits of the bytes given, the lowest of a byte first. Past the
     // end every bit is 0 and `ended` is set, which every loop here checks.
