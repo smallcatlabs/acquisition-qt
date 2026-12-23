@@ -148,15 +148,20 @@ static const FilterSpec *findColorsFilterSpec(const FilterCatalog &catalog,
 }
 
 static void verifyBooleanPredicate(const FilterSpec &spec,
-                                   const std::shared_ptr<Item> &matching,
-                                   const std::shared_ptr<Item> &notMatching)
+                                   const std::shared_ptr<Item> &with,
+                                   const std::shared_ptr<Item> &without)
 {
-    BoolState state{true};
-    QVERIFY(MatchesFilter(*matching, spec, state));
-    QVERIFY(!MatchesFilter(*notMatching, spec, state));
+    const BoolState yes{true};
+    QVERIFY(MatchesFilter(*with, spec, yes));
+    QVERIFY(!MatchesFilter(*without, spec, yes));
 
-    state.checked = false;
-    QVERIFY(MatchesFilter(*notMatching, spec, state));
+    const BoolState no{false};
+    QVERIFY(!MatchesFilter(*with, spec, no));
+    QVERIFY(MatchesFilter(*without, spec, no));
+
+    const BoolState any;
+    QVERIFY(MatchesFilter(*with, spec, any));
+    QVERIFY(MatchesFilter(*without, spec, any));
 }
 
 void FiltersTest::tabFilter()
@@ -189,8 +194,8 @@ static Items characterReplyItems(const QString &file)
     return items;
 }
 
-// #418: on the real replies, the Guardian box selects exactly the five items
-// on character-2's guardian, and the Wickerman box exactly the two parts
+// #418: on the real replies, the Guardian filter selects exactly the five items
+// on character-2's guardian, and the Wickerman filter exactly the two parts
 // attached to character-1's Wickerman: never the character's own gear.
 void FiltersTest::containerFiltersSelectTheirItems_data()
 {
@@ -629,6 +634,8 @@ void FiltersTest::socketColorFilters()
     QVERIFY(!MatchesFilter(*item, *links, linksState));
 }
 
+// #762: a flag is a choice. Yes demands the flag, No demands that it is
+// absent, and either makes the filter active; no choice filters nothing.
 void FiltersTest::booleanFilter()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -641,15 +648,12 @@ void FiltersTest::booleanFilter()
     QVERIFY(std::holds_alternative<BoolState>(defaultState));
     QVERIFY(!IsActive(defaultState));
 
-    BoolState state{true};
+    QVERIFY(IsActive(BoolState{true}));
+    QVERIFY(IsActive(BoolState{false}));
 
-    QVERIFY(MatchesFilter(*makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
-                          *corrupted,
-                          state));
-    QVERIFY(!MatchesFilter(*makeFilterItem("not-corrupted", ""), *corrupted, state));
-
-    state.checked = false;
-    QVERIFY(MatchesFilter(*makeFilterItem("unchecked", ""), *corrupted, state));
+    verifyBooleanPredicate(*corrupted,
+                           makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
+                           makeFilterItem("not-corrupted", ""));
 }
 
 void FiltersTest::booleanPredicates()
@@ -666,19 +670,22 @@ void FiltersTest::booleanPredicates()
     {
         QString caption;
         std::shared_ptr<Item> item;
+        // The choice that finds the item and not an ordinary one.
+        bool choice = true;
     };
     const std::vector<BooleanCase> cases{
-        {"Alt. art",
+        {"Alternate Art",
          makeFilterItem("alt-art", "", 2, "Rare", "https://web.poecdn.com/image/RedBeak2.png")},
         {"Priced", makeFilterItem("priced", "")},
-        {"Unidentified",
+        {"Identified",
          makeFilterItem("unidentified",
                         "",
                         2,
                         "Rare",
                         "https://web.poecdn.com/image/test.png",
                         "Test Item",
-                        false)},
+                        false),
+         false},
         {"Influenced", makeFilterItem("influenced", R"json(, "influences": {"shaper": true})json")},
         {"Crafted",
          makeFilterItem(
@@ -687,10 +694,10 @@ void FiltersTest::booleanPredicates()
         {"Enchanted",
          makeFilterItem("enchanted", R"json(, "enchantMods": ["Enchanted modifier"])json")},
         {"Corrupted", makeFilterItem("corrupted", R"json(, "corrupted": true)json")},
-        {"Fractured", makeFilterItem("fractured", R"json(, "fractured": true)json")},
+        {"Fractured Item", makeFilterItem("fractured", R"json(, "fractured": true)json")},
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
-        {"Synthesized", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
-        {"Mutated", makeFilterItem("mutated", R"json(, "mutated": true)json")},
+        {"Synthesised Item", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
+        {"Foulborn", makeFilterItem("mutated", R"json(, "mutated": true)json")},
     };
 
     // The priced predicate reads the buyout manager rather than the item JSON.
@@ -706,9 +713,10 @@ void FiltersTest::booleanPredicates()
         QVERIFY(std::holds_alternative<BoolState>(defaultState));
         QVERIFY(!IsActive(defaultState));
 
-        // Matches its own item, rejects a plain one, and an unchecked box
-        // matches everything.
-        verifyBooleanPredicate(*spec, current.item, ordinary);
+        // Tells its own item from a plain one, whichever is chosen.
+        verifyBooleanPredicate(*spec,
+                               current.choice ? current.item : ordinary,
+                               current.choice ? ordinary : current.item);
 
         // ...and rejects every other predicate's item. This includes the
         // Influenced/Fractured and Influenced/Synthesized pairs: the F38 fix
@@ -719,7 +727,7 @@ void FiltersTest::booleanPredicates()
             if (other.caption == current.caption) {
                 continue;
             }
-            const bool matched = MatchesFilter(*other.item, *spec, BoolState{true});
+            const bool matched = MatchesFilter(*other.item, *spec, BoolState{current.choice});
             QVERIFY2(!matched,
                      qPrintable(
                          QString("%1 matched the %2 item").arg(current.caption, other.caption)));
@@ -728,20 +736,21 @@ void FiltersTest::booleanPredicates()
 
     // #680: a bench craft that has been fractured is still a craft. The API
     // flags the line both ways and the item fractured, so each of the two
-    // boxes finds the item, and no other box does.
+    // filters finds the item, and no other filter does.
     const auto fracturedCraft = makeFilterItem(
         "fractured-craft",
         R"json(, "fractured": true, "explicitMods": [{"description": "+25 to Strength", "flags": {"fractured": true, "crafted": true}}])json");
     for (const auto &current : cases) {
         const auto *spec = findFilterSpec(catalog, current.caption);
         QVERIFY2(spec, qPrintable(current.caption));
-        const bool expected = (current.caption == "Crafted") || (current.caption == "Fractured");
-        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{true}) == expected,
+        const bool expected = (current.caption == "Crafted")
+                              || (current.caption == "Fractured Item");
+        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{current.choice}) == expected,
                  qPrintable(current.caption));
     }
 
     // The altart predicate is an icon-needle list, so check a few more needles.
-    const auto *altart = findFilterSpec(catalog, "Alt. art");
+    const auto *altart = findFilterSpec(catalog, "Alternate Art");
     QVERIFY(altart);
     for (const QString needle : {"RedBeak2.png", "dGlsbGF0ZUFsdCI7czoy", "WinterHeart.png"}) {
         const auto item = makeFilterItem("alt-" + needle,

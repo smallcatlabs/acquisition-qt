@@ -40,6 +40,10 @@ class SearchComboBox : public QComboBox
     Q_OBJECT
 public:
     SearchComboBox(QAbstractItemModel *model, const QString &value, QWidget *parent = nullptr);
+
+protected:
+    // The wheel scrolls the form the box is in, and picks no entry.
+    void wheelEvent(QWheelEvent *event) override;
 private slots:
     void OnTextEdited();
     void OnEditTimeout();

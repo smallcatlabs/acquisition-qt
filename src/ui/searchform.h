@@ -89,17 +89,16 @@ private:
     {
         QToolButton *heading = nullptr;
         QWidget *body = nullptr;
-        // The catalogue's groups whose filters are under the heading.
-        std::vector<FilterGroup> filters;
+        // The catalogue's group whose filters are under the heading.
+        FilterGroup filters;
         // The user opened it, or it starts opened. This is the form's: it is
         // not a search's, and it is not saved.
         bool opened = false;
     };
 
-    // Adds the filters of `group`, which `layout` lays out, to the form:
-    // under a new heading `name`, or under the last one when no name is
-    // given.
-    void addSearchGroup(FilterGroup group, QLayout *layout, const QString &name = {});
+    // Adds the filters of `group`, which `layout` lays out, to the form under
+    // the heading `name`.
+    void addSearchGroup(FilterGroup group, QLayout *layout, const QString &name);
     // Shows each group open or closed, as the rule above says, at the
     // moments it names.
     void showGroups();

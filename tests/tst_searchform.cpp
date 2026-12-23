@@ -14,6 +14,7 @@
 #include <QScreen>
 #include <QStringListModel>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -44,6 +45,8 @@ private slots:
     void backgroundSearchIgnoresCurrentFormState();
     void categoryAnySentinelDeactivatesFilter();
     void booleanFormAdapterRoundTrip();
+    void theWheelOverAListPicksNothing_data();
+    void theWheelOverAListPicksNothing();
     void minMaxFormAdapterRoundTrip();
     void colorsFormAdapterRoundTrip();
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
@@ -80,7 +83,7 @@ private slots:
     void editNeverClosesAGroup();
     void groupTheUserOpenedStaysOpenInEverySearch();
     void resetClosesTheGroupsItsValuesHeldOpen();
-    void checkBoxesCollapseWithMiscellaneous();
+    void flagsCollapseWithMiscellaneous();
     void statFiltersStartOpenAndCanBeClosed();
     void openingAGroupAsksForNoWiderForm();
     void resetListTakesTheSameChoiceAgain();
@@ -358,7 +361,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
         return edit->placeholderText() == "G";
     });
     auto *rarity = harness.findByLabel<QComboBox>("Rarity");
-    auto *corrupted = harness.findByLabel<QCheckBox>("Corrupted");
+    auto *corrupted = harness.findByLabel<QComboBox>("Corrupted");
     QVERIFY(tab);
     QVERIFY(name);
     QVERIFY(critMin);
@@ -375,7 +378,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     colorR->setText("2");
     colorG->setText("1");
     rarity->setCurrentText("Rare");
-    corrupted->setChecked(true);
+    corrupted->setCurrentText("No");
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
@@ -392,7 +395,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     QCOMPARE(colorR->text(), "2");
     QCOMPARE(colorG->text(), "1");
     QCOMPARE(rarity->currentText(), "Rare");
-    QVERIFY(corrupted->isChecked());
+    QCOMPARE(corrupted->currentText(), "No");
 }
 
 // F33, driven through the form the way MainWindow does: the user fills in a
@@ -475,29 +478,97 @@ void SearchFormTest::categoryAnySentinelDeactivatesFilter()
     QCOMPARE(search.items().size(), 2);
 }
 
+// #762: a flag is a list of Any, Yes and No. A pick filters at once; loading
+// a search and emptying the form pick nothing.
 void SearchFormTest::booleanFormAdapterRoundTrip()
 {
     SearchHarness harness;
-    auto *corrupted = harness.findByLabel<QCheckBox>("Corrupted");
+    auto *corrupted = harness.findByLabel<QComboBox>("Corrupted");
     QVERIFY(corrupted);
 
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, 0);
-    corrupted->click();
-    QCOMPARE(harness.immediateChanges, 1);
-    QCOMPARE(harness.delayedChanges, 0);
+    QCOMPARE(corrupted->currentText(), "Any");
+    QCOMPARE(corrupted->count(), 3);
+    qsizetype index = 0;
+    while (harness.catalog[index].caption != "Corrupted") {
+        ++index;
+    }
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{});
+    QTest::keyClick(corrupted, Qt::Key_Down);
+    QCOMPARE(corrupted->currentText(), "Yes");
+    QCOMPARE(harness.immediateChanges, 1);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{true});
+    QTest::keyClick(corrupted, Qt::Key_Down);
+    QCOMPARE(corrupted->currentText(), "No");
+    QCOMPARE(harness.immediateChanges, 2);
+    QCOMPARE(harness.delayedChanges, 0);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{false});
 
     harness.form.reset();
+    QCOMPARE(corrupted->currentText(), "Any");
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.saveTo(searchB);
     harness.form.loadFrom(searchA);
 
-    QVERIFY(corrupted->isChecked());
-    QCOMPARE(harness.immediateChanges, 1);
+    QCOMPARE(corrupted->currentText(), "No");
+    searchA.setFilterState(index, BoolState{true});
+    harness.form.loadFrom(searchA);
+    QCOMPARE(corrupted->currentText(), "Yes");
+    QCOMPARE(harness.immediateChanges, 2);
     QCOMPARE(harness.delayedChanges, 0);
+}
+
+// #762: the wheel scrolls the form, whose lists stand one under the other.
+// Turned over a list it went to the next entry and filtered by it.
+void SearchFormTest::theWheelOverAListPicksNothing_data()
+{
+    QTest::addColumn<QString>("caption");
+    QTest::newRow("flag") << "Corrupted";
+    QTest::newRow("rarity") << "Rarity";
+    QTest::newRow("type") << "Type";
+}
+
+void SearchFormTest::theWheelOverAListPicksNothing()
+{
+    QFETCH(QString, caption);
+    SearchHarness harness;
+    auto *list = harness.findByLabel<QComboBox>(caption);
+    QVERIFY(list);
+    // An entry with one before it and one after it to go to.
+    list->setCurrentIndex(1);
+    QVERIFY(list->count() > 2);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(search);
+    std::vector<FilterState> before;
+    for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
+        before.push_back(search.filterStateAt(index));
+    }
+    const int changes = harness.immediateChanges + harness.delayedChanges;
+
+    for (const int turn : {120, -120}) {
+        const QPoint at = list->rect().center();
+        QWheelEvent wheel(at,
+                          list->mapToGlobal(at),
+                          QPoint(),
+                          QPoint(0, turn),
+                          Qt::NoButton,
+                          Qt::NoModifier,
+                          Qt::NoScrollPhase,
+                          false);
+        QApplication::sendEvent(list, &wheel);
+        QCOMPARE(list->currentIndex(), 1);
+    }
+    QCOMPARE(harness.immediateChanges + harness.delayedChanges, changes);
+    harness.form.saveTo(search);
+    for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
+        QVERIFY(search.filterStateAt(index) == before.at(static_cast<size_t>(index)));
+    }
 }
 
 void SearchFormTest::minMaxFormAdapterRoundTrip()
@@ -1775,8 +1846,8 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
 }
 
 // #761: the form's groups, their order and the names of their filters are
-// the trade site's. A filter the site lacks (Chaos DPS) is last in its group,
-// and the check boxes are in Miscellaneous after its number filters.
+// the trade site's. The filters the site lacks (Chaos DPS, and the flags from
+// Influenced on) are last in their group.
 void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
 {
     SearchHarness harness;
@@ -1812,8 +1883,9 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Map Filters:",
         "Map Tier",
         "Miscellaneous:",
-        "Quality, Item Level, Gem Level, Alt. art, Priced, Unidentified, Influenced, Crafted, "
-        "Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated, Guardian, Wickerman",
+        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
+        "Corrupted, Split, Crafted, Alternate Art, Foulborn, Influenced, Enchanted, Priced, "
+        "Guardian, Wickerman",
         "Stat Filters:",
         "",
     };
@@ -2007,8 +2079,8 @@ void SearchFormTest::resetClosesTheGroupsItsValuesHeldOpen()
     QVERIFY(harness.shows("Physical DPS"));
 }
 
-// #761: the check boxes are part of Miscellaneous.
-void SearchFormTest::checkBoxesCollapseWithMiscellaneous()
+// #761: the flags are part of Miscellaneous.
+void SearchFormTest::flagsCollapseWithMiscellaneous()
 {
     SearchHarness harness;
     QVERIFY(!harness.shows("Quality"));
@@ -2022,7 +2094,7 @@ void SearchFormTest::checkBoxesCollapseWithMiscellaneous()
     }
     QVERIFY(corruptedIndex >= 0);
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
-    search.setFilterState(corruptedIndex, BoolState{true});
+    search.setFilterState(corruptedIndex, BoolState{false});
     harness.form.loadFrom(search);
     QVERIFY(harness.shows("Corrupted"));
     QVERIFY(harness.shows("Quality"));

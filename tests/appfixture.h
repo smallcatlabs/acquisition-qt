@@ -5,7 +5,6 @@
 
 #include <QApplication>
 #include <QBuffer>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -508,17 +507,19 @@ public:
         }
         qFatal("AppFixture: the search form has no category list");
     }
-    // The search form's Priced checkbox.
-    QCheckBox &pricedBox() const
+    // Picks an entry of the search form's Priced filter: Any, Yes or No.
+    void pickPriced(const QString &entry) const
     {
         for (const QLabel *label : window().findChildren<QLabel *>()) {
             if ((label->text() == "Priced") && label->parentWidget()) {
-                if (auto *box = label->parentWidget()->findChild<QCheckBox *>()) {
-                    return *box;
+                if (auto *box = label->parentWidget()->findChild<QComboBox *>()) {
+                    box->setCurrentText(entry);
+                    emit box->activated(box->currentIndex());
+                    return;
                 }
             }
         }
-        qFatal("AppFixture: the search form has no Priced checkbox");
+        qFatal("AppFixture: the search form has no Priced list");
     }
 
     // The status bar's message and labels, joined.

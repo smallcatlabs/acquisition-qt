@@ -8,6 +8,7 @@
 #include <QLineEdit>
 #include <QScreen>
 #include <QScrollBar>
+#include <QWheelEvent>
 
 #include <algorithm>
 
@@ -87,6 +88,11 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
             QOverload<const QString &>::of(&QCompleter::activated),
             this,
             &SearchComboBox::OnCompleterActivated);
+}
+
+void SearchComboBox::wheelEvent(QWheelEvent *event)
+{
+    event->ignore();
 }
 
 void SearchComboBox::OnTextEdited()

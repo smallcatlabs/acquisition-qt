@@ -124,6 +124,8 @@ void SearchTest::priceFiltersAreMarked()
     search.setFilterState(pricedIndex, BoolState{true});
     QVERIFY(search.UsesBuyoutDependentFilter());
     search.setFilterState(pricedIndex, BoolState{false});
+    QVERIFY(search.UsesBuyoutDependentFilter());
+    search.setFilterState(pricedIndex, BoolState{});
     QVERIFY(!search.UsesBuyoutDependentFilter());
 }
 
