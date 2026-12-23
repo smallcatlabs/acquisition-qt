@@ -307,42 +307,44 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         co_return;
     }
 
-    // Pacing sleep: GetNextSafeSend's arithmetic (N25, N59), plus the normal
-    // buffer while the policy is below borderline.
-    QDateTime next_send = m_policy->GetNextSafeSend(m_reported_at, m_history, m_unreported);
-    if (m_policy->status() < RateLimit::Status::BORDERLINE) {
-        next_send = next_send.addMSecs(NORMAL_BUFFER_MSEC);
-    }
-    std::chrono::milliseconds deadline
-        = m_scheduler.Now()
-          + std::chrono::milliseconds(
-              std::max<qint64>(QDateTime::currentDateTime().msecsTo(next_send), 0));
-    // An externally-imposed hold (the D4 HEAD-429 case) is a deadline on
-    // the scheduler's clock; when it is later than the pacing deadline it
-    // governs, and the announced wall time is derived from it.
-    if (m_earliest_send && *m_earliest_send > deadline) {
-        deadline = *m_earliest_send;
-        next_send = QDateTime::currentDateTime().addMSecs((deadline - m_scheduler.Now()).count());
-    }
-    entry.scheduled_time = next_send;
-    if (deadline > m_scheduler.Now()) {
-        spdlog::trace("{} waiting {} msecs to send request {}",
-                      m_policy->name(),
-                      (deadline - m_scheduler.Now()).count(),
-                      entry.id);
-        AnnouncePause(next_send, deadline);
-        co_await RateLimit::SleepUntil(m_scheduler, deadline, entry.token);
-        m_next_send_deadline.reset();
-        // Stop checkpoint: after the pacing sleep.
-        if (entry.token.stop_requested()) {
-            CompleteRequest(entry,
-                            RateLimit::FetchError::Kind::Canceled,
-                            "canceled while waiting to be paced");
-            co_return;
-        }
-    }
-
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; ++attempt) {
+        // Pacing sleep, for a retry as for the first send: GetNextSafeSend's
+        // arithmetic (N25, N59), plus the normal buffer while the policy is
+        // below borderline.
+        QDateTime next_send = m_policy->GetNextSafeSend(m_reported_at, m_history, m_unreported);
+        if (m_policy->status() < RateLimit::Status::BORDERLINE) {
+            next_send = next_send.addMSecs(NORMAL_BUFFER_MSEC);
+        }
+        std::chrono::milliseconds deadline
+            = m_scheduler.Now()
+              + std::chrono::milliseconds(
+                  std::max<qint64>(QDateTime::currentDateTime().msecsTo(next_send), 0));
+        // The hold a 429 left (D3, D4) is a deadline on the scheduler's clock;
+        // when it is later than the pacing deadline it governs, and the
+        // announced wall time is derived from it.
+        if (m_earliest_send && *m_earliest_send > deadline) {
+            deadline = *m_earliest_send;
+            next_send = QDateTime::currentDateTime().addMSecs(
+                (deadline - m_scheduler.Now()).count());
+        }
+        entry.scheduled_time = next_send;
+        if (deadline > m_scheduler.Now()) {
+            spdlog::trace("{} waiting {} msecs to send request {}",
+                          m_policy->name(),
+                          (deadline - m_scheduler.Now()).count(),
+                          entry.id);
+            AnnouncePause(next_send, deadline);
+            co_await RateLimit::SleepUntil(m_scheduler, deadline, entry.token);
+            m_next_send_deadline.reset();
+            // Stop checkpoint: after the pacing sleep.
+            if (entry.token.stop_requested()) {
+                CompleteRequest(entry,
+                                RateLimit::FetchError::Kind::Canceled,
+                                "canceled while waiting to be paced");
+                co_return;
+            }
+        }
+
         // Every send acquires the gate (D5). A stopped wait yields an
         // invalid permit without ever holding a slot — that is the stop
         // checkpoint for gate acquisition.
@@ -377,7 +379,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
                 (hold - m_scheduler.Now()).count());
             // The hold is now this entry's scheduling decision: keep the
             // capture's expected-send timestamp honest (the same rule as
-            // the retry path), or the record would portray the deliberate
+            // the pacing sleep), or the record would portray the deliberate
             // hold as unexplained lateness.
             entry.scheduled_time = hold_until;
             permit.Release();
@@ -425,6 +427,13 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         // Violation accounting runs before any stop or retry decision: the
         // server counted the exchange whatever the client does next (N25).
         if (status == VIOLATION_STATUS) {
+            // The server's deadline binds the policy, so it is kept by the
+            // pump and outlives this entry, however the entry ends (#745).
+            if (retry_after) {
+                HoldUntil(m_scheduler.Now()
+                          + std::chrono::seconds(*retry_after + RETRY_BUCKET_PAD_SECS
+                                                 + RETRY_BUFFER_SECS));
+            }
             spdlog::error("Rate limit violation detected for policy '{}':\n{}",
                           m_policy->name(),
                           m_policy->GetBorderlineReport());
@@ -459,36 +468,14 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         // then success.
         if (status == VIOLATION_STATUS) {
             if (retry_after && attempt < MAX_ATTEMPTS) {
-                const QDateTime now = QDateTime::currentDateTime();
-                QDateTime retry_at = now.addSecs(*retry_after + RETRY_BUCKET_PAD_SECS
-                                                 + RETRY_BUFFER_SECS);
-                const QDateTime safe_send = m_policy->GetNextSafeSend(m_reported_at,
-                                                                      m_history,
-                                                                      m_unreported);
-                if (retry_at < safe_send) {
-                    retry_at = safe_send;
-                }
-                spdlog::error("Rate limit VIOLATION for policy {} (retrying at {}, attempt "
-                              "{} of {})",
+                spdlog::error("Rate limit VIOLATION for policy {} (attempt {} of {} follows in "
+                              "{} seconds or more)",
                               m_policy->name(),
-                              retry_at.toString(),
                               attempt + 1,
-                              MAX_ATTEMPTS);
-                entry.scheduled_time = retry_at;
-                const qint64 retry_delay = std::max<qint64>(now.msecsTo(retry_at), 0);
-                AnnouncePause(retry_at, m_scheduler.Now() + std::chrono::milliseconds(retry_delay));
-                co_await RateLimit::SleepUntil(m_scheduler, *m_next_send_deadline, entry.token);
-                m_next_send_deadline.reset();
-                // Stop checkpoint: after the retry sleep.
-                if (entry.token.stop_requested()) {
-                    CompleteRequest(entry,
-                                    RateLimit::FetchError::Kind::Canceled,
-                                    "canceled while waiting to retry after a rate limit "
-                                    "violation");
-                    co_return;
-                }
-                // The guard releases this attempt's 429 reply; the next
-                // attempt re-acquires the gate like every send (ER7).
+                              MAX_ATTEMPTS,
+                              *retry_after + RETRY_BUCKET_PAD_SECS + RETRY_BUFFER_SECS);
+                // The next attempt is paced, held and gated like every send
+                // (ER7).
                 continue;
             }
             // Terminal 429: retries exhausted, or no acceptable Retry-After

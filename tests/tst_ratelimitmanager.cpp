@@ -88,6 +88,11 @@ private slots:
     void retry429CompletesCallerExactlyOnce();
     void retryAfterPadDominatesWhenLarger();
     void retriesExhaustedCompleteImmediately();
+    // #745: the wait after a 429 is the pump's, not the request's.
+    void stopDuringRetryWaitStillHoldsTheNextRequest();
+    void violationOfAStoppedRequestHoldsTheNextOne();
+    void exhaustedRetriesHoldTheNextRequest();
+    void violationNeverShortensAHold();
     void unacceptableRetryAfterIsTerminal_data();
     void unacceptableRetryAfterIsTerminal();
     void drainRestartsAfterQueueEmpties();
@@ -896,6 +901,131 @@ void RateLimitManagerTest::retriesExhaustedCompleteImmediately()
     QCOMPARE(victim.error->attempts, 3);
     QCOMPARE(rig.sender.count(), 3);
     QCOMPARE(rig.manager.msecToNextSend(), -1);
+}
+
+namespace {
+
+    // The first window of character-list-request-limit (N23) is 10 s long and
+    // its penalty is 60 s, so the policy alone lets a request go 11 s after
+    // the 429 and only the server's deadline forbids it.
+    constexpr const char *kShortWindow = "2:10:60,5:300:300";
+
+    // Retry-After, the 60 s pad and the 1 s buffer (D3).
+    constexpr auto kPenaltyWait = 121s;
+
+    void finishWithPenalty(FakeSender &sender, int index, const QByteArray &retry_after = "60")
+    {
+        auto headers = policyHeaders(kShortWindow, "3:10:60,3:300:0");
+        headers.append(QNetworkReply::RawHeaderPair{"Retry-After", retry_after});
+        sender.sent(index).reply->finish(headers, 429, QNetworkReply::UnknownContentError);
+        drainEvents();
+    }
+
+    qint64 msec(std::chrono::milliseconds duration)
+    {
+        return duration.count();
+    }
+
+} // namespace
+
+void RateLimitManagerTest::stopDuringRetryWaitStillHoldsTheNextRequest()
+{
+    Rig rig;
+    installPolicy(rig.manager, kShortWindow, "0:10:0,0:300:0");
+
+    Caller stopped;
+    stopped.attach(rig.manager.QueueRequest(kEndpoint, request("one"), stopped.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    QCOMPARE(rig.sender.count(), 1);
+    finishWithPenalty(rig.sender, 0);
+
+    advanceAndSettle(rig.scheduler, 30s);
+    stopped.abort();
+    settle(rig.scheduler);
+    QCOMPARE(stopped.kind(), RateLimit::FetchError::Kind::Canceled);
+    // No send is scheduled, so no pause is shown.
+    QCOMPARE(rig.manager.msecToNextSend(), -1);
+
+    Caller next;
+    next.attach(rig.manager.QueueRequest(kEndpoint, request("two"), next.token()));
+    QCOMPARE(rig.manager.msecToNextSend(), msec(kPenaltyWait - 30s));
+    advanceAndSettle(rig.scheduler, kPenaltyWait - 30s - 1ms);
+    QCOMPARE(rig.sender.count(), 1);
+    advanceAndSettle(rig.scheduler, 1ms);
+    QCOMPARE(rig.sender.count(), 2);
+}
+
+void RateLimitManagerTest::violationOfAStoppedRequestHoldsTheNextOne()
+{
+    Rig rig;
+    installPolicy(rig.manager, kShortWindow, "0:10:0,0:300:0");
+
+    Caller stopped;
+    stopped.attach(rig.manager.QueueRequest(kEndpoint, request("one"), stopped.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    QCOMPARE(rig.sender.count(), 1);
+    stopped.abort();
+    settle(rig.scheduler);
+    finishWithPenalty(rig.sender, 0);
+    QCOMPARE(stopped.kind(), RateLimit::FetchError::Kind::Canceled);
+
+    Caller next;
+    next.attach(rig.manager.QueueRequest(kEndpoint, request("two"), next.token()));
+    QCOMPARE(rig.manager.msecToNextSend(), msec(kPenaltyWait));
+    advanceAndSettle(rig.scheduler, kPenaltyWait - 1ms);
+    QCOMPARE(rig.sender.count(), 1);
+    advanceAndSettle(rig.scheduler, 1ms);
+    QCOMPARE(rig.sender.count(), 2);
+}
+
+void RateLimitManagerTest::exhaustedRetriesHoldTheNextRequest()
+{
+    Rig rig;
+    installPolicy(rig.manager, kShortWindow, "0:10:0,0:300:0");
+
+    Caller refused;
+    Caller next;
+    refused.attach(rig.manager.QueueRequest(kEndpoint, request("one"), refused.token()));
+    next.attach(rig.manager.QueueRequest(kEndpoint, request("two"), next.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        QCOMPARE(rig.sender.count(), attempt + 1);
+        QCOMPARE(rig.sender.sent(attempt).request.url(), request("one").url());
+        finishWithPenalty(rig.sender, attempt);
+        if (attempt < 2) {
+            advanceAndSettle(rig.scheduler, kPenaltyWait);
+        }
+    }
+    // The refused request does not wait for the hold it leaves.
+    QCOMPARE(refused.kind(), RateLimit::FetchError::Kind::RateLimited);
+    QCOMPARE(refused.error->attempts, 3);
+
+    QCOMPARE(rig.manager.msecToNextSend(), msec(kPenaltyWait));
+    advanceAndSettle(rig.scheduler, kPenaltyWait - 1ms);
+    QCOMPARE(rig.sender.count(), 3);
+    advanceAndSettle(rig.scheduler, 1ms);
+    QCOMPARE(rig.sender.count(), 4);
+    QCOMPARE(rig.sender.sent(3).request.url(), request("two").url());
+}
+
+void RateLimitManagerTest::violationNeverShortensAHold()
+{
+    Rig rig;
+    installPolicy(rig.manager, kShortWindow, "0:10:0,0:300:0");
+
+    Caller caller;
+    caller.attach(rig.manager.QueueRequest(kEndpoint, request("one"), caller.token()));
+    advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
+    QCOMPARE(rig.sender.count(), 1);
+
+    // A HEAD that joined this pump was told to wait longer (D4).
+    rig.manager.HoldUntil(rig.scheduler.Now() + 600s);
+    finishWithPenalty(rig.sender, 0, "1");
+    QCOMPARE(rig.manager.msecToNextSend(), msec(600s));
+    advanceAndSettle(rig.scheduler, 600s - 1ms);
+    QCOMPARE(rig.sender.count(), 1);
+    advanceAndSettle(rig.scheduler, 1ms);
+    QCOMPARE(rig.sender.count(), 2);
 }
 
 void RateLimitManagerTest::unacceptableRetryAfterIsTerminal_data()
