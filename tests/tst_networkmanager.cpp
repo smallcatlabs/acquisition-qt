@@ -40,6 +40,7 @@ namespace {
     const QString kForum = "https://www.pathofexile.com/forum/edit-thread/1";
     const QString kTokenEndpoint = "https://www.pathofexile.com/oauth/token";
     const QString kApi = "https://api.pathofexile.com/stash/Standard";
+    const QString kLeagues = "https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc";
     const QString kCdn = "https://webcdn.pathofexile.com/image.png";
     const QString kBareDomain = "https://pathofexile.com/";
 
@@ -196,6 +197,7 @@ void NetworkManagerTest::apiRejectionNamesTheTokenSent_data()
     QTest::newRow("200 from the API") << kApi << "A" << "" << 200 << QStringList{};
     QTest::newRow("403 from the API") << kApi << "A" << "" << 403 << QStringList{};
     QTest::newRow("401 from the API without a token") << kApi << "" << "" << 401 << QStringList{};
+    QTest::newRow("401 from the league list") << kLeagues << "A" << "" << 401 << QStringList{};
     QTest::newRow("401 from the forum") << kForum << "A" << "" << 401 << QStringList{};
     // clang-format on
 }

@@ -133,6 +133,7 @@ private slots:
     void poe2ListTooSoonWaitsAsToldBeforeAskingAgain();
     void poe2WaitOutlastsARestart();
     void savedPoe2LeagueIsChosenOnlyWhileItIsListed();
+    void leavingPoe2OnceSignedInGetsTheLeagueList();
     void poe2LoginShowsItsCharacters();
     void apiRejectionRenewsTheLogin();
     void refusedRenewalEndsTheLoginInTheSession();
@@ -3557,6 +3558,36 @@ void AppLoginTest::savedPoe2LeagueIsChosenOnlyWhileItIsListed()
     QCOMPARE(scene.fixture.access().settings().value("league").toString(),
              QString(AppFixture::kLeague));
     QCOMPARE(surprises(scene.fixture), QString());
+}
+
+// A start on `poe2` asks for no league list, so the first one is asked for
+// when another realm is chosen, with the login's token already set. The list
+// is public and refuses that token: it has to be asked for without it.
+void AppLoginTest::leavingPoe2OnceSignedInGetsTheLeagueList()
+{
+    AppFixture fixture([](AppFixture &f) {
+        QSettings(f.dir.filePath("settings.ini"), QSettings::IniFormat).setValue("realm", "poe2");
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
+        f.network->answer(kPoe2List, {.body = readScene("poe2-characters-two-leagues.json")});
+    });
+    LoginDialog &dialog = fixture.access().login();
+    auto &realm = child<QComboBox>(dialog, "realmComboBox");
+    auto &league = child<QComboBox>(dialog, "leagueComboBox");
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    QCOMPARE(realm.currentText(), QString("poe2"));
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
+    QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "/leagues"),
+             QStringList{});
+
+    realm.setCurrentText("pc");
+    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled() || !error.isHidden(); }, 10000));
+    QCOMPARE(error.text(), QString());
+    QVERIFY(login.isEnabled());
+    QVERIFY(league.findText(AppFixture::kLeague) >= 0);
+
+    QCOMPARE(surprises(fixture), QString());
 }
 
 // #643 from end to end: a user who has never used Path of Exile 2 here chooses

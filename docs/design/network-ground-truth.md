@@ -1366,6 +1366,17 @@ of Exile 2, legacy website and token windows are not measured; for those
 the wait is still enough if hits count in a sliding window, and not if
 they round up. N13 and N15 stay unexplained.
 
+**N60. The league list of N56 refuses this application's token.** [OBS —
+High; four requests of 0.19.0-beta.1, December 23, 2026 (UTC), three for
+`pc` and one for `sony`]
+`GET /leagues?type=main&compact=1&realm=pc`, sent with the bearer token of
+a login just renewed, was answered **403** with
+`{"error":"insufficient_scope","error_description":"The request requires
+higher privileges than provided"}`. Without a token the same address
+answers 200 (N56). `/league` asks for the scope `service:leagues` (N39),
+which this application's login does not have. So the list is asked for
+without the token, signed in or not (#737).
+
 ## Open questions
 
 - **Q1. HEAD sanction verbatim. RESOLVED July 18, 2026** — Tom
