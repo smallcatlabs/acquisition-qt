@@ -10,6 +10,7 @@ influence: warlord, warlord
 requirements: Level 60
 mod table:
   +# to maximum Energy Shield = 23
+  +# total maximum Energy Shield = 23
   +#% to Fire and Lightning Resistances = 13
   +#% to all Elemental Resistances = 9
   +#% total Elemental Resistance = 53

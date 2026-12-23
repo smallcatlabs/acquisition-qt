@@ -1915,17 +1915,18 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Attacks per Second, Critical Chance, Damage per Second, Physical DPS, Elemental DPS, "
         "Chaos DPS",
         "Armour Filters:",
-        "Armour, Evasion, Energy Shield, Block",
+        "Armour, Evasion, Energy Shield, Ward, Block",
         "Socket Filters:",
         "Sockets, Link Groups",
         "Requirements:",
         "Level, Strength, Dexterity, Intelligence",
         "Map Filters:",
-        "Map Tier",
+        "Map Tier, Pack Size, Item Quantity, Item Rarity, Atlas Drops, Area Level",
         "Miscellaneous:",
-        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
-        "Corrupted, Split, Crafted, Alternate Art, Foulborn, Influenced, Enchanted, Priced, "
-        "Guardian, Wickerman",
+        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
+        "Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, "
+        "Veiled, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, Priced, Guardian, "
+        "Wickerman",
         "Stat Filters:",
         "",
     };
