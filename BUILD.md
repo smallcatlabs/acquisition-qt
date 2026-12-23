@@ -431,6 +431,12 @@ which the audit does not. Something they show that is wrong is an issue, and
 the reply that shows it, cut to the items concerned, comes into the sample
 or the scenes with the fix.
 
+A store cannot show that the game changed the shape of a key: the application
+stores only replies it accepts (F62), so the store keeps the previous reply of
+that tab or character, the audit names nothing, and the change shows only in
+the application's log (`because its payload failed to parse`) and in the count
+of skipped tabs at the end of a refresh.
+
 `tests/cut_replies.py` makes the cut, from a file of `<replies-dir>` and the
 ids of the items that show it, into a new file:
 
