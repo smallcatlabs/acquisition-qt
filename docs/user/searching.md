@@ -181,17 +181,20 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
 | | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS |
-| Armour Filters | Armour, Evasion, Energy Shield, Block | Armour, Evasion Rating, Energy Shield, Chance to Block |
+| Armour Filters | Armour, Evasion, Energy Shield, Ward, Block | Armour, Evasion Rating, Energy Shield, Ward, Chance to Block |
 | Socket Filters | Sockets | Number of sockets |
 | | Links | Size of the largest linked group |
 | | Colors R/G/B | At least this many sockets of each colour |
 | | Linked R/G/B | At least this many of each colour in one linked group |
 | Requirements | Level, Strength, Dexterity, Intelligence | Requirement values |
 | Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
+| | Increased Packsize, Increased Item Quantity, Increased Item Rarity | The item's *Monster Pack Size*, *Item Quantity* and *Item Rarity*. Not the modifiers on your gear: search for those with a stat filter |
+| | Area Level | The item's *Area Level*, as a contract, a blueprint or a chart has one |
 | Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
 | | Item Level | Item level |
 | | Gem Level | Gem level, or the *Level* property on other items |
 | | Fractured Item, Synthesised Item, Identified, Corrupted, Split, Crafted | *Yes*: items with that flag |
+| | Stack Size | How many are in the stack; an item that does not stack is not found |
 | | Alternate Art | *Yes*: alternate-art items |
 | | Foulborn | *Yes*: Foulborn unique items |
 | | Influenced, Enchanted | *Yes*: items with that flag |

@@ -27,6 +27,7 @@ private slots:
     void categoryChoiceMatchesExactly();
     void minMaxFilter();
     void percentPropertyFilters();
+    void wardMapAndStackSizeFilters();
     void defaultAndRequiredFilters();
     void requirementSpellingsAndCatalystQuality();
     void requirementsWithMarkupAreFound();
@@ -355,6 +356,7 @@ void FiltersTest::minMaxFilter()
                                   "Armour",
                                   "Evasion",
                                   "Energy Shield",
+                                  "Ward",
                                   "Block",
                                   "Sockets",
                                   "Links",
@@ -363,9 +365,14 @@ void FiltersTest::minMaxFilter()
                                   "Dexterity",
                                   "Intelligence",
                                   "Map Tier",
+                                  "Increased Packsize",
+                                  "Increased Item Quantity",
+                                  "Increased Item Rarity",
+                                  "Area Level",
                                   "Quality",
                                   "Item Level",
-                                  "Gem Level"}) {
+                                  "Gem Level",
+                                  "Stack Size"}) {
         const auto *spec = findMinMaxFilterSpec(catalog, caption);
         QVERIFY2(spec, qPrintable(caption));
         QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
@@ -481,6 +488,55 @@ static bool finds(const FilterCatalog &catalog, const char *caption, const Item 
     state.min = value - 0.001;
     state.max = value + 0.001;
     return filter && MatchesFilter(item, *filter, state);
+}
+
+// #764: the numbers the trade site filters on that an item has as a property,
+// under the trade site's names for them. An item without the property is not
+// found once a bound is set, whatever the bound.
+void FiltersTest::wardMapAndStackSizeFilters()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    // No scene has an item with ward.
+    const auto crown = makeFilterItem("ward",
+                                      R"json(,
+        "properties": [
+            {"displayMode": 0, "name": "Ward", "type": 54, "values": [["400", 1]]}
+        ])json");
+    const auto map = readSceneItem("character-guardian.json", "Ceremonial Map of Miring (Tier 16)");
+    const auto ofTab = [](const QString &file, const QString &typeLine) {
+        const SceneTab tab = readSceneTab(file, emptyGameData());
+        const auto item = std::ranges::find(tab.items, typeLine, &Item::typeLine);
+        return item == tab.items.end() ? nullptr : *item;
+    };
+    const auto blighted = ofTab("stash-blighted-maps.json", "Blighted Map (Tier 11)");
+    const auto research = ofTab("stash-in-folder.json", "Sanctum Vaults Research");
+    QVERIFY(blighted);
+    QVERIFY(research);
+    // "21/40": the count, not the size of a full stack.
+    const auto scrolls = readSceneItem("character-wickerman.json", "Scroll of Wisdom");
+    const auto without = makeFilterItem("without", "");
+
+    struct Expected
+    {
+        const char *caption;
+        const Item *item;
+        double value;
+    };
+    for (const auto &[caption, item, value] :
+         {Expected{"Ward", crown.get(), 400},
+          Expected{"Increased Packsize", map.get(), 9},
+          Expected{"Increased Item Quantity", blighted.get(), 5},
+          Expected{"Increased Item Rarity", map.get(), 14},
+          Expected{"Area Level", research.get(), 83},
+          Expected{"Stack Size", scrolls.get(), 21}}) {
+        QVERIFY2(finds(catalog, caption, *item, value), caption);
+        QVERIFY2(!finds(catalog, caption, *item, value + 1), caption);
+        const auto *filter = findMinMaxFilterSpec(catalog, caption);
+        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{0.0, std::nullopt}), caption);
+        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{std::nullopt, 1000.0}), caption);
+    }
 }
 
 // #645: Path of Exile 2 names an attribute requirement in the game's markup,

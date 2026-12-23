@@ -1932,16 +1932,18 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Attacks per Second, Critical Chance, Damage per Second, Physical DPS, Elemental DPS, "
         "Chaos DPS",
         "Armour Filters:",
-        "Armour, Evasion, Energy Shield, Block",
+        "Armour, Evasion, Energy Shield, Ward, Block",
         "Socket Filters:",
         "Sockets, Links, Colors, Linked",
         "Requirements:",
         "Level, Strength, Dexterity, Intelligence",
         "Map Filters:",
-        "Map Tier",
+        "Map Tier, Increased Packsize, Increased Item Quantity, Increased Item Rarity, "
+        "Area Level",
         "Miscellaneous:",
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
-        "Corrupted, Split, Crafted, Alternate Art, Foulborn, Influenced, Enchanted, Priced, "
+        "Corrupted, Split, Crafted, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, "
+        "Priced, "
         "Guardian, Wickerman",
         "Stat Filters:",
         "",

@@ -134,7 +134,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     };
 
     std::vector<FilterSpec> specs;
-    specs.reserve(38);
+    specs.reserve(51);
     specs.push_back(text("Tab", FilterGroup::TopForm, [](const Item &item) {
         return item.location().GetHeader();
     }));
@@ -165,6 +165,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Armour", "Armour", FilterGroup::Armour));
     specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Armour));
     specs.push_back(simpleProperty("Energy Shield", "Energy Shield", FilterGroup::Armour));
+    specs.push_back(simpleProperty("Ward", "Ward", FilterGroup::Armour));
     specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Armour));
     specs.push_back(itemMethod("Sockets", FilterGroup::Sockets, [](const Item &item) {
         return item.sockets_cnt();
@@ -191,6 +192,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         [](const Item &item) {
             return item.numeric_properties().contains(QStringLiteral("Map Tier"));
         }));
+    specs.push_back(simpleProperty("Monster Pack Size", "Increased Packsize", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Quantity", "Increased Item Quantity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Rarity", "Increased Item Rarity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Area Level", "Area Level", FilterGroup::Map));
     specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
     specs.push_back(
         itemMethod("Item Level", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
@@ -202,6 +207,12 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(flag("Corrupted", [](const Item &item) { return item.corrupted(); }));
     specs.push_back(flag("Split", [](const Item &item) { return item.split(); }));
     specs.push_back(flag("Crafted", [](const Item &item) { return item.crafted(); }));
+    // The property is "21/40", no single number; the item holds the count.
+    specs.push_back(minMax(
+        "Stack Size",
+        FilterGroup::Misc,
+        [](const Item &item) { return item.count(); },
+        [](const Item &item) { return item.properties().contains(QStringLiteral("Stack Size")); }));
     specs.push_back(flag("Alternate Art", MatchesAltart));
     // The game's API calls it mutated.
     specs.push_back(flag("Foulborn", [](const Item &item) { return item.mutated(); }));
