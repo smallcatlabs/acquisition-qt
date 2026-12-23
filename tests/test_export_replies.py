@@ -36,6 +36,12 @@ SCENES = TESTS / "fixtures" / "scenes"
 DATASTORE = TESTS.parent / "src" / "datastore"
 WIRE_TYPES = TESTS.parent / "src" / "poe" / "types"
 ITEM_LOCATION = TESTS.parent / "src" / "itemlocation.cpp"
+JSON_WRITERS = TESTS.parent / "src" / "util" / "json_writers.h"
+
+# The version of the replies the application loads, by its own definition.
+PAYLOAD_VERSION = int(
+    re.search(r"PAYLOAD_VERSION = (\d+);", JSON_WRITERS.read_text(encoding="utf-8")).group(1)
+)
 
 # Made up, and spelled so that no scene holds either by chance: the export
 # looks for the account's name and a character's in all it wrote.
@@ -103,14 +109,18 @@ class Store:
         self.db.execute(table("stashrepo.cpp", "stashes"))
         self.db.execute(table("characterrepo.cpp", "characters"))
 
-    def stash(self, reply, league="Standard", stored=None):
+    def stash(
+        self, reply, league="Standard", stored=None, realm="pc", version=PAYLOAD_VERSION
+    ):
         """A row for `reply`, which the store holds as it is, or holds as
         `stored` where that is given."""
         self.db.execute(
             "insert into stashes (id, realm, league, parent, folder, name, type, stash_index,"
-            " meta_public, meta_folder, json_data) values (?, 'pc', ?, ?, ?, ?, ?, ?, 0, 0, ?)",
+            " meta_public, meta_folder, json_data, json_version)"
+            " values (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)",
             (
                 reply["id"],
+                realm,
                 league,
                 reply.get("parent"),
                 reply.get("folder"),
@@ -118,19 +128,22 @@ class Store:
                 reply["type"],
                 reply.get("index"),
                 json.dumps(reply if stored is None else stored),
+                version,
             ),
         )
         return self
 
-    def character(self, reply, stored=None):
+    def character(self, reply, stored=None, realm="pc", version=PAYLOAD_VERSION):
         self.db.execute(
-            "insert into characters (id, name, realm, league, listed_at, json_data)"
-            " values (?, ?, 'pc', ?, '2026-01-01T00:00:00Z', ?)",
+            "insert into characters (id, name, realm, league, listed_at, json_data, json_version)"
+            " values (?, ?, ?, ?, '2026-01-01T00:00:00Z', ?, ?)",
             (
                 reply["id"],
                 reply["name"],
+                realm,
                 reply.get("league"),
                 json.dumps(reply if stored is None else stored),
+                version,
             ),
         )
         return self
@@ -159,9 +172,9 @@ class ExportReplies(unittest.TestCase):
     def store(self):
         return Store(self.directory)
 
-    def run_tool(self, out, *stores):
+    def run_tool(self, out, *stores, realm="pc"):
         return subprocess.run(
-            [sys.executable, "-I", str(TOOL), str(out)] + [str(store) for store in stores],
+            [sys.executable, "-I", str(TOOL), str(out), realm] + [str(store) for store in stores],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
@@ -173,6 +186,7 @@ class ExportReplies(unittest.TestCase):
         out = out or self.out
         done = self.run_tool(out, store)
         self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+        self.assertTrue((out / "CHECKED").is_file())
         return {
             path.name: json.loads(path.read_text(encoding="utf-8"))
             for path in sorted(out.glob("*.json"))
@@ -329,6 +343,7 @@ class ExportReplies(unittest.TestCase):
         self.assertNotIn("Traceback", done.stderr)
         self.assertIn(PREMIUM_1 + " (1)", done.stderr)
         self.assertIn("not replaced", done.stderr)
+        self.assertFalse((self.out / "CHECKED").exists())
         # What it says holds no note.
         self.assertNotIn("for a friend", done.stdout + done.stderr)
 
@@ -481,7 +496,7 @@ class ExportReplies(unittest.TestCase):
         self.assertIn(f"{self.out.resolve()} is incomplete and is to be deleted", done.stderr)
         self.assertNotIn("All my maps", done.stderr)
         self.assertNotIn("Zq", done.stderr)
-        self.assertEqual([path.name for path in self.out.iterdir()], [PREMIUM_1])
+        self.assertEqual([path.name for path in self.out.glob("*.json")], [PREMIUM_1])
 
     def test_a_field_that_is_not_there_or_is_null_holds_nothing(self):
         # The wire types have the lists and the notes as optional. A tab
@@ -505,6 +520,67 @@ class ExportReplies(unittest.TestCase):
         self.assertRegex(written[MAPS_1]["children"][1]["name"], "^" + TAB + "$")
         self.assertIsNone(written[PREMIUM_1]["items"][1]["note"])
 
+    def test_a_reply_the_application_would_not_load_is_left_out(self):
+        # The application loads a reply only if its version is the one it
+        # writes (json::PAYLOAD_VERSION). A row from before versions has none.
+        store = self.store().stash(scene("stash-two-items.json"))
+        store.character(dict(scene("character-guardian.json"), id="0", name=CHARACTER))
+        for number, version in enumerate((None, PAYLOAD_VERSION - 1, PAYLOAD_VERSION + 1), 1):
+            reply = dict(scene("stash-two-items.json"), id=str(number))
+            store.stash(reply, stored="of a shape nobody reads", version=version)
+            reply = dict(scene("character-guardian.json"), id=str(number), name="ZqWitch")
+            store.character(reply, stored="of a shape nobody reads", version=version)
+        # A character that was listed and never fetched has no reply to leave out.
+        store.db.execute(
+            "insert into characters (id, name, realm, listed_at) values ('4', 'ZqOld', 'pc', '')"
+        )
+        done = self.run_tool(self.out, store.close())
+        self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+        self.assertEqual(
+            sorted(path.name for path in self.out.glob("*.json")), [CHARACTER_1, PREMIUM_1]
+        )
+        self.assertIn("6 replies of another version were left out", done.stdout)
+
+    def test_a_store_from_before_versions_is_said(self):
+        store = self.store().stash(scene("stash-two-items.json"))
+        store.db.execute("alter table stashes drop column json_version")
+        done = self.run_tool(self.out, store.close())
+        self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+        self.assertIn("store 1 cannot be read: no such column: json_version", done.stderr)
+
+    def test_the_replies_of_one_realm_are_written(self):
+        # A name of another realm's character is looked for too.
+        granted = dict(scene("poe2-character-granted-skill.json"), name="ZqMonk")
+        ranger = dict(scene("character-guardian.json"), name=CHARACTER)
+        tab = scene("stash-two-items.json")
+        store = self.store().stash(tab).character(ranger).character(granted, realm="poe2")
+        console = dict(scene("character-wickerman.json"), name="ZqWitch")
+        store = store.character(console, realm="xbox").close()
+
+        def exported(realm):
+            done = self.run_tool(self.directory / realm, store, realm=realm)
+            self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+            self.assertIn("5 names checked", done.stdout)
+            return done.stdout, {
+                path.name: json.loads(path.read_text(encoding="utf-8"))["id"]
+                for path in (self.directory / realm).glob("*.json")
+            }
+
+        said, written = exported("pc")
+        self.assertEqual(written, {CHARACTER_1: ranger["id"], PREMIUM_1: tab["id"]})
+        self.assertIn("0 replies of another version were left out, and 2 of another realm", said)
+        said, written = exported("poe2")
+        self.assertEqual(written, {written_as("poe2", "character", 1): granted["id"]})
+        self.assertIn("0 replies of another version were left out, and 3 of another realm", said)
+        # The other realms are the first game's, and so are their files' names.
+        self.assertEqual(exported("xbox")[1], {CHARACTER_1: console["id"]})
+
+        # An export of nothing is a slip in the realm or in the stores.
+        done = self.run_tool(self.directory / "typo", store, realm="PoE2")
+        self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+        self.assertIn("no reply was written: 0 are of another version, and 4 of another", done.stderr)
+
     def test_the_check_fails_on_a_name_or_a_note_left_as_it_was(self):
         parent = scene("stash-map-parent.json")
         stash = scene("stash-two-items.json")
@@ -520,7 +596,7 @@ class ExportReplies(unittest.TestCase):
                 setattr(tool, name, slip)
             printed = io.StringIO()
             with contextlib.redirect_stdout(printed):
-                tool.main(str(out), [str(store)])
+                tool.main(str(out), "pc", [str(store)])
             return printed.getvalue()
 
         # The harness itself changes nothing: with no slip the export passes.

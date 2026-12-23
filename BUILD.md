@@ -370,13 +370,14 @@ tools read the excerpt; the `payloads_boundary` test checks both. A test
 that needs an entry of the game data reads `tests/fixtures/repoe`.
 
 To see what the application makes of everything a store holds, write every
-reply of it to a directory outside the repository and read them all with the
-whole game data. The stores are copies made outside the platform's
-application-data location; `<repoe-dir>` is a directory of the RePoE files
+reply of one realm to a directory outside the repository and read them all
+with the whole game data. The stores are copies made outside the platform's
+application-data location; `<realm>` is `pc`, `sony`, `xbox` or `poe2`, as
+the store has it; `<repoe-dir>` is a directory of the RePoE files
 of the same game version, and `<scratch>` receives an excerpt nobody needs.
 
 ```sh
-python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
 ./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> --out <report.txt>
 ./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
 ```
@@ -399,6 +400,11 @@ one stand-in wherever it stands, in its own reply and under its parent's
 order the replies are read, so two exports of one store are the same files.
 An item's name and id and a league's name stay. Nothing that reads the
 directory afterwards hides anything: what is not to be seen is not in it.
+
+The export leaves out a reply the application would not load, one whose
+`json_version` is not `json::PAYLOAD_VERSION`, and says how many it left out.
+The file of a `poe2` reply says the realm first (`poe2-character-1.json`), as
+`corpus_gamedata` reads that game's replies; the audit reads Path of Exile 1's.
 
 The export writes a reply only where every field it reads of it has the
 shape the wire types give it. At any other it stops, says which reply (its
@@ -425,6 +431,12 @@ which the audit does not. Something they show that is wrong is an issue, and
 the reply that shows it, cut to the items concerned, comes into the sample
 or the scenes with the fix.
 
+A store cannot show that the game changed the shape of a key: the application
+stores only replies it accepts (F62), so the store keeps the previous reply of
+that tab or character, the audit names nothing, and the change shows only in
+the application's log (`because its payload failed to parse`) and in the count
+of skipped tabs at the end of a refresh.
+
 `tests/cut_replies.py` makes the cut, from a file of `<replies-dir>` and the
 ids of the items that show it, into a new file:
 
@@ -442,6 +454,21 @@ cut takes the access rules of its directory. Its tests
 (`tests/test_cut_replies.py`) cut the scenes, and CTest runs them as
 `cut_replies` where CMake finds a Python 3 interpreter.
 
+`tests/stale_examples.py` lists the items of the sample that a fresh export
+holds differently, each with the keys that differ. Given ids, it writes those
+items of the export in the place of the sample's, whole, and changes nothing
+else:
+
+```sh
+python3 -I tests/stale_examples.py <replies-dir> tests/fixtures/payloads [<item-id> ...]
+```
+
+An item differs too when the player moved it or its stack grew, so whoever
+runs it says which are worth refreshing. An item the export does not hold is
+counted and not listed. The script's own text says what it refuses to write.
+Its tests (`tests/test_stale_examples.py`) use the scenes, and CTest runs them
+as `stale_examples` where CMake finds a Python 3 interpreter.
+
 After a file of the sample is added, refreshed or retired, and after a
 change of game version, run these two in order:
 
@@ -454,8 +481,9 @@ No other file changes. If `tst_payloads` then fails its strict read, the API
 sends a key the wire types do not name, and they are what changes
 (`src/poe/types`). If `census.txt` gains mod lines that reach no mod name
 after a change of game version, the game has reworded them: the items that
-carry them are refreshed from a fresh export. If any other test fails, it
-depends on a particular file or item of the sample, and that is the defect.
+carry them are refreshed from a fresh export (`tests/stale_examples.py`). If
+any other test fails, it depends on a particular file or item of the sample,
+and that is the defect.
 
 ### Golden files
 
@@ -503,7 +531,7 @@ game data, and neither is in the repository. Run it after an export
 ("Real replies"):
 
 ```sh
-python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
 ./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> [--out <report.txt>]
 ```
 
@@ -597,9 +625,6 @@ Nothing of a report is committed. `tst_corpusaudit` runs the audit on the
 scenes, each with one thing changed that the audit has to say, and
 `tst_golden` compares what the audit says of the sample with `census.txt`
 and the golden files, so the sample's figures stay written in one place.
-#560 has more for the report, which is not there yet: the examples of the
-sample that a fresh export no longer matches, and a printout of values the
-data shows and the sample does not.
 
 ### Live capture (hand-run, not a test)
 
