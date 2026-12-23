@@ -133,14 +133,14 @@ void ConnectGameData(MainWindow &main_window, RePoE &repoe)
                      &main_window,
                      &MainWindow::OnGameDataUpdateInstalled);
     if (const auto game_data = repoe.game_data()) {
-        main_window.OnGameDataLoaded(*game_data);
+        main_window.OnGameDataLoaded(game_data);
         return;
     }
     QObject::connect(
         &repoe,
         &RePoE::finished,
         &main_window,
-        [&main_window, &repoe] { main_window.OnGameDataLoaded(*repoe.game_data()); },
+        [&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },
         Qt::SingleShotConnection);
 }
 

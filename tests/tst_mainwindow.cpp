@@ -96,6 +96,10 @@ private slots:
     void tabChangeActivatesSelectedSearch();
     // #761: Clear, and the form's column.
     void clearEmptiesTheFiltersOfTheShownSearch();
+    void aTradeLinkOpensAsANewSearch_data();
+    void aTradeLinkOpensAsANewSearch();
+    void aTradeLinkThatIsRefusedOpensNothing();
+    void aTradeLinkWaitsForTheGameData();
     void openingEveryGroupKeepsTheFormsColumn_data();
     void openingEveryGroupKeepsTheFormsColumn();
     void statGroupsFitTheFormsColumn_data();
@@ -1052,6 +1056,211 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     QCOMPARE(tabs->tabText(0), "Search 1 [1]");
     QCOMPARE(viewCombo->currentIndex(), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"Alpha Sword"}));
+}
+
+// The excerpt of the real game data, for a link's mod names and categories.
+static std::shared_ptr<const GameData> realGameData()
+{
+    const auto read = [](const QString &name) {
+        QFile file(QFINDTESTDATA("fixtures/repoe/" + name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("missing fixture %s", qPrintable(name));
+        }
+        return file.readAll();
+    };
+    return GameData::Build({.item_classes = read("item_classes.min.json"),
+                            .base_items = read("base_items.json"),
+                            .stat_translations = {read("stat_translations.json")},
+                            .mods = "{}"});
+}
+
+// Presses the form's button for a trade link and answers its prompt with
+// `link`, or closes it when there is none. Gives the text of the message box
+// that is then open, which it closes, or nothing.
+static QString openTradeLink(QWidget &window, const std::optional<QString> &link)
+{
+    auto *button = window.findChild<QPushButton *>("tradeLinkButton");
+    if (!button) {
+        return "no button";
+    }
+    QTimer::singleShot(0, [&link] {
+        auto *prompt = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+        if (prompt && link) {
+            prompt->setTextValue(*link);
+            prompt->accept();
+        } else if (prompt) {
+            prompt->reject();
+        }
+    });
+    button->click();
+    auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+    if (!box) {
+        return {};
+    }
+    const QString text = box->text();
+    saveTestScreenshot(*box, "message");
+    box->close();
+    return text;
+}
+
+// A search written by hand in the shape of the site's: an uncorrupted rare ring
+// with energy shield, life and resistances. It also asks a price and a stat that
+// have no counterpart here.
+static const QString kTradeLink
+    = "https://www.pathofexile.com/trade/search/Standard/"
+      "H4sIAAAAAAAC_4VR0YrDIBD8F59DMWojya8cJXjG9AQbRdejIfjvp0nppfTCPam7OzM744ICCIgBdQuy"
+      "DrSdUIfENKNUrZ3c-"
+      "FgQzE6t9QFVaNQGlN8aeshldXdGSw2nAugpaVvKOGY0z34LE1XhvulM3OCUqr9BlJMzYYTxNxDFeZVBB"
+      "_FpVAaCj-pJ4oKKgz1tRw8WhOmNHhVKlzLzWFvaOMEbb53-"
+      "tcIIwZjwljB0sHfd8JryJvstkpcd46be7967qxSgrtbPr6lLqULI1ZPX07V8gBdew-"
+      "tQLmV3OcZsIsgjeut9dFDi2kFHYcIDK_zNRn-"
+      "AVuGZEcHrOHgxHFlxXsstVHFH3bn61ZNfwoail9IPB625Z2YCAAA";
+
+// #766: the search of a trade site link opens as a new search, shown and
+// applied, and what of it was not taken over is said. The search that was
+// shown keeps its filters. ACQ_TEST_SCREENSHOT_DIR saves what it looks like.
+void MainWindowTest::aTradeLinkOpensAsANewSearch_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+}
+
+void MainWindowTest::aTradeLinkOpensAsANewSearch()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *name = findNameFilter(*fixture.window);
+    auto *button = fixture.window->findChild<QPushButton *>("tradeLinkButton");
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(tabs);
+    QVERIFY(name);
+    QVERIFY(button);
+    QVERIFY(clear);
+
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    Items items;
+    items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", tab));
+    items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", tab));
+    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    QTest::keyClicks(name, "alpha");
+
+    // The button beside Clear makes the form's column no wider.
+    QTest::qWait(50);
+    const QWidget *column = clear->parentWidget();
+    const int width = column->width();
+    const int narrowest = column->minimumSizeHint().width();
+    saveTestScreenshot(*fixture.window, "button");
+    QVERIFY(button->width() >= button->sizeHint().width());
+    QVERIFY(clear->width() >= clear->sizeHint().width());
+    button->hide();
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    QCOMPARE(column->minimumSizeHint().width(), narrowest);
+    button->show();
+
+    QCOMPARE(openTradeLink(*fixture.window, kTradeLink),
+             QString("Some of the link is left out of the new search, or is read differently:\n\n"
+                     "- Armour, evasion, energy shield, ward and damage per second are compared as "
+                     "the item shows them; the site compares them at maximum quality.\n"
+                     "- \"trade_filters.price\" is about a listing on the site and has no meaning "
+                     "here.\n"
+                     "- The stat \"pseudo.pseudo_total_life\" has no counterpart here."));
+
+    // Applied at once: neither item is a ring.
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QCOMPARE(tabs->tabText(1), QString("Search 2 [0]"));
+    QCOMPARE(name->text(), QString());
+    const auto shown = [&] {
+        QStringList texts;
+        for (const auto *list : fixture.window->findChildren<QComboBox *>()) {
+            texts << list->currentText();
+        }
+        for (const auto *row : fixture.window->findChildren<QLineEdit *>("modsRowName")) {
+            texts << row->text();
+        }
+        return texts;
+    };
+    const QStringList texts = shown();
+    for (const char *text : {"Rings",
+                             "Rare",
+                             "Count",
+                             "+# to maximum Life",
+                             "+#% to Fire Resistance",
+                             "+#% to Cold Resistance",
+                             "+#% to Lightning Resistance"}) {
+        QVERIFY2(texts.contains(text), text);
+    }
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    saveTestScreenshot(*fixture.window, "opened");
+    for (QWidget *above = name; above; above = above->parentWidget()) {
+        if (auto *form = qobject_cast<QScrollArea *>(above)) {
+            form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+        }
+    }
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "opened-below");
+
+    tabs->setCurrentIndex(0);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QVERIFY(!shown().contains("Rare"));
+    tabs->setCurrentIndex(1);
+    QVERIFY(shown().contains("Rare"));
+}
+
+void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    const QString answer
+        = openTradeLink(*fixture.window,
+                        "https://www.pathofexile.com/trade/search/Standard/Q3rKXnTn");
+    QVERIFY2(answer.startsWith("This link does not hold its search."), qPrintable(answer));
+    QCOMPARE(openTradeLink(*fixture.window, std::nullopt), QString());
+    QCOMPARE(openTradeLink(*fixture.window, ""), QString());
+    QCOMPARE(tabs->count(), 2);
+    QCOMPARE(tabs->currentIndex(), 0);
+}
+
+// The game data can arrive after the window (#386).
+void MainWindowTest::aTradeLinkWaitsForTheGameData()
+{
+    MainWindowFixture fixture;
+    MainWindow window(*fixture.settings,
+                      fixture.identity,
+                      *fixture.networkManager,
+                      *fixture.rateLimiter,
+                      *fixture.itemsManager,
+                      *fixture.buyoutFixture.manager,
+                      *fixture.stashRepo,
+                      *fixture.characterRepo,
+                      *fixture.currencyManager,
+                      *fixture.shop,
+                      *fixture.imageCache,
+                      QDir(fixture.tempDir.path()));
+    auto *tabs = findSearchTabs(window);
+    QVERIFY(tabs);
+    const QString answer = openTradeLink(window, kTradeLink);
+    QVERIFY2(answer.startsWith("The game data has not loaded yet."), qPrintable(answer));
+    QCOMPARE(tabs->count(), 2);
 }
 
 // #761: at the window's default size the form's column is as wide with every

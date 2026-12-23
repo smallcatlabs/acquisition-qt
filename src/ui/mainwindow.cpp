@@ -59,6 +59,7 @@
 #include "ratelimit/ratelimiter.h"
 #include "search.h"
 #include "shop.h"
+#include "tradelink.h"
 #include "ui/buyoutpanel.h"
 #include "ui/currencydialog.h"
 #include "ui/itemdetailspanel.h"
@@ -300,12 +301,19 @@ void MainWindow::InitializeUi()
     clear_button->setObjectName("clearSearchButton");
     clear_button->setToolTip("Empty every filter of this search");
     connect(clear_button, &QPushButton::clicked, this, &MainWindow::OnClearSearchForm);
+    auto *trade_link_button = new QPushButton("Trade link…");
+    trade_link_button->setObjectName("tradeLinkButton");
+    trade_link_button->setToolTip("Open a search of the Path of Exile trade site as a new search");
+    connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::OnTradeLink);
 
     auto *search_column = new QWidget;
     auto *search_column_layout = new QVBoxLayout(search_column);
     search_column_layout->setContentsMargins(0, 0, 0, 0);
     search_column_layout->addWidget(scroll_area);
-    search_column_layout->addWidget(clear_button);
+    auto *form_buttons = new QHBoxLayout;
+    form_buttons->addWidget(clear_button);
+    form_buttons->addWidget(trade_link_button);
+    search_column_layout->addLayout(form_buttons);
 
     ui->horizontalLayout_2->insertWidget(0, search_column);
     search_form_container->show();
@@ -933,10 +941,11 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
     }
 }
 
-void MainWindow::OnGameDataLoaded(const GameData &game_data)
+void MainWindow::OnGameDataLoaded(std::shared_ptr<const GameData> game_data)
 {
-    m_filter_catalog.SetGameData(game_data);
-    m_mod_names.SetGameData(game_data);
+    m_game_data = std::move(game_data);
+    m_filter_catalog.SetGameData(*m_game_data);
+    m_mod_names.SetGameData(*m_game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
     }
@@ -1253,6 +1262,60 @@ void MainWindow::OnClearSearchForm()
     // and not the lists the reset has just set back.
     m_delayed_search_form_change.stop();
     OnSearchFormChange();
+}
+
+void MainWindow::OnTradeLink()
+{
+    bool ok;
+    const QString link = QInputDialog::getText(this,
+                                               "Trade Link",
+                                               "Paste a search link of the trade site",
+                                               QLineEdit::Normal,
+                                               "",
+                                               &ok);
+    if (!ok || link.isEmpty()) {
+        return;
+    }
+    // What a link holds is not to be read as HTML.
+    const auto tell = [this](const QString &text) {
+        auto *box = new QMessageBox(QMessageBox::Information,
+                                    "Trade Link",
+                                    text,
+                                    QMessageBox::Ok,
+                                    this);
+        box->setTextFormat(Qt::PlainText);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    };
+    if (!m_game_data) {
+        tell("The game data has not loaded yet. Try again in a moment.");
+        return;
+    }
+    const auto trade_search = ReadTradeLink(link, m_filter_catalog, *m_game_data);
+    if (!trade_search) {
+        tell(trade_search.error());
+        return;
+    }
+
+    // A new search, made as a click on "+" makes one, and then its filters.
+    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
+        CurrentSearch()->setFilterState(index, trade_search->states.at(static_cast<size_t>(index)));
+    }
+    m_search_form->loadFrom(*CurrentSearch());
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
+
+    if (!trade_search->notes.isEmpty()) {
+        // A box taller than the screen could not be closed with the mouse.
+        constexpr qsizetype MOST = 20;
+        QStringList lines = trade_search->notes.first(std::min(MOST, trade_search->notes.size()));
+        if (trade_search->notes.size() > MOST) {
+            lines.append(QString("%1 more").arg(trade_search->notes.size() - MOST));
+        }
+        tell("Some of the link is left out of the new search, or is read differently:\n\n- "
+             + lines.join("\n- "));
+    }
 }
 
 void MainWindow::FlushPendingSearchFormChange()
