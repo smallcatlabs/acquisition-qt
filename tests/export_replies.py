@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Tom Holz
-"""Write every reply that Acquisition user stores hold to a directory (#246, #560).
+"""Write the replies of one realm that Acquisition user stores hold to a directory (#246, #560).
 
 The user store keeps the `stash` / `character` object of every reply exactly
 as the API sent it (F62), so a store that has been refreshed is a capture.
@@ -9,7 +9,17 @@ This script writes each of them to a JSON file of its own, with the names
 and notes that are the account's replaced, into a new directory outside the
 repository:
 
-    python3 -I tests/export_replies.py <out-dir> <userstore.db> [<userstore.db> ...]
+    python3 -I tests/export_replies.py <out-dir> <realm> <userstore.db> [<userstore.db> ...]
+
+<realm> is the realm as the store has it: pc, sony, xbox or poe2. A
+directory holds the replies of one, because what reads it reads one game's
+replies with that game's data. The file of a poe2 reply says the realm
+first, as the scenes' files do.
+
+A reply whose `json_version` is not json::PAYLOAD_VERSION, which is read from
+src/util/json_writers.h, is one the application does not load. It is left
+out, and the script says how many were, and how many were of another realm.
+Where nothing is left to write, it fails.
 
 It chooses nothing and says nothing about what the replies hold. The corpus
 tools read the directory (BUILD.md, "Real replies"), and a reply that shows
@@ -67,8 +77,9 @@ if either finds something:
 
 - A character's name or the account's, anywhere in a file or in its name,
   in any spelling of upper and lower case. A character's names are the one
-  the store lists and the one its stored reply carries, which differ after
-  a rename until the character is fetched again. This is a search of the
+  the store lists, in any realm, and the one its stored reply carries, which
+  differ after a rename until the character is fetched again; a reply that
+  is left out is not read for its name. This is a search of the
   text. It does not find a name spelled another way.
 - A tab's name or a note that is neither a stand-in nor a text with a "~".
   This is by field: a tab called "Maps" or "1" is also the game's text, so
@@ -99,6 +110,7 @@ import sqlite3
 import sys
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
+PAYLOAD_VERSION_SOURCE = REPOSITORY / "src/util/json_writers.h"
 
 # Where the wire types hold items (src/poe/types): a tab's list and a
 # character's lists, and an item's own list of what is socketed in it.
@@ -188,6 +200,16 @@ def open_store(path):
     # Read-only needs a URI, and as_uri() writes one for exactly this path:
     # a '#' in an account name, or a '%' or '?' in a directory's, is escaped.
     return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+
+
+def payload_version():
+    """The version of the replies the application loads: it compares a row's
+    `json_version` with this one for equality."""
+    text = PAYLOAD_VERSION_SOURCE.read_text(encoding="utf-8")
+    found = re.findall(r"constexpr int PAYLOAD_VERSION = ([0-9]+);", text)
+    if len(found) != 1:
+        sys.exit(f"{PAYLOAD_VERSION_SOURCE} does not define PAYLOAD_VERSION once, as a number")
+    return int(found[0])
 
 
 def stays(text):
@@ -313,7 +335,7 @@ def fields_left(value, is_tab):
     return found
 
 
-def main(out, store_paths):
+def main(out, realm, store_paths):
     # Every refusal comes before a store is opened or a file is written.
     out = refuse_platform_data(out)
     if under(out, REPOSITORY):
@@ -331,15 +353,19 @@ def main(out, store_paths):
         if not path.is_file():
             sys.exit(f"there is no such store: {path}")
         stores.append((path, account.group(1)))
+    version = payload_version()
 
     os.umask(0o077)  # what is written is the account's: for its owner only
     out.mkdir(parents=True, exist_ok=True)
     out.chmod(0o700)
     names = set()  # every character and account name seen, for the check
     serial = collections.Counter()  # by file name without its number
+    left_out = collections.Counter()  # replies, by why they are not written
     stand_ins = StandIns()
+    prefix = "poe2-" if realm == "poe2" else ""
 
     def write(slot, reply):
+        slot = prefix + slot
         serial[slot] += 1
         text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
         (out / f"{slot}-{serial[slot]}.json").write_text(text, encoding="utf-8")
@@ -359,6 +385,7 @@ def main(out, store_paths):
                 " deleted"
             )
 
+    wanted = {"realm": realm, "version": version}
     # A reply is written as it is read: nothing compares one with another.
     for place, (path, account) in enumerate(stores, 1):
         names.add(account)
@@ -366,26 +393,50 @@ def main(out, store_paths):
         db = open_store(path)
         for (name,) in db.execute("select name from characters"):
             names.add(name)
+        try:
+            for table in ("stashes", "characters"):
+                held = db.execute(
+                    f"select realm, json_version, count(*) from {table}"
+                    " where json_data is not null group by realm, json_version"
+                )
+                for of_realm, of_version, count in held:
+                    if of_realm != realm:
+                        left_out["realm"] += count
+                    elif of_version != version:
+                        left_out["version"] += count
+        except sqlite3.OperationalError as error:
+            sys.exit(
+                f"store {place} cannot be read: {error}. The application loads no reply of a"
+                " store from before replies had a version"
+            )
         stashes = db.execute(
             "select league, json_data from stashes where json_data is not null"
-            " order by league, stash_index, id"
+            " and realm = :realm and json_version = :version order by league, stash_index, id",
+            wanted,
         )
         for number, (league, text) in enumerate(stashes, 1):
             reply = expected(text, STASH, "stash", number, place)
             replace_in_tab(reply, stand_ins)
             write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply)
         characters = db.execute(
-            "select json_data from characters where json_data is not null order by id"
+            "select json_data from characters where json_data is not null"
+            " and realm = :realm and json_version = :version order by id",
+            wanted,
         )
         for number, (text,) in enumerate(characters, 1):
             reply = expected(text, CHARACTER, "character", number, place)
             names.add(reply.get("name"))  # the name when it was fetched
-            reply["name"] = f"ExampleCharacter{serial['character'] + 1}"
+            reply["name"] = f"ExampleCharacter{serial[prefix + 'character'] + 1}"
             replace_in_items(reply, stand_ins)
             write("character", reply)
         db.close()
     names -= {"", None}
 
+    if not serial:
+        sys.exit(
+            f"no reply was written: {left_out['version']} are of another version, and"
+            f" {left_out['realm']} of another realm than {realm}"
+        )
     written = sorted(out.glob("*.json"))
     if len(written) != sum(serial.values()):
         sys.exit(f"{sum(serial.values())} replies were written and {len(written)} files are there")
@@ -399,10 +450,14 @@ def main(out, store_paths):
         found = sum(text.count(name.casefold()) for name in names)
         if found:
             leaks.append(f"{path.name} ({found})")
-        found = fields_left(json.loads(read), path.name.startswith("stash-"))
+        found = fields_left(json.loads(read), path.name.startswith(prefix + "stash-"))
         if found:
             left.append(f"{path.name} ({found})")
     print(f"{len(written)} files in {out}, {len(names)} names checked")
+    print(
+        f"{left_out['version']} replies of another version were left out, and"
+        f" {left_out['realm']} of another realm"
+    )
     print(f"{len(stand_ins.tabs)} tabs and {len(stand_ins.notes)} notes have a stand-in")
     said = []
     if leaks:
@@ -418,6 +473,6 @@ def main(out, store_paths):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2:])
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

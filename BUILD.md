@@ -370,13 +370,14 @@ tools read the excerpt; the `payloads_boundary` test checks both. A test
 that needs an entry of the game data reads `tests/fixtures/repoe`.
 
 To see what the application makes of everything a store holds, write every
-reply of it to a directory outside the repository and read them all with the
-whole game data. The stores are copies made outside the platform's
-application-data location; `<repoe-dir>` is a directory of the RePoE files
+reply of one realm to a directory outside the repository and read them all
+with the whole game data. The stores are copies made outside the platform's
+application-data location; `<realm>` is `pc`, `sony`, `xbox` or `poe2`, as
+the store has it; `<repoe-dir>` is a directory of the RePoE files
 of the same game version, and `<scratch>` receives an excerpt nobody needs.
 
 ```sh
-python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
 ./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> --out <report.txt>
 ./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
 ```
@@ -399,6 +400,11 @@ one stand-in wherever it stands, in its own reply and under its parent's
 order the replies are read, so two exports of one store are the same files.
 An item's name and id and a league's name stay. Nothing that reads the
 directory afterwards hides anything: what is not to be seen is not in it.
+
+The export leaves out a reply the application would not load, one whose
+`json_version` is not `json::PAYLOAD_VERSION`, and says how many it left out.
+The file of a `poe2` reply says the realm first (`poe2-character-1.json`), as
+`corpus_gamedata` reads that game's replies; the audit reads Path of Exile 1's.
 
 The export writes a reply only where every field it reads of it has the
 shape the wire types give it. At any other it stops, says which reply (its
@@ -503,7 +509,7 @@ game data, and neither is in the repository. Run it after an export
 ("Real replies"):
 
 ```sh
-python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
 ./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> [--out <report.txt>]
 ```
 
