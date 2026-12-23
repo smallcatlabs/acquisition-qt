@@ -12,7 +12,6 @@
 #include <QStringListModel>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -47,17 +46,6 @@ namespace {
             label.setToolTip(caption);
         }
     }
-
-    // A list that leaves the mouse wheel to the form, which it scrolls: a
-    // plain one goes to its next entry, and the form filters by it.
-    class FormComboBox final : public QComboBox
-    {
-    public:
-        using QComboBox::QComboBox;
-
-    protected:
-        void wheelEvent(QWheelEvent *event) override { event->ignore(); }
-    };
 
     class TextFilterForm final : public FilterFormAdapter
     {
@@ -560,7 +548,10 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     addSearchGroup(FilterGroup::Requirements, requirementsLayout, "Requirements");
     addSearchGroup(FilterGroup::Map, mapLayout, "Map Filters");
     addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous");
-    addSearchGroup(FilterGroup::Mods, modsLayout, "Mods");
+    addSearchGroup(FilterGroup::Mods, modsLayout, "Stat Filters");
+    // The filters used most are in sight from the start. The user can close
+    // them, as any group.
+    m_groups.back().opened = true;
 
     for (qsizetype index = 4; index < m_catalog.size(); ++index) {
         const auto &spec = m_catalog[index];

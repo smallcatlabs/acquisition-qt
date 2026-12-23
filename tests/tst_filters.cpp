@@ -44,6 +44,11 @@ private slots:
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
+    // #765: the types of a stat group.
+    void statGroupTypes_data();
+    void statGroupTypes();
+    void everyStatGroupMustPass();
+    void statRowsThatTakeNoPart();
     void modsRowFindsAModWhateverItsCase();
     void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
@@ -935,31 +940,31 @@ void FiltersTest::modsFilter()
     const FilterState defaultState = MakeDefaultState(*mods);
     const auto *defaultMods = std::get_if<ModsState>(&defaultState);
     QVERIFY(defaultMods);
-    QVERIFY(defaultMods->rows.empty());
+    QVERIFY(defaultMods->groups == std::vector{StatGroup{}});
     QVERIFY(!defaultMods->isActive());
 
     ModsState state;
     ModRow emptyRow;
     emptyRow.min = 100.0;
     emptyRow.max = 1.0;
-    state.rows.push_back(emptyRow);
+    state.groups.front().rows.push_back(emptyRow);
     // #271: a row with no mod chosen filters nothing, so it does not make
     // the filter active.
     QVERIFY(!state.isActive());
-    QCOMPARE(state.rows.size(), 1);
-    QVERIFY(state.rows.front().mod.isEmpty());
+    QCOMPARE(state.groups.front().rows.size(), 1);
+    QVERIFY(state.groups.front().rows.front().mod.isEmpty());
     QVERIFY(MatchesFilter(*item, *mods, state));
 
-    state.rows.push_back(ModRow{"+# to maximum Life", 40.0, 45.0});
+    state.groups.front().rows.push_back(ModRow{"+# to maximum Life", 40.0, 45.0});
     QVERIFY(state.isActive());
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 43.0;
+    state.groups.front().rows.back().min = 43.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 40.0;
-    state.rows.back().max = 41.0;
+    state.groups.front().rows.back().min = 40.0;
+    state.groups.front().rows.back().max = 41.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
-    state.rows.back().max = 45.0;
-    state.rows.push_back(ModRow{"+# to missing stat", std::nullopt, std::nullopt});
+    state.groups.front().rows.back().max = 45.0;
+    state.groups.front().rows.push_back(ModRow{"+# to missing stat", std::nullopt, std::nullopt});
     QVERIFY(!MatchesFilter(*item, *mods, state));
 }
 
@@ -987,9 +992,9 @@ void FiltersTest::valuelessModFilter()
     QVERIFY(mods);
 
     ModsState state;
-    state.rows.push_back(ModRow{"Cannot be Frozen", std::nullopt, std::nullopt});
+    state.groups.front().rows.push_back(ModRow{"Cannot be Frozen", std::nullopt, std::nullopt});
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 1.0;
+    state.groups.front().rows.back().min = 1.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
 }
 
@@ -1022,15 +1027,163 @@ void FiltersTest::unnamedLineFilter()
 
     const QString grant = "Added Small Passive Skills grant: #% increased Totem Damage";
     ModsState state;
-    state.rows.push_back(ModRow{grant, 12.0, std::nullopt});
+    state.groups.front().rows.push_back(ModRow{grant, 12.0, std::nullopt});
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 13.0;
+    state.groups.front().rows.back().min = 13.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
 
-    state.rows = {ModRow{"Allocates Watchtowers", std::nullopt, std::nullopt}};
+    state.groups.front().rows = {ModRow{"Allocates Watchtowers", std::nullopt, std::nullopt}};
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows = {ModRow{"Allocates Death Attunement", std::nullopt, std::nullopt}};
+    state.groups.front().rows = {ModRow{"Allocates Death Attunement", std::nullopt, std::nullopt}};
     QVERIFY(!MatchesFilter(*item, *mods, state));
+}
+
+// A ring with +42 to maximum Life and 12% increased Cast Speed. No game data
+// is loaded, so each line is filed under its own text.
+static std::shared_ptr<Item> makeStatRing()
+{
+    const auto data = GameData::Build({});
+    return makeFilterItem("stat-ring",
+                          R"json(,
+        "explicitMods": [
+            {"description": "+42 to maximum Life"},
+            {"description": "12% increased Cast Speed"}
+        ]
+    )json",
+                          2,
+                          "Rare",
+                          kIcon,
+                          "Test Item",
+                          true,
+                          *data);
+}
+
+static const QString kLife = "+# to maximum Life";
+static const QString kCast = "#% increased Cast Speed";
+static const QString kMana = "+# to maximum Mana"; // the ring has none
+
+void FiltersTest::statGroupTypes_data()
+{
+    using enum StatGroupType;
+    constexpr auto none = std::nullopt;
+    QTest::addColumn<StatGroup>("group");
+    QTest::addColumn<bool>("matches");
+
+    const ModRow life{kLife, none, none};
+    const ModRow lifeIn{kLife, 42.0, 42.0};
+    const ModRow lifeOut{kLife, 43.0, none};
+    const ModRow cast{kCast, none, none};
+    const ModRow mana{kMana, none, none};
+
+    QTest::newRow("and: every row") << StatGroup{And, {lifeIn, cast}} << true;
+    QTest::newRow("and: one out of bounds") << StatGroup{And, {lifeOut, cast}} << false;
+    QTest::newRow("and: one missing") << StatGroup{And, {life, mana}} << false;
+    // The bounds of a group that was a Count before are kept, not applied.
+    QTest::newRow("and: ignores bounds") << StatGroup{And, {life}, 5.0, none} << true;
+
+    QTest::newRow("not: missing") << StatGroup{Not, {mana}} << true;
+    QTest::newRow("not: out of bounds") << StatGroup{Not, {lifeOut, mana}} << true;
+    QTest::newRow("not: one matches") << StatGroup{Not, {mana, lifeIn}} << false;
+
+    QTest::newRow("if: missing") << StatGroup{If, {mana}} << true;
+    QTest::newRow("if: in bounds or missing") << StatGroup{If, {lifeIn, mana}} << true;
+    QTest::newRow("if: out of bounds") << StatGroup{If, {lifeOut, mana}} << false;
+
+    const std::vector<ModRow> two{lifeIn, cast, lifeOut, mana};
+    QTest::newRow("count: at min") << StatGroup{Count, two, 2.0, none} << true;
+    QTest::newRow("count: under min") << StatGroup{Count, two, 3.0, none} << false;
+    QTest::newRow("count: at max") << StatGroup{Count, two, none, 2.0} << true;
+    QTest::newRow("count: over max") << StatGroup{Count, two, none, 1.0} << false;
+    QTest::newRow("count: no bounds") << StatGroup{Count, {mana}} << true;
+
+    // 42 * 2 + 12 (an absent weight is 1); the row out of its bounds and the
+    // missing stat add nothing.
+    const std::vector<ModRow> sum{ModRow{kLife, none, none, 2.0},
+                                  cast,
+                                  ModRow{kLife, 43.0, none, 100.0},
+                                  ModRow{kMana, none, none, 100.0}};
+    QTest::newRow("sum: is 96") << StatGroup{WeightedSum, sum, 96.0, 96.0} << true;
+    QTest::newRow("sum: under min") << StatGroup{WeightedSum, sum, 97.0, none} << false;
+    QTest::newRow("sum: over max") << StatGroup{WeightedSum, sum, none, 95.0} << false;
+    const std::vector<ModRow> negative{cast, ModRow{kLife, none, none, -0.5}};
+    QTest::newRow("sum: negative weight") << StatGroup{WeightedSum, negative, -9.0, -9.0} << true;
+    // 12 * 0.1 is a hair more than 1.2 in binary, and 42 * 0.57 a hair less
+    // than 23.94.
+    QTest::newRow("sum: is its max on paper")
+        << StatGroup{WeightedSum, {ModRow{kCast, none, none, 0.1}}, none, 1.2} << true;
+    QTest::newRow("sum: is its min on paper")
+        << StatGroup{WeightedSum, {ModRow{kLife, none, none, 0.57}}, 23.94, none} << true;
+    QTest::newRow("sum: no match is 0") << StatGroup{WeightedSum, {mana}, 0.0, 0.0} << true;
+    QTest::newRow("sum: no match under min") << StatGroup{WeightedSum, {mana}, 1.0, none} << false;
+}
+
+// #765: what each type of stat group asks of an item.
+void FiltersTest::statGroupTypes()
+{
+    QFETCH(StatGroup, group);
+    QFETCH(bool, matches);
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    QCOMPARE(MatchesFilter(*ring, *mods, ModsState{{group}}), matches);
+}
+
+// #765: an item must pass every group, whatever their types.
+void FiltersTest::everyStatGroupMustPass()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    const StatGroup hasLife{StatGroupType::And, {ModRow{kLife, 40.0, std::nullopt}}};
+    const StatGroup noMana{StatGroupType::Not, {ModRow{kMana, std::nullopt, std::nullopt}}};
+    const StatGroup noCast{StatGroupType::Not, {ModRow{kCast, std::nullopt, std::nullopt}}};
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{hasLife, noMana}}));
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{hasLife, noMana, noCast}}));
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{noCast, hasLife}}));
+    // Every group removed.
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{}}));
+    QVERIFY(!ModsState{{}}.isActive());
+}
+
+// #765: a row that is switched off or names no stat is as if it were not
+// there, and a group with no other row takes no part: it rejects nothing
+// whatever its type and bounds, and does not make the search filtered
+// (#271).
+void FiltersTest::statRowsThatTakeNoPart()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    const ModRow blank;
+    const ModRow offMissing{kMana, std::nullopt, std::nullopt, std::nullopt, false};
+    const ModRow offPresent{kLife, std::nullopt, std::nullopt, std::nullopt, false};
+    for (const auto type : {StatGroupType::And,
+                            StatGroupType::Not,
+                            StatGroupType::If,
+                            StatGroupType::Count,
+                            StatGroupType::WeightedSum}) {
+        const ModsState state{{StatGroup{type, {blank, offMissing, offPresent}, 5.0, 6.0}}};
+        QVERIFY(!state.isActive());
+        QVERIFY2(MatchesFilter(*ring, *mods, state), qPrintable(QString::number(int(type))));
+    }
+
+    // Beside a row that takes part.
+    const ModRow life{kLife, std::nullopt, std::nullopt};
+    const ModsState state{{StatGroup{StatGroupType::And, {offMissing, blank, life}}}};
+    QVERIFY(state.isActive());
+    QVERIFY(MatchesFilter(*ring, *mods, state));
+    QVERIFY(!MatchesFilter(
+        *ring,
+        *mods,
+        ModsState{{StatGroup{StatGroupType::Count, {offPresent, life}, 2.0, std::nullopt}}}));
 }
 
 // #541: a row names a mod whatever its case. The game data spells this mod
@@ -1068,9 +1221,9 @@ void FiltersTest::modsRowFindsAModWhateverItsCase()
           QString("+#% chance to Block Spell Damage while holding a Shield"),
           QString("+#% CHANCE TO BLOCK SPELL DAMAGE WHILE HOLDING A SHIELD")}) {
         ModsState state;
-        state.rows.push_back(ModRow{name, 5.0, std::nullopt});
+        state.groups.front().rows.push_back(ModRow{name, 5.0, std::nullopt});
         QVERIFY2(MatchesFilter(*item, *mods, state), qPrintable(name));
-        state.rows.back().min = 8.0;
+        state.groups.front().rows.back().min = 8.0;
         QVERIFY2(!MatchesFilter(*item, *mods, state), qPrintable(name));
     }
 }
@@ -1107,7 +1260,7 @@ void FiltersTest::modsRowFindsAnItemByACrucibleLine()
     QVERIFY(mods);
     const auto finds = [mods](const Item &item, const ModRow &row) {
         ModsState state;
-        state.rows.push_back(row);
+        state.groups.front().rows.push_back(row);
         return MatchesFilter(item, *mods, state);
     };
 

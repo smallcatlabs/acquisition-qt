@@ -23,18 +23,19 @@ From top to bottom:
   Searches update as you type. Under the top row (*Tab*, *Name*,
   *Type*, *Rarity*) the filters are in groups named and ordered as on the
   Path of Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket
-  Filters*, *Requirements*, *Map Filters*, *Miscellaneous*, and *Mods*.
-  A group's heading is a button: click it to open the group, and again to
-  close it. The groups start closed. A group that holds a value in the search
-  you are looking at is always shown open, so that a filter in force is never
-  hidden: clicking its heading does not close it. A group never closes while
-  you type in it. One that only its values held open stays open when you
-  remove the last of them, and is closed the next time you switch to a search
-  with no value there, press **Clear**, or click its heading. Which groups
-  you opened belongs to the form and not to a search: they stay open as you
-  switch searches, and are closed again the next time Acquisition starts. A filter
-  name too long for the column is cut short with `…`; hover over it to read
-  it whole.
+  Filters*, *Requirements*, *Map Filters*, *Miscellaneous*, and *Stat
+  Filters*. A group's heading is a button: click it to open the group, and
+  again to close it. The groups start closed, except *Stat Filters*, which
+  starts open. A group that holds a value in the search you are looking at is
+  always shown open, so that a filter in force is never hidden: clicking its
+  heading does not close it. A group never closes while you type in it. One
+  that only its values held open stays open when you remove the last of them,
+  and is closed the next time you switch to a search with no value there,
+  press **Clear**, or click its heading. Which groups you opened belongs to
+  the form and not to a search: they stay as you left them when you switch
+  searches, and are as they started the next time Acquisition starts. A filter
+  name too long for the column is cut short with `…`; hover over it to read it
+  whole.
   **Clear**, under the form, empties every filter of the search you are
   looking at, and the list shows everything again at once. The search keeps
   its name and its view (*By Tab* or *By Item*), and other searches keep
@@ -99,8 +100,8 @@ From top to bottom:
   allocated are not shown (see
   [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
   What a utility flask does while it is in use, such as
-  `40% increased Movement Speed`, is shown after its charges; the Mods filter
-  does not search it (see
+  `40% increased Movement Speed`, is shown after its charges; the *Stat
+  Filters* do not search it (see
   [Utility flask effects](mods-and-pseudomods.md#utility-flask-effects)).
   **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
@@ -156,8 +157,8 @@ From top to bottom:
 All filters are ANDed together. Min/max fields are inclusive and either side may
 be left blank.
 
-Number fields (min/max, the socket colour counts, and a mod row's min and max)
-take a single number: `5`, `-3`, `2.5` or `2,5` (a point or a comma as the
+Number fields (min/max, the socket colour counts, and the min, max and weight
+of the stat filters) take a single number: `5`, `-3`, `2.5` or `2,5` (a point or a comma as the
 decimal separator), with spaces around it allowed; `1e3` is read as 1000. The
 colour counts take whole numbers only. A comma followed by exactly three
 digits, such as `1,000`, is not accepted, because it could mean one thousand
@@ -194,7 +195,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
+| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter. *Chaos DPS*,
 *Influenced*, *Enchanted*, *Priced*, *Guardian* and *Wickerman* are not filters
