@@ -621,6 +621,15 @@ void SearchFormTest::minMaxFormAdapterRoundTrip()
     QCOMPARE(critMax->text(), "12.5");
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, 1);
+
+    // #766: every digit is shown, because the box is saved without an edit.
+    const FilterState exact = MinMaxState{.min = 1.500001, .max = 100000};
+    searchA.setFilterState(critIndex, exact);
+    harness.form.loadFrom(searchA);
+    QCOMPARE(critMin->text(), "1.500001");
+    QCOMPARE(critMax->text(), "100000");
+    harness.form.saveTo(searchA);
+    QVERIFY(searchA.filterStateAt(critIndex) == exact);
 }
 
 // #763: a socket filter has six boxes, whose edits are applied when the user
