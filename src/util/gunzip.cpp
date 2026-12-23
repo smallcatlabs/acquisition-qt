@@ -12,8 +12,9 @@
 
 namespace {
 
-    constexpr qsizetype MAX_INPUT = 64 * 1024;
-    constexpr qsizetype MAX_OUTPUT = 32 * 1024;
+    // Not MAX_INPUT, which is a macro of Linux.
+    constexpr qsizetype MOST_IN = 64 * 1024;
+    constexpr qsizetype MOST_OUT = 32 * 1024;
 
     // Reads the bits of the bytes given, the lowest of a byte first. Past the
     // end every bit is 0 and `ended` is set, which every loop here checks.
@@ -96,7 +97,7 @@ namespace {
         const quint32 complement = in.Bits(16);
         const qsizetype start = in.position / 8;
         if (in.ended || (length != (complement ^ 0xffffu)) || (length > in.bytes.size() - start)
-            || (length > MAX_OUTPUT - out.size())) {
+            || (length > MOST_OUT - out.size())) {
             return false;
         }
         out.append(in.bytes.sliced(start, length));
@@ -130,7 +131,7 @@ namespace {
             if (symbol == 256) {
                 return true;
             }
-            if ((symbol < 0) || (symbol > 285) || (out.size() >= MAX_OUTPUT)) {
+            if ((symbol < 0) || (symbol > 285) || (out.size() >= MOST_OUT)) {
                 return false;
             }
             if (symbol < 256) {
@@ -145,7 +146,7 @@ namespace {
             }
             const int distance = DISTANCE_BASE[code]
                                  + static_cast<int>(in.Bits(std::max(0, code / 2 - 1)));
-            if (in.ended || (distance > out.size()) || (length > MAX_OUTPUT - out.size())) {
+            if (in.ended || (distance > out.size()) || (length > MOST_OUT - out.size())) {
                 return false;
             }
             // One at a time: the copy can run into what it has just written.
@@ -252,7 +253,7 @@ namespace {
 std::optional<QByteArray> Util::Gunzip(const QByteArray &gzip)
 {
     BitReader in{gzip};
-    if ((gzip.size() > MAX_INPUT) || !SkipHeader(in)) {
+    if ((gzip.size() > MOST_IN) || !SkipHeader(in)) {
         return std::nullopt;
     }
     QByteArray out;
