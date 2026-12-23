@@ -33,6 +33,10 @@ From top to bottom:
   searches, and are closed again the next time Acquisition starts. A filter
   name too long for the column is cut short with `…`; hover over it to read
   it whole.
+  **Clear**, under the form, empties every filter of the search you are
+  looking at, and the list shows everything again at once. The search keeps
+  its name and its view (*By Tab* or *By Item*), and other searches keep
+  their filters.
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
 - **Item list.** A tree of tabs/characters and their items. In *By Tab*, a stash
