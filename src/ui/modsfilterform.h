@@ -12,11 +12,11 @@
 #include "ui/searchform.h"
 
 class ModNameList;
-class QGridLayout;
 class QLayout;
 class QPushButton;
-class QWidget;
+class QVBoxLayout;
 
+// The Stat Filters: groups of rows, each group with a type.
 class ModsFilterForm final : public FilterFormAdapter
 {
 public:
@@ -40,22 +40,20 @@ public:
 
 private:
     class Row;
+    class Group;
 
-    void addRow(const ModRow &state);
-    void addNewRow();
-    void deleteRow(Row &row);
-    void clearRows();
-    void repackRows();
-    void onRowsChanged();
-    void updateRowContainerVisibility();
+    // Shows `state` in place of what the form shows.
+    void show(const ModsState &state);
+    void addGroup(const StatGroup &state);
+    void deleteGroup(Group &group);
+    void onEdited();
 
     const ModNameList &m_modNames;
     const FilterCallbacks m_callbacks;
     const RefreshMode m_mode;
     const StateChangedCallback m_stateChanged;
-    QGridLayout *m_rowsLayout = nullptr;
-    QWidget *m_rowsContainer = nullptr;
+    QVBoxLayout *m_groupsLayout = nullptr;
     QPushButton *m_addButton = nullptr;
     QMetaObject::Connection m_addButtonConnection;
-    std::vector<std::unique_ptr<Row>> m_rows;
+    std::vector<std::unique_ptr<Group>> m_groups;
 };

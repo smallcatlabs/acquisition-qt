@@ -97,6 +97,8 @@ private slots:
     void clearEmptiesTheFiltersOfTheShownSearch();
     void openingEveryGroupKeepsTheFormsColumn_data();
     void openingEveryGroupKeepsTheFormsColumn();
+    void statGroupsFitTheFormsColumn_data();
+    void statGroupsFitTheFormsColumn();
     void refreshedItemsNamesJoinTheModsList();
     void modsListIsInTheOrderOfTheLoadedItems();
     void eachSearchKeepsItsOwnSelectionModel();
@@ -1100,11 +1102,11 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
                                "Requirements",
                                "Map Filters",
                                "Miscellaneous",
-                               "Mods"};
+                               "Stat Filters"};
 
     settle();
     const int closed = form->width();
-    // Closed, the whole form is in sight.
+    // The whole form is in sight, with only the Stat Filters open.
     QVERIFY(!form->verticalScrollBar()->isVisible());
     for (const QString &text : headings) {
         QVERIFY2(heading(text), qPrintable(text));
@@ -1129,7 +1131,8 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     saveTestScreenshot(*fixture.window, "held-open");
 
     for (const QString &text : headings) {
-        if (text != "Armour Filters") {
+        // One is held open, the other starts open.
+        if ((text != "Armour Filters") && (text != "Stat Filters")) {
             heading(text)->click();
         }
     }
@@ -1149,6 +1152,118 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     QVERIFY(clear->isVisible());
     QVERIFY(clear->visibleRegion().boundingRect() == clear->rect());
     saveTestScreenshot(*fixture.window, "open-scrolled");
+}
+
+// #765: the Stat Filters at the window's default size, in each theme. They
+// ask for no wider a column whatever groups and rows they hold, and nothing
+// in a group is cut off. ACQ_TEST_SCREENSHOT_DIR saves what they look like.
+void MainWindowTest::statGroupsFitTheFormsColumn_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+void MainWindowTest::statGroupsFitTheFormsColumn()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    ScreenshotOnFailure screenshot{*fixture.window};
+
+    QScrollArea *form = nullptr;
+    auto *addGroup = fixture.window->findChild<QPushButton *>("modsAddGroupButton");
+    QVERIFY(addGroup);
+    for (QWidget *above = addGroup; above && !form; above = above->parentWidget()) {
+        form = qobject_cast<QScrollArea *>(above);
+    }
+    QVERIFY(form);
+    // The column with the Stat Filters closed, which start open.
+    QAbstractButton *heading = nullptr;
+    for (auto *button : form->findChildren<QAbstractButton *>()) {
+        if (button->text() == "Stat Filters") {
+            heading = button;
+        }
+    }
+    QVERIFY(heading);
+    QTest::qWait(50);
+    QVERIFY(addGroup->isVisible());
+    // The form with one empty group is in sight whole.
+    QVERIFY(!form->verticalScrollBar()->isVisible());
+    saveTestScreenshot(*fixture.window, "fresh");
+    heading->click();
+    QTest::qWait(50);
+    QVERIFY(!addGroup->isVisible());
+    const int column = form->width();
+    heading->click();
+
+    const auto check = [&](const char *step) {
+        QTest::qWait(50); // the scroll area follows its content
+        form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+        QTest::qWait(50);
+        saveTestScreenshot(*fixture.window, step);
+        QCOMPARE(form->width(), column);
+        QVERIFY(!form->horizontalScrollBar()->isVisible());
+        for (auto *group : form->findChildren<QFrame *>("modsGroup")) {
+            for (auto *child : group->findChildren<QWidget *>()) {
+                if (child->isWindow() || !child->isVisible()) {
+                    continue; // a name list, a box of another type
+                }
+                const QRect shown(child->mapTo(group, QPoint()), child->size());
+                QVERIFY2(group->rect().contains(shown), qPrintable(child->objectName()));
+            }
+        }
+    };
+    const auto addRow = [&](int group, const QString &mod, const QStringList &numbers) {
+        form->findChildren<QPushButton *>("modsAddButton").at(group)->click();
+        auto *row = form->findChildren<QFrame *>("modsGroup")
+                        .at(group)
+                        ->findChildren<QWidget *>("modsRow")
+                        .last();
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowName"), mod);
+        row->findChild<QLineEdit *>("modsRowName")->findChild<QCompleter *>()->popup()->hide();
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMin"), numbers.at(0));
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMax"), numbers.at(1));
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowWeight"), numbers.at(2));
+    };
+    const auto type = [&](int group) {
+        return form->findChildren<QComboBox *>("modsGroupType").at(group);
+    };
+
+    addRow(0, "+# to maximum Life", {"70", "", ""});
+    addRow(0, "+#% total to Fire Resistance", {"30", "45", ""});
+    form->findChildren<QCheckBox *>("modsRowEnabled").at(1)->click();
+    check("and");
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    addGroup->click();
+    type(1)->setCurrentText("Count");
+    QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(1), "2");
+    addRow(1, "+#% to Fire Resistance", {"30", "", ""});
+    addRow(1, "+#% to Cold Resistance", {"30", "", ""});
+    addRow(1, "+#% to Lightning Resistance", {"30", "", ""});
+    check("count");
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    addGroup->click();
+    type(2)->setCurrentText("Weighted Sum");
+    QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(2), "120");
+    addRow(2, "+# to maximum Life", {"", "", "1"});
+    addRow(2, "+#% total Elemental Resistance", {"30", "100", "0.5"});
+    addRow(2, "", {"", "", ""});
+    check("weighted-sum");
 }
 
 // A rare belt in `tab` with these mods, as the game sends them.

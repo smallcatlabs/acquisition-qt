@@ -523,7 +523,10 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous");
     addSearchGroup(FilterGroup::MiscFlags, miscFlagsLayout);
     addSearchGroup(FilterGroup::MiscFlags2, miscFlags2Layout);
-    addSearchGroup(FilterGroup::Mods, modsLayout, "Mods");
+    addSearchGroup(FilterGroup::Mods, modsLayout, "Stat Filters");
+    // The filters used most are in sight from the start. The user can close
+    // them, as any group.
+    m_groups.back().opened = true;
 
     for (qsizetype index = 4; index < m_catalog.size(); ++index) {
         const auto &spec = m_catalog[index];

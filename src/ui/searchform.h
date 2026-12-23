@@ -53,7 +53,8 @@ public:
 // The top row, then the trade site's groups, each under a heading that is a
 // button. A group is shown open when the user has opened it or when a filter
 // in it is active in what the form shows, so that a filter in force is never
-// hidden; otherwise it is closed, which is how the form starts (#761).
+// hidden; otherwise it is closed (#761). The form starts with the Stat Filters
+// opened (#765) and the others not.
 //
 // That is decided when the form is built, when a search is loaded into it,
 // at a reset and at a click on a heading. An edit decides nothing: it can
@@ -90,8 +91,8 @@ private:
         QWidget *body = nullptr;
         // The catalogue's groups whose filters are under the heading.
         std::vector<FilterGroup> filters;
-        // The user opened it. This is the form's: it is not a search's, and
-        // it is not saved.
+        // The user opened it, or it starts opened. This is the form's: it is
+        // not a search's, and it is not saved.
         bool opened = false;
     };
 
