@@ -81,6 +81,8 @@ line again, it is the bytes that were received, but for the names and ids.
 | `stash-priced-by-name-public.json` | a public premium tab | named `~price 20 chaos`; three items |
 | `stash-priced-by-note.json` | a public premium tab | one item, with the note `~price 3 chaos` |
 | `stash-two-items.json` | a premium tab | no price; two items: a body armour with one gem socketed in it, then a jewel (`Hollow Vision`) |
+| `stash-unique-child.json` | a child of the unique tab in `stash-unique-parent.json` | one item, the unique bow `Silverbranch`; its `parent` is that tab's id |
+| `stash-unique-parent.json` | a unique tab, as its own fetch answers | no items of its own; it lists eight children, one of them the tab in `stash-unique-child.json` |
 | `stash-veiled-suffix.json` | a quad tab, cut to one item from a reply of December 21, 2026 | a rare ring, `Cataclysm Spiral` (an Iron Ring), with three explicit mods and one veiled mod, a suffix, sent as an object |
 | `stash-viscera.json` | a premium tab | five items: three parts for the Wickerman, one of them `Greater Justicar's Helm`, beside boots and a ring |
 | `website-stash-index.json` | the website's list of an account's stash tabs, the whole reply | 48 tabs, numbered 0 to 47 in order, each `id` 64 characters long and unique in its first ten; no folder among them, but tabs of the map and unique types (11, 13 and 14); beside the list, the 22 items of the first tab, a quad tab, one of them a ring with a veiled suffix sent as an object |

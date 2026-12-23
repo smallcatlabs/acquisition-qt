@@ -318,10 +318,8 @@ bool StashRepo::reconcileStashChildren(const QString &parent_id,
 {
     // A parent's reply is authoritative for its children: delete child rows
     // it no longer lists — the datastore mirror of the worker's in-memory
-    // ghost-child reconcile (F53). When child fetching is disabled in the
-    // settings the worker passes an empty list, so the cached child rows
-    // are deleted; re-enabling the setting then requires a refetch instead
-    // of showing stale cache (documented policy).
+    // ghost-child reconcile (F53). The worker passes every child the reply
+    // lists, fetched or not (#741); an empty list means the tab has none.
     spdlog::debug("StashRepo: reconciling children of '{}': realm='{}', league='{}', size={}",
                   parent_id,
                   realm,

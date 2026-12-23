@@ -132,8 +132,8 @@ signals:
     // stash reply (fetch_id == id — the same condition as the worker's own
     // ghost erase, NOT the Map/Unique-only condition that gates the
     // persistence-lane stashChildrenReplaced). `expected` is authoritative:
-    // the reply's own fetch source plus the listed children it fetches (none
-    // when child fetching is disabled in the settings).
+    // the reply's own fetch source plus every child it lists, whether or not
+    // the settings have it fetched (#741).
     // Consumers erase items under the parent's stable id whose key is not in
     // the set, against their OWN baseline — correct even where published
     // state diverged from worker memory across a failed update (R5-2/R6-2).
@@ -176,8 +176,8 @@ signals:
     void characterListReplaced(const std::vector<poe::Character> &characters, const QString &realm);
     // Emitted when a parent stash reply arrives (F53): the reply is
     // authoritative for the parent's children, so the datastore can drop
-    // child rows it no longer lists. child_ids is empty when child
-    // fetching is disabled in the settings.
+    // child rows it no longer lists. child_ids names every child the reply
+    // lists, whether or not the settings have it fetched (#741).
     void stashChildrenReplaced(const QString &parent_id,
                                const QStringList &child_ids,
                                const QString &realm,

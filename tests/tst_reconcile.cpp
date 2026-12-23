@@ -286,9 +286,8 @@ void ReconcileTest::parentReplyReconcilesChildRows()
              QStringList({"child-a1", "child-b1", "mapstash-1", "mapstash-2"}));
 }
 
-// With child fetching disabled the worker passes no children, deleting the
-// cached child rows: re-enabling the setting requires a refetch instead of
-// showing stale cache (documented F53 policy).
+// An empty list is a parent whose reply lists no children: every cached child
+// row of it goes (F53).
 void ReconcileTest::emptyChildListDeletesAllChildren()
 {
     RepoFixture f;
