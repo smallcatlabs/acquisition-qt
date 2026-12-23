@@ -1,12 +1,42 @@
 # Mods and pseudomods
 
-## The Mods filter
+## The Stat Filters
 
-The **Mods** section of the search form holds any number of rows. Click its
-heading to open it (see [Searching](searching.md#the-main-window)). Each row
-is a box for a modifier name plus optional **min** and **max** boxes. Click
-**Add mod** for another row and **X** to remove one. An item matches only if it
-has *every* listed mod, with each value inside its range.
+The **Stat Filters** section of the search form holds groups of rows, as on
+the trade site. It starts open; click its heading to close it (see
+[Searching](searching.md#the-main-window)).
+
+A **row** names a modifier and can have a **min** and a **max**. It *matches*
+an item that has the mod with a value inside that range, both ends included.
+A row with no min and no max matches any item that has the mod. Click **+ Add
+Stat Filter** at the foot of a group for another row and **X** to remove one.
+
+The check box before the name switches the row on and off. A row switched off
+keeps what it holds and takes no part in the search, as if it were not there.
+A row with no name takes no part either, and neither does a group with no
+other rows.
+
+A **group** has a type, chosen in the list at its top, which says what it asks
+of an item:
+
+| Type | An item passes when | Example |
+|---|---|---|
+| **And** | Every row matches | `+# to maximum Life` min 70 and `#% increased Movement Speed` min 25: boots with both |
+| **Not** | No row matches | `#% reduced Movement Speed`: no item that slows you |
+| **If** | Every row matches or names a mod the item does not have | `+#% to Fire Resistance` min 40: an item without the mod passes, one with 30% does not |
+| **Count** | The number of rows that match is within the group's own min and max | Fire, cold and lightning resistance, each min 30, with the group's min 2: at least two good resistances |
+| **Weighted Sum** | The values of the rows that match, each times its **weight**, add up to a number within the group's own min and max | `+# to maximum Life` with weight 1 and `+#% total Elemental Resistance` with weight 0.5, with the group's min 120: 80 life and 90% resistance give 125 |
+
+A row of a Weighted Sum with no weight has the weight 1. A weight can be
+negative. A row that does not match adds nothing, so an item where no row
+matches has the sum 0. A group's min and max may be left blank, on either side
+or on both; a Count or a Weighted Sum with neither lets every item pass.
+
+A new search has one empty **And** group. **+ Add Stat Group** adds another
+And group, whose type you can then change, and the **X** beside a group's type
+removes the group with its rows. Changing the type keeps the rows and what
+they hold; weights and the group's min and max are out of sight while the type
+has no use for them, and are back when it has. An item must pass *every* group.
 
 As you type in a row's box, a list under it shows the mod names that match. A
 name matches when every space-separated word you type appears somewhere in it,
@@ -56,7 +86,7 @@ others; see [Crucible passives](#crucible-passives).
 
 The game marks some words in its texts with square brackets, such as
 `[Onslaught]`. Acquisition shows the word without them, in the tooltip and in
-the Mods filter's list alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
+the Stat Filters' list alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
 shown and searched as `You gain Onslaught for # seconds on Kill`.
 
 Some mod names keep a number that is part of the mod's own text, such as
@@ -68,7 +98,7 @@ negative roll keeps its sign: `-22% to Lightning Resistance` is
 
 ### Lines the game data has no name for
 
-The names the Mods filter offers come from the game data Acquisition downloads.
+The names the Stat Filters offer come from the game data Acquisition downloads.
 Acquisition looks for newer game data after each login and uses it from the
 next start on. When it has downloaded some, the right of the status bar says
 *New game data: restart to use it*, and the log says so too. Until then, items
@@ -84,7 +114,7 @@ under its own text with each number written `#`:
 | `Added Small Passive Skills grant: 12% increased Totem Damage` | `Added Small Passive Skills grant: #% increased Totem Damage` | 12 |
 | `Players have -9% to all maximum Resistances` | `Players have -#% to all maximum Resistances` | 9 |
 
-The Mods filter offers these names too, for the items Acquisition has loaded:
+The Stat Filters offer these names too, for the items Acquisition has loaded:
 once your tabs are loaded, typing `allocates` shows every `Allocates …` line
 on your items beside the game data's own names. A name stays in the list
 until you restart Acquisition, even if the item that had it is gone. A plus or minus sign before a number stays part of
@@ -95,12 +125,12 @@ gem, a timeless jewel's conqueror, a map's boss. Where the game data has a
 placeholder in that place, the line is filed under its own text:
 `Socketed Gems are Supported by Level 20 Spell Totem Support` is
 `Socketed Gems are Supported by Level # Spell Totem Support` with the value 20.
-The Mods filter offers such names for the items you have loaded only; it does
+The Stat Filters offer such names for the items you have loaded only; it does
 not list every support gem in the game.
 
 This does not apply to gems, currency items and divination cards. Their
 lines describe the item; they are shown in the tooltip and cannot be
-searched unless the Mods filter has a name for them.
+searched unless the Stat Filters have a name for them.
 
 Lines the game marks as desecrated are shown and searched like any other
 line. Lines the game marks as vestigial are shown in the item's
@@ -116,7 +146,7 @@ counts the line in its pseudo totals.
 A weapon or a shield can carry a crucible passive tree. The lines of the
 passives that are **allocated** on it are mod lines of the item like any
 other. The item's tooltip shows them in a block of their own after the
-explicit mods, in the orange the game gives them. The Mods filter finds the
+explicit mods, in the orange the game gives them. The Stat Filters find the
 item by them, under the names it has for the same lines elsewhere, and its
 list offers those names. A passive that supports the socketed gems is shown
 and found by its line too, as
@@ -135,7 +165,7 @@ is gone from the game, so such a passive can no longer be allocated.
 ### Utility flask effects
 
 A utility flask's own effect, such as the `+40% to Fire Resistance` of a Ruby
-Flask, is shown in the item's tooltip after its charges. The Mods filter does
+Flask, is shown in the item's tooltip after its charges. The Stat Filters do
 not search it, and it does not count towards pseudomods: the flask gives it
 only while it is in use, and a search for fire resistance would otherwise list
 every Ruby Flask among your rings. Find such a flask by its name instead. The
@@ -144,7 +174,7 @@ flask's other mods are searched like any item's.
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
-mods** on the item. The Mods filter offers them beside ordinary mods, and they
+mods** on the item. The Stat Filters offer them beside ordinary mods, and they
 are always named `… total …`. They exist so you can search for "at least 100 total
 elemental resistance" without enumerating every combination of single, dual, and
 all-resistance lines. The list mirrors the one poe.trade used.
@@ -197,5 +227,5 @@ Socketed Fire Gems`, `+# total to Level of Socketed Fire Gems` is 3.
 ### Where the list lives
 
 The authoritative list is `src/pseudomods.cpp` in the source tree. If you want
-another pseudomod, that file is the only place to add it — the Mods filter's
+another pseudomod, that file is the only place to add it — the Stat Filters'
 names and the per-item sums are both generated from it.
