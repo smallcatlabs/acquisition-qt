@@ -301,7 +301,9 @@ a test does, and it does not see what one run of ctest leaves out.
   version on `master` through a pull request, and tag again.
 - **One platform fails for a passing reason** (a runner, a download, a
   timeout): open the Release run and use **Re-run failed jobs**. Only the
-  failed build runs again, and the release job runs once it passes.
+  failed build runs again, and the release job runs once it passes. If macOS
+  was built on the maintainer's Mac, start its runner again first: the re-run
+  keeps the Mac that was picked, and that runner takes one job.
 - **A platform fails for a real reason** (a test, packaging): nothing was
   released. The fix goes into `master` with the next `-beta.N`, which is
   tagged.

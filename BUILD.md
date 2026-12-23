@@ -966,7 +966,8 @@ by the pool's rule: while the runner, a VM that takes one job, is up and free,
 its host writes the time into the organization variable `SMALLCAT_MAC_POOL`
 every minute, and `off` when it stops. A missing value, `off`, or a time more
 than five minutes old sends the build to GitHub. So start the runner before
-pushing the tag. The VM itself is described in "Platform Notes".
+pushing the tag. A dry run goes there only with `laptop` chosen by hand. The
+VM itself is described in "Platform Notes".
 
 Every other workflow runs on GitHub-hosted runners.
 
@@ -1194,8 +1195,8 @@ needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
 `macos-26-arm64` image, and runs the job as a user without admin rights. Only
 the Release and macOS build workflows go there: a tag push or a hand-started
-Release when the runner is up, or either workflow started by hand with
-`laptop` chosen. No pull request does.
+Release that is no dry run when the runner is up, or either workflow started by
+hand with `laptop` chosen. No pull request does.
 
 Linux release packaging uses `linuxdeploy` and `linuxdeploy-plugin-qt` to produce
 an AppImage.

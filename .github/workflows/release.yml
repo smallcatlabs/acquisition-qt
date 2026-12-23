@@ -30,7 +30,7 @@ on:
         type: boolean
         default: true
       macos_runner:
-        description: 'auto: the maintainer''s Mac when its runner is up, else a GitHub-hosted one. github: a GitHub-hosted Mac. laptop: build only macOS, on the maintainer''s one-job VM (label smallcat-macos), started by hand; Linux and Windows come from the tag''s run.'
+        description: 'auto: the maintainer''s Mac when its runner is up, else a GitHub-hosted one; a dry run always takes a GitHub-hosted one. github: a GitHub-hosted Mac. laptop: build only macOS, on the maintainer''s one-job VM (label smallcat-macos), started by hand; Linux and Windows come from the tag''s run.'
         type: choice
         options: [auto, github, laptop]
         default: auto
@@ -98,7 +98,9 @@ jobs:
   # up and free its host writes the time into the organization variable
   # SMALLCAT_MAC_POOL every minute, and `off` when it stops. Anything
   # unexpected picks GitHub's. It runs after the version job, so nothing is
-  # built on that Mac from a tag that is not signed.
+  # built on that Mac from a tag that is not signed. A dry run, which can be of
+  # any branch, goes there only when `laptop` is chosen by hand: the VM takes
+  # one job, and it is waiting for a tag.
   mac-runner:
     name: Pick Mac runner
     needs: version
@@ -114,11 +116,14 @@ jobs:
           HEARTBEAT: ${{ vars.SMALLCAT_MAC_POOL }}
           # Empty on a tag push, which picks as auto does.
           CHOSEN: ${{ inputs.macos_runner }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           max_age=300
           now=$(date +%s)
           if [ "$CHOSEN" = laptop ] || [ "$CHOSEN" = github ]; then
             runner=$CHOSEN why='chosen by hand'
+          elif [ "$DRY_RUN" = true ]; then
+            runner=github why='a dry run leaves the maintainer'\''s runner for a tag'
           elif ! [[ $HEARTBEAT =~ ^[1-9][0-9]{0,11}$ ]]; then
             runner=github why='the runner is off (SMALLCAT_MAC_POOL is not a time)'
           elif (( now - HEARTBEAT > max_age )); then
