@@ -25,6 +25,10 @@ SCENES = TESTS / "fixtures" / "scenes"
 
 TWO_ITEMS = "stash-two-items.json"
 BELT = "stash-one-belt.json"
+# When the export's replies were fetched, as a store writes it, and the day
+# the sample was cut.
+FETCHED = "2026-12-21T18:14:41.123Z"
+CUT = "2026-12-01"
 WICKERMAN = "character-wickerman.json"
 
 
@@ -62,11 +66,19 @@ class StaleExamples(unittest.TestCase):
         self.export = self.directory / "export"
         for made in (home, self.sample, self.export):
             made.mkdir()
-        (self.export / "CHECKED").touch()  # as an export that passed its checks
+        self.fetched = {}
+
+    def checked(self, times):
+        """Says when the export's replies were fetched, as an export that
+        passed its checks does."""
+        (self.export / "CHECKED").write_text(json.dumps(times), encoding="utf-8")
 
     def put(self, directory, name, reply):
         path = directory / name
         path.write_bytes(spelled(reply).encode("utf-8"))
+        if directory == self.export:
+            self.fetched[name] = FETCHED
+            self.checked(self.fetched)
         return path
 
     def run_tool(self, *ids):
@@ -95,8 +107,9 @@ class StaleExamples(unittest.TestCase):
         self.put(self.export, "other.json", fresh)
 
         *lines, count = self.listed()
+        keys = "explicitMods, -name, +newKey"
         self.assertEqual(
-            lines, [f"{TWO_ITEMS}  {changed['id']}  explicitMods, -name, +newKey  [other.json]"]
+            lines, [f"{TWO_ITEMS}  {changed['id']}  {keys}  [other.json, 2026-12-21]"]
         )
         # The armour, the gem in it and the jewel; the belt.
         self.assertEqual(count, "1 of 3 items differ; 1 more are not in the export")
@@ -108,7 +121,9 @@ class StaleExamples(unittest.TestCase):
         gem = armour["socketedItems"][0]
         gem["ilvl"] = 99
         self.put(self.export, TWO_ITEMS, fresh)
-        self.assertEqual(self.listed()[:-1], [f"{TWO_ITEMS}  {gem['id']}  ilvl  [{TWO_ITEMS}]"])
+        self.assertEqual(
+            self.listed()[:-1], [f"{TWO_ITEMS}  {gem['id']}  ilvl  [{TWO_ITEMS}, 2026-12-21]"]
+        )
 
         # Taken out of the armour, both have changed.
         armour["socketedItems"] = []
@@ -117,8 +132,8 @@ class StaleExamples(unittest.TestCase):
         self.assertEqual(
             self.listed()[:-1],
             [
-                f"{TWO_ITEMS}  {armour['id']}  socketedItems  [{TWO_ITEMS}]",
-                f"{TWO_ITEMS}  {gem['id']}  ilvl  [{TWO_ITEMS}]",
+                f"{TWO_ITEMS}  {armour['id']}  socketedItems  [{TWO_ITEMS}, 2026-12-21]",
+                f"{TWO_ITEMS}  {gem['id']}  ilvl  [{TWO_ITEMS}, 2026-12-21]",
             ],
         )
 
@@ -129,7 +144,8 @@ class StaleExamples(unittest.TestCase):
         self.put(self.sample, TWO_ITEMS, old)
         self.put(self.export, TWO_ITEMS, new)
         self.assertEqual(
-            self.listed()[:-1], [f"{TWO_ITEMS}  {old['items'][1]['id']}  note  [{TWO_ITEMS}]"]
+            self.listed()[:-1],
+            [f"{TWO_ITEMS}  {old['items'][1]['id']}  note  [{TWO_ITEMS}, 2026-12-21]"],
         )
 
     def test_an_item_named_is_written_in_the_old_ones_place(self):
@@ -146,14 +162,16 @@ class StaleExamples(unittest.TestCase):
 
         # The gem stands for the armour, which is written once and whole.
         gem = armour["socketedItems"][0]["id"]
-        done = self.run_tool(gem, armour["id"])
+        done = self.run_tool(CUT, gem, armour["id"])
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         self.assertEqual(done.stdout, f"{TWO_ITEMS}  {armour['id']}  written\n")
         old["items"][0] = armour
         self.assertEqual(path.read_bytes(), spelled(old).encode("utf-8"))
         self.assertEqual(belt.read_bytes(), untouched)
         # The jewel was not named.
-        self.assertEqual(self.listed()[:-1], [f"{TWO_ITEMS}  {jewel['id']}  ilvl  [other.json]"])
+        self.assertEqual(
+            self.listed()[:-1], [f"{TWO_ITEMS}  {jewel['id']}  ilvl  [other.json, 2026-12-21]"]
+        )
 
     def test_nothing_is_written_from_a_directory_no_check_passed(self):
         # An export that failed its checks, or stopped, leaves its files; so
@@ -165,12 +183,52 @@ class StaleExamples(unittest.TestCase):
         fresh["items"][0]["ilvl"] = 99
         self.put(self.export, "other.json", fresh)
         (self.export / "CHECKED").unlink()
-        done = self.run_tool(fresh["items"][0]["id"])
+        done = self.run_tool(CUT, fresh["items"][0]["id"])
         self.assertEqual((done.returncode, done.stdout), (1, ""))
         self.assertIn("passed its checks", done.stderr)
         self.assertEqual(path.read_bytes(), spelled(old).encode("utf-8"))
         # Listing writes nothing, so it needs no check.
-        self.assertEqual(len(self.listed()), 2)
+        line, _ = self.listed()
+        self.assertIn("[other.json, no fetch time]", line)
+
+    def test_nothing_is_written_from_a_reply_not_fetched_after_the_day_given(self):
+        # A store keeps a tab as it was when it was last fetched (#759).
+        old = scene(TWO_ITEMS)
+        path = self.put(self.sample, TWO_ITEMS, old)
+        fresh = scene(TWO_ITEMS)
+        for item in fresh["items"]:
+            item["ilvl"] = 99
+        armour, jewel = (item["id"] for item in fresh["items"])
+        self.put(self.export, "new.json", dict(fresh, items=fresh["items"][:1]))
+        self.put(self.export, "old.json", dict(fresh, items=fresh["items"][1:]))
+
+        for time, said in (
+            ("2026-09-13T07:33:57.000Z", "was fetched on 2026-09-13, not after 2026-12-01"),
+            ("2026-12-01T23:59:59.999Z", "was fetched on 2026-12-01, not after 2026-12-01"),
+            (None, "has no fetch time"),
+        ):
+            with self.subTest(time=time):
+                self.checked({"new.json": FETCHED, "old.json": time})
+                done = self.run_tool(CUT, armour, jewel)
+                self.assertEqual((done.returncode, done.stdout), (1, ""))
+                self.assertIn(f"{jewel} {said}", done.stderr)
+                self.assertNotIn(armour, done.stderr)
+                self.assertEqual(path.read_bytes(), spelled(old).encode("utf-8"))
+
+        # An export made before the times were kept has an empty file.
+        (self.export / "CHECKED").write_bytes(b"")
+        done = self.run_tool(CUT, armour)
+        self.assertEqual((done.returncode, done.stdout), (1, ""))
+        self.assertIn(f"{armour} has no fetch time", done.stderr)
+
+    def test_an_item_named_without_a_day_is_refused(self):
+        self.put(self.sample, TWO_ITEMS, scene(TWO_ITEMS))
+        self.put(self.export, TWO_ITEMS, scene(TWO_ITEMS))
+        for given in ([scene(TWO_ITEMS)["items"][0]["id"]], ["2026-13-01", "x"], ["2026-12-1", "x"], [CUT]):
+            with self.subTest(given=given):
+                done = self.run_tool(*given)
+                self.assertEqual((done.returncode, done.stdout), (1, ""))
+                self.assertIn("a day (YYYY-MM-DD) and then the ids", done.stderr)
 
     def test_nothing_is_written_if_one_of_the_items_named_cannot_be(self):
         stash, character, belt = scene(TWO_ITEMS), scene(WICKERMAN), scene(BELT)
@@ -199,7 +257,7 @@ class StaleExamples(unittest.TestCase):
             (belt["items"][0]["id"], BELT + " is not spelled as the export spells a reply"),
         ):
             with self.subTest(said=said):
-                done = self.run_tool(armour, named)
+                done = self.run_tool(CUT, armour, named)
                 self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
                 self.assertIn(said, done.stderr)
                 self.assertNotIn("Traceback", done.stderr)

@@ -332,6 +332,18 @@ class ExportReplies(unittest.TestCase):
         for name in files:
             self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
 
+    def test_the_export_says_when_each_reply_was_fetched(self):
+        # A store keeps a tab as it was when it was last fetched (#759).
+        character = dict(scene("character-wickerman.json"), name=CHARACTER)
+        store = self.store().stash(scene("stash-two-items.json")).character(character)
+        store.db.execute("update stashes set json_fetched_at = '2026-09-13T07:33:57.000Z'")
+        written = self.export(store.close())
+        times = json.loads((self.out / "CHECKED").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(times), sorted(written))
+        self.assertEqual(times.pop(PREMIUM_1), "2026-09-13T07:33:57.000Z")
+        # A row without a time is said to have none.
+        self.assertEqual(list(times.values()), [None])
+
     def test_a_note_where_the_export_does_not_look_fails_the_check(self):
         # A list of items that no wire type names: the export replaces
         # nothing in it, and the check of the fields, which looks at every

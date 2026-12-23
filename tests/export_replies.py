@@ -92,9 +92,12 @@ if either finds something:
   anything the account wrote that is in a field of another kind.
 
 Nothing of a file either check names goes into the repository until the
-place is found. Only when both find nothing is an empty file CHECKED put
-beside the replies: tests/stale_examples.py writes from no directory without
-it, so not from an export that failed or stopped.
+place is found. Only when both find nothing is the file CHECKED put beside
+the replies: tests/stale_examples.py writes from no directory without it, so
+not from an export that failed or stopped. It holds when each reply was
+fetched, by the name of its file, as the store has it (`json_fetched_at`): a
+store keeps a tab as it was when it was last fetched, so a reply can be much
+older than the export (#759).
 
 The refusals and the checks catch a slip. They prove nothing: a store can
 be reached in ways no comparison of paths sees, and a reply can carry the
@@ -131,7 +134,8 @@ SOCKETED = "socketedItems"
 NOTES = ("note", "forum_note", "flavourTextNote")
 # What the game writes at the end of the name of a tab that only gives.
 REMOVE_ONLY = "(Remove-only)"
-# The file that says an export passed its checks; it is written last.
+# The file that says an export passed its checks, and when each reply was
+# fetched; it is written last.
 CHECKED = "CHECKED"
 
 # Every field the export reads of a reply, with the shape the wire types give
@@ -365,14 +369,17 @@ def main(out, realm, store_paths):
     names = set()  # every character and account name seen, for the check
     serial = collections.Counter()  # by file name without its number
     left_out = collections.Counter()  # replies, by why they are not written
+    fetched = {}  # when each reply was fetched, by the name of its file
     stand_ins = StandIns()
     prefix = "poe2-" if realm == "poe2" else ""
 
-    def write(slot, reply):
+    def write(slot, reply, time):
         slot = prefix + slot
         serial[slot] += 1
         text = json.dumps(reply, ensure_ascii=False, indent=1) + "\n"
-        (out / f"{slot}-{serial[slot]}.json").write_text(text, encoding="utf-8")
+        name = f"{slot}-{serial[slot]}.json"
+        (out / name).write_text(text, encoding="utf-8")
+        fetched[name] = time
 
     def expected(text, shape, kind, number, store):
         """The reply a store holds as `text`. The export stops at one that
@@ -414,25 +421,25 @@ def main(out, realm, store_paths):
                 " store from before replies had a version"
             )
         stashes = db.execute(
-            "select league, json_data from stashes where json_data is not null"
+            "select league, json_data, json_fetched_at from stashes where json_data is not null"
             " and realm = :realm and json_version = :version order by league, stash_index, id",
             wanted,
         )
-        for number, (league, text) in enumerate(stashes, 1):
+        for number, (league, text, time) in enumerate(stashes, 1):
             reply = expected(text, STASH, "stash", number, place)
             replace_in_tab(reply, stand_ins)
-            write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply)
+            write(re.sub(r"[^A-Za-z0-9-]", "", f"stash-{league}-{reply['type']}"), reply, time)
         characters = db.execute(
-            "select json_data from characters where json_data is not null"
+            "select json_data, json_fetched_at from characters where json_data is not null"
             " and realm = :realm and json_version = :version order by id",
             wanted,
         )
-        for number, (text,) in enumerate(characters, 1):
+        for number, (text, time) in enumerate(characters, 1):
             reply = expected(text, CHARACTER, "character", number, place)
             names.add(reply.get("name"))  # the name when it was fetched
             reply["name"] = f"ExampleCharacter{serial[prefix + 'character'] + 1}"
             replace_in_items(reply, stand_ins)
-            write("character", reply)
+            write("character", reply, time)
         db.close()
     names -= {"", None}
 
@@ -474,7 +481,7 @@ def main(out, realm, store_paths):
             + " (how often, in brackets). The files were written; take nothing from these"
             " into the repository until you know where it stands"
         )
-    (out / CHECKED).touch()
+    (out / CHECKED).write_text(json.dumps(fetched, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
