@@ -193,7 +193,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
 | | Item Level | Item level |
 | | Gem Level | Gem level, or the *Level* property on other items |
-| | Fractured Item, Synthesised Item, Identified, Corrupted, Split, Crafted | *Yes*: items with that flag |
+| | Fractured Item, Synthesised Item, Searing Exarch Item, Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, Veiled | *Yes*: items with that flag |
 | | Stack Size | How many are in the stack; an item that does not stack is not found |
 | | Alternate Art | *Yes*: alternate-art items |
 | | Foulborn | *Yes*: Foulborn unique items |
@@ -215,6 +215,9 @@ level, and *Level* does not read it.
 
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.
+
+*Corrupted* finds an item corrupted twice as well; *Twice Corrupted* finds only
+those. *Veiled* means the item has a veiled mod that is not unveiled yet.
 
 *Crafted* means the item has a crafted mod. A crafted mod that has since been
 fractured still counts, since the game still calls it Master Crafted: such an

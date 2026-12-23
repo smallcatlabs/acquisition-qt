@@ -1941,10 +1941,10 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Map Tier, Increased Packsize, Increased Item Quantity, Increased Item Rarity, "
         "Area Level",
         "Miscellaneous:",
-        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
-        "Corrupted, Split, Crafted, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, "
-        "Priced, "
-        "Guardian, Wickerman",
+        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
+        "Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, "
+        "Veiled, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, Priced, Guardian, "
+        "Wickerman",
         "Stat Filters:",
         "",
     };

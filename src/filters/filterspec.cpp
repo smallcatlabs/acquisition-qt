@@ -203,10 +203,18 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Level", "Gem Level", FilterGroup::Misc));
     specs.push_back(flag("Fractured Item", [](const Item &item) { return item.fractured(); }));
     specs.push_back(flag("Synthesised Item", [](const Item &item) { return item.synthesized(); }));
+    specs.push_back(flag("Searing Exarch Item",
+                         [](const Item &item) { return item.hasInfluence(Item::SEARING_EXARCH); }));
+    specs.push_back(flag("Eater of Worlds Item", [](const Item &item) {
+        return item.hasInfluence(Item::EATER_OF_WORLDS);
+    }));
     specs.push_back(flag("Identified", [](const Item &item) { return item.identified(); }));
     specs.push_back(flag("Corrupted", [](const Item &item) { return item.corrupted(); }));
+    specs.push_back(flag("Twice Corrupted", [](const Item &item) { return item.twiceCorrupted(); }));
+    specs.push_back(flag("Mirrored", [](const Item &item) { return item.mirrored(); }));
     specs.push_back(flag("Split", [](const Item &item) { return item.split(); }));
     specs.push_back(flag("Crafted", [](const Item &item) { return item.crafted(); }));
+    specs.push_back(flag("Veiled", [](const Item &item) { return item.veiled(); }));
     // The property is "21/40", no single number; the item holds the count.
     specs.push_back(minMax(
         "Stack Size",

@@ -754,6 +754,13 @@ void FiltersTest::booleanPredicates()
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
         {"Synthesised Item", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
         {"Foulborn", makeFilterItem("mutated", R"json(, "mutated": true)json")},
+        {"Searing Exarch Item", makeFilterItem("searing", R"json(, "searing": true)json")},
+        {"Eater of Worlds Item", makeFilterItem("tangled", R"json(, "tangled": true)json")},
+        {"Mirrored", makeFilterItem("mirrored", R"json(, "duplicated": true)json")},
+        {"Veiled",
+         makeFilterItem(
+             "veiled",
+             R"json(, "veiled": true, "veiledMods": [{"description": "Veiled Suffix", "image": "Suffix02", "flags": {"veiled": true}}])json")},
     };
 
     // The priced predicate reads the buyout manager rather than the item JSON.
@@ -802,6 +809,23 @@ void FiltersTest::booleanPredicates()
         const bool expected = (current.caption == "Crafted")
                               || (current.caption == "Fractured Item");
         QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{current.choice}) == expected,
+                 qPrintable(current.caption));
+    }
+
+    // #764: an item corrupted twice is corrupted as well, so both filters
+    // find it, and no other does; one corrupted once is not corrupted twice.
+    const auto *twice = findFilterSpec(catalog, "Twice Corrupted");
+    QVERIFY(twice);
+    const auto twiceCorrupted
+        = makeFilterItem("twice-corrupted",
+                         R"json(, "corrupted": true, "doubleCorrupted": true)json");
+    verifyBooleanPredicate(*twice, twiceCorrupted, ordinary);
+    for (const auto &current : cases) {
+        QVERIFY2(!MatchesFilter(*current.item, *twice, BoolState{true}),
+                 qPrintable(current.caption));
+        const auto *spec = findFilterSpec(catalog, current.caption);
+        QVERIFY2(MatchesFilter(*twiceCorrupted, *spec, BoolState{current.choice})
+                     == (current.caption == "Corrupted"),
                  qPrintable(current.caption));
     }
 
