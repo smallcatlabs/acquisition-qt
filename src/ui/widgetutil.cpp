@@ -46,7 +46,7 @@ std::vector<std::pair<QString, QString>> Util::BuyoutCurrencyEntries()
     return entries;
 }
 
-constexpr std::array width_strings = {"max#", "Map Tier", "R##", "Defense"};
+constexpr std::array width_strings = {"max#", "Map Tier", "Defense"};
 
 int Util::TextWidth(TextWidthId id)
 {

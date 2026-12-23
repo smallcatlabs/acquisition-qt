@@ -2,6 +2,7 @@
 
 #include <QTest>
 
+#include <limits>
 #include <optional>
 
 #include "cruciblerecords.h"
@@ -31,7 +32,10 @@ private slots:
     void requirementSpellingsAndCatalystQuality();
     void requirementsWithMarkupAreFound();
     void pathOfExile2DamageCritAndBlockAreFound();
-    void socketColorFilters();
+    void socketFilters();
+    void whiteSocketAskedForDoesNotStandInForAColour();
+    void linkGroupIsOneGroup();
+    void itemWithoutColouredSockets();
     void booleanFilter();
     void booleanPredicates();
     void containerFiltersSelectTheirItems_data();
@@ -130,12 +134,11 @@ static const FilterSpec *findComboFilterSpec(const FilterCatalog &catalog, const
     return nullptr;
 }
 
-static const FilterSpec *findColorsFilterSpec(const FilterCatalog &catalog,
-                                              ColorsMatchKind matchKind)
+static const FilterSpec *findSocketsFilterSpec(const FilterCatalog &catalog, SocketsScope scope)
 {
     for (const auto &spec : catalog) {
-        const auto *payload = std::get_if<ColorsPayload>(&spec.payload);
-        if (payload && payload->matchKind == matchKind) {
+        const auto *payload = std::get_if<SocketsPayload>(&spec.payload);
+        if (payload && payload->scope == scope) {
             return &spec;
         }
     }
@@ -351,8 +354,6 @@ void FiltersTest::minMaxFilter()
                                   "Evasion",
                                   "Energy Shield",
                                   "Block",
-                                  "Sockets",
-                                  "Links",
                                   "Level",
                                   "Strength",
                                   "Dexterity",
@@ -585,25 +586,33 @@ void FiltersTest::requirementSpellingsAndCatalystQuality()
     QVERIFY(!MatchesFilter(*catalyst, *quality, qualityState));
 }
 
-void FiltersTest::socketColorFilters()
+// #763: the trade site's two rows, Sockets over the whole item and Link
+// Groups over one group of linked sockets, each with four colours and a count.
+void FiltersTest::socketFilters()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *sockets = findColorsFilterSpec(catalog, ColorsMatchKind::Sockets);
-    const auto *links = findColorsFilterSpec(catalog, ColorsMatchKind::Links);
+    const auto *sockets = findSocketsFilterSpec(catalog, SocketsScope::Item);
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
     QVERIFY(sockets);
-    QVERIFY(links);
-    QCOMPARE(sockets->caption, "Colors");
-    QCOMPARE(links->caption, "Linked");
-    QCOMPARE(sockets->group, FilterGroup::Sockets);
-    QCOMPARE(links->group, FilterGroup::Sockets);
-    QCOMPARE(sockets->refreshMode, RefreshMode::Immediate);
-    QCOMPARE(links->refreshMode, RefreshMode::Immediate);
-    QVERIFY(std::holds_alternative<ColorsState>(MakeDefaultState(*sockets)));
-    QVERIFY(std::holds_alternative<ColorsState>(MakeDefaultState(*links)));
-    QVERIFY(!IsActive(MakeDefaultState(*sockets)));
-    QVERIFY(!IsActive(MakeDefaultState(*links)));
+    QVERIFY(groups);
+    QCOMPARE(sockets->caption, "Sockets");
+    QCOMPARE(groups->caption, "Link Groups");
+    for (const auto *spec : {sockets, groups}) {
+        QCOMPARE(spec->group, FilterGroup::Sockets);
+        QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
+        QVERIFY(std::holds_alternative<SocketsState>(MakeDefaultState(*spec)));
+        QVERIFY(!IsActive(MakeDefaultState(*spec)));
+    }
+    // Any one of the six makes the filter active.
+    QVERIFY(IsActive(SocketsState{.r = 0}));
+    QVERIFY(IsActive(SocketsState{.g = 0}));
+    QVERIFY(IsActive(SocketsState{.b = 0}));
+    QVERIFY(IsActive(SocketsState{.w = 0}));
+    QVERIFY(IsActive(SocketsState{.min = 0}));
+    QVERIFY(IsActive(SocketsState{.max = 0}));
 
+    // R-W B
     const auto item = makeFilterItem("sockets",
                                      R"json(,
         "sockets": [
@@ -612,21 +621,132 @@ void FiltersTest::socketColorFilters()
             {"group": 1, "attr": "I", "sColour": "B"}
         ])json");
 
-    ColorsState socketsState;
-    socketsState.r = 1;
-    socketsState.b = 1;
-    QVERIFY(MatchesFilter(*item, *sockets, socketsState));
+    // The white socket fills a shortfall of any colour.
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 1}));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .g = 1, .b = 1}));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 2}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 3}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 2}));
 
-    socketsState.b = 3;
-    QVERIFY(!MatchesFilter(*item, *sockets, socketsState));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.min = 3, .max = 3}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.min = 4}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.max = 2}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.min = 2, .max = 2}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.min = 3}));
+}
 
-    ColorsState linksState;
-    linksState.r = 1;
-    linksState.b = 1;
-    QVERIFY(MatchesFilter(*item, *links, linksState));
+// #763: W asks for white sockets, and one it asks for does not also fill a
+// shortfall of another colour.
+void FiltersTest::whiteSocketAskedForDoesNotStandInForAColour()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    // R-W-W, one group: the two filters read the same sockets.
+    const auto item = makeFilterItem("whites",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "G", "sColour": "W"},
+            {"group": 0, "attr": "G", "sColour": "W"}
+        ])json");
+    for (const SocketsScope scope : {SocketsScope::Item, SocketsScope::LinkGroup}) {
+        const auto *spec = findSocketsFilterSpec(catalog, scope);
+        QVERIFY(spec);
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.w = 2}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.w = 3}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 1, .w = 2}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 2}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.g = 1, .b = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 1, .b = 1, .w = 1}));
+        // A count below zero asks for nothing, and gives no white socket.
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 3, .w = -1}));
+        // Counts no item has are not found, however large.
+        const int most = std::numeric_limits<int>::max();
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = most, .g = most, .b = most}));
+    }
+}
 
-    linksState.b = 2;
-    QVERIFY(!MatchesFilter(*item, *links, linksState));
+// #763: the count and the colours are asked of the same group.
+void FiltersTest::linkGroupIsOneGroup()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
+    QVERIFY(groups);
+
+    // R-R-R-R B-G
+    const auto item = makeFilterItem("groups",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 1, "attr": "I", "sColour": "B"},
+            {"group": 1, "attr": "D", "sColour": "G"}
+        ])json");
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.min = 4}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.b = 1}));
+    // One group has the size and the other the colour.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.b = 1, .min = 4}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.b = 1, .min = 2}));
+    // The colours are not gathered over the groups.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
+    // Some group is no larger than this, though the largest is.
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.max = 2}));
+    // There is no smaller group.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.max = 1}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.min = 3, .max = 3}));
+}
+
+// #763: an item with no sockets has 0 of them and no group. An abyss or a
+// resonator socket is counted and has no colour (#267); so is a Path of
+// Exile 2 one, which is sent without a colour and is linked to nothing.
+void FiltersTest::itemWithoutColouredSockets()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *sockets = findSocketsFilterSpec(catalog, SocketsScope::Item);
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
+    QVERIFY(sockets);
+    QVERIFY(groups);
+
+    const auto none = makeFilterItem("none", "");
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{.max = 4}));
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*none, *sockets, SocketsState{.min = 1}));
+    QVERIFY(!MatchesFilter(*none, *sockets, SocketsState{.r = 1}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.max = 4}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.min = 0}));
+    // A filter with nothing set finds every item.
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{}));
+    QVERIFY(MatchesFilter(*none, *groups, SocketsState{}));
+
+    const auto resonator = makeFilterItem("resonator",
+                                          R"json(,
+        "sockets": [
+            {"group": 0, "attr": "DV", "sColour": "DV"},
+            {"group": 0, "attr": "DV", "sColour": "DV"}
+        ])json");
+    for (const auto *spec : {sockets, groups}) {
+        QVERIFY(MatchesFilter(*resonator, *spec, SocketsState{.min = 2, .max = 2}));
+        QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.max = 1}));
+        QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.w = 1}));
+    }
+
+    const auto poe2 = makeFilterItem("poe2",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "type": "rune"},
+            {"group": 1, "type": "rune"}
+        ])json");
+    QVERIFY(MatchesFilter(*poe2, *sockets, SocketsState{.min = 2, .max = 2}));
+    QVERIFY(!MatchesFilter(*poe2, *sockets, SocketsState{.min = 3}));
+    QVERIFY(!MatchesFilter(*poe2, *groups, SocketsState{.min = 1}));
 }
 
 // #762: a flag is a choice. Yes demands the flag, No demands that it is

@@ -351,98 +351,102 @@ namespace {
         QLineEdit *m_textboxMax = nullptr;
     };
 
-    class ColorsFilterForm final : public FilterFormAdapter
+    // Two lines, since the column has no room for a label and six boxes on
+    // one: a line like a number filter's, and the colours under it. Beside
+    // four boxes the longer caption would not be whole.
+    class SocketsFilterForm final : public FilterFormAdapter
     {
     public:
-        ColorsFilterForm(QLayout *parent,
-                         const QString &caption,
-                         int cellWidth,
-                         const FilterCallbacks &callbacks,
-                         RefreshMode mode)
+        SocketsFilterForm(QLayout *parent,
+                          const QString &caption,
+                          int cellWidth,
+                          const FilterCallbacks &callbacks,
+                          RefreshMode mode)
         {
             auto *group = new QWidget;
-            auto *layout = new QHBoxLayout;
-            layout->setContentsMargins(0, 0, 0, 0);
+            auto *lines = new QVBoxLayout(group);
+            lines->setContentsMargins(0, 0, 0, 0);
+            auto *bounds = new QHBoxLayout;
+            auto *colors = new QHBoxLayout;
+            lines->addLayout(bounds);
+            lines->addLayout(colors);
             auto *label = new QLabel;
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            m_textboxR = new QLineEdit;
-            m_textboxR->setPlaceholderText("R");
-            m_textboxG = new QLineEdit;
-            m_textboxG->setPlaceholderText("G");
-            m_textboxB = new QLineEdit;
-            m_textboxB->setPlaceholderText("B");
-            MarkWhenNotAWholeNumber(*m_textboxR);
-            MarkWhenNotAWholeNumber(*m_textboxG);
-            MarkWhenNotAWholeNumber(*m_textboxB);
-            layout->addWidget(label);
-            layout->addWidget(m_textboxR);
-            layout->addWidget(m_textboxG);
-            layout->addWidget(m_textboxB);
-            group->setLayout(layout);
-            parent->addWidget(group);
-            m_textboxR->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
-            m_textboxG->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
-            m_textboxB->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
-            FitCaption(*label, caption, *layout, cellWidth);
+            bounds->addWidget(label);
+            colors->addStretch();
 
-            QObject::connect(m_textboxR,
-                             &QLineEdit::textEdited,
-                             callbacks.receiver,
-                             callbacks.forMode(mode));
-            QObject::connect(m_textboxG,
-                             &QLineEdit::textEdited,
-                             callbacks.receiver,
-                             callbacks.forMode(mode));
-            QObject::connect(m_textboxB,
-                             &QLineEdit::textEdited,
-                             callbacks.receiver,
-                             callbacks.forMode(mode));
+            const auto addBox = [&](QHBoxLayout *line, const QString &placeholder) {
+                auto *box = new QLineEdit;
+                box->setPlaceholderText(placeholder);
+                box->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
+                line->addWidget(box);
+                QObject::connect(box,
+                                 &QLineEdit::textEdited,
+                                 callbacks.receiver,
+                                 callbacks.forMode(mode));
+                return box;
+            };
+            m_textboxMin = addBox(bounds, "min");
+            m_textboxMax = addBox(bounds, "max");
+            m_textboxR = addBox(colors, "R");
+            m_textboxG = addBox(colors, "G");
+            m_textboxB = addBox(colors, "B");
+            m_textboxW = addBox(colors, "W");
+            for (QLineEdit *box : {m_textboxR, m_textboxG, m_textboxB, m_textboxW}) {
+                MarkWhenNotAWholeNumber(*box);
+            }
+            MarkWhenNotANumber(*m_textboxMin);
+            MarkWhenNotANumber(*m_textboxMax);
+            parent->addWidget(group);
+            FitCaption(*label, caption, *bounds, cellWidth);
         }
 
+        // Text that is not a number is no count and no bound (#270), never 0.
         void saveTo(FilterState &state) const override
         {
-            auto *colorsState = std::get_if<ColorsState>(&state);
-            Q_ASSERT(colorsState);
-            if (colorsState) {
-                colorsState->r = parse(m_textboxR);
-                colorsState->g = parse(m_textboxG);
-                colorsState->b = parse(m_textboxB);
+            auto *socketsState = std::get_if<SocketsState>(&state);
+            Q_ASSERT(socketsState);
+            if (socketsState) {
+                socketsState->r = ParseFieldInteger(m_textboxR->text());
+                socketsState->g = ParseFieldInteger(m_textboxG->text());
+                socketsState->b = ParseFieldInteger(m_textboxB->text());
+                socketsState->w = ParseFieldInteger(m_textboxW->text());
+                socketsState->min = ParseFieldNumber(m_textboxMin->text());
+                socketsState->max = ParseFieldNumber(m_textboxMax->text());
             }
         }
 
         void loadFrom(const FilterState &state) override
         {
-            const auto *colorsState = std::get_if<ColorsState>(&state);
-            Q_ASSERT(colorsState);
-            if (colorsState) {
-                m_textboxR->setText(toText(colorsState->r));
-                m_textboxG->setText(toText(colorsState->g));
-                m_textboxB->setText(toText(colorsState->b));
+            const auto *socketsState = std::get_if<SocketsState>(&state);
+            Q_ASSERT(socketsState);
+            if (socketsState) {
+                show(*socketsState);
             }
         }
 
-        void reset() override
-        {
-            m_textboxR->setText("");
-            m_textboxG->setText("");
-            m_textboxB->setText("");
-        }
+        void reset() override { show(SocketsState{}); }
 
     private:
-        // Text that is not a whole number is no count (#270), never 0.
-        static std::optional<int> parse(const QLineEdit *textbox)
+        void show(const SocketsState &state)
         {
-            return ParseFieldInteger(textbox->text());
-        }
-
-        static QString toText(const std::optional<int> &value)
-        {
-            return value.has_value() ? QString::number(*value) : QString{};
+            const auto text = [](const auto &value) {
+                return value.has_value() ? QString::number(*value) : QString{};
+            };
+            m_textboxR->setText(text(state.r));
+            m_textboxG->setText(text(state.g));
+            m_textboxB->setText(text(state.b));
+            m_textboxW->setText(text(state.w));
+            m_textboxMin->setText(text(state.min));
+            m_textboxMax->setText(text(state.max));
         }
 
         QLineEdit *m_textboxR = nullptr;
         QLineEdit *m_textboxG = nullptr;
         QLineEdit *m_textboxB = nullptr;
+        QLineEdit *m_textboxW = nullptr;
+        QLineEdit *m_textboxMin = nullptr;
+        QLineEdit *m_textboxMax = nullptr;
     };
 
 } // namespace
@@ -526,14 +530,14 @@ SearchForm::SearchForm(QVBoxLayout &layout,
                                                                    formCallbacks,
                                                                    spec.refreshMode));
     };
-    const auto addColors = [this, cellWidth](QLayout *parent,
-                                             const FilterSpec &spec,
-                                             const FilterCallbacks &formCallbacks) {
-        m_adapters.emplace_back(std::make_unique<ColorsFilterForm>(parent,
-                                                                   spec.caption,
-                                                                   cellWidth,
-                                                                   formCallbacks,
-                                                                   spec.refreshMode));
+    const auto addSockets = [this, cellWidth](QLayout *parent,
+                                              const FilterSpec &spec,
+                                              const FilterCallbacks &formCallbacks) {
+        m_adapters.emplace_back(std::make_unique<SocketsFilterForm>(parent,
+                                                                    spec.caption,
+                                                                    cellWidth,
+                                                                    formCallbacks,
+                                                                    spec.refreshMode));
     };
 
     auto *weaponLayout = new FlowLayout;
@@ -567,9 +571,6 @@ SearchForm::SearchForm(QVBoxLayout &layout,
             case FilterGroup::Armour:
                 addMinMax(armourLayout, spec, callbacks);
                 break;
-            case FilterGroup::Sockets:
-                addMinMax(socketsLayout, spec, callbacks);
-                break;
             case FilterGroup::Requirements:
                 addMinMax(requirementsLayout, spec, callbacks);
                 break;
@@ -585,9 +586,9 @@ SearchForm::SearchForm(QVBoxLayout &layout,
             }
             continue;
         }
-        if (std::holds_alternative<ColorsPayload>(spec.payload)) {
+        if (std::holds_alternative<SocketsPayload>(spec.payload)) {
             Q_ASSERT(spec.group == FilterGroup::Sockets);
-            addColors(socketsLayout, spec, callbacks);
+            addSockets(socketsLayout, spec, callbacks);
             continue;
         }
         if (std::holds_alternative<ModsPayload>(spec.payload)) {
