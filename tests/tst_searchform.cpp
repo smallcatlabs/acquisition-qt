@@ -4,9 +4,9 @@
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
-#include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -65,9 +65,17 @@ private slots:
     void modsNameListIsAsWideAsItsLongestName();
     void modsNameListStopsAtTheScreenEdge();
     void nameListMeasuresOnlyItsFirstRows();
-    void modsFormAdapterRepacksRows();
     void modsFormAdapterDisconnectsOnDestruction();
     void searchFormUnbindsDeletedSearch();
+    // #765: the groups of the Stat Filters.
+    void statGroupsAreAddedTypedAndRemoved();
+    void statGroupShowsTheFieldsOfItsType();
+    void statGroupsRoundTrip();
+    void statRowCanBeSwitchedOff();
+    void statNameShowsItsStartWhenNotEdited();
+    void statRowThatIsOffIsDisabled();
+    void statFieldsSayWhatTheyAre();
+    void tabWalksTheStatRowsInOrder();
     void textAndComboFormAdapterRoundTrip();
     // #761: the trade site's groups, which collapse.
     void formFollowsTheTradeSitesGroupsAndNames();
@@ -76,7 +84,8 @@ private slots:
     void editNeverClosesAGroup();
     void groupTheUserOpenedStaysOpenInEverySearch();
     void resetClosesTheGroupsItsValuesHeldOpen();
-    void flagsAndModsCollapseAsTheOtherGroupsDo();
+    void flagsCollapseWithMiscellaneous();
+    void statFiltersStartOpenAndCanBeClosed();
     void openingAGroupAsksForNoWiderForm();
     void resetListTakesTheSameChoiceAgain();
     // Last: it loads more item classes, for every test after it.
@@ -524,13 +533,15 @@ void SearchFormTest::theWheelOverAListPicksNothing_data()
     QTest::newRow("flag") << "Corrupted";
     QTest::newRow("rarity") << "Rarity";
     QTest::newRow("type") << "Type";
+    QTest::newRow("type of a stat group") << QString();
 }
 
 void SearchFormTest::theWheelOverAListPicksNothing()
 {
     QFETCH(QString, caption);
     SearchHarness harness;
-    auto *list = harness.findByLabel<QComboBox>(caption);
+    auto *list = caption.isEmpty() ? harness.host.findChild<QComboBox *>("modsGroupType")
+                                   : harness.findByLabel<QComboBox>(caption);
     QVERIFY(list);
     // An entry with one before it and one after it to go to.
     list->setCurrentIndex(1);
@@ -761,7 +772,8 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
     QVERIFY(chooseModName(box, "Saved mod"));
-    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "Saved mod");
+    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).groups.front().rows.front().mod,
+             "Saved mod");
 
     // Switch to B before the debounced refresh fires, then come back to A. The
     // tab-change path never re-runs the filters on its own.
@@ -852,7 +864,7 @@ void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(search);
     const auto heldMod = [&] {
-        return std::get<ModsState>(search.filterStateAt(modsIndex)).rows.front().mod;
+        return std::get<ModsState>(search.filterStateAt(modsIndex)).groups.front().rows.front().mod;
     };
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
@@ -931,7 +943,10 @@ void SearchFormTest::restoredModRowOpensNoList()
     QVERIFY(box);
     QCOMPARE(offeredNames(box), QStringList());
 
-    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
+    searchA.setFilterState(modsIndex,
+                           ModsState{
+                               {StatGroup{StatGroupType::And,
+                                          {ModRow{"Saved mod", std::nullopt, std::nullopt}}}}});
     harness.immediateChanges = 0;
     harness.delayedChanges = 0;
     harness.form.loadFrom(searchA);
@@ -949,11 +964,10 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(modsIndex >= 0);
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
-    auto *rowsContainer = harness.host.findChild<QWidget *>("modsRowsContainer");
     QVERIFY(addButton);
-    QVERIFY(rowsContainer);
-    QCOMPARE(addButton->text(), "Add mod");
-    QVERIFY(rowsContainer->isHidden());
+    QCOMPARE(addButton->text(), "+ Add Stat Filter");
+    const auto rowCount = [&] { return harness.host.findChildren<QWidget *>("modsRow").size(); };
+    QCOMPARE(rowCount(), 0);
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
@@ -965,31 +979,33 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     QCOMPARE(harness.delayedChanges, 1);
 
     const auto &blankState = std::get<ModsState>(searchA.filterStateAt(modsIndex));
-    QCOMPARE(blankState.rows.size(), 1);
-    QVERIFY(blankState.rows.front().mod.isEmpty());
+    QCOMPARE(blankState.groups.front().rows.size(), 1);
+    QVERIFY(blankState.groups.front().rows.front().mod.isEmpty());
     // #271: the blank row is saved (F36(a)) but filters nothing.
     QVERIFY(!blankState.isActive());
-    QVERIFY(!rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 1);
 
     // F36(a): adding a blank row saves it before a tab switch can rebuild the form.
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.loadFrom(searchB);
-    QVERIFY(rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 0);
     harness.form.loadFrom(searchA);
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
     QCOMPARE(box->text(), "");
-    QVERIFY(!rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 1);
 
     // F36(b): rebuilt rows show their state value rather than the model's first entry.
-    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", 1.0, 2.0}}});
+    searchA.setFilterState(modsIndex,
+                           ModsState{
+                               {StatGroup{StatGroupType::And, {ModRow{"Saved mod", 1.0, 2.0}}}}});
     harness.form.loadFrom(searchB);
-    QVERIFY(rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 0);
     harness.form.loadFrom(searchA);
     box = modNameBox(harness.host);
     QVERIFY(box);
     QCOMPARE(box->text(), "Saved mod");
-    QVERIFY(!rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 1);
 
     // Row edits and deletes keep the existing delayed, not immediate, refresh path.
     harness.immediateChanges = 0;
@@ -997,25 +1013,21 @@ void SearchFormTest::modsFormAdapterRoundTrip()
     QVERIFY(chooseModName(box, "Default mod"));
     QCOMPARE(harness.immediateChanges, 0);
     QVERIFY(harness.delayedChanges > 0);
-    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "Default mod");
+    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).groups.front().rows.front().mod,
+             "Default mod");
     const int delayedBeforeDelete = harness.delayedChanges;
 
-    const auto buttons = harness.host.findChildren<QPushButton *>();
-    const auto deleteButton = std::find_if(buttons.cbegin(),
-                                           buttons.cend(),
-                                           [](const QPushButton *button) {
-                                               return button->text() == "X";
-                                           });
-    QVERIFY(deleteButton != buttons.cend());
-    (*deleteButton)->click();
+    auto *deleteButton = harness.host.findChild<QPushButton *>("modsRowDelete");
+    QVERIFY(deleteButton);
+    deleteButton->click();
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, delayedBeforeDelete + 1);
-    QVERIFY(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.empty());
+    QVERIFY(std::get<ModsState>(searchA.filterStateAt(modsIndex)).groups.front().rows.empty());
 
-    // F36(c): row-container visibility is entirely derived from the current row count.
-    QVERIFY(rowsContainer->isHidden());
+    // F36(c): the rows shown are the current search's.
+    QCOMPARE(rowCount(), 0);
     harness.form.loadFrom(searchB);
-    QVERIFY(rowsContainer->isHidden());
+    QCOMPARE(rowCount(), 0);
 }
 
 void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestores()
@@ -1038,8 +1050,8 @@ void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestores()
     QTest::keyClicks(box, "Free typed mod");
 
     const auto &typedState = std::get<ModsState>(searchA.filterStateAt(modsIndex));
-    QCOMPARE(typedState.rows.size(), 1);
-    QCOMPARE(typedState.rows.front().mod, "Free typed mod");
+    QCOMPARE(typedState.groups.front().rows.size(), 1);
+    QCOMPARE(typedState.groups.front().rows.front().mod, "Free typed mod");
 
     harness.form.loadFrom(searchB);
     harness.form.loadFrom(searchA);
@@ -1047,14 +1059,18 @@ void SearchFormTest::modsFormAdapterFreeTextPersistsAndRestores()
     QVERIFY(box);
     QCOMPARE(box->text(), "Free typed mod");
 
-    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
+    searchA.setFilterState(modsIndex,
+                           ModsState{
+                               {StatGroup{StatGroupType::And,
+                                          {ModRow{"Saved mod", std::nullopt, std::nullopt}}}}});
     harness.form.loadFrom(searchA);
     box = modNameBox(harness.host);
     QVERIFY(box);
     QCOMPARE(box->text(), "Saved mod");
 
     QVERIFY(chooseModName(box, "First mod"));
-    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).rows.front().mod, "First mod");
+    QCOMPARE(std::get<ModsState>(searchA.filterStateAt(modsIndex)).groups.front().rows.front().mod,
+             "First mod");
 }
 
 // A rare item with these mods, as the game sends them.
@@ -1161,7 +1177,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(search);
     const auto heldMod = [&] {
-        return std::get<ModsState>(search.filterStateAt(modsIndex)).rows.front().mod;
+        return std::get<ModsState>(search.filterStateAt(modsIndex)).groups.front().rows.front().mod;
     };
 
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
@@ -1211,14 +1227,14 @@ void SearchFormTest::modsFormAdapterBlankTextChoosesNoMod()
     QTest::keyClicks(lineEdit, "   ");
     {
         const auto &state = std::get<ModsState>(search.filterStateAt(modsIndex));
-        QCOMPARE(state.rows.size(), 1);
-        QVERIFY(state.rows.front().mod.isEmpty());
+        QCOMPARE(state.groups.front().rows.size(), 1);
+        QVERIFY(state.groups.front().rows.front().mod.isEmpty());
         QVERIFY(!state.isActive());
     }
 
     QTest::keyClicks(lineEdit, "not a mod");
     const auto &state = std::get<ModsState>(search.filterStateAt(modsIndex));
-    QCOMPARE(state.rows.front().mod, "not a mod");
+    QCOMPARE(state.groups.front().rows.front().mod, "not a mod");
     QVERIFY(state.isActive());
 }
 
@@ -1248,14 +1264,7 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
     box->setText("First mod");
-    QLineEdit *modMin = nullptr;
-    for (auto *edit :
-         harness.host.findChild<QWidget *>("modsRowsContainer")->findChildren<QLineEdit *>()) {
-        if (edit != box) {
-            modMin = edit; // the min field is laid out before the max field
-            break;
-        }
-    }
+    auto *modMin = harness.host.findChild<QLineEdit *>("modsRowMin");
     QVERIFY(modMin);
 
     const auto marked = [](const QLineEdit *edit) {
@@ -1275,8 +1284,8 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
         QVERIFY(!sockets.r.has_value());
         QVERIFY(!sockets.isActive());
         const auto &mods = std::get<ModsState>(search.filterStateAt(modsIndex));
-        QCOMPARE(mods.rows.size(), 1);
-        QVERIFY(!mods.rows.front().min.has_value());
+        QCOMPARE(mods.groups.front().rows.size(), 1);
+        QVERIFY(!mods.groups.front().rows.front().min.has_value());
     }
     QVERIFY(marked(critMin));
     QVERIFY(marked(socketR));
@@ -1291,7 +1300,7 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     const auto &sockets = std::get<ColorsState>(search.filterStateAt(socketsIndex));
     QCOMPARE(sockets.r, std::optional<int>(2));
     const auto &mods = std::get<ModsState>(search.filterStateAt(modsIndex));
-    QCOMPARE(mods.rows.front().min, std::optional<double>(-3.0));
+    QCOMPARE(mods.groups.front().rows.front().min, std::optional<double>(-3.0));
     QVERIFY(!marked(critMin));
     QVERIFY(!marked(socketR));
     QVERIFY(!marked(modMin));
@@ -1306,14 +1315,12 @@ static QAbstractItemView *openModsNameList(SearchHarness &harness, int width, co
     if (!QTest::qWaitForWindowExposed(&harness.host)) {
         return nullptr;
     }
-    // The Mods group is closed until its heading is clicked (#761).
-    auto *mods = harness.heading("Mods");
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
-    if (!mods || !addButton) {
+    if (!addButton) {
         return nullptr;
     }
-    mods->click();
     addButton->click();
+    QCoreApplication::processEvents(); // lays the row out
     QLineEdit *box = modNameBox(harness.host);
     QCompleter *completer = modNameCompleter(box);
     if (!completer) {
@@ -1402,34 +1409,6 @@ void SearchFormTest::nameListMeasuresOnlyItsFirstRows()
     QVERIFY(list->viewport()->width() < list->sizeHintForIndex(beyond).width());
 }
 
-void SearchFormTest::modsFormAdapterRepacksRows()
-{
-    SearchHarness harness(QStringList{"Saved mod"});
-    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
-    QVERIFY(modsIndex >= 0);
-
-    Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
-    Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
-    searchA.setFilterState(modsIndex, ModsState{{ModRow{"Saved mod", std::nullopt, std::nullopt}}});
-
-    auto *rowsContainer = harness.host.findChild<QWidget *>("modsRowsContainer");
-    QVERIFY(rowsContainer);
-    for (int cycle = 0; cycle < 3; ++cycle) {
-        harness.form.loadFrom(searchB);
-        harness.form.loadFrom(searchA);
-
-        QLineEdit *box = modNameBox(harness.host);
-        QVERIFY(box);
-        auto *grid = static_cast<QGridLayout *>(rowsContainer->layout());
-        QVERIFY(grid);
-        const auto *topLeft = grid->itemAtPosition(0, 0);
-        QVERIFY(topLeft);
-        QCOMPARE(topLeft->widget(), box);
-        QCOMPARE(grid->rowCount(), 2);
-        QVERIFY(grid->itemAtPosition(2, 0) == nullptr);
-    }
-}
-
 void SearchFormTest::modsFormAdapterDisconnectsOnDestruction()
 {
     QWidget host;
@@ -1450,13 +1429,343 @@ void SearchFormTest::modsFormAdapterDisconnectsOnDestruction()
                                                      callbacks,
                                                      RefreshMode::Debounced,
                                                      [&stateChanges] { ++stateChanges; });
-        addButton = host.findChild<QPushButton *>("modsAddButton");
+        addButton = host.findChild<QPushButton *>("modsAddGroupButton");
         QVERIFY(addButton);
     }
 
     addButton->click();
     QCOMPARE(stateChanges, 0);
     QCOMPARE(delayedChanges, 0);
+}
+
+// The widgets named `name` in the form, in the order of the groups and rows.
+template<typename Widget>
+static QList<Widget *> named(const SearchHarness &harness, const QString &name)
+{
+    return harness.host.findChildren<Widget *>(name);
+}
+
+// #765: a new form has one empty And group. Adding and removing a group or a
+// row, and changing a group's type, are written into the search at once and
+// filter it after the delay. The last group can be removed, and one added.
+void SearchFormTest::statGroupsAreAddedTypedAndRemoved()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.loadFrom(search);
+    const auto groups = [&] { return std::get<ModsState>(search.filterStateAt(modsIndex)).groups; };
+    QCOMPARE(named<QWidget>(harness, "modsGroup").size(), 1);
+    harness.form.saveTo(search);
+    QCOMPARE(groups(), std::vector{StatGroup{}});
+
+    auto *addGroup = harness.host.findChild<QPushButton *>("modsAddGroupButton");
+    QVERIFY(addGroup);
+    QCOMPARE(addGroup->text(), "+ Add Stat Group");
+    addGroup->click();
+    QCOMPARE(harness.delayedChanges, 1);
+    QCOMPARE(groups().size(), 2);
+
+    // A row is added to the group whose button it is.
+    named<QPushButton>(harness, "modsAddButton").at(1)->click();
+    QTest::keyClicks(modNameBox(harness.host), "Some mod");
+    QTest::keyClicks(harness.host.findChild<QLineEdit *>("modsRowMin"), "7");
+    const std::vector<ModRow> rows{ModRow{"Some mod", 7.0, std::nullopt}};
+    QCOMPARE(groups().at(0).rows, std::vector<ModRow>{});
+    QCOMPARE(groups().at(1).rows, rows);
+
+    // Another type, the same rows.
+    auto *type = named<QComboBox>(harness, "modsGroupType").at(1);
+    const std::vector<std::pair<QString, StatGroupType>> types{{"Not", StatGroupType::Not},
+                                                               {"If", StatGroupType::If},
+                                                               {"Count", StatGroupType::Count},
+                                                               {"Weighted Sum",
+                                                                StatGroupType::WeightedSum},
+                                                               {"And", StatGroupType::And}};
+    QCOMPARE(type->count(), static_cast<int>(types.size()));
+    for (const auto &[text, expected] : types) {
+        const int before = harness.delayedChanges;
+        type->setCurrentText(text);
+        QCOMPARE(harness.delayedChanges, before + 1);
+        QCOMPARE(groups().at(1).type, expected);
+        QCOMPARE(groups().at(1).rows, rows);
+    }
+
+    named<QPushButton>(harness, "modsGroupDelete").at(0)->click();
+    QCOMPARE(groups().size(), 1);
+    QCOMPARE(groups().at(0).rows, rows);
+    named<QPushButton>(harness, "modsGroupDelete").at(0)->click();
+    QCOMPARE(groups().size(), 0);
+    QCOMPARE(named<QWidget>(harness, "modsGroup").size(), 0);
+    QCOMPARE(named<QWidget>(harness, "modsRow").size(), 0);
+    addGroup->click();
+    QCOMPARE(groups(), std::vector{StatGroup{}});
+    QCOMPARE(harness.immediateChanges, 0);
+
+    // A reset is one empty And group again.
+    named<QPushButton>(harness, "modsGroupDelete").at(0)->click();
+    harness.form.reset();
+    harness.form.saveTo(search);
+    QCOMPARE(groups(), std::vector{StatGroup{}});
+}
+
+// #765: a Count and a Weighted Sum have bounds, and the rows of a Weighted
+// Sum weights. What was typed is kept while another type hides it.
+void SearchFormTest::statGroupShowsTheFieldsOfItsType()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.loadFrom(search);
+    auto *addRow = harness.host.findChild<QPushButton *>("modsAddButton");
+    auto *type = harness.host.findChild<QComboBox *>("modsGroupType");
+    auto *groupMin = harness.host.findChild<QLineEdit *>("modsGroupMin");
+    auto *groupMax = harness.host.findChild<QLineEdit *>("modsGroupMax");
+    QVERIFY(addRow && type && groupMin && groupMax);
+    const auto shown = [&] {
+        QStringList names;
+        for (const char *name : {"modsGroupMin", "modsGroupMax", "modsRowWeight", "modsRowMin"}) {
+            for (auto *box : named<QLineEdit>(harness, name)) {
+                if (box->isVisibleTo(&harness.host)) {
+                    names << name;
+                }
+            }
+        }
+        return names;
+    };
+
+    addRow->click();
+    QCOMPARE(shown(), QStringList({"modsRowMin"}));
+    type->setCurrentText("Count");
+    QCOMPARE(shown(), QStringList({"modsGroupMin", "modsGroupMax", "modsRowMin"}));
+    type->setCurrentText("Weighted Sum");
+    addRow->click();
+    QCOMPARE(shown(),
+             QStringList({"modsGroupMin",
+                          "modsGroupMax",
+                          "modsRowWeight",
+                          "modsRowWeight",
+                          "modsRowMin",
+                          "modsRowMin"}));
+
+    QTest::keyClicks(groupMin, "1,5");
+    QTest::keyClicks(groupMax, "9%");
+    QTest::keyClicks(harness.host.findChild<QLineEdit *>("modsRowWeight"), "-2");
+    type->setCurrentText("Not");
+    QCOMPARE(shown(), QStringList({"modsRowMin", "modsRowMin"}));
+    const auto &group = std::get<ModsState>(search.filterStateAt(modsIndex)).groups.front();
+    QCOMPARE(group.min, std::optional<double>(1.5));
+    // #270: text that is not a number is no bound, and is marked.
+    QCOMPARE(group.max, std::optional<double>());
+    QVERIFY(groupMax->toolTip().startsWith("Not a number"));
+    QCOMPARE(group.rows.front().weight, std::optional<double>(-2.0));
+}
+
+// #765: a search's groups come back as they were, and loading them is no
+// edit.
+void SearchFormTest::statGroupsRoundTrip()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    Search other(*harness.buyoutFixture.manager, "B", harness.catalog);
+    const ModsState state{
+        {StatGroup{StatGroupType::WeightedSum,
+                   {ModRow{"First", 1.0, 2.0, 0.1234567}, ModRow{"Second", 3.0, {}, {}, false}},
+                   10.0,
+                   1234567.5},
+         StatGroup{},
+         StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0}}};
+    search.setFilterState(modsIndex, state);
+    harness.form.loadFrom(search);
+    harness.form.loadFrom(other);
+    harness.form.saveTo(other);
+    QCOMPARE(std::get<ModsState>(other.filterStateAt(modsIndex)), ModsState{});
+    harness.form.loadFrom(search);
+    harness.form.saveTo(search);
+    QCOMPARE(std::get<ModsState>(search.filterStateAt(modsIndex)), state);
+    QCOMPARE(harness.immediateChanges + harness.delayedChanges, 0);
+}
+
+// #765: a new row is on. Switched off, it keeps what it holds.
+void SearchFormTest::statRowCanBeSwitchedOff()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.loadFrom(search);
+    harness.host.findChild<QPushButton *>("modsAddButton")->click();
+    QTest::keyClicks(modNameBox(harness.host), "Some mod");
+    QVERIFY(IsActive(search.filterStateAt(modsIndex)));
+
+    auto *enabled = harness.host.findChild<QCheckBox *>("modsRowEnabled");
+    QVERIFY(enabled && enabled->isChecked());
+    const int before = harness.delayedChanges;
+    enabled->click();
+    QCOMPARE(harness.delayedChanges, before + 1);
+    const auto &row
+        = std::get<ModsState>(search.filterStateAt(modsIndex)).groups.front().rows.front();
+    QVERIFY(!row.enabled);
+    QCOMPARE(row.mod, "Some mod");
+    QVERIFY(!IsActive(search.filterStateAt(modsIndex)));
+}
+
+// #765: a name longer than its box shows its start unless it is being
+// edited, and is whole in the tool tip.
+void SearchFormTest::statNameShowsItsStartWhenNotEdited()
+{
+    const QString name = "Socketed Gems are Supported by Level # Added Fire Damage Support";
+    const QString other = "Socketed Gems are Supported by Level # Spell Totem Support";
+    SearchHarness harness({name, other});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::And, {ModRow{name, {}, {}}}}}});
+    harness.form.loadFrom(search);
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->cursorPosition(), 0);
+    QCOMPARE(box->toolTip(), name);
+
+    QVERIFY(chooseModName(box, other));
+    QCOMPARE(box->cursorPosition(), 0);
+    QCOMPARE(box->toolTip(), other);
+
+    // Moved through without an edit, then left.
+    QVERIFY(box->hasFocus());
+    QTest::keyClick(box, Qt::Key_End);
+    QCOMPARE(box->cursorPosition(), other.size());
+    QTest::keyClick(box, Qt::Key_Tab);
+    QVERIFY(!box->hasFocus());
+    QCOMPARE(box->cursorPosition(), 0);
+}
+
+// #765: the boxes of a row that is off cannot be edited, and look it. Its
+// check box and its remove button still work.
+void SearchFormTest::statRowThatIsOffIsDisabled()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::WeightedSum,
+                                               {ModRow{"Some mod", 1.0, 2.0, 3.0, false}}}}});
+    harness.form.loadFrom(search);
+    const auto enabledBoxes = [&] {
+        QStringList names;
+        for (const char *name : {"modsRowName", "modsRowWeight", "modsRowMin", "modsRowMax"}) {
+            if (harness.host.findChild<QLineEdit *>(name)->isEnabledTo(&harness.host)) {
+                names << name;
+            }
+        }
+        return names;
+    };
+    auto *enabled = harness.host.findChild<QCheckBox *>("modsRowEnabled");
+    auto *remove = harness.host.findChild<QPushButton *>("modsRowDelete");
+    QVERIFY(enabled && remove);
+    QCOMPARE(enabledBoxes(), QStringList());
+    QVERIFY(enabled->isEnabledTo(&harness.host));
+    QVERIFY(remove->isEnabledTo(&harness.host));
+    enabled->click();
+    QCOMPARE(enabledBoxes().size(), 4);
+    enabled->click();
+    QCOMPARE(enabledBoxes(), QStringList());
+}
+
+// #765: the bounds of a group say what they bound, which its type decides,
+// and a weight says what it does. Text that is not a number has the tool tip
+// that says so (#270) until it is one again, whatever the type.
+void SearchFormTest::statFieldsSayWhatTheyAre()
+{
+    SearchHarness harness;
+    harness.host.findChild<QPushButton *>("modsAddButton")->click();
+    auto *type = harness.host.findChild<QComboBox *>("modsGroupType");
+    auto *min = harness.host.findChild<QLineEdit *>("modsGroupMin");
+    auto *max = harness.host.findChild<QLineEdit *>("modsGroupMax");
+    auto *weight = harness.host.findChild<QLineEdit *>("modsRowWeight");
+    QVERIFY(type && min && max && weight);
+    QCOMPARE(modNameBox(harness.host)->placeholderText(), "stat");
+    QCOMPARE(weight->placeholderText(), "wt");
+
+    type->setCurrentText("Count");
+    QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
+    QCOMPARE(max->toolTip(), "At most this many of the group's stats must match");
+    type->setCurrentText("Weighted Sum");
+    QCOMPARE(min->toolTip(), "The weighted sum must be at least this");
+    QCOMPARE(max->toolTip(), "The weighted sum must be at most this");
+
+    const QString weightTip = "Weight: what a match adds is its value times this; 1 when empty";
+    QCOMPARE(weight->toolTip(), weightTip);
+    for (QLineEdit *box : {min, weight}) {
+        box->setText("5%");
+        QVERIFY(box->toolTip().startsWith("Not a number"));
+    }
+    type->setCurrentText("Count");
+    QVERIFY(min->toolTip().startsWith("Not a number"));
+    min->setText("5");
+    weight->setText("5");
+    QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
+    QCOMPARE(weight->toolTip(), weightTip);
+}
+
+// #765: Tab goes through a row's boxes and on to the next row, and through
+// the groups in the order they are shown, whenever a row or a group was added.
+void SearchFormTest::tabWalksTheStatRowsInOrder()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::WeightedSum, {ModRow{"a1", {}, {}}}},
+                                     StatGroup{StatGroupType::And, {ModRow{"b1", {}, {}}}}}});
+    harness.form.loadFrom(search);
+    harness.host.show();
+    harness.host.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&harness.host));
+    named<QPushButton>(harness, "modsAddButton").at(0)->click();
+    named<QPushButton>(harness, "modsAddGroupButton").at(0)->click();
+    QCoreApplication::processEvents(); // shows them
+    named<QLineEdit>(harness, "modsRowName").at(1)->setText("a2");
+
+    // The boxes the keyboard goes to, from the first row's name to the end
+    // of the form. A platform can leave buttons and check boxes out.
+    named<QLineEdit>(harness, "modsRowName").at(0)->setFocus();
+    QStringList walked;
+    for (int step = 0; step < 40; ++step) {
+        const QWidget *at = QApplication::focusWidget();
+        QVERIFY(at);
+        if (const auto *box = qobject_cast<const QLineEdit *>(at)) {
+            walked << (box->objectName() == "modsRowName" ? box->text() : box->objectName());
+        }
+        if (at->objectName() == "modsGroupType") {
+            walked << "modsGroupType";
+        }
+        if (at->objectName() == "modsAddGroupButton") {
+            break;
+        }
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+    }
+    QCOMPARE(walked,
+             QStringList({"a1",
+                          "modsRowWeight",
+                          "modsRowMin",
+                          "modsRowMax",
+                          "a2",
+                          "modsRowWeight",
+                          "modsRowMin",
+                          "modsRowMax",
+                          "modsGroupType",
+                          "b1",
+                          "modsRowMin",
+                          "modsRowMax",
+                          "modsGroupType"}));
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()
@@ -1472,7 +1781,7 @@ void SearchFormTest::searchFormUnbindsDeletedSearch()
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
     QVERIFY(addButton);
     addButton->click();
-    QVERIFY(std::get<ModsState>(search->filterStateAt(modsIndex)).rows.empty());
+    QVERIFY(std::get<ModsState>(search->filterStateAt(modsIndex)).groups.front().rows.empty());
 
     search.reset();
     addButton->click();
@@ -1634,7 +1943,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
         "Corrupted, Split, Crafted, Alternate Art, Foulborn, Influenced, Enchanted, Priced, "
         "Guardian, Wickerman",
-        "Mods:",
+        "Stat Filters:",
         "",
     };
     QCOMPARE(shown, expected);
@@ -1827,47 +2136,66 @@ void SearchFormTest::resetClosesTheGroupsItsValuesHeldOpen()
     QVERIFY(harness.shows("Physical DPS"));
 }
 
-// #761: the flags are part of Miscellaneous, and the Mods section is a
-// group like the others.
-void SearchFormTest::flagsAndModsCollapseAsTheOtherGroupsDo()
+// #761: the flags are part of Miscellaneous.
+void SearchFormTest::flagsCollapseWithMiscellaneous()
 {
-    SearchHarness harness({"Adds # to # Fire Damage"});
-    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
-    QVERIFY(addButton);
+    SearchHarness harness;
     QVERIFY(!harness.shows("Quality"));
     QVERIFY(!harness.shows("Corrupted"));
-    QVERIFY(!addButton->isVisibleTo(&harness.host));
 
-    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     qsizetype corruptedIndex = -1;
     for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
         if (harness.catalog[index].caption == "Corrupted") {
             corruptedIndex = index;
         }
     }
-    QVERIFY(modsIndex >= 0);
     QVERIFY(corruptedIndex >= 0);
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
     search.setFilterState(corruptedIndex, BoolState{false});
-    search.setFilterState(modsIndex,
-                          ModsState{{ModRow{"Adds # to # Fire Damage", 10.0, std::nullopt}}});
     harness.form.loadFrom(search);
     QVERIFY(harness.shows("Corrupted"));
     QVERIFY(harness.shows("Quality"));
-    QVERIFY(addButton->isVisibleTo(&harness.host));
 
     harness.form.reset();
     QVERIFY(!harness.shows("Corrupted"));
-    QVERIFY(!addButton->isVisibleTo(&harness.host));
 
     auto *misc = harness.heading("Miscellaneous");
-    auto *mods = harness.heading("Mods");
     QVERIFY(misc);
-    QVERIFY(mods);
     misc->click();
-    mods->click();
     QVERIFY(harness.shows("Corrupted"));
-    QVERIFY(addButton->isVisibleTo(&harness.host));
+}
+
+// #765: the Stat Filters start open. The user can close them as any group:
+// they stay closed in every search with no stat filter in force, and one
+// that is in force holds them open.
+void SearchFormTest::statFiltersStartOpenAndCanBeClosed()
+{
+    SearchHarness harness;
+    auto *addGroup = harness.host.findChild<QPushButton *>("modsAddGroupButton");
+    auto *heading = harness.heading("Stat Filters");
+    QVERIFY(addGroup);
+    QVERIFY(heading);
+    const auto open = [&] { return addGroup->isVisibleTo(&harness.host); };
+    QVERIFY(open());
+    harness.form.reset();
+    QVERIFY(open());
+
+    heading->click();
+    QVERIFY(!open());
+    harness.form.reset();
+    QVERIFY(!open());
+
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    ModRow row{"Adds # to # Fire Damage", 10.0, std::nullopt};
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex, ModsState{{StatGroup{StatGroupType::And, {row}}}});
+    harness.form.loadFrom(search);
+    QVERIFY(open());
+    row.enabled = false;
+    search.setFilterState(modsIndex, ModsState{{StatGroup{StatGroupType::And, {row}}}});
+    harness.form.loadFrom(search);
+    QVERIFY(!open());
 }
 
 // #761: the form's column is as wide as the form asks at the least
@@ -1877,6 +2205,10 @@ void SearchFormTest::flagsAndModsCollapseAsTheOtherGroupsDo()
 void SearchFormTest::openingAGroupAsksForNoWiderForm()
 {
     SearchHarness harness;
+    // The Stat Filters start open.
+    auto *stats = harness.heading("Stat Filters");
+    QVERIFY(stats);
+    stats->click();
     const int closed = harness.host.minimumSizeHint().width();
     for (const char *text : {"Weapon Filters",
                              "Armour Filters",
@@ -1884,7 +2216,7 @@ void SearchFormTest::openingAGroupAsksForNoWiderForm()
                              "Requirements",
                              "Map Filters",
                              "Miscellaneous",
-                             "Mods"}) {
+                             "Stat Filters"}) {
         auto *heading = harness.heading(text);
         QVERIFY2(heading, text);
         heading->click();
