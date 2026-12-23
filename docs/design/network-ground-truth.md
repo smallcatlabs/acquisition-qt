@@ -1066,8 +1066,8 @@ begins with the same seven values as its entry.
 Consequence: the list gives the leagues of a `poe2` account's
 characters without a league request, which is one way to the leagues a
 `poe2` session is offered (#643). It cannot name a league the account
-has no character in. `/account/leagues/poe2` was not asked in this run,
-and no reply of it has been seen. The league list the login asks for is
+has no character in. `/account/leagues/poe2` was not asked in this run;
+asked later, it was not found (N61). The league list the login asks for is
 not another way: asked for `poe2` a day later, it answered with pc's
 leagues (N57).
 
@@ -1309,7 +1309,7 @@ it was for want of asking. Where a Path of Exile 2 login gets its
 leagues is for #643, and this says only that it is not from here. N50
 has one way that needs no league request: each entry of the `poe2`
 character list names its character's league. `/account/leagues/poe2`
-has still not been asked.
+was asked on December 23 and is not found (N61).
 
 **N58. A veiled mod is sent as an object, on Path of Exile 1 items too.**
 [OBSERVED — one mod on one item, December 21, 2026; DOC]
@@ -1376,6 +1376,34 @@ higher privileges than provided"}`. Without a token the same address
 answers 200 (N56). `/league` asks for the scope `service:leagues` (N39),
 which this application's login does not have. So the list is asked for
 without the token, signed in or not (#737).
+
+**N61. `/account/leagues` lists the open leagues of `pc`, `sony` and
+`xbox`, whether or not the account plays in them, and is not found for
+`poe2`.** [OBS — High; four requests on one account, December 23, 2026]
+One GET for each realm, about six seconds apart, from 14:03:58 GMT, by a
+script under its own `User-Agent` with the token of a login just renewed
+(#739):
+
+| Asked | Status | Leagues | State |
+|---|---|---|---|
+| `/account/leagues` | 200 | 16, each `realm: "pc"` | `1:10:0,1:60:0` |
+| `/account/leagues/sony` | 200 | 16, each `realm: "sony"` | `1:10:0,1:60:0` |
+| `/account/leagues/xbox` | 200 | 16, each `realm: "xbox"` | `2:10:0,2:60:0` |
+| `/account/leagues/poe2` | **404** | none | no rate-limit headers |
+
+- The three lists name the same 16 leagues in the same order: eight
+  permanent ones and eight of the challenge league. The account has
+  characters in a few of the `pc` leagues and has none known on `sony` or
+  `xbox`, so the list is not of the leagues it has joined.
+- No private league was in a list. Whether one the account is in would be
+  is not known: none is known to be open for this account.
+- The policy is that of N39. The second reply counted one request and not
+  two. The minute had changed between the first and the second, which would
+  fit a count by fixed buckets (N59); two replies do not show it.
+- The 404 body is `{"error":{"code":1,"message":"Resource not found"}}`.
+
+Consequence: this list cannot give a `poe2` login its leagues. The
+character list (N50) is still the only one seen to.
 
 ## Open questions
 
