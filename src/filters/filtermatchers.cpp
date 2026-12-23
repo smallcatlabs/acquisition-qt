@@ -212,9 +212,9 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
 }
 namespace {
 
-    bool InRange(double value, const std::optional<double> &min, const std::optional<double> &max)
+    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
     {
-        return (!min.has_value() || *min <= value) && (!max.has_value() || value <= *max);
+        return (!min || value >= *min) && (!max || value <= *max);
     }
 
     // Whether these sockets, `count` of them in all, are what is asked for. An
@@ -229,7 +229,7 @@ namespace {
         // as white.
         const qint64 whites = shortfall(state.r, sockets.r) + shortfall(state.g, sockets.g)
                               + shortfall(state.b, sockets.b) + std::max(0, state.w.value_or(0));
-        return InRange(count, state.min, state.max) && (whites <= sockets.w);
+        return Within(count, state.min, state.max) && (whites <= sockets.w);
     }
 
 } // namespace
@@ -239,7 +239,7 @@ bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &pa
     if (!payload.present(item)) {
         return !state.min.has_value() && !state.max.has_value();
     }
-    return InRange(payload.value(item), state.min, state.max);
+    return Within(payload.value(item), state.min, state.max);
 }
 bool matches(const Item &item, const SocketsState &state, const SocketsPayload &payload)
 {
@@ -278,11 +278,6 @@ bool matches(const Item &item, const BoolState &state, const BoolPayload &payloa
     return !state.choice.has_value() || payload.predicate(item) == *state.choice;
 }
 namespace {
-
-    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
-    {
-        return (!min || value >= *min) && (!max || value <= *max);
-    }
 
     bool MatchesGroup(const ModTable &stats, const StatGroup &group)
     {
