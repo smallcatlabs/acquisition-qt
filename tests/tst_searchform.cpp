@@ -22,6 +22,7 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <utility>
 
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
@@ -48,7 +49,8 @@ private slots:
     void theWheelOverAListPicksNothing_data();
     void theWheelOverAListPicksNothing();
     void minMaxFormAdapterRoundTrip();
-    void colorsFormAdapterRoundTrip();
+    void socketsFormAdapterRoundTrip();
+    void colourBoxSaysItsColour();
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
     void modsFormAdapterRoundTrip();
     void typingAModLogsNothingAtInfo();
@@ -125,11 +127,11 @@ static qsizetype findMinMaxFilterIndex(const FilterCatalog &catalog, const QStri
     return -1;
 }
 
-static qsizetype findColorsFilterIndex(const FilterCatalog &catalog, ColorsMatchKind matchKind)
+static qsizetype findSocketsFilterIndex(const FilterCatalog &catalog, SocketsScope scope)
 {
     for (qsizetype index = 0; index < catalog.size(); ++index) {
-        const auto *payload = std::get_if<ColorsPayload>(&catalog[index].payload);
-        if (payload && payload->matchKind == matchKind) {
+        const auto *payload = std::get_if<SocketsPayload>(&catalog[index].payload);
+        if (payload && payload->scope == scope) {
             return index;
         }
     }
@@ -227,13 +229,17 @@ struct SearchHarness
         qFatal("SearchHarness: no filter labelled %s", qPrintable(labelText));
     }
 
-    // The minimum box of the number filter labelled `labelText`.
-    QLineEdit *minimumBox(const QString &labelText)
+    // The box of the filter labelled `labelText` that says `placeholder`
+    // while it is empty.
+    QLineEdit *box(const QString &labelText, const QString &placeholder)
     {
-        return findByLabel<QLineEdit>(labelText, [](const QLineEdit *edit) {
-            return edit->placeholderText() == "min";
+        return findByLabel<QLineEdit>(labelText, [&placeholder](const QLineEdit *edit) {
+            return edit->placeholderText() == placeholder;
         });
     }
+
+    // The minimum box of the number filter labelled `labelText`.
+    QLineEdit *minimumBox(const QString &labelText) { return box(labelText, "min"); }
 };
 
 static std::shared_ptr<Item> makeFormItem(const QString &id,
@@ -355,12 +361,8 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     auto *critMax = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "max";
     });
-    auto *colorR = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "R";
-    });
-    auto *colorG = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "G";
-    });
+    auto *colorR = harness.box("Sockets", "R");
+    auto *colorG = harness.box("Sockets", "G");
     auto *rarity = harness.findByLabel<QComboBox>("Rarity");
     auto *corrupted = harness.findByLabel<QComboBox>("Corrupted");
     QVERIFY(tab);
@@ -621,130 +623,103 @@ void SearchFormTest::minMaxFormAdapterRoundTrip()
     QCOMPARE(harness.delayedChanges, 1);
 }
 
-void SearchFormTest::colorsFormAdapterRoundTrip()
+// #763: a socket filter has six boxes, whose edits are applied when the user
+// stops typing, as every number field's are.
+void SearchFormTest::socketsFormAdapterRoundTrip()
 {
     SearchHarness harness;
-    const qsizetype socketsIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Sockets);
-    const qsizetype linksIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Links);
+    const qsizetype socketsIndex = findSocketsFilterIndex(harness.catalog, SocketsScope::Item);
+    const qsizetype groupsIndex = findSocketsFilterIndex(harness.catalog, SocketsScope::LinkGroup);
     QVERIFY(socketsIndex >= 0);
-    QVERIFY(linksIndex >= 0);
+    QVERIFY(groupsIndex >= 0);
 
-    auto *socketR = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "R";
-    });
-    auto *socketG = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "G";
-    });
-    auto *socketB = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "B";
-    });
-    auto *linkR = harness.findByLabel<QLineEdit>("Linked", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "R";
-    });
-    auto *linkG = harness.findByLabel<QLineEdit>("Linked", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "G";
-    });
-    auto *linkB = harness.findByLabel<QLineEdit>("Linked", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "B";
-    });
-    QVERIFY(socketR);
-    QVERIFY(socketG);
-    QVERIFY(socketB);
-    QVERIFY(linkR);
-    QVERIFY(linkG);
-    QVERIFY(linkB);
+    const QStringList placeholders{"R", "G", "B", "W", "min", "max"};
+    std::vector<QLineEdit *> sockets;
+    std::vector<QLineEdit *> groups;
+    for (const QString &placeholder : placeholders) {
+        sockets.push_back(harness.box("Sockets", placeholder));
+        groups.push_back(harness.box("Link Groups", placeholder));
+        QVERIFY2(sockets.back(), qPrintable(placeholder));
+        QVERIFY2(groups.back(), qPrintable(placeholder));
+    }
+    int edits = 0;
+    for (const auto &boxes : {sockets, groups}) {
+        for (QLineEdit *box : boxes) {
+            QTest::keyClick(box, Qt::Key_1);
+            QCOMPARE(harness.immediateChanges, 0);
+            QCOMPARE(harness.delayedChanges, ++edits);
+        }
+    }
 
-    QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 0);
-    socketR->setFocus();
-    QTest::keyClick(socketR, Qt::Key_1);
-    QCOMPARE(harness.immediateChanges, 1);
-    QCOMPARE(harness.delayedChanges, 0);
-    linkB->setFocus();
-    QTest::keyClick(linkB, Qt::Key_1);
-    QCOMPARE(harness.immediateChanges, 2);
-    QCOMPARE(harness.delayedChanges, 0);
-
-    socketR->setText("garbage");
-    socketG->setText("2");
-    socketB->setText("");
-    linkR->setText("1");
-    linkG->setText("");
-    linkB->setText("3");
-    QCOMPARE(harness.immediateChanges, 2);
-    QCOMPARE(harness.delayedChanges, 0);
+    const auto fill = [](const std::vector<QLineEdit *> &boxes, const QStringList &texts) {
+        for (size_t index = 0; index < boxes.size(); ++index) {
+            boxes[index]->setText(texts.at(static_cast<qsizetype>(index)));
+        }
+    };
+    const auto texts = [](const std::vector<QLineEdit *> &boxes) {
+        QStringList shown;
+        for (const QLineEdit *box : boxes) {
+            shown.append(box->text());
+        }
+        return shown;
+    };
+    fill(sockets, {"garbage", "2", "", "1", "3", "5%"});
+    fill(groups, {"1", "", "3", "", "", "6"});
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
 
-    // #270: text that is not a number leaves its count unset, never 0.
-    const auto &socketsState = std::get<ColorsState>(searchA.filterStateAt(socketsIndex));
-    QVERIFY(!socketsState.r.has_value());
-    QVERIFY(socketsState.g.has_value());
-    QCOMPARE(*socketsState.g, 2);
-    QVERIFY(!socketsState.b.has_value());
-    QVERIFY(socketsState.isActive());
-
-    const auto &linksState = std::get<ColorsState>(searchA.filterStateAt(linksIndex));
-    QVERIFY(linksState.r.has_value());
-    QCOMPARE(*linksState.r, 1);
-    QVERIFY(!linksState.g.has_value());
-    QVERIFY(linksState.b.has_value());
-    QCOMPARE(*linksState.b, 3);
-    QVERIFY(linksState.isActive());
+    // #270: text that is not a number leaves its box unset, never 0.
+    const SocketsState socketsState{.g = 2, .w = 1, .min = 3};
+    const SocketsState groupsState{.r = 1, .b = 3, .max = 6};
+    QVERIFY(std::get<SocketsState>(searchA.filterStateAt(socketsIndex)) == socketsState);
+    QVERIFY(std::get<SocketsState>(searchA.filterStateAt(groupsIndex)) == groupsState);
 
     harness.form.reset();
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.saveTo(searchB);
-
-    const auto &emptySocketsState = std::get<ColorsState>(searchB.filterStateAt(socketsIndex));
-    QVERIFY(!emptySocketsState.r.has_value());
-    QVERIFY(!emptySocketsState.g.has_value());
-    QVERIFY(!emptySocketsState.b.has_value());
-    QVERIFY(!emptySocketsState.isActive());
-
-    const auto &emptyLinksState = std::get<ColorsState>(searchB.filterStateAt(linksIndex));
-    QVERIFY(!emptyLinksState.r.has_value());
-    QVERIFY(!emptyLinksState.g.has_value());
-    QVERIFY(!emptyLinksState.b.has_value());
-    QVERIFY(!emptyLinksState.isActive());
-
-    harness.immediateChanges = 0;
-    harness.delayedChanges = 0;
-    harness.form.loadFrom(searchA);
-    QCOMPARE(socketR->text(), "");
-    QCOMPARE(socketG->text(), "2");
-    QCOMPARE(socketB->text(), "");
-    QCOMPARE(linkR->text(), "1");
-    QCOMPARE(linkG->text(), "");
-    QCOMPARE(linkB->text(), "3");
-    QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 0);
-
-    // F35: switching to a search without colors clears all color boxes.
-    harness.form.loadFrom(searchB);
-    QCOMPARE(socketR->text(), "");
-    QCOMPARE(socketG->text(), "");
-    QCOMPARE(socketB->text(), "");
-    QCOMPARE(linkR->text(), "");
-    QCOMPARE(linkG->text(), "");
-    QCOMPARE(linkB->text(), "");
-    QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 0);
+    QVERIFY(!IsActive(searchB.filterStateAt(socketsIndex)));
+    QVERIFY(!IsActive(searchB.filterStateAt(groupsIndex)));
 
     harness.form.loadFrom(searchA);
-    QCOMPARE(socketR->text(), "");
-    QCOMPARE(socketG->text(), "2");
-    QCOMPARE(socketB->text(), "");
-    QCOMPARE(linkR->text(), "1");
-    QCOMPARE(linkG->text(), "");
-    QCOMPARE(linkB->text(), "3");
+    QCOMPARE(texts(sockets), QStringList({"", "2", "", "1", "3", ""}));
+    QCOMPARE(texts(groups), QStringList({"1", "", "3", "", "", "6"}));
+    // Neither a reset nor a load is an edit.
+    QCOMPARE(harness.immediateChanges, 0);
+    QCOMPARE(harness.delayedChanges, edits);
 }
 
-// A mods edit writes through to the bound search immediately but only arms the
-// one global debounced refresh. Switching tabs before it fires gives that
-// refresh to the other search, so the edited one must refilter when it is shown
-// again — otherwise it displays a mod criterion its buckets do not reflect.
+// #763: a colour's letter is gone once its box is filled, so the tool tip says
+// the colour. Text that is not a number has its own tip for as long as it is
+// there.
+void SearchFormTest::colourBoxSaysItsColour()
+{
+    SearchHarness harness;
+    const std::vector<std::pair<QString, QString>> rows{{"Sockets", ""},
+                                                        {"Link Groups", " in one link group"}};
+    const std::vector<std::pair<QString, QString>> colours{{"R", "Red"},
+                                                           {"G", "Green"},
+                                                           {"B", "Blue"},
+                                                           {"W", "White"}};
+    for (const auto &[row, where] : rows) {
+        for (const auto &[letter, colour] : colours) {
+            QLineEdit *box = harness.box(row, letter);
+            QVERIFY(box);
+            const QString tip = colour + " sockets, at least" + where;
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("2");
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("x");
+            QVERIFY(box->toolTip().startsWith("Not a whole number"));
+            box->setText("3");
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("x");
+            harness.form.reset();
+            QCOMPARE(box->toolTip(), tip);
+        }
+    }
+}
+
 void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
 {
     SearchHarness harness(QStringList{"Saved mod"});
@@ -1249,12 +1224,12 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     auto *critMin = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "min";
     });
-    auto *socketR = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "R";
-    });
-    QVERIFY(critMin && socketR);
+    auto *socketR = harness.box("Sockets", "R");
+    auto *groupsW = harness.box("Link Groups", "W");
+    auto *groupsMax = harness.box("Link Groups", "max");
+    QVERIFY(critMin && socketR && groupsW && groupsMax);
     const qsizetype critIndex = findMinMaxFilterIndex(harness.catalog, "Critical Chance");
-    const qsizetype socketsIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Sockets);
+    const qsizetype socketsIndex = findSocketsFilterIndex(harness.catalog, SocketsScope::Item);
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(critIndex >= 0 && socketsIndex >= 0 && modsIndex >= 0);
 
@@ -1273,6 +1248,8 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
 
     critMin->setText("5%");
     socketR->setText("abc");
+    groupsW->setText("1.5");
+    groupsMax->setText("6l");
     modMin->setText("1,000");
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(search);
@@ -1280,7 +1257,7 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
         const auto &crit = std::get<MinMaxState>(search.filterStateAt(critIndex));
         QVERIFY(!crit.min.has_value());
         QVERIFY(!crit.isActive());
-        const auto &sockets = std::get<ColorsState>(search.filterStateAt(socketsIndex));
+        const auto &sockets = std::get<SocketsState>(search.filterStateAt(socketsIndex));
         QVERIFY(!sockets.r.has_value());
         QVERIFY(!sockets.isActive());
         const auto &mods = std::get<ModsState>(search.filterStateAt(modsIndex));
@@ -1289,20 +1266,26 @@ void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
     }
     QVERIFY(marked(critMin));
     QVERIFY(marked(socketR));
+    QVERIFY(marked(groupsW));
+    QVERIFY(marked(groupsMax));
     QVERIFY(marked(modMin));
 
     critMin->setText("0,5");
     socketR->setText(" 2 ");
+    groupsW->setText("1");
+    groupsMax->setText("6");
     modMin->setText("-3");
     harness.form.saveTo(search);
     const auto &crit = std::get<MinMaxState>(search.filterStateAt(critIndex));
     QCOMPARE(crit.min, std::optional<double>(0.5));
-    const auto &sockets = std::get<ColorsState>(search.filterStateAt(socketsIndex));
+    const auto &sockets = std::get<SocketsState>(search.filterStateAt(socketsIndex));
     QCOMPARE(sockets.r, std::optional<int>(2));
     const auto &mods = std::get<ModsState>(search.filterStateAt(modsIndex));
     QCOMPARE(mods.groups.front().rows.front().min, std::optional<double>(-3.0));
     QVERIFY(!marked(critMin));
     QVERIFY(!marked(socketR));
+    QVERIFY(!marked(groupsW));
+    QVERIFY(!marked(groupsMax));
     QVERIFY(!marked(modMin));
 }
 
@@ -1934,7 +1917,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Armour Filters:",
         "Armour, Evasion, Energy Shield, Block",
         "Socket Filters:",
-        "Sockets, Links, Colors, Linked",
+        "Sockets, Link Groups",
         "Requirements:",
         "Level, Strength, Dexterity, Intelligence",
         "Map Filters:",
@@ -1957,7 +1940,7 @@ void SearchFormTest::groupsStartClosedAndOpenAtTheirHeading()
     for (const char *caption : {"Tab", "Name", "Type", "Rarity"}) {
         QVERIFY2(harness.shows(caption), caption);
     }
-    for (const char *caption : {"Attacks per Second", "Armour", "Colors", "Level", "Map Tier"}) {
+    for (const char *caption : {"Attacks per Second", "Armour", "Sockets", "Level", "Map Tier"}) {
         QVERIFY2(!harness.shows(caption), caption);
     }
 
@@ -2015,35 +1998,33 @@ void SearchFormTest::editNeverClosesAGroup()
 {
     SearchHarness harness;
     const qsizetype armourIndex = findMinMaxFilterIndex(harness.catalog, "Armour");
-    const qsizetype colorsIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Sockets);
+    const qsizetype socketsIndex = findSocketsFilterIndex(harness.catalog, SocketsScope::Item);
     QVERIFY(armourIndex >= 0);
-    QVERIFY(colorsIndex >= 0);
+    QVERIFY(socketsIndex >= 0);
     Search valued(*harness.buyoutFixture.manager, "A", harness.catalog);
     valued.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
-    valued.setFilterState(colorsIndex, ColorsState{2, std::nullopt, std::nullopt});
+    valued.setFilterState(socketsIndex, SocketsState{.r = 2});
     Search plain(*harness.buyoutFixture.manager, "B", harness.catalog);
     auto *armourMin = harness.minimumBox("Armour");
-    auto *red = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
-        return edit->placeholderText() == "R";
-    });
+    auto *red = harness.box("Sockets", "R");
     QVERIFY(armourMin);
     QVERIFY(red);
 
     harness.form.loadFrom(valued);
     QVERIFY(harness.shows("Armour"));
-    QVERIFY(harness.shows("Colors"));
+    QVERIFY(harness.shows("Sockets"));
     QCOMPARE(armourMin->text(), QString("100"));
     QCOMPARE(red->text(), QString("2"));
 
     // The values are deleted, and the edits applied as the window applies
-    // them: a number when the user stops typing, a colour at once.
+    // them, when the user stops typing.
     armourMin->clear();
     red->clear();
     harness.form.saveTo(valued);
     QVERIFY(!IsActive(valued.filterStateAt(armourIndex)));
-    QVERIFY(!IsActive(valued.filterStateAt(colorsIndex)));
+    QVERIFY(!IsActive(valued.filterStateAt(socketsIndex)));
     QVERIFY(harness.shows("Armour"));
-    QVERIFY(harness.shows("Colors"));
+    QVERIFY(harness.shows("Sockets"));
 
     // Text that is not a number is no value either, and stays in sight.
     armourMin->setText("5%");
@@ -2054,10 +2035,10 @@ void SearchFormTest::editNeverClosesAGroup()
     // A search without the values, which this one now is too.
     harness.form.loadFrom(plain);
     QVERIFY(!harness.shows("Armour"));
-    QVERIFY(!harness.shows("Colors"));
+    QVERIFY(!harness.shows("Sockets"));
     harness.form.loadFrom(valued);
     QVERIFY(!harness.shows("Armour"));
-    QVERIFY(!harness.shows("Colors"));
+    QVERIFY(!harness.shows("Sockets"));
 
     // A reset, which is what Clear does.
     valued.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});

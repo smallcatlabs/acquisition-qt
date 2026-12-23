@@ -75,8 +75,8 @@ Search::Search(BuyoutManager &bo_manager,
                     return std::holds_alternative<ComboState>(state);
                 } else if constexpr (std::is_same_v<Payload, MinMaxPayload>) {
                     return std::holds_alternative<MinMaxState>(state);
-                } else if constexpr (std::is_same_v<Payload, ColorsPayload>) {
-                    return std::holds_alternative<ColorsState>(state);
+                } else if constexpr (std::is_same_v<Payload, SocketsPayload>) {
+                    return std::holds_alternative<SocketsState>(state);
                 } else if constexpr (std::is_same_v<Payload, BoolPayload>) {
                     return std::holds_alternative<BoolState>(state);
                 } else {

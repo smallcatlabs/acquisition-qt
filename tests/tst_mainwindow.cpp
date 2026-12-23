@@ -1158,12 +1158,15 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     pick(*priced, "No");
-    QList<QLineEdit *> quality;
-    for (const auto *label : form->findChildren<QLabel *>()) {
-        if (label->text() == "Quality") {
-            quality = label->parentWidget()->findChildren<QLineEdit *>();
+    const auto boxesOf = [form](const QString &caption) {
+        for (const auto *label : form->findChildren<QLabel *>()) {
+            if (label->text() == caption) {
+                return label->parentWidget()->findChildren<QLineEdit *>();
+            }
         }
-    }
+        return QList<QLineEdit *>{};
+    };
+    const QList<QLineEdit *> quality = boxesOf("Quality");
     QCOMPARE(quality.size(), 2);
     const auto span = [form](const QWidget *first, const QWidget *last) {
         return QRect(first->mapTo(form, QPoint(0, 0)),
@@ -1181,6 +1184,28 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     form->ensureWidgetVisible(priced, 0, 80);
     settle();
     saveTestScreenshot(*fixture.window, "flag-no");
+
+    // #763: a socket filter has min and max where every number filter has
+    // them, and its colours under them. Its name is not cut short.
+    for (const QString caption : {"Sockets", "Link Groups"}) {
+        const QList<QLineEdit *> sockets = boxesOf(caption);
+        QCOMPARE(sockets.size(), 6);
+        for (qsizetype index = 0; index < sockets.size(); ++index) {
+            QTest::keyClicks(sockets[index], QString::number(index));
+        }
+        const QRect bounds = span(sockets[0], sockets[1]);
+        const QRect colours = span(sockets[2], sockets[5]);
+        QCOMPARE(bounds.left(), boxes.left());
+        QCOMPARE(bounds.right(), boxes.right());
+        QVERIFY(bounds.bottom() < colours.top());
+        QCOMPARE(colours.right(), boxes.right());
+    }
+    QCOMPARE(form->width(), closed);
+    form->ensureWidgetVisible(boxesOf("Sockets").front(), 0, 80);
+    settle();
+    saveTestScreenshot(*fixture.window, "sockets");
+    form->ensureWidgetVisible(priced, 0, 80);
+    settle();
 
     // The wheel over a list scrolls the form and leaves the choice.
     const int scrolled = form->verticalScrollBar()->value();

@@ -182,10 +182,8 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Critical Chance | Critical Strike Chance |
 | | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS |
 | Armour Filters | Armour, Evasion, Energy Shield, Block | Armour, Evasion Rating, Energy Shield, Chance to Block |
-| Socket Filters | Sockets | Number of sockets |
-| | Links | Size of the largest linked group |
-| | Colors R/G/B | At least this many sockets of each colour |
-| | Linked R/G/B | At least this many of each colour in one linked group |
+| Socket Filters | Sockets | How many sockets the item has (min and max), and at least this many red (R), green (G), blue (B) and white (W) ones |
+| | Link Groups | The same, asked of one group of linked sockets |
 | Requirements | Level, Strength, Dexterity, Intelligence | Requirement values |
 | Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
 | Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
@@ -204,6 +202,28 @@ The names are the trade site's where the site has the filter. *Chaos DPS*,
 of the site's.
 
 To find unidentified items, set *Identified* to *No*.
+
+Each of the two *Socket Filters* asks for a count and for colours together:
+
+- A white socket serves as any colour, so it makes up for a missing red, green
+  or blue one. A white socket asked for with *W* is not used for that as well:
+  an item with one red and two white sockets is found by *R* 2 and *W* 1, and
+  not by *R* 2 and *W* 2. This rule is Acquisition's; the trade site counts
+  only a colour's own sockets.
+- *Link Groups* finds an item when one of its groups passes everything you
+  set, as on the trade site. *B* 1 with a min of 4 is a group of at least four
+  that has a blue socket or a white one. A max of 4 finds an item that has
+  some group of at most four sockets, even if another of its groups is larger.
+- *Sockets* reads an item without sockets as having 0, so a max alone finds
+  it. *Link Groups* never finds such an item. Nor does it find a Path of Exile
+  2 item, whose sockets have no links.
+- Abyss and resonator sockets are counted and have no colour.
+- Hover over a filled colour box to see which colour it is.
+
+Earlier versions had four socket filters. *Colors* is now part of *Sockets*,
+and *Links* and *Linked* are *Link Groups*. *Links* read only the largest
+group, so its max of 4 left out an item with a larger one; and *Links* and
+*Linked* could each be met by a different group.
 
 *Level*, under *Requirements*, is the level a character needs for the item.
 Heist gear needs a level in a job instead, which the item panel shows as the

@@ -73,8 +73,8 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                               Debounced,
                               ComboPayload{matchKind, kAnyFilterChoice, std::move(choices)}};
         };
-    const auto colors = [](const char *caption, ColorsMatchKind matchKind) {
-        return FilterSpec{caption, FilterGroup::Sockets, Immediate, ColorsPayload{matchKind}};
+    const auto sockets = [](const char *caption, SocketsScope scope) {
+        return FilterSpec{caption, FilterGroup::Sockets, Debounced, SocketsPayload{scope}};
     };
     const auto minMax = [](const char *caption,
                            FilterGroup group,
@@ -134,7 +134,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     };
 
     std::vector<FilterSpec> specs;
-    specs.reserve(38);
+    specs.reserve(36);
     specs.push_back(text("Tab", FilterGroup::TopForm, [](const Item &item) {
         return item.location().GetHeader();
     }));
@@ -166,14 +166,8 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Armour));
     specs.push_back(simpleProperty("Energy Shield", "Energy Shield", FilterGroup::Armour));
     specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Armour));
-    specs.push_back(itemMethod("Sockets", FilterGroup::Sockets, [](const Item &item) {
-        return item.sockets_cnt();
-    }));
-    specs.push_back(itemMethod("Links", FilterGroup::Sockets, [](const Item &item) {
-        return item.links_cnt();
-    }));
-    specs.push_back(colors("Colors", ColorsMatchKind::Sockets));
-    specs.push_back(colors("Linked", ColorsMatchKind::Links));
+    specs.push_back(sockets("Sockets", SocketsScope::Item));
+    specs.push_back(sockets("Link Groups", SocketsScope::LinkGroup));
     specs.push_back(requiredStat("Level", "Level", FilterGroup::Requirements));
     specs.push_back(requiredStat("Str", "Strength", FilterGroup::Requirements));
     specs.push_back(requiredStat("Dex", "Dexterity", FilterGroup::Requirements));
