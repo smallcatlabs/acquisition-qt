@@ -234,7 +234,7 @@ if(NOT TARGET sentry-native)
     FetchContent_Declare(
         sentry-native
         GIT_REPOSITORY https://github.com/getsentry/sentry-native
-        GIT_TAG        740313523edd50e3a0cfe2f8f931e893ed7423a5 # 0.17.4
+        GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(sentry-native)
