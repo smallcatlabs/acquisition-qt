@@ -12,12 +12,11 @@
 #include <QClipboard>
 #include <QDebug>
 #include <QDirIterator>
-#include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QScopeGuard>
+#include <QSemaphore>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -26,6 +25,8 @@
 #include <QUrlQuery>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -37,6 +38,7 @@
 #include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
 #include "datastore/sqlitedatastore.h"
+#include "itemsmanagerworker.h"
 #include "liverecord.h"
 #include "logcapture.h"
 #include "poe2capture.h"
@@ -47,6 +49,8 @@
 #include "util/programstate.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
+
+using namespace std::chrono_literals;
 
 class AppSmokeTest : public QObject
 {
@@ -258,79 +262,47 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 
 void AppSmokeTest::startsWithCachedItems()
 {
+    // Declared before the fixture, whose end joins the load that uses them.
+    QObject on_main_thread;
+    QSemaphore answer;
+    std::atomic<int> answers = 0;
+    std::atomic<bool> held = false;
+
     AppFixture fixture;
-    // The application's own switch for a slow load: 200 ms for each cached
-    // tab, so there is a while in which to be usable. The worker reads it
-    // when the load starts, so it stays set until the items are in.
-    qputenv("ACQ_PARSE_DELAY_MS", "200");
-    const auto unset = qScopeGuard([] { qunsetenv("ACQ_PARSE_DELAY_MS"); });
-    QElapsedTimer clock;
-    clock.start();
     fixture.logIn();
-    const qint64 login_returned = clock.elapsed();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(fixture.window().isVisible());
     QVERIFY(fixture.window().isEnabled());
 
-    // Usable while the items load: the event loop never goes long without
-    // turning, from the return of the login until the items are there. A
-    // load that held the main thread after the login would show as one gap
-    // of nearly the whole load, 600 ms.
-    // The gap is measured, not the turns counted: how often a 10 ms timer
-    // fires is the platform's, and a CI Mac fires it every 100 ms at worst
-    // (#545).
-    // The first gap begins where the login returned, so it holds the first
-    // showing of the window and not the login itself (ruled in #610). The
-    // login runs on the main thread, as it is meant to: while the first gap
-    // began before it, a hosted Windows machine spent 175 of the 300 ms
-    // there in a run that passed. The login's time is said beside the gap
-    // and is not held to the gap's limit; a machine slow as a whole shows
-    // as a slow login as well.
-    qint64 last_turn = login_returned;
-    qint64 longest_gap = 0;
-    qint64 longest_gap_began = login_returned;
-    bool loaded = false;
-    QTimer heartbeat;
-    connect(&heartbeat, &QTimer::timeout, &heartbeat, [&] {
-        if (loaded) {
-            return;
-        }
-        const qint64 now = clock.elapsed();
-        if (now - last_turn > longest_gap) {
-            longest_gap = now - last_turn;
-            longest_gap_began = last_turn;
-        }
-        last_turn = now;
-        loaded = fixture.tree().model()->rowCount() == 3;
-    });
-    heartbeat.start(10);
-    QTRY_VERIFY(loaded);
-    heartbeat.stop();
-    const QString measured
-        = QString("after the login returned, the event loop stood still for %1 ms at most, from "
-                  "%2 ms to %3 ms after the login was asked for, of a %4 ms load; the login "
-                  "itself took %5 ms")
-              .arg(longest_gap)
-              .arg(longest_gap_began)
-              .arg(longest_gap_began + longest_gap)
-              .arg(last_turn)
-              .arg(login_returned);
-    // Said when the test passes too: the suite run by hand, or ctest -V,
-    // then shows what an ordinary run measures.
-    qInfo().noquote() << measured;
-    QVERIFY2(longest_gap < 300, qPrintable(measured));
-    // A load held inside the login is in no gap, since the gaps begin where
-    // the login returned: it shows as a login that took as long as the load.
-    // The load cannot take less than its three tabs' delays, 600 ms, so a
-    // login that returned sooner did not wait for it. That is all that is
-    // asked of the login's time, and it is not the gap's limit: a hosted
-    // Windows machine's login took 138 ms in a run that passed. A machine
-    // slow as a whole can fail this as it can fail the gap, and whether the
-    // main thread was held or starved, this test cannot tell (#646).
-    QVERIFY2(login_returned < 3 * 200,
-             qPrintable("the login took as long as the load of the cached items, which it must "
-                        "not wait for: "
-                        + measured));
+    // Usable while the items load: at each cached tab the load waits, on its
+    // own thread, until the main thread has run an event posted there. A main
+    // thread the load holds never runs it; one that is only slow runs it late
+    // and passes, which a limit on its pauses could not tell apart (#610).
+    // The 30 s only end the wait for a held one.
+    // The load starts once the game data is in, which takes turns of the
+    // event loop, so nothing is missed by connecting after the login. A load
+    // run inside the login would give no answers.
+    connect(
+        &fixture.access().itemsWorker(),
+        &ItemsManagerWorker::StatusUpdate,
+        &on_main_thread,
+        [&](ProgramState state, const QString &) {
+            if (state != ProgramState::Initializing || held) {
+                return;
+            }
+            QMetaObject::invokeMethod(
+                &on_main_thread, [&answer] { answer.release(); }, Qt::QueuedConnection);
+            if (answer.tryAcquire(1, 30s)) {
+                ++answers;
+            } else {
+                held = true;
+            }
+        },
+        Qt::DirectConnection);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.tree().model()->rowCount(), 3, 120s);
+    QVERIFY2(!held, "the main thread ran no event while the cached items loaded");
+    QCOMPARE(answers.load(), 3);
+
     fixture.tree().expandAll();
     fixture.select("KB/CF Champ");
     saveTestScreenshot(fixture.window(), "loaded");
