@@ -71,6 +71,7 @@ private slots:
     void statRowCanBeSwitchedOff();
     void statNameShowsItsStartWhenNotEdited();
     void statRowThatIsOffIsDisabled();
+    void statFieldsSayWhatTheyAre();
     void textAndComboFormAdapterRoundTrip();
     // #761: the trade site's groups, which collapse.
     void formFollowsTheTradeSitesGroupsAndNames();
@@ -1601,6 +1602,42 @@ void SearchFormTest::statRowThatIsOffIsDisabled()
     QCOMPARE(enabledBoxes().size(), 4);
     enabled->click();
     QCOMPARE(enabledBoxes(), QStringList());
+}
+
+// #765: the bounds of a group say what they bound, which its type decides,
+// and a weight says what it does. Text that is not a number has the tool tip
+// that says so (#270) until it is one again, whatever the type.
+void SearchFormTest::statFieldsSayWhatTheyAre()
+{
+    SearchHarness harness;
+    harness.host.findChild<QPushButton *>("modsAddButton")->click();
+    auto *type = harness.host.findChild<QComboBox *>("modsGroupType");
+    auto *min = harness.host.findChild<QLineEdit *>("modsGroupMin");
+    auto *max = harness.host.findChild<QLineEdit *>("modsGroupMax");
+    auto *weight = harness.host.findChild<QLineEdit *>("modsRowWeight");
+    QVERIFY(type && min && max && weight);
+    QCOMPARE(modNameBox(harness.host)->placeholderText(), "stat");
+    QCOMPARE(weight->placeholderText(), "wt");
+
+    type->setCurrentText("Count");
+    QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
+    QCOMPARE(max->toolTip(), "At most this many of the group's stats must match");
+    type->setCurrentText("Weighted Sum");
+    QCOMPARE(min->toolTip(), "The weighted sum must be at least this");
+    QCOMPARE(max->toolTip(), "The weighted sum must be at most this");
+
+    const QString weightTip = "Weight: what a match adds is its value times this; 1 when empty";
+    QCOMPARE(weight->toolTip(), weightTip);
+    for (QLineEdit *box : {min, weight}) {
+        box->setText("5%");
+        QVERIFY(box->toolTip().startsWith("Not a number"));
+    }
+    type->setCurrentText("Count");
+    QVERIFY(min->toolTip().startsWith("Not a number"));
+    min->setText("5");
+    weight->setText("5");
+    QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
+    QCOMPARE(weight->toolTip(), weightTip);
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()

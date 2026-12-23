@@ -52,6 +52,15 @@ namespace {
         return box;
     }
 
+    // Gives a number box its tool tip, unless its text is not a number: it
+    // then has the one that says so (MarkWhenNotANumber).
+    void showTip(QLineEdit *box, const QString &tip)
+    {
+        if (box->text().trimmed().isEmpty() || parse(box)) {
+            box->setToolTip(tip);
+        }
+    }
+
     // A stat's name, which can be longer than the box: its start is shown
     // when it is not being edited, and the tool tip has it whole.
     class NameBox final : public QLineEdit
@@ -112,7 +121,7 @@ public:
         , m_widget(new QWidget)
         , m_enabled(new QCheckBox)
         , m_modText(new NameBox)
-        , m_weightText(numberBox("modsRowWeight", "weight", state.weight))
+        , m_weightText(numberBox("modsRowWeight", "wt", state.weight))
         , m_minText(numberBox("modsRowMin", "min", state.min))
         , m_maxText(numberBox("modsRowMax", "max", state.max))
         , m_completer(new SearchComboCompleter(m_modText))
@@ -122,7 +131,7 @@ public:
         m_enabled->setObjectName("modsRowEnabled");
         m_enabled->setToolTip("Use this filter");
         m_modText->setObjectName("modsRowName");
-        m_modText->setPlaceholderText("mod");
+        m_modText->setPlaceholderText("stat");
         m_modText->showName(state.mod);
         auto *deleteRow = deleteButton("modsRowDelete", "Remove this filter");
 
@@ -172,9 +181,14 @@ public:
                 box->setEnabled(on);
             }
         });
-        m_enabled->setChecked(true);
+        m_enabled->setChecked(true); // so that off is a change, and is shown
         m_enabled->setChecked(state.enabled);
         QObject::connect(m_enabled, &QCheckBox::clicked, m_enabled, [this] { m_onChanged(); });
+        const auto showWeightTip = [this] {
+            showTip(m_weightText, "Weight: what a match adds is its value times this; 1 when empty");
+        };
+        QObject::connect(m_weightText, &QLineEdit::textChanged, m_weightText, showWeightTip);
+        showWeightTip();
         for (QLineEdit *box : {m_weightText, m_minText, m_maxText}) {
             QObject::connect(box, &QLineEdit::textEdited, box, [this] { m_onChanged(); });
         }
@@ -257,6 +271,7 @@ public:
             m_form.onEdited();
         });
         for (QLineEdit *box : {m_minText, m_maxText}) {
+            QObject::connect(box, &QLineEdit::textChanged, box, [this] { showBoundTips(); });
             QObject::connect(box, &QLineEdit::textEdited, box, [this] { m_form.onEdited(); });
         }
         QObject::connect(deleteGroup, &QPushButton::clicked, deleteGroup, [this] {
@@ -307,9 +322,21 @@ private:
         const bool bounded = weighted || type() == StatGroupType::Count;
         m_minText->setVisible(bounded);
         m_maxText->setVisible(bounded);
+        showBoundTips();
         for (const auto &row : m_rows) {
             row->showWeight(weighted);
         }
+    }
+
+    void showBoundTips()
+    {
+        const bool weighted = type() == StatGroupType::WeightedSum;
+        showTip(m_minText,
+                weighted ? "The weighted sum must be at least this"
+                         : "At least this many of the group's stats must match");
+        showTip(m_maxText,
+                weighted ? "The weighted sum must be at most this"
+                         : "At most this many of the group's stats must match");
     }
 
     ModsFilterForm &m_form;
