@@ -289,8 +289,10 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         }
         AddModNames(translations, mod_names);
         for (const auto &translation : translations) {
-            for (const auto &stat : translation.trade_stats.value_or({})) {
-                data->m_trade_stats.emplace(stat.id, stat.text);
+            if (translation.trade_stats) {
+                for (const auto &stat : *translation.trade_stats) {
+                    data->m_trade_stats.emplace(stat.id, stat.text);
+                }
             }
         }
         if (i == 0) {
