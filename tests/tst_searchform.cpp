@@ -2,6 +2,7 @@
 
 #include <QTest>
 
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
@@ -66,6 +67,14 @@ private slots:
     void modsFormAdapterDisconnectsOnDestruction();
     void searchFormUnbindsDeletedSearch();
     void textAndComboFormAdapterRoundTrip();
+    // #761: the trade site's groups, which collapse.
+    void formFollowsTheTradeSitesGroupsAndNames();
+    void groupsStartClosedAndOpenAtTheirHeading();
+    void groupHoldingAValueIsShownOpen();
+    void groupTheUserOpenedStaysOpenInEverySearch();
+    void resetClosesTheGroupsItsValuesHeldOpen();
+    void checkBoxesAndModsCollapseAsTheOtherGroupsDo();
+    void openingAGroupAsksForNoWiderForm();
     // Last: it loads more item classes, for every test after it.
     void refreshedChoicesKeepTheChosenCategory();
 };
@@ -163,7 +172,7 @@ struct SearchHarness
                         const std::function<bool(const Widget *)> &matches = {})
     {
         for (auto *label : host.findChildren<QLabel *>()) {
-            if (label->text() != labelText) {
+            if (caption(label) != labelText) {
                 continue;
             }
             for (auto *widget : label->parentWidget()->findChildren<Widget *>()) {
@@ -173,6 +182,44 @@ struct SearchHarness
             }
         }
         return nullptr;
+    }
+
+    // What a label says. One too narrow for its caption shows it cut short,
+    // and whole as its tool tip.
+    static QString caption(const QLabel *label)
+    {
+        return label->toolTip().isEmpty() ? label->text() : label->toolTip();
+    }
+
+    // The heading of a group, which is a button.
+    QAbstractButton *heading(const QString &text)
+    {
+        for (auto *button : host.findChildren<QAbstractButton *>()) {
+            if (button->text() == text) {
+                return button;
+            }
+        }
+        return nullptr;
+    }
+
+    // Whether the form shows the filter labelled `labelText`: `host` itself
+    // is never on screen.
+    bool shows(const QString &labelText)
+    {
+        for (auto *label : host.findChildren<QLabel *>()) {
+            if (caption(label) == labelText) {
+                return label->isVisibleTo(&host);
+            }
+        }
+        qFatal("SearchHarness: no filter labelled %s", qPrintable(labelText));
+    }
+
+    // The minimum box of the number filter labelled `labelText`.
+    QLineEdit *minimumBox(const QString &labelText)
+    {
+        return findByLabel<QLineEdit>(labelText, [](const QLineEdit *edit) {
+            return edit->placeholderText() == "min";
+        });
     }
 };
 
@@ -289,10 +336,10 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     SearchHarness harness;
     auto *tab = harness.findByLabel<QLineEdit>("Tab");
     auto *name = harness.findByLabel<QLineEdit>("Name");
-    auto *critMin = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
+    auto *critMin = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "min";
     });
-    auto *critMax = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
+    auto *critMax = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "max";
     });
     auto *colorR = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
@@ -447,15 +494,15 @@ void SearchFormTest::booleanFormAdapterRoundTrip()
 void SearchFormTest::minMaxFormAdapterRoundTrip()
 {
     SearchHarness harness;
-    auto *critMin = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
+    auto *critMin = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "min";
     });
-    auto *critMax = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
+    auto *critMax = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "max";
     });
     QVERIFY(critMin);
     QVERIFY(critMax);
-    const qsizetype critIndex = findMinMaxFilterIndex(harness.catalog, "Crit.");
+    const qsizetype critIndex = findMinMaxFilterIndex(harness.catalog, "Critical Chance");
     QVERIFY(critIndex >= 0);
 
     QCOMPARE(harness.immediateChanges, 0);
@@ -1111,14 +1158,14 @@ void SearchFormTest::modsFormAdapterBlankTextChoosesNoMod()
 void SearchFormTest::numberFieldsRejectTextThatIsNotANumber()
 {
     SearchHarness harness(QStringList{"First mod"});
-    auto *critMin = harness.findByLabel<QLineEdit>("Crit.", [](const QLineEdit *edit) {
+    auto *critMin = harness.findByLabel<QLineEdit>("Critical Chance", [](const QLineEdit *edit) {
         return edit->placeholderText() == "min";
     });
     auto *socketR = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
         return edit->placeholderText() == "R";
     });
     QVERIFY(critMin && socketR);
-    const qsizetype critIndex = findMinMaxFilterIndex(harness.catalog, "Crit.");
+    const qsizetype critIndex = findMinMaxFilterIndex(harness.catalog, "Critical Chance");
     const qsizetype socketsIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Sockets);
     const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
     QVERIFY(critIndex >= 0 && socketsIndex >= 0 && modsIndex >= 0);
@@ -1187,10 +1234,13 @@ static QAbstractItemView *openModsNameList(SearchHarness &harness, int width, co
     if (!QTest::qWaitForWindowExposed(&harness.host)) {
         return nullptr;
     }
+    // The Mods group is closed until its heading is clicked (#761).
+    auto *mods = harness.heading("Mods");
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
-    if (!addButton) {
+    if (!mods || !addButton) {
         return nullptr;
     }
+    mods->click();
     addButton->click();
     QLineEdit *box = modNameBox(harness.host);
     QCompleter *completer = modNameCompleter(box);
@@ -1467,6 +1517,249 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
     QCOMPARE(name->text(), "Alpha");
     QCOMPARE(category->currentText(), "Weapons");
     QCOMPARE(rarity->currentText(), "Rare");
+}
+
+// #761: the form's groups, their order and the names of their filters are
+// the trade site's. A filter the site lacks (Chaos DPS) is last in its group,
+// and the check boxes are in Miscellaneous after its number filters.
+void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
+{
+    SearchHarness harness;
+    // The form's widgets from top to bottom: a heading, then what it opens.
+    QStringList shown;
+    for (int index = 0; index < harness.layout.count(); ++index) {
+        QWidget *widget = harness.layout.itemAt(index)->widget();
+        QVERIFY(widget);
+        if (const auto *heading = qobject_cast<QAbstractButton *>(widget)) {
+            shown.append(heading->text() + ":");
+            continue;
+        }
+        QStringList captions;
+        for (const auto *label : widget->findChildren<QLabel *>()) {
+            captions.append(SearchHarness::caption(label));
+        }
+        shown.append(captions.join(", "));
+    }
+    const QStringList expected{
+        "Tab",
+        "Name",
+        "Type",
+        "Rarity",
+        "Weapon Filters:",
+        "Attacks per Second, Critical Chance, Damage per Second, Physical DPS, Elemental DPS, "
+        "Chaos DPS",
+        "Armour Filters:",
+        "Armour, Evasion, Energy Shield, Block",
+        "Socket Filters:",
+        "Sockets, Links, Colors, Linked",
+        "Requirements:",
+        "Level, Strength, Dexterity, Intelligence",
+        "Map Filters:",
+        "Map Tier",
+        "Miscellaneous:",
+        "Quality, Item Level, Gem Level, Alt. art, Priced, Unidentified, Influenced, Crafted, "
+        "Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated, Guardian, Wickerman",
+        "Mods:",
+        "",
+    };
+    QCOMPARE(shown, expected);
+}
+
+// #761: a group is closed until its heading is clicked, and closed again at
+// the next click.
+void SearchFormTest::groupsStartClosedAndOpenAtTheirHeading()
+{
+    SearchHarness harness;
+    for (const char *caption : {"Tab", "Name", "Type", "Rarity"}) {
+        QVERIFY2(harness.shows(caption), caption);
+    }
+    for (const char *caption : {"Attacks per Second", "Armour", "Colors", "Level", "Map Tier"}) {
+        QVERIFY2(!harness.shows(caption), caption);
+    }
+
+    auto *weapon = harness.heading("Weapon Filters");
+    QVERIFY(weapon);
+    weapon->click();
+    QVERIFY(harness.shows("Attacks per Second"));
+    QVERIFY(harness.shows("Chaos DPS"));
+    // Only the group whose heading it is.
+    QVERIFY(!harness.shows("Armour"));
+    // Opening a group is no edit: nothing is filtered again.
+    QCOMPARE(harness.immediateChanges, 0);
+    QCOMPARE(harness.delayedChanges, 0);
+
+    weapon->click();
+    QVERIFY(!harness.shows("Attacks per Second"));
+}
+
+// #761: a filter in force is never hidden. A group that holds a value in the
+// search the form shows is open without a click, cannot be closed while the
+// value is there, and closes when the value goes.
+void SearchFormTest::groupHoldingAValueIsShownOpen()
+{
+    SearchHarness harness;
+    const qsizetype armourIndex = findMinMaxFilterIndex(harness.catalog, "Armour");
+    QVERIFY(armourIndex >= 0);
+    Search armoured(*harness.buyoutFixture.manager, "A", harness.catalog);
+    armoured.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
+    Search plain(*harness.buyoutFixture.manager, "B", harness.catalog);
+
+    harness.form.loadFrom(armoured);
+    QVERIFY(harness.shows("Armour"));
+    QVERIFY(!harness.shows("Attacks per Second"));
+
+    // The heading cannot hide the value.
+    auto *armour = harness.heading("Armour Filters");
+    QVERIFY(armour);
+    armour->click();
+    QVERIFY(harness.shows("Armour"));
+
+    // Another search has no value there.
+    harness.form.loadFrom(plain);
+    QVERIFY(!harness.shows("Armour"));
+    harness.form.loadFrom(armoured);
+    QVERIFY(harness.shows("Armour"));
+
+    // The value is deleted, and the edit applied as the window applies it.
+    auto *armourMin = harness.minimumBox("Armour");
+    QVERIFY(armourMin);
+    QCOMPARE(armourMin->text(), QString("100"));
+    armourMin->clear();
+    harness.form.saveTo(armoured);
+    QVERIFY(!harness.shows("Armour"));
+}
+
+// #761: which groups the user opened is the form's, not a search's.
+void SearchFormTest::groupTheUserOpenedStaysOpenInEverySearch()
+{
+    SearchHarness harness;
+    Search first(*harness.buyoutFixture.manager, "A", harness.catalog);
+    Search second(*harness.buyoutFixture.manager, "B", harness.catalog);
+    harness.form.loadFrom(first);
+
+    auto *requirements = harness.heading("Requirements");
+    QVERIFY(requirements);
+    requirements->click();
+    QVERIFY(harness.shows("Strength"));
+
+    auto *strengthMin = harness.minimumBox("Strength");
+    QVERIFY(strengthMin);
+    strengthMin->setText("50");
+    harness.form.saveTo(first);
+
+    // In a search with no value there, and in a new one.
+    harness.form.loadFrom(second);
+    QVERIFY(harness.shows("Strength"));
+    harness.form.reset();
+    QVERIFY(harness.shows("Strength"));
+
+    // Closed by the user where it is empty, it is still open where it holds
+    // a value, and closed again where it does not.
+    harness.form.loadFrom(second);
+    requirements->click();
+    QVERIFY(!harness.shows("Strength"));
+    harness.form.loadFrom(first);
+    QVERIFY(harness.shows("Strength"));
+    harness.form.loadFrom(second);
+    QVERIFY(!harness.shows("Strength"));
+}
+
+// #761: emptying the form closes the groups that only their values held
+// open, and leaves open the ones the user opened.
+void SearchFormTest::resetClosesTheGroupsItsValuesHeldOpen()
+{
+    SearchHarness harness;
+    const qsizetype tierIndex = findMinMaxFilterIndex(harness.catalog, "Map Tier");
+    QVERIFY(tierIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(tierIndex, MinMaxState{std::nullopt, 16.0});
+    harness.form.loadFrom(search);
+    auto *weapon = harness.heading("Weapon Filters");
+    QVERIFY(weapon);
+    weapon->click();
+    QVERIFY(harness.shows("Map Tier"));
+    QVERIFY(harness.shows("Physical DPS"));
+
+    harness.form.reset();
+    QVERIFY(!harness.shows("Map Tier"));
+    QVERIFY(harness.shows("Physical DPS"));
+}
+
+// #761: the check boxes are part of Miscellaneous, and the Mods section is a
+// group like the others.
+void SearchFormTest::checkBoxesAndModsCollapseAsTheOtherGroupsDo()
+{
+    SearchHarness harness({"Adds # to # Fire Damage"});
+    auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    QVERIFY(!harness.shows("Quality"));
+    QVERIFY(!harness.shows("Corrupted"));
+    QVERIFY(!addButton->isVisibleTo(&harness.host));
+
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    qsizetype corruptedIndex = -1;
+    for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
+        if (harness.catalog[index].caption == "Corrupted") {
+            corruptedIndex = index;
+        }
+    }
+    QVERIFY(modsIndex >= 0);
+    QVERIFY(corruptedIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(corruptedIndex, BoolState{true});
+    search.setFilterState(modsIndex,
+                          ModsState{{ModRow{"Adds # to # Fire Damage", 10.0, std::nullopt}}});
+    harness.form.loadFrom(search);
+    QVERIFY(harness.shows("Corrupted"));
+    QVERIFY(harness.shows("Quality"));
+    QVERIFY(addButton->isVisibleTo(&harness.host));
+
+    harness.form.reset();
+    QVERIFY(!harness.shows("Corrupted"));
+    QVERIFY(!addButton->isVisibleTo(&harness.host));
+
+    auto *misc = harness.heading("Miscellaneous");
+    auto *mods = harness.heading("Mods");
+    QVERIFY(misc);
+    QVERIFY(mods);
+    misc->click();
+    mods->click();
+    QVERIFY(harness.shows("Corrupted"));
+    QVERIFY(addButton->isVisibleTo(&harness.host));
+}
+
+// #761: the form's column is as wide as the form asks at the least
+// (VerticalScrollArea), so a group that asked for more than the top row
+// would widen the column when it opened. A caption too long for that is cut
+// short and is whole in the label's tool tip.
+void SearchFormTest::openingAGroupAsksForNoWiderForm()
+{
+    SearchHarness harness;
+    const int closed = harness.host.minimumSizeHint().width();
+    for (const char *text : {"Weapon Filters",
+                             "Armour Filters",
+                             "Socket Filters",
+                             "Requirements",
+                             "Map Filters",
+                             "Miscellaneous",
+                             "Mods"}) {
+        auto *heading = harness.heading(text);
+        QVERIFY2(heading, text);
+        heading->click();
+    }
+    QVERIFY(harness.shows("Attacks per Second"));
+    QVERIFY(harness.shows("Wickerman"));
+    QCOMPARE(harness.host.minimumSizeHint().width(), closed);
+
+    for (const auto *label : harness.host.findChildren<QLabel *>()) {
+        const int needed = label->fontMetrics().horizontalAdvance(label->text());
+        QVERIFY2(needed <= label->width() || needed <= label->maximumWidth(),
+                 qPrintable(label->text()));
+        if (!label->toolTip().isEmpty()) {
+            QVERIFY2(label->text() != label->toolTip(), qPrintable(label->toolTip()));
+            QVERIFY2(label->text().endsWith(QChar(0x2026)), qPrintable(label->text()));
+        }
+    }
 }
 
 void SearchFormTest::refreshedChoicesKeepTheChosenCategory()

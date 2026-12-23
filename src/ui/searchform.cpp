@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QSignalBlocker>
 #include <QStringListModel>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -27,6 +28,25 @@
 #include "util/util.h"
 
 namespace {
+
+    // Makes the cell that `cell` lays out `cellWidth` wide by giving its
+    // label the room the boxes leave, and no less than a label of the top
+    // row has. A caption too long for the label is cut short with an
+    // ellipsis, as the trade site cuts it, and is then whole in the tool tip.
+    void FitCaption(QLabel &label, const QString &caption, const QLayout &cell, int cellWidth)
+    {
+        label.setFixedWidth(0);
+        const int width = std::max(cellWidth - cell.minimumSize().width(),
+                                   Util::TextWidth(TextWidthId::WIDTH_LABEL));
+        label.setFixedWidth(width);
+        // A theme pads a label, which leaves the text less than the width.
+        label.ensurePolished();
+        label.setText(
+            label.fontMetrics().elidedText(caption, Qt::ElideRight, label.contentsRect().width()));
+        if (label.text() != caption) {
+            label.setToolTip(caption);
+        }
+    }
 
     class TextFilterForm final : public FilterFormAdapter
     {
@@ -223,13 +243,14 @@ namespace {
     public:
         MinMaxFilterForm(QLayout *parent,
                          const QString &caption,
+                         int cellWidth,
                          const FilterCallbacks &callbacks,
                          RefreshMode mode)
         {
             auto *group = new QWidget;
             auto *layout = new QHBoxLayout;
             layout->setContentsMargins(0, 0, 0, 0);
-            auto *label = new QLabel(caption);
+            auto *label = new QLabel;
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             m_textboxMin = new QLineEdit;
             m_textboxMax = new QLineEdit;
@@ -244,7 +265,7 @@ namespace {
             MarkWhenNotANumber(*m_textboxMax);
             m_textboxMin->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
             m_textboxMax->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
-            label->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+            FitCaption(*label, caption, *layout, cellWidth);
 
             QObject::connect(m_textboxMin,
                              &QLineEdit::textEdited,
@@ -300,13 +321,14 @@ namespace {
     public:
         ColorsFilterForm(QLayout *parent,
                          const QString &caption,
+                         int cellWidth,
                          const FilterCallbacks &callbacks,
                          RefreshMode mode)
         {
             auto *group = new QWidget;
             auto *layout = new QHBoxLayout;
             layout->setContentsMargins(0, 0, 0, 0);
-            auto *label = new QLabel(caption);
+            auto *label = new QLabel;
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             m_textboxR = new QLineEdit;
             m_textboxR->setPlaceholderText("R");
@@ -326,7 +348,7 @@ namespace {
             m_textboxR->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
             m_textboxG->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
             m_textboxB->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
-            label->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+            FitCaption(*label, caption, *layout, cellWidth);
 
             QObject::connect(m_textboxR,
                              &QLineEdit::textEdited,
@@ -424,20 +446,6 @@ SearchForm::SearchForm(QVBoxLayout &layout,
         m_adapters.emplace_back(
             std::make_unique<BoolFilterForm>(parent, spec.caption, formCallbacks, spec.refreshMode));
     };
-    const auto addMinMax =
-        [this](QLayout *parent, const FilterSpec &spec, const FilterCallbacks &formCallbacks) {
-            m_adapters.emplace_back(std::make_unique<MinMaxFilterForm>(parent,
-                                                                       spec.caption,
-                                                                       formCallbacks,
-                                                                       spec.refreshMode));
-        };
-    const auto addColors =
-        [this](QLayout *parent, const FilterSpec &spec, const FilterCallbacks &formCallbacks) {
-            m_adapters.emplace_back(std::make_unique<ColorsFilterForm>(parent,
-                                                                       spec.caption,
-                                                                       formCallbacks,
-                                                                       spec.refreshMode));
-        };
     const auto addMods = [this, &modNames](QLayout *parent,
                                            const FilterSpec &spec,
                                            qsizetype index,
@@ -463,23 +471,52 @@ SearchForm::SearchForm(QVBoxLayout &layout,
         }
     }
 
-    auto *offenseLayout = new FlowLayout;
-    auto *defenseLayout = new FlowLayout;
+    // The form's column is as wide as the form asks at the least
+    // (VerticalScrollArea), and until a group is opened only the top row
+    // asks. A number filter below it is made that wide and no wider, so that
+    // opening a group does not widen the column.
+    int cellWidth = 0;
+    for (int row = 0; row < m_layout.count(); ++row) {
+        cellWidth = std::max(cellWidth, m_layout.itemAt(row)->minimumSize().width());
+    }
+    const auto addMinMax = [this, cellWidth](QLayout *parent,
+                                             const FilterSpec &spec,
+                                             const FilterCallbacks &formCallbacks) {
+        m_adapters.emplace_back(std::make_unique<MinMaxFilterForm>(parent,
+                                                                   spec.caption,
+                                                                   cellWidth,
+                                                                   formCallbacks,
+                                                                   spec.refreshMode));
+    };
+    const auto addColors = [this, cellWidth](QLayout *parent,
+                                             const FilterSpec &spec,
+                                             const FilterCallbacks &formCallbacks) {
+        m_adapters.emplace_back(std::make_unique<ColorsFilterForm>(parent,
+                                                                   spec.caption,
+                                                                   cellWidth,
+                                                                   formCallbacks,
+                                                                   spec.refreshMode));
+    };
+
+    auto *weaponLayout = new FlowLayout;
+    auto *armourLayout = new FlowLayout;
     auto *socketsLayout = new FlowLayout;
     auto *requirementsLayout = new FlowLayout;
+    auto *mapLayout = new FlowLayout;
     auto *miscLayout = new FlowLayout;
     auto *miscFlagsLayout = new FlowLayout;
     auto *miscFlags2Layout = new FlowLayout;
     auto *modsLayout = new QVBoxLayout;
 
-    addSearchGroup(offenseLayout, "Offense");
-    addSearchGroup(defenseLayout, "Defense");
-    addSearchGroup(socketsLayout, "Sockets");
-    addSearchGroup(requirementsLayout, "Requirements");
-    addSearchGroup(miscLayout, "Misc");
-    addSearchGroup(miscFlagsLayout);
-    addSearchGroup(miscFlags2Layout);
-    addSearchGroup(modsLayout, "Mods");
+    addSearchGroup(FilterGroup::Weapon, weaponLayout, "Weapon Filters");
+    addSearchGroup(FilterGroup::Armour, armourLayout, "Armour Filters");
+    addSearchGroup(FilterGroup::Sockets, socketsLayout, "Socket Filters");
+    addSearchGroup(FilterGroup::Requirements, requirementsLayout, "Requirements");
+    addSearchGroup(FilterGroup::Map, mapLayout, "Map Filters");
+    addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous");
+    addSearchGroup(FilterGroup::MiscFlags, miscFlagsLayout);
+    addSearchGroup(FilterGroup::MiscFlags2, miscFlags2Layout);
+    addSearchGroup(FilterGroup::Mods, modsLayout, "Mods");
 
     for (qsizetype index = 4; index < m_catalog.size(); ++index) {
         const auto &spec = m_catalog[index];
@@ -499,17 +536,20 @@ SearchForm::SearchForm(QVBoxLayout &layout,
         }
         if (std::holds_alternative<MinMaxPayload>(spec.payload)) {
             switch (spec.group) {
-            case FilterGroup::Offense:
-                addMinMax(offenseLayout, spec, callbacks);
+            case FilterGroup::Weapon:
+                addMinMax(weaponLayout, spec, callbacks);
                 break;
-            case FilterGroup::Defense:
-                addMinMax(defenseLayout, spec, callbacks);
+            case FilterGroup::Armour:
+                addMinMax(armourLayout, spec, callbacks);
                 break;
             case FilterGroup::Sockets:
                 addMinMax(socketsLayout, spec, callbacks);
                 break;
             case FilterGroup::Requirements:
                 addMinMax(requirementsLayout, spec, callbacks);
+                break;
+            case FilterGroup::Map:
+                addMinMax(mapLayout, spec, callbacks);
                 break;
             case FilterGroup::Misc:
                 addMinMax(miscLayout, spec, callbacks);
@@ -534,19 +574,59 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     }
 
     Q_ASSERT(m_adapters.size() == static_cast<size_t>(m_catalog.size()));
+    showGroups();
 }
 
 SearchForm::~SearchForm() = default;
 
-void SearchForm::addSearchGroup(QLayout *layout, const QString &name)
+void SearchForm::addSearchGroup(FilterGroup group, QLayout *layout, const QString &name)
 {
     if (!name.isEmpty()) {
-        m_layout.addWidget(new QLabel("<h3>" + name + "</h3>"));
+        auto *heading = new QToolButton;
+        heading->setText(name);
+        heading->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        heading->setAutoRaise(true);
+        QFont font = heading->font();
+        font.setBold(true);
+        heading->setFont(font);
+        auto *body = new QWidget;
+        (new QVBoxLayout(body))->setContentsMargins(0, 0, 0, 0);
+        m_layout.addWidget(heading, 0, Qt::AlignLeft);
+        m_layout.addWidget(body);
+        // A click asks for the other of what is shown. A group that a value
+        // holds open stays open, and closes when the value goes.
+        QObject::connect(heading, &QToolButton::clicked, heading, [this, index = m_groups.size()] {
+            Group &clicked = m_groups[index];
+            clicked.opened = clicked.body->isHidden();
+            showGroups();
+        });
+        m_groups.push_back({heading, body, {}, false});
     }
+    Q_ASSERT(!m_groups.empty());
+    m_groups.back().filters.push_back(group);
     layout->setContentsMargins(0, 0, 0, 0);
     auto *layoutContainer = new QWidget;
     layoutContainer->setLayout(layout);
-    m_layout.addWidget(layoutContainer);
+    m_groups.back().body->layout()->addWidget(layoutContainer);
+}
+
+void SearchForm::showGroups()
+{
+    for (Group &group : m_groups) {
+        bool open = group.opened;
+        for (qsizetype index = 0; !open && (index < m_catalog.size()); ++index) {
+            const FilterSpec &spec = m_catalog[index];
+            if (std::ranges::find(group.filters, spec.group) != group.filters.end()) {
+                // What the form shows, not what a search holds: an edit
+                // counts before it is applied.
+                FilterState state = MakeDefaultState(spec);
+                m_adapters.at(static_cast<size_t>(index))->saveTo(state);
+                open = IsActive(state);
+            }
+        }
+        group.body->setVisible(open);
+        group.heading->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+    }
 }
 
 void SearchForm::saveTo(Search &search)
@@ -565,6 +645,7 @@ void SearchForm::saveTo(Search &search)
         adapter->saveTo(state);
         search.setFilterState(index, std::move(state));
     }
+    showGroups();
 }
 
 void SearchForm::loadFrom(Search &search)
@@ -578,6 +659,7 @@ void SearchForm::loadFrom(Search &search)
         Q_ASSERT(adapter);
         adapter->loadFrom(search.filterStateAt(index));
     }
+    showGroups();
 }
 
 void SearchForm::unbind(Search &search)
@@ -594,6 +676,7 @@ void SearchForm::reset()
         Q_ASSERT(adapter);
         adapter->reset();
     }
+    showGroups();
 }
 
 void SearchForm::refreshChoices()

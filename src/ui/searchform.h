@@ -16,7 +16,9 @@ class ModNameList;
 class QAbstractItemModel;
 class QLayout;
 class QObject;
+class QToolButton;
 class QVBoxLayout;
+class QWidget;
 class Search;
 
 struct FilterCallbacks
@@ -48,6 +50,10 @@ public:
     virtual void setChoices(const QStringList &) {}
 };
 
+// The top row, then the trade site's groups, each under a heading that is a
+// button. A group is shown open when the user has opened it or when a filter
+// in it is active in what the form shows, so that a filter in force is never
+// hidden; otherwise it is closed, which is how the form starts (#761).
 class SearchForm
 {
 public:
@@ -65,6 +71,7 @@ public:
     void saveTo(Search &search);
     void loadFrom(Search &search);
     void unbind(Search &search);
+    // Empties every filter.
     void reset();
     // Asks the catalog again for the choices each list offers. The category
     // list comes from the game data, which can arrive after the form was
@@ -72,11 +79,29 @@ public:
     void refreshChoices();
 
 private:
-    void addSearchGroup(QLayout *layout, const QString &name = {});
+    struct Group
+    {
+        QToolButton *heading = nullptr;
+        QWidget *body = nullptr;
+        // The catalogue's groups whose filters are under the heading.
+        std::vector<FilterGroup> filters;
+        // The user opened it. This is the form's: it is not a search's, and
+        // it is not saved.
+        bool opened = false;
+    };
+
+    // Adds the filters of `group`, which `layout` lays out, to the form:
+    // under a new heading `name`, or under the last one when no name is
+    // given.
+    void addSearchGroup(FilterGroup group, QLayout *layout, const QString &name = {});
+    // Shows each group open or closed, as the rule above says. Whatever
+    // changes what the form shows ends with it.
+    void showGroups();
     void saveBoundState(qsizetype index);
 
     QVBoxLayout &m_layout;
     const FilterCatalog &m_catalog;
+    std::vector<Group> m_groups;
     std::vector<std::unique_ptr<QAbstractItemModel>> m_models;
     std::vector<std::unique_ptr<FilterFormAdapter>> m_adapters;
     // The search currently represented by the form. Dynamic rows save into it

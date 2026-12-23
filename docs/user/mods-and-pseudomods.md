@@ -2,8 +2,9 @@
 
 ## The Mods filter
 
-The **Mods** section of the search form holds any number of rows. Each row is a
-box for a modifier name plus optional **min** and **max** boxes. Click
+The **Mods** section of the search form holds any number of rows. Click its
+heading to open it (see [Searching](searching.md#the-main-window)). Each row
+is a box for a modifier name plus optional **min** and **max** boxes. Click
 **Add mod** for another row and **X** to remove one. An item matches only if it
 has *every* listed mod, with each value inside its range.
 

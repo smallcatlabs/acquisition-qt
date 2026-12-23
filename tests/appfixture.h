@@ -27,6 +27,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 
 #include <algorithm>
@@ -463,6 +464,21 @@ public:
         box.selectAll();
         QTest::keyClicks(&box, text);
         QTest::keyClick(&box, Qt::Key_Return);
+    }
+
+    // Opens the group of the search form under `heading` if it is closed, as
+    // the user must before a filter in it can be reached.
+    void openGroup(const QString &heading) const
+    {
+        for (QToolButton *button : window().findChildren<QToolButton *>()) {
+            if (button->text() == heading) {
+                if (button->arrowType() != Qt::DownArrow) {
+                    button->click();
+                }
+                return;
+            }
+        }
+        qFatal("AppFixture: the search form has no group %s", qPrintable(heading));
     }
 
     // The two boxes, minimum and maximum, of the search form's number filter
