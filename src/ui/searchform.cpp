@@ -165,7 +165,14 @@ namespace {
             }
         }
 
-        void reset() override { m_combobox->setCurrentText(m_anySentinel); }
+        // The entry, and not only the text shown: a list the user can type
+        // in would keep its entry chosen under the new text, and choosing
+        // that entry again would be no change.
+        void reset() override
+        {
+            m_combobox->setCurrentIndex(
+                std::max(0, m_combobox->findText(m_anySentinel, Qt::MatchFixedString)));
+        }
 
         void setChoices(const QStringList &choices) override
         {

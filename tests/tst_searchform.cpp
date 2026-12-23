@@ -75,6 +75,7 @@ private slots:
     void resetClosesTheGroupsItsValuesHeldOpen();
     void checkBoxesAndModsCollapseAsTheOtherGroupsDo();
     void openingAGroupAsksForNoWiderForm();
+    void resetListTakesTheSameChoiceAgain();
     // Last: it loads more item classes, for every test after it.
     void refreshedChoicesKeepTheChosenCategory();
 };
@@ -1495,7 +1496,9 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
     harness.form.loadFrom(searchB);
     QCOMPARE(rarity->currentText(), "Rare");
     QCOMPARE(harness.immediateChanges, 0);
-    QCOMPARE(harness.delayedChanges, 2);
+    // The rarity alone: the reset has already set the type back to its
+    // first entry (resetListTakesTheSameChoiceAgain).
+    QCOMPARE(harness.delayedChanges, 1);
 
     searchB.setFilterState(rarityIndex, ComboState{"Missing rarity"});
     harness.immediateChanges = 0;
@@ -1760,6 +1763,43 @@ void SearchFormTest::openingAGroupAsksForNoWiderForm()
             QVERIFY2(label->text().endsWith(QChar(0x2026)), qPrintable(label->text()));
         }
     }
+}
+
+// #761: emptying the form sets a list back to its first entry, and not only
+// the text it shows. The Type list is one the user can type in, and setting
+// its text left its entry chosen: choosing the same entry again was then no
+// change, and nothing was filtered by it. Clear makes that one search's
+// business: choose a type, clear, choose it again.
+void SearchFormTest::resetListTakesTheSameChoiceAgain()
+{
+    SearchHarness harness;
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    auto *rarity = harness.findByLabel<QComboBox>("Rarity");
+    QVERIFY(category);
+    QVERIFY(rarity);
+    const int weapons = category->findText("Weapons");
+    const int rare = rarity->findText("Rare");
+    QVERIFY(weapons > 0);
+    QVERIFY(rare > 0);
+
+    category->setCurrentIndex(weapons);
+    rarity->setCurrentIndex(rare);
+    QCOMPARE(harness.delayedChanges, 2);
+
+    harness.form.reset();
+    QCOMPARE(category->currentText(), kAnyFilterChoice);
+    QCOMPARE(category->currentIndex(), 0);
+    QCOMPARE(rarity->currentIndex(), 0);
+
+    const int before = harness.delayedChanges;
+    category->setCurrentIndex(weapons);
+    QCOMPARE(harness.delayedChanges, before + 1);
+    rarity->setCurrentIndex(rare);
+    QCOMPARE(harness.delayedChanges, before + 2);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(search);
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QCOMPARE(std::get<ComboState>(search.filterStateAt(categoryIndex)).value, QString("weapons"));
 }
 
 void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
