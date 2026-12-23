@@ -9,6 +9,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLineEdit>
+#include <QLocale>
 #include <QPushButton>
 #include <QStringListModel>
 #include <QVBoxLayout>
@@ -44,7 +45,8 @@ namespace {
         // A theme's boxes ask for more than the column has for three of them.
         box->setMinimumWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
         if (value) {
-            box->setText(QString::number(*value));
+            // Every digit: the box is saved again without an edit.
+            box->setText(QString::number(*value, 'g', QLocale::FloatingPointShortest));
         }
         return box;
     }

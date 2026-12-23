@@ -978,6 +978,12 @@ void FiltersTest::statGroupTypes_data()
     QTest::newRow("sum: over max") << StatGroup{WeightedSum, sum, none, 95.0} << false;
     const std::vector<ModRow> negative{cast, ModRow{kLife, none, none, -0.5}};
     QTest::newRow("sum: negative weight") << StatGroup{WeightedSum, negative, -9.0, -9.0} << true;
+    // 12 * 0.1 is a hair more than 1.2 in binary, and 42 * 0.57 a hair less
+    // than 23.94.
+    QTest::newRow("sum: is its max on paper")
+        << StatGroup{WeightedSum, {ModRow{kCast, none, none, 0.1}}, none, 1.2} << true;
+    QTest::newRow("sum: is its min on paper")
+        << StatGroup{WeightedSum, {ModRow{kLife, none, none, 0.57}}, 23.94, none} << true;
     QTest::newRow("sum: no match is 0") << StatGroup{WeightedSum, {mana}, 0.0, 0.0} << true;
     QTest::newRow("sum: no match under min") << StatGroup{WeightedSum, {mana}, 1.0, none} << false;
 }

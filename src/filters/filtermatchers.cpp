@@ -4,6 +4,7 @@
 #include "filters/filtermatchers.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <QStringList>
 #include <QtGlobal>
@@ -303,7 +304,8 @@ namespace {
         case StatGroupType::Count:
             return Within(matched, group.min, group.max);
         case StatGroupType::WeightedSum:
-            return Within(sum, group.min, group.max);
+            // To six decimals: in binary, 12 * 0.1 is a hair more than 1.2.
+            return Within(std::round(sum * 1e6) / 1e6, group.min, group.max);
         }
 
         Q_ASSERT(false);

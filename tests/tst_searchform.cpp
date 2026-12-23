@@ -1497,9 +1497,9 @@ void SearchFormTest::statGroupsRoundTrip()
     Search other(*harness.buyoutFixture.manager, "B", harness.catalog);
     const ModsState state{
         {StatGroup{StatGroupType::WeightedSum,
-                   {ModRow{"First", 1.0, 2.0, 0.5}, ModRow{"Second", 3.0, {}, {}, false}},
+                   {ModRow{"First", 1.0, 2.0, 0.1234567}, ModRow{"Second", 3.0, {}, {}, false}},
                    10.0,
-                   20.0},
+                   1234567.5},
          StatGroup{},
          StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0}}};
     search.setFilterState(modsIndex, state);
