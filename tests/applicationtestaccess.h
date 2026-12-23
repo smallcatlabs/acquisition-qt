@@ -31,6 +31,7 @@ public:
     // Everything below needs a session.
     const SessionIdentity &identity() const { return m_app.session().identity; }
     ItemsManager &itemsManager() const { return m_app.items_manager(); }
+    ItemsManagerWorker &itemsWorker() const { return m_app.items_worker(); }
     Shop &shop() const { return m_app.shop(); }
     // The session's rate limiter: the one way out to the API.
     RateLimiter &rateLimiter() const { return m_app.rate_limiter(); }
