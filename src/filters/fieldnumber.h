@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QString>
 #include <QStringView>
 
 #include <optional>
@@ -15,5 +16,9 @@
 // separator, and infinity or NaN.
 std::optional<double> ParseFieldNumber(QStringView text);
 
-// The same for whole-number fields: an optional sign and digits only.
+// The text of a field that holds `value`, empty for none. It has every digit,
+// because a field is read again without an edit, and no exponent.
+QString FieldNumberText(const std::optional<double> &value);
+
+// ParseFieldNumber for whole-number fields: an optional sign and digits only.
 std::optional<int> ParseFieldInteger(QStringView text);

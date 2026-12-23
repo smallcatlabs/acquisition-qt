@@ -8,7 +8,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QLocale>
 #include <QSignalBlocker>
 #include <QStringListModel>
 #include <QToolButton>
@@ -316,13 +315,8 @@ namespace {
             const auto *minMaxState = std::get_if<MinMaxState>(&state);
             Q_ASSERT(minMaxState);
             if (minMaxState) {
-                // Every digit: the box is saved again without an edit.
-                const auto text = [](const std::optional<double> &value) {
-                    return value ? QString::number(*value, 'f', QLocale::FloatingPointShortest)
-                                 : QString{};
-                };
-                m_textboxMin->setText(text(minMaxState->min));
-                m_textboxMax->setText(text(minMaxState->max));
+                m_textboxMin->setText(FieldNumberText(minMaxState->min));
+                m_textboxMax->setText(FieldNumberText(minMaxState->max));
             }
         }
 

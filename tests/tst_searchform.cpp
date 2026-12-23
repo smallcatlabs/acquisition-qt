@@ -1566,13 +1566,25 @@ void SearchFormTest::statGroupsRoundTrip()
     Search other(*harness.buyoutFixture.manager, "B", harness.catalog);
     const ModsState state{
         {StatGroup{StatGroupType::WeightedSum,
-                   {ModRow{"First", 1.0, 2.0, 0.1234567}, ModRow{"Second", 3.0, {}, {}, false}},
-                   10.0,
+                   {ModRow{"First", 100000, 200000, 300000},
+                    ModRow{"Third", 1.0, 2.0, 0.1234567},
+                    ModRow{"Second", 3.0, {}, {}, false}},
+                   400000,
                    1234567.5},
          StatGroup{},
          StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0}}};
     search.setFilterState(modsIndex, state);
     harness.form.loadFrom(search);
+
+    // Every digit, and no exponent, in a row's boxes and in a group's.
+    QStringList texts;
+    for (const auto *box : harness.host.findChildren<QLineEdit *>()) {
+        texts << box->text();
+    }
+    for (const char *text : {"100000", "200000", "300000", "400000", "1234567.5", "0.1234567"}) {
+        QVERIFY2(texts.contains(text), text);
+    }
+
     harness.form.loadFrom(other);
     harness.form.saveTo(other);
     QCOMPARE(std::get<ModsState>(other.filterStateAt(modsIndex)), ModsState{});
