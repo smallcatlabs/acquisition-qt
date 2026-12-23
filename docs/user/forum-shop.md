@@ -83,7 +83,9 @@ These situations stop or limit a post, and Acquisition tells you about each:
   is left. A warning in the log names the item and both tabs or characters,
   a tab by its number and name as the item list shows them, and the update's
   record counts such items. Refresh both and update
-  again. Do this also with automatic updates on: a refresh of the checked
+  again. If one is a map or unique tab, turn on **Get map stashes** or **Get
+  unique stashes** first: without it, a refresh leaves the saved sub-tabs as
+  they were. Do this also with automatic updates on: a refresh of the checked
   tabs does not fetch the tab the item left if that tab is not checked and
   nothing in it is priced. The log has the warning each time you update or
   copy by hand; automatic updates do not repeat it while nothing about it
@@ -105,7 +107,9 @@ These situations stop or limit a post, and Acquisition tells you about each:
   you may see:
   - *"Failed to find item. Did you specify the correct location and x y?"*
     Your stash has probably changed since the last refresh. Refresh your
-    tabs and update again.
+    tabs and update again. For an item from a sub-tab of a map or unique
+    tab, turn on **Get map stashes** or **Get unique stashes** before you
+    refresh.
   - *"Permission Denied: You don't have permission to access this area."*
     The thread number belongs to a thread another account started. Check
     the number under **Shop → Forum shop thread…**.

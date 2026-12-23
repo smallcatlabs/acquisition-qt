@@ -83,7 +83,8 @@ struct EffectivePrice
 };
 
 // An item published in more than one source (#653): it was moved, and the
-// tab or character it left has not been refreshed since. Nothing published
+// tab or character it left has not been refreshed since. A sub-tab of a map or
+// unique tab is refreshed only while its option is on (#741). Nothing published
 // says which copy is the old one.
 struct ItemInTwoTabs
 {

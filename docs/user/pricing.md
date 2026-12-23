@@ -105,8 +105,9 @@ and is not applied a second time.
 
 An item you moved to another tab in the game is listed in both tabs until
 the tab it left has been refreshed too; one moved between the sub-tabs of a
-map or unique tab is listed twice in that tab. It is one item with one
-price, shown in two rows, and each row is the item in that tab or sub-tab.
+map or unique tab is listed twice in that tab. Such sub-tabs are refreshed
+only with **Get map stashes** or **Get unique stashes** on. It is one item
+with one price, shown in two rows, and each row is the item in that tab or sub-tab.
 While there are two, the [forum shop](forum-shop.md) lists neither.
 Select one of the two rows and it is priced as any other row. What you type
 with one row selected is saved to that row when you click the other, as it
@@ -187,8 +188,9 @@ rows at once, check which rows are selected and what the controls show.
   in another item, the log names it, as an error, when Acquisition starts and
   each time a refresh fetches its tab or character.
 - **An item in two tabs at once.** An item you moved in the game is listed
-  in its new tab and in its old one until the old tab has been refreshed too
-  (see [Setting a price](#setting-a-price)). The two rows are one item: a
+  in its new tab and in its old one until the old tab has been refreshed too,
+  a sub-tab of a map or unique tab only with its option on (see
+  [Setting a price](#setting-a-price)). The two rows are one item: a
   price you set in Acquisition with one of them selected is stored once, for
   both, though each row still shows its own note's price first. With both
   selected, a price you enter changes neither, and the status line says so.
