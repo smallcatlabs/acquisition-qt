@@ -128,6 +128,12 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
         }
     },
     {
+        "+# total maximum Energy Shield",
+        {
+            "+# to maximum Energy Shield"
+        }
+    },
+    {
         "+#% total Attack Speed",
         {
             "#% increased Attack Speed"

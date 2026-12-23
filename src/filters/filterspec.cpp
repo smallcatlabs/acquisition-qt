@@ -134,7 +134,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     };
 
     std::vector<FilterSpec> specs;
-    specs.reserve(36);
+    specs.reserve(50);
     specs.push_back(text("Tab", FilterGroup::TopForm, [](const Item &item) {
         return item.location().GetHeader();
     }));
@@ -165,6 +165,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Armour", "Armour", FilterGroup::Armour));
     specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Armour));
     specs.push_back(simpleProperty("Energy Shield", "Energy Shield", FilterGroup::Armour));
+    specs.push_back(simpleProperty("Ward", "Ward", FilterGroup::Armour));
     specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Armour));
     specs.push_back(sockets("Sockets", SocketsScope::Item));
     specs.push_back(sockets("Link Groups", SocketsScope::LinkGroup));
@@ -185,6 +186,13 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         [](const Item &item) {
             return item.numeric_properties().contains(QStringLiteral("Map Tier"));
         }));
+    // The site's names for these three begin with "Increased", and two of them
+    // are cut to the same text in the form's column.
+    specs.push_back(simpleProperty("Monster Pack Size", "Pack Size", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Quantity", "Item Quantity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Rarity", "Item Rarity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Atlas Drops", "Atlas Drops", FilterGroup::Map));
+    specs.push_back(simpleProperty("Area Level", "Area Level", FilterGroup::Map));
     specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
     specs.push_back(
         itemMethod("Item Level", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
@@ -192,10 +200,24 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Level", "Gem Level", FilterGroup::Misc));
     specs.push_back(flag("Fractured Item", [](const Item &item) { return item.fractured(); }));
     specs.push_back(flag("Synthesised Item", [](const Item &item) { return item.synthesized(); }));
+    specs.push_back(flag("Searing Exarch Item",
+                         [](const Item &item) { return item.hasInfluence(Item::SEARING_EXARCH); }));
+    specs.push_back(flag("Eater of Worlds Item", [](const Item &item) {
+        return item.hasInfluence(Item::EATER_OF_WORLDS);
+    }));
     specs.push_back(flag("Identified", [](const Item &item) { return item.identified(); }));
     specs.push_back(flag("Corrupted", [](const Item &item) { return item.corrupted(); }));
+    specs.push_back(flag("Twice Corrupted", [](const Item &item) { return item.twiceCorrupted(); }));
+    specs.push_back(flag("Mirrored", [](const Item &item) { return item.mirrored(); }));
     specs.push_back(flag("Split", [](const Item &item) { return item.split(); }));
     specs.push_back(flag("Crafted", [](const Item &item) { return item.crafted(); }));
+    specs.push_back(flag("Veiled", [](const Item &item) { return item.veiled(); }));
+    // The property is "21/40", no single number; the item holds the count.
+    specs.push_back(minMax(
+        "Stack Size",
+        FilterGroup::Misc,
+        [](const Item &item) { return item.count(); },
+        [](const Item &item) { return item.properties().contains(QStringLiteral("Stack Size")); }));
     specs.push_back(flag("Alternate Art", MatchesAltart));
     // The game's API calls it mutated.
     specs.push_back(flag("Foulborn", [](const Item &item) { return item.mutated(); }));

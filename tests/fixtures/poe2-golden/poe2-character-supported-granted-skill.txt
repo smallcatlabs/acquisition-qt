@@ -38,6 +38,7 @@ properties:
 requirements: Int 47, Level 28
 mod table:
   +# to maximum Energy Shield = 29
+  +# total maximum Energy Shield = 29
   +#% to Fire Resistance = 14
   +#% total Elemental Resistance = 14
   +#% total Resistance = 14
@@ -64,6 +65,7 @@ mod table:
   +# to Dexterity = 13
   +# to Level of all Spell Skills = 1
   +# to maximum Energy Shield = 22
+  +# total maximum Energy Shield = 22
   +# total to Dexterity = 13
   +#% to Lightning Resistance = 9
   +#% total Elemental Resistance = 9

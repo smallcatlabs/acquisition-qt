@@ -15,6 +15,7 @@ mod table:
   +# to Armour = 288
   +# to maximum Energy Shield = 1
   +# to maximum Life = 152
+  +# total maximum Energy Shield = 1
   +#% to Chaos Resistance = 25
   +#% to Cold Resistance = 32
   +#% total Elemental Resistance = 32

@@ -59,6 +59,7 @@ mod table:
   #% increased Projectile Attack Damage during any Flask Effect = 33
   +# to maximum Energy Shield = 19
   +# to maximum Life = 69
+  +# total maximum Energy Shield = 19
   +#% to Lightning Resistance = 33
   +#% total Elemental Resistance = 33
   +#% total Resistance = 33

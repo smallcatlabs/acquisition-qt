@@ -75,6 +75,7 @@ mod table:
   +# to maximum Energy Shield = 12
   +# to maximum Life = 167
   +# to maximum Mana = 18
+  +# total maximum Energy Shield = 12
   Regenerate # Life per second = 60
 path of building:
   Item Class: Body Armours
