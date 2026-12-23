@@ -693,6 +693,14 @@ void SearchFormTest::socketsFormAdapterRoundTrip()
     harness.form.loadFrom(searchA);
     QCOMPARE(texts(sockets), QStringList({"", "2", "", "1", "3", ""}));
     QCOMPARE(texts(groups), QStringList({"1", "", "3", "", "", "6"}));
+
+    // Every digit is shown, because the box is saved without an edit.
+    const FilterState exact = SocketsState{.r = 1234567, .min = 5.000001};
+    searchA.setFilterState(socketsIndex, exact);
+    harness.form.loadFrom(searchA);
+    harness.form.saveTo(searchA);
+    QVERIFY(searchA.filterStateAt(socketsIndex) == exact);
+
     // Neither a reset nor a load is an edit.
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, edits);
