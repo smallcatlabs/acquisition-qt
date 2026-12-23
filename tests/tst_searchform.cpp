@@ -71,6 +71,7 @@ private slots:
     void formFollowsTheTradeSitesGroupsAndNames();
     void groupsStartClosedAndOpenAtTheirHeading();
     void groupHoldingAValueIsShownOpen();
+    void editNeverClosesAGroup();
     void groupTheUserOpenedStaysOpenInEverySearch();
     void resetClosesTheGroupsItsValuesHeldOpen();
     void checkBoxesAndModsCollapseAsTheOtherGroupsDo();
@@ -1596,8 +1597,8 @@ void SearchFormTest::groupsStartClosedAndOpenAtTheirHeading()
 }
 
 // #761: a filter in force is never hidden. A group that holds a value in the
-// search the form shows is open without a click, cannot be closed while the
-// value is there, and closes when the value goes.
+// search the form shows is open without a click, and cannot be closed while
+// the value is there.
 void SearchFormTest::groupHoldingAValueIsShownOpen()
 {
     SearchHarness harness;
@@ -1622,13 +1623,80 @@ void SearchFormTest::groupHoldingAValueIsShownOpen()
     QVERIFY(!harness.shows("Armour"));
     harness.form.loadFrom(armoured);
     QVERIFY(harness.shows("Armour"));
+}
 
-    // The value is deleted, and the edit applied as the window applies it.
+// #761: an edit never closes a group. An edit can only be made in a group
+// that is shown, so deciding again when one is applied could only close the
+// group under the cursor: when the number is deleted to type another, or
+// when the text is not a number and the box is red. A group that only its
+// value held open stays open when the value goes. It closes when a search
+// without the value is loaded, at a reset, and at a click on its heading.
+void SearchFormTest::editNeverClosesAGroup()
+{
+    SearchHarness harness;
+    const qsizetype armourIndex = findMinMaxFilterIndex(harness.catalog, "Armour");
+    const qsizetype colorsIndex = findColorsFilterIndex(harness.catalog, ColorsMatchKind::Sockets);
+    QVERIFY(armourIndex >= 0);
+    QVERIFY(colorsIndex >= 0);
+    Search valued(*harness.buyoutFixture.manager, "A", harness.catalog);
+    valued.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
+    valued.setFilterState(colorsIndex, ColorsState{2, std::nullopt, std::nullopt});
+    Search plain(*harness.buyoutFixture.manager, "B", harness.catalog);
     auto *armourMin = harness.minimumBox("Armour");
+    auto *red = harness.findByLabel<QLineEdit>("Colors", [](const QLineEdit *edit) {
+        return edit->placeholderText() == "R";
+    });
     QVERIFY(armourMin);
+    QVERIFY(red);
+
+    harness.form.loadFrom(valued);
+    QVERIFY(harness.shows("Armour"));
+    QVERIFY(harness.shows("Colors"));
     QCOMPARE(armourMin->text(), QString("100"));
+    QCOMPARE(red->text(), QString("2"));
+
+    // The values are deleted, and the edits applied as the window applies
+    // them: a number when the user stops typing, a colour at once.
     armourMin->clear();
-    harness.form.saveTo(armoured);
+    red->clear();
+    harness.form.saveTo(valued);
+    QVERIFY(!IsActive(valued.filterStateAt(armourIndex)));
+    QVERIFY(!IsActive(valued.filterStateAt(colorsIndex)));
+    QVERIFY(harness.shows("Armour"));
+    QVERIFY(harness.shows("Colors"));
+
+    // Text that is not a number is no value either, and stays in sight.
+    armourMin->setText("5%");
+    harness.form.saveTo(valued);
+    QVERIFY(!IsActive(valued.filterStateAt(armourIndex)));
+    QVERIFY(harness.shows("Armour"));
+
+    // A search without the values, which this one now is too.
+    harness.form.loadFrom(plain);
+    QVERIFY(!harness.shows("Armour"));
+    QVERIFY(!harness.shows("Colors"));
+    harness.form.loadFrom(valued);
+    QVERIFY(!harness.shows("Armour"));
+    QVERIFY(!harness.shows("Colors"));
+
+    // A reset, which is what Clear does.
+    valued.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
+    harness.form.loadFrom(valued);
+    armourMin->clear();
+    harness.form.saveTo(valued);
+    QVERIFY(harness.shows("Armour"));
+    harness.form.reset();
+    QVERIFY(!harness.shows("Armour"));
+
+    // A click on the heading of a group left open with nothing in it.
+    valued.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
+    harness.form.loadFrom(valued);
+    armourMin->clear();
+    harness.form.saveTo(valued);
+    QVERIFY(harness.shows("Armour"));
+    auto *armour = harness.heading("Armour Filters");
+    QVERIFY(armour);
+    armour->click();
     QVERIFY(!harness.shows("Armour"));
 }
 

@@ -27,10 +27,12 @@ From top to bottom:
   A group's heading is a button: click it to open the group, and again to
   close it. The groups start closed. A group that holds a value in the search
   you are looking at is always shown open, so that a filter in force is never
-  hidden: clicking its heading does not close it, and it closes when its last
-  value is removed unless you opened it yourself. Which groups you opened
-  belongs to the form and not to a search: they stay open as you switch
-  searches, and are closed again the next time Acquisition starts. A filter
+  hidden: clicking its heading does not close it. A group never closes while
+  you type in it. One that only its values held open stays open when you
+  remove the last of them, and is closed the next time you switch to a search
+  with no value there, press **Clear**, or click its heading. Which groups
+  you opened belongs to the form and not to a search: they stay open as you
+  switch searches, and are closed again the next time Acquisition starts. A filter
   name too long for the column is cut short with `…`; hover over it to read
   it whole.
   **Clear**, under the form, empties every filter of the search you are

@@ -54,6 +54,11 @@ public:
 // button. A group is shown open when the user has opened it or when a filter
 // in it is active in what the form shows, so that a filter in force is never
 // hidden; otherwise it is closed, which is how the form starts (#761).
+//
+// That is decided when the form is built, when a search is loaded into it,
+// at a reset and at a click on a heading. An edit decides nothing: it can
+// only be made in a group that is shown, so it could only close the group
+// under the cursor. Between those moments an open group stays open.
 class SearchForm
 {
 public:
@@ -94,8 +99,8 @@ private:
     // under a new heading `name`, or under the last one when no name is
     // given.
     void addSearchGroup(FilterGroup group, QLayout *layout, const QString &name = {});
-    // Shows each group open or closed, as the rule above says. Whatever
-    // changes what the form shows ends with it.
+    // Shows each group open or closed, as the rule above says, at the
+    // moments it names.
     void showGroups();
     void saveBoundState(qsizetype index);
 

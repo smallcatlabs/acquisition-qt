@@ -624,8 +624,9 @@ void SearchForm::showGroups()
         for (qsizetype index = 0; !open && (index < m_catalog.size()); ++index) {
             const FilterSpec &spec = m_catalog[index];
             if (std::ranges::find(group.filters, spec.group) != group.filters.end()) {
-                // What the form shows, not what a search holds: an edit
-                // counts before it is applied.
+                // What the form shows, not what a search holds: a heading
+                // can be clicked while an edit still waits to be applied,
+                // and the value just typed must not be hidden.
                 FilterState state = MakeDefaultState(spec);
                 m_adapters.at(static_cast<size_t>(index))->saveTo(state);
                 open = IsActive(state);
@@ -652,7 +653,6 @@ void SearchForm::saveTo(Search &search)
         adapter->saveTo(state);
         search.setFilterState(index, std::move(state));
     }
-    showGroups();
 }
 
 void SearchForm::loadFrom(Search &search)
