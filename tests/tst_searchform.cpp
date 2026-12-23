@@ -532,13 +532,15 @@ void SearchFormTest::theWheelOverAListPicksNothing_data()
     QTest::newRow("flag") << "Corrupted";
     QTest::newRow("rarity") << "Rarity";
     QTest::newRow("type") << "Type";
+    QTest::newRow("type of a stat group") << QString();
 }
 
 void SearchFormTest::theWheelOverAListPicksNothing()
 {
     QFETCH(QString, caption);
     SearchHarness harness;
-    auto *list = harness.findByLabel<QComboBox>(caption);
+    auto *list = caption.isEmpty() ? harness.host.findChild<QComboBox *>("modsGroupType")
+                                   : harness.findByLabel<QComboBox>(caption);
     QVERIFY(list);
     // An entry with one before it and one after it to go to.
     list->setCurrentIndex(1);

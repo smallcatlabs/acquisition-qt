@@ -234,7 +234,7 @@ public:
     Group(ModsFilterForm &form, const StatGroup &state)
         : m_form(form)
         , m_frame(new QFrame)
-        , m_type(new QComboBox)
+        , m_type(new FormComboBox)
         , m_minText(numberBox("modsGroupMin", "min", state.min))
         , m_maxText(numberBox("modsGroupMax", "max", state.max))
         , m_rowsLayout(new QVBoxLayout)

@@ -12,7 +12,6 @@
 #include <QStringListModel>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -47,17 +46,6 @@ namespace {
             label.setToolTip(caption);
         }
     }
-
-    // A list that leaves the mouse wheel to the form, which it scrolls: a
-    // plain one goes to its next entry, and the form filters by it.
-    class FormComboBox final : public QComboBox
-    {
-    public:
-        using QComboBox::QComboBox;
-
-    protected:
-        void wheelEvent(QWheelEvent *event) override { event->ignore(); }
-    };
 
     class TextFilterForm final : public FilterFormAdapter
     {
