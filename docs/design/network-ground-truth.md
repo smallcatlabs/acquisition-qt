@@ -1249,12 +1249,12 @@ way when the next is sent is aborted; whether an aborted one was
 counted is not known.
 
 The application's request is not the one observed. It carries the
-application's `User-Agent`; the bearer token, once the login holds one
-(`NetworkManager::createRequest` adds it to every request for
-`api.pathofexile.com`); and the session cookie the server has issued,
-once it has issued one (`PoeCookieJar`). No reply to it has been
-recorded. Whether it is counted as the observed request was, whether a
-token brings an `Account` rule with it, and whether the lists of `sony`
+application's `User-Agent`; until #737 the bearer token, once the login
+held one, which the list refuses (N60; `NetworkManager::createRequest`
+now leaves it out); and the session cookie the server has issued, once it
+has issued one (`PoeCookieJar`). The only
+replies to it on record are the refusals of N60. Whether it is counted as
+the observed request was, and whether the lists of `sony`
 and `xbox` are counted with `pc`'s are not known.
 
 Consequence: the comment at the login that called this "a legacy
@@ -1365,6 +1365,17 @@ one day, with 29 GETs. No 60 s window has been seen full.
 of Exile 2, legacy website and token windows are not measured; for those
 the wait is still enough if hits count in a sliding window, and not if
 they round up. N13 and N15 stay unexplained.
+
+**N60. The league list of N56 refuses this application's token.** [OBS —
+High; four requests of 0.19.0-beta.1, December 23, 2026 (UTC), three for
+`pc` and one for `sony`]
+`GET /leagues?type=main&compact=1&realm=pc`, sent with the bearer token of
+a login just renewed, was answered **403** with
+`{"error":"insufficient_scope","error_description":"The request requires
+higher privileges than provided"}`. Without a token the same address
+answers 200 (N56). `/league` asks for the scope `service:leagues` (N39),
+which this application's login does not have. So the list is asked for
+without the token, signed in or not (#737).
 
 ## Open questions
 

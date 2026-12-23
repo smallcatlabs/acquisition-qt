@@ -45,7 +45,7 @@ signals:
 
 protected:
     // Adds what every request carries (the User-Agent, the bearer token for
-    // the API), sends it with send(), and watches the reply.
+    // the API but not its league list), sends it with send(), and watches the reply.
     QNetworkReply *createRequest(QNetworkAccessManager::Operation op,
                                  const QNetworkRequest &originalRequest,
                                  QIODevice *outgoingData = nullptr) override;

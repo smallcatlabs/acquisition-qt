@@ -20,6 +20,9 @@ static const QByteArray USER_AGENT = QByteArray("OAuth ") + POE_OAUTH_CLIENT_ID
                                      + "/" APP_VERSION_STRING " (contact: " APP_PUBLISHER_EMAIL ")";
 
 constexpr const char *POE_API_HOST = "api.pathofexile.com";
+// The public league list. It refuses the login's token, which lacks its scope,
+// and answers without one (N56, N60).
+constexpr const char *POE_LEAGUE_LIST_PATH = "/leagues";
 
 // The OAuth token endpoint (TOKEN_URL in oauthmanager.cpp), whose replies
 // are watched here for their rate limit.
@@ -123,10 +126,12 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
 
     const auto host = request.url().host();
 
-    // Add a bearer token for api calls. Without one (the league list at
-    // login needs none), a call that needs it fails with a 401 that its
-    // caller reports.
-    const QString bearer = (host == POE_API_HOST) ? m_bearerToken : QString();
+    // Add a bearer token for api calls, except to the league list, which
+    // refuses it (#737). Without one, a call that needs it fails with a 401
+    // that its caller reports.
+    const bool takes_token = (host == POE_API_HOST)
+                             && (request.url().path() != POE_LEAGUE_LIST_PATH);
+    const QString bearer = takes_token ? m_bearerToken : QString();
     if (!bearer.isEmpty()) {
         QString masked{bearer};
         masked.fill('*');
