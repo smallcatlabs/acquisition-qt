@@ -217,6 +217,7 @@ Each of the two *Socket Filters* asks for a count and for colours together:
   it. *Link Groups* never finds such an item. Nor does it find a Path of Exile
   2 item, whose sockets have no links.
 - Abyss and resonator sockets are counted and have no colour.
+- Hover over a filled colour box to see which colour it is.
 
 Earlier versions had four socket filters. *Colors* is now part of *Sockets*,
 and *Links* and *Linked* are *Link Groups*. *Links* read only the largest

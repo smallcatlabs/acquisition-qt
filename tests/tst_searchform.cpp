@@ -22,6 +22,7 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <utility>
 
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
@@ -49,6 +50,7 @@ private slots:
     void theWheelOverAListPicksNothing();
     void minMaxFormAdapterRoundTrip();
     void socketsFormAdapterRoundTrip();
+    void colourBoxSaysItsColour();
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
     void modsFormAdapterRoundTrip();
     void typingAModLogsNothingAtInfo();
@@ -674,6 +676,37 @@ void SearchFormTest::socketsFormAdapterRoundTrip()
     // Neither a reset nor a load is an edit.
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, edits);
+}
+
+// #763: a colour's letter is gone once its box is filled, so the tool tip says
+// the colour. Text that is not a number has its own tip for as long as it is
+// there.
+void SearchFormTest::colourBoxSaysItsColour()
+{
+    SearchHarness harness;
+    const std::vector<std::pair<QString, QString>> rows{{"Sockets", ""},
+                                                        {"Link Groups", " in one link group"}};
+    const std::vector<std::pair<QString, QString>> colours{{"R", "Red"},
+                                                           {"G", "Green"},
+                                                           {"B", "Blue"},
+                                                           {"W", "White"}};
+    for (const auto &[row, where] : rows) {
+        for (const auto &[letter, colour] : colours) {
+            QLineEdit *box = harness.box(row, letter);
+            QVERIFY(box);
+            const QString tip = colour + " sockets, at least" + where;
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("2");
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("x");
+            QVERIFY(box->toolTip().startsWith("Not a whole number"));
+            box->setText("3");
+            QCOMPARE(box->toolTip(), tip);
+            box->setText("x");
+            harness.form.reset();
+            QCOMPARE(box->toolTip(), tip);
+        }
+    }
 }
 
 void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()

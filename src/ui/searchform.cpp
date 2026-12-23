@@ -359,6 +359,7 @@ namespace {
     public:
         SocketsFilterForm(QLayout *parent,
                           const QString &caption,
+                          SocketsScope scope,
                           int cellWidth,
                           const FilterCallbacks &callbacks,
                           RefreshMode mode)
@@ -392,9 +393,12 @@ namespace {
             m_textboxG = addBox(colors, "G");
             m_textboxB = addBox(colors, "B");
             m_textboxW = addBox(colors, "W");
-            for (QLineEdit *box : {m_textboxR, m_textboxG, m_textboxB, m_textboxW}) {
-                MarkWhenNotAWholeNumber(*box);
-            }
+            // A filled box no longer shows its letter.
+            const QString where = scope == SocketsScope::LinkGroup ? " in one link group" : "";
+            MarkWhenNotAWholeNumber(*m_textboxR, "Red sockets, at least" + where);
+            MarkWhenNotAWholeNumber(*m_textboxG, "Green sockets, at least" + where);
+            MarkWhenNotAWholeNumber(*m_textboxB, "Blue sockets, at least" + where);
+            MarkWhenNotAWholeNumber(*m_textboxW, "White sockets, at least" + where);
             MarkWhenNotANumber(*m_textboxMin);
             MarkWhenNotANumber(*m_textboxMax);
             parent->addWidget(group);
@@ -532,9 +536,11 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     };
     const auto addSockets = [this, cellWidth](QLayout *parent,
                                               const FilterSpec &spec,
+                                              SocketsScope scope,
                                               const FilterCallbacks &formCallbacks) {
         m_adapters.emplace_back(std::make_unique<SocketsFilterForm>(parent,
                                                                     spec.caption,
+                                                                    scope,
                                                                     cellWidth,
                                                                     formCallbacks,
                                                                     spec.refreshMode));
@@ -586,9 +592,9 @@ SearchForm::SearchForm(QVBoxLayout &layout,
             }
             continue;
         }
-        if (std::holds_alternative<SocketsPayload>(spec.payload)) {
+        if (const auto *payload = std::get_if<SocketsPayload>(&spec.payload)) {
             Q_ASSERT(spec.group == FilterGroup::Sockets);
-            addSockets(socketsLayout, spec, callbacks);
+            addSockets(socketsLayout, spec, payload->scope, callbacks);
             continue;
         }
         if (std::holds_alternative<ModsPayload>(spec.payload)) {
