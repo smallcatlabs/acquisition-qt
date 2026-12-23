@@ -186,9 +186,11 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         [](const Item &item) {
             return item.numeric_properties().contains(QStringLiteral("Map Tier"));
         }));
-    specs.push_back(simpleProperty("Monster Pack Size", "Increased Packsize", FilterGroup::Map));
-    specs.push_back(simpleProperty("Item Quantity", "Increased Item Quantity", FilterGroup::Map));
-    specs.push_back(simpleProperty("Item Rarity", "Increased Item Rarity", FilterGroup::Map));
+    // The site's names for these three begin with "Increased", and two of them
+    // are cut to the same text in the form's column.
+    specs.push_back(simpleProperty("Monster Pack Size", "Pack Size", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Quantity", "Item Quantity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Item Rarity", "Item Rarity", FilterGroup::Map));
     specs.push_back(simpleProperty("Area Level", "Area Level", FilterGroup::Map));
     specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
     specs.push_back(

@@ -1921,7 +1921,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Requirements:",
         "Level, Strength, Dexterity, Intelligence",
         "Map Filters:",
-        "Map Tier, Increased Packsize, Increased Item Quantity, Increased Item Rarity, "
+        "Map Tier, Pack Size, Item Quantity, Item Rarity, "
         "Area Level",
         "Miscellaneous:",
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
