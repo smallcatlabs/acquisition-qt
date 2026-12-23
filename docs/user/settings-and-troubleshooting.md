@@ -25,6 +25,12 @@ longer listed (refresh all tabs or fetch the tabs list to update the list), or
 either of them before any tab is known. The status bar says why, and an
 automatic shop update does not run.
 
+With **Get map stashes** or **Get unique stashes** off, refreshing a Map or
+Unique stash tab removes the sub-tabs of it that Acquisition had saved, with
+their items. To keep them, turn the option on before you refresh. Prices you
+set are kept either way. Downloading the sub-tabs again takes one request for
+each, which can take hours for a large tab.
+
 Items already on disk are shown immediately at startup; the refresh replaces
 them tab by tab as downloads finish.
 
