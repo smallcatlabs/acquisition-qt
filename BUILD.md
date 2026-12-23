@@ -985,8 +985,16 @@ GCC 14 job (#635), and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC
 all debug information into one shared file, which a compiler cache cannot
 store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 
-Every other workflow runs on GitHub-hosted runners, except the macOS fallback
-in Platform Notes.
+A release builds macOS on the maintainer's Mac when its runner is up, and on a
+GitHub-hosted Mac otherwise (#742). `Pick Mac runner` in `release.yml` decides
+by the pool's rule: while the runner, a VM that takes one job, is up and free,
+its host writes the time into the organization variable `SMALLCAT_MAC_POOL`
+every minute, and `off` when it stops. A missing value, `off`, or a time more
+than five minutes old sends the build to GitHub. So start the runner before
+pushing the tag. A dry run goes there only with `laptop` chosen by hand. The
+VM itself is described in "Platform Notes".
+
+Every other workflow runs on GitHub-hosted runners.
 
 On every one of these runners the build itself checks its Qt. When CMake
 configures under GitHub Actions (the runner sets `GITHUB_ACTIONS` to `true`),
@@ -1200,16 +1208,20 @@ Visual C++ Redistributable, and Inno Setup via `installer.iss`.
 macOS release packaging uses `macdeployqt` to produce a DMG, and names the
 uploaded artifact as an arm64 DMG.
 
-GitHub sometimes cannot allocate an arm64 Mac and cancels the job after 15
-minutes ("not acquired by Runner of type hosted"). The fallback is a run on the
+GitHub often cannot allocate an arm64 Mac and cancels the job after 15
+minutes ("not acquired by Runner of type hosted"). A release avoids that when
+the maintainer's runner is up before the tag is pushed ("Where CI runs"). When
+it was not, the fallback is a run on the
 maintainer's Mac: cancel the stuck run, start `release.yml` by hand on the
 same tag with `dry_run` off and `macos_runner: laptop` (`RELEASE.md`), and
 start a one-job VM there. That run rebuilds only macOS and takes the Linux and
 Windows packages from the tag's own run. The job then
 needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
-`macos-26-arm64` image, and runs the job as a user without admin rights. Tag
-pushes never go there; only a hand-started run with `laptop` chosen does.
+`macos-26-arm64` image, and runs the job as a user without admin rights. Only
+the Release and macOS build workflows go there: a tag push or a hand-started
+Release that is no dry run when the runner is up, or either workflow started by
+hand with `laptop` chosen. No pull request does.
 
 Linux release packaging uses `linuxdeploy` and `linuxdeploy-plugin-qt` to produce
 an AppImage.
