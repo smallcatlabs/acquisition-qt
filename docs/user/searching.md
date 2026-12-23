@@ -169,7 +169,7 @@ accepts.
 A flag in *Miscellaneous*, such as *Corrupted*, is a choice of *Any*, *Yes* or
 *No*. *Any* does not filter, *Yes* shows only the items that have the flag, and
 *No* only the items that do not have it. The list is filtered as soon as you
-pick one.
+pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 
 | Group | Filter | Matches |
 |---|---|---|

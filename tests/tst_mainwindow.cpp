@@ -36,6 +36,7 @@
 #include <QTabWidget>
 #include <QTimer>
 #include <QTreeView>
+#include <QWindow>
 
 #include <memory>
 #include <optional>
@@ -1176,6 +1177,16 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     form->ensureWidgetVisible(priced, 0, 80);
     settle();
     saveTestScreenshot(*fixture.window, "flag-no");
+
+    // The wheel over a list scrolls the form and leaves the choice.
+    const int scrolled = form->verticalScrollBar()->value();
+    // Through the window, as the system sends it: only then is it passed on
+    // to what the list is in.
+    QTest::wheelEvent(fixture.window->windowHandle(),
+                      priced->mapTo(fixture.window.get(), priced->rect().center()),
+                      QPoint(0, 120));
+    QCOMPARE(priced->currentText(), QString("No"));
+    QVERIFY(form->verticalScrollBar()->value() < scrolled);
 
     // Clear is not in the part that scrolls.
     form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());

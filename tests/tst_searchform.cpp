@@ -14,6 +14,7 @@
 #include <QScreen>
 #include <QStringListModel>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -44,6 +45,8 @@ private slots:
     void backgroundSearchIgnoresCurrentFormState();
     void categoryAnySentinelDeactivatesFilter();
     void booleanFormAdapterRoundTrip();
+    void theWheelOverAListPicksNothing_data();
+    void theWheelOverAListPicksNothing();
     void minMaxFormAdapterRoundTrip();
     void colorsFormAdapterRoundTrip();
     void modsEditSurvivesTabSwitchBeforeDebouncedRefresh();
@@ -511,6 +514,53 @@ void SearchFormTest::booleanFormAdapterRoundTrip()
     QCOMPARE(corrupted->currentText(), "Yes");
     QCOMPARE(harness.immediateChanges, 2);
     QCOMPARE(harness.delayedChanges, 0);
+}
+
+// #762: the wheel scrolls the form, whose lists stand one under the other.
+// Turned over a list it went to the next entry and filtered by it.
+void SearchFormTest::theWheelOverAListPicksNothing_data()
+{
+    QTest::addColumn<QString>("caption");
+    QTest::newRow("flag") << "Corrupted";
+    QTest::newRow("rarity") << "Rarity";
+    QTest::newRow("type") << "Type";
+}
+
+void SearchFormTest::theWheelOverAListPicksNothing()
+{
+    QFETCH(QString, caption);
+    SearchHarness harness;
+    auto *list = harness.findByLabel<QComboBox>(caption);
+    QVERIFY(list);
+    // An entry with one before it and one after it to go to.
+    list->setCurrentIndex(1);
+    QVERIFY(list->count() > 2);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(search);
+    std::vector<FilterState> before;
+    for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
+        before.push_back(search.filterStateAt(index));
+    }
+    const int changes = harness.immediateChanges + harness.delayedChanges;
+
+    for (const int turn : {120, -120}) {
+        const QPoint at = list->rect().center();
+        QWheelEvent wheel(at,
+                          list->mapToGlobal(at),
+                          QPoint(),
+                          QPoint(0, turn),
+                          Qt::NoButton,
+                          Qt::NoModifier,
+                          Qt::NoScrollPhase,
+                          false);
+        QApplication::sendEvent(list, &wheel);
+        QCOMPARE(list->currentIndex(), 1);
+    }
+    QCOMPARE(harness.immediateChanges + harness.delayedChanges, changes);
+    harness.form.saveTo(search);
+    for (qsizetype index = 0; index < harness.catalog.size(); ++index) {
+        QVERIFY(search.filterStateAt(index) == before.at(static_cast<size_t>(index)));
+    }
 }
 
 void SearchFormTest::minMaxFormAdapterRoundTrip()

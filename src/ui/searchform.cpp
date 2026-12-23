@@ -12,6 +12,7 @@
 #include <QStringListModel>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -46,6 +47,17 @@ namespace {
             label.setToolTip(caption);
         }
     }
+
+    // A list that leaves the mouse wheel to the form, which it scrolls: a
+    // plain one goes to its next entry, and the form filters by it.
+    class FormComboBox final : public QComboBox
+    {
+    public:
+        using QComboBox::QComboBox;
+
+    protected:
+        void wheelEvent(QWheelEvent *event) override { event->ignore(); }
+    };
 
     class TextFilterForm final : public FilterFormAdapter
     {
@@ -124,7 +136,7 @@ namespace {
                 m_combobox = new SearchComboBox(model, "", group);
                 break;
             case ComboMatchKind::Rarity:
-                m_combobox = new QComboBox;
+                m_combobox = new FormComboBox;
                 m_combobox->setModel(model);
                 m_combobox->setEditable(false);
                 m_combobox->setInsertPolicy(QComboBox::NoInsert);
@@ -208,7 +220,7 @@ namespace {
             layout->setContentsMargins(0, 0, 0, 0);
             auto *label = new QLabel;
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            m_combobox = new QComboBox;
+            m_combobox = new FormComboBox;
             m_combobox->addItems({"Any", "Yes", "No"});
             layout->addWidget(label);
             layout->addWidget(m_combobox);
