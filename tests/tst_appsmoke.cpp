@@ -681,7 +681,7 @@ void AppSmokeTest::pricedFilterFollowsPrices()
 
     // Only what has a price is shown.
     fixture.openGroup("Miscellaneous");
-    fixture.pricedBox().click();
+    fixture.pickPriced("Yes");
     fixture.tree().expandAll();
     fixture.tree().collapse(fixture.row("Market"));
     fixture.select("Hollow Vision");

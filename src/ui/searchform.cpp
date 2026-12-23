@@ -4,7 +4,6 @@
 #include "ui/searchform.h"
 
 #include <QAbstractItemModel>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -13,6 +12,7 @@
 #include <QStringListModel>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -47,6 +47,17 @@ namespace {
             label.setToolTip(caption);
         }
     }
+
+    // A list that leaves the mouse wheel to the form, which it scrolls: a
+    // plain one goes to its next entry, and the form filters by it.
+    class FormComboBox final : public QComboBox
+    {
+    public:
+        using QComboBox::QComboBox;
+
+    protected:
+        void wheelEvent(QWheelEvent *event) override { event->ignore(); }
+    };
 
     class TextFilterForm final : public FilterFormAdapter
     {
@@ -125,7 +136,7 @@ namespace {
                 m_combobox = new SearchComboBox(model, "", group);
                 break;
             case ComboMatchKind::Rarity:
-                m_combobox = new QComboBox;
+                m_combobox = new FormComboBox;
                 m_combobox->setModel(model);
                 m_combobox->setEditable(false);
                 m_combobox->setInsertPolicy(QComboBox::NoInsert);
@@ -200,23 +211,33 @@ namespace {
     public:
         BoolFilterForm(QLayout *parent,
                        const QString &caption,
+                       int cellWidth,
                        const FilterCallbacks &callbacks,
                        RefreshMode mode)
         {
             auto *group = new QWidget;
             auto *layout = new QHBoxLayout;
             layout->setContentsMargins(0, 0, 0, 0);
-            auto *label = new QLabel(caption);
+            auto *label = new QLabel;
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            m_checkbox = new QCheckBox;
+            m_combobox = new FormComboBox;
+            m_combobox->addItems({"Any", "Yes", "No"});
             layout->addWidget(label);
-            layout->addWidget(m_checkbox);
+            layout->addWidget(m_combobox);
             group->setLayout(layout);
             parent->addWidget(group);
-            label->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_BOOL_LABEL));
+            // As wide as the two boxes of a number filter and the space
+            // between them, so that the two line up. A style with no one
+            // spacing for every widget says -1.
+            m_combobox->setFixedWidth((2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX))
+                                      + std::max(0, layout->spacing()));
+            FitCaption(*label, caption, *layout, cellWidth);
 
-            QObject::connect(m_checkbox,
-                             &QCheckBox::clicked,
+            // The user's pick, and not every change of the entry: this one
+            // filters at once, and loading a search must not filter by a
+            // form that is half loaded.
+            QObject::connect(m_combobox,
+                             &QComboBox::activated,
                              callbacks.receiver,
                              callbacks.forMode(mode));
         }
@@ -226,7 +247,8 @@ namespace {
             auto *boolState = std::get_if<BoolState>(&state);
             Q_ASSERT(boolState);
             if (boolState) {
-                boolState->checked = m_checkbox->isChecked();
+                const int index = m_combobox->currentIndex();
+                boolState->choice = index == ANY ? std::nullopt : std::optional(index == YES);
             }
         }
 
@@ -235,14 +257,20 @@ namespace {
             const auto *boolState = std::get_if<BoolState>(&state);
             Q_ASSERT(boolState);
             if (boolState) {
-                m_checkbox->setChecked(boolState->checked);
+                const auto &choice = boolState->choice;
+                m_combobox->setCurrentIndex(!choice.has_value() ? ANY : (*choice ? YES : NO));
             }
         }
 
-        void reset() override { m_checkbox->setChecked(false); }
+        void reset() override { m_combobox->setCurrentIndex(ANY); }
 
     private:
-        QCheckBox *m_checkbox = nullptr;
+        // The places of the entries in the list.
+        static constexpr int ANY = 0;
+        static constexpr int YES = 1;
+        static constexpr int NO = 2;
+
+        QComboBox *m_combobox = nullptr;
     };
 
     class MinMaxFilterForm final : public FilterFormAdapter
@@ -447,12 +475,6 @@ SearchForm::SearchForm(QVBoxLayout &layout,
                                                                   formCallbacks,
                                                                   spec.refreshMode));
     };
-    const auto addBoolean = [this](QLayout *parent,
-                                   const FilterSpec &spec,
-                                   const FilterCallbacks &formCallbacks) {
-        m_adapters.emplace_back(
-            std::make_unique<BoolFilterForm>(parent, spec.caption, formCallbacks, spec.refreshMode));
-    };
     const auto addMods = [this, &modNames](QLayout *parent,
                                            const FilterSpec &spec,
                                            qsizetype index,
@@ -480,12 +502,21 @@ SearchForm::SearchForm(QVBoxLayout &layout,
 
     // The form's column is as wide as the form asks at the least
     // (VerticalScrollArea), and until a group is opened only the top row
-    // asks. A number filter below it is made that wide and no wider, so that
-    // opening a group does not widen the column.
+    // asks. A number filter or a flag below it is made that wide and no
+    // wider, so that opening a group does not widen the column.
     int cellWidth = 0;
     for (int row = 0; row < m_layout.count(); ++row) {
         cellWidth = std::max(cellWidth, m_layout.itemAt(row)->minimumSize().width());
     }
+    const auto addBoolean = [this, cellWidth](QLayout *parent,
+                                              const FilterSpec &spec,
+                                              const FilterCallbacks &formCallbacks) {
+        m_adapters.emplace_back(std::make_unique<BoolFilterForm>(parent,
+                                                                 spec.caption,
+                                                                 cellWidth,
+                                                                 formCallbacks,
+                                                                 spec.refreshMode));
+    };
     const auto addMinMax = [this, cellWidth](QLayout *parent,
                                              const FilterSpec &spec,
                                              const FilterCallbacks &formCallbacks) {
@@ -511,8 +542,6 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     auto *requirementsLayout = new FlowLayout;
     auto *mapLayout = new FlowLayout;
     auto *miscLayout = new FlowLayout;
-    auto *miscFlagsLayout = new FlowLayout;
-    auto *miscFlags2Layout = new FlowLayout;
     auto *modsLayout = new QVBoxLayout;
 
     addSearchGroup(FilterGroup::Weapon, weaponLayout, "Weapon Filters");
@@ -521,24 +550,13 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     addSearchGroup(FilterGroup::Requirements, requirementsLayout, "Requirements");
     addSearchGroup(FilterGroup::Map, mapLayout, "Map Filters");
     addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous");
-    addSearchGroup(FilterGroup::MiscFlags, miscFlagsLayout);
-    addSearchGroup(FilterGroup::MiscFlags2, miscFlags2Layout);
     addSearchGroup(FilterGroup::Mods, modsLayout, "Mods");
 
     for (qsizetype index = 4; index < m_catalog.size(); ++index) {
         const auto &spec = m_catalog[index];
         if (std::holds_alternative<BoolPayload>(spec.payload)) {
-            switch (spec.group) {
-            case FilterGroup::MiscFlags:
-                addBoolean(miscFlagsLayout, spec, callbacks);
-                break;
-            case FilterGroup::MiscFlags2:
-                addBoolean(miscFlags2Layout, spec, callbacks);
-                break;
-            default:
-                Q_ASSERT(false);
-                break;
-            }
+            Q_ASSERT(spec.group == FilterGroup::Misc);
+            addBoolean(miscLayout, spec, callbacks);
             continue;
         }
         if (std::holds_alternative<MinMaxPayload>(spec.payload)) {
@@ -588,33 +606,26 @@ SearchForm::~SearchForm() = default;
 
 void SearchForm::addSearchGroup(FilterGroup group, QLayout *layout, const QString &name)
 {
-    if (!name.isEmpty()) {
-        auto *heading = new QToolButton;
-        heading->setText(name);
-        heading->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        heading->setAutoRaise(true);
-        QFont font = heading->font();
-        font.setBold(true);
-        heading->setFont(font);
-        auto *body = new QWidget;
-        (new QVBoxLayout(body))->setContentsMargins(0, 0, 0, 0);
-        m_layout.addWidget(heading, 0, Qt::AlignLeft);
-        m_layout.addWidget(body);
-        // A click asks for the other of what is shown. A group that a value
-        // holds open stays open, and closes when the value goes.
-        QObject::connect(heading, &QToolButton::clicked, heading, [this, index = m_groups.size()] {
-            Group &clicked = m_groups[index];
-            clicked.opened = clicked.body->isHidden();
-            showGroups();
-        });
-        m_groups.push_back({heading, body, {}, false});
-    }
-    Q_ASSERT(!m_groups.empty());
-    m_groups.back().filters.push_back(group);
+    auto *heading = new QToolButton;
+    heading->setText(name);
+    heading->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    heading->setAutoRaise(true);
+    QFont font = heading->font();
+    font.setBold(true);
+    heading->setFont(font);
+    auto *body = new QWidget;
     layout->setContentsMargins(0, 0, 0, 0);
-    auto *layoutContainer = new QWidget;
-    layoutContainer->setLayout(layout);
-    m_groups.back().body->layout()->addWidget(layoutContainer);
+    body->setLayout(layout);
+    m_layout.addWidget(heading, 0, Qt::AlignLeft);
+    m_layout.addWidget(body);
+    // A click asks for the other of what is shown. A group that a value
+    // holds open stays open, and closes when the value goes.
+    QObject::connect(heading, &QToolButton::clicked, heading, [this, index = m_groups.size()] {
+        Group &clicked = m_groups[index];
+        clicked.opened = clicked.body->isHidden();
+        showGroups();
+    });
+    m_groups.push_back({heading, body, group, false});
 }
 
 void SearchForm::showGroups()
@@ -623,7 +634,7 @@ void SearchForm::showGroups()
         bool open = group.opened;
         for (qsizetype index = 0; !open && (index < m_catalog.size()); ++index) {
             const FilterSpec &spec = m_catalog[index];
-            if (std::ranges::find(group.filters, spec.group) != group.filters.end()) {
+            if (spec.group == group.filters) {
                 // What the form shows, not what a search holds: a heading
                 // can be clicked while an edit still waits to be applied,
                 // and the value just typed must not be hidden.

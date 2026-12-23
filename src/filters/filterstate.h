@@ -49,8 +49,9 @@ struct ColorsState
 
 struct BoolState
 {
-    bool checked = false;
-    bool isActive() const { return checked; }
+    // Whether an item must have the flag or must lack it.
+    std::optional<bool> choice;
+    bool isActive() const { return choice.has_value(); }
     bool operator==(const BoolState &) const = default;
 };
 

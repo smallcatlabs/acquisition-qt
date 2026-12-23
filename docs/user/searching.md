@@ -19,8 +19,8 @@ From top to bottom:
   was sold or moved to another tab is no longer selected. The row you were
   on follows its item, even to another tab, and is selected there if it
   was, so check the selection before pricing several rows at once.
-- **Search form.** A column of text fields, drop-downs, min/max ranges, and
-  check boxes. Searches update as you type. Under the top row (*Tab*, *Name*,
+- **Search form.** A column of text fields, drop-downs, and min/max ranges.
+  Searches update as you type. Under the top row (*Tab*, *Name*,
   *Type*, *Rarity*) the filters are in groups named and ordered as on the
   Path of Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket
   Filters*, *Requirements*, *Map Filters*, *Miscellaneous*, and *Mods*.
@@ -64,7 +64,7 @@ From top to bottom:
   attached to its Wickerman. Their names in the list end in *(Guardian)* or
   *(Wickerman)*, and the item panel's location line reads *Name (Guardian)*
   or *Name (Wickerman)*, where Name is the character's. The **Guardian** and
-  **Wickerman** check boxes, in *Miscellaneous*, find them. They cannot be
+  **Wickerman** filters, in *Miscellaneous*, find them. They cannot be
   priced (see [Pricing](pricing.md)). The names of a Path of Exile 2
   character's skill gems end in *(Skill)* in the same way.
   The check box on a tab or character controls whether it is included in
@@ -164,7 +164,12 @@ digits, such as `1,000`, is not accepted, because it could mean one thousand
 or one; type `1000` or `1.0`. Text that is not a number, such as `5%` or
 `abc`, is shown in red and does not filter at all: the field counts as left
 blank until its text is a number again. Hover over a red field to see what it
-accepts. Check boxes match only when checked.
+accepts.
+
+A flag in *Miscellaneous*, such as *Corrupted*, is a choice of *Any*, *Yes* or
+*No*. *Any* does not filter, *Yes* shows only the items that have the flag, and
+*No* only the items that do not have it. The list is filtered as soon as you
+pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 
 | Group | Filter | Matches |
 |---|---|---|
@@ -185,14 +190,19 @@ accepts. Check boxes match only when checked.
 | Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
 | | Item Level | Item level |
 | | Gem Level | Gem level, or the *Level* property on other items |
-| | Alt. art | Alternate-art items |
-| | Priced | Items with an active buyout |
-| | Unidentified, Influenced, Crafted, Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated | The corresponding item flag |
-| | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
+| | Fractured Item, Synthesised Item, Identified, Corrupted, Split, Crafted | *Yes*: items with that flag |
+| | Alternate Art | *Yes*: alternate-art items |
+| | Foulborn | *Yes*: Foulborn unique items |
+| | Influenced, Enchanted | *Yes*: items with that flag |
+| | Priced | *Yes*: items with an active buyout |
+| | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
 | Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
 
-The names are the trade site's where the site has the filter. *Chaos DPS* is
-not a filter of the site's.
+The names are the trade site's where the site has the filter. *Chaos DPS*,
+*Influenced*, *Enchanted*, *Priced*, *Guardian* and *Wickerman* are not filters
+of the site's.
+
+To find unidentified items, set *Identified* to *No*.
 
 *Level*, under *Requirements*, is the level a character needs for the item.
 Heist gear needs a level in a job instead, which the item panel shows as the
@@ -204,12 +214,13 @@ fractured, synthesised, and eldritch items have their own filters.
 
 *Crafted* means the item has a crafted mod. A crafted mod that has since been
 fractured still counts, since the game still calls it Master Crafted: such an
-item is found by *Crafted* and by *Fractured*, and has its mark in the *Mast*
+item is found by *Crafted* and by *Fractured Item*, and has its mark in the *Mast*
 column.
 
 *Priced* follows the prices: when you save a price, on an item or a tab, the
-search is filtered again at once, so an item whose price you cleared leaves
-it and an item that now has a price joins it. The rows you had selected that
+search is filtered again at once. With *Yes*, an item whose price you cleared
+leaves it and an item that now has a price joins it; with *No* it is the other
+way round. The rows you had selected that
 are still shown stay selected, and a tab you collapsed stays collapsed for as
 long as it stays in the results. A price saved by clicking another row is
 followed when you release the mouse button, so that no row moves under the

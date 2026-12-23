@@ -9,7 +9,6 @@
 #include <QAbstractItemModelTester>
 #include <QAbstractItemView>
 #include <QAction>
-#include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
 #include <QCompleter>
@@ -37,6 +36,7 @@
 #include <QTabWidget>
 #include <QTimer>
 #include <QTreeView>
+#include <QWindow>
 
 #include <memory>
 #include <optional>
@@ -170,6 +170,7 @@ private slots:
     void notePriceFollowsTheDelta();
     void pricedFilterFollowsAPriceCommit_data();
     void pricedFilterFollowsAPriceCommit();
+    void pricedNoFollowsAPriceCommit();
     void pricedFilterFollowsATabPrice();
     void priceCommitReconcilesNothingWithoutThePricedFilter();
     void pricedFilterMarksBackgroundSearches();
@@ -548,17 +549,24 @@ static void applyBuyoutCommand(MainWindowFixture &fixture,
     enterPrice(*fixture.window, type, currency.AsTag(), value);
 }
 
-// The search form's Priced check box, found beside its caption.
-static QCheckBox *pricedCheckBox(MainWindowFixture &fixture)
+// The list of the search form's Priced filter, found beside its caption.
+static QComboBox *pricedList(MainWindowFixture &fixture)
 {
     for (auto *label : fixture.window->findChildren<QLabel *>()) {
         if ((label->text() == "Priced") && label->parentWidget()) {
-            if (auto *box = label->parentWidget()->findChild<QCheckBox *>()) {
+            if (auto *box = label->parentWidget()->findChild<QComboBox *>()) {
                 return box;
             }
         }
     }
     return nullptr;
+}
+
+// Picks an entry of a list as the user does, which tells the form.
+static void pick(QComboBox &list, const QString &entry)
+{
+    list.setCurrentText(entry);
+    emit list.activated(list.currentIndex());
 }
 
 void MainWindowTest::initTestCase()
@@ -984,7 +992,7 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
     auto *name = findNameFilter(*fixture.window);
     auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(tabs);
     QVERIFY(tree);
     QVERIFY(viewCombo);
@@ -1006,8 +1014,8 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
     QTest::keyClicks(name, "beta");
-    // A check box is applied at once, and the name with it.
-    priced->click();
+    // A flag is applied at once, and the name with it.
+    pick(*priced, "Yes");
     QCOMPARE(tabs->tabText(1), "Search 2 [0]");
 
     auto &probes = ModelProbes::instance();
@@ -1017,7 +1025,7 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     clear->click();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(name->text(), QString());
-    QVERIFY(!priced->isChecked());
+    QCOMPARE(priced->currentText(), QString("Any"));
     QCOMPARE(tabs->currentIndex(), 1);
     QCOMPARE(tabs->tabText(1), "Search 2 [2]");
     QCOMPARE(viewCombo->currentIndex(), 1);
@@ -1141,6 +1149,44 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum() / 2);
     settle();
     saveTestScreenshot(*fixture.window, "open-middle");
+
+    // #762: a flag's list stands where a number filter has its two boxes.
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "No");
+    QList<QLineEdit *> quality;
+    for (const auto *label : form->findChildren<QLabel *>()) {
+        if (label->text() == "Quality") {
+            quality = label->parentWidget()->findChildren<QLineEdit *>();
+        }
+    }
+    QCOMPARE(quality.size(), 2);
+    const auto span = [form](const QWidget *first, const QWidget *last) {
+        return QRect(first->mapTo(form, QPoint(0, 0)),
+                     last->mapTo(form, last->rect().bottomRight()));
+    };
+    const QRect list = span(priced, priced);
+    const QRect boxes = span(quality.front(), quality.back());
+    QCOMPARE(list.right(), boxes.right());
+#ifndef Q_OS_MACOS
+    // The macOS style has no one spacing between widgets for the list to
+    // take the place of.
+    QCOMPARE(list.left(), boxes.left());
+#endif
+    QCOMPARE(form->width(), closed);
+    form->ensureWidgetVisible(priced, 0, 80);
+    settle();
+    saveTestScreenshot(*fixture.window, "flag-no");
+
+    // The wheel over a list scrolls the form and leaves the choice.
+    const int scrolled = form->verticalScrollBar()->value();
+    // Through the window, as the system sends it: only then is it passed on
+    // to what the list is in.
+    QTest::wheelEvent(fixture.window->windowHandle(),
+                      priced->mapTo(fixture.window.get(), priced->rect().center()),
+                      QPoint(0, 120));
+    QCOMPARE(priced->currentText(), QString("No"));
+    QVERIFY(form->verticalScrollBar()->value() < scrolled);
 
     // Clear is not in the part that scrolls.
     form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
@@ -2923,7 +2969,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
     QVERIFY(tree);
     QVERIFY(viewCombo);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
 
     const ItemLocation tab = makeTestStashLocation("stash-priced-commit", "Dump", 0);
@@ -2938,7 +2984,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
         viewCombo->setCurrentIndex(1);
         emit viewCombo->activated(1);
     }
-    priced->click();
+    pick(*priced, "Yes");
 
     auto *model = tree->model();
     const auto bucket = [&] {
@@ -2967,6 +3013,47 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     QVERIFY(!fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton")->isEnabled());
 }
 
+// #762: Priced: No follows the prices as Yes does. An item given a price
+// leaves the view at that commit, and one whose price is cleared enters it.
+void MainWindowTest::pricedNoFollowsAPriceCommit()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    const ItemLocation tab = makeTestStashLocation("stash-unpriced", "Dump", 0);
+    Items items;
+    items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
+    items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
+    items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tab));
+    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*items[0], makeChaosBuyout(5)));
+    pick(*priced, "No");
+
+    auto *model = tree->model();
+    const auto bucket = [&] { return findBucket(*model, tab.GetHeader()); };
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Bravo Sword", "Charlie Sword"}));
+    tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket(), "Bravo Sword"),
+                                            QItemSelectionModel::ClearAndSelect
+                                                | QItemSelectionModel::Rows);
+    applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "4");
+    QCoreApplication::processEvents();
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Charlie Sword"}));
+
+    // The game prices Charlie by a note, and takes it back.
+    const Items noted{items[0],
+                      items[1],
+                      makeMainWindowItemWithNote("item-c", "Charlie", "Sword", tab, "~b/o 3 chaos")};
+    fixture.itemsManager->OnTabRefreshed(tab, noted);
+    QCoreApplication::processEvents();
+    QVERIFY(!bucket().isValid());
+    fixture.itemsManager->OnTabRefreshed(tab, items);
+    QCoreApplication::processEvents();
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Charlie Sword"}));
+}
+
 // A price set on a tab reaches the items that inherit it: they enter the
 // Priced view at that commit, and leave it when the tab's price is cleared.
 // The rest of what the tree shows does not change (#375): the tab the user
@@ -2978,7 +3065,7 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     ScreenshotOnFailure screenshot{*fixture.window};
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
 
     const ItemLocation tab = makeTestStashLocation("stash-priced-tab", "Dump", 0);
@@ -2990,7 +3077,7 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     fixture.itemsManager->OnItemsRefreshed(items, {tab, other}, false);
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[2], makeChaosBuyout(7)));
-    priced->click();
+    pick(*priced, "Yes");
 
     auto *model = tree->model();
     QVERIFY(findBucket(*model, tab.GetHeader()).isValid());
@@ -3067,7 +3154,7 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-background", "Dump", 0);
     Items items;
@@ -3077,9 +3164,9 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
 
     // Search 1 shows priced items; Search 2 shows everything.
-    priced->click();
+    pick(*priced, "Yes");
     fixture.window->OnTabChange(1);
-    QVERIFY(!priced->isChecked());
+    QCOMPARE(priced->currentText(), QString("Any"));
 
     // In Search 2, Bravo is priced; Search 1 is marked and re-filters when
     // shown again.
@@ -3122,7 +3209,7 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-game", "Dump", 0);
     const ItemLocation named = makeTestStashLocation("stash-game", "~price 2 chaos", 0);
@@ -3131,7 +3218,7 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
-    priced->click();
+    pick(*priced, "Yes");
     auto *model = tree->model();
     const auto names = [&] {
         const QModelIndex bucket = findBucket(*model, tab.GetHeader());
@@ -3182,7 +3269,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QVERIFY(viewCombo);
     QVERIFY(value);
     QVERIFY(type);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-keep-a", "Dump", 0);
     const ItemLocation named = makeTestStashLocation("stash-keep-b", "~price 2 chaos", 1);
@@ -3195,7 +3282,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[1], makeChaosBuyout(6)));
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
-    priced->click();
+    pick(*priced, "Yes");
     auto *model = tree->model();
     const auto flat = [&] { return model->index(0, 0); };
     QCOMPARE(sortedItemNames(*model, flat()),
@@ -3271,7 +3358,7 @@ namespace {
                 fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(5));
             }
             this->items = items;
-            pricedCheckBox(fixture)->click();
+            pick(*pricedList(fixture), "Yes");
             model = tree->model();
         }
 
@@ -7046,7 +7133,7 @@ namespace {
                 || !manager.Set(*items[3], makeChaosBuyout(8))) {
                 qFatal("PricedFilterPress: a price was not set");
             }
-            pricedCheckBox(fixture)->click();
+            pick(*pricedList(fixture), "Yes");
             // By name: the order follows no price, so only the filter moves
             // a row.
             tree->header()->setSortIndicator(0, Qt::AscendingOrder);

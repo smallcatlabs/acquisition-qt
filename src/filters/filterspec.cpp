@@ -59,10 +59,9 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
 {
     using enum RefreshMode;
 
-    const auto boolean =
-        [](const char *caption, FilterGroup group, std::function<bool(const Item &)> predicate) {
-            return FilterSpec{caption, group, Immediate, BoolPayload{std::move(predicate)}};
-        };
+    const auto flag = [](const char *caption, std::function<bool(const Item &)> predicate) {
+        return FilterSpec{caption, FilterGroup::Misc, Immediate, BoolPayload{std::move(predicate)}};
+    };
     const auto text =
         [](const char *caption, FilterGroup group, std::function<QString(const Item &)> value) {
             return FilterSpec{caption, group, Debounced, TextPayload{std::move(value)}};
@@ -197,12 +196,16 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         itemMethod("Item Level", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
     // A gem's level, and the Level property of any other item that has one.
     specs.push_back(simpleProperty("Level", "Gem Level", FilterGroup::Misc));
-    specs.push_back(boolean("Alt. art", FilterGroup::MiscFlags, MatchesAltart));
-    specs.push_back(std::move(priced));
-    specs.push_back(boolean("Unidentified", FilterGroup::MiscFlags2, [](const Item &item) {
-        return !item.identified();
-    }));
-    specs.push_back(boolean("Influenced", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("Fractured Item", [](const Item &item) { return item.fractured(); }));
+    specs.push_back(flag("Synthesised Item", [](const Item &item) { return item.synthesized(); }));
+    specs.push_back(flag("Identified", [](const Item &item) { return item.identified(); }));
+    specs.push_back(flag("Corrupted", [](const Item &item) { return item.corrupted(); }));
+    specs.push_back(flag("Split", [](const Item &item) { return item.split(); }));
+    specs.push_back(flag("Crafted", [](const Item &item) { return item.crafted(); }));
+    specs.push_back(flag("Alternate Art", MatchesAltart));
+    // The game's API calls it mutated.
+    specs.push_back(flag("Foulborn", [](const Item &item) { return item.mutated(); }));
+    specs.push_back(flag("Influenced", [](const Item &item) {
         // Only the six conqueror/elder-war influences: Item::hasInfluence()
         // would also match fractured, synthesised, and eldritch items, which
         // have their own filters and are separate concepts in game (F38).
@@ -210,31 +213,13 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                || item.hasInfluence(Item::CRUSADER) || item.hasInfluence(Item::REDEEMER)
                || item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD);
     }));
-    specs.push_back(boolean("Crafted", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.crafted();
-    }));
-    specs.push_back(boolean("Enchanted", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.enchanted();
-    }));
-    specs.push_back(boolean("Corrupted", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.corrupted();
-    }));
-    specs.push_back(boolean("Fractured", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.fractured();
-    }));
-    specs.push_back(
-        boolean("Split", FilterGroup::MiscFlags2, [](const Item &item) { return item.split(); }));
-    specs.push_back(boolean("Synthesized", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.synthesized();
-    }));
-    specs.push_back(boolean("Mutated", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.mutated();
-    }));
+    specs.push_back(flag("Enchanted", [](const Item &item) { return item.enchanted(); }));
+    specs.push_back(std::move(priced));
     // Items on a character's guardian or attached to its Wickerman (#418).
-    specs.push_back(boolean("Guardian", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("Guardian", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Guardian;
     }));
-    specs.push_back(boolean("Wickerman", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("Wickerman", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Wickerman;
     }));
     specs.push_back(FilterSpec{"Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
@@ -245,7 +230,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
 static FilterSpec PricedFilter(const BuyoutManager &buyoutManager)
 {
     return FilterSpec{"Priced",
-                      FilterGroup::MiscFlags,
+                      FilterGroup::Misc,
                       RefreshMode::Immediate,
                       BoolPayload{[&buyoutManager](const Item &item) {
                           return buyoutManager.Effective(item).buyout.IsActive();
