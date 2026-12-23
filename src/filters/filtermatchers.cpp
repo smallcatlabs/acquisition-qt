@@ -263,27 +263,60 @@ bool matches(const Item &item, const BoolState &state, const BoolPayload &payloa
 {
     return !state.checked || payload.predicate(item);
 }
+namespace {
+
+    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
+    {
+        return (!min || value >= *min) && (!max || value <= *max);
+    }
+
+    bool MatchesGroup(const ModTable &stats, const StatGroup &group)
+    {
+        int rows = 0;    // that take part
+        int absent = 0;  // of those, the ones whose stat the item lacks
+        int matched = 0; // and the ones that match
+        double sum = 0;
+        for (const ModRow &row : group.rows) {
+            if (!row.takesPart()) {
+                continue;
+            }
+            ++rows;
+            const auto stat = stats.find(row.mod);
+            if (stat == stats.end()) {
+                ++absent;
+            } else if (Within(stat->second, row.min, row.max)) {
+                ++matched;
+                sum += stat->second * row.weight.value_or(1);
+            }
+        }
+        if (rows == 0) {
+            return true;
+        }
+
+        switch (group.type) {
+        case StatGroupType::And:
+            return matched == rows;
+        case StatGroupType::Not:
+            return matched == 0;
+        case StatGroupType::If:
+            return matched + absent == rows;
+        case StatGroupType::Count:
+            return Within(matched, group.min, group.max);
+        case StatGroupType::WeightedSum:
+            return Within(sum, group.min, group.max);
+        }
+
+        Q_ASSERT(false);
+        return false;
+    }
+
+} // namespace
+
 bool matches(const Item &item, const ModsState &state, const ModsPayload &)
 {
-    for (const auto &row : state.rows) {
-        if (row.mod.isEmpty()) {
-            continue;
-        }
-
-        const ModTable &modTable = item.mod_table();
-        if (!modTable.count(row.mod)) {
-            return false;
-        }
-
-        const double value = modTable.at(row.mod);
-        if (row.min.has_value() && value < *row.min) {
-            return false;
-        }
-        if (row.max.has_value() && value > *row.max) {
-            return false;
-        }
-    }
-    return true;
+    return std::ranges::all_of(state.groups, [&item](const StatGroup &group) {
+        return MatchesGroup(item.mod_table(), group);
+    });
 }
 
 bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state)

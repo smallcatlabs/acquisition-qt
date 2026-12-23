@@ -180,10 +180,9 @@ void ModsFilterForm::saveTo(FilterState &state) const
         return;
     }
 
-    modsState->rows.clear();
-    modsState->rows.reserve(m_rows.size());
+    *modsState = {};
     for (const auto &row : m_rows) {
-        modsState->rows.push_back(row->state());
+        modsState->groups.front().rows.push_back(row->state());
     }
 }
 
@@ -196,8 +195,10 @@ void ModsFilterForm::loadFrom(const FilterState &state)
     }
 
     clearRows();
-    for (const auto &row : modsState->rows) {
-        addRow(row);
+    for (const auto &group : modsState->groups) {
+        for (const auto &row : group.rows) {
+            addRow(row);
+        }
     }
     repackRows();
     updateRowContainerVisibility();

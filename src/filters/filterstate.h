@@ -59,19 +59,37 @@ struct ModRow
     QString mod;
     std::optional<double> min;
     std::optional<double> max;
+    // What a match adds to a Weighted Sum is its value times this; 1 when
+    // absent.
+    std::optional<double> weight = std::nullopt;
+    bool enabled = true;
+    // Only a row that is switched on and names a stat decides anything: a
+    // blank row (just added) must not make the search filtered (#271).
+    bool takesPart() const { return enabled && !mod.isEmpty(); }
     bool operator==(const ModRow &) const = default;
+};
+
+enum class StatGroupType { And, Not, If, Count, WeightedSum };
+
+struct StatGroup
+{
+    StatGroupType type = StatGroupType::And;
+    std::vector<ModRow> rows = {};
+    // The bounds of a Count or a Weighted Sum. The other types ignore them,
+    // and keep them for when the type is changed back.
+    std::optional<double> min = std::nullopt;
+    std::optional<double> max = std::nullopt;
+    bool operator==(const StatGroup &) const = default;
 };
 
 struct ModsState
 {
-    std::vector<ModRow> rows;
-    // Active when some row has a mod chosen: a blank row (just added by
-    // "Add mod") matches every item, so it must not make the search
-    // filtered (#271).
+    // One empty And group to start with.
+    std::vector<StatGroup> groups = std::vector<StatGroup>(1);
     bool isActive() const
     {
-        return std::any_of(rows.begin(), rows.end(), [](const ModRow &row) {
-            return !row.mod.isEmpty();
+        return std::ranges::any_of(groups, [](const StatGroup &group) {
+            return std::ranges::any_of(group.rows, &ModRow::takesPart);
         });
     }
     bool operator==(const ModsState &) const = default;

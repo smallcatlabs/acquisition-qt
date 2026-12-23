@@ -902,7 +902,7 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     QVERIFY(modsIndex >= 0);
     Search search(*buyoutFixture.manager, "Blank", catalog);
-    search.setFilterState(modsIndex, ModsState{{ModRow{}}});
+    search.setFilterState(modsIndex, ModsState{{StatGroup{StatGroupType::And, {ModRow{}}}}});
     search.FilterItems(items);
 
     // Unfiltered: the empty tab is still shown and buckets start collapsed.
