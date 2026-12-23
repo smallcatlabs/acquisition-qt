@@ -34,6 +34,7 @@ private slots:
     void aQueryBecomesStatesAndNotes();
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
+    void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
     void everyCategoryIsAClassOfTheGameData();
     void everyRarityIsAChoiceOfTheFilter();
 
@@ -411,6 +412,20 @@ void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused()
     const auto search = ReadTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(!search);
     QCOMPARE(search.error(), QString("The search in this link could not be read."));
+}
+
+// The form builds its widgets for every stat, and a few bytes of gzip can hold
+// thousands of them.
+void TradeLinkTest::aQueryWithMoreStatsThanTheFormCanShowIsRefused()
+{
+    const auto query = [](int stats) {
+        const QByteArray stat = R"({"id":"explicit.stat_3299347043"},)";
+        return R"({"stats":[{"type":"and","filters":[)" + stat.repeated(stats).chopped(1) + "]}]}";
+    };
+    QVERIFY(ReadTradeQuery(query(100), *m_catalog, *m_game_data));
+    const auto refused = ReadTradeQuery(query(101), *m_catalog, *m_game_data);
+    QVERIFY(!refused);
+    QCOMPARE(refused.error(), QString("The search in this link has more than 100 stats."));
 }
 
 void TradeLinkTest::everyCategoryIsAClassOfTheGameData()

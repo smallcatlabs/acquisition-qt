@@ -92,7 +92,7 @@ void GunzipTest::everyKindOfBlockAndHeaderIsRead_data()
     QTest::newRow("a fixed block") << HEADER + fixed + TRAILER;
     QTest::newRow("every optional field")
         << QByteArray::fromHex("1f8b081e000000000003") + QByteArray::fromHex("0200abcd")
-               + QByteArray("name\0comment\0", 13) + QByteArray::fromHex("0000") + fixed + TRAILER;
+               + QByteArray("name\0comment\0", 13) + QByteArray::fromHex("bc25") + fixed + TRAILER;
 }
 
 void GunzipTest::everyKindOfBlockAndHeaderIsRead()
@@ -116,6 +116,8 @@ void GunzipTest::whatIsNotOneWholeMemberIsRefused_data()
         << QByteArray(HEADER).replace(3, 1, "\x08") + QByteArray(50, 'x');
     QTest::newRow("an extra field past the end")
         << QByteArray(HEADER).replace(3, 1, "\x04") + QByteArray::fromHex("ffff00");
+    QTest::newRow("another checksum of the header")
+        << QByteArray(HEADER).replace(3, 1, "\x02") + QByteArray(2, '\0') + stored(QUERY) + TRAILER;
     QTest::newRow("a byte after it") << whole + 'x';
     QTest::newRow("a second member") << whole + whole;
     QTest::newRow("another checksum") << HEADER + stored("{\"stats\":{}}") + TRAILER;

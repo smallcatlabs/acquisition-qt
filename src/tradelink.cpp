@@ -97,6 +97,10 @@ namespace {
 
     const QString UNREADABLE = QStringLiteral("The search in this link could not be read.");
 
+    // The form builds its widgets for every stat, and a few bytes of gzip can
+    // hold thousands of them.
+    constexpr size_t MAX_STATS = 100;
+
     // Fills the search it is given from one query.
     class Reader
     {
@@ -392,6 +396,14 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
         reader.ReadFilters(*query.filters);
     }
     if (query.stats) {
+        size_t count = 0;
+        for (const trade_query::Stats &group : *query.stats) {
+            count += group.filters.size();
+        }
+        if (count > MAX_STATS) {
+            return std::unexpected(
+                QString("The search in this link has more than %1 stats.").arg(MAX_STATS));
+        }
         reader.ReadStats(*query.stats);
     }
     return search;

@@ -239,7 +239,10 @@ namespace {
             }
         }
         if (flags & 0x02) { // checksum of the header
-            in.Bits(16);
+            const QByteArray header = in.bytes.left(in.position / 8);
+            if (in.Bits(16) != (Crc32(header) & 0xffff)) {
+                return false;
+            }
         }
         return !in.ended;
     }
