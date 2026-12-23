@@ -11,6 +11,8 @@
 #include <QTcpServer>
 
 #include <sstream>
+#include <string_view>
+#include <type_traits>
 
 #include <spdlog/logger.h>
 #include <spdlog/sinks/ostream_sink.h>
@@ -21,8 +23,20 @@
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
 #include "util/oauthtoken.h"
+#include "util/spdlog_qt.h"
 
 namespace {
+
+    // #591: a log line that names a token of the login does not compile. A
+    // QString is what the tokens were, and shows that the check sees the
+    // formatters of util/spdlog_qt.h.
+    template<typename T>
+    concept Loggable = fmt::is_formattable<T>::value || std::is_convertible_v<T, QString>
+                       || std::is_convertible_v<T, QByteArray> || std::is_convertible_v<T, QVariant>
+                       || std::is_convertible_v<T, std::string_view>;
+    static_assert(Loggable<QString>);
+    static_assert(!Loggable<decltype(OAuthToken::access_token)>);
+    static_assert(!Loggable<decltype(OAuthToken::refresh_token)>);
 
     class TestNetworkManager : public NetworkManager
     {
@@ -115,7 +129,7 @@ void SecurityLoggingTest::attachedBearerTokenIsMasked()
     constexpr auto secret = "attached-bearer-secret-never-log";
     QStandardPaths::setTestModeEnabled(true);
     TestNetworkManager manager;
-    manager.setBearerToken(secret);
+    manager.setBearerToken(Credential(secret));
 
     QScopedPointer<QNetworkReply> reply{
         manager.get(QNetworkRequest{QUrl{"https://api.pathofexile.com/stash/Standard"}})};

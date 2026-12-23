@@ -343,7 +343,7 @@ void OAuthManagerTest::transitions()
         } else if (verb == "timer") {
             access.refreshNow();
         } else if (verb == "reject") {
-            emit network.bearerRejected("access-" + step.value(1));
+            emit network.bearerRejected(Credential("access-" + step.value(1)));
         } else {
             const int n = step.value(1).toInt();
             QVERIFY(n < network.count());
@@ -486,9 +486,9 @@ void OAuthManagerTest::storedLoginIsRead()
         R"("access_expiration":"01 Dec 2026 20:00:00 +0100",)"
         R"("refresh_expiration":"08 Dec 2026 10:00:00 +0100"})");
 
-    QCOMPARE(token.access_token, QString(R"(made-up/access+"é")"));
+    QCOMPARE(token.access_token.reveal(), QString(R"(made-up/access+"é")"));
     QCOMPARE(token.expires_in, 36000);
-    QCOMPARE(token.refresh_token, QString(R"(made-up/refresh+\=)"));
+    QCOMPARE(token.refresh_token.reveal(), QString(R"(made-up/refresh+\=)"));
     QCOMPARE(token.scope, QString("account:stashes"));
     QCOMPARE(token.username, QString("Tester#1234"));
     QCOMPARE(token.sub, QString("made-up-sub"));

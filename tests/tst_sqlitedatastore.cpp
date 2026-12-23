@@ -97,9 +97,9 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     const QString filename = dir.filePath("data-file");
 
     OAuthToken token;
-    token.access_token = "access-7f3c9a1e5b2d40869e1a2b3c4d5e6f70";
+    token.access_token = Credential("access-7f3c9a1e5b2d40869e1a2b3c4d5e6f70");
     token.expires_in = 2592000;
-    token.refresh_token = "refresh-0a1b2c3d4e5f60718293a4b5c6d7e8f9";
+    token.refresh_token = Credential("refresh-0a1b2c3d4e5f60718293a4b5c6d7e8f9");
     token.scope = "account:profile account:characters account:stashes account:leagues";
     token.username = "Tester#1234";
     token.sub = "8c2f1d9e-3b4a-4c5d-9e6f-7a8b9c0d1e2f";
@@ -115,8 +115,8 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     QFile file(filename);
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QByteArray bytes = file.readAll();
-    QVERIFY(!bytes.contains(token.access_token.toLatin1()));
-    QVERIFY(!bytes.contains(token.refresh_token.toLatin1()));
+    QVERIFY(!bytes.contains(token.access_token.reveal().toLatin1()));
+    QVERIFY(!bytes.contains(token.refresh_token.reveal().toLatin1()));
 }
 
 ACQ_TEST_GUILESS_MAIN(SqliteDataStoreTest)

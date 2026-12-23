@@ -212,16 +212,16 @@ void NetworkManagerTest::apiRejectionNamesTheTokenSent()
 
     FakeNetworkManager network;
     QStringList heard;
-    connect(&network, &NetworkManager::bearerRejected, this, [&](const QString &rejected) {
-        heard << rejected;
+    connect(&network, &NetworkManager::bearerRejected, this, [&](const Credential &rejected) {
+        heard << rejected.reveal();
     });
-    network.setBearerToken(token);
+    network.setBearerToken(Credential(token));
     QScopedPointer<QNetworkReply> reply(network.get(QNetworkRequest(QUrl(url))));
     QCOMPARE(network.count(), 1);
     QCOMPARE(network.sent(0).request.hasRawHeader("Authorization"),
              !token.isEmpty() && (url == kApi));
     if (!token_after.isEmpty()) {
-        network.setBearerToken(token_after);
+        network.setBearerToken(Credential(token_after));
     }
     network.sent(0).reply->finish({},
                                   status,
