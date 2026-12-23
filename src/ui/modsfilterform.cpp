@@ -6,6 +6,7 @@
 #include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QFocusEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLineEdit>
@@ -51,6 +52,31 @@ namespace {
         return box;
     }
 
+    // A stat's name, which can be longer than the box: its start is shown
+    // when it is not being edited, and the tool tip has it whole.
+    class NameBox final : public QLineEdit
+    {
+    public:
+        NameBox() { connect(this, &QLineEdit::textChanged, this, &QWidget::setToolTip); }
+
+        void showName(const QString &name)
+        {
+            setText(name);
+            setCursorPosition(0);
+        }
+
+    protected:
+        void focusOutEvent(QFocusEvent *event) override
+        {
+            QLineEdit::focusOutEvent(event);
+            // The list of names and another window are not the end of an edit.
+            if ((event->reason() != Qt::PopupFocusReason)
+                && (event->reason() != Qt::ActiveWindowFocusReason)) {
+                setCursorPosition(0);
+            }
+        }
+    };
+
     QPushButton *deleteButton(const char *name, const QString &toolTip)
     {
         auto *button = new QPushButton("X");
@@ -85,7 +111,7 @@ public:
         , m_onDeleted(std::move(onDeleted))
         , m_widget(new QWidget)
         , m_enabled(new QCheckBox)
-        , m_modText(new QLineEdit)
+        , m_modText(new NameBox)
         , m_weightText(numberBox("modsRowWeight", "weight", state.weight))
         , m_minText(numberBox("modsRowMin", "min", state.min))
         , m_maxText(numberBox("modsRowMax", "max", state.max))
@@ -98,7 +124,7 @@ public:
         m_enabled->setChecked(state.enabled);
         m_modText->setObjectName("modsRowName");
         m_modText->setPlaceholderText("mod");
-        m_modText->setText(state.mod);
+        m_modText->showName(state.mod);
         auto *deleteRow = deleteButton("modsRowDelete", "Remove this filter");
 
         auto *layout = new QVBoxLayout(m_widget.get());
@@ -136,7 +162,7 @@ public:
                          qOverload<const QString &>(&QCompleter::activated),
                          m_modText,
                          [this](const QString &name) {
-                             m_modText->setText(name);
+                             m_modText->showName(name);
                              m_onChanged();
                          });
         QObject::connect(m_enabled, &QCheckBox::clicked, m_enabled, [this] { m_onChanged(); });
@@ -169,7 +195,7 @@ private:
     std::function<void(Row &)> m_onDeleted;
     std::unique_ptr<QWidget> m_widget; // holds the others
     QCheckBox *m_enabled = nullptr;
-    QLineEdit *m_modText = nullptr;
+    NameBox *m_modText = nullptr;
     QLineEdit *m_weightText = nullptr;
     QLineEdit *m_minText = nullptr;
     QLineEdit *m_maxText = nullptr;

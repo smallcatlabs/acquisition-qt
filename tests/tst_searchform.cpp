@@ -69,6 +69,7 @@ private slots:
     void statGroupShowsTheFieldsOfItsType();
     void statGroupsRoundTrip();
     void statRowCanBeSwitchedOff();
+    void statNameShowsItsStartWhenNotEdited();
     void textAndComboFormAdapterRoundTrip();
     // #761: the trade site's groups, which collapse.
     void formFollowsTheTradeSitesGroupsAndNames();
@@ -1482,7 +1483,7 @@ void SearchFormTest::statGroupShowsTheFieldsOfItsType()
     QCOMPARE(group.min, std::optional<double>(1.5));
     // #270: text that is not a number is no bound, and is marked.
     QCOMPARE(group.max, std::optional<double>());
-    QVERIFY(!groupMax->toolTip().isEmpty());
+    QVERIFY(groupMax->toolTip().startsWith("Not a number"));
     QCOMPARE(group.rows.front().weight, std::optional<double>(-2.0));
 }
 
@@ -1535,6 +1536,37 @@ void SearchFormTest::statRowCanBeSwitchedOff()
     QVERIFY(!row.enabled);
     QCOMPARE(row.mod, "Some mod");
     QVERIFY(!IsActive(search.filterStateAt(modsIndex)));
+}
+
+// #765: a name longer than its box shows its start unless it is being
+// edited, and is whole in the tool tip.
+void SearchFormTest::statNameShowsItsStartWhenNotEdited()
+{
+    const QString name = "Socketed Gems are Supported by Level # Added Fire Damage Support";
+    const QString other = "Socketed Gems are Supported by Level # Spell Totem Support";
+    SearchHarness harness({name, other});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::And, {ModRow{name, {}, {}}}}}});
+    harness.form.loadFrom(search);
+    QLineEdit *box = modNameBox(harness.host);
+    QVERIFY(box);
+    QCOMPARE(box->cursorPosition(), 0);
+    QCOMPARE(box->toolTip(), name);
+
+    QVERIFY(chooseModName(box, other));
+    QCOMPARE(box->cursorPosition(), 0);
+    QCOMPARE(box->toolTip(), other);
+
+    // Moved through without an edit, then left.
+    QVERIFY(box->hasFocus());
+    QTest::keyClick(box, Qt::Key_End);
+    QCOMPARE(box->cursorPosition(), other.size());
+    QTest::keyClick(box, Qt::Key_Tab);
+    QVERIFY(!box->hasFocus());
+    QCOMPARE(box->cursorPosition(), 0);
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()
