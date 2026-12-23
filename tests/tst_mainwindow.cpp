@@ -1176,7 +1176,8 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
 
     MainWindowFixture fixture;
     fixture.window->show();
-    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    fixture.window->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
     ScreenshotOnFailure screenshot{*fixture.window};
 
     QScrollArea *form = nullptr;
@@ -1228,8 +1229,18 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
                         .at(group)
                         ->findChildren<QWidget *>("modsRow")
                         .last();
-        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowName"), mod);
-        row->findChild<QLineEdit *>("modsRowName")->findChild<QCompleter *>()->popup()->hide();
+        // The offscreen platform leaves the window inactive when a list closes.
+        fixture.window->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
+        auto *name = row->findChild<QLineEdit *>("modsRowName");
+        name->setFocus();
+        // The list of names has the keyboard while it is open.
+        QWidget *list = name->findChild<QCompleter *>()->popup();
+        for (const QChar character : mod) {
+            QTest::keyClick(list->isVisible() ? list : name, character.toLatin1());
+        }
+        QTest::keyClick(list->isVisible() ? list : name, Qt::Key_Tab);
+        QCOMPARE(name->cursorPosition(), 0); // left, it shows the name's start
         QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMin"), numbers.at(0));
         QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMax"), numbers.at(1));
         QTest::keyClicks(row->findChild<QLineEdit *>("modsRowWeight"), numbers.at(2));
