@@ -387,6 +387,7 @@ ModsFilterForm::ModsFilterForm(QLayout *parent,
 
     m_addButtonConnection = QObject::connect(m_addButton, &QPushButton::clicked, m_addButton, [this] {
         addGroup({});
+        orderTabs();
         onEdited();
     });
 }

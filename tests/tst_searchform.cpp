@@ -1715,7 +1715,7 @@ void SearchFormTest::statFieldsSayWhatTheyAre()
 }
 
 // #765: Tab goes through a row's boxes and on to the next row, and through
-// the groups in the order they are shown, whenever a row was added.
+// the groups in the order they are shown, whenever a row or a group was added.
 void SearchFormTest::tabWalksTheStatRowsInOrder()
 {
     SearchHarness harness;
@@ -1730,7 +1730,8 @@ void SearchFormTest::tabWalksTheStatRowsInOrder()
     harness.host.activateWindow();
     QVERIFY(QTest::qWaitForWindowActive(&harness.host));
     named<QPushButton>(harness, "modsAddButton").at(0)->click();
-    QCoreApplication::processEvents(); // shows the row
+    named<QPushButton>(harness, "modsAddGroupButton").at(0)->click();
+    QCoreApplication::processEvents(); // shows them
     named<QLineEdit>(harness, "modsRowName").at(1)->setText("a2");
 
     // The boxes the keyboard goes to, from the first row's name to the end
@@ -1742,6 +1743,9 @@ void SearchFormTest::tabWalksTheStatRowsInOrder()
         QVERIFY(at);
         if (const auto *box = qobject_cast<const QLineEdit *>(at)) {
             walked << (box->objectName() == "modsRowName" ? box->text() : box->objectName());
+        }
+        if (at->objectName() == "modsGroupType") {
+            walked << "modsGroupType";
         }
         if (at->objectName() == "modsAddGroupButton") {
             break;
@@ -1757,9 +1761,11 @@ void SearchFormTest::tabWalksTheStatRowsInOrder()
                           "modsRowWeight",
                           "modsRowMin",
                           "modsRowMax",
+                          "modsGroupType",
                           "b1",
                           "modsRowMin",
-                          "modsRowMax"}));
+                          "modsRowMax",
+                          "modsGroupType"}));
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()

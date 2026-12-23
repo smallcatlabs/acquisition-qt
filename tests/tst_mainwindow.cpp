@@ -1280,6 +1280,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
         fixture.window->activateWindow();
         QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
         auto *name = row->findChild<QLineEdit *>("modsRowName");
+        QCoreApplication::processEvents(); // shows the row
         name->setFocus();
         // The list of names has the keyboard while it is open.
         QWidget *list = name->findChild<QCompleter *>()->popup();
@@ -1287,6 +1288,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
             QTest::keyClick(list->isVisible() ? list : name, character.toLatin1());
         }
         QTest::keyClick(list->isVisible() ? list : name, Qt::Key_Tab);
+        QVERIFY(row->isAncestorOf(QApplication::focusWidget()));
         QCOMPARE(name->cursorPosition(), 0); // left, it shows the name's start
         QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMin"), numbers.at(0));
         QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMax"), numbers.at(1));
