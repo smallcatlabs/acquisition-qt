@@ -455,12 +455,15 @@ cut takes the access rules of its directory. Its tests
 `cut_replies` where CMake finds a Python 3 interpreter.
 
 `tests/stale_examples.py` lists the items of the sample that a fresh export
-holds differently, each with the keys that differ. Given ids, it writes those
-items of the export in the place of the sample's, whole, and changes nothing
-else:
+holds differently, each with the keys that differ and the day the export's
+reply was fetched. A store keeps a tab as it was when it was last fetched, so
+the export's item can be the older one. Given a day and ids, the script writes
+those items of the export in the place of the sample's, whole, and changes
+nothing else. It writes none from a reply fetched on that day or before; give
+the day the sample's files were last cut or refreshed:
 
 ```sh
-python3 -I tests/stale_examples.py <replies-dir> tests/fixtures/payloads [<item-id> ...]
+python3 -I tests/stale_examples.py <replies-dir> tests/fixtures/payloads [<YYYY-MM-DD> <item-id> ...]
 ```
 
 An item differs too when the player moved it or its stack grew, so whoever

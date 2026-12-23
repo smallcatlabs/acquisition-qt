@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Tom Holz
-"""List the items of the reply sample that the game now sends differently, and
+"""List the items of the reply sample that an export holds differently, and
 write the ones named anew (#705).
 
-    python3 -I tests/stale_examples.py <replies-dir> <sample-dir> [<item-id> ...]
+    python3 -I tests/stale_examples.py <replies-dir> <sample-dir> [<day> <item-id> ...]
 
-<replies-dir> is a fresh export (tests/export_replies.py), and <sample-dir> is
+<replies-dir> is an export (tests/export_replies.py), and <sample-dir> is
 tests/fixtures/payloads (its README.md, "Refreshed").
+
+An export is not newer than the sample because it was made today: a store
+keeps a tab as it was when it was last fetched, which can be long ago (#759).
+So each line says the day the export's reply was fetched, and an item is
+written only from a reply fetched after <day> (YYYY-MM-DD), the day the
+sample's file was last cut or refreshed.
 
 Without an id it writes nothing. Each item of the sample whose id the export
 holds is compared with the export's, and each that differs is a line: its
 file, its id, the keys that differ ("+" before one only the export has, "-"
-before one only the sample has), and the export's file. Which of them is worth
-refreshing is the reader's to say: an item the player moved, or a stack that
-grew, differs too. An item the export does not hold is counted and not listed: it
+before one only the sample has), and the export's file with its day. Which of
+them is worth refreshing is the reader's to say: an item the player moved, or a
+stack that grew, differs too. An item the export does not hold is counted and not listed: it
 may be another account's or a legacy item, and it stays as what an old store
 may hold.
 
@@ -30,6 +36,8 @@ cannot be:
 
 - the directory is not an export that passed its checks, which has the file
   CHECKED: a name or a note of the account can stand in any other;
+- the export's reply was not fetched after <day>, or the export does not say
+  when it was;
 - the sample does not hold it, or the export does not, or holds it twice;
 - the export has the item in another list of a reply, or socketed;
 - it is one of a character's `jewels`, which its `passives.jewel_data`
@@ -40,6 +48,7 @@ cannot be:
 It prints no name of an item, no note and no tab name.
 """
 
+import datetime
 import json
 import pathlib
 import sys
@@ -60,6 +69,17 @@ def replies_of(directory):
     if not paths:
         sys.exit(f"{directory} holds no reply")
     return {path: json.loads(path.read_text(encoding="utf-8")) for path in paths}
+
+
+def fetch_days(directory):
+    """The day each reply of an export was fetched, by the name of its file,
+    or None if the export did not pass its checks. An export made before the
+    days were kept has an empty file."""
+    path = pathlib.Path(directory) / EXPORT.CHECKED
+    if not path.is_file():
+        return None
+    times = json.loads(path.read_text(encoding="utf-8") or "{}")
+    return {name: time[:10] for name, time in times.items() if time}
 
 
 def with_socketed(item):
@@ -99,7 +119,7 @@ def differences(old, new):
     ]
 
 
-def list_stale(sample, fresh):
+def list_stale(sample, fresh, days):
     held = {}  # by id, the file and the item of each place in the export
     for path, _, _, holder in items_of(fresh):
         for item in with_socketed(holder):
@@ -115,15 +135,16 @@ def list_stale(sample, fresh):
             stale += any(keys for _, keys in found)
             for where, keys in found:
                 if keys:
-                    print(f"{path.name}  {item['id']}  {', '.join(keys)}  [{where.name}]")
+                    day = days.get(where.name, "no fetch time")
+                    print(f"{path.name}  {item['id']}  {', '.join(keys)}  [{where.name}, {day}]")
     print(f"{stale} of {compared} items differ; {absent} more are not in the export")
 
 
-def refresh(sample, fresh, ids, checked):
-    held = {}  # by id, the list and the item of each place in the export
-    for _, name, _, item in items_of(fresh):
-        held.setdefault(item.get("id"), []).append((name, item))
-    faults = [] if checked else ["the replies are not of an export that passed its checks"]
+def refresh(sample, fresh, days, after, ids):
+    held = {}  # by id, the list, the item and the day of each place in the export
+    for path, name, _, item in items_of(fresh):
+        held.setdefault(item.get("id"), []).append((name, item, (days or {}).get(path.name)))
+    faults = [] if days is not None else ["the replies are not of an export that passed its checks"]
     places = {}  # each once, though two ids can stand for one item
     for named in ids:
         found = [
@@ -137,9 +158,13 @@ def refresh(sample, fresh, ids, checked):
             new = held.get(holder.get("id"), [])
             if name in cut_replies.WHOLE:
                 faults.append(f"{named} is in {name}, which are described by their places")
-            elif [where for where, _ in new] != [name]:
-                there = ", ".join(where for where, _ in new) or "no list"
+            elif [where for where, _, _ in new] != [name]:
+                there = ", ".join(where for where, _, _ in new) or "no list"
                 faults.append(f"{holder.get('id')} is in {name}, and in the export in {there}")
+            elif new[0][2] is None:
+                faults.append(f"{holder.get('id')} has no fetch time in the export")
+            elif new[0][2] <= after:
+                faults.append(f"{holder.get('id')} was fetched on {new[0][2]}, not after {after}")
             else:
                 places[path, name, index] = new[0][1]
     for path in sorted({path for path, _, _ in places}):
@@ -155,13 +180,22 @@ def refresh(sample, fresh, ids, checked):
         path.write_bytes(cut_replies.spell(sample[path]).encode("utf-8"))
 
 
-def main(replies_dir, sample_dir, ids):
+def main(replies_dir, sample_dir, named):
+    if named:
+        after, *ids = named
+        try:
+            # Days are compared as texts, so a day has to be spelled in full.
+            whole = str(datetime.datetime.strptime(after, "%Y-%m-%d").date()) == after
+        except ValueError:
+            whole = False
+        if not (whole and ids):
+            sys.exit("what is to be written is named by a day (YYYY-MM-DD) and then the ids")
     fresh, sample = replies_of(replies_dir), replies_of(sample_dir)
-    if ids:
-        checked = (pathlib.Path(replies_dir) / EXPORT.CHECKED).is_file()
-        refresh(sample, fresh, ids, checked)
+    days = fetch_days(replies_dir)
+    if named:
+        refresh(sample, fresh, days, after, ids)
     else:
-        list_stale(sample, fresh)
+        list_stale(sample, fresh, days or {})
 
 
 if __name__ == "__main__":

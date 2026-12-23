@@ -35,8 +35,8 @@ not by this directory.
   pins the behaviour.
 - **Refreshed**, when the game sends the same item differently: the item
   from a fresh export takes the old one's place, whole.
-  `tests/stale_examples.py` lists the items that differ and writes the ones
-  named.
+  `tests/stale_examples.py` lists the items that differ, with the day each
+  was fetched, and writes the ones named if they are newer than the day given.
 - **Retired**, when the application stops reading the shape a file has. A
   user store keeps replies as they were sent, so a reply of an earlier game
   version is still something the application reads; a file is not retired
