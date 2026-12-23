@@ -270,7 +270,7 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Crit.");
+    const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Critical Chance");
     QVERIFY(critIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
     background.setFilterState(critIndex, MinMaxState{5.0, std::nullopt});

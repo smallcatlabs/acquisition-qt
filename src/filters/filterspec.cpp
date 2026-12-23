@@ -146,20 +146,27 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                           ComboMatchKind::CategoryContains,
                           CategoryChoices(gameData)));
     specs.push_back(combo("Rarity", FilterGroup::TopForm, ComboMatchKind::Rarity, RarityChoices()));
-    specs.push_back(simpleProperty("Critical Strike Chance", "Crit.", FilterGroup::Offense));
+    // The groups, the names and the order within a group are the trade
+    // site's. A filter the site does not have keeps a name of ours and is
+    // last in its group.
+    specs.push_back(simpleProperty("Attacks per Second", "Attacks per Second", FilterGroup::Weapon));
     specs.push_back(
-        itemMethod("DPS", FilterGroup::Offense, [](const Item &item) { return item.DPS(); }));
+        simpleProperty("Critical Strike Chance", "Critical Chance", FilterGroup::Weapon));
+    specs.push_back(itemMethod("Damage per Second", FilterGroup::Weapon, [](const Item &item) {
+        return item.DPS();
+    }));
+    specs.push_back(itemMethod("Physical DPS", FilterGroup::Weapon, [](const Item &item) {
+        return item.pDPS();
+    }));
+    specs.push_back(itemMethod("Elemental DPS", FilterGroup::Weapon, [](const Item &item) {
+        return item.eDPS();
+    }));
     specs.push_back(
-        itemMethod("pDPS", FilterGroup::Offense, [](const Item &item) { return item.pDPS(); }));
-    specs.push_back(
-        itemMethod("eDPS", FilterGroup::Offense, [](const Item &item) { return item.eDPS(); }));
-    specs.push_back(
-        itemMethod("cDPS", FilterGroup::Offense, [](const Item &item) { return item.cDPS(); }));
-    specs.push_back(simpleProperty("Attacks per Second", "APS", FilterGroup::Offense));
-    specs.push_back(simpleProperty("Armour", "Armour", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Energy Shield", "Shield", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Defense));
+        itemMethod("Chaos DPS", FilterGroup::Weapon, [](const Item &item) { return item.cDPS(); }));
+    specs.push_back(simpleProperty("Armour", "Armour", FilterGroup::Armour));
+    specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Armour));
+    specs.push_back(simpleProperty("Energy Shield", "Energy Shield", FilterGroup::Armour));
+    specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Armour));
     specs.push_back(itemMethod("Sockets", FilterGroup::Sockets, [](const Item &item) {
         return item.sockets_cnt();
     }));
@@ -168,17 +175,15 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     }));
     specs.push_back(colors("Colors", ColorsMatchKind::Sockets));
     specs.push_back(colors("Linked", ColorsMatchKind::Links));
-    specs.push_back(requiredStat("Level", "R. Level", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Str", "R. Str", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Dex", "R. Dex", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Int", "R. Int", FilterGroup::Requirements));
-    specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
-    specs.push_back(simpleProperty("Level", "Level", FilterGroup::Misc));
+    specs.push_back(requiredStat("Level", "Level", FilterGroup::Requirements));
+    specs.push_back(requiredStat("Str", "Strength", FilterGroup::Requirements));
+    specs.push_back(requiredStat("Dex", "Dexterity", FilterGroup::Requirements));
+    specs.push_back(requiredStat("Int", "Intelligence", FilterGroup::Requirements));
     // The tier may come from the base type rather than a property (#229),
     // so presence is read from the numeric view.
     specs.push_back(minMax(
         "Map Tier",
-        FilterGroup::Misc,
+        FilterGroup::Map,
         [](const Item &item) {
             const auto &numeric = item.numeric_properties();
             const auto found = numeric.find(QStringLiteral("Map Tier"));
@@ -187,8 +192,11 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         [](const Item &item) {
             return item.numeric_properties().contains(QStringLiteral("Map Tier"));
         }));
+    specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
     specs.push_back(
-        itemMethod("ilvl", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
+        itemMethod("Item Level", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
+    // A gem's level, and the Level property of any other item that has one.
+    specs.push_back(simpleProperty("Level", "Gem Level", FilterGroup::Misc));
     specs.push_back(boolean("Alt. art", FilterGroup::MiscFlags, MatchesAltart));
     specs.push_back(std::move(priced));
     specs.push_back(boolean("Unidentified", FilterGroup::MiscFlags2, [](const Item &item) {

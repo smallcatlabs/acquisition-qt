@@ -26,6 +26,7 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScreen>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -92,6 +93,10 @@ private slots:
     void refusedPriceEditSaysSoInStatusLine();
     void savedPriceEditClearsNotSavedNotice();
     void tabChangeActivatesSelectedSearch();
+    // #761: Clear, and the form's column.
+    void clearEmptiesTheFiltersOfTheShownSearch();
+    void openingEveryGroupKeepsTheFormsColumn_data();
+    void openingEveryGroupKeepsTheFormsColumn();
     void refreshedItemsNamesJoinTheModsList();
     void modsListIsInTheOrderOfTheLoadedItems();
     void eachSearchKeepsItsOwnSelectionModel();
@@ -965,6 +970,185 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
     QCOMPARE(tabs->tabText(1), "Search 2 [1]");
     QCOMPARE(name->text(), "beta");
     QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
+}
+
+// #761: Clear empties every filter of the search that is shown and filters it
+// again at once, with whatever was typed and still waited to be applied. The
+// search keeps its name, its view and its place, and another search keeps
+// its filters.
+void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
+    auto *name = findNameFilter(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QCheckBox *priced = pricedCheckBox(fixture);
+    QVERIFY(tabs);
+    QVERIFY(tree);
+    QVERIFY(viewCombo);
+    QVERIFY(name);
+    QVERIFY(clear);
+    QVERIFY(priced);
+    QCOMPARE(clear->text(), QString("Clear"));
+
+    const ItemLocation alphaTab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    const ItemLocation betaTab = makeTestStashLocation("stash-beta", "Beta Tab", 1);
+    Items items;
+    items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
+    items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
+    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+
+    QTest::keyClicks(name, "alpha");
+    tabs->setCurrentIndex(1);
+    QCOMPARE(tabs->tabText(0), "Search 1 [1]");
+    viewCombo->setCurrentIndex(1);
+    emit viewCombo->activated(1);
+    QTest::keyClicks(name, "beta");
+    // A check box is applied at once, and the name with it.
+    priced->click();
+    QCOMPARE(tabs->tabText(1), "Search 2 [0]");
+
+    auto &probes = ModelProbes::instance();
+    probes.reset();
+    probes.enabled = true;
+    const auto stop = qScopeGuard([&probes] { probes.enabled = false; });
+    clear->click();
+    QCOMPARE(probes.refilters, 1);
+    QCOMPARE(name->text(), QString());
+    QVERIFY(!priced->isChecked());
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+    QCOMPARE(viewCombo->currentIndex(), 1);
+    QStringList everything = visibleItemNames(*tree);
+    everything.sort();
+    QCOMPARE(everything, QStringList({"Alpha Sword", "Beta Shield"}));
+
+    // What was typed and not yet applied is cleared with the rest: nothing
+    // is left to be applied later.
+    QTest::keyClicks(name, "be");
+    clear->click();
+    QCOMPARE(name->text(), QString());
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+    const auto refilters = probes.refilters;
+    QTest::qWait(500);
+    QCOMPARE(probes.refilters, refilters);
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+
+    tabs->setCurrentIndex(0);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(tabs->tabText(0), "Search 1 [1]");
+    QCOMPARE(viewCombo->currentIndex(), 0);
+    QCOMPARE(visibleItemNames(*tree), QStringList({"Alpha Sword"}));
+}
+
+// #761: at the window's default size the form's column is as wide with every
+// group open as with every group closed, and has no horizontal scroll bar.
+// Clear is below the part that scrolls, so it is in sight wherever the form
+// is scrolled to. ACQ_TEST_SCREENSHOT_DIR saves what the form looks like.
+void MainWindowTest::openingEveryGroupKeepsTheFormsColumn_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    QCOMPARE(fixture.window->size(), QSize(1280, 720));
+    ScreenshotOnFailure screenshot{*fixture.window};
+
+    auto *name = findNameFilter(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(name);
+    QVERIFY(clear);
+    QScrollArea *form = nullptr;
+    for (QWidget *above = name; above && !form; above = above->parentWidget()) {
+        form = qobject_cast<QScrollArea *>(above);
+    }
+    QVERIFY(form);
+    const auto heading = [&](const QString &text) -> QAbstractButton * {
+        for (auto *button : form->findChildren<QAbstractButton *>()) {
+            if (button->text() == text) {
+                return button;
+            }
+        }
+        return nullptr;
+    };
+    const auto settle = [] {
+        // The scroll area follows its content in the event loop.
+        QTest::qWait(50);
+    };
+    const QStringList headings{"Weapon Filters",
+                               "Armour Filters",
+                               "Socket Filters",
+                               "Requirements",
+                               "Map Filters",
+                               "Miscellaneous",
+                               "Mods"};
+
+    settle();
+    const int closed = form->width();
+    // Closed, the whole form is in sight.
+    QVERIFY(!form->verticalScrollBar()->isVisible());
+    for (const QString &text : headings) {
+        QVERIFY2(heading(text), qPrintable(text));
+        QVERIFY2(heading(text)->isVisible(), qPrintable(text));
+    }
+    saveTestScreenshot(*fixture.window, "closed");
+
+    // One group held open by a value: the other groups stay closed.
+    heading("Armour Filters")->click();
+    QLineEdit *armour = nullptr;
+    for (auto *label : form->findChildren<QLabel *>()) {
+        if (label->text() == "Armour") {
+            armour = label->parentWidget()->findChild<QLineEdit *>();
+        }
+    }
+    QVERIFY(armour);
+    QTest::keyClicks(armour, "100");
+    heading("Armour Filters")->click();
+    QTest::qWait(500);
+    QVERIFY(armour->isVisible());
+    QCOMPARE(form->width(), closed);
+    saveTestScreenshot(*fixture.window, "held-open");
+
+    for (const QString &text : headings) {
+        if (text != "Armour Filters") {
+            heading(text)->click();
+        }
+    }
+    settle();
+    QVERIFY(form->verticalScrollBar()->isVisible());
+    QVERIFY(!form->horizontalScrollBar()->isVisible());
+    QCOMPARE(form->width(), closed);
+    saveTestScreenshot(*fixture.window, "open");
+    form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum() / 2);
+    settle();
+    saveTestScreenshot(*fixture.window, "open-middle");
+
+    // Clear is not in the part that scrolls.
+    form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+    settle();
+    QVERIFY(!form->isAncestorOf(clear));
+    QVERIFY(clear->isVisible());
+    QVERIFY(clear->visibleRegion().boundingRect() == clear->rect());
+    saveTestScreenshot(*fixture.window, "open-scrolled");
 }
 
 // A rare belt in `tab` with these mods, as the game sends them.

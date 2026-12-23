@@ -135,6 +135,9 @@ public slots:
 
     void OnSearchFormChange();
     void OnDelayedSearchFormChange();
+    // Empties every filter of the current search and filters it again at
+    // once. The search keeps its name, its view and its tab.
+    void OnClearSearchForm();
     void OnTabChange(int index);
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);

@@ -19,9 +19,26 @@ From top to bottom:
   was sold or moved to another tab is no longer selected. The row you were
   on follows its item, even to another tab, and is selected there if it
   was, so check the selection before pricing several rows at once.
-- **Search form.** Text fields, drop-downs, min/max ranges, and check boxes,
-  grouped under *Offense*, *Defense*, *Sockets*, *Requirements*, *Misc*, and
-  *Mods*. Searches update as you type.
+- **Search form.** A column of text fields, drop-downs, min/max ranges, and
+  check boxes. Searches update as you type. Under the top row (*Tab*, *Name*,
+  *Type*, *Rarity*) the filters are in groups named and ordered as on the
+  Path of Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket
+  Filters*, *Requirements*, *Map Filters*, *Miscellaneous*, and *Mods*.
+  A group's heading is a button: click it to open the group, and again to
+  close it. The groups start closed. A group that holds a value in the search
+  you are looking at is always shown open, so that a filter in force is never
+  hidden: clicking its heading does not close it. A group never closes while
+  you type in it. One that only its values held open stays open when you
+  remove the last of them, and is closed the next time you switch to a search
+  with no value there, press **Clear**, or click its heading. Which groups
+  you opened belongs to the form and not to a search: they stay open as you
+  switch searches, and are closed again the next time Acquisition starts. A filter
+  name too long for the column is cut short with `…`; hover over it to read
+  it whole.
+  **Clear**, under the form, empties every filter of the search you are
+  looking at, and the list shows everything again at once. The search keeps
+  its name and its view (*By Tab* or *By Item*), and other searches keep
+  their filters.
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
 - **Item list.** A tree of tabs/characters and their items. In *By Tab*, a stash
@@ -47,9 +64,9 @@ From top to bottom:
   attached to its Wickerman. Their names in the list end in *(Guardian)* or
   *(Wickerman)*, and the item panel's location line reads *Name (Guardian)*
   or *Name (Wickerman)*, where Name is the character's. The **Guardian** and
-  **Wickerman** check boxes find them. They cannot be priced (see
-  [Pricing](pricing.md)). The names of a Path of Exile 2 character's skill
-  gems end in *(Skill)* in the same way.
+  **Wickerman** check boxes, in *Miscellaneous*, find them. They cannot be
+  priced (see [Pricing](pricing.md)). The names of a Path of Exile 2
+  character's skill gems end in *(Skill)* in the same way.
   The check box on a tab or character controls whether it is included in
   **Refresh checked tabs**. A folder's check box covers the tabs shown under it
   in the current search: it is ticked when all of them are, empty when none
@@ -155,29 +172,32 @@ accepts. Check boxes match only when checked.
 | | Name | Substring of the item name |
 | | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
-| Offense | Crit. | Critical Strike Chance |
-| | DPS, pDPS, eDPS, cDPS | Total, physical, elemental, and chaos DPS |
-| | APS | Attacks per Second |
-| Defense | Armour, Evasion, Shield, Block | Armour, Evasion Rating, Energy Shield, Chance to Block |
-| Sockets | Sockets | Number of sockets |
+| Weapon Filters | Attacks per Second | Attacks per Second |
+| | Critical Chance | Critical Strike Chance |
+| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS |
+| Armour Filters | Armour, Evasion, Energy Shield, Block | Armour, Evasion Rating, Energy Shield, Chance to Block |
+| Socket Filters | Sockets | Number of sockets |
 | | Links | Size of the largest linked group |
 | | Colors R/G/B | At least this many sockets of each colour |
 | | Linked R/G/B | At least this many of each colour in one linked group |
-| Requirements | R. Level, R. Str, R. Dex, R. Int | Requirement values |
-| Misc | Quality | Quality (unlisted quality counts as 0) |
-| | Level | Gem level, or the *Level* property on other items |
-| | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
-| | ilvl | Item level |
-| Flags | Alt. art | Alternate-art items |
+| Requirements | Level, Strength, Dexterity, Intelligence | Requirement values |
+| Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
+| Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
+| | Item Level | Item level |
+| | Gem Level | Gem level, or the *Level* property on other items |
+| | Alt. art | Alternate-art items |
 | | Priced | Items with an active buyout |
 | | Unidentified, Influenced, Crafted, Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated | The corresponding item flag |
 | | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
 | Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
 
-*R. Level* is the level a character needs for the item. Heist gear needs a
-level in a job instead, which the item panel shows as the game's API sends it
-(*Requires Level 4 in Any Job*): it is not a character's level, and *R. Level*
-does not read it.
+The names are the trade site's where the site has the filter. *Chaos DPS* is
+not a filter of the site's.
+
+*Level*, under *Requirements*, is the level a character needs for the item.
+Heist gear needs a level in a job instead, which the item panel shows as the
+game's API sends it (*Requires Level 4 in Any Job*): it is not a character's
+level, and *Level* does not read it.
 
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.

@@ -295,7 +295,19 @@ void MainWindow::InitializeUi()
     ui->scrollArea->setFrameShape(QFrame::NoFrame);
     ui->scrollArea->setWidgetResizable(true);
 
-    ui->horizontalLayout_2->insertWidget(0, scroll_area);
+    // Clear is below the form and outside the part that scrolls (#761).
+    auto *clear_button = new QPushButton("Clear");
+    clear_button->setObjectName("clearSearchButton");
+    clear_button->setToolTip("Empty every filter of this search");
+    connect(clear_button, &QPushButton::clicked, this, &MainWindow::OnClearSearchForm);
+
+    auto *search_column = new QWidget;
+    auto *search_column_layout = new QVBoxLayout(search_column);
+    search_column_layout->setContentsMargins(0, 0, 0, 0);
+    search_column_layout->addWidget(scroll_area);
+    search_column_layout->addWidget(clear_button);
+
+    ui->horizontalLayout_2->insertWidget(0, search_column);
     search_form_container->show();
 
     ui->horizontalLayout_2->setStretchFactor(0, 2);
@@ -1229,6 +1241,18 @@ void MainWindow::ReconcileAfterPriceChange()
 void MainWindow::OnDelayedSearchFormChange()
 {
     m_delayed_search_form_change.start();
+}
+
+void MainWindow::OnClearSearchForm()
+{
+    if (!CurrentSearch()) {
+        return;
+    }
+    m_search_form->reset();
+    // Nothing is left to apply later: not an edit that was still waiting,
+    // and not the lists the reset has just set back.
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
 }
 
 void MainWindow::FlushPendingSearchFormChange()

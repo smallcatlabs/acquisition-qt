@@ -680,6 +680,7 @@ void AppSmokeTest::pricedFilterFollowsPrices()
     fixture.typePrice("8");
 
     // Only what has a price is shown.
+    fixture.openGroup("Miscellaneous");
     fixture.pricedBox().click();
     fixture.tree().expandAll();
     fixture.tree().collapse(fixture.row("Market"));
@@ -732,7 +733,8 @@ void AppSmokeTest::numberFieldsTakeACommaAndRefuseAPercent()
         return lines.join('\n');
     };
     const QString everything = rows();
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     const auto marked = [](const QLineEdit *box) {
         return !box->toolTip().isEmpty() && !box->styleSheet().isEmpty();
     };

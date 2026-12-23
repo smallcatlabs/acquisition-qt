@@ -226,7 +226,7 @@ int main(int argc, char *argv[])
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     auto *tabs = findSearchTabs(*fixture.window);
-    auto *ilvl_min = findMinMaxMin(*fixture.window, "ilvl");
+    auto *ilvl_min = findMinMaxMin(*fixture.window, "Item Level");
     if (!tree || !tabs || !ilvl_min) {
         std::fprintf(stderr, "fixture widgets not found\n");
         return 1;
@@ -395,7 +395,7 @@ int main(int argc, char *argv[])
                                                          emptyGameData());
         Search bare(*fixture.buyoutFixture.manager, "micro", catalog);
         for (qsizetype n = 0; n < catalog.size(); ++n) {
-            if (catalog[n].caption == "ilvl") {
+            if (catalog[n].caption == "Item Level") {
                 bare.setFilterState(n, MinMaxState{2.0, std::nullopt});
                 break;
             }

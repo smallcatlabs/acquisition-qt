@@ -336,19 +336,35 @@ void FiltersTest::minMaxFilter()
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
-    for (const QString caption :
-         {"Crit.",   "DPS",    "pDPS",    "eDPS",    "cDPS",     "APS",      "Armour",
-          "Evasion", "Shield", "Block",   "Sockets", "Links",    "R. Level", "R. Str",
-          "R. Dex",  "R. Int", "Quality", "Level",   "Map Tier", "ilvl"}) {
+    for (const QString caption : {"Attacks per Second",
+                                  "Critical Chance",
+                                  "Damage per Second",
+                                  "Physical DPS",
+                                  "Elemental DPS",
+                                  "Chaos DPS",
+                                  "Armour",
+                                  "Evasion",
+                                  "Energy Shield",
+                                  "Block",
+                                  "Sockets",
+                                  "Links",
+                                  "Level",
+                                  "Strength",
+                                  "Dexterity",
+                                  "Intelligence",
+                                  "Map Tier",
+                                  "Quality",
+                                  "Item Level",
+                                  "Gem Level"}) {
         const auto *spec = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY(spec);
+        QVERIFY2(spec, qPrintable(caption));
         QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
         const FilterState defaultState = MakeDefaultState(*spec);
         QVERIFY(std::holds_alternative<MinMaxState>(defaultState));
         QVERIFY(!IsActive(defaultState));
     }
 
-    const auto *crit = findMinMaxFilterSpec(catalog, "Crit.");
+    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
     QVERIFY(crit);
     const auto withCrit = makeFilterItem("crit",
                                          R"json(,
@@ -397,7 +413,7 @@ void FiltersTest::percentPropertyFilters()
             {"displayMode": 0, "name": "Chance to Block", "values": [["23%", 0]]}
         ])json");
 
-    const auto *crit = findMinMaxFilterSpec(catalog, "Crit.");
+    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
     QVERIFY(crit);
     MinMaxState state;
     state.min = 7.5;
@@ -436,7 +452,7 @@ void FiltersTest::defaultAndRequiredFilters()
             {"displayMode": 0, "name": "Level", "values": [["12", 0]]}
         ])json");
     const auto withoutRequirement = makeFilterItem("no-requirement", "");
-    const auto *required = findMinMaxFilterSpec(catalog, "R. Level");
+    const auto *required = findMinMaxFilterSpec(catalog, "Level");
     QVERIFY(required);
     MinMaxState requiredState;
     requiredState.min = 12.0;
@@ -465,12 +481,12 @@ void FiltersTest::requirementsWithMarkupAreFound()
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     const auto mask = readSceneItem("poe2-character-null-override.json", "Hooded Mask");
-    QVERIFY(finds(catalog, "R. Level", *mask, 16));
-    QVERIFY(finds(catalog, "R. Dex", *mask, 15));
-    QVERIFY(finds(catalog, "R. Int", *mask, 15));
+    QVERIFY(finds(catalog, "Level", *mask, 16));
+    QVERIFY(finds(catalog, "Dexterity", *mask, 15));
+    QVERIFY(finds(catalog, "Intelligence", *mask, 15));
     const auto hammer = readSceneItem("poe2-character-granted-skill.json",
                                       "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "R. Str", *hammer, 11));
+    QVERIFY(finds(catalog, "Strength", *hammer, 11));
 }
 
 // #645: Path of Exile 2 sends a property for each element, "Fire Damage",
@@ -484,10 +500,10 @@ void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
     // 5-9 physical and 8-14 fire, 1.40 attacks a second.
     const auto hammer = readSceneItem("poe2-character-granted-skill.json",
                                       "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "pDPS", *hammer, 9.8));
-    QVERIFY(finds(catalog, "eDPS", *hammer, 15.4));
-    QVERIFY(finds(catalog, "DPS", *hammer, 25.2));
-    QVERIFY(finds(catalog, "Crit.", *hammer, 5));
+    QVERIFY(finds(catalog, "Physical DPS", *hammer, 9.8));
+    QVERIFY(finds(catalog, "Elemental DPS", *hammer, 15.4));
+    QVERIFY(finds(catalog, "Damage per Second", *hammer, 25.2));
+    QVERIFY(finds(catalog, "Critical Chance", *hammer, 5));
 
     const auto shield = readSceneItem("poe2-character-granted-skill.json",
                                       "Splintered Tower Shield");
@@ -502,7 +518,7 @@ void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
             {"displayMode": 0, "name": "Lightning Damage", "type": 10, "values": [["1-29", 6]]},
             {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["2.00", 0]]}
         ])json");
-    QVERIFY(finds(catalog, "eDPS", *elements, 60));
+    QVERIFY(finds(catalog, "Elemental DPS", *elements, 60));
 }
 
 // #263: requirements arrive as both "Int" and "Intelligence" (likewise Str
@@ -534,8 +550,9 @@ void FiltersTest::requirementSpellingsAndCatalystQuality()
         const char *caption;
         double value;
     };
-    for (const auto &[caption, value] :
-         {Expected{"R. Str", 111.0}, Expected{"R. Dex", 98.0}, Expected{"R. Int", 242.0}}) {
+    for (const auto &[caption, value] : {Expected{"Strength", 111.0},
+                                         Expected{"Dexterity", 98.0},
+                                         Expected{"Intelligence", 242.0}}) {
         const auto *spec = findMinMaxFilterSpec(catalog, caption);
         QVERIFY2(spec, caption);
         MinMaxState state;

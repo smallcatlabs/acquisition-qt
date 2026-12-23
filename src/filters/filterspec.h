@@ -15,12 +15,16 @@ class BuyoutManager;
 class GameData;
 class Item;
 
+// Where the search form shows a filter. After the top row the groups are the
+// trade site's, each under a heading; MiscFlags and MiscFlags2 are the two
+// rows of check boxes in Misc.
 enum class FilterGroup {
     TopForm,
-    Offense,
-    Defense,
+    Weapon,
+    Armour,
     Sockets,
     Requirements,
+    Map,
     Misc,
     MiscFlags,
     MiscFlags2,
