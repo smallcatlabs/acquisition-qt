@@ -23,6 +23,12 @@ jewel's notable, `1 Added Passive Skill is Bodyguards`), and 861, 1264,
 1265, 2033 and 9194: the entries nearest to the lines `tst_item` shows to
 fit no mod name (#429), and the one for Item Rarity, which does.
 
+Three entries were added on 2026-12-23, copied from the excerpt in
+`../payloads-repoe`, game version 3.30.0.6: those of the first translation there
+for spell suppression, for a weapon's own physical damage and for an armour's
+own armour. The trade site searches read by `tst_tradelink` ask for them, and
+the site adds "(Local)" to the text of the last two (#766).
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry

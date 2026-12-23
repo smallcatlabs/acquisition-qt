@@ -527,6 +527,7 @@ acq_add_test(tst_shopupdate GUILESS)
 acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
+acq_add_test(tst_tradelink GUILESS)
 # Qt Test's own lines reach ctest's log, on Windows too (#534): a small suite
 # run again, passing only when its Totals line is in what ctest captured.
 _acq_add_ctest(qttest_output_reaches_ctest tst_timerscheduler)

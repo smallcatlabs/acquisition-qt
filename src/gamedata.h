@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHashFunctions> // Needed for std::unordered_map<QString, ...>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -12,6 +13,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <unordered_map>
 #include <vector>
 
 #include "affixtable.h"
@@ -66,6 +68,17 @@ public:
 
     // Whether the game data, or the pseudo-mods, give this mod name.
     bool IsModName(const QString &name) const { return m_mods.contains(name); }
+
+    // A stat of the trade site's searches, by its id there: the site's text
+    // for it, and the mod name that is that text, without what the site adds
+    // at its end to tell two stats apart ("+# to Armour (Local)"). Each is
+    // empty when the game data does not give it.
+    struct TradeStat
+    {
+        QString text;
+        QString mod_name;
+    };
+    TradeStat TradeStatOf(const QString &id) const;
 
     // Whether the first of the stat translations, the main one, gave any mod
     // name. An export can go out with it empty, which is no error in the
@@ -166,6 +179,7 @@ private:
     ModCatalogue m_mods;
     QStringList m_mod_names;
     bool m_names_mods{false};
+    std::unordered_map<QString, QString> m_trade_stats; // id -> the site's text
     AffixTable m_affixes;
 };
 

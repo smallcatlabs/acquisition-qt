@@ -47,6 +47,7 @@ private slots:
     void aModsTextIsReadWithoutItsMarkup();
     void aModWithoutTextShowsNoLine();
     void theSignOfANumberIsNoPartOfALine();
+    void aTradeStatIsTheModNameTheSiteWrites();
     void withoutTheModsNoLineHasASide();
     void aModsFileThatStopsHalfwayGivesNoSide();
     void aStatTranslationFileThatFailsLeavesTheSides();
@@ -777,6 +778,40 @@ void GameDataTest::theSignOfANumberIsNoPartOfALine()
     const auto data = build("{" + staffs + "," + craft + "}");
     QCOMPARE(sideOn(*data, "Gold Ring", "+8% Chance to Block Attack Damage"), AffixSide::Undecided);
     QCOMPARE(sideOn(*data, "Gold Ring", "5% Chance to Block Attack Damage"), AffixSide::Undecided);
+}
+
+// #766: a stat of the trade site's searches is the mod name that is the
+// site's text for it, whichever of the site's categories the id is of. What
+// the site adds to tell a weapon's or an armour's own stat apart is left out.
+void GameDataTest::aTradeStatIsTheModNameTheSiteWrites()
+{
+    GameDataFiles files = ringsFiles();
+    files.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Armour"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Armour"}],
+         "ids":["local_physical_damage_reduction_rating_+%"],
+         "trade_stats":[{"id":"crafted.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"crafted"},
+                        {"id":"explicit.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"explicit"}]},
+        {"English":[{"condition":[{"min":100}],"format":["ignore"],"index_handlers":[[]],
+                     "string":"Always Poison on Hit"}],
+         "ids":["always_poison"],
+         "trade_stats":[{"id":"explicit.stat_3885634897",
+                         "text":"#% chance to Poison on Hit (Local)","type":"explicit"}]}])json"};
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors(), QStringList());
+    for (const char *id : {"crafted.stat_1062208444", "explicit.stat_1062208444"}) {
+        QCOMPARE(data->TradeStatOf(id).mod_name, QString("#% increased Armour"));
+        QCOMPARE(data->TradeStatOf(id).text, QString("#% increased Armour (Local)"));
+    }
+    // Known to the site, and no mod name here.
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").mod_name, QString());
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").text,
+             QString("#% chance to Poison on Hit (Local)"));
+    QCOMPARE(data->TradeStatOf("explicit.stat_1").text, QString());
 }
 
 // The mods file is the one an installation from before #551 does not have

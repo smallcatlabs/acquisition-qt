@@ -412,6 +412,8 @@ set(ACQ_CORE
     src/shopupdate.cpp
     src/shopupdate.h
     src/sourcekeyeditems.h
+    src/tradelink.cpp
+    src/tradelink.h
 )
 
 set(ACQ_FILTERS
