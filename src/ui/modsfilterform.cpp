@@ -121,7 +121,6 @@ public:
         m_widget->setObjectName("modsRow");
         m_enabled->setObjectName("modsRowEnabled");
         m_enabled->setToolTip("Use this filter");
-        m_enabled->setChecked(state.enabled);
         m_modText->setObjectName("modsRowName");
         m_modText->setPlaceholderText("mod");
         m_modText->showName(state.mod);
@@ -165,6 +164,16 @@ public:
                              m_modText->showName(name);
                              m_onChanged();
                          });
+        // A row that is off looks it, and only its check box and its remove
+        // button work.
+        QObject::connect(m_enabled, &QCheckBox::toggled, m_enabled, [this](bool on) {
+            for (QLineEdit *box :
+                 std::initializer_list<QLineEdit *>{m_modText, m_weightText, m_minText, m_maxText}) {
+                box->setEnabled(on);
+            }
+        });
+        m_enabled->setChecked(true);
+        m_enabled->setChecked(state.enabled);
         QObject::connect(m_enabled, &QCheckBox::clicked, m_enabled, [this] { m_onChanged(); });
         for (QLineEdit *box : {m_weightText, m_minText, m_maxText}) {
             QObject::connect(box, &QLineEdit::textEdited, box, [this] { m_onChanged(); });

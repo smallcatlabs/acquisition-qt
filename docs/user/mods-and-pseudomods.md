@@ -12,8 +12,8 @@ A row with no min and no max matches any item that has the mod. Click **+ Add
 Stat Filter** at the foot of a group for another row and **X** to remove one.
 
 The check box before the name switches the row on and off. A row switched off
-keeps what it holds and takes no part in the search, as if it were not there.
-A row with no name takes no part either, and neither does a group with no
+is greyed out, keeps what it holds, and takes no part in the search, as if it
+were not there. A row with no name takes no part either, and neither does a group with no
 other rows.
 
 A **group** has a type, chosen in the list at its top, which says what it asks

@@ -70,6 +70,7 @@ private slots:
     void statGroupsRoundTrip();
     void statRowCanBeSwitchedOff();
     void statNameShowsItsStartWhenNotEdited();
+    void statRowThatIsOffIsDisabled();
     void textAndComboFormAdapterRoundTrip();
     // #761: the trade site's groups, which collapse.
     void formFollowsTheTradeSitesGroupsAndNames();
@@ -1567,6 +1568,39 @@ void SearchFormTest::statNameShowsItsStartWhenNotEdited()
     QTest::keyClick(box, Qt::Key_Tab);
     QVERIFY(!box->hasFocus());
     QCOMPARE(box->cursorPosition(), 0);
+}
+
+// #765: the boxes of a row that is off cannot be edited, and look it. Its
+// check box and its remove button still work.
+void SearchFormTest::statRowThatIsOffIsDisabled()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::WeightedSum,
+                                               {ModRow{"Some mod", 1.0, 2.0, 3.0, false}}}}});
+    harness.form.loadFrom(search);
+    const auto enabledBoxes = [&] {
+        QStringList names;
+        for (const char *name : {"modsRowName", "modsRowWeight", "modsRowMin", "modsRowMax"}) {
+            if (harness.host.findChild<QLineEdit *>(name)->isEnabledTo(&harness.host)) {
+                names << name;
+            }
+        }
+        return names;
+    };
+    auto *enabled = harness.host.findChild<QCheckBox *>("modsRowEnabled");
+    auto *remove = harness.host.findChild<QPushButton *>("modsRowDelete");
+    QVERIFY(enabled && remove);
+    QCOMPARE(enabledBoxes(), QStringList());
+    QVERIFY(enabled->isEnabledTo(&harness.host));
+    QVERIFY(remove->isEnabledTo(&harness.host));
+    enabled->click();
+    QCOMPARE(enabledBoxes().size(), 4);
+    enabled->click();
+    QCOMPARE(enabledBoxes(), QStringList());
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()
