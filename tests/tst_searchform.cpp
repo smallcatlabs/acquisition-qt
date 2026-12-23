@@ -75,6 +75,7 @@ private slots:
     void statNameShowsItsStartWhenNotEdited();
     void statRowThatIsOffIsDisabled();
     void statFieldsSayWhatTheyAre();
+    void tabWalksTheStatRowsInOrder();
     void textAndComboFormAdapterRoundTrip();
     // #761: the trade site's groups, which collapse.
     void formFollowsTheTradeSitesGroupsAndNames();
@@ -1711,6 +1712,54 @@ void SearchFormTest::statFieldsSayWhatTheyAre()
     weight->setText("5");
     QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
     QCOMPARE(weight->toolTip(), weightTip);
+}
+
+// #765: Tab goes through a row's boxes and on to the next row, and through
+// the groups in the order they are shown, whenever a row was added.
+void SearchFormTest::tabWalksTheStatRowsInOrder()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::WeightedSum, {ModRow{"a1", {}, {}}}},
+                                     StatGroup{StatGroupType::And, {ModRow{"b1", {}, {}}}}}});
+    harness.form.loadFrom(search);
+    harness.host.show();
+    harness.host.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&harness.host));
+    named<QPushButton>(harness, "modsAddButton").at(0)->click();
+    QCoreApplication::processEvents(); // shows the row
+    named<QLineEdit>(harness, "modsRowName").at(1)->setText("a2");
+
+    // The boxes the keyboard goes to, from the first row's name to the end
+    // of the form. A platform can leave buttons and check boxes out.
+    named<QLineEdit>(harness, "modsRowName").at(0)->setFocus();
+    QStringList walked;
+    for (int step = 0; step < 40; ++step) {
+        const QWidget *at = QApplication::focusWidget();
+        QVERIFY(at);
+        if (const auto *box = qobject_cast<const QLineEdit *>(at)) {
+            walked << (box->objectName() == "modsRowName" ? box->text() : box->objectName());
+        }
+        if (at->objectName() == "modsAddGroupButton") {
+            break;
+        }
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+    }
+    QCOMPARE(walked,
+             QStringList({"a1",
+                          "modsRowWeight",
+                          "modsRowMin",
+                          "modsRowMax",
+                          "a2",
+                          "modsRowWeight",
+                          "modsRowMin",
+                          "modsRowMax",
+                          "b1",
+                          "modsRowMin",
+                          "modsRowMax"}));
 }
 
 void SearchFormTest::searchFormUnbindsDeletedSearch()

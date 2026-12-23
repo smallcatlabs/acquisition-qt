@@ -46,6 +46,9 @@ private:
     void show(const ModsState &state);
     void addGroup(const StatGroup &state);
     void deleteGroup(Group &group);
+    // Puts the Tab key's order right after a widget was added: Qt has it
+    // last in the window.
+    void orderTabs();
     void onEdited();
 
     const ModNameList &m_modNames;

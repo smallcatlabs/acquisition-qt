@@ -133,7 +133,7 @@ public:
         m_modText->setObjectName("modsRowName");
         m_modText->setPlaceholderText("stat");
         m_modText->showName(state.mod);
-        auto *deleteRow = deleteButton("modsRowDelete", "Remove this filter");
+        m_delete = deleteButton("modsRowDelete", "Remove this filter");
 
         auto *layout = new QVBoxLayout(m_widget.get());
         layout->setContentsMargins(0, 0, 0, 0);
@@ -146,7 +146,7 @@ public:
         numberLine->addWidget(m_weightText);
         numberLine->addWidget(m_minText);
         numberLine->addWidget(m_maxText);
-        numberLine->addWidget(deleteRow);
+        numberLine->addWidget(m_delete);
         layout->addLayout(numberLine);
 
         // The completer shows the offered names as they are. It is given the
@@ -192,12 +192,15 @@ public:
         for (QLineEdit *box : {m_weightText, m_minText, m_maxText}) {
             QObject::connect(box, &QLineEdit::textEdited, box, [this] { m_onChanged(); });
         }
-        QObject::connect(deleteRow, &QPushButton::clicked, deleteRow, [this] {
-            m_onDeleted(*this);
-        });
+        QObject::connect(m_delete, &QPushButton::clicked, m_delete, [this] { m_onDeleted(*this); });
     }
 
     QWidget *widget() const { return m_widget.get(); }
+
+    std::vector<QWidget *> tabStops() const
+    {
+        return {m_enabled, m_modText, m_weightText, m_minText, m_maxText, m_delete};
+    }
 
     void showWeight(bool shown) { m_weightText->setVisible(shown); }
 
@@ -222,6 +225,7 @@ private:
     QLineEdit *m_weightText = nullptr;
     QLineEdit *m_minText = nullptr;
     QLineEdit *m_maxText = nullptr;
+    QPushButton *m_delete = nullptr;
     SearchComboCompleter *m_completer = nullptr;
     QStringListModel *m_offered = nullptr;
 };
@@ -238,6 +242,7 @@ public:
         , m_minText(numberBox("modsGroupMin", "min", state.min))
         , m_maxText(numberBox("modsGroupMax", "max", state.max))
         , m_rowsLayout(new QVBoxLayout)
+        , m_addButton(new QPushButton("+ Add Stat Filter"))
     {
         m_frame->setObjectName("modsGroup");
         m_frame->setFrameShape(QFrame::StyledPanel);
@@ -245,22 +250,21 @@ public:
         // In the order of StatGroupType.
         m_type->addItems({"And", "Not", "If", "Count", "Weighted Sum"});
         m_type->setCurrentIndex(static_cast<int>(state.type));
-        auto *deleteGroup = deleteButton("modsGroupDelete", "Remove this group");
-        auto *addRowButton = new QPushButton("+ Add Stat Filter");
-        addRowButton->setObjectName("modsAddButton");
+        m_delete = deleteButton("modsGroupDelete", "Remove this group");
+        m_addButton->setObjectName("modsAddButton");
 
         auto *layout = new QVBoxLayout(m_frame.get());
         layout->setContentsMargins(4, 4, 4, 4);
         auto *header = new QHBoxLayout;
         header->addWidget(m_type, 1);
-        header->addWidget(deleteGroup);
+        header->addWidget(m_delete);
         layout->addLayout(header);
         auto *bounds = new QHBoxLayout;
         bounds->addWidget(m_minText);
         bounds->addWidget(m_maxText);
         layout->addLayout(bounds);
         layout->addLayout(m_rowsLayout);
-        layout->addWidget(addRowButton);
+        layout->addWidget(m_addButton);
         for (const ModRow &row : state.rows) {
             addRow(row);
         }
@@ -274,17 +278,29 @@ public:
             QObject::connect(box, &QLineEdit::textChanged, box, [this] { showBoundTips(); });
             QObject::connect(box, &QLineEdit::textEdited, box, [this] { m_form.onEdited(); });
         }
-        QObject::connect(deleteGroup, &QPushButton::clicked, deleteGroup, [this] {
+        QObject::connect(m_delete, &QPushButton::clicked, m_delete, [this] {
             m_form.deleteGroup(*this);
         });
-        QObject::connect(addRowButton, &QPushButton::clicked, addRowButton, [this] {
+        QObject::connect(m_addButton, &QPushButton::clicked, m_addButton, [this] {
             addRow({});
             showFieldsOfType();
+            m_form.orderTabs();
             m_form.onEdited();
         });
     }
 
     QWidget *widget() const { return m_frame.get(); }
+
+    std::vector<QWidget *> tabStops() const
+    {
+        std::vector<QWidget *> stops{m_type, m_delete, m_minText, m_maxText};
+        for (const auto &row : m_rows) {
+            const auto ofRow = row->tabStops();
+            stops.insert(stops.end(), ofRow.begin(), ofRow.end());
+        }
+        stops.push_back(m_addButton);
+        return stops;
+    }
 
     StatGroup state() const
     {
@@ -344,7 +360,9 @@ private:
     QComboBox *m_type = nullptr;
     QLineEdit *m_minText = nullptr;
     QLineEdit *m_maxText = nullptr;
+    QPushButton *m_delete = nullptr;
     QVBoxLayout *m_rowsLayout = nullptr;
+    QPushButton *m_addButton = nullptr;
     std::vector<std::unique_ptr<Row>> m_rows;
 };
 
@@ -412,12 +430,29 @@ void ModsFilterForm::show(const ModsState &state)
     for (const StatGroup &group : state.groups) {
         addGroup(group);
     }
+    orderTabs();
 }
 
 void ModsFilterForm::addGroup(const StatGroup &state)
 {
     m_groups.push_back(std::make_unique<Group>(*this, state));
     m_groupsLayout->addWidget(m_groups.back()->widget());
+}
+
+void ModsFilterForm::orderTabs()
+{
+    // They go between the button below them and what is before it.
+    const QWidget *groups = m_groupsLayout->parentWidget();
+    QWidget *previous = m_addButton->previousInFocusChain();
+    while (groups->isAncestorOf(previous) || (previous->focusPolicy() == Qt::NoFocus)) {
+        previous = previous->previousInFocusChain();
+    }
+    for (const auto &group : m_groups) {
+        for (QWidget *stop : group->tabStops()) {
+            QWidget::setTabOrder(previous, stop);
+            previous = stop;
+        }
+    }
 }
 
 void ModsFilterForm::deleteGroup(Group &group)
