@@ -34,7 +34,9 @@ not by this directory.
   each of them. The file comes in the pull request that fixes the defect or
   pins the behaviour.
 - **Refreshed**, when the game sends the same item differently: the item
-  from a fresh export takes the old one's place.
+  from a fresh export takes the old one's place, whole.
+  `tests/stale_examples.py` lists the items that differ and writes the ones
+  named.
 - **Retired**, when the application stops reading the shape a file has. A
   user store keeps replies as they were sent, so a reply of an earlier game
   version is still something the application reads; a file is not retired
