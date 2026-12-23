@@ -13,6 +13,7 @@ void ShowFieldValidity(QLineEdit &field, bool invalid, const QString &tip);
 
 // Keeps a number field marked while its text is not a number
 // (ParseFieldNumber) or, for MarkWhenNotAWholeNumber, not a whole number
-// (ParseFieldInteger). Empty text is never marked.
+// (ParseFieldInteger). Empty text is never marked. A whole-number field shows
+// `tip` as its tooltip while it is not marked.
 void MarkWhenNotANumber(QLineEdit &field);
-void MarkWhenNotAWholeNumber(QLineEdit &field);
+void MarkWhenNotAWholeNumber(QLineEdit &field, const QString &tip);

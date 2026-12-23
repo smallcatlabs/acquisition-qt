@@ -38,13 +38,18 @@ struct MinMaxState
     bool operator==(const MinMaxState &) const = default;
 };
 
-struct ColorsState
+// What is asked of an item's sockets, or of one group of linked ones: how
+// many of each colour at the least, and how many in all.
+struct SocketsState
 {
-    std::optional<int> r;
-    std::optional<int> g;
-    std::optional<int> b;
-    bool isActive() const { return r.has_value() || g.has_value() || b.has_value(); }
-    bool operator==(const ColorsState &) const = default;
+    std::optional<int> r{};
+    std::optional<int> g{};
+    std::optional<int> b{};
+    std::optional<int> w{};
+    std::optional<double> min{};
+    std::optional<double> max{};
+    bool isActive() const { return *this != SocketsState{}; }
+    bool operator==(const SocketsState &) const = default;
 };
 
 struct BoolState
@@ -97,7 +102,7 @@ struct ModsState
 };
 
 using FilterState
-    = std::variant<TextState, ComboState, MinMaxState, ColorsState, BoolState, ModsState>;
+    = std::variant<TextState, ComboState, MinMaxState, SocketsState, BoolState, ModsState>;
 
 bool IsActive(const FilterState &state);
 FilterState MakeDefaultState(const FilterSpec &spec);

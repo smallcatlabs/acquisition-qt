@@ -26,13 +26,18 @@ void MarkWhenNotANumber(QLineEdit &field)
     });
 }
 
-void MarkWhenNotAWholeNumber(QLineEdit &field)
+void MarkWhenNotAWholeNumber(QLineEdit &field, const QString &tip)
 {
-    QObject::connect(&field, &QLineEdit::textChanged, &field, [&field](const QString &text) {
+    field.setToolTip(tip);
+    QObject::connect(&field, &QLineEdit::textChanged, &field, [&field, tip](const QString &text) {
+        const bool invalid = !text.trimmed().isEmpty() && !ParseFieldInteger(text);
         ShowFieldValidity(field,
-                          !text.trimmed().isEmpty() && !ParseFieldInteger(text),
+                          invalid,
                           QCoreApplication::translate("FieldValidity",
                                                       "Not a whole number: type a number such "
                                                       "as 3."));
+        if (!invalid) {
+            field.setToolTip(tip);
+        }
     });
 }

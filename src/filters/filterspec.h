@@ -48,17 +48,19 @@ struct BoolPayload
     std::function<bool(const Item &)> predicate;
 };
 
-enum class ColorsMatchKind { Sockets, Links };
-struct ColorsPayload
+// Which sockets the filter asks: all the item's, or those of some one group of
+// linked sockets.
+enum class SocketsScope { Item, LinkGroup };
+struct SocketsPayload
 {
-    ColorsMatchKind matchKind;
+    SocketsScope scope;
 };
 
 struct ModsPayload
 {};
 
 using FilterPayload
-    = std::variant<TextPayload, ComboPayload, MinMaxPayload, BoolPayload, ColorsPayload, ModsPayload>;
+    = std::variant<TextPayload, ComboPayload, MinMaxPayload, BoolPayload, SocketsPayload, ModsPayload>;
 
 struct FilterSpec
 {

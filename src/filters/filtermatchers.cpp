@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QtGlobal>
 
+#include <optional>
 #include <type_traits>
 
 #include "item.h"
@@ -209,55 +210,67 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     Q_ASSERT(false);
     return false;
 }
+namespace {
+
+    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
+    {
+        return (!min || value >= *min) && (!max || value <= *max);
+    }
+
+    // Whether these sockets, `count` of them in all, are what is asked for. An
+    // abyss or a resonator socket is in the count and has no colour.
+    bool SocketsMatch(const SocketsState &state, const ItemSocketGroup &sockets, int count)
+    {
+        // Sixty-four bits: any number can be typed, and the sum must hold.
+        const auto shortfall = [](const std::optional<int> &wanted, int found) {
+            return std::max<qint64>(0, qint64{wanted.value_or(0)} - found);
+        };
+        // A white socket serves as any colour, but not one that is asked for
+        // as white.
+        const qint64 whites = shortfall(state.r, sockets.r) + shortfall(state.g, sockets.g)
+                              + shortfall(state.b, sockets.b) + std::max(0, state.w.value_or(0));
+        return Within(count, state.min, state.max) && (whites <= sockets.w);
+    }
+
+} // namespace
+
 bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &payload)
 {
     if (!payload.present(item)) {
         return !state.min.has_value() && !state.max.has_value();
     }
-
-    const double value = payload.value(item);
-    if (state.min.has_value() && *state.min > value) {
-        return false;
-    }
-    if (state.max.has_value() && *state.max < value) {
-        return false;
-    }
-    return true;
+    return Within(payload.value(item), state.min, state.max);
 }
-namespace {
-
-    bool Check(int need_r, int need_g, int need_b, int got_r, int got_g, int got_b, int got_w)
-    {
-        int diff = std::max(0, need_r - got_r) + std::max(0, need_g - got_g)
-                   + std::max(0, need_b - got_b);
-        return diff <= got_w;
-    }
-
-} // namespace
-
-bool matches(const Item &item, const ColorsState &state, const ColorsPayload &payload)
+bool matches(const Item &item, const SocketsState &state, const SocketsPayload &payload)
 {
-    if (!state.r.has_value() && !state.g.has_value() && !state.b.has_value()) {
+    if (!state.isActive()) {
         return true;
     }
-    const int need_r = state.r.value_or(0);
-    const int need_g = state.g.value_or(0);
-    const int need_b = state.b.value_or(0);
-    switch (payload.matchKind) {
-    case ColorsMatchKind::Sockets: {
-        const ItemSocketGroup &sockets = item.sockets();
-        return Check(need_r, need_g, need_b, sockets.r, sockets.g, sockets.b, sockets.w);
+    if (payload.scope == SocketsScope::Item) {
+        return SocketsMatch(state, item.sockets(), item.sockets_cnt());
     }
-    case ColorsMatchKind::Links:
-        for (const auto &group : item.socket_groups()) {
-            if (Check(need_r, need_g, need_b, group.r, group.g, group.b, group.w)) {
-                return true;
-            }
+    // Linked sockets are sent one after the other under one group number.
+    // Item::socket_groups() has only the colours, not how many sockets there
+    // are, and an empty group before the first.
+    const auto &sockets = item.text_sockets();
+    for (auto first = sockets.begin(); first != sockets.end();) {
+        const auto last = std::find_if(first, sockets.end(), [&](const ItemSocket &socket) {
+            return socket.group != first->group;
+        });
+        const auto count = [&](SocketKind kind) {
+            return static_cast<int>(std::count_if(first, last, [&](const ItemSocket &socket) {
+                return socket.kind == kind;
+            }));
+        };
+        const ItemSocketGroup group{count(SocketKind::Red),
+                                    count(SocketKind::Green),
+                                    count(SocketKind::Blue),
+                                    count(SocketKind::White)};
+        if (SocketsMatch(state, group, static_cast<int>(last - first))) {
+            return true;
         }
-        return false;
+        first = last;
     }
-
-    Q_ASSERT(false);
     return false;
 }
 bool matches(const Item &item, const BoolState &state, const BoolPayload &payload)
@@ -265,11 +278,6 @@ bool matches(const Item &item, const BoolState &state, const BoolPayload &payloa
     return !state.choice.has_value() || payload.predicate(item) == *state.choice;
 }
 namespace {
-
-    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
-    {
-        return (!min || value >= *min) && (!max || value <= *max);
-    }
 
     bool MatchesGroup(const ModTable &stats, const StatGroup &group)
     {
@@ -335,8 +343,8 @@ bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &
                     std::conditional_t<
                         std::is_same_v<Payload, MinMaxPayload>,
                         MinMaxState,
-                        std::conditional_t<std::is_same_v<Payload, ColorsPayload>,
-                                           ColorsState,
+                        std::conditional_t<std::is_same_v<Payload, SocketsPayload>,
+                                           SocketsState,
                                            std::conditional_t<std::is_same_v<Payload, BoolPayload>,
                                                               BoolState,
                                                               ModsState>>>>>;
