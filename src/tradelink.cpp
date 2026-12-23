@@ -209,6 +209,13 @@ namespace {
     private:
         void Note(const QString &sentence) { m_search.notes.append(sentence); }
 
+        void NoteOnce(const QString &sentence)
+        {
+            if (!m_search.notes.contains(sentence)) {
+                Note(sentence);
+            }
+        }
+
         void Set(const QString &id, FilterState state)
         {
             const qsizetype index = m_catalog.indexOf(id);
@@ -236,6 +243,10 @@ namespace {
                                   : QString("What \"%1\" asks could not be read.").arg(id));
                 return;
             }
+            if (std::holds_alternative<SocketsState>(state) && (value.r || value.g || value.b)) {
+                NoteOnce("A white socket also counts here as a red, green or blue one the item is "
+                         "short of; the site counts each colour's own sockets.");
+            }
             Set(id, std::move(state));
             static const QStringList AT_MAXIMUM_QUALITY{"armour_filters.ar",
                                                         "armour_filters.ev",
@@ -243,10 +254,9 @@ namespace {
                                                         "armour_filters.ward",
                                                         "weapon_filters.dps",
                                                         "weapon_filters.pdps"};
-            if (AT_MAXIMUM_QUALITY.contains(id) && !m_noted_quality) {
-                m_noted_quality = true;
-                Note("Armour, evasion, energy shield, ward and damage per second are compared "
-                     "as the item shows them; the site compares them at maximum quality.");
+            if (AT_MAXIMUM_QUALITY.contains(id)) {
+                NoteOnce("Armour, evasion, energy shield, ward and damage per second are compared "
+                         "as the item shows them; the site compares them at maximum quality.");
             }
         }
 
@@ -326,7 +336,6 @@ namespace {
         const FilterCatalog &m_catalog;
         const GameData &m_game_data;
         TradeSearch &m_search;
-        bool m_noted_quality = false;
     };
 
     // The id at the end of a link, or why there is none.

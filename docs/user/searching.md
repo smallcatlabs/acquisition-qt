@@ -308,7 +308,9 @@ Acquisition has no counterpart for:
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
-item shows them, where the site compares them at maximum quality. A min or max on a stat of the site's first *Weighted Sum*
+item shows them, where the site compares them at maximum quality. A white socket
+also makes up for a missing red, green or blue one, where the site counts each
+colour's own sockets. A min or max on a stat of the site's first *Weighted Sum*
 is read as in its *Weighted Sum v2*. The league, the realm and the site's choice
 of listings (*Instant Buyout* and the others) are not used, and the message does
 not mention them.
