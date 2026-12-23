@@ -64,18 +64,23 @@ using FilterPayload
 
 struct FilterSpec
 {
-    FilterSpec(QString caption_,
+    FilterSpec(QString id_,
+               QString caption_,
                FilterGroup group_,
                RefreshMode refreshMode_,
                FilterPayload payload_,
                bool buyoutDependent_ = false)
-        : caption(std::move(caption_))
+        : id(std::move(id_))
+        , caption(std::move(caption_))
         , group(group_)
         , refreshMode(refreshMode_)
         , payload(std::move(payload_))
         , buyoutDependent(buyoutDependent_)
     {}
 
+    // What names the filter outside the program: the trade site's id, group
+    // and filter ("weapon_filters.dps"), or one of ours ("acquisition.tab").
+    QString id;
     QString caption;
     FilterGroup group;
     RefreshMode refreshMode;
@@ -100,6 +105,8 @@ public:
     qsizetype size() const { return static_cast<qsizetype>(m_specs.size()); }
     bool empty() const { return m_specs.empty(); }
     const FilterSpec &operator[](qsizetype index) const { return m_specs.at(index); }
+    // Where the filter with this id is; -1 when there is none.
+    qsizetype indexOf(const QString &id) const;
     auto begin() const { return m_specs.cbegin(); }
     auto end() const { return m_specs.cend(); }
     // The indices of the filters whose decision follows the prices.
