@@ -173,7 +173,9 @@ wins.
   `max(now + Retry-After + 60 s + 1 s,
   GetNextSafeSend)`. `ParseRetryAfter`
   accepts integers from 0 to 900 only; anything else makes the 429
-  terminal `RateLimited`. (D3, D8; N12, N23)
+  terminal `RateLimited`. The `Retry-After` part of the wait
+  holds the pump, whichever request asks next and however the refused
+  one ended. (D3, D8; N12, N23)
 - `GetNextSafeSend` waits out a full limit for one period plus 1 s from
   the last reply that reported the state, a HEAD's too, whoever sent the
   requests it counted. A request since then that brought no usable state
@@ -534,6 +536,19 @@ remain ordinary definition updates and retain history.
   wedges — containment simply prefers a clean, actionable error.
   Missing, non-numeric, and negative values are non-retryable the
   same way (terminal `RateLimited`, D8).
+- *Amendment, 2026-12-23 (#745).* The deadline after a 429 holds the
+  pump, not only the request that got it. Every 429 with an acceptable
+  `Retry-After` sets the pump's hold, the one a HEAD 429 sets (D4), to
+  `now + RetryAfter + RETRY_BUCKET_PAD + buffer`. It is set when the
+  reply lands, before the token is checked and whatever the attempt; it
+  never moves earlier, and it outlives the request. A request that is
+  stopped or out of attempts still completes at once: only the next send
+  of that policy waits. Reason: `GetNextSafeSend` knows a rule's period
+  and not its penalty, so after a 429 on a 10 s limit with a 60 s penalty
+  the next refresh could send after 11 s. The retry no longer has a sleep
+  of its own: each attempt is paced as the first is, to the later of
+  `GetNextSafeSend` and the hold, which is the deadline of the table
+  above.
 - **Retry sleeps are permit-free (R4-1):** the permit is released the
   moment the reply finishes (D5's permit span) and each attempt
   re-acquires the gate — a permit is never held across a retry sleep.
