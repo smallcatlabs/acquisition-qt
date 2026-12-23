@@ -33,7 +33,7 @@ namespace {
     //     success and pc's leagues, every entry saying `pc`, so a login
     //     that asked would offer Path of Exile 1 leagues. The account
     //     league list the documentation gives `poe2` is another request,
-    //     which nobody has asked and the application does not make.
+    //     which was not found (N61) and the application does not make.
     struct KnownRealm
     {
         QStringView realm;
