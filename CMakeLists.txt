@@ -256,7 +256,7 @@ if(NOT TARGET glaze)
     FetchContent_Declare(
         glaze
         GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG        2518e7570d95c88a8622ed48cd7f80ce7290ce5b # v8.4.0
+        GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(glaze)
