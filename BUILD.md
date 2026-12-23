@@ -16,7 +16,7 @@ The CMake project currently requires Qt 6.11 or newer with these Qt modules:
 ## CMake
 
 CMake 3.31 or newer. That is the oldest CMake the tree configures under, and
-the reason is a dependency: the fetched glaze v8.4.0 requires it. An older
+the reason is a dependency: the fetched glaze v9.1.0 requires it. An older
 CMake is refused on the first line of `CMakeLists.txt`.
 
 The number is written wherever CMake needs to be told it, and a change of it
@@ -102,7 +102,7 @@ acquisition's own test suite stays enabled.
 
 glaze is the dependency most likely to raise a floor. It already sets the
 CMake minimum ("CMake"). It aims to support only the latest three releases
-of GCC and Clang, and v8.4.0 is tested with Clang 18 and newer and GCC 13 and
+of GCC and Clang, and v9.1.0 is tested with Clang 18 and newer and GCC 13 and
 newer. When glaze is bumped, compare the compilers its README names with
 "Compiler Requirements". No job builds with Clang (#632), so a newer glaze
 that leaves Clang 19 behind would go unnoticed.
