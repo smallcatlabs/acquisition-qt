@@ -1223,6 +1223,18 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QVERIFY(!shown().contains("Rare"));
     tabs->setCurrentIndex(1);
     QVERIFY(shown().contains("Rare"));
+
+    // The maintainer's search of 2026-12-23: all of it comes across.
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "https://www.pathofexile.com/trade/search/Covens/"
+                           "H4sIAAAAAAAAEyXJwQkAIQwF0V7-"
+                           "WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRM"
+                           "aiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 2);
+    QVERIFY(shown().contains("+#% total to Cold Resistance"));
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "opened-whole");
 }
 
 void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()

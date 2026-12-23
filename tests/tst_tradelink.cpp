@@ -5,11 +5,13 @@
 
 #include <QFile>
 #include <QMap>
+#include <QSet>
 
 #include <memory>
 
 #include "filters/filterspec.h"
 #include "gamedata.h"
+#include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "tradelink.h"
@@ -35,6 +37,7 @@ private slots:
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
     void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
+    void everyPseudoModHasTheSitesIdForIt();
     void everyCategoryIsAClassOfTheGameData();
     void everyRarityIsAChoiceOfTheFilter();
 
@@ -199,7 +202,7 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
         "type_filters.category: amulets",
         "type_filters.rarity: Rare",
         "misc_filters.mirrored: no",
-        "* The stat \"pseudo.pseudo_total_fire_resistance\" has no counterpart here.",
+        "acquisition.stats: and .. [+#% total to Fire Resistance 80..]",
     };
     QTest::newRow("q6") << QStringList{
         "type_filters.category: body armours",
@@ -208,7 +211,7 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
         "* \"misc_filters\" is switched off in the link.",
     };
     QTest::newRow("covens") << QStringList{
-        "* The stat \"pseudo.pseudo_total_cold_resistance\" has no counterpart here.",
+        "acquisition.stats: and .. [+#% total to Cold Resistance ..]",
     };
 }
 
@@ -426,6 +429,27 @@ void TradeLinkTest::aQueryWithMoreStatsThanTheFormCanShowIsRefused()
     const auto refused = ReadTradeQuery(query(101), *m_catalog, *m_game_data);
     QVERIFY(!refused);
     QCOMPARE(refused.error(), QString("The search in this link has more than 100 stats."));
+}
+
+// The site's ids are in the fixture; the game data has none of the totals.
+void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
+{
+    const QByteArrayList site = fixture("trade-links/pseudo-ids.txt").split('\n');
+    QSet<QString> ids;
+    QStringList without;
+    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        const QString &id = pseudo_mod.trade_id;
+        if (id.isEmpty()) {
+            without << name;
+            continue;
+        }
+        QVERIFY2(site.contains(id.toLatin1()), qPrintable(id));
+        QVERIFY2(!ids.contains(id), qPrintable(id));
+        ids.insert(id);
+        QCOMPARE(m_game_data->TradeStatOf(id).mod_name, name);
+    }
+    // The site writes "#% total increased Physical Damage".
+    QCOMPARE(without, QStringList{"+#% total increased Physical Damage"});
 }
 
 void TradeLinkTest::everyCategoryIsAClassOfTheGameData()

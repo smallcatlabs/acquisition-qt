@@ -287,7 +287,10 @@ What comes across:
   off on the site is switched off here, and a group switched off has all its
   rows switched off. A stat is found from whatever part of an item it comes
   (see [Mods and pseudomods](mods-and-pseudomods.md)): the site's *Explicit*,
-  *Implicit* or *Crafted* before it is not kept.
+  *Implicit* or *Crafted* before it is not kept. A total of the site's, such as
+  *+#% total to Cold Resistance*, becomes the pseudomod of the same name, if
+  there is one. (*#% total increased Physical Damage* has another name here and
+  does not come across.)
 - The item's name and type, or the words typed in the site's search box, as the
   *Name*.
 
@@ -298,18 +301,17 @@ Acquisition has no counterpart for:
   the table;
 - a category that takes in several types, such as *Any Weapon*, *Flask* or
   *Map*;
-- a stat the game data does not name. That includes the site's own totals,
-  such as *+#% total to Cold Resistance*, even where Acquisition has the same
-  pseudomod: add those by hand;
+- a stat the game data does not name, and a total of the site's that is no
+  pseudomod here, such as *+# total maximum Life*;
 - a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
   and a unique's variant.
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
-item shows them, where the site compares them at maximum quality. A min or max
-on a stat of the site's first *Weighted Sum* is read as in its *Weighted Sum
-v2*. The league, the realm and the site's choice of listings (*Instant Buyout*
-and the others) are not used, and the message does not mention them.
+item shows them, where the site compares them at maximum quality. A min or max on a stat of the site's first *Weighted Sum*
+is read as in its *Weighted Sum v2*. The league, the realm and the site's choice
+of listings (*Instant Buyout* and the others) are not used, and the message does
+not mention them.
 
 ## Item table columns
 

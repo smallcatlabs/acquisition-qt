@@ -3,46 +3,44 @@
 
 #include "pseudomods.h"
 
-// Key: a pseudo-mod; value: the mods whose values it sums. A mod listed n
-// times is counted n times (an all-elemental line counts three times toward
-// the total elemental resistance). Lines of every section of an item feed the
-// sums. The list follows the one poe.trade used.
+// The list follows the one poe.trade used. Its trade ids are those the site
+// gives the same text.
 
 // clang-format off
 const PseudoModMap PseudoModManager::SUMMING_MODS = {
     {
         "+#% total to Cold Resistance",
-        {
+        {"pseudo.pseudo_total_cold_resistance", {
             "+#% to Cold Resistance",
             "+#% to Fire and Cold Resistances",
             "+#% to Cold and Lightning Resistances",
             "+#% to Cold and Chaos Resistances",
             "+#% to all Elemental Resistances"
-        }
+        }}
     },
     {
         "+#% total to Fire Resistance",
-        {
+        {"pseudo.pseudo_total_fire_resistance", {
             "+#% to Fire Resistance",
             "+#% to Fire and Cold Resistances",
             "+#% to Fire and Lightning Resistances",
             "+#% to Fire and Chaos Resistances",
             "+#% to all Elemental Resistances"
-        }
+        }}
     },
     {
         "+#% total to Lightning Resistance",
-        {
+        {"pseudo.pseudo_total_lightning_resistance", {
             "+#% to Lightning Resistance",
             "+#% to Fire and Lightning Resistances",
             "+#% to Cold and Lightning Resistances",
             "+#% to Lightning and Chaos Resistances",
             "+#% to all Elemental Resistances"
-        }
+        }}
     },
     {
         "+#% total Elemental Resistance",
-        {
+        {"pseudo.pseudo_total_elemental_resistance", {
             // "+#% total to Fire Resistance":
             "+#% to Fire Resistance",
             "+#% to Fire and Cold Resistances",
@@ -61,20 +59,20 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Cold and Lightning Resistances",
             "+#% to Lightning and Chaos Resistances",
             "+#% to all Elemental Resistances"
-        }
+        }}
     },
     {
         "+#% total to Chaos Resistance",
-        {
+        {"pseudo.pseudo_total_chaos_resistance", {
             "+#% to Chaos Resistance",
             "+#% to Fire and Chaos Resistances",
             "+#% to Cold and Chaos Resistances",
             "+#% to Lightning and Chaos Resistances"
-        }
+        }}
     },
     {
         "+#% total Resistance",
-        {
+        {"pseudo.pseudo_total_resistance", {
             // "+#% total to Fire Resistance":
             "+#% to Fire Resistance",
             "+#% to Fire and Cold Resistances",
@@ -98,235 +96,236 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Fire and Chaos Resistances",
             "+#% to Cold and Chaos Resistances",
             "+#% to Lightning and Chaos Resistances"
-        }
+        }}
     },
     {
         "+# total to Strength",
-        {
+        {"pseudo.pseudo_total_strength", {
             "+# to Strength",
             "+# to Strength and Dexterity",
             "+# to Strength and Intelligence",
             "+# to all Attributes"
-        }
+        }}
     },
     {
         "+# total to Dexterity",
-        {
+        {"pseudo.pseudo_total_dexterity", {
             "+# to Dexterity",
             "+# to Strength and Dexterity",
             "+# to Dexterity and Intelligence",
             "+# to all Attributes"
-        }
+        }}
     },
     {
         "+# total to Intelligence",
-        {
+        {"pseudo.pseudo_total_intelligence", {
             "+# to Intelligence",
             "+# to Strength and Intelligence",
             "+# to Dexterity and Intelligence",
             "+# to all Attributes"
-        }
+        }}
     },
     {
         "+# total maximum Energy Shield",
-        {
+        {"pseudo.pseudo_total_energy_shield", {
             "+# to maximum Energy Shield"
-        }
+        }}
     },
     {
         "+#% total Attack Speed",
-        {
+        {"pseudo.pseudo_total_attack_speed", {
             "#% increased Attack Speed"
-        }
+        }}
     },
     {
         "+#% total Cast Speed",
-        {
+        {"pseudo.pseudo_total_cast_speed", {
             "#% increased Cast Speed"
-        }
+        }}
     },
     {
         "+#% total increased Physical Damage",
-        {
+        {"", {
             "#% increased Physical Damage",
             "#% increased Global Physical Damage"
-        }
+        }}
     },
     {
         "+#% total Critical Strike Chance for Spells",
-        {
+        {"pseudo.pseudo_critical_strike_chance_for_spells", {
             "#% increased Global Critical Strike Chance",
             "#% increased Spell Critical Strike Chance"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Gems",
-        {
+        {"pseudo.pseudo_total_additional_gem_levels", {
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Elemental Gems",
-        {
+        {"pseudo.pseudo_total_additional_elemental_gem_levels", {
             "+# to Level of Socketed Elemental Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Fire Gems",
-        {
+        {"pseudo.pseudo_total_additional_fire_gem_levels", {
             "+# to Level of Socketed Fire Gems",
             "+# to Level of Socketed Elemental Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Cold Gems",
-        {
+        {"pseudo.pseudo_total_additional_cold_gem_levels", {
             "+# to Level of Socketed Cold Gems",
             "+# to Level of Socketed Elemental Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Lightning Gems",
-        {
+        {"pseudo.pseudo_total_additional_lightning_gem_levels", {
             "+# to Level of Socketed Lightning Gems",
             "+# to Level of Socketed Elemental Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Chaos Gems",
-        {
+        {"pseudo.pseudo_total_additional_chaos_gem_levels", {
             "+# to Level of Socketed Chaos Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Spell Gems",
-        {
+        {"pseudo.pseudo_total_additional_spell_gem_levels", {
             "+# to Level of Socketed Spell Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Projectile Gems",
-        {
+        {"pseudo.pseudo_total_additional_projectile_gem_levels", {
             "+# to Level of Socketed Projectile Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Bow Gems",
-        {
+        {"pseudo.pseudo_total_additional_bow_gem_levels", {
             "+# to Level of Socketed Bow Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Melee Gems",
-        {
+        {"pseudo.pseudo_total_additional_melee_gem_levels", {
             "+# to Level of Socketed Melee Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Minion Gems",
-        {
+        {"pseudo.pseudo_total_additional_minion_gem_levels", {
             "+# to Level of Socketed Minion Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Strength Gems",
-        {
+        {"pseudo.pseudo_total_additional_strength_gem_levels", {
             "+# to Level of Socketed Strength Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Dexterity Gems",
-        {
+        {"pseudo.pseudo_total_additional_dexterity_gem_levels", {
             "+# to Level of Socketed Dexterity Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Intelligence Gems",
-        {
+        {"pseudo.pseudo_total_additional_intelligence_gem_levels", {
             "+# to Level of Socketed Intelligence Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Aura Gems",
-        {
+        {"pseudo.pseudo_total_additional_aura_gem_levels", {
             "+# to Level of Socketed Aura Gems",
             "+# to Level of Socketed Gems"
-        }
-        },
-    {
-        "+# total to Level of Socketed Movement Gems",
-        {
-            "+# to Level of Socketed Movement Gems",
-            "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
-        "+# total to Level of Socketed Curse Gems", {
+        "+# total to Level of Socketed Movement Gems",
+        {"pseudo.pseudo_total_additional_movement_gem_levels", {
+            "+# to Level of Socketed Movement Gems",
+            "+# to Level of Socketed Gems"
+        }}
+    },
+    {
+        "+# total to Level of Socketed Curse Gems",
+        {"pseudo.pseudo_total_additional_curse_gem_levels", {
             "+# to Level of Socketed Curse Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Vaal Gems",
-        {
+        {"pseudo.pseudo_total_additional_vaal_gem_levels", {
             "+# to Level of Socketed Vaal Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Support Gems",
-        {
+        {"pseudo.pseudo_total_additional_support_gem_levels", {
             "+# to Level of Socketed Support Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Skill Gems",
-        {
+        {"pseudo.pseudo_total_additional_skill_gem_levels", {
             "+# to Level of Socketed Skill Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Warcry Gems",
-        {
+        {"pseudo.pseudo_total_additional_warcry_gem_levels", {
             "+# to Level of Socketed Warcry Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     },
     {
         "+# total to Level of Socketed Golem Gems",
-        {
+        {"pseudo.pseudo_total_additional_golem_gem_levels", {
             "+# to Level of Socketed Golem Gems",
             "+# to Level of Socketed Gems"
-        }
+        }}
     }
 };
 // clang-format on
 
-PseudoModMap PseudoModManager::reverseMap(const PseudoModMap &map)
+PseudoModLookup PseudoModManager::reverseMap(const PseudoModMap &map)
 {
-    PseudoModMap reverse_map;
-    for (const auto &[pseudo_mod, real_mods] : map) {
-        for (const auto &real_mod : real_mods) {
-            reverse_map[real_mod].push_back(pseudo_mod);
+    PseudoModLookup reverse_map;
+    for (const auto &[name, pseudo_mod] : map) {
+        for (const auto &real_mod : pseudo_mod.sums) {
+            reverse_map[real_mod].push_back(name);
         }
     }
     return reverse_map;
 }
 
-const PseudoModMap PseudoModManager::SUMMING_MODS_LOOKUP = PseudoModManager::reverseMap(
+const PseudoModLookup PseudoModManager::SUMMING_MODS_LOOKUP = PseudoModManager::reverseMap(
     PseudoModManager::SUMMING_MODS);

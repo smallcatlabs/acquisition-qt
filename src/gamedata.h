@@ -72,7 +72,7 @@ public:
     // A stat of the trade site's searches, by its id there: the site's text
     // for it, and the mod name that is that text, without what the site adds
     // at its end to tell two stats apart ("+# to Armour (Local)"). Each is
-    // empty when the game data does not give it.
+    // empty when neither the game data nor the pseudo-mods give it.
     struct TradeStat
     {
         QString text;
