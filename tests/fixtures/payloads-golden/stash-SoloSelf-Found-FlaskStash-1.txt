@@ -69,7 +69,7 @@ tooltip:
   <hr>
   <font color='#88f'>Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds<br>
   29% chance to inflict a Grasping Vine on Melee Weapon Hit</font></center>
-hash: f301d385b33a80162e284857400da15c
+hash: fe6ce507ab0aef763bab71087428fdd7
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

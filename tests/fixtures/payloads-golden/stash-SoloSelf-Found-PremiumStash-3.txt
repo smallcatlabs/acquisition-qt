@@ -12,9 +12,9 @@ properties:
   Ward = 400 (number 400)
 requirements: Dex 66, Int 66, Level 68, Str 66
 mod table:
+  #% increased Rarity of Items found = 11
   #% increased Ward = 48
   +# to Ward = 99
-  +#% to Item Rarity = 11
   Regenerate # Life per second = 40.1
 path of building:
   Item Class: Helmets
@@ -41,7 +41,7 @@ path of building:
   { Explicit Modifier }
   Regenerate 40.1 Life per second
   { Explicit Modifier }
-  +11% to Item Rarity
+  11% increased Rarity of Items found
 tooltip:
   <center><font color='#fff'>Demon Keep Runic Crown</font><hr>
   Ward: <font color='#88f'>400</font><br>
@@ -51,8 +51,8 @@ tooltip:
   <font color='#88f'>+99 to Ward<br>
   48% increased Ward<br>
   Regenerate 40.1 Life per second<br>
-  +11% to Item Rarity</font></center>
-hash: 7fca5a4ac074396cfbd655fff2573624
+  11% increased Rarity of Items found</font></center>
+hash: e2a3c0188385bccd644273b3eb520719
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -69,8 +69,8 @@ flags: identified, path of building item
 influence: hunter, hunter
 requirements: Level 54
 mod table:
+  #% increased Rarity of Items found = 9
   #% of Physical Attack Damage Leeched as Mana = 0.4
-  +#% to Item Rarity = 9
   +#% to Lightning Resistance = 19
   +#% to all Elemental Resistances = 11
   +#% total Elemental Resistance = 52
@@ -91,7 +91,7 @@ path of building:
   Item Level: 73
   --------
   { Implicit Modifier }
-  +9% to Item Rarity
+  9% increased Rarity of Items found
   --------
   { Explicit Modifier }
   +11% to all Elemental Resistances
@@ -107,13 +107,13 @@ tooltip:
   <center><font color='#fff'>Grim Knot Gold Ring</font><hr>
   Requires Level <font color='#fff'>54</font><br>
   <hr>
-  <font color='#88f'>+9% to Item Rarity</font><br>
+  <font color='#88f'>9% increased Rarity of Items found</font><br>
   <hr>
   <font color='#88f'>+11% to all Elemental Resistances<br>
   +19% to Lightning Resistance<br>
   0.4% of Physical Attack Damage Leeched as Mana<br>
   You and your Minions take 33% reduced Reflected Elemental Damage</font></center>
-hash: 0fefc90febfe0d6448889630e1965b02
+hash: 93067f87d292fba49e936af058f134eb
 
 === Dreadsurge Cleaver
 id: df620688d23969892f52687717adf9514700d43fda7c81c00587931119bd1196

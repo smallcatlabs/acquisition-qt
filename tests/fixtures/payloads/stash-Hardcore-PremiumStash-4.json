@@ -123,7 +123,7 @@
    ],
    "implicitMods": [
     {
-     "description": "+9% to [PlayerItemRarity|Item Rarity]"
+     "description": "9% increased Rarity of Items found"
     }
    ],
    "explicitMods": [

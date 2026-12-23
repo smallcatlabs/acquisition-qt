@@ -10,15 +10,15 @@ properties:
   Map Area = Arcade
 number without a property: Map Tier = 1
 mod table:
-  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at #% value\nCan be Anointed up to # times = 14
   Natural inhabitants of this area have been removed = 0
 tooltip:
   <center><font color='#fff'>Blighted Map (Tier 1)</font><hr>
   Map Area: <font color='#fff'>Arcade</font><br>
   <hr>
-  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  <font color='#88f'>Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at 25% value\nCan be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
-hash: 61eb4e4565fc03551ed2ec9de7a047d0
+hash: e23ec0660d5477d661b65e45f6be7c2b
 
 === Blighted Map (Tier 11)
 id: fdc1fa993e4753f65acc7928b354f3d6a73f70e3917b131442db107a67cbe13d
@@ -33,7 +33,7 @@ properties:
 number without a property: Map Tier = 11
 number without a property: Quality = 5
 mod table:
-  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at #% value\nCan be Anointed up to # times = 14
   Natural inhabitants of this area have been removed = 0
 tooltip:
   <center><font color='#fff'>Blighted Map (Tier 11)</font><hr>
@@ -41,9 +41,9 @@ tooltip:
   Item Quantity: <font color='#88f'>+5%</font><br>
   Quality (Quantity): <font color='#88f'>+5%</font><br>
   <hr>
-  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  <font color='#88f'>Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at 25% value\nCan be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
-hash: 695125688c13a3136e5e44cf59576093
+hash: 7be12be23ee5c9e0bc5dce69b5629b8e
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

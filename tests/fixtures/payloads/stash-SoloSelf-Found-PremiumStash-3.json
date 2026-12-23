@@ -97,7 +97,7 @@
      "description": "Regenerate 40.1 Life per second"
     },
     {
-     "description": "+11% to [PlayerItemRarity|Item Rarity]"
+     "description": "11% increased Rarity of Items found"
     }
    ],
    "frameType": 2,

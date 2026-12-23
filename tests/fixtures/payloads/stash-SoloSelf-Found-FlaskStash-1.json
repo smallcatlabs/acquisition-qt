@@ -1213,10 +1213,10 @@
    ],
    "implicitMods": [
     {
-     "description": "25% chance to [Blind] Enemies on Hit with Melee Weapons"
+     "description": "25% chance to Blind Enemies on Hit with Melee Weapons"
     },
     {
-     "description": "35% increased Effect of [Blind] from Melee Weapons"
+     "description": "35% increased Effect of Blind from Melee Weapons"
     }
    ],
    "explicitMods": [

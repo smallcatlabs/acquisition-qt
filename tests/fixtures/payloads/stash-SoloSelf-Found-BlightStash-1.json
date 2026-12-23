@@ -613,7 +613,7 @@
    "monsterLevel": 68,
    "implicitMods": [
     {
-     "description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"
+     "description": "Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at 25% value\nCan be Anointed up to 3 times"
     },
     {
      "description": "Natural inhabitants of this area have been removed"
@@ -677,7 +677,7 @@
    "monsterLevel": 78,
    "implicitMods": [
     {
-     "description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"
+     "description": "Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at 25% value\nCan be Anointed up to 3 times"
     },
     {
      "description": "Natural inhabitants of this area have been removed"

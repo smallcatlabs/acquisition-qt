@@ -179,13 +179,15 @@ mod lines that reach no mod name: 247, 177 of them different
   You and nearby allies gain 49% more Armour
   You and nearby allies gain 54% increased Critical Strike Chance
   You and nearby allies gain 930 additional Armour
-mod lines filed under their own text: 44, 37 of them different
+mod lines filed under their own text: 48, 40 of them different
+  11% increased Rarity of Items found
   14% increased Rogue's Marker value of primary Heist Target
   25% chance to Blind Enemies on Hit with Melee Weapons
   29% chance to inflict a Grasping Vine on Melee Weapon Hit
   30% increased Dead Man's Sulphur found in this Area
   35% increased Effect of Blind from Melee Weapons
   8% increased Job Experience gain
+  9% increased Rarity of Items found
   9% reduced Hiring Fee
   Added Small Passive Skills grant: 12% increased Lightning Damage
   Added Small Passive Skills grant: 12% increased Physical Damage
@@ -197,6 +199,7 @@ mod lines filed under their own text: 44, 37 of them different
   Added Small Passive Skills grant: Minions have 12% increased maximum Life
   Allocates Arcane Potency
   Allocates Watchtowers
+  Area is infested with Fungal Growths\nMap's Item Quantity Modifiers also affect Blight Chest count at 25% value\nCan be Anointed up to 3 times
   Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire
   Delirium Reward Type: Armour
   Delirium Reward Type: Currency
