@@ -613,6 +613,8 @@ set(ACQ_UTIL
     src/util/fatalerror.h
     src/util/glaze_qt.h
     src/util/json_glaze.h
+    src/util/gunzip.cpp
+    src/util/gunzip.h
     src/util/json_readers.cpp
     src/util/json_readers.h
     src/util/json_writers.cpp
