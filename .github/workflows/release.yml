@@ -6,11 +6,14 @@ name: Release
 # succeeded creates the Sentry release and one draft GitHub release with the
 # three packages attached. The maintainer publishes the draft by hand.
 #
+# macOS is built on the maintainer's Mac when its runner is up, and on a
+# GitHub-hosted one otherwise; "Pick Mac runner" decides.
+#
 # Started by hand it is a dry run by default: it checks the version, builds,
 # and stops before the release job. With macos_runner=laptop it builds only
 # macOS, on the maintainer's Mac; with dry_run off on a tag it then creates
 # the draft, taking the Linux and Windows packages from the tag's own run.
-# That is the fallback when GitHub cannot allocate a Mac.
+# That is the fallback when the macOS build of the tag's run got no Mac.
 #
 # CodeQL (codeql.yml) and the sanitizers (sanitizers.yml) run on the same tags
 # from their own workflows; nothing here waits for them. A final tag is built
@@ -27,10 +30,10 @@ on:
         type: boolean
         default: true
       macos_runner:
-        description: 'github: a GitHub-hosted Mac. laptop: build only macOS, on the maintainer''s one-job VM (label smallcat-macos), started by hand; Linux and Windows come from the tag''s run.'
+        description: 'auto: the maintainer''s Mac when its runner is up, else a GitHub-hosted one. github: a GitHub-hosted Mac. laptop: build only macOS, on the maintainer''s one-job VM (label smallcat-macos), started by hand; Linux and Windows come from the tag''s run.'
         type: choice
-        options: [github, laptop]
-        default: github
+        options: [auto, github, laptop]
+        default: auto
 
 permissions:
   contents: read
@@ -90,13 +93,49 @@ jobs:
     uses: ./.github/workflows/build-linux.yml
     secrets: inherit
 
+  # Picks the Mac (BUILD.md, "Where CI runs"): the maintainer's one-job VM, or
+  # a GitHub-hosted one, by the rule tests.yml has for Linux. While the VM is
+  # up and free its host writes the time into the organization variable
+  # SMALLCAT_MAC_POOL every minute, and `off` when it stops. Anything
+  # unexpected picks GitHub's. It runs after the version job, so nothing is
+  # built on that Mac from a tag that is not signed.
+  mac-runner:
+    name: Pick Mac runner
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Pick runner
+        id: pick
+        env:
+          HEARTBEAT: ${{ vars.SMALLCAT_MAC_POOL }}
+          # Empty on a tag push, which picks as auto does.
+          CHOSEN: ${{ inputs.macos_runner }}
+        run: |
+          max_age=300
+          now=$(date +%s)
+          if [ "$CHOSEN" = laptop ] || [ "$CHOSEN" = github ]; then
+            runner=$CHOSEN why='chosen by hand'
+          elif ! [[ $HEARTBEAT =~ ^[1-9][0-9]{0,11}$ ]]; then
+            runner=github why='the runner is off (SMALLCAT_MAC_POOL is not a time)'
+          elif (( now - HEARTBEAT > max_age )); then
+            runner=github why="the runner was last heard from $(( (now - HEARTBEAT) / 60 )) minutes ago"
+          else
+            runner=laptop why="the runner was heard from $(( now - HEARTBEAT )) seconds ago"
+          fi
+          echo "runner=$runner" >> "$GITHUB_OUTPUT"
+          where=$([ "$runner" = laptop ] && echo "the maintainer's Mac" || echo 'a GitHub-hosted Mac')
+          echo "macOS is built on $where: $why." | tee -a "$GITHUB_STEP_SUMMARY"
+
   macos:
     name: macOS
-    needs: version
+    needs: [version, mac-runner]
     uses: ./.github/workflows/build-macos.yml
     with:
-      # Empty on a tag push, so a tag push always builds on a GitHub-hosted Mac.
-      runner: ${{ inputs.macos_runner || 'github' }}
+      runner: ${{ needs.mac-runner.outputs.runner }}
     secrets: inherit
 
   windows:
@@ -108,7 +147,7 @@ jobs:
 
   release:
     name: Create draft release
-    needs: [version, linux, macos, windows]
+    needs: [version, linux, mac-runner, macos, windows]
     # Linux and Windows are skipped, not failed, on the macOS fallback. A
     # macOS job GitHub found no Mac for ends cancelled, not failed.
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.ref_type == 'tag' && !inputs.dry_run }}
@@ -216,7 +255,7 @@ jobs:
   # re-run, so say so where it will be seen.
   dry-run:
     name: No release (dry run)
-    needs: [version, linux, macos, windows]
+    needs: [version, linux, mac-runner, macos, windows]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.event_name == 'workflow_dispatch' && (inputs.dry_run || github.ref_type != 'tag') }}
     runs-on: ubuntu-latest
     steps:

@@ -43,6 +43,10 @@ other suffixes as `pre-release`, and no suffix as `production`.
    git push origin v0.18.12-beta.1
    ```
 
+   Start the runner on the maintainer's Mac first, and wait until it is up:
+   macOS is then built there. Otherwise it is built on a GitHub-hosted Mac,
+   which GitHub often cannot allocate (`BUILD.md`, "Where CI runs").
+
 3. The tag starts three workflows:
    - **Release** (`release.yml`). Its first job reads the version and fails
      within a minute if the tag is not `v<version>`, the version ends in
@@ -302,8 +306,9 @@ a test does, and it does not see what one run of ctest leaves out.
   released. The fix goes into `master` with the next `-beta.N`, which is
   tagged.
 - **GitHub cannot allocate a Mac** (the macOS job is cancelled after 15
-  minutes, "not acquired by Runner of type hosted"): try **Re-run failed
-  jobs** once. If it is still stuck, let the tag's run finish, or cancel it
+  minutes, "not acquired by Runner of type hosted"): this happens only when
+  the maintainer's runner was not up as the tag was pushed (step 2). Try
+  **Re-run failed jobs** once. If it is still stuck, let the tag's run finish, or cancel it
   only after its Linux and Windows builds have passed: the fallback takes
   their packages from that run, and a cancelled build leaves none. Then start Release by hand (Actions, Release, Run workflow) on the
   tag, with `dry_run` off and `macos_runner: laptop`, and start the one-job
@@ -311,9 +316,11 @@ a test does, and it does not see what one run of ctest leaves out.
   only macOS; its release job takes the Linux and Windows packages from the
   run the tag push started (the newest such run for the tag's commit) and
   creates the draft. If `dry_run` is left on, it creates nothing and says
-  so in the run summary; start it again with `dry_run` off. Only a run
-  started by hand, which needs write access to the repository, can send a
-  job to that machine; a tag push never does.
+  so in the run summary; start it again with `dry_run` off.
+- **The macOS job waits for the maintainer's runner** (`Pick Mac runner` chose
+  it, and it went down before it took the job): start the runner again, and it
+  takes the job. To build on GitHub's Mac instead, stop the runner, cancel the
+  run and use **Re-run all jobs**: "Re-run failed jobs" keeps the choice.
 - **The tag is not signed**: the version job fails and nothing is built.
   Delete the tag, make it again with `git tag -s`, and push it.
 - **A final is not a scanned beta**: the version job fails and nothing is
