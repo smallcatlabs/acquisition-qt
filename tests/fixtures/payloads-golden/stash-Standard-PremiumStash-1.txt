@@ -65,6 +65,7 @@ mod table:
   #% increased Stun and Block Recovery = 18
   +# to Strength = 8
   +# to maximum Energy Shield = 12
+  +# total maximum Energy Shield = 12
   +# total to Strength = 8
 path of building:
   Item Class: Belts

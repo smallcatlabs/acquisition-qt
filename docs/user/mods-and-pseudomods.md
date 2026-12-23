@@ -203,6 +203,21 @@ present on an item that has at least one of its contributing mods.
 | `+# total to Dexterity` | Dexterity; Strength and Dexterity; Dexterity and Intelligence; all Attributes |
 | `+# total to Intelligence` | Intelligence; Strength and Intelligence; Dexterity and Intelligence; all Attributes |
 
+### Energy shield
+
+| Pseudomod | Sums |
+|---|---|
+| `+# total maximum Energy Shield` | `+# to maximum Energy Shield` |
+
+It is what the item's modifiers add, as on the trade site, not the *Energy
+Shield* the item shows: that is a filter of its own, in *Armour Filters*.
+
+The trade site's `+# total maximum Life` also counts half of the item's
+Strength, which a pseudomod here cannot do, so it is not offered. Use
+`+# to maximum Life`, which already adds up every such line of the item, or a
+**Weighted Sum** group: `+# to maximum Life` with weight 1 and
+`+# total to Strength` with weight 0.5 is the trade site's total.
+
 ### Speed, damage, and crit
 
 | Pseudomod | Sums |

@@ -97,6 +97,7 @@ mod table:
   +# to Dexterity = 40
   +# to maximum Energy Shield = 13
   +# to maximum Life = 28
+  +# total maximum Energy Shield = 13
   +# total to Dexterity = 40
   +#% to Cold Resistance = 44
   +#% to Fire and Lightning Resistances = 20

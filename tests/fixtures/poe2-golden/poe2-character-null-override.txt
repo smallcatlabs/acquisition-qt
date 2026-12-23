@@ -288,6 +288,7 @@ mod table:
   #% increased Energy Shield = 36
   +# to maximum Energy Shield = 27
   +# to maximum Mana = 11
+  +# total maximum Energy Shield = 27
   +#% to Cold Resistance = 7
   +#% to Fire Resistance = 15
   +#% total Cast Speed = 13
@@ -324,6 +325,7 @@ mod table:
   +# to Stun Threshold = 45
   +# to maximum Energy Shield = 26
   +# to maximum Life = 47
+  +# total maximum Energy Shield = 26
 tooltip:
   <center><font color='#fff'>Golem Carapace Silk Robe</font><hr>
   Body Armour<br>

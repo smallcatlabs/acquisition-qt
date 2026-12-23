@@ -46,6 +46,7 @@ private slots:
     void colourOnlySocketsUseTheColourAlphabet();
     void vestigialAndDesecratedModsAreKept();
     void realRingModTable();
+    void totalEnergyShieldSumsEverySection();
     void templateWithLiteralNumber();
     void negativeRollReducesResistanceTotals();
     void rangeIsAveraged();
@@ -631,6 +632,27 @@ void ItemTest::realRingModTable()
         QVERIFY2(table.contains(name), qPrintable(name));
         QCOMPARE(table.at(name), value);
     }
+}
+
+// #764: the trade site's total maximum Energy Shield counts one mod, on
+// whatever lines of the item it stands.
+void ItemTest::totalEnergyShieldSumsEverySection()
+{
+    const auto data = realStatTranslations();
+    const auto ring = makeItem(*data, "ring", R"json(,
+        "implicitMods": [{"description": "+17 to maximum Energy Shield"}],
+        "explicitMods": [
+            {"description": "+34 to maximum Energy Shield"},
+            {"description": "+48 to Intelligence"},
+            {"description": "+21 to maximum Energy Shield", "flags": {"crafted": true}}
+        ]
+    )json");
+    QCOMPARE(ring->mod_table().at("+# total maximum Energy Shield"), 72.0);
+
+    const auto without = makeItem(*data, "without", R"json(,
+        "explicitMods": [{"description": "+107 to maximum Life"}]
+    )json");
+    QVERIFY(!without->mod_table().contains("+# total maximum Energy Shield"));
 }
 
 // #265: a template whose own text holds a number ("Level 20", "0.5 second")
