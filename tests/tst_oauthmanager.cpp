@@ -9,16 +9,19 @@
 
 #include <QTest>
 
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QTimeZone>
 
 #include "datastore/sqlitedatastore.h"
 #include "fakenetworkmanager.h"
 #include "oauthtestaccess.h"
 #include "testsuite.h"
 #include "util/oauthmanager.h"
+#include "util/oauthtoken.h"
 
 // Takes the addresses the manager asks the browser to open.
 class OAuthTestBrowser : public QObject
@@ -39,6 +42,8 @@ private slots:
     void transitions();
     void classify_data();
     void classify();
+    void storedLoginIsWritten();
+    void storedLoginIsRead();
 
 private:
     OAuthTestBrowser m_browser;
@@ -338,7 +343,7 @@ void OAuthManagerTest::transitions()
         } else if (verb == "timer") {
             access.refreshNow();
         } else if (verb == "reject") {
-            emit network.bearerRejected("access-" + step.value(1));
+            emit network.bearerRejected(Credential("access-" + step.value(1)));
         } else {
             const int n = step.value(1).toInt();
             QVERIFY(n < network.count());
@@ -434,6 +439,64 @@ void OAuthManagerTest::classify()
                                        retry_after < 0 ? std::nullopt
                                                        : std::optional<int>(retry_after)),
              verdict);
+}
+
+// The login in the global store is read by later versions and by earlier ones,
+// and one that does not read is lost. These two tests hold its JSON: the
+// keys, the value types and the date format.
+void OAuthManagerTest::storedLoginIsWritten()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    FakeNetworkManager network;
+    SqliteDataStore datastore(dir.filePath("global.db"));
+    datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"refresh_token":"made-up-old"})");
+    const OAuthManager manager(network, datastore);
+    QCOMPARE(network.count(), 1);
+    network.sent(0).reply->finish({{"Content-Type", "application/json"}},
+                                  200,
+                                  QNetworkReply::NoError,
+                                  R"({"access_token":"made-up/access+\"é\"","expires_in":36000,)"
+                                  R"("token_type":"bearer","scope":"account:stashes",)"
+                                  R"("username":"Tester#1234","sub":"made-up-sub",)"
+                                  R"("refresh_token":"made-up/refresh+\\="})");
+
+    const QString stored = datastore.Get(DataStore::ReplaceOnly::OAuthToken);
+    const QString birthday
+        = QJsonDocument::fromJson(stored.toUtf8()).object().value("birthday").toString();
+    const QDateTime received = QDateTime::fromString(birthday, Qt::RFC2822Date).toLocalTime();
+    QVERIFY2(received.isValid(), qPrintable(stored));
+    QCOMPARE(stored,
+             QString(R"({"access_token":"made-up/access+\"é\"","expires_in":36000,)"
+                     R"("refresh_token":"made-up/refresh+\\=","scope":"account:stashes",)"
+                     R"("username":"Tester#1234","sub":"made-up-sub","token_type":"bearer",)"
+                     R"("birthday":"%1","access_expiration":"%2","refresh_expiration":"%3"})")
+                 .arg(birthday,
+                      received.addSecs(36000).toString(Qt::RFC2822Date),
+                      received.addDays(7).toString(Qt::RFC2822Date)));
+}
+
+void OAuthManagerTest::storedLoginIsRead()
+{
+    const OAuthToken token = OAuthToken::fromJson(
+        R"({"access_token":"made-up/access+\"é\"","expires_in":36000,)"
+        R"("refresh_token":"made-up/refresh+\\=","scope":"account:stashes",)"
+        R"("username":"Tester#1234","sub":"made-up-sub","token_type":"bearer",)"
+        R"("birthday":"01 Dec 2026 10:00:00 +0100",)"
+        R"("access_expiration":"01 Dec 2026 20:00:00 +0100",)"
+        R"("refresh_expiration":"08 Dec 2026 10:00:00 +0100"})");
+
+    QCOMPARE(token.access_token.reveal(), QString(R"(made-up/access+"é")"));
+    QCOMPARE(token.expires_in, 36000);
+    QCOMPARE(token.refresh_token.reveal(), QString(R"(made-up/refresh+\=)"));
+    QCOMPARE(token.scope, QString("account:stashes"));
+    QCOMPARE(token.username, QString("Tester#1234"));
+    QCOMPARE(token.sub, QString("made-up-sub"));
+    QCOMPARE(token.token_type, QString("bearer"));
+    const QDateTime received(QDate(2026, 12, 1), QTime(9, 0), QTimeZone::UTC);
+    QCOMPARE(token.birthday, received);
+    QCOMPARE(token.access_expiration, received.addSecs(36000));
+    QCOMPARE(token.refresh_expiration, received.addDays(7));
 }
 
 ACQ_TEST_MAIN(OAuthManagerTest)

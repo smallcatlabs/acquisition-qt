@@ -161,7 +161,7 @@ private:
     // Sends the token's refresh, and waits for it in Renewing.
     void renew(const OAuthToken &token, int failures);
     // The API turned away this access token (NetworkManager::bearerRejected).
-    void bearerRejected(const QString &access_token);
+    void bearerRejected(const Credential &access_token);
     QNetworkReply *post(const QByteArray &form);
 
     NetworkManager &m_network_manager;

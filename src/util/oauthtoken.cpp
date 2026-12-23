@@ -23,9 +23,9 @@ OAuthToken OAuthToken::fromTokens(const QVariantMap &tokens)
 {
     // clang-format off
     OAuthToken token{
-        .access_token  = tokens["access_token"].toString(),
+        .access_token  = Credential(tokens["access_token"].toString()),
         .expires_in    = tokens["expires_in"].toLongLong(),
-        .refresh_token = tokens["refresh_token"].toString(),
+        .refresh_token = Credential(tokens["refresh_token"].toString()),
         .scope         = tokens["scope"].toString(),
         .username      = tokens["username"].toString(),
         .sub           = tokens["sub"].toString(),

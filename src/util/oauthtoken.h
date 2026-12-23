@@ -7,14 +7,16 @@
 #include <QString>
 #include <QVariantMap>
 
+#include "util/credential.h"
+
 struct OAuthToken
 {
     static OAuthToken fromJson(const QString &json);
     static OAuthToken fromTokens(const QVariantMap &tokens);
 
-    QString access_token{};
+    Credential access_token{};
     long long expires_in{-1};
-    QString refresh_token{};
+    Credential refresh_token{};
     QString scope{};
     QString username{};
     QString sub{};

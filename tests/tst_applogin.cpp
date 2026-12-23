@@ -579,8 +579,8 @@ void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
     // The refresh token rotates on every refresh (N33): the new one is kept.
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
-    QCOMPARE(stored->access_token, kFreshAccess);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
 
     // The leagues arrive, and the user picks one.
     QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
@@ -653,8 +653,8 @@ void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
              QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->access_token, kFreshAccess);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
     // The listener is closed once access is granted: the same redirect again
     // is not answered, and nothing more is exchanged.
@@ -766,8 +766,8 @@ namespace {
             QCOMPARE(tokenPosts(fixture).size(), 1);
             const auto stored = storedToken(fixture);
             QVERIFY(stored);
-            QCOMPARE(stored->refresh_token, kStoredRefresh);
-            QCOMPARE(stored->access_token, kStoredAccess);
+            QCOMPARE(stored->refresh_token.reveal(), kStoredRefresh);
+            QCOMPARE(stored->access_token.reveal(), kStoredAccess);
 
             QVERIFY(!login.isEnabled());
             QVERIFY(!fixture.access().hasSession());
@@ -879,7 +879,7 @@ void AppLoginTest::storedLoginRefusedWhileTheBrowserIsOut()
              QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
 
     QCOMPARE(m_browser.opened.size(), 1);
     QCOMPARE(surprises(fixture), QString());
@@ -981,7 +981,7 @@ void AppLoginTest::failedReauthenticationKeepsTheLogin()
     QCOMPARE(tokenPosts(fixture).size(), 1);
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
 
     QVERIFY(login.isEnabled());
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
@@ -1190,7 +1190,7 @@ void AppLoginTest::refusedCodeExchangeIsShown()
              QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QVERIFY(error.isHidden());
 
     QCOMPARE(m_browser.opened.size(), 3);
@@ -1285,8 +1285,8 @@ void AppLoginTest::refusedReauthenticationKeepsTheLogin()
     // The refused exchange has put nothing in the place of the login held.
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
-    QCOMPARE(stored->access_token, kFreshAccess);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
 
     QVERIFY(login.isEnabled());
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
@@ -1476,8 +1476,8 @@ void AppLoginTest::loginEndsAWaitingBrowserLogin()
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
-    QCOMPARE(stored->access_token, kFreshAccess);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
 
     QCOMPARE(m_browser.opened.size(), 1);
@@ -1536,7 +1536,7 @@ void AppLoginTest::refusedLoginLeavesTheBrowserLoginWaiting()
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, kOtherAccount);
-    QCOMPARE(stored->refresh_token, kOtherRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kOtherRefresh);
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
     login.click();
@@ -1635,7 +1635,7 @@ void AppLoginTest::refreshWhileTheBrowserIsOutLeavesItWaiting()
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, kOtherAccount);
-    QCOMPARE(stored->refresh_token, kOtherRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kOtherRefresh);
     QVERIFY(error.isHidden());
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
@@ -1784,7 +1784,7 @@ void AppLoginTest::loginDuringTheCodeExchangeKeepsTheSession()
     auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
 
     // The next refresh is the held login's, and is taken.
@@ -1796,7 +1796,7 @@ void AppLoginTest::loginDuringTheCodeExchangeKeepsTheSession()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
@@ -1878,7 +1878,7 @@ void AppLoginTest::secondAuthenticateDuringTheCodeExchange()
              QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kFreshRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QVERIFY(error.isHidden());
     QVERIFY(!loggedText().contains(kRefreshFailedLog));
 
@@ -1955,7 +1955,7 @@ void AppLoginTest::staleRefreshLeavesANewerLoginAlone()
     auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, kOtherAccount);
-    QCOMPARE(stored->refresh_token, kOtherRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kOtherRefresh);
     QCOMPARE(fixture.access().identity().account(), kOtherAccount);
 
     // The next refresh is the other account's.
@@ -1966,7 +1966,7 @@ void AppLoginTest::staleRefreshLeavesANewerLoginAlone()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QCOMPARE(stored->username, kOtherAccount);
@@ -2039,7 +2039,7 @@ void AppLoginTest::redirectDuringARefreshIsTaken()
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
     QCOMPARE(stored->username, kOtherAccount);
-    QCOMPARE(stored->refresh_token, kOtherRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kOtherRefresh);
     QCOMPARE(authenticated.text(), QString("You are authenticated as \"%1\"").arg(kOtherAccount));
     QVERIFY(error.isHidden());
 
@@ -2115,7 +2115,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
     QVERIFY(QTest::qWaitFor(
         [&] {
             const auto stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
@@ -2145,7 +2145,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kOtherRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kOtherRefreshedRefresh);
         },
         10000));
     QCOMPARE(stored->username, kOtherAccount);
@@ -2266,7 +2266,7 @@ void AppLoginTest::heldLoginIsRefreshedOnTimeAfterAnAbandonedExchange()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
@@ -2383,7 +2383,7 @@ void AppLoginTest::refreshWithNoAnswerAtStartIsSaid()
     QCOMPARE(error.text(), QString(kUnreachableError));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->refresh_token, kStoredRefresh);
+    QCOMPARE(stored->refresh_token.reveal(), kStoredRefresh);
     QVERIFY(!login.isEnabled());
     QCOMPARE(authenticate.text(), QString(kReauthenticate));
     checkTokenRequestsCarryTheTimeout(fixture);
@@ -2445,8 +2445,8 @@ void AppLoginTest::refreshWithoutARefreshTokenKeepsTheOneHeld()
     QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
     auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->access_token, kFreshAccess);
-    QCOMPARE(stored->refresh_token, kStoredRefresh);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
+    QCOMPARE(stored->refresh_token.reveal(), kStoredRefresh);
 
     refreshNow(fixture);
     QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
@@ -2454,7 +2454,7 @@ void AppLoginTest::refreshWithoutARefreshTokenKeepsTheOneHeld()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
 
@@ -2497,7 +2497,7 @@ void AppLoginTest::refreshThatFailsIsTriedAgain()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QVERIFY(oauth.refreshDue() > std::chrono::seconds(35000));
@@ -3735,7 +3735,7 @@ void AppLoginTest::apiRejectionRenewsTheLogin()
         QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Active; }, 10000));
     const auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->access_token, kRefreshedAccess);
+    QCOMPARE(stored->access_token.reveal(), kRefreshedAccess);
     QVERIFY(loginStateLabel(fixture).isHidden());
 
     QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_checked->trigger(); })));
@@ -3986,7 +3986,7 @@ void AppLoginTest::loginWithAnExpiredAccessTokenLogsIn()
     QCOMPARE(tokenPosts(fixture).size(), 1);
     auto stored = storedToken(fixture);
     QVERIFY(stored);
-    QCOMPARE(stored->access_token, kFreshAccess);
+    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
     QVERIFY(stored->access_expiration);
     QVERIFY(*stored->access_expiration < QDateTime::currentDateTime());
     // The timer is overdue, and has not fired.
@@ -4004,7 +4004,7 @@ void AppLoginTest::loginWithAnExpiredAccessTokenLogsIn()
     QVERIFY(QTest::qWaitFor(
         [&] {
             stored = storedToken(fixture);
-            return stored && (stored->access_token == kRefreshedAccess);
+            return stored && (stored->access_token.reveal() == kRefreshedAccess);
         },
         10000));
     QCOMPARE(oauth.state(), OAuthManager::LoginState::Active);
@@ -4133,7 +4133,7 @@ void AppLoginTest::accountShownAndLoggedInIsTheOneHeld()
     QVERIFY(QTest::qWaitFor(
         [&] {
             const auto stored = storedToken(fixture);
-            return stored && (stored->refresh_token == kRefreshedRefresh);
+            return stored && (stored->refresh_token.reveal() == kRefreshedRefresh);
         },
         10000));
     QCOMPARE(oauth.account(), QString(AppFixture::kAccount));

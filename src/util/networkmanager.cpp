@@ -111,7 +111,7 @@ void NetworkManager::setPoeSessionId(const QString &poesessid)
     m_cookie_jar->setUserSession(poesessid.toUtf8());
 }
 
-void NetworkManager::setBearerToken(const QString &token)
+void NetworkManager::setBearerToken(const Credential &token)
 {
     m_bearerToken = token;
 }
@@ -131,12 +131,12 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
     // that its caller reports.
     const bool takes_token = (host == POE_API_HOST)
                              && (request.url().path() != POE_LEAGUE_LIST_PATH);
-    const QString bearer = takes_token ? m_bearerToken : QString();
+    const Credential bearer = takes_token ? m_bearerToken : Credential();
     if (!bearer.isEmpty()) {
-        QString masked{bearer};
+        QString masked = bearer.reveal();
         masked.fill('*');
         spdlog::trace("NetworkManager: setting bearer token: {} (masked for security)", masked);
-        request.setRawHeader("Authorization", "Bearer " + bearer.toUtf8());
+        request.setRawHeader("Authorization", "Bearer " + bearer.reveal().toUtf8());
     }
 
     spdlog::trace("Network: requesting {}", request.url().toDisplayString());
