@@ -85,6 +85,9 @@ With **Report crashes** enabled on the login window, native crashes are sent to
 the developer through Sentry. Reports contain a stack trace and the Acquisition
 version; they do not include your item data.
 
+Sentry is also told that Acquisition ran, for how long, and whether it ended
+in a crash, together with its version. This shows how often a version crashes.
+
 The choice is read when Acquisition starts, so changing it takes effect at the
 next launch. With it turned off, the crash reporter is not started at all.
 A crash reporter that has started cannot be stopped, so clearing the box asks
