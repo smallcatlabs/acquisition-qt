@@ -261,7 +261,7 @@ bool matches(const Item &item, const ColorsState &state, const ColorsPayload &pa
 }
 bool matches(const Item &item, const BoolState &state, const BoolPayload &payload)
 {
-    return !state.checked || payload.predicate(item);
+    return !state.choice.has_value() || payload.predicate(item) == *state.choice;
 }
 bool matches(const Item &item, const ModsState &state, const ModsPayload &)
 {

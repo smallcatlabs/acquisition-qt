@@ -4,7 +4,6 @@
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
 #include <QGridLayout>
@@ -74,7 +73,7 @@ private slots:
     void editNeverClosesAGroup();
     void groupTheUserOpenedStaysOpenInEverySearch();
     void resetClosesTheGroupsItsValuesHeldOpen();
-    void checkBoxesAndModsCollapseAsTheOtherGroupsDo();
+    void flagsAndModsCollapseAsTheOtherGroupsDo();
     void openingAGroupAsksForNoWiderForm();
     void resetListTakesTheSameChoiceAgain();
     // Last: it loads more item classes, for every test after it.
@@ -351,7 +350,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
         return edit->placeholderText() == "G";
     });
     auto *rarity = harness.findByLabel<QComboBox>("Rarity");
-    auto *corrupted = harness.findByLabel<QCheckBox>("Corrupted");
+    auto *corrupted = harness.findByLabel<QComboBox>("Corrupted");
     QVERIFY(tab);
     QVERIFY(name);
     QVERIFY(critMin);
@@ -368,7 +367,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     colorR->setText("2");
     colorG->setText("1");
     rarity->setCurrentText("Rare");
-    corrupted->setChecked(true);
+    corrupted->setCurrentText("No");
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
@@ -385,7 +384,7 @@ void SearchFormTest::filterStateRestoresAcrossTabSwitch()
     QCOMPARE(colorR->text(), "2");
     QCOMPARE(colorG->text(), "1");
     QCOMPARE(rarity->currentText(), "Rare");
-    QVERIFY(corrupted->isChecked());
+    QCOMPARE(corrupted->currentText(), "No");
 }
 
 // F33, driven through the form the way MainWindow does: the user fills in a
@@ -468,28 +467,49 @@ void SearchFormTest::categoryAnySentinelDeactivatesFilter()
     QCOMPARE(search.items().size(), 2);
 }
 
+// #762: a flag is a list of Any, Yes and No. A pick filters at once; loading
+// a search and emptying the form pick nothing.
 void SearchFormTest::booleanFormAdapterRoundTrip()
 {
     SearchHarness harness;
-    auto *corrupted = harness.findByLabel<QCheckBox>("Corrupted");
+    auto *corrupted = harness.findByLabel<QComboBox>("Corrupted");
     QVERIFY(corrupted);
 
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, 0);
-    corrupted->click();
-    QCOMPARE(harness.immediateChanges, 1);
-    QCOMPARE(harness.delayedChanges, 0);
+    QCOMPARE(corrupted->currentText(), "Any");
+    QCOMPARE(corrupted->count(), 3);
+    qsizetype index = 0;
+    while (harness.catalog[index].caption != "Corrupted") {
+        ++index;
+    }
 
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{});
+    QTest::keyClick(corrupted, Qt::Key_Down);
+    QCOMPARE(corrupted->currentText(), "Yes");
+    QCOMPARE(harness.immediateChanges, 1);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{true});
+    QTest::keyClick(corrupted, Qt::Key_Down);
+    QCOMPARE(corrupted->currentText(), "No");
+    QCOMPARE(harness.immediateChanges, 2);
+    QCOMPARE(harness.delayedChanges, 0);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<BoolState>(searchA.filterStateAt(index)), BoolState{false});
 
     harness.form.reset();
+    QCOMPARE(corrupted->currentText(), "Any");
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.saveTo(searchB);
     harness.form.loadFrom(searchA);
 
-    QVERIFY(corrupted->isChecked());
-    QCOMPARE(harness.immediateChanges, 1);
+    QCOMPARE(corrupted->currentText(), "No");
+    searchA.setFilterState(index, BoolState{true});
+    harness.form.loadFrom(searchA);
+    QCOMPARE(corrupted->currentText(), "Yes");
+    QCOMPARE(harness.immediateChanges, 2);
     QCOMPARE(harness.delayedChanges, 0);
 }
 
@@ -1524,8 +1544,8 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
 }
 
 // #761: the form's groups, their order and the names of their filters are
-// the trade site's. A filter the site lacks (Chaos DPS) is last in its group,
-// and the check boxes are in Miscellaneous after its number filters.
+// the trade site's. The filters the site lacks (Chaos DPS, and the flags from
+// Influenced on) are last in their group.
 void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
 {
     SearchHarness harness;
@@ -1561,8 +1581,9 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Map Filters:",
         "Map Tier",
         "Miscellaneous:",
-        "Quality, Item Level, Gem Level, Alt. art, Priced, Unidentified, Influenced, Crafted, "
-        "Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated, Guardian, Wickerman",
+        "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Identified, "
+        "Corrupted, Split, Crafted, Alternate Art, Foulborn, Influenced, Enchanted, Priced, "
+        "Guardian, Wickerman",
         "Mods:",
         "",
     };
@@ -1756,9 +1777,9 @@ void SearchFormTest::resetClosesTheGroupsItsValuesHeldOpen()
     QVERIFY(harness.shows("Physical DPS"));
 }
 
-// #761: the check boxes are part of Miscellaneous, and the Mods section is a
+// #761: the flags are part of Miscellaneous, and the Mods section is a
 // group like the others.
-void SearchFormTest::checkBoxesAndModsCollapseAsTheOtherGroupsDo()
+void SearchFormTest::flagsAndModsCollapseAsTheOtherGroupsDo()
 {
     SearchHarness harness({"Adds # to # Fire Damage"});
     auto *addButton = harness.host.findChild<QPushButton *>("modsAddButton");
@@ -1777,7 +1798,7 @@ void SearchFormTest::checkBoxesAndModsCollapseAsTheOtherGroupsDo()
     QVERIFY(modsIndex >= 0);
     QVERIFY(corruptedIndex >= 0);
     Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
-    search.setFilterState(corruptedIndex, BoolState{true});
+    search.setFilterState(corruptedIndex, BoolState{false});
     search.setFilterState(modsIndex,
                           ModsState{{ModRow{"Adds # to # Fire Damage", 10.0, std::nullopt}}});
     harness.form.loadFrom(search);
