@@ -1921,8 +1921,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Requirements:",
         "Level, Strength, Dexterity, Intelligence",
         "Map Filters:",
-        "Map Tier, Pack Size, Item Quantity, Item Rarity, "
-        "Area Level",
+        "Map Tier, Pack Size, Item Quantity, Item Rarity, Atlas Drops, Area Level",
         "Miscellaneous:",
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
         "Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, "

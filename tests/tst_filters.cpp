@@ -369,6 +369,7 @@ void FiltersTest::minMaxFilter()
                                   "Pack Size",
                                   "Item Quantity",
                                   "Item Rarity",
+                                  "Atlas Drops",
                                   "Area Level",
                                   "Quality",
                                   "Item Level",
@@ -525,12 +526,15 @@ void FiltersTest::wardMapAndStackSizeFilters()
         const Item *item;
         double value;
     };
-    for (const auto &[caption, item, value] : {Expected{"Ward", crown.get(), 400},
-                                               Expected{"Pack Size", map.get(), 9},
-                                               Expected{"Item Quantity", blighted.get(), 5},
-                                               Expected{"Item Rarity", map.get(), 14},
-                                               Expected{"Area Level", research.get(), 83},
-                                               Expected{"Stack Size", scrolls.get(), 21}}) {
+    for (const auto &[caption, item, value] :
+         {Expected{"Ward", crown.get(), 400},
+          Expected{"Pack Size", map.get(), 9},
+          Expected{"Item Quantity", blighted.get(), 5},
+          Expected{"Item Rarity", map.get(), 14},
+          // The game sends the name in its markup, "[AtlasDropScaling|Atlas Drops]".
+          Expected{"Atlas Drops", map.get(), 23},
+          Expected{"Area Level", research.get(), 83},
+          Expected{"Stack Size", scrolls.get(), 21}}) {
         QVERIFY2(finds(catalog, caption, *item, value), caption);
         QVERIFY2(!finds(catalog, caption, *item, value + 1), caption);
         const auto *filter = findMinMaxFilterSpec(catalog, caption);

@@ -134,7 +134,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     };
 
     std::vector<FilterSpec> specs;
-    specs.reserve(49);
+    specs.reserve(50);
     specs.push_back(text("Tab", FilterGroup::TopForm, [](const Item &item) {
         return item.location().GetHeader();
     }));
@@ -191,6 +191,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(simpleProperty("Monster Pack Size", "Pack Size", FilterGroup::Map));
     specs.push_back(simpleProperty("Item Quantity", "Item Quantity", FilterGroup::Map));
     specs.push_back(simpleProperty("Item Rarity", "Item Rarity", FilterGroup::Map));
+    specs.push_back(simpleProperty("Atlas Drops", "Atlas Drops", FilterGroup::Map));
     specs.push_back(simpleProperty("Area Level", "Area Level", FilterGroup::Map));
     specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
     specs.push_back(
