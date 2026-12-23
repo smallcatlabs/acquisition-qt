@@ -62,6 +62,7 @@ class StaleExamples(unittest.TestCase):
         self.export = self.directory / "export"
         for made in (home, self.sample, self.export):
             made.mkdir()
+        (self.export / "CHECKED").touch()  # as an export that passed its checks
 
     def put(self, directory, name, reply):
         path = directory / name
@@ -153,6 +154,23 @@ class StaleExamples(unittest.TestCase):
         self.assertEqual(belt.read_bytes(), untouched)
         # The jewel was not named.
         self.assertEqual(self.listed()[:-1], [f"{TWO_ITEMS}  {jewel['id']}  ilvl  [other.json]"])
+
+    def test_nothing_is_written_from_a_directory_no_check_passed(self):
+        # An export that failed its checks, or stopped, leaves its files; so
+        # does whoever saved replies of the API. A name or a note can stand
+        # in any of them.
+        old = scene(TWO_ITEMS)
+        path = self.put(self.sample, TWO_ITEMS, old)
+        fresh = scene(TWO_ITEMS)
+        fresh["items"][0]["ilvl"] = 99
+        self.put(self.export, "other.json", fresh)
+        (self.export / "CHECKED").unlink()
+        done = self.run_tool(fresh["items"][0]["id"])
+        self.assertEqual((done.returncode, done.stdout), (1, ""))
+        self.assertIn("passed its checks", done.stderr)
+        self.assertEqual(path.read_bytes(), spelled(old).encode("utf-8"))
+        # Listing writes nothing, so it needs no check.
+        self.assertEqual(len(self.listed()), 2)
 
     def test_nothing_is_written_if_one_of_the_items_named_cannot_be(self):
         stash, character, belt = scene(TWO_ITEMS), scene(WICKERMAN), scene(BELT)

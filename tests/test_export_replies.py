@@ -186,6 +186,7 @@ class ExportReplies(unittest.TestCase):
         out = out or self.out
         done = self.run_tool(out, store)
         self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+        self.assertTrue((out / "CHECKED").is_file())
         return {
             path.name: json.loads(path.read_text(encoding="utf-8"))
             for path in sorted(out.glob("*.json"))
@@ -342,6 +343,7 @@ class ExportReplies(unittest.TestCase):
         self.assertNotIn("Traceback", done.stderr)
         self.assertIn(PREMIUM_1 + " (1)", done.stderr)
         self.assertIn("not replaced", done.stderr)
+        self.assertFalse((self.out / "CHECKED").exists())
         # What it says holds no note.
         self.assertNotIn("for a friend", done.stdout + done.stderr)
 
@@ -494,7 +496,7 @@ class ExportReplies(unittest.TestCase):
         self.assertIn(f"{self.out.resolve()} is incomplete and is to be deleted", done.stderr)
         self.assertNotIn("All my maps", done.stderr)
         self.assertNotIn("Zq", done.stderr)
-        self.assertEqual([path.name for path in self.out.iterdir()], [PREMIUM_1])
+        self.assertEqual([path.name for path in self.out.glob("*.json")], [PREMIUM_1])
 
     def test_a_field_that_is_not_there_or_is_null_holds_nothing(self):
         # The wire types have the lists and the notes as optional. A tab
@@ -535,7 +537,7 @@ class ExportReplies(unittest.TestCase):
         done = self.run_tool(self.out, store.close())
         self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
         self.assertEqual(
-            sorted(path.name for path in self.out.iterdir()), [CHARACTER_1, PREMIUM_1]
+            sorted(path.name for path in self.out.glob("*.json")), [CHARACTER_1, PREMIUM_1]
         )
         self.assertIn("6 replies of another version were left out", done.stdout)
 
@@ -562,7 +564,7 @@ class ExportReplies(unittest.TestCase):
             self.assertIn("5 names checked", done.stdout)
             return done.stdout, {
                 path.name: json.loads(path.read_text(encoding="utf-8"))["id"]
-                for path in (self.directory / realm).iterdir()
+                for path in (self.directory / realm).glob("*.json")
             }
 
         said, written = exported("pc")

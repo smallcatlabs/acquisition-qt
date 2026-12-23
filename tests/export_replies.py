@@ -92,7 +92,9 @@ if either finds something:
   anything the account wrote that is in a field of another kind.
 
 Nothing of a file either check names goes into the repository until the
-place is found.
+place is found. Only when both find nothing is an empty file CHECKED put
+beside the replies: tests/stale_examples.py writes from no directory without
+it, so not from an export that failed or stopped.
 
 The refusals and the checks catch a slip. They prove nothing: a store can
 be reached in ways no comparison of paths sees, and a reply can carry the
@@ -129,6 +131,8 @@ SOCKETED = "socketedItems"
 NOTES = ("note", "forum_note", "flavourTextNote")
 # What the game writes at the end of the name of a tab that only gives.
 REMOVE_ONLY = "(Remove-only)"
+# The file that says an export passed its checks; it is written last.
+CHECKED = "CHECKED"
 
 # Every field the export reads of a reply, with the shape the wire types give
 # it: a text, a [list of one shape], or an object, whose fields are these.
@@ -470,6 +474,7 @@ def main(out, realm, store_paths):
             + " (how often, in brackets). The files were written; take nothing from these"
             " into the repository until you know where it stands"
         )
+    (out / CHECKED).touch()
 
 
 if __name__ == "__main__":

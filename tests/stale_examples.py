@@ -28,6 +28,8 @@ whole, and nothing else of the reply changes. An id of a socketed item stands
 for the item it is socketed in. Nothing at all is written if one of the ids
 cannot be:
 
+- the directory is not an export that passed its checks, which has the file
+  CHECKED: a name or a note of the account can stand in any other;
 - the sample does not hold it, or the export does not, or holds it twice;
 - the export has the item in another list of a reply, or socketed;
 - it is one of a character's `jewels`, which its `passives.jewel_data`
@@ -117,11 +119,11 @@ def list_stale(sample, fresh):
     print(f"{stale} of {compared} items differ; {absent} more are not in the export")
 
 
-def refresh(sample, fresh, ids):
+def refresh(sample, fresh, ids, checked):
     held = {}  # by id, the list and the item of each place in the export
     for _, name, _, item in items_of(fresh):
         held.setdefault(item.get("id"), []).append((name, item))
-    faults = []
+    faults = [] if checked else ["the replies are not of an export that passed its checks"]
     places = {}  # each once, though two ids can stand for one item
     for named in ids:
         found = [
@@ -156,7 +158,8 @@ def refresh(sample, fresh, ids):
 def main(replies_dir, sample_dir, ids):
     fresh, sample = replies_of(replies_dir), replies_of(sample_dir)
     if ids:
-        refresh(sample, fresh, ids)
+        checked = (pathlib.Path(replies_dir) / EXPORT.CHECKED).is_file()
+        refresh(sample, fresh, ids, checked)
     else:
         list_stale(sample, fresh)
 
