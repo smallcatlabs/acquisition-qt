@@ -35,7 +35,7 @@ private slots:
     void requirementsWithMarkupAreFound();
     void pathOfExile2DamageCritAndBlockAreFound();
     void socketFilters();
-    void whiteSocketAskedForDoesNotStandInForAColour();
+    void whiteSocketIsNoOtherColour();
     void linkGroupIsOneGroup();
     void itemWithoutColouredSockets();
     void booleanFilter();
@@ -699,13 +699,13 @@ void FiltersTest::socketFilters()
             {"group": 1, "attr": "I", "sColour": "B"}
         ])json");
 
-    // The white socket fills a shortfall of any colour.
+    // Each colour counts its own sockets, as on the site.
     QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 1}));
-    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .g = 1, .b = 1}));
-    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 2}));
-    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 3}));
-    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
-    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 2}));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 1, .w = 1}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .g = 1, .b = 1}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 2}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.r = 1, .w = 1}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
 
     QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.min = 3, .max = 3}));
     QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.min = 4}));
@@ -714,9 +714,9 @@ void FiltersTest::socketFilters()
     QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.min = 3}));
 }
 
-// #763: W asks for white sockets, and one it asks for does not also fill a
-// shortfall of another colour.
-void FiltersTest::whiteSocketAskedForDoesNotStandInForAColour()
+// #763: W asks for white sockets, and a white socket is no other colour: the
+// site's rule (ruled 2026-12-23).
+void FiltersTest::whiteSocketIsNoOtherColour()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
@@ -734,12 +734,12 @@ void FiltersTest::whiteSocketAskedForDoesNotStandInForAColour()
         QVERIFY(MatchesFilter(*item, *spec, SocketsState{.w = 2}));
         QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.w = 3}));
         QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 1, .w = 2}));
-        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 1}));
-        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 2}));
-        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.g = 1, .b = 1}));
-        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 1, .b = 1, .w = 1}));
-        // A count below zero asks for nothing, and gives no white socket.
-        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 3, .w = -1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.b = 1}));
+        // A count of zero or below asks for nothing.
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.g = 0}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 1, .g = -1}));
         // Counts no item has are not found, however large.
         const int most = std::numeric_limits<int>::max();
         QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = most, .g = most, .b = most}));

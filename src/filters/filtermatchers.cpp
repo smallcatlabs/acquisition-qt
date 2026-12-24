@@ -217,19 +217,15 @@ namespace {
         return (!min || value >= *min) && (!max || value <= *max);
     }
 
-    // Whether these sockets, `count` of them in all, are what is asked for. An
-    // abyss or a resonator socket is in the count and has no colour.
+    // Whether these sockets, `count` of them in all, are what is asked for.
+    // Each colour counts its own sockets, as on the trade site: a white one
+    // is no red, green or blue one. An abyss or a resonator socket is in the
+    // count and has no colour.
     bool SocketsMatch(const SocketsState &state, const ItemSocketGroup &sockets, int count)
     {
-        // Sixty-four bits: any number can be typed, and the sum must hold.
-        const auto shortfall = [](const std::optional<int> &wanted, int found) {
-            return std::max<qint64>(0, qint64{wanted.value_or(0)} - found);
-        };
-        // A white socket serves as any colour, but not one that is asked for
-        // as white.
-        const qint64 whites = shortfall(state.r, sockets.r) + shortfall(state.g, sockets.g)
-                              + shortfall(state.b, sockets.b) + std::max(0, state.w.value_or(0));
-        return Within(count, state.min, state.max) && (whites <= sockets.w);
+        return Within(count, state.min, state.max) && (sockets.r >= state.r.value_or(0))
+               && (sockets.g >= state.g.value_or(0)) && (sockets.b >= state.b.value_or(0))
+               && (sockets.w >= state.w.value_or(0));
     }
 
 } // namespace

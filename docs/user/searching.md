@@ -212,15 +212,13 @@ To find unidentified items, set *Identified* to *No*.
 
 Each of the two *Socket Filters* asks for a count and for colours together:
 
-- A white socket serves as any colour, so it makes up for a missing red, green
-  or blue one. A white socket asked for with *W* is not used for that as well:
-  an item with one red and two white sockets is found by *R* 2 and *W* 1, and
-  not by *R* 2 and *W* 2. This rule is Acquisition's; the trade site counts
-  only a colour's own sockets.
+- Each colour counts its own sockets, as on the trade site. A white socket is
+  found with *W* and is no red, green or blue one: an item with one red and
+  two white sockets is found by *R* 1 and *W* 2, and not by *R* 2.
 - *Link Groups* finds an item when one of its groups passes everything you
   set, as on the trade site. *B* 1 with a min of 4 is a group of at least four
-  that has a blue socket or a white one. A max of 4 finds an item that has
-  some group of at most four sockets, even if another of its groups is larger.
+  that has a blue socket. A max of 4 finds an item that has some group of at
+  most four sockets, even if another of its groups is larger.
 - *Sockets* reads an item without sockets as having 0, so a max alone finds
   it. *Link Groups* never finds such an item. Nor does it find a Path of Exile
   2 item, whose sockets have no links.
@@ -307,12 +305,10 @@ Acquisition has no counterpart for:
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
-item shows them, where the site compares them at maximum quality. A white socket
-also makes up for a missing red, green or blue one, where the site counts each
-colour's own sockets. A min or max on a stat of the site's first *Weighted Sum*
-is read as in its *Weighted Sum v2*. The league, the realm and the site's choice
-of listings (*Instant Buyout* and the others) are not used, and the message does
-not mention them.
+item shows them, where the site compares them at maximum quality. A min or max
+on a stat of the site's first *Weighted Sum* is read as in its *Weighted Sum
+v2*. The league, the realm and the site's choice of listings (*Instant Buyout*
+and the others) are not used, and the message does not mention them.
 
 A stat here is its total from every source, so one that a group asks for from
 several sources (*Explicit* and *Implicit*, say) is taken once, with the first

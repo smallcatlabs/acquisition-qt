@@ -353,12 +353,7 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                        "socket_filters.sockets: r1 w2 5..",
                        "socket_filters.links: b3 ..4",
                        "req_filters.lvl: ..60",
-                       "misc_filters.corrupted: yes",
-                       "* A white socket also counts here as a red, green or blue one the item is "
-                       "short of; the site counts each colour's own sockets."};
-    QTest::newRow("sockets of no colour")
-        << filters(R"("socket_filters":{"filters":{"sockets":{"w":2},"links":{"min":6}}})")
-        << QStringList{"socket_filters.sockets: w2 ..", "socket_filters.links: 6.."};
+                       "misc_filters.corrupted: yes"};
     // Said once, whatever the number of them.
     QTest::newRow("what the site compares at maximum quality")
         << filters(R"("weapon_filters":{"filters":{"pdps":{"min":300}}},
