@@ -7,11 +7,13 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QFile>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUuid>
 
@@ -285,9 +287,48 @@ LeagueSettings *OpenedLeagueSettings::get() const
     return &m_store->league();
 }
 
+namespace {
+
+    // The bytes of a user store as a session of `scope`'s realm and league
+    // leaves it: made once for each in a test program, by opening a store
+    // in a new directory as the application does and closing it. The
+    // account is in the file's name alone.
+    const QByteArray &storeAnEarlierSessionLeft(const SessionIdentity &scope)
+    {
+        static QHash<QString, QByteArray> stores;
+        QByteArray &bytes = stores[scope.realm() + '\n' + scope.league()];
+        if (bytes.isEmpty()) {
+            const QTemporaryDir dir;
+            openTestUserStore(QDir(dir.path()), scope).reset();
+            QFile store(QDir(dir.path()).filePath("userstore-" + scope.account() + ".db"));
+            if (!store.open(QIODevice::ReadOnly)) {
+                qFatal("storeAnEarlierSessionLeft: cannot read %s", qPrintable(store.fileName()));
+            }
+            bytes = store.readAll();
+        }
+        return bytes;
+    }
+
+} // namespace
+
+// The fixture's store is one an earlier session left, not a new one. SQLite
+// syncs a new store to disk seven times on Linux before a test has done
+// anything with it: three to make the file one with a write-ahead log, two
+// at the first write to the log, two to write the log back when the store
+// is closed. A store that exists and is only read costs none. The sync is
+// what the tests on files wait for on Windows, where on the runner's system
+// disk one takes 7 ms, and longer while other tests wait for theirs. What
+// opening a new store does is tst_userstoremigration's to test.
 BuyoutManagerFixture::BuyoutManagerFixture()
     : connectionName("buyout-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
+    {
+        const QByteArray &bytes = storeAnEarlierSessionLeft(identity);
+        QFile store(settingsPath());
+        if (!store.open(QIODevice::WriteOnly) || (store.write(bytes) != bytes.size())) {
+            qFatal("BuyoutManagerFixture: cannot write %s", qPrintable(store.fileName()));
+        }
+    }
     settingsStore = openTestUserStore(QDir(tempDir.path()), identity);
     leagueSettings = &settingsStore->league();
     data = std::make_unique<TestLeagueKeys>(settingsPath(), identity);
