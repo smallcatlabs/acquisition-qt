@@ -400,7 +400,9 @@ The link holds what [comes across](#opening-a-trade-site-link) the other way:
 the filters that have the site's name, with their values, and the stat groups.
 What is switched off here is switched off there. The *Name* becomes the words in
 the site's search box. The link asks for listings of any kind; to see only
-*Instant Buyout*, choose it on the site.
+*Instant Buyout*, choose it on the site. *Jewels* becomes the site's *Base
+Jewel*, which leaves out cluster jewels, and *Support Gems* its *Support Gem*,
+which leaves out awakened ones; the message does not mention this.
 
 If something of the search is not in the link, or means something else on the
 site, a message lists it. The link is on the clipboard all the same, with the

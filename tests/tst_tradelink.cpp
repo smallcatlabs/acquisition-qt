@@ -905,14 +905,17 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes()
     QFETCH(QStringList, notes);
     QStringList said;
     const QByteArray query = WriteTradeQuery(search, *m_catalog, *m_game_data, said);
-    const std::string term = std::get<TextState>(
-                                 search.states.at(size_t(m_catalog->indexOf("acquisition.name"))))
-                                     .isActive()
-                                 ? R"("term":"kaom \"x\"",)"
-                                 : "";
-    QCOMPARE(query,
-             R"({"status":{"option":"any"},)" + QByteArray::fromStdString(term) + R"("stats":[)"
-                 + stats + "]" + (filters.isEmpty() ? "" : R"(,"filters":{)" + filters + "}") + "}");
+    const auto &name = std::get<TextState>(
+        search.states.at(size_t(m_catalog->indexOf("acquisition.name"))));
+    QByteArray expected = R"({"status":{"option":"any"},)";
+    if (name.isActive()) {
+        expected += R"("term":"kaom \"x\"",)";
+    }
+    expected += R"("stats":[)" + stats + "]";
+    if (!filters.isEmpty()) {
+        expected += R"(,"filters":{)" + filters + "}";
+    }
+    QCOMPARE(query, expected + "}");
     QCOMPARE(said, notes);
 }
 
