@@ -27,6 +27,8 @@ mod table:
   +#% to Critical Strike Chance = 0.8
   +#% total Attack Speed = 19
   +#% total increased Physical Damage = 100
+  Adds # to # Damage to Attacks = 178.5
+  Adds # to # Elemental Damage to Attacks = 135
   Adds # to # Fire Damage = 104.5
   Adds # to # Lightning Damage = 30.5
   Adds # to # Physical Damage = 43.5

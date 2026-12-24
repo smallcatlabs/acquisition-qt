@@ -13,6 +13,7 @@ properties:
   Armour = 1424 (number 1424)
 requirements: Level 78, Str 254
 mod table:
+  # Life Regenerated per Second = 73.4
   #% additional Physical Damage Reduction = 6
   +# to Armour = 362
   +#% to Cold Resistance = 10
@@ -75,6 +76,7 @@ properties:
   Energy Shield = 263 (number 263)
 requirements: Int 254, Level 78
 mod table:
+  # Life Regenerated per Second = 60
   #% increased maximum Life = 10
   +# to maximum Energy Shield = 12
   +# to maximum Life = 167

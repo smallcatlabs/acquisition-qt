@@ -236,10 +236,10 @@ flask's other mods are searched like any item's.
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
-mods** on the item. The Stat Filters offer them beside ordinary mods, and they
-are always named `… total …`. They exist so you can search for "at least 100 total
-elemental resistance" without enumerating every combination of single, dual, and
-all-resistance lines. The list mirrors the one poe.trade used.
+mods** on the item. The Stat Filters offer them beside ordinary mods. Most are
+named `… total …`, and all have the trade site's names. They exist so you can
+search for "at least 100 total elemental resistance" without enumerating every
+combination of single, dual, and all-resistance lines.
 
 A mod can count with a weight: half of an item's Strength is part of its total
 Life, and a line of all resistances counts four times toward the total of them.
@@ -281,6 +281,9 @@ chaos resistance as well.
 | `+# total maximum Life` | `+# to maximum Life`; half of Strength, Strength and Dexterity, Strength and Intelligence, all Attributes |
 | `+# total maximum Mana` | `+# to maximum Mana`; half of Intelligence, Strength and Intelligence, Dexterity and Intelligence, all Attributes |
 | `+# total maximum Energy Shield` | `+# to maximum Energy Shield` |
+| `#% total increased maximum Energy Shield` | `#% increased maximum Energy Shield` |
+| `# Life Regenerated per Second` | `Regenerate # Life per second` |
+| `#% of Life Regenerated per Second` | `Regenerate #% of Life per second` |
 
 An item with `+80 to maximum Life` and `+31 to Strength` has
 `+# total maximum Life` 95.5: a half is kept, as on the trade site. An item with
@@ -299,6 +302,17 @@ Filters*.
 | `+#% total Cast Speed` | `#% increased Cast Speed` |
 | `+#% total increased Physical Damage` | `#% increased Physical Damage`; `#% increased Global Physical Damage` |
 | `+#% total Critical Strike Chance for Spells` | `#% increased Spell Critical Strike Chance`; `#% increased Global Critical Strike Chance` |
+| `+#% Global Critical Strike Chance` | `#% increased Global Critical Strike Chance` |
+| `+#% Global Critical Strike Multiplier` | `+#% to Global Critical Strike Multiplier` |
+| `#% increased Fire Spell Damage` | `#% increased Fire Damage`; `#% increased Elemental Damage`; `#% increased Spell Damage` |
+| `#% increased Cold Spell Damage` | The same with `#% increased Cold Damage` |
+| `#% increased Lightning Spell Damage` | The same with `#% increased Lightning Damage` |
+| `Adds # to # Elemental Damage to Attacks` | Every `Adds # to #` line of Fire, Cold or Lightning Damage: plain, `to Attacks` or `to Spells and Attacks` |
+| `Adds # to # Damage to Attacks` | The same, with those of Physical and Chaos Damage |
+
+An `Adds # to #` line counts with the average of its two numbers, so
+`Adds 10 to 20 Physical Damage` and `Adds 3 to 5 Chaos Damage to Attacks` are
+`Adds # to # Damage to Attacks` 19.
 
 ### Socketed gem levels
 

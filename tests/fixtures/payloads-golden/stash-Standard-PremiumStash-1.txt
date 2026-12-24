@@ -15,6 +15,8 @@ mod table:
   +#% total Resistance = 78
   +#% total to Fire Resistance = 35
   +#% total to Lightning Resistance = 43
+  Adds # to # Damage to Attacks = 22.5
+  Adds # to # Elemental Damage to Attacks = 22.5
   Adds # to # Lightning Damage to Attacks = 22.5
   Minions have #% increased maximum Life = 18
   Minions have +#% to all Elemental Resistances = 15
@@ -122,6 +124,7 @@ requirements: Int 113, Level 66, Str 158
 mod table:
   #% chance to Shock = 15
   #% increased Lightning Damage = 47
+  #% increased Lightning Spell Damage = 47
   #% increased Strength Requirement = 40
   +# to Intelligence = 93
   +# to Level of all Lightning Spell Skill Gems = 2
@@ -231,6 +234,7 @@ mod table:
   +#% total Resistance = 40
   +#% total to Chaos Resistance = 40
   Adds # to # Chaos Damage = 25
+  Adds # to # Damage to Attacks = 25
   Chaos Skills have #% chance to Ignite = 20
   Your Chaos Damage can Ignite = 0
   explicit #% less Ignite Duration = 50
@@ -363,6 +367,7 @@ mod table:
   +#% total Resistance = 26
   +#% total to Chaos Resistance = 26
   Adds # to # Chaos Damage = 63
+  Adds # to # Damage to Attacks = 63
   Attacks with this Weapon deal Double Damage to Chilled Enemies = 0
   Your Chaos Damage can Chill = 0
   explicit #% increased Attack Speed = 8
@@ -645,6 +650,7 @@ mod table:
   +# total to Strength = 18
   +#% total Attack Speed = 14
   +#% total increased Physical Damage = 76
+  Adds # to # Damage to Attacks = 11
   Adds # to # Physical Damage = 11
   crafted #% increased Physical Damage = 58
   explicit #% increased Attack Speed = 14
@@ -719,6 +725,7 @@ properties:
 dps: 12.4 (physical 12.4, elemental 0, chaos 0)
 requirements: Dex 20
 mod table:
+  +#% Global Critical Strike Multiplier = 25
   +#% to Global Critical Strike Multiplier = 25
   implicit +#% to Global Critical Strike Multiplier = 25
 path of building:
@@ -780,6 +787,7 @@ mod table:
   +# total to Strength = 49
   +#% total Attack Speed = 33
   +#% total increased Physical Damage = 139
+  Adds # to # Damage to Attacks = 29.5
   Adds # to # Physical Damage = 29.5
   Gain # Life per Enemy Killed = 69
   explicit #% increased Attack Speed = 27

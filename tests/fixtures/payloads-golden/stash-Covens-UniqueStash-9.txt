@@ -22,6 +22,8 @@ mod table:
   #% increased Fire Damage taken = 10
   #% increased Physical Damage taken = 10
   +#% total Attack Speed = 11
+  Adds # to # Damage to Attacks = 500
+  Adds # to # Elemental Damage to Attacks = 500
   Adds # to # Fire Damage = 500
   Culling Strike against Burning Enemies = 0
   Gain a Frenzy Charge if an Attack Ignites an Enemy = 0

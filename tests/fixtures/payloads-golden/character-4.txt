@@ -17,7 +17,10 @@ dps: 68.4 (physical 68.4, elemental 0, chaos 0)
 requirements: Int 155, Level 70, Str 98
 mod table:
   #% increased Cast Speed = 15
+  #% increased Cold Spell Damage = 24
   #% increased Elemental Damage = 24
+  #% increased Fire Spell Damage = 24
+  #% increased Lightning Spell Damage = 24
   #% increased Mana Regeneration Rate = 59
   +# to Intelligence = 25
   +# total maximum Mana = 12.5

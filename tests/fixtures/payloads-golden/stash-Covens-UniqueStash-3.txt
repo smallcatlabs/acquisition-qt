@@ -105,7 +105,10 @@ dps: 76.25 (physical 76.25, elemental 0, chaos 0)
 requirements: Int 131, Level 60, Str 95
 mod table:
   #% increased Cast Speed = 13
+  #% increased Cold Spell Damage = 40
   #% increased Elemental Damage = 40
+  #% increased Fire Spell Damage = 40
+  #% increased Lightning Spell Damage = 40
   #% increased Scorching Ray beam length = 10
   +#% total Cast Speed = 13
   Grants Level # Scorching Ray = 25
