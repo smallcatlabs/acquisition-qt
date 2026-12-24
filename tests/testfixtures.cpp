@@ -260,6 +260,10 @@ namespace {
         QByteArray &bytes = stores[scope.realm() + '\n' + scope.league()];
         if (bytes.isEmpty()) {
             const QTemporaryDir dir;
+            if (!dir.isValid()) {
+                qFatal("storeAnEarlierSessionLeft: no temporary directory: %s",
+                       qPrintable(dir.errorString()));
+            }
             openTestUserStore(QDir(dir.path()), scope).reset();
             QFile store(QDir(dir.path()).filePath("userstore-" + scope.account() + ".db"));
             if (!store.open(QIODevice::ReadOnly)) {
@@ -283,6 +287,12 @@ namespace {
 BuyoutManagerFixture::BuyoutManagerFixture()
     : connectionName("buyout-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
 {
+    // Without a directory of its own the store's path would be one in the
+    // working directory, and the write below would empty a file there.
+    if (!tempDir.isValid()) {
+        qFatal("BuyoutManagerFixture: no temporary directory: %s",
+               qPrintable(tempDir.errorString()));
+    }
     {
         const QByteArray &bytes = storeAnEarlierSessionLeft(identity);
         QFile store(settingsPath());
