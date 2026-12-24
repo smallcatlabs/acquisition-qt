@@ -72,8 +72,9 @@ level down, on the controller, holds them more cheaply.
 ## The oracle
 
 **Checkpoints.** `check <what>` prints one named thing and compares it with
-the lines under it. It passes once they are equal, for up to 30 s, so it is
-also the wait. `--update` rewrites the lines with what is shown.
+the lines under it, once, on the settled application ("Time", below): they
+are equal or they are not. `--update` rewrites the lines with what is shown,
+at the same moment.
 
 **Rules, held on every scenario after every line**: no request the script
 does not answer; no secret (a token, a session id) in the log; no error
@@ -113,23 +114,49 @@ interpreter.
 
 ## Time and the order of replies
 
-Today a scenario waits on real timers, so it takes as long as the test it
-was ported from (0.1 s to 3 s; the ten regular files take 11.9 s one after
-another, 3.1 s side by side).
+**Every line finds the application settled.** Before a line runs, and before
+the end, the interpreter runs the event loop until it delivers nothing and
+moves the application's clock to the next thing waited for on it, again and
+again until nothing waits (`AppFixture::settle`). So everything the lines
+before set off has happened; a checkpoint looks once; "nothing more is
+asked" is a look at a settled application, not a sleep; and no word of the
+format says how long to wait: `wait` is gone. What is still open at a line is
+only what the script keeps back with `hold`, which is how a scenario looks at
+a refresh on its way: `hold stash 3`, the refresh, `check rows`, `release`.
 
-| Wait | Where | To fake it |
+The clock is `ScenarioClock` (`tests/scenarioclock.h`): real time plus what
+was skipped, handed to `Application` through the constructor that takes a
+`RateLimit::Scheduler`. The limiter's spacing and waits and the shop's pauses
+are on it. `src/ratelimit/` is unchanged, so **no ruling under
+`network-redesign.md` is needed**: the limiter still reads the time of day,
+and after a skip it waits longer than it must, never shorter.
+
+| | Before | Now |
 |---|---|---|
-| The limiter's spacing between sends, and its waits | `RateLimiter` already takes a `RateLimit::Scheduler`; `Application` passes none. `ratelimitmanager.cpp` and `ratelimitpolicy.cpp` also read `QDateTime::currentDateTime()` | A scheduler handed to `Application`, as the network is; and the wall-clock reads taken from it. **The second is under `network-redesign.md`, which is frozen: a ruling is needed, and nothing was changed** |
-| The shop's half second before a post | `Shop` takes a scheduler; `Application` builds a `TimerScheduler` for it | The same hand-over; no frozen text |
-| The window's debounces | `src/ui/uidelays.h` | Done: zero in every test. The filter scenario went from 0.85 s to 0.13 s when it arrived |
-| The login's refresh timer and token expiry | `OAuthManager` | The same clock; the login suite needs it, the five ports do not |
+| The ten regular files, one after another | 11.9 s | 1.7 s |
+| The same, eight side by side | 3.1 s | 0.4 s |
+| One file | 0.12 s to 3.1 s | 0.06 s to 0.43 s |
 
-With one clock, `wait 1000 ms` becomes `advance 1 s`, a scenario takes about
-what a process costs (0.03 to 0.1 s on Linux), and "nothing happens later" is
-exact instead of slept for. Reply order exists in part: `hold stash <n>` and
-`release` keep one tab's reply back (`ScriptedNetwork::Answer::hold`).
-Holding any address and releasing one by name is a small change to the test
-double and needs no ruling.
+The two files that needed a `wait` to be stable need none, and an update and
+a run now look at the same moment. Each file ran 100 times without a failure.
+
+What is outside the clock, and so not settled or skipped:
+
+- **The stored items at login**, which another thread loads. The interpreter
+  waits for them by name before the next line; it is the one such wait.
+- **Timers of Qt's own**: the token's refresh timer and its expiry against
+  the wall clock (`OAuthManager`), the automatic refresh (`ItemsManager`),
+  the update check. No scenario here is about them. The login suite's are,
+  and porting those wants the timers on the same scheduler, a change in
+  `src/util/` and `src/itemsmanager.cpp` that no frozen text covers; then
+  `advance <time>` is the word. It is not added while nothing needs it.
+- **The window's debounces** are zero in every test (`src/ui/uidelays.h`).
+- A scenario cannot show that something takes *at least* a time; that is a
+  suite's, on the clock's `Now()`, as `tst_applogin` does it.
+
+Reply order: `hold stash <n>` and `release` keep one tab's reply back
+(`ScriptedNetwork::Answer::hold`). Holding any address and releasing one by
+name is a small change to the test double.
 
 ## Isolation
 
@@ -146,7 +173,8 @@ The same words, chosen by a seed instead of written down, with the rules as
 the only oracle (and "a refresh that changes nothing shows nothing new",
 "what a restart shows is what was shown"). A failing seed prints its lines,
 which are a scenario file. Designed for (an action is a line of text, a rule
-needs no expectation); repeatable once time is faked. Not built.
+needs no expectation), and a run repeats, since every line acts on a settled
+application. Not built.
 
 ## What stays outside
 
@@ -166,11 +194,12 @@ needs no expectation); repeatable once time is faked. Not built.
   not a function. `--trace` is the second step.
 - **An update can bless a defect.** Expected lines must be read in review.
   The rules are the guard, and they cover a small part today.
-- **A checkpoint passes if the state is ever reached**, as `QTRY_COMPARE`
-  does, and an update takes what has not changed for half a second. Two new
-  files were flaky until a `wait` was added, and one because which row is
-  current at start depends on when the tree gets the focus. Faked time
-  removes this class.
+- **A settled look sees no state in between.** What is shown for a moment
+  and then replaced is seen only by a `hold` that stops the application
+  there. (Before the clock, a checkpoint passed if its state was ever
+  reached, and two files were flaky; that class is gone.) Which row is
+  current at start still depends on when the tree gets the focus: `rows`
+  prints no marks.
 - **A format is a thing to maintain.** The interpreter is 1,300 lines for
   eleven files, perhaps 1,800 with the words listed above. It pays only if
   the suites it mirrors are then retired; beside them it is more code.
@@ -179,4 +208,4 @@ needs no expectation); repeatable once time is faked. Not built.
 - **Lines are not the saving at this level.** The seven originals are 364
   lines of C++; their files are 100 lines that do something and 121
   expected. The saving is no compile, no registration, the rules for free.
-- **No faster** until time is faked.
+- **A process each** is now most of what a file costs (0.06 s).
