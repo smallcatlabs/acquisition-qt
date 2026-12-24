@@ -301,7 +301,10 @@ void MainWindow::InitializeUi()
     clear_button->setObjectName("clearSearchButton");
     clear_button->setToolTip("Empty every filter of this search");
     connect(clear_button, &QPushButton::clicked, this, &MainWindow::OnClearSearchForm);
-    auto *trade_link_button = new QPushButton("Trade link…");
+    // A style's least width for a button is more than this word needs, and
+    // the button beside it needs the room.
+    clear_button->setMinimumWidth(clear_button->fontMetrics().horizontalAdvance("Clear") + 24);
+    auto *trade_link_button = new QPushButton("Import Trade Link");
     trade_link_button->setObjectName("tradeLinkButton");
     trade_link_button->setToolTip("Open a search of the Path of Exile trade site as a new search");
     connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::OnTradeLink);
@@ -1270,7 +1273,7 @@ void MainWindow::OnTradeLink()
 {
     bool ok;
     const QString link = QInputDialog::getText(this,
-                                               "Trade Link",
+                                               "Import Trade Link",
                                                "Paste a search link of the trade site",
                                                QLineEdit::Normal,
                                                "",
@@ -1281,7 +1284,7 @@ void MainWindow::OnTradeLink()
     // What a link holds is not to be read as HTML.
     const auto tell = [this](const QString &text) {
         auto *box = new QMessageBox(QMessageBox::Information,
-                                    "Trade Link",
+                                    "Import Trade Link",
                                     text,
                                     QMessageBox::Ok,
                                     this);

@@ -1151,6 +1151,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QVERIFY(name);
     QVERIFY(button);
     QVERIFY(clear);
+    QCOMPARE(button->text(), "Import Trade Link");
 
     const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
     Items items;
@@ -1166,7 +1167,9 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     const int narrowest = column->minimumSizeHint().width();
     saveTestScreenshot(*fixture.window, "button");
     QVERIFY(button->width() >= button->sizeHint().width());
-    QVERIFY(clear->width() >= clear->sizeHint().width());
+    // Clear gives way down to what its own text needs.
+    QVERIFY(clear->width() >= clear->minimumWidth());
+    QVERIFY(clear->minimumWidth() > clear->fontMetrics().horizontalAdvance(clear->text()));
     button->hide();
     QTest::qWait(50);
     QCOMPARE(column->width(), width);
@@ -1565,7 +1568,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
     }
 
     addGroup->click();
-    type(2)->setCurrentText("Weighted Sum");
+    type(2)->setCurrentText("Weighted Sum v2");
     QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(2), "120");
     addRow(2, "+# to maximum Life", {"", "", "1"});
     addRow(2, "+#% total Elemental Resistance", {"30", "100", "0.5"});
