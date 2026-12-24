@@ -60,6 +60,7 @@
 #include "util/spdlog_qt.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
+#include "workertestaccess.h"
 
 // Stands in for the user's browser: QDesktopServices hands it every http and
 // https address the application asks to open, and it opens nothing.
@@ -2146,7 +2147,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
 
     // The same redirect again: answered by the page, not exchanged.
     QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(tokenPosts(fixture).size(), 2);
 
     // A refresh is answered while the code is exchanged; the same redirect
@@ -2161,7 +2162,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
         },
         10000));
     QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(tokenPosts(fixture).size(), 3);
 
     // The exchange is answered: the login is the other account's.
@@ -2631,7 +2632,7 @@ void AppLoginTest::realmChangeAbandonsTheEarlierLeagueRequest()
 
     // The abandoned request's answer is let go, and changes nothing.
     QCOMPARE(fixture.network->release(), qsizetype(1));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(items(), sony_leagues);
     QCOMPARE(league.currentText(), QString(AppFixture::kLeague));
     QVERIFY(league.isEnabled());
@@ -2779,7 +2780,7 @@ void AppLoginTest::emptyLeagueListIsAnError()
 
     QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
     QCOMPARE(error.text(), QString("Error requesting leagues: the list held no leagues"));
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(!login.isEnabled());
     QVERIFY(!league.isEnabled());
 
@@ -2817,7 +2818,7 @@ void AppLoginTest::loginWaitsForTheLeagueList()
 
     realm.setCurrentText("xbox");
     QVERIFY(!login.isEnabled());
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(!login.isEnabled());
 
     QCOMPARE(fixture.network->release(), qsizetype(1));
@@ -3045,7 +3046,7 @@ void AppLoginTest::newRealmsListIsWaitedForWhenTheEarlierIsDropped()
     scene.choose("xbox");
     QVERIFY(scene.withheld());
     scene.choose("sony");
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(scene.withheld());
     QCOMPARE(scene.error.text(), QString());
     QCOMPARE(scene.asked(), (QStringList{"pc", "xbox", "sony"}));
@@ -3281,7 +3282,7 @@ void AppLoginTest::poe2AnswerIsKeptWhileAnotherRealmIsChosen()
     scene.choose("pc");
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.fixture.network->release(), qsizetype(1));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
     QCOMPARE(scene.league.currentText(), QString(AppFixture::kLeague));
 
@@ -3319,7 +3320,7 @@ void AppLoginTest::poe2LeaguesAreThoseOfTheAccountSignedIn()
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.lists(), 2);
     scene.fixture.network->release();
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.listed(), QStringList{"Invented League"});
 
     // The login ends: whose leagues they were is nobody's now.
@@ -3429,7 +3430,7 @@ void AppLoginTest::poe2ListRefusedForTheTokenIsAskedAgain()
 
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
     scene.wait().start(0);
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
     scene.fixture.network->release();
     QVERIFY(scene.waitUntilOffered());
@@ -3473,7 +3474,7 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     QVERIFY(
         QTest::qWaitFor([&] { return scene.fixture.access().oauth().account() == kOtherAccount; },
                         10000));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
     QVERIFY(scene.wait().isActive());
 
@@ -3481,7 +3482,7 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     // until `poe2` is.
     scene.choose("pc");
     scene.wait().start(0);
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
 
     // Refused again, with no time that can be read, or with one of a month,
@@ -3547,7 +3548,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
     list = poe2List(readScene("poe2-characters-two-leagues.json"));
     fixture.restart(script);
     QVERIFY(QTest::qWaitFor(active, 10000));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(lists(), 0);
     QVERIFY(!offered());
     QCOMPARE(error().right(9), at);
@@ -3824,10 +3825,13 @@ void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
 #endif
     QCOMPARE(fixture.dialogs, QStringList{title + ": Path of Exile has ended your login."});
 
-    // The timer's refresh is not sent: it would only be refused.
+    // The timer's refresh is not sent: it would only be refused. No refresh
+    // was started, so there is none whose requests could still be on their
+    // way.
     const QStringList before = fixture.apiRequests();
     fixture.access().itemsManager().OnAutoRefreshTimer();
-    QTest::qWait(500);
+    settleEvents();
+    QVERIFY(!WorkerTestAccess(fixture.access().itemsWorker()).isUpdating());
     QCOMPARE(fixture.apiRequests(), before);
 
     QCOMPARE(fixture.network->unanswered(), QStringList());
@@ -4325,9 +4329,10 @@ namespace {
         QCOMPARE(allSettings(fixture), settings);
         QCOMPARE(fixture.access().settings().value("account").toString(),
                  QString("PreviousAccount#1111"));
-        // A session would ask for something once the limiter's spacing
-        // between sends had passed.
-        QTest::qWait(1000);
+        // Nor does what the press left to the event loop start one: only a
+        // session has a way to the API.
+        settleEvents();
+        QVERIFY(!fixture.access().hasSession());
         QCOMPARE(apiRequestsBeyondLeagues(fixture).join(' '), QString());
         QCOMPARE(dumpSqliteContent(userStorePath(fixture)), content);
         QCOMPARE(surprises(fixture), QString());
