@@ -260,7 +260,14 @@ needed, put it in a namespace named after the suite.
 `-DACQ_WERROR=ON` and runs the whole suite on every pull request and every
 push to `master`; that job is the one required check. `ACQ_WERROR` makes a
 warning in first-party code an error. The `dev` preset neither sets it nor
-optimizes, and some warnings appear only in an optimized build. A second
+optimizes, and some warnings appear only in an optimized build. Those are
+found in the application's sources, not in a suite's: the suites and the
+tools under `tests/` are compiled without optimization in every
+configuration, since the optimizer was most of what a suite cost to compile
+and a suite is run once (`tests/CMakeLists.txt` has the rule and its
+exceptions, the measuring harnesses and the support libraries they link).
+The application's libraries, and so the `acquisition` binary, are compiled
+as the configuration says. A second
 Linux job builds and tests the same way with GCC 14, the AppImage's compiler,
 and does not gate ("Protected Branch"). To build what the check builds:
 
