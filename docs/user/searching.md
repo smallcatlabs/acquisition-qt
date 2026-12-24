@@ -216,12 +216,13 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
 in *Map Filters* noted above. *Chaos DPS*,
-*Influenced*, *Enchanted*, *Priced*, *Guardian* and *Wickerman* are not filters
-of the site's.
+*Influenced*, *Enchanted*, *Priced*, *Guardian*, *Wickerman* and *Legacy* are
+not filters of the site's.
 
 To find unidentified items, set *Identified* to *No*.
 
@@ -274,6 +275,42 @@ price saved while a refresh is running is followed when the refresh ends. A
 refresh, an item's note or a tab's name priced in the game, and an import of
 old prices are followed too. Other searches that use *Priced* are filtered
 again when you next open them.
+
+### Legacy items
+
+A legacy item is one that was acquired in an older version of Path of Exile
+and cannot be created in the current one. The game does not mark such an item,
+so Acquisition recognises each kind by a rule of its own. *Legacy*, in
+*Miscellaneous*, is one list for all of them: `<any>` does not filter, *Any
+legacy* finds the items of at least one kind, and a kind finds the items of that
+kind. An item can be of several kinds.
+
+| Kind | Finds |
+|---|---|
+| Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
+| Scourged | A scourged item or map, and an item with a scourge mod |
+
+The last lines of an item's tooltip say which kinds it is of, and what decided
+each: *Legacy (Crucible): has a crucible passive skill tree*.
+
+What the filter cannot find:
+
+- Any other kind of legacy item, for now: legacy bases, legacy variants of
+  uniques, mods with legacy values, and mods and items that can no longer be
+  had are not recognised yet. An item of those kinds is not found by *Any
+  legacy* either.
+- An item outside the permanent leagues. Only an item in Standard, Hardcore, or
+  their Solo Self-Found and Ruthless forms can be a legacy item: what is in a
+  challenge league, an event or a private league was made in the current
+  version of the game, whatever it looks like.
+- A Path of Exile 2 item.
+
+In a trade site link ([below](#copying-a-search-as-a-trade-site-link)),
+*Crucible* becomes the site's *Crucible Item* and *Scourged* its *Scourge Tier*
+with a min of 1. *Any legacy* has no counterpart on the site and is left out,
+with a message. A link opened here that asks for *Crucible Item* or *Scourge
+Tier* does not set *Legacy*: the message lists them as filters that are not in
+the table.
 
 ### Sets of types
 
@@ -406,7 +443,8 @@ If something of the search is not in the link, or means something else on the
 site, a message lists it. The link is on the clipboard all the same, with the
 rest. The message names:
 
-- a filter that is only here, such as *Tab*, *Priced* or *Influenced*;
+- a filter that is only here, such as *Tab*, *Priced* or *Influenced*, and
+  *Legacy* when it is set to *Any legacy*;
 - a *Type* that is no entry of its list, only words you typed;
 - the Types *Jewels*, which are the site's *Base Jewel* without cluster jewels,
   and *Support Gems*, which are its *Support Gem* without awakened ones;
