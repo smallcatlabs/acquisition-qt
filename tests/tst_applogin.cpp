@@ -37,6 +37,7 @@
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrlQuery>
 
@@ -429,6 +430,19 @@ namespace {
         return deliverRedirect(redirect, query);
     }
 
+    // True while the login listens on the port `redirect` names: a browser
+    // sent there would be answered. Asked of the login's own listener, not
+    // by connecting: a port nobody listens on takes Windows seconds to
+    // refuse. Every scenario that asks it of a closed port has first seen it
+    // true of the same port while the login waited.
+    bool listensFor(const AppFixture &fixture, const QUrl &redirect)
+    {
+        const auto servers = fixture.access().oauth().findChildren<QTcpServer *>();
+        return std::ranges::any_of(servers, [&](const QTcpServer *server) {
+            return server->isListening() && (server->serverPort() == redirect.port());
+        });
+    }
+
     // The S256 challenge of a PKCE verifier, as the authorize address carries it.
     QString challengeOf(const QString &verifier)
     {
@@ -651,6 +665,7 @@ void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
     // Nothing is exchanged before the browser comes back.
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
 
@@ -677,8 +692,8 @@ void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
     QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
     // The listener is closed once access is granted: the same redirect again
-    // is not answered, and nothing more is exchanged.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // would find nobody listening, and nothing more is exchanged.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     QCOMPARE(tokenPosts(fixture).size(), 1);
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
@@ -1036,6 +1051,7 @@ void AppLoginTest::redirectWithWrongStateEndsTheAttempt()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto first = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(first);
+    QVERIFY(listensFor(fixture, first->redirect));
 
     const QString forged_state = first->state + "-forged";
     QVERIFY(deliverRedirect(first->redirect, kForgedCode, forged_state).contains(kCallbackText));
@@ -1049,8 +1065,8 @@ void AppLoginTest::redirectWithWrongStateEndsTheAttempt()
     QVERIFY(!login.isEnabled());
     QVERIFY(!fixture.access().hasSession());
 
-    // The attempt is over: the genuine redirect finds nobody listening.
-    QCOMPARE(deliverRedirect(first->redirect, kCode, first->state), QByteArray());
+    // The attempt is over: the genuine redirect would find nobody listening.
+    QVERIFY(!listensFor(fixture, first->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QVERIFY(!login.isEnabled());
 
@@ -1097,6 +1113,7 @@ void AppLoginTest::deniedInTheBrowserIsShown()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
 
     QUrlQuery denied;
     denied.addQueryItem("error", "access_denied");
@@ -1113,8 +1130,9 @@ void AppLoginTest::deniedInTheBrowserIsShown()
     QVERIFY(!login.isEnabled());
     QCOMPARE(storedToken(fixture).has_value(), false);
 
-    // The attempt is over: a redirect with a code finds nobody listening.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // The attempt is over: a redirect with a code would find nobody
+    // listening.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QVERIFY(!login.isEnabled());
 
@@ -1345,6 +1363,7 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto first = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(first);
+    QVERIFY(listensFor(fixture, first->redirect));
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(authenticate.isEnabled());
 
@@ -1352,6 +1371,7 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
     QCOMPARE(m_browser.opened.size(), 2);
     const auto second = checkAuthorizeUrl(m_browser.opened.last());
     QVERIFY(second);
+    QVERIFY(listensFor(fixture, second->redirect));
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(authenticate.isEnabled());
     // The second attempt is another login: its own state, its own verifier.
@@ -1363,9 +1383,9 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
         QSKIP("the system gave the second listener the first one's port");
     }
 
-    // The first attempt's redirect arrives late: it is not answered, and the
-    // second attempt goes on waiting.
-    QCOMPARE(deliverRedirect(first->redirect, kAbandonedCode, first->state), QByteArray());
+    // The first attempt's redirect would arrive late: nobody listens for it,
+    // and the second attempt goes on waiting.
+    QVERIFY(!listensFor(fixture, first->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(error.isHidden());
@@ -1480,14 +1500,16 @@ void AppLoginTest::loginEndsAWaitingBrowserLogin()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
 
-    // The browser sign-in is finished now, as the other account.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // The browser sign-in would be finished now, as the other account:
+    // nobody listens for it.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     // The session goes on as the held account's: its cached tabs load, and
     // only the refresh at start has gone to the token endpoint.
     QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
