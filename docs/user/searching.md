@@ -40,7 +40,7 @@ From top to bottom:
   looking at, and the list shows everything again at once. The search keeps
   its name and its view (*By Tab* or *By Item*), and other searches keep
   their filters.
-  **Trade link…**, beside it, opens a search of the trade site as a new
+  **Import Trade Link**, beside it, opens a search of the trade site as a new
   search: see [Opening a trade site link](#opening-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
@@ -263,7 +263,7 @@ again when you next open them.
 ## Opening a trade site link
 
 The address of a search on the Path of Exile trade site holds the search
-itself. Copy it from the browser, press **Trade link…** under the search form
+itself. Copy it from the browser, press **Import Trade Link** under the search form
 and paste it: Acquisition opens the search in a new search tab and runs it over
 your own items. The search you were looking at stays as it is. Nothing is sent
 to the trade site or asked of it.
