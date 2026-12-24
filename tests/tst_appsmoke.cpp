@@ -386,7 +386,8 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
 
     // The categories offered are that data's, and a choice finds the item.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 5); // with "<any>", Any Flask and Captured Beasts
+    // "<any>", Any Accessory and Any Flask (#779), and Captured Beasts too.
+    QCOMPARE(category.count(), 6);
     const int mana_flasks = category.findText("Mana Flasks");
     QVERIFY(mana_flasks > 0);
     category.setCurrentIndex(mana_flasks);
