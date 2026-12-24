@@ -29,7 +29,7 @@ class ModCatalogue
 public:
     struct Match
     {
-        QString name;
+        QString name; // the catalogue's own string, which the items share
         double value;
     };
 
