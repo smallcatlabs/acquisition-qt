@@ -192,19 +192,15 @@ endfunction()
 
 # What reading the game data costs at start (#551): reads a directory of the
 # RePoE files named on the command line and builds the game data from them,
-# with and without the mods. A hand-run measurement, not a test: ctest does
-# not run it, but the default build compiles it, so a change that breaks it
-# fails the build. Not on Windows: it measures with POSIX calls (getrusage)
-# and has never been built there, so the Windows build leaves it out of
-# `all`. It needs nothing of the tests or the GUI, so it links the core
+# with and without the mods. A hand-run measurement, not a test; build it
+# explicitly with --target gamedata_benchmark, as modmatch_census below. Not
+# on Windows: it measures with POSIX calls (getrusage) and has never been
+# built there. It needs nothing of the tests or the GUI, so it links the core
 # alone, which keeps a Release build for it short.
-qt_add_executable(gamedata_benchmark gamedata_benchmark.cpp)
+qt_add_executable(gamedata_benchmark EXCLUDE_FROM_ALL gamedata_benchmark.cpp)
 acq_first_party(gamedata_benchmark)
 _acq_keep_optimization(gamedata_benchmark)
 target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
-if(WIN32)
-    set_target_properties(gamedata_benchmark PROPERTIES EXCLUDE_FROM_ALL TRUE)
-endif()
 
 # The live capture (#378): builds the real Application on a data directory in
 # which the user has logged in and refreshes one league against the real API.
