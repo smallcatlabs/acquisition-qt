@@ -265,11 +265,15 @@ jobs:
       # Window tests save screenshots into ACQ_TEST_SCREENSHOT_DIR (BUILD.md,
       # "Window tests"), and one named "failed" when a test fails; the directory
       # is kept with a failed run.
+      #
+      # --parallel with no number runs as many tests at a time as the runner
+      # has processors (BUILD.md, "Tests"). The other jobs that run ctest,
+      # here and in sanitizers.yml and the build-*.yml files, do the same.
       - name: Test
         env:
           ACQ_REQUIRE_COMMA_LOCALE: '1'
           ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
-        run: ctest --preset release
+        run: ctest --preset release --parallel
 
       - name: Upload test screenshots
         if: failure()
@@ -380,7 +384,7 @@ jobs:
         env:
           ACQ_REQUIRE_COMMA_LOCALE: '1'
           ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
-        run: ctest --preset release
+        run: ctest --preset release --parallel
 
       - name: Upload test screenshots
         if: failure()
@@ -507,7 +511,7 @@ jobs:
         env:
           ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
           QT_QPA_FONTDIR: C:\Windows\Fonts
-        run: ctest --preset release
+        run: ctest --preset release --parallel
 
       - name: Upload test output and screenshots
         if: failure()
