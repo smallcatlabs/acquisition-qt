@@ -891,7 +891,7 @@ old = 'if (local_version != remote_version) {'
 new = 'if (local_version == remote_version) {'
 
 [[mutant]]
-id = "X14"
+id = "X15"
 area = "unreached"
 kind = "logic"
 file = "src/repoe/repoe.cpp"
