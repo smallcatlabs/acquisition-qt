@@ -437,6 +437,108 @@ old = 'sources << QStringLiteral("fractured");'
 new = ''
 
 [[mutant]]
+id = "ITEM18"
+area = "items"
+kind = "logic"
+file = "src/modlist.cpp"
+what = "A mod on two kinds of line has the value of the last line, not their sum"
+old = 'output[name] += value;'
+new = 'output[name] = value;'
+
+[[mutant]]
+id = "ITEM19"
+area = "items"
+kind = "logic"
+file = "src/modlist.cpp"
+what = "A reduced line counts as the increased stat above zero"
+old = 'match = ModCatalogue::Match{site_name, -match->value};'
+new = 'match = ModCatalogue::Match{site_name, match->value};'
+
+[[mutant]]
+id = "ITEM20"
+area = "items"
+kind = "edge"
+file = "src/modlist.cpp"
+what = "A line no mod name fits has the sum of its numbers, not their mean"
+old = 'file(own_text, (count > 0) ? sum / count : 0.0);'
+new = 'file(own_text, sum);'
+
+[[mutant]]
+id = "ITEM21"
+area = "items"
+kind = "data"
+file = "src/modlist.cpp"
+what = "A total counts every mod once, whatever its weight (Strength counts whole toward life)"
+old = 'output[pseudo_mod] += value * weight;'
+new = 'output[pseudo_mod] += value;'
+
+[[mutant]]
+id = "ITEM22"
+area = "items"
+kind = "data"
+file = "src/pseudomods.cpp"
+what = "A line of All Resistances counts three times toward the total of all resistances, not four"
+old = '{"+#% to All Resistances", 4}'
+new = '{"+#% to All Resistances", 3}'
+
+[[mutant]]
+id = "ITEM23"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A catalyst's quality takes the place of the item's plain Quality"
+old = 'if (!seen_plain_quality) {'
+new = 'if (true) {'
+
+[[mutant]]
+id = "ITEM24"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "A socket sent with a colour and no attribute is read in the attributes' letters (a green one is none)"
+old = '} else if (colour == "G") {'
+new = '} else if (colour == "D") {'
+
+[[mutant]]
+id = "ITEM25"
+area = "items"
+kind = "logic"
+file = "src/item.cpp"
+what = "Crucible nodes are written in the order of their keys as text (10 before 3)"
+old = 'return std::tie(a.number, *a.key) < std::tie(b.number, *b.key);'
+new = 'return *a.key < *b.key;'
+
+[[mutant]]
+id = "ITEM26"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A crucible line a node already has is given again to a node that gives a support gem"
+old = '''
+if (accounted_for != left_over.end()) {
+                        left_over.erase(accounted_for);
+                    }'''
+new = 'Q_UNUSED(accounted_for);'
+
+[[mutant]]
+id = "ITEM27"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "The last foil variation has no name in the copied text"
+old = 'if (m_foil_variation >= 1 && m_foil_variation <= static_cast<int>(kFoils.size())) {'
+new = 'if (m_foil_variation >= 1 && m_foil_variation < static_cast<int>(kFoils.size())) {'
+
+[[mutant]]
+id = "ITEM28"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "A blight-ravaged map has no map tier"
+old = 'R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)"'
+new = 'R"(^(?:Blighted )?Map \(Tier ([1-9][0-9]?)\)$)"'
+
+[[mutant]]
 id = "PRC01"
 area = "pricing"
 kind = "logic"
@@ -906,3 +1008,40 @@ old = '''
 if (icon.startsWith('/')) {'''
 new = '''
 if (!icon.startsWith('/')) {'''
+
+[[mutant]]
+id = "X15"
+area = "unreached"
+kind = "data"
+file = "src/gamedata.cpp"
+what = "A blight-ravaged map has no item class"
+old = 'static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greater "};'
+new = 'static const QStringList prefixes{"Blighted ", "Greater "};'
+
+[[mutant]]
+id = "X16"
+area = "unreached"
+kind = "logic"
+file = "src/gamedata.cpp"
+what = "A transfigured gem is looked up by the name before the first ' of ', so Eye of Winter of Transience has no class"
+old = 'const auto of = base_type.lastIndexOf(" of ");'
+new = 'const auto of = base_type.indexOf(" of ");'
+
+[[mutant]]
+id = "X17"
+area = "unreached"
+kind = "edge"
+file = "src/gamedata.cpp"
+what = "A base item the game data marks unreleased is left out, so a gem players hold has no class"
+old = 'if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")'
+new = 'if (name.isEmpty() || item_info.release_state == "unreleased" || name.startsWith("[UNUSED]")'
+
+[[mutant]]
+id = "X18"
+area = "unreached"
+kind = "edge"
+file = "src/util/util.cpp"
+what = "The game's bare [word] markup is left in mod lines and mod names"
+old = '(?:[^\[\]|]*\|)?'
+new = '(?:[^\[\]|]*\|)'
+
