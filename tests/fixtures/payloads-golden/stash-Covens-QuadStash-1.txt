@@ -57,6 +57,7 @@ mod table:
   +# to Intelligence = 26
   +# total maximum Mana = 13
   +# total to Intelligence = 26
+  Adds # to # Damage to Attacks = 4
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per Enemy Killed = 25
   explicit +# to Intelligence = 26
@@ -112,6 +113,7 @@ requirements: Dex 85, Level 70, Str 85
 mod table:
   #% increased Armour and Evasion = 223
   #% increased maximum Energy Shield = 4
+  #% total increased maximum Energy Shield = 4
   +#% Chance to Block = 12
   +#% chance to Suppress Spell Damage = 31
   +#% to amount of Suppressed Spell Damage Prevented = -10
@@ -198,8 +200,11 @@ dps: 191.8 (physical 67.2, elemental 124.6, chaos 0)
 requirements: Dex 81, Int 117, Level 58
 mod table:
   #% increased Global Critical Strike Chance = 45
+  +#% Global Critical Strike Chance = 45
   +#% total Critical Strike Chance for Spells = 45
   Adds # to # Cold Damage = 89
+  Adds # to # Damage to Attacks = 89
+  Adds # to # Elemental Damage to Attacks = 89
   explicit Adds # to # Cold Damage = 89
   implicit #% increased Global Critical Strike Chance = 45
 path of building:
@@ -330,6 +335,7 @@ mod table:
   #% increased Global Critical Strike Chance = 8
   #% increased Melee Damage = 10
   #% reduced Effect of Chill on you = 22
+  +#% Global Critical Strike Chance = 8
   +#% to Critical Strike Multiplier with Two Handed Melee Weapons = 15
   +#% to all Elemental Resistances = 8
   +#% total Critical Strike Chance for Spells = 8

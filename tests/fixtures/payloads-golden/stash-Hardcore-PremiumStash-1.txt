@@ -13,6 +13,7 @@ properties:
 number without a property: Quality = 1
 requirements: Level 43
 mod table:
+  # Life Regenerated per Second = 17.6
   #% increased Flask Life Recovery rate = 11
   +# to maximum Life = 84
   +# to maximum Mana = 48
@@ -93,6 +94,7 @@ properties:
   Quality = 20 (number 20)
 requirements: Int 84, Level 68, Str 108
 mod table:
+  # Life Regenerated per Second = 3.9
   #% increased Armour and Energy Shield = 65
   +# to maximum Life = 124
   +# total maximum Life = 124

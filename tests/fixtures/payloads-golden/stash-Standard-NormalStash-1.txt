@@ -161,7 +161,10 @@ properties:
 requirements: Int 188, Level 59
 mod table:
   #% increased Attack Speed = 10
+  #% increased Cold Spell Damage = 37
   #% increased Critical Strike Chance = 25
+  #% increased Fire Spell Damage = 37
+  #% increased Lightning Spell Damage = 37
   #% increased Spell Damage = 37
   +# to Accuracy Rating = 399
   +#% total Attack Speed = 10

@@ -150,6 +150,8 @@ mod table:
   +#% total Elemental Resistance = 17
   +#% total Resistance = 17
   +#% total to Fire Resistance = 17
+  Adds # to # Damage to Attacks = 267
+  Adds # to # Elemental Damage to Attacks = 253.5
   Adds # to # Fire Damage = 253.5
   Adds # to # Physical Damage = 13.5
   Hits ignore Enemy Monster Fire Resistance while you are Ignited = 0

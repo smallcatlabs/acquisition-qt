@@ -149,6 +149,7 @@ mod table:
   +#% total Elemental Resistance = 37
   +#% total Resistance = 37
   +#% total to Cold Resistance = 37
+  Adds # to # Damage to Attacks = 2.5
   Adds # to # Physical Damage to Attacks = 2.5
   explicit +#% to Cold Resistance = 8
   explicit Adds # to # Physical Damage to Attacks = 2.5
@@ -429,6 +430,7 @@ mod table:
   +#% total Resistance = 25
   +#% total to Chaos Resistance = 12
   +#% total to Fire Resistance = 13
+  Adds # to # Damage to Attacks = 4
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per enemy killed = 4
   explicit +# to Intelligence = 12

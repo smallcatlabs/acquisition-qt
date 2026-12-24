@@ -15,6 +15,9 @@ properties:
 dps: 61.6 (physical 61.6, elemental 0, chaos 0)
 requirements: Int 188, Level 59
 mod table:
+  #% increased Cold Spell Damage = 46
+  #% increased Fire Spell Damage = 46
+  #% increased Lightning Spell Damage = 46
   #% increased Spell Damage = 46
   #% increased maximum Mana = 10
   +#% to Critical Strike Multiplier for Spell Damage = 50

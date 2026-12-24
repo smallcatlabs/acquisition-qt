@@ -12,6 +12,7 @@ number without a property: Quality = 20
 requirements: Level 64
 mod table:
   #% increased Cold Damage = 36
+  #% increased Cold Spell Damage = 36
   #% of Physical Damage from Hits taken as Cold Damage = 15
   +# to Dexterity = 30
   +# total to Dexterity = 30
@@ -81,6 +82,8 @@ mod table:
   +# to Maximum Power Charges = 1
   +# to maximum Mana = 59
   +# total maximum Mana = 59
+  +#% Global Critical Strike Chance = 36
+  +#% Global Critical Strike Multiplier = 30
   +#% to Global Critical Strike Multiplier = 30
   +#% total Critical Strike Chance for Spells = 36
   Gain a Power Charge on Non-Critical Strike = 0
@@ -161,6 +164,7 @@ mod table:
   +#% total to Cold Resistance = 25
   +#% total to Fire Resistance = 25
   +#% total to Lightning Resistance = 25
+  Adds # to # Damage to Attacks = 2.5
   Adds # to # Physical Damage to Attacks = 2.5
   explicit #% increased Global Defences = 33
   explicit +# to all Attributes = 26

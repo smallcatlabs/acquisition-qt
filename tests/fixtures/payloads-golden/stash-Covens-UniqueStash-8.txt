@@ -24,6 +24,7 @@ mod table:
   +# total to Dexterity = 15
   +# total to Intelligence = 15
   +# total to Strength = 15
+  +#% Global Critical Strike Multiplier = 20
   +#% to Global Critical Strike Multiplier = 20
   +#% to Item Rarity = 12
   +#% to all Elemental Resistances = 8
@@ -33,6 +34,7 @@ mod table:
   +#% total to Fire Resistance = 8
   +#% total to Lightning Resistance = 8
   Adds # to # Chaos Damage to Attacks = 12
+  Adds # to # Damage to Attacks = 12
   Adds # to # Fire Damage to Spells = 16
   Maximum Quality is #% = 200
   explicit #% increased Attack and Cast Speed = 6

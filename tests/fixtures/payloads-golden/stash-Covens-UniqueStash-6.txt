@@ -21,6 +21,7 @@ mod table:
   #% increased Global Critical Strike Chance = 40
   #% increased Physical Damage = 226
   +# seconds to Duration of Frenzy and Power Charges on Culling Strike = 3
+  +#% Global Critical Strike Chance = 40
   +#% total Critical Strike Chance for Spells = 40
   +#% total increased Physical Damage = 226
   Gain # Life on Culling Strike = 144

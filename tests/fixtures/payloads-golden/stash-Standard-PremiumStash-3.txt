@@ -97,6 +97,7 @@ properties:
   Armour = 316 (number 316)
 requirements: Level 69, Str 98
 mod table:
+  # Life Regenerated per Second = 94.8
   #% increased Armour = 29
   #% increased Critical Strike Chance for Attacks = 19
   #% increased Stun and Block Recovery = 13
@@ -109,6 +110,7 @@ mod table:
   +#% total Resistance = 48
   +#% total to Chaos Resistance = 20
   +#% total to Cold Resistance = 28
+  Adds # to # Damage to Attacks = 5
   Adds # to # Physical Damage to Attacks = 5
   Regenerate # Life per second = 94.8
   crafted +# to maximum Life = 65

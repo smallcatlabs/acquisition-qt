@@ -105,6 +105,7 @@ mod table:
   +# total to Level of Socketed Strength Gems = 1
   +# total to Strength = 19
   +#% total increased Physical Damage = 97
+  Adds # to # Damage to Attacks = 7.5
   Adds # to # Physical Damage = 7.5
   Culling Strike = 0
   Trigger Level # Gore Shockwave on Melee Hit if you have at least 150 Strength = 1
