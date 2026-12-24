@@ -3,7 +3,9 @@
 A scenario is a text file that one compiled interpreter (`tests/scenario.cpp`)
 runs on the real `Application` (`tests/appfixture.h`): a temporary data
 directory, the network answered from `tests/fixtures/scenes`, everything else
-the application's own. `docs/design/scenario-harness.md` has the design and
+the application's own. The interpreter reads the file and compares; what
+each line does, what a checkpoint shows and the rules below are the driver's
+(`tests/appdriver.h`), which knows nothing of files. `docs/design/scenario-harness.md` has the design and
 what is not built yet. This is a prototype beside the suites it was ported
 from; nothing was removed for it.
 
