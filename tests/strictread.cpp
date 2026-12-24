@@ -73,7 +73,7 @@ namespace {
     template<typename Wire>
     std::optional<strictread::Refusal> readAs(const std::string &json)
     {
-        Wire value;
+        Wire value{};
         return read(json, value);
     }
 

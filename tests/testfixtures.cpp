@@ -356,7 +356,7 @@ ItemLocation makeTestStashLocation(const QString &id, const QString &name, unsig
 
 poe::Item makeTestWireItem(const char *json)
 {
-    poe::Item item;
+    poe::Item item{};
     if (const auto refused = strictread::refusal(std::string(json), item)) {
         qFatal("makeTestWireItem: could not parse the test item json: %s", refused->message.c_str());
     }

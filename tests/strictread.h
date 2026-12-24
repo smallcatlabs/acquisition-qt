@@ -62,6 +62,8 @@ namespace strictread {
     std::optional<Refusal> refusal(Reply reply, const std::string &json);
 
     // The same for one item as the API sends it, which is read into `item`.
+    // A key the text leaves out leaves its member as it was: hand in a
+    // value-initialized one (`poe::Item item{};`).
     std::optional<Refusal> refusal(const std::string &json, poe::Item &item);
 
     // And for a league account, which holds items (its mercenaries'). The

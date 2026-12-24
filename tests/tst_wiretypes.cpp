@@ -156,7 +156,7 @@ namespace {
     // does not name.
     std::optional<poe::LeagueAccount> readLeagueAccount(const char *json)
     {
-        poe::LeagueAccount account;
+        poe::LeagueAccount account{};
         if (const auto refused = strictread::refusal(json, account)) {
             qWarning("readLeagueAccount: %s", refused->message.c_str());
             return std::nullopt;
