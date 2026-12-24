@@ -1,4 +1,3 @@
-# Step 2 of the smoke list: start with cached items.
 # From tst_appsmoke::startsWithCachedItems. Not here: that the main thread
 # runs events while the items load (#610), which needs a hook on the thread
 # that loads them.
@@ -27,3 +26,26 @@ check tree
 
 # Starting from the cache asks the API for nothing, not even a probe.
 check api
+
+# From tst_appsmoke::aSessionWithStashesOffersTheShopAndPrices: a session
+# whose realm serves stashes has the shop, the prices and the currency, and
+# the price editor.
+check menus
+  | Tabs
+  | Shop
+  | Buyouts
+  | Currency
+  | Settings
+  | Help
+check menu Tabs
+  | Fetch tabs list
+  | Refresh checked tabs
+  | Refresh all tabs
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
+check editor
+  | type: [Inherit] (on)
+  | currency:  (off)
+  | amount:  (off)
