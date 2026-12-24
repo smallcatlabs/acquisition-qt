@@ -22,6 +22,14 @@ mod table:
   +#% Chance to Block = 23
   +#% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently = -1
   Scorch Enemies in Close Range when you Block = 0
+  explicit #% increased Armour = 220
+  explicit #% of Cold Damage taken as Fire Damage = 17
+  explicit #% of Lightning Damage taken as Fire Damage = 20
+  explicit #% of Physical Damage taken as Fire Damage = 15
+  explicit +#% Chance to Block = 23
+  explicit +#% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently = -1
+  explicit Scorch Enemies in Close Range when you Block = 0
+  implicit +# to maximum Life = 17
 path of building:
   Item Class: Shields
   Rarity: Unique
@@ -94,6 +102,12 @@ mod table:
   +#% total to Cold Resistance = 75
   Cannot be Chilled = 0
   Regenerate #% of Life per second while Frozen = 10
+  explicit +# to Dexterity = 20
+  explicit +# to maximum Life = 59
+  explicit +#% to Cold Resistance = 75
+  explicit Cannot be Chilled = 0
+  explicit Regenerate #% of Life per second while Frozen = 10
+  implicit +#% to Item Rarity = 20
 path of building:
   Item Class: Amulets
   Rarity: Unique
@@ -152,6 +166,13 @@ mod table:
   Attacks with this Weapon have #% increased Elemental Damage = 105
   Damage with Weapons Penetrates #% Elemental Resistances = 5
   No Physical Damage = 0
+  explicit #% increased Attack Speed = 10
+  explicit #% increased Critical Strike Chance = 25
+  explicit +# to Accuracy Rating = 399
+  explicit Attacks with this Weapon have #% increased Elemental Damage = 105
+  explicit Damage with Weapons Penetrates #% Elemental Resistances = 5
+  explicit No Physical Damage = 0
+  implicit #% increased Spell Damage = 37
 path of building:
   Item Class: Wands
   Rarity: Unique

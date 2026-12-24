@@ -13,13 +13,14 @@
 class GameData;
 class Item;
 
-// The names the Mods filter offers: the game data's mod names and the
-// own-text names of the loaded items (#429), each with the number of loaded
-// items that have it, which orders them (#541). The main window owns one
-// and gives it to the search form, whose rows ask it for the names that
-// match what is typed. Names that differ only in case are one name, as in
-// an item's mod table (ModTable), spelled as the first of them in code-point
-// order. Main thread only.
+// The names the Mods filter offers: the game data's mod names and those only
+// the loaded items give, a line's own text (#429) and the names with a
+// source (SourcedName), each with the number of loaded items that have it,
+// which orders them (#541). The main window owns one and gives it to the
+// search form, whose rows ask it for the names that match what is typed.
+// Names that differ only in case are one name, as in an item's mod table
+// (ModTable), spelled as the first of them in code-point order. Main thread
+// only.
 class ModNameList
 {
 public:
@@ -44,11 +45,15 @@ public:
     // of a refresh. A name the list does not hold is not counted.
     void CountItems(const std::vector<std::shared_ptr<Item>> &items);
 
-    bool contains(const QString &name) const { return m_names.contains(name.toCaseFolded()); }
+    // Whether `name` is a name of the list, or a mod's with a source before
+    // it: that is a stat's name whether or not a loaded item has it. A
+    // pseudo-mod has no source.
+    bool contains(const QString &name) const;
     qsizetype size() const { return static_cast<qsizetype>(m_names.size()); }
 
     // The first `limit` names that hold every word of `query`, case ignored
-    // and in any order, a word perhaps inside a longer one. Names that more
+    // and in any order, a word perhaps inside a longer one. Names with a
+    // source come after all those without. Within each kind, names that more
     // of the counted items have come first (CountItems), so a name no item
     // has comes after those some item has. Among names that as many items
     // have, those in which more of the words start a word come first, then

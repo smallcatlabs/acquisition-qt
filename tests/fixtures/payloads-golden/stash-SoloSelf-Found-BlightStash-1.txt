@@ -12,6 +12,8 @@ number without a property: Map Tier = 1
 mod table:
   Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
   Natural inhabitants of this area have been removed = 0
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit Natural inhabitants of this area have been removed = 0
 tooltip:
   <center><font color='#fff'>Blighted Map (Tier 1)</font><hr>
   Map Area: <font color='#fff'>Arcade</font><br>
@@ -35,6 +37,8 @@ number without a property: Quality = 5
 mod table:
   Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
   Natural inhabitants of this area have been removed = 0
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit Natural inhabitants of this area have been removed = 0
 tooltip:
   <center><font color='#fff'>Blighted Map (Tier 11)</font><hr>
   Map Area: <font color='#fff'>City Square</font><br>

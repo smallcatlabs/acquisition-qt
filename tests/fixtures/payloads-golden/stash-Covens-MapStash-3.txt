@@ -13,6 +13,7 @@ properties:
 number without a property: Map Tier = 14
 mod table:
   Monsters' Attacks have #% chance to Impale on Hit = 60
+  explicit Monsters' Attacks have #% chance to Impale on Hit = 60
 tooltip:
   <center><font color='#fff'>Impaling Map (Tier 14)</font><hr>
   Atlas Drops: <font color='#88f'>+16%</font><br>
@@ -38,6 +39,10 @@ mod table:
   Area is inhabited by Cultists of Kitava = 0
   Players cannot inflict Exposure = 0
   Unique Bosses are Possessed = 0
+  explicit Area contains a buried Pandemonium Sentinel = 0
+  explicit Area is inhabited by Cultists of Kitava = 0
+  explicit Players cannot inflict Exposure = 0
+  explicit Unique Bosses are Possessed = 0
 tooltip:
   <center><font color='#fff'>Vortex Choice Map (Tier 14)</font><hr>
   Atlas Drops: <font color='#88f'>+55%</font><br>
@@ -71,6 +76,13 @@ mod table:
   Area is Influenced by the Originator's Memories = 0
   Auras from Player Skills which affect Allies also affect Enemies = 0
   Players are Cursed with Elemental Weakness = 0
+  explicit #% increased Monster Attack Speed = 42
+  explicit #% increased Monster Cast Speed = 39
+  explicit #% increased Monster Movement Speed = 27
+  explicit Area contains a buried Apex Sentinel = 0
+  explicit Auras from Player Skills which affect Allies also affect Enemies = 0
+  explicit Players are Cursed with Elemental Weakness = 0
+  implicit Area is Influenced by the Originator's Memories = 0
 tooltip:
   <center><font color='#fff'>Enthralling Hustle Map (Tier 14)</font><hr>
   Atlas Drops: <font color='#88f'>+61%</font><br>

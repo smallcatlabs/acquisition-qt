@@ -18,6 +18,9 @@ mod table:
   #% of Physical Damage Converted to Fire Damage = 50
   Damage Penetrates #% of Enemy Elemental Resistances = 15
   Deals # to # Physical Damage = 1476.5
+  explicit #% of Physical Damage Converted to Fire Damage = 50
+  explicit Damage Penetrates #% of Enemy Elemental Resistances = 15
+  explicit Deals # to # Physical Damage = 1476.5
 tooltip:
   <center><font color='#fff'>Wave of Conviction of Trarthus</font><hr>
   Spell, AoE, Duration, Physical, Fire, Nova<br>

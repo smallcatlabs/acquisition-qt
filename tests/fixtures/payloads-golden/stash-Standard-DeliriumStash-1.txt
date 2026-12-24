@@ -24,6 +24,18 @@ mod table:
   Monsters have +# to Maximum Power Charges = 1
   Players have -#% to all maximum Resistances = 10
   Players in Area are #% Delirious = 40
+  enchant Delirium Reward Type: Currency = 0
+  enchant Delirium Reward Type: Jewellery = 0
+  enchant Players in Area are #% Delirious = 40
+  explicit #% increased Monster Damage = 23
+  explicit +#% to Monster Critical Strike Multiplier = 75
+  explicit Monsters fire # additional Projectiles = 2
+  explicit Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 74
+  explicit Monsters gain a Power Charge on Hit = 0
+  explicit Monsters have #% increased Area of Effect = 100
+  explicit Monsters have #% increased Critical Strike Chance = 656
+  explicit Monsters have +# to Maximum Power Charges = 1
+  explicit Players have -#% to all maximum Resistances = 10
 tooltip:
   <center><font color='#fff'>Blood Court Nightmare Map</font><hr>
   Atlas Drops: <font color='#88f'>+126%</font><br>
@@ -67,6 +79,15 @@ mod table:
   Players have #% less Area of Effect = 27
   Players in Area are #% Delirious = 40
   Rare Monsters have Physical Thorns reflecting # Physical Damage = 18
+  enchant Delirium Reward Type: Armour = 0
+  enchant Delirium Reward Type: Threads = 0
+  enchant Players in Area are #% Delirious = 40
+  explicit #% increased Monster Damage = 39
+  explicit Buffs on Players expire #% faster = 100
+  explicit Monsters gain #% of their Physical Damage as Extra Damage of a random Element = 184
+  explicit Players gain #% reduced Flask Charges = 50
+  explicit Players have #% less Area of Effect = 27
+  explicit Rare Monsters have Physical Thorns reflecting # Physical Damage = 18
 tooltip:
   <center><font color='#fff'>Squandered Rubble Nightmare Map</font><hr>
   Atlas Drops: <font color='#88f'>+129%</font><br>

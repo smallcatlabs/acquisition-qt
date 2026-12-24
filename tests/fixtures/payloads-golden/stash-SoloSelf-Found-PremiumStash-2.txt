@@ -20,6 +20,11 @@ mod table:
   +#% total to Lightning Resistance = 22
   Curse Enemies with Flammability on Hit = 0
   Gain # Life per Enemy Killed = 4
+  explicit +# to maximum Energy Shield = 23
+  explicit +#% to all Elemental Resistances = 9
+  explicit Curse Enemies with Flammability on Hit = 0
+  explicit Gain # Life per Enemy Killed = 4
+  implicit +#% to Fire and Lightning Resistances = 13
 path of building:
   Item Class: Rings
   Rarity: Rare

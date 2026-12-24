@@ -26,6 +26,13 @@ mod table:
   +#% total to Cold Resistance = 27
   +#% total to Fire Resistance = 28
   Regenerate # Life per second = 34.3
+  crafted +# to maximum Mana = 52
+  explicit +# to maximum Life = 55
+  explicit +# to maximum Mana = 52
+  explicit +#% to Cold Resistance = 27
+  explicit +#% to Fire Resistance = 28
+  explicit Regenerate # Life per second = 34.3
+  implicit #% increased Attack Speed = 8
 path of building:
   Item Class: Gloves
   Rarity: Rare
@@ -107,6 +114,16 @@ mod table:
   +#% total to Fire Resistance = 20
   +#% total to Lightning Resistance = 20
   Drops Scorched Ground while moving, lasting # seconds = 2
+  crafted +#% to Fire and Lightning Resistances = 20
+  explicit #% increased Evasion and Energy Shield = 84
+  explicit #% increased Movement Speed = 30
+  explicit +# to Dexterity = 40
+  explicit +# to maximum Energy Shield = 13
+  explicit +# to maximum Life = 28
+  explicit +#% to Cold Resistance = 44
+  explicit +#% to Fire and Lightning Resistances = 20
+  implicit #% increased Rallying Cry Buff Effect = 6
+  implicit Drops Scorched Ground while moving, lasting # seconds = 2
 path of building:
   Item Class: Boots
   Rarity: Rare
@@ -181,6 +198,11 @@ mod table:
   Adds # to # Lightning Damage to Attacks = 14
   Gain # Life per Enemy Killed = 4
   Gain #% of Physical Damage as Extra Fire Damage = 5
+  explicit #% increased Lightning Damage = 15
+  explicit +# to maximum Mana = 57
+  explicit Adds # to # Lightning Damage to Attacks = 14
+  explicit Gain # Life per Enemy Killed = 4
+  implicit Gain #% of Physical Damage as Extra Fire Damage = 5
 path of building:
   Item Class: Rings
   Rarity: Rare

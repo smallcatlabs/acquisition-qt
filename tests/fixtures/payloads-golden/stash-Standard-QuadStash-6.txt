@@ -25,6 +25,13 @@ mod table:
   Has 1 Socket = 0
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
   Socketed Gems are Supported by Level # Unleash Support = 30
+  explicit #% increased Spell Critical Strike Chance = 93
+  explicit #% increased Spell Damage = 174
+  explicit +# to maximum Mana = 170
+  explicit Gain # Life per Enemy Killed = 150
+  explicit Has 1 Socket = 0
+  explicit Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  implicit +#% Chance to Block Attack Damage = 18
 path of building:
   Item Class: Staves
   Rarity: Unique
@@ -116,6 +123,10 @@ mod table:
   Adds # to # Physical Damage = 11.5
   Grants # Life per Enemy Hit = 5
   Socketed Gems are Supported by Level # Iron Grip Support = 10
+  explicit #% increased Elemental Damage with Attack Skills = 53
+  explicit #% increased Physical Damage = 75
+  explicit +#% to Fire Resistance = 8
+  explicit Grants # Life per Enemy Hit = 5
 path of building:
   Item Class: Bows
   Rarity: Rare

@@ -17,6 +17,7 @@ dps: 20.925 (physical 20.925, elemental 0, chaos 0)
 requirements: Dex 95, Int 66, Level 68, Str 95
 mod table:
   #% increased Global Accuracy Rating = 40
+  implicit #% increased Global Accuracy Rating = 40
 path of building:
   Item Class: One Hand Swords
   Rarity: Normal
@@ -68,6 +69,7 @@ properties:
 requirements: Int 66, Level 68, Str 95
 mod table:
   Deals # to # Physical Damage = 1312.5
+  explicit Deals # to # Physical Damage = 1312.5
 tooltip:
   <center><font color='#fff'>Exsanguinate</font><hr>
   Spell, Chaining, Physical, Duration<br>
@@ -101,6 +103,7 @@ properties:
 requirements: Int 66, Level 68, Str 95
 mod table:
   Deals # to # Physical Damage = 1312.5
+  explicit Deals # to # Physical Damage = 1312.5
 tooltip:
   <center><font color='#fff'>Exsanguinate</font><hr>
   Spell, Chaining, Physical, Duration<br>
@@ -135,6 +138,7 @@ properties:
 requirements: Dex 95, Int 66, Level 68
 mod table:
   Deals # to # Physical Damage = 720.5
+  explicit Deals # to # Physical Damage = 720.5
 tooltip:
   <center><font color='#fff'>Seismic Trap</font><hr>
   Trap, Spell, Duration, AoE, Physical<br>
@@ -172,6 +176,7 @@ dps: 10.15 (physical 10.15, elemental 0, chaos 0)
 requirements: Dex 95, Int 66, Level 68, Str 95
 mod table:
   #% reduced Enemy Stun Threshold = 10
+  implicit #% reduced Enemy Stun Threshold = 10
 path of building:
   Item Class: One Hand Maces
   Rarity: Normal
@@ -223,6 +228,7 @@ properties:
 requirements: Int 66, Level 68, Str 95
 mod table:
   Deals # to # Physical Damage = 1312.5
+  explicit Deals # to # Physical Damage = 1312.5
 tooltip:
   <center><font color='#fff'>Exsanguinate</font><hr>
   Spell, Chaining, Physical, Duration<br>
@@ -257,6 +263,7 @@ properties:
 requirements: Dex 95, Int 66, Level 68
 mod table:
   Deals # to # Physical Damage = 720.5
+  explicit Deals # to # Physical Damage = 720.5
 tooltip:
   <center><font color='#fff'>Seismic Trap</font><hr>
   Trap, Spell, Duration, AoE, Physical<br>
@@ -293,6 +300,7 @@ properties:
 requirements: Dex 95, Int 66, Level 68
 mod table:
   Deals # to # Physical Damage = 720.5
+  explicit Deals # to # Physical Damage = 720.5
 tooltip:
   <center><font color='#fff'>Seismic Trap</font><hr>
   Trap, Spell, Duration, AoE, Physical<br>
@@ -376,6 +384,10 @@ mod table:
   +#% to Physical Damage over Time Multiplier = 8
   +#% total increased Physical Damage = 16
   Gain # Mana per Enemy Hit with Attacks = 2
+  explicit #% increased Chaos Damage = 9
+  explicit #% increased Global Physical Damage = 16
+  explicit +#% to Physical Damage over Time Multiplier = 8
+  explicit Gain # Mana per Enemy Hit with Attacks = 2
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -411,6 +423,8 @@ properties:
 mod table:
   Passive Skills in Radius also grant: Traps and Mines deal # to # added Physical Damage = 4
   Traps and Mines have a #% chance to Poison on Hit = 25
+  explicit Passive Skills in Radius also grant: Traps and Mines deal # to # added Physical Damage = 4
+  explicit Traps and Mines have a #% chance to Poison on Hit = 25
 path of building:
   Item Class: Jewels
   Rarity: Unique

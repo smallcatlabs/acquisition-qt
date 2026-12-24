@@ -20,6 +20,12 @@ mod table:
   +#% total Elemental Resistance = 20
   +#% total Resistance = 20
   +#% total to Fire Resistance = 20
+  explicit #% increased Flask Effect Duration = 20
+  explicit +# Physical Damage taken from Attack Hits = -2
+  explicit +# to all Attributes = 30
+  explicit +#% to Fire Resistance = 20
+  explicit +#% to Item Rarity = 11
+  implicit #% increased Stun and Block Recovery = 21
 path of building:
   Item Class: Belts
   Rarity: Unique

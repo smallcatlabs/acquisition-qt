@@ -16,6 +16,7 @@ dps: 14 (physical 14, elemental 0, chaos 0)
 requirements: Int 29, Level 6
 mod table:
   Adds # to # Fire Damage to Spells and Attacks = 2
+  implicit Adds # to # Fire Damage to Spells and Attacks = 2
 path of building:
   Item Class: Wands
   Rarity: Normal

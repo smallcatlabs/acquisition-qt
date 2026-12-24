@@ -23,6 +23,12 @@ mod table:
   +#% total to Fire Resistance = 45
   +#% total to Lightning Resistance = 45
   Allocates Arcane Potency = 0
+  enchant Allocates Arcane Potency = 0
+  explicit +# to maximum Life = 14
+  explicit +#% to Fire Resistance = 33
+  explicit +#% to Lightning Resistance = 33
+  explicit +#% to all Elemental Resistances = 12
+  implicit +# to Strength = 25
 path of building:
   Item Class: Amulets
   Rarity: Rare
@@ -85,6 +91,8 @@ properties:
 mod table:
   #% increased number of Rare Monsters = 23
   No Travel Cost = 0
+  explicit #% increased number of Rare Monsters = 23
+  explicit No Travel Cost = 0
 tooltip:
   <center><font color='#fff'>Antagonist's Blueprint: Smuggler's Den of Proximity</font><hr>
   Area Level: <font color='#fff'>83</font><br>

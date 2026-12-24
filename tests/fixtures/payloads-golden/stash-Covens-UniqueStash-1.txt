@@ -24,6 +24,12 @@ mod table:
   +#% total increased Physical Damage = 130
   Gain # Mana per Enemy Killed = 10
   Socketed Gems are Supported by Level # Increased Area of Effect Support = 20
+  explicit #% increased Physical Damage = 130
+  explicit +# metres to Weapon Range = 0.2
+  explicit +# to Accuracy Rating = 133
+  explicit +# to Strength = 10
+  explicit Gain # Mana per Enemy Killed = 10
+  explicit Socketed Gems are Supported by Level # Increased Area of Effect Support = 20
 path of building:
   Item Class: Two Hand Axes
   Rarity: Unique
@@ -100,6 +106,12 @@ mod table:
   Adds # to # Physical Damage = 7.5
   Culling Strike = 0
   Trigger Level # Gore Shockwave on Melee Hit if you have at least 150 Strength = 1
+  explicit #% increased Physical Damage = 97
+  explicit +# to Level of Socketed Strength Gems = 1
+  explicit +# to Strength = 19
+  explicit Adds # to # Physical Damage = 7.5
+  explicit Culling Strike = 0
+  explicit Trigger Level # Gore Shockwave on Melee Hit if you have at least 150 Strength = 1
 path of building:
   Item Class: Two Hand Axes
   Rarity: Unique

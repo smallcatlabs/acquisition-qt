@@ -1213,7 +1213,8 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
                              "Added Small Passive Skills grant: 12% increased Totem Damage")});
     QCOMPARE(box->text(), "Saved mod");
     QCOMPARE(heldMod(), "Saved mod");
-    QCOMPARE(harness.modNameList.size(), 4);
+    // The two given, and each line's text with and without its source.
+    QCOMPARE(harness.modNameList.size(), 6);
 
     QVERIFY(chooseModName(box, "Allocates Watchtowers"));
     QCOMPARE(heldMod(), "Allocates Watchtowers");

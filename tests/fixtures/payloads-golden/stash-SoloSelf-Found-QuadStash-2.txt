@@ -23,6 +23,12 @@ mod table:
   +#% total to Cold Resistance = 52
   +#% total to Fire Resistance = 35
   +#% total to Lightning Resistance = 38
+  explicit +# to maximum Life = 19
+  explicit +# to maximum Mana = 36
+  explicit +#% to Cold Resistance = 42
+  explicit +#% to Fire Resistance = 35
+  explicit +#% to Lightning Resistance = 38
+  implicit +#% to Cold Resistance = 10
 path of building:
   Item Class: Helmets
   Rarity: Rare

@@ -1878,6 +1878,15 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
     const QString life = "+# to maximum Life";
     const QString increased = "#% increased maximum Life";
     const QString regen = "Regenerate # Life per second";
+    // The names in this order, and after them, in the same one, those of
+    // the explicit mods, which all the lines are.
+    const auto inOrder = [](const QStringList &names) {
+        QStringList all = names;
+        for (const QString &name : names) {
+            all << "explicit " + name;
+        }
+        return all;
+    };
 
     // The start-up snapshot: two items regenerate, one has the other two.
     fixture.itemsManager
@@ -1886,7 +1895,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                             belt("life-1", {"+92 to maximum Life", "8% increased maximum Life"})},
                            {tab},
                            true);
-    QCOMPARE(offered(), QStringList({regen, life, increased}));
+    QCOMPARE(offered(), inOrder({regen, life, increased}));
 
     // A refresh's delta leaves the tab with other items. The order waits
     // for the refresh's end.
@@ -1894,12 +1903,12 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                                          {belt("increased-1", {"8% increased maximum Life"}),
                                           belt("increased-2", {"10% increased maximum Life"}),
                                           belt("life-2", {"+75 to maximum Life"})});
-    QCOMPARE(offered(), QStringList({regen, life, increased}));
+    QCOMPARE(offered(), inOrder({regen, life, increased}));
 
     // The refresh fails, so no snapshot follows: the items the delta left
     // are counted.
     fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
-    QCOMPARE(offered(), QStringList({increased, life, regen}));
+    QCOMPARE(offered(), inOrder({increased, life, regen}));
 
     // A refresh that completes ends with its snapshot.
     fixture.itemsManager->OnItemsRefreshed({belt("life-3", {"+61 to maximum Life"}),
@@ -1908,7 +1917,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                                            {tab},
                                            false);
     fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    QCOMPARE(offered(), QStringList({life, regen, increased}));
+    QCOMPARE(offered(), inOrder({life, regen, increased}));
 }
 
 void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()

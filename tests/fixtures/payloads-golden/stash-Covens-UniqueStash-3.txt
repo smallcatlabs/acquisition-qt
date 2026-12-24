@@ -26,6 +26,13 @@ mod table:
   +#% total Cast Speed = 9
   +#% total increased Physical Damage = 189
   Weapons you Animate create an additional copy = 0
+  explicit #% chance to Trigger Level 20 Animate Weapon on Kill = 25
+  explicit #% increased Attack Speed = 10
+  explicit #% increased Cast Speed = 9
+  explicit #% increased Physical Damage = 189
+  explicit #% less Animate Weapon Duration = 30
+  explicit Weapons you Animate create an additional copy = 0
+  implicit #% increased Stun Duration on Enemies = 45
 path of building:
   Item Class: Two Hand Maces
   Rarity: Unique
@@ -104,6 +111,12 @@ mod table:
   Grants Level # Scorching Ray = 25
   Recover #% of Life on Kill = 1
   Recover #% of Mana on Kill = 1
+  explicit #% increased Cast Speed = 13
+  explicit #% increased Scorching Ray beam length = 10
+  explicit Grants Level # Scorching Ray = 25
+  explicit Recover #% of Life on Kill = 1
+  explicit Recover #% of Mana on Kill = 1
+  implicit #% increased Elemental Damage = 40
 path of building:
   Item Class: Sceptres
   Rarity: Unique

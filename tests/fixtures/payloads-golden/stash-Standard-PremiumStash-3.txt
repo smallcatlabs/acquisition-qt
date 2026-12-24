@@ -24,6 +24,15 @@ mod table:
   +#% total to Cold Resistance = 32
   Allocates Watchtowers = 0
   Can be Anointed = 0
+  crafted +#% to Cold Resistance = 32
+  enchant Allocates Watchtowers = 0
+  explicit #% reduced Enemy Stun Threshold = 8
+  explicit +# to Armour = 288
+  explicit +# to maximum Energy Shield = 1
+  explicit +# to maximum Life = 152
+  explicit +#% to Chaos Resistance = 25
+  explicit +#% to Cold Resistance = 32
+  implicit Can be Anointed = 0
 path of building:
   Item Class: Belts
   Rarity: Rare
@@ -100,6 +109,16 @@ mod table:
   +#% total to Cold Resistance = 28
   Adds # to # Physical Damage to Attacks = 5
   Regenerate # Life per second = 94.8
+  crafted +# to maximum Life = 65
+  explicit #% increased Armour = 29
+  explicit #% increased Stun and Block Recovery = 13
+  explicit +# to maximum Life = 65
+  explicit +#% to Chaos Resistance = 20
+  explicit +#% to Cold Resistance = 28
+  explicit Adds # to # Physical Damage to Attacks = 5
+  explicit Regenerate # Life per second = 94.8
+  implicit #% increased Critical Strike Chance for Attacks = 19
+  implicit #% of Physical Damage Converted to Chaos Damage = 10
 path of building:
   Item Class: Gloves
   Rarity: Rare

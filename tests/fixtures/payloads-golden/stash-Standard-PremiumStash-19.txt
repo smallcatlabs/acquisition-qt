@@ -31,6 +31,15 @@ mod table:
   Adds # to # Lightning Damage = 30.5
   Adds # to # Physical Damage = 43.5
   Gain # Mana per Enemy Killed = 4
+  crafted #% chance to Impale Enemies on Hit with Attacks = 20
+  crafted #% increased Physical Damage = 100
+  explicit #% chance to Blind Enemies on Hit with Attacks = 21
+  explicit #% chance to Impale Enemies on Hit with Attacks = 20
+  explicit #% increased Attack Speed = 19
+  explicit #% increased Physical Damage = 100
+  explicit Adds # to # Fire Damage = 104.5
+  explicit Adds # to # Physical Damage = 43.5
+  explicit Gain # Mana per Enemy Killed = 4
 path of building:
   Item Class: Two Hand Axes
   Rarity: Rare
@@ -118,6 +127,7 @@ properties:
 requirements: Dex 113, Level 66
 mod table:
   #% increased Area of Effect = 40
+  explicit #% increased Area of Effect = 40
 tooltip:
   <center><font color='#fff'>Precision</font><hr>
   Aura, Critical, Spell, AoE<br>
@@ -199,6 +209,7 @@ properties:
 requirements: Int 34, Level 48, Str 49
 mod table:
   This Gem can only Support Skill Gems requiring Level # or lower = 48
+  explicit This Gem can only Support Skill Gems requiring Level # or lower = 48
 tooltip:
   <center><font color='#fff'>Cast when Damage Taken Support</font><hr>
   Support, Spell, Trigger<br>

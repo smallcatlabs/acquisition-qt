@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QFile>
+#include <QSet>
 #include <QTest>
 
 #include <memory>
@@ -303,7 +304,9 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
                                    makeTestStashLocation());
     QCOMPARE(item.mod_table().at("+#% total to Cold Resistance"), 15.0);
     // The line itself is filed under its own text; the total it feeds is not.
-    QCOMPARE(item.own_text_mods(), std::vector<QString>{"+#% to Cold Resistance"});
+    const auto &own = item.own_text_mods();
+    QCOMPARE(QSet<QString>(own.begin(), own.end()),
+             (QSet<QString>{"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
 }
 
 void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()

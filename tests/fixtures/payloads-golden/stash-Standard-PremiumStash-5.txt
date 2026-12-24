@@ -18,6 +18,12 @@ mod table:
   Blind Chilled Enemies on Hit = 0
   Chill Enemy for # second when Hit, reducing their Action Speed by 30% = 1
   Damage Penetrates #% Cold Resistance against Chilled Enemies = 24
+  explicit #% increased Cold Damage = 36
+  explicit #% of Physical Damage from Hits taken as Cold Damage = 15
+  explicit Blind Chilled Enemies on Hit = 0
+  explicit Chill Enemy for # second when Hit, reducing their Action Speed by 30% = 1
+  explicit Damage Penetrates #% Cold Resistance against Chilled Enemies = 24
+  implicit +# to Dexterity = 30
 path of building:
   Item Class: Amulets
   Rarity: Unique
@@ -78,6 +84,13 @@ mod table:
   +#% total Critical Strike Chance for Spells = 36
   Gain a Power Charge on Non-Critical Strike = 0
   Lose all Power Charges on Critical Strike = 0
+  explicit #% of Physical Attack Damage Leeched as Mana = 0.4
+  explicit +# to Maximum Power Charges = 1
+  explicit +# to maximum Mana = 59
+  explicit +#% to Global Critical Strike Multiplier = 30
+  explicit Gain a Power Charge on Non-Critical Strike = 0
+  explicit Lose all Power Charges on Critical Strike = 0
+  implicit #% increased Global Critical Strike Chance = 36
 path of building:
   Item Class: Rings
   Rarity: Unique
@@ -146,6 +159,11 @@ mod table:
   +#% total to Fire Resistance = 25
   +#% total to Lightning Resistance = 25
   Adds # to # Physical Damage to Attacks = 2.5
+  explicit #% increased Global Defences = 33
+  explicit +# to all Attributes = 26
+  explicit +#% to Item Rarity = 26
+  explicit +#% to all Elemental Resistances = 25
+  implicit Adds # to # Physical Damage to Attacks = 2.5
 path of building:
   Item Class: Rings
   Rarity: Unique

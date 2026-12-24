@@ -16,6 +16,12 @@ mod table:
   Added Small Passive Skills also grant: +# to All Attributes = 3
   Added Small Passive Skills grant: #% increased Totem Damage = 12
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: #% increased Totem Damage = 12
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Ancestral Guidance = 0
+  explicit 1 Added Passive Skill is Sleepless Sentries = 0
+  explicit Added Small Passive Skills also grant: +# to All Attributes = 3
 path of building:
   Item Class: Jewels
   Rarity: Rare

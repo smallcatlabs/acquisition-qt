@@ -79,6 +79,7 @@ properties:
   Recovers {0} Life over {1} Seconds = 50 (number 50)
 mod table:
   #% increased maximum Charges = 27
+  explicit #% increased maximum Charges = 27
 tooltip:
   <center><font color='#fff'>Lesser Life Flask of the Wide</font><hr>
   Flask<br>
@@ -98,6 +99,7 @@ properties:
   Charm Slots = 1 (number 1)
 mod table:
   #% increased Mana Recovery from Flasks = 23
+  implicit #% increased Mana Recovery from Flasks = 23
 tooltip:
   <center><font color='#fff'>Linen Belt</font><hr>
   Belt<br>
@@ -145,6 +147,8 @@ mod table:
   +#% total Elemental Resistance = 8
   +#% total Resistance = 8
   +#% total to Lightning Resistance = 8
+  explicit +# to Armour = 19
+  explicit +#% to Lightning Resistance = 8
 tooltip:
   <center><font color='#fff'>Lacquered Rusted Cuirass of the Cloud</font><hr>
   Body Armour<br>
@@ -170,6 +174,8 @@ mod table:
   +# to Strength = 7
   +# total to Strength = 7
   Adds # to # Fire Damage = 4
+  explicit +# to Strength = 7
+  explicit Adds # to # Fire Damage = 4
 tooltip:
   <center><font color='#fff'>Heated Smithing Hammer of the Brute</font><hr>
   One Hand Mace<br>

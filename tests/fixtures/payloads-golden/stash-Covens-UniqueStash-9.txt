@@ -26,6 +26,15 @@ mod table:
   Culling Strike against Burning Enemies = 0
   Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
   No Physical Damage = 0
+  explicit #% chance to Ignite = 20
+  explicit #% increased Attack Speed = 11
+  explicit #% increased Fire Damage taken = 10
+  explicit #% increased Physical Damage taken = 10
+  explicit Adds # to # Fire Damage = 500
+  explicit Culling Strike against Burning Enemies = 0
+  explicit Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
+  explicit No Physical Damage = 0
+  implicit #% increased Elemental Damage with Attack Skills = 30
 path of building:
   Item Class: Two Hand Swords
   Rarity: Unique
