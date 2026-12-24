@@ -20,9 +20,18 @@ mod table:
   #% increased Totem Life = 16
   #% increased Totem Placement speed = 19
   +#% total Attack Speed = 15
+  Adds # to # Damage to Attacks = 25
   Adds # to # Physical Damage = 25
   Adds # to # Physical Damage to Attacks per 25 Dexterity = 2
   Siege Ballista has +# to maximum number of Summoned Totems per 200 Dexterity = 1
+  explicit #% increased Attack Speed = 15
+  explicit #% increased Totem Life = 16
+  explicit #% increased Totem Placement speed = 19
+  explicit Adds # to # Physical Damage = 16.5
+  explicit Adds # to # Physical Damage to Attacks per 25 Dexterity = 2
+  explicit Siege Ballista has +# to maximum number of Summoned Totems per 200 Dexterity = 1
+  implicit #% increased Critical Strike Chance = 39
+  pseudo Adds # to # Physical Damage to Attacks = 25
 path of building:
   Item Class: Bows
   Rarity: Unique

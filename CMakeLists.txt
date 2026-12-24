@@ -399,6 +399,8 @@ set(ACQ_CORE
     src/refreshoutcome.h
     src/replytimeout.h
     src/search.cpp
+    src/searchjson.cpp
+    src/searchjson.h
     src/search_tree.cpp
     src/search.h
     src/searchviewstate.h
@@ -412,6 +414,8 @@ set(ACQ_CORE
     src/shopupdate.cpp
     src/shopupdate.h
     src/sourcekeyeditems.h
+    src/tradelink.cpp
+    src/tradelink.h
 )
 
 set(ACQ_FILTERS
@@ -423,6 +427,8 @@ set(ACQ_FILTERS
     src/filters/filterstate.h
     src/filters/filterspec.cpp
     src/filters/filterspec.h
+    src/filters/itemcategories.cpp
+    src/filters/itemcategories.h
 )
 
 set(ACQ_DATASTORE
@@ -436,6 +442,8 @@ set(ACQ_DATASTORE
     src/datastore/datastore_utils.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
+    src/datastore/searchrepo.cpp
+    src/datastore/searchrepo.h
     src/datastore/sqlitedatastore.cpp
     src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp
@@ -613,6 +621,8 @@ set(ACQ_UTIL
     src/util/fatalerror.h
     src/util/glaze_qt.h
     src/util/json_glaze.h
+    src/util/gunzip.cpp
+    src/util/gunzip.h
     src/util/json_readers.cpp
     src/util/json_readers.h
     src/util/json_writers.cpp

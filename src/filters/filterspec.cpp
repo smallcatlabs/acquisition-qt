@@ -3,10 +3,12 @@
 
 #include "filters/filterspec.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "buyoutmanager.h"
 #include "filters/filtermatchers.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "item.h"
 #include "itemlocation.h"
@@ -28,7 +30,16 @@ const QStringList &RarityChoices()
 static QStringList CategoryChoices(const GameData &gameData)
 {
     QStringList choices{kAnyFilterChoice};
-    choices.append(gameData.item_categories());
+    const QStringList &classes = gameData.item_categories();
+    // The trade site's sets of classes, when there is a class of the set.
+    for (const ItemCategory &category : ItemCategories()) {
+        if (std::ranges::any_of(category.classes, [&classes](const QString &name) {
+                return classes.contains(name);
+            })) {
+            choices.append(category.name);
+        }
+    }
+    choices.append(classes);
     return choices;
 }
 
@@ -40,6 +51,12 @@ FilterCatalog::FilterCatalog(std::vector<FilterSpec> specs)
             m_buyout_dependent_indices.push_back(index);
         }
     }
+}
+
+qsizetype FilterCatalog::indexOf(const QString &id) const
+{
+    const auto found = std::ranges::find(m_specs, id, &FilterSpec::id);
+    return found == m_specs.end() ? -1 : found - m_specs.begin();
 }
 
 void FilterCatalog::SetGameData(const GameData &gameData)
@@ -59,37 +76,50 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
 {
     using enum RefreshMode;
 
-    const auto boolean =
-        [](const char *caption, FilterGroup group, std::function<bool(const Item &)> predicate) {
-            return FilterSpec{caption, group, Immediate, BoolPayload{std::move(predicate)}};
+    const auto flag =
+        [](const char *id, const char *caption, std::function<bool(const Item &)> predicate) {
+            return FilterSpec{id,
+                              caption,
+                              FilterGroup::Misc,
+                              Immediate,
+                              BoolPayload{std::move(predicate)}};
         };
-    const auto text =
-        [](const char *caption, FilterGroup group, std::function<QString(const Item &)> value) {
-            return FilterSpec{caption, group, Debounced, TextPayload{std::move(value)}};
-        };
-    const auto combo =
-        [](const char *caption, FilterGroup group, ComboMatchKind matchKind, QStringList choices) {
-            return FilterSpec{caption,
-                              group,
-                              Debounced,
-                              ComboPayload{matchKind, kAnyFilterChoice, std::move(choices)}};
-        };
-    const auto colors = [](const char *caption, ColorsMatchKind matchKind) {
-        return FilterSpec{caption, FilterGroup::Sockets, Immediate, ColorsPayload{matchKind}};
+    const auto text = [](const char *id,
+                         const char *caption,
+                         FilterGroup group,
+                         std::function<QString(const Item &)> value) {
+        return FilterSpec{id, caption, group, Debounced, TextPayload{std::move(value)}};
     };
-    const auto minMax = [](const char *caption,
+    const auto combo = [](const char *id,
+                          const char *caption,
+                          FilterGroup group,
+                          ComboMatchKind matchKind,
+                          QStringList choices) {
+        return FilterSpec{id,
+                          caption,
+                          group,
+                          Debounced,
+                          ComboPayload{matchKind, kAnyFilterChoice, std::move(choices)}};
+    };
+    const auto sockets = [](const char *id, const char *caption, SocketsScope scope) {
+        return FilterSpec{id, caption, FilterGroup::Sockets, Debounced, SocketsPayload{scope}};
+    };
+    const auto minMax = [](const char *id,
+                           const char *caption,
                            FilterGroup group,
                            std::function<double(const Item &)> value,
                            std::function<bool(const Item &)> present) {
-        return FilterSpec{caption,
+        return FilterSpec{id,
+                          caption,
                           group,
                           Debounced,
                           MinMaxPayload{std::move(value), std::move(present)}};
     };
     const auto simpleProperty =
-        [&minMax](const char *property, const char *caption, FilterGroup group) {
+        [&minMax](const char *id, const char *property, const char *caption, FilterGroup group) {
             const QString propertyName = QString::fromUtf8(property);
             return minMax(
+                id,
                 caption,
                 group,
                 [propertyName](const Item &item) {
@@ -100,12 +130,14 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                 },
                 [propertyName](const Item &item) { return item.properties().count(propertyName); });
         };
-    const auto defaultProperty = [&minMax](const char *property,
+    const auto defaultProperty = [&minMax](const char *id,
+                                           const char *property,
                                            const char *caption,
                                            FilterGroup group,
                                            double defaultValue) {
         const QString propertyName = QString::fromUtf8(property);
         return minMax(
+            id,
             caption,
             group,
             [propertyName, defaultValue](const Item &item) {
@@ -116,9 +148,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             [](const Item &) { return true; });
     };
     const auto requiredStat =
-        [&minMax](const char *property, const char *caption, FilterGroup group) {
+        [&minMax](const char *id, const char *property, const char *caption, FilterGroup group) {
             const QString propertyName = QString::fromUtf8(property);
             return minMax(
+                id,
                 caption,
                 group,
                 [propertyName](const Item &item) {
@@ -128,57 +161,82 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                 },
                 [](const Item &) { return true; });
         };
-    const auto itemMethod = [&minMax](const char *caption,
+    const auto itemMethod = [&minMax](const char *id,
+                                      const char *caption,
                                       FilterGroup group,
                                       std::function<double(const Item &)> value) {
-        return minMax(caption, group, std::move(value), [](const Item &) { return true; });
+        return minMax(id, caption, group, std::move(value), [](const Item &) { return true; });
     };
 
+    // An item that deals none of the damage has no value to compare (#776).
+    const auto damage =
+        [&minMax](const char *id, const char *caption, std::function<double(const Item &)> value) {
+            return minMax(id, caption, FilterGroup::Weapon, value, [value](const Item &item) {
+                return value(item) > 0;
+            });
+        };
+
     std::vector<FilterSpec> specs;
-    specs.reserve(38);
-    specs.push_back(text("Tab", FilterGroup::TopForm, [](const Item &item) {
+    specs.reserve(50);
+    specs.push_back(text("acquisition.tab", "Tab", FilterGroup::TopForm, [](const Item &item) {
         return item.location().GetHeader();
     }));
-    specs.push_back(
-        text("Name", FilterGroup::TopForm, [](const Item &item) { return item.PrettyName(); }));
-    specs.push_back(combo("Category",
+    specs.push_back(text("acquisition.name", "Name", FilterGroup::TopForm, [](const Item &item) {
+        return item.PrettyName();
+    }));
+    specs.push_back(combo("type_filters.category",
+                          "Category",
                           FilterGroup::TopForm,
                           ComboMatchKind::CategoryContains,
                           CategoryChoices(gameData)));
-    specs.push_back(combo("Rarity", FilterGroup::TopForm, ComboMatchKind::Rarity, RarityChoices()));
-    specs.push_back(simpleProperty("Critical Strike Chance", "Crit.", FilterGroup::Offense));
-    specs.push_back(
-        itemMethod("DPS", FilterGroup::Offense, [](const Item &item) { return item.DPS(); }));
-    specs.push_back(
-        itemMethod("pDPS", FilterGroup::Offense, [](const Item &item) { return item.pDPS(); }));
-    specs.push_back(
-        itemMethod("eDPS", FilterGroup::Offense, [](const Item &item) { return item.eDPS(); }));
-    specs.push_back(
-        itemMethod("cDPS", FilterGroup::Offense, [](const Item &item) { return item.cDPS(); }));
-    specs.push_back(simpleProperty("Attacks per Second", "APS", FilterGroup::Offense));
-    specs.push_back(simpleProperty("Armour", "Armour", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Evasion Rating", "Evasion", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Energy Shield", "Shield", FilterGroup::Defense));
-    specs.push_back(simpleProperty("Chance to Block", "Block", FilterGroup::Defense));
-    specs.push_back(itemMethod("Sockets", FilterGroup::Sockets, [](const Item &item) {
-        return item.sockets_cnt();
+    specs.push_back(combo("type_filters.rarity",
+                          "Rarity",
+                          FilterGroup::TopForm,
+                          ComboMatchKind::Rarity,
+                          RarityChoices()));
+    // The groups, the names and the order within a group are the trade
+    // site's. A filter the site does not have keeps a name of ours and is
+    // last in its group.
+    specs.push_back(simpleProperty("weapon_filters.aps",
+                                   "Attacks per Second",
+                                   "Attacks per Second",
+                                   FilterGroup::Weapon));
+    specs.push_back(simpleProperty("weapon_filters.crit",
+                                   "Critical Strike Chance",
+                                   "Critical Chance",
+                                   FilterGroup::Weapon));
+    specs.push_back(damage("weapon_filters.dps", "Damage per Second", [](const Item &item) {
+        return item.DPS();
     }));
-    specs.push_back(itemMethod("Links", FilterGroup::Sockets, [](const Item &item) {
-        return item.links_cnt();
+    specs.push_back(damage("weapon_filters.pdps", "Physical DPS", [](const Item &item) {
+        return item.pDPS();
     }));
-    specs.push_back(colors("Colors", ColorsMatchKind::Sockets));
-    specs.push_back(colors("Linked", ColorsMatchKind::Links));
-    specs.push_back(requiredStat("Level", "R. Level", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Str", "R. Str", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Dex", "R. Dex", FilterGroup::Requirements));
-    specs.push_back(requiredStat("Int", "R. Int", FilterGroup::Requirements));
-    specs.push_back(defaultProperty("Quality", "Quality", FilterGroup::Misc, 0.0));
-    specs.push_back(simpleProperty("Level", "Level", FilterGroup::Misc));
+    specs.push_back(damage("weapon_filters.edps", "Elemental DPS", [](const Item &item) {
+        return item.eDPS();
+    }));
+    specs.push_back(
+        damage("acquisition.cdps", "Chaos DPS", [](const Item &item) { return item.cDPS(); }));
+    specs.push_back(simpleProperty("armour_filters.ar", "Armour", "Armour", FilterGroup::Armour));
+    specs.push_back(
+        simpleProperty("armour_filters.ev", "Evasion Rating", "Evasion", FilterGroup::Armour));
+    specs.push_back(
+        simpleProperty("armour_filters.es", "Energy Shield", "Energy Shield", FilterGroup::Armour));
+    specs.push_back(simpleProperty("armour_filters.ward", "Ward", "Ward", FilterGroup::Armour));
+    specs.push_back(
+        simpleProperty("armour_filters.block", "Chance to Block", "Block", FilterGroup::Armour));
+    specs.push_back(sockets("socket_filters.sockets", "Sockets", SocketsScope::Item));
+    specs.push_back(sockets("socket_filters.links", "Link Groups", SocketsScope::LinkGroup));
+    specs.push_back(requiredStat("req_filters.lvl", "Level", "Level", FilterGroup::Requirements));
+    specs.push_back(requiredStat("req_filters.str", "Str", "Strength", FilterGroup::Requirements));
+    specs.push_back(requiredStat("req_filters.dex", "Dex", "Dexterity", FilterGroup::Requirements));
+    specs.push_back(
+        requiredStat("req_filters.int", "Int", "Intelligence", FilterGroup::Requirements));
     // The tier may come from the base type rather than a property (#229),
     // so presence is read from the numeric view.
     specs.push_back(minMax(
+        "map_filters.map_tier",
         "Map Tier",
-        FilterGroup::Misc,
+        FilterGroup::Map,
         [](const Item &item) {
             const auto &numeric = item.numeric_properties();
             const auto found = numeric.find(QStringLiteral("Map Tier"));
@@ -187,14 +245,71 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         [](const Item &item) {
             return item.numeric_properties().contains(QStringLiteral("Map Tier"));
         }));
+    // The site's names for these three begin with "Increased", and two of them
+    // are cut to the same text in the form's column.
+    specs.push_back(simpleProperty("map_filters.map_packsize",
+                                   "Monster Pack Size",
+                                   "Pack Size",
+                                   FilterGroup::Map));
     specs.push_back(
-        itemMethod("ilvl", FilterGroup::Misc, [](const Item &item) { return item.ilvl(); }));
-    specs.push_back(boolean("Alt. art", FilterGroup::MiscFlags, MatchesAltart));
-    specs.push_back(std::move(priced));
-    specs.push_back(boolean("Unidentified", FilterGroup::MiscFlags2, [](const Item &item) {
-        return !item.identified();
+        simpleProperty("map_filters.map_iiq", "Item Quantity", "Item Quantity", FilterGroup::Map));
+    specs.push_back(
+        simpleProperty("map_filters.map_iir", "Item Rarity", "Item Rarity", FilterGroup::Map));
+    specs.push_back(
+        simpleProperty("map_filters.map_bonus", "Atlas Drops", "Atlas Drops", FilterGroup::Map));
+    specs.push_back(
+        simpleProperty("map_filters.area_level", "Area Level", "Area Level", FilterGroup::Map));
+    specs.push_back(
+        defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, 0.0));
+    specs.push_back(
+        itemMethod("misc_filters.ilvl", "Item Level", FilterGroup::Misc, [](const Item &item) {
+            return item.ilvl();
+        }));
+    // A gem's level, and the Level property of any other item that has one.
+    specs.push_back(
+        simpleProperty("misc_filters.gem_level", "Level", "Gem Level", FilterGroup::Misc));
+    specs.push_back(flag("misc_filters.fractured_item", "Fractured Item", [](const Item &item) {
+        return item.fractured();
     }));
-    specs.push_back(boolean("Influenced", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("misc_filters.synthesised_item", "Synthesised Item", [](const Item &item) {
+        return item.synthesized();
+    }));
+    specs.push_back(flag("misc_filters.searing_item", "Searing Exarch Item", [](const Item &item) {
+        return item.hasInfluence(Item::SEARING_EXARCH);
+    }));
+    specs.push_back(flag("misc_filters.tangled_item", "Eater of Worlds Item", [](const Item &item) {
+        return item.hasInfluence(Item::EATER_OF_WORLDS);
+    }));
+    specs.push_back(flag("misc_filters.identified", "Identified", [](const Item &item) {
+        return item.identified();
+    }));
+    specs.push_back(flag("misc_filters.corrupted", "Corrupted", [](const Item &item) {
+        return item.corrupted();
+    }));
+    specs.push_back(flag("misc_filters.twice_corrupted", "Twice Corrupted", [](const Item &item) {
+        return item.twiceCorrupted();
+    }));
+    specs.push_back(flag("misc_filters.mirrored", "Mirrored", [](const Item &item) {
+        return item.mirrored();
+    }));
+    specs.push_back(
+        flag("misc_filters.split", "Split", [](const Item &item) { return item.split(); }));
+    specs.push_back(
+        flag("misc_filters.crafted", "Crafted", [](const Item &item) { return item.crafted(); }));
+    specs.push_back(
+        flag("misc_filters.veiled", "Veiled", [](const Item &item) { return item.veiled(); }));
+    // The property is "21/40", no single number; the item holds the count.
+    specs.push_back(minMax(
+        "misc_filters.stack_size",
+        "Stack Size",
+        FilterGroup::Misc,
+        [](const Item &item) { return item.count(); },
+        [](const Item &item) { return item.properties().contains(QStringLiteral("Stack Size")); }));
+    specs.push_back(flag("misc_filters.alternate_art", "Alternate Art", MatchesAltart));
+    // The game's API calls it mutated.
+    specs.push_back(
+        flag("misc_filters.mutated", "Foulborn", [](const Item &item) { return item.mutated(); }));
+    specs.push_back(flag("acquisition.influenced", "Influenced", [](const Item &item) {
         // Only the six conqueror/elder-war influences: Item::hasInfluence()
         // would also match fractured, synthesised, and eldritch items, which
         // have their own filters and are separate concepts in game (F38).
@@ -202,42 +317,28 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                || item.hasInfluence(Item::CRUSADER) || item.hasInfluence(Item::REDEEMER)
                || item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD);
     }));
-    specs.push_back(boolean("Crafted", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.crafted();
-    }));
-    specs.push_back(boolean("Enchanted", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("acquisition.enchanted", "Enchanted", [](const Item &item) {
         return item.enchanted();
     }));
-    specs.push_back(boolean("Corrupted", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.corrupted();
-    }));
-    specs.push_back(boolean("Fractured", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.fractured();
-    }));
-    specs.push_back(
-        boolean("Split", FilterGroup::MiscFlags2, [](const Item &item) { return item.split(); }));
-    specs.push_back(boolean("Synthesized", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.synthesized();
-    }));
-    specs.push_back(boolean("Mutated", FilterGroup::MiscFlags2, [](const Item &item) {
-        return item.mutated();
-    }));
+    specs.push_back(std::move(priced));
     // Items on a character's guardian or attached to its Wickerman (#418).
-    specs.push_back(boolean("Guardian", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("acquisition.guardian", "Guardian", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Guardian;
     }));
-    specs.push_back(boolean("Wickerman", FilterGroup::MiscFlags2, [](const Item &item) {
+    specs.push_back(flag("acquisition.wickerman", "Wickerman", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Wickerman;
     }));
-    specs.push_back(FilterSpec{"Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
+    specs.push_back(
+        FilterSpec{"acquisition.stats", "Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
     return specs;
 }
 
 // The filters that read a price, each marked buyoutDependent (#268).
 static FilterSpec PricedFilter(const BuyoutManager &buyoutManager)
 {
-    return FilterSpec{"Priced",
-                      FilterGroup::MiscFlags,
+    return FilterSpec{"acquisition.priced",
+                      "Priced",
+                      FilterGroup::Misc,
                       RefreshMode::Immediate,
                       BoolPayload{[&buyoutManager](const Item &item) {
                           return buyoutManager.Effective(item).buyout.IsActive();

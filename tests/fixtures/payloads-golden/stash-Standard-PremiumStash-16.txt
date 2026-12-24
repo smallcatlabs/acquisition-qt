@@ -13,6 +13,8 @@ properties:
 mod table:
   Spectral Swipe = 0
   Tiger Prey = 0
+  explicit Spectral Swipe = 0
+  explicit Tiger Prey = 0
 tooltip:
   <center><font color='#fff'>Agonykiller the Limb Tearer Farric Lynx Alpha</font><hr>
   Genus: <font color='#fff'>Lynxes</font><br>

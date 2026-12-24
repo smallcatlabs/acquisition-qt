@@ -17,6 +17,8 @@ requirements: Int 21, Level 12, Str 14
 mod table:
   #% of Physical Damage Converted to Lightning Damage = 50
   Deals # to # Physical Damage = 7
+  explicit #% of Physical Damage Converted to Lightning Damage = 50
+  explicit Deals # to # Physical Damage = 7
 tooltip:
   <center><font color='#fff'>Storm Burst</font><hr>
   AoE, Spell, Lightning, Channelling, Duration, Physical<br>
@@ -53,6 +55,8 @@ requirements: Int 21, Level 12, Str 14
 mod table:
   #% of Physical Damage Converted to Lightning Damage = 50
   Deals # to # Physical Damage = 7
+  explicit #% of Physical Damage Converted to Lightning Damage = 50
+  explicit Deals # to # Physical Damage = 7
 tooltip:
   <center><font color='#fff'>Storm Burst</font><hr>
   AoE, Spell, Lightning, Channelling, Duration, Physical<br>
@@ -88,6 +92,7 @@ properties:
 requirements: Int 67, Level 28
 mod table:
   Deals # to # Fire Damage = 41.5
+  explicit Deals # to # Fire Damage = 41.5
 tooltip:
   <center><font color='#fff'>Vaal Flameblast</font><hr>
   Spell, AoE, Vaal, Fire, Channelling<br>

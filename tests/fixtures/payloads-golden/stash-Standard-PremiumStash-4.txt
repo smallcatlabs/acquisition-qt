@@ -15,16 +15,28 @@ properties:
   Quality = 28 (number 28)
 requirements: Dex 138, Int 132, Level 84, Str 155
 mod table:
+  # Life Regenerated per Second = 18.9
   #% increased Armour and Energy Shield = 117
   #% of Physical Damage from Hits taken as Cold Damage = 6
   #% reduced Mana Cost of Attacks = 22
   +# to Intelligence = 26
   +# to maximum Life = 156
+  +# total maximum Life = 156
+  +# total maximum Mana = 13
   +# total to Intelligence = 26
   +#% to Chaos Resistance = 35
   +#% total Resistance = 35
   +#% total to Chaos Resistance = 35
   Regenerate # Life per second = 18.9
+  crafted #% increased Armour and Energy Shield = 21
+  crafted +# to maximum Life = 15
+  explicit #% increased Armour and Energy Shield = 117
+  explicit +# to Intelligence = 26
+  explicit +# to maximum Life = 156
+  explicit +#% to Chaos Resistance = 35
+  explicit Regenerate # Life per second = 18.9
+  implicit #% of Physical Damage from Hits taken as Cold Damage = 6
+  implicit #% reduced Mana Cost of Attacks = 22
 path of building:
   Item Class: Helmets
   Rarity: Rare
@@ -129,6 +141,7 @@ properties:
 requirements: Dex 138, Level 62
 mod table:
   #% more Attack Speed per Frenzy Charge = 7
+  explicit #% more Attack Speed per Frenzy Charge = 7
 tooltip:
   <center><font color='#fff'>Frenzy</font><hr>
   Attack, Projectile, Bow<br>
@@ -183,6 +196,7 @@ properties:
 requirements: Level 70, Str 155
 mod table:
   #% increased Movement Speed = 129
+  explicit #% increased Movement Speed = 129
 tooltip:
   <center><font color='#fff'>Shield Charge</font><hr>
   Attack, Melee, AoE, Movement, Travel, Physical<br>

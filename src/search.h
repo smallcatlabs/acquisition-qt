@@ -19,6 +19,7 @@
 #include "bucket.h"
 #include "column.h"
 #include "fetchsourcekey.h"
+#include "filters/filterspec.h"
 #include "filters/filterstate.h"
 #include "item.h"
 #include "items_model.h"
@@ -28,7 +29,6 @@
 #include "visibleindex.h"
 
 class BuyoutManager;
-class FilterCatalog;
 class ItemsModel;
 class QModelIndex;
 struct BuyoutChangeSet;
@@ -143,6 +143,12 @@ public:
     // background still forces a refilter when it is next shown.
     void setFilterState(qsizetype index, FilterState state);
 
+    // The groups of filters that are switched off (#784): their states are
+    // kept, and none of them takes part in the search. Changing the set marks
+    // the search dirty as setFilterState does.
+    const std::set<FilterGroup> &groupsOff() const { return m_groups_off; }
+    void setGroupsOff(std::set<FilterGroup> groups);
+
     // Items-dirty: the items under this search changed and its rows were
     // not brought up to date. Set for a background search by every delta
     // and the final snapshot, for the active search by a delta it could not
@@ -163,6 +169,9 @@ public:
     // 2026 post-freeze amendment when S5's throttle retirement removed
     // their final consumer).
     bool MatchesActiveFilters(const Item &item) const;
+    // Whether the filter is in force: it is active and its group is not
+    // switched off. Every question of what filters this search asks this one.
+    bool TakesPart(qsizetype index) const;
 
     // The result of one delta application (M3 S4, D3). `processed` is the
     // R1-7 adjudication: true when the delta was applied or correctly
@@ -397,6 +406,7 @@ private:
     // and outlives every Search.
     const FilterCatalog &m_filter_catalog;
     std::vector<FilterState> m_filter_states;
+    std::set<FilterGroup> m_groups_off;
 
     // True when a filter state changed since the last time this search
     // actually filtered. A tab change alone does not need a refilter; a tab

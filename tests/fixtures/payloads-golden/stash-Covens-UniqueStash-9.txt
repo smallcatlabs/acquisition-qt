@@ -22,10 +22,26 @@ mod table:
   #% increased Fire Damage taken = 10
   #% increased Physical Damage taken = 10
   +#% total Attack Speed = 11
+  Adds # to # Damage to Attacks = 500
+  Adds # to # Elemental Damage to Attacks = 500
   Adds # to # Fire Damage = 500
   Culling Strike against Burning Enemies = 0
   Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
   No Physical Damage = 0
+  explicit #% chance to Ignite = 20
+  explicit #% increased Attack Speed = 11
+  explicit #% increased Fire Damage taken = 10
+  explicit #% increased Physical Damage taken = 10
+  explicit Adds # to # Fire Damage = 500
+  explicit Culling Strike against Burning Enemies = 0
+  explicit Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
+  explicit No Physical Damage = 0
+  implicit #% increased Elemental Damage with Attack Skills = 30
+  pseudo #% increased Cold Damage with Attack Skills = 30
+  pseudo #% increased Elemental Damage with Attack Skills = 30
+  pseudo #% increased Fire Damage with Attack Skills = 30
+  pseudo #% increased Lightning Damage with Attack Skills = 30
+  pseudo Adds # to # Fire Damage to Attacks = 500
 path of building:
   Item Class: Two Hand Swords
   Rarity: Unique

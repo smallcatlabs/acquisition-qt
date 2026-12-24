@@ -21,6 +21,7 @@ frame type 3, category 'jewels', item level 74, 1x1, count 1
 flags: identified, path of building item
 mod table:
   Grows four random Passive Skills when Anointed\nPassive Skills grown are influenced by Oils used when Anointing = 0
+  explicit Grows four random Passive Skills when Anointed\nPassive Skills grown are influenced by Oils used when Anointing = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique

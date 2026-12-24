@@ -8,6 +8,8 @@
 #include <QLineEdit>
 #include <QScreen>
 #include <QScrollBar>
+#include <QSignalBlocker>
+#include <QWheelEvent>
 
 #include <algorithm>
 
@@ -18,7 +20,7 @@
 // Only the first MEASURED_ROWS options are measured: measuring takes some 15
 // microseconds a name in a debug build. No list shown today comes near the
 // bound: a Mods row offers at most ModsFilterForm::OFFERED_NAMES names, and
-// the Type box the item classes.
+// the Type box the item classes and their sets.
 void SearchComboCompleter::complete(const QRect &rect)
 {
     QAbstractItemView *list = popup();
@@ -69,17 +71,26 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
     }
     setCompleter(nullptr);
     setInsertPolicy(QComboBox::NoInsert);
-    setStyle(new SearchComboStyle(style()));
+    // The style is this box's to delete (#795). It is not given style(), the
+    // application's own, which it would take over and delete with itself: with
+    // none given it makes one of the same kind.
+    auto *combo_style = new SearchComboStyle;
+    combo_style->setParent(this);
+    setStyle(combo_style);
 
     view()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Fixed);
 
     m_completer.setCompletionMode(QCompleter::PopupCompletion);
     m_completer.setFilterMode(Qt::MatchContains);
     m_completer.setCaseSensitivity(Qt::CaseInsensitive);
-    m_completer.setModelSorting(QCompleter::CaseInsensitivelySortedModel);
     m_completer.setWidget(this);
 
     connect(this, &QComboBox::editTextChanged, this, &SearchComboBox::OnTextEdited);
+
+    // A chosen name longer than the box shows its start.
+    connect(this, &QComboBox::currentIndexChanged, this, [this] {
+        lineEdit()->setCursorPosition(0);
+    });
 
     connect(&m_edit_timer, &QTimer::timeout, this, &SearchComboBox::OnEditTimeout);
 
@@ -87,6 +98,20 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
             QOverload<const QString &>::of(&QCompleter::activated),
             this,
             &SearchComboBox::OnCompleterActivated);
+}
+
+void SearchComboBox::showText(const QString &text)
+{
+    const QSignalBlocker blocker(this);
+    setCurrentIndex(-1);
+    setEditText(text);
+    m_edit_timer.stop();
+    m_skip_completer = false;
+}
+
+void SearchComboBox::wheelEvent(QWheelEvent *event)
+{
+    event->ignore();
 }
 
 void SearchComboBox::OnTextEdited()
@@ -125,5 +150,6 @@ void SearchComboBox::OnCompleterActivated(const QString &text)
 {
     m_skip_completer = true;
     setCurrentText(text);
+    lineEdit()->setCursorPosition(0);
     setToolTip(text);
 }

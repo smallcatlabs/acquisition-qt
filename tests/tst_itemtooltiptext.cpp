@@ -171,7 +171,7 @@ void ItemTooltipTextTest::displayMode3Property()
 //
 // The number the filters read is as it was: the first value, under the name
 // as sent. It is a level in a job and not the level a character needs, so it
-// is not under "Level", where the R. Level filter would find it.
+// is not under "Level", where the Level filter of Requirements would find it.
 void ItemTooltipTextTest::displayMode3Requirement()
 {
     const Item item = makeTestItem(R"json({

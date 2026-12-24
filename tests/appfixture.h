@@ -5,7 +5,6 @@
 
 #include <QApplication>
 #include <QBuffer>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -27,6 +26,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 
 #include <algorithm>
@@ -465,6 +465,21 @@ public:
         QTest::keyClick(&box, Qt::Key_Return);
     }
 
+    // Opens the group of the search form under `heading` if it is closed, as
+    // the user must before a filter in it can be reached.
+    void openGroup(const QString &heading) const
+    {
+        for (QToolButton *button : window().findChildren<QToolButton *>()) {
+            if (button->text() == heading) {
+                if (button->arrowType() != Qt::DownArrow) {
+                    button->click();
+                }
+                return;
+            }
+        }
+        qFatal("AppFixture: the search form has no group %s", qPrintable(heading));
+    }
+
     // The two boxes, minimum and maximum, of the search form's number filter
     // labelled `caption`.
     QList<QLineEdit *> numberBoxes(const QString &caption) const
@@ -492,17 +507,19 @@ public:
         }
         qFatal("AppFixture: the search form has no category list");
     }
-    // The search form's Priced checkbox.
-    QCheckBox &pricedBox() const
+    // Picks an entry of the search form's Priced filter: Any, Yes or No.
+    void pickPriced(const QString &entry) const
     {
         for (const QLabel *label : window().findChildren<QLabel *>()) {
             if ((label->text() == "Priced") && label->parentWidget()) {
-                if (auto *box = label->parentWidget()->findChild<QCheckBox *>()) {
-                    return *box;
+                if (auto *box = label->parentWidget()->findChild<QComboBox *>()) {
+                    box->setCurrentText(entry);
+                    emit box->activated(box->currentIndex());
+                    return;
                 }
             }
         }
-        qFatal("AppFixture: the search form has no Priced checkbox");
+        qFatal("AppFixture: the search form has no Priced list");
     }
 
     // The status bar's message and labels, joined.

@@ -21,6 +21,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStatusBar>
+#include <QTabBar>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
@@ -37,6 +38,7 @@
 #include "datastore/characterrepo.h"
 #include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
+#include "datastore/searchrepo.h"
 #include "datastore/sqlitedatastore.h"
 #include "itemsmanagerworker.h"
 #include "liverecord.h"
@@ -83,6 +85,8 @@ private slots:
     void pricedFilterFollowsPrices();
     // Step 8: number fields take a decimal comma and refuse a percent sign.
     void numberFieldsTakeACommaAndRefuseAPercent();
+    // The search tabs of the last session, and the store after this one.
+    void searchTabsComeBackAtTheNextStart();
     // Step 9: the forum shop, against the captured forum pages. Whether the
     // real forum accepts the post stays a check by hand.
     void manualShopUpdatePostsTheUsersPrices();
@@ -341,10 +345,11 @@ void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class: "<any>", the game data's 90 class names and the
-    // application's own, Captured Beasts.
+    // The list offers every item class: "<any>", the trade site's 19 sets of
+    // classes (#779), the game data's 90 class names and the application's
+    // own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 92);
+    QCOMPARE(category.count(), 111);
     QCOMPARE(category.currentText(), QString("<any>"));
 
     // And a choice from it filters.
@@ -385,7 +390,8 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
 
     // The categories offered are that data's, and a choice finds the item.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 4); // with "<any>" and Captured Beasts
+    // "<any>", Any Accessory and Any Flask (#779), and Captured Beasts too.
+    QCOMPARE(category.count(), 6);
     const int mana_flasks = category.findText("Mana Flasks");
     QVERIFY(mana_flasks > 0);
     category.setCurrentIndex(mana_flasks);
@@ -425,7 +431,7 @@ void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
     });
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
-    QCOMPARE(fixture.categoryBox().count(), 92);
+    QCOMPARE(fixture.categoryBox().count(), 111);
     QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
 
     // Nothing newer: nothing to restart for.
@@ -680,7 +686,8 @@ void AppSmokeTest::pricedFilterFollowsPrices()
     fixture.typePrice("8");
 
     // Only what has a price is shown.
-    fixture.pricedBox().click();
+    fixture.openGroup("Miscellaneous");
+    fixture.pickPriced("Yes");
     fixture.tree().expandAll();
     fixture.tree().collapse(fixture.row("Market"));
     fixture.select("Hollow Vision");
@@ -732,7 +739,8 @@ void AppSmokeTest::numberFieldsTakeACommaAndRefuseAPercent()
         return lines.join('\n');
     };
     const QString everything = rows();
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     const auto marked = [](const QLineEdit *box) {
         return !box->toolTip().isEmpty() && !box->styleSheet().isEmpty();
     };
@@ -801,6 +809,78 @@ namespace {
     }
 
 } // namespace
+
+namespace {
+
+    // The searches the user store holds for `realm`.
+    QStringList storedSearches(const AppFixture &fixture, const QString &realm)
+    {
+        return openTestUserStore(QDir(fixture.dir.filePath("data")), AppFixture::identity())
+            ->searches()
+            .load(realm)
+            .value();
+    }
+
+} // namespace
+
+// The data directory as the last session left it, with two search tabs of the
+// session's realm and one of another. The two are the tabs, and the first is
+// shown and filtered by its Type, whenever the game data comes. One is closed
+// and one changed, the user quits, and the store has what the next start
+// shows; the other realm's is as it was.
+void AppSmokeTest::searchTabsComeBackAtTheNextStart()
+{
+    const QString rings
+        = R"({"version":1,"name":"Rings","view":"by_tab","off":["armour"],"filters":{)"
+          R"("acquisition.stats":{"groups":[{"type":"and","rows":[)"
+          R"({"mod":"implicit +# to maximum Life","min":1,"enabled":false}],"enabled":true}]},)"
+          R"("armour_filters.ar":{"min":1000},)"
+          R"("type_filters.category":{"value":"no such type"}}})";
+    const QString all = R"({"version":1,"name":"All","view":"by_item","off":[],"filters":{}})";
+    const QString other = R"({"version":1,"name":"PoE 2","view":"by_tab","off":[],"filters":{}})";
+    AppFixture fixture([&](AppFixture &f) {
+        const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::identity());
+        if (!store->searches().save(AppFixture::kRealm, {rings, all})
+            || !store->searches().save(AppFixture::kPoe2Realm, {other})) {
+            qFatal("searchTabsComeBackAtTheNextStart: could not store the searches");
+        }
+    });
+    fixture.logIn();
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTabBar *tabs = nullptr;
+    for (auto *bar : fixture.window().findChildren<QTabBar *>()) {
+        if (bar->tabText(bar->count() - 1) == "+") {
+            tabs = bar;
+        }
+    }
+    QVERIFY(tabs);
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(fixture.categoryBox().currentText(), QString("no such type"));
+
+    // The second is filtered when it is opened, over the cached items.
+    tabs->setCurrentIndex(1);
+    QVERIFY(QTest::qWaitFor([&] { return tabs->tabText(1) != "All [0]"; }, 10000));
+    const int items = fixture.tree().model()->rowCount(fixture.tree().model()->index(0, 0));
+    QVERIFY(items > 0);
+    QCOMPARE(tabs->tabText(1), QString("All [%1]").arg(items));
+    tabs->setCurrentIndex(0);
+    QCOMPARE(tabs->tabText(0), QString("Rings [0]"));
+    QCOMPARE(storedSearches(fixture, AppFixture::kRealm), (QStringList{rings, all}));
+
+    QTest::mouseClick(tabs, Qt::MiddleButton, Qt::NoModifier, tabs->tabRect(1).center());
+    fixture.categoryBox().setEditText("rings");
+    QTimer::singleShot(0, [] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->button(QMessageBox::Yes)->click();
+        }
+    });
+    QVERIFY(fixture.window().close());
+    QCOMPARE(storedSearches(fixture, AppFixture::kRealm),
+             QStringList{QString(rings).replace("no such type", "rings")});
+    QCOMPARE(storedSearches(fixture, AppFixture::kPoe2Realm), QStringList{other});
+    QCOMPARE(surprises(fixture), QString());
+}
 
 void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
 {

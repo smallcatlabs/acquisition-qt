@@ -7,7 +7,9 @@ From top to bottom:
 - **Search tabs.** Each tab is an independent search with its own filters. The
   trailing **+** tab creates a new one. Tab captions show the search name and the
   number of matching items, e.g. `Rings [42]`. Right-click a tab for
-  **Rename Tab** and **Delete Tab**; middle-click closes a tab.
+  **Rename Tab** and **Delete Tab**; middle-click closes a tab. Your tabs are
+  there again the next time you start Acquisition: see
+  [Your searches after a restart](#your-searches-after-a-restart).
   Each search remembers the rows you selected in it and the row you were on:
   switch to another search and back, and they are as you left them, a row
   you had unselected still unselected. Folders you closed stay closed; tabs
@@ -19,9 +21,42 @@ From top to bottom:
   was sold or moved to another tab is no longer selected. The row you were
   on follows its item, even to another tab, and is selected there if it
   was, so check the selection before pricing several rows at once.
-- **Search form.** Text fields, drop-downs, min/max ranges, and check boxes,
-  grouped under *Offense*, *Defense*, *Sockets*, *Requirements*, *Misc*, and
-  *Mods*. Searches update as you type.
+- **Search form.** A column of text fields, drop-downs, and min/max ranges.
+  Searches update as you type. Under the top row (*Tab*, *Name*, *Type*,
+  *Rarity*) the filters are in groups named and ordered as on the Path of
+  Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket Filters*,
+  *Requirements*, *Map Filters*, *Miscellaneous*, and *Stat Filters*. A
+  group's heading is a button: click it to open the group, and again to close
+  it. The groups start closed, except *Stat Filters*, which starts open. A
+  group that holds a value in the search you are looking at is always shown
+  open while the group is on, so that a filter in force is never hidden:
+  clicking its heading does not close it. A group never closes while you type
+  in it. One that only its values held open stays open when you remove the
+  last of them, and is closed the next time you switch to a search with no
+  value there, press **Clear**, or click its heading. Which groups you opened
+  belongs to the form and not to a search: they stay as you left them when you
+  switch searches, and are as they started the next time Acquisition starts.
+  The check box at the right of a heading switches the group on and off, as on
+  the trade site. Switching a group off takes its filters out of the search at
+  once and closes the group. The fields keep what they hold, and count again
+  when you switch the group back on. The heading of a group that is off is
+  greyed out; click it to look at the fields or change them. Which groups are
+  off belongs to the search, as its values do. A search whose only values are
+  in groups that are off shows everything, as an empty one does. In *Stat
+  Filters* each stat group has a check box of its own (see [Mods and
+  pseudomods](mods-and-pseudomods.md#the-stat-filters)). On the trade site
+  *Type* and *Rarity* are a group with a check box too; here they have none:
+  choose `<any>` to leave one out. A filter name too long for the column is
+  cut short with `…`; hover over it to read it whole.
+  **Clear**, under the form, empties every filter of the search you are
+  looking at and switches every group on, and the list shows everything again
+  at once. The search keeps its name and its view (*By Tab* or *By Item*), and
+  other searches keep their filters.
+  **Import Trade Link**, beside it, opens a search of the trade site as a new
+  search: see [Opening a trade site link](#opening-a-trade-site-link).
+  **Export Trade Link**, under them, copies the search you are looking at as a
+  link of the trade site, for the league in the list beside it: see [Copying a
+  search as a trade site link](#copying-a-search-as-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
 - **Item list.** A tree of tabs/characters and their items. In *By Tab*, a stash
@@ -47,9 +82,9 @@ From top to bottom:
   attached to its Wickerman. Their names in the list end in *(Guardian)* or
   *(Wickerman)*, and the item panel's location line reads *Name (Guardian)*
   or *Name (Wickerman)*, where Name is the character's. The **Guardian** and
-  **Wickerman** check boxes find them. They cannot be priced (see
-  [Pricing](pricing.md)). The names of a Path of Exile 2 character's skill
-  gems end in *(Skill)* in the same way.
+  **Wickerman** filters, in *Miscellaneous*, find them. They cannot be
+  priced (see [Pricing](pricing.md)). The names of a Path of Exile 2
+  character's skill gems end in *(Skill)* in the same way.
   The check box on a tab or character controls whether it is included in
   **Refresh checked tabs**. A folder's check box covers the tabs shown under it
   in the current search: it is ticked when all of them are, empty when none
@@ -82,8 +117,8 @@ From top to bottom:
   allocated are not shown (see
   [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
   What a utility flask does while it is in use, such as
-  `40% increased Movement Speed`, is shown after its charges; the Mods filter
-  does not search it (see
+  `40% increased Movement Speed`, is shown after its charges; the *Stat
+  Filters* do not search it (see
   [Utility flask effects](mods-and-pseudomods.md#utility-flask-effects)).
   **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
@@ -139,57 +174,97 @@ From top to bottom:
 All filters are ANDed together. Min/max fields are inclusive and either side may
 be left blank.
 
-Number fields (min/max, the socket colour counts, and a mod row's min and max)
-take a single number: `5`, `-3`, `2.5` or `2,5` (a point or a comma as the
+Number fields (min/max, the socket colour counts, and the min, max and weight
+of the stat filters) take a single number: `5`, `-3`, `2.5` or `2,5` (a point or a comma as the
 decimal separator), with spaces around it allowed; `1e3` is read as 1000. The
 colour counts take whole numbers only. A comma followed by exactly three
 digits, such as `1,000`, is not accepted, because it could mean one thousand
 or one; type `1000` or `1.0`. Text that is not a number, such as `5%` or
 `abc`, is shown in red and does not filter at all: the field counts as left
 blank until its text is a number again. Hover over a red field to see what it
-accepts. Check boxes match only when checked.
+accepts.
+
+A flag in *Miscellaneous*, such as *Corrupted*, is a choice of *Any*, *Yes* or
+*No*. *Any* does not filter, *Yes* shows only the items that have the flag, and
+*No* only the items that do not have it. The list is filtered as soon as you
+pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 
 | Group | Filter | Matches |
 |---|---|---|
 | Top row | Tab | Substring of the stash tab or character name |
 | | Name | Substring of the item name |
-| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
-| Offense | Crit. | Critical Strike Chance |
-| | DPS, pDPS, eDPS, cDPS | Total, physical, elemental, and chaos DPS |
-| | APS | Attacks per Second |
-| Defense | Armour, Evasion, Shield, Block | Armour, Evasion Rating, Energy Shield, Chance to Block |
-| Sockets | Sockets | Number of sockets |
-| | Links | Size of the largest linked group |
-| | Colors R/G/B | At least this many sockets of each colour |
-| | Linked R/G/B | At least this many of each colour in one linked group |
-| Requirements | R. Level, R. Str, R. Dex, R. Int | Requirement values |
-| Misc | Quality | Quality (unlisted quality counts as 0) |
-| | Level | Gem level, or the *Level* property on other items |
-| | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
-| | ilvl | Item level |
-| Flags | Alt. art | Alternate-art items |
-| | Priced | Items with an active buyout |
-| | Unidentified, Influenced, Crafted, Enchanted, Corrupted, Fractured, Split, Synthesized, Mutated | The corresponding item flag |
-| | Guardian, Wickerman | Items on a character's guardian, or attached to its Wickerman |
-| Mods | Mods | Modifier rows; see [Mods and pseudomods](mods-and-pseudomods.md) |
+| Weapon Filters | Attacks per Second | Attacks per Second |
+| | Critical Chance | Critical Strike Chance |
+| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS; an item that deals none of that damage is not found |
+| Armour Filters | Armour, Evasion, Energy Shield, Ward, Block | Armour, Evasion Rating, Energy Shield, Ward, Chance to Block |
+| Socket Filters | Sockets | How many sockets the item has (min and max), and at least this many red (R), green (G), blue (B) and white (W) ones |
+| | Link Groups | The same, asked of one group of linked sockets |
+| Requirements | Level, Strength, Dexterity, Intelligence | Requirement values |
+| Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
+| | Pack Size, Item Quantity, Item Rarity | The item's *Monster Pack Size*, *Item Quantity* and *Item Rarity* (on the trade site *Increased Packsize*, *Increased Item Quantity* and *Increased Item Rarity*, too long for the form). Not the modifiers on your gear: search for those with a stat filter |
+| | Atlas Drops | The item's *Atlas Drops*, as a map has it |
+| | Area Level | The item's *Area Level*, as a contract, a blueprint or a chart has one |
+| Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
+| | Item Level | Item level |
+| | Gem Level | Gem level, or the *Level* property on other items |
+| | Fractured Item, Synthesised Item, Searing Exarch Item, Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, Veiled | *Yes*: items with that flag |
+| | Stack Size | How many are in the stack; an item that does not stack is not found |
+| | Alternate Art | *Yes*: alternate-art items |
+| | Foulborn | *Yes*: Foulborn unique items |
+| | Influenced, Enchanted | *Yes*: items with that flag |
+| | Priced | *Yes*: items with an active buyout |
+| | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
+| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
-*R. Level* is the level a character needs for the item. Heist gear needs a
-level in a job instead, which the item panel shows as the game's API sends it
-(*Requires Level 4 in Any Job*): it is not a character's level, and *R. Level*
-does not read it.
+The names are the trade site's where the site has the filter, but for the three
+in *Map Filters* noted above. *Chaos DPS*,
+*Influenced*, *Enchanted*, *Priced*, *Guardian* and *Wickerman* are not filters
+of the site's.
+
+To find unidentified items, set *Identified* to *No*.
+
+Each of the two *Socket Filters* asks for a count and for colours together:
+
+- Each colour counts its own sockets, as on the trade site. A white socket is
+  found with *W* and is no red, green or blue one: an item with one red and
+  two white sockets is found by *R* 1 and *W* 2, and not by *R* 2.
+- *Link Groups* finds an item when one of its groups passes everything you
+  set, as on the trade site. *B* 1 with a min of 4 is a group of at least four
+  that has a blue socket. A max of 4 finds an item that has some group of at
+  most four sockets, even if another of its groups is larger.
+- *Sockets* reads an item without sockets as having 0, so a max alone finds
+  it. *Link Groups* never finds such an item. Nor does it find a Path of Exile
+  2 item, whose sockets have no links.
+- Abyss and resonator sockets are counted and have no colour.
+- Hover over a filled colour box to see which colour it is.
+
+Earlier versions had four socket filters. *Colors* is now part of *Sockets*,
+and *Links* and *Linked* are *Link Groups*. *Links* read only the largest
+group, so its max of 4 left out an item with a larger one; and *Links* and
+*Linked* could each be met by a different group.
+
+*Level*, under *Requirements*, is the level a character needs for the item.
+Heist gear needs a level in a job instead, which the item panel shows as the
+game's API sends it (*Requires Level 4 in Any Job*): it is not a character's
+level, and *Level* does not read it.
 
 *Influenced* means Shaper, Elder, Crusader, Redeemer, Hunter, or Warlord only;
 fractured, synthesised, and eldritch items have their own filters.
 
+*Corrupted* finds an item corrupted twice as well; *Twice Corrupted* finds only
+those. *Veiled* means the item has a veiled mod that is not unveiled yet.
+
 *Crafted* means the item has a crafted mod. A crafted mod that has since been
 fractured still counts, since the game still calls it Master Crafted: such an
-item is found by *Crafted* and by *Fractured*, and has its mark in the *Mast*
+item is found by *Crafted* and by *Fractured Item*, and has its mark in the *Mast*
 column.
 
 *Priced* follows the prices: when you save a price, on an item or a tab, the
-search is filtered again at once, so an item whose price you cleared leaves
-it and an item that now has a price joins it. The rows you had selected that
+search is filtered again at once. With *Yes*, an item whose price you cleared
+leaves it and an item that now has a price joins it; with *No* it is the other
+way round. The rows you had selected that
 are still shown stay selected, and a tab you collapsed stays collapsed for as
 long as it stays in the results. A price saved by clicking another row is
 followed when you release the mouse button, so that no row moves under the
@@ -199,6 +274,160 @@ price saved while a refresh is running is followed when the refresh ends. A
 refresh, an item's note or a tab's name priced in the game, and an import of
 old prices are followed too. Other searches that use *Priced* are filtered
 again when you next open them.
+
+### Sets of types
+
+The *Type* list starts with the trade site's categories that take in several
+item classes, such as *Any Weapon*, *One-Handed Melee Weapon*, *Any Armour* and
+*Any Currency*, in the site's order. The classes themselves follow. The site's
+*Flask* and *Map* are *Any Flask* and *Any Map* here. *Any Map* finds map
+fragments, breachstones, invitations and vault keys as well as maps; *Maps*
+finds the maps alone.
+
+A set is offered when the game data has a class of it. The sets are those of the
+Path of Exile 1 trade site: in a Path of Exile 2 session they do not find the
+classes only that game has, so *Any Weapon* leaves out crossbows and spears.
+
+## Your searches after a restart
+
+The search tabs come back when you start Acquisition again, in the same order.
+Each keeps its name, its filters, the groups you switched off, and its view
+(*By Tab* or *By Item*). The rows you had selected, the tabs you had open and
+the order you sorted the list in are not kept. The first tab is shown. Another
+tab shows its number of items once you have opened it.
+
+The searches belong to your account and the realm you log in to. All leagues of
+the realm share them, so a new league starts with the searches you have; *poe2*
+has its own.
+
+**Closing a tab deletes its search for good, without a question.** Nothing else
+deletes one. When you close the last tab, an empty search takes its place.
+
+The searches are saved when you add, leave, rename or close a tab, when you
+change the view, and when you quit. If Acquisition crashes, what you changed in
+the tab you were on since then is lost. A search this version cannot read is
+not shown, and the log says so; it is kept for a version that can.
+
+The searches are in the account's data in `data/`, so only one Acquisition at a
+time can change them: a second one
+[cannot start](settings-and-troubleshooting.md#common-problems) with the same
+data directory, and one with a directory of its own has searches of its own.
+
+Versions 0.18.10 to 0.19 cannot open an account's data once this version has:
+they refuse the login and say that a newer version wrote it. To return to one
+of them you need a copy of `data/` from before: see
+[Backups](settings-and-troubleshooting.md#backups).
+
+## Opening a trade site link
+
+The address of a search on the Path of Exile trade site holds the search
+itself. Copy it from the browser, press **Import Trade Link** under the search form
+and paste it: Acquisition opens the search in a new search tab and runs it over
+your own items. The search you were looking at stays as it is. Nothing is sent
+to the trade site or asked of it.
+
+The link looks like `https://www.pathofexile.com/trade/search/Standard/H4sI…`.
+The live view of a search (`/live` at the end) and the last part alone work
+too. Older links end in a short id of about ten letters. They do not hold their
+search and cannot be opened here. Nor can links of the Path of Exile 2 trade
+site.
+
+What comes across:
+
+- Every filter that is in the table [above](#filters) under the site's name,
+  with its numbers or its *Yes* or *No*. A group of filters that is switched
+  off on the site is switched off here, with its values.
+- The item category, when it is made of whole types: one (*Ring* is *Rings*) or
+  a [set of them](#sets-of-types) (*Any Weapon*, *Flask*, *Map*). *Base
+  Jewel* becomes *Jewels*, which finds cluster jewels too, and *Support Gem*
+  becomes *Support Gems*, which finds awakened ones too.
+- The stat groups with their types and bounds, and their rows. A row switched
+  off on the site is switched off here, and so is a stat group. The site's
+  *Explicit*, *Implicit*, *Crafted*, *Fractured* or *Enchant* before a stat is
+  kept, as the [source](mods-and-pseudomods.md#sources) before its name:
+  `implicit +# to maximum Life`. As on the site, an explicit stat does not find
+  the same mod as an implicit; take the word away to find it from any source. A
+  total of the site's, such as *+#% total to Cold Resistance*, becomes the
+  pseudomod of the same name, if there is one. One whose text is a mod's name
+  too has [`pseudo`](mods-and-pseudomods.md#totals-named-like-a-mod) before it.
+- The item's name and type, or the words typed in the site's search box, as the
+  *Name*.
+
+If some of the link does not come across, a message lists it. It is what
+Acquisition has no counterpart for:
+
+- the *Trade Filters*, such as price and seller, and filters that are not in
+  the table;
+- *Type* and *Rarity* when the site's group of them, *Type Filters*, is switched
+  off, since they have no check box here;
+- a category that is only a part of a type, such as *Cluster Jewel*, *Awakened
+  Support Gem* or *Scarab*;
+- a stat the game data does not name, and a total of the site's that is no
+  pseudomod here, such as *# total Resistances*;
+- a stat of a source that is not told apart here, such as *Scourge* or
+  *Veiled*;
+- a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
+  and a unique's variant.
+
+The message also says when a filter comes across and is read differently here.
+Armour, evasion, energy shield, ward and damage per second are compared as the
+item shows them, where the site compares them at maximum quality. The site has two
+weighted types; the one here is its *Weighted Sum v2*, and a group of its
+first, *Weighted Sum*, is opened as one, which reads a min or max on a stat
+differently. The league, the realm and the site's choice of listings (*Instant Buyout*
+and the others) are not used, and the message does not mention them.
+
+The site's totals of added damage, such as *Adds # to # Fire Damage* and *Adds #
+to # Fire Damage to Spells*, are read as the plain stat of the same text, and
+the message says so: the site leaves a weapon's own damage out of the first and
+counts more lines in the second. Its totals *to Attacks* are pseudomods here.
+
+The site has some pairs of stats that are one mod here, such as *Adds # to #
+Physical Damage* with and without *(Local)*. A group that asks for both from
+the same source gets one row, with the bounds of the first, and the message
+says so.
+
+## Copying a search as a trade site link
+
+**Export Trade Link**, under the search form, copies the search you are looking
+at as a link of the trade site. Paste it into the browser to run the same search
+over what others sell. The list beside the button is the league the link is for:
+it starts at the league you have open, and holds the leagues the login offered.
+The status bar says when the link is on the clipboard. Nothing is sent to the
+trade site or asked of it.
+
+The link holds what [comes across](#opening-a-trade-site-link) the other way:
+the filters that have the site's name, with their values, and the stat groups.
+What is switched off here is switched off there. The *Name* becomes the words in
+the site's search box. The link asks for listings of any kind; to see only
+*Instant Buyout*, choose it on the site.
+
+If something of the search is not in the link, or means something else on the
+site, a message lists it. The link is on the clipboard all the same, with the
+rest. The message names:
+
+- a filter that is only here, such as *Tab*, *Priced* or *Influenced*;
+- a *Type* that is no entry of its list, only words you typed;
+- the Types *Jewels*, which are the site's *Base Jewel* without cluster jewels,
+  and *Support Gems*, which are its *Support Gem* without awakened ones;
+- a stat the site does not have;
+- armour, evasion, energy shield, ward and damage per second, which the site
+  compares at maximum quality;
+- a stat with no [source](mods-and-pseudomods.md#sources) before its name, which
+  here is one of any source. For a few of them, such as `#% increased Movement
+  Speed`, the site has a total of the same text, and the link asks for that
+  without a message. For the others it asks for the explicit stat, which finds no
+  implicit, or for that of the first source the site has;
+- a stat the site has more than once. It marks a weapon's or an armour's own
+  stat *(Local)* to tell it from the same text on another item. The link asks for
+  the right one when the search has a *Type* of the list. Without one it asks for
+  the first, and the message says which;
+- a mod the game writes the other way round below zero, such as `#% reduced
+  Movement Speed`. The link asks for it as the site has it: *increased*, with a
+  negative number.
+
+In a session of Path of Exile 2 the button and the list are greyed out: the link
+is for the Path of Exile 1 trade site.
 
 ## Item table columns
 

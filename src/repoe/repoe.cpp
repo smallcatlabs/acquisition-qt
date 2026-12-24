@@ -335,12 +335,12 @@ void RePoE::Finish(std::shared_ptr<const GameData> data)
     for (const QString &error : data->errors()) {
         spdlog::error("{}", error);
     }
-    for (const auto &[pseudo_mod, sources] : PseudoModManager::SUMMING_MODS) {
-        for (const QString &source : sources) {
-            if (!data->IsModName(source)) {
+    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        for (const SummedMod &summed : pseudo_mod.sums) {
+            if (!data->IsModName(summed.mod)) {
                 spdlog::debug("Pseudo-mod {} sums {}, which no stat translation names",
-                              pseudo_mod,
-                              source);
+                              name,
+                              summed.mod);
             }
         }
     }

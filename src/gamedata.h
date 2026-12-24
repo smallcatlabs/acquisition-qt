@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHashFunctions> // Needed for std::unordered_map<QString, ...>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -12,10 +13,13 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "affixtable.h"
 #include "modcatalogue.h"
+#include "modtable.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
 
@@ -66,6 +70,30 @@ public:
 
     // Whether the game data, or the pseudo-mods, give this mod name.
     bool IsModName(const QString &name) const { return m_mods.contains(name); }
+
+    // A stat of the trade site's searches, by its id there: the site's text
+    // for it, and the mod name that is that text, without what the site adds
+    // at its end to tell two stats apart ("+# to Armour (Local)"). Each is
+    // empty when neither the game data nor the pseudo-mods give it.
+    struct TradeStat
+    {
+        QString text;
+        QString mod_name;
+    };
+    TradeStat TradeStatOf(const QString &id) const;
+
+    // TradeStatOf the other way round: the ids of the site's stats, of every
+    // source and in the game data's order, whose mod name is `name`.
+    QStringList TradeIdsOf(const QString &name) const;
+
+    // The game writes many stats two ways, by the sign of the value: "10%
+    // reduced Movement Speed" is -10 of "#% increased Movement Speed". The
+    // trade site has one of the two texts for both, usually but not always
+    // the one above zero. For a mod name that is the other one, this is the
+    // site's, whose value is this name's negated (#780); empty for any other
+    // name. The stat translations say which texts are one stat, which of
+    // them print it negated, and which is the site's.
+    QString NegatedNameOf(const QString &name) const;
 
     // Whether the first of the stat translations, the main one, gave any mod
     // name. An export can go out with it empty, which is no error in the
@@ -166,6 +194,9 @@ private:
     ModCatalogue m_mods;
     QStringList m_mod_names;
     bool m_names_mods{false};
+    // The site's stats, in the files' order: the id and the site's text.
+    std::vector<std::pair<QString, QString>> m_trade_stats;
+    ModNameMap m_negated_names; // name -> the site's name
     AffixTable m_affixes;
 };
 

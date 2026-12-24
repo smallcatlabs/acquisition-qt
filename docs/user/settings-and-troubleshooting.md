@@ -104,9 +104,9 @@ reporting on** leaves the box ticked.
 
 See [Getting started](getting-started.md#where-your-data-lives) for the data
 directory. Deleting `data/` forces a full re-download and loses your buyouts,
-your stored login and each league's settings (the forum shop, the tabs
-**Refresh checked tabs** fetches, and the currency); deleting `cache/` only
-loses cached item images; `settings.ini` holds the options from the login
+your stored login, your search tabs and each league's settings (the forum
+shop, the tabs **Refresh checked tabs** fetches, and the currency); deleting
+`cache/` only loses cached item images; `settings.ini` holds the options from the login
 window and the menus. A leftover `network_cache/` from
 an earlier version is safe to delete. `settings.ini`, `data/`, the
 `backups/` folder below and any `data-backup-*` folder still beside `data/`

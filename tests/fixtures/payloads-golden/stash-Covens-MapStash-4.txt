@@ -19,7 +19,16 @@ mod table:
   Monsters' Movement Speed cannot be modified to below Base Value = 0
   Players are Cursed with Vulnerability = 0
   Players are assaulted by Bloodstained Sawblades = 0
+  Players have #% increased Maximum total Life, Mana and Energy Shield Recovery per second from Leech = -52
   Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech = 52
+  explicit Monsters cannot be Stunned = 0
+  explicit Monsters' Action Speed cannot be modified to below Base Value = 0
+  explicit Monsters' Movement Speed cannot be modified to below Base Value = 0
+  explicit Players are Cursed with Vulnerability = 0
+  explicit Players are assaulted by Bloodstained Sawblades = 0
+  explicit Players have #% increased Maximum total Life, Mana and Energy Shield Recovery per second from Leech = -52
+  explicit Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech = 52
+  implicit Area is Influenced by the Originator's Memories = 0
 tooltip:
   <center><font color='#fff'>Foul Incitement Map (Tier 3)</font><hr>
   Atlas Drops: <font color='#88f'>+55%</font><br>
@@ -54,6 +63,10 @@ mod table:
   Area is Influenced by the Originator's Memories = 0
   Monsters gain a Frenzy Charge on Hit = 0
   Monsters have +# to Maximum Frenzy Charges = 1
+  explicit #% increased Monster Damage = 32
+  explicit Monsters gain a Frenzy Charge on Hit = 0
+  explicit Monsters have +# to Maximum Frenzy Charges = 1
+  implicit Area is Influenced by the Originator's Memories = 0
 tooltip:
   <center><font color='#fff'>Savage Map of Frenzy (Tier 3)</font><hr>
   Atlas Drops: <font color='#88f'>+32%</font><br>

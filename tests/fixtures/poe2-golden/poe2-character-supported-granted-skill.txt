@@ -11,10 +11,14 @@ requirements: Level 19
 mod table:
   #% increased Mana Recovery from Flasks = 22
   +# to maximum Life = 59
+  +# total maximum Life = 59
   +#% to Cold Resistance = 13
   +#% total Elemental Resistance = 13
   +#% total Resistance = 13
   +#% total to Cold Resistance = 13
+  explicit +# to maximum Life = 59
+  explicit +#% to Cold Resistance = 13
+  implicit #% increased Mana Recovery from Flasks = 22
 tooltip:
   <center><font color='#fff'>Stalwart Linen Belt of the Penguin</font><hr>
   Belt<br>
@@ -38,10 +42,13 @@ properties:
 requirements: Int 47, Level 28
 mod table:
   +# to maximum Energy Shield = 29
+  +# total maximum Energy Shield = 29
   +#% to Fire Resistance = 14
   +#% total Elemental Resistance = 14
   +#% total Resistance = 14
   +#% total to Fire Resistance = 14
+  explicit +# to maximum Energy Shield = 29
+  explicit +#% to Fire Resistance = 14
 tooltip:
   <center><font color='#fff'>Glittering Keth Raiment of the Salamander</font><hr>
   Body Armour<br>
@@ -64,11 +71,17 @@ mod table:
   +# to Dexterity = 13
   +# to Level of all Spell Skills = 1
   +# to maximum Energy Shield = 22
+  +# total maximum Energy Shield = 22
   +# total to Dexterity = 13
   +#% to Lightning Resistance = 9
   +#% total Elemental Resistance = 9
   +#% total Resistance = 9
   +#% total to Lightning Resistance = 9
+  explicit # Life Regeneration per second = 4.1
+  explicit +# to Level of all Spell Skills = 1
+  explicit +# to maximum Energy Shield = 22
+  explicit +#% to Lightning Resistance = 9
+  implicit +# to Dexterity = 13
 tooltip:
   <center><font color='#fff'>Tempest Locket Jade Amulet</font><hr>
   Amulet<br>
@@ -94,12 +107,15 @@ requirements: Int 11, Level 15
 mod table:
   +# to Level of all Spell Skills = 1
   +# to maximum Mana = 10
+  +# total maximum Mana = 10
   +#% to Fire Resistance = 14
   +#% total Elemental Resistance = 14
   +#% total Resistance = 14
   +#% total to Fire Resistance = 14
   Bonded: +# to maximum Life = 20
   Bonded: +# to maximum Mana = 20
+  explicit +# to Level of all Spell Skills = 1
+  explicit +# to maximum Mana = 10
 tooltip:
   <center><font color='#fff'>Beryl Woven Focus of the Mage</font><hr>
   Focus<br>
@@ -147,7 +163,11 @@ properties:
 requirements: Level 23
 mod table:
   #% increased Amount Recovered = 44
+  #% increased Charges per use = -18
   #% reduced Charges per use = 18
+  explicit #% increased Amount Recovered = 44
+  explicit #% increased Charges per use = -18
+  explicit #% reduced Charges per use = 18
 tooltip:
   <center><font color='#fff'>Opaque Giant Mana Flask of the Practitioner</font><hr>
   Flask<br>
@@ -174,6 +194,8 @@ requirements: Level 30
 mod table:
   #% increased Amount Recovered = 47
   Gains # Charges per Second = 0.2
+  explicit #% increased Amount Recovered = 47
+  explicit Gains # Charges per Second = 0.2
 tooltip:
   <center><font color='#fff'>Compact Colossal Life Flask of the Verdant</font><hr>
   Flask<br>
@@ -201,6 +223,9 @@ mod table:
   #% increased Charges gained = 30
   Recover # Mana when Used = 5
   Used when you take Fire damage from a Hit = 0
+  explicit #% increased Charges gained = 30
+  explicit Recover # Mana when Used = 5
+  implicit Used when you take Fire damage from a Hit = 0
 tooltip:
   <center><font color='#fff'>Soaked Ruby Charm of the Constant</font><hr>
   Charm<br>
@@ -226,6 +251,7 @@ requirements: Level 12
 mod table:
   #% increased Cast Speed = 10
   +# to maximum Life = 23
+  +# total maximum Life = 23
   +#% to Cold Resistance = 30
   +#% to Fire Resistance = 6
   +#% total Cast Speed = 10
@@ -234,6 +260,11 @@ mod table:
   +#% total to Cold Resistance = 30
   +#% total to Fire Resistance = 6
   Gain # Life per enemy killed = 7
+  explicit #% increased Cast Speed = 10
+  explicit +# to maximum Life = 23
+  explicit +#% to Fire Resistance = 6
+  explicit Gain # Life per enemy killed = 7
+  implicit +#% to Cold Resistance = 30
 tooltip:
   <center><font color='#fff'>Tempest Loop Sapphire Ring</font><hr>
   Ring<br>
@@ -265,6 +296,11 @@ mod table:
   +#% total Elemental Resistance = 6
   +#% total Resistance = 6
   +#% total to Cold Resistance = 6
+  explicit #% increased Armour and Energy Shield = 16
+  explicit #% increased Movement Speed = 15
+  explicit #% increased Rarity of Items found = 13
+  explicit +#% to Cold Resistance = 6
+  pseudo #% increased Rarity of Items found = 13
 tooltip:
   <center><font color='#fff'>Sol Slippers Secured Leggings</font><hr>
   Boots<br>
@@ -287,10 +323,14 @@ flags: identified
 requirements: Level 20
 mod table:
   +# to maximum Life = 48
+  +# total maximum Life = 48
   +#% to Chaos Resistance = 10
   +#% total Resistance = 10
   +#% total to Chaos Resistance = 10
   Gain # Life per enemy killed = 5
+  explicit +# to maximum Life = 48
+  explicit Gain # Life per enemy killed = 5
+  implicit +#% to Chaos Resistance = 10
 tooltip:
   <center><font color='#fff'>Stalwart Amethyst Ring of Success</font><hr>
   Ring<br>
@@ -313,7 +353,10 @@ properties:
 requirements: Int 22, Level 26
 mod table:
   +# to maximum Life = 62
+  +# total maximum Life = 62
   Leech #% of Physical Attack Damage as Mana = 4.61
+  explicit +# to maximum Life = 62
+  explicit Leech #% of Physical Attack Damage as Mana = 4.61
 tooltip:
   <center><font color='#fff'>Stout Stitched Gloves of the Thirsty</font><hr>
   Gloves<br>
@@ -338,8 +381,15 @@ mod table:
   +# to Intelligence = 8
   +# to Level of all Minion Skills = 1
   +# to maximum Mana = 20
+  +# total maximum Mana = 24
   +# total to Intelligence = 8
   Allies in your Presence deal #% increased Damage = 30
+  explicit #% increased Mana Regeneration Rate = 16
+  explicit #% increased Spirit = 12
+  explicit +# to Intelligence = 8
+  explicit +# to Level of all Minion Skills = 1
+  explicit +# to maximum Mana = 20
+  explicit Allies in your Presence deal #% increased Damage = 30
 tooltip:
   <center><font color='#fff'>Blight Star Rattling Sceptre</font><hr>
   Sceptre<br>
@@ -401,10 +451,18 @@ mod table:
   +# to Accuracy Rating = 21
   +# to maximum Life = 41
   +# to maximum Mana = 15
+  +# total maximum Life = 41
+  +# total maximum Mana = 15
   +#% to Lightning Resistance = 15
   +#% total Elemental Resistance = 15
   +#% total Resistance = 15
   +#% total to Lightning Resistance = 15
+  explicit #% increased Armour and Energy Shield = 15
+  explicit #% increased Light Radius = 10
+  explicit +# to Accuracy Rating = 21
+  explicit +# to maximum Life = 41
+  explicit +# to maximum Mana = 15
+  explicit +#% to Lightning Resistance = 15
 tooltip:
   <center><font color='#fff'>Viper Veil Cultist Crown</font><hr>
   Helmet<br>

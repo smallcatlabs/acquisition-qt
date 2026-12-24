@@ -16,6 +16,10 @@ mod table:
   Gain # Charges when you are Hit by an Enemy = 4
   Removes #% of Life when Used = 18
   Taunts Enemies within # metres on use = 3
+  explicit #% chance for a damaging Retaliation skill to\nbecome usable for every 100 life removed this way = 4
+  explicit Gain # Charges when you are Hit by an Enemy = 4
+  explicit Removes #% of Life when Used = 18
+  implicit Taunts Enemies within # metres on use = 3
 path of building:
   Item Class: Utility Flasks
   Rarity: Unique
@@ -70,8 +74,12 @@ properties:
   Lasts {0} Seconds = 2.30 (number 2.3)
 requirements: Level 27
 mod table:
+  #% increased Duration = -61
   #% reduced Duration = 61
   Immunity to Freeze, Chill, Curses and Stuns during Effect = 0
+  explicit #% increased Duration = -61
+  explicit #% reduced Duration = 61
+  explicit Immunity to Freeze, Chill, Curses and Stuns during Effect = 0
 path of building:
   Item Class: Utility Flasks
   Rarity: Unique
@@ -118,6 +126,7 @@ properties:
 requirements: Level 65
 mod table:
   #% increased Recovery rate = 50
+  explicit #% increased Recovery rate = 50
 path of building:
   Item Class: Life Flasks
   Rarity: Magic
@@ -160,6 +169,9 @@ mod table:
   #% increased Amount Recovered = 50
   #% increased Recovery rate = 100
   Skills Cost no Mana during Effect = 0
+  explicit #% increased Amount Recovered = 50
+  explicit #% increased Recovery rate = 100
+  explicit Skills Cost no Mana during Effect = 0
 path of building:
   Item Class: Mana Flasks
   Rarity: Unique

@@ -15,12 +15,18 @@ properties:
 dps: 61.6 (physical 61.6, elemental 0, chaos 0)
 requirements: Int 188, Level 59
 mod table:
+  #% increased Cold Spell Damage = 46
+  #% increased Fire Spell Damage = 46
+  #% increased Lightning Spell Damage = 46
   #% increased Spell Damage = 46
   #% increased maximum Mana = 10
   +#% to Critical Strike Multiplier for Spell Damage = 50
   +#% to Spell Critical Strike Chance = -2
   Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
   Gain #% of Physical Damage as Extra Chaos Damage = 40
+  explicit Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  explicit Gain #% of Physical Damage as Extra Chaos Damage = 40
+  implicit #% increased Spell Damage = 33
 path of building:
   Item Class: Wands
   Rarity: Unique

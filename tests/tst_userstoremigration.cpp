@@ -49,7 +49,7 @@ namespace {
     const SessionIdentity kScope = makeTestIdentity(kAccount, kRealm, kLeague);
 
     // The schema version this build stamps, and the one a newer build would.
-    constexpr int kSchemaVersion = 4;
+    constexpr int kSchemaVersion = 5;
     constexpr int kNewerVersion = kSchemaVersion + 1;
 
     QString dbPath(const QTemporaryDir &dir)
@@ -1172,6 +1172,18 @@ ON stashes(realm, league, folder))",
 ))",
                                         };
 
+    // Schema 5, stamped user_version 5: the tables of version 4, and
+    // src/datastore/searchrepo.cpp, which keeps the search tabs.
+    const QStringList kVersion5Tables = kVersion4Tables
+                                        + QStringList{
+                                            R"(CREATE TABLE IF NOT EXISTS searches (
+    realm       TEXT NOT NULL,
+    position    INTEGER NOT NULL,
+    search      TEXT NOT NULL,
+    PRIMARY KEY (realm, position)
+))",
+                                        };
+
     // A definition as SQLite keeps it, with only the whitespace between its
     // tokens made uniform: one space, and none beside a comma or a
     // parenthesis. A value between single quotes is kept as written. A
@@ -1276,7 +1288,8 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape_data()
     version1("v0.16.0-alpha.7 to v0.17.1", kAlpha7Tables);
     QTest::newRow("v0.18.0-alpha.1") << kVersion2Tables << 2;
     QTest::newRow("v0.18.0-alpha.2 to v0.18.12") << kVersion2Tables << 3;
-    QTest::newRow("schema 4 to today") << kVersion4Tables << 4;
+    QTest::newRow("v0.19.0") << kVersion4Tables << 4;
+    QTest::newRow("schema 5 to today") << kVersion5Tables << 5;
 }
 
 void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
@@ -1328,7 +1341,7 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
 // rows an earlier build read from a note or a tab's name and stored with the
 // source 'game', which no read has used since #293. Every other row stays,
 // the copies of a tab's price marked inherited among them. A store already
-// at schema 4 is not stepped, and nothing writes such a row into one.
+// at schema 4 or later does not take that step, and nothing writes such a row into one.
 void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices_data()
 {
     everyShippedStoreOpensToTheFreshShape_data();

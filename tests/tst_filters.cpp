@@ -2,12 +2,16 @@
 
 #include <QTest>
 
+#include <QFile>
+
+#include <limits>
 #include <optional>
 
 #include "cruciblerecords.h"
 #include "filters/fieldnumber.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
@@ -21,17 +25,29 @@ class FiltersTest : public QObject
     Q_OBJECT
 
 private slots:
+    void everyFilterHasAnIdOfItsOwn();
     void tabFilter();
     void nameFilter();
     void categoryFilter();
     void categoryChoiceMatchesExactly();
+    // #779: the trade site's sets of item classes.
+    void categorySetFindsItsClasses_data();
+    void categorySetFindsItsClasses();
+    void categorySetsAreNoClassOfTheGame_data();
+    void categorySetsAreNoClassOfTheGame();
+    void categorySetsComeFirstWhenTheGameDataHasThem();
     void minMaxFilter();
     void percentPropertyFilters();
+    void wardMapAndStackSizeFilters();
+    void damageBoundFindsOnlyWeaponsWithThatDamage();
     void defaultAndRequiredFilters();
     void requirementSpellingsAndCatalystQuality();
     void requirementsWithMarkupAreFound();
     void pathOfExile2DamageCritAndBlockAreFound();
-    void socketColorFilters();
+    void socketFilters();
+    void whiteSocketIsNoOtherColour();
+    void linkGroupIsOneGroup();
+    void itemWithoutColouredSockets();
     void booleanFilter();
     void booleanPredicates();
     void containerFiltersSelectTheirItems_data();
@@ -40,6 +56,14 @@ private slots:
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
+    // #765: the types of a stat group.
+    void statGroupTypes_data();
+    void statGroupTypes();
+    void statGroupFindsANegatedLine_data();
+    void statGroupFindsANegatedLine();
+    void everyStatGroupMustPass();
+    void statRowsThatTakeNoPart();
+    void statGroupThatIsOffTakesNoPart();
     void modsRowFindsAModWhateverItsCase();
     void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
@@ -130,12 +154,11 @@ static const FilterSpec *findComboFilterSpec(const FilterCatalog &catalog, const
     return nullptr;
 }
 
-static const FilterSpec *findColorsFilterSpec(const FilterCatalog &catalog,
-                                              ColorsMatchKind matchKind)
+static const FilterSpec *findSocketsFilterSpec(const FilterCatalog &catalog, SocketsScope scope)
 {
     for (const auto &spec : catalog) {
-        const auto *payload = std::get_if<ColorsPayload>(&spec.payload);
-        if (payload && payload->matchKind == matchKind) {
+        const auto *payload = std::get_if<SocketsPayload>(&spec.payload);
+        if (payload && payload->scope == scope) {
             return &spec;
         }
     }
@@ -143,15 +166,33 @@ static const FilterSpec *findColorsFilterSpec(const FilterCatalog &catalog,
 }
 
 static void verifyBooleanPredicate(const FilterSpec &spec,
-                                   const std::shared_ptr<Item> &matching,
-                                   const std::shared_ptr<Item> &notMatching)
+                                   const std::shared_ptr<Item> &with,
+                                   const std::shared_ptr<Item> &without)
 {
-    BoolState state{true};
-    QVERIFY(MatchesFilter(*matching, spec, state));
-    QVERIFY(!MatchesFilter(*notMatching, spec, state));
+    const BoolState yes{true};
+    QVERIFY(MatchesFilter(*with, spec, yes));
+    QVERIFY(!MatchesFilter(*without, spec, yes));
 
-    state.checked = false;
-    QVERIFY(MatchesFilter(*notMatching, spec, state));
+    const BoolState no{false};
+    QVERIFY(!MatchesFilter(*with, spec, no));
+    QVERIFY(MatchesFilter(*without, spec, no));
+
+    const BoolState any;
+    QVERIFY(MatchesFilter(*with, spec, any));
+    QVERIFY(MatchesFilter(*without, spec, any));
+}
+
+// #766: a filter's id names it in a trade site link, so no two share one.
+void FiltersTest::everyFilterHasAnIdOfItsOwn()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    for (qsizetype index = 0; index < catalog.size(); ++index) {
+        QVERIFY2(!catalog[index].id.isEmpty(), qPrintable(catalog[index].caption));
+        // The first with the id is this one.
+        QCOMPARE(catalog.indexOf(catalog[index].id), index);
+    }
+    QCOMPARE(catalog.indexOf("weapon_filters.none"), -1);
 }
 
 void FiltersTest::tabFilter()
@@ -184,8 +225,8 @@ static Items characterReplyItems(const QString &file)
     return items;
 }
 
-// #418: on the real replies, the Guardian box selects exactly the five items
-// on character-2's guardian, and the Wickerman box exactly the two parts
+// #418: on the real replies, the Guardian filter selects exactly the five items
+// on character-2's guardian, and the Wickerman filter exactly the two parts
 // attached to character-1's Wickerman: never the character's own gear.
 void FiltersTest::containerFiltersSelectTheirItems_data()
 {
@@ -331,24 +372,184 @@ void FiltersTest::categoryChoiceMatchesExactly()
     QVERIFY(!MatchesFilter(*jewel, *category, state));
 }
 
+namespace {
+
+    std::shared_ptr<const GameData> gameDataWithClasses(const QByteArray &item_classes)
+    {
+        return GameData::Build({.item_classes = item_classes});
+    }
+
+    QByteArray classesFixture(const QString &directory)
+    {
+        QFile file(QFINDTESTDATA("fixtures/" + directory + "/item_classes.min.json"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("missing item classes of %s", qPrintable(directory));
+        }
+        return file.readAll();
+    }
+
+    QStringList categoryChoices(const GameData &data)
+    {
+        BuyoutManagerFixture buyoutFixture;
+        const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, data);
+        return std::get<ComboPayload>(findComboFilterSpec(catalog, "Category")->payload).choices;
+    }
+
+} // namespace
+
+// #779: the choice of a set finds the items of its classes and no other, one
+// of a set in it included.
+void FiltersTest::categorySetFindsItsClasses_data()
+{
+    QTest::addColumn<QString>("set");
+    QTest::addColumn<QStringList>("found");
+    QTest::newRow("weapon") << "any weapon" << QStringList{"Claws", "Sceptres", "Bows"};
+    QTest::newRow("one-handed") << "one-handed weapon" << QStringList{"Claws", "Sceptres"};
+    QTest::newRow("mace") << "any one-handed mace" << QStringList{"Sceptres"};
+    QTest::newRow("map") << "any map" << QStringList{"Maps", "Breachstones"};
+    // The class of the nearly same name is that class only, and text that is
+    // no choice is a part of a class.
+    QTest::newRow("the class") << "maps" << QStringList{"Maps"};
+    QTest::newRow("text") << "s"
+                          << QStringList{"Claws", "Sceptres", "Bows", "Maps", "Breachstones"};
+    QTest::newRow("a part of a set's name") << "any" << QStringList{};
+}
+
+void FiltersTest::categorySetFindsItsClasses()
+{
+    QFETCH(QString, set);
+    QFETCH(QStringList, found);
+    const QStringList classes{"Claws", "Sceptres", "Bows", "Maps", "Breachstones"};
+    QStringList class_rows;
+    QStringList base_rows;
+    for (const QString &name : classes) {
+        class_rows << QString(R"("%1":{"name":"%1"})").arg(name);
+        base_rows << QString(R"("Items/%1":{"item_class":"%1","name":"Base of %1",)"
+                             R"("release_state":"released"})")
+                         .arg(name);
+    }
+    const auto data = GameData::Build({
+        .item_classes = "{" + class_rows.join(",").toUtf8() + "}",
+        .base_items = "{" + base_rows.join(",").toUtf8() + "}",
+    });
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, *data);
+    const auto *category = findComboFilterSpec(catalog, "Category");
+    QVERIFY(category);
+    QStringList matching;
+    for (const QString &name : classes) {
+        const auto item = makeFilterItem(name, "", 2, "Rare", {}, "Base of " + name, true, *data);
+        QCOMPARE(item->category(), name.toLower());
+        if (MatchesFilter(*item, *category, ComboState{set})) {
+            matching << name;
+        }
+    }
+    QCOMPARE(matching, found);
+}
+
+// #779: the filter holds one string, so no set can have a class's name.
+void FiltersTest::categorySetsAreNoClassOfTheGame_data()
+{
+    QTest::addColumn<QString>("directory");
+    QTest::newRow("Path of Exile 1") << "repoe";
+    QTest::newRow("Path of Exile 2") << "poe2-repoe";
+}
+
+void FiltersTest::categorySetsAreNoClassOfTheGame()
+{
+    QFETCH(QString, directory);
+    const auto data = gameDataWithClasses(classesFixture(directory));
+    const QStringList &classes = data->item_categories();
+    QVERIFY(classes.size() > 50);
+    QStringList names;
+    for (const ItemCategory &category : ItemCategories()) {
+        QVERIFY2(!names.contains(category.name), qPrintable(category.name));
+        names << category.name;
+        if (!category.classes.isEmpty()) {
+            QVERIFY2(!classes.contains(category.name, Qt::CaseInsensitive),
+                     qPrintable(category.name));
+        }
+    }
+    // Path of Exile 1 has every class of the table.
+    if (directory == "repoe") {
+        for (const ItemCategory &category : ItemCategories()) {
+            for (const QString &name :
+                 category.classes.isEmpty() ? QStringList{category.name} : category.classes) {
+                QVERIFY2(classes.contains(name), qPrintable(name));
+            }
+        }
+    }
+}
+
+// #779: the sets are offered first, in the trade site's order, and only those
+// the game data has a class of.
+void FiltersTest::categorySetsComeFirstWhenTheGameDataHasThem()
+{
+    const auto all = gameDataWithClasses(classesFixture("repoe"));
+    const QStringList sets{"Any Weapon",
+                           "One-Handed Weapon",
+                           "One-Handed Melee Weapon",
+                           "Two-Handed Melee Weapon",
+                           "Any Dagger",
+                           "Any One-Handed Sword",
+                           "Any One-Handed Mace",
+                           "Any Staff",
+                           "Any Armour",
+                           "Any Accessory",
+                           "Any Gem",
+                           "Any Jewel",
+                           "Any Flask",
+                           "Any Map",
+                           "Any Heist Equipment",
+                           "Any Heist Mission",
+                           "Sanctum Relic",
+                           "Any Currency",
+                           "Resonator"};
+    QCOMPARE(categoryChoices(*all), QStringList{kAnyFilterChoice} + sets + all->item_categories());
+
+    QCOMPARE(categoryChoices(*gameDataWithClasses(R"({"Ring":{"name":"Rings"}})")),
+             QStringList({kAnyFilterChoice, "Any Accessory", "Captured Beasts", "Rings"}));
+}
+
 void FiltersTest::minMaxFilter()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
-    for (const QString caption :
-         {"Crit.",   "DPS",    "pDPS",    "eDPS",    "cDPS",     "APS",      "Armour",
-          "Evasion", "Shield", "Block",   "Sockets", "Links",    "R. Level", "R. Str",
-          "R. Dex",  "R. Int", "Quality", "Level",   "Map Tier", "ilvl"}) {
+    for (const QString caption : {"Attacks per Second",
+                                  "Critical Chance",
+                                  "Damage per Second",
+                                  "Physical DPS",
+                                  "Elemental DPS",
+                                  "Chaos DPS",
+                                  "Armour",
+                                  "Evasion",
+                                  "Energy Shield",
+                                  "Ward",
+                                  "Block",
+                                  "Level",
+                                  "Strength",
+                                  "Dexterity",
+                                  "Intelligence",
+                                  "Map Tier",
+                                  "Pack Size",
+                                  "Item Quantity",
+                                  "Item Rarity",
+                                  "Atlas Drops",
+                                  "Area Level",
+                                  "Quality",
+                                  "Item Level",
+                                  "Gem Level",
+                                  "Stack Size"}) {
         const auto *spec = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY(spec);
+        QVERIFY2(spec, qPrintable(caption));
         QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
         const FilterState defaultState = MakeDefaultState(*spec);
         QVERIFY(std::holds_alternative<MinMaxState>(defaultState));
         QVERIFY(!IsActive(defaultState));
     }
 
-    const auto *crit = findMinMaxFilterSpec(catalog, "Crit.");
+    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
     QVERIFY(crit);
     const auto withCrit = makeFilterItem("crit",
                                          R"json(,
@@ -397,7 +598,7 @@ void FiltersTest::percentPropertyFilters()
             {"displayMode": 0, "name": "Chance to Block", "values": [["23%", 0]]}
         ])json");
 
-    const auto *crit = findMinMaxFilterSpec(catalog, "Crit.");
+    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
     QVERIFY(crit);
     MinMaxState state;
     state.min = 7.5;
@@ -436,7 +637,7 @@ void FiltersTest::defaultAndRequiredFilters()
             {"displayMode": 0, "name": "Level", "values": [["12", 0]]}
         ])json");
     const auto withoutRequirement = makeFilterItem("no-requirement", "");
-    const auto *required = findMinMaxFilterSpec(catalog, "R. Level");
+    const auto *required = findMinMaxFilterSpec(catalog, "Level");
     QVERIFY(required);
     MinMaxState requiredState;
     requiredState.min = 12.0;
@@ -457,6 +658,90 @@ static bool finds(const FilterCatalog &catalog, const char *caption, const Item 
     return filter && MatchesFilter(item, *filter, state);
 }
 
+// #764: the numbers the trade site filters on that an item has as a property,
+// under the trade site's names for them. An item without the property is not
+// found once a bound is set, whatever the bound.
+void FiltersTest::wardMapAndStackSizeFilters()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    // No scene has an item with ward.
+    const auto crown = makeFilterItem("ward",
+                                      R"json(,
+        "properties": [
+            {"displayMode": 0, "name": "Ward", "type": 54, "values": [["400", 1]]}
+        ])json");
+    const auto map = readSceneItem("character-guardian.json", "Ceremonial Map of Miring (Tier 16)");
+    const auto ofTab = [](const QString &file, const QString &typeLine) {
+        const SceneTab tab = readSceneTab(file, emptyGameData());
+        const auto item = std::ranges::find(tab.items, typeLine, &Item::typeLine);
+        return item == tab.items.end() ? nullptr : *item;
+    };
+    const auto blighted = ofTab("stash-blighted-maps.json", "Blighted Map (Tier 11)");
+    const auto research = ofTab("stash-in-folder.json", "Sanctum Vaults Research");
+    QVERIFY(blighted);
+    QVERIFY(research);
+    // "21/40": the count, not the size of a full stack.
+    const auto scrolls = readSceneItem("character-wickerman.json", "Scroll of Wisdom");
+    const auto without = makeFilterItem("without", "");
+
+    struct Expected
+    {
+        const char *caption;
+        const Item *item;
+        double value;
+    };
+    for (const auto &[caption, item, value] :
+         {Expected{"Ward", crown.get(), 400},
+          Expected{"Pack Size", map.get(), 9},
+          Expected{"Item Quantity", blighted.get(), 5},
+          Expected{"Item Rarity", map.get(), 14},
+          // The game sends the name in its markup, "[AtlasDropScaling|Atlas Drops]".
+          Expected{"Atlas Drops", map.get(), 23},
+          Expected{"Area Level", research.get(), 83},
+          Expected{"Stack Size", scrolls.get(), 21}}) {
+        QVERIFY2(finds(catalog, caption, *item, value), caption);
+        QVERIFY2(!finds(catalog, caption, *item, value + 1), caption);
+        const auto *filter = findMinMaxFilterSpec(catalog, caption);
+        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{0.0, std::nullopt}), caption);
+        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{std::nullopt, 1000.0}), caption);
+    }
+}
+
+// #776: a max on a weapon's damage does not find what deals none of it: a ring,
+// or an axe with no chaos damage. Without a bound the filter finds both.
+void FiltersTest::damageBoundFindsOnlyWeaponsWithThatDamage()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto ring = readSceneItem("character-wickerman.json", "Topaz Ring");
+    // 11-21 physical, 1.50 attacks a second.
+    const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
+
+    struct Expected
+    {
+        const char *caption;
+        bool findsAxe;
+    };
+    for (const auto &[caption, findsAxe] : {Expected{"Damage per Second", true},
+                                            Expected{"Physical DPS", true},
+                                            Expected{"Elemental DPS", false},
+                                            Expected{"Chaos DPS", false},
+                                            Expected{"Attacks per Second", true},
+                                            Expected{"Critical Chance", true}}) {
+        const auto *filter = findMinMaxFilterSpec(catalog, caption);
+        QVERIFY2(filter, caption);
+        const MinMaxState atMost100{std::nullopt, 100.0};
+        QVERIFY2(!MatchesFilter(*ring, *filter, atMost100), caption);
+        QVERIFY2(!MatchesFilter(*ring, *filter, MinMaxState{0.0, std::nullopt}), caption);
+        QVERIFY2(MatchesFilter(*axe, *filter, atMost100) == findsAxe, caption);
+        QVERIFY2(!IsActive(MakeDefaultState(*filter)), caption);
+        QVERIFY2(MatchesFilter(*ring, *filter, MinMaxState{}), caption);
+        QVERIFY2(MatchesFilter(*axe, *filter, MinMaxState{}), caption);
+    }
+}
+
 // #645: Path of Exile 2 names an attribute requirement in the game's markup,
 // "[Intelligence|Int]" or "[Strength|Strength]".
 void FiltersTest::requirementsWithMarkupAreFound()
@@ -465,12 +750,12 @@ void FiltersTest::requirementsWithMarkupAreFound()
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     const auto mask = readSceneItem("poe2-character-null-override.json", "Hooded Mask");
-    QVERIFY(finds(catalog, "R. Level", *mask, 16));
-    QVERIFY(finds(catalog, "R. Dex", *mask, 15));
-    QVERIFY(finds(catalog, "R. Int", *mask, 15));
+    QVERIFY(finds(catalog, "Level", *mask, 16));
+    QVERIFY(finds(catalog, "Dexterity", *mask, 15));
+    QVERIFY(finds(catalog, "Intelligence", *mask, 15));
     const auto hammer = readSceneItem("poe2-character-granted-skill.json",
                                       "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "R. Str", *hammer, 11));
+    QVERIFY(finds(catalog, "Strength", *hammer, 11));
 }
 
 // #645: Path of Exile 2 sends a property for each element, "Fire Damage",
@@ -484,10 +769,10 @@ void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
     // 5-9 physical and 8-14 fire, 1.40 attacks a second.
     const auto hammer = readSceneItem("poe2-character-granted-skill.json",
                                       "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "pDPS", *hammer, 9.8));
-    QVERIFY(finds(catalog, "eDPS", *hammer, 15.4));
-    QVERIFY(finds(catalog, "DPS", *hammer, 25.2));
-    QVERIFY(finds(catalog, "Crit.", *hammer, 5));
+    QVERIFY(finds(catalog, "Physical DPS", *hammer, 9.8));
+    QVERIFY(finds(catalog, "Elemental DPS", *hammer, 15.4));
+    QVERIFY(finds(catalog, "Damage per Second", *hammer, 25.2));
+    QVERIFY(finds(catalog, "Critical Chance", *hammer, 5));
 
     const auto shield = readSceneItem("poe2-character-granted-skill.json",
                                       "Splintered Tower Shield");
@@ -502,7 +787,7 @@ void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
             {"displayMode": 0, "name": "Lightning Damage", "type": 10, "values": [["1-29", 6]]},
             {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["2.00", 0]]}
         ])json");
-    QVERIFY(finds(catalog, "eDPS", *elements, 60));
+    QVERIFY(finds(catalog, "Elemental DPS", *elements, 60));
 }
 
 // #263: requirements arrive as both "Int" and "Intelligence" (likewise Str
@@ -534,8 +819,9 @@ void FiltersTest::requirementSpellingsAndCatalystQuality()
         const char *caption;
         double value;
     };
-    for (const auto &[caption, value] :
-         {Expected{"R. Str", 111.0}, Expected{"R. Dex", 98.0}, Expected{"R. Int", 242.0}}) {
+    for (const auto &[caption, value] : {Expected{"Strength", 111.0},
+                                         Expected{"Dexterity", 98.0},
+                                         Expected{"Intelligence", 242.0}}) {
         const auto *spec = findMinMaxFilterSpec(catalog, caption);
         QVERIFY2(spec, caption);
         MinMaxState state;
@@ -563,25 +849,33 @@ void FiltersTest::requirementSpellingsAndCatalystQuality()
     QVERIFY(!MatchesFilter(*catalyst, *quality, qualityState));
 }
 
-void FiltersTest::socketColorFilters()
+// #763: the trade site's two rows, Sockets over the whole item and Link
+// Groups over one group of linked sockets, each with four colours and a count.
+void FiltersTest::socketFilters()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *sockets = findColorsFilterSpec(catalog, ColorsMatchKind::Sockets);
-    const auto *links = findColorsFilterSpec(catalog, ColorsMatchKind::Links);
+    const auto *sockets = findSocketsFilterSpec(catalog, SocketsScope::Item);
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
     QVERIFY(sockets);
-    QVERIFY(links);
-    QCOMPARE(sockets->caption, "Colors");
-    QCOMPARE(links->caption, "Linked");
-    QCOMPARE(sockets->group, FilterGroup::Sockets);
-    QCOMPARE(links->group, FilterGroup::Sockets);
-    QCOMPARE(sockets->refreshMode, RefreshMode::Immediate);
-    QCOMPARE(links->refreshMode, RefreshMode::Immediate);
-    QVERIFY(std::holds_alternative<ColorsState>(MakeDefaultState(*sockets)));
-    QVERIFY(std::holds_alternative<ColorsState>(MakeDefaultState(*links)));
-    QVERIFY(!IsActive(MakeDefaultState(*sockets)));
-    QVERIFY(!IsActive(MakeDefaultState(*links)));
+    QVERIFY(groups);
+    QCOMPARE(sockets->caption, "Sockets");
+    QCOMPARE(groups->caption, "Link Groups");
+    for (const auto *spec : {sockets, groups}) {
+        QCOMPARE(spec->group, FilterGroup::Sockets);
+        QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
+        QVERIFY(std::holds_alternative<SocketsState>(MakeDefaultState(*spec)));
+        QVERIFY(!IsActive(MakeDefaultState(*spec)));
+    }
+    // Any one of the six makes the filter active.
+    QVERIFY(IsActive(SocketsState{.r = 0}));
+    QVERIFY(IsActive(SocketsState{.g = 0}));
+    QVERIFY(IsActive(SocketsState{.b = 0}));
+    QVERIFY(IsActive(SocketsState{.w = 0}));
+    QVERIFY(IsActive(SocketsState{.min = 0}));
+    QVERIFY(IsActive(SocketsState{.max = 0}));
 
+    // R-W B
     const auto item = makeFilterItem("sockets",
                                      R"json(,
         "sockets": [
@@ -590,23 +884,136 @@ void FiltersTest::socketColorFilters()
             {"group": 1, "attr": "I", "sColour": "B"}
         ])json");
 
-    ColorsState socketsState;
-    socketsState.r = 1;
-    socketsState.b = 1;
-    QVERIFY(MatchesFilter(*item, *sockets, socketsState));
+    // Each colour counts its own sockets, as on the site.
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 1}));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 1, .w = 1}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .g = 1, .b = 1}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.r = 1, .b = 2}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.r = 1, .w = 1}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
 
-    socketsState.b = 3;
-    QVERIFY(!MatchesFilter(*item, *sockets, socketsState));
-
-    ColorsState linksState;
-    linksState.r = 1;
-    linksState.b = 1;
-    QVERIFY(MatchesFilter(*item, *links, linksState));
-
-    linksState.b = 2;
-    QVERIFY(!MatchesFilter(*item, *links, linksState));
+    QVERIFY(MatchesFilter(*item, *sockets, SocketsState{.min = 3, .max = 3}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.min = 4}));
+    QVERIFY(!MatchesFilter(*item, *sockets, SocketsState{.max = 2}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.min = 2, .max = 2}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.min = 3}));
 }
 
+// #763: W asks for white sockets, and a white socket is no other colour: the
+// site's rule (ruled 2026-12-23).
+void FiltersTest::whiteSocketIsNoOtherColour()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    // R-W-W, one group: the two filters read the same sockets.
+    const auto item = makeFilterItem("whites",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "G", "sColour": "W"},
+            {"group": 0, "attr": "G", "sColour": "W"}
+        ])json");
+    for (const SocketsScope scope : {SocketsScope::Item, SocketsScope::LinkGroup}) {
+        const auto *spec = findSocketsFilterSpec(catalog, scope);
+        QVERIFY(spec);
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.w = 2}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.w = 3}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 1, .w = 2}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = 2, .w = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.g = 1}));
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.b = 1}));
+        // A count of zero or below asks for nothing.
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.g = 0}));
+        QVERIFY(MatchesFilter(*item, *spec, SocketsState{.r = 1, .g = -1}));
+        // Counts no item has are not found, however large.
+        const int most = std::numeric_limits<int>::max();
+        QVERIFY(!MatchesFilter(*item, *spec, SocketsState{.r = most, .g = most, .b = most}));
+    }
+}
+
+// #763: the count and the colours are asked of the same group.
+void FiltersTest::linkGroupIsOneGroup()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
+    QVERIFY(groups);
+
+    // R-R-R-R B-G
+    const auto item = makeFilterItem("groups",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 0, "attr": "S", "sColour": "R"},
+            {"group": 1, "attr": "I", "sColour": "B"},
+            {"group": 1, "attr": "D", "sColour": "G"}
+        ])json");
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.min = 4}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.b = 1}));
+    // One group has the size and the other the colour.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.b = 1, .min = 4}));
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.b = 1, .min = 2}));
+    // The colours are not gathered over the groups.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.r = 1, .b = 1}));
+    // Some group is no larger than this, though the largest is.
+    QVERIFY(MatchesFilter(*item, *groups, SocketsState{.max = 2}));
+    // There is no smaller group.
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.max = 1}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*item, *groups, SocketsState{.min = 3, .max = 3}));
+}
+
+// #763: an item with no sockets has 0 of them and no group. An abyss or a
+// resonator socket is counted and has no colour (#267); so is a Path of
+// Exile 2 one, which is sent without a colour and is linked to nothing.
+void FiltersTest::itemWithoutColouredSockets()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *sockets = findSocketsFilterSpec(catalog, SocketsScope::Item);
+    const auto *groups = findSocketsFilterSpec(catalog, SocketsScope::LinkGroup);
+    QVERIFY(sockets);
+    QVERIFY(groups);
+
+    const auto none = makeFilterItem("none", "");
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{.max = 4}));
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*none, *sockets, SocketsState{.min = 1}));
+    QVERIFY(!MatchesFilter(*none, *sockets, SocketsState{.r = 1}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.max = 4}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.max = 0}));
+    QVERIFY(!MatchesFilter(*none, *groups, SocketsState{.min = 0}));
+    // A filter with nothing set finds every item.
+    QVERIFY(MatchesFilter(*none, *sockets, SocketsState{}));
+    QVERIFY(MatchesFilter(*none, *groups, SocketsState{}));
+
+    const auto resonator = makeFilterItem("resonator",
+                                          R"json(,
+        "sockets": [
+            {"group": 0, "attr": "DV", "sColour": "DV"},
+            {"group": 0, "attr": "DV", "sColour": "DV"}
+        ])json");
+    for (const auto *spec : {sockets, groups}) {
+        QVERIFY(MatchesFilter(*resonator, *spec, SocketsState{.min = 2, .max = 2}));
+        QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.max = 1}));
+        QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.w = 1}));
+    }
+
+    const auto poe2 = makeFilterItem("poe2",
+                                     R"json(,
+        "sockets": [
+            {"group": 0, "type": "rune"},
+            {"group": 1, "type": "rune"}
+        ])json");
+    QVERIFY(MatchesFilter(*poe2, *sockets, SocketsState{.min = 2, .max = 2}));
+    QVERIFY(!MatchesFilter(*poe2, *sockets, SocketsState{.min = 3}));
+    QVERIFY(!MatchesFilter(*poe2, *groups, SocketsState{.min = 1}));
+}
+
+// #762: a flag is a choice. Yes demands the flag, No demands that it is
+// absent, and either makes the filter active; no choice filters nothing.
 void FiltersTest::booleanFilter()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -619,15 +1026,12 @@ void FiltersTest::booleanFilter()
     QVERIFY(std::holds_alternative<BoolState>(defaultState));
     QVERIFY(!IsActive(defaultState));
 
-    BoolState state{true};
+    QVERIFY(IsActive(BoolState{true}));
+    QVERIFY(IsActive(BoolState{false}));
 
-    QVERIFY(MatchesFilter(*makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
-                          *corrupted,
-                          state));
-    QVERIFY(!MatchesFilter(*makeFilterItem("not-corrupted", ""), *corrupted, state));
-
-    state.checked = false;
-    QVERIFY(MatchesFilter(*makeFilterItem("unchecked", ""), *corrupted, state));
+    verifyBooleanPredicate(*corrupted,
+                           makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
+                           makeFilterItem("not-corrupted", ""));
 }
 
 void FiltersTest::booleanPredicates()
@@ -644,19 +1048,22 @@ void FiltersTest::booleanPredicates()
     {
         QString caption;
         std::shared_ptr<Item> item;
+        // The choice that finds the item and not an ordinary one.
+        bool choice = true;
     };
     const std::vector<BooleanCase> cases{
-        {"Alt. art",
+        {"Alternate Art",
          makeFilterItem("alt-art", "", 2, "Rare", "https://web.poecdn.com/image/RedBeak2.png")},
         {"Priced", makeFilterItem("priced", "")},
-        {"Unidentified",
+        {"Identified",
          makeFilterItem("unidentified",
                         "",
                         2,
                         "Rare",
                         "https://web.poecdn.com/image/test.png",
                         "Test Item",
-                        false)},
+                        false),
+         false},
         {"Influenced", makeFilterItem("influenced", R"json(, "influences": {"shaper": true})json")},
         {"Crafted",
          makeFilterItem(
@@ -665,10 +1072,17 @@ void FiltersTest::booleanPredicates()
         {"Enchanted",
          makeFilterItem("enchanted", R"json(, "enchantMods": ["Enchanted modifier"])json")},
         {"Corrupted", makeFilterItem("corrupted", R"json(, "corrupted": true)json")},
-        {"Fractured", makeFilterItem("fractured", R"json(, "fractured": true)json")},
+        {"Fractured Item", makeFilterItem("fractured", R"json(, "fractured": true)json")},
         {"Split", makeFilterItem("split", R"json(, "split": true)json")},
-        {"Synthesized", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
-        {"Mutated", makeFilterItem("mutated", R"json(, "mutated": true)json")},
+        {"Synthesised Item", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
+        {"Foulborn", makeFilterItem("mutated", R"json(, "mutated": true)json")},
+        {"Searing Exarch Item", makeFilterItem("searing", R"json(, "searing": true)json")},
+        {"Eater of Worlds Item", makeFilterItem("tangled", R"json(, "tangled": true)json")},
+        {"Mirrored", makeFilterItem("mirrored", R"json(, "duplicated": true)json")},
+        {"Veiled",
+         makeFilterItem(
+             "veiled",
+             R"json(, "veiled": true, "veiledMods": [{"description": "Veiled Suffix", "image": "Suffix02", "flags": {"veiled": true}}])json")},
     };
 
     // The priced predicate reads the buyout manager rather than the item JSON.
@@ -684,9 +1098,10 @@ void FiltersTest::booleanPredicates()
         QVERIFY(std::holds_alternative<BoolState>(defaultState));
         QVERIFY(!IsActive(defaultState));
 
-        // Matches its own item, rejects a plain one, and an unchecked box
-        // matches everything.
-        verifyBooleanPredicate(*spec, current.item, ordinary);
+        // Tells its own item from a plain one, whichever is chosen.
+        verifyBooleanPredicate(*spec,
+                               current.choice ? current.item : ordinary,
+                               current.choice ? ordinary : current.item);
 
         // ...and rejects every other predicate's item. This includes the
         // Influenced/Fractured and Influenced/Synthesized pairs: the F38 fix
@@ -697,7 +1112,7 @@ void FiltersTest::booleanPredicates()
             if (other.caption == current.caption) {
                 continue;
             }
-            const bool matched = MatchesFilter(*other.item, *spec, BoolState{true});
+            const bool matched = MatchesFilter(*other.item, *spec, BoolState{current.choice});
             QVERIFY2(!matched,
                      qPrintable(
                          QString("%1 matched the %2 item").arg(current.caption, other.caption)));
@@ -706,20 +1121,38 @@ void FiltersTest::booleanPredicates()
 
     // #680: a bench craft that has been fractured is still a craft. The API
     // flags the line both ways and the item fractured, so each of the two
-    // boxes finds the item, and no other box does.
+    // filters finds the item, and no other filter does.
     const auto fracturedCraft = makeFilterItem(
         "fractured-craft",
         R"json(, "fractured": true, "explicitMods": [{"description": "+25 to Strength", "flags": {"fractured": true, "crafted": true}}])json");
     for (const auto &current : cases) {
         const auto *spec = findFilterSpec(catalog, current.caption);
         QVERIFY2(spec, qPrintable(current.caption));
-        const bool expected = (current.caption == "Crafted") || (current.caption == "Fractured");
-        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{true}) == expected,
+        const bool expected = (current.caption == "Crafted")
+                              || (current.caption == "Fractured Item");
+        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{current.choice}) == expected,
+                 qPrintable(current.caption));
+    }
+
+    // #764: an item corrupted twice is corrupted as well, so both filters
+    // find it, and no other does; one corrupted once is not corrupted twice.
+    const auto *twice = findFilterSpec(catalog, "Twice Corrupted");
+    QVERIFY(twice);
+    const auto twiceCorrupted
+        = makeFilterItem("twice-corrupted",
+                         R"json(, "corrupted": true, "doubleCorrupted": true)json");
+    verifyBooleanPredicate(*twice, twiceCorrupted, ordinary);
+    for (const auto &current : cases) {
+        QVERIFY2(!MatchesFilter(*current.item, *twice, BoolState{true}),
+                 qPrintable(current.caption));
+        const auto *spec = findFilterSpec(catalog, current.caption);
+        QVERIFY2(MatchesFilter(*twiceCorrupted, *spec, BoolState{current.choice})
+                     == (current.caption == "Corrupted"),
                  qPrintable(current.caption));
     }
 
     // The altart predicate is an icon-needle list, so check a few more needles.
-    const auto *altart = findFilterSpec(catalog, "Alt. art");
+    const auto *altart = findFilterSpec(catalog, "Alternate Art");
     QVERIFY(altart);
     for (const QString needle : {"RedBeak2.png", "dGlsbGF0ZUFsdCI7czoy", "WinterHeart.png"}) {
         const auto item = makeFilterItem("alt-" + needle,
@@ -789,31 +1222,31 @@ void FiltersTest::modsFilter()
     const FilterState defaultState = MakeDefaultState(*mods);
     const auto *defaultMods = std::get_if<ModsState>(&defaultState);
     QVERIFY(defaultMods);
-    QVERIFY(defaultMods->rows.empty());
+    QVERIFY(defaultMods->groups == std::vector{StatGroup{}});
     QVERIFY(!defaultMods->isActive());
 
     ModsState state;
     ModRow emptyRow;
     emptyRow.min = 100.0;
     emptyRow.max = 1.0;
-    state.rows.push_back(emptyRow);
+    state.groups.front().rows.push_back(emptyRow);
     // #271: a row with no mod chosen filters nothing, so it does not make
     // the filter active.
     QVERIFY(!state.isActive());
-    QCOMPARE(state.rows.size(), 1);
-    QVERIFY(state.rows.front().mod.isEmpty());
+    QCOMPARE(state.groups.front().rows.size(), 1);
+    QVERIFY(state.groups.front().rows.front().mod.isEmpty());
     QVERIFY(MatchesFilter(*item, *mods, state));
 
-    state.rows.push_back(ModRow{"+# to maximum Life", 40.0, 45.0});
+    state.groups.front().rows.push_back(ModRow{"+# to maximum Life", 40.0, 45.0});
     QVERIFY(state.isActive());
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 43.0;
+    state.groups.front().rows.back().min = 43.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 40.0;
-    state.rows.back().max = 41.0;
+    state.groups.front().rows.back().min = 40.0;
+    state.groups.front().rows.back().max = 41.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
-    state.rows.back().max = 45.0;
-    state.rows.push_back(ModRow{"+# to missing stat", std::nullopt, std::nullopt});
+    state.groups.front().rows.back().max = 45.0;
+    state.groups.front().rows.push_back(ModRow{"+# to missing stat", std::nullopt, std::nullopt});
     QVERIFY(!MatchesFilter(*item, *mods, state));
 }
 
@@ -841,9 +1274,9 @@ void FiltersTest::valuelessModFilter()
     QVERIFY(mods);
 
     ModsState state;
-    state.rows.push_back(ModRow{"Cannot be Frozen", std::nullopt, std::nullopt});
+    state.groups.front().rows.push_back(ModRow{"Cannot be Frozen", std::nullopt, std::nullopt});
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 1.0;
+    state.groups.front().rows.back().min = 1.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
 }
 
@@ -876,15 +1309,241 @@ void FiltersTest::unnamedLineFilter()
 
     const QString grant = "Added Small Passive Skills grant: #% increased Totem Damage";
     ModsState state;
-    state.rows.push_back(ModRow{grant, 12.0, std::nullopt});
+    state.groups.front().rows.push_back(ModRow{grant, 12.0, std::nullopt});
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows.back().min = 13.0;
+    state.groups.front().rows.back().min = 13.0;
     QVERIFY(!MatchesFilter(*item, *mods, state));
 
-    state.rows = {ModRow{"Allocates Watchtowers", std::nullopt, std::nullopt}};
+    state.groups.front().rows = {ModRow{"Allocates Watchtowers", std::nullopt, std::nullopt}};
     QVERIFY(MatchesFilter(*item, *mods, state));
-    state.rows = {ModRow{"Allocates Death Attunement", std::nullopt, std::nullopt}};
+    state.groups.front().rows = {ModRow{"Allocates Death Attunement", std::nullopt, std::nullopt}};
     QVERIFY(!MatchesFilter(*item, *mods, state));
+}
+
+// A ring with +42 to maximum Life and 12% increased Cast Speed. No game data
+// is loaded, so each line is filed under its own text.
+static std::shared_ptr<Item> makeStatRing()
+{
+    const auto data = GameData::Build({});
+    return makeFilterItem("stat-ring",
+                          R"json(,
+        "explicitMods": [
+            {"description": "+42 to maximum Life"},
+            {"description": "12% increased Cast Speed"}
+        ]
+    )json",
+                          2,
+                          "Rare",
+                          kIcon,
+                          "Test Item",
+                          true,
+                          *data);
+}
+
+static const QString kLife = "+# to maximum Life";
+static const QString kCast = "#% increased Cast Speed";
+static const QString kMana = "+# to maximum Mana"; // the ring has none
+
+void FiltersTest::statGroupTypes_data()
+{
+    using enum StatGroupType;
+    constexpr auto none = std::nullopt;
+    QTest::addColumn<StatGroup>("group");
+    QTest::addColumn<bool>("matches");
+
+    const ModRow life{kLife, none, none};
+    const ModRow lifeIn{kLife, 42.0, 42.0};
+    const ModRow lifeOut{kLife, 43.0, none};
+    const ModRow cast{kCast, none, none};
+    const ModRow mana{kMana, none, none};
+
+    QTest::newRow("and: every row") << StatGroup{And, {lifeIn, cast}} << true;
+    QTest::newRow("and: one out of bounds") << StatGroup{And, {lifeOut, cast}} << false;
+    QTest::newRow("and: one missing") << StatGroup{And, {life, mana}} << false;
+    // The bounds of a group that was a Count before are kept, not applied.
+    QTest::newRow("and: ignores bounds") << StatGroup{And, {life}, 5.0, none} << true;
+
+    QTest::newRow("not: missing") << StatGroup{Not, {mana}} << true;
+    QTest::newRow("not: out of bounds") << StatGroup{Not, {lifeOut, mana}} << true;
+    QTest::newRow("not: one matches") << StatGroup{Not, {mana, lifeIn}} << false;
+
+    QTest::newRow("if: missing") << StatGroup{If, {mana}} << true;
+    QTest::newRow("if: in bounds or missing") << StatGroup{If, {lifeIn, mana}} << true;
+    QTest::newRow("if: out of bounds") << StatGroup{If, {lifeOut, mana}} << false;
+
+    const std::vector<ModRow> two{lifeIn, cast, lifeOut, mana};
+    QTest::newRow("count: at min") << StatGroup{Count, two, 2.0, none} << true;
+    QTest::newRow("count: under min") << StatGroup{Count, two, 3.0, none} << false;
+    QTest::newRow("count: at max") << StatGroup{Count, two, none, 2.0} << true;
+    QTest::newRow("count: over max") << StatGroup{Count, two, none, 1.0} << false;
+    QTest::newRow("count: no bounds") << StatGroup{Count, {mana}} << true;
+
+    // 42 * 2 + 12 (an absent weight is 1); the row out of its bounds and the
+    // missing stat add nothing.
+    const std::vector<ModRow> sum{ModRow{kLife, none, none, 2.0},
+                                  cast,
+                                  ModRow{kLife, 43.0, none, 100.0},
+                                  ModRow{kMana, none, none, 100.0}};
+    QTest::newRow("sum: is 96") << StatGroup{WeightedSum, sum, 96.0, 96.0} << true;
+    QTest::newRow("sum: under min") << StatGroup{WeightedSum, sum, 97.0, none} << false;
+    QTest::newRow("sum: over max") << StatGroup{WeightedSum, sum, none, 95.0} << false;
+    const std::vector<ModRow> negative{cast, ModRow{kLife, none, none, -0.5}};
+    QTest::newRow("sum: negative weight") << StatGroup{WeightedSum, negative, -9.0, -9.0} << true;
+    // 12 * 0.1 is a hair more than 1.2 in binary, and 42 * 0.57 a hair less
+    // than 23.94.
+    QTest::newRow("sum: is its max on paper")
+        << StatGroup{WeightedSum, {ModRow{kCast, none, none, 0.1}}, none, 1.2} << true;
+    QTest::newRow("sum: is its min on paper")
+        << StatGroup{WeightedSum, {ModRow{kLife, none, none, 0.57}}, 23.94, none} << true;
+    QTest::newRow("sum: no match is 0") << StatGroup{WeightedSum, {mana}, 0.0, 0.0} << true;
+    QTest::newRow("sum: no match under min") << StatGroup{WeightedSum, {mana}, 1.0, none} << false;
+}
+
+// #765: what each type of stat group asks of an item.
+void FiltersTest::statGroupTypes()
+{
+    QFETCH(StatGroup, group);
+    QFETCH(bool, matches);
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    QCOMPARE(MatchesFilter(*ring, *mods, ModsState{{group}}), matches);
+}
+
+void FiltersTest::statGroupFindsANegatedLine_data()
+{
+    using enum StatGroupType;
+    constexpr auto none = std::nullopt;
+    QTest::addColumn<StatGroup>("group");
+    QTest::addColumn<bool>("matches");
+
+    const QString increased = "#% increased Movement Speed";
+    const QString reduced = "#% reduced Movement Speed";
+    QTest::newRow("max is the roll") << StatGroup{And, {ModRow{increased, none, -10.0}}} << true;
+    QTest::newRow("max under the roll")
+        << StatGroup{And, {ModRow{increased, none, -11.0}}} << false;
+    QTest::newRow("across zero") << StatGroup{And, {ModRow{increased, -10.0, 5.0}}} << true;
+    QTest::newRow("above zero") << StatGroup{And, {ModRow{increased, 0.0, none}}} << false;
+    QTest::newRow("as the line is written")
+        << StatGroup{And, {ModRow{reduced, 10.0, none}}} << true;
+    QTest::newRow("weighted sum") << StatGroup{WeightedSum,
+                                               {ModRow{increased, none, none, 2.0}},
+                                               -20.0,
+                                               -20.0}
+                                  << true;
+}
+
+// #780: boots with 10% reduced Movement Speed have the stat the trade site
+// names, at -10.
+void FiltersTest::statGroupFindsANegatedLine()
+{
+    QFETCH(StatGroup, group);
+    QFETCH(bool, matches);
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Movement Speed"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Movement Speed"}],
+         "ids":["base_movement_velocity_+%"],
+         "trade_stats":[{"id":"explicit.stat_2250533757",
+                         "text":"#% increased Movement Speed","type":"explicit"}]}
+    ])json"}});
+    const auto boots = makeFilterItem("slow-boots",
+                                      R"json(,
+        "explicitMods": [{"description": "10% reduced Movement Speed"}]
+    )json",
+                                      2,
+                                      "Rare",
+                                      kIcon,
+                                      "Test Item",
+                                      true,
+                                      *data);
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    QCOMPARE(MatchesFilter(*boots, *mods, ModsState{{group}}), matches);
+}
+
+// #765: an item must pass every group, whatever their types.
+void FiltersTest::everyStatGroupMustPass()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    const StatGroup hasLife{StatGroupType::And, {ModRow{kLife, 40.0, std::nullopt}}};
+    const StatGroup noMana{StatGroupType::Not, {ModRow{kMana, std::nullopt, std::nullopt}}};
+    const StatGroup noCast{StatGroupType::Not, {ModRow{kCast, std::nullopt, std::nullopt}}};
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{hasLife, noMana}}));
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{hasLife, noMana, noCast}}));
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{noCast, hasLife}}));
+    // Every group removed.
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{}}));
+    QVERIFY(!ModsState{{}}.isActive());
+}
+
+// #765: a row that is switched off or names no stat is as if it were not
+// there, and a group with no other row takes no part: it rejects nothing
+// whatever its type and bounds, and does not make the search filtered
+// (#271).
+void FiltersTest::statRowsThatTakeNoPart()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    const ModRow blank;
+    const ModRow offMissing{kMana, std::nullopt, std::nullopt, std::nullopt, false};
+    const ModRow offPresent{kLife, std::nullopt, std::nullopt, std::nullopt, false};
+    for (const auto type : {StatGroupType::And,
+                            StatGroupType::Not,
+                            StatGroupType::If,
+                            StatGroupType::Count,
+                            StatGroupType::WeightedSum}) {
+        const ModsState state{{StatGroup{type, {blank, offMissing, offPresent}, 5.0, 6.0}}};
+        QVERIFY(!state.isActive());
+        QVERIFY2(MatchesFilter(*ring, *mods, state), qPrintable(QString::number(int(type))));
+    }
+
+    // Beside a row that takes part.
+    const ModRow life{kLife, std::nullopt, std::nullopt};
+    const ModsState state{{StatGroup{StatGroupType::And, {offMissing, blank, life}}}};
+    QVERIFY(state.isActive());
+    QVERIFY(MatchesFilter(*ring, *mods, state));
+    QVERIFY(!MatchesFilter(
+        *ring,
+        *mods,
+        ModsState{{StatGroup{StatGroupType::Count, {offPresent, life}, 2.0, std::nullopt}}}));
+}
+
+// #784: a stat group that is off is as if it were not there, whatever its
+// type and rows, and does not make the search filtered.
+void FiltersTest::statGroupThatIsOffTakesNoPart()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    // The ring has life, and no mana.
+    StatGroup mana{StatGroupType::And, {ModRow{kMana, std::nullopt, std::nullopt}}};
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{mana}}));
+    mana.enabled = false;
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{mana}}));
+    QVERIFY(!ModsState{{mana}}.isActive());
+
+    // Beside a group that is on.
+    const StatGroup noLife{StatGroupType::Not, {ModRow{kLife, std::nullopt, std::nullopt}}};
+    QVERIFY(ModsState({mana, noLife}).isActive());
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{mana, noLife}}));
 }
 
 // #541: a row names a mod whatever its case. The game data spells this mod
@@ -922,9 +1581,9 @@ void FiltersTest::modsRowFindsAModWhateverItsCase()
           QString("+#% chance to Block Spell Damage while holding a Shield"),
           QString("+#% CHANCE TO BLOCK SPELL DAMAGE WHILE HOLDING A SHIELD")}) {
         ModsState state;
-        state.rows.push_back(ModRow{name, 5.0, std::nullopt});
+        state.groups.front().rows.push_back(ModRow{name, 5.0, std::nullopt});
         QVERIFY2(MatchesFilter(*item, *mods, state), qPrintable(name));
-        state.rows.back().min = 8.0;
+        state.groups.front().rows.back().min = 8.0;
         QVERIFY2(!MatchesFilter(*item, *mods, state), qPrintable(name));
     }
 }
@@ -961,7 +1620,7 @@ void FiltersTest::modsRowFindsAnItemByACrucibleLine()
     QVERIFY(mods);
     const auto finds = [mods](const Item &item, const ModRow &row) {
         ModsState state;
-        state.rows.push_back(row);
+        state.groups.front().rows.push_back(row);
         return MatchesFilter(item, *mods, state);
     };
 

@@ -14,6 +14,9 @@ requirements: Int 138, Level 65
 mod table:
   #% increased Stun and Block Recovery = 23
   +# to maximum Mana = 62
+  +# total maximum Mana = 62
+  explicit #% increased Stun and Block Recovery = 23
+  explicit +# to maximum Mana = 62
 path of building:
   Item Class: Helmets
   Rarity: Magic
@@ -52,9 +55,16 @@ flags: identified, path of building item
 requirements: Level 32
 mod table:
   +# to Intelligence = 26
+  +# total maximum Mana = 13
   +# total to Intelligence = 26
+  Adds # to # Damage to Attacks = 4
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per Enemy Killed = 25
+  explicit +# to Intelligence = 26
+  explicit Adds # to # Physical Damage to Attacks = 1.5
+  explicit Gain # Life per Enemy Killed = 25
+  implicit Adds # to # Physical Damage to Attacks = 2.5
+  pseudo Adds # to # Physical Damage to Attacks = 4
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -104,11 +114,19 @@ requirements: Dex 85, Level 70, Str 85
 mod table:
   #% increased Armour and Evasion = 223
   #% increased maximum Energy Shield = 4
+  #% total increased maximum Energy Shield = 4
   +#% Chance to Block = 12
   +#% chance to Suppress Spell Damage = 31
   +#% to amount of Suppressed Spell Damage Prevented = -10
   You take #% of Damage from Blocked Hits = 20
   You take #% reduced Extra Damage from Critical Strikes = 30
+  explicit #% increased Armour and Evasion = 223
+  explicit +#% Chance to Block = 12
+  explicit +#% chance to Suppress Spell Damage = 31
+  explicit +#% to amount of Suppressed Spell Damage Prevented = -10
+  explicit You take #% of Damage from Blocked Hits = 20
+  implicit #% increased maximum Energy Shield = 4
+  implicit You take #% reduced Extra Damage from Critical Strikes = 30
 path of building:
   Item Class: Shields
   Rarity: Unique
@@ -183,8 +201,14 @@ dps: 191.8 (physical 67.2, elemental 124.6, chaos 0)
 requirements: Dex 81, Int 117, Level 58
 mod table:
   #% increased Global Critical Strike Chance = 45
+  +#% Global Critical Strike Chance = 45
   +#% total Critical Strike Chance for Spells = 45
   Adds # to # Cold Damage = 89
+  Adds # to # Damage to Attacks = 89
+  Adds # to # Elemental Damage to Attacks = 89
+  explicit Adds # to # Cold Damage = 89
+  implicit #% increased Global Critical Strike Chance = 45
+  pseudo Adds # to # Cold Damage to Attacks = 89
 path of building:
   Item Class: Rune Daggers
   Rarity: Magic
@@ -239,6 +263,10 @@ mod table:
   Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
   Added Small Passive Skills grant: #% increased Armour = 15
   Adds # Passive Skills = 2
+  enchant Added Small Passive Skills grant: #% increased Armour = 15
+  enchant Adds # Passive Skills = 2
+  explicit 1 Added Passive Skill is Heart of Iron = 0
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
 path of building:
   Item Class: Jewels
   Rarity: Magic
@@ -275,9 +303,12 @@ frame type 1, category 'amulets', item level 72, 1x1, count 1
 flags: path of building item
 mod table:
   +# to all Attributes = 10
+  +# total maximum Life = 5
+  +# total maximum Mana = 5
   +# total to Dexterity = 10
   +# total to Intelligence = 10
   +# total to Strength = 10
+  implicit +# to all Attributes = 10
 path of building:
   Item Class: Amulets
   Rarity: Magic
@@ -306,6 +337,7 @@ mod table:
   #% increased Global Critical Strike Chance = 8
   #% increased Melee Damage = 10
   #% reduced Effect of Chill on you = 22
+  +#% Global Critical Strike Chance = 8
   +#% to Critical Strike Multiplier with Two Handed Melee Weapons = 15
   +#% to all Elemental Resistances = 8
   +#% total Critical Strike Chance for Spells = 8
@@ -314,6 +346,11 @@ mod table:
   +#% total to Cold Resistance = 8
   +#% total to Fire Resistance = 8
   +#% total to Lightning Resistance = 8
+  explicit #% increased Melee Damage = 10
+  explicit +#% to Critical Strike Multiplier with Two Handed Melee Weapons = 15
+  explicit +#% to all Elemental Resistances = 8
+  implicit #% increased Global Critical Strike Chance = 8
+  implicit #% reduced Effect of Chill on you = 22
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -357,6 +394,9 @@ mod table:
   1 Added Passive Skill is a Jewel Socket = 0
   Added Small Passive Skills grant: Channelling Skills deal #% increased Damage = 12
   Adds # Passive Skills = 5
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: Channelling Skills deal #% increased Damage = 12
+  enchant Adds # Passive Skills = 5
 path of building:
   Item Class: Jewels
   Rarity: Normal

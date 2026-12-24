@@ -23,6 +23,27 @@ jewel's notable, `1 Added Passive Skill is Bodyguards`), and 861, 1264,
 1265, 2033 and 9194: the entries nearest to the lines `tst_item` shows to
 fit no mod name (#429), and the one for Item Rarity, which does.
 
+Three entries were added on 2026-12-23, copied from the excerpt in
+`../payloads-repoe`, game version 3.30.0.6: those of the first translation there
+for spell suppression, for a weapon's own physical damage and for an armour's
+own armour. The trade site searches read by `tst_tradelink` ask for them, and
+the site adds "(Local)" to the text of the last two (#766).
+
+Five more were copied from the same excerpt on the same day, the first there
+for each of movement speed, attack speed, energy shield recharge rate, ignite
+duration and the effect of curses on you: stats the game writes the other way
+round below zero (#780). The site's text of the last is the *reduced* one.
+
+Three were copied from the same excerpt on 2026-12-24: the entry for maximum
+Mana, a stat of one of the trade site searches, and those for increased Cold
+Damage and increased Elemental Damage. The site has a pseudo stat of the text of
+each of the last two.
+
+Two more were copied from the same excerpt on the same day: the first there for
+increased Armour that is not an armour's own, and for a weapon's own increased
+Attack Speed. Each has the text of an entry above but for the site's "(Local)",
+and stands before or after it as it does there (#798).
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry

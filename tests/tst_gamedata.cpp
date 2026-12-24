@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QFile>
+#include <QSet>
 #include <QTest>
 
 #include <memory>
@@ -31,6 +32,7 @@ private slots:
     void aFailedStatTranslationFileIsNamedByItsPlace();
     void aStatThatShowsANameGivesNoModName_data();
     void aStatThatShowsANameGivesNoModName();
+    void noSiteStatHasAnEmptyName();
     void itemsBuiltFromFilesThatFailedLogNothing();
     void theFrameChoosesAmongTheClassesOfAName();
     // #551: the side of the affix behind a mod line.
@@ -47,6 +49,7 @@ private slots:
     void aModsTextIsReadWithoutItsMarkup();
     void aModWithoutTextShowsNoLine();
     void theSignOfANumberIsNoPartOfALine();
+    void aTradeStatIsTheModNameTheSiteWrites();
     void withoutTheModsNoLineHasASide();
     void aModsFileThatStopsHalfwayGivesNoSide();
     void aStatTranslationFileThatFailsLeavesTheSides();
@@ -302,7 +305,9 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
                                    makeTestStashLocation());
     QCOMPARE(item.mod_table().at("+#% total to Cold Resistance"), 15.0);
     // The line itself is filed under its own text; the total it feeds is not.
-    QCOMPARE(item.own_text_mods(), std::vector<QString>{"+#% to Cold Resistance"});
+    const auto &own = item.own_text_mods();
+    QCOMPARE(QSet<QString>(own.begin(), own.end()),
+             (QSet<QString>{"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
 }
 
 void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
@@ -360,6 +365,20 @@ void GameDataTest::aStatThatShowsANameGivesNoModName()
                                                                  .arg(handler, string)
                                                                  .toUtf8()}});
     QCOMPARE(data->NamesMods(), named);
+}
+
+// The site has stats this application has no mod for, as a stat that shows a
+// name gives no mod name. They are not the stats of an empty name: Export
+// Trade Link asked for one of them when a stat row held a source and nothing
+// after it (#798). The entry is the game data's, version 3.30.0.9.2.
+void GameDataTest::noSiteStatHasAnEmptyName()
+{
+    const auto data = GameData::Build({.stat_translations = {QByteArray(R"json([
+        {"English":[{"condition":[{},{}],"format":["#","#"],"index_handlers":[[],["mod_value_to_item_class"]],"string":"Unique Boss drops {0} additional Rare {1}"}],"ids":["unique_map_boss_number_of_rare_items_to_drop","unique_map_boss_class_of_rare_items_to_drop"],"trade_stats":[{"id":"explicit.stat_2343216207","text":"Unique Boss drops # additional Rare #","type":"explicit"}]}])json")}});
+    const GameData::TradeStat stat = data->TradeStatOf("explicit.stat_2343216207");
+    QCOMPARE(stat.text, QString("Unique Boss drops # additional Rare #"));
+    QCOMPARE(stat.mod_name, QString());
+    QCOMPARE(data->TradeIdsOf(QString()), QStringList());
 }
 
 // A session runs on whatever game data loaded, even none (RePoE logs each
@@ -777,6 +796,40 @@ void GameDataTest::theSignOfANumberIsNoPartOfALine()
     const auto data = build("{" + staffs + "," + craft + "}");
     QCOMPARE(sideOn(*data, "Gold Ring", "+8% Chance to Block Attack Damage"), AffixSide::Undecided);
     QCOMPARE(sideOn(*data, "Gold Ring", "5% Chance to Block Attack Damage"), AffixSide::Undecided);
+}
+
+// #766: a stat of the trade site's searches is the mod name that is the
+// site's text for it, whichever of the site's categories the id is of. What
+// the site adds to tell a weapon's or an armour's own stat apart is left out.
+void GameDataTest::aTradeStatIsTheModNameTheSiteWrites()
+{
+    GameDataFiles files = ringsFiles();
+    files.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Armour"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Armour"}],
+         "ids":["local_physical_damage_reduction_rating_+%"],
+         "trade_stats":[{"id":"crafted.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"crafted"},
+                        {"id":"explicit.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"explicit"}]},
+        {"English":[{"condition":[{"min":100}],"format":["ignore"],"index_handlers":[[]],
+                     "string":"Always Poison on Hit"}],
+         "ids":["always_poison"],
+         "trade_stats":[{"id":"explicit.stat_3885634897",
+                         "text":"#% chance to Poison on Hit (Local)","type":"explicit"}]}])json"};
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors(), QStringList());
+    for (const char *id : {"crafted.stat_1062208444", "explicit.stat_1062208444"}) {
+        QCOMPARE(data->TradeStatOf(id).mod_name, QString("#% increased Armour"));
+        QCOMPARE(data->TradeStatOf(id).text, QString("#% increased Armour (Local)"));
+    }
+    // Known to the site, and no mod name here.
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").mod_name, QString());
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").text,
+             QString("#% chance to Poison on Hit (Local)"));
+    QCOMPARE(data->TradeStatOf("explicit.stat_1").text, QString());
 }
 
 // The mods file is the one an installation from before #551 does not have

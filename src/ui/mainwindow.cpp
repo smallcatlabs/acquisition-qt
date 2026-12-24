@@ -7,11 +7,13 @@
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
 #include <QEvent>
 #include <QFileDialog>
 #include <QFontDatabase>
+#include <QGuiApplication>
 #include <QImageReader>
 #include <QInputDialog>
 #include <QItemSelection>
@@ -41,6 +43,7 @@
 #include "buyoutmanager.h"
 #include "currencymanager.h"
 #include "datastore/characterrepo.h"
+#include "datastore/searchrepo.h"
 #include "datastore/stashrepo.h"
 #include "gamedata.h"
 #include "imagecache.h"
@@ -58,9 +61,12 @@
 #include "ratelimit/ratelimitdialog.h"
 #include "ratelimit/ratelimiter.h"
 #include "search.h"
+#include "searchjson.h"
 #include "shop.h"
+#include "tradelink.h"
 #include "ui/buyoutpanel.h"
 #include "ui/currencydialog.h"
+#include "ui/fittedcombobox.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/logpanel.h"
 #include "ui/mainwindowhelpers.h"
@@ -85,6 +91,35 @@ constexpr int SEARCH_UPDATE_DELAY_MS = 350;
 constexpr int DELTA_RESIZE_DEBOUNCE_MS = 250;
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
+constexpr int TRADE_LINK_COPIED_TIMEOUT_MS = 10000;
+
+namespace {
+
+    const QString NO_GAME_DATA = QStringLiteral(
+        "The game data has not loaded yet. Try again in a moment.");
+
+    void TellOfLink(QWidget *window, const QString &title, const QString &text)
+    {
+        auto *box = new QMessageBox(QMessageBox::Information, title, text, QMessageBox::Ok, window);
+        // What a link or a search holds is not to be read as HTML.
+        box->setTextFormat(Qt::PlainText);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    }
+
+    // The notes of a link that was read or written, to end a message with.
+    QString ListOfNotes(const QStringList &notes)
+    {
+        // A box taller than the screen could not be closed with the mouse.
+        constexpr qsizetype MOST = 20;
+        QStringList lines = notes.first(std::min(MOST, notes.size()));
+        if (notes.size() > MOST) {
+            lines.append(QString("%1 more").arg(notes.size() - MOST));
+        }
+        return "\n\n- " + lines.join("\n- ");
+    }
+
+} // namespace
 
 MainWindow::MainWindow(QSettings &settings,
                        const SessionIdentity &identity,
@@ -94,6 +129,7 @@ MainWindow::MainWindow(QSettings &settings,
                        BuyoutManager &buyout_manager,
                        StashRepo &stash_repo,
                        CharacterRepo &character_repo,
+                       SearchRepo &search_repo,
                        CurrencyManager &currency_manager,
                        Shop &shop,
                        ImageCache &image_cache,
@@ -106,6 +142,7 @@ MainWindow::MainWindow(QSettings &settings,
     , m_buyout_manager(buyout_manager)
     , m_stash_repo(stash_repo)
     , m_character_repo(character_repo)
+    , m_search_repo(search_repo)
     , m_currency_manager(currency_manager)
     , m_shop(shop)
     , m_image_cache(image_cache)
@@ -149,7 +186,7 @@ MainWindow::MainWindow(QSettings &settings,
     connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);
 
     LoadSettings();
-    NewSearch();
+    RestoreSearches();
 
     // A session that starts without its prices says so once (#257). Posted,
     // so the box opens over the shown window rather than before it.
@@ -271,6 +308,7 @@ void MainWindow::InitializeUi()
                                      RefilterCurrentSearch();
                                  }
                              });
+            SaveSearches();
         }
         // Restoring expansion schedules a resize via the expanded/collapsed
         // signals. Also schedule one here because column contents change
@@ -295,7 +333,53 @@ void MainWindow::InitializeUi()
     ui->scrollArea->setFrameShape(QFrame::NoFrame);
     ui->scrollArea->setWidgetResizable(true);
 
-    ui->horizontalLayout_2->insertWidget(0, scroll_area);
+    // Clear is below the form and outside the part that scrolls (#761).
+    auto *clear_button = new QPushButton("Clear");
+    clear_button->setObjectName("clearSearchButton");
+    clear_button->setToolTip("Empty every filter of this search");
+    connect(clear_button, &QPushButton::clicked, this, &MainWindow::OnClearSearchForm);
+    // A style's least width for a button is more than this word needs, and
+    // the button beside it needs the room.
+    clear_button->setMinimumWidth(clear_button->fontMetrics().horizontalAdvance("Clear") + 24);
+    auto *trade_link_button = new QPushButton("Import Trade Link");
+    trade_link_button->setObjectName("tradeLinkButton");
+    trade_link_button->setToolTip("Open a search of the Path of Exile trade site as a new search");
+    connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::OnTradeLink);
+
+    auto *export_button = new QPushButton("Export Trade Link");
+    export_button->setObjectName("exportTradeLinkButton");
+    connect(export_button, &QPushButton::clicked, this, &MainWindow::OnExportTradeLink);
+    m_trade_league = new FittedComboBox;
+    m_trade_league->setObjectName("tradeLeagueComboBox");
+    // The list takes the room the button leaves, whatever its leagues need:
+    // open, it is as wide as they are.
+    m_trade_league->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    OfferTradeLeagues({});
+    if (poe::GameOfRealm(m_identity.realm()) == poe::Game::PathOfExile1) {
+        export_button->setToolTip("Copy this search as a link of the Path of Exile trade site");
+        m_trade_league->setToolTip("The league the trade link is for");
+    } else {
+        for (QWidget *widget :
+             {static_cast<QWidget *>(export_button), static_cast<QWidget *>(m_trade_league)}) {
+            widget->setEnabled(false);
+            widget->setToolTip("The link is for the Path of Exile 1 trade site");
+        }
+    }
+
+    auto *search_column = new QWidget;
+    auto *search_column_layout = new QVBoxLayout(search_column);
+    search_column_layout->setContentsMargins(0, 0, 0, 0);
+    search_column_layout->addWidget(scroll_area);
+    auto *form_buttons = new QHBoxLayout;
+    form_buttons->addWidget(clear_button);
+    form_buttons->addWidget(trade_link_button);
+    search_column_layout->addLayout(form_buttons);
+    auto *export_row = new QHBoxLayout;
+    export_row->addWidget(export_button);
+    export_row->addWidget(m_trade_league, 1);
+    search_column_layout->addLayout(export_row);
+
+    ui->horizontalLayout_2->insertWidget(0, search_column);
     search_form_container->show();
 
     ui->horizontalLayout_2->setStretchFactor(0, 2);
@@ -921,12 +1005,14 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
     }
 }
 
-void MainWindow::OnGameDataLoaded(const GameData &game_data)
+void MainWindow::OnGameDataLoaded(std::shared_ptr<const GameData> game_data)
 {
-    m_filter_catalog.SetGameData(game_data);
-    m_mod_names.SetGameData(game_data);
+    m_game_data = std::move(game_data);
+    m_filter_catalog.SetGameData(*m_game_data);
+    m_mod_names.SetGameData(*m_game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
+        m_search_form->modNamesChanged();
     }
 }
 
@@ -1030,6 +1116,7 @@ void MainWindow::OnRenameTabClicked(int index)
     if (ok && !name.isEmpty()) {
         m_searches[index]->RenameCaption(name);
         m_tab_bar->setTabText(index, m_searches[index]->GetCaption());
+        SaveSearches();
     }
 }
 
@@ -1055,6 +1142,7 @@ void MainWindow::OnDeleteTabClicked(int index)
     // no-op because CurrentSearch() is null, and the view receives its new
     // model before repaint can touch the destroyed search.
     m_tab_bar->removeTab(index);
+    SaveSearches();
 }
 
 void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items)
@@ -1062,6 +1150,7 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // The Mods filter offers the names these items' lines are filed under
     // where the game data has none (#429), before anything shows them.
     m_mod_names.AddOwnTextNames(items);
+    m_search_form->modNamesChanged();
     // Background searches keep M2 D9 rule 1 verbatim (R1-7): every delta
     // marks them items-dirty, and their next activation refilters.
     for (const auto &search : m_searches) {
@@ -1231,6 +1320,99 @@ void MainWindow::OnDelayedSearchFormChange()
     m_delayed_search_form_change.start();
 }
 
+void MainWindow::OnClearSearchForm()
+{
+    if (!CurrentSearch()) {
+        return;
+    }
+    m_search_form->reset();
+    // Nothing is left to apply later: not an edit that was still waiting,
+    // and not the lists the reset has just set back.
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
+}
+
+void MainWindow::OnTradeLink()
+{
+    bool ok;
+    const QString link = QInputDialog::getText(this,
+                                               "Import Trade Link",
+                                               "Paste a search link of the trade site",
+                                               QLineEdit::Normal,
+                                               "",
+                                               &ok);
+    if (!ok || link.isEmpty()) {
+        return;
+    }
+    const auto tell = [this](const QString &text) { TellOfLink(this, "Import Trade Link", text); };
+    if (!m_game_data) {
+        tell(NO_GAME_DATA);
+        return;
+    }
+    const auto trade_search = ReadTradeLink(link, m_filter_catalog, *m_game_data);
+    if (!trade_search) {
+        tell(trade_search.error());
+        return;
+    }
+
+    // A new search, made as a click on "+" makes one, and then its filters.
+    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
+        CurrentSearch()->setFilterState(index, trade_search->states.at(static_cast<size_t>(index)));
+    }
+    CurrentSearch()->setGroupsOff(trade_search->groups_off);
+    m_search_form->loadFrom(*CurrentSearch());
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
+    SaveSearches();
+
+    if (!trade_search->notes.isEmpty()) {
+        tell("Some of the link is left out of the new search, or is read differently:"
+             + ListOfNotes(trade_search->notes));
+    }
+}
+
+void MainWindow::OfferTradeLeagues(const QStringList &leagues)
+{
+    m_trade_league->clear();
+    m_trade_league->addItems(leagues);
+    // A private league is on no list.
+    if (!leagues.contains(m_identity.league())) {
+        m_trade_league->insertItem(0, m_identity.league());
+    }
+    m_trade_league->setCurrentText(m_identity.league());
+}
+
+void MainWindow::OnExportTradeLink()
+{
+    if (!m_game_data) {
+        TellOfLink(this, "Export Trade Link", NO_GAME_DATA);
+        return;
+    }
+    // An edit just made is part of the search.
+    FlushPendingSearchFormChange();
+    TradeSearch search{.states = {}, .groups_off = CurrentSearch()->groupsOff(), .notes = {}};
+    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
+        search.states.push_back(CurrentSearch()->filterStateAt(index));
+    }
+    const QString league = m_trade_league->currentText();
+    const TradeLink written = WriteTradeLink(search,
+                                             m_filter_catalog,
+                                             *m_game_data,
+                                             m_identity.realm(),
+                                             league);
+    QGuiApplication::clipboard()->setText(written.link);
+
+    const QString copied = QString("The trade link for %1 is on the clipboard.").arg(league);
+    statusBar()->showMessage(copied, TRADE_LINK_COPIED_TIMEOUT_MS);
+    if (!written.notes.isEmpty()) {
+        TellOfLink(this,
+                   "Export Trade Link",
+                   copied + " Some of the search is left out of it, or is read differently there:"
+                       + ListOfNotes(written.notes));
+    }
+}
+
 void MainWindow::FlushPendingSearchFormChange()
 {
     // A debounced form change belongs to the search that was current when the
@@ -1253,12 +1435,18 @@ void MainWindow::OnTabChange(int index)
         // "+" clicked
         NewSearch();
     } else {
-        m_tree->ShowSearch(*m_searches[index], [this] {
-            CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
-            m_search_form->loadFrom(*CurrentSearch());
-            ModelViewRefresh();
-        });
+        ActivateSearch(*m_searches[index]);
     }
+    SaveSearches();
+}
+
+void MainWindow::ActivateSearch(Search &search)
+{
+    m_tree->ShowSearch(search, [this] {
+        CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
+        m_search_form->loadFrom(*CurrentSearch());
+        ModelViewRefresh();
+    });
 }
 
 void MainWindow::InitializeSearchForm()
@@ -1278,13 +1466,16 @@ void MainWindow::NewSearch()
 {
     spdlog::trace("MainWindow::NewSearch() entered");
 
-    ++m_search_count;
-
-    QString caption = QString("Search %1").arg(m_search_count);
+    // A search of an earlier session may have the next name.
+    QString caption;
+    do {
+        caption = QString("Search %1").arg(++m_search_count);
+    } while (std::ranges::any_of(m_searches, [&caption](const auto &search) {
+        return search->caption() == caption;
+    }));
 
     spdlog::trace("MainWindow::NewSearch() adding tab");
-    m_tab_bar->setTabText(m_tab_bar->count() - 1, caption);
-    m_tab_bar->addTab("+");
+    AddSearchTab(caption);
 
     spdlog::trace("MainWindow::NewSearch() setting current search: {}", caption);
     auto search = std::make_unique<Search>(m_buyout_manager,
@@ -1307,6 +1498,59 @@ void MainWindow::NewSearch()
         spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
         ModelViewRefresh();
     });
+}
+
+void MainWindow::AddSearchTab(const QString &caption)
+{
+    m_tab_bar->setTabText(m_tab_bar->count() - 1, caption);
+    m_tab_bar->addTab("+");
+}
+
+void MainWindow::RestoreSearches()
+{
+    if (const auto stored = m_search_repo.load(m_identity.realm())) {
+        m_unread_searches.emplace();
+        for (const QString &json : *stored) {
+            auto search = std::make_unique<Search>(m_buyout_manager,
+                                                   QString(),
+                                                   m_filter_catalog,
+                                                   &m_items_manager.locationInventory());
+            // It is filtered when it is first shown.
+            search->setItemsDirty(true);
+            if (const auto read = ReadSearch(json, *search); !read) {
+                spdlog::error("MainWindow: a stored search is not shown, and is kept: {}",
+                              read.error());
+                m_unread_searches->append(json);
+                continue;
+            }
+            AddSearchTab(search->GetCaption());
+            m_searches.push_back(std::move(search));
+        }
+    } else {
+        spdlog::error("MainWindow: the searches could not be read, and none is saved: {}",
+                      stored.error());
+    }
+    if (m_searches.empty()) {
+        NewSearch();
+    } else {
+        ActivateSearch(*m_searches.front());
+    }
+}
+
+void MainWindow::SaveSearches()
+{
+    if (!m_unread_searches) {
+        return;
+    }
+    // An edit can still be waiting to be applied.
+    if (CurrentSearch()) {
+        m_search_form->saveTo(*CurrentSearch());
+    }
+    QStringList searches;
+    for (const auto &search : m_searches) {
+        searches.append(WriteSearch(*search));
+    }
+    m_search_repo.save(m_identity.realm(), searches + *m_unread_searches);
 }
 
 void MainWindow::OnImageFetched(const QString &url)
@@ -1346,6 +1590,7 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     // counts nothing; the order holds until the refresh ends, here or, for
     // one that fails, in OnRefreshFinished.
     m_mod_names.AddOwnTextNames(m_items_manager.items());
+    m_search_form->modNamesChanged();
     m_mod_names.CountItems(m_items_manager.items());
     // Background searches keep rule 1 at the snapshot boundary too
     // (R1-7): the snapshot mutates published state no delta expressed
@@ -1573,6 +1818,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     if (m_quitting) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
+        SaveSearches();
         event->accept();
         return;
     }
@@ -1586,6 +1832,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     const auto button = msgbox.exec();
     if (button == QMessageBox::Yes) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
+        SaveSearches();
         event->accept();
     } else {
         event->ignore();

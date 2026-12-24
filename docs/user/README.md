@@ -13,7 +13,7 @@ Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 |---|---|
 | [Getting started](getting-started.md) | Installing, logging in with OAuth, choosing a realm and league, what works with Path of Exile 2, where your data lives |
 | [Searching](searching.md) | Search tabs, the By Tab / By Item views, every filter, and the item table columns |
-| [Mods and pseudomods](mods-and-pseudomods.md) | The Mods filter and the 35 summed "total" pseudomods |
+| [Mods and pseudomods](mods-and-pseudomods.md) | The Stat Filters and the summed "total" pseudomods |
 | [Pricing](pricing.md) | Buyout types, tab-level prices and inheritance, in-game prices, legacy buyout import |
 | [Forum shop](forum-shop.md) | Shop threads, the shop template, POESESSID, automatic shop updates |
 | [Currency](currency.md) | The currency overview dialog and CSV export |

@@ -1,25 +1,79 @@
 # Mods and pseudomods
 
-## The Mods filter
+## The Stat Filters
 
-The **Mods** section of the search form holds any number of rows. Each row is a
-box for a modifier name plus optional **min** and **max** boxes. Click
-**Add mod** for another row and **X** to remove one. An item matches only if it
-has *every* listed mod, with each value inside its range.
+The **Stat Filters** section of the search form holds groups of rows, as on
+the trade site. It starts open; click its heading to close it (see
+[Searching](searching.md#the-main-window)).
 
-As you type in a row's box, a list under it shows the mod names that match. A
-name matches when every space-separated word you type appears somewhere in it,
-case-insensitively, in any order; a word may be part of a longer one. Typing
-`total fire` shows `+#% total to Fire Resistance`; typing `socketed minion`
-shows `+# total to Level of Socketed Minion Gems`.
+A **row** names a modifier and can have a **min** and a **max**. It *matches*
+an item that has the mod with a value inside that range, both ends included.
+A row with no min and no max matches any item that has the mod. Click **+ Add
+Stat Filter** at the foot of a group for another row and **X** to remove one.
+
+The check box before the name switches the row on and off. A row switched off
+is greyed out, keeps what it holds, and takes no part in the search, as if it
+were not there. A row with no name takes no part either, and neither does a group with no
+other rows.
+
+A **group** has a type, chosen in the list at its top, which says what it asks
+of an item:
+
+| Type | An item passes when | Example |
+|---|---|---|
+| **And** | Every row matches | `+# to maximum Life` min 70 and `#% increased Movement Speed` min 25: boots with both |
+| **Not** | No row matches | `#% reduced Movement Speed`: no item that slows you |
+| **If** | Every row matches or names a mod the item does not have | `+#% to Fire Resistance` min 40: an item without the mod passes, one with 30% does not |
+| **Count** | The number of rows that match is within the group's own min and max | Fire, cold and lightning resistance, each min 30, with the group's min 2: at least two good resistances |
+| **Weighted Sum v2** | The values of the rows that match, each times its **weight**, add up to a number within the group's own min and max | `+# to maximum Life` with weight 1 and `+#% total Elemental Resistance` with weight 0.5, with the group's min 120: 80 life and 90% resistance give 125 |
+
+A row of a Weighted Sum v2 with no weight has the weight 1. A weight can be
+negative. A row that does not match adds nothing, so an item where no row
+matches has the sum 0. A group's min and max may be left blank, on either side
+or on both; a Count or a Weighted Sum v2 with neither lets every item pass.
+The types and their names are the trade site's. The site has a second weighted
+type, *Weighted Sum*, which is not offered here.
+
+The check box beside a group's type switches the whole group on and off. A
+group switched off takes no part in the search and is closed: only its type,
+greyed out, its check box and its **X** are left in sight. Its rows and bounds
+are kept, and are back when you switch it on.
+
+A new search has one empty **And** group. **+ Add Stat Group** adds another
+And group, whose type you can then change, and the **X** beside a group's type
+removes the group with its rows. Changing the type keeps the rows and what
+they hold; weights and the group's min and max are out of sight while the type
+has no use for them, and are back when it has. An item must pass *every* group.
+
+As you type in a row's box, a list under it shows the mod names that match,
+whatever their case:
+
+- **Text by itself** must appear in the name just as you type it, spaces
+  included. `maximum life` shows `+# to maximum Life`; `max life` shows nothing.
+- **Text after a `~`** is words, and each must appear somewhere in the name, in
+  any order; a word may be part of a longer one. `~max life` and `~life max`
+  both show `+# to maximum Life`, and `~socketed minion` shows
+  `+# total to Level of Socketed Minion Gems`.
+
+The kind of a stat can be typed too. Every [pseudomod](#pseudomods) is found by
+the word `pseudo`, also when its name does not have it: `~pseu max life` shows
+`+# total maximum Life`. The mods of one [source](#sources) are found by the
+source's word: `~impl max life`.
+
+The trade site's box follows the same two rules. It differs in that every stat
+there has its kind, in brackets, as in `(pseudo)`; here the kind is a word
+before the name, and a name without a source has none. The list here is also
+shorter, and in an order of its own:
 
 The list shows the 50 best matches, in the order of your own items. Names that
 more of your loaded items have come first, so typing `life` puts the life mod
 that most of your items have at the top. Names that none of your items has are
-still listed, after those. Among names that as many items have, and before any
+still listed, after those. Names that begin with a [source](#sources), such as
+`implicit +# to maximum Life`, come after all the others, so type the source's
+word to bring them up. Among names that as many items have, and before any
 item is loaded, names in which your words start a word come first, then
-shorter names: typing `max life` then puts `+# to maximum Life` at the top. If
-the name you want is not in the list, type another word.
+shorter names: typing `~max life` then puts `+# to maximum Life` near the top. If
+the name you want is not in the list, type more of it, or another word after `~`.
 
 An item counts once for a name, however many of its lines have that mod, and
 it counts for a pseudomod when it has a mod the pseudomod sums. Every loaded
@@ -32,7 +86,8 @@ The first name in the list is highlighted. The arrow keys move through the
 list without changing what you typed; **Enter**, or a click, puts the
 highlighted name in the box. **Esc** closes the list, and **Tab** or a click
 elsewhere leaves the box, both keeping what you typed. A row filters by the
-text in its box, so you can also type a name yourself.
+text in its box, so you can also type a name yourself. Text that is no name
+the list can offer is shown in red, and matches no item.
 
 A row finds a mod whatever the case of its name. The game data spells a few
 mods two ways, such as `+#% Chance to Block Spell Damage while holding a Shield`
@@ -43,10 +98,10 @@ The list is as wide as the names it shows, up to the edge of the screen, so a
 name wider than the search form can still be read.
 
 Mod names use `#` as the placeholder for the number, exactly as the trade site
-does. Unlike the trade site, Acquisition does **not** separate implicit,
-explicit, crafted, enchant, or fractured lines: they all go into one table
-keyed by mod name, so a single row matches the line wherever it appears on the
-item. If the same mod occurs more than once on one item (for example as both an
+does. A name by itself means the mod from any source: a single row matches the
+line wherever it appears on the item, implicit, explicit, crafted, enchant or
+fractured. To ask for one of these alone, see [Sources](#sources). If the same
+mod occurs more than once on one item (for example as both an
 implicit and an explicit), its values add up: `+30 to maximum Life` and
 `+80 to maximum Life` make `+# to maximum Life` 110. Use the `… total …`
 pseudomods below when you need different mods added together. The lines of an
@@ -55,7 +110,7 @@ others; see [Crucible passives](#crucible-passives).
 
 The game marks some words in its texts with square brackets, such as
 `[Onslaught]`. Acquisition shows the word without them, in the tooltip and in
-the Mods filter's list alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
+the Stat Filters' list alike: the line `You gain [Onslaught] for 4 seconds on Kill` is
 shown and searched as `You gain Onslaught for # seconds on Kill`.
 
 Some mod names keep a number that is part of the mod's own text, such as
@@ -65,9 +120,61 @@ only lines with that same number. A line with two numbers, such as
 negative roll keeps its sign: `-22% to Lightning Resistance` is
 `+#% to Lightning Resistance` with the value -22.
 
+The game writes many mods the other way round when the roll is negative:
+*reduced* for *increased*, *less* for *more*, *Lose* for *Gain*. The trade site
+has one stat for both, and an item here has that stat too, below zero. Boots
+with `10% reduced Movement Speed` are found by `#% increased Movement Speed`
+with a max of -10, or with a range across zero such as -10 to 5. If an item has
+both forms, they add up: `15% increased Attack Speed` and
+`10% reduced Attack Speed` are `#% increased Attack Speed` 5. For a few mods the
+site's stat is the *reduced* one, such as `#% reduced Effect of Curses on you`,
+and it is the *increased* line that is below zero.
+
+The line's own name still finds it as well: `#% reduced Movement Speed` with a
+min of 10 finds the same boots. In a Weighted Sum v2 use one of the two names, not
+both, or the line counts twice. A line the trade site has no stat for has its
+own name only.
+
+### Sources
+
+A word before a mod's name asks for the mod from one source only:
+`implicit +# to maximum Life` finds the life of a Coral Ring's implicit, and
+not the life among its explicit mods. The words are the trade site's, and mean
+what they mean there:
+
+| Word | The lines it takes |
+|---|---|
+| `explicit` | Every explicit mod, also one that is crafted or fractured, and the mutated mods of a Foulborn item |
+| `implicit` | The implicit mods, the vestigial ones among them |
+| `crafted` | The mods crafted on a bench |
+| `fractured` | The fractured mods |
+| `enchant` | The enchantments |
+
+A line can have more than one source. A crafted line is `crafted` and
+`explicit`, a fractured one `fractured` and `explicit`, and one that is both
+is all three. So in a Weighted Sum v2, `explicit` and `crafted` of one mod count a
+crafted line twice, as on the trade site; and so do a mod's own name and any
+of its sources.
+
+To choose one, type `~`, the source's word and words of the mod's name, such as
+`~implicit life`, and pick the name from the list. The list offers the sources
+your loaded items have. You can also type the whole name yourself: the word,
+a space, and the mod's name.
+
+If several lines of an item have the mod from the same source, their values
+add up. With `+30 to maximum Life` as an implicit, `+80 to maximum Life` as an
+explicit mod and `+20 to maximum Life` crafted, `+# to maximum Life` is 130,
+`explicit +# to maximum Life` is 100, `implicit +# to maximum Life` is 30 and
+`crafted +# to maximum Life` is 20.
+
+Pseudomods have no source: they sum the lines of every kind. The lines of
+allocated crucible passives and of Path of Exile 2 runes are found by the
+mod's name alone. The trade site's other sources, such as scourge, are not
+offered.
+
 ### Lines the game data has no name for
 
-The names the Mods filter offers come from the game data Acquisition downloads.
+The names the Stat Filters offer come from the game data Acquisition downloads.
 Acquisition looks for newer game data after each login and uses it from the
 next start on. When it has downloaded some, the right of the status bar says
 *New game data: restart to use it*, and the log says so too. Until then, items
@@ -83,7 +190,7 @@ under its own text with each number written `#`:
 | `Added Small Passive Skills grant: 12% increased Totem Damage` | `Added Small Passive Skills grant: #% increased Totem Damage` | 12 |
 | `Players have -9% to all maximum Resistances` | `Players have -#% to all maximum Resistances` | 9 |
 
-The Mods filter offers these names too, for the items Acquisition has loaded:
+The Stat Filters offer these names too, for the items Acquisition has loaded:
 once your tabs are loaded, typing `allocates` shows every `Allocates …` line
 on your items beside the game data's own names. A name stays in the list
 until you restart Acquisition, even if the item that had it is gone. A plus or minus sign before a number stays part of
@@ -94,12 +201,12 @@ gem, a timeless jewel's conqueror, a map's boss. Where the game data has a
 placeholder in that place, the line is filed under its own text:
 `Socketed Gems are Supported by Level 20 Spell Totem Support` is
 `Socketed Gems are Supported by Level # Spell Totem Support` with the value 20.
-The Mods filter offers such names for the items you have loaded only; it does
+The Stat Filters offer such names for the items you have loaded only; it does
 not list every support gem in the game.
 
 This does not apply to gems, currency items and divination cards. Their
 lines describe the item; they are shown in the tooltip and cannot be
-searched unless the Mods filter has a name for them.
+searched unless the Stat Filters have a name for them.
 
 Lines the game marks as desecrated are shown and searched like any other
 line. Lines the game marks as vestigial are shown in the item's
@@ -115,7 +222,7 @@ counts the line in its pseudo totals.
 A weapon or a shield can carry a crucible passive tree. The lines of the
 passives that are **allocated** on it are mod lines of the item like any
 other. The item's tooltip shows them in a block of their own after the
-explicit mods, in the orange the game gives them. The Mods filter finds the
+explicit mods, in the orange the game gives them. The Stat Filters find the
 item by them, under the names it has for the same lines elsewhere, and its
 list offers those names. A passive that supports the socketed gems is shown
 and found by its line too, as
@@ -134,7 +241,7 @@ is gone from the game, so such a passive can no longer be allocated.
 ### Utility flask effects
 
 A utility flask's own effect, such as the `+40% to Fire Resistance` of a Ruby
-Flask, is shown in the item's tooltip after its charges. The Mods filter does
+Flask, is shown in the item's tooltip after its charges. The Stat Filters do
 not search it, and it does not count towards pseudomods: the flask gives it
 only while it is in use, and a search for fire resistance would otherwise list
 every Ruby Flask among your rings. Find such a flask by its name instead. The
@@ -143,26 +250,35 @@ flask's other mods are searched like any item's.
 ## Pseudomods
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
-mods** on the item. The Mods filter offers them beside ordinary mods, and they
-are always named `… total …`. They exist so you can search for "at least 100 total
-elemental resistance" without enumerating every combination of single, dual, and
-all-resistance lines. The list mirrors the one poe.trade used.
+mods** on the item. The Stat Filters offer them beside ordinary mods. Most are
+named `… total …`, and all have the text the trade site gives them. They exist so you can
+search for "at least 100 total elemental resistance" without enumerating every
+combination of single, dual, and all-resistance lines.
+
+A mod can count with a weight: half of an item's Strength is part of its total
+Life, and a line of all resistances counts four times toward the total of them.
+The weights are the Path of Exile 1 trade site's, and an item of Path of
+Exile 2 is counted the same way.
 
 Lines of every kind feed into the sum, implicit and explicit ones and the
 lines of allocated crucible passives alike, with their signs, so a
-negative resistance lowers the totals it belongs to. A pseudomod is only
+negative resistance lowers the totals it belongs to, and
+`10% reduced Attack Speed` lowers `+#% total Attack Speed` by 10. A pseudomod is only
 present on an item that has at least one of its contributing mods.
 
 ### Resistances
 
 | Pseudomod | Sums |
 |---|---|
-| `+#% total to Fire Resistance` | Fire; Fire and Cold; Fire and Lightning; Fire and Chaos; all Elemental |
-| `+#% total to Cold Resistance` | Cold; Fire and Cold; Cold and Lightning; Cold and Chaos; all Elemental |
-| `+#% total to Lightning Resistance` | Lightning; Fire and Lightning; Cold and Lightning; Lightning and Chaos; all Elemental |
-| `+#% total to Chaos Resistance` | Chaos; Fire and Chaos; Cold and Chaos; Lightning and Chaos |
-| `+#% total Elemental Resistance` | Fire + Cold + Lightning totals (all-Elemental counts three times) |
-| `+#% total Resistance` | Elemental total + Chaos total |
+| `+#% total to Fire Resistance` | Fire; Fire and Cold; Fire and Lightning; Fire and Chaos; all Elemental; All |
+| `+#% total to Cold Resistance` | Cold; Fire and Cold; Cold and Lightning; Cold and Chaos; all Elemental; All |
+| `+#% total to Lightning Resistance` | Lightning; Fire and Lightning; Cold and Lightning; Lightning and Chaos; all Elemental; All |
+| `+#% total to Chaos Resistance` | Chaos; Fire and Chaos; Cold and Chaos; Lightning and Chaos; All |
+| `+#% total Elemental Resistance` | Fire + Cold + Lightning totals (all Elemental and All count three times) |
+| `+#% total Resistance` | Elemental total + Chaos total (All counts four times) |
+
+*All* is `+#% to All Resistances`, a line of a few items that counts toward
+chaos resistance as well.
 
 ### Attributes
 
@@ -172,6 +288,26 @@ present on an item that has at least one of its contributing mods.
 | `+# total to Dexterity` | Dexterity; Strength and Dexterity; Dexterity and Intelligence; all Attributes |
 | `+# total to Intelligence` | Intelligence; Strength and Intelligence; Dexterity and Intelligence; all Attributes |
 
+### Life, mana and energy shield
+
+| Pseudomod | Sums |
+|---|---|
+| `+# total maximum Life` | `+# to maximum Life`; half of Strength, Strength and Dexterity, Strength and Intelligence, all Attributes |
+| `+# total maximum Mana` | `+# to maximum Mana`; half of Intelligence, Strength and Intelligence, Dexterity and Intelligence, all Attributes |
+| `+# total maximum Energy Shield` | `+# to maximum Energy Shield` |
+| `#% total increased maximum Energy Shield` | `#% increased maximum Energy Shield` |
+| `# Life Regenerated per Second` | `Regenerate # Life per second` |
+| `#% of Life Regenerated per Second` | `Regenerate #% of Life per second` |
+
+An item with `+80 to maximum Life` and `+31 to Strength` has
+`+# total maximum Life` 95.5: a half is kept, as on the trade site. An item with
+Strength and no life has the total too. If you want the life lines alone, use
+`+# to maximum Life`, which adds up every such line of the item.
+
+The energy shield total is what the item's modifiers add, as on the trade site,
+not the *Energy Shield* the item shows: that is a filter of its own, in *Armour
+Filters*.
+
 ### Speed, damage, and crit
 
 | Pseudomod | Sums |
@@ -180,6 +316,36 @@ present on an item that has at least one of its contributing mods.
 | `+#% total Cast Speed` | `#% increased Cast Speed` |
 | `+#% total increased Physical Damage` | `#% increased Physical Damage`; `#% increased Global Physical Damage` |
 | `+#% total Critical Strike Chance for Spells` | `#% increased Spell Critical Strike Chance`; `#% increased Global Critical Strike Chance` |
+| `+#% Global Critical Strike Chance` | `#% increased Global Critical Strike Chance` |
+| `+#% Global Critical Strike Multiplier` | `+#% to Global Critical Strike Multiplier` |
+| `#% increased Fire Spell Damage` | `#% increased Fire Damage`; `#% increased Elemental Damage`; `#% increased Spell Damage` |
+| `#% increased Cold Spell Damage` | The same with `#% increased Cold Damage` |
+| `#% increased Lightning Spell Damage` | The same with `#% increased Lightning Damage` |
+| `Adds # to # Elemental Damage to Attacks` | Every `Adds # to #` line of Fire, Cold or Lightning Damage: plain, `to Attacks` or `to Spells and Attacks` |
+| `Adds # to # Damage to Attacks` | The same, with those of Physical and Chaos Damage |
+
+An `Adds # to #` line counts with the average of its two numbers, so
+`Adds 10 to 20 Physical Damage` and `Adds 3 to 5 Chaos Damage to Attacks` are
+`Adds # to # Damage to Attacks` 19.
+
+### Totals named like a mod
+
+Some totals of the trade site have the very text of a mod and count more than
+it: its `#% increased Cold Damage` total counts increased Elemental Damage as
+well. Here such a total has the word `pseudo` before its text, so that
+`#% increased Cold Damage` stays the mod alone. Type `pseudo #%` or
+`pseudo adds` to list them among the other totals.
+
+| Pseudomod | Sums |
+|---|---|
+| `pseudo #% increased Fire Damage` | increased Fire Damage; increased Elemental Damage |
+| `pseudo #% increased Cold Damage` | increased Cold Damage; increased Elemental Damage |
+| `pseudo #% increased Lightning Damage` | increased Lightning Damage; increased Elemental Damage |
+| `pseudo #% increased Burning Damage` | increased Burning Damage; increased Fire Damage; increased Elemental Damage |
+| `pseudo #% increased Fire Damage with Attack Skills` | increased Fire Damage and increased Elemental Damage, each with and without *with Attack Skills*; the same for Cold and Lightning |
+| `pseudo #% increased Elemental Damage with Attack Skills` | increased Elemental Damage, with and without *with Attack Skills* |
+| `pseudo Adds # to # Fire Damage to Attacks` | `Adds # to # Fire Damage`, plain, `to Attacks` or `to Spells and Attacks`; the same for Cold, Lightning, Physical and Chaos |
+| `pseudo #% increased Rarity of Items found` | `+#% to Item Rarity`, and `#% increased Rarity of Items found`, as items from before the game changed the text have it |
 
 ### Socketed gem levels
 
@@ -196,5 +362,5 @@ Socketed Fire Gems`, `+# total to Level of Socketed Fire Gems` is 3.
 ### Where the list lives
 
 The authoritative list is `src/pseudomods.cpp` in the source tree. If you want
-another pseudomod, that file is the only place to add it — the Mods filter's
+another pseudomod, that file is the only place to add it — the Stat Filters'
 names and the per-item sums are both generated from it.

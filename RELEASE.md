@@ -244,12 +244,12 @@ a test does, and it does not see what one run of ctest leaves out.
      `tst_buyoutmanager::noteOnlyCurrencyIsNeverPosted`, with
      `~price 3 offer-gift`, on the buyout manager alone and not on the
      application.
-7. **The Priced filter.** Tick **Priced** in the search form: the list shows
-   only what has a price. In a tab that has no price, set a priced item's
-   buyout type back to *[Inherit]*: the item has no price now, and its row
-   leaves. Select that tab's header and price the tab: its items that had no
-   price join, that one among them. The header stays selected, and a tab
-   that was collapsed stays collapsed.
+7. **The Priced filter.** Open *Miscellaneous* in the search form and set
+   **Priced** to *Yes*: the list shows only what has a price. In a tab that
+   has no price, set a priced item's buyout type back to *[Inherit]*: the item
+   has no price now, and its row leaves. Select that tab's header and price the
+   tab: its items that had no price join, that one among them. The header
+   stays selected, and a tab that was collapsed stays collapsed.
    - **Covered:** `tst_appsmoke::pricedFilterFollowsPrices`.
 8. **Number fields of the search form.** A number with a decimal comma, such
    as `0,5`, is taken, and the list is filtered by it. `5%` is not a number:

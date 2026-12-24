@@ -13,10 +13,18 @@ mod table:
   +# to maximum Energy Shield = 39
   +# to maximum Life = 28
   +# to maximum Mana = 63
+  +# total maximum Energy Shield = 39
+  +# total maximum Life = 28
+  +# total maximum Mana = 63
   +#% to Cold Resistance = 24
   +#% total Elemental Resistance = 24
   +#% total Resistance = 24
   +#% total to Cold Resistance = 24
+  explicit #% increased Attributes = 10
+  explicit +# to maximum Energy Shield = 39
+  explicit +# to maximum Mana = 63
+  explicit +#% to Cold Resistance = 24
+  implicit +# to maximum Life = 28
 path of building:
   Item Class: Belts
   Rarity: Rare

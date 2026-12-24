@@ -3,6 +3,14 @@
 
 #include <QTest>
 
+#include <QApplication>
+#include <QPointer>
+#include <QProxyStyle>
+#include <QStringListModel>
+#include <QStyle>
+
+#include <memory>
+
 #include "column.h"
 #include "influence.h"
 #include "itemconstants.h"
@@ -10,6 +18,7 @@
 #include "testsuite.h"
 #include "ui/itemtooltip.h"
 #include "ui/mainwindowhelpers.h"
+#include "ui/searchcombobox.h"
 
 // Small pure functions behind the main window and the item panel.
 class UiSmallTest : public QObject
@@ -17,6 +26,7 @@ class UiSmallTest : public QObject
     Q_OBJECT
 
 private slots:
+    void aSearchComboBoxOwnsItsStyleAndNoOther();
     // #275
     void imgurSuccessReplyYieldsLink();
     void imgurErrorReplyYieldsError_data();
@@ -68,6 +78,27 @@ void UiSmallTest::imgurErrorReplyYieldsError()
     const auto result = ParseImgurUploadReply(body);
     QVERIFY2(!result.has_value(), qPrintable(result.value_or(QString())));
     QVERIFY(!result.error().isEmpty());
+}
+
+// #795: the style of a box goes with the box, and the application's style, which
+// a QProxyStyle takes over when it is given it, stays the application's.
+void UiSmallTest::aSearchComboBoxOwnsItsStyleAndNoOther()
+{
+    const QStyle *applications = qApp->style();
+    const QObject *owner = applications->parent();
+    QStringListModel model({"Belts", "Rings"});
+    auto box = std::make_unique<SearchComboBox>(&model, "");
+    const QPointer<QStyle> style = box->style();
+    QVERIFY(style && (style != applications));
+    QCOMPARE(style->styleHint(QStyle::SH_ToolTip_WakeUpDelay), 50);
+    const auto *proxy = qobject_cast<QProxyStyle *>(style.data());
+    QVERIFY(proxy);
+    QCOMPARE(proxy->baseStyle()->name(), applications->name());
+    QCOMPARE(applications->parent(), owner);
+    QCOMPARE(applications->proxy(), applications);
+    box.reset();
+    QVERIFY(!style);
+    QCOMPARE(qApp->style(), applications);
 }
 
 static Item makeInfluencedItem(const char *influence, int w, int h)

@@ -75,8 +75,8 @@ Search::Search(BuyoutManager &bo_manager,
                     return std::holds_alternative<ComboState>(state);
                 } else if constexpr (std::is_same_v<Payload, MinMaxPayload>) {
                     return std::holds_alternative<MinMaxState>(state);
-                } else if constexpr (std::is_same_v<Payload, ColorsPayload>) {
-                    return std::holds_alternative<ColorsState>(state);
+                } else if constexpr (std::is_same_v<Payload, SocketsPayload>) {
+                    return std::holds_alternative<SocketsState>(state);
                 } else if constexpr (std::is_same_v<Payload, BoolPayload>) {
                     return std::holds_alternative<BoolState>(state);
                 } else {
@@ -106,6 +106,20 @@ void Search::setFilterState(qsizetype index, FilterState state)
     }
     current = std::move(state);
     m_states_dirty = true;
+}
+
+void Search::setGroupsOff(std::set<FilterGroup> groups)
+{
+    if (m_groups_off == groups) {
+        return;
+    }
+    m_groups_off = std::move(groups);
+    m_states_dirty = true;
+}
+
+bool Search::TakesPart(qsizetype index) const
+{
+    return !m_groups_off.contains(m_filter_catalog[index].group) && IsActive(filterStateAt(index));
 }
 
 const std::vector<Bucket> &Search::buckets() const
@@ -377,7 +391,7 @@ void Search::FilterItems(const Items &items)
     std::vector<qsizetype> active_filters;
     active_filters.reserve(m_filter_states.size());
     for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if (IsActive(m_filter_states.at(static_cast<size_t>(index)))) {
+        if (TakesPart(index)) {
             active_filters.push_back(index);
         }
     }
@@ -1042,7 +1056,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
 bool Search::UsesBuyoutDependentFilter() const
 {
     for (const qsizetype index : m_filter_catalog.buyoutDependentIndices()) {
-        if (IsActive(m_filter_states.at(static_cast<size_t>(index)))) {
+        if (TakesPart(index)) {
             return true;
         }
     }
@@ -1052,8 +1066,8 @@ bool Search::UsesBuyoutDependentFilter() const
 bool Search::MatchesActiveFilters(const Item &item) const
 {
     for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        const auto &state = m_filter_states.at(static_cast<size_t>(index));
-        if (IsActive(state) && !MatchesFilter(item, m_filter_catalog[index], state)) {
+        if (TakesPart(index)
+            && !MatchesFilter(item, m_filter_catalog[index], filterStateAt(index))) {
             return false;
         }
     }
@@ -1072,6 +1086,10 @@ void Search::RenameCaption(const QString &newName)
 
 QString Search::GetCaption() const
 {
+    // Until it has filtered once it has no count to show.
+    if (m_bucket_by_item.empty()) {
+        return m_caption;
+    }
     return QString("%1 [%2]").arg(m_caption).arg(m_visible.itemCount());
 }
 

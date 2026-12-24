@@ -127,6 +127,11 @@ public:
     QString PrettyName() const;
     bool identified() const { return m_identified; }
     bool corrupted() const { return m_corrupted; }
+    // Such an item is corrupted() too.
+    bool twiceCorrupted() const { return m_double_corrupted; }
+    bool mirrored() const { return m_mirrored; }
+    // Has a veiled affix, on either side.
+    bool veiled() const { return (m_veiled_prefixes > 0) || (m_veiled_suffixes > 0); }
     bool crafted() const { return m_crafted; }
     bool enchanted() const { return m_enchanted; }
     bool fractured() const { return m_fractured; }
@@ -157,9 +162,10 @@ public:
     // are the game's description of the item, so they are dropped; on
     // every other item such a line is filed under its own text.
     UnnamedLine unnamed_lines() const;
-    // The names in the mod table that are a line's own text, not a mod name
-    // of the game data. The Mods filter's list of names takes them from
-    // the loaded items (ModNameList::AddOwnTextNames).
+    // The names in the mod table that are no mod name of the game data: a
+    // line's own text, and every name with a source (SourcedName). The Mods
+    // filter's list of names takes them from the loaded items
+    // (ModNameList::AddOwnTextNames).
     const std::vector<QString> &own_text_mods() const { return m_own_text_mods; }
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
@@ -286,8 +292,8 @@ private:
     bool m_mutated{false};
     bool m_wearable{false};
     bool m_stacks{false};
-    // What only the game's copy of the item writes (GameText): the API's
-    // doubleCorrupted (corrupted() is true too), duplicated and scourged.
+    // The API's doubleCorrupted (corrupted() is true too) and duplicated,
+    // and scourged, which only the game's copy of the item writes (GameText).
     bool m_double_corrupted{false};
     bool m_mirrored{false};
     bool m_scourged{false};

@@ -19,6 +19,7 @@
 #include <QInputDialog>
 #include <QItemSelectionModel>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
@@ -26,6 +27,7 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScreen>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -35,7 +37,9 @@
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
+#include <QWindow>
 
 #include <memory>
 #include <optional>
@@ -56,11 +60,13 @@
 #include "priceeditordriver.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "tradelink.h"
 #include "ui/buyoutpanel.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "ui/menuchoicebutton.h"
+#include "util/gunzip.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
 
@@ -92,7 +98,35 @@ private slots:
     void refusedPriceEditSaysSoInStatusLine();
     void savedPriceEditClearsNotSavedNotice();
     void tabChangeActivatesSelectedSearch();
+    // #761: Clear, and the form's column.
+    void clearEmptiesTheFiltersOfTheShownSearch();
+    void aTradeLinkOpensAsANewSearch_data();
+    void aTradeLinkOpensAsANewSearch();
+    void aGroupThatIsOffFiltersNothing_data();
+    void aGroupThatIsOffFiltersNothing();
+    void aTradeLinkThatIsRefusedOpensNothing();
+    void aTradeLinkWaitsForTheGameData();
+    void theSearchIsCopiedAsATradeLink_data();
+    void theSearchIsCopiedAsATradeLink();
+    void whatATradeLinkLeavesOutIsSaid();
+    void theLeagueOfATradeLinkIsChosen();
+    void aTradeLinkIsForTheFirstGame_data();
+    void aTradeLinkIsForTheFirstGame();
+    void searchTabsComeBack();
+    void aStoredSearchIsShownBeforeTheGameData();
+    void onlyTheTabShownIsFilteredAtStart();
+    void everyChangeOfTheTabsIsSaved();
+    void quittingSavesAnEditStillWaiting_data();
+    void quittingSavesAnEditStillWaiting();
+    void aSearchThatCannotBeReadIsKept();
+    void nothingIsSavedOverSearchesThatCouldNotBeAskedFor();
+    void eachRealmHasItsOwnSearches();
+    void openingEveryGroupKeepsTheFormsColumn_data();
+    void openingEveryGroupKeepsTheFormsColumn();
+    void statGroupsFitTheFormsColumn_data();
+    void statGroupsFitTheFormsColumn();
     void refreshedItemsNamesJoinTheModsList();
+    void modRowIsMarkedWhileNoListHasItsName();
     void modsListIsInTheOrderOfTheLoadedItems();
     void eachSearchKeepsItsOwnSelectionModel();
     void missingItemImageShowsNoImage();
@@ -165,6 +199,7 @@ private slots:
     void notePriceFollowsTheDelta();
     void pricedFilterFollowsAPriceCommit_data();
     void pricedFilterFollowsAPriceCommit();
+    void pricedNoFollowsAPriceCommit();
     void pricedFilterFollowsATabPrice();
     void priceCommitReconcilesNothingWithoutThePricedFilter();
     void pricedFilterMarksBackgroundSearches();
@@ -543,17 +578,24 @@ static void applyBuyoutCommand(MainWindowFixture &fixture,
     enterPrice(*fixture.window, type, currency.AsTag(), value);
 }
 
-// The search form's Priced check box, found beside its caption.
-static QCheckBox *pricedCheckBox(MainWindowFixture &fixture)
+// The list of the search form's Priced filter, found beside its caption.
+static QComboBox *pricedList(MainWindowFixture &fixture)
 {
     for (auto *label : fixture.window->findChildren<QLabel *>()) {
         if ((label->text() == "Priced") && label->parentWidget()) {
-            if (auto *box = label->parentWidget()->findChild<QCheckBox *>()) {
+            if (auto *box = label->parentWidget()->findChild<QComboBox *>()) {
                 return box;
             }
         }
     }
     return nullptr;
+}
+
+// Picks an entry of a list as the user does, which tells the form.
+static void pick(QComboBox &list, const QString &entry)
+{
+    list.setCurrentText(entry);
+    emit list.activated(list.currentIndex());
 }
 
 void MainWindowTest::initTestCase()
@@ -837,6 +879,7 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
                       *fixture.buyoutFixture.manager,
                       *fixture.stashRepo,
                       *fixture.characterRepo,
+                      *fixture.searchRepo,
                       *fixture.currencyManager,
                       *fixture.shop,
                       *fixture.imageCache,
@@ -967,6 +1010,1143 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
     QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
 }
 
+// #761: Clear empties every filter of the search that is shown and filters it
+// again at once, with whatever was typed and still waited to be applied. The
+// search keeps its name, its view and its place, and another search keeps
+// its filters.
+void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
+    auto *name = findNameFilter(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(tabs);
+    QVERIFY(tree);
+    QVERIFY(viewCombo);
+    QVERIFY(name);
+    QVERIFY(clear);
+    QVERIFY(priced);
+    QCOMPARE(clear->text(), QString("Clear"));
+
+    const ItemLocation alphaTab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    const ItemLocation betaTab = makeTestStashLocation("stash-beta", "Beta Tab", 1);
+    Items items;
+    items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
+    items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
+    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+
+    QTest::keyClicks(name, "alpha");
+    tabs->setCurrentIndex(1);
+    QCOMPARE(tabs->tabText(0), "Search 1 [1]");
+    viewCombo->setCurrentIndex(1);
+    emit viewCombo->activated(1);
+    QTest::keyClicks(name, "beta");
+    // A flag is applied at once, and the name with it.
+    pick(*priced, "Yes");
+    QCOMPARE(tabs->tabText(1), "Search 2 [0]");
+
+    auto &probes = ModelProbes::instance();
+    probes.reset();
+    probes.enabled = true;
+    const auto stop = qScopeGuard([&probes] { probes.enabled = false; });
+    clear->click();
+    QCOMPARE(probes.refilters, 1);
+    QCOMPARE(name->text(), QString());
+    QCOMPARE(priced->currentText(), QString("Any"));
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+    QCOMPARE(viewCombo->currentIndex(), 1);
+    QStringList everything = visibleItemNames(*tree);
+    everything.sort();
+    QCOMPARE(everything, QStringList({"Alpha Sword", "Beta Shield"}));
+
+    // What was typed and not yet applied is cleared with the rest: nothing
+    // is left to be applied later.
+    QTest::keyClicks(name, "be");
+    clear->click();
+    QCOMPARE(name->text(), QString());
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+    const auto refilters = probes.refilters;
+    QTest::qWait(500);
+    QCOMPARE(probes.refilters, refilters);
+    QCOMPARE(tabs->tabText(1), "Search 2 [2]");
+
+    tabs->setCurrentIndex(0);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(tabs->tabText(0), "Search 1 [1]");
+    QCOMPARE(viewCombo->currentIndex(), 0);
+    QCOMPARE(visibleItemNames(*tree), QStringList({"Alpha Sword"}));
+}
+
+// The excerpt of the real game data, for a link's mod names and categories.
+static std::shared_ptr<const GameData> realGameData()
+{
+    const auto read = [](const QString &name) {
+        QFile file(QFINDTESTDATA("fixtures/repoe/" + name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("missing fixture %s", qPrintable(name));
+        }
+        return file.readAll();
+    };
+    return GameData::Build({.item_classes = read("item_classes.min.json"),
+                            .base_items = read("base_items.json"),
+                            .stat_translations = {read("stat_translations.json")},
+                            .mods = "{}"});
+}
+
+// Presses the form's button for a trade link and answers its prompt with
+// `link`, or closes it when there is none. Gives the text of the message box
+// that is then open, which it closes, or nothing.
+static QString openTradeLink(QWidget &window, const std::optional<QString> &link)
+{
+    auto *button = window.findChild<QPushButton *>("tradeLinkButton");
+    if (!button) {
+        return "no button";
+    }
+    QTimer::singleShot(0, [&link] {
+        auto *prompt = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+        if (prompt && link) {
+            prompt->setTextValue(*link);
+            prompt->accept();
+        } else if (prompt) {
+            prompt->reject();
+        }
+    });
+    button->click();
+    auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+    if (!box) {
+        return {};
+    }
+    const QString text = box->text();
+    saveTestScreenshot(*box, "message");
+    box->close();
+    return text;
+}
+
+// Presses the form's button that copies the search as a trade link. Gives the
+// text of the message box that is then open, which it closes, or nothing.
+static QString exportTradeLink(QWidget &window)
+{
+    auto *button = window.findChild<QPushButton *>("exportTradeLinkButton");
+    if (!button) {
+        return "no button";
+    }
+    button->click();
+    auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+    if (!box) {
+        return {};
+    }
+    const QString text = box->text();
+    saveTestScreenshot(*box, "message");
+    box->close();
+    return text;
+}
+
+// A search written by hand in the shape of the site's: an uncorrupted rare ring
+// with energy shield, life and resistances. It also asks a price and a stat that
+// have no counterpart here.
+static const QString kTradeLink
+    = "https://www.pathofexile.com/trade/search/Standard/"
+      "H4sIAAAAAAAA_4VR0YrDIBD8l32WkqiN1F85SvCM7QlpDLt6NAT__TApvZReuCd1Z2dmd5yBoomJQM8Q"
+      "xujDABrMMEFmC0KgP2aI0-iWegcMLr6PDlfAd6DB3cfeWx8PhdAKfjoJqSopgMG36ZMr2jc_gG6qnNnf"
+      "JKH4kUsu1RtJVJlB58l89q4DHTG5p8hILnXhsB6tDWmILTryFM1gHUE-l9bH9Av8Jl_nfzeSnFcVVycu"
+      "YWf8ulG1UI2QqlieN4qre7t5b67WRHcNOL2Gb60jCjgd0A_X8g9o0MfXJjToIOfM4ObJ7skHxDTGktqG"
+      "ejE9PbgGbyHhDtvRMyNeLe0RTbe3yojerqGaO-gj-_WzXyZQ8cv5B1072CVtAgAA";
+
+// #766: the search of a trade site link opens as a new search, shown and
+// applied, and what of it was not taken over is said. The search that was
+// shown keeps its filters. ACQ_TEST_SCREENSHOT_DIR saves what it looks like.
+void MainWindowTest::aTradeLinkOpensAsANewSearch_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+}
+
+void MainWindowTest::aTradeLinkOpensAsANewSearch()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *name = findNameFilter(*fixture.window);
+    auto *button = fixture.window->findChild<QPushButton *>("tradeLinkButton");
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(tabs);
+    QVERIFY(name);
+    QVERIFY(button);
+    QVERIFY(clear);
+    QCOMPARE(button->text(), "Import Trade Link");
+
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    Items items;
+    items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", tab));
+    items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", tab));
+    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    QTest::keyClicks(name, "alpha");
+
+    // The button beside Clear makes the form's column no wider.
+    QTest::qWait(50);
+    const QWidget *column = clear->parentWidget();
+    const int width = column->width();
+    const int narrowest = column->minimumSizeHint().width();
+    saveTestScreenshot(*fixture.window, "button");
+    QVERIFY(button->width() >= button->sizeHint().width());
+    // Clear gives way down to what its own text needs.
+    QVERIFY(clear->width() >= clear->minimumWidth());
+    QVERIFY(clear->minimumWidth() > clear->fontMetrics().horizontalAdvance(clear->text()));
+    button->hide();
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    QCOMPARE(column->minimumSizeHint().width(), narrowest);
+    button->show();
+
+    QCOMPARE(openTradeLink(*fixture.window, kTradeLink),
+             QString("Some of the link is left out of the new search, or is read differently:\n\n"
+                     "- Armour, evasion, energy shield, ward and damage per second are compared as "
+                     "the item shows them; the site compares them at maximum quality.\n"
+                     "- \"trade_filters.price\" is about a listing on the site and has no meaning "
+                     "here.\n"
+                     "- The stat \"pseudo.pseudo_count_resistances\" has no counterpart here."));
+
+    // Applied at once: neither item is a ring.
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QCOMPARE(tabs->tabText(1), QString("Search 2 [0]"));
+    QCOMPARE(name->text(), QString());
+    const auto shown = [&] {
+        QStringList texts;
+        for (const auto *list : fixture.window->findChildren<QComboBox *>()) {
+            texts << list->currentText();
+        }
+        for (const auto *row : fixture.window->findChildren<QLineEdit *>("modsRowName")) {
+            texts << row->text();
+        }
+        return texts;
+    };
+    const QStringList texts = shown();
+    for (const char *text : {"Rings",
+                             "Rare",
+                             "Count",
+                             "explicit +# to maximum Life",
+                             "explicit +#% to Fire Resistance",
+                             "explicit +#% to Cold Resistance",
+                             "explicit +#% to Lightning Resistance"}) {
+        QVERIFY2(texts.contains(text), text);
+    }
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    saveTestScreenshot(*fixture.window, "opened");
+    for (QWidget *above = name; above; above = above->parentWidget()) {
+        if (auto *form = qobject_cast<QScrollArea *>(above)) {
+            form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+        }
+    }
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "opened-below");
+
+    tabs->setCurrentIndex(0);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QVERIFY(!shown().contains("Rare"));
+    tabs->setCurrentIndex(1);
+    QVERIFY(shown().contains("Rare"));
+
+    // The maintainer's search of 2026-12-23: all of it comes across.
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "https://www.pathofexile.com/trade/search/Covens/"
+                           "H4sIAAAAAAAAEyXJwQkAIQwF0V7-"
+                           "WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRM"
+                           "aiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 2);
+    QVERIFY(shown().contains("+#% total to Cold Resistance"));
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "opened-whole");
+
+    // Another of the same day, for a set of item classes (#779).
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "https://www.pathofexile.com/trade/search/Covens/"
+                           "H4sIAAAAAAAAE1VO2wqDMAz9l_MsMvbYXxlSMhtHWW2KiRsi_fdRfXF5yblwcrJD"
+                           "jWxVuB1SLEqGA-UNtTschXvssK3woQd0mGIyXk4jBjgU5TVIfy5vYpQ8mdH49lqY"
+                           "W-ZDaeXWMccMd7_VDiEqPRMHuImSch3qcLl9dvoLv8CRjF-ybH9Pf5mK5F4yz5yY"
+                           "Udv8AL4ZegHfAAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 3);
+    QVERIFY(shown().contains("One-Handed Melee Weapon"));
+    QVERIFY(shown().contains("+#% total Attack Speed"));
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    saveTestScreenshot(*fixture.window, "opened-set");
+    for (auto *list : fixture.window->findChildren<QComboBox *>()) {
+        if (list->currentText() == "One-Handed Melee Weapon") {
+            list->showPopup();
+            QTest::qWait(50);
+            saveTestScreenshot(*list->view()->window(), "types");
+            list->hidePopup();
+        }
+    }
+}
+
+// The searches the fixture's store holds for the realm of its session.
+static QStringList storedSearches(MainWindowFixture &fixture)
+{
+    const auto stored = fixture.searchRepo->load(fixture.identity.realm());
+    return stored ? *stored : QStringList{"not read: " + stored.error()};
+}
+
+// What the store holds for a search that asks only for a name.
+static QString storedNameSearch(const QString &caption, const QString &name)
+{
+    return QString(R"({"version":1,"name":"%1","view":"by_tab","off":[],"filters":{)"
+                   R"("acquisition.name":{"query":"%2"}}})")
+        .arg(caption, name);
+}
+
+static QStringList tabTexts(MainWindow &window)
+{
+    QStringList texts;
+    if (const auto *tabs = findSearchTabs(window)) {
+        for (int index = 0; index < tabs->count(); ++index) {
+            texts << tabs->tabText(index);
+        }
+    }
+    return texts;
+}
+
+// Renames a search as the menu of its tab does.
+static void renameSearch(MainWindow &window, int index, const QString &name)
+{
+    QTimer::singleShot(0, [&name] {
+        if (auto *prompt = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            prompt->setTextValue(name);
+            prompt->accept();
+        }
+    });
+    window.OnRenameTabClicked(index);
+}
+
+// The search tabs of one session are those of the next: their order, names,
+// views, filters and the groups that are off.
+void MainWindowTest::searchTabsComeBack()
+{
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    // A Type, a Rarity and stats with their source.
+    openTradeLink(*fixture.window, kTradeLink);
+    QCOMPARE(tabs->currentIndex(), 1);
+    renameSearch(*fixture.window, 1, "My Rings");
+    switchToByItemView(fixture);
+    for (auto *button : fixture.window->findChildren<QToolButton *>()) {
+        if (button->text() == "Armour Filters") {
+            button->parentWidget()->findChild<QCheckBox *>("searchGroupEnabled")->click();
+        }
+    }
+    tabs->setCurrentIndex(0);
+    QTest::keyClicks(findNameFilter(*fixture.window), "alpha");
+    tabs->setCurrentIndex(1);
+
+    const QStringList stored = storedSearches(fixture);
+    QCOMPARE(stored.size(), 2);
+    QCOMPARE(stored.at(0), storedNameSearch("Search 1", "alpha"));
+    for (const char *part : {R"("name":"My Rings")",
+                             R"("view":"by_item")",
+                             R"("off":["armour"])",
+                             R"("type_filters.category":{"value":"rings"})",
+                             R"("mod":"explicit +# to maximum Life")"}) {
+        QVERIFY2(stored.at(1).contains(part), qPrintable(stored.at(1)));
+    }
+
+    fixture.openWindow(fixture.identity, realGameData());
+    tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "My Rings", "+"}));
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(findNameFilter(*fixture.window)->text(), QString("alpha"));
+    tabs->setCurrentIndex(1);
+    QCOMPARE(fixture.window->findChild<QComboBox *>("viewComboBox")->currentText(),
+             QString("By Item"));
+    // Each has now been in the form, which is saved back over its search.
+    tabs->setCurrentIndex(0);
+    QCOMPARE(storedSearches(fixture), stored);
+
+    // The name of a new search is none of theirs.
+    tabs->setCurrentIndex(2);
+    QCOMPARE(tabTexts(*fixture.window),
+             (QStringList{"Search 1 [0]", "My Rings [0]", "Search 2 [0]", "+"}));
+}
+
+// A login can come before the game data (#386). A Type and a stat that no
+// list has yet stay as they are, however often the form is saved meanwhile.
+void MainWindowTest::aStoredSearchIsShownBeforeTheGameData()
+{
+    MainWindowFixture fixture;
+    const QStringList
+        stored{R"({"version":1,"name":"A","view":"by_tab","off":[],"filters":{)"
+               R"("acquisition.stats":{"groups":[{"type":"and","rows":[)"
+               R"({"mod":"implicit +# to maximum Life","min":60,"enabled":true}],"enabled":true}]},)"
+               R"("type_filters.category":{"value":"belts"}}})",
+               storedNameSearch("B", "beta")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    fixture.openWindow(fixture.identity, nullptr);
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "B", "+"}));
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(0);
+    QCOMPARE(storedSearches(fixture), stored);
+
+    fixture.window->OnGameDataLoaded(fixture.gameData);
+    fixture.itemsManager->OnItemsRefreshed({}, {}, true);
+    tabs->setCurrentIndex(1);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
+void MainWindowTest::onlyTheTabShownIsFilteredAtStart()
+{
+    MainWindowFixture fixture;
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(),
+                                     {storedNameSearch("A", "alpha"),
+                                      storedNameSearch("B", "beta"),
+                                      R"({"version":1,"name":"C","view":"by_item","off":[],)"
+                                      R"("filters":{}})"}));
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha", "Alpha", "Sword", tab),
+                                            makeMainWindowItem("alpha-2", "Alpha Two", "Axe", tab),
+                                            makeMainWindowItem("beta", "Beta", "Shield", tab)},
+                                           {tab},
+                                           true);
+    // A search that has not been filtered has no count.
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [2]", "B", "C", "+"}));
+    auto *tabs = findSearchTabs(*fixture.window);
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(2);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [2]", "B [1]", "C [3]", "+"}));
+    // The flat list: three items, and no tab above them but one for all.
+    const auto *model = fixture.window->findChild<QTreeView *>("treeView")->model();
+    QCOMPARE(model->rowCount(), 1);
+    QCOMPARE(model->rowCount(model->index(0, 0)), 3);
+}
+
+// What the store holds after each change, with no further one.
+void MainWindowTest::everyChangeOfTheTabsIsSaved()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    const auto names = [&fixture] {
+        QStringList names;
+        for (const QString &search : storedSearches(fixture)) {
+            names << search.section('"', 5, 5);
+        }
+        return names;
+    };
+    // Starting stores nothing of itself.
+    QCOMPARE(names(), QStringList());
+    tabs->setCurrentIndex(1);
+    QCOMPARE(names(), (QStringList{"Search 1", "Search 2"}));
+    renameSearch(*fixture.window, 0, "Belts");
+    QCOMPARE(names(), (QStringList{"Belts", "Search 2"}));
+    switchToByItemView(fixture);
+    QVERIFY(storedSearches(fixture).at(1).contains(R"("view":"by_item")"));
+    openTradeLink(*fixture.window, kTradeLink);
+    QCOMPARE(names(), (QStringList{"Belts", "Search 2", "Search 3"}));
+    fixture.window->OnGameDataLoaded(realGameData());
+
+    // Closing a tab deletes its search: one that is not shown, the one that
+    // is, and the last, whose place an empty one takes.
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(names(), (QStringList{"Search 2", "Search 3"}));
+    fixture.window->OnDeleteTabClicked(1);
+    QCOMPARE(names(), QStringList{"Search 2"});
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(names(), QStringList{"Search 4"});
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 4 [0]", "+"}));
+}
+
+void MainWindowTest::quittingSavesAnEditStillWaiting_data()
+{
+    QTest::addColumn<int>("answer");
+    QTest::addColumn<QString>("stored");
+    QTest::newRow("yes") << int(QMessageBox::Yes) << storedNameSearch("Search 1", "alpha");
+    QTest::newRow("no") << int(QMessageBox::No) << QString();
+}
+
+void MainWindowTest::quittingSavesAnEditStillWaiting()
+{
+    QFETCH(int, answer);
+    QFETCH(QString, stored);
+    MainWindowFixture fixture;
+    QTest::keyClicks(findNameFilter(*fixture.window), "alpha");
+    QTimer::singleShot(0, [answer] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->button(QMessageBox::StandardButton(answer))->click();
+        }
+    });
+    QCOMPARE(fixture.window->close(), answer == QMessageBox::Yes);
+    QCOMPARE(storedSearches(fixture).value(0), stored);
+}
+
+// Only closing its tab deletes a search. One this build cannot read has no
+// tab, is said in the log, and is there after every save.
+void MainWindowTest::aSearchThatCannotBeReadIsKept()
+{
+    MainWindowFixture fixture;
+    const QString later = R"({"version":2,"name":"Later","shape":"another"})";
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(),
+                                     {later, storedNameSearch("A", "alpha"), "{"}));
+    const LogCapture log(spdlog::level::warn);
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("a stored search is not shown").size(), 2);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "+"}));
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    const QStringList stored = storedSearches(fixture);
+    QCOMPARE(stored.size(), 3);
+    QVERIFY(stored.at(0).contains("Search 1"));
+    QCOMPARE(stored.sliced(1), (QStringList{later, "{"}));
+}
+
+void MainWindowTest::nothingIsSavedOverSearchesThatCouldNotBeAskedFor()
+{
+    MainWindowFixture fixture;
+    const QStringList stored{storedNameSearch("A", "alpha")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    QSqlQuery query(*fixture.buyoutFixture.db);
+    QVERIFY(query.exec("ALTER TABLE searches RENAME TO out_of_reach"));
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    QVERIFY(query.exec("ALTER TABLE out_of_reach RENAME TO searches"));
+    findSearchTabs(*fixture.window)->setCurrentIndex(1);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
+void MainWindowTest::eachRealmHasItsOwnSearches()
+{
+    MainWindowFixture fixture;
+    const QStringList stored{storedNameSearch("A", "alpha"), storedNameSearch("B", "beta")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    // Another league of the realm has the same searches.
+    fixture.openWindow(makeTestIdentity("TestAccount", "pc", "Hardcore"), fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "B", "+"}));
+    fixture.openWindow(makeTestIdentity("TestAccount", "sony", "Standard"), fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    findSearchTabs(*fixture.window)->setCurrentIndex(1);
+    QCOMPARE(fixture.searchRepo->load("sony").value().size(), 2);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
+// #784: a group switched off takes its filters out of the search at once and
+// closes, and the form's column is as wide as it was. It is off when its
+// search is shown again, and when a trade link has it off; Clear switches every
+// group on. ACQ_TEST_SCREENSHOT_DIR saves what it looks like.
+void MainWindowTest::aGroupThatIsOffFiltersNothing_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+void MainWindowTest::aGroupThatIsOffFiltersNothing()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    ScreenshotOnFailure screenshot{*fixture.window};
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(tabs && clear);
+    const auto groupSwitch = [&](const QString &heading) -> QCheckBox * {
+        for (auto *button : fixture.window->findChildren<QToolButton *>()) {
+            if (button->text() == heading) {
+                return button->parentWidget()->findChild<QCheckBox *>("searchGroupEnabled");
+            }
+        }
+        return nullptr;
+    };
+    auto *misc = groupSwitch("Miscellaneous");
+    auto *requirements = groupSwitch("Requirements");
+    QVERIFY(misc && requirements);
+
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha-item", "Alpha", "Sword", tab)},
+                                           {tab},
+                                           false);
+    QTest::qWait(50);
+    const int width = clear->parentWidget()->width();
+
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "Yes");
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [0]"));
+    misc->click();
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QVERIFY(!priced->isVisible());
+
+    // Nothing of the link is left out.
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "H4sIAAAAAAAA_4WOUQqDMBBE7zLfoYRN2mCuUkRSTSGQqtUoiuzdixaK2EL3b3d483ZBn1"
+                           "waetgFTZtCU8PC1TNYbEkPe12Q5tZv9woC9xCT795BqGDhpzaGMqTTChSKskxpI7WCwOji"
+                           "4NfuR6hhjWTOWXz6ymaoEwSq0Ltb9BVs6gZ_pIj_O5WhM2nS5supJK_GH5AmkpJMRhqcc7"
+                           "6TLOj8s9itxwd3URzj5nIT7EXyOi-wYTopVAEAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 1);
+    QVERIFY(misc->isChecked());
+    QVERIFY(!requirements->isChecked());
+    const auto groups = fixture.window->findChildren<QCheckBox *>("modsGroupEnabled");
+    QCOMPARE(groups.size(), 2);
+    QVERIFY(groups.at(0)->isChecked());
+    QVERIFY(!groups.at(1)->isChecked());
+    QTest::qWait(50);
+    QCOMPARE(clear->parentWidget()->width(), width);
+    saveTestScreenshot(*fixture.window, "link");
+
+    tabs->setCurrentIndex(0);
+    QVERIFY(!misc->isChecked());
+    QVERIFY(requirements->isChecked());
+    QCOMPARE(priced->currentText(), QString("Yes"));
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "off");
+
+    clear->click();
+    QVERIFY(misc->isChecked());
+    QCOMPARE(priced->currentIndex(), 0);
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(0);
+    QVERIFY(misc->isChecked());
+}
+
+void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    const QString answer
+        = openTradeLink(*fixture.window,
+                        "https://www.pathofexile.com/trade/search/Standard/Q3rKXnTn");
+    QVERIFY2(answer.startsWith("This link does not hold its search."), qPrintable(answer));
+    QCOMPARE(openTradeLink(*fixture.window, std::nullopt), QString());
+    QCOMPARE(openTradeLink(*fixture.window, ""), QString());
+    QCOMPARE(tabs->count(), 2);
+    QCOMPARE(tabs->currentIndex(), 0);
+}
+
+// The game data can arrive after the window (#386).
+void MainWindowTest::aTradeLinkWaitsForTheGameData()
+{
+    MainWindowFixture fixture;
+    MainWindow window(*fixture.settings,
+                      fixture.identity,
+                      *fixture.networkManager,
+                      *fixture.rateLimiter,
+                      *fixture.itemsManager,
+                      *fixture.buyoutFixture.manager,
+                      *fixture.stashRepo,
+                      *fixture.characterRepo,
+                      *fixture.searchRepo,
+                      *fixture.currencyManager,
+                      *fixture.shop,
+                      *fixture.imageCache,
+                      QDir(fixture.tempDir.path()));
+    auto *tabs = findSearchTabs(window);
+    QVERIFY(tabs);
+    const QString answer = openTradeLink(window, kTradeLink);
+    QVERIFY2(answer.startsWith("The game data has not loaded yet."), qPrintable(answer));
+    QCOMPARE(tabs->count(), 2);
+
+    QGuiApplication::clipboard()->setText("before");
+    const QString exported = exportTradeLink(window);
+    QVERIFY2(exported.startsWith("The game data has not loaded yet."), qPrintable(exported));
+    QCOMPARE(QGuiApplication::clipboard()->text(), QString("before"));
+}
+
+void MainWindowTest::theSearchIsCopiedAsATradeLink_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+// #798: a press copies the search as a link, for the session's league unless
+// another is chosen, and the status bar says so. The button and the list are a
+// row that makes the form's column no wider. ACQ_TEST_SCREENSHOT_DIR saves
+// what they look like.
+void MainWindowTest::theSearchIsCopiedAsATradeLink()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens", "Standard", "Hardcore"});
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *button = fixture.window->findChild<QPushButton *>("exportTradeLinkButton");
+    auto *leagues = fixture.window->findChild<QComboBox *>("tradeLeagueComboBox");
+    auto *import_button = fixture.window->findChild<QPushButton *>("tradeLinkButton");
+    QVERIFY(button);
+    QVERIFY(leagues);
+    QVERIFY(import_button);
+    QCOMPARE(button->text(), QString("Export Trade Link"));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+
+    // The maintainer's search, opened from its link and copied again.
+    const QString address = "https://www.pathofexile.com/trade/search/";
+    const QString id = "H4sIAAAAAAAAEyXJwQkAIQwF0V7-"
+                       "WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRM"
+                       "aiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA";
+    QCOMPARE(openTradeLink(*fixture.window, address + "Covens/" + id), QString());
+    QCOMPARE(exportTradeLink(*fixture.window), QString());
+    const QString copied = QGuiApplication::clipboard()->text();
+    QVERIFY2(copied.startsWith(address + "Standard/"), qPrintable(copied));
+    const auto queryOf = [](const QString &link) {
+        return Util::Gunzip(QByteArray::fromBase64(link.section('/', -1).toLatin1(),
+                                                   QByteArray::Base64UrlEncoding));
+    };
+    QVERIFY(queryOf(copied));
+    QCOMPARE(queryOf(copied), queryOf(id));
+    QCOMPARE(fixture.window->statusBar()->currentMessage(),
+             QString("The trade link for Standard is on the clipboard."));
+
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "export");
+    QWidget *column = button->parentWidget();
+    QVERIFY(button->width() >= button->sizeHint().width());
+    QVERIFY2(leagues->width() >= 60, qPrintable(QString::number(leagues->width())));
+    QCOMPARE(leagues->geometry().right(), import_button->geometry().right());
+    const int width = column->width();
+    const int narrowest = column->minimumSizeHint().width();
+    button->hide();
+    leagues->hide();
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    QCOMPARE(column->minimumSizeHint().width(), narrowest);
+}
+
+// An edit the timer still holds is in the link, and what the site cannot say
+// is in a message.
+void MainWindowTest::whatATradeLinkLeavesOutIsSaid()
+{
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *name = findNameFilter(*fixture.window);
+    QVERIFY(name);
+    QTest::keyClicks(name, "alpha");
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "Yes");
+    QCOMPARE(exportTradeLink(*fixture.window),
+             QString("The trade link for Standard is on the clipboard. Some of the search is left "
+                     "out of it, or is read differently there:\n\n"
+                     "- The site has no filter \"Priced\"."));
+    const auto read = ReadTradeLink(QGuiApplication::clipboard()->text(),
+                                    BuildFilterCatalog(*fixture.buyoutFixture.manager,
+                                                       *fixture.gameData),
+                                    *fixture.gameData);
+    QVERIFY(read);
+    QCOMPARE(std::ranges::count_if(read->states, IsActive), 1);
+    QCOMPARE(std::ranges::count(read->states, FilterState(TextState{"alpha"})), 1);
+}
+
+// The session's league is chosen whether the leagues hold it or not.
+void MainWindowTest::theLeagueOfATradeLinkIsChosen()
+{
+    MainWindowFixture fixture;
+    auto *leagues = fixture.window->findChild<QComboBox *>("tradeLeagueComboBox");
+    QVERIFY(leagues);
+    const auto listed = [leagues] {
+        QStringList texts;
+        for (int index = 0; index < leagues->count(); ++index) {
+            texts << leagues->itemText(index);
+        }
+        return texts;
+    };
+    QCOMPARE(listed(), QStringList{"Standard"});
+    fixture.window->OfferTradeLeagues({"Covens", "Standard"});
+    QCOMPARE(listed(), (QStringList{"Covens", "Standard"}));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens"});
+    QCOMPARE(listed(), (QStringList{"Standard", "Covens", "Hardcore Covens"}));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+
+    leagues->setCurrentIndex(2);
+    QCOMPARE(exportTradeLink(*fixture.window), QString());
+    const QString link = QGuiApplication::clipboard()->text();
+    QVERIFY2(link.startsWith("https://www.pathofexile.com/trade/search/Hardcore%20Covens/H4sI"),
+             qPrintable(link));
+}
+
+void MainWindowTest::aTradeLinkIsForTheFirstGame_data()
+{
+    QTest::addColumn<QString>("realm");
+    QTest::addColumn<bool>("offered");
+    QTest::newRow("pc") << "pc" << true;
+    QTest::newRow("sony") << "sony" << true;
+    QTest::newRow("xbox") << "xbox" << true;
+    QTest::newRow("poe2") << "poe2" << false;
+}
+
+void MainWindowTest::aTradeLinkIsForTheFirstGame()
+{
+    QFETCH(QString, realm);
+    QFETCH(bool, offered);
+    MainWindowFixture fixture;
+    fixture.openWindow(makeTestIdentity("TestAccount", realm, "Standard"), fixture.gameData);
+    for (const char *name : {"exportTradeLinkButton", "tradeLeagueComboBox"}) {
+        const auto *widget = fixture.window->findChild<QWidget *>(name);
+        QVERIFY2(widget, name);
+        QCOMPARE(widget->isEnabled(), offered);
+        QCOMPARE(widget->toolTip() == "The link is for the Path of Exile 1 trade site", !offered);
+    }
+}
+
+// #761: at the window's default size the form's column is as wide with every
+// group open as with every group closed, and has no horizontal scroll bar.
+// Clear is below the part that scrolls, so it is in sight wherever the form
+// is scrolled to. ACQ_TEST_SCREENSHOT_DIR saves what the form looks like.
+void MainWindowTest::openingEveryGroupKeepsTheFormsColumn_data()
+{
+    QTest::addColumn<QString>("styleSheet");
+    QTest::newRow("default") << QString();
+    QTest::newRow("dark") << ":qdarkstyle/dark/darkstyle.qss";
+    QTest::newRow("light") << ":qdarkstyle/light/lightstyle.qss";
+}
+
+void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    QCOMPARE(fixture.window->size(), QSize(1280, 720));
+    ScreenshotOnFailure screenshot{*fixture.window};
+
+    auto *name = findNameFilter(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(name);
+    QVERIFY(clear);
+    QScrollArea *form = nullptr;
+    for (QWidget *above = name; above && !form; above = above->parentWidget()) {
+        form = qobject_cast<QScrollArea *>(above);
+    }
+    QVERIFY(form);
+    const auto heading = [&](const QString &text) -> QAbstractButton * {
+        for (auto *button : form->findChildren<QAbstractButton *>()) {
+            if (button->text() == text) {
+                return button;
+            }
+        }
+        return nullptr;
+    };
+    const auto settle = [] {
+        // The scroll area follows its content in the event loop.
+        QTest::qWait(50);
+    };
+    const QStringList headings{"Weapon Filters",
+                               "Armour Filters",
+                               "Socket Filters",
+                               "Requirements",
+                               "Map Filters",
+                               "Miscellaneous",
+                               "Stat Filters"};
+
+    settle();
+    const int closed = form->width();
+    // The whole form is in sight, with only the Stat Filters open.
+    QVERIFY(!form->verticalScrollBar()->isVisible());
+    for (const QString &text : headings) {
+        QVERIFY2(heading(text), qPrintable(text));
+        QVERIFY2(heading(text)->isVisible(), qPrintable(text));
+    }
+    saveTestScreenshot(*fixture.window, "closed");
+
+    // One group held open by a value: the other groups stay closed.
+    heading("Armour Filters")->click();
+    QLineEdit *armour = nullptr;
+    for (auto *label : form->findChildren<QLabel *>()) {
+        if (label->text() == "Armour") {
+            armour = label->parentWidget()->findChild<QLineEdit *>();
+        }
+    }
+    QVERIFY(armour);
+    QTest::keyClicks(armour, "100");
+    heading("Armour Filters")->click();
+    QTest::qWait(500);
+    QVERIFY(armour->isVisible());
+    QCOMPARE(form->width(), closed);
+    saveTestScreenshot(*fixture.window, "held-open");
+
+    for (const QString &text : headings) {
+        // One is held open, the other starts open.
+        if ((text != "Armour Filters") && (text != "Stat Filters")) {
+            heading(text)->click();
+        }
+    }
+    settle();
+    QVERIFY(form->verticalScrollBar()->isVisible());
+    QVERIFY(!form->horizontalScrollBar()->isVisible());
+    QCOMPARE(form->width(), closed);
+    saveTestScreenshot(*fixture.window, "open");
+    form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum() / 2);
+    settle();
+    saveTestScreenshot(*fixture.window, "open-middle");
+
+    // #762: a flag's list stands where a number filter has its two boxes.
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "No");
+    const auto boxesOf = [form](const QString &caption) {
+        for (const auto *label : form->findChildren<QLabel *>()) {
+            if (label->text() == caption) {
+                return label->parentWidget()->findChildren<QLineEdit *>();
+            }
+        }
+        return QList<QLineEdit *>{};
+    };
+    const QList<QLineEdit *> quality = boxesOf("Quality");
+    QCOMPARE(quality.size(), 2);
+    const auto span = [form](const QWidget *first, const QWidget *last) {
+        return QRect(first->mapTo(form, QPoint(0, 0)),
+                     last->mapTo(form, last->rect().bottomRight()));
+    };
+    const QRect list = span(priced, priced);
+    const QRect boxes = span(quality.front(), quality.back());
+    QCOMPARE(list.right(), boxes.right());
+#ifndef Q_OS_MACOS
+    // The macOS style has no one spacing between widgets for the list to
+    // take the place of.
+    QCOMPARE(list.left(), boxes.left());
+#endif
+    QCOMPARE(form->width(), closed);
+    form->ensureWidgetVisible(priced, 0, 80);
+    settle();
+    saveTestScreenshot(*fixture.window, "flag-no");
+
+    // #763: a socket filter has min and max where every number filter has
+    // them, and its colours under them. Its name is not cut short.
+    for (const QString caption : {"Sockets", "Link Groups"}) {
+        const QList<QLineEdit *> sockets = boxesOf(caption);
+        QCOMPARE(sockets.size(), 6);
+        for (qsizetype index = 0; index < sockets.size(); ++index) {
+            QTest::keyClicks(sockets[index], QString::number(index));
+        }
+        const QRect bounds = span(sockets[0], sockets[1]);
+        const QRect colours = span(sockets[2], sockets[5]);
+        QCOMPARE(bounds.left(), boxes.left());
+        QCOMPARE(bounds.right(), boxes.right());
+        QVERIFY(bounds.bottom() < colours.top());
+        QCOMPARE(colours.right(), boxes.right());
+    }
+    QCOMPARE(form->width(), closed);
+    form->ensureWidgetVisible(boxesOf("Sockets").front(), 0, 80);
+    settle();
+    saveTestScreenshot(*fixture.window, "sockets");
+    form->ensureWidgetVisible(priced, 0, 80);
+    settle();
+
+    // The wheel over a list scrolls the form and leaves the choice.
+    const int scrolled = form->verticalScrollBar()->value();
+    // Through the window, as the system sends it: only then is it passed on
+    // to what the list is in.
+    QTest::wheelEvent(fixture.window->windowHandle(),
+                      priced->mapTo(fixture.window.get(), priced->rect().center()),
+                      QPoint(0, 120));
+    QCOMPARE(priced->currentText(), QString("No"));
+    QVERIFY(form->verticalScrollBar()->value() < scrolled);
+
+    // Clear is not in the part that scrolls.
+    form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+    settle();
+    QVERIFY(!form->isAncestorOf(clear));
+    QVERIFY(clear->isVisible());
+    QVERIFY(clear->visibleRegion().boundingRect() == clear->rect());
+    saveTestScreenshot(*fixture.window, "open-scrolled");
+}
+
+// #765: the Stat Filters at the window's default size, in each theme. They
+// ask for no wider a column whatever groups and rows they hold, and nothing
+// in a group is cut off. ACQ_TEST_SCREENSHOT_DIR saves what they look like.
+void MainWindowTest::statGroupsFitTheFormsColumn_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+void MainWindowTest::statGroupsFitTheFormsColumn()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->show();
+    fixture.window->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
+    ScreenshotOnFailure screenshot{*fixture.window};
+
+    QScrollArea *form = nullptr;
+    auto *addGroup = fixture.window->findChild<QPushButton *>("modsAddGroupButton");
+    QVERIFY(addGroup);
+    for (QWidget *above = addGroup; above && !form; above = above->parentWidget()) {
+        form = qobject_cast<QScrollArea *>(above);
+    }
+    QVERIFY(form);
+    // The column with the Stat Filters closed, which start open.
+    QAbstractButton *heading = nullptr;
+    for (auto *button : form->findChildren<QAbstractButton *>()) {
+        if (button->text() == "Stat Filters") {
+            heading = button;
+        }
+    }
+    QVERIFY(heading);
+    QTest::qWait(50);
+    QVERIFY(addGroup->isVisible());
+    // The form with one empty group is in sight whole.
+    QVERIFY(!form->verticalScrollBar()->isVisible());
+    saveTestScreenshot(*fixture.window, "fresh");
+    heading->click();
+    QTest::qWait(50);
+    QVERIFY(!addGroup->isVisible());
+    const int column = form->width();
+    // What the four rows at the top ask for decides the column. The width it
+    // has cannot tell: a form that asked for more has widened it already, and
+    // it stays so.
+    const auto *rows = form->widget()->layout();
+    const auto asked = [rows](int count) {
+        int width = 0;
+        for (int index = 0; index < count; ++index) {
+            width = std::max(width, rows->itemAt(index)->minimumSize().width());
+        }
+        return width;
+    };
+    const int top_rows = asked(4);
+    QCOMPARE(asked(rows->count()), top_rows);
+    heading->click();
+
+    const auto check = [&](const char *step) {
+        QTest::qWait(50); // the scroll area follows its content
+        form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
+        QTest::qWait(50);
+        saveTestScreenshot(*fixture.window, step);
+        QCOMPARE(form->width(), column);
+        QCOMPARE(asked(rows->count()), top_rows);
+        QVERIFY(!form->horizontalScrollBar()->isVisible());
+        for (auto *group : form->findChildren<QFrame *>("modsGroup")) {
+            for (auto *child : group->findChildren<QWidget *>()) {
+                if (child->isWindow() || !child->isVisible()) {
+                    continue; // a name list, a box of another type
+                }
+                const QRect shown(child->mapTo(group, QPoint()), child->size());
+                QVERIFY2(group->rect().contains(shown), qPrintable(child->objectName()));
+            }
+        }
+    };
+    const auto addRow = [&](int group, const QString &mod, const QStringList &numbers) {
+        form->findChildren<QPushButton *>("modsAddButton").at(group)->click();
+        auto *row = form->findChildren<QFrame *>("modsGroup")
+                        .at(group)
+                        ->findChildren<QWidget *>("modsRow")
+                        .last();
+        // The offscreen platform leaves the window inactive when a list closes.
+        fixture.window->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
+        auto *name = row->findChild<QLineEdit *>("modsRowName");
+        QCoreApplication::processEvents(); // shows the row
+        name->setFocus();
+        // The list of names has the keyboard while it is open.
+        QWidget *list = name->findChild<QCompleter *>()->popup();
+        for (const QChar character : mod) {
+            QTest::keyClick(list->isVisible() ? list : name, character.toLatin1());
+        }
+        QTest::keyClick(list->isVisible() ? list : name, Qt::Key_Tab);
+        QVERIFY(row->isAncestorOf(QApplication::focusWidget()));
+        QCOMPARE(name->cursorPosition(), 0); // left, it shows the name's start
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMin"), numbers.at(0));
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowMax"), numbers.at(1));
+        QTest::keyClicks(row->findChild<QLineEdit *>("modsRowWeight"), numbers.at(2));
+    };
+    const auto type = [&](int group) {
+        return form->findChildren<QComboBox *>("modsGroupType").at(group);
+    };
+
+    addRow(0, "+# to maximum Life", {"70", "", ""});
+    addRow(0, "+#% total to Fire Resistance", {"30", "45", ""});
+    form->findChildren<QCheckBox *>("modsRowEnabled").at(1)->click();
+    check("and");
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    addGroup->click();
+    type(1)->setCurrentText("Count");
+    QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(1), "2");
+    addRow(1, "+#% to Fire Resistance", {"30", "", ""});
+    addRow(1, "+#% to Cold Resistance", {"30", "", ""});
+    addRow(1, "+#% to Lightning Resistance", {"30", "", ""});
+    check("count");
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    addGroup->click();
+    type(2)->setCurrentText("Weighted Sum v2");
+    QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(2), "120");
+    addRow(2, "+# to maximum Life", {"", "", "1"});
+    addRow(2, "+#% total Elemental Resistance", {"30", "100", "0.5"});
+    addRow(2, "", {"", "", ""});
+    check("weighted-sum");
+}
+
 // A rare belt in `tab` with these mods, as the game sends them.
 static std::shared_ptr<Item> makeBeltWithMods(const GameData &gameData,
                                               const ItemLocation &tab,
@@ -1053,6 +2233,47 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     QCOMPARE(held->text(), "Free typed mod");
 }
 
+// #778: a row marked as naming no mod loses the mark when a snapshot or a
+// tab's delta brings an item with that name, which the row then finds, and
+// has it again when newly loaded game data starts the names over.
+void MainWindowTest::modRowIsMarkedWhileNoListHasItsName()
+{
+    MainWindowFixture fixture;
+    auto *addButton = fixture.window->findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    addButton->click();
+    const auto boxes = fixture.window->findChildren<QLineEdit *>("modsRowName");
+    QCOMPARE(boxes.size(), 2);
+    boxes.at(0)->setText("Allocates Watchtowers");
+    boxes.at(1)->setText("#% reduced Hiring Fee");
+    const auto marked = [&boxes] {
+        QList<bool> marks;
+        for (const QLineEdit *box : boxes) {
+            marks << !box->styleSheet().isEmpty();
+        }
+        return marks;
+    };
+    QCOMPARE(marked(), QList<bool>({true, true}));
+
+    const ItemLocation tab = makeTestStashLocation();
+    const auto belt = [&fixture, &tab](const QString &id, const QString &lines) {
+        return makeBeltWithMods(*fixture.gameData, tab, id, lines);
+    };
+    fixture.itemsManager
+        ->OnItemsRefreshed({belt("whole", R"json("enchantMods": ["Allocates Watchtowers"])json")},
+                           {tab},
+                           false);
+    QCOMPARE(marked(), QList<bool>({false, true}));
+    fixture.itemsManager->OnTabRefreshed(
+        tab,
+        {belt("delta", R"json("explicitMods": [{"description": "9% reduced Hiring Fee"}])json")});
+    QCOMPARE(marked(), QList<bool>({false, false}));
+
+    fixture.window->OnGameDataLoaded(fixture.gameData);
+    QCOMPARE(marked(), QList<bool>({true, true}));
+}
+
 // #541, ruled 2026-12-07: the Mods filter's list offers the names that more
 // of the loaded items have first. The items are counted when a snapshot
 // arrives and when a refresh ends without one, the items its deltas left
@@ -1070,14 +2291,18 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
     addButton->click();
     auto *box = fixture.window->findChild<QLineEdit *>("modsRowName");
     QVERIFY(box);
-    // What the list offers for "life", typed in place of what the box holds.
-    const auto offered = [box] {
+    // What the list offers for "life", typed in place of what the box holds,
+    // without the pseudo-mods, which are the game data's only names.
+    const auto offered = [box, &fixture] {
         box->selectAll();
         QTest::keyClicks(box, "life");
         const QAbstractItemView *list = box->findChild<QCompleter *>()->popup();
         QStringList names;
         for (int row = 0; list->isVisible() && row < list->model()->rowCount(); ++row) {
-            names << list->model()->index(row, 0).data().toString();
+            const QString name = list->model()->index(row, 0).data().toString();
+            if (!fixture.gameData->IsModName(name)) {
+                names << name;
+            }
         }
         return names;
     };
@@ -1097,6 +2322,15 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
     const QString life = "+# to maximum Life";
     const QString increased = "#% increased maximum Life";
     const QString regen = "Regenerate # Life per second";
+    // The names in this order, and after them, in the same one, those of
+    // the explicit mods, which all the lines are.
+    const auto inOrder = [](const QStringList &names) {
+        QStringList all = names;
+        for (const QString &name : names) {
+            all << "explicit " + name;
+        }
+        return all;
+    };
 
     // The start-up snapshot: two items regenerate, one has the other two.
     fixture.itemsManager
@@ -1105,7 +2339,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                             belt("life-1", {"+92 to maximum Life", "8% increased maximum Life"})},
                            {tab},
                            true);
-    QCOMPARE(offered(), QStringList({regen, life, increased}));
+    QCOMPARE(offered(), inOrder({regen, life, increased}));
 
     // A refresh's delta leaves the tab with other items. The order waits
     // for the refresh's end.
@@ -1113,12 +2347,12 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                                          {belt("increased-1", {"8% increased maximum Life"}),
                                           belt("increased-2", {"10% increased maximum Life"}),
                                           belt("life-2", {"+75 to maximum Life"})});
-    QCOMPARE(offered(), QStringList({regen, life, increased}));
+    QCOMPARE(offered(), inOrder({regen, life, increased}));
 
     // The refresh fails, so no snapshot follows: the items the delta left
     // are counted.
     fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
-    QCOMPARE(offered(), QStringList({increased, life, regen}));
+    QCOMPARE(offered(), inOrder({increased, life, regen}));
 
     // A refresh that completes ends with its snapshot.
     fixture.itemsManager->OnItemsRefreshed({belt("life-3", {"+61 to maximum Life"}),
@@ -1127,7 +2361,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
                                            {tab},
                                            false);
     fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    QCOMPARE(offered(), QStringList({life, regen, increased}));
+    QCOMPARE(offered(), inOrder({life, regen, increased}));
 }
 
 void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()
@@ -2739,7 +3973,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
     QVERIFY(tree);
     QVERIFY(viewCombo);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
 
     const ItemLocation tab = makeTestStashLocation("stash-priced-commit", "Dump", 0);
@@ -2754,7 +3988,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
         viewCombo->setCurrentIndex(1);
         emit viewCombo->activated(1);
     }
-    priced->click();
+    pick(*priced, "Yes");
 
     auto *model = tree->model();
     const auto bucket = [&] {
@@ -2783,6 +4017,47 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     QVERIFY(!fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton")->isEnabled());
 }
 
+// #762: Priced: No follows the prices as Yes does. An item given a price
+// leaves the view at that commit, and one whose price is cleared enters it.
+void MainWindowTest::pricedNoFollowsAPriceCommit()
+{
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    const ItemLocation tab = makeTestStashLocation("stash-unpriced", "Dump", 0);
+    Items items;
+    items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
+    items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
+    items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tab));
+    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    auto &manager = *fixture.buyoutFixture.manager;
+    QVERIFY(manager.Set(*items[0], makeChaosBuyout(5)));
+    pick(*priced, "No");
+
+    auto *model = tree->model();
+    const auto bucket = [&] { return findBucket(*model, tab.GetHeader()); };
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Bravo Sword", "Charlie Sword"}));
+    tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket(), "Bravo Sword"),
+                                            QItemSelectionModel::ClearAndSelect
+                                                | QItemSelectionModel::Rows);
+    applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "4");
+    QCoreApplication::processEvents();
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Charlie Sword"}));
+
+    // The game prices Charlie by a note, and takes it back.
+    const Items noted{items[0],
+                      items[1],
+                      makeMainWindowItemWithNote("item-c", "Charlie", "Sword", tab, "~b/o 3 chaos")};
+    fixture.itemsManager->OnTabRefreshed(tab, noted);
+    QCoreApplication::processEvents();
+    QVERIFY(!bucket().isValid());
+    fixture.itemsManager->OnTabRefreshed(tab, items);
+    QCoreApplication::processEvents();
+    QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Charlie Sword"}));
+}
+
 // A price set on a tab reaches the items that inherit it: they enter the
 // Priced view at that commit, and leave it when the tab's price is cleared.
 // The rest of what the tree shows does not change (#375): the tab the user
@@ -2794,7 +4069,7 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     ScreenshotOnFailure screenshot{*fixture.window};
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
 
     const ItemLocation tab = makeTestStashLocation("stash-priced-tab", "Dump", 0);
@@ -2806,7 +4081,7 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     fixture.itemsManager->OnItemsRefreshed(items, {tab, other}, false);
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[2], makeChaosBuyout(7)));
-    priced->click();
+    pick(*priced, "Yes");
 
     auto *model = tree->model();
     QVERIFY(findBucket(*model, tab.GetHeader()).isValid());
@@ -2883,7 +4158,7 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-background", "Dump", 0);
     Items items;
@@ -2893,9 +4168,9 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
 
     // Search 1 shows priced items; Search 2 shows everything.
-    priced->click();
+    pick(*priced, "Yes");
     fixture.window->OnTabChange(1);
-    QVERIFY(!priced->isChecked());
+    QCOMPARE(priced->currentText(), QString("Any"));
 
     // In Search 2, Bravo is priced; Search 1 is marked and re-filters when
     // shown again.
@@ -2938,7 +4213,7 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-game", "Dump", 0);
     const ItemLocation named = makeTestStashLocation("stash-game", "~price 2 chaos", 0);
@@ -2947,7 +4222,7 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
-    priced->click();
+    pick(*priced, "Yes");
     auto *model = tree->model();
     const auto names = [&] {
         const QModelIndex bucket = findBucket(*model, tab.GetHeader());
@@ -2998,7 +4273,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QVERIFY(viewCombo);
     QVERIFY(value);
     QVERIFY(type);
-    QCheckBox *priced = pricedCheckBox(fixture);
+    QComboBox *priced = pricedList(fixture);
     QVERIFY(priced);
     const ItemLocation tab = makeTestStashLocation("stash-keep-a", "Dump", 0);
     const ItemLocation named = makeTestStashLocation("stash-keep-b", "~price 2 chaos", 1);
@@ -3011,7 +4286,7 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     QVERIFY(fixture.buyoutFixture.manager->Set(*items[1], makeChaosBuyout(6)));
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
-    priced->click();
+    pick(*priced, "Yes");
     auto *model = tree->model();
     const auto flat = [&] { return model->index(0, 0); };
     QCOMPARE(sortedItemNames(*model, flat()),
@@ -3087,7 +4362,7 @@ namespace {
                 fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(5));
             }
             this->items = items;
-            pricedCheckBox(fixture)->click();
+            pick(*pricedList(fixture), "Yes");
             model = tree->model();
         }
 
@@ -6862,7 +8137,7 @@ namespace {
                 || !manager.Set(*items[3], makeChaosBuyout(8))) {
                 qFatal("PricedFilterPress: a price was not set");
             }
-            pricedCheckBox(fixture)->click();
+            pick(*pricedList(fixture), "Yes");
             // By name: the order follows no price, so only the filter moves
             // a row.
             tree->header()->setSortIndicator(0, Qt::AscendingOrder);

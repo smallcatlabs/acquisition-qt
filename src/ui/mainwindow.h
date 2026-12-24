@@ -11,6 +11,7 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
+#include <QStringList>
 #include <QTimer>
 
 #include <functional>
@@ -45,6 +46,7 @@ class CharacterRepo;
 class CurrencyDialog;
 class ShopHistoryDialog;
 class CurrencyManager;
+class FittedComboBox;
 class GameData;
 class ImageCache;
 class Item;
@@ -56,6 +58,7 @@ class RateLimiter;
 class RateLimitDialog;
 class Search;
 class SearchForm;
+class SearchRepo;
 class Shop;
 class StashRepo;
 class UpdateChecker;
@@ -82,6 +85,7 @@ public:
                         BuyoutManager &buyout_manager,
                         StashRepo &stash_repo,
                         CharacterRepo &character_repo,
+                        SearchRepo &search_repo,
                         CurrencyManager &currency_manager,
                         Shop &shop,
                         ImageCache &image_cache,
@@ -91,7 +95,7 @@ public:
     // The game data has arrived, before or after the window was built: the
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
-    void OnGameDataLoaded(const GameData &game_data);
+    void OnGameDataLoaded(std::shared_ptr<const GameData> game_data);
     // Newer game data waits for the next start (#644): a note at the right
     // of the status bar says so until then.
     void OnGameDataUpdateInstalled();
@@ -100,6 +104,9 @@ public:
     // bar, where what the status bar says meanwhile does not cover it. A
     // click opens the backups folder, and the line goes.
     void ShowBackupNotice(const QString &line);
+    // The leagues a trade site link can be made for, besides the session's,
+    // which is the one chosen (#798).
+    void OfferTradeLeagues(const QStringList &leagues);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
@@ -135,6 +142,14 @@ public slots:
 
     void OnSearchFormChange();
     void OnDelayedSearchFormChange();
+    // Empties every filter of the current search and filters it again at
+    // once. The search keeps its name, its view and its tab.
+    void OnClearSearchForm();
+    // Asks for a trade site link and opens its search as a new one (#766).
+    void OnTradeLink();
+    // Copies the current search as a trade site link for the league chosen
+    // beside the button (#798).
+    void OnExportTradeLink();
     void OnTabChange(int index);
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);
@@ -246,6 +261,17 @@ private:
     // The selected rows that can take a price.
     PriceTargets SelectedPriceTargets() const;
     void NewSearch();
+    // The last tab becomes one of `caption`, and a new "+" follows it.
+    void AddSearchTab(const QString &caption);
+    // Shows a search that has its tab already, filtered if it needs it.
+    void ActivateSearch(Search &search);
+    // The tabs of the last session in this realm, the first of them shown;
+    // one new search when there are none.
+    void RestoreSearches();
+    // Stores every tab's search as it now is. Called when a tab was added,
+    // left, renamed or closed, when the view changed, and when the window
+    // closes; what is typed in between is stored by the next of these.
+    void SaveSearches();
     void InitializeRateLimitDialog();
     void InitializeLogging();
     void InitializeSearchForm();
@@ -271,10 +297,14 @@ private:
     BuyoutManager &m_buyout_manager;
     StashRepo &m_stash_repo;
     CharacterRepo &m_character_repo;
+    SearchRepo &m_search_repo;
     CurrencyManager &m_currency_manager;
     Shop &m_shop;
     ImageCache &m_image_cache;
     const QDir m_app_data_dir;
+
+    // Null until it has loaded.
+    std::shared_ptr<const GameData> m_game_data;
 
     // The names the Mods filter offers: the game data's, and the own-text
     // names of the items each refresh brings (#429). Declared ahead of the
@@ -291,6 +321,11 @@ private:
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
     std::vector<std::unique_ptr<Search>> m_searches;
+    // The stored searches this build cannot read, which every save keeps
+    // behind the tabs: only closing a tab deletes a search (#292). Empty
+    // when the stored searches could not be asked for; then nothing is saved
+    // over them.
+    std::optional<QStringList> m_unread_searches;
     // The tree's place, and the search it shows.
     TreeViewController *m_tree{nullptr};
     // The search the tree shows; null only while a shown search is being
@@ -301,6 +336,7 @@ private:
     std::unique_ptr<SearchForm> m_search_form;
     int m_search_count;
 
+    FittedComboBox *m_trade_league;
     QLabel *m_status_bar_label;
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;

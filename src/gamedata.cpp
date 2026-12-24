@@ -98,39 +98,118 @@ namespace {
         return false;
     }
 
+    // The mod name one text of a stat translation gives; empty when it gives
+    // none.
+    QString ModNameOf(const repoe::EnglishTranslation &stat)
+    {
+        if (stat.is_markup.value_or(false)) {
+            // This was added with the change to process json files inside
+            // the stat_translations directory. In this case, the necropolis
+            // mods from 3.24 have some kind of duplicate formatting with
+            // markup that acquisition has not had to deal with before.
+            //
+            // It's possible this is true for other files in the stat_translations
+            // folder, but acquisition has never needed to load modifiers from those
+            // files before.
+            return {};
+        }
+        // The game's markup is not part of a mod's name: items hold
+        // their lines without it (#391).
+        QString stat_string = Util::WithoutMarkup(stat.string);
+        if (displaysAName(stat, stat_string)) {
+            return {};
+        }
+        // A stat whose format is "ignore" is not displayed and has no
+        // placeholder in the string; every other stat's placeholder is
+        // replaced, whichever stat comes first (#265).
+        for (size_t i = 0; i < stat.format.size(); i++) {
+            if (stat.format[i] != QLatin1String("ignore")) {
+                stat_string.replace(QStringLiteral("{%1}").arg(i), stat.format[i]);
+            }
+        }
+        return stat_string;
+    }
+
     // The mod names one stat translation file gives.
     void AddModNames(const std::vector<repoe::StatTranslation> &translations,
                      std::set<QString> &names)
     {
         for (const auto &translation : translations) {
             for (const auto &stat : translation.English) {
-                if (stat.is_markup.value_or(false)) {
-                    // This was added with the change to process json files inside
-                    // the stat_translations directory. In this case, the necropolis
-                    // mods from 3.24 have some kind of duplicate formatting with
-                    // markup that acquisition has not had to deal with before.
-                    //
-                    // It's possible this is true for other files in the stat_translations
-                    // folder, but acquisition has never needed to load modifiers from those
-                    // files before.
+                const QString name = ModNameOf(stat);
+                if (!name.isEmpty()) {
+                    names.insert(name);
+                }
+            }
+        }
+    }
+
+    // A text of the trade site without what the site adds at its end to tell
+    // two stats apart ("+# to Armour (Local)").
+    QString WithoutSuffix(const QString &text)
+    {
+        return text.first(std::max(qsizetype{0}, text.lastIndexOf(" (")));
+    }
+
+    // The one number a text of a stat translation displays: which of the
+    // stats it is, and whether the game prints it negated.
+    struct ShownNumber
+    {
+        size_t stat;
+        bool negated;
+    };
+
+    // Nothing when the text displays no number or several.
+    std::optional<ShownNumber> OneNumberOf(const repoe::EnglishTranslation &stat)
+    {
+        std::optional<ShownNumber> shown;
+        for (size_t i = 0; i < stat.index_handlers.size(); ++i) {
+            if (!stat.string.contains(QStringLiteral("{%1}").arg(i))) {
+                continue;
+            }
+            if (shown) {
+                return std::nullopt;
+            }
+            // "negate", and the few that do more besides ("negate_and_double").
+            const bool negated = std::ranges::any_of(stat.index_handlers[i],
+                                                     [](const QString &handler) {
+                                                         return handler.contains("negate");
+                                                     });
+            shown = ShownNumber{i, negated};
+        }
+        return shown;
+    }
+
+    // The names one stat translation file gives that are another name's
+    // number negated (GameData::NegatedNameOf).
+    void AddNegatedNames(const std::vector<repoe::StatTranslation> &translations,
+                         ModNameMap &negated_names)
+    {
+        for (const auto &translation : translations) {
+            if (!translation.trade_stats) {
+                continue;
+            }
+            const auto is_the_sites = [&translation](const QString &name) {
+                return std::ranges::any_of(*translation.trade_stats,
+                                           [&name](const repoe::TradeStat &stat) {
+                                               const ModNameEqual same;
+                                               return same(stat.text, name)
+                                                      || same(WithoutSuffix(stat.text), name);
+                                           });
+            };
+            for (const auto &site : translation.English) {
+                const QString site_name = ModNameOf(site);
+                const auto site_number = OneNumberOf(site);
+                if (site_name.isEmpty() || !site_number || !is_the_sites(site_name)) {
                     continue;
                 }
-                // The game's markup is not part of a mod's name: items hold
-                // their lines without it (#391).
-                QString stat_string = Util::WithoutMarkup(stat.string);
-                if (displaysAName(stat, stat_string)) {
-                    continue;
-                }
-                // A stat whose format is "ignore" is not displayed and has no
-                // placeholder in the string; every other stat's placeholder is
-                // replaced, whichever stat comes first (#265).
-                for (size_t i = 0; i < stat.format.size(); i++) {
-                    if (stat.format[i] != QLatin1String("ignore")) {
-                        stat_string.replace(QStringLiteral("{%1}").arg(i), stat.format[i]);
+                for (const auto &other : translation.English) {
+                    const QString name = ModNameOf(other);
+                    const auto number = OneNumberOf(other);
+                    if (!name.isEmpty() && number && (number->stat == site_number->stat)
+                        && (number->negated != site_number->negated) && !is_the_sites(name)) {
+                        negated_names.emplace(name, site_name);
                     }
-                }
-                if (stat_string.length() > 0) {
-                    names.insert(stat_string);
                 }
             }
         }
@@ -288,6 +367,14 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             continue;
         }
         AddModNames(translations, mod_names);
+        AddNegatedNames(translations, data->m_negated_names);
+        for (const auto &translation : translations) {
+            if (translation.trade_stats) {
+                for (const auto &stat : *translation.trade_stats) {
+                    data->m_trade_stats.emplace_back(stat.id, stat.text);
+                }
+            }
+        }
         if (i == 0) {
             data->m_names_mods = !mod_names.empty();
         }
@@ -364,6 +451,57 @@ GameData::ItemClass GameData::ClassOf(
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
             .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
             .domain = entry.domain};
+}
+
+QString GameData::NegatedNameOf(const QString &name) const
+{
+    const auto found = m_negated_names.find(name);
+    return found != m_negated_names.end() ? found->second : QString();
+}
+
+GameData::TradeStat GameData::TradeStatOf(const QString &id) const
+{
+    // The pseudo-mods first: the game data gives some of the site's totals the
+    // mod of the same text, which is not what the site counts.
+    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        if (pseudo_mod.trade_id == id) {
+            return {.text = name, .mod_name = name};
+        }
+    }
+    const auto found = std::ranges::find(m_trade_stats, id, &std::pair<QString, QString>::first);
+    if (found == m_trade_stats.end()) {
+        return {};
+    }
+    const QString &text = found->second;
+    if (IsModName(text)) {
+        return {.text = text, .mod_name = text};
+    }
+    const QString shorter = WithoutSuffix(text);
+    return {.text = text, .mod_name = IsModName(shorter) ? shorter : QString()};
+}
+
+QStringList GameData::TradeIdsOf(const QString &name) const
+{
+    // A stat of the site's that has no mod here has no name, and is not
+    // the stat of an empty one.
+    if (name.isEmpty()) {
+        return {};
+    }
+    const ModNameEqual same;
+    QStringList ids;
+    for (const auto &[pseudo_name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        if (same(pseudo_name, name)) {
+            ids.append(pseudo_mod.trade_id);
+        }
+    }
+    for (const auto &[id, text] : m_trade_stats) {
+        // The text begins with the name, which spares most stats the rest.
+        if (text.startsWith(name, Qt::CaseInsensitive) && !ids.contains(id)
+            && same(TradeStatOf(id).mod_name, name)) {
+            ids.append(id);
+        }
+    }
+    return ids;
 }
 
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const

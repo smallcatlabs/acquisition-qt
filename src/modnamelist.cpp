@@ -5,12 +5,16 @@
 
 #include <QHash>
 #include <QRegularExpression>
+#include <QSet>
 
 #include <algorithm>
 #include <tuple>
+#include <utility>
 
 #include "gamedata.h"
 #include "item.h"
+#include "modlist.h"
+#include "pseudomods.h"
 
 namespace {
 
@@ -29,9 +33,13 @@ namespace {
 
 void ModNameList::Add(const QString &name)
 {
-    const auto [entry, added] = m_names.try_emplace(name.toCaseFolded(), Name{name});
-    if (!added) {
-        entry->second.spelling = std::min(entry->second.spelling, name);
+    const QString folded = name.toCaseFolded();
+    const auto [entry, added] = m_names.try_emplace(folded);
+    if (added || (name < entry->second.spelling)) {
+        entry->second.spelling = name;
+        entry->second.matched = PseudoModManager::SUMMING_MODS.contains(name)
+                                    ? WithPseudo(name).toCaseFolded()
+                                    : folded;
     }
 }
 
@@ -50,11 +58,28 @@ void ModNameList::SetGameData(const GameData &game_data)
 
 void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items)
 {
+    // Most of the names are on many items; each is added, and its case
+    // folded, once.
+    QSet<QString> spelled;
     for (const auto &item : items) {
         for (const QString &name : item->own_text_mods()) {
-            Add(name);
+            spelled.insert(name);
         }
     }
+    for (const QString &name : std::as_const(spelled)) {
+        Add(name);
+    }
+}
+
+bool ModNameList::contains(const QString &name) const
+{
+    const QString folded = name.toCaseFolded();
+    if (m_names.contains(folded)) {
+        return true;
+    }
+    const auto plain = m_names.find(WithoutSource(folded));
+    return plain != m_names.end() && WithoutSource(plain->second.spelling).isEmpty()
+           && !PseudoModManager::SUMMING_MODS.contains(plain->second.spelling);
 }
 
 void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
@@ -83,29 +108,38 @@ void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
 QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
 {
     static const QRegularExpression space(QStringLiteral("\\s+"));
-    const QStringList words = query.toCaseFolded().split(space, Qt::SkipEmptyParts);
-    if (words.isEmpty()) {
+    const QString typed = query.trimmed().toCaseFolded();
+    QStringList terms;
+    if (typed.startsWith('~')) {
+        terms = typed.sliced(1).split(space, Qt::SkipEmptyParts);
+    } else if (!typed.isEmpty()) {
+        terms = {typed};
+    }
+    if (terms.isEmpty()) {
         return {};
     }
 
     struct Match
     {
-        qsizetype inside; // words that start no word of the name
+        bool sourced;
+        qsizetype inside; // terms that start no word of the name
         const Name *name;
         const QString *folded;
 
         // The order Matches promises (modnamelist.h), first smallest.
-        using Key = std::tuple<qsizetype, qsizetype, qsizetype, const QString &>;
-        Key key() const { return {-name->items, inside, name->spelling.size(), *folded}; }
+        using Key = std::tuple<bool, qsizetype, qsizetype, qsizetype, const QString &>;
+        Key key() const { return {sourced, -name->items, inside, name->spelling.size(), *folded}; }
     };
     std::vector<Match> matches;
     for (const auto &[folded, name] : m_names) {
-        const auto holds = [&folded](const QString &word) { return folded.contains(word); };
-        if (std::ranges::all_of(words, holds)) {
-            const auto inside = [&folded](const QString &word) {
-                return !StartsAWord(folded, word);
-            };
-            matches.push_back({std::ranges::count_if(words, inside), &name, &folded});
+        const QString &text = name.matched;
+        const auto holds = [&text](const QString &term) { return text.contains(term); };
+        if (std::ranges::all_of(terms, holds)) {
+            const auto inside = [&text](const QString &term) { return !StartsAWord(text, term); };
+            matches.push_back({!WithoutSource(name.spelling).isEmpty(),
+                               std::ranges::count_if(terms, inside),
+                               &name,
+                               &folded});
         }
     }
 

@@ -40,6 +40,14 @@ class SearchComboBox : public QComboBox
     Q_OBJECT
 public:
     SearchComboBox(QAbstractItemModel *model, const QString &value, QWidget *parent = nullptr);
+
+    // Shows text that is no entry, as it is. Nobody is typing: it offers no
+    // choices, nor does an edit made just before. Emits no signal.
+    void showText(const QString &text);
+
+protected:
+    // The wheel scrolls the form the box is in, and picks no entry.
+    void wheelEvent(QWheelEvent *event) override;
 private slots:
     void OnTextEdited();
     void OnEditTimeout();

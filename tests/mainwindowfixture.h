@@ -12,6 +12,7 @@
 #include <spdlog/spdlog.h>
 
 #include "currencymanager.h"
+#include "datastore/searchrepo.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
 #include "gamedata.h"
@@ -57,7 +58,9 @@ public:
                                                QSettings::IniFormat);
         stashRepo = std::make_unique<StashRepo>(*buyoutFixture.db);
         characterRepo = std::make_unique<CharacterRepo>(*buyoutFixture.db);
-        if (!stashRepo->ensureSchema() || !characterRepo->ensureSchema()) {
+        searchRepo = std::make_unique<SearchRepo>(*buyoutFixture.db);
+        if (!stashRepo->ensureSchema() || !characterRepo->ensureSchema()
+            || !searchRepo->ensureSchema()) {
             qFatal("MainWindowFixture: failed to create current-store schema");
         }
         if (network == Network::Fake) {
@@ -81,20 +84,32 @@ public:
                                       *itemsManager,
                                       *buyoutFixture.manager);
         imageCache = std::make_unique<ImageCache>(*networkManager, tempDir.filePath("cache"));
+        openWindow(identity, gameData);
+    }
+
+    // Closes the window, if there is one, and opens another on the same
+    // stores, as the next start does: for the session `session`, and with no
+    // game data loaded yet when `data` is null.
+    void openWindow(const SessionIdentity &session, const std::shared_ptr<const GameData> &data)
+    {
+        window.reset();
         window = std::make_unique<MainWindow>(*settings,
-                                              identity,
+                                              session,
                                               *networkManager,
                                               *rateLimiter,
                                               *itemsManager,
                                               *buyoutFixture.manager,
                                               *stashRepo,
                                               *characterRepo,
+                                              *searchRepo,
                                               *currencyManager,
                                               *shop,
                                               *imageCache,
                                               QDir(tempDir.path()));
         // As ConnectGameData does when the data is already loaded.
-        window->OnGameDataLoaded(*gameData);
+        if (data) {
+            window->OnGameDataLoaded(data);
+        }
 
         QObject::connect(itemsManager.get(),
                          &ItemsManager::ItemsRefreshed,
@@ -121,6 +136,7 @@ public:
     BuyoutManagerFixture buyoutFixture;
     std::unique_ptr<StashRepo> stashRepo;
     std::unique_ptr<CharacterRepo> characterRepo;
+    std::unique_ptr<SearchRepo> searchRepo;
     std::unique_ptr<QSettings> settings;
     const SessionIdentity identity = makeTestIdentity("TestAccount", "pc", "Standard");
     std::unique_ptr<NetworkManager> networkManager;

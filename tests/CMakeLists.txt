@@ -519,6 +519,7 @@ acq_add_test(tst_ratelimiter GUILESS)
 acq_add_test(tst_search)
 acq_add_test(tst_treeviewcontroller)
 acq_add_test(tst_searchform)
+acq_add_test(tst_searchjson GUILESS)
 acq_add_test(tst_securitylogging GUILESS)
 acq_add_test(tst_oauthmanager)
 acq_add_test(tst_shell)
@@ -527,6 +528,7 @@ acq_add_test(tst_shopupdate GUILESS)
 acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
+acq_add_test(tst_tradelink GUILESS)
 # Qt Test's own lines reach ctest's log, on Windows too (#534): a small suite
 # run again, passing only when its Totals line is in what ctest captured.
 _acq_add_ctest(qttest_output_reaches_ctest tst_timerscheduler)
@@ -534,6 +536,7 @@ set_tests_properties(qttest_output_reaches_ctest PROPERTIES
     PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed")
 acq_add_test(tst_gamedata GUILESS)
 acq_add_test(tst_gate GUILESS)
+acq_add_test(tst_gunzip GUILESS)
 acq_add_test(tst_golden GUILESS)
 acq_add_test(tst_filters GUILESS)
 acq_add_test(tst_foldertree)
@@ -660,6 +663,7 @@ acq_add_scenario_test(tst_appsmoke
     tabNamePriceOverridesAndGivesWay
     pricedFilterFollowsPrices
     numberFieldsTakeACommaAndRefuseAPercent
+    searchTabsComeBackAtTheNextStart
     manualShopUpdatePostsTheUsersPrices
     automaticShopUpdateWaitsForACleanRefresh
     shopUpdateSaysWhatAnUnreadableCacheDropped

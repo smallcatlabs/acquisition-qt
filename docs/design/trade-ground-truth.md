@@ -218,6 +218,163 @@ on it. The list is `crates/acquisition-plan/reference/exchange-items-2026-09-08.
 of `smallcatlabs/acquisition`, a proposal under its C68. Answers Q10 for
 those groups.
 
+**T36. A trade site search link holds its whole search: the last part of
+`https://www.pathofexile.com/trade/search/<league>/<id>` is the search's
+`query` object as JSON text, gzipped and written in base64url without
+padding.** [SITE — Confirmed; GGG's patch notes of September 4, 2026, and
+nine links of the owner's, September 13 and December 23, 2026]
+GGG's 3.29.3b Patch Notes (forum thread 4001117, September 4, 2026),
+verbatim: "Trade Site search URLs will no longer use short ids, and will
+instead encode the entire search." The notes do not name the encoding. The
+links show it:
+
+- The link of a search saved on December 23, 2026 (league Covens) ends in
+  `H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA`,
+  which decodes to
+  `{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}`:
+  the one stat the saved page's form shows.
+- The ids of eight searches the owner made on September 13, 2026 decode
+  byte for byte to the queries the site was sent.
+
+All nine are in `tests/fixtures/trade-links/searches.txt`, and
+`tst_gunzip` decodes them. The link holds the query only: not the order of
+the results, and the league and the realm (`xbox` or `sony` before the
+league, nothing for pc) only as parts of the address. Not established: how
+long the short ids of older links go on working, and whether the site turns
+one into a link of the new kind when it is opened.
+
+**T37. A line the game writes the other way round below zero is the
+site's one stat with a negative value.** [SITE — Confirmed for
+*increased*/*reduced*, *faster*/*slower* and *more*/*less*; observed by
+search, December 23 and 24, 2026, Standard, any status]
+`explicit.stat_2250533757` (`#% increased Movement Speed`) with `max` -1
+found items whose line reads `5% reduced Movement Speed` or
+`10% reduced Movement Speed` (Lavianga's Wisdom, Marohi Erqi); the line
+in the reply carries that stat's hash and the magnitude -5 or -10. The
+same stat with `min` -10 and `max` 5 found `5% increased Movement Speed`
+(The Dancing Dervish, Briskwrap) and `5% reduced` and `10% reduced` lines
+alike: one range runs across zero. In the same replies
+`Bleeding on you expires 75% slower while Moving` has the magnitude -75,
+and `-118 Fire Damage taken from Hits` magnitudes of -200 to -100.
+*more*/*less* was seen on December 24, 2026: `explicit.stat_2614885550`
+(`#% more Ignite Duration`) with `max` -1 found Replica Volkuur's Guidance,
+whose line reads `50% less Ignite Duration`, with the magnitude -50. Of
+*Gain*/*Lose* nothing was seen: `explicit.stat_820939409` with `max` -1
+returned no listing (#780).
+
+**T38. A negative line lowers the site's pseudo totals.** [SITE —
+Confirmed for the total cold resistance; observed by search, December
+23, 2026, Standard, any status]
+`pseudo.pseudo_total_cold_resistance` with `max` -1 found items whose only
+resistance line is `-22% to all Elemental Resistances` (Immortal Flesh;
+hash `explicit.stat_2901986750`, magnitudes -25 to -15) or
+`-50% to all Elemental Resistances` (Maligaro's Lens). So a line of all
+elemental resistances counts toward the cold total, with its sign (#780).
+
+**T39. An explicit stat id takes the stat's fractured lines, and its
+crafted ones.** [SITE — Confirmed for the fractured lines of the two stats
+asked; observed by search, December 23, 2026, Standard, any status]
+`fractured.stat_4220027924` (`+#% to Cold Resistance`) with `min` 30 found
+10,000 or more items; the same with `explicit.stat_4220027924` in a `not`
+group beside it found none. `fractured.stat_2250533757`
+(`#% increased Movement Speed`) with `min` 10 likewise: 10,000 or more
+alone, none with the explicit id excluded. That it takes the crafted lines
+is T46 and T49 of the ledger of `smallcatlabs/acquisition` (Fire and Cold
+Resistance and maximum Life, November 24 and December 2, 2026); it was not
+asked again here.
+
+**T40. A line that is both fractured and crafted is found by its crafted
+id as well as by its fractured one.** [SITE — Confirmed for the cold
+resistance; observed by search, December 23, 2026, Standard, any status]
+`fractured.stat_4220027924` and `crafted.stat_4220027924` in one `and`
+group found eight items. Each one fetched has one cold resistance line, in
+`explicitMods` with `flags` of `fractured` and `crafted`; the reply gives
+its `domain` as `fractured`.
+
+**T41. A mutated (Foulborn) line is an explicit stat.** [SITE — Confirmed
+for the five items read; observed by search, December 23, 2026, Standard,
+any status]
+With the Miscellaneous filter `mutated` true, every mutated line of the
+five items fetched has the `domain` `explicit` and an `explicit.stat_…`
+id.
+
+**T42. The total maximum Life counts half of Strength, and a half is
+kept.** [SITE — Confirmed; observed by search, December 24, 2026,
+Standard, any status]
+`explicit.stat_4080418644` (`+# to Strength`) with `min` and `max` 31 and
+`pseudo.pseudo_total_life` with `min` and `max` 15.5 in one `and` group
+found 10,000 or more items, such as Icetomb and Dread Stinger, with
+`+31 to Strength` and no line of life.
+
+**T43. A line of Dexterity and Intelligence counts toward the total maximum
+Mana.** [SITE — Confirmed; observed by search, December 24, 2026,
+Standard, any status]
+`explicit.stat_2300185227` (`+# to Dexterity and Intelligence`) found 10,000
+or more items; the same with `pseudo.pseudo_total_mana` in a `not` group
+beside it found one, a corrupted unique ring whose line is rolled above its
+own range. That one is taken for an oddity of the site's index. The search
+says that the line counts, not by how much: the half is that of the other
+lines of Intelligence, in `search/pseudo-stats/README.md` of
+`smallcatlabs/acquisition`.
+
+**T44. A line of all resistances counts once toward the total of each
+resistance, three times toward the elemental total and four times toward
+the total of them all.** [SITE — Confirmed for the cold, the elemental and
+the whole total; observed by search, December 24, 2026, Standard, any
+status]
+Asked with `explicit.stat_2016723660` (`+#% to All Resistances`) at exactly
+15 and a `not` group of the explicit and implicit lines of one resistance
+and of all elemental ones: the total cold resistance at exactly 15 found
+nine items, the total elemental resistance at exactly 45 eight, and the
+total resistance at exactly 60 eight and at exactly 45 none.
+
+**T45. A line of increased Cold Damage counts once toward the total
+increased Cold Spell Damage.** [SITE — Confirmed; observed by search,
+December 24, 2026, Standard, any status]
+Asked with `explicit.stat_3291658075` (`#% increased Cold Damage`) at
+exactly 20 and a `not` group of the explicit and implicit lines of Spell
+Damage, Elemental Damage, Damage and Global Damage and the implicit one of
+Cold Damage: `pseudo.pseudo_increased_cold_spell_damage` at exactly 20
+found 10,000 or more items, and with that stat in the `not` group instead
+there were none. So no such item lacks the total.
+
+The searches of T37 to T45 were run by the maintainer's leave for this
+work, not read by the maintainer in a browser as the SITE tag otherwise
+means.
+
+**T46. The site's stat box takes text whole, or as terms after a `~`, and
+matches the stat's type with its text.** [SITE — Confirmed; the site's
+script, read December 24, 2026]
+The typed text is lowercased and trimmed. If it begins with `~`, the rest
+is split at single spaces and each piece is trimmed; otherwise the whole
+text is one term. A stat is listed when its label, lowercased, contains
+every term, in any order. An empty term is in every label, so `~` alone
+lists every stat. The label matched is `"(" + type + ") " + text`, the type
+being `pseudo`, `explicit`, `implicit`, `fractured`, `enchant`, `crafted`
+and so on, and the first line break of a text of several lines being a
+space: `~pseu max life` finds the pseudo totals by their type. Nothing
+ranks the matches: they stay in the site's order, grouped by type, and at
+most 500 are shown. The script was fetched for this work (#800), not saved
+from a browser by the maintainer as the SITE tag otherwise means.
+
+**T47. The site takes a query this application writes, and gives the search
+the id this application gives it.** [SITE — Confirmed for the two queries
+accepted; observed by search, December 24, 2026, Standard, any status]
+Two queries written by **Export Trade Link** (#798) were posted to the
+site's search API: an `and` group of an explicit stat and a pseudo total,
+with a category and a rarity; and an `and` group with a category. Each was
+accepted and found 10,000 or more items, and the `id` returned for each
+decodes (T36) to exactly the query sent. So the site writes the same link
+for the same search. A third, with a `weight2` group of two pseudo totals,
+was refused without a login, with the error code 2: "Query is too complex.
+Please reduce the amount of filters used. Logging in will increase this
+limit." That is a limit of the anonymous API and says nothing of the
+query's shape. The owner then opened the third's link in a browser while
+logged in, December 24, 2026: "the weighted rings link works on the trade
+site", and of the site's form against this application's: "from what i
+can tell, the fields matched." That is one link, compared by eye. The
+searches were run by the maintainer's leave, as those of T37 to T45 were.
+
 ### The API
 
 **T5. `Item` carries both `note` and `forum_note`, each "user-generated

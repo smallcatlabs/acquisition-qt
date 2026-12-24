@@ -14,6 +14,10 @@ mod table:
   Unique Boss drops # additional Currency Items = 14
   Unique Boss gives #% increased Experience = 20000
   Unique Boss has #% increased Attack and Cast Speed = 30
+  explicit Unique Boss deals #% increased Damage = 32
+  explicit Unique Boss drops # additional Currency Items = 14
+  explicit Unique Boss gives #% increased Experience = 20000
+  explicit Unique Boss has #% increased Attack and Cast Speed = 30
 tooltip:
   <center><font color='#fff'>Death and Taxes Map (Tier 16)</font><hr>
   Atlas Drops: <font color='#88f'>+150%</font><br>

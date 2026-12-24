@@ -42,6 +42,7 @@ properties:
 requirements: Dex 159, Level 72
 mod table:
   Deals # to # Physical Damage = 196
+  explicit Deals # to # Physical Damage = 196
 tooltip:
   <center><font color='#fff'>Blade Vortex</font><hr>
   Spell, AoE, Duration, Physical<br>
@@ -77,6 +78,9 @@ mod table:
   +#% total increased Physical Damage = 12
   With at least 40 Dexterity in Radius, Ethereal Knives fires # additional Projectiles = 5
   With at least 40 Dexterity in Radius, Ethereal Knives fires Projectiles in a circle = 0
+  explicit #% increased Global Physical Damage = 12
+  explicit With at least 40 Dexterity in Radius, Ethereal Knives fires # additional Projectiles = 5
+  explicit With at least 40 Dexterity in Radius, Ethereal Knives fires Projectiles in a circle = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique
