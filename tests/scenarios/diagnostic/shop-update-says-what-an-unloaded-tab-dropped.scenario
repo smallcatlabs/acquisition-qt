@@ -1,0 +1,62 @@
+# payload version, so it loads no items until it is fetched again. A refresh
+# of the checked tabs, which do not include it, is clean, and the automatic
+# update posts the shop without its listing; the update says so.
+# From tst_appsmoke::shopUpdateSaysWhatAnUnloadedTabDropped.
+secret session id 00112233445566778899aabbccddeeff
+setting shop_autoupdate true
+start
+login
+
+# Only the last tab stays checked for refresh. The first can be unchecked
+# while nothing in it has a price.
+select KB/CF Champ
+menu Uncheck Selected
+select ~price 2 chaos
+menu Uncheck Selected
+
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+menu Update forum shop(s)
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+restart
+
+damage stored stash 1 outdated
+login
+check status
+  | Ready: Parsed 4 items from 3 tabs
+  | Logged out: restart Acquisition to log in again
+serve forum
+
+refresh Refresh checked tabs
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check post content
+  | content=Empty
+menu Update history...
+check shop history
+  | > automatic | posted to 1 thread | 0 | 0 | 1 | 0
+  |   before this session | last post | 1 | - | - | -
+  | says: Shop update (automatic): 0 items posted to 1 thread; 0 added, 1 removed, 0 repriced since the last post (1 item).
+  | says: removed "Viper Suit Loricated Ringmail", b/o 7 chaos, tab "KB/CF Champ"
+
+refresh Refresh all tabs
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+check shop history
+  |   automatic | posted to 1 thread | 1 | 1 | 0 | 0
+  | > automatic | posted to 1 thread | 0 | 0 | 1 | 0
+  |   before this session | last post | 1 | - | - | -
+  | says: Shop update (automatic): 0 items posted to 1 thread; 0 added, 1 removed, 0 repriced since the last post (1 item).
+  | says: removed "Viper Suit Loricated Ringmail", b/o 7 chaos, tab "KB/CF Champ"
