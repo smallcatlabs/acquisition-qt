@@ -14,6 +14,7 @@
 #include "filters/filterspec.h"
 #include "filters/itemcategories.h"
 #include "gamedata.h"
+#include "itemlegacy/itemlegacy.h"
 #include "modlist.h"
 #include "pseudomods.h"
 #include "util/gunzip.h"
@@ -450,6 +451,10 @@ namespace {
                          std::map<QString, std::optional<Filters>> &groups)
         {
             const bool off = m_search.groups_off.contains(spec.group);
+            if (spec.id == "acquisition.legacy") {
+                WriteLegacy(std::get<ComboState>(state).value, off, groups);
+                return;
+            }
             if (spec.id.startsWith("acquisition.")) {
                 if (!off) {
                     NoteOnce(QString("The site has no filter \"%1\".").arg(spec.caption));
@@ -470,13 +475,39 @@ namespace {
                                  .arg(type->name, type->left_out));
                 }
             }
-            auto &group = groups[spec.id.section('.', 0, 0)];
+            Put(spec.id, value, off, groups);
+            if (AT_MAXIMUM_QUALITY.contains(spec.id)) {
+                NoteOnce(QUALITY_DIFFERS);
+            }
+        }
+
+        // Asks `value` of the site's filter `id`, "group.filter".
+        static void Put(const QString &id,
+                        const FilterValue &value,
+                        bool off,
+                        std::map<QString, std::optional<Filters>> &groups)
+        {
+            auto &group = groups[id.section('.', 0, 0)];
             if (!group) {
                 group = Filters{.disabled = off, .filters = {}};
             }
-            group->filters[spec.id.section('.', 1)] = value;
-            if (AT_MAXIMUM_QUALITY.contains(spec.id)) {
-                NoteOnce(QUALITY_DIFFERS);
+            group->filters[id.section('.', 1)] = value;
+        }
+
+        // The Legacy filter is the application's own, and the site has a
+        // filter of its own for some of the kinds: the kind chosen is asked
+        // of that one. A kind the site has no filter for, and the choice of
+        // any kind, is left out with a note (#836).
+        void WriteLegacy(const QString &choice,
+                         bool off,
+                         std::map<QString, std::optional<Filters>> &groups)
+        {
+            if (choice == LegacyKindName(LegacyKind::Crucible)) {
+                Put("misc_filters.crucible_item", FilterValue{.option = "true"}, off, groups);
+            } else if (choice == LegacyKindName(LegacyKind::Scourged)) {
+                Put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);
+            } else if (!off) {
+                NoteOnce(QString("The site has no filter for \"Legacy: %1\".").arg(choice));
             }
         }
 
