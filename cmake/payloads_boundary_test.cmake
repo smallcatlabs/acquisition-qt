@@ -18,7 +18,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/check_cases.cmake")
 if(NOT DEFINED CHECKER)
     message(FATAL_ERROR "payloads_boundary cases: CHECKER is not given")
 endif()
-set(check -D "SOURCE_DIR=<case>" -P "${CHECKER}")
+set(check -D "SOURCE_DIR=<case>" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 # Two scenes, each named by a test, and the readers of what is made from the
 # sample.

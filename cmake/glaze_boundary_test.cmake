@@ -17,7 +17,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/check_cases.cmake")
 if(NOT DEFINED CHECKER)
     message(FATAL_ERROR "glaze_boundary cases: CHECKER is not given")
 endif()
-set(check -D "SOURCE_DIR=<case>" -P "${CHECKER}")
+set(check -D "SOURCE_DIR=<case>" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 # The ways in, as the tree has them: every include the rules allow.
 macro(allowed_tree)

@@ -18,7 +18,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/check_cases.cmake")
 if(NOT DEFINED CHECKER)
     message(FATAL_ERROR "worker_network_boundary cases: CHECKER is not given")
 endif()
-set(check -D "SOURCE_DIR=<case>" -P "${CHECKER}")
+set(check -D "SOURCE_DIR=<case>" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 # The pipeline's sources, as the check lists them, reaching the network only
 # as the rules allow: through the facade, and a failure as a FetchError.

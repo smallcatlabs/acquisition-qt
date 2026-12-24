@@ -25,7 +25,7 @@ set(ok "The library boundary check: OK")
 
 # Check 1, over every source of a directory.
 
-set(check "-DBOUNDARY=The library" -D "SOURCES_DIR=<case>/src" -D "ARCHIVE=<case>/none.a" -P "${CHECKER}")
+set(check "-DBOUNDARY=The library" -D "SOURCES_DIR=<case>/src" -D "ARCHIVE=<case>/none.a" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 case("sources that include no widget are accepted, QStyleHints of Qt Gui among them")
 source(src/filter.h "#include <QString>\n#include <QStyleHints>\n")
@@ -83,7 +83,7 @@ refused("The library boundary check: no sources to check")
 # forbidden beside the widgets.
 
 set(check "-DBOUNDARY=The library" -D "SOURCES_FILE=<case>/sources.txt" -D "SRC_DIR=<case>/src"
-    -D "FORBIDDEN_FILE=<case>/forbidden.txt" -D "ARCHIVE=<case>/none.a" -P "${CHECKER}")
+    -D "FORBIDDEN_FILE=<case>/forbidden.txt" -D "ARCHIVE=<case>/none.a" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 # The library's two sources, one source outside it, and the other library's
 # two headers.
@@ -122,7 +122,7 @@ refused("The library boundary check: no sources to check")
 # Check 3: the answers CMake wrote about the library's link list.
 
 set(check "-DBOUNDARY=The library" -D "SOURCES_DIR=<case>/src" -D "ARCHIVE=<case>/none.a"
-    -D "LINKS_FILE=<case>/links.txt" -D "WIDGETS_SEEN=1" -P "${CHECKER}")
+    -D "LINKS_FILE=<case>/links.txt" -D "WIDGETS_SEEN=1" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 case("a link list of targets that are not built on Qt Widgets is accepted")
 source(src/item.cpp "#include <QString>\n")
@@ -166,7 +166,7 @@ source(links.txt "asked acquisition_core 0\nlinked \n")
 refused("The library boundary check: no link libraries to check")
 
 set(check "-DBOUNDARY=The library" -D "SOURCES_DIR=<case>/src" -D "ARCHIVE=<case>/none.a"
-    -D "LINKS_FILE=<case>/links.txt" -D "WIDGETS_SEEN=0" -P "${CHECKER}")
+    -D "LINKS_FILE=<case>/links.txt" -D "WIDGETS_SEEN=0" -D "CONTROL_DIR=${SCRATCH}/control" -P "${CHECKER}")
 
 case("answers taken where Qt Widgets itself does not answer are refused")
 source(src/item.cpp "#include <QString>\n")

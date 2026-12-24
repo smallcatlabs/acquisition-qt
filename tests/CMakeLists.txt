@@ -307,6 +307,7 @@ add_test(NAME filters_boundary
         "-DBOUNDARY=The filter core (Phase 5, D5)"
         -D "SOURCES_DIR=${acquisition_SOURCE_DIR}/src/filters"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_filters>"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/filters_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
 
@@ -334,6 +335,7 @@ add_test(NAME boundary_check_cases
 add_test(NAME worker_network_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/worker_network_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
 add_test(NAME worker_network_boundary_cases
     COMMAND ${CMAKE_COMMAND}
@@ -400,6 +402,7 @@ add_test(NAME core_boundary
         -D "ARCHIVE=$<TARGET_FILE:acquisition_core>"
         -D "LINKS_FILE=${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
         -D "WIDGETS_SEEN=${_acq_widgets_seen}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/core_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
 add_dependencies(acq_tests acquisition_core)
@@ -409,6 +412,7 @@ add_dependencies(acq_tests acquisition_core)
 add_test(NAME glaze_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/glaze_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
 add_test(NAME glaze_boundary_cases
     COMMAND ${CMAKE_COMMAND}
@@ -468,6 +472,7 @@ _acq_add_mutex_definition_test(refuses_to_be_included_below_the_top_level child
 add_test(NAME payloads_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/payloads_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
 add_test(NAME payloads_boundary_cases
     COMMAND ${CMAKE_COMMAND}
