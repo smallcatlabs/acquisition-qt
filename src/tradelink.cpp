@@ -464,6 +464,11 @@ namespace {
             }
             if (spec.id == "type_filters.category") {
                 m_category = *value.option;
+                const auto type = std::ranges::find(ItemCategories(), m_category, &ItemCategory::id);
+                if (!type->left_out.isEmpty()) {
+                    NoteOnce(QString("The site's type for \"%1\" leaves out %2.")
+                                 .arg(type->name, type->left_out));
+                }
             }
             auto &group = groups[spec.id.section('.', 0, 0)];
             if (!group) {
@@ -526,17 +531,11 @@ namespace {
                 if (written.filters.empty()) {
                     continue;
                 }
-                // The weighted sum here is the site's second. The first is the
-                // same as long as no stat has bounds, and is what the site
-                // writes for most sums.
+                // The weighted sum here is the site's second.
                 const auto type = std::ranges::find(GROUP_TYPES, group.type, [](const auto &entry) {
                     return entry.second;
                 });
-                const auto bounded = [](const Stat &stat) {
-                    return stat.value && (stat.value->min || stat.value->max);
-                };
-                written.type = (sum && std::ranges::any_of(written.filters, bounded)) ? "weight2"
-                                                                                      : type->first;
+                written.type = sum ? "weight2" : type->first;
                 if ((sum || (group.type == StatGroupType::Count)) && (group.min || group.max)) {
                     written.value = StatValue{.min = group.min, .max = group.max};
                 }

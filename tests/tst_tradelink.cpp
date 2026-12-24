@@ -685,10 +685,10 @@ static QJsonObject withoutWhatAsksNothing(const QByteArray &json)
 void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt_data()
 {
     QTest::addColumn<bool>("exactly");
-    for (const char *name : {"q1", "q2", "covens", "weighted", "negative", "fractured", "crafted"}) {
+    for (const char *name : {"q1", "q2", "covens", "negative", "fractured", "crafted"}) {
         QTest::newRow(name) << true;
     }
-    for (const char *name : {"q2b", "q3", "q3b", "q4", "q5", "q6", "onemelee"}) {
+    for (const char *name : {"q2b", "q3", "q3b", "q4", "q5", "q6", "weighted", "onemelee"}) {
         QTest::newRow(name) << false;
     }
 }
@@ -713,9 +713,13 @@ void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt()
     // them is written, whichever was read.
     const bool twin = original.contains("492027537");
     original.replace("492027537", "3680664274");
+    // The weighted sum here is the site's second type, whichever was read.
+    const bool first_sum = original.contains(R"("type":"weight")");
+    original.replace(R"("type":"weight")", R"("type":"weight2")");
     QCOMPARE(QJsonDocument(withoutWhatAsksNothing(query)).toJson(),
              QJsonDocument(withoutWhatAsksNothing(original)).toJson());
-    QCOMPARE(!twin && (QJsonDocument::fromJson(query) == QJsonDocument::fromJson(original)),
+    QCOMPARE(!twin && !first_sum
+                 && (QJsonDocument::fromJson(query) == QJsonDocument::fromJson(original)),
              exactly);
 
     const auto again = ReadTradeLink(written.link, *m_catalog, *m_game_data);
@@ -980,7 +984,14 @@ void TradeLinkTest::everyCategoryIsAChoiceOfTheFilter()
         const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
         QVERIFY2(written.contains("{\"option\":\"" + category.id.toLatin1() + "\"}"),
                  written.constData());
-        QCOMPARE(notes, QStringList());
+        static const std::map<QString, QString> LEFT_OUT{{"jewel.base", "cluster jewels"},
+                                                         {"gem.supportgem", "awakened gems"}};
+        const auto left_out = LEFT_OUT.find(category.id);
+        QCOMPARE(notes,
+                 left_out == LEFT_OUT.end()
+                     ? QStringList()
+                     : QStringList{QString("The site's type for \"%1\" leaves out %2.")
+                                       .arg(category.name, left_out->second)});
         QVERIFY2(choices.contains(category.name), qPrintable(category.id));
     }
 }

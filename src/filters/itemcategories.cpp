@@ -14,8 +14,7 @@ const std::vector<ItemCategory> &ItemCategories()
     // smallcatlabs/acquisition, with the application's own Captured Beasts.
     //
     // A category that is part of a class (cluster jewels, awakened gems,
-    // scarabs) is left out. The site keeps cluster jewels out of "jewel.base"
-    // and awakened gems out of "gem.supportgem"; the class has them.
+    // scarabs) is left out.
     static const QStringList one_hand_melee{"Claws",
                                             "Daggers",
                                             "Rune Daggers",
@@ -74,9 +73,9 @@ const std::vector<ItemCategory> &ItemCategories()
         {"accessory.trinket", "Trinkets"},
         {"gem", "Any Gem", {"Skill Gems", "Support Gems"}},
         {"gem.activegem", "Skill Gems"},
-        {"gem.supportgem", "Support Gems"},
+        {"gem.supportgem", "Support Gems", {}, "awakened gems"},
         {"jewel", "Any Jewel", {"Jewels", "Abyss Jewels"}},
-        {"jewel.base", "Jewels"},
+        {"jewel.base", "Jewels", {}, "cluster jewels"},
         {"jewel.abyss", "Abyss Jewels"},
         {"flask", "Any Flask", {"Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks"}},
         {"map",
