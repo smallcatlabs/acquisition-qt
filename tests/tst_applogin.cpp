@@ -81,6 +81,7 @@ private slots:
     void init();
     void cleanup();
 
+    void theLoginWindowIsAnOrdinaryWindowOnMacOS();
     void storedTokenIsRefreshedAndLogsIn();
     void browserLoginStoresTheTokenAndLogsIn();
     void rejectedStoredTokenIsDroppedAndSaid();
@@ -543,6 +544,21 @@ void AppLoginTest::cleanup()
     if (QTest::currentTestFailed()) {
         fprintf(stderr, "--- the scenario's log ---\n%s\n", qPrintable(loggedText()));
     }
+}
+
+// #799: on macOS a dialog is a panel, which is put behind another window when
+// its desktop is come back to. The login window stands alone, so there it is
+// an ordinary window; elsewhere it stays the dialog it was.
+void AppLoginTest::theLoginWindowIsAnOrdinaryWindowOnMacOS()
+{
+    AppFixture fixture([](AppFixture &) {});
+    const LoginDialog &dialog = fixture.access().login();
+#ifdef Q_OS_MACOS
+    QCOMPARE(dialog.windowType(), Qt::Window);
+    QVERIFY(!dialog.windowFlags().testFlag(Qt::WindowMaximizeButtonHint));
+#else
+    QCOMPARE(dialog.windowType(), Qt::Dialog);
+#endif
 }
 
 // A token stored by an earlier run is refreshed as the application starts;

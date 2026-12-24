@@ -153,6 +153,13 @@ LoginDialog::LoginDialog(QSettings &settings,
     setWindowTitle(QString("Acquisition Login [") + APP_VERSION_STRING + "]");
     setWindowIcon(QIcon(":/icons/icon.svg"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
+#ifdef Q_OS_MACOS
+    // Qt makes a dialog on macOS a panel that moves to the active Space, and
+    // such a window is put behind another when its desktop is come back to
+    // (#799). This one stands alone until a session starts, so there it is
+    // an ordinary window, with the title bar buttons it had.
+    setWindowFlags((windowFlags() & ~Qt::WindowType_Mask) | Qt::Window);
+#endif
 
     // Setup the realm options.
     ui->realmComboBox->addItems({"pc", "sony", "xbox", "poe2"});
