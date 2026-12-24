@@ -1214,7 +1214,11 @@ names the file and line of what breaks it:
 The step after it tries the check itself
 (`.github/scripts/test-check-one-qt-pin.sh`): it breaks each of these in a
 copy of `.github`, and fails unless the check refuses every one, naming the
-file and line, and passes the copy as it stands.
+file and line, and passes the copy as it stands. It reads nothing outside
+`.github`, so it runs when a pull request changes a file there, and is
+skipped otherwise ("See whether .github changed" in `tests.yml`); the test of
+the release check, `test-check-final-is-scanned-beta.sh`, runs on the same
+condition.
 
 To change the Qt the workflows install, change that line; the runner pool's
 image carries its own Qt, which then needs the same version ("Where CI
