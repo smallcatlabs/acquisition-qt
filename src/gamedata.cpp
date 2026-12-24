@@ -482,6 +482,11 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
 
 QStringList GameData::TradeIdsOf(const QString &name) const
 {
+    // A stat of the site's that has no mod here has no name, and is not
+    // the stat of an empty one.
+    if (name.isEmpty()) {
+        return {};
+    }
     const ModNameEqual same;
     QStringList ids;
     for (const auto &[pseudo_name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {

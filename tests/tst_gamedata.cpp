@@ -32,6 +32,7 @@ private slots:
     void aFailedStatTranslationFileIsNamedByItsPlace();
     void aStatThatShowsANameGivesNoModName_data();
     void aStatThatShowsANameGivesNoModName();
+    void noSiteStatHasAnEmptyName();
     void itemsBuiltFromFilesThatFailedLogNothing();
     void theFrameChoosesAmongTheClassesOfAName();
     // #551: the side of the affix behind a mod line.
@@ -364,6 +365,20 @@ void GameDataTest::aStatThatShowsANameGivesNoModName()
                                                                  .arg(handler, string)
                                                                  .toUtf8()}});
     QCOMPARE(data->NamesMods(), named);
+}
+
+// The site has stats this application has no mod for, as a stat that shows a
+// name gives no mod name. They are not the stats of an empty name: Export
+// Trade Link asked for one of them when a stat row held a source and nothing
+// after it (#798). The entry is the game data's, version 3.30.0.9.2.
+void GameDataTest::noSiteStatHasAnEmptyName()
+{
+    const auto data = GameData::Build({.stat_translations = {QByteArray(R"json([
+        {"English":[{"condition":[{},{}],"format":["#","#"],"index_handlers":[[],["mod_value_to_item_class"]],"string":"Unique Boss drops {0} additional Rare {1}"}],"ids":["unique_map_boss_number_of_rare_items_to_drop","unique_map_boss_class_of_rare_items_to_drop"],"trade_stats":[{"id":"explicit.stat_2343216207","text":"Unique Boss drops # additional Rare #","type":"explicit"}]}])json")}});
+    const GameData::TradeStat stat = data->TradeStatOf("explicit.stat_2343216207");
+    QCOMPARE(stat.text, QString("Unique Boss drops # additional Rare #"));
+    QCOMPARE(stat.mod_name, QString());
+    QCOMPARE(data->TradeIdsOf(QString()), QStringList());
 }
 
 // A session runs on whatever game data loaded, even none (RePoE logs each
