@@ -64,7 +64,7 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
 
 ## What it cannot show
 
-- **That the tests are enough.** Some ninety bugs in 34,000 lines: a share of
+- **That the tests are enough.** A hundred or so bugs in 34,000 lines: a share of
   them is good to about 10 points either way, and tests that kill them all cover
   this sample, not the bugs to come. A result says "no worse at these", no more.
 - **Other kinds of bug.** One author's idea of a plausible one-line bug: no
