@@ -1,0 +1,817 @@
+# The mutants of the mutation check (README.md beside this file; mutate.py
+# reads them). Each is one bug that a change could plausibly bring in:
+#
+#   id    a name that never changes; results are compared by it
+#   area  the row of AGENTS.md, "Where To Look", that the file is in: refresh,
+#         network, search, items, pricing, storage, shell or ui ("unreached":
+#         added later, for a file the first seventy did not touch)
+#   kind  wiring (a connection or a call left out or made wrongly), logic,
+#         data (a key, a field, an order of values) or edge (a boundary or a
+#         rare case)
+#   file  the one file it changes
+#   what  the bug as a user or a caller would meet it, in one line
+#   old   text that is in the file exactly once, as the file has it; a mutant
+#         whose text is not there, or is there twice, is reported as stale
+#   new   what takes its place; '' leaves the statement out
+#
+# old and new are TOML literal strings, so nothing in them is escaped. Text of
+# more than one line, or with a single quote in it, goes between two lines of
+# three single quotes, starting on the line after the first. Its lines after
+# the first keep the file's indentation, since the text has to match the file.
+
+[[mutant]]
+id = "REF01"
+area = "refresh"
+kind = "logic"
+file = "src/itemsmanagerworker.cpp"
+what = "Refresh Checked selects the tabs that are NOT checked"
+old = 'if (tab.IsValid() && !tab.IsFolder() && m_buyout_manager.GetRefreshChecked(tab)) {'
+new = 'if (tab.IsValid() && !tab.IsFolder() && !m_buyout_manager.GetRefreshChecked(tab)) {'
+
+[[mutant]]
+id = "REF02"
+area = "refresh"
+kind = "edge"
+file = "src/itemsmanagerworker.cpp"
+what = "The character list is no longer filtered by league (characters of other leagues are listed and fetched)"
+old = 'if (league != m_identity.league()) {'
+new = 'if (league.isEmpty()) {'
+
+[[mutant]]
+id = "REF03"
+area = "refresh"
+kind = "edge"
+file = "src/itemsmanagerworker.cpp"
+what = "A stash whose payload fails to parse is skipped but not counted as received (the refresh never finishes)"
+old = '''
+SkippedSource{FetchSourceKey::ForLocation(location), result.error()});
+            ++m_stashes_received;'''
+new = 'SkippedSource{FetchSourceKey::ForLocation(location), result.error()});'
+
+[[mutant]]
+id = "REF04"
+area = "refresh"
+kind = "wiring"
+file = "src/itemsmanagerworker.cpp"
+what = "An accepted stash/character reply is no longer handed to the persistence lane (refreshed items are lost on restart)"
+old = 'PersistReply(reply);'
+new = 'Q_UNUSED(reply);'
+
+[[mutant]]
+id = "REF05"
+area = "refresh"
+kind = "data"
+file = "src/itemsmanagerworker.cpp"
+what = "Map stash children are fetched according to the unique-stash setting (wrong settings key)"
+old = 'get_children = m_settings.value("get_map_stashes", false).toBool();'
+new = 'get_children = m_settings.value("get_unique_stashes", false).toBool();'
+
+[[mutant]]
+id = "REF06"
+area = "refresh"
+kind = "wiring"
+file = "src/itemsmanager.cpp"
+what = "ItemsManager applies a tab delta but does not re-emit TabRefreshed (the window is not told of refreshed tabs until the end)"
+old = 'emit TabRefreshed(location, items);'
+new = ''
+
+[[mutant]]
+id = "REF07"
+area = "refresh"
+kind = "logic"
+file = "src/itemsmanager.cpp"
+what = "Child reconciliation erases the sources of every OTHER parent instead of the reconciled parent's ghosts"
+old = 'return (key.type == ItemLocationType::STASH) && (loc.id() == parent.id())'
+new = 'return (key.type == ItemLocationType::STASH) && (loc.id() != parent.id())'
+
+[[mutant]]
+id = "REF08"
+area = "refresh"
+kind = "edge"
+file = "src/itemsmanagerworker.cpp"
+what = "After a refresh, surviving stash items are not rebased onto fresh tab metadata (a renamed tab keeps its old name on unrefreshed items)"
+old = 'RebaseItemLocations(ItemLocationType::STASH);'
+new = ''
+
+[[mutant]]
+id = "REF09"
+area = "refresh"
+kind = "wiring"
+file = "src/itemsmanager.cpp"
+what = "The automatic-refresh gate is inverted: the timer refreshes only when the login is NOT active"
+old = 'if (!may()) {'
+new = 'if (may()) {'
+
+[[mutant]]
+id = "NET01"
+area = "network"
+kind = "logic"
+file = "src/ratelimit/ratelimitpolicy.cpp"
+what = "A rule exactly at its limit is treated as not limiting (off-by-one: the next request is sent at once and violates the limit)"
+old = 'if (current_hits < max_hits) {'
+new = 'if (current_hits <= max_hits) {'
+
+[[mutant]]
+id = "NET02"
+area = "network"
+kind = "data"
+file = "src/ratelimit/ratelimitpolicy.cpp"
+what = "Rate-limit triplets are read as hits:restriction:period (period and restriction swapped)"
+old = 'const auto [hits, period, restriction] = std::tie(values[0], values[1], values[2]);'
+new = 'const auto [hits, period, restriction] = std::tie(values[0], values[2], values[1]);'
+
+[[mutant]]
+id = "NET03"
+area = "network"
+kind = "data"
+file = "src/poe/poe_utils.cpp"
+what = "The stash request URL is built as /stash/<stash_id>/<league> (league and stash id swapped)"
+old = '''
+*url += "/" + league;
+    *url += "/" + stash_id;'''
+new = '''
+*url += "/" + stash_id;
+    *url += "/" + league;'''
+
+[[mutant]]
+id = "NET04"
+area = "network"
+kind = "wiring"
+file = "src/util/networkmanager.cpp"
+what = "A 401 on a bearer request no longer raises bearerRejected (an expired token is never renewed on rejection)"
+old = 'if (RateLimit::ParseStatus(reply) == 401) {'
+new = 'if (RateLimit::ParseStatus(reply) == 403) {'
+
+[[mutant]]
+id = "NET05"
+area = "network"
+kind = "logic"
+file = "src/ratelimit/ratelimitmanager.cpp"
+what = "After a 429 the policy is not held until Retry-After (the retry goes out immediately)"
+old = '''
+HoldUntil(m_scheduler.Now()
+                          + std::chrono::seconds(*retry_after + RETRY_BUCKET_PAD_SECS
+                                                 + RETRY_BUFFER_SECS));'''
+new = ''
+
+[[mutant]]
+id = "NET06"
+area = "network"
+kind = "edge"
+file = "src/ratelimit/ratelimiter.cpp"
+what = "The endpoint-setup cooldown comparison is inverted (fails fast after the cooldown, re-probes during it)"
+old = 'if (m_scheduler.Now() < cooldown->second.cooldown_until) {'
+new = 'if (m_scheduler.Now() > cooldown->second.cooldown_until) {'
+
+[[mutant]]
+id = "NET07"
+area = "network"
+kind = "wiring"
+file = "src/util/oauthmanager.cpp"
+what = "A granted or renewed OAuth token is stored but never handed to the network manager (requests go out without the new bearer)"
+old = 'm_network_manager.setBearerToken(token.access_token);'
+new = ''
+
+[[mutant]]
+id = "NET08"
+area = "network"
+kind = "logic"
+file = "src/util/oauthmanager.cpp"
+what = "A transient failure renewing the token ends the login instead of retrying (wrong state transition)"
+old = 'enter(Retrying{renewing.token, failures});'
+new = 'enter(Ended{});'
+
+[[mutant]]
+id = "NET09"
+area = "network"
+kind = "data"
+file = "src/util/oauthtoken.cpp"
+what = "The account name is read from the wrong key of the token reply (username empty after authenticating)"
+old = '.username      = tokens["username"].toString(),'
+new = '.username      = tokens["user_name"].toString(),'
+
+[[mutant]]
+id = "SRCH01"
+area = "search"
+kind = "logic"
+file = "src/filters/filtermatchers.cpp"
+what = "A max filter excludes items exactly at the maximum (off-by-one)"
+old = 'return (!min || value >= *min) && (!max || value <= *max);'
+new = 'return (!min || value >= *min) && (!max || value < *max);'
+
+[[mutant]]
+id = "SRCH02"
+area = "search"
+kind = "logic"
+file = "src/filters/filtermatchers.cpp"
+what = "A stat group of type If behaves as And (items lacking the stat no longer pass)"
+old = 'return matched + absent == rows;'
+new = 'return matched + 0 * absent == rows;'
+
+[[mutant]]
+id = "SRCH03"
+area = "search"
+kind = "edge"
+file = "src/filters/filtermatchers.cpp"
+what = "The 'any non-unique' rarity choice no longer matches rare items"
+old = 'return (query == choices[3]) || (query == choices[6]);'
+new = 'return (query == choices[3]);'
+
+[[mutant]]
+id = "SRCH04"
+area = "search"
+kind = "edge"
+file = "src/filters/filtermatchers.cpp"
+what = "An item that lacks the property passes a min/max filter on it"
+old = 'return !state.min.has_value() && !state.max.has_value();'
+new = 'return true;'
+
+[[mutant]]
+id = "SRCH05"
+area = "search"
+kind = "wiring"
+file = "src/search_tree.cpp"
+what = "A tab bucket inserted under a folder goes in one row too early (row operation at the wrong index)"
+old = 'vector_row = parent_row + 1 + position;'
+new = 'vector_row = parent_row + position;'
+
+[[mutant]]
+id = "SRCH06"
+area = "search"
+kind = "wiring"
+file = "src/ui/treeviewcontroller.cpp"
+what = "Folder collapse state is stored inverted (expanding a folder records it as collapsed)"
+old = '!expanded);'
+new = 'expanded);'
+
+[[mutant]]
+id = "SRCH07"
+area = "search"
+kind = "edge"
+file = "src/search.cpp"
+what = "Rows arriving by a refresh delta are filtered by filters that take no part (switched-off groups still apply)"
+old = '''
+{
+    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
+        if (TakesPart(index)'''
+new = '''
+{
+    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
+        if ((index >= 0)'''
+
+[[mutant]]
+id = "SRCH08"
+area = "search"
+kind = "wiring"
+file = "src/ui/treeviewcontroller.cpp"
+what = "Tab buckets inserted by a refresh are expanded only when the search's default is collapsed (inverted)"
+old = '} else if (m_search->defaultExpanded()) {'
+new = '} else if (!m_search->defaultExpanded()) {'
+
+[[mutant]]
+id = "SRCH09"
+area = "search"
+kind = "logic"
+file = "src/bucket.cpp"
+what = "Sorting a column ascending sorts descending and vice versa"
+old = 'if (order == Qt::AscendingOrder) {'
+new = 'if (order == Qt::DescendingOrder) {'
+
+[[mutant]]
+id = "ITEM01"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "Stack Size '5/20' is read as the maximum (20) instead of the count (5)"
+old = 'm_count = (n >= 0 ? strval.first(n) : strval).toInt();'
+new = 'm_count = (n >= 0 ? strval.sliced(n + 1) : strval).toInt();'
+
+[[mutant]]
+id = "ITEM02"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "Socket attributes D and I are mapped to the wrong colours (green and blue swapped)"
+old = '''
+} else if (attr == "D") {
+            return SocketKind::Green;
+        } else if (attr == "I") {'''
+new = '''
+} else if (attr == "I") {
+            return SocketKind::Green;
+        } else if (attr == "D") {'''
+
+[[mutant]]
+id = "ITEM03"
+area = "items"
+kind = "logic"
+file = "src/item.cpp"
+what = "The link counter is not reset at a new socket group (links = total sockets)"
+old = '''
+if (prev_group != current_socket.group) {
+            counter = 0;'''
+new = 'if (prev_group != current_socket.group) {'
+
+[[mutant]]
+id = "ITEM04"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "Hybrid (Vaal) gem naming condition inverted: a Vaal gem takes the base gem's name and a non-Vaal hybrid the typeLine"
+old = 'if (hybrid.isVaalGem.value_or(false)) {'
+new = 'if (!hybrid.isVaalGem.value_or(false)) {'
+
+[[mutant]]
+id = "ITEM05"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "The long requirement name 'Intelligence' is no longer folded onto 'Int' (misspelt key)"
+old = '} else if (name == "Intelligence") {'
+new = '} else if (name == "Inteligence") {'
+
+[[mutant]]
+id = "ITEM06"
+area = "items"
+kind = "logic"
+file = "src/item.cpp"
+what = "Total DPS leaves out chaos DPS"
+old = 'return pDPS() + eDPS() + cDPS();'
+new = 'return pDPS() + eDPS();'
+
+[[mutant]]
+id = "ITEM07"
+area = "items"
+kind = "wiring"
+file = "src/itemsfromwire.cpp"
+what = "A character's guardian/wickerman items are built with the plain location (they become listable and lose their container mark)"
+old = 'AppendWireItems(game_data, **items, base.inContainer(container), out);'
+new = 'AppendWireItems(game_data, **items, base, out);'
+
+[[mutant]]
+id = "ITEM08"
+area = "items"
+kind = "data"
+file = "src/util/json_readers.cpp"
+what = "JSON reading fails on unknown keys (a reply with a field the types do not name cannot be read)"
+old = 'static constexpr glz::opts opts{.error_on_unknown_keys = false};'
+new = 'static constexpr glz::opts opts{.error_on_unknown_keys = true};'
+
+[[mutant]]
+id = "ITEM10"
+area = "items"
+kind = "wiring"
+file = "src/item.cpp"
+what = "The item's class is looked up by its type line instead of its base type (magic items lose their class and category)"
+old = 'const GameData::ItemClass item_class = game_data.ClassOf(m_baseType,'
+new = 'const GameData::ItemClass item_class = game_data.ClassOf(m_typeLine,'
+
+[[mutant]]
+id = "PRC01"
+area = "pricing"
+kind = "logic"
+file = "src/buyoutmanager.cpp"
+what = "A stored manual price takes precedence over the item's note price (wrong price source precedence)"
+old = 'if (item.HasNotePrice()) {'
+new = 'if (item.HasNotePrice() && Get(item).IsNull()) {'
+
+[[mutant]]
+id = "PRC02"
+area = "pricing"
+kind = "logic"
+file = "src/buyout.cpp"
+what = "A price set in the game counts as postable (it would be posted to the forum)"
+old = 'return (source != BUYOUT_SOURCE_GAME)'
+new = 'return (source != BUYOUT_SOURCE_NONE)'
+
+[[mutant]]
+id = "PRC03"
+area = "pricing"
+kind = "data"
+file = "src/buyout.cpp"
+what = "A '~price' note is read as a buyout (b/o) instead of a fixed price"
+old = '{"~price", Buyout::BUYOUT_TYPE_FIXED},'
+new = '{"~price", Buyout::BUYOUT_TYPE_BUYOUT},'
+
+[[mutant]]
+id = "PRC04"
+area = "pricing"
+kind = "edge"
+file = "src/buyout.cpp"
+what = "A game price with an amount of zero is accepted"
+old = 'if ((m.captured(2).toDouble() <= 0) || (m.hasCaptured(3) && (m.captured(3).toDouble() <= 0))) {'
+new = 'if ((m.captured(2).toDouble() < 0) || (m.hasCaptured(3) && (m.captured(3).toDouble() <= 0))) {'
+
+[[mutant]]
+id = "PRC05"
+area = "pricing"
+kind = "wiring"
+file = "src/buyoutmanager.cpp"
+what = "Saving an item price does not record the change (no change signal: the view is not repainted or re-sorted)"
+old = '''
+m_buyouts[item.id()] = buyout;
+    RecordChange(ChangeScope::Item, item.id());'''
+new = 'm_buyouts[item.id()] = buyout;'
+
+[[mutant]]
+id = "PRC06"
+area = "pricing"
+kind = "wiring"
+file = "src/shop.cpp"
+what = "The automatic shop update runs after a refresh that skipped one tab (not a clean refresh)"
+old = 'if (!completed->skipped.empty()) {'
+new = 'if (completed->skipped.size() > 1) {'
+
+[[mutant]]
+id = "PRC07"
+area = "pricing"
+kind = "logic"
+file = "src/shoprender.cpp"
+what = "The forum shop starts a new price spoiler only on a type or currency change, not on a different amount (items listed under the wrong price)"
+old = '|| bo.value != current_bo.value) {'
+new = ') {'
+
+[[mutant]]
+id = "PRC08"
+area = "pricing"
+kind = "edge"
+file = "src/applybuyout.cpp"
+what = "Editing only the amount of a priced row replaces its currency with the last used one"
+old = 'currency = own.IsPriced() ? own.currency : last_used;'
+new = 'currency = last_used;'
+
+[[mutant]]
+id = "PRC09"
+area = "pricing"
+kind = "wiring"
+file = "src/applybuyout.cpp"
+what = "Applying a price no longer recomputes the refresh locks (a newly priced tab is not locked into refreshes)"
+old = 'items.PropagateTabBuyouts();'
+new = 'Q_UNUSED(items);'
+
+[[mutant]]
+id = "STO01"
+area = "storage"
+kind = "logic"
+file = "src/datastore/userstore.cpp"
+what = "The migration step to schema 5 is skipped for a schema-4 store (off-by-one in the version guard)"
+old = 'if (version < 5) {'
+new = 'if (version < 4) {'
+
+[[mutant]]
+id = "STO02"
+area = "storage"
+kind = "wiring"
+file = "src/datastore/stashrepo.cpp"
+what = "A fetched stash is saved with the realm in the league column"
+old = '''
+q.bindValue(":id", stash.id);
+    q.bindValue(":realm", realm);
+    q.bindValue(":league", league);'''
+new = '''
+q.bindValue(":id", stash.id);
+    q.bindValue(":realm", realm);
+    q.bindValue(":league", realm);'''
+
+[[mutant]]
+id = "STO03"
+area = "storage"
+kind = "edge"
+file = "src/datastore/stashrepo.cpp"
+what = "Reconciling the stash list no longer protects the child rows of unique tabs (they are deleted from the store)"
+old = 'if ((stash.type == "MapStash") || (stash.type == "UniqueStash")) {'
+new = 'if (stash.type == "MapStash") {'
+
+[[mutant]]
+id = "STO04"
+area = "storage"
+kind = "data"
+file = "src/datastore/buyoutrepo.cpp"
+what = "Stored item prices are loaded with the amount read from the wrong column"
+old = 'buyout.value = q.value(8).toDouble();'
+new = 'buyout.value = q.value(7).toDouble();'
+
+[[mutant]]
+id = "STO05"
+area = "storage"
+kind = "logic"
+file = "src/datastore/leaguesettings.cpp"
+what = "The old per-league settings file is copied only for a league already set up (never for a new one: old shop settings are lost on upgrade)"
+old = 'return isSetUp().transform([](bool set_up) { return !set_up; });'
+new = 'return isSetUp().transform([](bool set_up) { return set_up; });'
+
+[[mutant]]
+id = "STO06"
+area = "storage"
+kind = "wiring"
+file = "src/datastore/leaguesettings.cpp"
+what = "A league setting is written to the store but the loaded values are not updated (stale until restart)"
+old = 'm_values[static_cast<std::size_t>(key)] = value;'
+new = 'Q_UNUSED(key);'
+
+[[mutant]]
+id = "STO07"
+area = "storage"
+kind = "edge"
+file = "src/cacheload.cpp"
+what = "Cached items of a map/unique child tab are loaded without the child's fetch id (they share the parent's fetch source)"
+old = 'location.setFetchId(stash->id);'
+new = ''
+
+[[mutant]]
+id = "STO08"
+area = "storage"
+kind = "logic"
+file = "src/legacy/legacybuyoutimporter.cpp"
+what = "The legacy import plan skips rows unless an existing manual price is there (would overwrite user-authored prices, skip the rest)"
+old = '|| (existing && existing->source == Buyout::BUYOUT_SOURCE_MANUAL)) {'
+new = '|| (existing && existing->source != Buyout::BUYOUT_SOURCE_MANUAL)) {'
+
+[[mutant]]
+id = "SHL01"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The worker's stashReceived signal is not connected to the stash repo (fetched stashes are never stored)"
+old = 'connect(worker, &ItemsManagerWorker::stashReceived, stashes, &StashRepo::saveStash);'
+new = ''
+
+[[mutant]]
+id = "SHL02"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "RefreshFinished is not connected to the shop (the automatic shop update never runs)"
+old = 'connect(item_mgr, &ItemsManager::RefreshFinished, &shop(), &Shop::OnRefreshFinished);'
+new = ''
+
+[[mutant]]
+id = "SHL03"
+area = "shell"
+kind = "edge"
+file = "src/application.cpp"
+what = "A stored POESESSID is not handed to the network manager at login (inverted check)"
+old = 'if (settings().contains("session_id")) {'
+new = 'if (!settings().contains("session_id")) {'
+
+[[mutant]]
+id = "SHL04"
+area = "shell"
+kind = "wiring"
+file = "src/ui/logindialog.cpp"
+what = "The login passes league and realm to the session identity in the wrong order"
+old = '''
+ui->realmComboBox->currentText(),
+                                                ui->leagueComboBox->currentText());'''
+new = '''
+ui->leagueComboBox->currentText(),
+                                                ui->realmComboBox->currentText());'''
+
+[[mutant]]
+id = "SHL05"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "The league saved from the last login is never restored in the login dialog (inverted check)"
+old = 'if (saved.isEmpty()) {'
+new = 'if (!saved.isEmpty()) {'
+
+[[mutant]]
+id = "SHL06"
+area = "shell"
+kind = "edge"
+file = "src/ui/logindialog.cpp"
+what = "The PoE 2 character leagues are asked for only when the login is NOT active"
+old = '&& (m_oauth_manager.state() == OAuthManager::LoginState::Active)) {'
+new = '&& (m_oauth_manager.state() != OAuthManager::LoginState::Active)) {'
+
+[[mutant]]
+id = "SHL07"
+area = "shell"
+kind = "edge"
+file = "src/ui/logindialog.cpp"
+what = "A character without a league adds an empty entry to the PoE 2 league list"
+old = 'if (!league.isEmpty() && !leagues.contains(league)) {'
+new = 'if (!leagues.contains(league)) {'
+
+[[mutant]]
+id = "SHL08"
+area = "shell"
+kind = "edge"
+file = "src/application.cpp"
+what = "A rejected POESESSID is cleared from the cookie jar but stays in settings.ini (it comes back at the next start)"
+old = 'settings().remove("session_id");'
+new = ''
+
+[[mutant]]
+id = "UI01"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "ItemsManager::TabRefreshed is not connected to the main window (refreshed tabs do not appear until the refresh ends)"
+old = '''
+QObject::connect(&items_manager,
+                     &ItemsManager::TabRefreshed,
+                     &main_window,
+                     &MainWindow::OnTabRefreshed);'''
+new = ''
+
+[[mutant]]
+id = "UI02"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "The Refresh All Tabs action asks for a refresh of the checked tabs only"
+old = 'm_items_manager.Update(TabSelection::All);'
+new = 'm_items_manager.Update(TabSelection::Checked);'
+
+[[mutant]]
+id = "UI03"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "Uncheck All checks every tab"
+old = 'm_buyout_manager.SetRefreshChecked(bucket.location(), false);'
+new = 'm_buyout_manager.SetRefreshChecked(bucket.location(), true);'
+
+[[mutant]]
+id = "UI04"
+area = "ui"
+kind = "edge"
+file = "src/ui/mainwindow.cpp"
+what = "Closing a search tab removes the tab to its right from the tab bar (wrong index)"
+old = 'm_tab_bar->removeTab(index);'
+new = 'm_tab_bar->removeTab(index + 1);'
+
+[[mutant]]
+id = "UI05"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "The login note in the status bar is shown when empty and hidden when there is something to say"
+old = 'm_login_label.setVisible(!note.isEmpty());'
+new = 'm_login_label.setVisible(note.isEmpty());'
+
+[[mutant]]
+id = "UI06"
+area = "ui"
+kind = "edge"
+file = "src/ui/mainwindow.cpp"
+what = "Refresh Selected on a folder refreshes its unchecked member tabs instead of the checked ones"
+old = 'if (m_buyout_manager.GetRefreshChecked(member)) {'
+new = 'if (!m_buyout_manager.GetRefreshChecked(member)) {'
+
+[[mutant]]
+id = "UI07"
+area = "ui"
+kind = "data"
+file = "src/ui/mainwindow.cpp"
+what = "Saving searches drops the stored searches this build could not read"
+old = 'm_search_repo.save(m_identity.realm(), searches + *m_unread_searches);'
+new = 'm_search_repo.save(m_identity.realm(), searches);'
+
+[[mutant]]
+id = "UI08"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "The manual Update Shops action does not force the post (an unchanged shop is not re-posted on demand)"
+old = 'm_shop.SubmitShopToForum(true);'
+new = 'm_shop.SubmitShopToForum(false);'
+
+[[mutant]]
+id = "UI09"
+area = "ui"
+kind = "wiring"
+file = "src/ui/buyoutpanel.cpp"
+what = "The buyout panel does not pass the chosen currency with the edit"
+old = 'edit.currency = m_entered.currency;'
+new = ''
+
+[[mutant]]
+id = "X01"
+area = "unreached"
+kind = "logic"
+file = "src/itemlocation.cpp"
+what = "A stash tab's header shows its zero-based index (tab #1 is shown as #0)"
+old = 'return QString("#%1, \"%2\"").arg(m_tab_id + 1).arg(m_tab_label);'
+new = 'return QString("#%1, \"%2\"").arg(m_tab_id).arg(m_tab_label);'
+
+[[mutant]]
+id = "X02"
+area = "unreached"
+kind = "data"
+file = "src/itemlocation.cpp"
+what = "The forum shop's linkItem code names the stash one tab too low (every shop link points at the wrong tab)"
+old = '.arg(QString::number(tab_index + 1),'
+new = '.arg(QString::number(tab_index),'
+
+[[mutant]]
+id = "X03"
+area = "unreached"
+kind = "logic"
+file = "src/gamedata.cpp"
+what = "Mods the game data calls prefixes are filed as suffixes (open prefix/suffix counts are wrong)"
+old = 'return AffixSide::Prefix;'
+new = 'return AffixSide::Suffix;'
+
+[[mutant]]
+id = "X04"
+area = "unreached"
+kind = "edge"
+file = "src/gamedata.cpp"
+what = "For a base name shared by a gem and a non-gem, the item takes the class whose frame does NOT fit"
+old = 'return !frame || (*frame == poe::FrameType::Gem) == gem_classes.contains(class_id);'
+new = 'return !frame || (*frame == poe::FrameType::Gem) != gem_classes.contains(class_id);'
+
+[[mutant]]
+id = "X05"
+area = "unreached"
+kind = "edge"
+file = "src/currency.cpp"
+what = "A currency word with a suffix after a hyphen is no longer read by its first part"
+old = 'if (hyphen > 0) {'
+new = 'if (hyphen < 0) {'
+
+[[mutant]]
+id = "X06"
+area = "unreached"
+kind = "logic"
+file = "src/shopupdate.cpp"
+what = "The shop update history lists unchanged items as repriced and misses the repriced ones"
+old = '} else if (was->second->price != item->price) {'
+new = '} else if (was->second->price == item->price) {'
+
+[[mutant]]
+id = "X07"
+area = "unreached"
+kind = "logic"
+file = "src/ratelimit/gate.cpp"
+what = "The gate lets one request more than the in-flight cap through (off-by-one)"
+old = 'if (m_head_active || m_active >= IN_FLIGHT_CAP) {'
+new = 'if (m_head_active || m_active > IN_FLIGHT_CAP) {'
+
+[[mutant]]
+id = "X08"
+area = "unreached"
+kind = "edge"
+file = "src/ratelimit/gate.cpp"
+what = "A HEAD probe is dispatched while ordinary requests are still in flight"
+old = 'if (m_active > 0 || m_head_active) {'
+new = 'if (m_head_active) {'
+
+[[mutant]]
+id = "X09"
+area = "unreached"
+kind = "wiring"
+file = "src/searchjson.cpp"
+what = "A stored search's view mode is not restored (a By Item search comes back By Tab)"
+old = 'search.SetViewMode(stored.view);'
+new = ''
+
+[[mutant]]
+id = "X10"
+area = "unreached"
+kind = "wiring"
+file = "src/ui/searchform.cpp"
+what = "The search form saves the switched-ON filter groups as off (inverted)"
+old = 'if (group.enabled && !group.enabled->isChecked()) {'
+new = 'if (group.enabled && group.enabled->isChecked()) {'
+
+[[mutant]]
+id = "X11"
+area = "unreached"
+kind = "data"
+file = "src/ui/itemtooltiptext.cpp"
+what = "Requirements are formatted by the wrong display mode (mode 1 instead of 3 takes the format-string path)"
+old = 'if (requirement.display_mode == 3) {'
+new = 'if (requirement.display_mode == 1) {'
+
+[[mutant]]
+id = "X12"
+area = "unreached"
+kind = "data"
+file = "src/tradelink.cpp"
+what = "A trade-site link's min and max are read swapped into a min/max filter"
+old = '*bounds = {.min = value.min, .max = value.max};'
+new = '*bounds = {.min = value.max, .max = value.min};'
+
+[[mutant]]
+id = "X13"
+area = "unreached"
+kind = "logic"
+file = "src/repoe/repoe.cpp"
+what = "Game data is downloaded when the local version equals the remote one and not when it differs"
+old = 'if (local_version != remote_version) {'
+new = 'if (local_version == remote_version) {'
+
+[[mutant]]
+id = "X14"
+area = "unreached"
+kind = "data"
+file = "src/ui/itemdetailspanel.cpp"
+what = "The CDN prefix is put before absolute icon URLs and left off relative ones (item images do not load)"
+old = '''
+if (icon.startsWith('/')) {'''
+new = '''
+if (!icon.startsWith('/')) {'''

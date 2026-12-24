@@ -804,6 +804,16 @@ replace the names, as the scenes have them
 (`tests/fixtures/scenes/README.md`), before any of it becomes a scene or is
 quoted in an issue.
 
+### Mutation check (hand-run, not a test)
+
+`tests/mutation/mutate.py` puts bugs of one line into `src/`, one at a time,
+and runs the suite on each, to see which of them no test notices. `ctest` and
+the workflows never run it: all of them take 20 to 25 minutes. A pull request
+that retires, merges or speeds up tests runs it and compares with
+`tests/mutation/baseline.tsv`, to show that what was caught still is.
+`tests/mutation/README.md` says how to run it, how to read what it prints, how
+a bug is added, and what it cannot show.
+
 ### Windows from another machine
 
 The pull-request job shows whether Windows builds and passes. To work on a
