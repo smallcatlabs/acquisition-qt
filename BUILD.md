@@ -302,6 +302,17 @@ checks that only the lines it names changed (`viewTranscriptChanges`), so a
 dropped selection or a re-opened tab fails a test written about something
 else. Keep the scenes small and the expected text inline in the test.
 
+A window test does not wait on the clock for the window. The waits the
+window makes before it acts on typing, on a selection that moves or on the
+replies of a refresh are named in `src/ui/uidelays.h`, and `acq_tests` runs
+with all of them at zero: what the window puts off still happens from the
+event loop, after what was asked before it, and takes no time. A test that
+expects something waits for it (`QTRY_COMPARE`). A test that expects nothing
+more to happen calls `settleEvents()` (`testfixtures.h`), which runs the event
+loop until a turn of it delivers nothing, and then looks; it does not sleep
+past a timer. A test about one of the waits sets its own, as
+`deltaResizeDebounceCoalescesBurst` does.
+
 Set `ACQ_TEST_SCREENSHOT_DIR` to a directory and a window test saves PNGs
 there (`QWidget::grab()`) at the steps it names (`saveTestScreenshot`) and,
 with a `ScreenshotOnFailure` in scope, when it fails; unset, nothing is

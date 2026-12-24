@@ -21,13 +21,12 @@
 #include "replytimeout.h"
 #include "ui/itemtooltip.h"
 #include "ui/mainwindowhelpers.h"
+#include "ui/uidelays.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 constexpr const char *POE_WEBCDN
     = "http://webcdn.pathofexile.com"; // Should be updated to https://web.poecdn.com ?
-
-constexpr int CURRENT_ITEM_UPDATE_DELAY_MS = 100;
 
 ItemDetailsPanel::ItemDetailsPanel(QWidget *parent)
     : QWidget(parent)
@@ -55,7 +54,7 @@ ItemDetailsPanel::ItemDetailsPanel(QWidget *parent)
     ui->itemTooltipWidget->hide();
     ui->itemButtonsWidget->hide();
 
-    m_delayed_update_current_item.setInterval(CURRENT_ITEM_UPDATE_DELAY_MS);
+    m_delayed_update_current_item.setInterval(UiDelays::instance().details_pane);
     m_delayed_update_current_item.setSingleShot(true);
     connect(&m_delayed_update_current_item,
             &QTimer::timeout,
