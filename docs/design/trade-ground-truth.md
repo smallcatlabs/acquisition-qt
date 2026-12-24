@@ -357,6 +357,22 @@ ranks the matches: they stay in the site's order, grouped by type, and at
 most 500 are shown. The script was fetched for this work (#800), not saved
 from a browser by the maintainer as the SITE tag otherwise means.
 
+**T47. The site takes a query this application writes, and gives the search
+the id this application gives it.** [SITE — Confirmed for the two queries
+accepted; observed by search, December 24, 2026, Standard, any status]
+Two queries written by **Export Trade Link** (#798) were posted to the
+site's search API: an `and` group of an explicit stat and a pseudo total,
+with a category and a rarity; and an `and` group with a category. Each was
+accepted and found 10,000 or more items, and the `id` returned for each
+decodes (T36) to exactly the query sent. So the site writes the same link
+for the same search. A third, with a `weight2` group of two pseudo totals,
+was refused without a login, with the error code 2: "Query is too complex.
+Please reduce the amount of filters used. Logging in will increase this
+limit." That is a limit of the anonymous API and says nothing of the
+query's shape. Not established: what the site shows when such a link is
+opened in a browser. The searches were run by the maintainer's leave, as
+those of T37 to T45 were.
+
 ### The API
 
 **T5. `Item` carries both `note` and `forum_note`, each "user-generated
