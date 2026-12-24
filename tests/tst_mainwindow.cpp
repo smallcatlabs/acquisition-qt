@@ -19,6 +19,7 @@
 #include <QInputDialog>
 #include <QItemSelectionModel>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
@@ -36,6 +37,7 @@
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 #include <QWindow>
 
@@ -98,6 +100,8 @@ private slots:
     void clearEmptiesTheFiltersOfTheShownSearch();
     void aTradeLinkOpensAsANewSearch_data();
     void aTradeLinkOpensAsANewSearch();
+    void aGroupThatIsOffFiltersNothing_data();
+    void aGroupThatIsOffFiltersNothing();
     void aTradeLinkThatIsRefusedOpensNothing();
     void aTradeLinkWaitsForTheGameData();
     void openingEveryGroupKeepsTheFormsColumn_data();
@@ -1264,6 +1268,96 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     }
 }
 
+// #784: a group switched off takes its filters out of the search at once and
+// closes, and the form's column is as wide as it was. It is off when its
+// search is shown again, and when a trade link has it off; Clear switches every
+// group on. ACQ_TEST_SCREENSHOT_DIR saves what it looks like.
+void MainWindowTest::aGroupThatIsOffFiltersNothing_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+void MainWindowTest::aGroupThatIsOffFiltersNothing()
+{
+    QFETCH(QString, styleSheet);
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    ScreenshotOnFailure screenshot{*fixture.window};
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *clear = fixture.window->findChild<QPushButton *>("clearSearchButton");
+    QVERIFY(tabs && clear);
+    const auto groupSwitch = [&](const QString &heading) -> QCheckBox * {
+        for (auto *button : fixture.window->findChildren<QToolButton *>()) {
+            if (button->text() == heading) {
+                return button->parentWidget()->findChild<QCheckBox *>("searchGroupEnabled");
+            }
+        }
+        return nullptr;
+    };
+    auto *misc = groupSwitch("Miscellaneous");
+    auto *requirements = groupSwitch("Requirements");
+    QVERIFY(misc && requirements);
+
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha-item", "Alpha", "Sword", tab)},
+                                           {tab},
+                                           false);
+    QTest::qWait(50);
+    const int width = clear->parentWidget()->width();
+
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "Yes");
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [0]"));
+    misc->click();
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QVERIFY(!priced->isVisible());
+
+    // Nothing of the link is left out.
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "H4sIAAAAAAAA_4WOUQqDMBBE7zLfoYRN2mCuUkRSTSGQqtUoiuzdixaK2EL3b3d483ZBn1"
+                           "waetgFTZtCU8PC1TNYbEkPe12Q5tZv9woC9xCT795BqGDhpzaGMqTTChSKskxpI7WCwOji"
+                           "4NfuR6hhjWTOWXz6ymaoEwSq0Ltb9BVs6gZ_pIj_O5WhM2nS5supJK_GH5AmkpJMRhqcc7"
+                           "6TLOj8s9itxwd3URzj5nIT7EXyOi-wYTopVAEAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 1);
+    QVERIFY(misc->isChecked());
+    QVERIFY(!requirements->isChecked());
+    const auto groups = fixture.window->findChildren<QCheckBox *>("modsGroupEnabled");
+    QCOMPARE(groups.size(), 2);
+    QVERIFY(groups.at(0)->isChecked());
+    QVERIFY(!groups.at(1)->isChecked());
+    QTest::qWait(50);
+    QCOMPARE(clear->parentWidget()->width(), width);
+    saveTestScreenshot(*fixture.window, "link");
+
+    tabs->setCurrentIndex(0);
+    QVERIFY(!misc->isChecked());
+    QVERIFY(requirements->isChecked());
+    QCOMPARE(priced->currentText(), QString("Yes"));
+    QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "off");
+
+    clear->click();
+    QVERIFY(misc->isChecked());
+    QCOMPARE(priced->currentIndex(), 0);
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(0);
+    QVERIFY(misc->isChecked());
+}
+
 void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()
 {
     MainWindowFixture fixture;
@@ -1524,6 +1618,19 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
     QTest::qWait(50);
     QVERIFY(!addGroup->isVisible());
     const int column = form->width();
+    // What the four rows at the top ask for decides the column. The width it
+    // has cannot tell: a form that asked for more has widened it already, and
+    // it stays so.
+    const auto *rows = form->widget()->layout();
+    const auto asked = [rows](int count) {
+        int width = 0;
+        for (int index = 0; index < count; ++index) {
+            width = std::max(width, rows->itemAt(index)->minimumSize().width());
+        }
+        return width;
+    };
+    const int top_rows = asked(4);
+    QCOMPARE(asked(rows->count()), top_rows);
     heading->click();
 
     const auto check = [&](const char *step) {
@@ -1532,6 +1639,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
         QTest::qWait(50);
         saveTestScreenshot(*fixture.window, step);
         QCOMPARE(form->width(), column);
+        QCOMPARE(asked(rows->count()), top_rows);
         QVERIFY(!form->horizontalScrollBar()->isVisible());
         for (auto *group : form->findChildren<QFrame *>("modsGroup")) {
             for (auto *child : group->findChildren<QWidget *>()) {

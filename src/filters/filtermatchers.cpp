@@ -282,6 +282,9 @@ namespace {
 
     bool MatchesGroup(const ModTable &stats, const StatGroup &group)
     {
+        if (!group.takesPart()) {
+            return true;
+        }
         int rows = 0;    // that take part
         int absent = 0;  // of those, the ones whose stat the item lacks
         int matched = 0; // and the ones that match
@@ -298,9 +301,6 @@ namespace {
                 ++matched;
                 sum += stat->second * row.weight.value_or(1);
             }
-        }
-        if (rows == 0) {
-            return true;
         }
 
         switch (group.type) {

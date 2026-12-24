@@ -1307,6 +1307,7 @@ void MainWindow::OnTradeLink()
     for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
         CurrentSearch()->setFilterState(index, trade_search->states.at(static_cast<size_t>(index)));
     }
+    CurrentSearch()->setGroupsOff(trade_search->groups_off);
     m_search_form->loadFrom(*CurrentSearch());
     m_delayed_search_form_change.stop();
     OnSearchFormChange();

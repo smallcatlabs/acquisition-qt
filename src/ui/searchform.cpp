@@ -4,6 +4,7 @@
 #include "ui/searchform.h"
 
 #include <QAbstractItemModel>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -16,6 +17,8 @@
 
 #include <algorithm>
 #include <optional>
+#include <set>
+#include <utility>
 
 #include "filters/fieldnumber.h"
 #include "search.h"
@@ -558,13 +561,16 @@ SearchForm::SearchForm(QVBoxLayout &layout,
     auto *miscLayout = new FlowLayout;
     auto *modsLayout = new QVBoxLayout;
 
-    addSearchGroup(FilterGroup::Weapon, weaponLayout, "Weapon Filters");
-    addSearchGroup(FilterGroup::Armour, armourLayout, "Armour Filters");
-    addSearchGroup(FilterGroup::Sockets, socketsLayout, "Socket Filters");
-    addSearchGroup(FilterGroup::Requirements, requirementsLayout, "Requirements");
-    addSearchGroup(FilterGroup::Map, mapLayout, "Map Filters");
-    addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous");
-    addSearchGroup(FilterGroup::Mods, modsLayout, "Stat Filters");
+    addSearchGroup(FilterGroup::Weapon, weaponLayout, "Weapon Filters", callbacks.onChanged);
+    addSearchGroup(FilterGroup::Armour, armourLayout, "Armour Filters", callbacks.onChanged);
+    addSearchGroup(FilterGroup::Sockets, socketsLayout, "Socket Filters", callbacks.onChanged);
+    addSearchGroup(FilterGroup::Requirements,
+                   requirementsLayout,
+                   "Requirements",
+                   callbacks.onChanged);
+    addSearchGroup(FilterGroup::Map, mapLayout, "Map Filters", callbacks.onChanged);
+    addSearchGroup(FilterGroup::Misc, miscLayout, "Miscellaneous", callbacks.onChanged);
+    addSearchGroup(FilterGroup::Mods, modsLayout, "Stat Filters", callbacks.onChanged);
     // The filters used most are in sight from the start. The user can close
     // them, as any group.
     m_groups.back().opened = true;
@@ -618,7 +624,10 @@ SearchForm::SearchForm(QVBoxLayout &layout,
 
 SearchForm::~SearchForm() = default;
 
-void SearchForm::addSearchGroup(FilterGroup group, QLayout *layout, const QString &name)
+void SearchForm::addSearchGroup(FilterGroup group,
+                                QLayout *layout,
+                                const QString &name,
+                                const std::function<void()> &onSwitched)
 {
     auto *heading = new QToolButton;
     heading->setText(name);
@@ -630,7 +639,30 @@ void SearchForm::addSearchGroup(FilterGroup group, QLayout *layout, const QStrin
     auto *body = new QWidget;
     layout->setContentsMargins(0, 0, 0, 0);
     body->setLayout(layout);
-    m_layout.addWidget(heading, 0, Qt::AlignLeft);
+    auto *line = new QWidget;
+    auto *lineLayout = new QHBoxLayout(line);
+    lineLayout->setContentsMargins(0, 0, 0, 0);
+    lineLayout->addWidget(heading);
+    lineLayout->addStretch();
+    QCheckBox *enabled = nullptr;
+    if (group != FilterGroup::Mods) {
+        enabled = new QCheckBox;
+        enabled->setObjectName("searchGroupEnabled");
+        enabled->setToolTip("Use the filters of this group");
+        enabled->setChecked(true);
+        lineLayout->addWidget(enabled);
+        QObject::connect(enabled,
+                         &QCheckBox::clicked,
+                         enabled,
+                         [this, index = m_groups.size(), onSwitched](bool on) {
+                             if (!on) {
+                                 m_groups[index].opened = false;
+                             }
+                             showGroups();
+                             onSwitched();
+                         });
+    }
+    m_layout.addWidget(line);
     m_layout.addWidget(body);
     // A click asks for the other of what is shown. A group that a value
     // holds open stays open, and closes when the value goes.
@@ -639,14 +671,15 @@ void SearchForm::addSearchGroup(FilterGroup group, QLayout *layout, const QStrin
         clicked.opened = clicked.body->isHidden();
         showGroups();
     });
-    m_groups.push_back({heading, body, group, false});
+    m_groups.push_back({heading, enabled, body, group, false});
 }
 
 void SearchForm::showGroups()
 {
     for (Group &group : m_groups) {
+        const bool on = !group.enabled || group.enabled->isChecked();
         bool open = group.opened;
-        for (qsizetype index = 0; !open && (index < m_catalog.size()); ++index) {
+        for (qsizetype index = 0; on && !open && (index < m_catalog.size()); ++index) {
             const FilterSpec &spec = m_catalog[index];
             if (spec.group == group.filters) {
                 // What the form shows, not what a search holds: a heading
@@ -659,6 +692,7 @@ void SearchForm::showGroups()
         }
         group.body->setVisible(open);
         group.heading->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+        group.heading->setStyleSheet(on ? QString() : QStringLiteral("color: gray;"));
     }
 }
 
@@ -678,6 +712,13 @@ void SearchForm::saveTo(Search &search)
         adapter->saveTo(state);
         search.setFilterState(index, std::move(state));
     }
+    std::set<FilterGroup> off;
+    for (const Group &group : m_groups) {
+        if (group.enabled && !group.enabled->isChecked()) {
+            off.insert(group.filters);
+        }
+    }
+    search.setGroupsOff(std::move(off));
 }
 
 void SearchForm::loadFrom(Search &search)
@@ -690,6 +731,11 @@ void SearchForm::loadFrom(Search &search)
         auto &adapter = m_adapters.at(static_cast<size_t>(index));
         Q_ASSERT(adapter);
         adapter->loadFrom(search.filterStateAt(index));
+    }
+    for (const Group &group : m_groups) {
+        if (group.enabled) {
+            group.enabled->setChecked(!search.groupsOff().contains(group.filters));
+        }
     }
     showGroups();
 }
@@ -707,6 +753,11 @@ void SearchForm::reset()
     for (const auto &adapter : m_adapters) {
         Q_ASSERT(adapter);
         adapter->reset();
+    }
+    for (const Group &group : m_groups) {
+        if (group.enabled) {
+            group.enabled->setChecked(true);
+        }
     }
     showGroups();
 }

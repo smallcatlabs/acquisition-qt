@@ -16,6 +16,7 @@
 
 class ModNameList;
 class QAbstractItemModel;
+class QCheckBox;
 class QLayout;
 class QObject;
 class QToolButton;
@@ -72,10 +73,14 @@ public:
 // hidden; otherwise it is closed (#761). The form starts with the Stat Filters
 // opened (#765) and the others not.
 //
+// The box beside a heading switches the group's filters on and off (#784),
+// which is the search's, as their values are. Switching a group off closes it,
+// and what it holds does not open it while it is off: it is in force no more.
+//
 // That is decided when the form is built, when a search is loaded into it,
-// at a reset and at a click on a heading. An edit decides nothing: it can
-// only be made in a group that is shown, so it could only close the group
-// under the cursor. Between those moments an open group stays open.
+// at a reset and at a click on a heading or its box. An edit decides nothing:
+// it can only be made in a group that is shown, so it could only close the
+// group under the cursor. Between those moments an open group stays open.
 class SearchForm
 {
 public:
@@ -93,7 +98,7 @@ public:
     void saveTo(Search &search);
     void loadFrom(Search &search);
     void unbind(Search &search);
-    // Empties every filter.
+    // Empties every filter and switches every group on.
     void reset();
     // Asks the catalog again for the choices each list offers. The category
     // list comes from the game data, which can arrive after the form was
@@ -106,6 +111,8 @@ private:
     struct Group
     {
         QToolButton *heading = nullptr;
+        // Null for the Stat Filters, whose groups have a box each.
+        QCheckBox *enabled = nullptr;
         QWidget *body = nullptr;
         // The catalogue's group whose filters are under the heading.
         FilterGroup filters;
@@ -115,8 +122,12 @@ private:
     };
 
     // Adds the filters of `group`, which `layout` lays out, to the form under
-    // the heading `name`.
-    void addSearchGroup(FilterGroup group, QLayout *layout, const QString &name);
+    // the heading `name`. `onSwitched` is called when the user switches the
+    // group on or off.
+    void addSearchGroup(FilterGroup group,
+                        QLayout *layout,
+                        const QString &name,
+                        const std::function<void()> &onSwitched);
     // Shows each group open or closed, as the rule above says, at the
     // moments it names.
     void showGroups();

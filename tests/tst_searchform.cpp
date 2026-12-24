@@ -13,6 +13,7 @@
 #include <QScopeGuard>
 #include <QScreen>
 #include <QStringListModel>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <QWidget>
@@ -21,6 +22,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <utility>
 
@@ -74,6 +76,7 @@ private slots:
     void statGroupShowsTheFieldsOfItsType();
     void statGroupsRoundTrip();
     void statRowCanBeSwitchedOff();
+    void statGroupCanBeSwitchedOff();
     void statNameShowsItsStartWhenNotEdited();
     void statRowThatNamesNoModIsMarked();
     void statRowThatIsOffIsDisabled();
@@ -88,6 +91,10 @@ private slots:
     void groupTheUserOpenedStaysOpenInEverySearch();
     void resetClosesTheGroupsItsValuesHeldOpen();
     void flagsCollapseWithMiscellaneous();
+    // #784: a group is switched off and keeps what it holds.
+    void everyGroupButTheStatFiltersHasASwitch();
+    void groupSwitchedOffClosesAndKeepsWhatItHolds();
+    void switchesFollowTheirSearch();
     void statFiltersStartOpenAndCanBeClosed();
     void openingAGroupAsksForNoWiderForm();
     void resetListTakesTheSameChoiceAgain();
@@ -222,6 +229,12 @@ struct SearchHarness
             }
         }
         return nullptr;
+    }
+
+    // The box beside the heading that switches the group on and off.
+    QCheckBox *groupSwitch(const QString &text)
+    {
+        return heading(text)->parentWidget()->findChild<QCheckBox *>("searchGroupEnabled");
     }
 
     // Whether the form shows the filter labelled `labelText`: `host` itself
@@ -1587,7 +1600,7 @@ void SearchFormTest::statGroupsRoundTrip()
                    400000,
                    1234567.5},
          StatGroup{},
-         StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0}}};
+         StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0, false}}};
     search.setFilterState(modsIndex, state);
     harness.form.loadFrom(search);
 
@@ -1631,6 +1644,52 @@ void SearchFormTest::statRowCanBeSwitchedOff()
     QVERIFY(!row.enabled);
     QCOMPARE(row.mod, "Some mod");
     QVERIFY(!IsActive(search.filterStateAt(modsIndex)));
+}
+
+// #784: a stat group that is off is only its header, and keeps its rows and
+// bounds.
+void SearchFormTest::statGroupCanBeSwitchedOff()
+{
+    SearchHarness harness;
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    StatGroup group{StatGroupType::Count, {ModRow{"Some mod", 1.0, {}}}, 1.0, {}};
+    search.setFilterState(modsIndex, ModsState{{group}});
+    harness.form.loadFrom(search);
+    const auto shown = [&] {
+        QStringList names;
+        for (const char *name : {"modsGroupType",
+                                 "modsGroupEnabled",
+                                 "modsGroupDelete",
+                                 "modsGroupMin",
+                                 "modsRowName",
+                                 "modsAddButton"}) {
+            if (harness.host.findChild<QWidget *>(name)->isVisibleTo(&harness.host)) {
+                names << name;
+            }
+        }
+        return names;
+    };
+    auto *enabled = harness.host.findChild<QCheckBox *>("modsGroupEnabled");
+    QVERIFY(enabled);
+    QCOMPARE(shown().size(), 6);
+
+    enabled->click();
+    QCOMPARE(harness.delayedChanges, 1);
+    QCOMPARE(shown(), QStringList({"modsGroupType", "modsGroupEnabled", "modsGroupDelete"}));
+    group.enabled = false;
+    QCOMPARE(std::get<ModsState>(search.filterStateAt(modsIndex)), ModsState{{group}});
+
+    // It comes back so with its search.
+    harness.form.reset();
+    QVERIFY(harness.host.findChild<QCheckBox *>("modsGroupEnabled")->isChecked());
+    harness.form.loadFrom(search);
+    QCOMPARE(shown(), QStringList({"modsGroupType", "modsGroupEnabled", "modsGroupDelete"}));
+    harness.host.findChild<QCheckBox *>("modsGroupEnabled")->click();
+    QCOMPARE(shown().size(), 6);
+    group.enabled = true;
+    QCOMPARE(std::get<ModsState>(search.filterStateAt(modsIndex)), ModsState{{group}});
 }
 
 // #765: a name longer than its box shows its start unless it is being
@@ -1976,7 +2035,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
     for (int index = 0; index < harness.layout.count(); ++index) {
         QWidget *widget = harness.layout.itemAt(index)->widget();
         QVERIFY(widget);
-        if (const auto *heading = qobject_cast<QAbstractButton *>(widget)) {
+        if (const auto *heading = widget->findChild<QToolButton *>()) {
             shown.append(heading->text() + ":");
             continue;
         }
@@ -2225,6 +2284,109 @@ void SearchFormTest::flagsCollapseWithMiscellaneous()
     QVERIFY(misc);
     misc->click();
     QVERIFY(harness.shows("Corrupted"));
+}
+
+// #784: as on the trade site, but for the Stat Filters, whose groups have one
+// each.
+void SearchFormTest::everyGroupButTheStatFiltersHasASwitch()
+{
+    SearchHarness harness;
+    for (const char *text : {"Weapon Filters",
+                             "Armour Filters",
+                             "Socket Filters",
+                             "Requirements",
+                             "Map Filters",
+                             "Miscellaneous"}) {
+        const auto *box = harness.groupSwitch(text);
+        QVERIFY2(box, text);
+        QVERIFY2(box->isChecked(), text);
+        QCOMPARE(box->toolTip(), "Use the filters of this group");
+    }
+    QVERIFY(!harness.groupSwitch("Stat Filters"));
+    const auto *box = harness.host.findChild<QCheckBox *>("modsGroupEnabled");
+    QVERIFY(box && box->isChecked());
+    QCOMPARE(box->toolTip(), "Use the filters of this group");
+}
+
+// #784: switching a group off closes it, and its value no longer holds it
+// open. The heading opens and closes it as any other. Switched on again, it is
+// open when it holds a value.
+void SearchFormTest::groupSwitchedOffClosesAndKeepsWhatItHolds()
+{
+    SearchHarness harness;
+    const qsizetype armourIndex = findMinMaxFilterIndex(harness.catalog, "Armour");
+    QVERIFY(armourIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    search.setFilterState(armourIndex, MinMaxState{100.0, std::nullopt});
+    harness.form.loadFrom(search);
+    auto *armour = harness.groupSwitch("Armour Filters");
+    auto *weapon = harness.groupSwitch("Weapon Filters");
+    QVERIFY(armour && weapon);
+    QVERIFY(harness.shows("Armour"));
+    // The user has opened it too.
+    harness.heading("Weapon Filters")->click();
+    QVERIFY(harness.shows("Physical DPS"));
+    QCOMPARE(harness.immediateChanges, 0);
+
+    armour->click();
+    weapon->click();
+    QCOMPARE(harness.immediateChanges, 2);
+    QVERIFY(!harness.shows("Armour"));
+    QVERIFY(!harness.shows("Physical DPS"));
+    harness.form.saveTo(search);
+    QCOMPARE(search.groupsOff(), (std::set{FilterGroup::Weapon, FilterGroup::Armour}));
+    QCOMPARE(std::get<MinMaxState>(search.filterStateAt(armourIndex)),
+             (MinMaxState{100.0, std::nullopt}));
+
+    harness.heading("Armour Filters")->click();
+    QVERIFY(harness.shows("Armour"));
+    QVERIFY(harness.minimumBox("Armour")->isEnabledTo(&harness.host));
+    harness.heading("Armour Filters")->click();
+    QVERIFY(!harness.shows("Armour"));
+
+    armour->click();
+    weapon->click();
+    QCOMPARE(harness.immediateChanges, 4);
+    QVERIFY(harness.shows("Armour"));
+    QVERIFY(!harness.shows("Physical DPS"));
+    harness.form.saveTo(search);
+    QCOMPARE(search.groupsOff(), std::set<FilterGroup>());
+}
+
+// #784: which groups are off is the search's, as its values are, and an empty
+// form has every group on.
+void SearchFormTest::switchesFollowTheirSearch()
+{
+    SearchHarness harness;
+    const qsizetype tierIndex = findMinMaxFilterIndex(harness.catalog, "Map Tier");
+    QVERIFY(tierIndex >= 0);
+    Search off(*harness.buyoutFixture.manager, "A", harness.catalog);
+    off.setFilterState(tierIndex, MinMaxState{16.0, std::nullopt});
+    off.setGroupsOff({FilterGroup::Map});
+    Search on(*harness.buyoutFixture.manager, "B", harness.catalog);
+    on.setFilterState(tierIndex, MinMaxState{14.0, std::nullopt});
+    const auto *map = harness.groupSwitch("Map Filters");
+    QVERIFY(map);
+
+    harness.form.loadFrom(off);
+    QVERIFY(!map->isChecked());
+    QVERIFY(!harness.shows("Map Tier"));
+    harness.form.loadFrom(on);
+    QVERIFY(map->isChecked());
+    QVERIFY(harness.shows("Map Tier"));
+    harness.form.saveTo(on);
+    QCOMPARE(on.groupsOff(), std::set<FilterGroup>());
+    harness.form.loadFrom(off);
+    harness.form.saveTo(off);
+    QCOMPARE(off.groupsOff(), std::set{FilterGroup::Map});
+    QCOMPARE(std::get<MinMaxState>(off.filterStateAt(tierIndex)), (MinMaxState{16.0, std::nullopt}));
+    // Loading is no edit.
+    QCOMPARE(harness.immediateChanges + harness.delayedChanges, 0);
+
+    harness.form.reset();
+    QVERIFY(map->isChecked());
+    harness.form.saveTo(off);
+    QCOMPARE(off.groupsOff(), std::set<FilterGroup>());
 }
 
 // #765: the Stat Filters start open. The user can close them as any group:

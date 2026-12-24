@@ -20,26 +20,36 @@ From top to bottom:
   on follows its item, even to another tab, and is selected there if it
   was, so check the selection before pricing several rows at once.
 - **Search form.** A column of text fields, drop-downs, and min/max ranges.
-  Searches update as you type. Under the top row (*Tab*, *Name*,
-  *Type*, *Rarity*) the filters are in groups named and ordered as on the
-  Path of Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket
-  Filters*, *Requirements*, *Map Filters*, *Miscellaneous*, and *Stat
-  Filters*. A group's heading is a button: click it to open the group, and
-  again to close it. The groups start closed, except *Stat Filters*, which
-  starts open. A group that holds a value in the search you are looking at is
-  always shown open, so that a filter in force is never hidden: clicking its
-  heading does not close it. A group never closes while you type in it. One
-  that only its values held open stays open when you remove the last of them,
-  and is closed the next time you switch to a search with no value there,
-  press **Clear**, or click its heading. Which groups you opened belongs to
-  the form and not to a search: they stay as you left them when you switch
-  searches, and are as they started the next time Acquisition starts. A filter
-  name too long for the column is cut short with `…`; hover over it to read it
-  whole.
+  Searches update as you type. Under the top row (*Tab*, *Name*, *Type*,
+  *Rarity*) the filters are in groups named and ordered as on the Path of
+  Exile trade site: *Weapon Filters*, *Armour Filters*, *Socket Filters*,
+  *Requirements*, *Map Filters*, *Miscellaneous*, and *Stat Filters*. A
+  group's heading is a button: click it to open the group, and again to close
+  it. The groups start closed, except *Stat Filters*, which starts open. A
+  group that holds a value in the search you are looking at is always shown
+  open while the group is on, so that a filter in force is never hidden:
+  clicking its heading does not close it. A group never closes while you type
+  in it. One that only its values held open stays open when you remove the
+  last of them, and is closed the next time you switch to a search with no
+  value there, press **Clear**, or click its heading. Which groups you opened
+  belongs to the form and not to a search: they stay as you left them when you
+  switch searches, and are as they started the next time Acquisition starts.
+  The check box at the right of a heading switches the group on and off, as on
+  the trade site. Switching a group off takes its filters out of the search at
+  once and closes the group. The fields keep what they hold, and count again
+  when you switch the group back on. The heading of a group that is off is
+  greyed out; click it to look at the fields or change them. Which groups are
+  off belongs to the search, as its values do. A search whose only values are
+  in groups that are off shows everything, as an empty one does. In *Stat
+  Filters* each stat group has a check box of its own (see [Mods and
+  pseudomods](mods-and-pseudomods.md#the-stat-filters)). On the trade site
+  *Type* and *Rarity* are a group with a check box too; here they have none:
+  choose `<any>` to leave one out. A filter name too long for the column is
+  cut short with `…`; hover over it to read it whole.
   **Clear**, under the form, empties every filter of the search you are
-  looking at, and the list shows everything again at once. The search keeps
-  its name and its view (*By Tab* or *By Item*), and other searches keep
-  their filters.
+  looking at and switches every group on, and the list shows everything again
+  at once. The search keeps its name and its view (*By Tab* or *By Item*), and
+  other searches keep their filters.
   **Import Trade Link**, beside it, opens a search of the trade site as a new
   search: see [Opening a trade site link](#opening-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
@@ -201,7 +211,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
+| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
 in *Map Filters* noted above. *Chaos DPS*,
@@ -290,18 +300,19 @@ site.
 What comes across:
 
 - Every filter that is in the table [above](#filters) under the site's name,
-  with its numbers or its *Yes* or *No*.
+  with its numbers or its *Yes* or *No*. A group of filters that is switched
+  off on the site is switched off here, with its values.
 - The item category, when it is made of whole types: one (*Ring* is *Rings*) or
   a [set of them](#sets-of-types) (*Any Weapon*, *Flask*, *Map*). *Base
   Jewel* becomes *Jewels*, which finds cluster jewels too, and *Support Gem*
   becomes *Support Gems*, which finds awakened ones too.
 - The stat groups with their types and bounds, and their rows. A row switched
-  off on the site is switched off here, and a group switched off has all its
-  rows switched off. A stat is found from whatever part of an item it comes
-  (see [Mods and pseudomods](mods-and-pseudomods.md)): the site's *Explicit*,
-  *Implicit* or *Crafted* before it is not kept. A total of the site's, such as
-  *+#% total to Cold Resistance*, becomes the pseudomod of the same name, if
-  there is one.
+  off on the site is switched off here, and so is a stat group. A stat is
+  found from whatever part of an item it comes (see [Mods and
+  pseudomods](mods-and-pseudomods.md)): the site's *Explicit*, *Implicit* or
+  *Crafted* before it is not kept. A total of the site's, such as *+#% total
+  to Cold Resistance*, becomes the pseudomod of the same name, if there is
+  one.
 - The item's name and type, or the words typed in the site's search box, as the
   *Name*.
 
@@ -310,6 +321,8 @@ Acquisition has no counterpart for:
 
 - the *Trade Filters*, such as price and seller, and filters that are not in
   the table;
+- *Type* and *Rarity* when the site's group of them, *Type Filters*, is switched
+  off, since they have no check box here;
 - a category that is only a part of a type, such as *Cluster Jewel*, *Awakened
   Support Gem* or *Scarab*;
 - a stat the game data does not name, and a total of the site's that is no
