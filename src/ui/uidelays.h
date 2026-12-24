@@ -6,8 +6,8 @@
 #include <chrono>
 
 // How long the window waits before it acts on what comes in bursts: typing,
-// a selection on the move, the replies of a refresh. Each wait is a
-// single-shot timer, so what it puts off still happens from the event loop,
+// a selection on the move, the replies of a refresh. Each wait is a timer
+// that fires once, so what it puts off still happens from the event loop,
 // after what was asked before it, however short the wait is.
 //
 // The waits are named in one place so that they can be set: a widget reads
