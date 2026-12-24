@@ -1,0 +1,35 @@
+# Step 3 of the smoke list: a refresh keeps the selection, the current row
+# and the collapsed tabs. From tst_appsmoke::refreshCheckedKeepsTheView.
+start
+login
+
+# One tab open with an item selected; the other two stay collapsed.
+expand ~price 2 chaos
+select Hypnotic Finger
+check tree
+  |   [+] #16, "KB/CF Champ"
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  | *>      Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [+] #24, "Market"
+
+# Since the last run an item has left the open tab.
+serve stash 2 without Sol Buckle
+refresh Refresh checked tabs
+check refresh
+  | clean
+
+# Every tab is checked, so every tab was fetched. (No character is known,
+# and a checked refresh does not go looking for one.)
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+
+# The item is gone and nothing else changed.
+check tree changes
+  | -         Sol Buckle Chain Belt | price 2 chaos
