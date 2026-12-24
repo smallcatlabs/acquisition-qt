@@ -4,6 +4,7 @@
 
 #include <QFile>
 
+#include <cmath>
 #include <limits>
 #include <optional>
 
@@ -14,11 +15,9 @@
 #include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "itemlocation.h"
-#include "itemsfromwire.h"
 #include "modlist.h"
 #include "testfixtures.h"
 #include "testsuite.h"
-#include "util/json_readers.h"
 
 class FiltersTest : public QObject
 {
@@ -26,8 +25,13 @@ class FiltersTest : public QObject
 
 private slots:
     void everyFilterHasAnIdOfItsOwn();
-    void tabFilter();
-    void nameFilter();
+    // How a filter compares what it reads; what each reads is in the golden
+    // files.
+    void everyFilterStartsTakingNoPart();
+    void aTextFilterFindsWhatItsTextHasInIt_data();
+    void aTextFilterFindsWhatItsTextHasInIt();
+    void aBoundFindsWhatIsWithinIt_data();
+    void aBoundFindsWhatIsWithinIt();
     void categoryFilter();
     void categoryChoiceMatchesExactly();
     // #779: the trade site's sets of item classes.
@@ -36,23 +40,11 @@ private slots:
     void categorySetsAreNoClassOfTheGame_data();
     void categorySetsAreNoClassOfTheGame();
     void categorySetsComeFirstWhenTheGameDataHasThem();
-    void minMaxFilter();
-    void percentPropertyFilters();
-    void wardMapAndStackSizeFilters();
-    void damageBoundFindsOnlyWeaponsWithThatDamage();
-    void defaultAndRequiredFilters();
-    void requirementSpellingsAndCatalystQuality();
-    void requirementsWithMarkupAreFound();
-    void pathOfExile2DamageCritAndBlockAreFound();
     void socketFilters();
     void whiteSocketIsNoOtherColour();
     void linkGroupIsOneGroup();
     void itemWithoutColouredSockets();
     void booleanFilter();
-    void booleanPredicates();
-    void containerFiltersSelectTheirItems_data();
-    void containerFiltersSelectTheirItems();
-    void rarityFilter();
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
@@ -66,8 +58,8 @@ private slots:
     void statGroupThatIsOffTakesNoPart();
     void modsRowFindsAModWhateverItsCase();
     void modsRowFindsAnItemByACrucibleLine();
+    void mapTierFromBaseType_data();
     void mapTierFromBaseType();
-    void mapTierFindsBlightedMaps();
     // #270: number fields accept a number and nothing else.
     void fieldNumber_data();
     void fieldNumber();
@@ -118,26 +110,6 @@ static const FilterSpec *findFilterSpec(const FilterCatalog &catalog, const QStr
 {
     for (const auto &spec : catalog) {
         if (spec.caption == caption) {
-            return &spec;
-        }
-    }
-    return nullptr;
-}
-
-static const FilterSpec *findMinMaxFilterSpec(const FilterCatalog &catalog, const QString &caption)
-{
-    for (const auto &spec : catalog) {
-        if ((spec.caption == caption) && std::holds_alternative<MinMaxPayload>(spec.payload)) {
-            return &spec;
-        }
-    }
-    return nullptr;
-}
-
-static const FilterSpec *findTextFilterSpec(const FilterCatalog &catalog, const QString &caption)
-{
-    for (const auto &spec : catalog) {
-        if ((spec.caption == caption) && std::holds_alternative<TextPayload>(spec.payload)) {
             return &spec;
         }
     }
@@ -195,99 +167,109 @@ void FiltersTest::everyFilterHasAnIdOfItsOwn()
     QCOMPARE(catalog.indexOf("weapon_filters.none"), -1);
 }
 
-void FiltersTest::tabFilter()
+// What each filter reads of an item is in the golden files, for every filter
+// and every item of the samples (dumpFilters in tests/corpusdump.h, and
+// GoldenTest::everyFilterReadsSomethingOfSomeItem). The functions from here
+// to the sockets are of how a filter compares what it reads with what is
+// asked of it.
+
+// Every filter starts taking no part. A flag is applied as it is chosen, and
+// anything typed after a pause.
+void FiltersTest::everyFilterStartsTakingNoPart()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *tab = findTextFilterSpec(catalog, "Tab");
-    QVERIFY(tab);
-    QCOMPARE(tab->refreshMode, RefreshMode::Debounced);
-    const FilterState defaultState = MakeDefaultState(*tab);
-    QVERIFY(std::holds_alternative<TextState>(defaultState));
-    QVERIFY(!IsActive(defaultState));
-
-    TextState state{"test"};
-    QVERIFY(MatchesFilter(*makeFilterItem("tab-match", ""), *tab, state));
-    state.query = "missing";
-    QVERIFY(!MatchesFilter(*makeFilterItem("tab-miss", ""), *tab, state));
-}
-
-// The items of a real character reply (#418), as AppendWireItems makes them:
-// the character's own, and those of its `guardian` or `wickerman` array.
-static Items characterReplyItems(const QString &file)
-{
-    const auto character = json::readCharacter(readScene(file));
-    if (!character) {
-        return {};
+    for (const FilterSpec &spec : catalog) {
+        QVERIFY2(!IsActive(MakeDefaultState(spec)), qPrintable(spec.id));
+        const bool flag = std::holds_alternative<BoolPayload>(spec.payload);
+        QVERIFY2(spec.refreshMode == (flag ? RefreshMode::Immediate : RefreshMode::Debounced),
+                 qPrintable(spec.id));
     }
-    Items items;
-    AppendWireItems(emptyGameData(), *character, ItemLocation(*character), items);
-    return items;
 }
 
-// #418: on the real replies, the Guardian filter selects exactly the five items
-// on character-2's guardian, and the Wickerman filter exactly the two parts
-// attached to character-1's Wickerman: never the character's own gear.
-void FiltersTest::containerFiltersSelectTheirItems_data()
+// A text filter finds an item whose text has what is typed somewhere in it,
+// whatever the case of either. The item is a scene's unique ring, "Kikazaru"
+// over "Topaz Ring", on the character ExampleCharacter1.
+void FiltersTest::aTextFilterFindsWhatItsTextHasInIt_data()
 {
-    QTest::addColumn<QString>("caption");
-    QTest::addColumn<QString>("file");
-    QTest::addColumn<int>("container");
-    QTest::addColumn<int>("expected");
-    QTest::newRow("guardian") << "Guardian" << "character-guardian.json"
-                              << static_cast<int>(ItemLocation::Container::Guardian) << 5;
-    QTest::newRow("wickerman") << "Wickerman" << "character-wickerman.json"
-                               << static_cast<int>(ItemLocation::Container::Wickerman) << 2;
+    QTest::addColumn<QString>("id");
+    QTest::addColumn<QString>("typed");
+    QTest::addColumn<bool>("found");
+
+    QTest::newRow("the start of the name") << "acquisition.name" << "Kika" << true;
+    QTest::newRow("in lower case") << "acquisition.name" << "kikazaru" << true;
+    QTest::newRow("in upper case") << "acquisition.name" << "TOPAZ" << true;
+    QTest::newRow("across the name and the type") << "acquisition.name" << "zaru top" << true;
+    QTest::newRow("another ring") << "acquisition.name" << "Sapphire" << false;
+    QTest::newRow("the character") << "acquisition.tab" << "examplecharacter1" << true;
+    QTest::newRow("another character") << "acquisition.tab" << "ExampleCharacter2" << false;
 }
 
-void FiltersTest::containerFiltersSelectTheirItems()
+void FiltersTest::aTextFilterFindsWhatItsTextHasInIt()
 {
-    QFETCH(QString, caption);
-    QFETCH(QString, file);
-    QFETCH(int, container);
-    QFETCH(int, expected);
+    QFETCH(QString, id);
+    QFETCH(QString, typed);
+    QFETCH(bool, found);
+
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *spec = findFilterSpec(catalog, caption);
-    QVERIFY(spec);
-    QVERIFY(std::holds_alternative<BoolPayload>(spec->payload));
-    QCOMPARE(spec->refreshMode, RefreshMode::Immediate);
-    QVERIFY(!IsActive(MakeDefaultState(*spec)));
+    const auto ring = readSceneItem("character-wickerman.json", "Topaz Ring");
+    QVERIFY(catalog.indexOf(id) >= 0);
+    QCOMPARE(MatchesFilter(*ring, catalog[catalog.indexOf(id)], TextState{typed}), found);
+}
 
-    // Membership alone is tested here, not in booleanPredicates' matrix: a
-    // guardian item can carry other flags too (character-2's Asenath's
-    // Gentle Touch is corrupted).
-    const Items items = characterReplyItems(file);
-    QVERIFY(!items.empty());
-    int selected = 0;
-    int own = 0;
-    for (const auto &item : items) {
-        const bool contained = static_cast<int>(item->location().container()) == container;
-        own += item->location().container() == ItemLocation::Container::None ? 1 : 0;
-        const bool matched = MatchesFilter(*item, *spec, BoolState{true});
-        QVERIFY2(matched == contained, qPrintable(item->PrettyName()));
-        selected += matched ? 1 : 0;
+// A bound finds what is within it, the bound itself included. An item with
+// nothing for the filter to compare is found by no bound, and by the filter
+// when it has none (#764, #776); a filter that has a number for every item
+// compares that one (Quality is 0 on an item without quality). The item is a
+// scene's Boarding Axe: 1.50 attacks a second, no chaos damage, no quality.
+void FiltersTest::aBoundFindsWhatIsWithinIt_data()
+{
+    QTest::addColumn<QString>("id");
+    QTest::addColumn<double>("min");
+    QTest::addColumn<double>("max");
+    QTest::addColumn<bool>("found");
+
+    const double none = std::numeric_limits<double>::quiet_NaN();
+    const QString aps = "weapon_filters.aps";
+    QTest::newRow("at least what it has") << aps << 1.5 << none << true;
+    QTest::newRow("at least a little more") << aps << 1.51 << none << false;
+    QTest::newRow("at most what it has") << aps << none << 1.5 << true;
+    QTest::newRow("at most a little less") << aps << none << 1.49 << false;
+    QTest::newRow("between two bounds") << aps << 1.0 << 2.0 << true;
+    QTest::newRow("above both bounds") << aps << 0.5 << 1.0 << false;
+    QTest::newRow("no bound") << aps << none << none << true;
+
+    const QString chaos = "acquisition.cdps";
+    QTest::newRow("nothing to compare, no bound") << chaos << none << none << true;
+    QTest::newRow("nothing to compare, at least 0") << chaos << 0.0 << none << false;
+    QTest::newRow("nothing to compare, at most 100") << chaos << none << 100.0 << false;
+
+    const QString quality = "misc_filters.quality";
+    QTest::newRow("no quality is at least 0") << quality << 0.0 << none << true;
+    QTest::newRow("no quality is not at least 1") << quality << 1.0 << none << false;
+    QTest::newRow("no quality is at most 0") << quality << none << 0.0 << true;
+}
+
+void FiltersTest::aBoundFindsWhatIsWithinIt()
+{
+    QFETCH(QString, id);
+    QFETCH(double, min);
+    QFETCH(double, max);
+    QFETCH(bool, found);
+
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
+    QVERIFY(catalog.indexOf(id) >= 0);
+    MinMaxState state;
+    if (!std::isnan(min)) {
+        state.min = min;
     }
-    QCOMPARE(selected, expected);
-    QVERIFY(own > 0); // the character's own gear was there to be rejected
-}
-
-void FiltersTest::nameFilter()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *name = findTextFilterSpec(catalog, "Name");
-    QVERIFY(name);
-    QCOMPARE(name->refreshMode, RefreshMode::Debounced);
-
-    TextState state{"alpha"};
-    QVERIFY(MatchesFilter(*makeFilterItem("name-match", ""), *name, state));
-
-    state.query = "ALPHA";
-    QVERIFY(MatchesFilter(*makeFilterItem("name-match-case", ""), *name, state));
-
-    state.query = "missing";
-    QVERIFY(!MatchesFilter(*makeFilterItem("name-miss", ""), *name, state));
+    if (!std::isnan(max)) {
+        state.max = max;
+    }
+    QCOMPARE(MatchesFilter(*axe, catalog[catalog.indexOf(id)], state), found);
 }
 
 void FiltersTest::categoryFilter()
@@ -511,344 +493,6 @@ void FiltersTest::categorySetsComeFirstWhenTheGameDataHasThem()
              QStringList({kAnyFilterChoice, "Any Accessory", "Captured Beasts", "Rings"}));
 }
 
-void FiltersTest::minMaxFilter()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-
-    for (const QString caption : {"Attacks per Second",
-                                  "Critical Chance",
-                                  "Damage per Second",
-                                  "Physical DPS",
-                                  "Elemental DPS",
-                                  "Chaos DPS",
-                                  "Armour",
-                                  "Evasion",
-                                  "Energy Shield",
-                                  "Ward",
-                                  "Block",
-                                  "Level",
-                                  "Strength",
-                                  "Dexterity",
-                                  "Intelligence",
-                                  "Map Tier",
-                                  "Pack Size",
-                                  "Item Quantity",
-                                  "Item Rarity",
-                                  "Atlas Drops",
-                                  "Area Level",
-                                  "Quality",
-                                  "Item Level",
-                                  "Gem Level",
-                                  "Stack Size"}) {
-        const auto *spec = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY2(spec, qPrintable(caption));
-        QCOMPARE(spec->refreshMode, RefreshMode::Debounced);
-        const FilterState defaultState = MakeDefaultState(*spec);
-        QVERIFY(std::holds_alternative<MinMaxState>(defaultState));
-        QVERIFY(!IsActive(defaultState));
-    }
-
-    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
-    QVERIFY(crit);
-    const auto withCrit = makeFilterItem("crit",
-                                         R"json(,
-        "properties": [
-            {
-                "displayMode": 0,
-                "name": "Critical Strike Chance",
-                "type": 6,
-                "values": [["20", 1]]
-            }
-        ])json");
-    const auto withoutCrit = makeFilterItem("missing-crit", "");
-
-    MinMaxState state;
-    state.min = 10.0;
-    QVERIFY(MatchesFilter(*withCrit, *crit, state));
-
-    state.min = 25.0;
-    QVERIFY(!MatchesFilter(*withCrit, *crit, state));
-
-    state.min.reset();
-    state.max = 20.0;
-    QVERIFY(MatchesFilter(*withCrit, *crit, state));
-
-    state.max = 19.0;
-    QVERIFY(!MatchesFilter(*withCrit, *crit, state));
-
-    state.min = 1.0;
-    state.max.reset();
-    QVERIFY(!MatchesFilter(*withoutCrit, *crit, state));
-
-    state.min.reset();
-    QVERIFY(MatchesFilter(*withoutCrit, *crit, state));
-}
-
-// #229: Crit and Block arrive as "8.00%" and "23%". The filters read the
-// number, not the display string.
-void FiltersTest::percentPropertyFilters()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto item = makeFilterItem("percent",
-                                     R"json(,
-        "properties": [
-            {"displayMode": 0, "name": "Critical Strike Chance", "values": [["8.00%", 1]]},
-            {"displayMode": 0, "name": "Chance to Block", "values": [["23%", 0]]}
-        ])json");
-
-    const auto *crit = findMinMaxFilterSpec(catalog, "Critical Chance");
-    QVERIFY(crit);
-    MinMaxState state;
-    state.min = 7.5;
-    QVERIFY(MatchesFilter(*item, *crit, state));
-    state.min = 8.5;
-    QVERIFY(!MatchesFilter(*item, *crit, state));
-    state.min.reset();
-    state.max = 5.0;
-    QVERIFY(!MatchesFilter(*item, *crit, state));
-
-    const auto *block = findMinMaxFilterSpec(catalog, "Block");
-    QVERIFY(block);
-    state = MinMaxState{};
-    state.min = 20.0;
-    QVERIFY(MatchesFilter(*item, *block, state));
-    state.min = 24.0;
-    QVERIFY(!MatchesFilter(*item, *block, state));
-}
-
-void FiltersTest::defaultAndRequiredFilters()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto withoutQuality = makeFilterItem("default-quality", "");
-    const auto *quality = findMinMaxFilterSpec(catalog, "Quality");
-    QVERIFY(quality);
-    MinMaxState qualityState;
-    qualityState.min = 0.0;
-    QVERIFY(MatchesFilter(*withoutQuality, *quality, qualityState));
-    qualityState.min = 1.0;
-    QVERIFY(!MatchesFilter(*withoutQuality, *quality, qualityState));
-
-    const auto withRequirement = makeFilterItem("requirement",
-                                                R"json(,
-        "requirements": [
-            {"displayMode": 0, "name": "Level", "values": [["12", 0]]}
-        ])json");
-    const auto withoutRequirement = makeFilterItem("no-requirement", "");
-    const auto *required = findMinMaxFilterSpec(catalog, "Level");
-    QVERIFY(required);
-    MinMaxState requiredState;
-    requiredState.min = 12.0;
-    QVERIFY(MatchesFilter(*withRequirement, *required, requiredState));
-    QVERIFY(!MatchesFilter(*withoutRequirement, *required, requiredState));
-    requiredState.min.reset();
-    requiredState.max = 0.0;
-    QVERIFY(MatchesFilter(*withoutRequirement, *required, requiredState));
-}
-
-// Whether the min/max filter with this caption reads `value` on the item.
-static bool finds(const FilterCatalog &catalog, const char *caption, const Item &item, double value)
-{
-    const auto *filter = findMinMaxFilterSpec(catalog, caption);
-    MinMaxState state;
-    state.min = value - 0.001;
-    state.max = value + 0.001;
-    return filter && MatchesFilter(item, *filter, state);
-}
-
-// #764: the numbers the trade site filters on that an item has as a property,
-// under the trade site's names for them. An item without the property is not
-// found once a bound is set, whatever the bound.
-void FiltersTest::wardMapAndStackSizeFilters()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-
-    // No scene has an item with ward.
-    const auto crown = makeFilterItem("ward",
-                                      R"json(,
-        "properties": [
-            {"displayMode": 0, "name": "Ward", "type": 54, "values": [["400", 1]]}
-        ])json");
-    const auto map = readSceneItem("character-guardian.json", "Ceremonial Map of Miring (Tier 16)");
-    const auto ofTab = [](const QString &file, const QString &typeLine) {
-        const SceneTab tab = readSceneTab(file, emptyGameData());
-        const auto item = std::ranges::find(tab.items, typeLine, &Item::typeLine);
-        return item == tab.items.end() ? nullptr : *item;
-    };
-    const auto blighted = ofTab("stash-blighted-maps.json", "Blighted Map (Tier 11)");
-    const auto research = ofTab("stash-in-folder.json", "Sanctum Vaults Research");
-    QVERIFY(blighted);
-    QVERIFY(research);
-    // "21/40": the count, not the size of a full stack.
-    const auto scrolls = readSceneItem("character-wickerman.json", "Scroll of Wisdom");
-    const auto without = makeFilterItem("without", "");
-
-    struct Expected
-    {
-        const char *caption;
-        const Item *item;
-        double value;
-    };
-    for (const auto &[caption, item, value] :
-         {Expected{"Ward", crown.get(), 400},
-          Expected{"Pack Size", map.get(), 9},
-          Expected{"Item Quantity", blighted.get(), 5},
-          Expected{"Item Rarity", map.get(), 14},
-          // The game sends the name in its markup, "[AtlasDropScaling|Atlas Drops]".
-          Expected{"Atlas Drops", map.get(), 23},
-          Expected{"Area Level", research.get(), 83},
-          Expected{"Stack Size", scrolls.get(), 21}}) {
-        QVERIFY2(finds(catalog, caption, *item, value), caption);
-        QVERIFY2(!finds(catalog, caption, *item, value + 1), caption);
-        const auto *filter = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{0.0, std::nullopt}), caption);
-        QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{std::nullopt, 1000.0}), caption);
-    }
-}
-
-// #776: a max on a weapon's damage does not find what deals none of it: a ring,
-// or an axe with no chaos damage. Without a bound the filter finds both.
-void FiltersTest::damageBoundFindsOnlyWeaponsWithThatDamage()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto ring = readSceneItem("character-wickerman.json", "Topaz Ring");
-    // 11-21 physical, 1.50 attacks a second.
-    const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
-
-    struct Expected
-    {
-        const char *caption;
-        bool findsAxe;
-    };
-    for (const auto &[caption, findsAxe] : {Expected{"Damage per Second", true},
-                                            Expected{"Physical DPS", true},
-                                            Expected{"Elemental DPS", false},
-                                            Expected{"Chaos DPS", false},
-                                            Expected{"Attacks per Second", true},
-                                            Expected{"Critical Chance", true}}) {
-        const auto *filter = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY2(filter, caption);
-        const MinMaxState atMost100{std::nullopt, 100.0};
-        QVERIFY2(!MatchesFilter(*ring, *filter, atMost100), caption);
-        QVERIFY2(!MatchesFilter(*ring, *filter, MinMaxState{0.0, std::nullopt}), caption);
-        QVERIFY2(MatchesFilter(*axe, *filter, atMost100) == findsAxe, caption);
-        QVERIFY2(!IsActive(MakeDefaultState(*filter)), caption);
-        QVERIFY2(MatchesFilter(*ring, *filter, MinMaxState{}), caption);
-        QVERIFY2(MatchesFilter(*axe, *filter, MinMaxState{}), caption);
-    }
-}
-
-// #645: Path of Exile 2 names an attribute requirement in the game's markup,
-// "[Intelligence|Int]" or "[Strength|Strength]".
-void FiltersTest::requirementsWithMarkupAreFound()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-
-    const auto mask = readSceneItem("poe2-character-null-override.json", "Hooded Mask");
-    QVERIFY(finds(catalog, "Level", *mask, 16));
-    QVERIFY(finds(catalog, "Dexterity", *mask, 15));
-    QVERIFY(finds(catalog, "Intelligence", *mask, 15));
-    const auto hammer = readSceneItem("poe2-character-granted-skill.json",
-                                      "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "Strength", *hammer, 11));
-}
-
-// #645: Path of Exile 2 sends a property for each element, "Fire Damage",
-// where Path of Exile 1 sends one "Elemental Damage", and has names of its
-// own for the critical strike chance and the chance to block.
-void FiltersTest::pathOfExile2DamageCritAndBlockAreFound()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-
-    // 5-9 physical and 8-14 fire, 1.40 attacks a second.
-    const auto hammer = readSceneItem("poe2-character-granted-skill.json",
-                                      "Heated Smithing Hammer of the Brute");
-    QVERIFY(finds(catalog, "Physical DPS", *hammer, 9.8));
-    QVERIFY(finds(catalog, "Elemental DPS", *hammer, 15.4));
-    QVERIFY(finds(catalog, "Damage per Second", *hammer, 25.2));
-    QVERIFY(finds(catalog, "Critical Chance", *hammer, 5));
-
-    const auto shield = readSceneItem("poe2-character-granted-skill.json",
-                                      "Splintered Tower Shield");
-    QVERIFY(finds(catalog, "Block", *shield, 26));
-
-    // No scene has a weapon of two elements: these names are written after
-    // the fire damage's.
-    const auto elements = makeFilterItem("elements",
-                                         R"json(,
-        "properties": [
-            {"displayMode": 0, "name": "Cold Damage", "type": 10, "values": [["10-20", 5]]},
-            {"displayMode": 0, "name": "Lightning Damage", "type": 10, "values": [["1-29", 6]]},
-            {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["2.00", 0]]}
-        ])json");
-    QVERIFY(finds(catalog, "Elemental DPS", *elements, 60));
-}
-
-// #263: requirements arrive as both "Int" and "Intelligence" (likewise Str
-// and Dex), and catalyst quality as "Quality (<kind>)".
-void FiltersTest::requirementSpellingsAndCatalystQuality()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-
-    const auto longForm = makeFilterItem("long-form",
-                                         R"json(,
-        "requirements": [
-            {"displayMode": 0, "name": "Level", "values": [["68", 0]]},
-            {"displayMode": 1, "name": "Strength", "values": [["111", 0]]},
-            {"displayMode": 1, "name": "Dexterity", "values": [["98", 0]]},
-            {"displayMode": 1, "name": "Intelligence", "values": [["242", 0]]}
-        ])json");
-    const auto shortForm = makeFilterItem("short-form",
-                                          R"json(,
-        "requirements": [
-            {"displayMode": 0, "name": "Level", "values": [["68", 0]]},
-            {"displayMode": 1, "name": "Str", "values": [["111", 0]]},
-            {"displayMode": 1, "name": "Dex", "values": [["98", 0]]},
-            {"displayMode": 1, "name": "Int", "values": [["242", 0]]}
-        ])json");
-
-    struct Expected
-    {
-        const char *caption;
-        double value;
-    };
-    for (const auto &[caption, value] : {Expected{"Strength", 111.0},
-                                         Expected{"Dexterity", 98.0},
-                                         Expected{"Intelligence", 242.0}}) {
-        const auto *spec = findMinMaxFilterSpec(catalog, caption);
-        QVERIFY2(spec, caption);
-        MinMaxState state;
-        state.min = value;
-        state.max = value;
-        QVERIFY2(MatchesFilter(*longForm, *spec, state), caption);
-        QVERIFY2(MatchesFilter(*shortForm, *spec, state), caption);
-        state.min = value + 1;
-        state.max.reset();
-        QVERIFY2(!MatchesFilter(*longForm, *spec, state), caption);
-    }
-
-    const auto catalyst = makeFilterItem("catalyst",
-                                         R"json(,
-        "properties": [
-            {"displayMode": 0, "name": "Stack Size", "values": [["3/10", 0]]},
-            {"displayMode": 0, "name": "Quality (Attribute Modifiers)", "values": [["+20%", 1]]}
-        ])json");
-    const auto *quality = findMinMaxFilterSpec(catalog, "Quality");
-    QVERIFY(quality);
-    MinMaxState qualityState;
-    qualityState.min = 15.0;
-    QVERIFY(MatchesFilter(*catalyst, *quality, qualityState));
-    qualityState.min = 21.0;
-    QVERIFY(!MatchesFilter(*catalyst, *quality, qualityState));
-}
-
 // #763: the trade site's two rows, Sockets over the whole item and Link
 // Groups over one group of linked sockets, each with four colours and a count.
 void FiltersTest::socketFilters()
@@ -1032,167 +676,6 @@ void FiltersTest::booleanFilter()
     verifyBooleanPredicate(*corrupted,
                            makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
                            makeFilterItem("not-corrupted", ""));
-}
-
-void FiltersTest::booleanPredicates()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto ordinary = makeFilterItem("ordinary", "");
-
-    // One item per predicate, each setting only the flag that predicate is
-    // supposed to read. Every item is then checked against every other
-    // predicate, so a payload wired to the wrong Item accessor fails here
-    // rather than passing on an item that happens to have every flag set.
-    struct BooleanCase
-    {
-        QString caption;
-        std::shared_ptr<Item> item;
-        // The choice that finds the item and not an ordinary one.
-        bool choice = true;
-    };
-    const std::vector<BooleanCase> cases{
-        {"Alternate Art",
-         makeFilterItem("alt-art", "", 2, "Rare", "https://web.poecdn.com/image/RedBeak2.png")},
-        {"Priced", makeFilterItem("priced", "")},
-        {"Identified",
-         makeFilterItem("unidentified",
-                        "",
-                        2,
-                        "Rare",
-                        "https://web.poecdn.com/image/test.png",
-                        "Test Item",
-                        false),
-         false},
-        {"Influenced", makeFilterItem("influenced", R"json(, "influences": {"shaper": true})json")},
-        {"Crafted",
-         makeFilterItem(
-             "crafted",
-             R"json(, "explicitMods": [{"description": "Crafted modifier", "flags": {"crafted": true}}])json")},
-        {"Enchanted",
-         makeFilterItem("enchanted", R"json(, "enchantMods": ["Enchanted modifier"])json")},
-        {"Corrupted", makeFilterItem("corrupted", R"json(, "corrupted": true)json")},
-        {"Fractured Item", makeFilterItem("fractured", R"json(, "fractured": true)json")},
-        {"Split", makeFilterItem("split", R"json(, "split": true)json")},
-        {"Synthesised Item", makeFilterItem("synthesized", R"json(, "synthesised": true)json")},
-        {"Foulborn", makeFilterItem("mutated", R"json(, "mutated": true)json")},
-        {"Searing Exarch Item", makeFilterItem("searing", R"json(, "searing": true)json")},
-        {"Eater of Worlds Item", makeFilterItem("tangled", R"json(, "tangled": true)json")},
-        {"Mirrored", makeFilterItem("mirrored", R"json(, "duplicated": true)json")},
-        {"Veiled",
-         makeFilterItem(
-             "veiled",
-             R"json(, "veiled": true, "veiledMods": [{"description": "Veiled Suffix", "image": "Suffix02", "flags": {"veiled": true}}])json")},
-    };
-
-    // The priced predicate reads the buyout manager rather than the item JSON.
-    const auto &pricedItem = cases.at(1).item;
-    buyoutFixture.manager->Set(*pricedItem, makeChaosBuyout(5.0));
-
-    for (const auto &current : cases) {
-        const auto *spec = findFilterSpec(catalog, current.caption);
-        QVERIFY2(spec, qPrintable(current.caption));
-        QVERIFY(std::holds_alternative<BoolPayload>(spec->payload));
-        QCOMPARE(spec->refreshMode, RefreshMode::Immediate);
-        const FilterState defaultState = MakeDefaultState(*spec);
-        QVERIFY(std::holds_alternative<BoolState>(defaultState));
-        QVERIFY(!IsActive(defaultState));
-
-        // Tells its own item from a plain one, whichever is chosen.
-        verifyBooleanPredicate(*spec,
-                               current.choice ? current.item : ordinary,
-                               current.choice ? ordinary : current.item);
-
-        // ...and rejects every other predicate's item. This includes the
-        // Influenced/Fractured and Influenced/Synthesized pairs: the F38 fix
-        // gave the Influenced filter its own six-influence predicate, so the
-        // fractured/synthesised markers on Item's influence list no longer
-        // leak into it.
-        for (const auto &other : cases) {
-            if (other.caption == current.caption) {
-                continue;
-            }
-            const bool matched = MatchesFilter(*other.item, *spec, BoolState{current.choice});
-            QVERIFY2(!matched,
-                     qPrintable(
-                         QString("%1 matched the %2 item").arg(current.caption, other.caption)));
-        }
-    }
-
-    // #680: a bench craft that has been fractured is still a craft. The API
-    // flags the line both ways and the item fractured, so each of the two
-    // filters finds the item, and no other filter does.
-    const auto fracturedCraft = makeFilterItem(
-        "fractured-craft",
-        R"json(, "fractured": true, "explicitMods": [{"description": "+25 to Strength", "flags": {"fractured": true, "crafted": true}}])json");
-    for (const auto &current : cases) {
-        const auto *spec = findFilterSpec(catalog, current.caption);
-        QVERIFY2(spec, qPrintable(current.caption));
-        const bool expected = (current.caption == "Crafted")
-                              || (current.caption == "Fractured Item");
-        QVERIFY2(MatchesFilter(*fracturedCraft, *spec, BoolState{current.choice}) == expected,
-                 qPrintable(current.caption));
-    }
-
-    // #764: an item corrupted twice is corrupted as well, so both filters
-    // find it, and no other does; one corrupted once is not corrupted twice.
-    const auto *twice = findFilterSpec(catalog, "Twice Corrupted");
-    QVERIFY(twice);
-    const auto twiceCorrupted
-        = makeFilterItem("twice-corrupted",
-                         R"json(, "corrupted": true, "doubleCorrupted": true)json");
-    verifyBooleanPredicate(*twice, twiceCorrupted, ordinary);
-    for (const auto &current : cases) {
-        QVERIFY2(!MatchesFilter(*current.item, *twice, BoolState{true}),
-                 qPrintable(current.caption));
-        const auto *spec = findFilterSpec(catalog, current.caption);
-        QVERIFY2(MatchesFilter(*twiceCorrupted, *spec, BoolState{current.choice})
-                     == (current.caption == "Corrupted"),
-                 qPrintable(current.caption));
-    }
-
-    // The altart predicate is an icon-needle list, so check a few more needles.
-    const auto *altart = findFilterSpec(catalog, "Alternate Art");
-    QVERIFY(altart);
-    for (const QString needle : {"RedBeak2.png", "dGlsbGF0ZUFsdCI7czoy", "WinterHeart.png"}) {
-        const auto item = makeFilterItem("alt-" + needle,
-                                         "",
-                                         2,
-                                         "Rare",
-                                         "https://web.poecdn.com/image/" + needle);
-        QVERIFY(MatchesFilter(*item, *altart, BoolState{true}));
-    }
-}
-
-void FiltersTest::rarityFilter()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *rarity = findComboFilterSpec(catalog, "Rarity");
-    QVERIFY(rarity);
-    QCOMPARE(rarity->refreshMode, RefreshMode::Debounced);
-    const auto *payload = std::get_if<ComboPayload>(&rarity->payload);
-    QVERIFY(payload);
-    QCOMPARE(payload->matchKind, ComboMatchKind::Rarity);
-    QCOMPARE(payload->anySentinel, kAnyFilterChoice);
-
-    const auto normal = makeFilterItem("normal", "", 0, "Normal");
-    const auto rare = makeFilterItem("rare", "", 2, "Rare");
-    const auto unique = makeFilterItem("unique", "", 3, "Unique");
-    const auto foil = makeFilterItem("foil", "", 9, "Foil");
-
-    ComboState state{"Any Non-Unique"};
-    QVERIFY(MatchesFilter(*normal, *rarity, state));
-    QVERIFY(MatchesFilter(*rare, *rarity, state));
-    QVERIFY(!MatchesFilter(*unique, *rarity, state));
-
-    state.value = "Unique";
-    QVERIFY(MatchesFilter(*unique, *rarity, state));
-    QVERIFY(!MatchesFilter(*foil, *rarity, state));
-
-    state.value = "Unique (Foil)";
-    QVERIFY(MatchesFilter(*foil, *rarity, state));
-    QVERIFY(!MatchesFilter(*unique, *rarity, state));
 }
 
 void FiltersTest::modsFilter()
@@ -1652,85 +1135,49 @@ void FiltersTest::modsRowFindsAnItemByACrucibleLine()
 // type. The census in that issue found the property on 0 of 7,273 maps in
 // the maintainer's corpus, with base types such as "Map (Tier 16)". The
 // base type "Map (Tier N)" is a real RePoE base (class MapKey); "Shaper's
-// Orb (Tier N)" is a quest item and has no map tier.
-void FiltersTest::mapTierFromBaseType()
+// Orb (Tier N)" is a quest item and has no map tier. The tiers of the maps
+// the game sends are in the golden files, a blighted map's among them (#669);
+// these are the names and the property no reply at hand has.
+void FiltersTest::mapTierFromBaseType_data()
 {
-    BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *tier = findMinMaxFilterSpec(catalog, "Map Tier");
-    QVERIFY(tier);
+    QTest::addColumn<QString>("baseType");
+    QTest::addColumn<QString>("property");
+    // 0: the item has no tier, and no bound on the tier finds it.
+    QTest::addColumn<int>("tier");
 
-    const auto map16 = makeFilterItem("map16", "", 2, "Rare", kIcon, "Map (Tier 16)");
-    const auto map3 = makeFilterItem("map3", "", 0, "Normal", kIcon, "Map (Tier 3)");
-    const auto orb = makeFilterItem("orb", "", 0, "Normal", kIcon, "Shaper's Orb (Tier 3)");
-    const auto sword = makeFilterItem("sword", "", 2, "Rare", kIcon, "Rusted Sword");
-
-    MinMaxState state;
-    state.min = 14.0;
-    QVERIFY(MatchesFilter(*map16, *tier, state));
-    QVERIFY(!MatchesFilter(*map3, *tier, state));
-    QVERIFY(!MatchesFilter(*orb, *tier, state));
-    QVERIFY(!MatchesFilter(*sword, *tier, state));
-
-    state.min.reset();
-    state.max = 5.0;
-    QVERIFY(MatchesFilter(*map3, *tier, state));
-    QVERIFY(!MatchesFilter(*map16, *tier, state));
-    QVERIFY(!MatchesFilter(*orb, *tier, state));
-    QVERIFY(!MatchesFilter(*sword, *tier, state));
-
+    QTest::newRow("a map") << "Map (Tier 16)" << "" << 16;
+    QTest::newRow("a quest item named like one") << "Shaper's Orb (Tier 3)" << "" << 0;
+    QTest::newRow("no map") << "Rusted Sword" << "" << 0;
     // A property, where an item has one, wins over the base type.
-    const auto withProperty = makeFilterItem("map-property",
-                                             R"json(,
-        "properties": [{"displayMode": 0, "name": "Map Tier", "values": [["7", 0]]}]
-    )json",
-                                             0,
-                                             "Normal",
-                                             kIcon,
-                                             "Map (Tier 3)");
-    QVERIFY(!MatchesFilter(*withProperty, *tier, state));
-    state.max = 7.0;
-    QVERIFY(MatchesFilter(*withProperty, *tier, state));
-
+    QTest::newRow("a map with the property") << "Map (Tier 3)" << "7" << 7;
     // An unexpected shape yields no tier rather than a wrong one.
-    state = MinMaxState{.min = 0.0, .max = std::nullopt};
-    for (const QString base :
-         {"Map (Tier )", "Map (Tier 16", "Map (Tier x)", "Map (Tier 3) Extra"}) {
-        QVERIFY2(!MatchesFilter(*makeFilterItem("odd", "", 0, "Normal", kIcon, base), *tier, state),
-                 qPrintable(base));
-    }
+    QTest::newRow("no number") << "Map (Tier )" << "" << 0;
+    QTest::newRow("no closing bracket") << "Map (Tier 16" << "" << 0;
+    QTest::newRow("no digits") << "Map (Tier x)" << "" << 0;
+    QTest::newRow("text after the tier") << "Map (Tier 3) Extra" << "" << 0;
 }
 
-// #669: a blighted map is named after its map, "Blighted Map (Tier 11)",
-// and the filter finds it by the tier in that name. The scene is a Blight
-// tab's reply: two blighted maps, of tiers 1 and 11.
-void FiltersTest::mapTierFindsBlightedMaps()
+void FiltersTest::mapTierFromBaseType()
 {
+    QFETCH(QString, baseType);
+    QFETCH(QString, property);
+    QFETCH(int, tier);
+
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const auto *tier = findMinMaxFilterSpec(catalog, "Map Tier");
-    QVERIFY(tier);
-
-    const SceneTab tab = readSceneTab("stash-blighted-maps.json", emptyGameData());
-    QCOMPARE(tab.items.size(), size_t{2});
-    // The scene's maps the filter finds, by their type lines, sorted.
-    const auto found = [&tab, tier](const MinMaxState &state) {
-        QStringList names;
-        for (const auto &item : tab.items) {
-            if (MatchesFilter(*item, *tier, state)) {
-                names << item->typeLine();
-            }
-        }
-        names.sort();
-        return names;
+    const QString properties = property.isEmpty() ? QString()
+                                                  : QString(R"json(,
+        "properties": [{"displayMode": 0, "name": "Map Tier", "values": [["%1", 0]]}]
+    )json")
+                                                        .arg(property);
+    const auto item = makeFilterItem("map", properties, 0, "Normal", kIcon, baseType);
+    const FilterSpec &filter = catalog[catalog.indexOf("map_filters.map_tier")];
+    const auto found = [&item, &filter](double min, double max) {
+        return MatchesFilter(*item, filter, MinMaxState{.min = min, .max = max});
     };
-    const QString tier1 = "Blighted Map (Tier 1)";
-    const QString tier11 = "Blighted Map (Tier 11)";
-
-    QCOMPARE(found({.min = 1.0, .max = std::nullopt}), QStringList({tier1, tier11}));
-    QCOMPARE(found({.min = 11.0, .max = std::nullopt}), QStringList({tier11}));
-    QCOMPARE(found({.min = 12.0, .max = std::nullopt}), QStringList());
-    QCOMPARE(found({.min = std::nullopt, .max = 10.0}), QStringList({tier1}));
+    QCOMPARE(found(0, 99), tier != 0);
+    QCOMPARE(found(tier, tier), tier != 0);
+    QVERIFY(!found(tier + 1, 99));
 }
 
 void FiltersTest::fieldNumber_data()
