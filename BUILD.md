@@ -189,8 +189,23 @@ still configure that way.
 The checked-in tests use Qt Test and are registered with CTest. After building:
 
 ```sh
-ctest --preset dev
+ctest --preset dev -j
 ```
+
+`-j` (`--parallel`) with no number runs as many tests at a time as the
+machine has processors, `-j 4` runs four, and without it CTest runs one at a
+time, which takes about four times as long as `-j 4` does. The workflows run
+`--parallel`. The presets do not say it for you: under the minimum CMake
+a test preset's `jobs` is a number, the same for a laptop and a runner, and
+"as many as there are processors" needs preset version 11 (CMake 4.3).
+
+Tests can run side by side because they share nothing: each takes its files
+from a temporary directory of its own (`QTemporaryDir`, or the `SCRATCH`
+directory its `add_test` names), a listener binds a port the system gives
+it, and a screenshot is named after its suite and function. Keep a new test
+that way. A test that needs the machine's other processes to stay as they
+are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
+is the only one.
 
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
@@ -218,7 +233,13 @@ no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
 needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do.
+`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
+reads its test functions from the suite's source, so a scenario is named in
+one place: a slot declared under `private slots:` is a CTest entry at the
+next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
+read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
+line of its own; the configure step refuses a line there that it cannot
+read, and does not pass over it.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -260,14 +281,22 @@ needed, put it in a namespace named after the suite.
 `-DACQ_WERROR=ON` and runs the whole suite on every pull request and every
 push to `master`; that job is the one required check. `ACQ_WERROR` makes a
 warning in first-party code an error. The `dev` preset neither sets it nor
-optimizes, and some warnings appear only in an optimized build. A second
+optimizes, and some warnings appear only in an optimized build. Those are
+found in the application's sources, not in a suite's: with GCC and Clang the
+suites and the tools under `tests/` are compiled without optimization in
+every configuration, since the optimizer was most of what a suite cost to
+compile and a suite is run once (`tests/CMakeLists.txt` has the rule and its
+exceptions: the measuring harnesses, the support libraries they link, and
+the Windows compiler, where it saved nothing).
+The application's libraries, and so the `acquisition` binary, are compiled
+as the configuration says. A second
 Linux job builds and tests the same way with GCC 14, the AppImage's compiler,
 and does not gate ("Protected Branch"). To build what the check builds:
 
 ```sh
 cmake --preset release -DACQ_WERROR=ON
 cmake --build --preset release
-ctest --preset release
+ctest --preset release --parallel
 ```
 
 Run the suite locally before opening a pull request; a change to behaviour
@@ -333,8 +362,8 @@ smoke list") on the real `Application` (`tests/appfixture.h`): everything
 from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
-its name in `acq_add_scenario_test(tst_appsmoke ...)`.
+CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
+nothing more ("Adding a test").
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
 way, with a URL handler in place of the browser.
 
@@ -343,9 +372,20 @@ ctest --preset dev -R tst_appsmoke
 QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
 ```
 
-A refresh runs on the rate limiter's real timers, about a quarter of a
-second for each request. A scenario fails if the application asked the
-network for something the script does not answer, or opened a dialog box.
+A scenario does not sit through the application's own waits. What a session
+waits on between requests, the rate limiter's pacing and the shop's pauses,
+runs on the clock the application is built with: real time in `main()`, and
+in a scenario a clock that is real time plus what the scenario has skipped
+(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+whenever the event loop has nothing left to deliver, moves that clock to the
+next thing the application waits for; `refresh` waits that way. A scenario
+that expects nothing more to happen calls `settle()`, which runs the event
+loop and the clock until nothing waits on either, and then looks. A wait
+with `QTest::qWaitFor` still works, in real time: about a quarter of a
+second for each request. A scripted server that counts requests in a period
+counts on the same clock (`poe2LoginShowsItsCharacters`). A scenario fails if
+the application asked the network for something the script does not answer,
+or opened a dialog box.
 
 Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
@@ -766,7 +806,7 @@ ssh acq-win '
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
   cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
-  ctest --preset release
+  ctest --preset release --parallel
 '
 ```
 
@@ -865,7 +905,7 @@ ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/test
   ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
 # everything else, with leak detection off
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 \
-  ctest --preset asan -E '^tst_workerintegration\.'
+  ctest --preset asan -E '^tst_workerintegration\.' --parallel
 ```
 
 On macOS, `ASAN_OPTIONS=abort_on_error=1 ctest --preset asan` runs it all.
