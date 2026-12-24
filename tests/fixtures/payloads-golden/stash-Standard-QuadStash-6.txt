@@ -19,6 +19,7 @@ mod table:
   #% increased Spell Critical Strike Chance = 93
   #% increased Spell Damage = 174
   +# to maximum Mana = 170
+  +# total maximum Mana = 170
   +#% Chance to Block Attack Damage = 18
   +#% total Critical Strike Chance for Spells = 93
   Gain # Life per Enemy Killed = 150

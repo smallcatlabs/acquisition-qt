@@ -283,7 +283,37 @@ With the Miscellaneous filter `mutated` true, every mutated line of the
 five items fetched has the `domain` `explicit` and an `explicit.stat_…`
 id.
 
-The searches of T37 to T41 were run by the maintainer's leave for this
+**T42. The total maximum Life counts half of Strength, and a half is
+kept.** [SITE — Confirmed; observed by search, December 24, 2026,
+Standard, any status]
+`explicit.stat_4080418644` (`+# to Strength`) with `min` and `max` 31 and
+`pseudo.pseudo_total_life` with `min` and `max` 15.5 in one `and` group
+found 10,000 or more items, such as Icetomb and Dread Stinger, with
+`+31 to Strength` and no line of life.
+
+**T43. A line of Dexterity and Intelligence counts toward the total maximum
+Mana.** [SITE — Confirmed; observed by search, December 24, 2026,
+Standard, any status]
+`explicit.stat_2300185227` (`+# to Dexterity and Intelligence`) found 10,000
+or more items; the same with `pseudo.pseudo_total_mana` in a `not` group
+beside it found one, a corrupted unique ring whose line is rolled above its
+own range. That one is taken for an oddity of the site's index. The search
+says that the line counts, not by how much: the half is that of the other
+lines of Intelligence, in `search/pseudo-stats/README.md` of
+`smallcatlabs/acquisition`.
+
+**T44. A line of all resistances counts once toward the total of each
+resistance, three times toward the elemental total and four times toward
+the total of them all.** [SITE — Confirmed for the cold, the elemental and
+the whole total; observed by search, December 24, 2026, Standard, any
+status]
+Asked with `explicit.stat_2016723660` (`+#% to All Resistances`) at exactly
+15 and a `not` group of the explicit and implicit lines of one resistance
+and of all elemental ones: the total cold resistance at exactly 15 found
+nine items, the total elemental resistance at exactly 45 eight, and the
+total resistance at exactly 60 eight and at exactly 45 none.
+
+The searches of T37 to T44 were run by the maintainer's leave for this
 work, not read by the maintainer in a browser as the SITE tag otherwise
 means.
 

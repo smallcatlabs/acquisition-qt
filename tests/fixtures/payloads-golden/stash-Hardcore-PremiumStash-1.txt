@@ -16,6 +16,8 @@ mod table:
   #% increased Flask Life Recovery rate = 11
   +# to maximum Life = 84
   +# to maximum Mana = 48
+  +# total maximum Life = 84
+  +# total maximum Mana = 48
   +#% to Cold Resistance = 19
   +#% to Fire Resistance = 26
   +#% total Elemental Resistance = 45
@@ -93,6 +95,7 @@ requirements: Int 84, Level 68, Str 108
 mod table:
   #% increased Armour and Energy Shield = 65
   +# to maximum Life = 124
+  +# total maximum Life = 124
   +#% to Cold and Chaos Resistances = 11
   +#% to Fire Resistance = 10
   +#% total Elemental Resistance = 21
@@ -184,6 +187,7 @@ mod table:
   #% chance to Hinder Enemies on Hit with Spells = 3
   +# to Strength = 13
   +# to maximum Life = 30
+  +# total maximum Life = 36.5
   +# total to Strength = 13
   explicit #% chance to Hinder Enemies on Hit with Spells = 3
   explicit +# to Strength = 13

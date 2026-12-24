@@ -19,6 +19,7 @@ mod table:
   #% of Lightning Damage taken as Fire Damage = 20
   #% of Physical Damage taken as Fire Damage = 15
   +# to maximum Life = 17
+  +# total maximum Life = 17
   +#% Chance to Block = 23
   +#% Chance to Block Attack Damage for every 200 Fire Damage taken from Hits Recently = -1
   Scorch Enemies in Close Range when you Block = 0
@@ -94,6 +95,7 @@ requirements: Level 42
 mod table:
   +# to Dexterity = 20
   +# to maximum Life = 59
+  +# total maximum Life = 59
   +# total to Dexterity = 20
   +#% to Cold Resistance = 75
   +#% to Item Rarity = 20

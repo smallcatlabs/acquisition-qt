@@ -118,6 +118,8 @@ mod table:
   +# to maximum Life = 26
   +# to maximum Mana = 20
   +# total maximum Energy Shield = 34
+  +# total maximum Life = 32.5
+  +# total maximum Mana = 26.5
   +# total to Dexterity = 13
   +# total to Intelligence = 13
   +# total to Strength = 13

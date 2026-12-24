@@ -15,6 +15,8 @@ mod table:
   +# to Stun Threshold = 27
   +# to maximum Life = 32
   +# to maximum Mana = 11
+  +# total maximum Life = 32
+  +# total maximum Mana = 19
   +# total to Intelligence = 16
   +#% to Fire Resistance = 10
   +#% to Lightning Resistance = 6
@@ -83,6 +85,7 @@ mod table:
   #% increased Rarity of Items found = 9
   +# to Accuracy Rating = 39
   +# to maximum Mana = 12
+  +# total maximum Mana = 12
   explicit # Life Regeneration per second = 5.1
   explicit #% increased Critical Hit Chance = 10
   explicit #% increased Light Radius = 10
@@ -215,6 +218,7 @@ properties:
   Armour = 15 (number 15)
 mod table:
   +# to maximum Mana = 10
+  +# total maximum Mana = 10
   explicit +# to maximum Mana = 10
 tooltip:
   <center><font color='#fff'>Beryl Stocky Mitts</font><hr>
@@ -233,6 +237,7 @@ requirements: Level 10
 mod table:
   #% increased Mana Recovery from Flasks = 40
   +# to maximum Mana = 12
+  +# total maximum Mana = 12
   +#% to Lightning Resistance = 13
   +#% total Elemental Resistance = 13
   +#% total Resistance = 13
@@ -317,6 +322,7 @@ mod table:
   +# to maximum Energy Shield = 27
   +# to maximum Mana = 11
   +# total maximum Energy Shield = 27
+  +# total maximum Mana = 11
   +#% to Cold Resistance = 7
   +#% to Fire Resistance = 15
   +#% total Cast Speed = 13
@@ -360,6 +366,7 @@ mod table:
   +# to maximum Energy Shield = 26
   +# to maximum Life = 47
   +# total maximum Energy Shield = 26
+  +# total maximum Life = 47
   explicit # Life Regeneration per second = 4.8
   explicit +# to Stun Threshold = 45
   explicit +# to maximum Energy Shield = 26
@@ -413,6 +420,8 @@ requirements: Level 20
 mod table:
   +# to Intelligence = 12
   +# to maximum Life = 24
+  +# total maximum Life = 24
+  +# total maximum Mana = 6
   +# total to Intelligence = 12
   +#% to Chaos Resistance = 12
   +#% to Fire Resistance = 13

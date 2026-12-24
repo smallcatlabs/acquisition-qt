@@ -18,6 +18,8 @@ mod table:
   #% increased Attack Speed = 8
   +# to maximum Life = 55
   +# to maximum Mana = 52
+  +# total maximum Life = 55
+  +# total maximum Mana = 52
   +#% to Cold Resistance = 27
   +#% to Fire Resistance = 28
   +#% total Attack Speed = 8
@@ -105,6 +107,7 @@ mod table:
   +# to maximum Energy Shield = 13
   +# to maximum Life = 28
   +# total maximum Energy Shield = 13
+  +# total maximum Life = 28
   +# total to Dexterity = 40
   +#% to Cold Resistance = 44
   +#% to Fire and Lightning Resistances = 20
@@ -195,6 +198,7 @@ requirements: Level 48
 mod table:
   #% increased Lightning Damage = 15
   +# to maximum Mana = 57
+  +# total maximum Mana = 57
   Adds # to # Lightning Damage to Attacks = 14
   Gain # Life per Enemy Killed = 4
   Gain #% of Physical Damage as Extra Fire Damage = 5

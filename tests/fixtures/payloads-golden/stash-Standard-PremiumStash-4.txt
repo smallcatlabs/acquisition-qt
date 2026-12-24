@@ -20,6 +20,8 @@ mod table:
   #% reduced Mana Cost of Attacks = 22
   +# to Intelligence = 26
   +# to maximum Life = 156
+  +# total maximum Life = 156
+  +# total maximum Mana = 13
   +# total to Intelligence = 26
   +#% to Chaos Resistance = 35
   +#% total Resistance = 35

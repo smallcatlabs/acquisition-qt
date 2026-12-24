@@ -15,6 +15,8 @@ requirements: Int 122, Level 59
 mod table:
   +# to maximum Life = 19
   +# to maximum Mana = 36
+  +# total maximum Life = 19
+  +# total maximum Mana = 36
   +#% to Cold Resistance = 52
   +#% to Fire Resistance = 35
   +#% to Lightning Resistance = 38

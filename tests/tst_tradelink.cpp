@@ -161,7 +161,7 @@ void TradeLinkTest::initTestCase()
             m_ids[search.at(0)] = search.at(1);
         }
     }
-    QCOMPARE(m_ids.size(), 13);
+    QCOMPARE(m_ids.size(), 14);
 }
 
 void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
@@ -197,15 +197,15 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
         "type_filters.rarity: Rare",
         "acquisition.stats: and .. [explicit Adds # to # Physical Damage ..25]",
     };
-    // An empty group, and one whose only stat has no counterpart, leave none.
+    // An empty group leaves none.
     QTest::newRow("q4") << QStringList{
         "type_filters.category: body armours",
         "type_filters.rarity: Rare",
-        "acquisition.stats: sum 60.. [explicit +#% to Fire Resistance .. x1; "
+        "acquisition.stats: and .. [+# total maximum Life 50..] + "
+        "sum 60.. [explicit +#% to Fire Resistance .. x1; "
         "explicit +#% to Cold Resistance .. x1; explicit +#% to Lightning Resistance .. x1] + "
         "count 2.. [explicit +#% to Fire Resistance ..; explicit +#% to Cold Resistance ..; "
         "explicit +#% to Lightning Resistance ..]",
-        "* The stat \"pseudo.pseudo_total_life\" has no counterpart here.",
     };
     QTest::newRow("q5") << QStringList{
         "type_filters.category: amulets",
@@ -226,6 +226,11 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     QTest::newRow("onemelee") << QStringList{
         "type_filters.category: one-handed melee weapon",
         "acquisition.stats: and .. [+#% total Attack Speed 20..]",
+    };
+    QTest::newRow("weighted") << QStringList{
+        "acquisition.stats: sum 40.. [+# total maximum Life .. x2; explicit +# to maximum Mana .. "
+        "x1; "
+        "+# total maximum Energy Shield .. x1]",
     };
     // The site's pseudo stat of this text is the mod's total here (#780).
     QTest::newRow("negative") << QStringList{
@@ -461,6 +466,12 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
         << QStringList{"(off) armour_filters.block: 20..",
                        "map_filters.map_tier: 16..",
                        "* \"type_filters\" is switched off in the link."};
+    // A group whose only stat has no counterpart leaves none.
+    QTest::newRow("a total of the site's that is none here")
+        << stats(R"({"type":"and","filters":[{"id":"pseudo.pseudo_count_resistances"}]},
+                    {"type":"and","filters":[{"id":"explicit.stat_3299347043"}]})")
+        << QStringList{"acquisition.stats: and .. [explicit +# to maximum Life ..]",
+                       "* The stat \"pseudo.pseudo_count_resistances\" has no counterpart here."};
     QTest::newRow("a stat with an option, and one the game data lacks")
         << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","value":{"option":3}},
                                              {"id":"explicit.stat_1"}]})")

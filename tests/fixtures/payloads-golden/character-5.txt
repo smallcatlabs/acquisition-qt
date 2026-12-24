@@ -18,6 +18,7 @@ mod table:
   #% increased Armour and Evasion = 96
   #% increased Attack Speed = 8
   +# to maximum Life = 107
+  +# total maximum Life = 107
   +#% total Attack Speed = 8
   Attacks have #% chance to Maim on Hit = 25
   Gain # Mana per Enemy Killed = 21
@@ -555,6 +556,8 @@ mod table:
   #% chance to Avoid Bleeding = 49
   +# to maximum Life = 24
   +# to maximum Mana = 36
+  +# total maximum Life = 24
+  +# total maximum Mana = 36
   Minions have #% chance to Poison Enemies on Hit = 15
   explicit #% chance to Avoid Bleeding = 49
   explicit +# to maximum Life = 24
@@ -683,6 +686,8 @@ flags: identified, path of building item
 requirements: Level 40
 mod table:
   +# to all Attributes = 6
+  +# total maximum Life = 3
+  +# total maximum Mana = 3
   +# total to Dexterity = 6
   +# total to Intelligence = 6
   +# total to Strength = 6
@@ -974,6 +979,7 @@ flags: identified, path of building item
 requirements: Level 48
 mod table:
   +# to maximum Life = 28
+  +# total maximum Life = 28
   Minions deal # to # additional Fire Damage = 19
   Minions have #% chance to Poison Enemies on Hit = 15
   explicit +# to maximum Life = 28

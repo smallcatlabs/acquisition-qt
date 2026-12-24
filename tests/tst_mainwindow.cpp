@@ -1123,13 +1123,11 @@ static QString openTradeLink(QWidget &window, const std::optional<QString> &link
 // have no counterpart here.
 static const QString kTradeLink
     = "https://www.pathofexile.com/trade/search/Standard/"
-      "H4sIAAAAAAAC_4VR0YrDIBD8F59DMWojya8cJXjG9AQbRdejIfjvp0nppfTCPam7OzM744ICCIgBdQuy"
-      "DrSdUIfENKNUrZ3c-"
-      "FgQzE6t9QFVaNQGlN8aeshldXdGSw2nAugpaVvKOGY0z34LE1XhvulM3OCUqr9BlJMzYYTxNxDFeZVBB"
-      "_FpVAaCj-pJ4oKKgz1tRw8WhOmNHhVKlzLzWFvaOMEbb53-"
-      "tcIIwZjwljB0sHfd8JryJvstkpcd46be7967qxSgrtbPr6lLqULI1ZPX07V8gBdew-"
-      "tQLmV3OcZsIsgjeut9dFDi2kFHYcIDK_zNRn-"
-      "AVuGZEcHrOHgxHFlxXsstVHFH3bn61ZNfwoail9IPB625Z2YCAAA";
+      "H4sIAAAAAAAA_4VR0YrDIBD8l32WkqiN1F85SvCM7QlpDLt6NAT__TApvZReuCd1Z2dmd5yBoomJQM8Q"
+      "xujDABrMMEFmC0KgP2aI0-iWegcMLr6PDlfAd6DB3cfeWx8PhdAKfjoJqSopgMG36ZMr2jc_gG6qnNnf"
+      "JKH4kUsu1RtJVJlB58l89q4DHTG5p8hILnXhsB6tDWmILTryFM1gHUE-l9bH9Av8Jl_nfzeSnFcVVycu"
+      "YWf8ulG1UI2QqlieN4qre7t5b67WRHcNOL2Gb60jCjgd0A_X8g9o0MfXJjToIOfM4ObJ7skHxDTGktqG"
+      "ejE9PbgGbyHhDtvRMyNeLe0RTbe3yojerqGaO-gj-_WzXyZQ8cv5B1072CVtAgAA";
 
 // #766: the search of a trade site link opens as a new search, shown and
 // applied, and what of it was not taken over is said. The search that was
@@ -1196,7 +1194,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
                      "the item shows them; the site compares them at maximum quality.\n"
                      "- \"trade_filters.price\" is about a listing on the site and has no meaning "
                      "here.\n"
-                     "- The stat \"pseudo.pseudo_total_life\" has no counterpart here."));
+                     "- The stat \"pseudo.pseudo_count_resistances\" has no counterpart here."));
 
     // Applied at once: neither item is a ring.
     QCOMPARE(tabs->count(), 3);
@@ -2114,14 +2112,18 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
     addButton->click();
     auto *box = fixture.window->findChild<QLineEdit *>("modsRowName");
     QVERIFY(box);
-    // What the list offers for "life", typed in place of what the box holds.
-    const auto offered = [box] {
+    // What the list offers for "life", typed in place of what the box holds,
+    // without the pseudo-mods, which are the game data's only names.
+    const auto offered = [box, &fixture] {
         box->selectAll();
         QTest::keyClicks(box, "life");
         const QAbstractItemView *list = box->findChild<QCompleter *>()->popup();
         QStringList names;
         for (int row = 0; list->isVisible() && row < list->model()->rowCount(); ++row) {
-            names << list->model()->index(row, 0).data().toString();
+            const QString name = list->model()->index(row, 0).data().toString();
+            if (!fixture.gameData->IsModName(name)) {
+                names << name;
+            }
         }
         return names;
     };
