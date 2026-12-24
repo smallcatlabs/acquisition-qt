@@ -109,7 +109,7 @@ site's stat is the *reduced* one, such as `#% reduced Effect of Curses on you`,
 and it is the *increased* line that is below zero.
 
 The line's own name still finds it as well: `#% reduced Movement Speed` with a
-min of 10 finds the same boots. In a Weighted Sum use one of the two names, not
+min of 10 finds the same boots. In a Weighted Sum v2 use one of the two names, not
 both, or the line counts twice. A line the trade site has no stat for has its
 own name only.
 
