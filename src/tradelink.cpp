@@ -11,6 +11,7 @@
 #include <string_view>
 
 #include "filters/filterspec.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "util/gunzip.h"
 #include "util/json_glaze.h"
@@ -300,13 +301,10 @@ namespace {
                 const auto rarity = RARITIES.find(option);
                 return rarity == RARITIES.end() ? QString() : rarity->second;
             }
-            const auto category = std::ranges::find(TradeCategories(),
-                                                    option,
-                                                    &std::pair<QString, QString>::first);
+            const auto category = std::ranges::find(ItemCategories(), option, &ItemCategory::id);
             // The filter holds a category in lower case, as an item does.
-            return (category != TradeCategories().end())
-                           && payload.choices.contains(category->second)
-                       ? category->second.toLower()
+            return (category != ItemCategories().end()) && payload.choices.contains(category->name)
+                       ? category->name.toLower()
                        : QString();
         }
 
@@ -427,69 +425,4 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
         reader.ReadStats(*query.stats);
     }
     return search;
-}
-
-const std::vector<std::pair<QString, QString>> &TradeCategories()
-{
-    // From search/repoe/data/class-to-trade-category.csv of
-    // smallcatlabs/acquisition: the rows whose category is that of one class
-    // name only, and the application's own Captured Beasts. A category that
-    // groups others ("weapon.onesword") or takes in several classes ("flask")
-    // is left out. The site keeps cluster jewels out of "jewel.base" and
-    // awakened gems out of "gem.supportgem"; the class has them.
-    static const std::vector<std::pair<QString, QString>> categories{
-        {"weapon.bow", "Bows"},
-        {"weapon.claw", "Claws"},
-        {"weapon.basedagger", "Daggers"},
-        {"weapon.runedagger", "Rune Daggers"},
-        {"weapon.oneaxe", "One Hand Axes"},
-        {"weapon.basesword", "One Hand Swords"},
-        {"weapon.rapier", "Thrusting One Hand Swords"},
-        {"weapon.basemace", "One Hand Maces"},
-        {"weapon.sceptre", "Sceptres"},
-        {"weapon.basestaff", "Staves"},
-        {"weapon.warstaff", "Warstaves"},
-        {"weapon.twoaxe", "Two Hand Axes"},
-        {"weapon.twomace", "Two Hand Maces"},
-        {"weapon.twosword", "Two Hand Swords"},
-        {"weapon.wand", "Wands"},
-        {"weapon.rod", "Fishing Rods"},
-        {"armour.chest", "Body Armours"},
-        {"armour.boots", "Boots"},
-        {"armour.gloves", "Gloves"},
-        {"armour.helmet", "Helmets"},
-        {"armour.shield", "Shields"},
-        {"armour.quiver", "Quivers"},
-        {"accessory.amulet", "Amulets"},
-        {"accessory.belt", "Belts"},
-        {"accessory.ring", "Rings"},
-        {"accessory.trinket", "Trinkets"},
-        {"gem.activegem", "Skill Gems"},
-        {"gem.supportgem", "Support Gems"},
-        {"jewel.base", "Jewels"},
-        {"jewel.abyss", "Abyss Jewels"},
-        {"map.breachstone", "Breachstones"},
-        {"leaguestone", "Leaguestones"},
-        {"memoryline", "Memories"},
-        {"card", "Divination Cards"},
-        {"heistequipment.heistweapon", "Heist Gear"},
-        {"heistequipment.heisttool", "Heist Tools"},
-        {"heistequipment.heistutility", "Heist Cloaks"},
-        {"heistequipment.heistreward", "Heist Brooches"},
-        {"heistmission.contract", "Contracts"},
-        {"heistmission.blueprint", "Blueprints"},
-        {"logbook", "Expedition Logbooks"},
-        {"sanctum.research", "Sanctum Research"},
-        {"tincture", "Tinctures"},
-        {"corpse", "Corpses"},
-        {"idol", "Idols"},
-        {"wombgift", "Wombgifts"},
-        {"enshrouded", "Enshrouded Items"},
-        {"chart", "Chart"},
-        {"currency.piece", "Pieces"},
-        {"currency.incubator", "Incubators"},
-        {"currency.heistobjective", "Heist Targets"},
-        {"monster.beast", "Captured Beasts"},
-    };
-    return categories;
 }

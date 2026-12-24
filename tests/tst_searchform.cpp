@@ -93,6 +93,9 @@ private slots:
     void resetListTakesTheSameChoiceAgain();
     // #777: text of the Type list that is none of its entries.
     void typedTypeComesBackWithItsSearch();
+    // #779: the Type list's sets of classes, and typing in it.
+    void typingATypeFilters();
+    void typeThatIsASetComesBackWithItsSearch();
     void typeLoadedBeforeItsChoicesIsKept();
     // Last: it loads more item classes, for every test after it.
     void refreshedChoicesKeepTheChosenCategory();
@@ -1938,9 +1941,8 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
     harness.form.loadFrom(searchB);
     QCOMPARE(rarity->currentText(), "Rare");
     QCOMPARE(harness.immediateChanges, 0);
-    // The rarity alone: the reset has already set the type back to its
-    // first entry (resetListTakesTheSameChoiceAgain).
-    QCOMPARE(harness.delayedChanges, 1);
+    // The rarity, and the type, whose empty text is the first entry again.
+    QCOMPARE(harness.delayedChanges, 2);
 
     searchB.setFilterState(rarityIndex, ComboState{"Missing rarity"});
     harness.immediateChanges = 0;
@@ -2369,6 +2371,60 @@ void SearchFormTest::typedTypeComesBackWithItsSearch()
     QCOMPARE(typeOf(blank), "");
 }
 
+// #779: text typed into the Type list filters as it is typed, after the delay
+// every box has, and so does a name taken from the choices it then offers.
+void SearchFormTest::typingATypeFilters()
+{
+    SearchHarness harness;
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QVERIFY(categoryIndex >= 0);
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    QVERIFY(category);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    const auto type = [&] {
+        harness.form.saveTo(search);
+        return std::get<ComboState>(search.filterStateAt(categoryIndex)).value;
+    };
+
+    category->lineEdit()->selectAll();
+    QTest::keyClicks(category->lineEdit(), "wea");
+    QCOMPARE(type(), "wea");
+    QCOMPARE(harness.delayedChanges, 3);
+    QCOMPARE(harness.immediateChanges, 0);
+
+    emit category->findChild<QCompleter *>()->activated(QString("Weapons"));
+    QCOMPARE(type(), "weapons");
+    QCOMPARE(harness.delayedChanges, 4);
+    QCOMPARE(category->lineEdit()->cursorPosition(), 0);
+}
+
+// #779: a set of classes is a choice like any other. The box shows the start
+// of a name it has no room for: two of the sets differ only there.
+void SearchFormTest::typeThatIsASetComesBackWithItsSearch()
+{
+    SearchHarness harness;
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QVERIFY(categoryIndex >= 0);
+    harness.catalog.SetGameData(
+        *GameData::Build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
+    harness.form.refreshChoices();
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    QVERIFY(category);
+    const int set = category->findText("Any Accessory");
+    QCOMPARE(set, 1);
+    Search blank(*harness.buyoutFixture.manager, "Blank", harness.catalog);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    category->setCurrentIndex(set);
+    harness.form.saveTo(search);
+    QCOMPARE(std::get<ComboState>(search.filterStateAt(categoryIndex)).value, "any accessory");
+
+    harness.form.loadFrom(blank);
+    QCOMPARE(category->currentIndex(), 0);
+    harness.form.loadFrom(search);
+    QCOMPARE(category->currentIndex(), set);
+    QCOMPARE(category->lineEdit()->cursorPosition(), 0);
+}
+
 // #777: a search can be loaded before the game data has filled the Type list.
 // Its class is still its type then, and is the entry once there is one.
 void SearchFormTest::typeLoadedBeforeItsChoicesIsKept()
@@ -2412,20 +2468,21 @@ void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
     const int changes = harness.immediateChanges + harness.delayedChanges;
 
     // The game data arrives with a class that sorts ahead of the chosen one
-    // (#386): the list grows, the choice is still Weapons, now one place
-    // further down, and nothing is filtered again.
+    // (#386), and with it the set that class is of (#779): the list grows, the
+    // choice is still Weapons, now two places further down, and nothing is
+    // filtered again.
     harness.catalog.SetGameData(*GameData::Build({
         .item_classes = R"json({"TestClass":{"name":"Weapons"},"Other":{"name":"Amulets"}})json",
     }));
     harness.form.refreshChoices();
-    QCOMPARE(category->count(), 4);
+    QCOMPARE(category->count(), 5);
     QCOMPARE(category->currentText(), QString("Weapons"));
-    QCOMPARE(category->currentIndex(), 3);
+    QCOMPARE(category->currentIndex(), 4);
     QCOMPARE(harness.immediateChanges + harness.delayedChanges, changes);
 
     // Asking again with nothing new changes nothing.
     harness.form.refreshChoices();
-    QCOMPARE(category->count(), 4);
+    QCOMPARE(category->count(), 5);
     QCOMPARE(category->currentText(), QString("Weapons"));
 }
 

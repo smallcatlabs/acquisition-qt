@@ -135,10 +135,19 @@ namespace {
             layout->addWidget(m_combobox);
             group->setLayout(layout);
             parent->addWidget(group);
-            QObject::connect(m_combobox,
-                             &QComboBox::currentIndexChanged,
-                             callbacks.receiver,
-                             callbacks.forMode(mode));
+            // Text typed into a list, or taken from the choices it offers for
+            // it, is no change of the entry.
+            if (m_combobox->isEditable()) {
+                QObject::connect(m_combobox,
+                                 &QComboBox::editTextChanged,
+                                 callbacks.receiver,
+                                 callbacks.forMode(mode));
+            } else {
+                QObject::connect(m_combobox,
+                                 &QComboBox::currentIndexChanged,
+                                 callbacks.receiver,
+                                 callbacks.forMode(mode));
+            }
         }
 
         void saveTo(FilterState &state) const override

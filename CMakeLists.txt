@@ -425,6 +425,8 @@ set(ACQ_FILTERS
     src/filters/filterstate.h
     src/filters/filterspec.cpp
     src/filters/filterspec.h
+    src/filters/itemcategories.cpp
+    src/filters/itemcategories.h
 )
 
 set(ACQ_DATASTORE

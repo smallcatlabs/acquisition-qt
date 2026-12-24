@@ -1239,6 +1239,29 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QVERIFY(shown().contains("+#% total to Cold Resistance"));
     QTest::qWait(50);
     saveTestScreenshot(*fixture.window, "opened-whole");
+
+    // Another of the same day, for a set of item classes (#779).
+    QCOMPARE(openTradeLink(*fixture.window,
+                           "https://www.pathofexile.com/trade/search/Covens/"
+                           "H4sIAAAAAAAAE1VO2wqDMAz9l_MsMvbYXxlSMhtHWW2KiRsi_fdRfXF5yblwcrJD"
+                           "jWxVuB1SLEqGA-UNtTschXvssK3woQd0mGIyXk4jBjgU5TVIfy5vYpQ8mdH49lqY"
+                           "W-ZDaeXWMccMd7_VDiEqPRMHuImSch3qcLl9dvoLv8CRjF-ybH9Pf5mK5F4yz5yY"
+                           "Udv8AL4ZegHfAAAA"),
+             QString());
+    QCOMPARE(tabs->currentIndex(), 3);
+    QVERIFY(shown().contains("One-Handed Melee Weapon"));
+    QVERIFY(shown().contains("+#% total Attack Speed"));
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    saveTestScreenshot(*fixture.window, "opened-set");
+    for (auto *list : fixture.window->findChildren<QComboBox *>()) {
+        if (list->currentText() == "One-Handed Melee Weapon") {
+            list->showPopup();
+            QTest::qWait(50);
+            saveTestScreenshot(*list->view()->window(), "types");
+            list->hidePopup();
+        }
+    }
 }
 
 void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()
