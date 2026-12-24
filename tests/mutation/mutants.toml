@@ -1061,7 +1061,7 @@ kind = "edge"
 file = "src/gamedata.cpp"
 what = "A base item the game data marks unreleased is left out, so a gem players hold has no class"
 old = 'if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")'
-new = 'if (name.isEmpty() || item_info.release_state == "unreleased" || name.startsWith("[UNUSED]")'
+new = 'if (name.isEmpty() || item_info.release_state == "unreleased" || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")'
 
 [[mutant]]
 id = "X18"
