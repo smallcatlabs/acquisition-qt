@@ -228,6 +228,21 @@ verbatim: "Trade Site search URLs will no longer use short ids, and will
 instead encode the entire search." The notes do not name the encoding. The
 links show it:
 
+- The link of a search saved on December 23, 2026 (league Covens) ends in
+  `H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA`,
+  which decodes to
+  `{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}`:
+  the one stat the saved page's form shows.
+- The ids of eight searches the owner made on September 13, 2026 decode
+  byte for byte to the queries the site was sent.
+
+All nine are in `tests/fixtures/trade-links/searches.txt`, and
+`tst_gunzip` decodes them. The link holds the query only: not the order of
+the results, and the league and the realm (`xbox` or `sony` before the
+league, nothing for pc) only as parts of the address. Not established: how
+long the short ids of older links go on working, and whether the site turns
+one into a link of the new kind when it is opened.
+
 **T37. A line the game writes the other way round below zero is the
 site's one stat with a negative value.** [SITE — Confirmed for
 *increased*/*reduced*, *faster*/*slower* and *more*/*less*; observed by
@@ -326,21 +341,6 @@ there were none. So no such item lacks the total.
 The searches of T37 to T45 were run by the maintainer's leave for this
 work, not read by the maintainer in a browser as the SITE tag otherwise
 means.
-
-- The link of a search saved on December 23, 2026 (league Covens) ends in
-  `H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA`,
-  which decodes to
-  `{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}`:
-  the one stat the saved page's form shows.
-- The ids of eight searches the owner made on September 13, 2026 decode
-  byte for byte to the queries the site was sent.
-
-All nine are in `tests/fixtures/trade-links/searches.txt`, and
-`tst_gunzip` decodes them. The link holds the query only: not the order of
-the results, and the league and the realm (`xbox` or `sony` before the
-league, nothing for pc) only as parts of the address. Not established: how
-long the short ids of older links go on working, and whether the site turns
-one into a link of the new kind when it is opened.
 
 **T46. The site's stat box takes text whole, or as terms after a `~`, and
 matches the stat's type with its text.** [SITE — Confirmed; the site's
