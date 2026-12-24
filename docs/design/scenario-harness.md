@@ -266,7 +266,7 @@ application. Not built.
   current at start still depends on when the tree gets the focus: `rows`
   prints no marks.
 - **A format is a thing to maintain.** The driver and the interpreter are
-  1,950 lines for eleven files, and the tool with its MCP server 1,050 more.
+  1,970 lines for eleven files, and the tool with its MCP server 1,100 more.
   It pays only if the suites it mirrors are then retired, or the tool is
   used; beside them it is more code.
 - **Words leak the fixture**: `serve stash 2`, the three tabs, the one
