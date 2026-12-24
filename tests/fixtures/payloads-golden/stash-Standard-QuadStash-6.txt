@@ -95,7 +95,9 @@ tooltip:
   Gain 150 Life per Enemy Killed<br>
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
   <hr>
-  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
 
 === Hypnotic Siege Thicket Bow
@@ -192,7 +194,9 @@ tooltip:
   <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
   +12% to Quality<br>
   30% reduced Attribute Requirements<br>
-  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: f8beec34c8fd1979838b11031335b995
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
