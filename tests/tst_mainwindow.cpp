@@ -1206,10 +1206,10 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     for (const char *text : {"Rings",
                              "Rare",
                              "Count",
-                             "+# to maximum Life",
-                             "+#% to Fire Resistance",
-                             "+#% to Cold Resistance",
-                             "+#% to Lightning Resistance"}) {
+                             "explicit +# to maximum Life",
+                             "explicit +#% to Fire Resistance",
+                             "explicit +#% to Cold Resistance",
+                             "explicit +#% to Lightning Resistance"}) {
         QVERIFY2(texts.contains(text), text);
     }
     QTest::qWait(50);
