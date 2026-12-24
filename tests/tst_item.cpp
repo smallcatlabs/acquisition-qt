@@ -1280,6 +1280,18 @@ void ItemTest::aSourcedNameIsKnownByItsPlainName()
     QVERIFY(!names.contains("implicit "));
     QVERIFY(!names.contains("scourge +# to maximum Life"));
     QVERIFY(!names.contains("implicit+# to maximum Life"));
+
+    // A pseudo-mod has no source, and a name has one source, also when the
+    // list holds the name with it.
+    const auto data = realStatTranslations();
+    names.SetGameData(*data);
+    names.AddOwnTextNames({makeItem(*data, "life", R"json(,
+        "explicitMods": [{"description": "+80 to maximum Life"}]
+    )json")});
+    QVERIFY(names.contains("+#% total to Fire Resistance"));
+    QVERIFY(!names.contains("explicit +#% total to Fire Resistance"));
+    QVERIFY(names.contains("explicit +# to maximum Life"));
+    QVERIFY(!names.contains("crafted explicit +# to maximum Life"));
 }
 
 // #541: a name is offered when it holds every typed word, in any order and

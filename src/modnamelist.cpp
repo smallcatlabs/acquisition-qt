@@ -14,6 +14,7 @@
 #include "gamedata.h"
 #include "item.h"
 #include "modlist.h"
+#include "pseudomods.h"
 
 namespace {
 
@@ -69,7 +70,12 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
 bool ModNameList::contains(const QString &name) const
 {
     const QString folded = name.toCaseFolded();
-    return m_names.contains(folded) || m_names.contains(WithoutSource(folded));
+    if (m_names.contains(folded)) {
+        return true;
+    }
+    const auto plain = m_names.find(WithoutSource(folded));
+    return plain != m_names.end() && WithoutSource(plain->second.spelling).isEmpty()
+           && !PseudoModManager::SUMMING_MODS.contains(plain->second.spelling);
 }
 
 void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)

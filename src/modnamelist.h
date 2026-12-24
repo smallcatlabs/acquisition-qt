@@ -45,8 +45,9 @@ public:
     // of a refresh. A name the list does not hold is not counted.
     void CountItems(const std::vector<std::shared_ptr<Item>> &items);
 
-    // Whether `name` is a name of the list, or one with a source before it:
-    // that is a stat's name whether or not a loaded item has it.
+    // Whether `name` is a name of the list, or a mod's with a source before
+    // it: that is a stat's name whether or not a loaded item has it. A
+    // pseudo-mod has no source.
     bool contains(const QString &name) const;
     qsizetype size() const { return static_cast<qsizetype>(m_names.size()); }
 
