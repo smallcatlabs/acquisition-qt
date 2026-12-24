@@ -724,6 +724,7 @@ private:
         for (int i = 0; i < button->count(); ++i) {
             if (button->entryText(i) == entry) {
                 chooseEntry(button, button->entryData(i));
+                m_price_chosen = true;
                 return {};
             }
         }
@@ -779,6 +780,7 @@ private:
             return "the tree shows no such row";
         }
         m_fixture->select(row);
+        m_price_chosen = false;
         return {};
     }
 
@@ -826,8 +828,9 @@ private:
             return problem;
         }
         // The price box, as the fixture gives it: with a buyout in chaos
-        // chosen where the type and the currency can be.
-        m_box = (field == "price") ? &m_fixture->priceBox() : found;
+        // chosen where the type and the currency can be. Not where a line
+        // chose one of the two for the rows selected: that choice stands.
+        m_box = ((field == "price") && !m_price_chosen) ? &m_fixture->priceBox() : found;
         if (!m_box->isEnabled()) {
             return "the box is not enabled";
         }
@@ -969,9 +972,21 @@ private:
         QByteArray reply = served.reply;
         if (how == "named") {
             // In the list and in the tab's own reply, as a tab renamed in the
-            // game; every tab answers with its own reply again.
+            // game. The fixture then serves every tab from its own reply, so
+            // what a line said a tab answers is served again, this tab's
+            // under its new name.
             f.renameTab(tab - 1, what);
-            m_served.clear();
+            if (m_served.contains(tab)) {
+                QJsonParseError error;
+                QJsonObject stash = QJsonDocument::fromJson(m_served[tab], &error).object();
+                if (error.error == QJsonParseError::NoError) {
+                    stash.insert("name", what);
+                    m_served[tab] = QJsonDocument(stash).toJson(QJsonDocument::Compact);
+                }
+            }
+            for (const auto &[number, reply] : m_served) {
+                f.serveStash(f.tabs[number - 1].id, reply);
+            }
             return {};
         }
         if (how == "as") {
@@ -1511,6 +1526,7 @@ private:
     std::map<size_t, QByteArray> m_served;      // what a tab answers, where a line said
     bool m_loaded = false;                      // the session's stored items are in
     QPointer<QLineEdit> m_box;                  // the one typed in last
+    bool m_price_chosen{false}; // a line chose the price's type or currency for these rows
     std::optional<QString> m_answer;
     bool m_in_refresh = false;
     int m_resets_in_refresh = 0;
