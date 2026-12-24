@@ -33,6 +33,19 @@ mod table:
   Adds # to # Chaos Damage to Attacks = 13.5
   Adds # to # Fire Damage to Spells = 43.5
   Maximum Quality is #% = 200
+  explicit #% increased Attack and Cast Speed = 16
+  explicit +# to Armour = 98
+  explicit +# to Evasion Rating = 98
+  explicit +# to all Attributes = 13
+  explicit +# to maximum Energy Shield = 33
+  explicit +# to maximum Life = 27
+  explicit +# to maximum Mana = 21
+  explicit +#% to Global Critical Strike Multiplier = 19
+  explicit +#% to all Elemental Resistances = 10
+  explicit Adds # to # Chaos Damage to Attacks = 13.5
+  explicit Adds # to # Fire Damage to Spells = 43.5
+  explicit Maximum Quality is #% = 200
+  implicit +#% to Item Rarity = 14
 path of building:
   Item Class: Rings
   Rarity: Unique

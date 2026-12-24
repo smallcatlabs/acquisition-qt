@@ -25,6 +25,14 @@ mod table:
   +#% total to Cold Resistance = 15
   +#% total to Fire Resistance = 35
   +#% total to Lightning Resistance = 58
+  crafted #% increased Armour = 71
+  explicit #% increased Armour = 71
+  explicit +# to Armour = 89
+  explicit +# to maximum Life = 108
+  explicit +#% to Fire Resistance = 20
+  explicit +#% to Lightning Resistance = 43
+  explicit +#% to all Elemental Resistances = 15
+  implicit +# to maximum Life = 30
 path of building:
   Item Class: Shields
   Rarity: Rare

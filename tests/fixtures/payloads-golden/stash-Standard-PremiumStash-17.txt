@@ -24,6 +24,11 @@ mod table:
   +#% total Elemental Resistance = 36
   +#% total Resistance = 36
   +#% total to Lightning Resistance = 36
+  crafted +# to Strength = 25
+  explicit +# to Strength = 25
+  explicit +#% to Damage over Time Multiplier = 35
+  explicit +#% to Lightning Resistance = 36
+  fractured +# to Strength = 25
 path of building:
   Item Class: Bows
   Rarity: Rare

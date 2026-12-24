@@ -37,6 +37,7 @@ properties:
 requirements: Int 126, Level 80
 mod table:
   +# to Level of Supported Skill Gems = 1
+  explicit +# to Level of Supported Skill Gems = 1
 tooltip:
   <center><font color='#fff'>Awakened Added Chaos Damage Support</font><hr>
   Chaos, Support<br>

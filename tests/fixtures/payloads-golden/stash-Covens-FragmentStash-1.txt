@@ -10,6 +10,7 @@ properties:
   Stack Size = 82/100
 mod table:
   Threads an Expedition Encounter into an Area = 0
+  explicit Threads an Expedition Encounter into an Area = 0
 tooltip:
   <center><font color='#fff'>Expedition Thread</font><hr>
   Stack Size: <font color='#fff'>82/100</font><br>
@@ -27,6 +28,7 @@ properties:
   Stack Size = 37/100
 mod table:
   Threads Breaches into an Area = 0
+  explicit Threads Breaches into an Area = 0
 tooltip:
   <center><font color='#fff'>Breach Thread</font><hr>
   Stack Size: <font color='#fff'>37/100</font><br>

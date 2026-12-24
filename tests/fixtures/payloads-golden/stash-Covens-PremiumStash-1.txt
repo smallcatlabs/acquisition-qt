@@ -8,6 +8,7 @@ frame type 15, category 'viscera', item level 76, 2x2, count 1
 flags: identified
 mod table:
   #% increased Damage with Hits against Rare monsters = 49
+  implicit #% increased Damage with Hits against Rare monsters = 49
 tooltip:
   <center><font color='#fff'>Blazing Skull</font><hr>
   Head<br>
@@ -23,6 +24,7 @@ frame type 15, category 'viscera', item level 71, 2x2, count 1
 flags: identified
 mod table:
   Corpses you Spawn have #% increased Maximum Life = 8
+  implicit Corpses you Spawn have #% increased Maximum Life = 8
 tooltip:
   <center><font color='#fff'>Chitinous Leg</font><hr>
   Lower Limb<br>
@@ -38,6 +40,7 @@ frame type 15, category 'viscera', item level 73, 2x2, count 1
 flags: identified
 mod table:
   #% of Damage taken from Stunning Hits is Recovered as Life = 13
+  implicit #% of Damage taken from Stunning Hits is Recovered as Life = 13
 tooltip:
   <center><font color='#fff'>Greater Justicar's Helm</font><hr>
   Head<br>
@@ -63,6 +66,8 @@ mod table:
   +#% total Elemental Resistance = 45
   +#% total Resistance = 45
   +#% total to Lightning Resistance = 45
+  explicit +#% to Lightning Resistance = 45
+  fractured +#% to Lightning Resistance = 45
 path of building:
   Item Class: Boots
   Rarity: Magic
@@ -127,6 +132,19 @@ mod table:
   Adds # to # Chaos Damage to Attacks = 28.5
   Adds # to # Fire Damage to Spells = 15
   Maximum Quality is #% = 200
+  explicit #% increased Attack and Cast Speed = 17
+  explicit +# to Armour = 84
+  explicit +# to Evasion Rating = 85
+  explicit +# to all Attributes = 13
+  explicit +# to maximum Energy Shield = 34
+  explicit +# to maximum Life = 26
+  explicit +# to maximum Mana = 20
+  explicit +#% to Global Critical Strike Multiplier = 15
+  explicit +#% to all Elemental Resistances = 8
+  explicit Adds # to # Chaos Damage to Attacks = 28.5
+  explicit Adds # to # Fire Damage to Spells = 15
+  explicit Maximum Quality is #% = 200
+  implicit +#% to Item Rarity = 12
 path of building:
   Item Class: Rings
   Rarity: Unique

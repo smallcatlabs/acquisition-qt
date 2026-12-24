@@ -20,6 +20,10 @@ mod table:
   +#% total Resistance = 10
   +#% total to Cold Resistance = 10
   Regenerate # Life per second = 73.4
+  explicit #% additional Physical Damage Reduction = 6
+  explicit +# to Armour = 362
+  explicit +#% to Cold Resistance = 10
+  explicit Regenerate # Life per second = 73.4
 path of building:
   Item Class: Body Armours
   Rarity: Rare
@@ -77,6 +81,11 @@ mod table:
   +# to maximum Mana = 18
   +# total maximum Energy Shield = 12
   Regenerate # Life per second = 60
+  explicit #% increased maximum Life = 10
+  explicit +# to maximum Energy Shield = 12
+  explicit +# to maximum Life = 167
+  explicit +# to maximum Mana = 18
+  explicit Regenerate # Life per second = 60
 path of building:
   Item Class: Body Armours
   Rarity: Rare

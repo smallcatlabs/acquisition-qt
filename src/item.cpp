@@ -498,6 +498,25 @@ namespace {
         return arrived_in;
     }
 
+    // The sources of the trade site's stats that a line of the implicit or
+    // the explicit mods has. An explicit stat takes every line of the
+    // explicit mods, the fractured, the crafted and the mutated ones too
+    // (trade-ground-truth T39 to T41); a vestigial line is an implicit (T35).
+    QStringList sources_of(ModSection arrived_in, const poe::ItemMod::Flags &flags)
+    {
+        if (arrived_in == ModSection::Implicit) {
+            return {QStringLiteral("implicit")};
+        }
+        QStringList sources{QStringLiteral("explicit")};
+        if (flags.crafted.value_or(false)) {
+            sources << QStringLiteral("crafted");
+        }
+        if (flags.fractured.value_or(false)) {
+            sources << QStringLiteral("fractured");
+        }
+        return sources;
+    }
+
     // Whether a line's header names a side (Item::GameText), so that the
     // side of its affix is looked up: a fractured, a crafted and a rare-only
     // line. Only an explicit mod is an affix. The flags say which header the
@@ -597,16 +616,26 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     std::array<ItemMods, kModSections.size()> sections;
     // The side of each line, beside it.
     std::array<std::vector<AffixSide>, kModSections.size()> sides;
-    // Gives the place the line took among its section's.
-    const auto add = [&sections, &sides](ModSection section, const QString &line, AffixSide side) {
+    // And its sources, by the section's key as in m_text_mods.
+    std::map<QString, std::vector<QStringList>> sources;
+    // Gives the place the line took among its section's. The lines of a rune
+    // and of a crucible node have none of the sources searched for here.
+    const auto add = [&sections, &sides, &sources](ModSection section,
+                                                   const QString &line,
+                                                   AffixSide side,
+                                                   const QStringList &line_sources = {}) {
         sections[static_cast<size_t>(section)].push_back(line);
         sides[static_cast<size_t>(section)].push_back(side);
+        sources[section_key(section)].push_back(line_sources);
         return sections[static_cast<size_t>(section)].size() - 1;
     };
 
     if (item.enchantMods) {
         for (const auto &[mod] : *item.enchantMods) {
-            add(ModSection::Enchant, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
+            add(ModSection::Enchant,
+                Util::WithoutMarkup(mod.description),
+                AffixSide::Undecided,
+                {QStringLiteral("enchant")});
         }
     }
 
@@ -633,7 +662,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                                          line,
                                          side_asked(arrived_in, section, flags)
                                              ? side_of(line)
-                                             : AffixSide::Undecided);
+                                             : AffixSide::Undecided,
+                                         sources_of(arrived_in, flags));
                 // Among the fractured lines, where route_mod sent it.
                 if (crafted_and_fractured(flags)) {
                     m_fractured_crafted.push_back(place);
@@ -678,8 +708,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // node's line is part of what the item does, so it adds to the same mod
     // of another section and feeds the pseudo-mods as any line does (#675).
     for (const auto &[name, mods] : m_text_mods) {
-        for (const auto &mod : mods) {
-            AddModToTable(game_data, mod, m_mod_table, unnamed_lines());
+        for (size_t i = 0; i < mods.size(); ++i) {
+            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
         }
     }
 

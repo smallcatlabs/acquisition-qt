@@ -19,6 +19,7 @@ requirements: Level 48, Str 155
 mod table:
   #% increased Stun Duration on Enemies = 30
   Adds # to # Lightning Damage = 15
+  implicit #% increased Stun Duration on Enemies = 30
 path of building:
   Item Class: Two Hand Maces
   Rarity: Normal

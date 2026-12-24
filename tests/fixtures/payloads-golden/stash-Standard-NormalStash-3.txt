@@ -22,6 +22,14 @@ mod table:
   Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 53
   Monsters have #% increased Critical Strike Chance = 342
   Voyage Modifier will be revealed once Charted = 0
+  explicit #% increased Dead Man's Sulphur found in this Area = 30
+  explicit #% more Monster Life = 52
+  explicit +#% to Monster Critical Strike Multiplier = 43
+  explicit Monsters Hinder on Hit with Spells = 0
+  explicit Monsters deal #% extra Physical Damage as Lightning = 33
+  explicit Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 53
+  explicit Monsters have #% increased Critical Strike Chance = 342
+  implicit Voyage Modifier will be revealed once Charted = 0
 tooltip:
   <center><font color='#fff'>Seafarer's Dive Coral Forest Chart</font><hr>
   <font color='#fff'>Undersea Groves</font><br>

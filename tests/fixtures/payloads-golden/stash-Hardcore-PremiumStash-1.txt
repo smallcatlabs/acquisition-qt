@@ -24,6 +24,13 @@ mod table:
   +#% total to Fire Resistance = 26
   Has 1 Abyssal Socket = 0
   Regenerate # Life per second = 17.6
+  explicit #% increased Flask Life Recovery rate = 11
+  explicit +# to maximum Life = 84
+  explicit +# to maximum Mana = 48
+  explicit +#% to Cold Resistance = 19
+  explicit +#% to Fire Resistance = 26
+  explicit Regenerate # Life per second = 17.6
+  implicit Has 1 Abyssal Socket = 0
 path of building:
   Item Class: Belts
   Rarity: Rare
@@ -94,6 +101,12 @@ mod table:
   +#% total to Cold Resistance = 11
   +#% total to Fire Resistance = 10
   Regenerate # Life per second = 3.9
+  crafted +#% to Cold and Chaos Resistances = 11
+  explicit #% increased Armour and Energy Shield = 65
+  explicit +# to maximum Life = 124
+  explicit +#% to Cold and Chaos Resistances = 11
+  explicit +#% to Fire Resistance = 10
+  explicit Regenerate # Life per second = 3.9
 path of building:
   Item Class: Body Armours
   Rarity: Rare
@@ -172,6 +185,9 @@ mod table:
   +# to Strength = 13
   +# to maximum Life = 30
   +# total to Strength = 13
+  explicit #% chance to Hinder Enemies on Hit with Spells = 3
+  explicit +# to Strength = 13
+  explicit +# to maximum Life = 30
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare

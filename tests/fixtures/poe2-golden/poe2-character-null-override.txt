@@ -24,6 +24,13 @@ mod table:
   +#% total to Lightning Resistance = 6
   Bonded: +# to maximum Life = 20
   Bonded: +# to maximum Mana = 20
+  explicit #% increased Movement Speed = 20
+  explicit +# to Intelligence = 16
+  explicit +# to Stun Threshold = 27
+  explicit +# to maximum Life = 32
+  explicit +# to maximum Mana = 11
+  explicit +#% to Lightning Resistance = 6
+  fractured #% increased Movement Speed = 20
 tooltip:
   <center><font color='#fff'>Vortex Span Wrapped Sandals</font><hr>
   Boots<br>
@@ -76,6 +83,12 @@ mod table:
   #% increased Rarity of Items found = 9
   +# to Accuracy Rating = 39
   +# to maximum Mana = 12
+  explicit # Life Regeneration per second = 5.1
+  explicit #% increased Critical Hit Chance = 10
+  explicit #% increased Light Radius = 10
+  explicit #% increased Rarity of Items found = 9
+  explicit +# to Accuracy Rating = 39
+  explicit +# to maximum Mana = 12
 tooltip:
   <center><font color='#fff'>Tempest Shelter Hooded Mask</font><hr>
   Helmet<br>
@@ -106,6 +119,8 @@ requirements: Level 16
 mod table:
   #% increased Recovery rate = 42
   #% increased maximum Charges = 38
+  explicit #% increased Recovery rate = 42
+  explicit #% increased maximum Charges = 38
 tooltip:
   <center><font color='#fff'>Dense Grand Mana Flask of the Copious</font><hr>
   Flask<br>
@@ -132,6 +147,9 @@ mod table:
   +#% total Resistance = 37
   +#% total to Cold Resistance = 37
   Adds # to # Physical Damage to Attacks = 2.5
+  explicit +#% to Cold Resistance = 8
+  explicit Adds # to # Physical Damage to Attacks = 2.5
+  implicit +#% to Cold Resistance = 29
 tooltip:
   <center><font color='#fff'>Glinting Sapphire Ring of the Seal</font><hr>
   Ring<br>
@@ -156,6 +174,7 @@ properties:
 requirements: Level 16
 mod table:
   #% Chance to gain a charge when you kill an enemy = 22
+  explicit #% Chance to gain a charge when you kill an enemy = 22
 tooltip:
   <center><font color='#fff'>Grand Life Flask of the Medic</font><hr>
   Flask<br>
@@ -177,6 +196,7 @@ requirements: Level 8
 mod table:
   +# to Dexterity = 10
   +# total to Dexterity = 10
+  implicit +# to Dexterity = 10
 tooltip:
   <center><font color='#fff'>Jade Amulet</font><hr>
   Amulet<br>
@@ -195,6 +215,7 @@ properties:
   Armour = 15 (number 15)
 mod table:
   +# to maximum Mana = 10
+  explicit +# to maximum Mana = 10
 tooltip:
   <center><font color='#fff'>Beryl Stocky Mitts</font><hr>
   Gloves<br>
@@ -217,6 +238,10 @@ mod table:
   +#% total Resistance = 13
   +#% total to Lightning Resistance = 13
   Has # Charm Slot = 1
+  explicit +# to maximum Mana = 12
+  explicit +#% to Lightning Resistance = 13
+  implicit #% increased Mana Recovery from Flasks = 40
+  implicit Has # Charm Slot = 1
 tooltip:
   <center><font color='#fff'>Beryl Linen Belt of the Squall</font><hr>
   Belt<br>
@@ -241,6 +266,9 @@ mod table:
   #% increased Cast Speed = 10
   +# to Level of all Chaos Spell Skills = 2
   +#% total Cast Speed = 10
+  explicit #% increased Cast Speed = 10
+  explicit +# to Level of all Chaos Spell Skills = 2
+  fractured +# to Level of all Chaos Spell Skills = 2
 tooltip:
   <center><font color='#fff'>Ruinous Withered Wand of Talent</font><hr>
   Wand<br>
@@ -296,6 +324,12 @@ mod table:
   +#% total Resistance = 22
   +#% total to Cold Resistance = 7
   +#% total to Fire Resistance = 15
+  explicit #% increased Cast Speed = 13
+  explicit #% increased Energy Shield = 36
+  explicit +# to maximum Energy Shield = 27
+  explicit +# to maximum Mana = 11
+  explicit +#% to Cold Resistance = 7
+  explicit +#% to Fire Resistance = 15
 tooltip:
   <center><font color='#fff'>Corpse Chant Engraved Focus</font><hr>
   Focus<br>
@@ -326,6 +360,11 @@ mod table:
   +# to maximum Energy Shield = 26
   +# to maximum Life = 47
   +# total maximum Energy Shield = 26
+  explicit # Life Regeneration per second = 4.8
+  explicit +# to Stun Threshold = 45
+  explicit +# to maximum Energy Shield = 26
+  explicit +# to maximum Life = 47
+  fractured +# to maximum Life = 47
 tooltip:
   <center><font color='#fff'>Golem Carapace Silk Robe</font><hr>
   Body Armour<br>
@@ -351,6 +390,7 @@ properties:
 requirements: Level 5
 mod table:
   Used when you take Cold damage from a Hit = 0
+  implicit Used when you take Cold damage from a Hit = 0
 tooltip:
   <center><font color='#fff'>Sapphire Charm</font><hr>
   Charm<br>
@@ -382,6 +422,12 @@ mod table:
   +#% total to Fire Resistance = 13
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per enemy killed = 4
+  explicit +# to Intelligence = 12
+  explicit +# to maximum Life = 24
+  explicit +#% to Fire Resistance = 13
+  explicit Adds # to # Physical Damage to Attacks = 4
+  explicit Gain # Life per enemy killed = 4
+  implicit +#% to Chaos Resistance = 12
 tooltip:
   <center><font color='#fff'>Empyrean Finger Amethyst Ring</font><hr>
   Ring<br>

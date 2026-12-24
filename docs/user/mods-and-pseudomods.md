@@ -49,7 +49,9 @@ shows `+# total to Level of Socketed Minion Gems`.
 The list shows the 50 best matches, in the order of your own items. Names that
 more of your loaded items have come first, so typing `life` puts the life mod
 that most of your items have at the top. Names that none of your items has are
-still listed, after those. Among names that as many items have, and before any
+still listed, after those. Names that begin with a [source](#sources), such as
+`implicit +# to maximum Life`, come after all the others, so type the source's
+word to bring them up. Among names that as many items have, and before any
 item is loaded, names in which your words start a word come first, then
 shorter names: typing `max life` then puts `+# to maximum Life` at the top. If
 the name you want is not in the list, type another word.
@@ -77,10 +79,10 @@ The list is as wide as the names it shows, up to the edge of the screen, so a
 name wider than the search form can still be read.
 
 Mod names use `#` as the placeholder for the number, exactly as the trade site
-does. Unlike the trade site, Acquisition does **not** separate implicit,
-explicit, crafted, enchant, or fractured lines: they all go into one table
-keyed by mod name, so a single row matches the line wherever it appears on the
-item. If the same mod occurs more than once on one item (for example as both an
+does. A name by itself means the mod from any source: a single row matches the
+line wherever it appears on the item, implicit, explicit, crafted, enchant or
+fractured. To ask for one of these alone, see [Sources](#sources). If the same
+mod occurs more than once on one item (for example as both an
 implicit and an explicit), its values add up: `+30 to maximum Life` and
 `+80 to maximum Life` make `+# to maximum Life` 110. Use the `… total …`
 pseudomods below when you need different mods added together. The lines of an
@@ -113,6 +115,43 @@ The line's own name still finds it as well: `#% reduced Movement Speed` with a
 min of 10 finds the same boots. In a Weighted Sum v2 use one of the two names, not
 both, or the line counts twice. A line the trade site has no stat for has its
 own name only.
+
+### Sources
+
+A word before a mod's name asks for the mod from one source only:
+`implicit +# to maximum Life` finds the life of a Coral Ring's implicit, and
+not the life among its explicit mods. The words are the trade site's, and mean
+what they mean there:
+
+| Word | The lines it takes |
+|---|---|
+| `explicit` | Every explicit mod, also one that is crafted or fractured, and the mutated mods of a Foulborn item |
+| `implicit` | The implicit mods, the vestigial ones among them |
+| `crafted` | The mods crafted on a bench |
+| `fractured` | The fractured mods |
+| `enchant` | The enchantments |
+
+A line can have more than one source. A crafted line is `crafted` and
+`explicit`, a fractured one `fractured` and `explicit`, and one that is both
+is all three. So in a Weighted Sum v2, `explicit` and `crafted` of one mod count a
+crafted line twice, as on the trade site; and so do a mod's own name and any
+of its sources.
+
+To choose one, type the source's word with words of the mod's name, such as
+`implicit life`, and pick the name from the list. The list offers the sources
+your loaded items have. You can also type the whole name yourself: the word,
+a space, and the mod's name.
+
+If several lines of an item have the mod from the same source, their values
+add up. With `+30 to maximum Life` as an implicit, `+80 to maximum Life` as an
+explicit mod and `+20 to maximum Life` crafted, `+# to maximum Life` is 130,
+`explicit +# to maximum Life` is 100, `implicit +# to maximum Life` is 30 and
+`crafted +# to maximum Life` is 20.
+
+Pseudomods have no source: they sum the lines of every kind. The lines of
+allocated crucible passives and of Path of Exile 2 runes are found by the
+mod's name alone. The trade site's other sources, such as scourge, are not
+offered.
 
 ### Lines the game data has no name for
 

@@ -16,6 +16,7 @@ properties:
 requirements: Dex 98, Level 70, Str 68
 mod table:
   #% less Movement Speed = 20
+  explicit #% less Movement Speed = 20
 tooltip:
   <center><font color='#fff'>Cyclone</font><hr>
   Attack, AoE, Melee, Movement, Channelling<br>

@@ -230,8 +230,8 @@ links show it:
 
 **T37. A line the game writes the other way round below zero is the
 site's one stat with a negative value.** [SITE — Confirmed for
-*increased*/*reduced* and *faster*/*slower*; observed by search,
-December 23, 2026, Standard, any status]
+*increased*/*reduced*, *faster*/*slower* and *more*/*less*; observed by
+search, December 23 and 24, 2026, Standard, any status]
 `explicit.stat_2250533757` (`#% increased Movement Speed`) with `max` -1
 found items whose line reads `5% reduced Movement Speed` or
 `10% reduced Movement Speed` (Lavianga's Wisdom, Marohi Erqi); the line
@@ -240,8 +240,12 @@ same stat with `min` -10 and `max` 5 found `5% increased Movement Speed`
 (The Dancing Dervish, Briskwrap) and `5% reduced` and `10% reduced` lines
 alike: one range runs across zero. In the same replies
 `Bleeding on you expires 75% slower while Moving` has the magnitude -75,
-and `-118 Fire Damage taken from Hits` magnitudes of -200 to -100. Of
-*more*/*less* and *Gain*/*Lose* nothing was seen (#780).
+and `-118 Fire Damage taken from Hits` magnitudes of -200 to -100.
+*more*/*less* was seen on December 24, 2026: `explicit.stat_2614885550`
+(`#% more Ignite Duration`) with `max` -1 found Replica Volkuur's Guidance,
+whose line reads `50% less Ignite Duration`, with the magnitude -50. Of
+*Gain*/*Lose* nothing was seen: `explicit.stat_820939409` with `max` -1
+returned no listing (#780).
 
 **T38. A negative line lowers the site's pseudo totals.** [SITE —
 Confirmed for the total cold resistance; observed by search, December
@@ -252,7 +256,34 @@ hash `explicit.stat_2901986750`, magnitudes -25 to -15) or
 `-50% to all Elemental Resistances` (Maligaro's Lens). So a line of all
 elemental resistances counts toward the cold total, with its sign (#780).
 
-The searches of T37 and T38 were run by the maintainer's leave for this
+**T39. An explicit stat id takes the stat's fractured lines, and its
+crafted ones.** [SITE — Confirmed for the fractured lines of the two stats
+asked; observed by search, December 23, 2026, Standard, any status]
+`fractured.stat_4220027924` (`+#% to Cold Resistance`) with `min` 30 found
+10,000 or more items; the same with `explicit.stat_4220027924` in a `not`
+group beside it found none. `fractured.stat_2250533757`
+(`#% increased Movement Speed`) with `min` 10 likewise: 10,000 or more
+alone, none with the explicit id excluded. That it takes the crafted lines
+is T46 and T49 of the ledger of `smallcatlabs/acquisition` (Fire and Cold
+Resistance and maximum Life, November 24 and December 2, 2026); it was not
+asked again here.
+
+**T40. A line that is both fractured and crafted is found by its crafted
+id as well as by its fractured one.** [SITE — Confirmed for the cold
+resistance; observed by search, December 23, 2026, Standard, any status]
+`fractured.stat_4220027924` and `crafted.stat_4220027924` in one `and`
+group found eight items. Each one fetched has one cold resistance line, in
+`explicitMods` with `flags` of `fractured` and `crafted`; the reply gives
+its `domain` as `fractured`.
+
+**T41. A mutated (Foulborn) line is an explicit stat.** [SITE — Confirmed
+for the five items read; observed by search, December 23, 2026, Standard,
+any status]
+With the Miscellaneous filter `mutated` true, every mutated line of the
+five items fetched has the `domain` `explicit` and an `explicit.stat_…`
+id.
+
+The searches of T37 to T41 were run by the maintainer's leave for this
 work, not read by the maintainer in a browser as the SITE tag otherwise
 means.
 

@@ -5,6 +5,7 @@
 
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
+#include <QStringBuilder>
 
 #include "gamedata.h"
 #include "pseudomods.h"
@@ -13,20 +14,28 @@
 void AddModToTable(const GameData &game_data,
                    const QString &raw_mod,
                    ModTable &output,
-                   UnnamedLine unnamed)
+                   UnnamedLine unnamed,
+                   const QStringList &sources)
 {
+    const auto file = [&output, &sources](const QString &name, double value) {
+        output[name] += value;
+        for (const QString &source : sources) {
+            output[SourcedName(source, name)] += value;
+        }
+    };
+
     const QString generic_mod = ModCatalogue::generic(raw_mod);
     auto match = game_data.mods().match(raw_mod, generic_mod);
 
     if (match) {
         // The same mod can appear in several sections (implicit and explicit,
         // say); the item's value is the sum of its lines (#262).
-        output[match->name] += match->value;
+        file(match->name, match->value);
         // A line that is the negated form of the trade site's stat is that
         // stat as well, below zero, and feeds the pseudo-mods as that (#780).
         if (const QString site_name = game_data.NegatedNameOf(match->name); !site_name.isEmpty()) {
             match = ModCatalogue::Match{site_name, -match->value};
-            output[match->name] += match->value;
+            file(match->name, match->value);
         }
     } else if ((unnamed == UnnamedLine::FiledUnderItsText) && !raw_mod.trimmed().isEmpty()) {
         // The game data did not foresee this line; the item still has it
@@ -43,13 +52,14 @@ void AddModToTable(const GameData &game_data,
         }
         QString own_text = raw_mod;
         own_text.replace(number, "#");
-        output[own_text] += (count > 0) ? sum / count : 0.0;
+        file(own_text, (count > 0) ? sum / count : 0.0);
     }
 
     // Pseudo-mods sum the mods they name. A line that matched no template
-    // still feeds them under its rewritten text, as it always has.
-    const QString &source = match ? match->name : generic_mod;
-    const auto it = PseudoModManager::SUMMING_MODS_LOOKUP.find(source);
+    // still feeds them under its rewritten text, as it always has. They sum
+    // every line and have no source.
+    const QString &summed = match ? match->name : generic_mod;
+    const auto it = PseudoModManager::SUMMING_MODS_LOOKUP.find(summed);
     if (it == PseudoModManager::SUMMING_MODS_LOOKUP.end()) {
         return;
     }
@@ -65,4 +75,24 @@ void AddModToTable(const GameData &game_data,
     for (const QString &pseudo_mod : it->second) {
         output[pseudo_mod] += value;
     }
+}
+
+const QStringList &StatSources()
+{
+    static const QStringList sources{"explicit", "implicit", "crafted", "fractured", "enchant"};
+    return sources;
+}
+
+QString SourcedName(const QString &source, const QString &name)
+{
+    // Built in one piece: every item keeps its names, and a string that was
+    // added to keeps room for more.
+    return source % ' ' % name;
+}
+
+QString WithoutSource(const QString &name)
+{
+    const qsizetype space = name.indexOf(' ');
+    return (space > 0 && StatSources().contains(name.first(space))) ? name.sliced(space + 1)
+                                                                    : QString();
 }

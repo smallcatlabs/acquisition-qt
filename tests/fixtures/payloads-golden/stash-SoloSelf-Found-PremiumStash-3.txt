@@ -16,6 +16,10 @@ mod table:
   +# to Ward = 99
   +#% to Item Rarity = 11
   Regenerate # Life per second = 40.1
+  explicit #% increased Ward = 48
+  explicit +# to Ward = 99
+  explicit +#% to Item Rarity = 11
+  explicit Regenerate # Life per second = 40.1
 path of building:
   Item Class: Helmets
   Rarity: Rare

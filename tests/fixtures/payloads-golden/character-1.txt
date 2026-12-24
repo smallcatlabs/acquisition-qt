@@ -16,6 +16,9 @@ mod table:
   #% increased Life Recovered = 38
   Grants Immunity to Chill for # seconds if used while Chilled\nGrants Immunity to Freeze for # seconds if used while Frozen = 15
   Removes #% of Life Recovered from Mana when used = 10
+  explicit #% increased Life Recovered = 38
+  explicit Grants Immunity to Chill for # seconds if used while Chilled\nGrants Immunity to Freeze for # seconds if used while Frozen = 15
+  explicit Removes #% of Life Recovered from Mana when used = 10
 path of building:
   Item Class: Life Flasks
   Rarity: Magic
@@ -76,6 +79,16 @@ mod table:
   Minions have #% increased Cast Speed = 20
   Minions have +#% to Critical Strike Multiplier = 37
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  crafted Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  explicit +# to Level of all Minion Skill Gems = 1
+  explicit +# to Level of all Spell Skill Gems = 1
+  explicit Minions deal #% increased Damage = 24
+  explicit Minions have #% increased Attack Speed = 18
+  explicit Minions have #% increased Cast Speed = 20
+  explicit Minions have +#% to Critical Strike Multiplier = 37
+  explicit Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  fractured Minions have +#% to Critical Strike Multiplier = 37
+  implicit Minions deal #% increased Damage = 29
 path of building:
   Item Class: Wands
   Rarity: Rare
@@ -211,6 +224,7 @@ properties:
 requirements: Dex 66, Level 68, Str 95
 mod table:
   Minions have #% less Maximum Life = 50
+  explicit Minions have #% less Maximum Life = 50
 tooltip:
   <center><font color='#fff'>Summon Stone Golem of Safeguarding</font><hr>
   Minion, Spell, Golem, Physical<br>
@@ -243,6 +257,9 @@ mod table:
   Area contains many Totems = 0
   Monsters have #% increased Accuracy Rating = 50
   Players have +#% to amount of Suppressed Spell Damage Prevented = -20
+  explicit Area contains many Totems = 0
+  explicit Monsters have #% increased Accuracy Rating = 50
+  explicit Players have +#% to amount of Suppressed Spell Damage Prevented = -20
 tooltip:
   <center><font color='#fff'>Ceremonial Map of Miring (Tier 16)</font><hr>
   Atlas Drops: <font color='#88f'>+23%</font><br>
@@ -273,6 +290,13 @@ mod table:
   Monsters have #% increased Critical Strike Chance = 396
   Players cannot Regenerate Life, Mana or Energy Shield = 0
   Unique Bosses are Possessed = 0
+  explicit +#% to Monster Critical Strike Multiplier = 44
+  explicit Area contains many Totems = 0
+  explicit Area has patches of Shocked Ground which increase Damage taken by #% = 50
+  explicit Monsters fire # additional Projectiles = 2
+  explicit Monsters have #% increased Critical Strike Chance = 396
+  explicit Players cannot Regenerate Life, Mana or Energy Shield = 0
+  explicit Unique Bosses are Possessed = 0
 tooltip:
   <center><font color='#fff'>Foul Solitude Map (Tier 16)</font><hr>
   Atlas Drops: <font color='#88f'>+87%</font><br>
@@ -314,6 +338,11 @@ mod table:
   Minions have #% increased Attack Speed = 4
   Minions have #% increased Cast Speed = 5
   Regenerate # Energy Shield per second = 19
+  explicit +# to maximum Life = 26
+  explicit Minions have #% chance to Poison Enemies on Hit = 14
+  explicit Minions have #% increased Attack Speed = 4
+  explicit Minions have #% increased Cast Speed = 5
+  explicit Regenerate # Energy Shield per second = 19
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -365,6 +394,13 @@ mod table:
   Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
   Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Bodyguards = 0
+  explicit 1 Added Passive Skill is Life from Death = 0
+  explicit Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -418,6 +454,12 @@ mod table:
   Added Small Passive Skills also grant: +#% to all Elemental Resistances = 5
   Added Small Passive Skills grant: #% increased Armour = 15
   Adds # Passive Skills = 2
+  enchant Added Small Passive Skills grant: #% increased Armour = 15
+  enchant Adds # Passive Skills = 2
+  explicit 1 Added Passive Skill is Enduring Composure = 0
+  explicit Added Small Passive Skills also grant: +# to Maximum Mana = 9
+  explicit Added Small Passive Skills also grant: +#% to Chaos Resistance = 5
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 5
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -470,6 +512,11 @@ mod table:
   Minions deal #% increased Damage if you've used a Minion Skill Recently = 19
   Minions have #% chance to Poison Enemies on Hit = 14
   Minions have #% chance to Taunt on Hit with Attacks = 3
+  explicit Minions Regenerate # Life per second = 33
+  explicit Minions deal # to # additional Chaos Damage = 18
+  explicit Minions deal #% increased Damage if you've used a Minion Skill Recently = 19
+  explicit Minions have #% chance to Poison Enemies on Hit = 14
+  explicit Minions have #% chance to Taunt on Hit with Attacks = 3
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -522,6 +569,10 @@ mod table:
   Minions deal # to # additional Lightning Damage = 19
   Minions have #% chance to Poison Enemies on Hit = 14
   Minions have #% chance to Taunt on Hit with Attacks = 6
+  explicit Minions deal # to # additional Chaos Damage = 21
+  explicit Minions deal # to # additional Lightning Damage = 19
+  explicit Minions have #% chance to Poison Enemies on Hit = 14
+  explicit Minions have #% chance to Taunt on Hit with Attacks = 6
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -568,6 +619,8 @@ mod table:
   +# total to Intelligence = 10
   +# total to Strength = 10
   Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
+  explicit +# to all Attributes = 10
+  explicit Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
 path of building:
   Item Class: Abyss Jewels
   Rarity: Unique
@@ -608,6 +661,8 @@ properties:
 mod table:
   Gain #% of Cold Damage as Extra Chaos Damage = 9
   Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at #% of its value = 70
+  explicit Gain #% of Cold Damage as Extra Chaos Damage = 9
+  explicit Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at #% of its value = 70
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -653,6 +708,12 @@ mod table:
   Always Poison on Hit against Cursed Enemies = 0
   You can apply an additional Curse = 0
   Your Hexes can affect Hexproof Enemies = 0
+  explicit #% increased Evasion Rating = 161
+  explicit +#% to Chaos Resistance = 48
+  explicit Always Poison on Hit against Cursed Enemies = 0
+  explicit You can apply an additional Curse = 0
+  explicit Your Hexes can affect Hexproof Enemies = 0
+  implicit #% increased Movement Speed = 3
 path of building:
   Item Class: Body Armours
   Rarity: Unique
@@ -719,6 +780,11 @@ mod table:
   +#% total to Fire Resistance = 14
   +#% total to Lightning Resistance = 14
   You can apply an additional Curse = 0
+  explicit #% increased Area of Effect of Hex Skills = 50
+  explicit #% increased Armour = 51
+  explicit #% increased Movement Speed = 20
+  explicit +#% to all Elemental Resistances = 14
+  explicit You can apply an additional Curse = 0
 path of building:
   Item Class: Boots
   Rarity: Unique

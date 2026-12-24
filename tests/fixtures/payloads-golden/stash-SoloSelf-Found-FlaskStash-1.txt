@@ -57,6 +57,10 @@ mod table:
   #% chance to inflict a Grasping Vine on Melee Weapon Hit = 29
   #% increased Effect of Blind from Melee Weapons = 35
   Melee Weapon Hits Inflict # Withered Debuffs for # seconds = 2
+  explicit #% chance to inflict a Grasping Vine on Melee Weapon Hit = 29
+  explicit Melee Weapon Hits Inflict # Withered Debuffs for # seconds = 2
+  implicit #% chance to Blind Enemies on Hit with Melee Weapons = 25
+  implicit #% increased Effect of Blind from Melee Weapons = 35
 tooltip:
   <center><font color='#fff'>Grasping Nightshade Sporebloom Tincture</font><hr>
   Inflicts Mana Burn every <font color='#fff'>0.90</font> Seconds<br>
