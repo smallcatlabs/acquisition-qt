@@ -35,6 +35,7 @@
 #include <QTest>
 
 #include <cstdio>
+#include <map>
 #include <mutex>
 #include <thread>
 
@@ -234,28 +235,46 @@ namespace {
 
             if (!m_options.data.isEmpty()) {
                 // The start after a `restart`: over what the process before
-                // this one left, with a new script.
+                // this one left. Of the lines that process ran, the secrets
+                // and the expected errors still hold, and the script is as it
+                // was at `start`: what the lines before `start` served.
+                bool started = false;
+                for (qsizetype i = 0; i < std::min(m_options.from, qsizetype(m_steps.size())); ++i) {
+                    Step &step = m_steps[i];
+                    started |= (step.verb == "start");
+                    const bool served = !started && (step.verb == "serve")
+                                        && step.rest.startsWith("token ");
+                    if (served || (step.verb == "expect")) {
+                        (void) act(step);
+                    } else {
+                        declare(step, step.rest);
+                    }
+                }
                 m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
                     if (!QDir(f.dir.path()).removeRecursively()
                         || !QDir().rename(m_options.data, f.dir.path())
                         || !QFile::remove(f.dir.filePath(kHandedOn))) {
                         qFatal("scenario: cannot take over %s", qPrintable(m_options.data));
                     }
+                    for (const auto &line : m_given) {
+                        line(f);
+                    }
                 });
             }
-            for (qsizetype i = 0; i < qsizetype(m_steps.size()); ++i) {
+            for (qsizetype i = m_options.from; i < qsizetype(m_steps.size()); ++i) {
                 Step &step = m_steps[i];
-                if (i < m_options.from) {
-                    declare(step, step.rest);
-                    continue;
-                }
                 if (m_options.trace) {
                     std::fprintf(stderr,
                                  "%4lld  %s\n",
                                  qlonglong(step.line + 1),
                                  qPrintable(step.text));
                 }
+                // The rules are looked at on both sides of a line: what
+                // settling brought, and what the line did.
                 QString problem = settle();
+                if (problem.isEmpty()) {
+                    problem = brokenRules();
+                }
                 if (problem.isEmpty()) {
                     problem = (step.text == "restart") ? restart(i) : act(step);
                 }
@@ -472,7 +491,11 @@ namespace {
                 }
                 const QString url = f.apiUrl(
                     QString("/stash/%1/%2").arg(f.kLeague, f.tabs[tab - 1].id));
-                const QByteArray body = "{\"stash\":" + f.tabs[tab - 1].reply + "}";
+                // What the tab answers now, only later.
+                const QByteArray body = "{\"stash\":"
+                                        + (m_served.contains(tab) ? m_served[tab]
+                                                                  : f.tabs[tab - 1].reply)
+                                        + "}";
                 // Only the tab's own reply, not the probe before it, and only
                 // until `release`: after it the fixture answers again.
                 const auto on = std::make_shared<bool>(true);
@@ -570,20 +593,20 @@ namespace {
             const AppFixture::Tab &served = f.tabs[tab - 1];
             const QString how = what.section(' ', 2, 2);
             const QString rest = what.section(' ', 3);
-            if (how.isEmpty()) {
-                f.serveStash(served.id, served.reply);
-            } else if (how == "as") {
-                f.serveStash(served.id, rest.toUtf8());
+            QByteArray reply = served.reply;
+            if (how == "as") {
+                reply = rest.toUtf8();
             } else if (how == "without") {
-                const QByteArray reply = withoutItem(served, rest);
+                reply = withoutItem(served, rest);
                 if (reply.size()
                     == QJsonDocument::fromJson(served.reply).toJson(QJsonDocument::Compact).size()) {
                     return "the tab has no such item";
                 }
-                f.serveStash(served.id, reply);
-            } else {
+            } else if (!how.isEmpty()) {
                 return "serve stash <n> [without <item> | as <text>]";
             }
+            f.serveStash(served.id, reply);
+            m_served[tab] = reply;
             return {};
         }
 
@@ -1171,8 +1194,9 @@ namespace {
             std::shared_ptr<bool> on;
         };
         std::vector<Hold> m_holds;
-        bool m_loaded = false;     // the session's stored items are in
-        QPointer<QLineEdit> m_box; // the one typed in last
+        std::map<size_t, QByteArray> m_served; // what a tab answers, where a line said
+        bool m_loaded = false;                 // the session's stored items are in
+        QPointer<QLineEdit> m_box;             // the one typed in last
         std::optional<QString> m_answer;
         std::optional<int> m_handed_on;
         bool m_in_refresh = false;
