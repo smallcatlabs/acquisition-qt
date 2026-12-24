@@ -46,6 +46,7 @@ class CharacterRepo;
 class CurrencyDialog;
 class ShopHistoryDialog;
 class CurrencyManager;
+class FittedComboBox;
 class GameData;
 class ImageCache;
 class Item;
@@ -103,6 +104,9 @@ public:
     // bar, where what the status bar says meanwhile does not cover it. A
     // click opens the backups folder, and the line goes.
     void ShowBackupNotice(const QString &line);
+    // The leagues a trade site link can be made for, besides the session's,
+    // which is the one chosen (#798).
+    void OfferTradeLeagues(const QStringList &leagues);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
@@ -143,6 +147,9 @@ public slots:
     void OnClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
     void OnTradeLink();
+    // Copies the current search as a trade site link for the league chosen
+    // beside the button (#798).
+    void OnExportTradeLink();
     void OnTabChange(int index);
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);
@@ -329,6 +336,7 @@ private:
     std::unique_ptr<SearchForm> m_search_form;
     int m_search_count;
 
+    FittedComboBox *m_trade_league;
     QLabel *m_status_bar_label;
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;

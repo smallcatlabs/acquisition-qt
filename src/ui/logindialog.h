@@ -44,6 +44,9 @@ public:
     // this attempt, and Login is offered again.
     void AcceptLogin(const SessionIdentity &identity);
     void RefuseLogin(const QString &reason);
+    // The leagues of the realm chosen, as its league box offers them; none
+    // while there is no list.
+    QStringList Leagues() const;
 signals:
     void ChangeTheme(const QString &theme);
     // Login was pressed with a complete identity (#299): a session as

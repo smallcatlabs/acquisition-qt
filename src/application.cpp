@@ -453,6 +453,7 @@ void Application::OnLogin(const SessionIdentity &identity)
     repoe().Init(m_data_dir.absolutePath(), *game);
 
     InitUserSession(identity, std::move(*store));
+    OfferTradeLeagues(main_window(), login().Leagues());
 
     // Look for an existing POESESSID.
     if (settings().contains("session_id")) {

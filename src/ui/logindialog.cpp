@@ -467,6 +467,12 @@ const LoginDialog::LeagueList &LoginDialog::ShownLeagueList() const
     return RealmHasLeagueList() ? m_league_list : m_character_leagues;
 }
 
+QStringList LoginDialog::Leagues() const
+{
+    const auto *have = std::get_if<Have>(&ShownLeagueList());
+    return have ? have->leagues : QStringList();
+}
+
 void LoginDialog::ShowLeagueList()
 {
     QComboBox &box = *ui->leagueComboBox;

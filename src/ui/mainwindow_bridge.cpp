@@ -151,6 +151,11 @@ void ShowBackupNotice(MainWindow &main_window, const QString &line)
     main_window.ShowBackupNotice(line);
 }
 
+void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues)
+{
+    main_window.OfferTradeLeagues(leagues);
+}
+
 void ShowMainWindow(MainWindow &window)
 {
     window.show();

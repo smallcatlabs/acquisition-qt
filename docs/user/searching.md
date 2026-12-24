@@ -54,6 +54,9 @@ From top to bottom:
   other searches keep their filters.
   **Import Trade Link**, beside it, opens a search of the trade site as a new
   search: see [Opening a trade site link](#opening-a-trade-site-link).
+  **Export Trade Link**, under them, copies the search you are looking at as a
+  link of the trade site, for the league in the list beside it: see [Copying a
+  search as a trade site link](#copying-a-search-as-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
 - **Item list.** A tree of tabs/characters and their items. In *By Tab*, a stash
@@ -383,6 +386,47 @@ The site has some pairs of stats that are one mod here, such as *Adds # to #
 Physical Damage* with and without *(Local)*. A group that asks for both from
 the same source gets one row, with the bounds of the first, and the message
 says so.
+
+## Copying a search as a trade site link
+
+**Export Trade Link**, under the search form, copies the search you are looking
+at as a link of the trade site. Paste it into the browser to run the same search
+over what others sell. The list beside the button is the league the link is for:
+it starts at the league you have open, and holds the leagues the login offered.
+The status bar says when the link is on the clipboard. Nothing is sent to the
+trade site or asked of it.
+
+The link holds what [comes across](#opening-a-trade-site-link) the other way:
+the filters that have the site's name, with their values, and the stat groups.
+What is switched off here is switched off there. The *Name* becomes the words in
+the site's search box. The link asks for listings of any kind; to see only
+*Instant Buyout*, choose it on the site.
+
+If something of the search is not in the link, or means something else on the
+site, a message lists it. The link is on the clipboard all the same, with the
+rest. The message names:
+
+- a filter that is only here, such as *Tab*, *Priced* or *Influenced*;
+- a *Type* that is no entry of its list, only words you typed;
+- a stat the site does not have;
+- armour, evasion, energy shield, ward and damage per second, which the site
+  compares at maximum quality;
+- a stat with no [source](mods-and-pseudomods.md#sources) before its name, which
+  here is one of any source. For a few of them, such as `#% increased Movement
+  Speed`, the site has a total of the same text, and the link asks for that
+  without a message. For the others it asks for the explicit stat, which finds no
+  implicit, or for that of the first source the site has;
+- a stat the site has more than once. It marks a weapon's or an armour's own
+  stat *(Local)* to tell it from the same text on another item. The link asks for
+  the right one when the search has a *Type* of the list. Without one it asks for
+  the first, and the message says which.
+
+A mod the game writes the other way round below zero, such as `#% reduced
+Movement Speed`, is asked for as the site has it: *increased*, with a negative
+number.
+
+In a session of Path of Exile 2 the button and the list are greyed out: the link
+is for the Path of Exile 1 trade site.
 
 ## Item table columns
 
