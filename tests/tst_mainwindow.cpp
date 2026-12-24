@@ -41,6 +41,7 @@
 #include <QTreeView>
 #include <QWindow>
 
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <random>
@@ -66,6 +67,7 @@
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "ui/menuchoicebutton.h"
+#include "ui/uidelays.h"
 #include "util/gunzip.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
@@ -7018,6 +7020,17 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
 // being followed by a redundant second pass.
 void MainWindowTest::deltaResizeDebounceCoalescesBurst()
 {
+    // About the wait itself, so with a real one, set before the window that
+    // reads it is built (ui/uidelays.h). `past` is longer than the wait:
+    // what has not happened by then was not going to.
+    using namespace std::chrono_literals;
+    constexpr auto wait = 150ms;
+    constexpr auto past = 240ms;
+    UiDelays &delays = UiDelays::instance();
+    const auto restore = qScopeGuard(
+        [&delays, before = delays.delta_resize] { delays.delta_resize = before; });
+    delays.delta_resize = wait;
+
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
@@ -7030,7 +7043,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
     // The seeding reconciliation schedules an immediate resize (0 ms
     // coalescer); let it fire before counting.
-    QTest::qWait(50);
+    settleEvents();
 
     auto &probes = ModelProbes::instance();
     probes.reset();
@@ -7043,13 +7056,13 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // pass, and no second one after another full interval.
     fixture.itemsManager
         ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
-    QTest::qWait(50);
+    settleEvents();
     fixture.itemsManager
         ->OnTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(probes.column_resizes, 0);
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 1, 2000);
-    QTest::qWait(400);
+    QTest::qWait(past);
     QCOMPARE(probes.column_resizes, 1);
 
     // Clause 2: a delta arms the debounce, then a user refilter's
@@ -7060,7 +7073,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     QCOMPARE(probes.column_resizes, 1);
     fixture.window->OnSearchFormChange();
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 2, 2000);
-    QTest::qWait(400);
+    QTest::qWait(past);
     QCOMPARE(probes.column_resizes, 2);
 
     // Clause 3 (the queued-timeout race): the debounce deadline expires
@@ -7071,9 +7084,9 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     fixture.itemsManager
         ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a4", "AlphaItem Four", "Sword", tabA)});
     QCOMPARE(probes.column_resizes, 2);
-    QTest::qSleep(400); // deadline passes unprocessed
+    QTest::qSleep(past); // deadline passes unprocessed
     fixture.window->ScheduleResizeTreeColumns();
-    QTest::qWait(400); // both timers would fire here without the fix
+    settleEvents(); // both timers are due, and would fire here without the fix
     QCOMPARE(probes.column_resizes, 3);
     probes.enabled = false;
 }
