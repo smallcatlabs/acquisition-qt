@@ -51,6 +51,7 @@
 #include "util/programstate.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
+#include "workertestaccess.h"
 
 using namespace std::chrono_literals;
 
@@ -326,10 +327,12 @@ void AppSmokeTest::startsWithCachedItems()
                  "        Dragon Crown Close Helmet | price 3 chaos",
              }));
 
-    // Starting from the cache asks the API for nothing, not even a probe:
-    // waited for, since a request would leave only after the limiter's
-    // spacing between sends.
-    QTest::qWait(1000);
+    // Starting from the cache asks the API for nothing, not even a probe: no
+    // refresh was started, so there is none whose requests could still be on
+    // their way. (The first request of a session waits for no other: its
+    // probe leaves from the event loop at once.)
+    settleEvents();
+    QVERIFY(!WorkerTestAccess(fixture.access().itemsWorker()).isUpdating());
     QCOMPARE(fixture.apiRequests().join(' '), QString());
     QCOMPARE(surprises(fixture), QString());
 }
@@ -375,7 +378,7 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
     });
 
     // Nothing is loaded before a login has settled the realm.
-    QTest::qWait(300);
+    settleEvents();
     QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "repoe-fork"),
              QStringList());
 
@@ -435,7 +438,7 @@ void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
     QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
 
     // Nothing newer: nothing to restart for.
-    QTest::qWait(300);
+    settleEvents();
     QVERIFY(!fixture.window().findChild<QLabel *>("gameDataLabel")->isVisible());
     QCOMPARE(surprises(fixture), QString());
 }
