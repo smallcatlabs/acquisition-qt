@@ -1,0 +1,31 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-a-ring-with-alternate-art
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rings', item level 84, 1x1, count 1
+flags: identified, path of building item
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  </center>
+hash: 01e3f4fbd48091245c9e9c7b6ca653fd
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.alternate_art
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

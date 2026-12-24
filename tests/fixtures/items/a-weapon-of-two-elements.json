@@ -1,0 +1,21 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-weapon-of-two-elements",
+ "name": "Made Up",
+ "typeLine": "Rusted Sword",
+ "baseType": "Rusted Sword",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "properties": [
+  {"displayMode": 0, "name": "Cold Damage", "type": 10, "values": [["10-20", 5]]},
+  {"displayMode": 0, "name": "Lightning Damage", "type": 10, "values": [["1-29", 6]]},
+  {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["2.00", 0]]}
+ ],
+ "x": 0,
+ "y": 0
+}
