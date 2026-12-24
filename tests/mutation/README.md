@@ -1,0 +1,79 @@
+# Mutation check
+
+A gauge of whether the tests still notice a bug. `mutants.toml` holds bugs of
+one line ("mutants"), written from reading the application: a connection left
+out, a comparison inverted, two values swapped. `mutate.py` puts each into
+`src/` alone, builds, runs the whole suite and writes down what failed. A
+mutant that fails something is **killed**; one that fails nothing **survived**.
+
+It is a hand-run diagnostic: `ctest` and the workflows never run it. Its use is
+a pull request that retires, merges or speeds up tests: what was killed before
+it must be killed after it. Tests only have to flag that something is wrong,
+and this says whether they still do.
+
+## Running it
+
+It needs Python 3.11, a POSIX system, a tree with nothing uncommitted, and
+`build/release` configured and built (`--preset dev` uses `build/dev`).
+
+```sh
+python3 -I tests/mutation/mutate.py --compare tests/mutation/baseline.tsv  # all: 20 to 25 minutes
+python3 -I tests/mutation/mutate.py UI04 pricing src/shop.cpp --verbose    # some: by id, area, kind or file
+python3 -I tests/mutation/mutate.py --check                                # which are stale; builds nothing
+python3 -I tests/mutation/mutate.py --read <result> --compare <older one>  # runs nothing
+```
+
+Each mutant costs an incremental build and a run of the suite, `--jobs <n>`
+tests at a time. The file is put back after each, and the tree built again at
+the end, also on an interrupt. A run killed outright can leave a mutant in the
+tree; the next run refuses to start and names the command that restores it. A
+mutant in a file the configuration leaves out (STO08 with
+`-DACQ_LEGACY_IMPORT=OFF`) changes nothing, and survives.
+
+## Reading the result
+
+1. What it prints, which is usually enough: how many were killed, the ids
+   that were not, and with `--compare` every mutant whose status changed and
+   every mutant still killed, but by no test of a tier that killed it before.
+   The tiers: `app` (the whole application: `tst_app*`, `scenario.*`),
+   `window` and `data` (the suites `mutate.py` names), `unit` (every other
+   suite), `check` (no suite). The exit code is 1 when a mutant killed in the
+   older result is not killed now.
+2. `--verbose`, or the result file (`build/<preset>/mutation/result.tsv`): for
+   each mutant, the CTest entries and Qt Test functions that failed, and the
+   entries that crashed or timed out.
+3. `build/<preset>/mutation/<id>.log`: everything that mutant's run printed.
+
+A `stale` mutant's `old` text is not in the file exactly once: the code it
+aims at changed. Write the same bug into the new code, or remove the mutant.
+An `invalid` one did not build.
+
+`baseline.tsv` is the result of all mutants at the commit its first line
+names; a pull request that changes what kills what on purpose copies its
+result over it. All 84 are killed in it. Five, where components are connected,
+by one scenario each and nothing else: SHL01, SHL03, SHL08, UI01 and UI08.
+
+## Adding a mutant
+
+Add a record to `mutants.toml` (its first lines say what each field is): one
+change, in one file under `src/`, chosen from the application and not from the
+tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
+`Q_UNUSED(<name>);`. Run it by its id, and add its row to the baseline.
+
+## What it cannot show
+
+- **That the tests are enough.** 84 bugs in 34,000 lines: a share of them is
+  good to about 11 points either way, and tests that kill them all cover this
+  sample, not the bugs to come. A result says "no worse at these", no more.
+- **Other kinds of bug.** One author's idea of a plausible one-line bug: no
+  missing feature, no bug in two places, no race, nothing slow, nothing in a
+  header, a `.ui` file, CMake or a workflow. No mutant is in `gunzip`,
+  `networkcapture`, `stopsleep`, the timer scheduler, `sqlitedatastore`,
+  `legacydatastore`, `logging`, `databackup`, `datadirlock`, `updatechecker`,
+  `imagecache`, `currencymanager`, `modsfilterform`, `itemtooltip`,
+  `shophistorydialog` or `main.cpp`, so their suites kill nothing here.
+- **The worth of tests that guard something else.** The source checks, the
+  suites that pin Qt and the tools, and what only Windows, macOS, another
+  compiler or a sanitizer shows, cannot fail for a mutant.
+- **Diagnosis, or chance.** A failure counts whether or not it points at the
+  cause, or was chance. A crash hides the functions after it.
