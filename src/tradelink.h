@@ -8,20 +8,23 @@
 #include <QStringList>
 
 #include <expected>
+#include <set>
 #include <utility>
 #include <vector>
 
+#include "filters/filterspec.h"
 #include "filters/filterstate.h"
 
-class FilterCatalog;
 class GameData;
 
 // What a search of the trade site becomes here: a state for each filter of the
-// catalogue, in its order, and a sentence for each thing of the search that
-// was not taken over or is read differently here.
+// catalogue, in its order, the groups that are switched off, and a sentence for
+// each thing of the search that was not taken over or is read differently here.
 struct TradeSearch
 {
     std::vector<FilterState> states;
+    // The groups the link has switched off, whose filters are in `states`.
+    std::set<FilterGroup> groups_off;
     QStringList notes;
 };
 

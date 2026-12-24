@@ -108,6 +108,20 @@ void Search::setFilterState(qsizetype index, FilterState state)
     m_states_dirty = true;
 }
 
+void Search::setGroupsOff(std::set<FilterGroup> groups)
+{
+    if (m_groups_off == groups) {
+        return;
+    }
+    m_groups_off = std::move(groups);
+    m_states_dirty = true;
+}
+
+bool Search::TakesPart(qsizetype index) const
+{
+    return !m_groups_off.contains(m_filter_catalog[index].group) && IsActive(filterStateAt(index));
+}
+
 const std::vector<Bucket> &Search::buckets() const
 {
     return (m_current_mode == ViewMode::ByItem) ? m_bucket_by_item : m_bucket_by_tab;
@@ -377,7 +391,7 @@ void Search::FilterItems(const Items &items)
     std::vector<qsizetype> active_filters;
     active_filters.reserve(m_filter_states.size());
     for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if (IsActive(m_filter_states.at(static_cast<size_t>(index)))) {
+        if (TakesPart(index)) {
             active_filters.push_back(index);
         }
     }
@@ -1042,7 +1056,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
 bool Search::UsesBuyoutDependentFilter() const
 {
     for (const qsizetype index : m_filter_catalog.buyoutDependentIndices()) {
-        if (IsActive(m_filter_states.at(static_cast<size_t>(index)))) {
+        if (TakesPart(index)) {
             return true;
         }
     }
@@ -1052,8 +1066,8 @@ bool Search::UsesBuyoutDependentFilter() const
 bool Search::MatchesActiveFilters(const Item &item) const
 {
     for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        const auto &state = m_filter_states.at(static_cast<size_t>(index));
-        if (IsActive(state) && !MatchesFilter(item, m_filter_catalog[index], state)) {
+        if (TakesPart(index)
+            && !MatchesFilter(item, m_filter_catalog[index], filterStateAt(index))) {
             return false;
         }
     }
