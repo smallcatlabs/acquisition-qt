@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 
 #include <chrono>
 #include <functional>
@@ -20,8 +21,10 @@
 // called at a time is called then, from the event loop. A scenario that would
 // only sit through such a wait calls skipToNext(): the clock jumps to the
 // earliest time anything waits for, and what waits for it is called at once.
-// So the order in which things are called is the order of their times either
-// way, and a scenario that skips nothing runs as it would on real timers.
+// One timer runs, for the earliest time waited for, and a skip sets it again:
+// what was a second behind the one skipped to is still a second behind it.
+// So the order in which things are called is the order of their times, in a
+// scenario that skips, one that waits in real time, and one that does both.
 //
 // The clock never runs behind real time and never goes back. The rate
 // limiter works out how long to wait from the time of day and then waits
@@ -54,13 +57,17 @@ private:
         std::function<void()> callback;
     };
 
-    // Calls the one waiting under `id`, unless a skip has called it already.
-    void call(quint64 id);
+    // The one waiting for the earliest time, the first asked for where two
+    // wait for the same; the end when nothing waits.
+    std::vector<Waiting>::iterator earliest();
+    // Takes that one out and calls it.
+    void callEarliest();
+    // Sets the timer for the earliest time waited for now.
+    void arm();
 
     QElapsedTimer m_real;
     std::chrono::milliseconds m_skipped{0};
     quint64 m_next_id{0};
     std::vector<Waiting> m_waiting;
-    // The context of the timers: none fires once the clock is gone.
-    QObject m_timers;
+    QTimer m_timer;
 };
