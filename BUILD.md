@@ -372,9 +372,20 @@ ctest --preset dev -R tst_appsmoke
 QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
 ```
 
-A refresh runs on the rate limiter's real timers, about a quarter of a
-second for each request. A scenario fails if the application asked the
-network for something the script does not answer, or opened a dialog box.
+A scenario does not sit through the application's own waits. What a session
+waits on between requests, the rate limiter's pacing and the shop's pauses,
+runs on the clock the application is built with: real time in `main()`, and
+in a scenario a clock that is real time plus what the scenario has skipped
+(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+whenever the event loop has nothing left to deliver, moves that clock to the
+next thing the application waits for; `refresh` waits that way. A scenario
+that expects nothing more to happen calls `settle()`, which runs the event
+loop and the clock until nothing waits on either, and then looks. A wait
+with `QTest::qWaitFor` still works, in real time: about a quarter of a
+second for each request. A scripted server that counts requests in a period
+counts on the same clock (`poe2LoginShowsItsCharacters`). A scenario fails if
+the application asked the network for something the script does not answer,
+or opened a dialog box.
 
 Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in

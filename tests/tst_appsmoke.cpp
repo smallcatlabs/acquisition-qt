@@ -934,8 +934,8 @@ void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
     // The update: the website's list of tabs, the thread's edit page, and
     // half a second later the post.
     update.trigger();
-    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
-                             15000),
+    QVERIFY2(fixture.waitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(fixture.websiteRequests(),
              QStringList({
@@ -974,7 +974,7 @@ void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
     // the same text, posting nothing (#278).
     QApplication::clipboard()->clear();
     fixture.menuAction("Copy shop data to clipboard").trigger();
-    QVERIFY2(QTest::qWaitFor([] { return !QApplication::clipboard()->text().isEmpty(); }, 15000),
+    QVERIFY2(fixture.waitFor([] { return !QApplication::clipboard()->text().isEmpty(); }, 15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(QApplication::clipboard()->text(), content);
     QCOMPARE(fixture.websiteRequests().last(), QString("GET /character-window/get-stash-items"));
@@ -1016,15 +1016,15 @@ void AppSmokeTest::automaticShopUpdateWaitsForACleanRefresh()
     const auto *completed = std::get_if<CompletedRefresh>(&*with_a_skip);
     QVERIFY(completed);
     QCOMPARE(completed->skipped.size(), size_t(1));
-    QTest::qWait(1000);
+    fixture.settle();
     QCOMPARE(fixture.websiteRequests(), QStringList());
 
     // A clean refresh: the shop is posted, with the user's price in it.
     fixture.serveStash(fixture.tabs[1].id, fixture.tabs[1].reply);
     const auto clean = fixture.refresh([&] { refresh_checked->trigger(); });
     QVERIFY(AppFixture::isClean(clean));
-    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
-                             15000),
+    QVERIFY2(fixture.waitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(fixture.forumPosts().size(), 1);
     QCOMPARE(AppFixture::formField(fixture.forumPosts().first(), "content"),
@@ -1035,8 +1035,8 @@ void AppSmokeTest::automaticShopUpdateWaitsForACleanRefresh()
     const qsizetype asked_before = fixture.websiteRequests().size();
     const auto unchanged = fixture.refresh([&] { refresh_checked->trigger(); });
     QVERIFY(AppFixture::isClean(unchanged));
-    QVERIFY(QTest::qWaitFor([&] { return fixture.websiteRequests().size() > asked_before; }, 15000));
-    QTest::qWait(1500);
+    QVERIFY(fixture.waitFor([&] { return fixture.websiteRequests().size() > asked_before; }, 15s));
+    fixture.settle();
     QCOMPARE(fixture.websiteRequests().mid(asked_before),
              QStringList({"GET /character-window/get-stash-items"}));
     QCOMPARE(fixture.forumPosts().size(), 1);
@@ -1182,10 +1182,10 @@ namespace {
     }
 
     // Waits for the shop's `count`th update of the session.
-    bool waitForUpdates(const AppFixture &fixture, size_t count)
+    bool waitForUpdates(AppFixture &fixture, size_t count)
     {
-        return QTest::qWaitFor([&] { return fixture.access().shop().updates().size() >= count; },
-                               15000);
+        return fixture.waitFor([&] { return fixture.access().shop().updates().size() >= count; },
+                               15s);
     }
 
     // What the Viper Suit's removal and return are logged as.
@@ -1546,7 +1546,7 @@ void AppSmokeTest::aSessionWithoutStashesOffersCharactersOnly()
         QVERIFY2(items.contains(item), qPrintable(character + ": " + items.join(", ")));
     }
     fixture.select("Splintered Tower Shield");
-    QTest::qWait(1000);
+    fixture.settle();
     saveTestScreenshot(fixture.window(), "refreshed");
     QVERIFY(!fixture.priceBox().isVisible());
     QCOMPARE(fixture.websiteRequests(), QStringList());
@@ -1673,14 +1673,14 @@ namespace {
 
     // Runs the capture on the fixture's session to its end. Empty when it
     // did not end in time; otherwise whether it said every reply arrived.
-    std::optional<bool> capturePoe2(const AppFixture &fixture, const QDir &out)
+    std::optional<bool> capturePoe2(AppFixture &fixture, const QDir &out)
     {
         std::optional<bool> ended;
         Poe2CharacterCapture capture(fixture.access().rateLimiter(), out, [&ended](bool complete) {
             ended = complete;
         });
         capture.start();
-        (void) QTest::qWaitFor([&ended] { return ended.has_value(); }, 30000);
+        (void) fixture.waitFor([&ended] { return ended.has_value(); }, 30s);
         return ended;
     }
 

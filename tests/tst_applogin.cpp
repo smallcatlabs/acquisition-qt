@@ -3638,6 +3638,12 @@ void AppLoginTest::leavingPoe2OnceSignedInGetsTheLeagueList()
 // character list as the real one does, two in ten seconds (N41), and nothing
 // is refused: the login's request and the refresh's are the two. No stash is
 // asked for and nothing goes to the website, with automatic shop updates on.
+//
+// The server's ten seconds are counted on the application's clock, the one
+// its rate limiter waits on, so the scenario does not sit through them: the
+// refresh that has to wait skips to the end of the limiter's wait
+// (AppFixture::refresh), and a limiter that waited too short a time on that
+// clock is refused as it would be by the real server.
 void AppLoginTest::poe2LoginShowsItsCharacters()
 {
     const QByteArray list = readScene("poe2-characters-two-leagues.json");
@@ -3653,14 +3659,16 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
                               tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
             f.network->answer([&refused,
                                list,
-                               sent = QList<QDateTime>()](QNetworkAccessManager::Operation op,
-                                                          const QUrl &url) mutable
+                               clock = f.clock,
+                               sent = QList<qint64>()](QNetworkAccessManager::Operation op,
+                                                       const QUrl &url) mutable
                                   -> std::optional<ScriptedNetwork::Answer> {
                 if (url.toString() != kPoe2List) {
                     return std::nullopt;
                 }
-                const QDateTime now = QDateTime::currentDateTime();
-                sent.removeIf([&](const QDateTime &t) { return t.secsTo(now) >= 10; });
+                // In milliseconds of the application's clock.
+                const qint64 now = clock->Now().count();
+                sent.removeIf([&](qint64 t) { return now - t >= 10000; });
                 if (op == QNetworkAccessManager::GetOperation) {
                     sent << now; // a HEAD is not counted
                 }
@@ -3709,11 +3717,15 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
              (QStringList{"GET /character/poe2", "HEAD /character/poe2", "GET /character/poe2"}));
 
     // One character's items. This refresh asks for the list a third time, and
-    // the limiter holds it until the server allows it.
+    // the limiter holds it until the server allows it: eleven seconds from
+    // the second reply, on the application's clock. Without the hold the
+    // refresh is three requests, under a second.
     fixture.select("ExampleCharacter7");
     QAction &refresh_selected = fixture.menuAction("Refresh Selected");
+    const std::chrono::milliseconds asked_at = fixture.clock->Now();
     QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_selected.trigger(); })));
     QCOMPARE(refused, 0);
+    QVERIFY(fixture.clock->Now() - asked_at > std::chrono::seconds(5));
     QVERIFY(fixture.row("Splintered Tower Shield").isValid());
     saveTestScreenshot(fixture.window(), "refreshed");
 
