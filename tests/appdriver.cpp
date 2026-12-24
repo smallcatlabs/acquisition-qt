@@ -25,6 +25,7 @@
 
 #include "appfixture.h"
 #include "datastore/sqlitedatastore.h"
+#include "ui/uidelays.h"
 #include "util/oauthtoken.h"
 #include "viewtranscript.h"
 
@@ -250,6 +251,11 @@ public:
         : m_options(std::move(options))
     {
         captureLog();
+        // What the window puts off (ui/uidelays.h) happens at once, as in
+        // every test (testrunner.cpp): settling does not wait on those.
+        UiDelays &delays = UiDelays::instance();
+        delays.details_pane = delays.search_form = delays.delta_resize = delays.combo_edit
+            = std::chrono::milliseconds{0};
         {
             const std::lock_guard lock(g_log_mutex);
             g_said = m_options.said;
@@ -415,20 +421,15 @@ public:
         resume();
         // The rules are looked at on both sides of a line: what came since
         // the line before, and what this one did and set off.
-        answer.problem = settle();
-        if (answer.problem.isEmpty()) {
-            answer.problem = brokenRules();
-        }
-        if (answer.problem.isEmpty()) {
-            answer.problem = act(text.trimmed());
-        }
-        if (answer.problem.isEmpty()) {
+        QStringList problems{settle(), brokenRules()};
+        if (problems.first().isEmpty()) {
+            problems << act(text.trimmed());
+            answer.done = problems.last().isEmpty();
             watchSession();
-            answer.problem = settle();
+            problems << settle() << brokenRules();
         }
-        if (answer.problem.isEmpty()) {
-            answer.problem = brokenRules();
-        }
+        problems.removeAll(QString());
+        answer.problem = problems.join('\n');
         answer.shown = std::exchange(m_shown, std::nullopt);
         answer.handed_on = std::exchange(m_handed_on, QString());
         return answer;
@@ -694,8 +695,32 @@ private:
         return {};
     }
 
+    // A line that names what is not there (a row, a menu item, a group) is
+    // refused: AppFixture's own helpers stop the process for it, which is
+    // right for a suite and wrong for somebody finding their way.
+    bool hasRow(const QString &name) const
+    {
+        // The rows AppFixture::row looks through.
+        const QAbstractItemModel &model = *m_fixture->tree().model();
+        for (int tab = 0; tab < model.rowCount(); ++tab) {
+            const QModelIndex header = model.index(tab, 0);
+            if (header.data().toString().contains(name)) {
+                return true;
+            }
+            for (int item = 0; item < model.rowCount(header); ++item) {
+                if (model.index(item, 0, header).data().toString().contains(name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     QString select(const QString &row)
     {
+        if (!hasRow(row)) {
+            return "the tree shows no such row";
+        }
         m_fixture->select(row);
         return {};
     }
@@ -703,6 +728,9 @@ private:
     QString expand(const QString &row)
     {
         QTreeView &tree = m_fixture->tree();
+        if ((row != "all") && !hasRow(row)) {
+            return "the tree shows no such row";
+        }
         (row == "all") ? tree.expandAll() : tree.expand(m_fixture->row(row));
         return {};
     }
@@ -710,8 +738,25 @@ private:
     QString collapse(const QString &row)
     {
         QTreeView &tree = m_fixture->tree();
+        if ((row != "all") && !hasRow(row)) {
+            return "the tree shows no such row";
+        }
         (row == "all") ? tree.collapseAll() : tree.collapse(m_fixture->row(row));
         return {};
+    }
+
+    static bool hasMenuItem(const QString &text)
+    {
+        for (QWidget *widget : QApplication::allWidgets()) {
+            if (const auto *menu = qobject_cast<QMenu *>(widget)) {
+                for (const QAction *action : menu->actions()) {
+                    if (action->text() == text) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     // `type 7 in price`, `clear Item Level min`: what the box holds is
@@ -722,6 +767,15 @@ private:
         if (field == "price") {
             m_box = &f.priceBox();
         } else if (field.endsWith(" min") || field.endsWith(" max")) {
+            // As AppFixture::numberBoxes finds them.
+            const bool labelled
+                = std::ranges::any_of(f.window().findChildren<QLabel *>(), [&](const QLabel *label) {
+                      return (label->text() == field.chopped(4)) && label->parentWidget()
+                             && (label->parentWidget()->findChildren<QLineEdit *>().size() == 2);
+                  });
+            if (!labelled) {
+                return "the search form has no such filter";
+            }
             const auto boxes = f.numberBoxes(field.chopped(4));
             m_box = field.endsWith(" min") ? boxes.first() : boxes.last();
         } else {
@@ -767,6 +821,13 @@ private:
 
     QString openGroup(const QString &heading)
     {
+        const bool shown = std::ranges::any_of(m_fixture->window().findChildren<QToolButton *>(),
+                                               [&](const QToolButton *button) {
+                                                   return button->text() == heading;
+                                               });
+        if (!shown) {
+            return "the search form has no such group";
+        }
         m_fixture->openGroup(heading);
         return {};
     }
@@ -779,6 +840,9 @@ private:
 
     QString menu(const QString &item)
     {
+        if (!hasMenuItem(item)) {
+            return "no menu has such an item";
+        }
         if (m_answer) {
             const QString answer = *std::exchange(m_answer, std::nullopt);
             if (!m_fixture->answerMenuDialog(item, answer)) {
@@ -794,6 +858,9 @@ private:
     // come.
     QString refresh(const QString &item)
     {
+        if (!hasMenuItem(item)) {
+            return "no menu has such an item";
+        }
         const qsizetype before = m_refreshes.size();
         m_fixture->menuAction(item).trigger();
         return waitFor([&] { return m_refreshes.size() > before; }) ? QString()
@@ -1256,16 +1323,20 @@ private:
     // Empty when every rule holds.
     QString brokenRules()
     {
+        // Each is told once: the driver may go on after it.
         QStringList found;
         if (m_fixture) {
-            for (const QString &url : m_fixture->network->unanswered()) {
+            const QStringList unanswered = m_fixture->network->unanswered();
+            for (const QString &url : unanswered.mid(m_unanswered)) {
                 found << "a request the script does not answer: " + url;
             }
+            m_unanswered = unanswered.size();
         }
         const std::lock_guard lock(g_log_mutex);
         for (const auto &[name, value] : m_secrets) {
-            if (g_log.join('\n').contains(value)) {
+            if (!m_leaked.contains(name) && g_log.join('\n').contains(value)) {
                 found << "the log holds the secret <" + name + ">";
+                m_leaked << name;
             }
         }
         for (const QString &line : std::exchange(g_errors, {})) {
@@ -1330,8 +1401,10 @@ private:
     std::optional<QString> m_answer;
     bool m_in_refresh = false;
     int m_resets_in_refresh = 0;
-    size_t m_told = 0;         // requests news() has told of
-    QStringList m_told_window; // the status bar and the tree, as it last told them
+    qsizetype m_unanswered = 0; // unanswered requests a line was told of
+    QStringList m_leaked;       // secrets found in the log, by name
+    size_t m_told = 0;          // requests news() has told of
+    QStringList m_told_window;  // the status bar and the tree, as it last told them
     // Last, so it goes first: the application ends before what it uses.
     std::unique_ptr<AppFixture> m_fixture;
 };

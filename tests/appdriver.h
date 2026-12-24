@@ -29,7 +29,8 @@
 // does not answer, no secret in the log, no error logged that no `expect
 // log` line named, nothing Qt's model tester objects to, no reset of the
 // tree's model inside a refresh. A rule that is broken is the problem of
-// the line that broke it.
+// the line that broke it, and is told once: the driver goes on, for a front
+// end that does.
 //
 // One driver in a process, and one application in a driver: a process holds
 // one user session (appfixture.h says why). `restart` therefore ends the
@@ -57,6 +58,11 @@ public:
         // Empty when the line was done and every rule holds; otherwise why
         // not, in one or more lines.
         QString problem = {};
+        // The application did what the line says. False for a line that is
+        // not understood, or names what is not there (a row, a menu item):
+        // nothing was done then, and the driver goes on. True with a problem
+        // when the line was done and a rule is broken since.
+        bool done = false;
         // For `check <what>`: what is shown, a line each.
         std::optional<QStringList> shown = {};
         // For `restart`: the data directory the application left, which now
