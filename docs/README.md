@@ -88,8 +88,6 @@ where it came from and how it changes.
   and what `tst_golden` writes from them.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
-- `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
-  project the `mutex_definition` tests configure, and what each case shows.
 - `tests/mutation/README.md` — the mutation check, a hand-run gauge of
   whether the suite still notices a bug: how it is run and read, how a bug
   is added, what it cannot show.
