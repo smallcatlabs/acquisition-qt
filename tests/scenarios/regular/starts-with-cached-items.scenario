@@ -25,7 +25,5 @@ check tree
   |   [-] #24, "Market"
   |         Dragon Crown Close Helmet | price 3 chaos
 
-# Starting from the cache asks the API for nothing, not even a probe. A
-# request would leave only after the limiter's spacing between sends.
-wait 1000 ms
+# Starting from the cache asks the API for nothing, not even a probe.
 check api

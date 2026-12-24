@@ -6,14 +6,12 @@ start
 login
 hold stash 3
 menu Refresh all tabs
-wait held
 check rows
   | [+] #16, "KB/CF Champ"
   | [+] #22, "~price 2 chaos"
 check refresh
 
 release
-wait refresh
 check refresh
   | clean
 check rows

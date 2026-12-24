@@ -24,7 +24,6 @@
 
 #include <QAbstractItemModelTester>
 #include <QClipboard>
-#include <QDeadlineTimer>
 #include <QDesktopServices>
 #include <QElapsedTimer>
 #include <QFileInfo>
@@ -102,7 +101,7 @@ namespace {
         bool trace = false;
         QString trace_dir; // pictures go here, when named
         bool update = false;
-        int timeout_ms = 30000; // how long a checkpoint or a wait may take
+        int timeout_ms = 30000; // how long a line may wait for what it set off
         // For the process that goes on after a `restart`: the line to go on
         // from, counted in lines that do something, and the data directory
         // the process before it left.
@@ -256,7 +255,10 @@ namespace {
                                  qlonglong(step.line + 1),
                                  qPrintable(step.text));
                 }
-                QString problem = (step.text == "restart") ? restart(i) : act(step);
+                QString problem = settle();
+                if (problem.isEmpty()) {
+                    problem = (step.text == "restart") ? restart(i) : act(step);
+                }
                 if (m_handed_on) {
                     return problem;
                 }
@@ -271,7 +273,13 @@ namespace {
                     return at(step.line, step.text, problem);
                 }
             }
-            const QString problem = endRules();
+            QString problem = settle();
+            if (problem.isEmpty()) {
+                problem = brokenRules();
+            }
+            if (problem.isEmpty()) {
+                problem = endRules();
+            }
             if (!problem.isEmpty()) {
                 return at(m_lines.size() - 1, "the end", problem);
             }
@@ -279,6 +287,34 @@ namespace {
         }
 
     private:
+        // A line finds the application settled: everything the lines before
+        // it set off has happened, with the waits on the application's clock
+        // skipped (AppFixture::settle), so no line says how long to wait. What
+        // is still open is what the script keeps back (`hold`). The stored
+        // items are waited for by name: another thread loads them at login,
+        // which neither the event loop nor the clock knows of.
+        QString settle()
+        {
+            if (!m_fixture) {
+                return {};
+            }
+            m_fixture->settle();
+            if (m_fixture->access().hasSession() && !m_loaded) {
+                if (!waitFor([this] { return m_loaded; })) {
+                    return "the stored items did not load";
+                }
+                m_fixture->settle();
+            }
+            return {};
+        }
+
+        // Until `done`, for what a line itself waits for: the end of the
+        // refresh it asked for.
+        bool waitFor(const std::function<bool()> &done)
+        {
+            return m_fixture->waitFor(done, std::chrono::milliseconds(m_options.timeout_ms));
+        }
+
         QString at(qsizetype line, const QString &text, const QString &problem) const
         {
             return QString("%1:%2: %3\n%4").arg(m_path).arg(line + 1).arg(text, problem);
@@ -333,39 +369,19 @@ namespace {
             }
             if ((verb == "login") && rest.isEmpty()) {
                 // What the login dialog does once the user is authenticated
-                // and presses Login; then what the store holds is loaded,
-                // which begins some turns of the event loop later.
+                // and presses Login.
                 f.logIn();
-                if (!f.access().hasSession()) {
-                    return "the login was refused";
-                }
-                bool loaded = false;
-                const ItemsManager &items = f.access().itemsManager();
-                const auto connection = QObject::connect(&items,
-                                                         &ItemsManager::ItemsRefreshed,
-                                                         &items,
-                                                         [&loaded](bool initial) {
-                                                             loaded |= initial;
-                                                         });
-                (void) QTest::qWaitFor([&] { return loaded; }, m_options.timeout_ms);
-                QObject::disconnect(connection);
-                return loaded ? QString() : "the stored items did not load";
+                return f.access().hasSession() ? QString() : "the login was refused";
             }
             if (verb == "click") {
                 QPushButton *button = nullptr;
-                const bool ready = QTest::qWaitFor(
-                    [&] {
-                        button = nullptr;
-                        for (QWidget *widget : QApplication::allWidgets()) {
-                            auto *candidate = qobject_cast<QPushButton *>(widget);
-                            if (candidate && candidate->isVisible() && (candidate->text() == rest)) {
-                                button = candidate;
-                            }
-                        }
-                        return button && button->isEnabled();
-                    },
-                    m_options.timeout_ms);
-                if (!ready) {
+                for (QWidget *widget : QApplication::allWidgets()) {
+                    auto *candidate = qobject_cast<QPushButton *>(widget);
+                    if (candidate && candidate->isVisible() && (candidate->text() == rest)) {
+                        button = candidate;
+                    }
+                }
+                if (!button || !button->isEnabled()) {
                     return button ? "the button is not enabled"
                                   : "no button with this text is shown";
                 }
@@ -378,13 +394,7 @@ namespace {
                 if (!list) {
                     return "choose <entry> in <list>: no such list";
                 }
-                int index = -1;
-                (void) QTest::qWaitFor(
-                    [&] {
-                        index = list->findText(rest.first(in));
-                        return index >= 0;
-                    },
-                    m_options.timeout_ms);
+                const int index = list->findText(rest.first(in));
                 if (index < 0) {
                     return "the list has no such entry";
                 }
@@ -447,9 +457,11 @@ namespace {
                 }
             } else if (verb == "refresh") {
                 // `refresh Refresh checked tabs`: the menu item, and then the
-                // wait for the refresh's one terminal event.
+                // refresh's one terminal event, which must come.
+                const qsizetype before = m_refreshes.size();
                 f.menuAction(rest).trigger();
-                return wait("refresh");
+                return waitFor([&] { return m_refreshes.size() > before; }) ? QString()
+                                                                            : "no refresh ended";
             } else if ((verb == "hold") && rest.startsWith("stash ")) {
                 // `hold stash 3`: the reply for that tab is kept back until
                 // `release`, for a scenario that looks at the window while a
@@ -485,8 +497,6 @@ namespace {
                 }
             } else if (verb == "serve") {
                 return serve(rest);
-            } else if (verb == "wait") {
-                return wait(rest);
             } else {
                 return "no such word; tests/scenarios/README.md lists them";
             }
@@ -577,77 +587,19 @@ namespace {
             return {};
         }
 
-        // `wait 1000 ms`, on the real clock (the design note, "Time");
-        // `wait status <text>`, until the status bar says it; or
-        // `wait refresh`, until a refresh no line has waited for has ended.
-        QString wait(const QString &what)
-        {
-            if (what == "held") {
-                // Until every reply told to be kept back has been asked for.
-                const bool asked = QTest::qWaitFor(
-                    [&] {
-                        const auto &requests = m_fixture->network->requests();
-                        return std::ranges::all_of(m_holds, [&](const Hold &hold) {
-                            return std::ranges::any_of(
-                                requests.begin() + qsizetype(hold.from),
-                                requests.end(),
-                                [&](const ScriptedNetwork::Request &asked) {
-                                    return (asked.op == QNetworkAccessManager::GetOperation)
-                                           && (asked.url.toString() == hold.url);
-                                });
-                        });
-                    },
-                    m_options.timeout_ms);
-                return asked ? QString() : "a reply to keep back was never asked for";
-            }
-            if (what == "refresh") {
-                const bool ended = QTest::qWaitFor([&] { return m_refreshes.size() > m_awaited; },
-                                                   m_options.timeout_ms);
-                m_awaited = m_refreshes.size();
-                return ended ? QString() : "no refresh ended";
-            }
-            if (what.startsWith("status ")) {
-                const QString text = what.mid(7);
-                return QTest::qWaitFor([&] { return m_fixture->statusText().contains(text); },
-                                       m_options.timeout_ms)
-                           ? QString()
-                           : "the status bar says: " + m_fixture->statusText();
-            }
-            if (!what.endsWith(" ms") || (what.chopped(3).toInt() <= 0)) {
-                return "wait <n> ms, wait status <text>, wait refresh, or wait held";
-            }
-            QTest::qWait(what.chopped(3).toInt());
-            return {};
-        }
-
         // --- what a checkpoint prints ---
 
-        // A checkpoint passes once what is shown is what the file expects,
-        // which it may take a moment to become. An update takes what is shown
-        // once it has stopped changing.
+        // A checkpoint looks once, at the settled application, and what is
+        // shown is what the file expects or it is not. An update takes what
+        // is shown, at the same moment.
         QString check(Step &step)
         {
-            if (!observe(step.rest)) {
+            const std::optional<QStringList> shown = observe(step.rest);
+            if (!shown) {
                 return "no such thing to check; tests/scenarios/README.md lists them";
             }
-            if (m_options.update) {
-                step.shown = *observe(step.rest);
-                QElapsedTimer unchanged;
-                unchanged.start();
-                const QDeadlineTimer deadline(m_options.timeout_ms);
-                while ((unchanged.elapsed() < 500) && !deadline.hasExpired()) {
-                    QTest::qWait(20);
-                    if (const QStringList now = *observe(step.rest); now != step.shown) {
-                        step.shown = now;
-                        unchanged.restart();
-                    }
-                }
-            } else if (!QTest::qWaitFor(
-                           [&] {
-                               step.shown = *observe(step.rest);
-                               return step.shown == step.expected;
-                           },
-                           m_options.timeout_ms)) {
+            step.shown = *shown;
+            if (!m_options.update && (step.shown != step.expected)) {
                 return difference(step.expected, step.shown);
             }
             if (m_total >= 0) {
@@ -1033,9 +985,14 @@ namespace {
             }
             ItemsManager &items = m_fixture->access().itemsManager();
             if (!items.property("acq_scenario_watched").toBool()) {
-                // How each refresh ends; and from the request to its one
-                // terminal event, a refresh is on its way.
+                // When the stored items are in; how each refresh ends; and
+                // from the request to its one terminal event, a refresh is
+                // on its way.
                 items.setProperty("acq_scenario_watched", true);
+                QObject::connect(&items,
+                                 &ItemsManager::ItemsRefreshed,
+                                 &items,
+                                 [this](bool initial) { m_loaded |= initial; });
                 // A refresh the timer asks for is run, or dropped without a
                 // word, nearly always because one is on its way already. (One
                 // dropped before the first load would leave this set; the
@@ -1205,7 +1162,6 @@ namespace {
         qsizetype m_total = -1;                // of the list the last observation read
         QHash<QString, QStringList> m_printed; // the tree, and its rows, as last printed in full
         QStringList m_refreshes;               // how each refresh ended
-        qsizetype m_awaited = 0;               // refreshes a line has waited for
         // A reply kept back: its address, how many requests had been made
         // when it was told to be, and whether it still is.
         struct Hold
@@ -1215,6 +1171,7 @@ namespace {
             std::shared_ptr<bool> on;
         };
         std::vector<Hold> m_holds;
+        bool m_loaded = false;     // the session's stored items are in
         QPointer<QLineEdit> m_box; // the one typed in last
         std::optional<QString> m_answer;
         std::optional<int> m_handed_on;

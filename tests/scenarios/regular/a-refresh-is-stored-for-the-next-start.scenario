@@ -37,5 +37,4 @@ check rows
   |       Grim Arbiter Searching Eye Jewel | price 2 chaos
   | [-] #24, "Market"
   |       Dragon Crown Close Helmet | price 3 chaos
-wait 1000 ms
 check api

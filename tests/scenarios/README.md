@@ -40,9 +40,14 @@ acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenari
 
 One line does one thing. `#` begins a comment. A line `check <what>` is a
 checkpoint; the lines after it that begin with `|` are what it expects, and
-none means it expects nothing. A checkpoint passes once what is shown equals
-what is expected, which it may take up to 30 s to become, so a checkpoint is
-also how a scenario waits.
+none means it expects nothing.
+
+No line says how long to wait. Before each line, and before the end, the
+application is let settle: everything the lines before set off has happened,
+with the waits on the application's clock skipped (`AppFixture::settle`). A
+checkpoint looks once, and what is shown equals what is expected or the
+scenario fails. To look while a refresh is on its way, keep a reply back
+with `hold`.
 
 Before `start` (what the application starts over):
 
@@ -69,11 +74,10 @@ After `start`:
 | `open group <heading>` | a group of the search form |
 | `menu <item>` | a menu item by its text, the tree's context menu included |
 | `answer <text>` | for the dialog the next `menu` line opens to ask for a text |
-| `refresh <menu item>` | the menu item, then the wait for the refresh to end |
+| `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on |
 | `hold stash <n>`, `release` | keeps that tab's reply back until released |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
-| `wait held`, `wait refresh`, `wait status <text>`, `wait <n> ms` | the last is on the real clock |
 | `expect log <text>` | an error line this scenario is about |
 | `restart` | quits and starts again over the same data directory, in a new process, with the script as at `start` |
 

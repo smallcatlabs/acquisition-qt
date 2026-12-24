@@ -54,7 +54,6 @@ check cookie
 # The update: the website's list of tabs, asked for by account, realm and
 # league; the thread's edit page; and half a second later the post.
 menu Update forum shop(s)
-wait status Shop threads updated
 check website
   | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
   | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
@@ -73,7 +72,6 @@ check post hash notify_owner post_submit content
 # "Copy shop data to clipboard" reads the list of tabs again and gives the
 # same text, posting nothing (#278).
 menu Copy shop data to clipboard
-wait status Shop copied to the clipboard
 check clipboard
   | [spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
 check website
