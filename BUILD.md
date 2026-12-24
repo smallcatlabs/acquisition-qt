@@ -276,6 +276,20 @@ What a suite includes is most of what it costs to compile (#476), so:
   of glaze, and `tst_payloads`, the audit and `makeTestWireItem` all read
   through it.
 
+What a test on files waits for when it runs is the sync to disk, not the
+opening of a file: on the Windows runner's system disk a sync takes 7 ms and
+opening and writing a file under one, and syncs queue when tests run side by
+side. SQLite syncs at every write of a connection that was not told
+otherwise, several times. So a connection of a test's own to an SQLite file,
+to arrange what the application then finds or to read what it left, is a
+`TestSqliteFile` (`testfixtures.h`), or a helper that makes one for a call
+(`runOnSqliteFile`, `querySqliteFile`, `dumpSqliteContent`): it sets
+`PRAGMA synchronous=OFF`, which is the connection's and is not written to
+the file. The application opens its own connections, and they sync as it
+tells them to. A connection that leaves a file as a stopped build leaves it
+(a hot journal, a log not written back) is opened by hand, as
+`tst_userstoremigration` does.
+
 All suites share one link. Keep a file's helper classes and functions in an
 anonymous namespace or `static`, and give the test class a name no other suite
 uses: two different definitions of one name at namespace scope compile and

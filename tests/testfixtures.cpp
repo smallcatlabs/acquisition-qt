@@ -86,192 +86,194 @@ std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &acc
     return openTestUserStore(dir, makeTestIdentity(account, "pc", "Standard"));
 }
 
-QStringList dumpSqliteContent(const QString &path)
+TestSqliteFile::TestSqliteFile(const QString &path)
+    : m_connection("test-file-" + QUuid::createUuid().toString(QUuid::WithoutBraces))
+    , m_db(QSqlDatabase::addDatabase("QSQLITE", m_connection))
 {
-    const QString connection = "dump-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QStringList lines;
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(path);
-        if (!db.open()) {
-            lines << "(cannot open: " + db.lastError().text() + ")";
-        } else {
-            QSqlQuery q(db);
-            const auto scalar = [&q](const QString &sql) {
-                return (q.exec(sql) && q.next()) ? q.value(0).toString()
-                                                 : "(error: " + q.lastError().text() + ")";
-            };
-            lines << "journal_mode " + scalar("PRAGMA journal_mode");
-            lines << "user_version " + scalar("PRAGMA user_version");
-            QStringList tables;
-            if (q.exec("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name")) {
-                while (q.next()) {
-                    lines << QString("schema %1 %2 %3: %4")
-                                 .arg(q.value(0).toString(),
-                                      q.value(1).toString(),
-                                      q.value(2).toString(),
-                                      q.value(3).toString());
-                    if (q.value(0).toString() == "table") {
-                        tables << q.value(1).toString();
-                    }
-                }
-            } else {
-                lines << "(schema error: " + q.lastError().text() + ")";
-            }
-            for (const QString &table : tables) {
-                QStringList rows;
-                if (q.exec("SELECT * FROM \"" + table + "\"")) {
-                    while (q.next()) {
-                        QStringList values;
-                        for (int i = 0; i < q.record().count(); ++i) {
-                            values << q.value(i).toString();
-                        }
-                        rows << "row " + table + ": " + values.join('|');
-                    }
-                } else {
-                    rows << "(rows error in " + table + ": " + q.lastError().text() + ")";
-                }
-                rows.sort();
-                lines << rows;
-            }
-            q.finish();
-            db.close();
+    m_db.setDatabaseName(path);
+    if (!m_db.open()) {
+        return;
+    }
+    QSqlQuery q(m_db);
+    if (!q.exec("PRAGMA synchronous=OFF")) {
+        qWarning("TestSqliteFile: %s", qPrintable(q.lastError().text()));
+    }
+}
+
+TestSqliteFile::~TestSqliteFile()
+{
+    m_db.close();
+    m_db = QSqlDatabase();
+    QSqlDatabase::removeDatabase(m_connection);
+}
+
+QString TestSqliteFile::error() const
+{
+    return m_db.lastError().text();
+}
+
+bool TestSqliteFile::run(const QStringList &statements)
+{
+    if (!isOpen()) {
+        qWarning("TestSqliteFile: cannot open %s: %s",
+                 qPrintable(m_db.databaseName()),
+                 qPrintable(error()));
+        return false;
+    }
+    QSqlQuery q(m_db);
+    for (const QString &sql : statements) {
+        if (!q.exec(sql)) {
+            qWarning("TestSqliteFile: %s: %s", qPrintable(sql), qPrintable(q.lastError().text()));
+            return false;
         }
     }
-    QSqlDatabase::removeDatabase(connection);
+    return true;
+}
+
+QStringList TestSqliteFile::rows(const QString &sql)
+{
+    if (!isOpen()) {
+        return {"(cannot open: " + error() + ")"};
+    }
+    QStringList lines;
+    QSqlQuery q(m_db);
+    if (q.exec(sql)) {
+        while (q.next()) {
+            QStringList values;
+            for (int i = 0; i < q.record().count(); ++i) {
+                values << q.value(i).toString();
+            }
+            lines << values.join('|');
+        }
+    }
+    if (q.lastError().isValid()) {
+        lines << "(error: " + q.lastError().text() + ")";
+    }
     return lines;
+}
+
+std::optional<QVariant> TestSqliteFile::value(const QString &sql)
+{
+    if (!isOpen()) {
+        return std::nullopt;
+    }
+    QSqlQuery q(m_db);
+    if (!q.exec(sql) || !q.next()) {
+        return std::nullopt;
+    }
+    return q.value(0);
+}
+
+QStringList TestSqliteFile::dump()
+{
+    if (!isOpen()) {
+        return {"(cannot open: " + error() + ")"};
+    }
+    QStringList lines;
+    QSqlQuery q(m_db);
+    const auto scalar = [&q](const QString &sql) {
+        return (q.exec(sql) && q.next()) ? q.value(0).toString()
+                                         : "(error: " + q.lastError().text() + ")";
+    };
+    lines << "journal_mode " + scalar("PRAGMA journal_mode");
+    lines << "user_version " + scalar("PRAGMA user_version");
+    QStringList tables;
+    if (q.exec("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name")) {
+        while (q.next()) {
+            lines << QString("schema %1 %2 %3: %4")
+                         .arg(q.value(0).toString(),
+                              q.value(1).toString(),
+                              q.value(2).toString(),
+                              q.value(3).toString());
+            if (q.value(0).toString() == "table") {
+                tables << q.value(1).toString();
+            }
+        }
+    } else {
+        lines << "(schema error: " + q.lastError().text() + ")";
+    }
+    for (const QString &table : tables) {
+        QStringList rows;
+        if (q.exec("SELECT * FROM \"" + table + "\"")) {
+            while (q.next()) {
+                QStringList values;
+                for (int i = 0; i < q.record().count(); ++i) {
+                    values << q.value(i).toString();
+                }
+                rows << "row " + table + ": " + values.join('|');
+            }
+        } else {
+            rows << "(rows error in " + table + ": " + q.lastError().text() + ")";
+        }
+        rows.sort();
+        lines << rows;
+    }
+    return lines;
+}
+
+QStringList dumpSqliteContent(const QString &path)
+{
+    return TestSqliteFile(path).dump();
 }
 
 QStringList querySqliteFile(const QString &path, const QString &sql)
 {
-    const QString connection = "query-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QStringList lines;
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(path);
-        if (!db.open()) {
-            lines << "(cannot open: " + db.lastError().text() + ")";
-        } else {
-            QSqlQuery q(db);
-            if (q.exec(sql)) {
-                while (q.next()) {
-                    QStringList values;
-                    for (int i = 0; i < q.record().count(); ++i) {
-                        values << q.value(i).toString();
-                    }
-                    lines << values.join('|');
-                }
-            }
-            if (q.lastError().isValid()) {
-                lines << "(error: " + q.lastError().text() + ")";
-            }
-            q.finish();
-            db.close();
-        }
-    }
-    QSqlDatabase::removeDatabase(connection);
-    return lines;
+    return TestSqliteFile(path).rows(sql);
 }
 
 QStringList dumpStoredSettings(const QString &path, const SessionIdentity &scope)
 {
     const QString where = QString(" WHERE realm = '%1' AND league = '%2'")
                               .arg(scope.realm(), scope.league());
-    return querySqliteFile(path,
-                           "SELECT key || '=' || quote(value) FROM league_settings" + where
-                               + " ORDER BY key")
-           + querySqliteFile(path,
-                             "SELECT 'currency=' || quote(value) FROM currency_history" + where
-                                 + " ORDER BY timestamp");
+    TestSqliteFile file(path);
+    return file.rows("SELECT key || '=' || quote(value) FROM league_settings" + where
+                     + " ORDER BY key")
+           + file.rows("SELECT 'currency=' || quote(value) FROM currency_history" + where
+                       + " ORDER BY timestamp");
 }
 
 bool runOnSqliteFile(const QString &path, const QStringList &statements)
 {
-    const QString connection = "run-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    bool ran = true;
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(path);
-        if (!db.open()) {
-            qWarning("runOnSqliteFile: cannot open %s: %s",
-                     qPrintable(path),
-                     qPrintable(db.lastError().text()));
-            ran = false;
-        } else {
-            QSqlQuery q(db);
-            for (const QString &sql : statements) {
-                if (!q.exec(sql)) {
-                    qWarning("runOnSqliteFile: %s: %s",
-                             qPrintable(sql),
-                             qPrintable(q.lastError().text()));
-                    ran = false;
-                    break;
-                }
-            }
-            q.finish();
-            db.close();
-        }
-    }
-    QSqlDatabase::removeDatabase(connection);
-    return ran;
+    return TestSqliteFile(path).run(statements);
 }
 
-TestLeagueKeys::TestLeagueKeys(QString store_path, const SessionIdentity &scope)
-    : m_path(std::move(store_path))
+TestLeagueKeys::TestLeagueKeys(const QString &store_path, const SessionIdentity &scope)
+    : m_file(store_path)
     , m_realm(scope.realm())
     , m_league(scope.league())
-{}
+{
+    // A connection is a user of the store's log from its first read on.
+    m_file.value("SELECT COUNT(*) FROM league_settings");
+}
 
 bool TestLeagueKeys::Set(const QString &key, const QString &value)
 {
-    const QString connection = "keys-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    bool stored = false;
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(m_path);
-        if (db.open()) {
-            QSqlQuery q(db);
-            q.prepare("INSERT OR REPLACE INTO league_settings (realm, league, key, value) "
-                      "VALUES (?, ?, ?, ?)");
-            q.addBindValue(m_realm);
-            q.addBindValue(m_league);
-            q.addBindValue(key);
-            q.addBindValue(value);
-            stored = q.exec();
-            if (!stored) {
-                qWarning("TestLeagueKeys: %s", qPrintable(q.lastError().text()));
-            }
-            q.finish();
-            db.close();
-        }
+    QSqlQuery q(m_file.db());
+    q.prepare("INSERT OR REPLACE INTO league_settings (realm, league, key, value) "
+              "VALUES (?, ?, ?, ?)");
+    q.addBindValue(m_realm);
+    q.addBindValue(m_league);
+    q.addBindValue(key);
+    q.addBindValue(value);
+    if (!q.exec()) {
+        qWarning("TestLeagueKeys: %s", qPrintable(q.lastError().text()));
+        return false;
     }
-    QSqlDatabase::removeDatabase(connection);
-    return stored;
+    return true;
 }
 
 QString TestLeagueKeys::Get(const QString &key, const QString &default_value)
 {
-    const QString connection = "keys-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QString value = default_value;
-    {
-        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-        db.setDatabaseName(m_path);
-        if (db.open()) {
-            QSqlQuery q(db);
-            q.prepare("SELECT value FROM league_settings "
-                      "WHERE realm = ? AND league = ? AND key = ?");
-            q.addBindValue(m_realm);
-            q.addBindValue(m_league);
-            q.addBindValue(key);
-            if (q.exec() && q.next()) {
-                value = QString(q.value(0).toByteArray());
-            }
-            q.finish();
-            db.close();
-        }
+    QSqlQuery q(m_file.db());
+    q.prepare("SELECT value FROM league_settings "
+              "WHERE realm = ? AND league = ? AND key = ?");
+    q.addBindValue(m_realm);
+    q.addBindValue(m_league);
+    q.addBindValue(key);
+    if (q.exec() && q.next()) {
+        return QString(q.value(0).toByteArray());
     }
-    QSqlDatabase::removeDatabase(connection);
-    return value;
+    return default_value;
 }
 
 OpenedLeagueSettings::OpenedLeagueSettings(std::unique_ptr<UserStore> store)
