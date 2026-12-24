@@ -3,9 +3,13 @@
 # Keeps the tests the release smoke list names in existence (#570).
 #
 # RELEASE.md, "The smoke list", holds ten numbered steps and says under each
-# which tests run it, written suite::function
-# (tst_appsmoke::startsWithCachedItems). A test that is renamed or removed
-# would leave the list pointing at nothing, and nobody would be told. So:
+# which tests run it: a scenario file, written as CTest names it
+# (scenario.starts-with-cached-items, for
+# tests/scenarios/regular/starts-with-cached-items.scenario), or a test
+# function, written suite::function
+# (tst_applogin::browserLoginStoresTheTokenAndLogsIn). A test that is renamed,
+# removed or moved out of tests/scenarios/regular would leave the list
+# pointing at nothing, and nobody would be told. So:
 #
 #   1. RELEASE.md has the section "## The smoke list", and the lines of it
 #      that begin with a number and a full stop are its steps: 1 to 10, once
@@ -13,9 +17,12 @@
 #   2. every step says **Covered:** or **By hand:**, and a **Covered:** line
 #      names at least one test;
 #   3. every name is a test CTest runs. CTest is asked what the tests of the
-#      build directory are (ctest --show-only=json-v1), and a name
-#      suite::function is good when CTest has, and has not disabled (the
-#      DISABLED property),
+#      build directory are (ctest --show-only=json-v1). A name
+#      scenario.<file> is good when CTest has a test of that name and has not
+#      disabled it: tests/CMakeLists.txt makes one for each file of
+#      tests/scenarios/regular, and for no other, so a file moved to
+#      tests/scenarios/diagnostic is no longer one. A name suite::function is
+#      good when CTest has, and has not disabled (the DISABLED property),
 #        - a test suite.function: a scenario, which CTest runs in a process
 #          of its own; or
 #        - a test suite, which runs the suite whole, and function is one of
@@ -38,11 +45,11 @@
 #
 # The check also prints, without failing, the scenarios CTest runs that no
 # step names, so that a scenario written for a step and left out of the list
-# is seen. It does so for the two suites that run on the real application,
-# tst_appsmoke and tst_applogin, whether or not a step names one of their
-# scenarios: their names are written below, since nothing CTest answers says
-# which suites those are. Only a name under one of the ten steps counts
-# there, not the example in the introduction.
+# is seen. It does so for the scenario files, and for the two suites that run
+# on the real application, tst_appsmoke and tst_applogin, whether or not a
+# step names one of their scenarios: their names are written below, since
+# nothing CTest answers says which suites those are. Only a name under one of
+# the ten steps counts there, not the example in the introduction.
 #
 # Asking CTest leaves the log of a run of no test in the build directory's
 # Testing/Temporary/LastTest.log. The ctest run this check is part of writes
@@ -66,7 +73,10 @@ endforeach()
 set(title "The smoke list")
 set(heading "## ${title}")
 set(step_count 10)
-set(name_pattern "tst_[a-z0-9_]+::[A-Za-z0-9_]+")
+set(function_pattern "tst_[a-z0-9_]+::[A-Za-z0-9_]+")
+set(file_pattern "scenario\\.[a-z0-9]+(-[a-z0-9]+)*")
+set(name_pattern "(${function_pattern}|${file_pattern})")
+set(example "scenario.starts-with-cached-items for a scenario file, tst_applogin::browserLoginStoresTheTokenAndLogsIn for a test function")
 # The suites that run on the real application, for the report at the end.
 set(application_suites tst_appsmoke tst_applogin)
 
@@ -209,6 +219,7 @@ list(LENGTH disabled_names disabled_count)
 set(violations "")
 set(checked "")
 set(named_in_a_step "")
+set(file_count 0)
 set(scenario_count 0)
 set(function_count 0)
 set(parts "")
@@ -236,7 +247,7 @@ foreach(part before_the_steps ${parts} after_the_steps)
             list(LENGTH covering covering_count)
             if(covering_count EQUAL 0)
                 list(APPEND violations
-                    "${where}\n    its **Covered:** line names no test: a test is written suite::function, as tst_appsmoke::startsWithCachedItems")
+                    "${where}\n    its **Covered:** line names no test: a test is written ${example}")
             endif()
         endif()
     else()
@@ -246,14 +257,33 @@ foreach(part before_the_steps ${parts} after_the_steps)
 
     string(REGEX MATCHALL "${name_pattern}" names "${text}")
     foreach(named ${names})
-        string(REGEX MATCH "^(.+)::(.+)$" unused "${named}")
-        set(suite "${CMAKE_MATCH_1}")
-        set(test "${CMAKE_MATCH_2}")
         list(FIND checked "${named}" checked_at)
         list(APPEND checked "${named}")
         if(part MATCHES "^[0-9]+$")
             list(APPEND named_in_a_step "${named}")
         endif()
+
+        # A scenario file: CTest names its test as the list does.
+        if(named MATCHES "^scenario\\.(.+)$")
+            set(file "${CMAKE_MATCH_1}")
+            list(FIND ctest_names "${named}" file_at)
+            list(FIND disabled_names "${named}" disabled_at)
+            if(NOT file_at EQUAL -1)
+                if(checked_at EQUAL -1)
+                    math(EXPR file_count "${file_count} + 1")
+                endif()
+            elseif(NOT disabled_at EQUAL -1)
+                list(APPEND violations
+                    "${where}: ${named}\n    CTest has the test ${named} and does not run it: it is disabled (its DISABLED property)")
+            else()
+                list(APPEND violations
+                    "${where}: ${named}\n    CTest has no test ${named}: it has one for each file of tests/scenarios/regular, and ${file}.scenario is not there")
+            endif()
+            continue()
+        endif()
+        string(REGEX MATCH "^(.+)::(.+)$" unused "${named}")
+        set(suite "${CMAKE_MATCH_1}")
+        set(test "${CMAKE_MATCH_2}")
 
         # A scenario: a test of CTest's own.
         list(FIND ctest_names "${suite}.${test}" scenario_at)
@@ -346,16 +376,33 @@ endforeach()
 if(violations)
     list(JOIN violations "\n  " report)
     message(FATAL_ERROR
-        "RELEASE.md, \"${title}\", names its tests as suite::function, and each is a test CTest runs in ${BUILD_DIR}:\n  ${report}")
+        "RELEASE.md, \"${title}\", names its tests as scenario.<file> or suite::function, and each is a test CTest runs in ${BUILD_DIR}:\n  ${report}")
 endif()
 list(LENGTH checked name_count)
 if(name_count EQUAL 0)
     message(FATAL_ERROR
-        "RELEASE.md, \"${title}\", names no test at all: a test is written suite::function, as tst_appsmoke::startsWithCachedItems")
+        "RELEASE.md, \"${title}\", names no test at all: a test is written ${example}")
 endif()
 
-# Not a failure: the scenarios CTest runs of the suites that run on the real
-# application, and that no step names.
+# Not a failure: the scenario files CTest runs, and the scenarios it runs of
+# the suites that run on the real application, that no step names.
+set(files "${ctest_names}")
+list(FILTER files INCLUDE REGEX "^scenario\\.")
+list(LENGTH files files_count)
+set(unnamed "${files}")
+if(named_in_a_step)
+    list(REMOVE_ITEM unnamed ${named_in_a_step})
+endif()
+list(LENGTH unnamed unnamed_count)
+list(TRANSFORM unnamed REPLACE "^scenario\\." "")
+list(JOIN unnamed ", " unnamed_said)
+if(files_count EQUAL 0)
+    message(STATUS "scenario files: CTest runs none")
+elseif(unnamed)
+    message(STATUS "scenario files: ${unnamed_count} of the ${files_count} CTest runs (tests/scenarios/regular) are named in no step: ${unnamed_said}")
+else()
+    message(STATUS "scenario files: each of the ${files_count} CTest runs is named in a step")
+endif()
 foreach(suite ${application_suites})
     set(of_the_suite "${ctest_names}")
     list(FILTER of_the_suite INCLUDE REGEX "^${suite}\\.")
@@ -387,4 +434,4 @@ if(disabled_count EQUAL 0)
 else()
     set(disabled_said "${disabled_count} of them disabled and counted as not run")
 endif()
-message(STATUS "The smoke list in RELEASE.md names ${test_count} tests (${name_count} names, ${step_count} steps), checked against the ${ctest_count} tests CTest has in ${BUILD_DIR}, ${disabled_said}: ${scenario_count} are tests of CTest's own, and ${function_count} are test functions of a suite it runs whole.")
+message(STATUS "The smoke list in RELEASE.md names ${test_count} tests (${name_count} names, ${step_count} steps), checked against the ${ctest_count} tests CTest has in ${BUILD_DIR}, ${disabled_said}: ${file_count} are scenario files, ${scenario_count} are scenarios of a suite, each a test of CTest's own, and ${function_count} are test functions of a suite it runs whole.")

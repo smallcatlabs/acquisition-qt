@@ -211,9 +211,12 @@ namespace {
             if (!picture.isNull()) {
                 QString name = QString("%1-%2").arg(step.line + 1, 3, 10, QChar('0')).arg(step.text);
                 name.replace(QRegularExpression("[^A-Za-z0-9_.-]"), "_");
-                QDir().mkpath(m_options.trace_dir);
-                picture.save(
-                    QDir(m_options.trace_dir).filePath(name.first(qMin(name.size(), 60)) + ".png"));
+                // A directory for each file, so that a run of many files
+                // (ACQ_SCENARIO_TRACE under ctest) keeps them apart.
+                const QDir pictures(
+                    QDir(m_options.trace_dir).filePath(QFileInfo(m_path).completeBaseName()));
+                QDir().mkpath(pictures.path());
+                picture.save(pictures.filePath(name.first(qMin(name.size(), 60)) + ".png"));
             }
         }
 

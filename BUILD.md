@@ -207,6 +207,15 @@ that way. A test that needs the machine's other processes to stay as they
 are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
 is the only one.
 
+Where the temporary directory is decides how long the tests on files take:
+SQLite syncs a file to disk at its writes, and the tests on stores sync
+thousands of times. On the Windows runner the system disk, which has the
+temporary directory, takes 7 ms for a sync and the disk with the checkout
+0.35 ms, so the Windows job of `tests.yml` sets `TMP` and `TEMP` to the
+runner's temp directory for its test step: 96 s where it took 216 s. A test
+step that is slow on one machine and not on another is first a question of
+the disk under `TMP` (`TMPDIR` on Linux and macOS).
+
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
 Every suite is linked into one executable, `acq_tests`, and CTest runs each
@@ -232,14 +241,14 @@ without a `QApplication`: it is compiled against the core library alone, with
 no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
-needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
-reads its test functions from the suite's source, so a scenario is named in
-one place: a slot declared under `private slots:` is a CTest entry at the
-next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
-read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
-line of its own; the configure step refuses a line there that it cannot
-read, and does not pass over it.
+needs a `QApplication`, as `tst_appsmoke` and `tst_applogin` do.
+`acq_add_scenario_test` takes the suite's name and reads its test functions
+from the suite's source, so a scenario is named in one place: a slot declared
+under `private slots:` is a CTest entry at the next build, with nothing to
+add to `tests/CMakeLists.txt`. The slots are read as text
+(`cmake/test_slots.cmake`), each written `void <name>();` on a line of its
+own; the configure step refuses a line there that it cannot read, and does
+not pass over it.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -267,6 +276,20 @@ What a suite includes is most of what it costs to compile (#476), so:
   of glaze, and `tst_payloads`, the audit and `makeTestWireItem` all read
   through it.
 
+What a test on files waits for when it runs is the sync to disk, not the
+opening of a file: on the Windows runner's system disk a sync takes 7 ms and
+opening and writing a file under one, and syncs queue when tests run side by
+side. SQLite syncs at every write of a connection that was not told
+otherwise, several times. So a connection of a test's own to an SQLite file,
+to arrange what the application then finds or to read what it left, is a
+`TestSqliteFile` (`testfixtures.h`), or a helper that makes one for a call
+(`runOnSqliteFile`, `querySqliteFile`, `dumpSqliteContent`): it sets
+`PRAGMA synchronous=OFF`, which is the connection's and is not written to
+the file. The application opens its own connections, and they sync as it
+tells them to. A connection that leaves a file as a stopped build leaves it
+(a hot journal, a log not written back) is opened by hand, as
+`tst_userstoremigration` does.
+
 All suites share one link. Keep a file's helper classes and functions in an
 anonymous namespace or `static`, and give the test class a name no other suite
 uses: two different definitions of one name at namespace scope compile and
@@ -290,8 +313,8 @@ found in the application's sources, not in a suite's: with GCC and Clang the
 suites and the tools under `tests/` are compiled without optimization in
 every configuration, since the optimizer was most of what a suite cost to
 compile and a suite is run once (`tests/CMakeLists.txt` has the rule and its
-exceptions: the measuring harnesses, the support libraries they link, and
-the Windows compiler, where it saved nothing).
+exceptions: the game data benchmark, and the Windows compiler, where it
+saved nothing).
 The application's libraries, and so the `acquisition` binary, are compiled
 as the configuration says. A second
 Linux job builds and tests the same way with GCC 14, the AppImage's compiler,
@@ -313,18 +336,23 @@ with `cmake -P`: `filters_boundary` and `core_boundary`
 (`cmake/boundary_check.cmake`), `glaze_boundary`, `payloads_boundary`,
 `worker_network_boundary` and `decision_citations`. Such a test is green on a
 tree that keeps the rule whether or not the script still refuses anything. So
-each script has a second test, `<script>_cases`
-(`cmake/<script>_test.cmake`), which runs it on small trees it writes: one for
-each thing the script must refuse, and some it must accept. A rule added to a
-script comes with its case. `cmake/check_cases.cmake` is what the case tests
-share, and says how one is written.
+each script but the last carries a control (`cmake/check_control.cmake`):
+on every run it first writes a small tree into the build directory that
+breaks each of its rules once, and fails unless it refuses everything planted
+there; only then does it read the real tree. A script that has stopped seeing
+fails by itself. A rule added to a script comes with a line of the control
+that breaks it, and the pull request that changes a rule says how the
+violation was planted in the tree by hand and seen to fail: the control shows
+that a rule refuses, not what it accepts. `decision_citations` has a second
+test instead, `decision_citations_cases`, which runs it on small trees of
+each rule's cases.
 
 A script that walks a source's lines gets them from
 `cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
 joins lines at an unmatched square bracket, so a check that walked one passed
 over the lines after such a bracket (#606). The reader is still
 `file(STRINGS)`; its lines come back one to an element, each as the file has
-it. The `source_lines` test tries it.
+it. Each control plants its violation after such a line.
 
 ### Window tests
 
@@ -360,27 +388,35 @@ ACQ_TEST_SCREENSHOT_DIR=$PWD/build/dev/screenshots ctest --preset dev -R tst_mai
 
 ### Application scenarios
 
-`tests/tst_appsmoke.cpp` runs the release smoke list (`RELEASE.md`, "The
-smoke list") on the real `Application` (`tests/appfixture.h`): everything
-`main()` builds, over a temporary data directory, with the network answered
-from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
+The files of `tests/scenarios/regular` run the release smoke list
+(`RELEASE.md`, "The smoke list") on the real `Application`
+(`tests/appfixture.h`): everything `main()` builds, over a temporary data
+directory, with the network answered from files by
+`tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
-and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
-nothing more ("Adding a test").
+and served again to a refresh. A scenario is a text file, a line for each
+thing a person does and for each thing then shown, read by one interpreter
+(`tests/scenario.cpp`); `tests/scenarios/README.md` has the words. Each file
+is its own process and its own CTest entry, `scenario.<file>`; a new one is
+a file in that directory, and nothing is compiled or registered for it.
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
-way, with a URL handler in place of the browser.
+way as test functions, with a URL handler in place of the browser, and
+`tests/tst_appsmoke.cpp` holds the scenarios that are not files: each
+function of those two is its own process and CTest entry,
+`tst_appsmoke.<scenario>` ("Adding a test").
 
 ```sh
-ctest --preset dev -R tst_appsmoke
-QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
+ctest --preset dev -R '^scenario\.'
+QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests scenario tests/scenarios/regular/refresh-checked-keeps-the-view.scenario --trace
 ```
 
 A scenario does not sit through the application's own waits. What a session
 waits on between requests, the rate limiter's pacing and the shop's pauses,
 runs on the clock the application is built with: real time in `main()`, and
 in a scenario a clock that is real time plus what the scenario has skipped
-(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+(`tests/scenarioclock.h`). A scenario file says nothing of time: every line
+of it finds the application settled. In a test function,
+`AppFixture::waitFor` waits for a condition and,
 whenever the event loop has nothing left to deliver, moves that clock to the
 next thing the application waits for; `refresh` waits that way. A scenario
 that expects nothing more to happen calls `settle()`, which runs the event
@@ -395,7 +431,8 @@ Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
 `RELEASE.md`. A scenario written for a step is named there, under its step.
 The `smoke_list_names` test fails when the list names a test that CTest does
-not run, and prints the scenarios of these two suites that no step names.
+not run, and prints the scenario files and the scenarios of these two suites
+that no step names.
 
 The scripted network stands in for `NetworkManager::send`, after
 `createRequest` has added the User-Agent and the bearer token: they are
@@ -878,10 +915,10 @@ pictures back:
 ssh acq-win '
   ...the Visual Studio lines and Set-Location from above...
   $env:QT_QPA_FONTDIR = "C:\Windows\Fonts"
-  $env:ACQ_TEST_SCREENSHOT_DIR = "C:\src\shots"
-  ctest --preset release -R tst_appsmoke
+  $env:ACQ_SCENARIO_TRACE = "C:\src\shots"
+  ctest --preset release -R "^scenario\."
 '
-scp "acq-win:C:/src/shots/*.png" <a directory outside the repository>/
+scp -r "acq-win:C:/src/shots" <a directory outside the repository>/
 ```
 
 Leave the clone as `git status` found it: change the code on the branch and
@@ -1214,7 +1251,11 @@ names the file and line of what breaks it:
 The step after it tries the check itself
 (`.github/scripts/test-check-one-qt-pin.sh`): it breaks each of these in a
 copy of `.github`, and fails unless the check refuses every one, naming the
-file and line, and passes the copy as it stands.
+file and line, and passes the copy as it stands. It reads nothing outside
+`.github`, so it runs when a pull request changes a file there, and is
+skipped otherwise ("See whether .github changed" in `tests.yml`); the test of
+the release check, `test-check-final-is-scanned-beta.sh`, runs on the same
+condition.
 
 To change the Qt the workflows install, change that line; the runner pool's
 image carries its own Qt, which then needs the same version ("Where CI

@@ -1,12 +1,9 @@
-# #387: tabs opened with Expand All are open again once a filter has come
-# and gone. From tst_appexpansion::tabsOpenedWithExpandAllReturnAfterAFilter.
+# Step 8 of the smoke list: a number field of the search form takes a
+# decimal comma and refuses a percent sign.
+# From tst_appsmoke::numberFieldsTakeACommaAndRefuseAPercent.
 start
 login
-check rows
-  | [+] #16, "KB/CF Champ"
-  | [+] #22, "~price 2 chaos" [price 2 chaos]
-  | [+] #24, "Market"
-menu Expand All
+expand all
 check rows
   | [-] #16, "KB/CF Champ"
   |       Viper Suit Loricated Ringmail
@@ -18,10 +15,12 @@ check rows
   |       Grim Arbiter Searching Eye Jewel | price 2 chaos
   | [-] #24, "Market"
   |       Dragon Crown Close Helmet | price 3 chaos
-
-# Item level 75 and up: one tab has a match.
 open group Miscellaneous
-type 75 in Item Level min
+
+# A decimal comma is a number: only the items at or above it are shown.
+# (Item levels are whole, so this shows the comma is taken, not what the
+# fraction is worth; tst_filters pins the value.)
+type 75,5 in Item Level min
 check rows changes
   | - [-] #16, "KB/CF Champ"
   | -       Viper Suit Loricated Ringmail
@@ -30,7 +29,11 @@ check rows changes
   | -       Grim Arbiter Searching Eye Jewel | price 2 chaos
   | - [-] #24, "Market"
   | -       Dragon Crown Close Helmet | price 3 chaos
+check field Item Level min
+  | 75,5
 
-# Not a number, so no filter: every tab is back, open as it was.
+# A percent sign is not: the box is marked and nothing is filtered out.
 type 5% in Item Level min
+check field Item Level min
+  | 5%  ! Not a number: type a number such as 5, 2.5 or 2,5.
 check rows changes
