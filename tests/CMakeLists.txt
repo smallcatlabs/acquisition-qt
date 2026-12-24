@@ -617,6 +617,20 @@ acq_add_test(tst_workerparse GUILESS)
 acq_add_test(tst_workerupdate GUILESS)
 acq_add_test(tst_wiretypes GUILESS)
 
+# The scenario runner (docs/design/scenario-harness.md): scenarios written as
+# text files, read by one interpreter, on the real Application. A file of
+# scenarios/regular is a test of every run, in a process of its own, named
+# scenario.<file>. No file is named here: one that is added is found when the
+# build next runs, and nothing is compiled for it. scenarios/README.md says
+# how one is run by hand and what the other directories are for.
+target_sources(acq_tests PRIVATE scenario.cpp)
+file(GLOB _acq_scenarios CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/scenarios/regular/*.scenario")
+foreach(file IN LISTS _acq_scenarios)
+    get_filename_component(scenario "${file}" NAME_WE)
+    _acq_add_ctest(scenario.${scenario} scenario "${file}")
+endforeach()
+
 # Logging in on the real Application and a scripted network (#380), one
 # scenario per process (appfixture.h says why).
 acq_add_scenario_test(tst_applogin)

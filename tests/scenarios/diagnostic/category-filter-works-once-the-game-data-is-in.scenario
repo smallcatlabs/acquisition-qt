@@ -1,0 +1,11 @@
+# #386: the window is shown before the game data has arrived; once it is in,
+# the Type list offers every item class and a choice from it filters.
+# From tst_appsmoke::categoryFilterWorksOnceTheGameDataIsIn.
+start
+login
+check list Type
+  | <any> of 111 entries
+choose Abyss Jewels in Type
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Hollow Vision Hypnotic Eye Jewel

@@ -1,0 +1,27 @@
+# "Update forum shop(s)" posts the shop every time it is asked to, changed or
+# not: the user asked.
+secret session id 00112233445566778899aabbccddeeff
+start
+login
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+
+menu Update forum shop(s)
+check website
+  | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /forum/edit-thread/3445874
+  | POST /forum/edit-thread/3445874
+
+menu Update forum shop(s)
+check website
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /forum/edit-thread/3445874
+  | POST /forum/edit-thread/3445874

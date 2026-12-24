@@ -1,0 +1,40 @@
+# What a refresh fetched is what the next start shows, without asking again.
+# The account's data comes here the way a user's does, by a refresh into an
+# empty store. No suite did this before: the fixtures write the store
+# themselves, so a refresh that stored nothing passed every test.
+empty store
+start
+login
+check rows
+
+refresh Refresh all tabs
+check refresh
+  | clean
+expand all
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+restart
+login
+expand all
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+check api

@@ -1,0 +1,42 @@
+# Step 1 of the smoke list: a token stored by an earlier run is refreshed as
+# the application starts; once the leagues are in, Login gives a session for
+# the account the token names and the league the user picked.
+# From tst_applogin::storedTokenIsRefreshedAndLogsIn.
+stored token stored
+# The last run was another account's, in another league.
+setting account PreviousAccount#1111
+setting league Standard
+serve token fresh
+start
+
+# One refresh grant, without the user, from the stored refresh token and with
+# no client_secret. The refresh token rotates: the new one is kept.
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Standard of Standard, Hardcore
+  | Login: on
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <fresh access>
+  | refresh <fresh refresh>
+
+# The leagues arrive, and the user picks one. The accepted login is saved
+# for the next launch, and its cached tabs load.
+choose Hardcore in league
+click Login
+check session
+  | account ExampleAccount#0000, realm pc, league Hardcore
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window hidden, main window shown
+check list trade league
+  | Hardcore of Standard, Hardcore
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+check browser

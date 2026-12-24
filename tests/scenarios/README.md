@@ -1,0 +1,105 @@
+# Scenarios
+
+A scenario is a text file that one compiled interpreter (`tests/scenario.cpp`)
+runs on the real `Application` (`tests/appfixture.h`): a temporary data
+directory, the network answered from `tests/fixtures/scenes`, everything else
+the application's own. `docs/design/scenario-harness.md` has the design and
+what is not built yet. This is a prototype beside the suites it was ported
+from; nothing was removed for it.
+
+## Where a file lives is how often it runs
+
+| Directory | Runs | For |
+|---|---|---|
+| `regular/` | every `ctest`, as `scenario.<file name>` | what a pull request must not break |
+| `diagnostic/` | when asked: `acq_tests scenario tests/scenarios/diagnostic` | kept to look closer once something is red, or to run on a schedule |
+| anywhere else | when asked | a scenario written to reproduce one defect: the proof in its pull request. Afterwards it is moved into one of the two, or not kept |
+
+Moving a file changes its tier. No file is named in CMake; a new file in
+`regular/` is found the next time the build runs, and nothing is compiled.
+
+## Running one
+
+```sh
+export QT_QPA_PLATFORM=offscreen
+acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenario
+```
+
+- Plain: one line, `PASS` or `FAIL`; a failure names the line of the file and
+  the first lines that differ (`-` the file, `+` now).
+- `--trace`, or `ACQ_SCENARIO_TRACE=1`: every line as it runs, then every
+  request made, every line logged at info and above, the status bar and the
+  tree. `--trace=<directory>` also saves a picture of the window after each
+  line.
+- `--update`, or `ACQ_UPDATE_GOLDEN=1`: rewrites the expected lines with what
+  is shown now. Read the diff before committing it: an update accepts whatever
+  the application does, right or wrong.
+- A directory in place of a file runs each `*.scenario` in it, a process each.
+
+## The file
+
+One line does one thing. `#` begins a comment. A line `check <what>` is a
+checkpoint; the lines after it that begin with `|` are what it expects, and
+none means it expects nothing.
+
+No line says how long to wait. Before each line, and before the end, the
+application is let settle: everything the lines before set off has happened,
+with the waits on the application's clock skipped (`AppFixture::settle`). A
+checkpoint looks once, and what is shown equals what is expected or the
+scenario fails. To look while a refresh is on its way, keep a reply back
+with `hold`.
+
+Before `start` (what the application starts over):
+
+| Line | Meaning |
+|---|---|
+| `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture |
+| `setting <key> <value>` | a line of `settings.ini` |
+| `stored token <name>` | a login an earlier run stored |
+| `serve token <name>` | the token endpoint grants this token (also after `start`) |
+| `secret <name> <value>` | a text that must never be logged; write it `<name>` afterwards |
+| `start` | builds the application; the login window is shown |
+
+After `start`:
+
+| Line | Meaning |
+|---|---|
+| `login` | what the login window does once Login is pressed, then the load of what the store holds |
+| `click <button>` | a button by its text, once it is enabled (`click Login`) |
+| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, or a list of the search form by its caption (`Type`, `Priced`) |
+| `select <row>` | the first row whose name contains the text |
+| `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
+| `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
+| `press enter` | in the box typed in last |
+| `open group <heading>` | a group of the search form |
+| `menu <item>` | a menu item by its text, the tree's context menu included |
+| `answer <text>` | for the dialog the next `menu` line opens to ask for a text |
+| `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
+| `serve stash <n> without <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on |
+| `hold stash <n>`, `release` | keeps that tab's reply back until released |
+| `serve forum`, `serve forum signed out` | the captured forum pages |
+| `expect log <text>` | an error line this scenario is about |
+| `restart` | quits and starts again over the same data directory, in a new process, with the script as at `start` |
+
+What a checkpoint can print:
+
+| `check ...` | Prints |
+|---|---|
+| `tree` | name and price of every visible row, as `tests/viewtranscript.h` |
+| `rows` | the same without the marks of the selection and the current row, for a scenario that selects nothing: which row is current at a start depends on when the tree got the focus |
+| `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
+| `row <name>` | one row |
+| `status`, `editor`, `menu <title>`, `list <list>` | the status bar; the price editor; a menu's entries; a list's entry |
+| `prices` | the prices in the user store on disk |
+| `api`, `website`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
+| `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
+| `dialogs`, `browser` | what opened since |
+| `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |
+
+## What every scenario is held to
+
+After every line: no request the script does not answer; no secret in the log;
+no error logged that no `expect log` names; nothing Qt's model tester objects
+to in the tree's model; no reset of that model inside a refresh. At the end:
+no dialog and no browser address that no checkpoint printed. A scenario states
+only what it is about.

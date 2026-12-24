@@ -1,0 +1,81 @@
+# Step 9 of the smoke list: the forum shop, against the captured forum pages.
+# From tst_appsmoke::manualShopUpdatePostsTheUsersPrices.
+secret session id 00112233445566778899aabbccddeeff
+start
+login
+expand all
+serve forum
+
+# One price of the user's own, beside a tab priced by its name and an item
+# priced by a note. The gem sits in the Viper Suit and has no price.
+select Viper Suit
+type 7 in price
+press enter
+check tree
+  |   [-] #16, "KB/CF Champ"
+  | *>      Viper Suit Loricated Ringmail | b/o 7 chaos
+  |         Iron Will Support
+  |         Hollow Vision Hypnotic Eye Jewel
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# With no thread and no session id set, an update says what is missing and
+# asks the website for nothing.
+expect log cannot submit shops because shop threads are not set
+menu Update forum shop(s)
+check dialogs
+  | Acquisition Shop Manager: No forum threads have been set.\n\nUse the Shop --> 'Forum shop thread...' menu item.
+answer 3445874
+menu Forum shop thread...
+check menu Shop
+  | Forum shop thread... [3445874]
+  | Edit Shop Template
+  | Copy shop data to clipboard
+  | Update shop POESESSID
+  | Update forum shop(s)
+  | Update history...
+  | Automatically update shop
+expect log cannot submit a shop because the POESESSID is not set
+menu Update forum shop(s)
+check dialogs
+  | Acquisition Shop Manager: Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
+check website
+check cookie
+  | (no POESESSID cookie)
+answer <session id>
+menu Update shop POESESSID
+check cookie
+  | POESESSID=<session id>
+
+# The update: the website's list of tabs, asked for by account, realm and
+# league; the thread's edit page; and half a second later the post.
+menu Update forum shop(s)
+check website
+  | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /forum/edit-thread/3445874
+  | POST /forum/edit-thread/3445874
+
+# The form: the security token of the edit page, and the shop, which lists
+# the item the user priced and none the game priced. Nothing in it is left
+# unencoded.
+check post hash notify_owner post_submit content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+  | notify_owner=0
+  | hash=0123456789abcdef0123456789abcdef-fedcba9876543210fedcba9876543210
+  | post_submit=Submit
+
+# "Copy shop data to clipboard" reads the list of tabs again and gives the
+# same text, posting nothing (#278).
+menu Copy shop data to clipboard
+check clipboard
+  | [spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+check website
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+check status
+  | Ready: Shop copied to the clipboard: 1 page
+  | Logged out: restart Acquisition to log in again

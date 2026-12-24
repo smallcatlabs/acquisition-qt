@@ -1,0 +1,20 @@
+# A tab is shown when its reply arrives, not when the refresh ends: here the
+# third tab's reply is kept back, and the first two are in the window while
+# the refresh is still on its way.
+empty store
+start
+login
+hold stash 3
+menu Refresh all tabs
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos"
+check refresh
+
+release
+check refresh
+  | clean
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"

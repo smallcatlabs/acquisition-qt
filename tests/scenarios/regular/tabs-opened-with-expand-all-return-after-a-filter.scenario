@@ -1,0 +1,36 @@
+# #387: tabs opened with Expand All are open again once a filter has come
+# and gone. From tst_appexpansion::tabsOpenedWithExpandAllReturnAfterAFilter.
+start
+login
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+menu Expand All
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# Item level 75 and up: one tab has a match.
+open group Miscellaneous
+type 75 in Item Level min
+check rows changes
+  | - [-] #16, "KB/CF Champ"
+  | -       Viper Suit Loricated Ringmail
+  | -       Iron Will Support
+  | -       Hollow Vision Hypnotic Eye Jewel
+  | -       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | - [-] #24, "Market"
+  | -       Dragon Crown Close Helmet | price 3 chaos
+
+# Not a number, so no filter: every tab is back, open as it was.
+type 5% in Item Level min
+check rows changes

@@ -1,0 +1,29 @@
+# Step 2 of the smoke list: start with cached items.
+# From tst_appsmoke::startsWithCachedItems. Not here: that the main thread
+# runs events while the items load (#610), which needs a hook on the thread
+# that loads them.
+start
+login
+check session
+  | account ExampleAccount#0000, realm pc, league Hardcore
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window hidden, main window shown
+
+# The tabs and items of the last run, a socketed gem as its own row; the tab
+# priced by its name prices its items, and a note prices its item.
+expand all
+select KB/CF Champ
+check tree
+  | *>[-] #16, "KB/CF Champ"
+  |         Viper Suit Loricated Ringmail
+  |         Iron Will Support
+  |         Hollow Vision Hypnotic Eye Jewel
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# Starting from the cache asks the API for nothing, not even a probe.
+check api
