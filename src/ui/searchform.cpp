@@ -192,14 +192,12 @@ namespace {
         void show(const QString &value)
         {
             const int index = m_combobox->findText(value, Qt::MatchFixedString);
-            if ((index < 0) && !value.isEmpty() && m_combobox->isEditable()) {
-                // Nobody is typing: SearchComboBox is to offer no choices.
-                const QSignalBlocker blocker(m_combobox);
-                m_combobox->setCurrentIndex(-1);
-                m_combobox->setEditText(value);
-                return;
+            auto *typedIn = qobject_cast<SearchComboBox *>(m_combobox);
+            if (typedIn && (index < 0) && !value.isEmpty()) {
+                typedIn->showText(value);
+            } else {
+                m_combobox->setCurrentIndex(std::max(0, index));
             }
-            m_combobox->setCurrentIndex(std::max(0, index));
         }
 
         ComboMatchKind m_matchKind;
