@@ -182,7 +182,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
-| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS |
+| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS; an item that deals none of that damage is not found |
 | Armour Filters | Armour, Evasion, Energy Shield, Ward, Block | Armour, Evasion Rating, Energy Shield, Ward, Chance to Block |
 | Socket Filters | Sockets | How many sockets the item has (min and max), and at least this many red (R), green (G), blue (B) and white (W) ones |
 | | Link Groups | The same, asked of one group of linked sockets |

@@ -158,6 +158,14 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         return minMax(id, caption, group, std::move(value), [](const Item &) { return true; });
     };
 
+    // An item that deals none of the damage has no value to compare (#776).
+    const auto damage =
+        [&minMax](const char *id, const char *caption, std::function<double(const Item &)> value) {
+            return minMax(id, caption, FilterGroup::Weapon, value, [value](const Item &item) {
+                return value(item) > 0;
+            });
+        };
+
     std::vector<FilterSpec> specs;
     specs.reserve(50);
     specs.push_back(text("acquisition.tab", "Tab", FilterGroup::TopForm, [](const Item &item) {
@@ -187,22 +195,17 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                                    "Critical Strike Chance",
                                    "Critical Chance",
                                    FilterGroup::Weapon));
-    specs.push_back(itemMethod("weapon_filters.dps",
-                               "Damage per Second",
-                               FilterGroup::Weapon,
-                               [](const Item &item) { return item.DPS(); }));
-    specs.push_back(itemMethod("weapon_filters.pdps",
-                               "Physical DPS",
-                               FilterGroup::Weapon,
-                               [](const Item &item) { return item.pDPS(); }));
-    specs.push_back(itemMethod("weapon_filters.edps",
-                               "Elemental DPS",
-                               FilterGroup::Weapon,
-                               [](const Item &item) { return item.eDPS(); }));
+    specs.push_back(damage("weapon_filters.dps", "Damage per Second", [](const Item &item) {
+        return item.DPS();
+    }));
+    specs.push_back(damage("weapon_filters.pdps", "Physical DPS", [](const Item &item) {
+        return item.pDPS();
+    }));
+    specs.push_back(damage("weapon_filters.edps", "Elemental DPS", [](const Item &item) {
+        return item.eDPS();
+    }));
     specs.push_back(
-        itemMethod("acquisition.cdps", "Chaos DPS", FilterGroup::Weapon, [](const Item &item) {
-            return item.cDPS();
-        }));
+        damage("acquisition.cdps", "Chaos DPS", [](const Item &item) { return item.cDPS(); }));
     specs.push_back(simpleProperty("armour_filters.ar", "Armour", "Armour", FilterGroup::Armour));
     specs.push_back(
         simpleProperty("armour_filters.ev", "Evasion Rating", "Evasion", FilterGroup::Armour));
