@@ -341,10 +341,11 @@ void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class: "<any>", the game data's 90 class names and the
-    // application's own, Captured Beasts.
+    // The list offers every item class: "<any>", the trade site's 19 sets of
+    // classes (#779), the game data's 90 class names and the application's
+    // own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 92);
+    QCOMPARE(category.count(), 111);
     QCOMPARE(category.currentText(), QString("<any>"));
 
     // And a choice from it filters.
@@ -385,7 +386,8 @@ void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
 
     // The categories offered are that data's, and a choice finds the item.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 4); // with "<any>" and Captured Beasts
+    // "<any>", Any Accessory and Any Flask (#779), and Captured Beasts too.
+    QCOMPARE(category.count(), 6);
     const int mana_flasks = category.findText("Mana Flasks");
     QVERIFY(mana_flasks > 0);
     category.setCurrentIndex(mana_flasks);
@@ -425,7 +427,7 @@ void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
     });
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
-    QCOMPARE(fixture.categoryBox().count(), 92);
+    QCOMPARE(fixture.categoryBox().count(), 111);
     QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
 
     // Nothing newer: nothing to restart for.

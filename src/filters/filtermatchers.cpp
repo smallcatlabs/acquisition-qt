@@ -12,6 +12,7 @@
 #include <optional>
 #include <type_traits>
 
+#include "filters/itemcategories.h"
 #include "item.h"
 #include "itemconstants.h"
 
@@ -174,8 +175,12 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     case ComboMatchKind::CategoryContains: {
         // A category chosen from the list matches that category only, so
         // "Jewels" does not also return "Abyss Jewels". The box is editable;
-        // text that is not a listed choice still matches by substring.
+        // text that is not a listed choice still matches by substring. A set
+        // of categories matches each of them.
         const QString &category = item.category();
+        if (const auto *classes = ClassesOfSet(state.value)) {
+            return classes->contains(category);
+        }
         if (category == state.value) {
             return true;
         }

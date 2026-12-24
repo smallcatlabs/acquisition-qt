@@ -11,6 +11,7 @@
 
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "pseudomods.h"
 #include "testfixtures.h"
@@ -41,7 +42,7 @@ private slots:
     void aQueryThatIsNotTheSitesIsRefused();
     void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
     void everyPseudoModHasTheSitesIdForIt();
-    void everyCategoryIsAClassOfTheGameData();
+    void everyCategoryIsAChoiceOfTheFilter();
     void everyRarityIsAChoiceOfTheFilter();
 
 private:
@@ -160,7 +161,7 @@ void TradeLinkTest::initTestCase()
             m_ids[search.at(0)] = search.at(1);
         }
     }
-    QCOMPARE(m_ids.size(), 10);
+    QCOMPARE(m_ids.size(), 11);
 }
 
 void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
@@ -184,16 +185,16 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
         "acquisition.stats: and .. [+#% chance to Suppress Spell Damage ..]",
     };
     // The site adds "(Local)" to the text of this stat, and its category is
-    // two item classes.
+    // two item classes, a set of the Type list.
     QTest::newRow("q3") << QStringList{
+        "type_filters.category: any one-handed sword",
         "type_filters.rarity: Rare",
         "acquisition.stats: and .. [Adds # to # Physical Damage 20..]",
-        "* There is no choice here for \"weapon.onesword\" of \"type_filters.category\".",
     };
     QTest::newRow("q3b") << QStringList{
+        "type_filters.category: any one-handed sword",
         "type_filters.rarity: Rare",
         "acquisition.stats: and .. [Adds # to # Physical Damage ..25]",
-        "* There is no choice here for \"weapon.onesword\" of \"type_filters.category\".",
     };
     // An empty group, and one whose only stat has no counterpart, leave none.
     QTest::newRow("q4") << QStringList{
@@ -218,6 +219,10 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     };
     QTest::newRow("covens") << QStringList{
         "acquisition.stats: and .. [+#% total to Cold Resistance ..]",
+    };
+    QTest::newRow("onemelee") << QStringList{
+        "type_filters.category: one-handed melee weapon",
+        "acquisition.stats: and .. [+#% total Attack Speed 20..]",
     };
     // The site's pseudo stat of this text is the mod's total here (#780).
     QTest::newRow("negative") << QStringList{
@@ -375,7 +380,7 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                        "as the item shows them; the site compares them at maximum quality."};
     QTest::newRow("filters with no counterpart")
         << filters(R"("heist_filters":{"filters":{"heist_wings":{"min":2}}},
-                      "type_filters":{"filters":{"category":{"option":"weapon"}}},
+                      "type_filters":{"filters":{"category":{"option":"map.scarab"}}},
                       "trade_filters":{"filters":{"price":{"min":null,"max":1,"option":"chaos"},
                                                   "account":{"input":"someone"},
                                                   "sale_type":{"option":"any"}}})")
@@ -384,7 +389,7 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                "* \"trade_filters.account\" is about a listing on the site and has no meaning "
                "here.",
                "* \"trade_filters.price\" is about a listing on the site and has no meaning here.",
-               "* There is no choice here for \"weapon\" of \"type_filters.category\"."};
+               "* There is no choice here for \"map.scarab\" of \"type_filters.category\"."};
     QTest::newRow("a filter with a value of another kind")
         << filters(R"("misc_filters":{"filters":{"corrupted":{"min":1}}})")
         << QStringList{"* What \"misc_filters.corrupted\" asks could not be read."};
@@ -535,14 +540,24 @@ void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
     }
 }
 
-void TradeLinkTest::everyCategoryIsAClassOfTheGameData()
+// #779: a link's category that is made of whole classes is a choice of the
+// Type list, whether it is one class or a set of them.
+void TradeLinkTest::everyCategoryIsAChoiceOfTheFilter()
 {
-    QVERIFY(TradeCategories().size() > 40);
-    QStringList ids;
-    for (const auto &[id, name] : TradeCategories()) {
-        QVERIFY2(m_game_data->item_categories().contains(name), qPrintable(id));
-        QVERIFY2(!ids.contains(id), qPrintable(id));
-        ids << id;
+    const auto index = m_catalog->indexOf("type_filters.category");
+    const auto &choices = std::get<ComboPayload>((*m_catalog)[index].payload).choices;
+    for (const ItemCategory &category : ItemCategories()) {
+        const auto search = ReadTradeQuery(
+            QString(R"({"filters":{"type_filters":{"filters":{"category":{"option":"%1"}}}}})")
+                .arg(category.id)
+                .toUtf8(),
+            *m_catalog,
+            *m_game_data);
+        QVERIFY(search);
+        QCOMPARE(search->notes, QStringList());
+        QCOMPARE(std::get<ComboState>(search->states.at(size_t(index))).value,
+                 category.name.toLower());
+        QVERIFY2(choices.contains(category.name), qPrintable(category.id));
     }
 }
 

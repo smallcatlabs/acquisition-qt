@@ -2,6 +2,8 @@
 
 #include <QTest>
 
+#include <QFile>
+
 #include <limits>
 #include <optional>
 
@@ -9,6 +11,7 @@
 #include "filters/fieldnumber.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
@@ -27,6 +30,12 @@ private slots:
     void nameFilter();
     void categoryFilter();
     void categoryChoiceMatchesExactly();
+    // #779: the trade site's sets of item classes.
+    void categorySetFindsItsClasses_data();
+    void categorySetFindsItsClasses();
+    void categorySetsAreNoClassOfTheGame_data();
+    void categorySetsAreNoClassOfTheGame();
+    void categorySetsComeFirstWhenTheGameDataHasThem();
     void minMaxFilter();
     void percentPropertyFilters();
     void wardMapAndStackSizeFilters();
@@ -361,6 +370,145 @@ void FiltersTest::categoryChoiceMatchesExactly()
     QVERIFY(MatchesFilter(*sword, *category, state));
     QVERIFY(MatchesFilter(*rapier, *category, state));
     QVERIFY(!MatchesFilter(*jewel, *category, state));
+}
+
+namespace {
+
+    std::shared_ptr<const GameData> gameDataWithClasses(const QByteArray &item_classes)
+    {
+        return GameData::Build({.item_classes = item_classes});
+    }
+
+    QByteArray classesFixture(const QString &directory)
+    {
+        QFile file(QFINDTESTDATA("fixtures/" + directory + "/item_classes.min.json"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("missing item classes of %s", qPrintable(directory));
+        }
+        return file.readAll();
+    }
+
+    QStringList categoryChoices(const GameData &data)
+    {
+        BuyoutManagerFixture buyoutFixture;
+        const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, data);
+        return std::get<ComboPayload>(findComboFilterSpec(catalog, "Category")->payload).choices;
+    }
+
+} // namespace
+
+// #779: the choice of a set finds the items of its classes and no other, one
+// of a set in it included.
+void FiltersTest::categorySetFindsItsClasses_data()
+{
+    QTest::addColumn<QString>("set");
+    QTest::addColumn<QStringList>("found");
+    QTest::newRow("weapon") << "any weapon" << QStringList{"Claws", "Sceptres", "Bows"};
+    QTest::newRow("one-handed") << "one-handed weapon" << QStringList{"Claws", "Sceptres"};
+    QTest::newRow("mace") << "any one-handed mace" << QStringList{"Sceptres"};
+    QTest::newRow("map") << "any map" << QStringList{"Maps", "Breachstones"};
+    // The class of the nearly same name is that class only, and text that is
+    // no choice is a part of a class.
+    QTest::newRow("the class") << "maps" << QStringList{"Maps"};
+    QTest::newRow("text") << "s"
+                          << QStringList{"Claws", "Sceptres", "Bows", "Maps", "Breachstones"};
+    QTest::newRow("a part of a set's name") << "any" << QStringList{};
+}
+
+void FiltersTest::categorySetFindsItsClasses()
+{
+    QFETCH(QString, set);
+    QFETCH(QStringList, found);
+    const QStringList classes{"Claws", "Sceptres", "Bows", "Maps", "Breachstones"};
+    QStringList class_rows;
+    QStringList base_rows;
+    for (const QString &name : classes) {
+        class_rows << QString(R"("%1":{"name":"%1"})").arg(name);
+        base_rows << QString(R"("Items/%1":{"item_class":"%1","name":"Base of %1",)"
+                             R"("release_state":"released"})")
+                         .arg(name);
+    }
+    const auto data = GameData::Build({
+        .item_classes = "{" + class_rows.join(",").toUtf8() + "}",
+        .base_items = "{" + base_rows.join(",").toUtf8() + "}",
+    });
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, *data);
+    const auto *category = findComboFilterSpec(catalog, "Category");
+    QVERIFY(category);
+    QStringList matching;
+    for (const QString &name : classes) {
+        const auto item = makeFilterItem(name, "", 2, "Rare", {}, "Base of " + name, true, *data);
+        QCOMPARE(item->category(), name.toLower());
+        if (MatchesFilter(*item, *category, ComboState{set})) {
+            matching << name;
+        }
+    }
+    QCOMPARE(matching, found);
+}
+
+// #779: the filter holds one string, so no set can have a class's name.
+void FiltersTest::categorySetsAreNoClassOfTheGame_data()
+{
+    QTest::addColumn<QString>("directory");
+    QTest::newRow("Path of Exile 1") << "repoe";
+    QTest::newRow("Path of Exile 2") << "poe2-repoe";
+}
+
+void FiltersTest::categorySetsAreNoClassOfTheGame()
+{
+    QFETCH(QString, directory);
+    const auto data = gameDataWithClasses(classesFixture(directory));
+    const QStringList &classes = data->item_categories();
+    QVERIFY(classes.size() > 50);
+    QStringList names;
+    for (const ItemCategory &category : ItemCategories()) {
+        QVERIFY2(!names.contains(category.name), qPrintable(category.name));
+        names << category.name;
+        if (!category.classes.isEmpty()) {
+            QVERIFY2(!classes.contains(category.name, Qt::CaseInsensitive),
+                     qPrintable(category.name));
+        }
+    }
+    // Path of Exile 1 has every class of the table.
+    if (directory == "repoe") {
+        for (const ItemCategory &category : ItemCategories()) {
+            for (const QString &name :
+                 category.classes.isEmpty() ? QStringList{category.name} : category.classes) {
+                QVERIFY2(classes.contains(name), qPrintable(name));
+            }
+        }
+    }
+}
+
+// #779: the sets are offered first, in the trade site's order, and only those
+// the game data has a class of.
+void FiltersTest::categorySetsComeFirstWhenTheGameDataHasThem()
+{
+    const auto all = gameDataWithClasses(classesFixture("repoe"));
+    const QStringList sets{"Any Weapon",
+                           "One-Handed Weapon",
+                           "One-Handed Melee Weapon",
+                           "Two-Handed Melee Weapon",
+                           "Any Dagger",
+                           "Any One-Handed Sword",
+                           "Any One-Handed Mace",
+                           "Any Staff",
+                           "Any Armour",
+                           "Any Accessory",
+                           "Any Gem",
+                           "Any Jewel",
+                           "Any Flask",
+                           "Any Map",
+                           "Any Heist Equipment",
+                           "Any Heist Mission",
+                           "Sanctum Relic",
+                           "Any Currency",
+                           "Resonator"};
+    QCOMPARE(categoryChoices(*all), QStringList{kAnyFilterChoice} + sets + all->item_categories());
+
+    QCOMPARE(categoryChoices(*gameDataWithClasses(R"({"Ring":{"name":"Rings"}})")),
+             QStringList({kAnyFilterChoice, "Any Accessory", "Captured Beasts", "Rings"}));
 }
 
 void FiltersTest::minMaxFilter()

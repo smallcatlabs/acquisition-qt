@@ -188,7 +188,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 |---|---|---|
 | Top row | Tab | Substring of the stash tab or character name |
 | | Name | Substring of the item name |
-| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
@@ -270,6 +270,19 @@ refresh, an item's note or a tab's name priced in the game, and an import of
 old prices are followed too. Other searches that use *Priced* are filtered
 again when you next open them.
 
+### Sets of types
+
+The *Type* list starts with the trade site's categories that take in several
+item classes, such as *Any Weapon*, *One-Handed Melee Weapon*, *Any Armour* and
+*Any Currency*, in the site's order. The classes themselves follow. The site's
+*Flask* and *Map* are *Any Flask* and *Any Map* here. *Any Map* finds map
+fragments, breachstones, invitations and vault keys as well as maps; *Maps*
+finds the maps alone.
+
+A set is offered when the game data has a class of it. The sets are those of the
+Path of Exile 1 trade site: in a Path of Exile 2 session they do not find the
+classes only that game has, so *Any Weapon* leaves out crossbows and spears.
+
 ## Opening a trade site link
 
 The address of a search on the Path of Exile trade site holds the search
@@ -289,7 +302,8 @@ What comes across:
 - Every filter that is in the table [above](#filters) under the site's name,
   with its numbers or its *Yes* or *No*. A group of filters that is switched
   off on the site is switched off here, with its values.
-- The item category, when it is one *Type* here (*Ring* is *Rings*). *Base
+- The item category, when it is made of whole types: one (*Ring* is *Rings*) or
+  a [set of them](#sets-of-types) (*Any Weapon*, *Flask*, *Map*). *Base
   Jewel* becomes *Jewels*, which finds cluster jewels too, and *Support Gem*
   becomes *Support Gems*, which finds awakened ones too.
 - The stat groups with their types and bounds, and their rows. A row switched
@@ -309,8 +323,8 @@ Acquisition has no counterpart for:
   the table;
 - *Type* and *Rarity* when the site's group of them, *Type Filters*, is switched
   off, since they have no check box here;
-- a category that takes in several types, such as *Any Weapon*, *Flask* or
-  *Map*;
+- a category that is only a part of a type, such as *Cluster Jewel*, *Awakened
+  Support Gem* or *Scarab*;
 - a stat the game data does not name, and a total of the site's that is no
   pseudomod here, such as *+# total maximum Life*;
 - a stat that is asked with an option, the *Crucible* and *Mercenary* groups,

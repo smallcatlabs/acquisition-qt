@@ -8,6 +8,7 @@
 
 #include "buyoutmanager.h"
 #include "filters/filtermatchers.h"
+#include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "item.h"
 #include "itemlocation.h"
@@ -29,7 +30,16 @@ const QStringList &RarityChoices()
 static QStringList CategoryChoices(const GameData &gameData)
 {
     QStringList choices{kAnyFilterChoice};
-    choices.append(gameData.item_categories());
+    const QStringList &classes = gameData.item_categories();
+    // The trade site's sets of classes, when there is a class of the set.
+    for (const ItemCategory &category : ItemCategories()) {
+        if (std::ranges::any_of(category.classes, [&classes](const QString &name) {
+                return classes.contains(name);
+            })) {
+            choices.append(category.name);
+        }
+    }
+    choices.append(classes);
     return choices;
 }
 

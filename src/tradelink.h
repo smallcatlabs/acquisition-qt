@@ -9,7 +9,6 @@
 
 #include <expected>
 #include <set>
-#include <utility>
 #include <vector>
 
 #include "filters/filterspec.h"
@@ -40,7 +39,3 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
 std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData);
-
-// The site's item categories that are one item class of the game data, each
-// with that class's name: "accessory.ring", "Rings".
-const std::vector<std::pair<QString, QString>> &TradeCategories();
