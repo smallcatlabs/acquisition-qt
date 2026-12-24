@@ -29,6 +29,8 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "filters/filterspec.h"
+#include "filters/filterstate.h"
 #include "gamedata.h"
 #include "item.h"
 #include "modnamelist.h"
@@ -48,6 +50,8 @@ private slots:
     void backgroundSearchIgnoresCurrentFormState();
     void categoryAnySentinelDeactivatesFilter();
     void booleanFormAdapterRoundTrip();
+    // #836: the list of the kinds of legacy item.
+    void legacyFormAdapterRoundTrip();
     void theWheelOverAListPicksNothing_data();
     void theWheelOverAListPicksNothing();
     void minMaxFormAdapterRoundTrip();
@@ -547,6 +551,63 @@ void SearchFormTest::booleanFormAdapterRoundTrip()
     QCOMPARE(harness.delayedChanges, 0);
 }
 
+void SearchFormTest::legacyFormAdapterRoundTrip()
+{
+    SearchHarness harness;
+    auto *legacy = harness.findByLabel<QComboBox>("Legacy");
+    QVERIFY(legacy);
+    QVERIFY(!legacy->isEditable());
+    QStringList offered;
+    for (int entry = 0; entry < legacy->count(); ++entry) {
+        offered << legacy->itemText(entry);
+    }
+    QCOMPARE(offered, LegacyChoices());
+    QCOMPARE(legacy->currentText(), "<any>");
+    // The closed box has room for its longest entry, and is no narrower
+    // than a flag's list.
+    QVERIFY(legacy->width() >= legacy->sizeHint().width());
+    QVERIFY(legacy->width() >= harness.findByLabel<QComboBox>("Corrupted")->width());
+    const qsizetype index = harness.catalog.indexOf("acquisition.legacy");
+    QVERIFY(index >= 0);
+
+    Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<ComboState>(searchA.filterStateAt(index)), ComboState{});
+    QVERIFY(!IsActive(searchA.filterStateAt(index)));
+
+    // A pick filters at once, as a flag's does.
+    QTest::keyClick(legacy, Qt::Key_Down);
+    QCOMPARE(legacy->currentText(), "Any legacy");
+    QCOMPARE(harness.immediateChanges, 1);
+    QCOMPARE(harness.delayedChanges, 0);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<ComboState>(searchA.filterStateAt(index)), ComboState{"Any legacy"});
+    QVERIFY(IsActive(searchA.filterStateAt(index)));
+    QTest::keyClick(legacy, Qt::Key_Down);
+    QCOMPARE(legacy->currentText(), "Crucible");
+    QCOMPARE(harness.immediateChanges, 2);
+    harness.form.saveTo(searchA);
+    QCOMPARE(std::get<ComboState>(searchA.filterStateAt(index)), ComboState{"Crucible"});
+
+    harness.form.reset();
+    QCOMPARE(legacy->currentText(), "<any>");
+    Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
+    harness.form.saveTo(searchB);
+    QCOMPARE(std::get<ComboState>(searchB.filterStateAt(index)), ComboState{});
+    harness.form.loadFrom(searchA);
+    QCOMPARE(legacy->currentText(), "Crucible");
+    searchA.setFilterState(index, ComboState{"Scourged"});
+    harness.form.loadFrom(searchA);
+    QCOMPARE(legacy->currentText(), "Scourged");
+    // A kind this version does not have is shown as no choice.
+    searchA.setFilterState(index, ComboState{"Of a later version"});
+    harness.form.loadFrom(searchA);
+    QCOMPARE(legacy->currentText(), "<any>");
+    // Loading a search is no pick.
+    QCOMPARE(harness.immediateChanges, 2);
+    QCOMPARE(harness.delayedChanges, 0);
+}
+
 // #762: the wheel scrolls the form, whose lists stand one under the other.
 // Turned over a list it went to the next entry and filtered by it.
 void SearchFormTest::theWheelOverAListPicksNothing_data()
@@ -554,6 +615,7 @@ void SearchFormTest::theWheelOverAListPicksNothing_data()
     QTest::addColumn<QString>("caption");
     QTest::newRow("flag") << "Corrupted";
     QTest::newRow("rarity") << "Rarity";
+    QTest::newRow("legacy") << "Legacy";
     QTest::newRow("type") << "Type";
     QTest::newRow("type of a stat group") << QString();
 }
@@ -2068,7 +2130,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
         "Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, "
         "Veiled, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, Priced, Guardian, "
-        "Wickerman",
+        "Wickerman, Legacy",
         "Stat Filters:",
         "",
     };

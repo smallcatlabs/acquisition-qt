@@ -11,6 +11,7 @@
 #include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "item.h"
+#include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 
 const QStringList &RarityChoices()
@@ -22,6 +23,18 @@ const QStringList &RarityChoices()
                                      "Unique",
                                      "Unique (Foil)",
                                      "Any Non-Unique"};
+    return choices;
+}
+
+const QStringList &LegacyChoices()
+{
+    static const QStringList choices = [] {
+        QStringList all{kAnyFilterChoice, kAnyLegacyChoice};
+        for (const LegacyKind kind : LegacyKinds()) {
+            all.append(LegacyKindName(kind));
+        }
+        return all;
+    }();
     return choices;
 }
 
@@ -328,6 +341,15 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(flag("acquisition.wickerman", "Wickerman", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Wickerman;
     }));
+    // The kinds of legacy item, one list for all of them (#836). The site
+    // has a filter for some kinds and none for the idea; a link is written
+    // with the site's filter for the kind chosen (tradelink.cpp).
+    specs.push_back(
+        FilterSpec{"acquisition.legacy",
+                   "Legacy",
+                   FilterGroup::Misc,
+                   Immediate,
+                   ComboPayload{ComboMatchKind::Legacy, kAnyFilterChoice, LegacyChoices()}});
     specs.push_back(
         FilterSpec{"acquisition.stats", "Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
     return specs;
