@@ -75,6 +75,7 @@ private slots:
     void statGroupsRoundTrip();
     void statRowCanBeSwitchedOff();
     void statNameShowsItsStartWhenNotEdited();
+    void statRowThatNamesNoModIsMarked();
     void statRowThatIsOffIsDisabled();
     void statFieldsSayWhatTheyAre();
     void tabWalksTheStatRowsInOrder();
@@ -90,6 +91,9 @@ private slots:
     void statFiltersStartOpenAndCanBeClosed();
     void openingAGroupAsksForNoWiderForm();
     void resetListTakesTheSameChoiceAgain();
+    // #777: text of the Type list that is none of its entries.
+    void typedTypeComesBackWithItsSearch();
+    void typeLoadedBeforeItsChoicesIsKept();
     // Last: it loads more item classes, for every test after it.
     void refreshedChoicesKeepTheChosenCategory();
 };
@@ -1657,6 +1661,52 @@ void SearchFormTest::statNameShowsItsStartWhenNotEdited()
     QCOMPARE(box->cursorPosition(), 0);
 }
 
+// #778: a row whose text names no mod shows it, as a number box shows text
+// that is not a number (#270); typed, or loaded with a search. The names are
+// those the row's list offers, case ignored. The row still filters.
+void SearchFormTest::statRowThatNamesNoModIsMarked()
+{
+    SearchHarness harness(QStringList{"+# to maximum Life"});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    const auto load = [&](const QString &name) {
+        search.setFilterState(modsIndex,
+                              ModsState{{StatGroup{StatGroupType::Not, {ModRow{name, {}, {}}}}}});
+        harness.form.loadFrom(search);
+    };
+    const auto marked = [&harness] {
+        const QLineEdit *box = modNameBox(harness.host);
+        return box->toolTip().startsWith("Not a stat's name") && !box->styleSheet().isEmpty();
+    };
+
+    load("maximum life");
+    QVERIFY(marked());
+    QVERIFY(IsActive(search.filterStateAt(modsIndex)));
+    load("");
+    QVERIFY(!marked());
+    load("+# TO maximum life");
+    QVERIFY(!marked());
+    QCOMPARE(modNameBox(harness.host)->toolTip(), "+# TO maximum life");
+
+    QLineEdit *box = modNameBox(harness.host);
+    box->selectAll();
+    typeInto(box, "maximum life");
+    QVERIFY(marked());
+    QVERIFY(chooseModName(box, "+# to maximum Life"));
+    QVERIFY(!marked());
+    typeInto(box, " ");
+    QVERIFY(!marked());
+    box->selectAll();
+    typeInto(box, "  ");
+    QVERIFY(!marked());
+
+    // Before the game data loads there are no names to know one by.
+    harness.modNameList.SetNames({});
+    load("maximum life");
+    QVERIFY(!marked());
+}
+
 // #765: the boxes of a row that is off cannot be edited, and look it. Its
 // check box and its remove button still work.
 void SearchFormTest::statRowThatIsOffIsDisabled()
@@ -1904,8 +1954,7 @@ void SearchFormTest::textAndComboFormAdapterRoundTrip()
     category->setCurrentIndex(weaponsIndex);
     searchB.setFilterState(categoryIndex, ComboState{"Missing category"});
     harness.form.loadFrom(searchB);
-    QCOMPARE(category->currentIndex(), 0);
-    QCOMPARE(category->currentText(), categoryPayload->anySentinel);
+    QCOMPARE(category->currentText(), "Missing category");
 
     harness.form.loadFrom(searchA);
     QCOMPARE(tab->text(), "Alpha Tab");
@@ -2282,6 +2331,73 @@ void SearchFormTest::resetListTakesTheSameChoiceAgain()
     harness.form.saveTo(search);
     const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
     QCOMPARE(std::get<ComboState>(search.filterStateAt(categoryIndex)).value, QString("weapons"));
+}
+
+// #777: text typed into the Type list that is none of its entries filters by
+// a part of the class, and comes back with its search. It opens no list of
+// choices then: nobody is typing. A list that takes no text has no such value.
+void SearchFormTest::typedTypeComesBackWithItsSearch()
+{
+    SearchHarness harness;
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QVERIFY(categoryIndex >= 0);
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    QVERIFY(category);
+    harness.host.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&harness.host));
+    const auto typeOf = [categoryIndex](const Search &search) {
+        return std::get<ComboState>(search.filterStateAt(categoryIndex)).value;
+    };
+
+    Search blank(*harness.buyoutFixture.manager, "Blank", harness.catalog);
+    Search typed(*harness.buyoutFixture.manager, "Typed", harness.catalog);
+    category->setCurrentText("Weap");
+    harness.form.saveTo(typed);
+    QCOMPARE(typeOf(typed), "weap");
+
+    harness.form.loadFrom(blank);
+    QCOMPARE(category->currentText(), kAnyFilterChoice);
+    harness.form.loadFrom(typed);
+    QCOMPARE(category->currentText(), "weap");
+    harness.form.saveTo(typed);
+    QCOMPARE(typeOf(typed), "weap");
+    QTest::qWait(500); // the list of choices opens 350 ms after an edit
+    QVERIFY(!category->findChild<QCompleter *>()->popup()->isVisible());
+
+    harness.form.loadFrom(blank);
+    harness.form.saveTo(blank);
+    QCOMPARE(typeOf(blank), "");
+}
+
+// #777: a search can be loaded before the game data has filled the Type list.
+// Its class is still its type then, and is the entry once there is one.
+void SearchFormTest::typeLoadedBeforeItsChoicesIsKept()
+{
+    SearchHarness harness;
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QVERIFY(categoryIndex >= 0);
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    QVERIFY(category);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    const auto savedType = [&] {
+        harness.form.saveTo(search);
+        return std::get<ComboState>(search.filterStateAt(categoryIndex)).value;
+    };
+    search.setFilterState(categoryIndex, ComboState{"amulets"});
+    harness.form.loadFrom(search);
+    QCOMPARE(savedType(), "amulets");
+
+    // Game data without the class, then with it.
+    harness.catalog.SetGameData(
+        *GameData::Build({.item_classes = R"json({"Other":{"name":"Rings"}})json"}));
+    harness.form.refreshChoices();
+    QCOMPARE(savedType(), "amulets");
+    harness.catalog.SetGameData(
+        *GameData::Build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
+    harness.form.refreshChoices();
+    QCOMPARE(category->currentText(), "Amulets");
+    QCOMPARE(category->currentIndex(), category->findText("Amulets"));
+    QCOMPARE(savedType(), "amulets");
 }
 
 void SearchFormTest::refreshedChoicesKeepTheChosenCategory()

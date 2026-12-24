@@ -30,6 +30,7 @@ private slots:
     void minMaxFilter();
     void percentPropertyFilters();
     void wardMapAndStackSizeFilters();
+    void damageBoundFindsOnlyWeaponsWithThatDamage();
     void defaultAndRequiredFilters();
     void requirementSpellingsAndCatalystQuality();
     void requirementsWithMarkupAreFound();
@@ -556,6 +557,39 @@ void FiltersTest::wardMapAndStackSizeFilters()
         const auto *filter = findMinMaxFilterSpec(catalog, caption);
         QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{0.0, std::nullopt}), caption);
         QVERIFY2(!MatchesFilter(*without, *filter, MinMaxState{std::nullopt, 1000.0}), caption);
+    }
+}
+
+// #776: a max on a weapon's damage does not find what deals none of it: a ring,
+// or an axe with no chaos damage. Without a bound the filter finds both.
+void FiltersTest::damageBoundFindsOnlyWeaponsWithThatDamage()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto ring = readSceneItem("character-wickerman.json", "Topaz Ring");
+    // 11-21 physical, 1.50 attacks a second.
+    const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
+
+    struct Expected
+    {
+        const char *caption;
+        bool findsAxe;
+    };
+    for (const auto &[caption, findsAxe] : {Expected{"Damage per Second", true},
+                                            Expected{"Physical DPS", true},
+                                            Expected{"Elemental DPS", false},
+                                            Expected{"Chaos DPS", false},
+                                            Expected{"Attacks per Second", true},
+                                            Expected{"Critical Chance", true}}) {
+        const auto *filter = findMinMaxFilterSpec(catalog, caption);
+        QVERIFY2(filter, caption);
+        const MinMaxState atMost100{std::nullopt, 100.0};
+        QVERIFY2(!MatchesFilter(*ring, *filter, atMost100), caption);
+        QVERIFY2(!MatchesFilter(*ring, *filter, MinMaxState{0.0, std::nullopt}), caption);
+        QVERIFY2(MatchesFilter(*axe, *filter, atMost100) == findsAxe, caption);
+        QVERIFY2(!IsActive(MakeDefaultState(*filter)), caption);
+        QVERIFY2(MatchesFilter(*ring, *filter, MinMaxState{}), caption);
+        QVERIFY2(MatchesFilter(*axe, *filter, MinMaxState{}), caption);
     }
 }
 

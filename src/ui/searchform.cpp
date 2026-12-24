@@ -159,8 +159,7 @@ namespace {
             const auto *comboState = std::get_if<ComboState>(&state);
             Q_ASSERT(comboState);
             if (comboState) {
-                const int index = m_combobox->findText(comboState->value, Qt::MatchFixedString);
-                m_combobox->setCurrentIndex(std::max(0, index));
+                show(comboState->value);
             }
         }
 
@@ -183,11 +182,24 @@ namespace {
             const QSignalBlocker blocker(m_combobox);
             const QString chosen = m_combobox->currentText();
             m_model->setStringList(choices);
-            m_combobox->setCurrentIndex(
-                std::max(0, m_combobox->findText(chosen, Qt::MatchFixedString)));
+            show(chosen);
         }
 
     private:
+        // Shows the entry `value` names. Text that is no entry is shown as it
+        // is in a list the user can type in, and is the first entry in
+        // another (#777).
+        void show(const QString &value)
+        {
+            const int index = m_combobox->findText(value, Qt::MatchFixedString);
+            auto *typedIn = qobject_cast<SearchComboBox *>(m_combobox);
+            if (typedIn && (index < 0) && !value.isEmpty()) {
+                typedIn->showText(value);
+            } else {
+                m_combobox->setCurrentIndex(std::max(0, index));
+            }
+        }
+
         ComboMatchKind m_matchKind;
         QString m_anySentinel;
         QStringListModel *m_model = nullptr;
@@ -696,6 +708,13 @@ void SearchForm::refreshChoices()
         if (const auto *payload = std::get_if<ComboPayload>(&m_catalog[index].payload)) {
             m_adapters[static_cast<size_t>(index)]->setChoices(payload->choices);
         }
+    }
+}
+
+void SearchForm::modNamesChanged()
+{
+    for (const auto &adapter : m_adapters) {
+        adapter->modNamesChanged();
     }
 }
 

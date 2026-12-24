@@ -65,7 +65,8 @@ The first name in the list is highlighted. The arrow keys move through the
 list without changing what you typed; **Enter**, or a click, puts the
 highlighted name in the box. **Esc** closes the list, and **Tab** or a click
 elsewhere leaves the box, both keeping what you typed. A row filters by the
-text in its box, so you can also type a name yourself.
+text in its box, so you can also type a name yourself. Text that is no name
+the list can offer is shown in red, and matches no item.
 
 A row finds a mod whatever the case of its name. The game data spells a few
 mods two ways, such as `+#% Chance to Block Spell Damage while holding a Shield`

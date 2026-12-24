@@ -178,11 +178,11 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 |---|---|---|
 | Top row | Tab | Substring of the stash tab or character name |
 | | Name | Substring of the item name |
-| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique |
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
-| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS |
+| | Damage per Second, Physical DPS, Elemental DPS, Chaos DPS | Total, physical, elemental, and chaos DPS; an item that deals none of that damage is not found |
 | Armour Filters | Armour, Evasion, Energy Shield, Ward, Block | Armour, Evasion Rating, Energy Shield, Ward, Chance to Block |
 | Socket Filters | Sockets | How many sockets the item has (min and max), and at least this many red (R), green (G), blue (B) and white (W) ones |
 | | Link Groups | The same, asked of one group of linked sockets |
