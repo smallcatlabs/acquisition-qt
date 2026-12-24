@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Tom Holz
+"""Build the legacy reference dataset the application bundles (#840).
+
+    python3 -I tools/legacy_dataset/build_legacy_dataset.py build [--check]
+    python3 -I tools/legacy_dataset/build_legacy_dataset.py vendor <path-of-building-checkout>
+
+`build` reads the copy of Path of Building's unique items kept in
+data/legacy/pathofbuilding and the facts written by hand in
+data/legacy/curated.json, and writes data/legacy/legacy_reference.json, the
+file the application carries. With --check it writes nothing and fails when
+the file is not what it would write. Its last line counts what it read.
+
+`vendor` replaces that copy with the files of a checkout of
+https://github.com/PathOfBuildingCommunity/PathOfBuilding, and records the
+checkout's commit and that commit's day in data/legacy/pathofbuilding/REVISION.
+Run `build` after it and review both diffs. README.md beside this script says
+what the dataset holds and what it leaves out.
+
+Nothing here reads the network, and nothing but the Python standard library
+is used. The output depends on the inputs alone: no clock, no host name, and
+every list is in an order the inputs give.
+"""
+
+import argparse
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+DATA = ROOT / "data" / "legacy"
+VENDORED = DATA / "pathofbuilding"
+CURATED = DATA / "curated.json"
+OUTPUT = DATA / "legacy_reference.json"
+
+# Changing what the file means to a reader changes this, and the reader
+# (src/legacyreference.cpp) with it.
+FORMAT = 1
+
+POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
+
+# Where a checkout keeps its unique items, and which of the files there are
+# lists of items written out. The others in Special/ are programs and their
+# tables (Generated.lua, WatchersEye.lua, BoundByDestiny.lua): they need
+# Path of Building to run, and their uniques are not in the dataset.
+POB_UNIQUES = pathlib.PurePosixPath("src/Data/Uniques")
+POB_SPECIAL = ("Special/New.lua", "Special/race.lua")
+POB_NOT_READ = ("Special/BoundByDestiny.lua", "Special/Generated.lua", "Special/WatchersEye.lua")
+
+# The lines of an item that say something about it and are not its mods.
+# A line shaped like one of these whose key is not here is a mod: Kalandra's
+# Touch reads "Left Ring slot: ...".
+HEADERS = {
+    "Crafted",
+    "Energy Shield",
+    "Has Alt Variant",
+    "Has Alt Variant Three",
+    "Has Alt Variant Two",
+    "Implicits",
+    "Item Level",
+    "League",
+    "LevelReq",
+    "Limited to",
+    "Radius",
+    "Selected Alt Variant",
+    "Selected Alt Variant Three",
+    "Selected Alt Variant Two",
+    "Selected Variant",
+    "Selected Variant Group",
+    "Sockets",
+    "Source",
+    "Suffix",
+    "Talisman Tier",
+    "Upgrade",
+    "Variant",
+    "Version",
+}
+# What an item copied from the game begins with, ahead of its name.
+PREAMBLE = {"Item Class", "Rarity"}
+
+# The marks ahead of a mod's text. These say which forms of the item have the
+# line, or how the line came to be on it; the rest are Path of Building's own
+# (what it searches by, where a roll stands, which lines exclude each other).
+INDEX_MARKS = {"variant": "variants", "version": "versions"}
+FLAG_MARKS = {"crafted", "enchant", "fractured"}
+DROPPED_MARKS = {"tags", "range", "group"}
+
+NOT_OBTAINABLE = "No longer obtainable"
+
+ITEM = re.compile(r"\[\[\n(.*?)\]\]", re.DOTALL)
+HEADER = re.compile(r"^([A-Z][A-Za-z ]*): (.*)$")
+MARK = re.compile(r"^\{([a-z]+)(?::([^}]*))?\}")
+# Lines among the headers that are neither: what the item needs, and how it
+# is influenced ("Elder Item").
+PLAIN_HEADER = re.compile(
+    r"^(Requires Level \d+"
+    r"|(Shaper|Elder|Crusader|Redeemer|Hunter|Warlord|Searing Exarch|Eater of Worlds) Item)$"
+)
+# Path of Building's LICENSE.md opens with its own licence and goes on with
+# those of the libraries it ships, each under a line of asterisks.
+LICENCE_RULE = re.compile(r"^\*{20,}$", re.MULTILINE)
+VERSION = r"\d+\.\d+(?:\.\d+)*[a-z]?"
+PRE_VERSION = re.compile(rf"\bPre ({VERSION})")
+ONLY_VERSION = re.compile(rf"^{VERSION}$")
+
+
+class Unreadable(Exception):
+    """An input is not in the shape this script reads."""
+
+
+def take_marks(line, where):
+    """A line without the marks ahead of it, and what the marks say."""
+    marks = {}
+    while match := MARK.match(line):
+        name, value = match.group(1), match.group(2)
+        line = line[match.end() :]
+        if name in INDEX_MARKS:
+            if not value or not all(part.isdigit() for part in value.split(",")):
+                raise Unreadable(f"{where}: the mark {match.group(0)} lists no numbers")
+            # Path of Building counts from 1; the dataset's lists from 0.
+            indices = sorted({int(part) - 1 for part in value.split(",")})
+            marks.setdefault(INDEX_MARKS[name], []).extend(indices)
+        elif name in FLAG_MARKS and value is None:
+            marks.setdefault("flags", []).append(name)
+        elif name in DROPPED_MARKS and value is not None:
+            pass
+        else:
+            raise Unreadable(f"{where}: the mark {match.group(0)} is not one this script knows")
+    return line, marks
+
+
+def form(name):
+    """One of an item's variants or versions, from its name."""
+    entry = {"name": name}
+    if match := PRE_VERSION.search(name):
+        entry["retired_in"] = match.group(1)
+    elif ONLY_VERSION.match(name):
+        # "Variant: 3.19.0" beside "Variant: Current": not the current form,
+        # and the name does not say whether it ended or began with that version.
+        entry["as_of"] = name
+    return entry
+
+
+def drop_undeclared(entry, key, count, where):
+    """Path of Building has lines marked for a variant the item does not
+    declare (Mutewind Pennant's fifth of four). It shows such a line for the
+    variants that are declared, and so does the dataset; `build` says where."""
+    undeclared = [index for index in entry.get(key, []) if not 0 <= index < count]
+    if undeclared:
+        entry[key] = [index for index in entry[key] if index not in undeclared]
+        numbers = ", ".join(str(index + 1) for index in undeclared)
+        print(
+            f"{where}: {entry.get('text', entry.get('name'))!r} is marked for {key[:-1]} "
+            f"{numbers}, and {count} are declared",
+            file=sys.stderr,
+        )
+        if not entry[key]:
+            raise Unreadable(f"{where}: and for no declared one")
+
+
+def parse_item(text, where):
+    """One unique item, from the lines Path of Building keeps for it."""
+    lines = [line.strip() for line in text.split("\n")]
+    lines = [line for line in lines if line]
+    while lines and (match := HEADER.match(lines[0])) and match.group(1) in PREAMBLE:
+        lines.pop(0)
+    if len(lines) < 2:
+        raise Unreadable(f"{where}: an item needs a name and a base type")
+    name = lines.pop(0)
+    where = f"{where} ({name})"
+
+    # The base type, or one for each variant that has its own.
+    bases = []
+    while lines and (not bases or lines[0].startswith("{variant:")):
+        base_name, marks = take_marks(lines.pop(0), where)
+        if set(marks) - {"variants"}:
+            raise Unreadable(f"{where}: the base type {base_name} carries more than a variant")
+        bases.append({"name": base_name} | marks)
+
+    # Headers and mods come in any order (a `Source:` can follow the first
+    # mods), except that the implicits are the mods right after `Implicits:`.
+    item = {"name": name, "bases": bases, "obtainable": True}
+    variants, versions, mods = [], [], []
+    implicits_from, implicit_count = 0, 0
+    for line in lines:
+        match = HEADER.match(line)
+        if match and match.group(1) in HEADERS:
+            key, value = match.groups()
+            if key == "Variant":
+                variants.append(form(value))
+            elif key == "Version":
+                versions.append(form(value))
+            elif key == "Implicits":
+                implicits_from, implicit_count = len(mods), int(value)
+            elif key == "League":
+                item["leagues"] = [league.strip() for league in value.split(",")]
+            elif key == "Source" and value == NOT_OBTAINABLE:
+                item["obtainable"] = False
+        elif not PLAIN_HEADER.match(line):
+            text, marks = take_marks(line, where)
+            if not text:
+                raise Unreadable(f"{where}: {line!r} is marks and no text")
+            mods.append({"text": text} | marks)
+
+    for entry in bases + mods:
+        drop_undeclared(entry, "variants", len(variants), where)
+        drop_undeclared(entry, "versions", len(versions), where)
+    if variants:
+        item["variants"] = variants
+    if versions:
+        item["versions"] = versions
+    implicits_to = implicits_from + implicit_count
+    if implicits_to > len(mods):
+        raise Unreadable(f"{where}: {implicit_count} implicits declared, and fewer lines follow")
+    item["implicits"] = mods[implicits_from:implicits_to]
+    item["explicits"] = mods[:implicits_from] + mods[implicits_to:]
+    return item
+
+
+def parse_file(text, where):
+    """The unique items of one of Path of Building's files, in its order."""
+    return [
+        parse_item(match.group(1), f"{where}, item {number}")
+        for number, match in enumerate(ITEM.finditer(text), start=1)
+    ]
+
+
+def vendored_files(directory):
+    """The files of unique items in a directory laid out as POB_UNIQUES is."""
+    files = sorted(path for path in directory.glob("*.lua"))
+    files += [directory / name for name in POB_SPECIAL if (directory / name).is_file()]
+    return files
+
+
+def read_revision(path):
+    """The commit and its day, as `vendor` records them."""
+    fields = dict(
+        line.split(": ", 1) for line in path.read_text(encoding="utf-8").splitlines() if line
+    )
+    if not re.fullmatch(r"[0-9a-f]{40}", fields.get("commit", "")):
+        raise Unreadable(f"{path}: no commit")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("date", "")):
+        raise Unreadable(f"{path}: no date")
+    return fields["commit"], fields["date"]
+
+
+def read_curated(path):
+    """The facts written by hand: the item types that no longer drop."""
+    curated = json.loads(path.read_text(encoding="utf-8"))
+    item_types = curated.get("item_types", [])
+    for entry in item_types:
+        unknown = set(entry) - {"name", "drops", "since", "source"}
+        if unknown or not isinstance(entry.get("name"), str) or not isinstance(
+            entry.get("drops"), bool
+        ):
+            raise Unreadable(f"{path}: {entry!r} is not an item type with `name` and `drops`")
+        if not entry.get("source"):
+            raise Unreadable(f"{path}: {entry['name']} names no source")
+    names = [entry["name"] for entry in item_types]
+    if len(set(names)) != len(names):
+        raise Unreadable(f"{path}: an item type is listed twice")
+    return sorted(item_types, key=lambda entry: entry["name"])
+
+
+def build(vendored=VENDORED, curated=CURATED):
+    """The dataset, as the text of its file."""
+    commit, date = read_revision(vendored / "REVISION")
+    uniques = []
+    for path in vendored_files(vendored / "Uniques"):
+        where = path.relative_to(vendored).as_posix()
+        uniques += parse_file(path.read_text(encoding="utf-8"), where)
+    # By name, then base type; Python's sort keeps the files' order within
+    # those, and a name can be there more than once with one base type
+    # (Precursor's Emblem).
+    uniques.sort(key=lambda item: (item["name"], item["bases"][0]["name"]))
+    dataset = {
+        "format": FORMAT,
+        "sources": [
+            {
+                "name": "Path of Building Community",
+                "url": POB_URL,
+                "revision": commit,
+                "date": date,
+                "licence": "MIT",
+                "notice": (vendored / "LICENSE.md").read_text(encoding="utf-8"),
+            }
+        ],
+        "uniques": uniques,
+        "item_types": read_curated(curated),
+    }
+    return render(dataset)
+
+
+def render(dataset):
+    """One unique, and one item type, to a line: a release's changes are then
+    a diff of the lines of the items that changed."""
+
+    def compact(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+    def rows(values):
+        if not values:
+            return "[]"
+        return "[\n" + ",\n".join("    " + compact(value) for value in values) + "\n  ]"
+
+    return (
+        "{\n"
+        f'  "format": {compact(dataset["format"])},\n'
+        f'  "sources": {rows(dataset["sources"])},\n'
+        f'  "uniques": {rows(dataset["uniques"])},\n'
+        f'  "item_types": {rows(dataset["item_types"])}\n'
+        "}\n"
+    )
+
+
+def summary(text):
+    dataset = json.loads(text)
+    uniques = dataset["uniques"]
+
+    def retired(item):
+        return [
+            entry
+            for entry in item.get("variants", []) + item.get("versions", [])
+            if "retired_in" in entry
+        ]
+
+    return (
+        f"{len(uniques)} uniques, {sum(1 for item in uniques if retired(item))} with a retired "
+        f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
+        f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
+        f"{len(dataset['item_types'])} item types"
+    )
+
+
+def vendor(checkout):
+    source = checkout / POB_UNIQUES
+    if not source.is_dir():
+        raise Unreadable(f"{source} is not a directory: not a Path of Building checkout")
+
+    def git(*arguments):
+        return subprocess.run(
+            ["git", "-C", str(checkout), *arguments], check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    if git("status", "--porcelain", "--", str(POB_UNIQUES), "LICENSE.md"):
+        raise Unreadable(f"{checkout} has changes of its own in the files to copy")
+    commit = git("rev-parse", "HEAD")
+    date = git("log", "-1", "--format=%cd", "--date=format:%Y-%m-%d")
+
+    target = VENDORED / "Uniques"
+    if target.exists():
+        shutil.rmtree(target)
+    for path in vendored_files(source):
+        copy = target / path.relative_to(source)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        # As text, so that the copy has the line ends this repository keeps.
+        copy.write_text(path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    # Its own licence only: nothing of the libraries it ships is copied.
+    licence = LICENCE_RULE.split((checkout / "LICENSE.md").read_text(encoding="utf-8"))
+    if len(licence) < 3 or "Path of Building" not in licence[0] or "Copyright" not in licence[1]:
+        raise Unreadable(f"{checkout / 'LICENSE.md'} does not open with Path of Building's licence")
+    (VENDORED / "LICENSE.md").write_text(
+        f"{licence[0].strip()}\n\n{licence[1].strip()}\n", encoding="utf-8", newline="\n"
+    )
+    (VENDORED / "REVISION").write_text(
+        f"commit: {commit}\ndate: {date}\n", encoding="utf-8", newline="\n"
+    )
+    print(f"Copied {POB_UNIQUES} of {commit} ({date}); not read: {', '.join(POB_NOT_READ)}")
+
+
+def main(arguments):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    build_command = commands.add_parser("build")
+    build_command.add_argument("--check", action="store_true")
+    commands.add_parser("vendor").add_argument("checkout", type=pathlib.Path)
+    options = parser.parse_args(arguments)
+    try:
+        if options.command == "vendor":
+            vendor(options.checkout.resolve())
+            return 0
+        text = build()
+        if not options.check:
+            OUTPUT.write_text(text, encoding="utf-8", newline="\n")
+        elif not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != text:
+            print(f"{OUTPUT} is not what `build` writes from the inputs", file=sys.stderr)
+            return 1
+        print(summary(text))
+        return 0
+    except Unreadable as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

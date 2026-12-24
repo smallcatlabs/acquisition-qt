@@ -1,0 +1,10 @@
+{
+  "item_types": [
+    {
+      "name": "Eternal Orb",
+      "drops": false,
+      "since": "2.0.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/1302066"
+    }
+  ]
+}
