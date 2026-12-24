@@ -811,6 +811,17 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
         << QByteArray()
         << QStringList{"\"#% reduced Movement Speed\" is asked for as the site's \"#% increased "
                        "Movement Speed\", below zero."};
+    QTest::newRow("a negated name with a bound below zero")
+        << stats({{.rows = {{.mod = "explicit #% reduced Movement Speed", .min = -5}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"explicit.stat_2250533757",)"
+                      R"("value":{"max":0},"disabled":false}]})")
+        << QByteArray()
+        << QStringList{"\"#% reduced Movement Speed\" is asked for as the site's \"#% increased "
+                       "Movement Speed\", below zero."};
+    QTest::newRow("a total of added damage in another case")
+        << stats({{.rows = {{.mod = "adds # to # damage to attacks"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"pseudo.pseudo_adds_damage_to_attacks"}]})")
+        << QByteArray() << QStringList();
     // A name is one whatever its case, and so is its source.
     QTest::newRow("a source in another case")
         << stats({{.rows = {{.mod = "Implicit +# to Maximum Life"}}}})

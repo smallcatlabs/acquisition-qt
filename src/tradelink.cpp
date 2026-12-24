@@ -590,7 +590,7 @@ namespace {
                              .arg(name, negated_name));
                 const auto below = [](double number) { return 0.0 - number; };
                 value.min = row.max.transform(below);
-                value.max = below(row.min.value_or(0));
+                value.max = below(std::max(0.0, row.min.value_or(0)));
                 value.weight = value.weight.transform(below);
             }
             Stat stat{.id = id};
@@ -611,7 +611,9 @@ namespace {
             const QStringList all = m_game_data.TradeIdsOf(name);
             for (const QString &source : sources) {
                 QStringList ids = all.filter(QRegularExpression("^" + source + "\\."));
-                ids.removeIf([&name](const QString &id) { return IsTotalReadAsPlain(id, name); });
+                ids.removeIf([this](const QString &id) {
+                    return IsTotalReadAsPlain(id, m_game_data.TradeStatOf(id).mod_name);
+                });
                 if (ids.size() > 1) {
                     return OneOf(ids, name);
                 }
