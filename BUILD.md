@@ -313,18 +313,23 @@ with `cmake -P`: `filters_boundary` and `core_boundary`
 (`cmake/boundary_check.cmake`), `glaze_boundary`, `payloads_boundary`,
 `worker_network_boundary` and `decision_citations`. Such a test is green on a
 tree that keeps the rule whether or not the script still refuses anything. So
-each script has a second test, `<script>_cases`
-(`cmake/<script>_test.cmake`), which runs it on small trees it writes: one for
-each thing the script must refuse, and some it must accept. A rule added to a
-script comes with its case. `cmake/check_cases.cmake` is what the case tests
-share, and says how one is written.
+each script but the last carries a control (`cmake/check_control.cmake`):
+on every run it first writes a small tree into the build directory that
+breaks each of its rules once, and fails unless it refuses everything planted
+there; only then does it read the real tree. A script that has stopped seeing
+fails by itself. A rule added to a script comes with a line of the control
+that breaks it, and the pull request that changes a rule says how the
+violation was planted in the tree by hand and seen to fail: the control shows
+that a rule refuses, not what it accepts. `decision_citations` has a second
+test instead, `decision_citations_cases`, which runs it on small trees of
+each rule's cases.
 
 A script that walks a source's lines gets them from
 `cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
 joins lines at an unmatched square bracket, so a check that walked one passed
 over the lines after such a bracket (#606). The reader is still
 `file(STRINGS)`; its lines come back one to an element, each as the file has
-it. The `source_lines` test tries it.
+it. Each control plants its violation after such a line.
 
 ### Window tests
 
