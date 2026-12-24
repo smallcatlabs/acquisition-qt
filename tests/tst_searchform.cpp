@@ -621,6 +621,15 @@ void SearchFormTest::minMaxFormAdapterRoundTrip()
     QCOMPARE(critMax->text(), "12.5");
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, 1);
+
+    // #766: every digit is shown, because the box is saved without an edit.
+    const FilterState exact = MinMaxState{.min = 1.500001, .max = 100000};
+    searchA.setFilterState(critIndex, exact);
+    harness.form.loadFrom(searchA);
+    QCOMPARE(critMin->text(), "1.500001");
+    QCOMPARE(critMax->text(), "100000");
+    harness.form.saveTo(searchA);
+    QVERIFY(searchA.filterStateAt(critIndex) == exact);
 }
 
 // #763: a socket filter has six boxes, whose edits are applied when the user
@@ -684,6 +693,14 @@ void SearchFormTest::socketsFormAdapterRoundTrip()
     harness.form.loadFrom(searchA);
     QCOMPARE(texts(sockets), QStringList({"", "2", "", "1", "3", ""}));
     QCOMPARE(texts(groups), QStringList({"1", "", "3", "", "", "6"}));
+
+    // Every digit is shown, because the box is saved without an edit.
+    const FilterState exact = SocketsState{.r = 1234567, .min = 5.000001};
+    searchA.setFilterState(socketsIndex, exact);
+    harness.form.loadFrom(searchA);
+    harness.form.saveTo(searchA);
+    QVERIFY(searchA.filterStateAt(socketsIndex) == exact);
+
     // Neither a reset nor a load is an edit.
     QCOMPARE(harness.immediateChanges, 0);
     QCOMPARE(harness.delayedChanges, edits);
@@ -1557,13 +1574,25 @@ void SearchFormTest::statGroupsRoundTrip()
     Search other(*harness.buyoutFixture.manager, "B", harness.catalog);
     const ModsState state{
         {StatGroup{StatGroupType::WeightedSum,
-                   {ModRow{"First", 1.0, 2.0, 0.1234567}, ModRow{"Second", 3.0, {}, {}, false}},
-                   10.0,
+                   {ModRow{"First", 100000, 200000, 300000},
+                    ModRow{"Third", 1.0, 2.0, 0.1234567},
+                    ModRow{"Second", 3.0, {}, {}, false}},
+                   400000,
                    1234567.5},
          StatGroup{},
          StatGroup{StatGroupType::Count, {ModRow{"Third", {}, {}}, ModRow{}}, {}, 1.0}}};
     search.setFilterState(modsIndex, state);
     harness.form.loadFrom(search);
+
+    // Every digit, and no exponent, in a row's boxes and in a group's.
+    QStringList texts;
+    for (const auto *box : harness.host.findChildren<QLineEdit *>()) {
+        texts << box->text();
+    }
+    for (const char *text : {"100000", "200000", "300000", "400000", "1234567.5", "0.1234567"}) {
+        QVERIFY2(texts.contains(text), text);
+    }
+
     harness.form.loadFrom(other);
     harness.form.saveTo(other);
     QCOMPARE(std::get<ModsState>(other.filterStateAt(modsIndex)), ModsState{});

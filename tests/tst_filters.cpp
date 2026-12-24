@@ -22,6 +22,7 @@ class FiltersTest : public QObject
     Q_OBJECT
 
 private slots:
+    void everyFilterHasAnIdOfItsOwn();
     void tabFilter();
     void nameFilter();
     void categoryFilter();
@@ -166,6 +167,19 @@ static void verifyBooleanPredicate(const FilterSpec &spec,
     const BoolState any;
     QVERIFY(MatchesFilter(*with, spec, any));
     QVERIFY(MatchesFilter(*without, spec, any));
+}
+
+// #766: a filter's id names it in a trade site link, so no two share one.
+void FiltersTest::everyFilterHasAnIdOfItsOwn()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    for (qsizetype index = 0; index < catalog.size(); ++index) {
+        QVERIFY2(!catalog[index].id.isEmpty(), qPrintable(catalog[index].caption));
+        // The first with the id is this one.
+        QCOMPARE(catalog.indexOf(catalog[index].id), index);
+    }
+    QCOMPARE(catalog.indexOf("weapon_filters.none"), -1);
 }
 
 void FiltersTest::tabFilter()

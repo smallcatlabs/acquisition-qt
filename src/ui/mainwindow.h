@@ -91,7 +91,7 @@ public:
     // The game data has arrived, before or after the window was built: the
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
-    void OnGameDataLoaded(const GameData &game_data);
+    void OnGameDataLoaded(std::shared_ptr<const GameData> game_data);
     // Newer game data waits for the next start (#644): a note at the right
     // of the status bar says so until then.
     void OnGameDataUpdateInstalled();
@@ -138,6 +138,8 @@ public slots:
     // Empties every filter of the current search and filters it again at
     // once. The search keeps its name, its view and its tab.
     void OnClearSearchForm();
+    // Asks for a trade site link and opens its search as a new one (#766).
+    void OnTradeLink();
     void OnTabChange(int index);
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);
@@ -278,6 +280,9 @@ private:
     Shop &m_shop;
     ImageCache &m_image_cache;
     const QDir m_app_data_dir;
+
+    // Null until it has loaded.
+    std::shared_ptr<const GameData> m_game_data;
 
     // The names the Mods filter offers: the game data's, and the own-text
     // names of the items each refresh brings (#429). Declared ahead of the

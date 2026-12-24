@@ -315,10 +315,8 @@ namespace {
             const auto *minMaxState = std::get_if<MinMaxState>(&state);
             Q_ASSERT(minMaxState);
             if (minMaxState) {
-                m_textboxMin->setText(
-                    minMaxState->min.has_value() ? QString::number(*minMaxState->min) : QString{});
-                m_textboxMax->setText(
-                    minMaxState->max.has_value() ? QString::number(*minMaxState->max) : QString{});
+                m_textboxMin->setText(FieldNumberText(minMaxState->min));
+                m_textboxMax->setText(FieldNumberText(minMaxState->max));
             }
         }
 
@@ -422,15 +420,12 @@ namespace {
     private:
         void show(const SocketsState &state)
         {
-            const auto text = [](const auto &value) {
-                return value.has_value() ? QString::number(*value) : QString{};
-            };
-            m_textboxR->setText(text(state.r));
-            m_textboxG->setText(text(state.g));
-            m_textboxB->setText(text(state.b));
-            m_textboxW->setText(text(state.w));
-            m_textboxMin->setText(text(state.min));
-            m_textboxMax->setText(text(state.max));
+            m_textboxR->setText(FieldNumberText(state.r));
+            m_textboxG->setText(FieldNumberText(state.g));
+            m_textboxB->setText(FieldNumberText(state.b));
+            m_textboxW->setText(FieldNumberText(state.w));
+            m_textboxMin->setText(FieldNumberText(state.min));
+            m_textboxMax->setText(FieldNumberText(state.max));
         }
 
         QLineEdit *m_textboxR = nullptr;

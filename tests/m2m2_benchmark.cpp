@@ -270,7 +270,7 @@ int main(int argc, char *argv[])
                       shop,
                       image_cache,
                       QDir(bm.tempDir.path()));
-    window.OnGameDataLoaded(*dataset.gameData());
+    window.OnGameDataLoaded(dataset.gameData());
     // M3 (S4/S5) retired the D9 throttle: a delta now applies to the
     // current search's model synchronously inside this measured unit, so
     // the rows below include the model's bucket-scoped application — the

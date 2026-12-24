@@ -40,6 +40,8 @@ From top to bottom:
   looking at, and the list shows everything again at once. The search keeps
   its name and its view (*By Tab* or *By Item*), and other searches keep
   their filters.
+  **Trade link…**, beside it, opens a search of the trade site as a new
+  search: see [Opening a trade site link](#opening-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
 - **Item list.** A tree of tabs/characters and their items. In *By Tab*, a stash
@@ -259,6 +261,64 @@ price saved while a refresh is running is followed when the refresh ends. A
 refresh, an item's note or a tab's name priced in the game, and an import of
 old prices are followed too. Other searches that use *Priced* are filtered
 again when you next open them.
+
+## Opening a trade site link
+
+The address of a search on the Path of Exile trade site holds the search
+itself. Copy it from the browser, press **Trade link…** under the search form
+and paste it: Acquisition opens the search in a new search tab and runs it over
+your own items. The search you were looking at stays as it is. Nothing is sent
+to the trade site or asked of it.
+
+The link looks like `https://www.pathofexile.com/trade/search/Standard/H4sI…`.
+The live view of a search (`/live` at the end) and the last part alone work
+too. Older links end in a short id of about ten letters. They do not hold their
+search and cannot be opened here. Nor can links of the Path of Exile 2 trade
+site.
+
+What comes across:
+
+- Every filter that is in the table [above](#filters) under the site's name,
+  with its numbers or its *Yes* or *No*.
+- The item category, when it is one *Type* here (*Ring* is *Rings*). *Base
+  Jewel* becomes *Jewels*, which finds cluster jewels too, and *Support Gem*
+  becomes *Support Gems*, which finds awakened ones too.
+- The stat groups with their types and bounds, and their rows. A row switched
+  off on the site is switched off here, and a group switched off has all its
+  rows switched off. A stat is found from whatever part of an item it comes
+  (see [Mods and pseudomods](mods-and-pseudomods.md)): the site's *Explicit*,
+  *Implicit* or *Crafted* before it is not kept. A total of the site's, such as
+  *+#% total to Cold Resistance*, becomes the pseudomod of the same name, if
+  there is one.
+- The item's name and type, or the words typed in the site's search box, as the
+  *Name*.
+
+If some of the link does not come across, a message lists it. It is what
+Acquisition has no counterpart for:
+
+- the *Trade Filters*, such as price and seller, and filters that are not in
+  the table;
+- a category that takes in several types, such as *Any Weapon*, *Flask* or
+  *Map*;
+- a stat the game data does not name, and a total of the site's that is no
+  pseudomod here, such as *+# total maximum Life*;
+- a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
+  and a unique's variant.
+
+The message also says when a filter comes across and is read differently here.
+Armour, evasion, energy shield, ward and damage per second are compared as the
+item shows them, where the site compares them at maximum quality. A white socket
+also makes up for a missing red, green or blue one, where the site counts each
+colour's own sockets. A min or max on a stat of the site's first *Weighted Sum*
+is read as in its *Weighted Sum v2*. The league, the realm and the site's choice
+of listings (*Instant Buyout* and the others) are not used, and the message does
+not mention them.
+
+A stat here is its total from every source, so one that a group asks for from
+several sources (*Explicit* and *Implicit*, say) is taken once, with the first
+one's bounds, and the message says so. The message does not mention a min or max
+on a line the game writes the other way round when its roll is negative
+(*increased* and *reduced*): it comes across as written, and may find nothing.
 
 ## Item table columns
 

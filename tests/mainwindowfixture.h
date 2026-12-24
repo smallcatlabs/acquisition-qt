@@ -94,7 +94,7 @@ public:
                                               *imageCache,
                                               QDir(tempDir.path()));
         // As ConnectGameData does when the data is already loaded.
-        window->OnGameDataLoaded(*gameData);
+        window->OnGameDataLoaded(gameData);
 
         QObject::connect(itemsManager.get(),
                          &ItemsManager::ItemsRefreshed,

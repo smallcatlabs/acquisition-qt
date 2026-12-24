@@ -3,6 +3,7 @@
 
 #include "filters/fieldnumber.h"
 
+#include <QLocale>
 #include <QString>
 
 #include <algorithm>
@@ -32,6 +33,11 @@ std::optional<double> ParseFieldNumber(QStringView text)
         return std::nullopt;
     }
     return value;
+}
+
+QString FieldNumberText(const std::optional<double> &value)
+{
+    return value ? QString::number(*value, 'f', QLocale::FloatingPointShortest) : QString();
 }
 
 std::optional<int> ParseFieldInteger(QStringView text)

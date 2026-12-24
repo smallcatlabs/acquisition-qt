@@ -9,18 +9,28 @@
 #include <unordered_map>
 #include <vector>
 
-using PseudoModMap = std::unordered_map<QString, std::vector<QString>>;
+struct PseudoMod
+{
+    // The trade site's id of the same total.
+    QString trade_id;
+    // The mods whose values it sums. A mod listed n times is counted n times
+    // (an all-elemental line counts three times toward the total elemental
+    // resistance). Lines of every section of an item feed the sums.
+    std::vector<QString> sums;
+};
+
+// By the name of the pseudo-mod.
+using PseudoModMap = std::unordered_map<QString, PseudoMod>;
+// The names of the pseudo-mods that sum a mod, by the mod; a name is listed as
+// often as the mod is counted.
+using PseudoModLookup = std::unordered_map<QString, std::vector<QString>>;
 
 class PseudoModManager
 {
 public:
-    // Key: a pseudo-mod; value: the mods whose values it sums. A mod listed
-    // n times is counted n times (an all-elemental line counts three times
-    // toward the total elemental resistance). Lines of every section of an
-    // item feed the sums. The list follows the one poe.trade used.
     static const PseudoModMap SUMMING_MODS;
-    static const PseudoModMap SUMMING_MODS_LOOKUP;
+    static const PseudoModLookup SUMMING_MODS_LOOKUP;
 
 private:
-    static PseudoModMap reverseMap(const PseudoModMap &map);
+    static PseudoModLookup reverseMap(const PseudoModMap &map);
 };

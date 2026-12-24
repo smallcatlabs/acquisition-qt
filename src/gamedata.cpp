@@ -288,6 +288,13 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             continue;
         }
         AddModNames(translations, mod_names);
+        for (const auto &translation : translations) {
+            if (translation.trade_stats) {
+                for (const auto &stat : *translation.trade_stats) {
+                    data->m_trade_stats.emplace(stat.id, stat.text);
+                }
+            }
+        }
         if (i == 0) {
             data->m_names_mods = !mod_names.empty();
         }
@@ -364,6 +371,25 @@ GameData::ItemClass GameData::ClassOf(
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
             .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
             .domain = entry.domain};
+}
+
+GameData::TradeStat GameData::TradeStatOf(const QString &id) const
+{
+    const auto found = m_trade_stats.find(id);
+    if (found == m_trade_stats.end()) {
+        for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+            if (pseudo_mod.trade_id == id) {
+                return {.text = name, .mod_name = name};
+            }
+        }
+        return {};
+    }
+    const QString &text = found->second;
+    if (IsModName(text)) {
+        return {.text = text, .mod_name = text};
+    }
+    const QString shorter = text.first(std::max(qsizetype{0}, text.lastIndexOf(" (")));
+    return {.text = text, .mod_name = IsModName(shorter) ? shorter : QString()};
 }
 
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
