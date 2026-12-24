@@ -207,6 +207,15 @@ that way. A test that needs the machine's other processes to stay as they
 are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
 is the only one.
 
+Where the temporary directory is decides how long the tests on files take:
+SQLite syncs a file to disk at its writes, and the tests on stores sync
+thousands of times. On the Windows runner the system disk, which has the
+temporary directory, takes 7 ms for a sync and the disk with the checkout
+0.35 ms, so the Windows job of `tests.yml` sets `TMP` and `TEMP` to the
+runner's temp directory for its test step: 96 s where it took 216 s. A test
+step that is slow on one machine and not on another is first a question of
+the disk under `TMP` (`TMPDIR` on Linux and macOS).
+
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
 Every suite is linked into one executable, `acq_tests`, and CTest runs each
