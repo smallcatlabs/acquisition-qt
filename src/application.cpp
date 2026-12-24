@@ -45,6 +45,15 @@
 #include "version_defines.h"
 
 Application::Application(const QDir &appDataDir, std::unique_ptr<NetworkManager> network_manager)
+    : Application(appDataDir,
+                  std::move(network_manager),
+                  std::make_unique<RateLimit::TimerScheduler>())
+{}
+
+Application::Application(const QDir &appDataDir,
+                         std::unique_ptr<NetworkManager> network_manager,
+                         std::unique_ptr<RateLimit::Scheduler> clock)
+    : m_clock(std::move(clock))
 {
     spdlog::debug("Application: created");
 
@@ -102,7 +111,10 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
                    "event loop is running (network-redesign.md shutdown invariant)");
     }
 
-    m_session = std::make_unique<Application::UserSession>(core(), identity, std::move(store));
+    m_session = std::make_unique<Application::UserSession>(core(),
+                                                           *m_clock,
+                                                           identity,
+                                                           std::move(store));
 
     auto item_mgr = &items_manager();
     auto worker = &items_worker();
@@ -325,6 +337,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 }
 
 Application::UserSession::UserSession(const Application::CoreServices &core,
+                                      RateLimit::Scheduler &clock,
                                       const SessionIdentity &login_identity,
                                       std::unique_ptr<UserStore> store)
     : identity(login_identity)
@@ -345,7 +358,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     spdlog::trace("Application::UserSession::UserSession() account = {}", account);
 
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
-    rate_limiter = std::make_unique<RateLimiter>(network_manager);
+    rate_limiter = std::make_unique<RateLimiter>(network_manager, &clock);
     if (settings.value("network_capture_enabled", false).toBool()) {
         // One file per session, stamped at enable time: a fixed name would
         // either pile sessions into one file (append) or destroy retained
@@ -369,12 +382,11 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
-    shop_scheduler = std::make_unique<RateLimit::TimerScheduler>();
     shop = std::make_unique<Shop>(settings,
                                   identity,
                                   network_manager,
                                   *api,
-                                  *shop_scheduler,
+                                  clock,
                                   userstore->league(),
                                   *items_manager,
                                   *buyout_manager);
