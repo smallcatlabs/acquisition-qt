@@ -247,10 +247,6 @@ namespace {
                                   : QString("What \"%1\" asks could not be read.").arg(id));
                 return;
             }
-            if (std::holds_alternative<SocketsState>(state) && (value.r || value.g || value.b)) {
-                NoteOnce("A white socket also counts here as a red, green or blue one the item is "
-                         "short of; the site counts each colour's own sockets.");
-            }
             Set(id, std::move(state));
             static const QStringList AT_MAXIMUM_QUALITY{"armour_filters.ar",
                                                         "armour_filters.ev",
