@@ -290,8 +290,8 @@ found in the application's sources, not in a suite's: with GCC and Clang the
 suites and the tools under `tests/` are compiled without optimization in
 every configuration, since the optimizer was most of what a suite cost to
 compile and a suite is run once (`tests/CMakeLists.txt` has the rule and its
-exceptions: the game data benchmark, the test support libraries, and the
-Windows compiler, where it saved nothing).
+exceptions: the game data benchmark, and the Windows compiler, where it
+saved nothing).
 The application's libraries, and so the `acquisition` binary, are compiled
 as the configuration says. A second
 Linux job builds and tests the same way with GCC 14, the AppImage's compiler,

@@ -32,8 +32,9 @@ if(NOT MSVC)
 endif()
 
 # Gives a target of this file the configuration's optimization back: for what
-# measures (gamedata_benchmark below, run by hand in a Release build), and for
-# the test support libraries, which every suite runs and none compiles again.
+# measures (gamedata_benchmark below, run by hand in a Release build). The
+# test support libraries do not keep it: optimized, they took 43 s to compile
+# and not optimized 25 s, and the suites ran as long either way.
 function(_acq_keep_optimization target)
     foreach(config IN ITEMS RELEASE RELWITHDEBINFO MINSIZEREL)
         foreach(flag IN LISTS _acq_optimization_${config})
@@ -80,7 +81,6 @@ target_link_libraries(acq_testsupport PUBLIC acq_testsupport_core acquisition_gu
 
 foreach(library acq_testsupport_core acq_testsupport)
     acq_first_party(${library})
-    _acq_keep_optimization(${library})
     target_include_directories(${library} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 
