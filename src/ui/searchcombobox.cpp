@@ -71,7 +71,12 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
     }
     setCompleter(nullptr);
     setInsertPolicy(QComboBox::NoInsert);
-    setStyle(new SearchComboStyle(style()));
+    // The style is this box's to delete (#795). It is not given style(), the
+    // application's own, which it would take over and delete with itself: with
+    // none given it makes one of the same kind.
+    auto *combo_style = new SearchComboStyle;
+    combo_style->setParent(this);
+    setStyle(combo_style);
 
     view()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Fixed);
 
