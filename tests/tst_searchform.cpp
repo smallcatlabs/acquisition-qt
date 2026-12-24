@@ -1480,7 +1480,7 @@ void SearchFormTest::statGroupsAreAddedTypedAndRemoved()
     const std::vector<std::pair<QString, StatGroupType>> types{{"Not", StatGroupType::Not},
                                                                {"If", StatGroupType::If},
                                                                {"Count", StatGroupType::Count},
-                                                               {"Weighted Sum",
+                                                               {"Weighted Sum v2",
                                                                 StatGroupType::WeightedSum},
                                                                {"And", StatGroupType::And}};
     QCOMPARE(type->count(), static_cast<int>(types.size()));
@@ -1540,7 +1540,7 @@ void SearchFormTest::statGroupShowsTheFieldsOfItsType()
     QCOMPARE(shown(), QStringList({"modsRowMin"}));
     type->setCurrentText("Count");
     QCOMPARE(shown(), QStringList({"modsGroupMin", "modsGroupMax", "modsRowMin"}));
-    type->setCurrentText("Weighted Sum");
+    type->setCurrentText("Weighted Sum v2");
     addRow->click();
     QCOMPARE(shown(),
              QStringList({"modsGroupMin",
@@ -1708,7 +1708,7 @@ void SearchFormTest::statFieldsSayWhatTheyAre()
     type->setCurrentText("Count");
     QCOMPARE(min->toolTip(), "At least this many of the group's stats must match");
     QCOMPARE(max->toolTip(), "At most this many of the group's stats must match");
-    type->setCurrentText("Weighted Sum");
+    type->setCurrentText("Weighted Sum v2");
     QCOMPARE(min->toolTip(), "The weighted sum must be at least this");
     QCOMPARE(max->toolTip(), "The weighted sum must be at most this");
 

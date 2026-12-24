@@ -244,7 +244,7 @@ public:
         m_frame->setFrameShape(QFrame::StyledPanel);
         m_type->setObjectName("modsGroupType");
         // In the order of StatGroupType.
-        m_type->addItems({"And", "Not", "If", "Count", "Weighted Sum"});
+        m_type->addItems({"And", "Not", "If", "Count", "Weighted Sum v2"});
         m_type->setCurrentIndex(static_cast<int>(state.type));
         m_delete = deleteButton("modsGroupDelete", "Remove this group");
         m_addButton->setObjectName("modsAddButton");

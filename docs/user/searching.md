@@ -40,7 +40,7 @@ From top to bottom:
   looking at, and the list shows everything again at once. The search keeps
   its name and its view (*By Tab* or *By Item*), and other searches keep
   their filters.
-  **Trade link…**, beside it, opens a search of the trade site as a new
+  **Import Trade Link**, beside it, opens a search of the trade site as a new
   search: see [Opening a trade site link](#opening-a-trade-site-link).
 - **View selector.** *By Tab* groups items under the stash tab or character they
   came from; *By Item* is a flat list.
@@ -201,7 +201,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
+| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
 in *Map Filters* noted above. *Chaos DPS*,
@@ -263,7 +263,7 @@ again when you next open them.
 ## Opening a trade site link
 
 The address of a search on the Path of Exile trade site holds the search
-itself. Copy it from the browser, press **Trade link…** under the search form
+itself. Copy it from the browser, press **Import Trade Link** under the search form
 and paste it: Acquisition opens the search in a new search tab and runs it over
 your own items. The search you were looking at stays as it is. Nothing is sent
 to the trade site or asked of it.
@@ -305,9 +305,10 @@ Acquisition has no counterpart for:
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
-item shows them, where the site compares them at maximum quality. A min or max
-on a stat of the site's first *Weighted Sum* is read as in its *Weighted Sum
-v2*. The league, the realm and the site's choice of listings (*Instant Buyout*
+item shows them, where the site compares them at maximum quality. The site has two
+weighted types; the one here is its *Weighted Sum v2*, and a group of its
+first, *Weighted Sum*, is opened as one, which reads a min or max on a stat
+differently. The league, the realm and the site's choice of listings (*Instant Buyout*
 and the others) are not used, and the message does not mention them.
 
 A stat here is its total from every source, so one that a group asks for from
