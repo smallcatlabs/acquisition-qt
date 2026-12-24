@@ -1,0 +1,55 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-energy-shield-on-three-kinds-of-line
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, crafted, path of building item
+mod table:
+  +# to Intelligence = 48
+  +# to maximum Energy Shield = 72
+  +# total maximum Energy Shield = 72
+  +# total maximum Mana = 24
+  +# total to Intelligence = 48
+  crafted +# to maximum Energy Shield = 21
+  explicit +# to Intelligence = 48
+  explicit +# to maximum Energy Shield = 55
+  implicit +# to maximum Energy Shield = 17
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  +17 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
+  +34 to maximum Energy Shield
+  { Explicit Modifier }
+  +48 to Intelligence
+  { Master Crafted Modifier }
+  +21 to maximum Energy Shield
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <font color='#88f'>+17 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>+34 to maximum Energy Shield<br>
+  +48 to Intelligence</font><br>
+  <font color='#b4b4ff'>+21 to maximum Energy Shield</font></center>
+hash: 1bc06a9bdbbb5b7213c4d07851f89697
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

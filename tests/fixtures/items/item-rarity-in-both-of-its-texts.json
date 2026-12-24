@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-item-rarity-in-both-of-its-texts",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+10% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "24% increased Rarity of Items found"}
+ ],
+ "x": 0,
+ "y": 0
+}

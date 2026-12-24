@@ -1,0 +1,24 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-mod-on-two-kinds-of-line",
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+80 to maximum Life"},
+  {"description": "+20% to Fire Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+30 to maximum Life"},
+  {"description": "+10% to Fire Resistance"}
+ ],
+ "x": 0,
+ "y": 0
+}

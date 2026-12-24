@@ -1,0 +1,56 @@
+1 item(s)
+
+=== Test Item Spine Bow
+id: made-up-a-bow-with-a-fractured-line-and-no-craft
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'bows', item level 84, 1x1, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+mod table:
+  +# to Strength = 25
+  +# total maximum Life = 12.5
+  +# total to Strength = 25
+  +#% to Damage over Time Multiplier = 35
+  +#% to Lightning Resistance = 36
+  +#% total Elemental Resistance = 36
+  +#% total Resistance = 36
+  +#% total to Lightning Resistance = 36
+  explicit +# to Strength = 25
+  explicit +#% to Damage over Time Multiplier = 35
+  explicit +#% to Lightning Resistance = 36
+  fractured +# to Strength = 25
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Test Item
+  Spine Bow
+  --------
+  Item Level: 84
+  --------
+  { Fractured Modifier }
+  +25 to Strength
+  { Explicit Modifier }
+  +35% to Damage over Time Multiplier
+  { Explicit Modifier }
+  +36% to Lightning Resistance
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Test Item Spine Bow</font><hr>
+  <font color='#a29162'>+25 to Strength</font><br>
+  <font color='#88f'>+35% to Damage over Time Multiplier<br>
+  +36% to Lightning Resistance</font></center>
+hash: 1b89d6768f458a6941c63d2a4ea7e440
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Spine Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

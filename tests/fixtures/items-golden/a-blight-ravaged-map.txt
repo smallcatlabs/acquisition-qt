@@ -1,0 +1,36 @@
+1 item(s)
+
+=== Blight-ravaged Map (Tier 16)
+id: made-up-a-blight-ravaged-map
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
+frame type 0, category 'maps', item level 72, 1x1, count 1
+flags: identified
+properties:
+  Map Area = Arcade
+number without a property: Map Tier = 16
+mod table:
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Natural inhabitants of this area have been removed = 0
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit Natural inhabitants of this area have been removed = 0
+tooltip:
+  <center><font color='#fff'>Blight-ravaged Map (Tier 16)</font><hr>
+  Map Area: <font color='#fff'>Arcade</font><br>
+  <hr>
+  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  Natural inhabitants of this area have been removed</font></center>
+hash: 45eaa78fb5d7d66d1bca906461a31de6
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blight-ravaged Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 16
+  misc_filters.ilvl = 72
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"][/spoiler][/spoiler]

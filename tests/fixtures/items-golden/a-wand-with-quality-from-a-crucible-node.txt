@@ -1,0 +1,98 @@
+1 item(s)
+
+=== Obliteration Imbued Wand
+id: made-up-a-wand-with-quality-from-a-crucible-node
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"]
+frame type 3, category 'wands', item level 84, 1x3, count 1
+flags: identified, path of building item
+sockets: B-B (2 sockets, 2 linked; r0 g0 b2 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b2 w0
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 27-50
+dps: 61.6 (physical 61.6, elemental 0, chaos 0)
+requirements: Int 188, Level 59
+mod table:
+  #% increased Cold Spell Damage = 46
+  #% increased Fire Spell Damage = 46
+  #% increased Lightning Spell Damage = 46
+  #% increased Spell Damage = 46
+  #% increased maximum Mana = 10
+  +#% to Quality = 12
+  Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  Gain #% of Physical Damage as Extra Chaos Damage = 40
+  explicit Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  explicit Gain #% of Physical Damage as Extra Chaos Damage = 40
+  implicit #% increased Spell Damage = 33
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Obliteration
+  Imbued Wand
+  --------
+  Wand
+  Physical Damage: 27-50
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Level: 59
+  Int: 188
+  --------
+  Sockets: B-B 
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  33% increased Spell Damage
+  --------
+  { Unique Modifier }
+  Gain 40% of Physical Damage as Extra Chaos Damage
+  { Unique Modifier }
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  13% increased Spell Damage
+  10% increased maximum Mana
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +12% to Quality
+tooltip:
+  <center><font color='#fff'>Obliteration Imbued Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>27-50</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.60</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Int <font color='#fff'>188</font><br>
+  <hr>
+  <font color='#88f'>33% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>Gain 40% of Physical Damage as Extra Chaos Damage<br>
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage</font><br>
+  <hr>
+  <font color='#ff7339'>13% increased Spell Damage<br>
+  10% increased maximum Mana<br>
+  +12% to Quality</font></center>
+hash: 0c5c3ea55f83dbc37c331a1bcc477b03
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Obliteration Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 61.6
+  weapon_filters.pdps = 61.6
+  socket_filters.sockets: 2 (r0 g0 b2 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 59
+  req_filters.int = 188
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="0" realm="pc"][/spoiler][/spoiler]

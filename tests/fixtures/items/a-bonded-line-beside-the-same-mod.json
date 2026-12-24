@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-bonded-line-beside-the-same-mod",
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+5% to [Resistances|Fire Resistance]"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "runeMods": [
+  "[ShamanOnlyMods|Bonded]: +20% to [Resistances|Fire Resistance]"
+ ],
+ "x": 0,
+ "y": 0
+}

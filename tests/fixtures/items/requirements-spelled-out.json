@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-requirements-spelled-out",
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "requirements": [
+  {"displayMode": 0, "name": "Level", "values": [["68", 0]]},
+  {"displayMode": 1, "name": "Strength", "values": [["111", 0]]},
+  {"displayMode": 1, "name": "Dex", "values": [["98", 0]]},
+  {"displayMode": 1, "name": "Intelligence", "values": [["242", 0]]}
+ ],
+ "x": 0,
+ "y": 0
+}

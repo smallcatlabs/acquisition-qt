@@ -1,0 +1,139 @@
+1 item(s)
+
+=== Damnation Etcher Despot Axe
+id: made-up-an-axe-with-attack-speed-from-a-crucible-node
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"]
+frame type 2, category 'two hand axes', item level 85, 2x4, count 1
+flags: identified, crafted, path of building item
+influence: redeemer, redeemer
+sockets: G-R-R-R R R (6 sockets, 4 linked; r5 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r3 g1 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Attacks per Second = 1.67 (number 1.67)
+  Critical Strike Chance = 5.80% (number 5.8)
+  Physical Damage = 278-439
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.5 (number 1.5)
+elemental damage: 64-145 (type 4), 3-58 (type 6)
+dps: 824.145 (physical 598.695, elemental 225.45, chaos 0)
+requirements: Dex 113, Int 34, Level 67, Str 148
+mod table:
+  #% chance to Blind Enemies on Hit with Attacks = 21
+  #% chance to Impale Enemies on Hit with Attacks = 20
+  #% increased Attack Speed = 49
+  #% increased Physical Damage = 100
+  #% less Global Damage = 20
+  +#% total Attack Speed = 49
+  +#% total increased Physical Damage = 100
+  Adds # to # Damage to Attacks = 178.5
+  Adds # to # Elemental Damage to Attacks = 135
+  Adds # to # Fire Damage = 104.5
+  Adds # to # Lightning Damage = 30.5
+  Adds # to # Physical Damage = 43.5
+  Gain # Mana per Enemy Killed = 4
+  crafted #% chance to Impale Enemies on Hit with Attacks = 20
+  crafted #% increased Physical Damage = 100
+  explicit #% chance to Blind Enemies on Hit with Attacks = 21
+  explicit #% chance to Impale Enemies on Hit with Attacks = 20
+  explicit #% increased Attack Speed = 19
+  explicit #% increased Physical Damage = 100
+  explicit Adds # to # Fire Damage = 104.5
+  explicit Adds # to # Physical Damage = 43.5
+  explicit Gain # Mana per Enemy Killed = 4
+  pseudo Adds # to # Fire Damage to Attacks = 104.5
+  pseudo Adds # to # Lightning Damage to Attacks = 30.5
+  pseudo Adds # to # Physical Damage to Attacks = 43.5
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Rare
+  Damnation Etcher
+  Despot Axe
+  --------
+  Two Handed Axe
+  Quality: +20% (augmented)
+  Physical Damage: 278-439 (augmented)
+  Elemental Damage: 64-145 (augmented), 3-58 (augmented)
+  Critical Strike Chance: 5.80% (augmented)
+  Attacks per Second: 1.67 (augmented)
+  Weapon Range: 1.5 (augmented) metres
+  --------
+  Requirements:
+  Level: 67
+  Str: 148
+  Dex: 113
+  Int: 34
+  --------
+  Sockets: G-R-R-R R R 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Adds 26 to 61 Physical Damage
+  { Explicit Modifier }
+  Adds 64 to 145 Fire Damage
+  { Explicit Modifier }
+  19% increased Attack Speed
+  { Explicit Modifier }
+  Gain 4 Mana per Enemy Killed
+  { Explicit Modifier }
+  21% chance to Blind Enemies on Hit with Attacks
+  { Master Crafted Modifier }
+  100% increased Physical Damage
+  { Master Crafted Modifier }
+  20% chance to Impale Enemies on Hit with Attacks
+  --------
+  Redeemer Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  Adds 3 to 58 Lightning Damage
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  30% increased Attack Speed
+  20% less Global Damage
+tooltip:
+  <center><font color='#fff'>Damnation Etcher Despot Axe</font><hr>
+  Two Handed Axe<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>278-439</font><br>
+  Elemental Damage: <font color='#960000'>64-145</font>, <font color='gold'>3-58</font><br>
+  Critical Strike Chance: <font color='#88f'>5.80%</font><br>
+  Attacks per Second: <font color='#88f'>1.67</font><br>
+  Weapon Range: <font color='#88f'>1.5</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>148</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>34</font><br>
+  <hr>
+  <font color='#88f'>Adds 26 to 61 Physical Damage<br>
+  Adds 64 to 145 Fire Damage<br>
+  19% increased Attack Speed<br>
+  Gain 4 Mana per Enemy Killed<br>
+  21% chance to Blind Enemies on Hit with Attacks</font><br>
+  <font color='#b4b4ff'>100% increased Physical Damage<br>
+  20% chance to Impale Enemies on Hit with Attacks</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 3 to 58 Lightning Damage<br>
+  30% increased Attack Speed<br>
+  20% less Global Damage</font></center>
+hash: 19ed03852961509873a0a77924a0d34e
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Damnation Etcher Despot Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.67
+  weapon_filters.crit = 5.8
+  weapon_filters.dps = 824.145
+  weapon_filters.pdps = 598.695
+  weapon_filters.edps = 225.45
+  socket_filters.sockets: 6 (r5 g1 b0 w0)
+  socket_filters.links: 4 (r3 g1 b0 w0)
+  req_filters.lvl = 67
+  req_filters.str = 148
+  req_filters.dex = 113
+  req_filters.int = 34
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="2" realm="pc"][/spoiler][/spoiler]

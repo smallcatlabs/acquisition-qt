@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Test Item Convoking Wand
+id: made-up-a-wand-with-the-benchs-trigger
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'wands', item level 84, 1x1, count 1
+flags: identified, crafted, path of building item
+mod table:
+  +# to maximum Life = 38
+  +# total maximum Life = 38
+  Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  crafted Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  explicit +# to maximum Life = 38
+  explicit Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+path of building:
+  Item Class: Wands
+  Rarity: Rare
+  Test Item
+  Convoking Wand
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  +38 to maximum Life
+  { Master Crafted Suffix Modifier }
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
+  Spells Triggered this way have 150% more Cost
+tooltip:
+  <center><font color='#fff'>Test Item Convoking Wand</font><hr>
+  <font color='#88f'>+38 to maximum Life</font><br>
+  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost</font></center>
+hash: 23fe7f9e5ad38a5dd8faa229cefcf660
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Convoking Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

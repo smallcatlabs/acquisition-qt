@@ -1,0 +1,30 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-fire-resistance-from-every-source",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "enchantMods": [
+  "+1% to Fire Resistance"
+ ],
+ "explicitMods": [
+  {"description": "+8% to Fire Resistance"},
+  {"description": "+16% to Fire Resistance", "flags": {"crafted": true}},
+  {"description": "+32% to Fire Resistance", "flags": {"fractured": true}},
+  {"description": "+64% to Fire Resistance", "flags": {"crafted": true, "fractured": true}},
+  {"description": "+128% to Fire Resistance", "flags": {"mutated": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+2% to Fire Resistance"},
+  {"description": "+4% to Fire Resistance", "flags": {"vestigial": true}}
+ ],
+ "x": 0,
+ "y": 0
+}

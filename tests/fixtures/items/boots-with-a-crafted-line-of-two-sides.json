@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
+ "id": "made-up-boots-with-a-crafted-line-of-two-sides",
+ "name": "Test Item",
+ "typeLine": "Iron Greaves",
+ "baseType": "Iron Greaves",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "80% chance to Avoid being Frozen", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "x": 0,
+ "y": 0
+}

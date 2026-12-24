@@ -44,6 +44,13 @@ increased Armour that is not an armour's own, and for a weapon's own increased
 Attack Speed. Each has the text of an entry above but for the site's "(Local)",
 and stands before or after it as it does there (#798).
 
+Four more were copied from the same excerpt on the same day, each the first
+there with its text: increased Spell Damage, Critical Strike Multiplier for
+Spell Damage, Spell Critical Strike Chance and Quality. They are lines of the
+crucible trees of the item cases (`../items`), which would be filed under
+their own text without them: `-2% to Spell Critical Strike Chance` under a
+name with a minus, where the game data's name has the plus (#675).
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry
@@ -162,6 +169,15 @@ Cobalt Jewel above is of the file of 3.29.3.6, which gave a jewel the domain
 from the same file: the first base item of each of the domains
 `sanctum_relic` and `brequel_graft`, so that the mods of `mods.json` of those
 domains are a base item's here as they are in the whole file (#551).
+
+`Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/TwoHandMace11` (Spiny
+Maul), `Metadata/Items/Weapons/OneHandWeapons/Wands/Wand13` (Imbued Wand),
+`Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff12` (Highborn Staff),
+`Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow16` (Thicket Bow) and
+`Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/TwoHandAxe18` (Despot Axe)
+were copied on 2026-12-24 from the excerpt in `../payloads-repoe`, game
+version 3.30.0.6: the bases of the five real items with a crucible tree,
+which the item cases give other nodes (#666).
 
 ## `base_items_several_classes.json`
 

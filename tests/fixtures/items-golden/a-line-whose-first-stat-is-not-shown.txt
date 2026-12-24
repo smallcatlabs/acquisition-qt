@@ -1,0 +1,37 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-a-line-whose-first-stat-is-not-shown
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+mod table:
+  Projectiles have #% chance to Return to you = 30
+  explicit Projectiles have #% chance to Return to you = 30
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  Projectiles have 30% chance to Return to you
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  <font color='#88f'>Projectiles have 30% chance to Return to you</font></center>
+hash: 16074a812acece679cd3fe81ef03e359
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

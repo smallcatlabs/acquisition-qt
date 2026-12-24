@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-mods-named-like-the-sites-totals",
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "1% increased Burning Damage"},
+  {"description": "2% increased Fire Damage"},
+  {"description": "4% increased Elemental Damage"},
+  {"description": "8% increased Fire Damage with Attack Skills"},
+  {"description": "16% increased Elemental Damage with Attack Skills"},
+  {"description": "Adds 10 to 20 Cold Damage"},
+  {"description": "Adds 1 to 3 Cold Damage to Attacks"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

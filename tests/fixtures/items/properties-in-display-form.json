@@ -1,0 +1,24 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-properties-in-display-form",
+ "name": "Made Up",
+ "typeLine": "Rusted Sword",
+ "baseType": "Rusted Sword",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "properties": [
+  {"displayMode": 0, "name": "Quality", "values": [["+20%", 1]]},
+  {"displayMode": 0, "name": "Physical Damage", "values": [["35-120", 1]]},
+  {"displayMode": 0, "name": "Critical Strike Chance", "values": [["8.00%", 1]]},
+  {"displayMode": 0, "name": "Attacks per Second", "values": [["1.50", 1]]},
+  {"displayMode": 0, "name": "Chance to Block", "values": [["23%", 0]]},
+  {"displayMode": 0, "name": "Level", "values": [["20 (Max)", 0]]}
+ ],
+ "x": 0,
+ "y": 0
+}

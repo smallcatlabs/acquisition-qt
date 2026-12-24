@@ -1,0 +1,42 @@
+1 item(s)
+
+=== Made Up Relic Studded Belt
+id: made-up-a-foil-with-no-variation-and-a-note
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 9, category 'belts', item level 84, 1x1, count 1
+flags: identified, path of building item
+note: ~price 1 divine => price 1 divine
+mod table:
+  -# Physical Damage taken from Attack Hits = 2
+  explicit -# Physical Damage taken from Attack Hits = 2
+path of building:
+  Item Class: Belts
+  Rarity: Unique
+  Made Up Relic
+  Studded Belt
+  --------
+  Item Level: 84
+  --------
+  { Unique Modifier }
+  -2 Physical Damage taken from Attack Hits
+  --------
+  Foil Unique
+  --------
+  Note: ~price 1 divine
+tooltip:
+  <center><font color='#fff'>Made Up Relic Studded Belt</font><hr>
+  <font color='#88f'>-2 Physical Damage taken from Attack Hits</font></center>
+hash: d719b0b43fb6a16516f3826fa6aa1f7d
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Relic Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique (Foil)
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.priced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
