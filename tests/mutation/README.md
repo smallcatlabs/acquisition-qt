@@ -49,8 +49,8 @@ An `invalid` one did not build.
 
 `baseline.tsv` is the result of all mutants at the commit its first line
 names; a pull request that changes what kills what on purpose copies its
-result over it. Its five survivors are known blind spots, all where components
-are connected: SHL01, SHL03, SHL08, UI01 and UI08.
+result over it. All 84 are killed in it. Five, where components are connected,
+by one scenario each and nothing else: SHL01, SHL03, SHL08, UI01 and UI08.
 
 ## Adding a mutant
 
