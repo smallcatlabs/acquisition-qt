@@ -331,10 +331,9 @@ void UserStoreMigrationTest::aRowFromANewerPayloadVersionIsNotRead()
     // Simulate a downgrade: the row on disk was written by a build whose
     // payload version is higher than ours. '<' would read it and misparse it;
     // '!=' refetches instead.
-    TestSqliteFile file(dbPath(dir));
-    QVERIFY2(file.isOpen(), qPrintable(file.error()));
-    QSqlQuery q(file.db());
-    QVERIFY(q.exec(QString("UPDATE stashes SET json_version = %1").arg(json::PAYLOAD_VERSION + 1)));
+    QVERIFY(runOnSqliteFile(dbPath(dir),
+                            {QString("UPDATE stashes SET json_version = %1")
+                                 .arg(json::PAYLOAD_VERSION + 1)}));
 
     const auto store = openTestUserStore(QDir(dir.path()), kAccount);
     QVERIFY(!store->stashes().getStash("tab-c", kRealm, kLeague).value().has_value());
@@ -387,10 +386,8 @@ namespace {
     // it.
     void stampNewerVersion(const QTemporaryDir &dir)
     {
-        TestSqliteFile file(dbPath(dir));
-        QVERIFY2(file.isOpen(), qPrintable(file.error()));
-        QSqlQuery q(file.db());
-        QVERIFY(q.exec(QString("PRAGMA user_version=%1").arg(kNewerVersion)));
+        QVERIFY(
+            runOnSqliteFile(dbPath(dir), {QString("PRAGMA user_version=%1").arg(kNewerVersion)}));
     }
 
 } // namespace
