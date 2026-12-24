@@ -175,8 +175,17 @@ namespace corpus {
                     QRegularExpression("^" + QRegularExpression::escape(id) + " = "));
                 return lines.isEmpty() ? QString() : lines.first().section(" = ", 1);
             };
+            // The choices of the Category list that find the item. Its own
+            // category must be one of them: a set it belongs to, "Any
+            // Accessory", is another choice.
+            const QStringList choices = filters
+                                            .filter(
+                                                QRegularExpression("^type_filters\\.category: "))
+                                            .value(0)
+                                            .section(": ", 1)
+                                            .split("; ");
             if (!item.category().isEmpty()
-                && filters.filter(QRegularExpression("^type_filters\\.category: ")).isEmpty()) {
+                && !choices.contains(item.category(), Qt::CaseInsensitive)) {
                 violates("category-list", item.category());
             }
 

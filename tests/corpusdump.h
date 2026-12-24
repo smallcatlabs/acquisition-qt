@@ -31,7 +31,6 @@
 #include <functional>
 #include <map>
 #include <memory>
-#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
@@ -101,46 +100,33 @@ namespace corpus {
         return {"stat_translations.min.json", "stat_translations/necropolis.min.json"};
     }
 
-    // One file of the game data in `dir`, by the name the application's own
-    // directory has for it. tests/fixtures/repoe, whose entries are cut by
-    // hand, names a file without the ".min"; nothing when `dir` has neither.
-    inline std::optional<QByteArray> gameDataFile(const QDir &dir, const QString &name)
-    {
-        for (const QString &candidate : {name, QString(name).replace(".min.json", ".json")}) {
-            if (dir.exists(candidate)) {
-                return readFile(dir.filePath(candidate));
-            }
-        }
-        return std::nullopt;
-    }
-
     // The game data in `dir`, which is laid out like the application's own
-    // directory for that game, read the way RePoE::Build reads it. The
-    // first stat translation file must be there; a directory cut by hand may
-    // lack the others.
+    // directory for that game, read the way RePoE::Build reads it: every
+    // file must be there.
+    //
+    // tests/fixtures/repoe is the one directory that is not laid out so. Its
+    // entries are cut by hand, its files are named without the ".min"
+    // (base_items.json), and it has the main stat translation file only. A
+    // directory without base_items.min.json is read as that one.
     inline std::shared_ptr<const GameData> loadGameData(const QDir &dir,
                                                         poe::Game game = poe::Game::PathOfExile1)
     {
-        const auto required = [&dir](const QString &name) {
-            const auto file = gameDataFile(dir, name);
-            if (!file) {
-                qFatal("no %s in %s", qPrintable(name), qPrintable(dir.absolutePath()));
-            }
-            return *file;
+        const bool by_hand = !dir.exists("base_items.min.json");
+        const auto file = [&dir, by_hand](QString name) {
+            return readFile(dir.filePath(by_hand ? name.replace(".min.json", ".json") : name));
         };
         std::vector<QByteArray> translations;
         for (const QString &name : translationFiles(game)) {
-            if (translations.empty()) {
-                translations.push_back(required(name));
-            } else if (const auto file = gameDataFile(dir, name)) {
-                translations.push_back(*file);
+            if (!by_hand || translations.empty()) {
+                translations.push_back(file(name));
             }
         }
         return GameData::Build({
-            .item_classes = required("item_classes.min.json"),
-            .base_items = required("base_items.min.json"),
+            // The item classes are the whole file there too, under its name.
+            .item_classes = readFile(dir.filePath("item_classes.min.json")),
+            .base_items = file("base_items.min.json"),
             .stat_translations = std::move(translations),
-            .mods = required("mods.min.json"),
+            .mods = file("mods.min.json"),
         });
     }
 

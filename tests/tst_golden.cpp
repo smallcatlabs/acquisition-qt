@@ -162,7 +162,7 @@ namespace {
     // the two are the same.
     QString firstChange(const QStringList &before, const QStringList &after)
     {
-        return viewTranscriptChanges(before, after, {}).value(0);
+        return (before == after) ? QString() : viewTranscriptChanges(before, after, {}).value(0);
     }
 
     bool updating()
@@ -738,16 +738,18 @@ void GoldenTest::theGameDataReachesTheItems()
 // frame; it is given a requirement no filter reads; and its first explicit
 // mod is flagged fractured and mutated, which the application logs. Then it
 // is read with game data that files its base type under the maps, and has no
-// tier.
+// tier; and last with a Category list made from no game data, which offers
+// no "Maps" to find it by.
 void GoldenTest::everyRuleOfAnItemCanFail()
 {
     QJsonObject stash = QJsonDocument::fromJson(readScene("stash-one-belt.json")).object();
     QJsonObject belt = stash.value("items").toArray().first().toObject();
     QCOMPARE(belt.value("baseType").toString(), QString("Cord Belt"));
-    const auto rulesBroken = [this, &stash, &belt](const GameData &game_data) {
+    const auto rulesBroken = [this, &stash, &belt](const GameData &game_data,
+                                                   const GameData &listed) {
         stash.insert("items", QJsonArray{belt});
         const auto wire = json::readStash(QJsonDocument(stash).toJson());
-        const FilterCatalog filters = BuildFilterCatalog(*m_buyouts->manager, game_data);
+        const FilterCatalog filters = BuildFilterCatalog(*m_buyouts->manager, listed);
         const corpus::Reply reply = corpus::readReply(game_data,
                                                       wire.value(),
                                                       corpus::dumpShop,
@@ -758,7 +760,7 @@ void GoldenTest::everyRuleOfAnItemCanFail()
         }
         return rules.join(' ');
     };
-    QCOMPARE(rulesBroken(emptyGameData()), QString("category"));
+    QCOMPARE(rulesBroken(emptyGameData(), emptyGameData()), QString("category"));
 
     belt.insert("name", "A {0} of <unique>{names} and [Markup|markup]");
     belt.insert("note", "~b/o 5 of nothing");
@@ -773,7 +775,7 @@ void GoldenTest::everyRuleOfAnItemCanFail()
     first.insert("flags", QJsonObject{{"fractured", true}, {"mutated", true}});
     mods.replace(0, first);
     belt.insert("explicitMods", mods);
-    QCOMPARE(rulesBroken(emptyGameData()),
+    QCOMPARE(rulesBroken(emptyGameData(), emptyGameData()),
              QString("category placeholder markup note gem requirement logged"));
 
     const QJsonObject all = QJsonDocument::fromJson(
@@ -787,8 +789,10 @@ void GoldenTest::everyRuleOfAnItemCanFail()
         .base_items = QJsonDocument(QJsonObject{{"Metadata/Items/Maps/MapKeyTier16", map}})
                           .toJson(QJsonDocument::Compact),
     });
-    QCOMPARE(rulesBroken(*game_data),
+    QCOMPARE(rulesBroken(*game_data, *game_data),
              QString("placeholder markup note map-tier gem requirement logged"));
+    QCOMPARE(rulesBroken(*game_data, emptyGameData()),
+             QString("placeholder markup note category-list map-tier gem requirement logged"));
 }
 
 // The game data gives some names entries of several item classes. Which one
