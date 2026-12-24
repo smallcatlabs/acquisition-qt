@@ -19,6 +19,7 @@
 #include <QInputDialog>
 #include <QItemSelectionModel>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
@@ -1594,6 +1595,19 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
     QTest::qWait(50);
     QVERIFY(!addGroup->isVisible());
     const int column = form->width();
+    // What the four rows at the top ask for decides the column. The width it
+    // has cannot tell: a form that asked for more has widened it already, and
+    // it stays so.
+    const auto *rows = form->widget()->layout();
+    const auto asked = [rows](int count) {
+        int width = 0;
+        for (int index = 0; index < count; ++index) {
+            width = std::max(width, rows->itemAt(index)->minimumSize().width());
+        }
+        return width;
+    };
+    const int top_rows = asked(4);
+    QCOMPARE(asked(rows->count()), top_rows);
     heading->click();
 
     const auto check = [&](const char *step) {
@@ -1602,6 +1616,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
         QTest::qWait(50);
         saveTestScreenshot(*fixture.window, step);
         QCOMPARE(form->width(), column);
+        QCOMPARE(asked(rows->count()), top_rows);
         QVERIFY(!form->horizontalScrollBar()->isVisible());
         for (auto *group : form->findChildren<QFrame *>("modsGroup")) {
             for (auto *child : group->findChildren<QWidget *>()) {

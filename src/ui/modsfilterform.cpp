@@ -276,6 +276,7 @@ public:
         auto *layout = new QVBoxLayout(m_frame.get());
         layout->setContentsMargins(4, 4, 4, 4);
         auto *header = new QHBoxLayout;
+        header->setSpacing(4); // as in the lines of numbers
         header->addWidget(m_type, 1);
         header->addWidget(m_enabled);
         header->addWidget(m_delete);
