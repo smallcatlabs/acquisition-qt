@@ -11,9 +11,16 @@
 #include <QDesktopServices>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
+#include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
+#include <QRegularExpression>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QStatusBar>
 #include <QTest>
+#include <QTreeWidget>
 
 #include <map>
 #include <mutex>
@@ -26,6 +33,7 @@
 #include "appfixture.h"
 #include "datastore/sqlitedatastore.h"
 #include "ui/uidelays.h"
+#include "util/databackup.h"
 #include "util/oauthtoken.h"
 #include "viewtranscript.h"
 
@@ -320,6 +328,10 @@ public:
             {"empty store", When::BeforeStart, true, &Impl::emptyStore,
              "no account data: what is shown later came by a refresh. Without it the store "
              "holds the scene's three tabs"},
+            {"scene poe2", When::BeforeStart, true, &Impl::scenePoe2,
+             "a session of the realm poe2: characters and no stashes, its list of characters stored"},
+            {"data of version <version>", When::BeforeStart, true, &Impl::dataOfVersion,
+             "the data directory is one that version of Acquisition used last"},
             {"setting <key> <value>", When::BeforeStart, true, &Impl::setting,
              "a line of settings.ini"},
             {"stored token <name>", When::BeforeStart, true, &Impl::storedToken,
@@ -342,6 +354,8 @@ public:
              "search form by its caption (Type, Priced)"},
             {"select <row>", When::Session, false, &Impl::select,
              "the first row of the tree whose name contains the text"},
+            {"select shop history <n>", When::Session, false, &Impl::selectShopHistory,
+             "the nth row of the update history window, from the top"},
             {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
             {"collapse <row|all>", When::Session, false, &Impl::collapse, "closes a row of the tree"},
             {"type <text> in <field>", When::Session, false, &Impl::type,
@@ -363,7 +377,15 @@ public:
              "own reply again"},
             {"hold stash <n>", When::Session, true, &Impl::holdStash,
              "keeps that tab's reply back until release"},
+            {"serve game data version <version>", When::Any, true, &Impl::serveGameDataVersion,
+             "the version the game data's server says it has"},
+            {"hold game data", When::Any, true, &Impl::holdGameData,
+             "keeps back what the game data's server says its version is"},
             {"release", When::Session, true, &Impl::release, "lets the replies kept back go"},
+            {"release game data", When::Session, true, &Impl::releaseGameData,
+             "lets only the game data server's reply go"},
+            {"damage stored stash <n> <unreadable|outdated>", When::Started, true, &Impl::damageStoredStash,
+             "before the login: the tab's stored reply cannot be read, or is of an earlier payload version"},
             {"serve forum", When::Session, true, &Impl::serveForum, "the captured forum pages"},
             {"serve forum signed out", When::Session, true, &Impl::serveForumSignedOut,
              "the forum as it answers a session id that is not logged in"},
@@ -394,6 +416,13 @@ public:
              "what a box holds (price, <filter> min, <filter> max), and what it says of it "
              "where it marks it as wrong"},
             {"menu <title>", true, false, &Impl::showMenu, "a menu's entries"},
+            {"menus", true, false, &Impl::showMenus, "the menus of the menu bar"},
+            {"shop history", true, false, &Impl::showShopHistory,
+             "the update history window, once a menu line opened it: its rows, and what it says of the marked one"},
+            {"backups", false, false, &Impl::showBackups,
+             "the backups in the data directory, and where they were said"},
+            {"game data", false, true, &Impl::showGameData,
+             "the requests to the game data's server since the last look"},
             {"list <list>", false, false, &Impl::showList, "a list's entry, and its entries"},
             {"prices", true, false, &Impl::showPrices, "the prices in the user store on disk"},
             {"refresh", true, false, &Impl::showRefresh,
@@ -425,6 +454,9 @@ public:
     {
         QString rest;
         const Line *line = match(lines(), text.trimmed(), rest);
+        if (line && (line->run == &Impl::scenePoe2)) {
+            (void) scenePoe2({});
+        }
         if (!line || rest.isEmpty()) {
             m_before_started |= (line && (line->run == &Impl::start));
         } else if ((line->run == &Impl::secret) || (line->run == &Impl::expectLog)
@@ -524,16 +556,18 @@ private:
             qFatal("AppDriver: %s is not a directory a `restart` left",
                    qPrintable(m_options.handed_on));
         }
-        m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
-            if (!QDir(f.dir.path()).removeRecursively()
-                || !QDir().rename(m_options.handed_on, f.dir.path())
-                || !QFile::remove(f.dir.filePath(kHandedOn))) {
-                qFatal("AppDriver: cannot take over %s", qPrintable(m_options.handed_on));
-            }
-            for (const auto &given : m_given) {
-                given(f);
-            }
-        });
+        m_fixture = std::make_unique<AppFixture>(
+            [this](AppFixture &f) {
+                if (!QDir(f.dir.path()).removeRecursively()
+                    || !QDir().rename(m_options.handed_on, f.dir.path())
+                    || !QFile::remove(f.dir.filePath(kHandedOn))) {
+                    qFatal("AppDriver: cannot take over %s", qPrintable(m_options.handed_on));
+                }
+                for (const auto &given : m_given) {
+                    given(f);
+                }
+            },
+            m_scene);
     }
 
     // A line finds the application settled, and leaves it so: everything set
@@ -548,7 +582,9 @@ private:
             return {};
         }
         m_fixture->settle();
-        if (m_fixture->access().hasSession() && !m_loaded) {
+        // A session whose first game data is kept back has not loaded its
+        // items, and will not until `release`.
+        if (m_fixture->access().hasSession() && !m_loaded && !m_game_data_held) {
             if (!waitFor([this] { return m_loaded; })) {
                 return "the stored items did not load";
             }
@@ -604,6 +640,23 @@ private:
             if (!QDir(f.dir.filePath("data")).removeRecursively()) {
                 qFatal("AppDriver: cannot empty the data directory");
             }
+        });
+        return {};
+    }
+
+    QString scenePoe2(const QString &)
+    {
+        m_scene = AppFixture::Scene::Poe2Characters;
+        return {};
+    }
+
+    // A data directory another version used last is backed up at the start
+    // (#292). The version is all that is written: the store is the scene's.
+    QString dataOfVersion(const QString &version)
+    {
+        m_given.push_back([version](AppFixture &f) {
+            SqliteDataStore(f.dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")))
+                .Set(DataStore::ReplaceOnly::Version, version);
         });
         return {};
     }
@@ -674,11 +727,13 @@ private:
 
     QString start(const QString &)
     {
-        m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
-            for (const auto &given : m_given) {
-                given(f);
-            }
-        });
+        m_fixture = std::make_unique<AppFixture>(
+            [this](AppFixture &f) {
+                for (const auto &given : m_given) {
+                    given(f);
+                }
+            },
+            m_scene);
         return {};
     }
 
@@ -1037,10 +1092,140 @@ private:
         return {};
     }
 
+    // The game data's server is asked for its version first, and for the
+    // files when that is not the version saved.
+    // Each game has its own, and a session asks its game's.
+    QString gameDataVersionUrl() const
+    {
+        return (m_scene == AppFixture::Scene::Poe2Characters)
+                   ? "https://repoe-fork.github.io/poe2/version.txt"
+                   : "https://repoe-fork.github.io/version.txt";
+    }
+
+    // The version a line said the server has, or the one the fixture serves.
+    QByteArray gameDataVersion() const
+    {
+        if (!m_game_data_version.isEmpty()) {
+            return m_game_data_version;
+        }
+        return (m_scene == AppFixture::Scene::Poe2Characters) ? "1.0.0.5.3" : "3.29.3.6";
+    }
+
+    QString serveGameDataVersion(const QString &version)
+    {
+        m_game_data_version = version.toUtf8();
+        const auto serve = [version, url = gameDataVersionUrl()](AppFixture &f) {
+            f.network->answer(url, {.body = version.toUtf8()});
+        };
+        if (m_fixture) {
+            serve(*m_fixture);
+        } else {
+            m_given.push_back(serve);
+        }
+        return {};
+    }
+
+    QString holdGameData(const QString &)
+    {
+        const auto hold = [version = gameDataVersion(), url = gameDataVersionUrl()](AppFixture &f) {
+            f.network->answer(url, {.body = version, .hold = true});
+        };
+        if (m_fixture) {
+            hold(*m_fixture);
+        } else {
+            m_given.push_back(hold);
+        }
+        m_game_data_held = true;
+        return {};
+    }
+
+    // From then on the server answers at once, as it did before the hold.
+    QString releaseGameData(const QString &)
+    {
+        if (!std::exchange(m_game_data_held, false)) {
+            return "the game data's reply is not kept back";
+        }
+        const QString url = gameDataVersionUrl();
+        m_fixture->network->answer(url, {.body = gameDataVersion()});
+        return (m_fixture->network->release(url) == 0) ? "the game data was not asked for yet"
+                                                       : QString();
+    }
+
+    QString selectShopHistory(const QString &rest)
+    {
+        const auto *window = m_fixture->window().findChild<QDialog *>("shopUpdateHistory");
+        auto *rows = (window && window->isVisible())
+                         ? window->findChild<QTreeWidget *>("shopUpdateRows")
+                         : nullptr;
+        if (!rows) {
+            return "the update history window is not open";
+        }
+        bool ok = false;
+        const int row = rest.toInt(&ok);
+        if (!ok || (row < 1) || (row > rows->topLevelItemCount())) {
+            return QString("the window lists %1 rows").arg(rows->topLevelItemCount());
+        }
+        rows->setCurrentItem(rows->topLevelItem(row - 1));
+        return {};
+    }
+
+    // `damage stored stash 1 unreadable`, `... outdated`: what a scenario
+    // about a store that lost a tab starts over (#518, #521). Nothing a user
+    // does leaves a store so, which is why the line says it; it is written
+    // on the store's file, which no session has open before the login.
+    QString damageStoredStash(const QString &rest)
+    {
+        AppFixture &f = *m_fixture;
+        const size_t tab = tabNumber(rest.section(' ', 0, 0));
+        const QString how = rest.section(' ', 1);
+        if ((tab == 0) || ((how != "unreadable") && (how != "outdated"))) {
+            return "damage stored stash <1 to 3> <unreadable|outdated>";
+        }
+        if (f.access().hasSession()) {
+            return "this comes before `login`: the session has the store open";
+        }
+        const QString id = f.tabs[tab - 1].id;
+        // Unreadable: the store opens, and the read of this tab's row fails.
+        const QStringList statements
+            = (how == "outdated")
+                  ? QStringList{QString("UPDATE stashes SET json_version = 0 WHERE id = '%1'")
+                                    .arg(id)}
+                  : QStringList{"ALTER TABLE stashes RENAME TO stashes_stored",
+                                QString("CREATE VIEW stashes AS SELECT id, realm, league, parent,"
+                                        " folder, name, type, stash_index, meta_public,"
+                                        " meta_folder, meta_colour, listed_at, json_fetched_at,"
+                                        " CASE WHEN id = '%1' THEN abs(-9223372036854775807 - 1)"
+                                        " ELSE json_data END AS json_data, json_version"
+                                        " FROM stashes_stored")
+                                    .arg(id)};
+        QString problem;
+        const QString connection = "appdriver-damage";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(QDir(f.dir.filePath("data"))
+                                   .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount)));
+            if (!db.open()) {
+                problem = "the user store does not open";
+            }
+            QSqlQuery query(db);
+            for (const QString &statement : statements) {
+                if (problem.isEmpty() && !query.exec(statement)) {
+                    problem = "the user store refused it: " + query.lastError().text();
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return problem;
+    }
+
     QString release(const QString &)
     {
         for (const auto &on : std::exchange(m_holds, {})) {
             *on = false;
+        }
+        if (std::exchange(m_game_data_held, false)) {
+            m_fixture->network->answer(gameDataVersionUrl(), {.body = gameDataVersion()});
         }
         return (m_fixture->network->release() == 0) ? "no reply was kept back" : QString();
     }
@@ -1171,9 +1356,77 @@ private:
         return texts;
     }
 
+    std::optional<QStringList> showMenus(const QString &) { return m_fixture->menuTitles(); }
+
+    // The rows without their time, the marked one after `>`, then what the
+    // window says of that one, a time in it as `<time>`.
+    std::optional<QStringList> showShopHistory(const QString &)
+    {
+        const auto *window = m_fixture->window().findChild<QDialog *>("shopUpdateHistory");
+        if (!window || !window->isVisible()) {
+            return QStringList{"(not open)"};
+        }
+        const auto *rows = window->findChild<QTreeWidget *>("shopUpdateRows");
+        const auto *detail = window->findChild<QPlainTextEdit *>("shopUpdateDetail");
+        QStringList lines;
+        for (int i = 0; i < rows->topLevelItemCount(); ++i) {
+            const QTreeWidgetItem *row = rows->topLevelItem(i);
+            QStringList cells;
+            for (int column = 1; column < rows->columnCount(); ++column) {
+                cells << (row->text(column).isEmpty() ? "-" : row->text(column));
+            }
+            lines << ((row == rows->currentItem()) ? "> " : "  ") + cells.join(" | ");
+        }
+        static const QRegularExpression time(R"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)");
+        for (const QString &line : detail->toPlainText().split('\n', Qt::SkipEmptyParts)) {
+            lines << "says: " + QString(line).replace(time, "<time>");
+        }
+        return lines;
+    }
+
+    // The backups folder's entries; whether the status bar says what they
+    // use, which is a size of files written here; and how often the log
+    // said it.
+    std::optional<QStringList> showBackups(const QString &)
+    {
+        AppFixture &f = *m_fixture;
+        const QDir dir(f.dir.path());
+        QStringList lines = QDir(BackupsFolder(dir))
+                                .entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        const QString said = "Backups use " + BackupsSizeText(BackupsSize(dir));
+        if (f.access().hasSession()) {
+            const auto *notice = f.window().statusBar()->findChild<QPushButton *>("backupNotice");
+            if (notice && notice->isVisible()) {
+                lines << ((notice->text() == said) ? "the status bar says what they use"
+                                                   : "the status bar says: " + notice->text());
+            }
+        }
+        const std::lock_guard lock(g_log_mutex);
+        if (const qsizetype logged = g_told.filter("Backups use ").size(); logged > 0) {
+            lines << QString("the log said what they use: %1 time%2")
+                         .arg(logged)
+                         .arg((logged == 1) ? "" : "s");
+        }
+        return lines.isEmpty() ? QStringList{"(none)"} : lines;
+    }
+
+    std::optional<QStringList> showGameData(const QString &)
+    {
+        QStringList found;
+        for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
+            if (request.url.host() == "repoe-fork.github.io") {
+                found << verbOf(request) + ' ' + request.url.path();
+            }
+        }
+        return since(found);
+    }
+
     std::optional<QStringList> showEditor(const QString &)
     {
         const PriceEditorControls editor(m_fixture->window());
+        if (!editor.value->isVisible()) {
+            return QStringList{"(not shown)"};
+        }
         const auto shown = [](const QString &name, const QWidget *widget, const QString &text) {
             return QString("%1: %2 (%3)").arg(name, text, widget->isEnabled() ? "on" : "off");
         };
@@ -1526,6 +1779,9 @@ private:
     std::map<size_t, QByteArray> m_served;      // what a tab answers, where a line said
     bool m_loaded = false;                      // the session's stored items are in
     QPointer<QLineEdit> m_box;                  // the one typed in last
+    AppFixture::Scene m_scene{AppFixture::Scene::StashTabs};
+    QByteArray m_game_data_version; // where a line said it; else the fixture's
+    bool m_game_data_held{false};
     bool m_price_chosen{false}; // a line chose the price's type or currency for these rows
     std::optional<QString> m_answer;
     bool m_in_refresh = false;

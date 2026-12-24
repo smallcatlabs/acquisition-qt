@@ -1,0 +1,45 @@
+# their classes, while the server it came from has not answered. And when it
+# answers with the version saved, nothing is downloaded and nothing is said.
+# From tst_appsmoke::savedGameDataNeedsNoAnswerFromItsServer.
+empty store
+start
+login
+check game data
+  | GET /version.txt
+  | GET /stat_translations/necropolis.min.json
+  | GET /stat_translations.min.json
+  | GET /mods.min.json
+  | GET /base_items.min.json
+  | GET /item_classes.min.json
+refresh Refresh all tabs
+restart
+
+hold game data
+login
+expand all
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+check list Type
+  | <any> of 111 entries
+check game data
+  | GET /version.txt
+release
+check game data
+check status
+  | Ready: Parsed 7 items from 3 tabs
+  | Logged out: restart Acquisition to log in again
+
+# From tst_appsmoke::startWithoutABackupSaysNothingOfBackups: started by the
+# version that used the data last, the application makes no backup, and
+# neither the log nor the window says anything of one.
+check backups
+  | (none)

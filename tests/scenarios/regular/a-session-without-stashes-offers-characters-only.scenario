@@ -1,0 +1,86 @@
+# stashes, started with automatic shop updates on, a setting every session
+# shares. The window offers no shop, no currency and no price, and says why;
+# a refresh asks for characters and for nothing else, and nothing is asked
+# of the website.
+# From tst_appsmoke::aSessionWithoutStashesOffersCharactersOnly.
+scene poe2
+setting shop_autoupdate true
+start
+login
+check session
+  | account ExampleAccount#0000, realm poe2, league Early Access
+  | saved: account ExampleAccount#0000, realm poe2, league Hardcore
+  | login window hidden, main window shown
+check menus
+  | Tabs
+  | Settings
+  | Help
+check menu Tabs
+  | Fetch tabs list
+  | Refresh checked tabs
+  | Refresh all tabs
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+check editor
+  | (not shown)
+check status
+  | Ready: Parsed 0 items from 6 tabs
+  | Logged out: restart Acquisition to log in again
+  | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
+
+# The game data asked for at the login is Path of Exile 2's.
+check game data
+  | GET /poe2/version.txt
+  | GET /poe2/stat_translations/stat_descriptions.min.json
+  | GET /poe2/mods.min.json
+  | GET /poe2/base_items.min.json
+  | GET /poe2/item_classes.min.json
+
+refresh Fetch tabs list
+check api
+  | HEAD /character/poe2
+  | GET /character/poe2
+
+# A character's items come when it is refreshed, with the list again.
+select ExampleCharacter1
+refresh Refresh Selected
+select ExampleCharacter7
+refresh Refresh Selected
+check api
+  | GET /character/poe2
+  | HEAD /character/poe2/ExampleCharacter1
+  | GET /character/poe2/ExampleCharacter1
+  | GET /character/poe2
+  | GET /character/poe2/ExampleCharacter7
+expand all
+check rows
+  | [-] ExampleCharacter1
+  |       Lesser Mana Flask
+  |       Lesser Life Flask
+  |     ExampleCharacter2
+  |     ExampleCharacter3
+  |     ExampleCharacter6
+  | [-] ExampleCharacter7
+  |       Stocky Mitts
+  |       Splintered Tower Shield
+  |       Rusted Greathelm
+  |       Rough Greaves
+  |       Rolling Slam (Skill)
+  |       Raise Shield
+  |       Linen Belt
+  |       Lesser Mana Flask
+  |       Lesser Life Flask of the Wide
+  |       Lacquered Rusted Cuirass of the Cloud
+  |       Heated Smithing Hammer of the Brute
+  |       Boneshatter (Skill)
+  |     ExampleCharacter8
+
+# An item that is selected brings no price box back.
+select Splintered Tower Shield
+check editor
+  | (not shown)
+check website
+check refresh
+  | clean
+  | clean
+  | clean

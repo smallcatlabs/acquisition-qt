@@ -124,6 +124,21 @@ public:
         return count;
     }
 
+    // The same for the answers kept back for `url`, and no others.
+    qsizetype release(const QString &url)
+    {
+        qsizetype count = 0;
+        for (auto &[reply, answer] : std::exchange(m_held, {})) {
+            if (reply && (reply->url().toString() == url)) {
+                complete(reply, answer);
+                ++count;
+            } else {
+                m_held.emplace_back(reply, answer);
+            }
+        }
+        return count;
+    }
+
     QStringList unanswered() const
     {
         QStringList found;

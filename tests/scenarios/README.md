@@ -9,7 +9,7 @@ each line does, what a checkpoint shows and the rules below are the driver's
 what is not built yet. It is a prototype. A scenario of a suite that is a
 file here is removed from the suite, once the file is shown to fail for what
 it failed for (`tests/mutation`): `tst_appexpansion` is gone whole, and of
-`tst_appsmoke` the steps of the release smoke list.
+`tst_appsmoke` all but what a file cannot say.
 
 ## Where a file lives is how often it runs
 
@@ -138,11 +138,17 @@ checkpoint looks once, and what is shown equals what is expected or the
 scenario fails. To look while a refresh is on its way, keep a reply back
 with `hold`.
 
+State is reached the way a user reaches it: a refresh into an empty store, a
+price typed, a `restart`. The two lines that write a store a user could not
+have left say so: `data of version` and `damage stored stash`.
+
 Before `start` (what the application starts over):
 
 | Line | Meaning |
 |---|---|
 | `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture |
+| `scene poe2` | a session of the realm `poe2`, which serves characters and no stashes (#643), in place of the three tabs; the store holds its list of characters |
+| `data of version <version>` | the data directory is one that version of Acquisition used last: a start backs it up (#292) |
 | `setting <key> <value>` | a line of `settings.ini` |
 | `stored token <name>` | a login an earlier run stored |
 | `serve token <name>` | the token endpoint grants this token (also after `start`) |
@@ -157,6 +163,7 @@ After `start`:
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
 | `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
+| `select shop history <n>` | the nth row of the update history window, from the top |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
 | `press enter` | in the box typed in last |
@@ -166,7 +173,9 @@ After `start`:
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
 | `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
-| `hold stash <n>`, `release` | keeps that tab's reply back until released |
+| `hold stash <n>`, `hold game data`, `release`, `release game data` | keeps that tab's reply back, or what the game data's server of the session's game says its version is, until released: all of them, or only the game data's. A session whose first game data is kept back shows no items until then |
+| `serve game data version <version>` | what the game data's server of the session's game says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
+| `damage stored stash <n> unreadable`, `damage stored stash <n> outdated` | before `login`, for a scenario about a store that lost a tab (#518, #521): the tab's stored reply cannot be read, or is of an earlier payload version. Nothing a user does leaves a store so, which is why the line says it |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
 | `expect log <text>` | an error line this scenario is about |
 | `restart` | quits and starts again over the same data directory, in a new process, with the script as at `start` |
@@ -179,10 +188,12 @@ What a checkpoint can print:
 | `rows` | the same without the marks of the selection and the current row, for a scenario that selects nothing: which row is current at a start depends on when the tree got the focus |
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |
-| `status`, `editor`, `menu <title>`, `list <list>` | the status bar; the price editor; a menu's entries; a list's entry |
+| `status`, `editor`, `menus`, `menu <title>`, `list <list>` | the status bar; the price editor, or that it is not shown; the menus of the menu bar; a menu's entries; a list's entry |
+| `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
+| `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
 | `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
-| `api`, `website`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
+| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
 | `dialogs`, `browser` | what opened since |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |

@@ -689,6 +689,15 @@ old = 'if (prices.named && (by_the_lot || !prices.named->IsRatio())) {'
 new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->IsRatio())) {'
 
 [[mutant]]
+id = "PRC11"
+area = "pricing"
+kind = "logic"
+file = "src/shop.cpp"
+what = "The post an earlier session left is not read at the start (the first update says nothing of what it dropped, #521)"
+old = 'm_last_post = ReadShopPost(m_league_settings.shopLastPost());'
+new = 'm_last_post = ReadShopPost(QString());'
+
+[[mutant]]
 id = "STO01"
 area = "storage"
 kind = "logic"
@@ -843,6 +852,24 @@ old = 'settings().remove("session_id");'
 new = ''
 
 [[mutant]]
+id = "SHL09"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The application does not hand the window what it said of a backup made at this start (#292)"
+old = 'if (core.backup_notice) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "SHL10"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "Every session loads Path of Exile 1's game data, whatever its realm"
+old = 'repoe().Init(m_data_dir.absolutePath(), *game);'
+new = 'repoe().Init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);'
+
+[[mutant]]
 id = "UI01"
 area = "ui"
 kind = "wiring"
@@ -939,6 +966,51 @@ new = 'm_items_manager.Update(TabSelection::All, locations);'
 [[mutant]]
 id = "UI11"
 area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "A session of a realm without stashes keeps its Shop, Price and Currency menus (#643)"
+old = 'menu->menuAction()->setVisible(false);'
+new = 'menu->menuAction()->setVisible(true);'
+
+[[mutant]]
+id = "UI12"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "Newer game data that was downloaded is not said in the status bar"
+old = 'm_game_data_label.show();'
+new = 'm_game_data_label.hide();'
+
+[[mutant]]
+id = "UI13"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "A backup made at this start is not said in the status bar (#292)"
+old = 'm_backup_notice.show();'
+new = 'm_backup_notice.hide();'
+
+[[mutant]]
+id = "UI14"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told when the game data arrives (the Type list never gets the item classes, #386)"
+old = '[&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },'
+new = '[] {},'
+
+[[mutant]]
+id = "UI15"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "A window built once the game data is loaded is not given it (every start on saved game data)"
+old = 'if (const auto game_data = repoe.game_data()) {'
+new = 'if (const auto game_data = repoe.game_data(); false) {'
+
+[[mutant]]
+id = "UI21"
+area = "ui"
 kind = "wiring"
 file = "src/ui/itemtooltiptext.cpp"
 what = "The tooltip leaves out what a rune gives the item"
@@ -949,7 +1021,7 @@ if (!runeMods.isEmpty()) {
 new = ''
 
 [[mutant]]
-id = "UI12"
+id = "UI22"
 area = "ui"
 kind = "logic"
 file = "src/ui/itemtooltiptext.cpp"
@@ -1075,6 +1147,19 @@ old = 'if (local_version != remote_version) {'
 new = 'if (local_version == remote_version) {'
 
 [[mutant]]
+id = "X15"
+area = "unreached"
+kind = "logic"
+file = "src/repoe/repoe.cpp"
+what = "A Path of Exile 2 session loads Path of Exile 1's game data"
+old = '''
+case poe::Game::PathOfExile2:
+        return poe2;'''
+new = '''
+case poe::Game::PathOfExile2:
+        return poe1;'''
+
+[[mutant]]
 id = "X14"
 area = "unreached"
 kind = "data"
@@ -1086,7 +1171,7 @@ new = '''
 if (!icon.startsWith('/')) {'''
 
 [[mutant]]
-id = "X15"
+id = "X31"
 area = "unreached"
 kind = "data"
 file = "src/gamedata.cpp"
@@ -1095,7 +1180,7 @@ old = 'static const QStringList prefixes{"Blighted ", "Blight-ravaged ", "Greate
 new = 'static const QStringList prefixes{"Blighted ", "Greater "};'
 
 [[mutant]]
-id = "X16"
+id = "X32"
 area = "unreached"
 kind = "logic"
 file = "src/gamedata.cpp"
@@ -1104,7 +1189,7 @@ old = 'const auto of = base_type.lastIndexOf(" of ");'
 new = 'const auto of = base_type.indexOf(" of ");'
 
 [[mutant]]
-id = "X17"
+id = "X33"
 area = "unreached"
 kind = "edge"
 file = "src/gamedata.cpp"
@@ -1113,7 +1198,7 @@ old = 'if (name.isEmpty() || name.startsWith("[DO NOT USE]") || name.startsWith(
 new = 'if (name.isEmpty() || item_info.release_state == "unreleased" || name.startsWith("[DO NOT USE]") || name.startsWith("[UNUSED]")'
 
 [[mutant]]
-id = "X18"
+id = "X34"
 area = "unreached"
 kind = "edge"
 file = "src/util/util.cpp"
@@ -1122,7 +1207,7 @@ old = '(?:[^\[\]|]*\|)?'
 new = '(?:[^\[\]|]*\|)'
 
 [[mutant]]
-id = "X19"
+id = "X35"
 area = "unreached"
 kind = "edge"
 file = "src/util/util.cpp"
