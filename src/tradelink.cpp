@@ -554,12 +554,15 @@ namespace {
 
         void WriteStat(const ModRow &row, bool weighted, std::vector<Stat> &stats)
         {
-            const QString plain = WithoutSource(row.mod);
-            const QString name = plain.isEmpty() ? row.mod : plain;
+            // A source is found whatever its case, as a name is, but some mods
+            // begin with such a word themselves.
+            const QString first = row.mod.section(' ', 0, 0).toLower();
+            const bool sourced = StatSources().contains(first) && !m_game_data.IsModName(row.mod);
+            const QString name = sourced ? row.mod.section(' ', 1) : row.mod;
             // Of any source, a mod is the site's pseudo stat of the same text,
             // which adds up the sources too, or else the first there is.
-            const QStringList sources = plain.isEmpty() ? QStringList{"pseudo"} + StatSources()
-                                                        : QStringList{row.mod.section(' ', 0, 0)};
+            const QStringList sources = sourced ? QStringList{first}
+                                                : QStringList{"pseudo"} + StatSources();
             const QString negated_name = m_game_data.NegatedNameOf(name);
             QString id = IdOfStat(sources, name);
             const bool negated = id.isEmpty() && !negated_name.isEmpty();
@@ -570,7 +573,7 @@ namespace {
                 NoteOnce(QString("The site has no stat \"%1\".").arg(row.mod.simplified()));
                 return;
             }
-            if (plain.isEmpty() && !id.startsWith("pseudo.")) {
+            if (!sourced && !id.startsWith("pseudo.")) {
                 NoteOnce("A stat with no source before its name is one of any source here; the "
                          "link asks for the explicit one, or for that of the first source the site "
                          "has.");
@@ -581,7 +584,10 @@ namespace {
                 value.weight = row.weight.value_or(1);
             }
             if (negated) {
-                // The site's value is this one's below zero (T37).
+                // The site's value is this one's below zero (T37), so what
+                // is asked there is not only of the lines with this text.
+                NoteOnce(QString("\"%1\" is asked for as the site's \"%2\", below zero.")
+                             .arg(name, negated_name));
                 const auto below = [](double number) { return 0.0 - number; };
                 value.min = row.max.transform(below);
                 value.max = below(row.min.value_or(0));
@@ -617,17 +623,18 @@ namespace {
         }
 
         // The site can have several stats of one text. One it marks "(Local)"
-        // is of the weapon or the armour the line is on, which the Type tells:
-        // on an armour only its defences are. Else the first is written.
+        // is of the item the line is on: an armour's defences, and the rest of a
+        // weapon. The Type tells. Else the first is written.
         QString OneOf(QStringList ids, const QString &name)
         {
             const auto is_local = [this](const QString &id) {
                 return m_game_data.TradeStatOf(id).text.endsWith("(Local)");
             };
             if (!m_category.isEmpty()) {
-                static const QRegularExpression defence("Armour|Evasion Rating|Energy Shield");
-                const bool local = m_category.startsWith("weapon")
-                                   || (m_category.startsWith("armour") && name.contains(defence));
+                static const QRegularExpression defence("Armour|Evasion Rating|Energy Shield",
+                                                        QRegularExpression::CaseInsensitiveOption);
+                const bool local = m_category.startsWith(name.contains(defence) ? "armour"
+                                                                                : "weapon");
                 if (std::ranges::contains(ids, local, is_local)) {
                     ids.removeIf([&](const QString &id) { return is_local(id) != local; });
                 }

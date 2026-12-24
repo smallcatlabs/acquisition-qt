@@ -419,11 +419,10 @@ rest. The message names:
 - a stat the site has more than once. It marks a weapon's or an armour's own
   stat *(Local)* to tell it from the same text on another item. The link asks for
   the right one when the search has a *Type* of the list. Without one it asks for
-  the first, and the message says which.
-
-A mod the game writes the other way round below zero, such as `#% reduced
-Movement Speed`, is asked for as the site has it: *increased*, with a negative
-number.
+  the first, and the message says which;
+- a mod the game writes the other way round below zero, such as `#% reduced
+  Movement Speed`. The link asks for it as the site has it: *increased*, with a
+  negative number.
 
 In a session of Path of Exile 2 the button and the list are greyed out: the link
 is for the Path of Exile 1 trade site.

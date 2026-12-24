@@ -808,6 +808,13 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
         << QByteArray(R"({"type":"and","filters":[{"id":"explicit.stat_2250533757",)"
                       R"("value":{"min":-10,"max":-5},"disabled":false},)"
                       R"({"id":"explicit.stat_2250533757","value":{"max":0},"disabled":false}]})")
+        << QByteArray()
+        << QStringList{"\"#% reduced Movement Speed\" is asked for as the site's \"#% increased "
+                       "Movement Speed\", below zero."};
+    // A name is one whatever its case, and so is its source.
+    QTest::newRow("a source in another case")
+        << stats({{.rows = {{.mod = "Implicit +# to Maximum Life"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"implicit.stat_3299347043"}]})")
         << QByteArray() << QStringList();
     QTest::newRow("a stat the site lacks")
         << stats({{.rows = {{.mod = "no such stat"}, {.mod = "implicit no such stat"}}}})
@@ -830,6 +837,12 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
     QTest::newRow("a defence of an armour")
         << asked_of("boots", "explicit #% increased Armour") << one_stat("explicit.stat_1062208444")
         << of_type("armour.boots") << QStringList();
+    QTest::newRow("a defence of an armour, in another case")
+        << asked_of("boots", "explicit #% increased armour") << one_stat("explicit.stat_1062208444")
+        << of_type("armour.boots") << QStringList();
+    QTest::newRow("a defence on a weapon")
+        << asked_of("bows", "explicit #% increased Armour") << one_stat("explicit.stat_2866361420")
+        << of_type("weapon.bow") << QStringList();
     QTest::newRow("a defence of another item")
         << asked_of("rings", "explicit #% increased Armour") << one_stat("explicit.stat_2866361420")
         << of_type("accessory.ring") << QStringList();
