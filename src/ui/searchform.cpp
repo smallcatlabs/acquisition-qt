@@ -159,8 +159,7 @@ namespace {
             const auto *comboState = std::get_if<ComboState>(&state);
             Q_ASSERT(comboState);
             if (comboState) {
-                const int index = m_combobox->findText(comboState->value, Qt::MatchFixedString);
-                m_combobox->setCurrentIndex(std::max(0, index));
+                show(comboState->value);
             }
         }
 
@@ -183,11 +182,26 @@ namespace {
             const QSignalBlocker blocker(m_combobox);
             const QString chosen = m_combobox->currentText();
             m_model->setStringList(choices);
-            m_combobox->setCurrentIndex(
-                std::max(0, m_combobox->findText(chosen, Qt::MatchFixedString)));
+            show(chosen);
         }
 
     private:
+        // Shows the entry `value` names. Text that is no entry is shown as it
+        // is in a list the user can type in, and is the first entry in
+        // another (#777).
+        void show(const QString &value)
+        {
+            const int index = m_combobox->findText(value, Qt::MatchFixedString);
+            if ((index < 0) && !value.isEmpty() && m_combobox->isEditable()) {
+                // Nobody is typing: SearchComboBox is to offer no choices.
+                const QSignalBlocker blocker(m_combobox);
+                m_combobox->setCurrentIndex(-1);
+                m_combobox->setEditText(value);
+                return;
+            }
+            m_combobox->setCurrentIndex(std::max(0, index));
+        }
+
         ComboMatchKind m_matchKind;
         QString m_anySentinel;
         QStringListModel *m_model = nullptr;
