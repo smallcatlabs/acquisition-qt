@@ -243,7 +243,8 @@ private:
 };
 
 // A frame around the group's type, its bounds, its rows and the button that
-// adds one.
+// adds one. A group that is off is only its first line, which holds the box to
+// switch it on again (#784).
 class ModsFilterForm::Group
 {
 public:
@@ -251,6 +252,8 @@ public:
         : m_form(form)
         , m_frame(new QFrame)
         , m_type(new FormComboBox)
+        , m_enabled(new QCheckBox)
+        , m_body(new QWidget)
         , m_minText(numberBox("modsGroupMin", "min", state.min))
         , m_maxText(numberBox("modsGroupMax", "max", state.max))
         , m_rowsLayout(new QVBoxLayout)
@@ -262,26 +265,43 @@ public:
         // In the order of StatGroupType.
         m_type->addItems({"And", "Not", "If", "Count", "Weighted Sum v2"});
         m_type->setCurrentIndex(static_cast<int>(state.type));
+        // It gives way to the two beside it: with them, the longest name can
+        // ask for more than the column has.
+        m_type->setMinimumWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+        m_enabled->setObjectName("modsGroupEnabled");
+        m_enabled->setToolTip("Use the filters of this group");
         m_delete = deleteButton("modsGroupDelete", "Remove this group");
         m_addButton->setObjectName("modsAddButton");
 
         auto *layout = new QVBoxLayout(m_frame.get());
         layout->setContentsMargins(4, 4, 4, 4);
         auto *header = new QHBoxLayout;
+        header->setSpacing(4); // as in the lines of numbers
         header->addWidget(m_type, 1);
+        header->addWidget(m_enabled);
         header->addWidget(m_delete);
         layout->addLayout(header);
+        layout->addWidget(m_body);
+        auto *body = new QVBoxLayout(m_body);
+        body->setContentsMargins(0, 0, 0, 0);
         auto *bounds = new QHBoxLayout;
         bounds->addWidget(m_minText);
         bounds->addWidget(m_maxText);
-        layout->addLayout(bounds);
-        layout->addLayout(m_rowsLayout);
-        layout->addWidget(m_addButton);
+        body->addLayout(bounds);
+        body->addLayout(m_rowsLayout);
+        body->addWidget(m_addButton);
         for (const ModRow &row : state.rows) {
             addRow(row);
         }
         showFieldsOfType();
 
+        QObject::connect(m_enabled, &QCheckBox::toggled, m_enabled, [this](bool on) {
+            m_type->setEnabled(on);
+            m_body->setVisible(on);
+        });
+        m_enabled->setChecked(true); // so that off is a change, and is shown
+        m_enabled->setChecked(state.enabled);
+        QObject::connect(m_enabled, &QCheckBox::clicked, m_enabled, [this] { m_form.onEdited(); });
         QObject::connect(m_type, &QComboBox::currentIndexChanged, m_type, [this] {
             showFieldsOfType();
             m_form.onEdited();
@@ -305,7 +325,7 @@ public:
 
     std::vector<QWidget *> tabStops() const
     {
-        std::vector<QWidget *> stops{m_type, m_delete, m_minText, m_maxText};
+        std::vector<QWidget *> stops{m_type, m_enabled, m_delete, m_minText, m_maxText};
         for (const auto &row : m_rows) {
             const auto ofRow = row->tabStops();
             stops.insert(stops.end(), ofRow.begin(), ofRow.end());
@@ -323,7 +343,7 @@ public:
 
     StatGroup state() const
     {
-        StatGroup state{type(), {}, parse(m_minText), parse(m_maxText)};
+        StatGroup state{type(), {}, parse(m_minText), parse(m_maxText), m_enabled->isChecked()};
         for (const auto &row : m_rows) {
             state.rows.push_back(row->state());
         }
@@ -377,6 +397,8 @@ private:
     ModsFilterForm &m_form;
     std::unique_ptr<QFrame> m_frame; // holds the others, and the rows
     QComboBox *m_type = nullptr;
+    QCheckBox *m_enabled = nullptr;
+    QWidget *m_body = nullptr; // all but the type and the two beside it
     QLineEdit *m_minText = nullptr;
     QLineEdit *m_maxText = nullptr;
     QPushButton *m_delete = nullptr;

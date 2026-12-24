@@ -85,6 +85,10 @@ struct StatGroup
     // and keep them for when the type is changed back.
     std::optional<double> min = std::nullopt;
     std::optional<double> max = std::nullopt;
+    bool enabled = true;
+    // Only a group that is switched on and has a row that takes part decides
+    // anything.
+    bool takesPart() const { return enabled && std::ranges::any_of(rows, &ModRow::takesPart); }
     bool operator==(const StatGroup &) const = default;
 };
 
@@ -92,12 +96,7 @@ struct ModsState
 {
     // One empty And group to start with.
     std::vector<StatGroup> groups = std::vector<StatGroup>(1);
-    bool isActive() const
-    {
-        return std::ranges::any_of(groups, [](const StatGroup &group) {
-            return std::ranges::any_of(group.rows, &ModRow::takesPart);
-        });
-    }
+    bool isActive() const { return std::ranges::any_of(groups, &StatGroup::takesPart); }
     bool operator==(const ModsState &) const = default;
 };
 

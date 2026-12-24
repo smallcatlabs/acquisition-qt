@@ -155,7 +155,9 @@ namespace {
                 const auto asks = [](const auto &filter) {
                     return filter.second && !filter.second->asksNothing();
                 };
-                if (group->disabled.value_or(false)) {
+                const bool off = group->disabled.value_or(false);
+                // The site's group of Type and Rarity, which have no switch here.
+                if (off && (group_id == "type_filters")) {
                     if (std::ranges::any_of(group->filters, asks)) {
                         Note(QString("\"%1\" is switched off in the link.").arg(group_id));
                     }
@@ -163,7 +165,7 @@ namespace {
                 }
                 for (const auto &filter : group->filters) {
                     if (asks(filter)) {
-                        ReadFilter(group_id, filter.first, *filter.second);
+                        ReadFilter(group_id, filter.first, *filter.second, off);
                     }
                 }
             }
@@ -187,13 +189,13 @@ namespace {
                              .arg(group.type));
                     continue;
                 }
-                StatGroup read{.type = type->second};
+                StatGroup read{.type = type->second, .enabled = !group.disabled.value_or(false)};
                 if (group.value) {
                     read.min = group.value->min;
                     read.max = group.value->max;
                 }
                 for (const Stat &stat : group.filters) {
-                    ReadStat(stat, group.disabled.value_or(false), read.rows);
+                    ReadStat(stat, read.rows);
                 }
                 if (read.rows.empty()) {
                     continue;
@@ -227,7 +229,10 @@ namespace {
             m_search.states.at(static_cast<size_t>(index)) = std::move(state);
         }
 
-        void ReadFilter(const QString &group_id, const QString &filter_id, const FilterValue &value)
+        void ReadFilter(const QString &group_id,
+                        const QString &filter_id,
+                        const FilterValue &value,
+                        bool off)
         {
             const QString id = group_id + '.' + filter_id;
             if (group_id == "trade_filters") {
@@ -248,6 +253,9 @@ namespace {
                 return;
             }
             Set(id, std::move(state));
+            if (off) {
+                m_search.groups_off.insert(m_catalog[index].group);
+            }
             static const QStringList AT_MAXIMUM_QUALITY{"armour_filters.ar",
                                                         "armour_filters.ev",
                                                         "armour_filters.es",
@@ -310,7 +318,7 @@ namespace {
                        : QString();
         }
 
-        void ReadStat(const Stat &stat, bool group_disabled, std::vector<ModRow> &rows)
+        void ReadStat(const Stat &stat, std::vector<ModRow> &rows)
         {
             const auto [text, mod_name] = m_game_data.TradeStatOf(stat.id);
             const QString shown = text.isEmpty()
@@ -330,7 +338,7 @@ namespace {
                               .min = value.min,
                               .max = value.max,
                               .weight = value.weight,
-                              .enabled = !group_disabled && !stat.disabled.value_or(false)};
+                              .enabled = !stat.disabled.value_or(false)};
             // Twice in a group, one mod of an item would count twice.
             const auto same = [&read](const ModRow &row) {
                 return row.enabled && read.enabled && (row.mod == read.mod);

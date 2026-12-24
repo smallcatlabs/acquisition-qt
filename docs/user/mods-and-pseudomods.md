@@ -34,6 +34,11 @@ or on both; a Count or a Weighted Sum v2 with neither lets every item pass.
 The types and their names are the trade site's. The site has a second weighted
 type, *Weighted Sum*, which is not offered here.
 
+The check box beside a group's type switches the whole group on and off. A
+group switched off takes no part in the search and is closed: only its type,
+greyed out, its check box and its **X** are left in sight. Its rows and bounds
+are kept, and are back when you switch it on.
+
 A new search has one empty **And** group. **+ Add Stat Group** adds another
 And group, whose type you can then change, and the **X** beside a group's type
 removes the group with its rows. Changing the type keeps the rows and what
