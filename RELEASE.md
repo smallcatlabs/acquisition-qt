@@ -134,14 +134,19 @@ tests are measured against them and cite them by number (`BUILD.md`,
 
 Each step says what a person does and sees, and then what checks it:
 
-- **Covered** names the tests that run it, as `suite::function`:
-  `tst_appsmoke::startsWithCachedItems` is the test function
-  `startsWithCachedItems` of `tests/tst_appsmoke.cpp`. A test of
-  `tst_appsmoke` or `tst_applogin` runs on the real `Application`, on Qt's
-  offscreen platform, which draws no native dialog, with the network
-  answered from files. So it shows what the application does, and not what a
-  browser, Path of Exile's servers or a screen do with it. A test of another
-  suite runs on less than the application, and the line says on what.
+- **Covered** names the tests that run it. `scenario.starts-with-cached-items`
+  is the scenario file
+  `tests/scenarios/regular/starts-with-cached-items.scenario`, which CTest
+  runs under that name: a text file of what a person does and what is then
+  shown, a line each (`tests/scenarios/README.md`).
+  `tst_applogin::browserLoginStoresTheTokenAndLogsIn` is the test function
+  `browserLoginStoresTheTokenAndLogsIn` of `tests/tst_applogin.cpp`. A
+  scenario file, and a test of `tst_appsmoke` or `tst_applogin`, runs on the
+  real `Application`, on Qt's offscreen platform, which draws no native
+  dialog, with the network answered from files. So it shows what the
+  application does, and not what a browser, Path of Exile's servers or a
+  screen do with it. A test of another suite runs on less than the
+  application, and the line says on what.
 - **By hand** says what no test runs on the real application. A person runs
   it in the packaged application, started with
   `--data-dir <temporary directory>`, before a final is tagged (step 4 of
@@ -151,8 +156,10 @@ Each step says what a person does and sees, and then what checks it:
 
 The `smoke_list_names` test (`cmake/smoke_list_names.cmake`) fails when a
 test named here is not one CTest has, or is one it has disabled, so a
-renamed test cannot leave a step pointing at nothing. It does not read what
-a test does, and it does not see what one run of ctest leaves out.
+renamed test cannot leave a step pointing at nothing; nor can a scenario
+file moved out of `tests/scenarios/regular`, since CTest runs the files of
+that directory and no others. It does not read what a test does, and it
+does not see what one run of ctest leaves out.
 
 1. **Log in, quit, and log in again.** On a data directory nobody has logged
    in on, click **Authenticate**: the browser opens Path of Exile's page.
@@ -180,15 +187,17 @@ a test does, and it does not see what one run of ctest leaves out.
    earlier run, log in: the main window opens and stays usable while the
    items load, then lists the tabs and items of that run. No tab or
    character is fetched.
-   - **Covered:** `tst_appsmoke::startsWithCachedItems`.
+   - **Covered:** `scenario.starts-with-cached-items`; that the window stays
+     usable while the items load,
+     `tst_appsmoke::windowAnswersWhileTheCachedItemsLoad`.
 3. **Refresh.** With one tab open, an item in it selected and the other tabs
    collapsed, choose **Refresh checked tabs**: every checked tab is fetched.
    With a tab's header selected, choose **Refresh Selected** from the list's
    context menu: that tab alone is fetched. After each, the list shows what
    changed in the game and nothing else: the selection, the current row and
    the collapsed tabs are as they were.
-   - **Covered:** `tst_appsmoke::refreshCheckedKeepsTheView` and
-     `tst_appsmoke::refreshSelectedKeepsTheView`.
+   - **Covered:** `scenario.refresh-checked-keeps-the-view` and
+     `scenario.refresh-selected-keeps-the-view`.
 4. **The price editor.** Select an item and type a value in the price box:
    nothing is saved while typing, and the row's price does not change. The
    value is saved, and the row shows it, on Enter, on choosing a buyout type
@@ -200,7 +209,7 @@ a test does, and it does not see what one run of ctest leaves out.
    selected, the price box is disabled. An item that shows the price of its
    tab's name is not locked, and can be given a price of its own
    (`docs/user/pricing.md`, "Prices set in the game").
-   - **Covered:** `tst_appsmoke::typedPriceIsSavedOnEnter`: nothing saved
+   - **Covered:** `scenario.typed-price-is-saved-on-enter`: nothing saved
      while typing, the value saved on Enter, text that is not a price saving
      nothing with the status line saying so, and the lock on an item its
      note prices.
@@ -227,10 +236,10 @@ a test does, and it does not see what one run of ctest leaves out.
    tab's price is stored once, for the tab, and not once for each of its
    items; the window does not show that, and the test reads it from the
    store.
-   - **Covered:** `tst_appsmoke::notePriceOverridesAndGivesWay` for the
-     item, and `tst_appsmoke::tabNamePriceOverridesAndGivesWay` for the tab,
+   - **Covered:** `scenario.note-price-overrides-and-gives-way` for the
+     item, and `scenario.tab-name-price-overrides-and-gives-way` for the tab,
      on an item with no price of its own; the one stored row by
-     `tst_appsmoke::typedPriceIsSavedOnEnter`. The order of the four prices
+     `scenario.typed-price-is-saved-on-enter`. The order of the four prices
      is run by `tst_effectiveprice::readersAgree`, on the buyout manager and
      what reads a price from it, not on the application.
 6. **A note's currency.** A note names its currency by one of the words
@@ -238,7 +247,7 @@ a test does, and it does not see what one run of ctest leaves out.
    Jeweller's Orbs, shows as the item's price, *b/o 5 jewellers*. So does a
    note in a currency that is read from a note and cannot be chosen for a
    price in Acquisition, such as `~b/o 2 annul`.
-   - **Covered:** `tst_appsmoke::notePriceOverridesAndGivesWay`, whose note
+   - **Covered:** `scenario.note-price-overrides-and-gives-way`, whose note
      is the first; Jeweller's Orb is one of the nineteen currencies a price
      can be set in. A note in a currency read only from notes is run by
      `tst_buyoutmanager::noteOnlyCurrencyIsNeverPosted`, with
@@ -250,11 +259,11 @@ a test does, and it does not see what one run of ctest leaves out.
    has no price now, and its row leaves. Select that tab's header and price the
    tab: its items that had no price join, that one among them. The header
    stays selected, and a tab that was collapsed stays collapsed.
-   - **Covered:** `tst_appsmoke::pricedFilterFollowsPrices`.
+   - **Covered:** `scenario.priced-filter-follows-prices`.
 8. **Number fields of the search form.** A number with a decimal comma, such
    as `0,5`, is taken, and the list is filtered by it. `5%` is not a number:
    the field shows it in red and nothing is filtered out.
-   - **Covered:** `tst_appsmoke::numberFieldsTakeACommaAndRefuseAPercent`,
+   - **Covered:** `scenario.number-fields-take-a-comma-and-refuse-a-percent`,
      on one field, the item level's minimum.
      `tst_searchform::numberFieldsRejectTextThatIsNotANumber` runs the other
      kinds of field, a socket colour and a mod's value, on a form the test
@@ -271,10 +280,10 @@ a test does, and it does not see what one run of ctest leaves out.
    lists the items the user priced, each at its price, and none the game
    priced. **Shop > Copy shop data to clipboard** then copies the same text
    and posts nothing.
-   - **Covered:** `tst_appsmoke::manualShopUpdatePostsTheUsersPrices`: what
+   - **Covered:** `scenario.manual-shop-update-posts-the-users-prices`: what
      is asked of the site and in what order, the form that is posted, the
      shop in it, and the clipboard.
-     `tst_appsmoke::automaticShopUpdateWaitsForACleanRefresh` goes beyond the
+     `scenario.automatic-shop-update-waits-for-a-clean-refresh` goes beyond the
      step: with **Shop > Automatically update shop** ticked, a refresh that
      skipped a tab posts nothing, a clean refresh posts the shop with the
      user's price in it, and a second clean refresh, nothing having changed,

@@ -6,15 +6,16 @@ directory, the network answered from `tests/fixtures/scenes`, everything else
 the application's own. The interpreter reads the file and compares; what
 each line does, what a checkpoint shows and the rules below are the driver's
 (`tests/appdriver.h`), which knows nothing of files. `docs/design/scenario-harness.md` has the design and
-what is not built yet. It is a prototype. A suite whose scenarios are all
-files here is removed, once each file is shown to fail for what the suite
-failed for (`tests/mutation`): `tst_appexpansion` is the first.
+what is not built yet. It is a prototype. A scenario of a suite that is a
+file here is removed from the suite, once the file is shown to fail for what
+it failed for (`tests/mutation`): `tst_appexpansion` is gone whole, and of
+`tst_appsmoke` the steps of the release smoke list.
 
 ## Where a file lives is how often it runs
 
 | Directory | Runs | For |
 |---|---|---|
-| `regular/` | every `ctest`, as `scenario.<file name>` | what a pull request must not break |
+| `regular/` | every `ctest`, as `scenario.<file name>` | what a pull request must not break. The steps of the release smoke list are files here, and `RELEASE.md` names them: the `smoke_list_names` test fails when one it names is moved away |
 | `diagnostic/` | when asked: `acq_tests scenario tests/scenarios/diagnostic` | kept to look closer once something is red, or to run on a schedule |
 | anywhere else | when asked | a scenario written to reproduce one defect: the proof in its pull request. Afterwards it is moved into one of the two, or not kept |
 
@@ -33,7 +34,7 @@ acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenari
 - `--trace`, or `ACQ_SCENARIO_TRACE=1`: every line as it runs, then every
   request made, every line logged at info and above, the status bar and the
   tree. `--trace=<directory>` also saves a picture of the window after each
-  line.
+  line, in a directory of that one named after the file.
 - `--update`, or `ACQ_UPDATE_GOLDEN=1`: rewrites the expected lines with what
   is shown now. Read the diff before committing it: an update accepts whatever
   the application does, right or wrong.
