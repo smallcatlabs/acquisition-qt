@@ -582,7 +582,14 @@ void GoldenTest::everyFilterReadsSomethingOfSomeItem()
                         read.insert(id);
                     }
                 } else if (filters && !line.startsWith("  0: ")) {
-                    read.insert(line.mid(2, line.indexOf(QRegularExpression("( =|:) ")) - 2));
+                    // "id = what it reads" or "id: the choices that find
+                    // it". A text filter prints its line for every item:
+                    // one that reads an empty text has read nothing.
+                    static const QRegularExpression reads(R"(^  (\S+)(?: =|:) \S)");
+                    const auto match = reads.match(line);
+                    if (match.hasMatch()) {
+                        read.insert(match.captured(1));
+                    }
                 }
             }
         }

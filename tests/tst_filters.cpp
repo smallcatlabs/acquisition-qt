@@ -45,6 +45,7 @@ private slots:
     void linkGroupIsOneGroup();
     void itemWithoutColouredSockets();
     void booleanFilter();
+    void alternateArtIsToldByAPartOfTheIconsAddress();
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
@@ -676,6 +677,28 @@ void FiltersTest::booleanFilter()
     verifyBooleanPredicate(*corrupted,
                            makeFilterItem("corrupted", R"json(, "corrupted": true)json"),
                            makeFilterItem("not-corrupted", ""));
+}
+
+// The Alternate Art filter knows such an item by a part of its icon's
+// address: a file name of the art, or a run of the encoded text that the
+// older addresses had. The one item of the golden files that has alternate
+// art is found by a file name; these are two more, an encoded run, and an
+// icon with none of them.
+void FiltersTest::alternateArtIsToldByAPartOfTheIconsAddress()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    QVERIFY(catalog.indexOf("misc_filters.alternate_art") >= 0);
+    const FilterSpec &filter = catalog[catalog.indexOf("misc_filters.alternate_art")];
+    for (const QString part : {"RedBeak2.png", "dGlsbGF0ZUFsdCI7czoy", "WinterHeart.png"}) {
+        const auto item = makeFilterItem("alternate-art",
+                                         "",
+                                         2,
+                                         "Rare",
+                                         "https://web.poecdn.com/image/" + part);
+        QVERIFY2(MatchesFilter(*item, filter, BoolState{true}), qPrintable(part));
+    }
+    QVERIFY(!MatchesFilter(*makeFilterItem("plain", ""), filter, BoolState{true}));
 }
 
 void FiltersTest::modsFilter()
