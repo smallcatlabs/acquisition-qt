@@ -34,46 +34,10 @@
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "poe/types/website/webstashtab.h"
+#include "strictread.h"
 #include "testfixtures.h"
 #include "testsuite.h"
-#include "util/json_glaze.h"
 #include "util/json_readers.h"
-
-// The whole of the website's tab list as it was sent on December 22, 2026.
-// The application's own type names only what the shop uses (#703), so a strict
-// read needs this one. Of the parts that depend on the first tab's type, it
-// names those a quad tab has.
-namespace website_reply {
-
-    struct Colour
-    {
-        unsigned r;
-        unsigned g;
-        unsigned b;
-    };
-
-    struct Tab
-    {
-        QString n;
-        unsigned i;
-        QString id;
-        QString type;
-        bool selected;
-        Colour colour;
-        QString srcL;
-        QString srcC;
-        QString srcR;
-    };
-
-    struct StashIndex
-    {
-        unsigned numTabs;
-        std::vector<Tab> tabs;
-        bool quadLayout;
-        std::vector<poe::Item> items;
-    };
-
-} // namespace website_reply
 
 namespace {
 
@@ -125,16 +89,13 @@ namespace {
         return file.readAll();
     }
 
-    // Empty when `json` reads as a T with no unknown key; otherwise glaze's
-    // message, which shows the place.
-    template<typename T>
-    std::string strictReadError(const QByteArray &json)
+    // Empty when `json` reads as that kind of reply with no unknown key
+    // (strictread.h); otherwise the JSON library's message, which shows the
+    // place.
+    std::string strictReadError(strictread::Reply reply, const QByteArray &json)
     {
-        static constexpr glz::opts strict{.error_on_unknown_keys = true};
-        T value;
-        const std::string text = json.toStdString();
-        const auto error = glz::read<strict>(value, text);
-        return error ? glz::format_error(error, text) : std::string();
+        const auto refused = strictread::refusal(reply, json.toStdString());
+        return refused ? refused->message : std::string();
     }
 
     // The Path of Exile 2 scenes: one account's character list, and four of
@@ -308,7 +269,7 @@ void PayloadsTest::stashPayloadHasNoUnmodelledKey()
 {
     QFETCH(QString, file);
     const QByteArray json = readFile(file);
-    const std::string error = strictReadError<poe::StashTab>(json);
+    const std::string error = strictReadError(strictread::Reply::Stash, json);
     QVERIFY2(error.empty(), error.c_str());
     // And the reader the application uses for a stored reply accepts it.
     QVERIFY(json::readStash(json).has_value());
@@ -326,7 +287,7 @@ void PayloadsTest::characterPayloadHasNoUnmodelledKey()
 {
     QFETCH(QString, file);
     const QByteArray json = readFile(file);
-    const std::string error = strictReadError<poe::Character>(json);
+    const std::string error = strictReadError(strictread::Reply::Character, json);
     QVERIFY2(error.empty(), error.c_str());
     QVERIFY(json::readCharacter(json).has_value());
 }
@@ -342,7 +303,8 @@ static QByteArray payloadWithAnUnmodelledKey()
 
 void PayloadsTest::strictReadRejectsAnUnmodelledKey()
 {
-    const std::string error = strictReadError<poe::StashTab>(payloadWithAnUnmodelledKey());
+    const std::string error = strictReadError(strictread::Reply::Stash,
+                                              payloadWithAnUnmodelledKey());
     QVERIFY(!error.empty());
     QVERIFY2(error.find("notInTheModel") != std::string::npos, error.c_str());
 }
@@ -358,7 +320,7 @@ void PayloadsTest::strictReadRejectsAnUnmodelledKeyInsideAnItem()
             continue; // a tab with no items
         }
         json.insert(brace + 1, R"("notInTheModel": 1,)");
-        const std::string error = strictReadError<poe::StashTab>(json);
+        const std::string error = strictReadError(strictread::Reply::Stash, json);
         QVERIFY2(error.find("notInTheModel") != std::string::npos, error.c_str());
         return;
     }
@@ -385,11 +347,11 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
         }
         QByteArray unmodelled = json;
         json.insert(brace + 1, skipped);
-        const std::string error = strictReadError<poe::StashTab>(json);
+        const std::string error = strictReadError(strictread::Reply::Stash, json);
         QVERIFY2(error.empty(), error.c_str());
 
         unmodelled.insert(brace + 1, skipped + R"("notInTheModel": 1,)");
-        const std::string unknown = strictReadError<poe::StashTab>(unmodelled);
+        const std::string unknown = strictReadError(strictread::Reply::Stash, unmodelled);
         QVERIFY2(unknown.find("notInTheModel") != std::string::npos, unknown.c_str());
         return;
     }
@@ -430,7 +392,7 @@ void PayloadsTest::poe2CharacterListHasNoUnmodelledKey()
 {
     QFETCH(QString, file);
     const QByteArray json = readFile(file);
-    const std::string error = strictReadError<poe::CharacterListWrapper>(json);
+    const std::string error = strictReadError(strictread::Reply::CharacterList, json);
     QVERIFY2(error.empty(), error.c_str());
     QVERIFY(json::readCharacterListWrapper(json).has_value());
 }
@@ -448,7 +410,7 @@ void PayloadsTest::poe2CharacterWithASquireIsRead()
     reply["squire"] = QJsonArray{shield};
     const QByteArray json = QJsonDocument(reply).toJson();
 
-    const std::string error = strictReadError<poe::Character>(json);
+    const std::string error = strictReadError(strictread::Reply::Character, json);
     QVERIFY2(error.empty(), error.c_str());
     const auto character = json::readCharacter(json);
     QVERIFY(character && character->equipment && character->skills);
@@ -868,7 +830,7 @@ void PayloadsTest::websiteStashIndexHasNoUnmodelledKey()
 {
     QFETCH(QString, file);
     const QByteArray json = readFile(file);
-    const std::string error = strictReadError<website_reply::StashIndex>(json);
+    const std::string error = strictReadError(strictread::Reply::WebsiteStashIndex, json);
     QVERIFY2(error.empty(), error.c_str());
     QVERIFY(json::readWebStashListWrapper(json).has_value());
 }
