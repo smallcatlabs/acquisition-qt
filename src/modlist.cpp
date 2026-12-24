@@ -16,12 +16,18 @@ void AddModToTable(const GameData &game_data,
                    UnnamedLine unnamed)
 {
     const QString generic_mod = ModCatalogue::generic(raw_mod);
-    const auto match = game_data.mods().match(raw_mod, generic_mod);
+    auto match = game_data.mods().match(raw_mod, generic_mod);
 
     if (match) {
         // The same mod can appear in several sections (implicit and explicit,
         // say); the item's value is the sum of its lines (#262).
         output[match->name] += match->value;
+        // A line that is the negated form of the trade site's stat is that
+        // stat as well, below zero, and feeds the pseudo-mods as that (#780).
+        if (const QString site_name = game_data.NegatedNameOf(match->name); !site_name.isEmpty()) {
+            match = ModCatalogue::Match{site_name, -match->value};
+            output[match->name] += match->value;
+        }
     } else if ((unnamed == UnnamedLine::FiledUnderItsText) && !raw_mod.trimmed().isEmpty()) {
         // The game data did not foresee this line; the item still has it
         // (#429). A sign is left in the text, as the game data leaves it

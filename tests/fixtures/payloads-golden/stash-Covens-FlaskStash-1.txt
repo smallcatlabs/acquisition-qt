@@ -70,6 +70,7 @@ properties:
   Lasts {0} Seconds = 2.30 (number 2.3)
 requirements: Level 27
 mod table:
+  #% increased Duration = -61
   #% reduced Duration = 61
   Immunity to Freeze, Chill, Curses and Stuns during Effect = 0
 path of building:

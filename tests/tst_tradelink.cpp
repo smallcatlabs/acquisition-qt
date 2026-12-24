@@ -9,6 +9,7 @@
 
 #include <memory>
 
+#include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
 #include "gamedata.h"
 #include "pseudomods.h"
@@ -34,6 +35,7 @@ private slots:
     void whatIsNoLinkIsRefusedInOneSentence();
     void aQueryBecomesStatesAndNotes_data();
     void aQueryBecomesStatesAndNotes();
+    void aNegativeBoundFindsTheNegatedLine();
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
     void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
@@ -423,6 +425,37 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes()
     // Without a stat group the filter is as in a new search.
     const auto stats = m_catalog->indexOf("acquisition.stats");
     QVERIFY(!std::get<ModsState>(search->states.at(size_t(stats))).groups.empty());
+}
+
+// #780: the site asks for "10% reduced Movement Speed" as its increased stat
+// at -10, and the search a link opens finds such an item.
+void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
+{
+    const auto search = ReadTradeQuery(
+        R"({"stats":[{"type":"and","filters":[
+            {"id":"explicit.stat_2250533757","value":{"max":-10}}]}]})",
+        *m_catalog,
+        *m_game_data);
+    QVERIFY(search);
+    QCOMPARE(describe(*search),
+             QStringList{"acquisition.stats: and .. [#% increased Movement Speed ..-10]"});
+
+    const auto boots = [this](const QString &line) {
+        const QString json = R"json({
+            "baseType": "Iron Greaves", "frameType": 2, "frameTypeId": "Rare", "h": 2,
+            "icon": "https://web.poecdn.com/image/test.png", "id": "boots", "identified": true,
+            "ilvl": 84, "name": "Alpha Pace", "typeLine": "Iron Greaves", "verified": false,
+            "w": 2, "x": 0, "y": 0, "explicitMods": [{"description": "%1"}]
+        })json";
+        return makeTestItem(*m_game_data, json.arg(line).toUtf8(), makeTestStashLocation());
+    };
+    const auto stats = m_catalog->indexOf("acquisition.stats");
+    const auto finds = [&](const Item &item) {
+        return MatchesFilter(item, (*m_catalog)[stats], search->states.at(size_t(stats)));
+    };
+    QVERIFY(finds(boots("10% reduced Movement Speed")));
+    QVERIFY(!finds(boots("5% reduced Movement Speed")));
+    QVERIFY(!finds(boots("10% increased Movement Speed")));
 }
 
 void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused_data()

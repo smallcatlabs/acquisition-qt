@@ -103,6 +103,7 @@ properties:
 dps: 222 (physical 222, elemental 0, chaos 0)
 requirements: Dex 125, Level 56
 mod table:
+  #% increased Attribute Requirements = -30
   #% increased Elemental Damage with Attack Skills = 53
   #% increased Physical Damage = 75
   #% reduced Attribute Requirements = 30

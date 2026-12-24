@@ -19,6 +19,7 @@ mod table:
   Monsters' Movement Speed cannot be modified to below Base Value = 0
   Players are Cursed with Vulnerability = 0
   Players are assaulted by Bloodstained Sawblades = 0
+  Players have #% increased Maximum total Life, Mana and Energy Shield Recovery per second from Leech = -52
   Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech = 52
 tooltip:
   <center><font color='#fff'>Foul Incitement Map (Tier 3)</font><hr>

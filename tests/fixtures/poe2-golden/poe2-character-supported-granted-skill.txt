@@ -149,6 +149,7 @@ properties:
 requirements: Level 23
 mod table:
   #% increased Amount Recovered = 44
+  #% increased Charges per use = -18
   #% reduced Charges per use = 18
 tooltip:
   <center><font color='#fff'>Opaque Giant Mana Flask of the Practitioner</font><hr>

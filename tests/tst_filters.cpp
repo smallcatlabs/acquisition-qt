@@ -49,6 +49,8 @@ private slots:
     // #765: the types of a stat group.
     void statGroupTypes_data();
     void statGroupTypes();
+    void statGroupFindsANegatedLine_data();
+    void statGroupFindsANegatedLine();
     void everyStatGroupMustPass();
     void statRowsThatTakeNoPart();
     void modsRowFindsAModWhateverItsCase();
@@ -1225,6 +1227,61 @@ void FiltersTest::statGroupTypes()
     const auto *mods = findFilterSpec(catalog, "Mods");
     QVERIFY(mods);
     QCOMPARE(MatchesFilter(*ring, *mods, ModsState{{group}}), matches);
+}
+
+void FiltersTest::statGroupFindsANegatedLine_data()
+{
+    using enum StatGroupType;
+    constexpr auto none = std::nullopt;
+    QTest::addColumn<StatGroup>("group");
+    QTest::addColumn<bool>("matches");
+
+    const QString increased = "#% increased Movement Speed";
+    const QString reduced = "#% reduced Movement Speed";
+    QTest::newRow("max is the roll") << StatGroup{And, {ModRow{increased, none, -10.0}}} << true;
+    QTest::newRow("max under the roll")
+        << StatGroup{And, {ModRow{increased, none, -11.0}}} << false;
+    QTest::newRow("across zero") << StatGroup{And, {ModRow{increased, -10.0, 5.0}}} << true;
+    QTest::newRow("above zero") << StatGroup{And, {ModRow{increased, 0.0, none}}} << false;
+    QTest::newRow("as the line is written")
+        << StatGroup{And, {ModRow{reduced, 10.0, none}}} << true;
+    QTest::newRow("weighted sum") << StatGroup{WeightedSum,
+                                               {ModRow{increased, none, none, 2.0}},
+                                               -20.0,
+                                               -20.0}
+                                  << true;
+}
+
+// #780: boots with 10% reduced Movement Speed have the stat the trade site
+// names, at -10.
+void FiltersTest::statGroupFindsANegatedLine()
+{
+    QFETCH(StatGroup, group);
+    QFETCH(bool, matches);
+    const auto data = GameData::Build({.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Movement Speed"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Movement Speed"}],
+         "ids":["base_movement_velocity_+%"],
+         "trade_stats":[{"id":"explicit.stat_2250533757",
+                         "text":"#% increased Movement Speed","type":"explicit"}]}
+    ])json"}});
+    const auto boots = makeFilterItem("slow-boots",
+                                      R"json(,
+        "explicitMods": [{"description": "10% reduced Movement Speed"}]
+    )json",
+                                      2,
+                                      "Rare",
+                                      kIcon,
+                                      "Test Item",
+                                      true,
+                                      *data);
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+    QCOMPARE(MatchesFilter(*boots, *mods, ModsState{{group}}), matches);
 }
 
 // #765: an item must pass every group, whatever their types.
