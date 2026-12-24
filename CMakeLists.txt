@@ -399,6 +399,8 @@ set(ACQ_CORE
     src/refreshoutcome.h
     src/replytimeout.h
     src/search.cpp
+    src/searchjson.cpp
+    src/searchjson.h
     src/search_tree.cpp
     src/search.h
     src/searchviewstate.h
@@ -440,6 +442,8 @@ set(ACQ_DATASTORE
     src/datastore/datastore_utils.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
+    src/datastore/searchrepo.cpp
+    src/datastore/searchrepo.h
     src/datastore/sqlitedatastore.cpp
     src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp

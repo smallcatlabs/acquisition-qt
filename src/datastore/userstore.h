@@ -17,6 +17,7 @@ class QSqlError;
 class BuyoutRepo;
 class CharacterRepo;
 class LeagueSettings;
+class SearchRepo;
 class SessionIdentity;
 class StashRepo;
 
@@ -71,6 +72,7 @@ public:
     StashRepo &stashes() { return *m_stashes; }
     CharacterRepo &characters() { return *m_characters; }
     BuyoutRepo &buyouts() { return *m_buyouts; }
+    SearchRepo &searches() { return *m_searches; }
     // The settings of the league the store was opened for.
     LeagueSettings &league() { return *m_league; }
 
@@ -88,6 +90,7 @@ private:
     std::unique_ptr<StashRepo> m_stashes;
     std::unique_ptr<CharacterRepo> m_characters;
     std::unique_ptr<BuyoutRepo> m_buyouts;
+    std::unique_ptr<SearchRepo> m_searches;
     std::unique_ptr<LeagueSettings> m_league;
 };
 

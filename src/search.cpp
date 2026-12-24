@@ -1086,6 +1086,10 @@ void Search::RenameCaption(const QString &newName)
 
 QString Search::GetCaption() const
 {
+    // Until it has filtered once it has no count to show.
+    if (m_bucket_by_item.empty()) {
+        return m_caption;
+    }
     return QString("%1 [%2]").arg(m_caption).arg(m_visible.itemCount());
 }
 

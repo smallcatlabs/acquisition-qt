@@ -7,7 +7,9 @@ From top to bottom:
 - **Search tabs.** Each tab is an independent search with its own filters. The
   trailing **+** tab creates a new one. Tab captions show the search name and the
   number of matching items, e.g. `Rings [42]`. Right-click a tab for
-  **Rename Tab** and **Delete Tab**; middle-click closes a tab.
+  **Rename Tab** and **Delete Tab**; middle-click closes a tab. Your tabs are
+  there again the next time you start Acquisition: see
+  [Your searches after a restart](#your-searches-after-a-restart).
   Each search remembers the rows you selected in it and the row you were on:
   switch to another search and back, and they are as you left them, a row
   you had unselected still unselected. Folders you closed stay closed; tabs
@@ -282,6 +284,36 @@ finds the maps alone.
 A set is offered when the game data has a class of it. The sets are those of the
 Path of Exile 1 trade site: in a Path of Exile 2 session they do not find the
 classes only that game has, so *Any Weapon* leaves out crossbows and spears.
+
+## Your searches after a restart
+
+The search tabs come back when you start Acquisition again, in the same order.
+Each keeps its name, its filters, the groups you switched off, and its view
+(*By Tab* or *By Item*). The rows you had selected, the tabs you had open and
+the order you sorted the list in are not kept. The first tab is shown. Another
+tab shows its number of items once you have opened it.
+
+The searches belong to your account and the realm you log in to. All leagues of
+the realm share them, so a new league starts with the searches you have; *poe2*
+has its own.
+
+**Closing a tab deletes its search for good, without a question.** Nothing else
+deletes one. When you close the last tab, an empty search takes its place.
+
+The searches are saved when you add, leave, rename or close a tab, when you
+change the view, and when you quit. If Acquisition crashes, what you changed in
+the tab you were on since then is lost. A search this version cannot read is
+not shown, and the log says so; it is kept for a version that can.
+
+The searches are in the account's data in `data/`, so only one Acquisition at a
+time can change them: a second one
+[cannot start](settings-and-troubleshooting.md#common-problems) with the same
+data directory, and one with a directory of its own has searches of its own.
+
+Versions 0.18.10 to 0.19 cannot open an account's data once this version has:
+they refuse the login and say that a newer version wrote it. To return to one
+of them you need a copy of `data/` from before: see
+[Backups](settings-and-troubleshooting.md#backups).
 
 ## Opening a trade site link
 

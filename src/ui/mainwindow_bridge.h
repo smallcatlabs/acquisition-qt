@@ -20,6 +20,7 @@ class NetworkManager;
 class OAuthManager;
 class RateLimiter;
 class RePoE;
+class SearchRepo;
 class SessionIdentity;
 class Shop;
 class StashRepo;
@@ -33,6 +34,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
                              BuyoutManager &buyout_manager,
                              StashRepo &stash_repo,
                              CharacterRepo &character_repo,
+                             SearchRepo &search_repo,
                              CurrencyManager &currency_manager,
                              Shop &shop,
                              ImageCache &image_cache,

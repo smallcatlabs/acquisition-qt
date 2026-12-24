@@ -519,6 +519,7 @@ acq_add_test(tst_ratelimiter GUILESS)
 acq_add_test(tst_search)
 acq_add_test(tst_treeviewcontroller)
 acq_add_test(tst_searchform)
+acq_add_test(tst_searchjson GUILESS)
 acq_add_test(tst_securitylogging GUILESS)
 acq_add_test(tst_oauthmanager)
 acq_add_test(tst_shell)
@@ -662,6 +663,7 @@ acq_add_scenario_test(tst_appsmoke
     tabNamePriceOverridesAndGivesWay
     pricedFilterFollowsPrices
     numberFieldsTakeACommaAndRefuseAPercent
+    searchTabsComeBackAtTheNextStart
     manualShopUpdatePostsTheUsersPrices
     automaticShopUpdateWaitsForACleanRefresh
     shopUpdateSaysWhatAnUnreadableCacheDropped

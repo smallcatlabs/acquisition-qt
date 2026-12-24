@@ -4293,13 +4293,14 @@ namespace {
 
     // The user store as version 0.18.12 left it: at schema 3, which has no
     // table for the settings of a league (#536). The tables it has are the
-    // ones this build makes; the three of schema 4 go.
+    // ones this build makes; the three of schema 4 and the one of 5 go.
     void leaveTheStoreAsVersion0_18_12(AppFixture &f)
     {
         runOnUserStore(f,
                        {"DROP TABLE leagues",
                         "DROP TABLE league_settings",
                         "DROP TABLE currency_history",
+                        "DROP TABLE searches",
                         "PRAGMA user_version = 3"});
     }
 
@@ -4322,7 +4323,7 @@ namespace {
     void checkNewerStoreRefusesTheLogin(const QString &journal)
     {
         AppFixture fixture = refusedStoreFixture([journal](AppFixture &f) {
-            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 5"});
+            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 6"});
         });
         checkLoginRefused(fixture, newerStoreMessage(fixture));
 
@@ -4405,7 +4406,7 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
     AppFixture fixture([](AppFixture &f) {
         storeToken(f, kStoredAccess, kStoredRefresh);
         answerRefreshThenOtherAccount(f);
-        runOnUserStore(f, {"PRAGMA user_version = 5"});
+        runOnUserStore(f, {"PRAGMA user_version = 6"});
     });
     LoginDialog &dialog = fixture.access().login();
     auto &league = child<QComboBox>(dialog, "leagueComboBox");
@@ -4597,7 +4598,7 @@ void AppLoginTest::newLeagueMakesNoSettingsFileAtLogin()
 void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
-        runOnUserStore(f, {"PRAGMA user_version = 5"});
+        runOnUserStore(f, {"PRAGMA user_version = 6"});
         TestDataStore settings(leagueSettingsPath(f));
         if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
@@ -4641,7 +4642,7 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
     QCOMPARE(fixture.access().shop().threads(), (QStringList{"123", "456"}));
     QCOMPARE(fixture.access().shop().shop_template(), QString("Mine: [items]"));
     const QStringList stored = dumpSqliteContent(userStorePath(fixture));
-    QVERIFY2(stored.contains("user_version 4"), qPrintable(stored.join('\n')));
+    QVERIFY2(stored.contains("user_version 5"), qPrintable(stored.join('\n')));
     // What was copied, beside what the session has saved since; the
     // legacy store's prices in the file are not among them.
     const QStringList settings = dumpStoredSettings(userStorePath(fixture), AppFixture::identity());

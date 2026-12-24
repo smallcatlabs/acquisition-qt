@@ -41,6 +41,7 @@
 #include "buyoutmanager.h"
 #include "currencymanager.h"
 #include "datastore/characterrepo.h"
+#include "datastore/searchrepo.h"
 #include "datastore/stashrepo.h"
 #include "gamedata.h"
 #include "imagecache.h"
@@ -58,6 +59,7 @@
 #include "ratelimit/ratelimitdialog.h"
 #include "ratelimit/ratelimiter.h"
 #include "search.h"
+#include "searchjson.h"
 #include "shop.h"
 #include "tradelink.h"
 #include "ui/buyoutpanel.h"
@@ -95,6 +97,7 @@ MainWindow::MainWindow(QSettings &settings,
                        BuyoutManager &buyout_manager,
                        StashRepo &stash_repo,
                        CharacterRepo &character_repo,
+                       SearchRepo &search_repo,
                        CurrencyManager &currency_manager,
                        Shop &shop,
                        ImageCache &image_cache,
@@ -107,6 +110,7 @@ MainWindow::MainWindow(QSettings &settings,
     , m_buyout_manager(buyout_manager)
     , m_stash_repo(stash_repo)
     , m_character_repo(character_repo)
+    , m_search_repo(search_repo)
     , m_currency_manager(currency_manager)
     , m_shop(shop)
     , m_image_cache(image_cache)
@@ -150,7 +154,7 @@ MainWindow::MainWindow(QSettings &settings,
     connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);
 
     LoadSettings();
-    NewSearch();
+    RestoreSearches();
 
     // A session that starts without its prices says so once (#257). Posted,
     // so the box opens over the shown window rather than before it.
@@ -272,6 +276,7 @@ void MainWindow::InitializeUi()
                                      RefilterCurrentSearch();
                                  }
                              });
+            SaveSearches();
         }
         // Restoring expansion schedules a resize via the expanded/collapsed
         // signals. Also schedule one here because column contents change
@@ -1055,6 +1060,7 @@ void MainWindow::OnRenameTabClicked(int index)
     if (ok && !name.isEmpty()) {
         m_searches[index]->RenameCaption(name);
         m_tab_bar->setTabText(index, m_searches[index]->GetCaption());
+        SaveSearches();
     }
 }
 
@@ -1080,6 +1086,7 @@ void MainWindow::OnDeleteTabClicked(int index)
     // no-op because CurrentSearch() is null, and the view receives its new
     // model before repaint can touch the destroyed search.
     m_tab_bar->removeTab(index);
+    SaveSearches();
 }
 
 void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items)
@@ -1311,6 +1318,7 @@ void MainWindow::OnTradeLink()
     m_search_form->loadFrom(*CurrentSearch());
     m_delayed_search_form_change.stop();
     OnSearchFormChange();
+    SaveSearches();
 
     if (!trade_search->notes.isEmpty()) {
         // A box taller than the screen could not be closed with the mouse.
@@ -1346,12 +1354,18 @@ void MainWindow::OnTabChange(int index)
         // "+" clicked
         NewSearch();
     } else {
-        m_tree->ShowSearch(*m_searches[index], [this] {
-            CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
-            m_search_form->loadFrom(*CurrentSearch());
-            ModelViewRefresh();
-        });
+        ActivateSearch(*m_searches[index]);
     }
+    SaveSearches();
+}
+
+void MainWindow::ActivateSearch(Search &search)
+{
+    m_tree->ShowSearch(search, [this] {
+        CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
+        m_search_form->loadFrom(*CurrentSearch());
+        ModelViewRefresh();
+    });
 }
 
 void MainWindow::InitializeSearchForm()
@@ -1371,13 +1385,16 @@ void MainWindow::NewSearch()
 {
     spdlog::trace("MainWindow::NewSearch() entered");
 
-    ++m_search_count;
-
-    QString caption = QString("Search %1").arg(m_search_count);
+    // A search of an earlier session may have the next name.
+    QString caption;
+    do {
+        caption = QString("Search %1").arg(++m_search_count);
+    } while (std::ranges::any_of(m_searches, [&caption](const auto &search) {
+        return search->caption() == caption;
+    }));
 
     spdlog::trace("MainWindow::NewSearch() adding tab");
-    m_tab_bar->setTabText(m_tab_bar->count() - 1, caption);
-    m_tab_bar->addTab("+");
+    AddSearchTab(caption);
 
     spdlog::trace("MainWindow::NewSearch() setting current search: {}", caption);
     auto search = std::make_unique<Search>(m_buyout_manager,
@@ -1400,6 +1417,59 @@ void MainWindow::NewSearch()
         spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
         ModelViewRefresh();
     });
+}
+
+void MainWindow::AddSearchTab(const QString &caption)
+{
+    m_tab_bar->setTabText(m_tab_bar->count() - 1, caption);
+    m_tab_bar->addTab("+");
+}
+
+void MainWindow::RestoreSearches()
+{
+    if (const auto stored = m_search_repo.load(m_identity.realm())) {
+        m_unread_searches.emplace();
+        for (const QString &json : *stored) {
+            auto search = std::make_unique<Search>(m_buyout_manager,
+                                                   QString(),
+                                                   m_filter_catalog,
+                                                   &m_items_manager.locationInventory());
+            // It is filtered when it is first shown.
+            search->setItemsDirty(true);
+            if (const auto read = ReadSearch(json, *search); !read) {
+                spdlog::error("MainWindow: a stored search is not shown, and is kept: {}",
+                              read.error());
+                m_unread_searches->append(json);
+                continue;
+            }
+            AddSearchTab(search->GetCaption());
+            m_searches.push_back(std::move(search));
+        }
+    } else {
+        spdlog::error("MainWindow: the searches could not be read, and none is saved: {}",
+                      stored.error());
+    }
+    if (m_searches.empty()) {
+        NewSearch();
+    } else {
+        ActivateSearch(*m_searches.front());
+    }
+}
+
+void MainWindow::SaveSearches()
+{
+    if (!m_unread_searches) {
+        return;
+    }
+    // An edit can still be waiting to be applied.
+    if (CurrentSearch()) {
+        m_search_form->saveTo(*CurrentSearch());
+    }
+    QStringList searches;
+    for (const auto &search : m_searches) {
+        searches.append(WriteSearch(*search));
+    }
+    m_search_repo.save(m_identity.realm(), searches + *m_unread_searches);
 }
 
 void MainWindow::OnImageFetched(const QString &url)
@@ -1667,6 +1737,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     if (m_quitting) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
+        SaveSearches();
         event->accept();
         return;
     }
@@ -1680,6 +1751,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     const auto button = msgbox.exec();
     if (button == QMessageBox::Yes) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
+        SaveSearches();
         event->accept();
     } else {
         event->ignore();

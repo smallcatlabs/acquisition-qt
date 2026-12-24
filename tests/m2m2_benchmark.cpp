@@ -266,6 +266,7 @@ int main(int argc, char *argv[])
                       *bm.manager,
                       store->stashes(),
                       store->characters(),
+                      store->searches(),
                       currency,
                       shop,
                       image_cache,
