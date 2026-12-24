@@ -1,11 +1,10 @@
 # Mutation check
 
 A gauge of whether the tests still notice a bug. `mutants.toml` holds bugs of
-one line each ("mutants"), written from reading the application: a connection
-left out, a comparison inverted, two values swapped. `mutate.py` puts each one
-into `src/` alone, builds, runs the whole suite and writes down what failed. A
-mutant that fails something is **killed**; one that fails nothing
-**survived**, and is a bug no test would have flagged.
+one line ("mutants"), written from reading the application: a connection left
+out, a comparison inverted, two values swapped. `mutate.py` puts each into
+`src/` alone, builds, runs the whole suite and writes down what failed. A
+mutant that fails something is **killed**; one that fails nothing **survived**.
 
 It is a hand-run diagnostic: `ctest` and the workflows never run it. Its use is
 a pull request that retires, merges or speeds up tests: what was killed before
@@ -24,10 +23,12 @@ python3 -I tests/mutation/mutate.py --check                                # whi
 python3 -I tests/mutation/mutate.py --read <result> --compare <older one>  # runs nothing
 ```
 
-Each mutant costs one incremental build and one run of the suite, `--jobs <n>`
-tests at a time. The file is put back after each mutant, and when the run is
-interrupted. A run killed outright can leave a mutant in the tree; the next
-run then refuses to start and names the command that restores the file.
+Each mutant costs an incremental build and a run of the suite, `--jobs <n>`
+tests at a time. The file is put back after each, and the tree built again at
+the end, also on an interrupt. A run killed outright can leave a mutant in the
+tree; the next run refuses to start and names the command that restores it. A
+mutant in a file the configuration leaves out (STO08 with
+`-DACQ_LEGACY_IMPORT=OFF`) changes nothing, and survives.
 
 ## Reading the result
 
@@ -43,8 +44,8 @@ run then refuses to start and names the command that restores the file.
    entries that crashed or timed out.
 3. `build/<preset>/mutation/<id>.log`: everything that mutant's run printed.
 
-A `stale` mutant's `old` text is not in the file exactly once, because the
-code it aims at changed: write the same bug into the new code, or remove it.
+A `stale` mutant's `old` text is not in the file exactly once: the code it
+aims at changed. Write the same bug into the new code, or remove the mutant.
 An `invalid` one did not build.
 
 `baseline.tsv` is the result of all mutants at the commit its first line
@@ -75,5 +76,4 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
   suites that pin Qt and the tools, and what only Windows, macOS, another
   compiler or a sanitizer shows, cannot fail for a mutant.
 - **Diagnosis, or chance.** A failure counts whether or not it points at the
-  cause, and also when the test failed by chance. A crash hides the functions
-  after it.
+  cause, or was chance. A crash hides the functions after it.

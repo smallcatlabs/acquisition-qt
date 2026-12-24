@@ -137,7 +137,7 @@ def write_row(file, row):
     file.flush()
 
 
-def summary(rows, mutants, old_path, verbose):
+def summary(rows, mutants, old, old_path, verbose):
     what = {m["id"]: m for m in mutants}
     by_status = {}
     for row in rows.values():
@@ -148,8 +148,7 @@ def summary(rows, mutants, old_path, verbose):
         if status != "killed":
             print(f"{status}: {' '.join(sorted(ids))}")
     lost = False
-    if old_path:
-        old = read_result(old_path)
+    if old is not None:
         both = [i for i in rows if i in old]
         changed = [i for i in both if rows[i]["status"] != old[i]["status"]]
         lost = any(old[i]["status"] == "killed" for i in changed)
@@ -161,7 +160,8 @@ def summary(rows, mutants, old_path, verbose):
                 if gone:
                     thinner.append(f"  {i}: no {', '.join(gone)} test fails now, "
                                    f"only {', '.join(sorted(now))}")
-        print(f"compared with {old_path} ({len(both)} mutants in both):")
+        print(f"compared with {old_path}: {len(both)} mutants in both, "
+              f"{len(old) - len(both)} in the older one only")
         print(f"status changed: {len(changed)}")
         for i in changed:
             print(f"  {i}: {old[i]['status']} -> {rows[i]['status']}")
@@ -195,8 +195,10 @@ def main():
     args = parser.parse_args()
 
     mutants = tomllib.loads((HERE / "mutants.toml").read_text())["mutant"]
+    # Read before anything is written: it may be the file this run writes.
+    old = read_result(args.compare) if args.compare else None
     if args.read:
-        return summary(read_result(args.read), mutants, args.compare, args.verbose)
+        return summary(read_result(args.read), mutants, old, args.compare, args.verbose)
     chosen = [m for m in mutants
               if not args.names or {m["id"], m["area"], m["kind"], m["file"]} & set(args.names)]
     if not chosen:
@@ -228,23 +230,33 @@ def main():
                  f"configured: BUILD.md); see {logs / 'unmutated.log'}")
     commit = run(["git", "rev-parse", "--short", "HEAD"])[1].strip()
     rows = {}
-    with open(out, "w") as file:
-        file.write(f"# Mutation check (tests/mutation/README.md), {datetime.date.today()} at "
-                   f"{commit}: {TOTAL.search(output).group(1)} CTest entries, "
-                   f"`{' '.join(ctest)}`.\n" + "\t".join(COLUMNS) + "\n")
-        for count, mutant in enumerate(chosen, 1):
-            if sys.stderr.isatty():
-                print(f"\r{count}/{len(chosen)} {mutant['id']}   ", end="", file=sys.stderr)
-            rows[mutant["id"]] = try_mutant(mutant, build, ctest, logs)
-            write_row(file, rows[mutant["id"]])
-        run(build)  # leaves the build tree unmutated
-        seconds = round(time.monotonic() - started)
-        file.write(f"# {len(rows)} mutants in {seconds} s.\n")
+    try:
+        with open(out, "w") as file:
+            file.write(f"# Mutation check (tests/mutation/README.md), {datetime.date.today()} at "
+                       f"{commit}: {TOTAL.search(output).group(1)} CTest entries, "
+                       f"`{' '.join(ctest)}`.\n" + "\t".join(COLUMNS) + "\n")
+            for count, mutant in enumerate(chosen, 1):
+                if sys.stderr.isatty():
+                    print(f"\r{count}/{len(chosen)} {mutant['id']}   ", end="", file=sys.stderr)
+                rows[mutant["id"]] = try_mutant(mutant, build, ctest, logs)
+                write_row(file, rows[mutant["id"]])
+            seconds = round(time.monotonic() - started)
+            file.write(f"# {len(rows)} mutants in {seconds} s.\n")
+    finally:
+        # The last mutant is still in what was built, also after an interrupt:
+        # nobody should run that application. A second interrupt ends this too.
+        try:
+            unmutated = run(build)[0] == 0
+        except BaseException:
+            unmutated = False
+        if not unmutated:
+            print(f"\nbuild/{args.preset} may hold a mutant: build it before running anything "
+                  "from it", file=sys.stderr)
     if sys.stderr.isatty():
         print("\r", end="", file=sys.stderr)
     print(f"{seconds} s; the result is {os.path.relpath(out)}, the output of each mutant's run "
           f"{os.path.relpath(logs)}/<id>.log")
-    return summary(rows, mutants, args.compare, args.verbose)
+    return summary(rows, mutants, old, args.compare, args.verbose)
 
 
 if __name__ == "__main__":
