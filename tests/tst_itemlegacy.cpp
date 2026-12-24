@@ -107,6 +107,7 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(names.size(), qsizetype(LegacyKinds().size()));
     QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
     QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
+    QCOMPARE(LegacyKindName(LegacyKind::BaseImplicit), "Base implicit");
 }
 
 void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent_data()

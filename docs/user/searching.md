@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,16 +289,29 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 The last lines of an item's tooltip say which kinds it is of, and what decided
 each: *Legacy (Crucible): has a crucible passive skill tree*.
 
+*Base implicit* compares an item's implicit lines with what the game data
+says its base has today. When the game changes a base's implicit, the items
+that exist keep the old one: *Legacy (Base implicit): has the implicit "+15 to
+maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast
+Speed"*. It leaves alone every item whose implicit may not be its base's own: a
+corrupted or synthesised item, one with an implicit of the Searing Exarch or
+the Eater of Worlds, and a unique. A catalyst's quality is allowed for. It
+does not look for an implicit the base has today and the item lacks. The
+comparison uses the game data Acquisition downloaded, so just after a patch
+that rewords an implicit it can name items wrongly until the new game data is
+in use, which is on the start after it was downloaded.
+
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: legacy bases, legacy variants of
-  uniques, mods with legacy values, and mods and items that can no longer be
-  had are not recognised yet. An item of those kinds is not found by *Any
-  legacy* either.
+- Any other kind of legacy item, for now: bases that no longer drop, legacy
+  variants of uniques (a unique with an old implicit among them), mods with
+  legacy values, and mods and items that can no longer be had are not
+  recognised yet. An item of those kinds is not found by *Any legacy* either.
 - An item outside the permanent leagues. Only an item in Standard, Hardcore, or
   their Solo Self-Found and Ruthless forms can be a legacy item: what is in a
   challenge league, an event or a private league was made in the current
@@ -307,8 +320,8 @@ What the filter cannot find:
 
 In a trade site link ([below](#copying-a-search-as-a-trade-site-link)),
 *Crucible* becomes the site's *Crucible Item* and *Scourged* its *Scourge Tier*
-with a min of 1. *Any legacy* has no counterpart on the site and is left out,
-with a message. A link opened here that asks for *Crucible Item* or *Scourge
+with a min of 1. *Base implicit* and *Any legacy* have no counterpart on the
+site and are left out, with a message. A link opened here that asks for *Crucible Item* or *Scourge
 Tier* does not set *Legacy*: the message lists them as filters that are not in
 the table.
 

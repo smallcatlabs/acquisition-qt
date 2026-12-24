@@ -249,6 +249,29 @@ namespace {
         return table;
     }
 
+    // The texts of a base item's implicits, from the ids of their mods
+    // (GameData::BaseImplicitsOf). Not known when the mods were not read
+    // whole, or do not have one of the ids.
+    std::optional<QStringList> ImplicitTexts(const std::optional<QStringList> &ids,
+                                             const std::unordered_map<QString, repoe::Mod> &mods,
+                                             bool mods_read)
+    {
+        if (!ids || !mods_read) {
+            return std::nullopt;
+        }
+        QStringList texts;
+        for (const QString &id : *ids) {
+            const auto mod = mods.find(id);
+            if (mod == mods.end()) {
+                return std::nullopt;
+            }
+            if (mod->second.text) {
+                texts.append(Util::WithoutMarkup(*mod->second.text));
+            }
+        }
+        return texts;
+    }
+
     // Whether an item of this frame can be of this item class, as far as the
     // frame says: a gem's frame is the gem classes', and theirs only. A reply
     // that sends no frame says nothing.
@@ -352,7 +375,9 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
                 continue;
             }
             data->m_base_items[name].push_back(
-                {.class_id = item_info.item_class, .domain = item_info.domain});
+                {.class_id = item_info.item_class,
+                 .domain = item_info.domain,
+                 .implicits = QStringList(item_info.implicits.begin(), item_info.implicits.end())});
         }
     }
 
@@ -389,10 +414,18 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // are not used. Base items that failed need no such care: no item then
     // has a domain to ask with. The stat translations are not read for it.
     std::unordered_map<QString, repoe::Mod> mods;
-    if (const auto error = Parse(files.mods, mods)) {
-        data->m_errors.append("Error parsing RePoE mods: " + *error);
+    const auto mods_error = Parse(files.mods, mods);
+    if (mods_error) {
+        data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
     } else {
         data->m_affixes = BuildAffixes(mods, std::move(item_domains));
+    }
+    // The base items named their implicits by mod id: the mods have the
+    // texts (#838). Without the mods no base item's implicits are known.
+    for (auto &[name, entries] : data->m_base_items) {
+        for (BaseItem &entry : entries) {
+            entry.implicits = ImplicitTexts(entry.implicits, mods, !mods_error);
+        }
     }
 
     return data;
@@ -451,6 +484,29 @@ GameData::ItemClass GameData::ClassOf(
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
             .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
             .domain = entry.domain};
+}
+
+std::optional<QStringList> GameData::BaseImplicitsOf(const ItemClass &item_class) const
+{
+    const auto found = m_base_items.find(item_class.base_name);
+    if (item_class.base_name.isEmpty() || (found == m_base_items.end())) {
+        return std::nullopt;
+    }
+    QStringList texts;
+    for (const BaseItem &entry : found->second) {
+        if (entry.domain != item_class.domain) {
+            continue;
+        }
+        if (!entry.implicits) {
+            return std::nullopt;
+        }
+        for (const QString &text : *entry.implicits) {
+            if (!texts.contains(text)) {
+                texts.append(text);
+            }
+        }
+    }
+    return texts;
 }
 
 QString GameData::NegatedNameOf(const QString &name) const
