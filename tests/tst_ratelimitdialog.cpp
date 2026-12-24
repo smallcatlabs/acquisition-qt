@@ -23,7 +23,8 @@
 // turn, so the dialog parks the latest value per policy and applies it on a
 // short single-shot flush timer instead of touching the tree per emission.
 // The slot is a public slot, so the scenarios drive it directly — the wiring
-// from the hub's signal is production code exercised by the M1-M2 harness.
+// from the hub's signal is production code, which the M1-M2 harness measured
+// (docs/archive/m1-m2-result.md).
 
 // moc-lexer note (see tst_workerupdate.cpp): declare the Q_OBJECT class
 // before any helpers containing string literals with '//' in them.

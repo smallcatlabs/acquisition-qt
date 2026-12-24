@@ -19,7 +19,7 @@
 // branch and no state accumulates — no per-location map growth over a
 // process lifetime, no retained addresses of deleted models, and no
 // per-comparison increments inside timed measurement windows (the M1-M3
-// harness keeps probes disabled unless a row needs attribution). Tests
+// harness kept probes disabled unless a row needed attribution). Tests
 // set `enabled` in their init, call reset(), and assert deltas; they
 // must scope per-model assertions to models they hold alive, since a
 // freed model's address can be reused within an enabled window.
