@@ -79,6 +79,22 @@ tooltip:
   +50% to Critical Strike Multiplier for Spell Damage<br>
   -2% to Spell Critical Strike Chance</font></center>
 hash: 06ab7efc94f6746372106c17a1137f58
+filters:
+  acquisition.tab = #190, "Crucible - Challenges (Remove-only)"
+  acquisition.name = Obliteration Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 61.6
+  weapon_filters.pdps = 61.6
+  socket_filters.sockets: 2 (r0 g0 b2 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 59
+  req_filters.int = 188
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

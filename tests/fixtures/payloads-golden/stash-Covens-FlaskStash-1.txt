@@ -61,6 +61,15 @@ tooltip:
   Removes 18% of Life when Used<br>
   4% chance for a damaging Retaliation skill to\nbecome usable for every 100 life removed this way</font></center>
 hash: 733c3cd5974920e80764f71997f16f86
+filters:
+  acquisition.tab = #9, "Flasks"
+  acquisition.name = Dreadmaidens' Sacrament Basalt Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 36
+  misc_filters.ilvl = 79
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Kiara's Determination Silver Flask
 id: 362a674c03e318bb89b96283e177a0c1f94b60b60c8fb5d95ec9c64809264e23
@@ -112,6 +121,15 @@ tooltip:
   <font color='#88f'>61% reduced Duration<br>
   Immunity to Freeze, Chill, Curses and Stuns during Effect</font></center>
 hash: 22d3cd9f1ed3e4eb29ea4da3eaeb783d
+filters:
+  acquisition.tab = #9, "Flasks"
+  acquisition.name = Kiara's Determination Silver Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 27
+  misc_filters.ilvl = 70
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Thickened Eternal Life Flask
 id: f3aa608b3863f3bbdd0b36f9c30918517de3f26ecae9e45ed233c9f20430a73b
@@ -153,6 +171,15 @@ tooltip:
   <hr>
   <font color='#88f'>50% increased Recovery rate</font></center>
 hash: 1363464a3e9fed9798c7208229e552e1
+filters:
+  acquisition.tab = #9, "Flasks"
+  acquisition.name = Thickened Eternal Life Flask
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 67
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Lavianga's Spirit Sanctified Mana Flask
 id: 77b7cb97eb0823919f4b55d4c3689bed2eb584faf9111fc9015784d4e1aabbf6
@@ -205,6 +232,15 @@ tooltip:
   100% increased Recovery rate<br>
   Skills Cost no Mana during Effect</font></center>
 hash: 89bc2bbf136bdf26a7a7d9f6674bf6ce
+filters:
+  acquisition.tab = #9, "Flasks"
+  acquisition.name = Lavianga's Spirit Sanctified Mana Flask
+  type_filters.category: Any Flask; Mana Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 50
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

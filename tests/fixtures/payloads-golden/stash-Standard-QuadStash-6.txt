@@ -97,6 +97,23 @@ tooltip:
   <hr>
   <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
+filters:
+  acquisition.tab = #191, "Crucible - Duds (Remove-only)"
+  acquisition.name = The Geomantic Gyre Highborn Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Staves
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.15
+  weapon_filters.crit = 8.25
+  weapon_filters.dps = 110.975
+  weapon_filters.pdps = 110.975
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 52
+  req_filters.str = 89
+  req_filters.int = 89
+  misc_filters.ilvl = 57
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Hypnotic Siege Thicket Bow
 id: 3328ce336a2f2ca71d47b18e3a275e25856c2465c556331e0572fcbf02a9c5b4
@@ -194,6 +211,23 @@ tooltip:
   30% reduced Attribute Requirements<br>
   Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
 hash: f8beec34c8fd1979838b11031335b995
+filters:
+  acquisition.tab = #191, "Crucible - Duds (Remove-only)"
+  acquisition.name = Hypnotic Siege Thicket Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 5
+  weapon_filters.dps = 222
+  weapon_filters.pdps = 222
+  socket_filters.sockets: 2 (r0 g2 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.lvl = 56
+  req_filters.dex = 125
+  misc_filters.quality = 12
+  misc_filters.ilvl = 56
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

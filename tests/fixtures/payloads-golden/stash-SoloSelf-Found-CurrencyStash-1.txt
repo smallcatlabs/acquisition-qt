@@ -14,6 +14,14 @@ tooltip:
   <hr>
   <font color='#88f'>Adds an incubated Map item to an equippable item\r\nItem drops after killing 3050 monsters</font></center>
 hash: f32fc65166adcb85121520227148f2fd
+filters:
+  acquisition.tab = #2, "Currency"
+  acquisition.name = Cartographer's Incubator
+  type_filters.category: Any Currency; Incubators
+  misc_filters.ilvl = 70
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -79,6 +79,18 @@ tooltip:
   +19% to Cold Resistance<br>
   11% increased Flask Life Recovery rate</font></center>
 hash: 1efa0ce7a6ac55ab1da6bc650c835e06
+filters:
+  acquisition.tab = #16, "KB/CF Champ"
+  acquisition.name = Maelström Trap Stygian Vise
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  socket_filters.sockets: 1 (r0 g0 b0 w0)
+  socket_filters.links: 1 (r0 g0 b0 w0)
+  req_filters.lvl = 43
+  misc_filters.quality = 1
+  misc_filters.ilvl = 77
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === Viper Suit Loricated Ringmail
 id: 70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc
@@ -155,6 +167,22 @@ tooltip:
   +10% to Fire Resistance</font><br>
   <font color='#b4b4ff'>+11% to Cold and Chaos Resistances</font></center>
 hash: 1a8a949eccfebfb927002d842b37633d
+filters:
+  acquisition.tab = #16, "KB/CF Champ"
+  acquisition.name = Viper Suit Loricated Ringmail
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 644
+  armour_filters.es = 131
+  socket_filters.sockets: 6 (r3 g0 b3 w0)
+  socket_filters.links: 6 (r3 g0 b3 w0)
+  req_filters.lvl = 68
+  req_filters.str = 108
+  req_filters.int = 84
+  misc_filters.quality = 20
+  misc_filters.ilvl = 69
+  0: req_filters.dex
+  yes: misc_filters.identified, misc_filters.crafted
 
 === Iron Will Support
 id: 49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159
@@ -177,6 +205,15 @@ tooltip:
   <font color='#88f'>Strength's Damage bonus applies to all Spell Damage as well for Supported Skills<br>
   Supported Skills deal 36% increased Spell Damage</font></center>
 hash: fd030a7ce6b287b65a6f4ff0ef3e97be
+filters:
+  acquisition.tab = #16, "KB/CF Champ"
+  acquisition.name = Iron Will Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 108
+  misc_filters.gem_level = 19
+  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Hollow Vision Hypnotic Eye Jewel
 id: baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150
@@ -227,6 +264,15 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 5a7c82a2e7102d2a9f44c34bb3279e44
+filters:
+  acquisition.tab = #16, "KB/CF Champ"
+  acquisition.name = Hollow Vision Hypnotic Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 28
+  misc_filters.ilvl = 72
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

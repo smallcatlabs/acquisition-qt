@@ -72,6 +72,22 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 7e0c2bca5d8e0176cef45da694dbfd93
+filters:
+  acquisition.tab = #68, "Gear #2 (3.16)"
+  acquisition.name = Cherrubim's Maleficence Triumphant Lamellar
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ar = 1606
+  armour_filters.ev = 2020
+  socket_filters.sockets: 6 (r1 g5 b0 w0)
+  socket_filters.links: 6 (r1 g5 b0 w0)
+  req_filters.lvl = 69
+  req_filters.str = 95
+  req_filters.dex = 162
+  misc_filters.quality = 30
+  misc_filters.ilvl = 86
+  0: req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

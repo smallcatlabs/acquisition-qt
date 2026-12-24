@@ -13,6 +13,14 @@ tooltip:
   <center><font color='#fff'>Cornucopic Processional Relic</font><hr>
   <font color='#88f'>The Merchant has 2 additional Choices</font></center>
 hash: 4ef83e4b1548e68c9b1ec7ec920cd0ae
+filters:
+  acquisition.tab = #98, "|||||| MARKET |||||| (Remove-only)"
+  acquisition.name = Cornucopic Processional Relic
+  type_filters.category: Sanctum Relic; Relics
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Blood-filled Vessel
 id: deea6594843bbd037a5e761e040af589226dfff687c37b15fe2e12928d2de65d
@@ -35,6 +43,13 @@ tooltip:
   <hr>
   <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
 hash: 45d98ea4013720fe16e93a232444ee88
+filters:
+  acquisition.tab = #98, "|||||| MARKET |||||| (Remove-only)"
+  acquisition.name = Blood-filled Vessel
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -52,6 +52,16 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 372b7a3ca073bae5b24ac8ddbecd53c6
+filters:
+  acquisition.tab = #135, "Flasks 1 (Remove-only)"
+  acquisition.name = Thickened Sanctified Life Flask of Insulation
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 50
+  misc_filters.quality = 5
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

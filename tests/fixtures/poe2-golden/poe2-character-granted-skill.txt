@@ -16,6 +16,14 @@ tooltip:
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
 hash: 62b4dd260086c85a5aae07844110d318
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Lesser Mana Flask
+  type_filters.category: Any Flask; Mana Flasks
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Splintered Tower Shield
 id: c8a1e22faf88be783c890afae95114421bdc71b52b9b252830d46851813ae14b
@@ -33,6 +41,16 @@ tooltip:
   <hr>
   Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>
 hash: 7653ded45d3ac6097553f6f13ebfc44d
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Splintered Tower Shield
+  type_filters.category: Tower Shields
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 18
+  armour_filters.block = 26
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Raise Shield
 id: 
@@ -54,6 +72,14 @@ tooltip:
   Critical Hit Chance: <font color='#fff'>5.00%</font><br>
   Attack Damage: <font color='#fff'>80%</font></center>
 hash: 96a945e5679ec6cbe972ed9cda4c7aae
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Raise Shield
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  misc_filters.gem_level = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Rough Greaves
 id: 55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b
@@ -67,6 +93,15 @@ tooltip:
   Boots<br>
   Armour: <font color='#fff'>22</font></center>
 hash: d6116578831ae3913b611babbcabb67d
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Rough Greaves
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 22
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Lesser Life Flask of the Wide
 id: d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a
@@ -89,6 +124,14 @@ tooltip:
   <hr>
   <font color='#88f'>27% increased maximum Charges</font></center>
 hash: 02aec1cc3c7403bdcd5053c7ba286afe
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Lesser Life Flask of the Wide
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Linen Belt
 id: 240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe
@@ -107,6 +150,14 @@ tooltip:
   <hr>
   <font color='#88f'>23% increased Mana Recovery from Flasks</font></center>
 hash: f807fffc5262c5809e1060f900330864
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Linen Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Stocky Mitts
 id: 1e9cd696a268f4acb558751b8123db3cde7e9f2c291780721125f1dd4aa95c86
@@ -120,6 +171,15 @@ tooltip:
   Gloves<br>
   Armour: <font color='#fff'>15</font></center>
 hash: d3dbb5aef2c38d34c765ac5cec1f7ca4
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Stocky Mitts
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 15
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Rusted Greathelm
 id: fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299
@@ -133,6 +193,15 @@ tooltip:
   Helmet<br>
   Armour: <font color='#fff'>29</font></center>
 hash: e3524ee83efd47533c39e5d67a55a279
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Rusted Greathelm
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 29
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Lacquered Rusted Cuirass of the Cloud
 id: 71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf
@@ -157,6 +226,15 @@ tooltip:
   <font color='#88f'>+19 to Armour<br>
   +8% to Lightning Resistance</font></center>
 hash: d9564a1006765ce51c667089b90a2e78
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Lacquered Rusted Cuirass of the Cloud
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.ar = 64
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Heated Smithing Hammer of the Brute
 id: ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77
@@ -193,6 +271,20 @@ tooltip:
   <font color='#88f'>Adds 3 to 5 Fire Damage<br>
   +7 to Strength</font></center>
 hash: 3e35c32f7353ce90ef4d241644f7609a
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Heated Smithing Hammer of the Brute
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; One Hand Maces
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 5
+  weapon_filters.dps = 25.2
+  weapon_filters.pdps = 9.8
+  weapon_filters.edps = 15.4
+  req_filters.str = 11
+  misc_filters.ilvl = 2
+  0: req_filters.lvl, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Boneshatter
 id: d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef
@@ -215,6 +307,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>3</font>, Str <font color='#fff'>9</font></center>
 hash: b50ed31b6fcefb882f5a0a65b023baa3
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Boneshatter
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 3
+  req_filters.str = 9
+  misc_filters.gem_level = 2
+  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Rolling Slam
 id: 7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400
@@ -232,3 +334,11 @@ tooltip:
   Cost: <font color='#fff'>14 Mana</font><br>
   Added Attack Time: <font color='#fff'>+1.00s</font></center>
 hash: 9d7e1d0d1184b85d9434f1910e476260
+filters:
+  acquisition.tab = ExampleCharacter7
+  acquisition.name = Rolling Slam
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  misc_filters.gem_level = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified

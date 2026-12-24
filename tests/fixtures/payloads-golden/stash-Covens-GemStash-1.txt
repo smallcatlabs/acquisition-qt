@@ -37,6 +37,18 @@ tooltip:
   Orbs jump every 0.4 seconds<br>
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
 hash: 99cec5c03d00e9a08118cb596a1062b6
+filters:
+  acquisition.tab = #10, "Gems"
+  acquisition.name = Storm Burst
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 6
+  req_filters.lvl = 12
+  req_filters.str = 14
+  req_filters.int = 21
+  misc_filters.quality = 20
+  misc_filters.gem_level = 1
+  0: req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Storm Burst
 id: 0b8f1d2bbee10fb824a5046ac7551149fdbdad95fe0fc9f2c2e08296b80422b8
@@ -75,6 +87,18 @@ tooltip:
   Orbs jump every 0.4 seconds<br>
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
 hash: 99cec5c03d00e9a08118cb596a1062b6
+filters:
+  acquisition.tab = #10, "Gems"
+  acquisition.name = Storm Burst
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 6
+  req_filters.lvl = 12
+  req_filters.str = 14
+  req_filters.int = 21
+  misc_filters.quality = 20
+  misc_filters.gem_level = 1
+  0: req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Vaal Flameblast
 id: caf56898903927675d4ccf9c788f193b6b43ae0707b1cce05bb3420055ef29ea
@@ -114,6 +138,17 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: f7e95b9c0317b33d170ceea7b0b7fcca
+filters:
+  acquisition.tab = #10, "Gems"
+  acquisition.name = Vaal Flameblast
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  req_filters.lvl = 28
+  req_filters.int = 67
+  misc_filters.quality = 20
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Clarity
 id: 49da23ac279008714a166648789081933a184d3c7422481440c6a0b715c5d226
@@ -140,6 +175,15 @@ tooltip:
   <font color='#88f'>+0.4 metres to radius<br>
   You and nearby Allies Regenerate 10.4 Mana per second</font></center>
 hash: 1dd8ef904d003095b48685aa880e7e6f
+filters:
+  acquisition.tab = #10, "Gems"
+  acquisition.name = Clarity
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 25
+  req_filters.int = 46
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

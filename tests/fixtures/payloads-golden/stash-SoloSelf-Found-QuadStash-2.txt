@@ -76,6 +76,19 @@ tooltip:
   +42% to Cold Resistance<br>
   +38% to Lightning Resistance</font></center>
 hash: 4027e4175c073cbf051cbd50824038fe
+filters:
+  acquisition.tab = #54, "Boots, Helms"
+  acquisition.name = Viper Cowl Synthesised Solaris Circlet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 67
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 59
+  req_filters.int = 122
+  misc_filters.ilvl = 81
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

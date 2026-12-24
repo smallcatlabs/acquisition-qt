@@ -24,6 +24,16 @@ tooltip:
   <hr>
   <font color='#88f'>Consumes one Cooldown Use per Statue Summoned</font></center>
 hash: ffce87a5b5b65cc49b52d43805df9cda
+filters:
+  acquisition.tab = #176, "Gems 1 (Remove-only)"
+  acquisition.name = Frozen Legion
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 34
+  req_filters.str = 50
+  req_filters.int = 35
+  misc_filters.gem_level = 1
+  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Awakened Added Chaos Damage Support
 id: 7d095976e6706beeb54561390130211aafb8e667a466d672b8be0f6c3471b124
@@ -49,6 +59,15 @@ tooltip:
   <font color='#88f'>+1 to Level of Supported Skill Gems<br>
   Supported Skills have 189 to 284 added Chaos Damage</font></center>
 hash: a487623e82c33bdd25d7403583b62d6e
+filters:
+  acquisition.tab = #176, "Gems 1 (Remove-only)"
+  acquisition.name = Awakened Added Chaos Damage Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.int = 126
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

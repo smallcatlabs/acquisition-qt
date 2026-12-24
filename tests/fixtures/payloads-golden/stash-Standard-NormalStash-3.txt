@@ -50,6 +50,18 @@ tooltip:
   Monsters Hinder on Hit with Spells<br>
   30% increased Dead Man's Sulphur found in this Area</font></center>
 hash: 8b32b48b4d6984897de3ce49bae1c4e6
+filters:
+  acquisition.tab = #354, "Deepwater (Remove-only)"
+  acquisition.name = Seafarer's Dive Coral Forest Chart
+  type_filters.category: Chart
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 66
+  map_filters.map_packsize = 18
+  map_filters.map_iir = 148
+  map_filters.area_level = 83
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

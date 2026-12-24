@@ -71,6 +71,16 @@ tooltip:
   +33% to Fire Resistance<br>
   +33% to Lightning Resistance</font></center>
 hash: 45d0ecc643e349729ec033f0e912bbdd
+filters:
+  acquisition.tab = #1, "Dump Tab"
+  acquisition.name = Viper Heart Amber Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 39
+  misc_filters.quality = 10
+  misc_filters.ilvl = 81
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Antagonist's Blueprint: Smuggler's Den of Proximity
 id: c0f7ba710240a2ab01593e8ee0fa4a7e74736b8c0a687a7a392e52bad5b6bb77
@@ -112,6 +122,17 @@ tooltip:
   <font color='#88f'>23% increased number of Rare Monsters<br>
   No Travel Cost</font></center>
 hash: 25174757d3ff09a9c25bbb463d20dbdb
+filters:
+  acquisition.tab = #1, "Dump Tab"
+  acquisition.name = Antagonist's Blueprint: Smuggler's Den of Proximity
+  type_filters.category: Any Heist Mission; Blueprints
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_iiq = 13
+  map_filters.map_iir = 8
+  map_filters.area_level = 83
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

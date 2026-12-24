@@ -59,6 +59,21 @@ tooltip:
   Regenerate 40.1 Life per second<br>
   +11% to Item Rarity</font></center>
 hash: 7fca5a4ac074396cfbd655fff2573624
+filters:
+  acquisition.tab = #80, " (Remove-only)"
+  acquisition.name = Demon Keep Runic Crown
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ward = 400
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 68
+  req_filters.str = 66
+  req_filters.dex = 66
+  req_filters.int = 66
+  misc_filters.ilvl = 82
+  0: misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

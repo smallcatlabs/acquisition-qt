@@ -31,12 +31,16 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
 #include "buyout.h"
 #include "currency.h"
+#include "filters/filtermatchers.h"
+#include "filters/filterspec.h"
+#include "filters/filterstate.h"
 #include "gamedata.h"
 #include "item.h"
 #include "itemlocation.h"
@@ -97,20 +101,46 @@ namespace corpus {
         return {"stat_translations.min.json", "stat_translations/necropolis.min.json"};
     }
 
+    // One file of the game data in `dir`, by the name the application's own
+    // directory has for it. tests/fixtures/repoe, whose entries are cut by
+    // hand, names a file without the ".min"; nothing when `dir` has neither.
+    inline std::optional<QByteArray> gameDataFile(const QDir &dir, const QString &name)
+    {
+        for (const QString &candidate : {name, QString(name).replace(".min.json", ".json")}) {
+            if (dir.exists(candidate)) {
+                return readFile(dir.filePath(candidate));
+            }
+        }
+        return std::nullopt;
+    }
+
     // The game data in `dir`, which is laid out like the application's own
-    // directory for that game, read the way RePoE::Build reads it.
+    // directory for that game, read the way RePoE::Build reads it. The
+    // first stat translation file must be there; a directory cut by hand may
+    // lack the others.
     inline std::shared_ptr<const GameData> loadGameData(const QDir &dir,
                                                         poe::Game game = poe::Game::PathOfExile1)
     {
+        const auto required = [&dir](const QString &name) {
+            const auto file = gameDataFile(dir, name);
+            if (!file) {
+                qFatal("no %s in %s", qPrintable(name), qPrintable(dir.absolutePath()));
+            }
+            return *file;
+        };
         std::vector<QByteArray> translations;
         for (const QString &name : translationFiles(game)) {
-            translations.push_back(readFile(dir.filePath(name)));
+            if (translations.empty()) {
+                translations.push_back(required(name));
+            } else if (const auto file = gameDataFile(dir, name)) {
+                translations.push_back(*file);
+            }
         }
         return GameData::Build({
-            .item_classes = readFile(dir.filePath("item_classes.min.json")),
-            .base_items = readFile(dir.filePath("base_items.min.json")),
+            .item_classes = required("item_classes.min.json"),
+            .base_items = required("base_items.min.json"),
             .stat_translations = std::move(translations),
-            .mods = readFile(dir.filePath("mods.min.json")),
+            .mods = required("mods.min.json"),
         });
     }
 
@@ -331,6 +361,90 @@ namespace corpus {
         return out;
     }
 
+    // What every search filter reads from one item (`catalog` is the
+    // application's own, BuildFilterCatalog), so that a filter and the real
+    // items cannot come to disagree unseen about a name: the requirements
+    // arrive in two spellings and the filter read one (#263); a blighted map
+    // has its tier in its name and the filter read the property (#669).
+    //
+    // Only what a filter finds is written, each filter by its id:
+    //   - a text filter: the text it searches;
+    //   - a list filter: the choices of its list that find the item, each
+    //     asked as the form asks it;
+    //   - a number filter: the number, when the item has one for it. Those
+    //     that read 0 share one line, "0:". A filter not written has nothing
+    //     to compare, and an active bound of it never finds the item (#776);
+    //   - a flag: on the line "yes:" when the item has it;
+    //   - a socket filter: the most it can ask and still find the item, in
+    //     all and of each colour, asked of the matcher itself.
+    // The Mods filter reads the mod table, which dumpItem writes whole.
+    inline QStringList dumpFilters(const Item &item, const FilterCatalog &catalog)
+    {
+        QStringList out;
+        QStringList zero;
+        QStringList yes;
+        for (const FilterSpec &spec : catalog) {
+            if (const auto *text = std::get_if<TextPayload>(&spec.payload)) {
+                out << "  " + spec.id + " = " + oneLine(text->value(item));
+            } else if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
+                // The form hands the matcher a category in lower case
+                // (SearchForm's list, saveTo).
+                const bool lower = (list->matchKind == ComboMatchKind::CategoryContains);
+                QStringList found;
+                for (const QString &choice : list->choices) {
+                    const ComboState chosen{lower ? choice.toLower() : choice};
+                    if ((choice != list->anySentinel) && matches(item, chosen, *list)) {
+                        found << choice;
+                    }
+                }
+                if (!found.isEmpty()) {
+                    out << "  " + spec.id + ": " + found.join("; ");
+                }
+            } else if (const auto *bounds = std::get_if<MinMaxPayload>(&spec.payload)) {
+                if (!bounds->present(item)) {
+                    continue;
+                }
+                const double value = bounds->value(item);
+                if (value == 0.0) {
+                    zero << spec.id;
+                } else {
+                    out << "  " + spec.id + " = " + number(value);
+                }
+            } else if (const auto *flag = std::get_if<BoolPayload>(&spec.payload)) {
+                if (flag->predicate(item)) {
+                    yes << spec.id;
+                }
+            } else if (const auto *sockets = std::get_if<SocketsPayload>(&spec.payload)) {
+                // The largest number for which `asking` it still finds the
+                // item.
+                const auto most = [&item, sockets](const auto &asking) {
+                    int found = 0;
+                    while ((found < 99) && matches(item, asking(found + 1), *sockets)) {
+                        ++found;
+                    }
+                    return found;
+                };
+                const int all = most([](int n) { return SocketsState{.min = n}; });
+                if (all > 0) {
+                    out << QString("  %1: %2 (r%3 g%4 b%5 w%6)")
+                               .arg(spec.id)
+                               .arg(all)
+                               .arg(most([](int n) { return SocketsState{.r = n}; }))
+                               .arg(most([](int n) { return SocketsState{.g = n}; }))
+                               .arg(most([](int n) { return SocketsState{.b = n}; }))
+                               .arg(most([](int n) { return SocketsState{.w = n}; }));
+                }
+            }
+        }
+        if (!zero.isEmpty()) {
+            out << "  0: " + zero.join(", ");
+        }
+        if (!yes.isEmpty()) {
+            out << "  yes: " + yes.join(", ");
+        }
+        return QStringList{"filters:"} + out;
+    }
+
     // The forum shop that lists every item of a payload at one price, with
     // a line break before each item's link.
     inline QStringList dumpShop(const Items &items)
@@ -393,6 +507,10 @@ namespace corpus {
         // text tst_golden compares.
         // A part for which nothing was logged says nothing about the log.
         QStringList dump;
+        // Each item's own lines of the dump (dumpItem, then dumpFilters when
+        // the reply was read with a catalog), in the items' order: what the
+        // rules of corpusrules.h read.
+        std::vector<QStringList> item_dumps;
     };
 
     namespace detail {
@@ -426,12 +544,14 @@ namespace corpus {
             return out;
         }
 
-        // `Wire` is poe::StashTab or poe::Character.
+        // `Wire` is poe::StashTab or poe::Character. With `filters`, each
+        // item says what the filters read from it (dumpFilters).
         template<typename Wire>
         Reply readReply(const GameData &game_data,
                         const Wire &wire,
                         const ShopDump &shop,
-                        const QString &realm)
+                        const QString &realm,
+                        const FilterCatalog *filters)
         {
             Reply reply;
             // Every item says what is logged about it, whatever the process
@@ -469,7 +589,11 @@ namespace corpus {
             reply.dump << loggedPart("logged while the items were built, about none of them:",
                                      reply.logged.no_item);
             for (size_t i = 0; i < reply.items.size(); ++i) {
-                reply.dump << QString() << dumpItem(*reply.items[i]);
+                reply.item_dumps.push_back(dumpItem(*reply.items[i]));
+                if (filters) {
+                    reply.item_dumps.back() << dumpFilters(*reply.items[i], *filters);
+                }
+                reply.dump << QString() << reply.item_dumps.back();
                 reply.logged.written.push_back(printed(log.take()));
                 reply.dump << loggedPart("logged while it was built:", reply.logged.built[i]);
                 reply.dump << loggedPart("logged while it was written out:",
@@ -488,36 +612,39 @@ namespace corpus {
     // What the application makes of a stash's reply, or a character's.
     inline Reply readReply(const GameData &game_data,
                            const poe::StashTab &stash,
-                           const ShopDump &shop = dumpShop)
+                           const ShopDump &shop = dumpShop,
+                           const FilterCatalog *filters = nullptr)
     {
-        return detail::readReply(game_data, stash, shop, "pc");
+        return detail::readReply(game_data, stash, shop, "pc", filters);
     }
 
     inline Reply readReply(const GameData &game_data,
                            const poe::Character &character,
                            const ShopDump &shop = dumpShop,
-                           const QString &realm = "pc")
+                           const QString &realm = "pc",
+                           const FilterCatalog *filters = nullptr)
     {
-        return detail::readReply(game_data, character, shop, realm);
+        return detail::readReply(game_data, character, shop, realm, filters);
     }
 
     // What the application makes of one payload file.
     inline Reply readReply(const GameData &game_data,
                            const QString &file_name,
-                           const QByteArray &json)
+                           const QByteArray &json,
+                           const FilterCatalog *filters = nullptr)
     {
         if (isCharacter(file_name)) {
             const auto character = json::readCharacter(json);
             if (!character) {
                 qFatal("cannot parse %s", qPrintable(file_name));
             }
-            return readReply(game_data, *character, dumpShop, realmOf(file_name));
+            return readReply(game_data, *character, dumpShop, realmOf(file_name), filters);
         }
         const auto stash = json::readStash(json);
         if (!stash) {
             qFatal("cannot parse %s", qPrintable(file_name));
         }
-        return readReply(game_data, *stash);
+        return readReply(game_data, *stash, dumpShop, filters);
     }
 
     // What the corpus as a whole shows about the game data and the reading

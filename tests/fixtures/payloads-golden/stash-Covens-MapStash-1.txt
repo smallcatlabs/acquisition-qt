@@ -27,6 +27,16 @@ tooltip:
   Unique Boss gives 20000% increased Experience<br>
   Unique Boss drops 14 additional Currency Items</font></center>
 hash: 29dcdb1a865bc99b226d88686a29ea5c
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Death and Taxes Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Unique
+  map_filters.map_tier = 16
+  map_filters.map_bonus = 150
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

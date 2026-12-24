@@ -84,6 +84,21 @@ tooltip:
   15% of Physical Damage taken as Fire Damage<br>
   Scorch Enemies in Close Range when you Block</font></center>
 hash: 4e8b823de6cd1e503759e7e185249cf7
+filters:
+  acquisition.tab = #93, "Mercenary Items (Remove-only)"
+  acquisition.name = Dawnbreaker Colossal Tower Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Unique
+  armour_filters.ar = 2125
+  armour_filters.block = 46
+  socket_filters.sockets: 2 (r1 g1 b0 w0)
+  socket_filters.links: 1 (r1 g1 b0 w0)
+  req_filters.lvl = 67
+  req_filters.str = 159
+  misc_filters.quality = 19
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === Winterheart Gold Amulet
 id: 9e32eeebfcc0baf1bbedd9c33c8ecb3fd53712fc67e55f6a741dbe401663b40e
@@ -147,6 +162,15 @@ tooltip:
   Cannot be Chilled<br>
   Regenerate 10% of Life per second while Frozen</font></center>
 hash: a7dc59cdf886f761f99aab638da8bb82
+filters:
+  acquisition.tab = #93, "Mercenary Items (Remove-only)"
+  acquisition.name = Winterheart Gold Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 42
+  misc_filters.ilvl = 73
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Piscator's Vigil Imbued Wand
 id: 1a86b836a1f2193110dd84c13df6e2da04750204db6ac1485d1c2bd397d880a1
@@ -229,6 +253,20 @@ tooltip:
   Attacks with this Weapon have 105% increased Elemental Damage<br>
   Damage with Weapons Penetrates 5% Elemental Resistances</font></center>
 hash: 04964cff2ebc7143af6870b118780619
+filters:
+  acquisition.tab = #93, "Mercenary Items (Remove-only)"
+  acquisition.name = Piscator's Vigil Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.76
+  weapon_filters.crit = 10
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 59
+  req_filters.int = 188
+  misc_filters.ilvl = 77
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

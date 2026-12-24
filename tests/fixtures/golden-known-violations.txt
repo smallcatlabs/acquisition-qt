@@ -1,0 +1,25 @@
+# What breaks a rule of tests/corpusrules.h today, in the replies tst_golden
+# compares with their golden files. tst_golden fails when a reply breaks a
+# rule and has no line for it here, and when a line here breaks no rule any
+# more: the list only gets shorter. ACQ_UPDATE_GOLDEN does not write it. A
+# fix takes its lines out in the same pull request; a line is added by hand,
+# only for a defect that is known and left for later, and says so in its
+# pull request.
+#
+#   <reply> | <item's id, or "item <n>", or "-" for the reply> | <rule> | <what>
+#
+# markup: a divination card's reward is sent with the game's colour markup,
+# `<uniqueitem>{Staff}`, and the tooltip shows it as sent.
+payloads/stash-Allflame-DivinationCardStash-1.json | 3ad23d262bdba4235ee17c42db9b88ef45a561dd817bdd095a2c88542603262e | markup | <uniqueitem>{Staff}
+payloads/stash-Allflame-DivinationCardStash-1.json | 565feeb02a5a67f90622d8a11fede1cfe65699ac691f776c52b85b80c74fbe22 | markup | <uniqueitem>{Lightning Coil}
+payloads/stash-Allflame-DivinationCardStash-1.json | 20ce8bd15521e55f1c88090d9667a663d589ba3033cbb51cfbc9ce72cf4a2860 | markup | <gemitem>{Level 21 Aura Gem} <corrupted>{Corrupted}
+# map-tier: the game sends these maps with no tier, as a property or in the
+# name, so the Map Tier filter finds them by no bound.
+payloads/stash-Standard-DeliriumStash-1.json | e9f8aaf012d5c98f3b19ced1265e7b3c6a125e6e3cf8a2fc92c20b0580ac0033 | map-tier | Nightmare Map
+payloads/stash-Standard-DeliriumStash-1.json | fcb401d59dfa48a3ee5420c32ae64c7be0c2974af84409f7e51131b858bcf043 | map-tier | Nightmare Map
+payloads/stash-Standard-PremiumStash-13.json | 3deb7ab429379f1df4017fb3d15274b7bfa3832005f13c5b09da1dec43e1aa56 | map-tier | Valdo Map
+# requirement: a Heist item's "Level 4 in Any Job" is kept as a number under
+# its pattern, a name no filter reads.
+payloads/stash-Standard-NormalStash-2.json | e70d82f74b05bbc5894f046fd1e6861cd1508ef7d91c36e0269de3fc77f228cf | requirement | Level {0} in {1}
+payloads/stash-Standard-NormalStash-2.json | fe3f4ec13454526c9dd8a925eab6cde374079f7255f593eaf38669ac936716ef | requirement | Level {0} in {1}
+payloads/stash-Standard-NormalStash-2.json | 5e0c406802c1c5002e7a3fc15a4835b049e3a8c9c8aa4eece06b54e737267540 | requirement | Level {0} in {1}

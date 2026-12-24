@@ -1,0 +1,176 @@
+items, with those socketed in others: 147
+items without a category: 0
+mod lines read into mod tables: 577
+mod lines that reach no mod name: 164, 137 of them different
+  +0.3 metres to radius
+  +0.55 seconds to Attack Time
+  +0.6 metres to radius
+  +0.9 metres to radius
+  +1 metre to radius
+  +1.7 metres to radius
+  +1.9 metres to radius
+  10% increased Effect of Curse
+  10% increased Effect of Offering
+  100% more Damage with Hits at Maximum Charge Distance
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area
+  2% increased Volley frequency per 100 maximum Mana
+  20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, Hit a Rare or Unique Enemy
+  20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy
+  20% increased Buff Effect
+  21% less Area Damage
+  25% chance to Summon a Sentinel of Absolution on Hitting a Rare or Unique Enemy
+  252 to 378 Base Off Hand Physical Damage
+  36% increased maximum travel distance
+  5 Blades fall per Volley, which will then Linger in the ground
+  55% more Minion Movement Speed
+  68% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow
+  7% more Attack Damage per Frenzy Charge
+  70% of Damage from Hits is taken from the Buff before Life or Energy Shield\nBuff can take 2209 Damage
+  75% increased Stun Threshold reduction on enemies at Maximum charge distance
+  75% of Damage from Hits is taken from Buff before your Life or Energy Shield\nBuff can take Damage equal to Mana Spent by this Skill's effect
+  79% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow
+  8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
+  A Volley of blades falls every 0.7 seconds
+  Additional 1.00 seconds Base Duration per extra corpse Consumed
+  Animated Lingering Blades become Bows
+  Animated Lingering Blades deal 17 to 80 Added Attack Physical Damage
+  Aura grants 10 to 195 added Lightning Damage
+  Aura grants 19% chance to Shock
+  Base Aura radius is 4.2 metres
+  Base Blade radius is 1 metre
+  Base Volley radius is 2.5 metres
+  Base duration is 1.50 seconds
+  Base duration is 11.40 seconds
+  Base duration is 11.80 seconds
+  Base duration is 12.00 seconds
+  Base duration is 2.00 seconds
+  Base duration is 3.00 seconds
+  Base duration is 4.00 seconds
+  Base duration is 40.00 seconds
+  Base duration is 5.00 seconds
+  Base duration is 6.00 seconds
+  Base radius is 1.5 metres
+  Base radius is 2.1 metres
+  Base secondary duration is 15.00 seconds
+  Beam deals 250% more Damage with Hits per Stage after the first\nBeam deals 105% more Damage with Ailments per Stage after the first
+  Buff grants 12% more Physical Damage
+  Buff grants Added Lightning Damage equal to 10% of Mana Spent by this Skill's effect
+  Buff grants Immunity to Bleeding
+  Can use Items requiring up to Level 100
+  Creates a portal to town
+  Cursed enemies have -28% to Elemental Resistances
+  Cursed enemies have -30% to Chaos Resistance
+  Damages 5 nearby Enemies when you gain Stages
+  Damaging Hits always Stun Enemies that are on Full Life
+  Deals 8.2 Base Chaos Damage per second
+  Each Supported Spell will Trigger when its Cooldown is over
+  Gain 1 Momentum when you Use a Supported Skill\nGain 1 Momentum every 0.51 seconds while Channelling a Supported Skill\nLose all Momentum if you Move
+  Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you
+  Grants Minions +34% Chance to Block Spell Damage
+  Grants Minions +35% Chance to Block Attack Damage
+  Grants Minions 4% of Life Regenerated per Second if they have Blocked recently
+  Identifies an item
+  Lightning strikes 1 target within 5 metres
+  Maximum 1 Summoned Golem
+  Maximum 10 Summoned Phantasm
+  Maximum 16 Animated Weapons
+  Maximum 2 Raised Spectres
+  Maximum 3 Summoned Sentinels of Absolution
+  Maximum 4 Summoned Sentinels of Purity
+  Maximum 40 Lingering Blades can be left in the ground at a time
+  Maximum 7 Raised Zombies
+  Maximum of 10 corpses allowed
+  Minion Movement Speed is Capped
+  Minion deals 40% more Damage
+  Minions deal 90% more Physical Damage
+  Minions from Supported Skills are Aggressive
+  Minions from Supported Skills deal 10% increased Damage
+  Minions from Supported Skills deal 38% more Damage
+  Minions from Supported Skills deal 39% more Damage
+  Minions from Supported Skills have 25% less Maximum Life
+  Minions from Supported Skills have 44% chance to grant Feeding Frenzy to you on Hit
+  Minions have 38% more Attack Speed
+  Minions' Attacks deal 126 to 184 additional Physical Damage
+  Phantasms last 15 seconds
+  Projectiles from Supported Skills Pierce 4 additional Targets
+  Raised Spectres are Level 70
+  Raised Spectres are Level 72
+  Spawned corpses' level matches the area level, up to a maximum of Level 20
+  Spawns 5 corpses
+  Spends 62% of current Mana
+  Strength's Damage bonus applies to all Spell Damage as well for Supported Skills
+  Summon a Sentinel of Purity when you Kill an Enemy
+  Supported Skills Penetrate 32% Lightning Resistance
+  Supported Skills Summon two Totems instead of one
+  Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills
+  Supported Skills deal 10% increased Chaos Damage
+  Supported Skills deal 10% increased Projectile Damage
+  Supported Skills deal 10% increased Spell Damage
+  Supported Skills deal 19% more Projectile Damage
+  Supported Skills deal 23% less Damage
+  Supported Skills deal 26% less Damage when Reoccurring
+  Supported Skills deal 34% more Chaos Damage
+  Supported Skills deal 36% increased Spell Damage
+  Supported Skills deal 39% more Spell Damage
+  Supported Skills deal no Elemental Damage
+  Supported Skills have +2 to maximum number of Summoned Totems
+  Supported Skills have 11% increased Minion Movement Speed
+  Supported Skills have 19 to 358 added Lightning Damage
+  Supported Skills have 20% increased Attack Speed per Momentum
+  Supported Skills have 20% increased Minion maximum Life
+  Supported Skills have 24% increased Aura effect
+  Supported Skills have 35% increased Attack Speed
+  Supported Skills have 36% more Skill Effect Duration
+  Supported Skills have 38% increased Cast Speed
+  Supported Skills have 39% increased Cast Speed
+  Supported Skills have 49% more Minion maximum Life
+  Supported Skills have 50% increased Attack Speed
+  Supported Skills have 54% increased Attack Speed
+  Supported Skills have 80% less Critical Strike Chance
+  Supported Skills have 9% increased Aura effect
+  Supported Skills have no Reservation
+  Supported Spells gain a Seal every 0.71 seconds, to a maximum of 3 Seals\nSupported Spells are Unsealed when cast, and their effects Reoccur for each Seal lost
+  Swiftness grants 15% increased Movement Speed per Momentum lost
+  This Skill's Cooldown does not recover during its effect
+  This Spell and Minions Convert 50% of Physical Damage to Lightning Damage
+  When you reach 5 Momentum, lose all Momentum and gain\nSwiftness for 2.0 seconds
+  You and nearby allies are Immune to all Elemental Ailments
+  You and nearby allies deal 13 to 215 additional Lightning Damage with Attacks
+  You and nearby allies deal 20% more Spell Lightning Damage
+  You and nearby allies gain +39% to all Elemental Resistances
+  Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you
+mod lines filed under their own text: 12, 12 of them different
+  Added Small Passive Skills grant: 12% increased Lightning Damage
+  Added Small Passive Skills grant: 12% increased Totem Damage
+  Added Small Passive Skills grant: 15% increased Armour
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life
+  Allocates Death Attunement
+  Allocates Watchtowers
+  Gain 18 Resolve when you kill a Boss
+  Socketed Gems are Supported by Level 20 Spell Totem Support
+  Socketed Gems are Supported by Level 25 Frigid Bond Support
+  Socketed Gems are Supported by Level 29 Added Chaos Damage Support
+  Spectral Swipe
+  Tiger Prey
+properties with a value: 345
+properties whose value is not one number: 93
+  
+  Attack Damage
+  Attack Speed
+  Attack Time
+  Build
+  Cast Time
+  Chaos Damage
+  Cooldown Time
+  Cost
+  Family
+  Genus
+  Group
+  Map Area
+  Minor Afflictions
+  Minor Boons
+  Original Unique
+  Physical Damage
+  Radius
+  Reservation
+  Stack Size

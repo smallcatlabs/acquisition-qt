@@ -117,6 +117,16 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 938e86e7e9f40042eefca98326882e6e
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Ixchel's Temptation Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 20
+  misc_filters.quality = 21
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

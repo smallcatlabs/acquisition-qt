@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDYiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/7ae25523b2/Belt6.png",
+ "league": "Standard",
+ "id": "7840131a80c5e3c9aa4e76c2a15b69809679d074168f1d635814006304ba0bf4",
+ "name": "Wrath Bind",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "rarity": "Rare",
+ "ilvl": 78,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "26% increased Stun Duration on Enemies"}
+ ],
+ "explicitMods": [
+  {"description": "+25 to maximum Energy Shield"},
+  {"description": "Regenerate 38 Life per second"},
+  {"description": "+68 to maximum Mana"},
+  {"description": "31% increased Flask Charges gained"},
+  {"description": "20% increased Flask Life Recovery rate"}
+ ],
+ "veiledMods": [
+  {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+ ],
+ "veiled": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 3,
+ "inventoryId": "Stash1"
+}

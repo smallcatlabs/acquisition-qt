@@ -14,6 +14,13 @@ tooltip:
   <hr>
   <font color='#88f'>Modifies a Map item adding layers of Delirium with the Trinkets reward type</font></center>
 hash: 53c0f163226cf72229e1a7e050420864
+filters:
+  acquisition.tab = #5, "Delirium"
+  acquisition.name = Jeweller's Delirium Orb
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Armoursmith's Delirium Orb
 id: 8d55fe0c18407bbe303404be6933c89d01dd4e9da10d9d62feec118253af52a3
@@ -29,6 +36,13 @@ tooltip:
   <hr>
   <font color='#88f'>Modifies a Map item adding layers of Delirium with the Armour reward type</font></center>
 hash: 7902364caa65b8d8bcc260a30d812a01
+filters:
+  acquisition.tab = #5, "Delirium"
+  acquisition.name = Armoursmith's Delirium Orb
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

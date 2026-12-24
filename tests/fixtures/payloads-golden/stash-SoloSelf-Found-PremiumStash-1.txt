@@ -85,6 +85,22 @@ tooltip:
   +27% to Cold Resistance</font><br>
   <font color='#b4b4ff'>+52 to maximum Mana</font></center>
 hash: 1d954da00a30c6d2d01d661667ced064
+filters:
+  acquisition.tab = #32, "Ice Nova"
+  acquisition.name = Ghoul Claw Carnal Mitts
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 108
+  armour_filters.es = 23
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 60
+  req_filters.dex = 39
+  req_filters.int = 39
+  misc_filters.quality = 20
+  misc_filters.ilvl = 61
+  0: req_filters.str
+  yes: misc_filters.searing_item, misc_filters.identified, misc_filters.crafted
 
 === Grim Spur Two-Toned Boots
 id: a5ceab9006daa7f81d5c2fa30b84ba8196e179c0f9b5ab58c112647b35f1ef9b
@@ -187,6 +203,22 @@ tooltip:
   30% increased Movement Speed</font><br>
   <font color='#b4b4ff'>+20% to Fire and Lightning Resistances</font></center>
 hash: bba79dc074f959e98c0dc7a779542b6f
+filters:
+  acquisition.tab = #32, "Ice Nova"
+  acquisition.name = Grim Spur Two-Toned Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 285
+  armour_filters.es = 88
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 70
+  req_filters.dex = 62
+  req_filters.int = 62
+  misc_filters.quality = 20
+  misc_filters.ilvl = 73
+  0: req_filters.str
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.crafted
 
 === Corruption Loop Synthesised Bone Ring
 id: ad892c21dfe8a26d5de2626e64dfecedfd95570bf7dde81e0279d24172212c92
@@ -249,6 +281,15 @@ tooltip:
   +57 to maximum Mana<br>
   Gain 4 Life per Enemy Killed</font></center>
 hash: 5dbb267ac21ea46da1df7f1873b26259
+filters:
+  acquisition.tab = #32, "Ice Nova"
+  acquisition.name = Corruption Loop Synthesised Bone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

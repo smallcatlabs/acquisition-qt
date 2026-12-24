@@ -41,6 +41,16 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 8fe1a87a3fc4545f7a13ac6af957f751
+filters:
+  acquisition.tab = #12, "Flasks"
+  acquisition.name = Superior Eternal Life Flask
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Normal; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.quality = 21
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted, misc_filters.mirrored
 
 === Grasping Nightshade Sporebloom Tincture
 id: f3d760c140dd938f13f7945f874f99fcba522d2b180b87d9c37b7acaf05a2c70
@@ -74,6 +84,15 @@ tooltip:
   <font color='#88f'>Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds<br>
   29% chance to inflict a Grasping Vine on Melee Weapon Hit</font></center>
 hash: f301d385b33a80162e284857400da15c
+filters:
+  acquisition.tab = #12, "Flasks"
+  acquisition.name = Grasping Nightshade Sporebloom Tincture
+  type_filters.category: Tinctures
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 72
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

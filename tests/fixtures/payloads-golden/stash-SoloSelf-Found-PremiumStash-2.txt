@@ -60,6 +60,15 @@ tooltip:
   Gain 4 Life per Enemy Killed<br>
   Curse Enemies with Flammability on Hit</font></center>
 hash: 097508370fd370312f8e6649c144ce24
+filters:
+  acquisition.tab = #51, "Endgame Bases"
+  acquisition.name = Doom Grip Two-Stone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

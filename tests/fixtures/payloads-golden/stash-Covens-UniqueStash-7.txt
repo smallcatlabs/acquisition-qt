@@ -46,6 +46,18 @@ tooltip:
   1000% of Melee Physical Damage taken reflected to Attacker</font><br>
   <font color='#cd2285'>+766 to Armour</font></center>
 hash: 944f1447c3538e59fda3841a463c4722
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Foulborn Bramblejack Plate Vest
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ar = 931
+  socket_filters.sockets: 4 (r0 g0 b0 w4)
+  socket_filters.links: 4 (r0 g0 b0 w4)
+  misc_filters.quality = 18
+  misc_filters.ilvl = 72
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.mutated
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

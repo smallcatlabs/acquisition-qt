@@ -17,6 +17,14 @@ tooltip:
   <hr>
   <font color='#88f'>Threads an Expedition Encounter into an Area</font></center>
 hash: 2862daf7b76443f3a349c7cd0c7908ab
+filters:
+  acquisition.tab = #11, "Fragments"
+  acquisition.name = Expedition Thread
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.stack_size = 82
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Breach Thread
 id: b300a5fc34c592c0ad9d9271c21835342be892b8c2788382f8b92f3da964c9b6
@@ -35,6 +43,14 @@ tooltip:
   <hr>
   <font color='#88f'>Threads Breaches into an Area</font></center>
 hash: 1784ee23948200d6b93b44c8bbf70a1c
+filters:
+  acquisition.tab = #11, "Fragments"
+  acquisition.name = Breach Thread
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.stack_size = 37
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -60,6 +60,17 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 22ba9e75011b3e5bfd5cc5f999d7cca6
+filters:
+  acquisition.tab = #66, "Gear #1 (3.16)"
+  acquisition.name = Kaom's Heart Glorious Plate
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ar = 776
+  req_filters.lvl = 68
+  req_filters.str = 158
+  misc_filters.ilvl = 74
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -80,6 +80,21 @@ tooltip:
   +81 to Evasion Rating<br>
   +30% to Cold Resistance</font></center>
 hash: aa80ce29e29f919ea75e9470ed863211
+filters:
+  acquisition.tab = #6, ">> Dump"
+  acquisition.name = Ghoul Mitts Hydrascale Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 185
+  armour_filters.ev = 202
+  socket_filters.sockets: 2 (r1 g1 b0 w0)
+  socket_filters.links: 1 (r1 g1 b0 w0)
+  req_filters.lvl = 65
+  req_filters.str = 45
+  req_filters.dex = 45
+  misc_filters.ilvl = 82
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.searing_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

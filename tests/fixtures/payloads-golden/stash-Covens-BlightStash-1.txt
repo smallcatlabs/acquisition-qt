@@ -12,6 +12,13 @@ tooltip:
   <center><font color='#fff'>Verdant Oil</font><hr>
   Stack Size: <font color='#fff'>1/10</font></center>
 hash: 23748942f582b8f13c3ae0a50a8ddfd7
+filters:
+  acquisition.tab = #4, "Blight"
+  acquisition.name = Verdant Oil
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Putrid Seed Mycelium Core
 id: d64175814267a7752e69acf0c5466ed20ed49247164b4b8e077867dcced40efa
@@ -37,6 +44,14 @@ tooltip:
   <center><font color='#fff'>Putrid Seed Mycelium Core</font><hr>
   <font color='#88f'>Grows four random Passive Skills when Anointed\nPassive Skills grown are influenced by Oils used when Anointing</font></center>
 hash: a722a2a9350b604feed984d8847add65
+filters:
+  acquisition.tab = #4, "Blight"
+  acquisition.name = Putrid Seed Mycelium Core
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 74
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

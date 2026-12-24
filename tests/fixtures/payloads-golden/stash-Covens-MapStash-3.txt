@@ -22,6 +22,18 @@ tooltip:
   <hr>
   <font color='#88f'>Monsters' Attacks have 60% chance to Impale on Hit</font></center>
 hash: 2731a3517786f979e26fff61995f85e8
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Impaling Map (Tier 14)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_tier = 14
+  map_filters.map_packsize = 6
+  map_filters.map_iir = 9
+  map_filters.map_bonus = 16
+  misc_filters.ilvl = 82
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Vortex Choice Map (Tier 14)
 id: 5c174be592fc2e81fcf5d548e3d49c5a3af8ac1800be815f49d925abb0d74afb
@@ -56,6 +68,18 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: d00aa98e4b77a7d2b82978f01b085ec1
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Vortex Choice Map (Tier 14)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 14
+  map_filters.map_packsize = 21
+  map_filters.map_iir = 32
+  map_filters.map_bonus = 55
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Enthralling Hustle Map (Tier 14)
 id: 2435f010e470befbd6990c21455603bc43fa34463ef0e08a0f076c102817c5d8
@@ -98,6 +122,18 @@ tooltip:
   Auras from Player Skills which affect Allies also affect Enemies<br>
   Area contains a buried Apex Sentinel</font></center>
 hash: a93e136edcb061c2d4f254ffb95f0a7e
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Enthralling Hustle Map (Tier 14)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 14
+  map_filters.map_packsize = 22
+  map_filters.map_iir = 71
+  map_filters.map_bonus = 61
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

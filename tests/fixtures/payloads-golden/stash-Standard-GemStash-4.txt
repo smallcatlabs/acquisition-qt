@@ -28,6 +28,15 @@ tooltip:
   Base duration is 3.50 seconds<br>
   Base radius is 2.2 metres</font></center>
 hash: f744f2395d863fea6fb06a0c903a03ce
+filters:
+  acquisition.tab = #183, "Gems 8 (Remove-only)"
+  acquisition.name = Blade Trap of Greatswords
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 12
+  req_filters.dex = 33
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Eye of Winter of Transience
 id: 1ed1dd8bfa51b26e6c1693962c95b71cea173c3eb804ddd32eea078fd6272178
@@ -66,6 +75,17 @@ tooltip:
   50% more Projectile Speed<br>
   Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate</font></center>
 hash: 6c3d33051469349a7057eed059feb2fd
+filters:
+  acquisition.tab = #183, "Gems 8 (Remove-only)"
+  acquisition.name = Eye of Winter of Transience
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 7.5
+  req_filters.lvl = 28
+  req_filters.int = 67
+  misc_filters.quality = 6
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -1,0 +1,44 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzYiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/6642f8922a/Bow6.png",
+ "league": "Standard",
+ "id": "29a94859e08e917c6a635f8b8a3d2a5f192d366f786ba84c57d743c0e0a14407",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Storm Thunder",
+ "typeLine": "Spine Bow",
+ "baseType": "Spine Bow",
+ "rarity": "Rare",
+ "ilvl": 79,
+ "identified": true,
+ "properties": [
+  {"name": "Bow", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["38-115", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["6.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["212", 0]], "displayMode": 1, "type": 64}
+ ],
+ "explicitMods": [
+  {"description": "+1 to Level of Socketed Bow Gems"},
+  {"description": "Attacks have 20% chance to cause Bleeding"},
+  {"description": "27% increased Damage with Bleeding"}
+ ],
+ "veiledMods": [
+  {"description": "Veiled Prefix", "image": "Prefix04", "flags": {"veiled": true}},
+  {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+ ],
+ "veiled": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 8,
+ "y": 17,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

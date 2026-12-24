@@ -1,0 +1,75 @@
+2 item(s)
+
+=== Blighted Map (Tier 1)
+id: 91e3359b4bcbc4f4553339d11dcd2ad59d75eda667f4c93dfabdc686e0b19ac8
+location: #7, "Blight"
+forum code: [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
+frame type 0, category 'maps', item level 72, 1x1, count 1
+flags: identified
+properties:
+  Map Area = Arcade
+number without a property: Map Tier = 1
+mod table:
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Natural inhabitants of this area have been removed = 0
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit Natural inhabitants of this area have been removed = 0
+tooltip:
+  <center><font color='#fff'>Blighted Map (Tier 1)</font><hr>
+  Map Area: <font color='#fff'>Arcade</font><br>
+  <hr>
+  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  Natural inhabitants of this area have been removed</font></center>
+hash: 61eb4e4565fc03551ed2ec9de7a047d0
+filters:
+  acquisition.tab = #7, "Blight"
+  acquisition.name = Blighted Map (Tier 1)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 1
+  misc_filters.ilvl = 72
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Blighted Map (Tier 11)
+id: fdc1fa993e4753f65acc7928b354f3d6a73f70e3917b131442db107a67cbe13d
+location: #7, "Blight"
+forum code: [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"]
+frame type 0, category 'maps', item level 78, 1x1, count 1
+flags: identified
+properties:
+  Item Quantity = +5% (number 5)
+  Map Area = City Square
+  Quality (Quantity) = +5% (number 5)
+number without a property: Map Tier = 11
+number without a property: Quality = 5
+mod table:
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  Natural inhabitants of this area have been removed = 0
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit Natural inhabitants of this area have been removed = 0
+tooltip:
+  <center><font color='#fff'>Blighted Map (Tier 11)</font><hr>
+  Map Area: <font color='#fff'>City Square</font><br>
+  Item Quantity: <font color='#88f'>+5%</font><br>
+  Quality (Quantity): <font color='#88f'>+5%</font><br>
+  <hr>
+  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  Natural inhabitants of this area have been removed</font></center>
+hash: 695125688c13a3136e5e44cf59576093
+filters:
+  acquisition.tab = #7, "Blight"
+  acquisition.name = Blighted Map (Tier 11)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 11
+  map_filters.map_iiq = 5
+  misc_filters.quality = 5
+  misc_filters.ilvl = 78
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="20" y="0" realm="pc"][/spoiler][/spoiler]

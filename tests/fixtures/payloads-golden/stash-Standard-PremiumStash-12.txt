@@ -69,6 +69,16 @@ tooltip:
   +15% to Cold Resistance<br>
   25% increased Flask Life Recovery rate</font></center>
 hash: 93e7ac5f3534265ec797a5d45ae6f2fe
+filters:
+  acquisition.tab = #149, "Facebreaker Totems (Remove-only)"
+  acquisition.name = Meginord's Girdle Heavy Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique
+  req_filters.lvl = 8
+  misc_filters.quality = 20
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -88,6 +88,23 @@ tooltip:
   20% chance to Poison on Hit<br>
   Attacks with this Weapon deal 80 to 120 added Chaos Damage against\nEnemies affected by at least 5 Poisons</font></center>
 hash: 013d1514eaae48eef66f1c42bb31eb4d
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = The Wasp Nest Throat Stabber
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Claws
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.8
+  weapon_filters.crit = 9.37
+  weapon_filters.dps = 217.8
+  weapon_filters.pdps = 217.8
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 60
+  req_filters.dex = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 69
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
