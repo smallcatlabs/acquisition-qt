@@ -461,7 +461,7 @@ kind = "edge"
 file = "src/modlist.cpp"
 what = "A line no mod name fits has the sum of its numbers, not their mean"
 old = 'file(own_text, (count > 0) ? sum / count : 0.0);'
-new = 'file(own_text, sum);'
+new = 'file(own_text, (count > 0) ? sum : 0.0);'
 
 [[mutant]]
 id = "ITEM21"
@@ -488,7 +488,7 @@ kind = "edge"
 file = "src/item.cpp"
 what = "A catalyst's quality takes the place of the item's plain Quality"
 old = 'if (!seen_plain_quality) {'
-new = 'if (true) {'
+new = 'if (!seen_plain_quality || number > 0) {'
 
 [[mutant]]
 id = "ITEM24"
@@ -537,6 +537,33 @@ file = "src/item.cpp"
 what = "A blight-ravaged map has no map tier"
 old = 'R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)"'
 new = 'R"(^(?:Blighted )?Map \(Tier ([1-9][0-9]?)\)$)"'
+
+[[mutant]]
+id = "ITEM29"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A gem's lines that fit no mod name are filed under their own text, as gear's are"
+old = 'case poe::FrameType::Gem:'
+new = ''
+
+[[mutant]]
+id = "ITEM30"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A currency item's lines that fit no mod name are filed under their own text"
+old = 'case poe::FrameType::Currency:'
+new = ''
+
+[[mutant]]
+id = "ITEM31"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A divination card's lines are filed under their own text"
+old = 'case poe::FrameType::DivinationCard:'
+new = ''
 
 [[mutant]]
 id = "PRC01"
@@ -1044,4 +1071,14 @@ file = "src/util/util.cpp"
 what = "The game's bare [word] markup is left in mod lines and mod names"
 old = '(?:[^\[\]|]*\|)?'
 new = '(?:[^\[\]|]*\|)'
+
+[[mutant]]
+id = "X19"
+area = "unreached"
+kind = "edge"
+file = "src/util/util.cpp"
+what = "A line's number is read in the process's locale, so 0.26 is 0 where the decimal point is a comma"
+old = 'result += QByteArrayView(prev, pmod - prev).toDouble();'
+new = 'result += atof(QByteArray(prev, pmod - prev).constData());'
+
 
