@@ -15,12 +15,12 @@
 #include "datastore/searchrepo.h"
 #include "fakenetwork.h"
 #include "fakenetworkmanager.h"
+#include "fakescheduler.h"
 #include "gamedata.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
-#include "ratelimit/scheduler.h"
 #include "shop.h"
 #include "testfixtures.h"
 #include "ui/mainwindow.h"
@@ -144,7 +144,9 @@ public:
     std::unique_ptr<PoeApiClient> api;
     std::unique_ptr<ItemsManager> itemsManager;
     std::unique_ptr<CurrencyManager> currencyManager;
-    RateLimit::TimerScheduler shopScheduler;
+    // The shop's clock: it moves when a test advances it, so the pause the
+    // shop makes between two requests takes no time.
+    FakeScheduler shopScheduler;
     std::unique_ptr<Shop> shop;
     std::unique_ptr<ImageCache> imageCache;
     std::unique_ptr<MainWindow> window;
