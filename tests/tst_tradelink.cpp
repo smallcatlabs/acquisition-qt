@@ -396,8 +396,8 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
         << stats(R"({"type":"weight","filters":[{"id":"explicit.stat_3299347043",
                                                  "value":{"min":2,"weight":3}}]})")
         << QStringList{"acquisition.stats: sum .. [+# to maximum Life 2.. x3]",
-                       "* The min and max of a stat in a \"Weighted Sum\" group are read as in the "
-                       "site's \"Weighted Sum v2\"."};
+                       "* The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
+                       "group, which reads the min and max of a stat differently."};
     QTest::newRow("what is switched off")
         << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","disabled":true},
                                              {"id":"explicit.stat_3372524247","disabled":false}]},

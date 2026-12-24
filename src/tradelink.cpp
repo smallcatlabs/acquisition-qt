@@ -200,8 +200,8 @@ namespace {
                 }
                 const auto bounded = [](const ModRow &row) { return row.min || row.max; };
                 if ((group.type == "weight") && std::ranges::any_of(read.rows, bounded)) {
-                    Note("The min and max of a stat in a \"Weighted Sum\" group are read as in the "
-                         "site's \"Weighted Sum v2\".");
+                    Note("The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
+                         "group, which reads the min and max of a stat differently.");
                 }
                 state.groups.push_back(std::move(read));
             }

@@ -201,7 +201,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
+| Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
 in *Map Filters* noted above. *Chaos DPS*,
@@ -305,9 +305,10 @@ Acquisition has no counterpart for:
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
-item shows them, where the site compares them at maximum quality. A min or max
-on a stat of the site's first *Weighted Sum* is read as in its *Weighted Sum
-v2*. The league, the realm and the site's choice of listings (*Instant Buyout*
+item shows them, where the site compares them at maximum quality. The site has two
+weighted types; the one here is its *Weighted Sum v2*, and a group of its
+first, *Weighted Sum*, is opened as one, which reads a min or max on a stat
+differently. The league, the realm and the site's choice of listings (*Instant Buyout*
 and the others) are not used, and the message does not mention them.
 
 A stat here is its total from every source, so one that a group asks for from
