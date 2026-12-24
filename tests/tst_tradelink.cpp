@@ -35,6 +35,7 @@ private slots:
     void whatIsNoLinkIsRefusedInOneSentence();
     void aQueryBecomesStatesAndNotes_data();
     void aQueryBecomesStatesAndNotes();
+    void aNegativeBoundFindsTheNegatedLine_data();
     void aNegativeBoundFindsTheNegatedLine();
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
@@ -156,7 +157,7 @@ void TradeLinkTest::initTestCase()
             m_ids[search.at(0)] = search.at(1);
         }
     }
-    QCOMPARE(m_ids.size(), 9);
+    QCOMPARE(m_ids.size(), 10);
 }
 
 void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
@@ -214,6 +215,10 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     };
     QTest::newRow("covens") << QStringList{
         "acquisition.stats: and .. [+#% total to Cold Resistance ..]",
+    };
+    // The site's pseudo stat of this text is the mod's total here (#780).
+    QTest::newRow("negative") << QStringList{
+        "acquisition.stats: and .. [#% increased Movement Speed ..-10]",
     };
 }
 
@@ -428,14 +433,22 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes()
 }
 
 // #780: the site asks for "10% reduced Movement Speed" as its increased stat
-// at -10, and the search a link opens finds such an item.
+// at -10, and the search a link opens finds such an item: the explicit stat's
+// or, in a real search, its pseudo stat's.
+void TradeLinkTest::aNegativeBoundFindsTheNegatedLine_data()
+{
+    QTest::addColumn<QByteArray>("query");
+    QTest::newRow("explicit") << QByteArray(R"({"stats":[{"type":"and","filters":[
+        {"id":"explicit.stat_2250533757","value":{"max":-10}}]}]})");
+    QTest::newRow("pseudo") << QByteArray();
+}
+
 void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
 {
-    const auto search = ReadTradeQuery(
-        R"({"stats":[{"type":"and","filters":[
-            {"id":"explicit.stat_2250533757","value":{"max":-10}}]}]})",
-        *m_catalog,
-        *m_game_data);
+    QFETCH(QByteArray, query);
+    const auto search = query.isEmpty()
+                            ? ReadTradeLink(m_ids.value("negative"), *m_catalog, *m_game_data)
+                            : ReadTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(search);
     QCOMPARE(describe(*search),
              QStringList{"acquisition.stats: and .. [#% increased Movement Speed ..-10]"});
