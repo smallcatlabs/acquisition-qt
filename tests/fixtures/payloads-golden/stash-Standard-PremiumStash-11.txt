@@ -20,6 +20,7 @@ mod table:
   #% of Elemental Damage from Hits taken as Chaos Damage = 25
   +# to Level of Socketed AoE Gems = 2
   +# to maximum Life = 88
+  +# total maximum Life = 88
   Gain #% of Elemental Damage as Extra Chaos Damage = 17
   Light Radius is based on Energy Shield instead of Life = 0
   explicit #% increased Armour and Energy Shield = 225

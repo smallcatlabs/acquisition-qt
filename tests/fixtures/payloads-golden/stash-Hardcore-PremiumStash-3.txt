@@ -64,6 +64,7 @@ mod table:
   +# to maximum Energy Shield = 19
   +# to maximum Life = 69
   +# total maximum Energy Shield = 19
+  +# total maximum Life = 69
   +#% to Lightning Resistance = 33
   +#% total Elemental Resistance = 33
   +#% total Resistance = 33

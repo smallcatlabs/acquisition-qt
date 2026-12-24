@@ -80,6 +80,8 @@ mod table:
   +# to maximum Life = 167
   +# to maximum Mana = 18
   +# total maximum Energy Shield = 12
+  +# total maximum Life = 167
+  +# total maximum Mana = 18
   Regenerate # Life per second = 60
   explicit #% increased maximum Life = 10
   explicit +# to maximum Energy Shield = 12

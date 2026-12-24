@@ -72,8 +72,8 @@ void AddModToTable(const GameData &game_data,
         // No value can be read, so the line does not count (#265).
         return;
     }
-    for (const QString &pseudo_mod : it->second) {
-        output[pseudo_mod] += value;
+    for (const auto &[pseudo_mod, weight] : it->second) {
+        output[pseudo_mod] += value * weight;
     }
 }
 

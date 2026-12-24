@@ -14,6 +14,7 @@ requirements: Int 138, Level 65
 mod table:
   #% increased Stun and Block Recovery = 23
   +# to maximum Mana = 62
+  +# total maximum Mana = 62
   explicit #% increased Stun and Block Recovery = 23
   explicit +# to maximum Mana = 62
 path of building:
@@ -54,6 +55,7 @@ flags: identified, path of building item
 requirements: Level 32
 mod table:
   +# to Intelligence = 26
+  +# total maximum Mana = 13
   +# total to Intelligence = 26
   Adds # to # Physical Damage to Attacks = 4
   Gain # Life per Enemy Killed = 25
@@ -294,6 +296,8 @@ frame type 1, category 'amulets', item level 72, 1x1, count 1
 flags: path of building item
 mod table:
   +# to all Attributes = 10
+  +# total maximum Life = 5
+  +# total maximum Mana = 5
   +# total to Dexterity = 10
   +# total to Intelligence = 10
   +# total to Strength = 10

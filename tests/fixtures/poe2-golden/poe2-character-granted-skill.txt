@@ -172,6 +172,7 @@ dps: 25.2 (physical 9.8, elemental 15.4, chaos 0)
 requirements: Str 11
 mod table:
   +# to Strength = 7
+  +# total maximum Life = 3.5
   +# total to Strength = 7
   Adds # to # Fire Damage = 4
   explicit +# to Strength = 7

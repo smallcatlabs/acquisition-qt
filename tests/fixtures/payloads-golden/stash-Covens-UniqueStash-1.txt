@@ -20,6 +20,7 @@ mod table:
   +# metres to Weapon Range = 0.2
   +# to Accuracy Rating = 133
   +# to Strength = 10
+  +# total maximum Life = 5
   +# total to Strength = 10
   +#% total increased Physical Damage = 130
   Gain # Mana per Enemy Killed = 10
@@ -100,6 +101,7 @@ mod table:
   #% increased Physical Damage = 97
   +# to Level of Socketed Strength Gems = 1
   +# to Strength = 19
+  +# total maximum Life = 9.5
   +# total to Level of Socketed Strength Gems = 1
   +# total to Strength = 19
   +#% total increased Physical Damage = 97

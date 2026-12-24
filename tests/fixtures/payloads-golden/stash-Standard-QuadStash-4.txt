@@ -12,6 +12,8 @@ mod table:
   #% increased Stun and Block Recovery = 21
   +# Physical Damage taken from Attack Hits = -2
   +# to all Attributes = 30
+  +# total maximum Life = 15
+  +# total maximum Mana = 15
   +# total to Dexterity = 30
   +# total to Intelligence = 30
   +# total to Strength = 30

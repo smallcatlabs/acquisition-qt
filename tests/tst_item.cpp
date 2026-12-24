@@ -33,6 +33,8 @@ class ItemTest : public QObject
 
 private slots:
     void sameModInTwoSectionsIsSummed();
+    void aPseudoModCountsAModByItsWeight();
+    void allResistancesCountsForEachResistance();
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
     void matchModWritesOutputOnMismatch();
@@ -265,13 +267,74 @@ void ItemTest::sameModInTwoSectionsIsSummed()
     QCOMPARE(table.at("+#% total to Fire Resistance"), 30.0);
     QCOMPARE(table.at("+#% total Elemental Resistance"), 30.0);
     QCOMPARE(table.at("+#% total Resistance"), 30.0);
-    // No pseudo-mod in pseudomods.cpp sums maximum Life; if one is added,
-    // it must read 110 here, not 220.
-    for (const auto &[name, value] : table) {
-        if (name.contains("total") && name.contains("Life")) {
-            QCOMPARE(value, 110.0);
+    QCOMPARE(table.at("+# total maximum Life"), 110.0);
+}
+
+// The trade site's total life is the life and half of what each line gives in
+// Strength, and a half is kept (T42); its total mana is the same with
+// Intelligence (T43).
+void ItemTest::aPseudoModCountsAModByItsWeight()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["+#"],"string":"{0} to maximum Life"}]},
+        {"English":[{"format":["+#"],"string":"{0} to Strength"}]},
+        {"English":[{"format":["+#"],"string":"{0} to all Attributes"}]},
+        {"English":[{"format":["+#"],"string":"{0} to Dexterity and Intelligence"}]}
+    ])json");
+
+    const auto item = makeItem(*data, "life", R"json(,
+        "explicitMods": [{"description": "+80 to maximum Life"},
+                         {"description": "+31 to Strength"},
+                         {"description": "+10 to all Attributes"}]
+    )json");
+    QCOMPARE(item->mod_table().at("+# total maximum Life"), 100.5);
+    QCOMPARE(item->mod_table().at("+# total maximum Mana"), 5.0);
+    QCOMPARE(item->mod_table().at("+# total to Strength"), 41.0);
+
+    // Neither needs a line of life or mana.
+    const auto strength = makeItem(*data, "strength", R"json(,
+        "explicitMods": [{"description": "+31 to Strength"}]
+    )json");
+    QCOMPARE(strength->mod_table().at("+# total maximum Life"), 15.5);
+    QVERIFY(!strength->mod_table().contains("+# total maximum Mana"));
+    const auto intelligence = makeItem(*data, "intelligence", R"json(,
+        "explicitMods": [{"description": "+25 to Dexterity and Intelligence"}]
+    )json");
+    QCOMPARE(intelligence->mod_table().at("+# total maximum Mana"), 12.5);
+    QVERIFY(!intelligence->mod_table().contains("+# total maximum Life"));
+}
+
+// A line of all resistances counts once toward each resistance, so three times
+// toward the elemental total and four times toward the total of them all (T44).
+void ItemTest::allResistancesCountsForEachResistance()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["+#"],"string":"{0}% to All Resistances"}]},
+        {"English":[{"format":["+#"],"string":"{0}% to all Elemental Resistances"}]}
+    ])json");
+    const auto totals = [&data](const char *id, const char *members) {
+        const auto item = makeItem(*data, id, members);
+        const ModTable &table = item->mod_table();
+        QList<double> values;
+        for (const char *name : {"+#% total to Fire Resistance",
+                                 "+#% total to Cold Resistance",
+                                 "+#% total to Lightning Resistance",
+                                 "+#% total to Chaos Resistance",
+                                 "+#% total Elemental Resistance",
+                                 "+#% total Resistance"}) {
+            const auto found = table.find(name);
+            values << (found == table.end() ? 0.0 : found->second);
         }
-    }
+        return values;
+    };
+    QCOMPARE(totals("elemental", R"json(,
+        "implicitMods": [{"description": "+15% to all Elemental Resistances"}]
+    )json"),
+             (QList<double>{15, 15, 15, 0, 45, 45}));
+    QCOMPARE(totals("all", R"json(,
+        "explicitMods": [{"description": "+15% to All Resistances"}]
+    )json"),
+             (QList<double>{15, 15, 15, 15, 45, 60}));
 }
 
 // #229: property values arrive in display form ("8.00%", "+20%"). The
@@ -639,6 +702,7 @@ void ItemTest::realRingModTable()
         {"+#% total Elemental Resistance", 26.0},
         {"+#% total Resistance", 26.0},
         {"+# total to Strength", 48.0},
+        {"+# total maximum Life", 131.0},
     };
     const ModTable &table = ring->mod_table();
     QCOMPARE(table.size(), expected.size());

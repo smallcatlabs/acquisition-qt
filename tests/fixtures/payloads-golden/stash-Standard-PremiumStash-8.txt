@@ -18,6 +18,7 @@ mod table:
   #% increased Chaos Damage = 69
   #% increased total Recovery per second from Life Leech = 100
   +# to maximum Life = 79
+  +# total maximum Life = 79
   explicit #% increased Armour and Evasion = 184
   explicit #% increased Chaos Damage = 69
   explicit #% increased total Recovery per second from Life Leech = 100

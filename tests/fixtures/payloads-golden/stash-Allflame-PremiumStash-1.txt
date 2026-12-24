@@ -14,6 +14,8 @@ mod table:
   +# to maximum Life = 28
   +# to maximum Mana = 63
   +# total maximum Energy Shield = 39
+  +# total maximum Life = 28
+  +# total maximum Mana = 63
   +#% to Cold Resistance = 24
   +#% total Elemental Resistance = 24
   +#% total Resistance = 24

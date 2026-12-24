@@ -72,6 +72,7 @@ mod table:
   +# to Strength = 8
   +# to maximum Energy Shield = 12
   +# total maximum Energy Shield = 12
+  +# total maximum Life = 4
   +# total to Strength = 8
   explicit +# to Strength = 8
   explicit +# to maximum Energy Shield = 12
@@ -124,6 +125,7 @@ mod table:
   #% increased Strength Requirement = 40
   +# to Intelligence = 93
   +# to Level of all Lightning Spell Skill Gems = 2
+  +# total maximum Mana = 46.5
   +# total to Intelligence = 93
   +#% Chance to Block Spell Damage = 25
   Damage Penetrates #% Lightning Resistance = 20
@@ -224,6 +226,7 @@ mod table:
   #% less Ignite Duration = 50
   #% more Ignite Duration = -50
   +# to maximum Life = 56
+  +# total maximum Life = 56
   +#% to Chaos Resistance = 40
   +#% total Resistance = 40
   +#% total to Chaos Resistance = 40
@@ -438,6 +441,7 @@ mod table:
   #% increased Energy Shield Recharge Rate = -50
   #% reduced Energy Shield Recharge Rate = 50
   +# to maximum Mana = 69
+  +# total maximum Mana = 69
   +#% to Cold Damage over Time Multiplier = 50
   Socketed Gems are Supported by Level # Frigid Bond Support = 25
   explicit #% increased Energy Shield = 50
@@ -637,6 +641,7 @@ mod table:
   #% increased Physical Damage = 76
   +# to Accuracy Rating = 20
   +# to Strength = 18
+  +# total maximum Life = 9
   +# total to Strength = 18
   +#% total Attack Speed = 14
   +#% total increased Physical Damage = 76
@@ -770,6 +775,7 @@ mod table:
   #% increased Physical Damage = 139
   +# to Level of Socketed Melee Gems = 2
   +# to Strength = 49
+  +# total maximum Life = 24.5
   +# total to Level of Socketed Melee Gems = 2
   +# total to Strength = 49
   +#% total Attack Speed = 33

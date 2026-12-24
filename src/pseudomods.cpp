@@ -3,9 +3,9 @@
 
 #include "pseudomods.h"
 
-// The list follows the one poe.trade used. Its trade ids are those of the same
+// The list began as the one poe.trade used. Its trade ids are those of the same
 // text on the site, which writes no "+" before "#% total increased Physical
-// Damage".
+// Damage", and its mods and weights are those the site counts (T38, T42 to T44).
 
 // clang-format off
 const PseudoModMap PseudoModManager::SUMMING_MODS = {
@@ -16,7 +16,8 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Fire and Cold Resistances",
             "+#% to Cold and Lightning Resistances",
             "+#% to Cold and Chaos Resistances",
-            "+#% to all Elemental Resistances"
+            "+#% to all Elemental Resistances",
+            "+#% to All Resistances"
         }}
     },
     {
@@ -26,7 +27,8 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Fire and Cold Resistances",
             "+#% to Fire and Lightning Resistances",
             "+#% to Fire and Chaos Resistances",
-            "+#% to all Elemental Resistances"
+            "+#% to all Elemental Resistances",
+            "+#% to All Resistances"
         }}
     },
     {
@@ -36,30 +38,24 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Fire and Lightning Resistances",
             "+#% to Cold and Lightning Resistances",
             "+#% to Lightning and Chaos Resistances",
-            "+#% to all Elemental Resistances"
+            "+#% to all Elemental Resistances",
+            "+#% to All Resistances"
         }}
     },
     {
         "+#% total Elemental Resistance",
         {"pseudo.pseudo_total_elemental_resistance", {
-            // "+#% total to Fire Resistance":
             "+#% to Fire Resistance",
-            "+#% to Fire and Cold Resistances",
-            "+#% to Fire and Lightning Resistances",
-            "+#% to Fire and Chaos Resistances",
-            "+#% to all Elemental Resistances",
-            // "+#% total to Cold Resistance":
             "+#% to Cold Resistance",
-            "+#% to Fire and Cold Resistances",
-            "+#% to Cold and Lightning Resistances",
-            "+#% to Cold and Chaos Resistances",
-            "+#% to all Elemental Resistances",
-            // "+#% total to Lightning Resistance":
             "+#% to Lightning Resistance",
-            "+#% to Fire and Lightning Resistances",
-            "+#% to Cold and Lightning Resistances",
+            {"+#% to Fire and Cold Resistances", 2},
+            {"+#% to Fire and Lightning Resistances", 2},
+            {"+#% to Cold and Lightning Resistances", 2},
+            "+#% to Fire and Chaos Resistances",
+            "+#% to Cold and Chaos Resistances",
             "+#% to Lightning and Chaos Resistances",
-            "+#% to all Elemental Resistances"
+            {"+#% to all Elemental Resistances", 3},
+            {"+#% to All Resistances", 3}
         }}
     },
     {
@@ -68,35 +64,25 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+#% to Chaos Resistance",
             "+#% to Fire and Chaos Resistances",
             "+#% to Cold and Chaos Resistances",
-            "+#% to Lightning and Chaos Resistances"
+            "+#% to Lightning and Chaos Resistances",
+            "+#% to All Resistances"
         }}
     },
     {
         "+#% total Resistance",
         {"pseudo.pseudo_total_resistance", {
-            // "+#% total to Fire Resistance":
             "+#% to Fire Resistance",
-            "+#% to Fire and Cold Resistances",
-            "+#% to Fire and Lightning Resistances",
-            "+#% to Fire and Chaos Resistances",
-            "+#% to all Elemental Resistances",
-            // "+#% total to Cold Resistance":
             "+#% to Cold Resistance",
-            "+#% to Fire and Cold Resistances",
-            "+#% to Cold and Lightning Resistances",
-            "+#% to Cold and Chaos Resistances",
-            "+#% to all Elemental Resistances",
-            // "+#% total to Lightning Resistance":
             "+#% to Lightning Resistance",
-            "+#% to Fire and Lightning Resistances",
-            "+#% to Cold and Lightning Resistances",
-            "+#% to Lightning and Chaos Resistances",
-            "+#% to all Elemental Resistances",
-            //"+#% total to Chaos Resistance":
             "+#% to Chaos Resistance",
-            "+#% to Fire and Chaos Resistances",
-            "+#% to Cold and Chaos Resistances",
-            "+#% to Lightning and Chaos Resistances"
+            {"+#% to Fire and Cold Resistances", 2},
+            {"+#% to Fire and Lightning Resistances", 2},
+            {"+#% to Cold and Lightning Resistances", 2},
+            {"+#% to Fire and Chaos Resistances", 2},
+            {"+#% to Cold and Chaos Resistances", 2},
+            {"+#% to Lightning and Chaos Resistances", 2},
+            {"+#% to all Elemental Resistances", 3},
+            {"+#% to All Resistances", 4}
         }}
     },
     {
@@ -124,6 +110,26 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+# to Strength and Intelligence",
             "+# to Dexterity and Intelligence",
             "+# to all Attributes"
+        }}
+    },
+    {
+        "+# total maximum Life",
+        {"pseudo.pseudo_total_life", {
+            "+# to maximum Life",
+            {"+# to Strength", 0.5},
+            {"+# to Strength and Dexterity", 0.5},
+            {"+# to Strength and Intelligence", 0.5},
+            {"+# to all Attributes", 0.5}
+        }}
+    },
+    {
+        "+# total maximum Mana",
+        {"pseudo.pseudo_total_mana", {
+            "+# to maximum Mana",
+            {"+# to Intelligence", 0.5},
+            {"+# to Strength and Intelligence", 0.5},
+            {"+# to Dexterity and Intelligence", 0.5},
+            {"+# to all Attributes", 0.5}
         }}
     },
     {
@@ -321,8 +327,8 @@ PseudoModLookup PseudoModManager::reverseMap(const PseudoModMap &map)
 {
     PseudoModLookup reverse_map;
     for (const auto &[name, pseudo_mod] : map) {
-        for (const auto &real_mod : pseudo_mod.sums) {
-            reverse_map[real_mod].push_back(name);
+        for (const auto &summed : pseudo_mod.sums) {
+            reverse_map[summed.mod].emplace_back(name, summed.weight);
         }
     }
     return reverse_map;

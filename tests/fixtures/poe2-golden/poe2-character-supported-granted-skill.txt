@@ -11,6 +11,7 @@ requirements: Level 19
 mod table:
   #% increased Mana Recovery from Flasks = 22
   +# to maximum Life = 59
+  +# total maximum Life = 59
   +#% to Cold Resistance = 13
   +#% total Elemental Resistance = 13
   +#% total Resistance = 13
@@ -106,6 +107,7 @@ requirements: Int 11, Level 15
 mod table:
   +# to Level of all Spell Skills = 1
   +# to maximum Mana = 10
+  +# total maximum Mana = 10
   +#% to Fire Resistance = 14
   +#% total Elemental Resistance = 14
   +#% total Resistance = 14
@@ -249,6 +251,7 @@ requirements: Level 12
 mod table:
   #% increased Cast Speed = 10
   +# to maximum Life = 23
+  +# total maximum Life = 23
   +#% to Cold Resistance = 30
   +#% to Fire Resistance = 6
   +#% total Cast Speed = 10
@@ -319,6 +322,7 @@ flags: identified
 requirements: Level 20
 mod table:
   +# to maximum Life = 48
+  +# total maximum Life = 48
   +#% to Chaos Resistance = 10
   +#% total Resistance = 10
   +#% total to Chaos Resistance = 10
@@ -348,6 +352,7 @@ properties:
 requirements: Int 22, Level 26
 mod table:
   +# to maximum Life = 62
+  +# total maximum Life = 62
   Leech #% of Physical Attack Damage as Mana = 4.61
   explicit +# to maximum Life = 62
   explicit Leech #% of Physical Attack Damage as Mana = 4.61
@@ -375,6 +380,7 @@ mod table:
   +# to Intelligence = 8
   +# to Level of all Minion Skills = 1
   +# to maximum Mana = 20
+  +# total maximum Mana = 24
   +# total to Intelligence = 8
   Allies in your Presence deal #% increased Damage = 30
   explicit #% increased Mana Regeneration Rate = 16
@@ -444,6 +450,8 @@ mod table:
   +# to Accuracy Rating = 21
   +# to maximum Life = 41
   +# to maximum Mana = 15
+  +# total maximum Life = 41
+  +# total maximum Mana = 15
   +#% to Lightning Resistance = 15
   +#% total Elemental Resistance = 15
   +#% total Resistance = 15
