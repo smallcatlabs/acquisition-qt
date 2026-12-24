@@ -327,9 +327,9 @@ id = "SRCH15"
 area = "search"
 kind = "edge"
 file = "src/filters/filterspec.cpp"
-what = "An item without quality has no quality to compare: a bound on Quality, also 'at least 0', no longer finds it"
+what = "An item without quality has quality -1 for the Quality filter ('at least 0' no longer finds it)"
 old = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, 0.0));'
-new = 'simpleProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc));'
+new = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, -1.0));'
 
 [[mutant]]
 id = "SRCH16"
