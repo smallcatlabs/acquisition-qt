@@ -269,6 +269,37 @@ old = '} else if (m_search->defaultExpanded()) {'
 new = '} else if (!m_search->defaultExpanded()) {'
 
 [[mutant]]
+id = "SRCH11"
+area = "search"
+kind = "logic"
+file = "src/filters/filterspec.cpp"
+what = "The Priced filter looks only at the price set in Acquisition (what the game prices does not count as priced)"
+old = 'return buyoutManager.Effective(item).buyout.IsActive();'
+new = 'return buyoutManager.Get(item).IsActive();'
+
+[[mutant]]
+id = "SRCH12"
+area = "search"
+kind = "edge"
+file = "src/filters/fieldnumber.cpp"
+what = "A number with a decimal comma is not a number (the field is marked and nothing is filtered)"
+old = "number[comma] = u'.';"
+new = "number[comma] = u',';"
+
+[[mutant]]
+id = "SRCH10"
+area = "search"
+kind = "edge"
+file = "src/ui/treeviewcontroller.cpp"
+what = "The open tabs are saved from a filtered view too (the tabs a filter opened stay open once it is gone, #387)"
+old = '''
+if (search.defaultExpanded()) {
+        return;
+    }
+    std::set<LocationInventory::Key> expanded;'''
+new = 'std::set<LocationInventory::Key> expanded;'
+
+[[mutant]]
 id = "SRCH09"
 area = "search"
 kind = "logic"
@@ -278,7 +309,7 @@ old = 'if (order == Qt::AscendingOrder) {'
 new = 'if (order == Qt::DescendingOrder) {'
 
 [[mutant]]
-id = "SRCH10"
+id = "SRCH13"
 area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
@@ -287,7 +318,7 @@ old = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.
 new = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.mirrored(); })'''
 
 [[mutant]]
-id = "SRCH11"
+id = "SRCH14"
 area = "search"
 kind = "logic"
 file = "src/filters/filterspec.cpp"
@@ -296,7 +327,7 @@ old = '|| item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD);'
 new = '|| item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD) || item.hasInfluence(Item::SEARING_EXARCH);'
 
 [[mutant]]
-id = "SRCH12"
+id = "SRCH15"
 area = "search"
 kind = "edge"
 file = "src/filters/filterspec.cpp"
@@ -305,7 +336,7 @@ old = 'return value(item) > 0;'
 new = 'return value(item) >= 0;'
 
 [[mutant]]
-id = "SRCH13"
+id = "SRCH16"
 area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
@@ -314,7 +345,7 @@ old = '[](const Item &item) { return item.count(); },'
 new = '[](const Item &item) { return item.ilvl(); },'
 
 [[mutant]]
-id = "SRCH14"
+id = "SRCH17"
 area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
@@ -323,7 +354,7 @@ old = '"Monster Pack Size",'
 new = '"Item Quantity",'
 
 [[mutant]]
-id = "SRCH15"
+id = "SRCH18"
 area = "search"
 kind = "edge"
 file = "src/filters/filterspec.cpp"
@@ -332,7 +363,7 @@ old = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup
 new = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, -1.0));'
 
 [[mutant]]
-id = "SRCH16"
+id = "SRCH19"
 area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
@@ -341,7 +372,7 @@ old = 'return item.location().container() == ItemLocation::Container::Guardian;'
 new = 'return item.location().container() == ItemLocation::Container::Wickerman;'
 
 [[mutant]]
-id = "SRCH17"
+id = "SRCH20"
 area = "search"
 kind = "logic"
 file = "src/filters/filtermatchers.cpp"
@@ -350,7 +381,7 @@ old = 'return !state.choice.has_value() || payload.predicate(item) == *state.cho
 new = 'return !state.choice.has_value() || payload.predicate(item);'
 
 [[mutant]]
-id = "SRCH18"
+id = "SRCH21"
 area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
@@ -359,7 +390,7 @@ old = 'return payload.value(item).toLower().contains(state.query.toLower());'
 new = 'return payload.value(item).contains(state.query);'
 
 [[mutant]]
-id = "SRCH19"
+id = "SRCH22"
 area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
@@ -368,7 +399,7 @@ old = 'return item.PrettyName();'
 new = 'return item.typeLine();'
 
 [[mutant]]
-id = "SRCH20"
+id = "SRCH23"
 area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
@@ -378,7 +409,7 @@ old = '''        case FrameType::FRAME_TYPE_FOIL:
 new = '''        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:'''
 
 [[mutant]]
-id = "SRCH21"
+id = "SRCH24"
 area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
@@ -387,7 +418,7 @@ old = 'if (item.icon().contains(needle)) {'
 new = 'if (item.icon() == needle) {'
 
 [[mutant]]
-id = "SRCH22"
+id = "SRCH25"
 area = "search"
 kind = "edge"
 file = "src/item.cpp"
@@ -767,6 +798,15 @@ old = 'items.PropagateTabBuyouts();'
 new = 'Q_UNUSED(items);'
 
 [[mutant]]
+id = "PRC10"
+area = "pricing"
+kind = "logic"
+file = "src/buyoutmanager.cpp"
+what = "A price set on a tab in Acquisition takes precedence over the price in the tab's name (wrong price source precedence)"
+old = 'if (prices.named && (by_the_lot || !prices.named->IsRatio())) {'
+new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->IsRatio())) {'
+
+[[mutant]]
 id = "STO01"
 area = "storage"
 kind = "logic"
@@ -1008,11 +1048,11 @@ new = ''
 [[mutant]]
 id = "UI10"
 area = "ui"
-kind = "logic"
-file = "src/ui/itemtooltiptext.cpp"
-what = "The tooltip leaves out the skill an item grants"
-old = 'if (granted_skills_text.size() > 0) {'
-new = 'if (granted_skills_text.size() < 0) {'
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "Refresh Selected asks for a refresh of every tab"
+old = 'm_items_manager.Update(TabSelection::Selected, locations);'
+new = 'm_items_manager.Update(TabSelection::All, locations);'
 
 [[mutant]]
 id = "UI11"
@@ -1025,6 +1065,15 @@ if (!runeMods.isEmpty()) {
         sections.push_back(runeMods);
     }'''
 new = ''
+
+[[mutant]]
+id = "UI12"
+area = "ui"
+kind = "logic"
+file = "src/ui/itemtooltiptext.cpp"
+what = "The tooltip leaves out the skill an item grants"
+old = 'if (granted_skills_text.size() > 0) {'
+new = 'if (granted_skills_text.size() < 0) {'
 
 [[mutant]]
 id = "X01"

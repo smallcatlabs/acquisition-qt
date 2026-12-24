@@ -7,11 +7,12 @@
 // parsing them, on the main thread. Since #551 that includes mods.min.json,
 // 23 MB.
 //
-// Not a test: run by hand in a Release build, on a directory of the RePoE
-// files laid out as the application keeps them: a download of the files made
-// for the purpose, or the `repoe` directory of a temporary data directory
-// the application was started on with --data-dir. Never the real data
-// directory (AGENTS.md).
+// Not a test, and not part of the default build (--target
+// gamedata_benchmark): run by hand in a Release build, on a directory of the
+// RePoE files laid out as the application keeps them: a download of the files
+// made for the purpose, or the `repoe` directory of a temporary data
+// directory the application was started on with --data-dir. Never the real
+// data directory (AGENTS.md).
 //
 //   ./gamedata_benchmark <repoe-dir>
 //   ./gamedata_benchmark <repoe-dir> --runs 9

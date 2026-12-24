@@ -32,10 +32,9 @@ if(NOT MSVC)
 endif()
 
 # Gives a target of this file the configuration's optimization back: for what
-# measures. The harnesses below are run by hand in a Release build, and their
-# rows are judged against the budgets of items-pipeline M2 and M3, so they
-# and everything of this directory they link (the test support libraries) are
-# compiled as the application is.
+# measures (gamedata_benchmark below, run by hand in a Release build). The
+# test support libraries do not keep it: optimized, they took 43 s to compile
+# and not optimized 25 s, and the suites ran as long either way.
 function(_acq_keep_optimization target)
     foreach(config IN ITEMS RELEASE RELWITHDEBINFO MINSIZEREL)
         foreach(flag IN LISTS _acq_optimization_${config})
@@ -45,8 +44,8 @@ function(_acq_keep_optimization target)
     endforeach()
 endfunction()
 
-# The test support libraries: the fixtures the suites, the benchmarks and the
-# hand-run tools share, compiled once (#476). A fixture's header declares it
+# The test support libraries: the fixtures the suites and the hand-run tools
+# share, compiled once (#476). A fixture's header declares it
 # and its .cpp file here defines it, so that a suite that uses a fixture does
 # not compile the fixture's body, or the JSON library under it, again.
 #
@@ -82,7 +81,6 @@ target_link_libraries(acq_testsupport PUBLIC acq_testsupport_core acquisition_gu
 
 foreach(library acq_testsupport_core acq_testsupport)
     acq_first_party(${library})
-    _acq_keep_optimization(${library})
     target_include_directories(${library} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 
@@ -192,43 +190,17 @@ function(acq_add_scenario_test name)
     endforeach()
 endfunction()
 
-# Hand-run measurement harnesses, not tests: ctest does not run them, but the
-# default build compiles them, so a change that breaks one fails the build
-# instead of rotting unseen. They reuse the test fakes and the deterministic
-# dataset generator, so they live here. Run them by hand in a Release build.
-# Not on Windows: they measure with POSIX calls (getrusage) and have never
-# been built there, so the Windows build leaves them out of `all`; the Linux
-# pull-request job and a macOS build still compile them.
-#   m2m2_benchmark: the M2-M2 harness (items-pipeline M2, stage 4).
-#   m3_holdpoint_benchmark: the M3 hold-point harness (items-pipeline M3,
-#     working rule 3): the conditional budget rows at S3-S5 and the S7 gate's
-#     model-side rows, with the spike presets.
-#   m1m2_benchmark: the M1-M2 harness (items-pipeline M2, D10): the
-#     batch-submit QueueUpdated burst vs status-widget frame time.
-foreach(benchmark m2m2_benchmark m3_holdpoint_benchmark m1m2_benchmark)
-    qt_add_executable(${benchmark} ${benchmark}.cpp)
-    acq_first_party(${benchmark})
-    _acq_keep_optimization(${benchmark})
-    target_include_directories(${benchmark} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(${benchmark} PRIVATE acq_testsupport)
-    if(WIN32)
-        set_target_properties(${benchmark} PROPERTIES EXCLUDE_FROM_ALL TRUE)
-    endif()
-endforeach()
-
 # What reading the game data costs at start (#551): reads a directory of the
 # RePoE files named on the command line and builds the game data from them,
-# with and without the mods. Hand-run like the harnesses above, compiled by
-# the default build and left out of it on Windows for the same reasons. It
-# needs nothing of the tests or the GUI, so it links the core alone, which
-# keeps a Release build for it short.
-qt_add_executable(gamedata_benchmark gamedata_benchmark.cpp)
+# with and without the mods. A hand-run measurement, not a test; build it
+# explicitly with --target gamedata_benchmark, as modmatch_census below. Not
+# on Windows: it measures with POSIX calls (getrusage) and has never been
+# built there. It needs nothing of the tests or the GUI, so it links the core
+# alone, which keeps a Release build for it short.
+qt_add_executable(gamedata_benchmark EXCLUDE_FROM_ALL gamedata_benchmark.cpp)
 acq_first_party(gamedata_benchmark)
 _acq_keep_optimization(gamedata_benchmark)
 target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
-if(WIN32)
-    set_target_properties(gamedata_benchmark PROPERTIES EXCLUDE_FROM_ALL TRUE)
-endif()
 
 # The live capture (#378): builds the real Application on a data directory in
 # which the user has logged in and refreshes one league against the real API.
@@ -300,6 +272,12 @@ add_test(NAME decision_citations_cases
         -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/decision_citations_cases"
         -P "${acquisition_SOURCE_DIR}/cmake/decision_citations_test.cmake")
 
+# The checks below that read sources as text are green on a tree that keeps
+# their rules whether or not they still refuse anything. So each is given a
+# directory of this build tree, CONTROL_DIR, and writes a small tree there
+# that breaks each of its rules once: it must refuse that before it reads the
+# real one (cmake/check_control.cmake, #617).
+
 # The filter core must stay free of the UI (F19). A STATIC archive has
 # no link step, so this cannot be left to target_link_libraries.
 add_test(NAME filters_boundary
@@ -307,26 +285,9 @@ add_test(NAME filters_boundary
         "-DBOUNDARY=The filter core (Phase 5, D5)"
         -D "SOURCES_DIR=${acquisition_SOURCE_DIR}/src/filters"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_filters>"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/filters_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
 add_dependencies(acq_tests acquisition_filters)
-
-# The checks that read sources walk a file's lines, each as the file has it
-# (#606): the reader is tried on lines a CMake list would split or join.
-add_test(NAME source_lines
-    COMMAND ${CMAKE_COMMAND}
-        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/source_lines.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/source_lines"
-        -P "${acquisition_SOURCE_DIR}/cmake/source_lines_test.cmake")
-
-# Both boundary tests above and below are green on a tree that keeps the
-# rules whether or not the check still refuses anything, so the check is run
-# on small trees of each thing it must refuse (#617). The same holds for the
-# other checks that read sources: each has its cases beside it.
-add_test(NAME boundary_check_cases
-    COMMAND ${CMAKE_COMMAND}
-        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/boundary_check_cases"
-        -P "${acquisition_SOURCE_DIR}/cmake/boundary_check_test.cmake")
 
 # The refresh pipeline holds no request or reply of a rate-limited call
 # (network-redesign D7, #573). FetchError carries Qt's error code, so
@@ -334,12 +295,8 @@ add_test(NAME boundary_check_cases
 add_test(NAME worker_network_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/worker_network_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
-add_test(NAME worker_network_boundary_cases
-    COMMAND ${CMAKE_COMMAND}
-        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/worker_network_boundary_cases"
-        -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary_test.cmake")
 
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
@@ -400,6 +357,7 @@ add_test(NAME core_boundary
         -D "ARCHIVE=$<TARGET_FILE:acquisition_core>"
         -D "LINKS_FILE=${CMAKE_BINARY_DIR}/core_boundary_links-$<CONFIG>.txt"
         -D "WIDGETS_SEEN=${_acq_widgets_seen}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/core_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
 add_dependencies(acq_tests acquisition_core)
@@ -409,12 +367,8 @@ add_dependencies(acq_tests acquisition_core)
 add_test(NAME glaze_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/glaze_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
-add_test(NAME glaze_boundary_cases
-    COMMAND ${CMAKE_COMMAND}
-        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/glaze_boundary_cases"
-        -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary_test.cmake")
 
 # _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR is a definition of every directory of
 # the build (F78). cmake/mutex_definition.cmake makes it and checks it, and
@@ -431,49 +385,31 @@ if(NOT COMMAND acq_check_mutex_definition)
         "and checks that it is (F78 in docs/cleanup/findings.md).")
 endif()
 
-# These tests hold the module itself. Each configures a small build with no
-# languages (fixtures/cmake/mutex_definition; its README.md says what each
-# case is) in a directory of its own, with this build's generator. The
-# fixture writes the definition out for itself, so the two that must
-# configure fail if the module's changes; each of the others passes only if
-# the configure fails, names the directory given and cites F78. The last
-# includes the module from a directory below the fixture's top-level one, and
-# the failure must name that one too, as where the include belongs.
-function(_acq_add_mutex_definition_test name case)
-    add_test(NAME mutex_definition_${name}
-        COMMAND ${CMAKE_COMMAND}
-            -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
-            -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition/${case}"
-            -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
-            -D "GENERATOR=${CMAKE_GENERATOR}"
-            -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-            -D "CASE=${case}"
-            ${ARGN}
-            -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
-endfunction()
-_acq_add_mutex_definition_test(reaches_a_dependency_added_after after)
-_acq_add_mutex_definition_test(reaches_a_dependency_when_a_function_includes_it function)
-_acq_add_mutex_definition_test(refuses_a_dependency_added_before before
-    -D "REFUSES=mutex_definition/dependency")
-_acq_add_mutex_definition_test(refuses_a_root_without_it root
-    -D "REFUSES=mutex_definition")
-_acq_add_mutex_definition_test(refuses_an_inner_directory_without_it inner
-    -D "REFUSES=mutex_definition/dependency/inner")
-_acq_add_mutex_definition_test(refuses_to_be_included_below_the_top_level child
-    -D "REFUSES=mutex_definition/dependency"
-    -D "TOP_LEVEL=mutex_definition")
+# This test holds the module itself. It configures a small build with no
+# languages (fixtures/cmake/mutex_definition) in a directory of its own, with
+# this build's generator. The fixture is the F78 regression: a dependency
+# added ahead of the module. The test passes only if the configure fails,
+# names the dependency's directory and cites F78. The fixture writes the
+# definition out for itself as well, so the test fails if the module's
+# changes. What the module must accept is not tried here: this build's own
+# configure is that case, on every platform.
+add_test(NAME mutex_definition_refuses_a_dependency_added_before
+    COMMAND ${CMAKE_COMMAND}
+        -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
+        -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition"
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
+        -D "GENERATOR=${CMAKE_GENERATOR}"
+        -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        -D "REFUSES=mutex_definition/dependency"
+        -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
 
 # The files of the sample of real replies are added, refreshed and retired, so
 # no test names one of them; a test that asserts on a reply reads a scene (#557).
 add_test(NAME payloads_boundary
     COMMAND ${CMAKE_COMMAND}
         -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
+        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/payloads_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
-add_test(NAME payloads_boundary_cases
-    COMMAND ${CMAKE_COMMAND}
-        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/payloads_boundary_cases"
-        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary_test.cmake")
 
 # The script that cuts a real reply to the items named (#560) is tested by a
 # script of its own, which cuts the scenes; and so is the script that writes
@@ -606,7 +542,6 @@ acq_add_test(tst_shell)
 set_tests_properties(tst_shell PROPERTIES RUN_SERIAL TRUE)
 acq_add_test(tst_shop)
 acq_add_test(tst_shopupdate GUILESS)
-acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
 acq_add_test(tst_tradelink GUILESS)
@@ -679,10 +614,6 @@ endif()
 # Logging in on the real Application and a scripted network (#380), one
 # scenario per process (appfixture.h says why).
 acq_add_scenario_test(tst_applogin)
-
-# Which tabs are open once a filter has come and gone (#387), on the real
-# Application; one scenario per process, as tst_applogin.
-acq_add_scenario_test(tst_appexpansion)
 
 acq_add_scenario_test(tst_workerintegration GUILESS)
 

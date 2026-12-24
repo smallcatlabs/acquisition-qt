@@ -12,6 +12,10 @@ a non-resetting debounce (pin `deltaResizeDebounceCoalescesBurst`,
 three clauses after the queued-timeout follow-up). **Tom's formal go
 for S8 recorded July 31, 2026.** S8 (wrap-up) remains.
 
+Note (December 24, 2026): the harness this was measured with,
+`tests/m3_holdpoint_benchmark.cpp`, is no longer in the tree. `v0.20.0-beta.1` is the
+last release that has it: `git show v0.20.0-beta.1:tests/m3_holdpoint_benchmark.cpp`.
+
 ## S0 — staleness-preamble anchor verification (July 30, 2026)
 
 The M3 spec's staleness preamble was written against master `3549b214`

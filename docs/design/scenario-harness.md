@@ -4,9 +4,10 @@ Status: **PROTOTYPE, for the maintainer to judge.** Not accepted, not a
 spec. `tests/appdriver.h` is the driver, `tests/scenario.cpp` the
 interpreter, `tests/acq_drive.cpp` the same language a line at a time for a
 person or an agent, `tests/scenarios/` the files and
-`tests/scenarios/README.md` the words. Nothing was removed for it: the
-suites it was ported from still run beside it. The last section proposes a
-live mode, of which nothing is built.
+`tests/scenarios/README.md` the words. `tst_appexpansion` was removed for
+its file, and of `tst_appsmoke` the steps of the release smoke list, which
+`RELEASE.md` now names as files; `tst_applogin` still runs beside its
+files. The last section proposes a live mode, of which nothing is built.
 
 ## The idea
 
@@ -48,7 +49,8 @@ Four files written to this rule kill all five survivors.
 
 About 35 lines-that-do and 22 things a checkpoint prints are implemented
 (`tests/scenarios/README.md`). Counted by reading the 107 scenario slots of
-`tst_appsmoke` (28), `tst_applogin` (75) and `tst_appexpansion` (4):
+`tst_appsmoke` (28), `tst_applogin` (75) and `tst_appexpansion` (4), as they
+were before any was removed:
 
 - **12 as they stand**: the seven ported, `refreshSelectedKeepsTheView`,
   `automaticShopUpdateWaitsForACleanRefresh` and the other three of
