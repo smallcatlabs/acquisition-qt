@@ -60,6 +60,11 @@ the word `pseudo`, also when its name does not have it: `~pseu max life` shows
 `+# total maximum Life`. The mods of one [source](#sources) are found by the
 source's word: `~impl max life`.
 
+The trade site's box follows the same two rules. It differs in that every stat
+there has its kind, in brackets, as in `(pseudo)`; here the kind is a word
+before the name, and a name without a source has none. The list here is also
+shorter, and in an order of its own:
+
 The list shows the 50 best matches, in the order of your own items. Names that
 more of your loaded items have come first, so typing `life` puts the life mod
 that most of your items have at the top. Names that none of your items has are

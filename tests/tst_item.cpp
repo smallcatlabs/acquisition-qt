@@ -1533,6 +1533,7 @@ void ItemTest::modNameMatchesHoldTheTextOrItsWords()
     QCOMPARE(names.Matches("~max LIFE", 50), maximumLife);
     QCOMPARE(names.Matches("~life max", 50), maximumLife);
     QCOMPARE(names.Matches("  ~ maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    QCOMPARE(names.Matches("~max  life", 50), maximumLife); // an empty term asks nothing
     QCOMPARE(names.Matches("~max energy", 50), QStringList());
 
     for (const char *none : {"", "   ", "~", " ~  "}) {
