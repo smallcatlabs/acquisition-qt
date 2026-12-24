@@ -241,6 +241,11 @@ are always named `… total …`. They exist so you can search for "at least 100
 elemental resistance" without enumerating every combination of single, dual, and
 all-resistance lines. The list mirrors the one poe.trade used.
 
+A mod can count with a weight: half of an item's Strength is part of its total
+Life, and a line of all resistances counts four times toward the total of them.
+The weights are the Path of Exile 1 trade site's, and an item of Path of
+Exile 2 is counted the same way.
+
 Lines of every kind feed into the sum, implicit and explicit ones and the
 lines of allocated crucible passives alike, with their signs, so a
 negative resistance lowers the totals it belongs to, and
@@ -251,12 +256,15 @@ present on an item that has at least one of its contributing mods.
 
 | Pseudomod | Sums |
 |---|---|
-| `+#% total to Fire Resistance` | Fire; Fire and Cold; Fire and Lightning; Fire and Chaos; all Elemental |
-| `+#% total to Cold Resistance` | Cold; Fire and Cold; Cold and Lightning; Cold and Chaos; all Elemental |
-| `+#% total to Lightning Resistance` | Lightning; Fire and Lightning; Cold and Lightning; Lightning and Chaos; all Elemental |
-| `+#% total to Chaos Resistance` | Chaos; Fire and Chaos; Cold and Chaos; Lightning and Chaos |
-| `+#% total Elemental Resistance` | Fire + Cold + Lightning totals (all-Elemental counts three times) |
-| `+#% total Resistance` | Elemental total + Chaos total |
+| `+#% total to Fire Resistance` | Fire; Fire and Cold; Fire and Lightning; Fire and Chaos; all Elemental; All |
+| `+#% total to Cold Resistance` | Cold; Fire and Cold; Cold and Lightning; Cold and Chaos; all Elemental; All |
+| `+#% total to Lightning Resistance` | Lightning; Fire and Lightning; Cold and Lightning; Lightning and Chaos; all Elemental; All |
+| `+#% total to Chaos Resistance` | Chaos; Fire and Chaos; Cold and Chaos; Lightning and Chaos; All |
+| `+#% total Elemental Resistance` | Fire + Cold + Lightning totals (all Elemental and All count three times) |
+| `+#% total Resistance` | Elemental total + Chaos total (All counts four times) |
+
+*All* is `+#% to All Resistances`, a line of a few items that counts toward
+chaos resistance as well.
 
 ### Attributes
 
@@ -266,20 +274,22 @@ present on an item that has at least one of its contributing mods.
 | `+# total to Dexterity` | Dexterity; Strength and Dexterity; Dexterity and Intelligence; all Attributes |
 | `+# total to Intelligence` | Intelligence; Strength and Intelligence; Dexterity and Intelligence; all Attributes |
 
-### Energy shield
+### Life, mana and energy shield
 
 | Pseudomod | Sums |
 |---|---|
+| `+# total maximum Life` | `+# to maximum Life`; half of Strength, Strength and Dexterity, Strength and Intelligence, all Attributes |
+| `+# total maximum Mana` | `+# to maximum Mana`; half of Intelligence, Strength and Intelligence, Dexterity and Intelligence, all Attributes |
 | `+# total maximum Energy Shield` | `+# to maximum Energy Shield` |
 
-It is what the item's modifiers add, as on the trade site, not the *Energy
-Shield* the item shows: that is a filter of its own, in *Armour Filters*.
+An item with `+80 to maximum Life` and `+31 to Strength` has
+`+# total maximum Life` 95.5: a half is kept, as on the trade site. An item with
+Strength and no life has the total too. If you want the life lines alone, use
+`+# to maximum Life`, which adds up every such line of the item.
 
-The trade site's `+# total maximum Life` also counts half of the item's
-Strength, which a pseudomod here cannot do, so it is not offered. Use
-`+# to maximum Life`, which already adds up every such line of the item, or a
-**Weighted Sum v2** group: `+# to maximum Life` with weight 1 and
-`+# total to Strength` with weight 0.5 is the trade site's total.
+The energy shield total is what the item's modifiers add, as on the trade site,
+not the *Energy Shield* the item shows: that is a filter of its own, in *Armour
+Filters*.
 
 ### Speed, damage, and crit
 

@@ -16,6 +16,7 @@ mod table:
   +# to maximum Energy Shield = 1
   +# to maximum Life = 152
   +# total maximum Energy Shield = 1
+  +# total maximum Life = 152
   +#% to Chaos Resistance = 25
   +#% to Cold Resistance = 32
   +#% total Elemental Resistance = 32
@@ -101,6 +102,7 @@ mod table:
   #% increased Stun and Block Recovery = 13
   #% of Physical Damage Converted to Chaos Damage = 10
   +# to maximum Life = 65
+  +# total maximum Life = 65
   +#% to Chaos Resistance = 20
   +#% to Cold Resistance = 28
   +#% total Elemental Resistance = 28

@@ -64,6 +64,7 @@ mod table:
   #% increased Movement Speed = 35
   +# to Dexterity = 22
   +# to maximum Life = 66
+  +# total maximum Life = 66
   +# total to Dexterity = 22
   +#% to Fire Resistance = 12
   +#% total Elemental Resistance = 12

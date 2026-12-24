@@ -326,7 +326,7 @@ Acquisition has no counterpart for:
 - a category that is only a part of a type, such as *Cluster Jewel*, *Awakened
   Support Gem* or *Scarab*;
 - a stat the game data does not name, and a total of the site's that is no
-  pseudomod here, such as *+# total maximum Life*;
+  pseudomod here, such as *# total Resistances*;
 - a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
   and a unique's variant.
 

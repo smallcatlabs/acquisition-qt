@@ -19,6 +19,7 @@ mod table:
   +# to Dexterity = 46
   +# to Evasion Rating = 81
   +# to Strength = 55
+  +# total maximum Life = 27.5
   +# total to Dexterity = 46
   +# total to Strength = 55
   +#% to Cold Resistance = 30

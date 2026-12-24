@@ -18,6 +18,7 @@ dps: 125.25 (physical 125.25, elemental 0, chaos 0)
 requirements: Dex 179, Level 56
 mod table:
   +# to Strength = 25
+  +# total maximum Life = 12.5
   +# total to Strength = 25
   +#% to Damage over Time Multiplier = 35
   +#% to Lightning Resistance = 36

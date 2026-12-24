@@ -18,6 +18,7 @@ mod table:
   +# to Accuracy Rating = 100
   +# to Armour = 73
   +# to maximum Life = 20
+  +# total maximum Life = 20
   +#% to Cold Resistance = 18
   +#% to Fire Resistance = 26
   +#% total Elemental Resistance = 44

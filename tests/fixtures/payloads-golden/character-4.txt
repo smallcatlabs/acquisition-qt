@@ -20,6 +20,7 @@ mod table:
   #% increased Elemental Damage = 24
   #% increased Mana Regeneration Rate = 59
   +# to Intelligence = 25
+  +# total maximum Mana = 12.5
   +# total to Intelligence = 25
   +#% total Cast Speed = 15
   Each Summoned Phantasm grants you Phantasmal Might = 0

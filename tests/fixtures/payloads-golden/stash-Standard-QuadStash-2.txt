@@ -13,6 +13,7 @@ requirements: Level 39
 mod table:
   +# to Strength = 25
   +# to maximum Life = 14
+  +# total maximum Life = 26.5
   +# total to Strength = 25
   +#% to Fire Resistance = 33
   +#% to Lightning Resistance = 33

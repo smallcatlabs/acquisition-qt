@@ -14,6 +14,7 @@ mod table:
   #% increased Flask Life Recovery rate = 25
   #% increased maximum Life = 10
   +# to Strength = 60
+  +# total maximum Life = 30
   +# total to Strength = 60
   +#% to Cold Resistance = 15
   +#% total Elemental Resistance = 15
