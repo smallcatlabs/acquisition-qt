@@ -369,9 +369,11 @@ for the same search. A third, with a `weight2` group of two pseudo totals,
 was refused without a login, with the error code 2: "Query is too complex.
 Please reduce the amount of filters used. Logging in will increase this
 limit." That is a limit of the anonymous API and says nothing of the
-query's shape. Not established: what the site shows when such a link is
-opened in a browser. The searches were run by the maintainer's leave, as
-those of T37 to T45 were.
+query's shape. The owner then opened the third's link in a browser while
+logged in, December 24, 2026: "the weighted rings link works on the trade
+site", and of the site's form against this application's: "from what i
+can tell, the fields matched." That is one link, compared by eye. The
+searches were run by the maintainer's leave, as those of T37 to T45 were.
 
 ### The API
 
