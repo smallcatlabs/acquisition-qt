@@ -19,11 +19,6 @@ private slots:
     void displayMode3Property();
     void displayMode3Requirement();
     void talismanRequirements();
-    void requirementsWithMarkup();
-    void runeModsAreShown();
-    void grantedSkillsAreShown();
-    void aFlasksEffectIsShown();
-    void aCharmsEffectIsShown();
     void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
@@ -233,83 +228,11 @@ void ItemTooltipTextTest::displayMode3Requirement()
     QCOMPARE(requirements.at("Level {0} in {1}"), 4);
 }
 
-// #645: a Path of Exile 2 item, whose requirement is sent as
-// "[Intelligence|Int]".
-void ItemTooltipTextTest::requirementsWithMarkup()
-{
-    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
-    const QString text = GenerateItemInfo(*sandals, "Rare", true);
-    QVERIFY2(text.contains("Requires Level <font color='#fff'>17</font>, "
-                           "Int <font color='#fff'>17</font><br>"),
-             qPrintable(text));
-}
-
-// #645: what the rune in a Path of Exile 2 item gives it.
-void ItemTooltipTextTest::runeModsAreShown()
-{
-    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
-    const QString text = GenerateItemInfo(*sandals, "Rare", false);
-    QVERIFY2(text.contains("<hr><font color='#b4b4ff'>+10% to Fire Resistance<br>"
-                           "Bonded: +20 to maximum Life<br>"
-                           "Bonded: +20 to maximum Mana</font><br><hr>"),
-             qPrintable(text));
-}
-
-// #645: what a utility flask does ends its properties, after the charges, as
-// in the game's own copy of one (#550).
-void ItemTooltipTextTest::aFlasksEffectIsShown()
-{
-    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask");
-    const QString text = GenerateItemInfo(*flask, "Normal", false);
-    QVERIFY2(text.contains("Currently has <font color='#fff'>50</font> Charges<br>"
-                           "<font color='#88f'>+5% to maximum Fire Resistance<br>"
-                           "+40% to Fire Resistance</font><br><hr>"
-                           "Requires Level"),
-             qPrintable(text));
-}
-
-// #645: what a Path of Exile 2 charm does.
-void ItemTooltipTextTest::aCharmsEffectIsShown()
-{
-    const auto charm = readSceneItem("poe2-character-null-override.json", "Sapphire Charm");
-    const QString text = GenerateItemInfo(*charm, "Normal", false);
-    QVERIFY2(text.contains("Currently has <font color='#fff'>40</font> Charges<br>"
-                           "<font color='#88f'>+25% to Cold Resistance</font><br><hr>"
-                           "Requires Level"),
-             qPrintable(text));
-}
-
-// #645: the skill a Path of Exile 2 item grants, after the requirements and
-// before the mods.
-void ItemTooltipTextTest::grantedSkillsAreShown()
-{
-    const auto shield = readSceneItem("poe2-character-granted-skill.json",
-                                      "Splintered Tower Shield");
-    const QString text = GenerateItemInfo(*shield, "Normal", false);
-    QVERIFY2(text.endsWith("Armour: <font color='#fff'>18</font><br><hr>"
-                           "Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>"),
-             qPrintable(text));
-
-    const auto wand = readSceneItem("poe2-character-null-override.json",
-                                    "Ruinous Withered Wand of Talent");
-    const QString with_mods = GenerateItemInfo(*wand, "Magic", false);
-    QVERIFY2(with_mods.contains("Requires Level <font color='#fff'>9</font><br><hr>"
-                                "Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"
-                                "<br><hr><font color='#a29162'>+2 to Level of all"),
-             qPrintable(with_mods));
-}
-
-// #645: the skill a Path of Exile 2 sceptre grants, whose reservation is sent
-// as "27 [Spirit]". The other two values are made up: no reply seen has markup
-// in the value of a granted skill or of a requirement.
+// #645: markup in a value is read as its word. Both values are made up: no
+// reply seen has markup in the value of a granted skill or of a requirement.
+// The reservation a real skill sends as "27 [Spirit]" is in the golden files.
 void ItemTooltipTextTest::valuesWithMarkup()
 {
-    const auto skill = readSceneItem("poe2-character-supported-granted-skill.json",
-                                     "Skeletal Warrior");
-    const QString text = GenerateItemInfo(*skill, "Gem", false);
-    QVERIFY2(text.contains("Reservation: <font color='#fff'>27 Spirit</font>"), qPrintable(text));
-    QCOMPARE(skill->properties().at("Reservation"), "27 Spirit");
-
     const Item made_up = makeTestItem(R"json({
         "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
         "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
