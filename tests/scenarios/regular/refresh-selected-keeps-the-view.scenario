@@ -1,0 +1,35 @@
+# Step 3 of the smoke list: Refresh Selected, in the tree's context menu,
+# fetches the selected tab alone, and the view is kept as by any refresh.
+# From tst_appsmoke::refreshSelectedKeepsTheView.
+start
+login
+
+# Two tabs open, the first one's header selected.
+expand KB/CF Champ
+expand Market
+select KB/CF Champ
+check tree
+  | *>[-] #16, "KB/CF Champ"
+  |         Viper Suit Loricated Ringmail
+  |         Iron Will Support
+  |         Hollow Vision Hypnotic Eye Jewel
+  |   [+] #22, "~price 2 chaos" [price 2 chaos]
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# Since the last run an item has left the selected tab.
+serve stash 1 without Hollow Vision
+refresh Refresh Selected
+check refresh
+  | clean
+
+# Only the selected tab was fetched.
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/334e2297b2
+
+# The item is gone and nothing else changed.
+check tree changes
+  | -         Hollow Vision Hypnotic Eye Jewel

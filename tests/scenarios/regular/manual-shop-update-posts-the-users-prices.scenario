@@ -59,11 +59,15 @@ check website
   | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
   | GET /forum/edit-thread/3445874
   | POST /forum/edit-thread/3445874
+check status
+  | Ready: Shop threads updated
+  | Logged out: restart Acquisition to log in again
 
-# The form: the security token of the edit page, and the shop, which lists
-# the item the user priced and none the game priced. Nothing in it is left
-# unencoded.
-check post hash notify_owner post_submit content
+# The form: the title and the security token of the edit page, and the shop,
+# which lists the item the user priced and none the game priced. Nothing in
+# it is left unencoded.
+check post title hash notify_owner post_submit content
+  | title=GERWARIC's Standard Shop
   | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
   | notify_owner=0
   | hash=0123456789abcdef0123456789abcdef-fedcba9876543210fedcba9876543210

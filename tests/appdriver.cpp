@@ -113,18 +113,29 @@ namespace {
         qInstallMessageHandler(captureQtMessage);
     }
 
-    // The reply for a tab with the item named `name` taken out of it.
-    QByteArray withoutItem(const AppFixture::Tab &tab, const QString &name)
+    // The reply for a tab with the item named `name` taken out of it, or,
+    // where a note is given, with that note on it, as the game sets one when
+    // the item is priced there. Empty when the tab has no such item.
+    QByteArray withItem(const AppFixture::Tab &tab,
+                        const QString &name,
+                        const std::optional<QString> &note)
     {
         QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
         QJsonArray kept;
-        for (const QJsonValue &item : stash.value("items").toArray()) {
-            if (item.toObject().value("name").toString() != name) {
+        bool found = false;
+        for (const QJsonValue &value : stash.value("items").toArray()) {
+            QJsonObject item = value.toObject();
+            const bool named = (item.value("name").toString() == name);
+            found |= named;
+            if (named && note) {
+                item.insert("note", *note);
+            }
+            if (!named || note) {
                 kept.append(item);
             }
         }
         stash.insert("items", kept);
-        return QJsonDocument(stash).toJson(QJsonDocument::Compact);
+        return found ? QJsonDocument(stash).toJson(QJsonDocument::Compact) : QByteArray();
     }
 
     // The rate-limit headers the scripted API sends with every reply, as
@@ -327,8 +338,8 @@ public:
             {"click <button>", When::Started, false, &Impl::click,
              "a button by its text (click Login)"},
             {"choose <entry> in <list>", When::Started, false, &Impl::choose,
-             "league, realm, view, trade league, or a list of the search form by its caption "
-             "(Type, Priced)"},
+             "league, realm, view, trade league, price type, price currency, or a list of the "
+             "search form by its caption (Type, Priced)"},
             {"select <row>", When::Session, false, &Impl::select,
              "the first row of the tree whose name contains the text"},
             {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
@@ -345,8 +356,11 @@ public:
              "for the dialog the next menu line opens to ask for a text"},
             {"refresh <menu item>", When::Session, false, &Impl::refresh,
              "the menu item, and a refresh must then end; use menu where a reply is kept back"},
-            {"serve stash <n> [without <item> | as <text>]", When::Session, true, &Impl::serveStash,
-             "what the API answers for tab 1, 2 or 3 from now on"},
+            {"serve stash <n> [without <item> | with note <note> on <item> | named <name> | as <text>]",
+             When::Session, true, &Impl::serveStash,
+             "what the API answers for tab 1, 2 or 3 from now on: an item gone, an item priced "
+             "by a note, the tab renamed (which stays), any text; nothing more for the tab's "
+             "own reply again"},
             {"hold stash <n>", When::Session, true, &Impl::holdStash,
              "keeps that tab's reply back until release"},
             {"release", When::Session, true, &Impl::release, "lets the replies kept back go"},
@@ -376,6 +390,9 @@ public:
             {"row <name>", true, false, &Impl::showRow, "one row"},
             {"status", true, false, &Impl::showStatus, "the status bar"},
             {"editor", true, false, &Impl::showEditor, "the price editor"},
+            {"field <field>", true, false, &Impl::showField,
+             "what a box holds (price, <filter> min, <filter> max), and what it says of it "
+             "where it marks it as wrong"},
             {"menu <title>", true, false, &Impl::showMenu, "a menu's entries"},
             {"list <list>", false, false, &Impl::showList, "a list's entry, and its entries"},
             {"prices", true, false, &Impl::showPrices, "the prices in the user store on disk"},
@@ -692,9 +709,36 @@ private:
         return {};
     }
 
+    // The price editor's type and currency are buttons that open a menu,
+    // not lists: an entry is chosen in the menu, by its text.
+    QString chooseInEditor(const QString &entry, bool type)
+    {
+        if (!m_fixture->access().hasSession()) {
+            return "nobody has logged in yet";
+        }
+        const PriceEditorControls editor(m_fixture->window());
+        MenuChoiceButton *button = type ? editor.type : editor.currency;
+        if (!button->isEnabled()) {
+            return "the button is not enabled";
+        }
+        for (int i = 0; i < button->count(); ++i) {
+            if (button->entryText(i) == entry) {
+                chooseEntry(button, button->entryData(i));
+                return {};
+            }
+        }
+        return "the list has no such entry";
+    }
+
     QString choose(const QString &rest)
     {
         const qsizetype in = rest.lastIndexOf(" in ");
+        if ((in >= 0) && rest.mid(in + 4).startsWith("price ")) {
+            const QString which = rest.mid(in + 10);
+            return ((which == "type") || (which == "currency"))
+                       ? chooseInEditor(rest.first(in), which == "type")
+                       : QString("the price editor has `price type` and `price currency`");
+        }
         QComboBox *list = (in < 0) ? nullptr : listNamed(rest.mid(in + 4));
         if (!list) {
             return "choose <entry> in <list>: no such list";
@@ -776,28 +820,43 @@ private:
     // replaced, as by a user who selects it all first.
     QString box(const QString &field)
     {
-        AppFixture &f = *m_fixture;
-        if (field == "price") {
-            m_box = &f.priceBox();
-        } else if (field.endsWith(" min") || field.endsWith(" max")) {
-            // As AppFixture::numberBoxes finds them.
-            const bool labelled
-                = std::ranges::any_of(f.window().findChildren<QLabel *>(), [&](const QLabel *label) {
-                      return (label->text() == field.chopped(4)) && label->parentWidget()
-                             && (label->parentWidget()->findChildren<QLineEdit *>().size() == 2);
-                  });
-            if (!labelled) {
-                return "the search form has no such filter";
-            }
-            const auto boxes = f.numberBoxes(field.chopped(4));
-            m_box = field.endsWith(" min") ? boxes.first() : boxes.last();
-        } else {
-            return "the fields are `price`, `<filter> min` and `<filter> max`";
+        QLineEdit *found = nullptr;
+        const QString problem = boxNamed(field, found);
+        if (!problem.isEmpty()) {
+            return problem;
         }
+        // The price box, as the fixture gives it: with a buyout in chaos
+        // chosen where the type and the currency can be.
+        m_box = (field == "price") ? &m_fixture->priceBox() : found;
         if (!m_box->isEnabled()) {
             return "the box is not enabled";
         }
         m_box->selectAll();
+        return {};
+    }
+
+    // The box a field names, or why there is none; selects nothing.
+    QString boxNamed(const QString &field, QLineEdit *&found) const
+    {
+        AppFixture &f = *m_fixture;
+        if (field == "price") {
+            found = PriceEditorControls(f.window()).value;
+            return {};
+        }
+        if (!field.endsWith(" min") && !field.endsWith(" max")) {
+            return "the fields are `price`, `<filter> min` and `<filter> max`";
+        }
+        // As AppFixture::numberBoxes finds them.
+        const bool labelled
+            = std::ranges::any_of(f.window().findChildren<QLabel *>(), [&](const QLabel *label) {
+                  return (label->text() == field.chopped(4)) && label->parentWidget()
+                         && (label->parentWidget()->findChildren<QLineEdit *>().size() == 2);
+              });
+        if (!labelled) {
+            return "the search form has no such filter";
+        }
+        const auto boxes = f.numberBoxes(field.chopped(4));
+        found = field.endsWith(" min") ? boxes.first() : boxes.last();
         return {};
     }
 
@@ -891,29 +950,42 @@ private:
         return (tab <= m_fixture->tabs.size()) ? tab : 0;
     }
 
-    // `serve stash 2 without Sol Buckle`, `serve stash 2 as "text"`,
-    // `serve stash 2`: the tab's own reply again.
+    // `serve stash 2 without Sol Buckle`, `serve stash 1 with note ~b/o 5
+    // chaos on Viper Suit`, `serve stash 1 named ~price 9 chaos`, `serve
+    // stash 2 as "text"`, `serve stash 2`: the tab's own reply again.
     QString serveStash(const QString &rest)
     {
+        static const char *const form
+            = "serve stash <1 to 3> [without <item> | with note <note> on <item> | named <name> "
+              "| as <text>]";
         AppFixture &f = *m_fixture;
         const size_t tab = tabNumber(rest.section(' ', 0, 0));
         if (tab == 0) {
-            return "serve forum, or serve stash <1 to 3> [without <item> | as <text>]";
+            return form;
         }
         const AppFixture::Tab &served = f.tabs[tab - 1];
         const QString how = rest.section(' ', 1, 1);
         const QString what = rest.section(' ', 2);
         QByteArray reply = served.reply;
+        if (how == "named") {
+            // In the list and in the tab's own reply, as a tab renamed in the
+            // game; every tab answers with its own reply again.
+            f.renameTab(tab - 1, what);
+            m_served.clear();
+            return {};
+        }
         if (how == "as") {
             reply = what.toUtf8();
         } else if (how == "without") {
-            reply = withoutItem(served, what);
-            if (reply.size()
-                == QJsonDocument::fromJson(served.reply).toJson(QJsonDocument::Compact).size()) {
-                return "the tab has no such item";
-            }
+            reply = withItem(served, what, std::nullopt);
+        } else if ((how == "with") && what.startsWith("note ") && what.contains(" on ")) {
+            const qsizetype on = what.lastIndexOf(" on ");
+            reply = withItem(served, what.mid(on + 4), what.first(on).mid(5));
         } else if (!how.isEmpty()) {
-            return "serve stash <n> [without <item> | as <text>]";
+            return form;
+        }
+        if (reply.isEmpty()) {
+            return "the tab has no such item";
         }
         f.serveStash(served.id, reply);
         m_served[tab] = reply;
@@ -1095,6 +1167,19 @@ private:
                            shown("amount", editor.value, editor.value->text())};
     }
 
+    // A box that holds what it cannot take says so in its tool tip, and
+    // shows it in red (ui/fieldvalidity.h).
+    std::optional<QStringList> showField(const QString &field)
+    {
+        QLineEdit *box = nullptr;
+        const QString problem = boxNamed(field, box);
+        if (!problem.isEmpty()) {
+            return QStringList{"(" + problem + ")"};
+        }
+        const bool marked = !box->toolTip().isEmpty() && !box->styleSheet().isEmpty();
+        return QStringList{box->text() + (marked ? "  ! " + box->toolTip() : QString())};
+    }
+
     std::optional<QStringList> showMenu(const QString &title)
     {
         for (const QAction *menu : m_fixture->window().menuBar()->actions()) {
@@ -1169,7 +1254,7 @@ private:
                 }
             }
             found << (forum ? fields : QStringList{fields.join("  ")});
-            for (const char unencoded : {'[', ']', '"', ' ', '\''}) {
+            for (const char unencoded : {'[', ']', '"', ' ', '+', '\''}) {
                 if (forum && form.contains(unencoded)) {
                     found << "! the form holds an unencoded character";
                     break;

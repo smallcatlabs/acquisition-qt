@@ -154,7 +154,7 @@ After `start`:
 |---|---|
 | `login` | what the login window does once Login is pressed, then the load of what the store holds |
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
-| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, or a list of the search form by its caption (`Type`, `Priced`) |
+| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
@@ -163,7 +163,8 @@ After `start`:
 | `menu <item>` | a menu item by its text, the tree's context menu included |
 | `answer <text>` | for the dialog the next `menu` line opens to ask for a text |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
-| `serve stash <n> without <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on |
+| `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
+| `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
 | `hold stash <n>`, `release` | keeps that tab's reply back until released |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
 | `expect log <text>` | an error line this scenario is about |
@@ -178,6 +179,7 @@ What a checkpoint can print:
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |
 | `status`, `editor`, `menu <title>`, `list <list>` | the status bar; the price editor; a menu's entries; a list's entry |
+| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
 | `api`, `website`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
