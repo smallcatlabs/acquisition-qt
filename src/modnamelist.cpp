@@ -33,9 +33,13 @@ namespace {
 
 void ModNameList::Add(const QString &name)
 {
-    const auto [entry, added] = m_names.try_emplace(name.toCaseFolded(), Name{name});
-    if (!added) {
-        entry->second.spelling = std::min(entry->second.spelling, name);
+    const QString folded = name.toCaseFolded();
+    const auto [entry, added] = m_names.try_emplace(folded);
+    if (added || (name < entry->second.spelling)) {
+        entry->second.spelling = name;
+        entry->second.matched = PseudoModManager::SUMMING_MODS.contains(name)
+                                    ? WithPseudo(name).toCaseFolded()
+                                    : folded;
     }
 }
 
@@ -104,15 +108,21 @@ void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
 QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
 {
     static const QRegularExpression space(QStringLiteral("\\s+"));
-    const QStringList words = query.toCaseFolded().split(space, Qt::SkipEmptyParts);
-    if (words.isEmpty()) {
+    const QString typed = query.trimmed().toCaseFolded();
+    QStringList terms;
+    if (typed.startsWith('~')) {
+        terms = typed.sliced(1).split(space, Qt::SkipEmptyParts);
+    } else if (!typed.isEmpty()) {
+        terms = {typed};
+    }
+    if (terms.isEmpty()) {
         return {};
     }
 
     struct Match
     {
         bool sourced;
-        qsizetype inside; // words that start no word of the name
+        qsizetype inside; // terms that start no word of the name
         const Name *name;
         const QString *folded;
 
@@ -122,13 +132,12 @@ QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
     };
     std::vector<Match> matches;
     for (const auto &[folded, name] : m_names) {
-        const auto holds = [&folded](const QString &word) { return folded.contains(word); };
-        if (std::ranges::all_of(words, holds)) {
-            const auto inside = [&folded](const QString &word) {
-                return !StartsAWord(folded, word);
-            };
+        const QString &text = name.matched;
+        const auto holds = [&text](const QString &term) { return text.contains(term); };
+        if (std::ranges::all_of(terms, holds)) {
+            const auto inside = [&text](const QString &term) { return !StartsAWord(text, term); };
             matches.push_back({!WithoutSource(name.spelling).isEmpty(),
-                               std::ranges::count_if(words, inside),
+                               std::ranges::count_if(terms, inside),
                                &name,
                                &folded});
         }

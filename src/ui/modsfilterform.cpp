@@ -128,6 +128,7 @@ public:
         m_modText->setPlaceholderText("stat");
         QObject::connect(m_modText, &QLineEdit::textChanged, m_modText, [this] { checkName(); });
         m_modText->showName(state.mod);
+        checkName(); // no name is no change of the text, and has a tool tip
         m_delete = deleteButton("modsRowDelete", "Remove this filter");
 
         auto *layout = new QVBoxLayout(m_widget.get());
@@ -201,7 +202,8 @@ public:
 
     // Shows whether the text is a mod's name (#778): text that is not finds
     // nothing. Before the game data loads there are no names, and nothing is
-    // marked. The tool tip of a name has it whole, as the box may not.
+    // marked. The tool tip of a name has it whole, as the box may not; that of
+    // an empty box says what can be typed (ModNameList::Matches).
     void checkName()
     {
         const QString name = m_modText->text().trimmed();
@@ -210,9 +212,13 @@ public:
         ShowFieldValidity(
             *m_modText,
             invalid,
-            "Not a stat's name: type a word of the name and choose it from the list.");
+            "Not a stat's name: type part of one, or ~ and words of it, and choose it from the "
+            "list.");
         if (!invalid) {
-            m_modText->setToolTip(m_modText->text());
+            m_modText->setToolTip(
+                name.isEmpty()
+                    ? "Part of a stat's name, or ~ and words of it in any order: ~max life"
+                    : m_modText->text());
         }
     }
 

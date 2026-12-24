@@ -20,6 +20,7 @@
 #include "logcapture.h"
 #include "modlist.h"
 #include "modnamelist.h"
+#include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -129,7 +130,8 @@ private slots:
     void sourcedNamesComeAfterPlainOnes();
     void aSourcedNameIsKnownByItsPlainName();
     // #541: what the Mods filter offers for what is typed.
-    void modNameMatchesHoldEveryWord();
+    void modNameMatchesHoldTheTextOrItsWords();
+    void pseudoModsAreFoundByTheirKind();
     void modNameMatchesRankWordStartsThenShortNames();
     void modNameMatchesRankNamesOfMoreItemsFirst();
     void modNameCountTakesCaseTwinsAsOneName();
@@ -1469,7 +1471,7 @@ void ItemTest::sourcedNamesComeAfterPlainOnes()
                           "#% increased maximum Life",
                           "explicit +# to maximum Life",
                           "implicit +# to maximum Life"}));
-    QCOMPARE(names.Matches("implicit life", 50), QStringList({"implicit +# to maximum Life"}));
+    QCOMPARE(names.Matches("~impl max life", 50), QStringList({"implicit +# to maximum Life"}));
     QCOMPARE(names.Matches("implicit", 50),
              QStringList({"Implicit Modifiers Cannot Be Changed",
                           "implicit +# to maximum Life",
@@ -1508,10 +1510,11 @@ void ItemTest::aSourcedNameIsKnownByItsPlainName()
     QVERIFY(!names.contains("crafted explicit +# to maximum Life"));
 }
 
-// #541: a name is offered when it holds every typed word, in any order and
-// whatever their case, and a word may be part of a longer one. A query of
-// no words offers nothing. Names of the game data.
-void ItemTest::modNameMatchesHoldEveryWord()
+// #800: a name is offered when it holds the typed text whole, whatever its
+// case. After a "~" the text is words, and a name is offered when it holds
+// each of them, in any order; a word may be part of a longer one (#541). No
+// text, and a "~" without words, offer nothing. Names of the game data.
+void ItemTest::modNameMatchesHoldTheTextOrItsWords()
 {
     ModNameList names;
     names.SetNames({"+# to maximum Life",
@@ -1520,14 +1523,48 @@ void ItemTest::modNameMatchesHoldEveryWord()
                     "+# to maximum Mana",
                     "#% increased Lifeforce"});
 
-    QCOMPARE(names.Matches("max LIFE", 50),
-             QStringList({"+# to maximum Life", "#% increased maximum Life"}));
-    QCOMPARE(names.Matches("life max", 50), names.Matches("max LIFE", 50));
-    QCOMPARE(names.Matches("  maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    const QStringList maximumLife = {"+# to maximum Life", "#% increased maximum Life"};
+    QCOMPARE(names.Matches(" maximum LIFE ", 50), maximumLife);
     QCOMPARE(names.Matches("ifefor", 50), QStringList({"#% increased Lifeforce"}));
-    QCOMPARE(names.Matches("max energy", 50), QStringList());
-    QCOMPARE(names.Matches("", 50), QStringList());
-    QCOMPARE(names.Matches("   ", 50), QStringList());
+    QCOMPARE(names.Matches("max life", 50), QStringList());
+    QCOMPARE(names.Matches("life maximum", 50), QStringList());
+    QCOMPARE(names.Matches("maximum  life", 50), QStringList());
+
+    QCOMPARE(names.Matches("~max LIFE", 50), maximumLife);
+    QCOMPARE(names.Matches("~life max", 50), maximumLife);
+    QCOMPARE(names.Matches("  ~ maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    QCOMPARE(names.Matches("~max  life", 50), maximumLife); // an empty term asks nothing
+    QCOMPARE(names.Matches("~max energy", 50), QStringList());
+
+    for (const char *none : {"", "   ", "~", " ~  "}) {
+        QCOMPARE(names.Matches(none, 50), QStringList());
+    }
+}
+
+// #800: a pseudo-mod is found by the word "pseudo" whether or not its name
+// has it, and is offered under its name. The word is no part of the name.
+void ItemTest::pseudoModsAreFoundByTheirKind()
+{
+    const auto data = realStatTranslations();
+    const auto item = makeItem(*data, "life", R"json(,
+        "implicitMods": [{"description": "+30 to maximum Life"}]
+    )json");
+    ModNameList names;
+    names.SetGameData(*data);
+    names.AddOwnTextNames({item});
+    const QString total = "+# total maximum Life";
+    QCOMPARE(names.Matches("~pseu max life", 50), QStringList({total}));
+    QVERIFY(names.Matches("~max life", 50).contains(total));
+    QVERIFY(names.contains(total));
+    QVERIFY(!names.contains("pseudo " + total));
+
+    const QStringList all = names.Matches("pseudo", names.size());
+    for (const auto &[name, pseudo] : PseudoModManager::SUMMING_MODS) {
+        QVERIFY2(all.contains(name), qPrintable(name));
+    }
+    // A name that has the word has it once.
+    QVERIFY(names.contains("pseudo #% increased Fire Damage"));
+    QCOMPARE(names.Matches("pseudo pseudo", 50), QStringList());
 }
 
 // #541: names whose every typed word starts a word of theirs come first,
@@ -1702,7 +1739,7 @@ void ItemTest::modNameListHoldsCaseTwinsOnce()
         QCOMPARE(names.size(), 2);
         QVERIFY(names.contains(upper));
         QVERIFY(names.contains(lower));
-        QCOMPARE(names.Matches("block spell shield", 50), QStringList({upper}));
+        QCOMPARE(names.Matches("~block spell shield", 50), QStringList({upper}));
     }
 }
 

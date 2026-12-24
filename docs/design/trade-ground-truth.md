@@ -342,6 +342,21 @@ league, nothing for pc) only as parts of the address. Not established: how
 long the short ids of older links go on working, and whether the site turns
 one into a link of the new kind when it is opened.
 
+**T46. The site's stat box takes text whole, or as terms after a `~`, and
+matches the stat's type with its text.** [SITE — Confirmed; the site's
+script, read December 24, 2026]
+The typed text is lowercased and trimmed. If it begins with `~`, the rest
+is split at single spaces and each piece is trimmed; otherwise the whole
+text is one term. A stat is listed when its label, lowercased, contains
+every term, in any order. An empty term is in every label, so `~` alone
+lists every stat. The label matched is `"(" + type + ") " + text`, the type
+being `pseudo`, `explicit`, `implicit`, `fractured`, `enchant`, `crafted`
+and so on, and the first line break of a text of several lines being a
+space: `~pseu max life` finds the pseudo totals by their type. Nothing
+ranks the matches: they stay in the site's order, grouped by type, and at
+most 500 are shown. The script was fetched for this work (#800), not saved
+from a browser by the maintainer as the SITE tag otherwise means.
+
 ### The API
 
 **T5. `Item` carries both `note` and `forum_note`, each "user-generated
