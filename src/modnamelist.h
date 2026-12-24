@@ -51,26 +51,30 @@ public:
     bool contains(const QString &name) const;
     qsizetype size() const { return static_cast<qsizetype>(m_names.size()); }
 
-    // The first `limit` names that hold every word of `query`, case ignored
-    // and in any order, a word perhaps inside a longer one. Names with a
-    // source come after all those without. Within each kind, names that more
-    // of the counted items have come first (CountItems), so a name no item
-    // has comes after those some item has. Among names that as many items
-    // have, those in which more of the words start a word come first, then
-    // shorter names, then by name, case ignored. A word starts at the start
-    // of the name or after a character that is not a letter or a digit. A
-    // query of no words matches no name.
+    // The first `limit` names that hold `query`, case and the white space
+    // around it ignored. A query that begins with "~" is terms, split at
+    // white space: a name holds it when it holds each term, in any order and
+    // perhaps inside a longer word (#800). A pseudo-mod is matched as if its
+    // name began with "pseudo", as some do. Names with a source come after
+    // all those without. Within each kind, names that more of the counted
+    // items have come first (CountItems), so a name no item has comes after
+    // those some item has. Among names that as many items have, those in
+    // which more of the terms start a word come first, then shorter names,
+    // then by name, case ignored. A word starts at the start of the name or
+    // after a character that is not a letter or a digit. A query of no terms
+    // matches no name.
     QStringList Matches(const QString &query, qsizetype limit) const;
 
 private:
     struct Name
     {
         QString spelling;
+        QString matched;     // what Matches looks in, case folded; never shown
         qsizetype items = 0; // what CountItems counted
     };
 
     void Add(const QString &name);
 
-    // Each name by its case-folded form, which Matches reads.
+    // Each name by its case-folded form.
     std::map<QString, Name> m_names;
 };
