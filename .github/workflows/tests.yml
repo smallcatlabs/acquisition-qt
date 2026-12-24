@@ -507,10 +507,18 @@ jobs:
       # On Windows the offscreen platform finds no fonts by itself and draws
       # every letter as an empty box; QT_QPA_FONTDIR gives it the system's, so
       # that a screenshot kept with a failed run can be read.
+      #
+      # TMP and TEMP: the tests keep their files in the temporary directory,
+      # which on this runner is on the system disk (C:). A sync to disk takes
+      # 7 ms there and 0.35 ms on the disk the checkout is on (D:), and the
+      # tests on SQLite files sync thousands of times: with their files on
+      # C: this step took 216 s, and 96 s with them here (BUILD.md, "Tests").
       - name: Test
         env:
           ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
           QT_QPA_FONTDIR: C:\Windows\Fonts
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
         run: ctest --preset release --parallel
 
       - name: Upload test output and screenshots
