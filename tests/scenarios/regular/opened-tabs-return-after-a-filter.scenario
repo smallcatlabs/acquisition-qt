@@ -43,8 +43,14 @@ check rows changes
 
 # By Item is left the same way a filter is.
 choose By Item in view
-check list view
-  | By Item of By Tab, By Item
+check rows changes
+  | - [-] #16, "KB/CF Champ"
+  | + [-] All Items
+  | +       Sol Buckle Chain Belt | price 2 chaos
+  | +       Hypnotic Finger Moonstone Ring | price 2 chaos
+  | - [+] #22, "~price 2 chaos" [price 2 chaos]
+  | - [-] #24, "Market"
+  | +       Grim Arbiter Searching Eye Jewel | price 2 chaos
 choose By Tab in view
 check rows changes
 
@@ -93,8 +99,13 @@ check rows changes
 clear Item Level min
 check rows changes
 
-# Tabs opened with Expand All, and a filter that ends by text that is not a
-# number, so no filter: every tab is back, open as it was.
+# Every tab closed, then opened with Expand All; and a filter that ends by
+# text that is not a number, so no filter: every tab is back, open as it was.
+collapse all
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
 menu Expand All
 check rows
   | [-] #16, "KB/CF Champ"
