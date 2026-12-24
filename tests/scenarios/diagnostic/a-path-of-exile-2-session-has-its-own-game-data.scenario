@@ -1,0 +1,26 @@
+# has settled the realm, a login to the realm poe2 asks for Path of Exile 2's
+# files and no others, and the Type list offers that data's item classes.
+# From tst_appsmoke::aPathOfExile2SessionHasItsOwnGameData.
+scene poe2
+empty store
+start
+check game data
+login
+check game data
+  | GET /poe2/version.txt
+  | GET /poe2/stat_translations/stat_descriptions.min.json
+  | GET /poe2/mods.min.json
+  | GET /poe2/base_items.min.json
+  | GET /poe2/item_classes.min.json
+
+# "<any>", the trade site's two sets (#779), Captured Beasts, and the two
+# classes the data has. A choice finds the character's item.
+refresh Fetch tabs list
+select ExampleCharacter1
+refresh Refresh Selected
+check list Type
+  | <any> of <any>, Any Accessory, Any Flask, Belts, Captured Beasts, Mana Flasks
+choose Mana Flasks in Type
+check rows
+  | [-] ExampleCharacter1
+  |       Lesser Mana Flask
