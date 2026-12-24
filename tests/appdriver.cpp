@@ -1,0 +1,1389 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The driver (appdriver.h): the scenario language, a line at a time, on the
+// application of appfixture.h. tests/scenarios/README.md has the words as a
+// person reads them; the two tables below are what is dispatched on.
+
+#include "appdriver.h"
+
+#include <QAbstractItemModelTester>
+#include <QClipboard>
+#include <QDesktopServices>
+#include <QNetworkCookie>
+#include <QNetworkCookieJar>
+#include <QPointer>
+#include <QPushButton>
+#include <QTest>
+
+#include <map>
+#include <mutex>
+#include <thread>
+
+#include <spdlog/sinks/callback_sink.h>
+#include <spdlog/sinks/dist_sink.h>
+#include <spdlog/spdlog.h>
+
+#include "appfixture.h"
+#include "datastore/sqlitedatastore.h"
+#include "util/oauthtoken.h"
+#include "viewtranscript.h"
+
+// Stands in for the user's browser: QDesktopServices hands it every http and
+// https address the application asks to open, and it opens nothing.
+class DriverBrowser : public QObject
+{
+    Q_OBJECT
+public:
+    QStringList opened;
+public slots:
+    void open(const QUrl &url) { opened << url.toString(); }
+};
+
+namespace {
+
+    constexpr const char *kTokenUrl = "https://www.pathofexile.com/oauth/token";
+
+    // A file a `restart` leaves in the data directory it hands on. The next
+    // process takes over, and removes at its end, only a directory that
+    // holds it: never one that somebody named on the command line.
+    constexpr const char *kHandedOn = "scenario-handed-on";
+
+    // Everything logged while the driver lives, the application's log and
+    // Qt's own messages; and of it the lines that break a rule: an error the
+    // application logged, and what the model tester found.
+    std::mutex g_log_mutex;
+    QStringList g_log;
+    QStringList g_errors;
+    std::function<void(const QString &)> g_said;
+
+    // `said`: at info or above, which is what a trace prints.
+    void appendLog(const QString &line, bool error, bool said)
+    {
+        std::function<void(const QString &)> tell;
+        {
+            const std::lock_guard lock(g_log_mutex);
+            g_log << line;
+            if (error) {
+                g_errors << line;
+            }
+            tell = said ? g_said : nullptr;
+        }
+        // Outside the lock, and not for what the callback itself logs.
+        thread_local bool telling = false;
+        if (tell && !std::exchange(telling, true)) {
+            tell(line);
+            telling = false;
+        }
+    }
+
+    void captureQtMessage(QtMsgType, const QMessageLogContext &context, const QString &message)
+    {
+        // QAbstractItemModelTester reports through this category.
+        const bool tester = context.category && (qstrcmp(context.category, "qt.modeltest") == 0);
+        appendLog("qt: " + message, tester, true);
+    }
+
+    // The application's logger, built as logging::init builds it (F42): the
+    // log panel attaches through the hub, and every level is kept. Once in a
+    // process.
+    void captureLog()
+    {
+        static bool captured = false;
+        if (std::exchange(captured, true)) {
+            return;
+        }
+        auto capture = std::make_shared<spdlog::sinks::callback_sink_mt>(
+            [](const spdlog::details::log_msg &message) {
+                appendLog(QString::fromUtf8(message.payload.data(),
+                                            qsizetype(message.payload.size())),
+                          message.level >= spdlog::level::err,
+                          message.level >= spdlog::level::info);
+            });
+        auto hub = std::make_shared<spdlog::sinks::dist_sink_mt>();
+        const std::vector<spdlog::sink_ptr> sinks{capture, hub};
+        auto logger = std::make_shared<spdlog::logger>("main", sinks.begin(), sinks.end());
+        logger->set_level(spdlog::level::trace);
+        spdlog::register_logger(logger);
+        spdlog::set_default_logger(logger);
+        qInstallMessageHandler(captureQtMessage);
+    }
+
+    // The reply for a tab with the item named `name` taken out of it.
+    QByteArray withoutItem(const AppFixture::Tab &tab, const QString &name)
+    {
+        QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
+        QJsonArray kept;
+        for (const QJsonValue &item : stash.value("items").toArray()) {
+            if (item.toObject().value("name").toString() != name) {
+                kept.append(item);
+            }
+        }
+        stash.insert("items", kept);
+        return QJsonDocument(stash).toJson(QJsonDocument::Compact);
+    }
+
+    // The rate-limit headers the scripted API sends with every reply, as
+    // AppFixture's own answers carry them: one rule with room to spare.
+    QList<QNetworkReply::RawHeaderPair> apiHeaders(const QByteArray &policy)
+    {
+        return {{"X-Rate-Limit-Policy", policy},
+                {"X-Rate-Limit-Rules", "Account"},
+                {"X-Rate-Limit-Account", "30:10:60"},
+                {"X-Rate-Limit-Account-State", "1:10:0"},
+                {"Date", httpDateNow()}};
+    }
+
+    // A token a line names: invented, and recognisable in a log.
+    QString tokenPart(const QString &name, const QString &part)
+    {
+        return QString("fake-%1-%2-token").arg(name, part);
+    }
+
+    // The token `name` as the token endpoint grants it. No reply of that
+    // endpoint was ever captured; tst_applogin.cpp says what this shape is
+    // taken from.
+    QByteArray grantedToken(const QString &name)
+    {
+        return QJsonDocument(
+                   QJsonObject{{"access_token", tokenPart(name, "access")},
+                               {"expires_in", 36000},
+                               {"token_type", "bearer"},
+                               {"scope", "account:leagues account:characters account:stashes"},
+                               {"username", AppFixture::kAccount},
+                               {"sub", "00000000-0000-4000-8000-000000000000"},
+                               {"refresh_token", tokenPart(name, "refresh")}})
+            .toJson(QJsonDocument::Compact);
+    }
+
+    QString globalStorePath(const AppFixture &fixture)
+    {
+        return fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    }
+
+    QString verbOf(const ScriptedNetwork::Request &request)
+    {
+        return (request.op == QNetworkAccessManager::HeadOperation)   ? "HEAD"
+               : (request.op == QNetworkAccessManager::PostOperation) ? "POST"
+                                                                      : "GET";
+    }
+
+    // A list's current entry, and its entries when they are few.
+    QString entriesOf(const QComboBox &list)
+    {
+        QStringList all;
+        for (int i = 0; i < list.count(); ++i) {
+            all << list.itemText(i);
+        }
+        return QString("%1 of %2")
+            .arg(list.currentText().isEmpty() ? "(nothing)" : list.currentText(),
+                 (all.size() > 8) ? QString("%1 entries").arg(all.size()) : all.join(", "));
+    }
+
+    // A list by the name its object has, by a short word for it, or by the
+    // caption beside it in the search form.
+    QComboBox *listNamed(const QString &name)
+    {
+        static const QHash<QString, QString> words{{"league", "leagueComboBox"},
+                                                   {"realm", "realmComboBox"},
+                                                   {"view", "viewComboBox"},
+                                                   {"trade league", "tradeLeagueComboBox"}};
+        QComboBox *found = nullptr;
+        for (QWidget *widget : QApplication::allWidgets()) {
+            auto *list = qobject_cast<QComboBox *>(widget);
+            const auto *caption = qobject_cast<QLabel *>(widget);
+            if (list && (list->objectName() == words.value(name, name))) {
+                found = list;
+            } else if (caption && (caption->text() == name) && caption->parentWidget()) {
+                if (auto *beside = caption->parentWidget()->findChild<QComboBox *>()) {
+                    found = beside;
+                }
+            }
+        }
+        return found;
+    }
+
+    // The words a form begins with, by which a line is known: `serve stash`
+    // of `serve stash <n> [without <item> | as <text>]`.
+    QString keyOf(const char *form)
+    {
+        const QString text = QString::fromLatin1(form);
+        const qsizetype end = text.indexOf(QRegularExpression("[<\\[]"));
+        return ((end < 0) ? text : text.first(end)).trimmed();
+    }
+
+    // The entry of a table that `text` is written in: the one with the most
+    // words. `rest` is what follows them.
+    template<typename Entry>
+    const Entry *match(const std::vector<Entry> &table, const QString &text, QString &rest)
+    {
+        const Entry *found = nullptr;
+        qsizetype longest = -1;
+        for (const Entry &entry : table) {
+            const QString key = keyOf(entry.form);
+            const bool takes = (qsizetype(qstrlen(entry.form)) > key.size());
+            const bool is = (text == key) || (takes && text.startsWith(key + ' '));
+            if (is && (key.size() > longest)) {
+                found = &entry;
+                longest = key.size();
+                rest = text.mid(key.size()).trimmed();
+            }
+        }
+        return found;
+    }
+
+    template<typename Entry>
+    std::vector<AppDriver::Word> listed(const std::vector<Entry> &table)
+    {
+        std::vector<AppDriver::Word> words;
+        for (const Entry &entry : table) {
+            words.push_back({entry.form, entry.meaning, entry.script});
+        }
+        return words;
+    }
+
+} // namespace
+
+class AppDriver::Impl
+{
+public:
+    explicit Impl(Options options)
+        : m_options(std::move(options))
+    {
+        captureLog();
+        {
+            const std::lock_guard lock(g_log_mutex);
+            g_said = m_options.said;
+        }
+        QDesktopServices::setUrlHandler("https", &m_browser, "open");
+        QDesktopServices::setUrlHandler("http", &m_browser, "open");
+    }
+
+    ~Impl()
+    {
+        QDesktopServices::unsetUrlHandler("https");
+        QDesktopServices::unsetUrlHandler("http");
+        const std::lock_guard lock(g_log_mutex);
+        g_said = nullptr;
+    }
+
+    // When a line may be written.
+    enum class When {
+        BeforeStart, // what the application starts over
+        Any,
+        Started, // an application, logged in or not
+        Session, // somebody is logged in
+    };
+
+    struct Line
+    {
+        const char *form;
+        When when;
+        bool script;
+        QString (Impl::*run)(const QString &rest);
+        const char *meaning;
+    };
+
+    struct Thing
+    {
+        const char *form;
+        bool session; // of the main window: "(no session)" before a login
+        bool script;
+        std::optional<QStringList> (Impl::*show)(const QString &rest);
+        const char *meaning;
+    };
+
+    // clang-format off
+    static const std::vector<Line> &lines()
+    {
+        static const std::vector<Line> table{
+            {"empty store", When::BeforeStart, true, &Impl::emptyStore,
+             "no account data: what is shown later came by a refresh. Without it the store "
+             "holds the scene's three tabs"},
+            {"setting <key> <value>", When::BeforeStart, true, &Impl::setting,
+             "a line of settings.ini"},
+            {"stored token <name>", When::BeforeStart, true, &Impl::storedToken,
+             "a login an earlier run stored"},
+            {"serve token <name>", When::Any, true, &Impl::serveToken,
+             "the token endpoint grants this token from now on"},
+            {"secret <name> <value>", When::Any, false, &Impl::secret,
+             "a text that must never be logged; write it <name> afterwards"},
+            {"expect log <text>", When::Any, false, &Impl::expectLog,
+             "an error line that is meant to be logged"},
+            {"start", When::BeforeStart, false, &Impl::start,
+             "builds the application; the login window is shown"},
+            {"login", When::Started, false, &Impl::login,
+             "what the login window does once Login is pressed, then the load of what the "
+             "store holds"},
+            {"click <button>", When::Started, false, &Impl::click,
+             "a button by its text (click Login)"},
+            {"choose <entry> in <list>", When::Started, false, &Impl::choose,
+             "league, realm, view, trade league, or a list of the search form by its caption "
+             "(Type, Priced)"},
+            {"select <row>", When::Session, false, &Impl::select,
+             "the first row of the tree whose name contains the text"},
+            {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
+            {"collapse <row|all>", When::Session, false, &Impl::collapse, "closes a row of the tree"},
+            {"type <text> in <field>", When::Session, false, &Impl::type,
+             "price, <filter> min, <filter> max; replaces what the box holds"},
+            {"clear <field>", When::Session, false, &Impl::clear, "empties the box"},
+            {"press enter", When::Session, false, &Impl::pressEnter, "in the box typed in last"},
+            {"open group <heading>", When::Session, false, &Impl::openGroup,
+             "a group of the search form"},
+            {"menu <item>", When::Session, false, &Impl::menu,
+             "a menu item by its text, the tree's context menu included"},
+            {"answer <text>", When::Session, false, &Impl::answer,
+             "for the dialog the next menu line opens to ask for a text"},
+            {"refresh <menu item>", When::Session, false, &Impl::refresh,
+             "the menu item, and a refresh must then end; use menu where a reply is kept back"},
+            {"serve stash <n> [without <item> | as <text>]", When::Session, true, &Impl::serveStash,
+             "what the API answers for tab 1, 2 or 3 from now on"},
+            {"hold stash <n>", When::Session, true, &Impl::holdStash,
+             "keeps that tab's reply back until release"},
+            {"release", When::Session, true, &Impl::release, "lets the replies kept back go"},
+            {"serve forum", When::Session, true, &Impl::serveForum, "the captured forum pages"},
+            {"serve forum signed out", When::Session, true, &Impl::serveForumSignedOut,
+             "the forum as it answers a session id that is not logged in"},
+            {"restart", When::Started, false, &Impl::restart,
+             "quits and starts again over the same data directory, in a new process, with the "
+             "script as at start"},
+            {"check <what>", When::Started, false, &Impl::check, "shows one thing, a line each"},
+        };
+        return table;
+    }
+
+    static const std::vector<Thing> &things()
+    {
+        static const std::vector<Thing> table{
+            {"tree", true, false, &Impl::showTree,
+             "name and price of every visible row, with the marks of the selection and the "
+             "current row"},
+            {"rows", true, false, &Impl::showRows,
+             "the same without the marks, where nothing is selected"},
+            {"tree changes", true, false, &Impl::showTreeChanges,
+             "the lines that differ from the last check tree"},
+            {"rows changes", true, false, &Impl::showRowsChanges,
+             "the lines that differ from the last check rows"},
+            {"row <name>", true, false, &Impl::showRow, "one row"},
+            {"status", true, false, &Impl::showStatus, "the status bar"},
+            {"editor", true, false, &Impl::showEditor, "the price editor"},
+            {"menu <title>", true, false, &Impl::showMenu, "a menu's entries"},
+            {"list <list>", false, false, &Impl::showList, "a list's entry, and its entries"},
+            {"prices", true, false, &Impl::showPrices, "the prices in the user store on disk"},
+            {"refresh", true, false, &Impl::showRefresh,
+             "how each refresh since the last look ended: clean; completed, 1 skipped; failed"},
+            {"api", false, true, &Impl::showApi, "the API requests made since the last look"},
+            {"website", false, true, &Impl::showWebsite,
+             "the requests to the website made since the last look"},
+            {"post <fields>", false, true, &Impl::showPost,
+             "those fields of each form posted to the forum since the last look"},
+            {"token posts", false, true, &Impl::showTokenPosts,
+             "each form posted to the token endpoint since the last look"},
+            {"dialogs", false, false, &Impl::showDialogs, "the dialogs that opened since"},
+            {"browser", false, false, &Impl::showBrowser,
+             "the addresses the browser was sent to since"},
+            {"login", false, false, &Impl::showLogin, "the login window"},
+            {"session", false, false, &Impl::showSession, "who is logged in, and which window is shown"},
+            {"stored token", false, false, &Impl::showStoredToken, "the stored login"},
+            {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
+            {"clipboard", false, false, &Impl::showClipboard, "the clipboard"},
+        };
+        return table;
+    }
+    // clang-format on
+
+    void before(const QString &text)
+    {
+        QString rest;
+        const Line *line = match(lines(), text.trimmed(), rest);
+        if (!line || rest.isEmpty()) {
+            m_before_started |= (line && (line->run == &Impl::start));
+        } else if ((line->run == &Impl::secret) || (line->run == &Impl::expectLog)
+                   || ((line->run == &Impl::serveToken) && !m_before_started)) {
+            (void) (this->*line->run)(unnamed(rest));
+        } else if ((line->run == &Impl::serveToken) || (line->run == &Impl::storedToken)) {
+            nameToken(rest);
+        }
+    }
+
+    Answer line(const QString &text)
+    {
+        Answer answer;
+        if (m_ended) {
+            answer.problem = "the application has quit: after `restart` a new process goes on";
+            return answer;
+        }
+        resume();
+        // The rules are looked at on both sides of a line: what came since
+        // the line before, and what this one did and set off.
+        answer.problem = settle();
+        if (answer.problem.isEmpty()) {
+            answer.problem = brokenRules();
+        }
+        if (answer.problem.isEmpty()) {
+            answer.problem = act(text.trimmed());
+        }
+        if (answer.problem.isEmpty()) {
+            watchSession();
+            answer.problem = settle();
+        }
+        if (answer.problem.isEmpty()) {
+            answer.problem = brokenRules();
+        }
+        answer.shown = std::exchange(m_shown, std::nullopt);
+        answer.handed_on = std::exchange(m_handed_on, QString());
+        return answer;
+    }
+
+    Answer end()
+    {
+        Answer answer;
+        if (m_ended) {
+            return answer;
+        }
+        resume();
+        answer.problem = settle();
+        if (answer.problem.isEmpty()) {
+            answer.problem = brokenRules();
+        }
+        if (answer.problem.isEmpty()) {
+            answer.problem = endRules();
+        }
+        return answer;
+    }
+
+    QImage picture()
+    {
+        if (!m_fixture) {
+            return {};
+        }
+        if (m_fixture->access().hasSession()) {
+            return m_fixture->window().grab().toImage();
+        }
+        return m_fixture->access().login().grab().toImage();
+    }
+
+    QStringList news()
+    {
+        QStringList lines;
+        if (!m_fixture) {
+            return lines;
+        }
+        const auto &requests = m_fixture->network->requests();
+        for (; m_told < requests.size(); ++m_told) {
+            lines << "request: " + verbOf(requests[m_told]) + ' ' + requests[m_told].url.toString();
+        }
+        if (m_fixture->access().hasSession()) {
+            const QStringList shown = QStringList{"status: " + showStatus({})->join(" | ")}
+                                      + viewTranscript(m_fixture->tree(), 2);
+            if (shown != m_told_window) {
+                lines << shown;
+                m_told_window = shown;
+            }
+        }
+        return lines;
+    }
+
+private:
+    // The start after a `restart`: over what the process before this one
+    // left, with the script as it was at its `start`.
+    void resume()
+    {
+        if (m_options.handed_on.isEmpty() || m_fixture || std::exchange(m_resumed, true)) {
+            return;
+        }
+        // Only a directory a `restart` left is taken, and later removed.
+        if (!isHandedOn(m_options.handed_on)) {
+            qFatal("AppDriver: %s is not a directory a `restart` left",
+                   qPrintable(m_options.handed_on));
+        }
+        m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
+            if (!QDir(f.dir.path()).removeRecursively()
+                || !QDir().rename(m_options.handed_on, f.dir.path())
+                || !QFile::remove(f.dir.filePath(kHandedOn))) {
+                qFatal("AppDriver: cannot take over %s", qPrintable(m_options.handed_on));
+            }
+            for (const auto &given : m_given) {
+                given(f);
+            }
+        });
+    }
+
+    // A line finds the application settled, and leaves it so: everything set
+    // off has happened, with the waits on the application's clock skipped
+    // (AppFixture::settle), so no line says how long to wait. What is still
+    // open is what the script keeps back (`hold`). The stored items are
+    // waited for by name: another thread loads them at login, which neither
+    // the event loop nor the clock knows of.
+    QString settle()
+    {
+        if (!m_fixture) {
+            return {};
+        }
+        m_fixture->settle();
+        if (m_fixture->access().hasSession() && !m_loaded) {
+            if (!waitFor([this] { return m_loaded; })) {
+                return "the stored items did not load";
+            }
+            m_fixture->settle();
+        }
+        return {};
+    }
+
+    // Until `done`, for what a line itself waits for: the end of the refresh
+    // it asked for.
+    bool waitFor(const std::function<bool()> &done)
+    {
+        return m_fixture->waitFor(done, m_options.timeout);
+    }
+
+    QString act(const QString &text)
+    {
+        QString rest;
+        const Line *line = match(lines(), text, rest);
+        if (!line) {
+            return "no such word; tests/scenarios/README.md lists them";
+        }
+        if (rest.isEmpty() && (keyOf(line->form) != line->form)) {
+            return QString("it is written: %1").arg(line->form);
+        }
+        const bool started = (m_fixture != nullptr);
+        if ((line->when == When::BeforeStart) && started) {
+            return "this comes before `start`";
+        }
+        if (((line->when == When::Started) || (line->when == When::Session)) && !started) {
+            return "the application is not started: `start` comes first";
+        }
+        if ((line->when == When::Session) && !m_fixture->access().hasSession()) {
+            return "nobody has logged in yet";
+        }
+        return (this->*line->run)((line->run == &Impl::check) ? rest : unnamed(rest));
+    }
+
+    // A secret is written by its name, `answer <session id>`.
+    QString unnamed(QString rest) const
+    {
+        for (const auto &[name, value] : m_secrets) {
+            rest.replace("<" + name + ">", value);
+        }
+        return rest;
+    }
+
+    // --- before `start`: what the application starts over ---
+
+    QString emptyStore(const QString &)
+    {
+        m_given.push_back([](AppFixture &f) {
+            if (!QDir(f.dir.filePath("data")).removeRecursively()) {
+                qFatal("AppDriver: cannot empty the data directory");
+            }
+        });
+        return {};
+    }
+
+    QString setting(const QString &rest)
+    {
+        m_given.push_back([rest](AppFixture &f) {
+            QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
+            settings.setValue(rest.section(' ', 0, 0), rest.section(' ', 1));
+        });
+        return {};
+    }
+
+    // A line that names a token names its two parts, as secrets.
+    void nameToken(const QString &name)
+    {
+        for (const char *part : {"access", "refresh"}) {
+            m_secrets.push_back({name + ' ' + part, tokenPart(name, part)});
+        }
+    }
+
+    // A token an earlier run stored, the way OAuthManager does.
+    QString storedToken(const QString &name)
+    {
+        nameToken(name);
+        m_given.push_back([name](AppFixture &f) {
+            const QVariantMap fields
+                = QJsonDocument::fromJson(grantedToken(name)).object().toVariantMap();
+            SqliteDataStore(globalStorePath(f))
+                .Set(DataStore::ReplaceOnly::OAuthToken,
+                     serializeTestToken(OAuthToken::fromTokens(fields)));
+        });
+        return {};
+    }
+
+    QString serveToken(const QString &name)
+    {
+        nameToken(name);
+        const auto serve = [name](AppFixture &f) {
+            f.network->answer(kTokenUrl,
+                              {.body = grantedToken(name),
+                               .headers = {{"Content-Type", "application/json"},
+                                           {"X-Rate-Limit-Policy", "token-request-limit"},
+                                           {"X-Rate-Limit-Rules", "Ip"},
+                                           {"X-Rate-Limit-Ip", "60:30:30"},
+                                           {"X-Rate-Limit-Ip-State", "1:30:0"}}});
+        };
+        if (m_fixture) {
+            serve(*m_fixture);
+        } else {
+            m_given.push_back(serve);
+        }
+        return {};
+    }
+
+    // `secret session id 0011...` names its last word, shown as <session id>.
+    QString secret(const QString &rest)
+    {
+        m_secrets.push_back({rest.section(' ', 0, -2), rest.section(' ', -1)});
+        return {};
+    }
+
+    QString expectLog(const QString &text)
+    {
+        m_expected_errors << text;
+        return {};
+    }
+
+    QString start(const QString &)
+    {
+        m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
+            for (const auto &given : m_given) {
+                given(f);
+            }
+        });
+        return {};
+    }
+
+    // --- the application ---
+
+    QString login(const QString &)
+    {
+        m_fixture->logIn();
+        return m_fixture->access().hasSession() ? QString() : "the login was refused";
+    }
+
+    QString click(const QString &text)
+    {
+        QPushButton *button = nullptr;
+        for (QWidget *widget : QApplication::allWidgets()) {
+            auto *candidate = qobject_cast<QPushButton *>(widget);
+            if (candidate && candidate->isVisible() && (candidate->text() == text)) {
+                button = candidate;
+            }
+        }
+        if (!button || !button->isEnabled()) {
+            return button ? "the button is not enabled" : "no button with this text is shown";
+        }
+        button->click();
+        return {};
+    }
+
+    QString choose(const QString &rest)
+    {
+        const qsizetype in = rest.lastIndexOf(" in ");
+        QComboBox *list = (in < 0) ? nullptr : listNamed(rest.mid(in + 4));
+        if (!list) {
+            return "choose <entry> in <list>: no such list";
+        }
+        const int index = list->findText(rest.first(in));
+        if (index < 0) {
+            return "the list has no such entry";
+        }
+        list->setCurrentIndex(index);
+        emit list->activated(index);
+        return {};
+    }
+
+    QString select(const QString &row)
+    {
+        m_fixture->select(row);
+        return {};
+    }
+
+    QString expand(const QString &row)
+    {
+        QTreeView &tree = m_fixture->tree();
+        (row == "all") ? tree.expandAll() : tree.expand(m_fixture->row(row));
+        return {};
+    }
+
+    QString collapse(const QString &row)
+    {
+        QTreeView &tree = m_fixture->tree();
+        (row == "all") ? tree.collapseAll() : tree.collapse(m_fixture->row(row));
+        return {};
+    }
+
+    // `type 7 in price`, `clear Item Level min`: what the box holds is
+    // replaced, as by a user who selects it all first.
+    QString box(const QString &field)
+    {
+        AppFixture &f = *m_fixture;
+        if (field == "price") {
+            m_box = &f.priceBox();
+        } else if (field.endsWith(" min") || field.endsWith(" max")) {
+            const auto boxes = f.numberBoxes(field.chopped(4));
+            m_box = field.endsWith(" min") ? boxes.first() : boxes.last();
+        } else {
+            return "the fields are `price`, `<filter> min` and `<filter> max`";
+        }
+        if (!m_box->isEnabled()) {
+            return "the box is not enabled";
+        }
+        m_box->selectAll();
+        return {};
+    }
+
+    QString type(const QString &rest)
+    {
+        const qsizetype in = rest.lastIndexOf(" in ");
+        if (in < 0) {
+            return "type <text> in <field>";
+        }
+        const QString problem = box(rest.mid(in + 4));
+        if (problem.isEmpty()) {
+            QTest::keyClicks(m_box, rest.first(in));
+        }
+        return problem;
+    }
+
+    QString clear(const QString &field)
+    {
+        const QString problem = box(field);
+        if (problem.isEmpty()) {
+            QTest::keyClick(m_box, Qt::Key_Backspace);
+        }
+        return problem;
+    }
+
+    QString pressEnter(const QString &)
+    {
+        if (!m_box) {
+            return "nothing was typed in";
+        }
+        QTest::keyClick(m_box, Qt::Key_Return);
+        return {};
+    }
+
+    QString openGroup(const QString &heading)
+    {
+        m_fixture->openGroup(heading);
+        return {};
+    }
+
+    QString answer(const QString &text)
+    {
+        m_answer = text;
+        return {};
+    }
+
+    QString menu(const QString &item)
+    {
+        if (m_answer) {
+            const QString answer = *std::exchange(m_answer, std::nullopt);
+            if (!m_fixture->answerMenuDialog(item, answer)) {
+                return "no dialog took the answer";
+            }
+        } else {
+            m_fixture->menuAction(item).trigger();
+        }
+        return {};
+    }
+
+    // The menu item, and then the refresh's one terminal event, which must
+    // come.
+    QString refresh(const QString &item)
+    {
+        const qsizetype before = m_refreshes.size();
+        m_fixture->menuAction(item).trigger();
+        return waitFor([&] { return m_refreshes.size() > before; }) ? QString()
+                                                                    : "no refresh ended";
+    }
+
+    // --- the script ---
+
+    // 0 where `text` names no tab.
+    size_t tabNumber(const QString &text) const
+    {
+        const size_t tab = text.toUInt();
+        return (tab <= m_fixture->tabs.size()) ? tab : 0;
+    }
+
+    // `serve stash 2 without Sol Buckle`, `serve stash 2 as "text"`,
+    // `serve stash 2`: the tab's own reply again.
+    QString serveStash(const QString &rest)
+    {
+        AppFixture &f = *m_fixture;
+        const size_t tab = tabNumber(rest.section(' ', 0, 0));
+        if (tab == 0) {
+            return "serve forum, or serve stash <1 to 3> [without <item> | as <text>]";
+        }
+        const AppFixture::Tab &served = f.tabs[tab - 1];
+        const QString how = rest.section(' ', 1, 1);
+        const QString what = rest.section(' ', 2);
+        QByteArray reply = served.reply;
+        if (how == "as") {
+            reply = what.toUtf8();
+        } else if (how == "without") {
+            reply = withoutItem(served, what);
+            if (reply.size()
+                == QJsonDocument::fromJson(served.reply).toJson(QJsonDocument::Compact).size()) {
+                return "the tab has no such item";
+            }
+        } else if (!how.isEmpty()) {
+            return "serve stash <n> [without <item> | as <text>]";
+        }
+        f.serveStash(served.id, reply);
+        m_served[tab] = reply;
+        return {};
+    }
+
+    // `hold stash 3`: the reply for that tab is kept back until `release`,
+    // to look at the window while a refresh is on its way.
+    QString holdStash(const QString &rest)
+    {
+        AppFixture &f = *m_fixture;
+        const size_t tab = tabNumber(rest);
+        if (tab == 0) {
+            return "hold stash <1 to 3>";
+        }
+        const QString url = f.apiUrl(QString("/stash/%1/%2").arg(f.kLeague, f.tabs[tab - 1].id));
+        // What the tab answers now, only later.
+        const QByteArray body = "{\"stash\":"
+                                + (m_served.contains(tab) ? m_served[tab] : f.tabs[tab - 1].reply)
+                                + "}";
+        // Only the tab's own reply, not the probe before it, and only until
+        // `release`: after it the fixture answers again.
+        const auto on = std::make_shared<bool>(true);
+        f.network->answer([url, body, on](QNetworkAccessManager::Operation op, const QUrl &asked)
+                              -> std::optional<ScriptedNetwork::Answer> {
+            if (!*on || (op != QNetworkAccessManager::GetOperation) || (asked.toString() != url)) {
+                return std::nullopt;
+            }
+            return ScriptedNetwork::Answer{.body = body,
+                                           .headers = apiHeaders("stash-request-limit"),
+                                           .hold = true};
+        });
+        m_holds.push_back(on);
+        return {};
+    }
+
+    QString release(const QString &)
+    {
+        for (const auto &on : std::exchange(m_holds, {})) {
+            *on = false;
+        }
+        return (m_fixture->network->release() == 0) ? "no reply was kept back" : QString();
+    }
+
+    QString serveForum(const QString &)
+    {
+        m_fixture->serveForum();
+        return {};
+    }
+
+    // The captured page headed "Login Required" (#362) in place of the
+    // thread's edit page.
+    QString serveForumSignedOut(const QString &)
+    {
+        AppFixture &f = *m_fixture;
+        f.serveForum();
+        f.network->answer(f.forumEditUrl(), {.body = f.readFixture("forum/login-required.html")});
+        return {};
+    }
+
+    // `restart`: the user quits and starts the application again. A process
+    // holds one session, so the application ends here, held to the rules of
+    // an end, and leaves its data directory for a driver in a new process.
+    QString restart(const QString &)
+    {
+        const QString problem = endRules();
+        if (!problem.isEmpty()) {
+            return problem;
+        }
+        m_fixture->dir.setAutoRemove(false);
+        const QString data = m_fixture->dir.path();
+        m_fixture.reset();
+        m_ended = true;
+        if (QFile mark(QDir(data).filePath(kHandedOn)); !mark.open(QIODevice::WriteOnly)) {
+            QDir(data).removeRecursively();
+            return "cannot mark the data directory for the next process";
+        }
+        m_handed_on = data;
+        return {};
+    }
+
+    // --- what `check` shows ---
+
+    QString check(const QString &what)
+    {
+        m_total = -1;
+        m_what = what;
+        QString rest;
+        const Thing *thing = match(things(), what, rest);
+        const bool written = thing && (!rest.isEmpty() || (keyOf(thing->form) == thing->form));
+        if (!written) {
+            return "no such thing to check; tests/scenarios/README.md lists them";
+        }
+        QStringList lines = (thing->session && !m_fixture->access().hasSession())
+                                ? QStringList{"(no session)"}
+                                : *(this->*thing->show)(rest);
+        for (QString &line : lines) {
+            for (const auto &[name, value] : m_secrets) {
+                line.replace(value, "<" + name + ">");
+            }
+            line.replace('\n', "\\n");
+            while (line.endsWith(' ')) {
+                line.chop(1);
+            }
+        }
+        if (m_total >= 0) {
+            m_seen[what] = m_total;
+        }
+        if ((what == "tree") || (what == "rows")) {
+            m_printed[what] = lines;
+        }
+        m_shown = lines;
+        return {};
+    }
+
+    // The part of a list that grows (requests, dialogs) which no earlier
+    // look at the same thing has shown.
+    QStringList since(const QStringList &all)
+    {
+        m_total = all.size();
+        return all.mid(m_seen.value(m_what));
+    }
+
+    // `rows` is the tree without its marks, where nothing is selected: which
+    // row is current at a start depends on whether the items were in when
+    // the tree got the focus.
+    QStringList treeLines(bool marks) const
+    {
+        QStringList lines = viewTranscript(m_fixture->tree(), 2);
+        for (QString &line : lines) {
+            line = marks ? line : line.mid(2);
+        }
+        return lines;
+    }
+
+    std::optional<QStringList> showTree(const QString &) { return treeLines(true); }
+    std::optional<QStringList> showRows(const QString &) { return treeLines(false); }
+    std::optional<QStringList> showTreeChanges(const QString &)
+    {
+        return viewTranscriptChanges(m_printed.value("tree"), treeLines(true), {});
+    }
+    std::optional<QStringList> showRowsChanges(const QString &)
+    {
+        return viewTranscriptChanges(m_printed.value("rows"), treeLines(false), {});
+    }
+
+    std::optional<QStringList> showRow(const QString &name)
+    {
+        for (const QString &row : viewTranscript(m_fixture->tree(), 2)) {
+            if (row.contains(name)) {
+                return QStringList{row.mid(2).trimmed()};
+            }
+        }
+        return QStringList{"(no such row)"};
+    }
+
+    // The status bar's message, and its labels that are shown.
+    std::optional<QStringList> showStatus(const QString &)
+    {
+        MainWindow &window = m_fixture->window();
+        QStringList texts{window.statusBar()->currentMessage()};
+        for (const QLabel *label : window.statusBar()->findChildren<QLabel *>()) {
+            if (label->isVisible()) {
+                texts << label->text();
+            }
+        }
+        texts.removeAll(QString());
+        return texts;
+    }
+
+    std::optional<QStringList> showEditor(const QString &)
+    {
+        const PriceEditorControls editor(m_fixture->window());
+        const auto shown = [](const QString &name, const QWidget *widget, const QString &text) {
+            return QString("%1: %2 (%3)").arg(name, text, widget->isEnabled() ? "on" : "off");
+        };
+        return QStringList{shown("type", editor.type, editor.type->text()),
+                           shown("currency", editor.currency, editor.currency->text()),
+                           shown("amount", editor.value, editor.value->text())};
+    }
+
+    std::optional<QStringList> showMenu(const QString &title)
+    {
+        for (const QAction *menu : m_fixture->window().menuBar()->actions()) {
+            if (menu->isVisible() && (menu->text() == title)) {
+                QStringList shown;
+                for (const QAction *action : menu->menu()->actions()) {
+                    if (action->isVisible() && !action->isSeparator()) {
+                        shown << (action->isChecked() ? "[x] " : "") + action->text();
+                    }
+                }
+                return shown;
+            }
+        }
+        return QStringList{"(no such menu)"};
+    }
+
+    std::optional<QStringList> showList(const QString &name)
+    {
+        const QComboBox *list = listNamed(name);
+        return QStringList{list ? entriesOf(*list) : "(no such list)"};
+    }
+
+    // What the user store holds on disk, by the names of the scene.
+    std::optional<QStringList> showPrices(const QString &)
+    {
+        QStringList lines;
+        for (const auto &[id, price] : m_fixture->storedItemPrices()) {
+            lines << "item " + nameOf(id) + ": " + price.AsText();
+        }
+        for (const auto &[id, price] : m_fixture->storedTabPrices()) {
+            lines << "tab " + nameOf(id) + ": " + price.AsText();
+        }
+        lines.sort();
+        return lines;
+    }
+
+    std::optional<QStringList> showRefresh(const QString &) { return since(m_refreshes); }
+
+    std::optional<QStringList> showApi(const QString &) { return since(m_fixture->apiRequests()); }
+
+    std::optional<QStringList> showWebsite(const QString &)
+    {
+        QStringList found;
+        for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
+            if (request.url.host() == "www.pathofexile.com") {
+                found << verbOf(request) + ' '
+                             + request.url.toString(QUrl::RemoveScheme | QUrl::RemoveAuthority);
+            }
+        }
+        return since(found);
+    }
+
+    // `post hash content`: those fields of each form posted to the forum.
+    // `token posts`: every field of each form posted to the token endpoint,
+    // on one line.
+    QStringList posts(bool forum, const QStringList &wanted)
+    {
+        QList<QByteArray> forms;
+        for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
+            if ((request.op == QNetworkAccessManager::PostOperation)
+                && (request.url.toString() == (forum ? m_fixture->forumEditUrl() : kTokenUrl))) {
+                forms << request.body;
+            }
+        }
+        QStringList found;
+        for (const QByteArray &form : forms.mid(m_seen.value(m_what))) {
+            QStringList fields;
+            for (const QByteArray &pair : form.split('&')) {
+                const QByteArray name = pair.first(qMax(pair.indexOf('='), 0));
+                if (!forum || wanted.contains(QString::fromUtf8(name))) {
+                    fields << QString::fromUtf8(name) + '=' + AppFixture::formField(form, name);
+                }
+            }
+            found << (forum ? fields : QStringList{fields.join("  ")});
+            for (const char unencoded : {'[', ']', '"', ' ', '\''}) {
+                if (forum && form.contains(unencoded)) {
+                    found << "! the form holds an unencoded character";
+                    break;
+                }
+            }
+        }
+        m_total = forms.size();
+        return found;
+    }
+
+    std::optional<QStringList> showPost(const QString &fields)
+    {
+        return posts(true, fields.split(' '));
+    }
+    std::optional<QStringList> showTokenPosts(const QString &) { return posts(false, {}); }
+
+    std::optional<QStringList> showDialogs(const QString &) { return since(m_fixture->dialogs); }
+    std::optional<QStringList> showBrowser(const QString &) { return since(m_browser.opened); }
+
+    std::optional<QStringList> showLogin(const QString &)
+    {
+        const LoginDialog &dialog = m_fixture->access().login();
+        return QStringList{
+            "button: " + dialog.findChild<QPushButton *>("authenticateButton")->text(),
+            "says: " + dialog.findChild<QLabel *>("authenticateLabel")->text(),
+            "error: " + dialog.findChild<QLabel *>("errorLabel")->text(),
+            "realm: " + entriesOf(*dialog.findChild<QComboBox *>("realmComboBox")),
+            "league: " + entriesOf(*dialog.findChild<QComboBox *>("leagueComboBox")),
+            QString("Login: ")
+                + (dialog.findChild<QPushButton *>("loginButton")->isEnabled() ? "on" : "off"),
+        };
+    }
+
+    std::optional<QStringList> showSession(const QString &)
+    {
+        AppFixture &f = *m_fixture;
+        const bool session = f.access().hasSession();
+        QStringList lines;
+        if (session) {
+            const SessionIdentity &who = f.access().identity();
+            lines << QString("account %1, realm %2, league %3")
+                         .arg(who.account(), who.realm(), who.league());
+        } else {
+            lines << "(no session)";
+        }
+        const QSettings &saved = f.access().settings();
+        lines << QString("saved: account %1, realm %2, league %3")
+                     .arg(saved.value("account").toString(),
+                          saved.value("realm").toString(),
+                          saved.value("league").toString());
+        lines << QString("login window %1, main window %2")
+                     .arg(f.access().login().isVisible() ? "shown" : "hidden",
+                          (session && f.window().isVisible()) ? "shown" : "hidden");
+        return lines;
+    }
+
+    std::optional<QStringList> showStoredToken(const QString &)
+    {
+        // Read from a thread of its own: SqliteDataStore names its
+        // connection by file and thread, and the application's store holds
+        // that name on this thread.
+        QString stored;
+        std::thread([&] {
+            stored = SqliteDataStore(globalStorePath(*m_fixture))
+                         .Get(DataStore::ReplaceOnly::OAuthToken);
+        }).join();
+        const auto token = json::readOAuthToken(stored.toUtf8());
+        if (stored.isEmpty() || !token) {
+            return QStringList{"(none)"};
+        }
+        return QStringList{"account " + token->username,
+                           "access " + token->access_token.reveal(),
+                           "refresh " + token->refresh_token.reveal()};
+    }
+
+    // The session id the network would send to the website.
+    std::optional<QStringList> showCookie(const QString &)
+    {
+        for (const QNetworkCookie &cookie :
+             m_fixture->network->cookieJar()->cookiesForUrl(QUrl(m_fixture->forumEditUrl()))) {
+            if (cookie.name() == "POESESSID") {
+                return QStringList{"POESESSID=" + QString::fromUtf8(cookie.value())};
+            }
+        }
+        return QStringList{"(no POESESSID cookie)"};
+    }
+
+    std::optional<QStringList> showClipboard(const QString &)
+    {
+        return QApplication::clipboard()->text().split('\n');
+    }
+
+    // The name of a tab or an item of the scene, for its id.
+    QString nameOf(const QString &id) const
+    {
+        for (const AppFixture::Tab &tab : m_fixture->tabs) {
+            if (tab.id == id) {
+                return tab.name;
+            }
+            const QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
+            for (const QJsonValue &item : stash.value("items").toArray()) {
+                if (item.toObject().value("id").toString() == id) {
+                    const QString name = item.toObject().value("name").toString();
+                    return name.isEmpty() ? item.toObject().value("typeLine").toString() : name;
+                }
+            }
+        }
+        return id;
+    }
+
+    // --- the rules every line is held to ---
+
+    // Once somebody has logged in: the tree's model is checked by Qt's model
+    // tester at every change, and is not reset inside a refresh. A search
+    // tab has its own model, so the tree's is looked at again after every
+    // line.
+    void watchSession()
+    {
+        if (!m_fixture || !m_fixture->access().hasSession()) {
+            return;
+        }
+        ItemsManager &items = m_fixture->access().itemsManager();
+        if (!items.property("acq_driver_watched").toBool()) {
+            // When the stored items are in; how each refresh ends; and from
+            // the request to its one terminal event, a refresh is on its way.
+            items.setProperty("acq_driver_watched", true);
+            QObject::connect(&items, &ItemsManager::ItemsRefreshed, &items, [this](bool initial) {
+                m_loaded |= initial;
+            });
+            // A refresh the timer asks for is run, or dropped without a
+            // word, nearly always because one is on its way already. (One
+            // dropped before the first load would leave this set; the sure
+            // form of the rule is a check in the product code.)
+            QObject::connect(&items, &ItemsManager::UpdateSignal, &items, [this] {
+                m_in_refresh = true;
+            });
+            QObject::connect(&items, &ItemsManager::AutoUpdateSignal, &items, [this] {
+                m_in_refresh = true;
+            });
+            QObject::connect(&items,
+                             &ItemsManager::RefreshFinished,
+                             &items,
+                             [this](const RefreshOutcome &outcome) {
+                                 m_in_refresh = false;
+                                 const auto *completed = std::get_if<CompletedRefresh>(&outcome);
+                                 m_refreshes << (!completed ? QString("failed")
+                                                 : completed->skipped.empty()
+                                                     ? QString("clean")
+                                                     : QString("completed, %1 skipped")
+                                                           .arg(completed->skipped.size()));
+                             });
+        }
+        QAbstractItemModel *model = m_fixture->tree().model();
+        if (!model || model->property("acq_driver_watched").toBool()) {
+            return;
+        }
+        model->setProperty("acq_driver_watched", true);
+        new QAbstractItemModelTester(model,
+                                     QAbstractItemModelTester::FailureReportingMode::Warning,
+                                     model);
+        QObject::connect(model, &QAbstractItemModel::modelReset, model, [this] {
+            m_resets_in_refresh += m_in_refresh ? 1 : 0;
+        });
+    }
+
+    // Empty when every rule holds.
+    QString brokenRules()
+    {
+        QStringList found;
+        if (m_fixture) {
+            for (const QString &url : m_fixture->network->unanswered()) {
+                found << "a request the script does not answer: " + url;
+            }
+        }
+        const std::lock_guard lock(g_log_mutex);
+        for (const auto &[name, value] : m_secrets) {
+            if (g_log.join('\n').contains(value)) {
+                found << "the log holds the secret <" + name + ">";
+            }
+        }
+        for (const QString &line : std::exchange(g_errors, {})) {
+            const bool expected = std::ranges::any_of(m_expected_errors, [&](const QString &text) {
+                return line.contains(text);
+            });
+            if (!expected) {
+                found << "an error was logged: " + line;
+            }
+        }
+        if (std::exchange(m_resets_in_refresh, 0) > 0) {
+            found << "the tree's model was reset inside a refresh";
+        }
+        return found.join('\n');
+    }
+
+    // At an end: nothing opened that no `check` showed, and the search for
+    // secrets in the log would have found one.
+    QString endRules()
+    {
+        if (!m_fixture) {
+            return "the scenario never starts the application";
+        }
+        QStringList found;
+        for (const QString &dialog : m_fixture->dialogs.mid(m_seen.value("dialogs"))) {
+            found << "a dialog no checkpoint printed: " + dialog;
+        }
+        for (const QString &url : m_browser.opened.mid(m_seen.value("browser"))) {
+            found << "the browser was sent to an address no checkpoint printed: " + url;
+        }
+        if (!m_secrets.empty()) {
+            // Not a secret itself: the log goes on being looked at.
+            const QString control = "the driver's log capture control";
+            spdlog::trace("{}", control.toStdString());
+            const std::lock_guard lock(g_log_mutex);
+            if (!g_log.contains(control)) {
+                found << "the log is not captured: a logged secret would not be seen";
+            }
+        }
+        return found.join('\n');
+    }
+
+    const Options m_options;
+    std::vector<std::function<void(AppFixture &)>> m_given;
+    std::vector<std::pair<QString, QString>> m_secrets; // name, value
+    QStringList m_expected_errors;
+    DriverBrowser m_browser;
+    bool m_before_started = false; // before(): the earlier process was past its `start`
+    bool m_resumed = false;
+    bool m_ended = false;                       // `restart` ended the application
+    std::optional<QStringList> m_shown;         // by the line being done, a `check`
+    QString m_handed_on;                        // by the line being done, a `restart`
+    QString m_what;                             // what the `check` being done shows
+    QHash<QString, qsizetype> m_seen;           // of a list that grows, by what shows it
+    qsizetype m_total = -1;                     // of the list the last look read
+    QHash<QString, QStringList> m_printed;      // the tree, and its rows, as last shown in full
+    QStringList m_refreshes;                    // how each refresh ended
+    std::vector<std::shared_ptr<bool>> m_holds; // the replies kept back: whether each still is
+    std::map<size_t, QByteArray> m_served;      // what a tab answers, where a line said
+    bool m_loaded = false;                      // the session's stored items are in
+    QPointer<QLineEdit> m_box;                  // the one typed in last
+    std::optional<QString> m_answer;
+    bool m_in_refresh = false;
+    int m_resets_in_refresh = 0;
+    size_t m_told = 0;         // requests news() has told of
+    QStringList m_told_window; // the status bar and the tree, as it last told them
+    // Last, so it goes first: the application ends before what it uses.
+    std::unique_ptr<AppFixture> m_fixture;
+};
+
+std::vector<AppDriver::Word> AppDriver::words()
+{
+    return listed(Impl::lines());
+}
+
+std::vector<AppDriver::Word> AppDriver::things()
+{
+    return listed(Impl::things());
+}
+
+bool AppDriver::isHandedOn(const QString &directory)
+{
+    return QFile::exists(QDir(directory).filePath(kHandedOn));
+}
+
+AppDriver::AppDriver()
+    : AppDriver(Options{})
+{}
+
+AppDriver::AppDriver(Options options)
+    : d(std::make_unique<Impl>(std::move(options)))
+{}
+
+AppDriver::~AppDriver() = default;
+
+void AppDriver::before(const QString &line)
+{
+    d->before(line);
+}
+
+AppDriver::Answer AppDriver::line(const QString &line)
+{
+    return d->line(line);
+}
+
+AppDriver::Answer AppDriver::end()
+{
+    return d->end();
+}
+
+QImage AppDriver::picture()
+{
+    return d->picture();
+}
+
+QStringList AppDriver::news()
+{
+    return d->news();
+}
+
+#include "appdriver.moc"
