@@ -161,7 +161,7 @@ void TradeLinkTest::initTestCase()
             m_ids[search.at(0)] = search.at(1);
         }
     }
-    QCOMPARE(m_ids.size(), 11);
+    QCOMPARE(m_ids.size(), 13);
 }
 
 void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
@@ -171,38 +171,40 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     QTest::newRow("q1") << QStringList{
         "type_filters.category: rings",
         "type_filters.rarity: Rare",
-        "acquisition.stats: and .. [+# to maximum Life 60..; +#% to Fire Resistance 30..]",
+        "acquisition.stats: and .. [explicit +# to maximum Life 60..; explicit +#% to Fire "
+        "Resistance 30..]",
     };
     QTest::newRow("q2") << QStringList{
         "type_filters.category: boots",
         "type_filters.rarity: Rare",
-        "acquisition.stats: and .. [+#% chance to Suppress Spell Damage ..]",
+        "acquisition.stats: and .. [explicit +#% chance to Suppress Spell Damage ..]",
     };
     // The trade filters are switched off, and ask nothing.
     QTest::newRow("q2b") << QStringList{
         "type_filters.category: boots",
         "type_filters.rarity: Rare",
-        "acquisition.stats: and .. [+#% chance to Suppress Spell Damage ..]",
+        "acquisition.stats: and .. [explicit +#% chance to Suppress Spell Damage ..]",
     };
     // The site adds "(Local)" to the text of this stat, and its category is
     // two item classes, a set of the Type list.
     QTest::newRow("q3") << QStringList{
         "type_filters.category: any one-handed sword",
         "type_filters.rarity: Rare",
-        "acquisition.stats: and .. [Adds # to # Physical Damage 20..]",
+        "acquisition.stats: and .. [explicit Adds # to # Physical Damage 20..]",
     };
     QTest::newRow("q3b") << QStringList{
         "type_filters.category: any one-handed sword",
         "type_filters.rarity: Rare",
-        "acquisition.stats: and .. [Adds # to # Physical Damage ..25]",
+        "acquisition.stats: and .. [explicit Adds # to # Physical Damage ..25]",
     };
     // An empty group, and one whose only stat has no counterpart, leave none.
     QTest::newRow("q4") << QStringList{
         "type_filters.category: body armours",
         "type_filters.rarity: Rare",
-        "acquisition.stats: sum 60.. [+#% to Fire Resistance .. x1; +#% to Cold Resistance .. x1; "
-        "+#% to Lightning Resistance .. x1] + count 2.. [+#% to Fire Resistance ..; "
-        "+#% to Cold Resistance ..; +#% to Lightning Resistance ..]",
+        "acquisition.stats: sum 60.. [explicit +#% to Fire Resistance .. x1; "
+        "explicit +#% to Cold Resistance .. x1; explicit +#% to Lightning Resistance .. x1] + "
+        "count 2.. [explicit +#% to Fire Resistance ..; explicit +#% to Cold Resistance ..; "
+        "explicit +#% to Lightning Resistance ..]",
         "* The stat \"pseudo.pseudo_total_life\" has no counterpart here.",
     };
     QTest::newRow("q5") << QStringList{
@@ -215,7 +217,8 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
         "type_filters.category: body armours",
         "type_filters.rarity: Rare",
         "(off) misc_filters.mirrored: no",
-        "acquisition.stats: and .. [#% increased Armour ..; +# to maximum Life 150..]",
+        "acquisition.stats: and .. [explicit #% increased Armour ..; explicit +# to maximum Life "
+        "150..]",
     };
     QTest::newRow("covens") << QStringList{
         "acquisition.stats: and .. [+#% total to Cold Resistance ..]",
@@ -227,6 +230,12 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     // The site's pseudo stat of this text is the mod's total here (#780).
     QTest::newRow("negative") << QStringList{
         "acquisition.stats: and .. [#% increased Movement Speed ..-10]",
+    };
+    QTest::newRow("fractured") << QStringList{
+        "acquisition.stats: and .. [fractured +#% to Lightning Resistance 20..]",
+    };
+    QTest::newRow("crafted") << QStringList{
+        "acquisition.stats: and .. [crafted #% increased Movement Speed 20..]",
     };
 }
 
@@ -330,31 +339,52 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                        "* What the link asks of an item's name or type could not be read.",
                        "* What the link asks of an item's name or type could not be read."};
 
-    const QString sources
-        = "* A stat here is its total from every source, so a stat asked for from "
-          "several sources in one group is taken once, with the first one's "
-          "bounds.";
-    // Said once, whatever the number of them.
+    // Each source is a mod name of its own.
     QTest::newRow("a stat from several sources in one group")
         << stats(R"({"type":"count","value":{"min":1},"filters":[
                         {"id":"explicit.stat_3299347043","value":{"min":60}},
                         {"id":"implicit.stat_3299347043","value":{"min":20}},
                         {"id":"crafted.stat_3299347043"},
-                        {"id":"explicit.stat_3372524247"}]})")
-        << QStringList{"acquisition.stats: count 1.. [+# to maximum Life 60..; "
-                       "+#% to Fire Resistance ..]",
-                       sources};
-    QTest::newRow("a stat from several sources in a group each")
-        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043"}]},
-                    {"type":"and","filters":[{"id":"implicit.stat_3299347043"}]})")
-        << QStringList{"acquisition.stats: and .. [+# to maximum Life ..] + "
-                       "and .. [+# to maximum Life ..]"};
+                        {"id":"fractured.stat_3299347043"},
+                        {"id":"enchant.stat_2250533757"}]})")
+        << QStringList{"acquisition.stats: count 1.. [explicit +# to maximum Life 60..; "
+                       "implicit +# to maximum Life 20..; crafted +# to maximum Life ..; "
+                       "fractured +# to maximum Life ..; enchant #% increased Movement Speed ..]"};
+    QTest::newRow("a stat of a source that is not told apart here")
+        << stats(R"({"type":"and","filters":[{"id":"scourge.stat_3299347043"},
+                                             {"id":"explicit.stat_3372524247"}]})")
+        << QStringList{"acquisition.stats: and .. [explicit +#% to Fire Resistance ..]",
+                       "* The stat \"+# to maximum Life\" (scourge.stat_3299347043) has no "
+                       "counterpart here."};
+
+    // The site has two stats of this one text, as it has others whose texts
+    // differ only by a "(Local)" at the end. Each pair is one mod name here.
+    const QString one_mod = "* Two of the site's stats are one mod here, which a group asks for "
+                            "once, with the bounds of the first.";
+    // Said once, whatever the number of them.
+    QTest::newRow("two stats that are one mod in one group")
+        << stats(R"({"type":"weight2","value":{"min":9},"filters":[
+                        {"id":"explicit.stat_3680664274","value":{"min":20}},
+                        {"id":"explicit.stat_492027537","value":{"min":5}},
+                        {"id":"explicit.stat_492027537"},
+                        {"id":"implicit.stat_492027537"}]})")
+        << QStringList{
+               "acquisition.stats: sum 9.. [explicit +#% chance to Suppress Spell Damage 20..; "
+               "implicit +#% chance to Suppress Spell Damage ..]",
+               one_mod};
+    QTest::newRow("two stats that are one mod in a group each")
+        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3680664274"}]},
+                    {"type":"and","filters":[{"id":"explicit.stat_492027537"}]})")
+        << QStringList{
+               "acquisition.stats: and .. [explicit +#% chance to Suppress Spell Damage ..] + "
+               "and .. [explicit +#% chance to Suppress Spell Damage ..]"};
     // A row that is switched off counts nothing, so it takes no other's place.
-    QTest::newRow("a stat from several sources, the first switched off")
-        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","disabled":true},
-                                             {"id":"implicit.stat_3299347043"}]})")
-        << QStringList{"acquisition.stats: and .. [(off) +# to maximum Life ..; "
-                       "+# to maximum Life ..]"};
+    QTest::newRow("two stats that are one mod, the first switched off")
+        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3680664274","disabled":true},
+                                             {"id":"explicit.stat_492027537"}]})")
+        << QStringList{
+               "acquisition.stats: and .. [(off) explicit +#% chance to Suppress Spell Damage ..; "
+               "explicit +#% chance to Suppress Spell Damage ..]"};
 
     QTest::newRow("bounds, a flag and sockets")
         << filters(R"("weapon_filters":{"filters":{"aps":{"min":1.5,"max":null}}},
@@ -402,15 +432,16 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                      "filters":[{"id":"explicit.stat_3299347043","value":{"min":2,"weight":0.5}}]},
                     {"type":"mercenary","filters":[{"id":"mercenary.skill_1"}]},
                     {"type":"crucible","filters":[]})")
-        << QStringList{"acquisition.stats: and .. [+# to maximum Life ..] + "
-                       "not .. [+# to maximum Life ..] + if .. [+# to maximum Life ..9] + "
-                       "sum ..50 [+# to maximum Life 2.. x0.5]",
+        << QStringList{"acquisition.stats: and .. [explicit +# to maximum Life ..] + "
+                       "not .. [implicit +# to maximum Life ..] + "
+                       "if .. [crafted +# to maximum Life ..9] + "
+                       "sum ..50 [explicit +# to maximum Life 2.. x0.5]",
                        "* A stat group of the type \"mercenary\" has no counterpart here.",
                        "* A stat group of the type \"crucible\" has no counterpart here."};
     QTest::newRow("a bound in the site's first weighted sum")
         << stats(R"({"type":"weight","filters":[{"id":"explicit.stat_3299347043",
                                                  "value":{"min":2,"weight":3}}]})")
-        << QStringList{"acquisition.stats: sum .. [+# to maximum Life 2.. x3]",
+        << QStringList{"acquisition.stats: sum .. [explicit +# to maximum Life 2.. x3]",
                        "* The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
                        "group, which reads the min and max of a stat differently."};
     QTest::newRow("what is switched off")
@@ -418,8 +449,9 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                                              {"id":"explicit.stat_3372524247","disabled":false}]},
                     {"type":"count","disabled":true,"value":{"min":1},
                      "filters":[{"id":"explicit.stat_4220027924"}]})")
-        << QStringList{"acquisition.stats: and .. [(off) +# to maximum Life ..; "
-                       "+#% to Fire Resistance ..] + (off) count 1.. [+#% to Cold Resistance ..]"};
+        << QStringList{"acquisition.stats: and .. [(off) explicit +# to maximum Life ..; "
+                       "explicit +#% to Fire Resistance ..] + "
+                       "(off) count 1.. [explicit +#% to Cold Resistance ..]"};
     // Type and Rarity are the site's group, and have no switch here.
     QTest::newRow("filter groups that are switched off")
         << filters(R"("armour_filters":{"disabled":true,"filters":{"block":{"min":20}}},
@@ -455,20 +487,22 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes()
 void TradeLinkTest::aNegativeBoundFindsTheNegatedLine_data()
 {
     QTest::addColumn<QByteArray>("query");
+    QTest::addColumn<QString>("stat");
     QTest::newRow("explicit") << QByteArray(R"({"stats":[{"type":"and","filters":[
-        {"id":"explicit.stat_2250533757","value":{"max":-10}}]}]})");
-    QTest::newRow("pseudo") << QByteArray();
+        {"id":"explicit.stat_2250533757","value":{"max":-10}}]}]})")
+                              << "explicit #% increased Movement Speed";
+    QTest::newRow("pseudo") << QByteArray() << "#% increased Movement Speed";
 }
 
 void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
 {
     QFETCH(QByteArray, query);
+    QFETCH(QString, stat);
     const auto search = query.isEmpty()
                             ? ReadTradeLink(m_ids.value("negative"), *m_catalog, *m_game_data)
                             : ReadTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(search);
-    QCOMPARE(describe(*search),
-             QStringList{"acquisition.stats: and .. [#% increased Movement Speed ..-10]"});
+    QCOMPARE(describe(*search), QStringList{"acquisition.stats: and .. [" + stat + " ..-10]"});
 
     const auto boots = [this](const QString &line) {
         const QString json = R"json({
