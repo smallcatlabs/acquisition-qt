@@ -490,6 +490,15 @@ old = 'if (prices.named && (by_the_lot || !prices.named->IsRatio())) {'
 new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->IsRatio())) {'
 
 [[mutant]]
+id = "PRC11"
+area = "pricing"
+kind = "logic"
+file = "src/shop.cpp"
+what = "The post an earlier session left is not read at the start (the first update says nothing of what it dropped, #521)"
+old = 'm_last_post = ReadShopPost(m_league_settings.shopLastPost());'
+new = 'm_last_post = ReadShopPost(QString());'
+
+[[mutant]]
 id = "STO01"
 area = "storage"
 kind = "logic"
@@ -738,6 +747,33 @@ old = 'm_items_manager.Update(TabSelection::Selected, locations);'
 new = 'm_items_manager.Update(TabSelection::All, locations);'
 
 [[mutant]]
+id = "UI11"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "A session of a realm without stashes keeps its Shop, Price and Currency menus (#643)"
+old = 'menu->menuAction()->setVisible(false);'
+new = 'menu->menuAction()->setVisible(true);'
+
+[[mutant]]
+id = "UI12"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "Newer game data that was downloaded is not said in the status bar"
+old = 'm_game_data_label.show();'
+new = 'm_game_data_label.hide();'
+
+[[mutant]]
+id = "UI13"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "A backup made at this start is not said in the status bar (#292)"
+old = 'm_backup_notice.show();'
+new = 'm_backup_notice.hide();'
+
+[[mutant]]
 id = "X01"
 area = "unreached"
 kind = "logic"
@@ -853,6 +889,19 @@ file = "src/repoe/repoe.cpp"
 what = "Game data is downloaded when the local version equals the remote one and not when it differs"
 old = 'if (local_version != remote_version) {'
 new = 'if (local_version == remote_version) {'
+
+[[mutant]]
+id = "X14"
+area = "unreached"
+kind = "logic"
+file = "src/repoe/repoe.cpp"
+what = "A Path of Exile 2 session loads Path of Exile 1's game data"
+old = '''
+case poe::Game::PathOfExile2:
+        return poe2;'''
+new = '''
+case poe::Game::PathOfExile2:
+        return poe1;'''
 
 [[mutant]]
 id = "X14"

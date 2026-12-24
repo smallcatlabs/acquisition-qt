@@ -1,0 +1,50 @@
+# and marked, after the last post of an earlier session; it says what the
+# marked one changed; and an update made while it is open is added at the
+# top, the rows already listed and the mark left as they are.
+# From tst_appsmoke::shopUpdateHistoryListsTheSessionsUpdates.
+secret session id 00112233445566778899aabbccddeeff
+setting shop_autoupdate true
+start
+login
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+menu Update forum shop(s)
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+restart
+
+login
+expand all
+serve forum
+menu Update forum shop(s)
+select Viper Suit
+type 9 in price
+press enter
+menu Update forum shop(s)
+menu Update history...
+check shop history
+  | > by hand | posted to 1 thread | 1 | 0 | 0 | 1
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 0
+  |   before this session | last post | 1 | - | - | -
+  | says: Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 1 repriced since the last post (1 item).
+  | says: repriced "Viper Suit Loricated Ringmail", b/o 7 chaos to b/o 9 chaos, tab "KB/CF Champ"
+
+# The website no longer knows the session: the update fails, and is listed.
+serve forum signed out
+menu Update forum shop(s)
+check shop history
+  |   by hand | failed | - | - | - | -
+  | > by hand | posted to 1 thread | 1 | 0 | 0 | 1
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 0
+  |   before this session | last post | 1 | - | - | -
+  | says: Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 1 repriced since the last post (1 item).
+  | says: repriced "Viper Suit Loricated Ringmail", b/o 7 chaos to b/o 9 chaos, tab "KB/CF Champ"
+check dialogs
+  | Acquisition Shop Manager: Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.

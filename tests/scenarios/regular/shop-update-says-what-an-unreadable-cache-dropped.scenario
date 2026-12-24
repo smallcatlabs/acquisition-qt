@@ -1,0 +1,83 @@
+# posted a shop that lists it. Then the stored items cannot be read (#518),
+# and fetching the tab list is a clean refresh that holds no items, so the
+# automatic update posts the shop without the listing. It still does; the
+# update now says what it dropped.
+# From tst_appsmoke::shopUpdateSaysWhatAnUnreadableCacheDropped.
+secret session id 00112233445566778899aabbccddeeff
+setting shop_autoupdate true
+start
+login
+
+# Only the last tab stays checked for refresh. The first can be unchecked
+# while nothing in it has a price.
+select KB/CF Champ
+menu Uncheck Selected
+select ~price 2 chaos
+menu Uncheck Selected
+
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+menu Update forum shop(s)
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+restart
+
+damage stored stash 1 unreadable
+expect log integer overflow Unable to fetch row
+# The damage makes the table one that cannot be written either.
+expect log cannot modify stashes because it is a view
+login
+check status
+  | Ready: Could not read the cached items; see the log
+  | Logged out: restart Acquisition to log in again
+serve forum
+menu Update history...
+check shop history
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
+
+# The tab list: the thread is rewritten with no item in it.
+refresh Fetch tabs list
+check post content
+  | content=Empty
+check shop history
+  |   automatic | posted to 1 thread | 0 | 0 | 1 | 0
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
+
+# The checked tab, and the tab its name prices: the shop is the one just
+# posted, so nothing is posted, and that is said too.
+refresh Refresh checked tabs
+check api
+  | HEAD /stash/Hardcore
+  | HEAD /character
+  | GET /stash/Hardcore
+  | GET /character
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check post content
+check shop history
+  |   automatic | unchanged | 0 | 0 | 0 | 0
+  |   automatic | posted to 1 thread | 0 | 0 | 1 | 0
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
+
+# Every tab: the listing is back, and the update says so.
+refresh Refresh all tabs
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+check shop history
+  |   automatic | posted to 1 thread | 1 | 1 | 0 | 0
+  |   automatic | unchanged | 0 | 0 | 0 | 0
+  |   automatic | posted to 1 thread | 0 | 0 | 1 | 0
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
