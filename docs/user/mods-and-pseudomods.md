@@ -45,11 +45,20 @@ removes the group with its rows. Changing the type keeps the rows and what
 they hold; weights and the group's min and max are out of sight while the type
 has no use for them, and are back when it has. An item must pass *every* group.
 
-As you type in a row's box, a list under it shows the mod names that match. A
-name matches when every space-separated word you type appears somewhere in it,
-case-insensitively, in any order; a word may be part of a longer one. Typing
-`total fire` shows `+#% total to Fire Resistance`; typing `socketed minion`
-shows `+# total to Level of Socketed Minion Gems`.
+As you type in a row's box, a list under it shows the mod names that match,
+whatever their case:
+
+- **Text by itself** must appear in the name just as you type it, spaces
+  included. `maximum life` shows `+# to maximum Life`; `max life` shows nothing.
+- **Text after a `~`** is words, and each must appear somewhere in the name, in
+  any order; a word may be part of a longer one. `~max life` and `~life max`
+  both show `+# to maximum Life`, and `~socketed minion` shows
+  `+# total to Level of Socketed Minion Gems`.
+
+The kind of a stat can be typed too. Every [pseudomod](#pseudomods) is found by
+the word `pseudo`, also when its name does not have it: `~pseu max life` shows
+`+# total maximum Life`. The mods of one [source](#sources) are found by the
+source's word: `~impl max life`.
 
 The list shows the 50 best matches, in the order of your own items. Names that
 more of your loaded items have come first, so typing `life` puts the life mod
@@ -58,8 +67,8 @@ still listed, after those. Names that begin with a [source](#sources), such as
 `implicit +# to maximum Life`, come after all the others, so type the source's
 word to bring them up. Among names that as many items have, and before any
 item is loaded, names in which your words start a word come first, then
-shorter names: typing `max life` then puts `+# to maximum Life` at the top. If
-the name you want is not in the list, type another word.
+shorter names: typing `~max life` then puts `+# to maximum Life` near the top. If
+the name you want is not in the list, type more of it, or another word after `~`.
 
 An item counts once for a name, however many of its lines have that mod, and
 it counts for a pseudomod when it has a mod the pseudomod sums. Every loaded
@@ -142,8 +151,8 @@ is all three. So in a Weighted Sum v2, `explicit` and `crafted` of one mod count
 crafted line twice, as on the trade site; and so do a mod's own name and any
 of its sources.
 
-To choose one, type the source's word with words of the mod's name, such as
-`implicit life`, and pick the name from the list. The list offers the sources
+To choose one, type `~`, the source's word and words of the mod's name, such as
+`~implicit life`, and pick the name from the list. The list offers the sources
 your loaded items have. You can also type the whole name yourself: the word,
 a space, and the mod's name.
 
@@ -319,8 +328,8 @@ An `Adds # to #` line counts with the average of its two numbers, so
 Some totals of the trade site have the very text of a mod and count more than
 it: its `#% increased Cold Damage` total counts increased Elemental Damage as
 well. Here such a total has the word `pseudo` before its text, so that
-`#% increased Cold Damage` stays the mod alone. Type `pseudo` with words of the
-name to list them.
+`#% increased Cold Damage` stays the mod alone. Type `pseudo #%` or
+`pseudo adds` to list them among the other totals.
 
 | Pseudomod | Sums |
 |---|---|

@@ -821,7 +821,7 @@ void SearchFormTest::typingAModLogsNothingAtInfo()
     addButton->click();
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
-    QTest::keyClicks(box, "max life");
+    QTest::keyClicks(box, "~max life");
     QVERIFY(!offeredNames(box).isEmpty()); // the list was filtered
 
     logger->flush();
@@ -843,7 +843,7 @@ void SearchFormTest::typingAModOffersTheBestNamesAtOnce()
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
 
-    typeInto(box, "life");
+    typeInto(box, "~life");
     QCOMPARE(offeredNames(box),
              QStringList({"#% less Life", "+# to maximum Life", "#% increased maximum Life"}));
     QCOMPARE(highlightedName(box), "#% less Life");
@@ -852,7 +852,7 @@ void SearchFormTest::typingAModOffersTheBestNamesAtOnce()
     QCOMPARE(offeredNames(box), QStringList({"+# to maximum Life", "#% increased maximum Life"}));
     QCOMPARE(highlightedName(box), "+# to maximum Life");
 
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < 9; ++i) {
         QTest::keyClick(keyReceiver(box), Qt::Key_Backspace);
     }
     QCOMPARE(box->text(), "");
@@ -884,20 +884,20 @@ void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
     QLineEdit *box = modNameBox(harness.host);
     QVERIFY(box);
 
-    typeInto(box, "max life");
+    typeInto(box, "~max life");
     const QStringList offered = offeredNames(box);
     QCOMPARE(offered, QStringList({"+# to maximum Life", "#% increased maximum Life"}));
     const int changes = harness.delayedChanges;
 
     pressInList(box, Qt::Key_Down);
     QCOMPARE(highlightedName(box), "#% increased maximum Life");
-    QCOMPARE(box->text(), "max life");
+    QCOMPARE(box->text(), "~max life");
     QCOMPARE(offeredNames(box), offered);
     pressInList(box, Qt::Key_Up);
     QCOMPARE(highlightedName(box), "+# to maximum Life");
-    QCOMPARE(box->text(), "max life");
+    QCOMPARE(box->text(), "~max life");
     QCOMPARE(offeredNames(box), offered);
-    QCOMPARE(heldMod(), "max life");
+    QCOMPARE(heldMod(), "~max life");
     QCOMPARE(harness.delayedChanges, changes);
 
     pressInList(box, Qt::Key_Return);
@@ -907,13 +907,13 @@ void SearchFormTest::movingThroughTheModListKeepsWhatWasTyped()
     QCOMPARE(offeredNames(box), QStringList());
 
     box->selectAll();
-    typeInto(box, "max life");
+    typeInto(box, "~max life");
     QCOMPARE(highlightedName(box), "+# to maximum Life");
     pressInList(box, Qt::Key_Tab);
     QCOMPARE(offeredNames(box), QStringList());
     QVERIFY(!box->hasFocus());
-    QCOMPARE(box->text(), "max life");
-    QCOMPARE(heldMod(), "max life");
+    QCOMPARE(box->text(), "~max life");
+    QCOMPARE(heldMod(), "~max life");
 }
 
 // #541: the list shows the first OFFERED_NAMES names of their order, never
@@ -1145,7 +1145,7 @@ void SearchFormTest::typingAModOffersTheNamesOfMoreItemsFirst()
     QVERIFY(box);
 
     // Before any item is counted, the rank by word starts and length.
-    typeInto(box, "life");
+    typeInto(box, "~life");
     const QStringList uncounted = {"Cannot Leech Life",
                                    "+# to maximum Life",
                                    "#% increased maximum Life",
@@ -1163,7 +1163,7 @@ void SearchFormTest::typingAModOffersTheNamesOfMoreItemsFirst()
     QCOMPARE(highlightedName(box), "Cannot Leech Life");
 
     QTest::keyClick(keyReceiver(box), Qt::Key_Backspace);
-    QCOMPARE(box->text(), "lif");
+    QCOMPARE(box->text(), "~lif");
     QCOMPARE(offeredNames(box),
              QStringList({"Regenerate # Life per second",
                           "+# to maximum Life",
@@ -1748,6 +1748,8 @@ void SearchFormTest::statRowThatNamesNoModIsMarked()
     QVERIFY(IsActive(search.filterStateAt(modsIndex)));
     load("");
     QVERIFY(!marked());
+    // An empty box says what can be typed (#800).
+    QVERIFY(modNameBox(harness.host)->toolTip().contains("~"));
     load("+# TO maximum life");
     QVERIFY(!marked());
     QCOMPARE(modNameBox(harness.host)->toolTip(), "+# TO maximum life");

@@ -13,10 +13,16 @@ namespace {
     // item's values are kept by name, and the total must not add to the mod's.
     QString Pseudo(const char *text)
     {
-        return QStringLiteral("pseudo ") + text;
+        return WithPseudo(text);
     }
 
 } // namespace
+
+QString WithPseudo(const QString &name)
+{
+    const auto word = QStringLiteral("pseudo ");
+    return name.startsWith(word) ? name : word + name;
+}
 
 // clang-format off
 const PseudoModMap PseudoModManager::SUMMING_MODS = {
