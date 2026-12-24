@@ -399,6 +399,8 @@ set(ACQ_CORE
     src/refreshoutcome.h
     src/replytimeout.h
     src/search.cpp
+    src/searchjson.cpp
+    src/searchjson.h
     src/search_tree.cpp
     src/search.h
     src/searchviewstate.h
