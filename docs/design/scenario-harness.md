@@ -114,14 +114,14 @@ interpreter.
 ## Time and the order of replies
 
 Today a scenario waits on real timers, so it takes as long as the test it
-was ported from (0.1 s to 2 s; the ten regular files take 12.6 s one after
+was ported from (0.1 s to 3 s; the ten regular files take 11.9 s one after
 another, 3.1 s side by side).
 
 | Wait | Where | To fake it |
 |---|---|---|
 | The limiter's spacing between sends, and its waits | `RateLimiter` already takes a `RateLimit::Scheduler`; `Application` passes none. `ratelimitmanager.cpp` and `ratelimitpolicy.cpp` also read `QDateTime::currentDateTime()` | A scheduler handed to `Application`, as the network is; and the wall-clock reads taken from it. **The second is under `network-redesign.md`, which is frozen: a ruling is needed, and nothing was changed** |
 | The shop's half second before a post | `Shop` takes a scheduler; `Application` builds a `TimerScheduler` for it | The same hand-over; no frozen text |
-| The window's debounces | `QTimer`s in `MainWindow` | Intervals a test can set; another pull request of this programme does it |
+| The window's debounces | `src/ui/uidelays.h` | Done: zero in every test. The filter scenario went from 0.85 s to 0.13 s when it arrived |
 | The login's refresh timer and token expiry | `OAuthManager` | The same clock; the login suite needs it, the five ports do not |
 
 With one clock, `wait 1000 ms` becomes `advance 1 s`, a scenario takes about
