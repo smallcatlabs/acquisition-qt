@@ -6,6 +6,7 @@
 #include <QHashFunctions> // Needed to avoid obscure errors in std::unordered_map with QString keys.
 #include <QString>
 
+#include <algorithm>
 #include <array>
 #include <functional>
 #include <map>
@@ -16,6 +17,7 @@
 #include <vector>
 
 #include "buyout.h"
+#include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modtable.h"
 #include "poe/types/item.h"
@@ -154,6 +156,15 @@ public:
                                              : m_influenceList[1];
     }
     bool hasInfluence() const { return !m_influenceList.empty(); }
+    // The kinds of legacy item this one is, each with what decided it, in
+    // the order of LegacyKinds(); none for most items, and none for an item
+    // outside a permanent league of Path of Exile 1 (LegacyGate). They are
+    // worked out once, when the item is built (#836).
+    const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
+    bool IsLegacy(LegacyKind kind) const
+    {
+        return std::ranges::find(m_legacy, kind, &ItemLegacy::kind) != m_legacy.end();
+    }
     int w() const { return m_w; }
     int h() const { return m_h; }
     int frameType() const { return m_frameType; }
@@ -350,6 +361,7 @@ private:
     // the section holds all the lines of the allocated nodes of every item
     // seen: nothing is kept of a node that is not allocated.
     std::vector<ItemCrucibleNode> m_crucible_nodes;
+    std::vector<ItemLegacy> m_legacy;
     QString m_note;
     ModTable m_mod_table;
     std::vector<QString> m_own_text_mods;

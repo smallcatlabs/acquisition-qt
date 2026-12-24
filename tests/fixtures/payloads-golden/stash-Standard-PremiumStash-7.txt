@@ -58,7 +58,9 @@ tooltip:
   25% increased Fire Damage<br>
   +500 to maximum Life</font><br>
   <hr>
-  <font color='#d20000'>Corrupted</font></center>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)</font></center>
 hash: 22ba9e75011b3e5bfd5cc5f999d7cca6
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -27,7 +27,9 @@ struct TextPayload
     std::function<QString(const Item &)> value;
 };
 
-enum class ComboMatchKind { CategoryContains, Rarity };
+// Legacy: the kinds of legacy item (itemlegacy/itemlegacy.h), and a choice
+// for an item of any kind.
+enum class ComboMatchKind { CategoryContains, Rarity, Legacy };
 struct ComboPayload
 {
     ComboMatchKind matchKind;
@@ -121,5 +123,10 @@ private:
 };
 
 const QStringList &RarityChoices();
+// The Legacy filter's choice for an item of any kind, and its choices: the
+// sentinel, that one, then the name of each kind (LegacyKindName). A search
+// is stored with the choice's text, so a kind keeps its name.
+inline const QString kAnyLegacyChoice = QStringLiteral("Any legacy");
+const QStringList &LegacyChoices();
 // The category choices are those of `gameData`; SetGameData replaces them.
 FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);

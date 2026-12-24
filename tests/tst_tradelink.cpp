@@ -885,6 +885,39 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
         << QStringList{"The site has no filter \"Tab\".",
                        "The site has no type \"some words\".",
                        "The site has no filter \"Priced\"."};
+    // #836: the Legacy filter is ours, and the site has a filter for some
+    // of its kinds.
+    QTest::newRow("a legacy kind the site has: Crucible")
+        << searchFor({{"acquisition.legacy", ComboState{"Crucible"}}}) << no_stats
+        << QByteArray(R"("misc_filters":{"disabled":false,"filters":{"crucible_item":)"
+                      R"({"option":"true"}}})")
+        << QStringList();
+    QTest::newRow("a legacy kind the site has: Scourged")
+        << searchFor({{"acquisition.legacy", ComboState{"Scourged"}},
+                      {"misc_filters.corrupted", BoolState{true}}})
+        << no_stats
+        << QByteArray(R"("misc_filters":{"disabled":false,"filters":{"corrupted":)"
+                      R"({"option":"true"},"scourge_tier":{"min":1}}})")
+        << QStringList();
+    QTest::newRow("any legacy kind")
+        << searchFor({{"acquisition.legacy", ComboState{"Any legacy"}}}) << no_stats << QByteArray()
+        << QStringList{"The site has no filter for \"Legacy: Any legacy\"."};
+    QTest::newRow("a legacy kind that is none")
+        << searchFor({{"acquisition.legacy", ComboState{"Of a later version"}}}) << no_stats
+        << QByteArray()
+        << QStringList{"The site has no filter for \"Legacy: Of a later version\"."};
+    TradeSearch legacy_off = searchFor({{"acquisition.legacy", ComboState{"Crucible"}}});
+    legacy_off.groups_off = {FilterGroup::Misc};
+    QTest::newRow("a legacy kind in a group that is off")
+        << legacy_off << no_stats
+        << QByteArray(R"("misc_filters":{"disabled":true,"filters":{"crucible_item":)"
+                      R"({"option":"true"}}})")
+        << QStringList();
+    TradeSearch any_legacy_off = searchFor({{"acquisition.legacy", ComboState{"Any legacy"}}});
+    any_legacy_off.groups_off = {FilterGroup::Misc};
+    QTest::newRow("any legacy kind in a group that is off")
+        << any_legacy_off << no_stats << QByteArray() << QStringList();
+
     // A filter of ours in a group that is off is not in force.
     TradeSearch off = searchFor({{"acquisition.priced", BoolState{true}},
                                  {"misc_filters.corrupted", BoolState{true}},

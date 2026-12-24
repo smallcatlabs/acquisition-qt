@@ -6,6 +6,7 @@
 #include <array>
 
 #include "item.h"
+#include "itemlegacy/itemlegacy.h"
 
 /*
     PoE colors:
@@ -209,6 +210,18 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     }
     if (!unmet.isEmpty()) {
         sections.emplace_back(ColorPropertyValue(ItemPropertyValue{unmet, 2}));
+    }
+
+    // What makes the item a legacy one, a line for each kind (#836). The
+    // game shows nothing of the sort, so it is last and in the grey of a
+    // property's name.
+    if (!item.legacy().empty()) {
+        std::vector<QString> lines;
+        for (const ItemLegacy &entry : item.legacy()) {
+            lines.push_back(
+                QString("Legacy (%1): %2").arg(LegacyKindName(entry.kind), entry.reason));
+        }
+        sections.push_back(ColorLines(lines, "#7f7f7f"));
     }
 
     QString text;

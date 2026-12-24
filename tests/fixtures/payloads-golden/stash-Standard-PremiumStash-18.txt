@@ -77,7 +77,9 @@ tooltip:
   <font color='#ff7339'>13% increased Spell Damage<br>
   10% increased maximum Mana<br>
   +50% to Critical Strike Multiplier for Spell Damage<br>
-  -2% to Spell Critical Strike Chance</font></center>
+  -2% to Spell Critical Strike Chance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 06ab7efc94f6746372106c17a1137f58
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
