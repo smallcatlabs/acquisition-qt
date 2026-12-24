@@ -43,7 +43,8 @@ private slots:
 
 private:
     // What a search asks, a line for each filter in force: the filter's id
-    // and its value. Then the notes, each after "* ".
+    // and its value, after "(off) " when its group is. Then the notes, each
+    // after "* ".
     QStringList describe(const TradeSearch &search) const;
 
     BuyoutManagerFixture m_buyouts;
@@ -111,8 +112,9 @@ namespace {
                                  bounds(row.min, row.max),
                                  row.weight ? QString(" x%1").arg(*row.weight) : "");
             }
-            groups << QString("%1 %2 [%3]")
-                          .arg(types.at(int(group.type)),
+            groups << QString("%1%2 %3 [%4]")
+                          .arg(group.enabled ? "" : "(off) ",
+                               types.at(int(group.type)),
                                bounds(group.min, group.max),
                                rows.join("; "));
         }
@@ -127,7 +129,8 @@ QStringList TradeLinkTest::describe(const TradeSearch &search) const
     for (qsizetype index = 0; index < m_catalog->size(); ++index) {
         const FilterState &state = search.states.at(size_t(index));
         if (IsActive(state)) {
-            lines << (*m_catalog)[index].id + ": "
+            const FilterSpec &spec = (*m_catalog)[index];
+            lines << (search.groups_off.contains(spec.group) ? "(off) " : "") + spec.id + ": "
                          + std::visit([](const auto &value) { return valueOf(value); }, state);
         }
     }
@@ -207,8 +210,8 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
     QTest::newRow("q6") << QStringList{
         "type_filters.category: body armours",
         "type_filters.rarity: Rare",
+        "(off) misc_filters.mirrored: no",
         "acquisition.stats: and .. [#% increased Armour ..; +# to maximum Life 150..]",
-        "* \"misc_filters\" is switched off in the link.",
     };
     QTest::newRow("covens") << QStringList{
         "acquisition.stats: and .. [+#% total to Cold Resistance ..]",
@@ -404,7 +407,16 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                     {"type":"count","disabled":true,"value":{"min":1},
                      "filters":[{"id":"explicit.stat_4220027924"}]})")
         << QStringList{"acquisition.stats: and .. [(off) +# to maximum Life ..; "
-                       "+#% to Fire Resistance ..] + count 1.. [(off) +#% to Cold Resistance ..]"};
+                       "+#% to Fire Resistance ..] + (off) count 1.. [+#% to Cold Resistance ..]"};
+    // Type and Rarity are the site's group, and have no switch here.
+    QTest::newRow("filter groups that are switched off")
+        << filters(R"("armour_filters":{"disabled":true,"filters":{"block":{"min":20}}},
+                      "map_filters":{"disabled":false,"filters":{"map_tier":{"min":16}}},
+                      "misc_filters":{"disabled":true,"filters":{"split":{"option":"any"}}},
+                      "type_filters":{"disabled":true,"filters":{"rarity":{"option":"rare"}}})")
+        << QStringList{"(off) armour_filters.block: 20..",
+                       "map_filters.map_tier: 16..",
+                       "* \"type_filters\" is switched off in the link."};
     QTest::newRow("a stat with an option, and one the game data lacks")
         << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","value":{"option":3}},
                                              {"id":"explicit.stat_1"}]})")

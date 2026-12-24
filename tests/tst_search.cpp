@@ -61,6 +61,7 @@ private slots:
     void reconciliationRehomesWrongBucketRow();
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
+    void groupThatIsOffTakesNoPart();
     // #418: a guardian's items show under their character.
     void containerItemsShowUnderTheirCharacterThroughADelta_data();
     void containerItemsShowUnderTheirCharacterThroughADelta();
@@ -911,6 +912,54 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QCOMPARE(search.buckets().size(), 2);
     QCOMPARE(search.buckets()[1].location().id(), emptyTab.id());
     QVERIFY(!search.defaultExpanded());
+}
+
+// #784: the filters of a group that is off are no filters. A search with no
+// other is unfiltered (M3 D2 rule 5), one with another is filtered by that
+// one, and the states stay.
+void SearchTest::groupThatIsOffTakesNoPart()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 1);
+    buyoutFixture.manager->SetStashTabLocations({firstTab, emptyTab});
+    Items items;
+    items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
+    items.push_back(makeSearchItem("beta-item", "Beta Bite", "Vaal Axe", firstTab));
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype pricedIndex = findFilterIndex<BoolPayload>(catalog, "Priced");
+    const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
+    QVERIFY(pricedIndex >= 0);
+    QVERIFY(nameIndex >= 0);
+    Search search(*buyoutFixture.manager, "Off", catalog);
+    search.setFilterState(pricedIndex, BoolState{true});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [0]");
+    QCOMPARE(search.buckets().size(), 0);
+
+    // Off, by the refilter a tab change makes only when something changed.
+    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.setGroupsOff({FilterGroup::Misc});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [2]");
+    QCOMPARE(search.buckets().size(), 2);
+    QVERIFY(!search.defaultExpanded());
+    QVERIFY(search.MatchesActiveFilters(*items.front()));
+    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QCOMPARE(std::get<BoolState>(search.filterStateAt(pricedIndex)), BoolState{true});
+
+    // A filter of another group is in force as ever.
+    search.setFilterState(nameIndex, TextState{"alpha"});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [1]");
+    QVERIFY(search.defaultExpanded());
+    QVERIFY(!search.MatchesActiveFilters(*items.back()));
+
+    search.setGroupsOff({});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [0]");
+    QVERIFY(search.UsesBuyoutDependentFilter());
 }
 
 void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta_data()

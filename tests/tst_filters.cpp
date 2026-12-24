@@ -52,6 +52,7 @@ private slots:
     void statGroupTypes();
     void everyStatGroupMustPass();
     void statRowsThatTakeNoPart();
+    void statGroupThatIsOffTakesNoPart();
     void modsRowFindsAModWhateverItsCase();
     void modsRowFindsAnItemByACrucibleLine();
     void mapTierFromBaseType();
@@ -1315,6 +1316,29 @@ void FiltersTest::statRowsThatTakeNoPart()
         *ring,
         *mods,
         ModsState{{StatGroup{StatGroupType::Count, {offPresent, life}, 2.0, std::nullopt}}}));
+}
+
+// #784: a stat group that is off is as if it were not there, whatever its
+// type and rows, and does not make the search filtered.
+void FiltersTest::statGroupThatIsOffTakesNoPart()
+{
+    const auto ring = makeStatRing();
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *mods = findFilterSpec(catalog, "Mods");
+    QVERIFY(mods);
+
+    // The ring has life, and no mana.
+    StatGroup mana{StatGroupType::And, {ModRow{kMana, std::nullopt, std::nullopt}}};
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{mana}}));
+    mana.enabled = false;
+    QVERIFY(MatchesFilter(*ring, *mods, ModsState{{mana}}));
+    QVERIFY(!ModsState{{mana}}.isActive());
+
+    // Beside a group that is on.
+    const StatGroup noLife{StatGroupType::Not, {ModRow{kLife, std::nullopt, std::nullopt}}};
+    QVERIFY(ModsState({mana, noLife}).isActive());
+    QVERIFY(!MatchesFilter(*ring, *mods, ModsState{{mana, noLife}}));
 }
 
 // #541: a row names a mod whatever its case. The game data spells this mod
