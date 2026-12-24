@@ -149,12 +149,49 @@ jobs:
             exit 1
           fi
 
+      # The two "Test the ..." steps below try scripts of .github on
+      # repositories and copies of .github that they make, and read nothing
+      # else of the checkout: what they show changes only when a file under
+      # .github does. So they run only then. This step compares .github with
+      # the commit the run starts from: a pull request's base, or what master
+      # was before a push. It says `changed=false` only where it fetched that
+      # commit and found .github the same in both. Where there is no such
+      # commit (a manual run, a branch's first push), or it cannot be
+      # fetched or compared, the tests run.
+      - name: See whether .github changed
+        id: github-dir
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          changed=true why='there is no commit to compare with'
+          if [[ $BASE =~ ^[0-9a-f]{40}$ && ! $BASE =~ ^0+$ ]]; then
+            if ! git fetch --quiet --no-tags --depth=1 origin "$BASE"; then
+              why="$BASE could not be fetched"
+            else
+              status=0
+              git diff --quiet "$BASE" HEAD -- .github || status=$?
+              case $status in
+                0) changed=false why="it is the same as at $BASE" ;;
+                1) why="it differs from $BASE" ;;
+                *) why="it could not be compared with $BASE" ;;
+              esac
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = true ]; then
+            echo ".github: $why. The tests of its scripts run."
+          else
+            echo ".github: $why. The tests of its scripts are skipped."
+          fi
+
       # The Release workflow refuses a final tag that is not a scanned
       # pre-release with its suffix cleared (RELEASE.md), and that check runs
       # only when a final is tagged. Its rule is tried here, on repositories
       # the test builds and with the runs GitHub would list given by the test,
-      # so that a pull request that breaks it fails.
+      # so that a pull request that breaks it fails. Skipped only when the
+      # step above saw .github unchanged.
       - name: Test the release check
+        if: steps.github-dir.outputs.changed != 'false'
         run: .github/scripts/test-check-final-is-scanned-beta.sh
 
       # No workflow says which Qt to install: one action installs Qt, at the
@@ -171,8 +208,10 @@ jobs:
       # refusing. Each of its rules is tried here on a copy of .github with
       # one change made: a change that breaks the rule must be refused at its
       # file and line, and one that breaks none must pass, so that a pull
-      # request that loosens the check fails.
+      # request that loosens the check fails. Skipped only when .github is
+      # unchanged, as "Test the release check" is.
       - name: Test the Qt pin check
+        if: steps.github-dir.outputs.changed != 'false'
         run: .github/scripts/test-check-one-qt-pin.sh
 
       # Formatting depends on the clang-format version, so the version is
