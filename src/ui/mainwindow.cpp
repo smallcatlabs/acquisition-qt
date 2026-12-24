@@ -7,11 +7,13 @@
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
 #include <QEvent>
 #include <QFileDialog>
 #include <QFontDatabase>
+#include <QGuiApplication>
 #include <QImageReader>
 #include <QInputDialog>
 #include <QItemSelection>
@@ -64,6 +66,7 @@
 #include "tradelink.h"
 #include "ui/buyoutpanel.h"
 #include "ui/currencydialog.h"
+#include "ui/fittedcombobox.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/logpanel.h"
 #include "ui/mainwindowhelpers.h"
@@ -88,6 +91,35 @@ constexpr int SEARCH_UPDATE_DELAY_MS = 350;
 constexpr int DELTA_RESIZE_DEBOUNCE_MS = 250;
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
+constexpr int TRADE_LINK_COPIED_TIMEOUT_MS = 10000;
+
+namespace {
+
+    const QString NO_GAME_DATA = QStringLiteral(
+        "The game data has not loaded yet. Try again in a moment.");
+
+    void TellOfLink(QWidget *window, const QString &title, const QString &text)
+    {
+        auto *box = new QMessageBox(QMessageBox::Information, title, text, QMessageBox::Ok, window);
+        // What a link or a search holds is not to be read as HTML.
+        box->setTextFormat(Qt::PlainText);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    }
+
+    // The notes of a link that was read or written, to end a message with.
+    QString ListOfNotes(const QStringList &notes)
+    {
+        // A box taller than the screen could not be closed with the mouse.
+        constexpr qsizetype MOST = 20;
+        QStringList lines = notes.first(std::min(MOST, notes.size()));
+        if (notes.size() > MOST) {
+            lines.append(QString("%1 more").arg(notes.size() - MOST));
+        }
+        return "\n\n- " + lines.join("\n- ");
+    }
+
+} // namespace
 
 MainWindow::MainWindow(QSettings &settings,
                        const SessionIdentity &identity,
@@ -314,6 +346,26 @@ void MainWindow::InitializeUi()
     trade_link_button->setToolTip("Open a search of the Path of Exile trade site as a new search");
     connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::OnTradeLink);
 
+    auto *export_button = new QPushButton("Export Trade Link");
+    export_button->setObjectName("exportTradeLinkButton");
+    connect(export_button, &QPushButton::clicked, this, &MainWindow::OnExportTradeLink);
+    m_trade_league = new FittedComboBox;
+    m_trade_league->setObjectName("tradeLeagueComboBox");
+    // The list takes the room the button leaves, whatever its leagues need:
+    // open, it is as wide as they are.
+    m_trade_league->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    OfferTradeLeagues({});
+    if (poe::GameOfRealm(m_identity.realm()) == poe::Game::PathOfExile1) {
+        export_button->setToolTip("Copy this search as a link of the Path of Exile trade site");
+        m_trade_league->setToolTip("The league the trade link is for");
+    } else {
+        for (QWidget *widget :
+             {static_cast<QWidget *>(export_button), static_cast<QWidget *>(m_trade_league)}) {
+            widget->setEnabled(false);
+            widget->setToolTip("The link is for the Path of Exile 1 trade site");
+        }
+    }
+
     auto *search_column = new QWidget;
     auto *search_column_layout = new QVBoxLayout(search_column);
     search_column_layout->setContentsMargins(0, 0, 0, 0);
@@ -322,6 +374,10 @@ void MainWindow::InitializeUi()
     form_buttons->addWidget(clear_button);
     form_buttons->addWidget(trade_link_button);
     search_column_layout->addLayout(form_buttons);
+    auto *export_row = new QHBoxLayout;
+    export_row->addWidget(export_button);
+    export_row->addWidget(m_trade_league, 1);
+    search_column_layout->addLayout(export_row);
 
     ui->horizontalLayout_2->insertWidget(0, search_column);
     search_form_container->show();
@@ -1288,19 +1344,9 @@ void MainWindow::OnTradeLink()
     if (!ok || link.isEmpty()) {
         return;
     }
-    // What a link holds is not to be read as HTML.
-    const auto tell = [this](const QString &text) {
-        auto *box = new QMessageBox(QMessageBox::Information,
-                                    "Import Trade Link",
-                                    text,
-                                    QMessageBox::Ok,
-                                    this);
-        box->setTextFormat(Qt::PlainText);
-        box->setAttribute(Qt::WA_DeleteOnClose);
-        box->open();
-    };
+    const auto tell = [this](const QString &text) { TellOfLink(this, "Import Trade Link", text); };
     if (!m_game_data) {
-        tell("The game data has not loaded yet. Try again in a moment.");
+        tell(NO_GAME_DATA);
         return;
     }
     const auto trade_search = ReadTradeLink(link, m_filter_catalog, *m_game_data);
@@ -1321,14 +1367,49 @@ void MainWindow::OnTradeLink()
     SaveSearches();
 
     if (!trade_search->notes.isEmpty()) {
-        // A box taller than the screen could not be closed with the mouse.
-        constexpr qsizetype MOST = 20;
-        QStringList lines = trade_search->notes.first(std::min(MOST, trade_search->notes.size()));
-        if (trade_search->notes.size() > MOST) {
-            lines.append(QString("%1 more").arg(trade_search->notes.size() - MOST));
-        }
-        tell("Some of the link is left out of the new search, or is read differently:\n\n- "
-             + lines.join("\n- "));
+        tell("Some of the link is left out of the new search, or is read differently:"
+             + ListOfNotes(trade_search->notes));
+    }
+}
+
+void MainWindow::OfferTradeLeagues(const QStringList &leagues)
+{
+    m_trade_league->clear();
+    m_trade_league->addItems(leagues);
+    // A private league is on no list.
+    if (!leagues.contains(m_identity.league())) {
+        m_trade_league->insertItem(0, m_identity.league());
+    }
+    m_trade_league->setCurrentText(m_identity.league());
+}
+
+void MainWindow::OnExportTradeLink()
+{
+    if (!m_game_data) {
+        TellOfLink(this, "Export Trade Link", NO_GAME_DATA);
+        return;
+    }
+    // An edit just made is part of the search.
+    FlushPendingSearchFormChange();
+    TradeSearch search{.states = {}, .groups_off = CurrentSearch()->groupsOff(), .notes = {}};
+    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
+        search.states.push_back(CurrentSearch()->filterStateAt(index));
+    }
+    const QString league = m_trade_league->currentText();
+    const TradeLink written = WriteTradeLink(search,
+                                             m_filter_catalog,
+                                             *m_game_data,
+                                             m_identity.realm(),
+                                             league);
+    QGuiApplication::clipboard()->setText(written.link);
+
+    const QString copied = QString("The trade link for %1 is on the clipboard.").arg(league);
+    statusBar()->showMessage(copied, TRADE_LINK_COPIED_TIMEOUT_MS);
+    if (!written.notes.isEmpty()) {
+        TellOfLink(this,
+                   "Export Trade Link",
+                   copied + " Some of the search is left out of it, or is read differently there:"
+                       + ListOfNotes(written.notes));
     }
 }
 

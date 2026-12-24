@@ -598,6 +598,10 @@ void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
     QCOMPARE(fixture.access().settings().value("league").toString(), QString(AppFixture::kLeague));
     QVERIFY(!dialog.isVisible());
     QVERIFY(fixture.window().isVisible());
+    // The leagues the dialog had are those a trade link can be for (#798).
+    const auto &trade_league = child<QComboBox>(fixture.window(), "tradeLeagueComboBox");
+    QCOMPARE(trade_league.count(), 2);
+    QCOMPARE(trade_league.currentText(), QString(AppFixture::kLeague));
     // The session is that account's in that league: its cached tabs load.
     QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
 

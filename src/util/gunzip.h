@@ -16,4 +16,7 @@ namespace Util {
     // what was not imported, is small because the search is.
     std::optional<QByteArray> Gunzip(const QByteArray &gzip);
 
+    // The bytes, of which there is at least one, as a gzip file.
+    QByteArray Gzip(const QByteArray &bytes);
+
 } // namespace Util

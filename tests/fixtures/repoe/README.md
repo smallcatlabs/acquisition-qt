@@ -39,6 +39,11 @@ Mana, a stat of one of the trade site searches, and those for increased Cold
 Damage and increased Elemental Damage. The site has a pseudo stat of the text of
 each of the last two.
 
+Two more were copied from the same excerpt on the same day: the first there for
+increased Armour that is not an armour's own, and for a weapon's own increased
+Attack Speed. Each has the text of an entry above but for the site's "(Local)",
+and stands before or after it as it does there (#798).
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry

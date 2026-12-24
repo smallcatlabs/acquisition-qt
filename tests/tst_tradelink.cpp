@@ -4,6 +4,9 @@
 #include <QTest>
 
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMap>
 #include <QSet>
 
@@ -17,6 +20,7 @@
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "tradelink.h"
+#include "util/gunzip.h"
 
 // Reading a search link of the trade site (#766). The links are real searches
 // of the maintainer's (tests/fixtures/trade-links), read with the excerpt of
@@ -42,6 +46,14 @@ private slots:
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
     void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
+    void aRealSearchIsWrittenAsTheSiteWroteIt_data();
+    void aRealSearchIsWrittenAsTheSiteWroteIt();
+    void whatWasReadIsWrittenAndReadAgain_data();
+    void whatWasReadIsWrittenAndReadAgain();
+    void aSearchBecomesAQueryAndNotes_data();
+    void aSearchBecomesAQueryAndNotes();
+    void aLinkNamesItsRealmAndLeague_data();
+    void aLinkNamesItsRealmAndLeague();
     void everyPseudoModHasTheSitesIdForIt();
     void everyCategoryIsAChoiceOfTheFilter();
     void everyRarityIsAChoiceOfTheFilter();
@@ -51,6 +63,8 @@ private:
     // and its value, after "(off) " when its group is. Then the notes, each
     // after "* ".
     QStringList describe(const TradeSearch &search) const;
+    // A search that asks only this of these filters, by their ids.
+    TradeSearch searchFor(const std::map<QString, FilterState> &asked) const;
 
     BuyoutManagerFixture m_buyouts;
     std::shared_ptr<const GameData> m_game_data;
@@ -614,6 +628,325 @@ void TradeLinkTest::aQueryWithMoreStatsThanTheFormCanShowIsRefused()
     QCOMPARE(refused.error(), QString("The search in this link has more than 100 stats."));
 }
 
+TradeSearch TradeLinkTest::searchFor(const std::map<QString, FilterState> &asked) const
+{
+    TradeSearch search;
+    for (const FilterSpec &spec : *m_catalog) {
+        const auto found = asked.find(spec.id);
+        search.states.push_back(found == asked.end() ? MakeDefaultState(spec) : found->second);
+    }
+    return search;
+}
+
+// A query without what asks nothing, which is not read: the site writes it for
+// what was opened and emptied, or switched and switched back.
+static QJsonObject withoutWhatAsksNothing(const QByteArray &json)
+{
+    const auto on = [](QJsonObject object) {
+        if (object.value("disabled") == false) {
+            object.remove("disabled");
+        }
+        return object;
+    };
+    QJsonObject query = QJsonDocument::fromJson(json).object();
+    QJsonArray groups;
+    for (const QJsonValue &group : query["stats"].toArray()) {
+        QJsonObject kept = on(group.toObject());
+        QJsonArray stats;
+        for (const QJsonValue &stat : kept["filters"].toArray()) {
+            stats.append(on(stat.toObject()));
+        }
+        kept["filters"] = stats;
+        if (!stats.isEmpty()) {
+            groups.append(kept);
+        }
+    }
+    query["stats"] = groups;
+    QJsonObject filters;
+    const QJsonObject site = query["filters"].toObject();
+    for (auto group = site.begin(); group != site.end(); ++group) {
+        QJsonObject kept = on(group->toObject());
+        QJsonObject asked = kept["filters"].toObject();
+        for (const QString &id : asked.keys()) {
+            if (asked[id] == QJsonObject{{"option", "any"}}) {
+                asked.remove(id);
+            }
+        }
+        kept["filters"] = asked;
+        if (!asked.isEmpty()) {
+            filters[group.key()] = kept;
+        }
+    }
+    query["filters"] = filters;
+    return query;
+}
+
+// Each real search, read and written again, is the site's own query.
+void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt_data()
+{
+    QTest::addColumn<bool>("exactly");
+    for (const char *name : {"q1", "q2", "covens", "negative", "fractured", "crafted"}) {
+        QTest::newRow(name) << true;
+    }
+    for (const char *name : {"q2b", "q3", "q3b", "q4", "q5", "q6", "weighted", "onemelee"}) {
+        QTest::newRow(name) << false;
+    }
+}
+
+void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt()
+{
+    QFETCH(bool, exactly);
+    const auto decoded = [](const QString &id) {
+        return Util::Gunzip(QByteArray::fromBase64(id.toLatin1(), QByteArray::Base64UrlEncoding))
+            .value_or(QByteArray());
+    };
+    const QString id = m_ids.value(QTest::currentDataTag());
+    const auto search = ReadTradeLink(id, *m_catalog, *m_game_data);
+    QVERIFY(search);
+    const TradeLink written = WriteTradeLink(*search, *m_catalog, *m_game_data, "pc", "Standard");
+    const QString address = "https://www.pathofexile.com/trade/search/Standard/";
+    QVERIFY2(written.link.startsWith(address), qPrintable(written.link));
+
+    QByteArray original = decoded(id);
+    const QByteArray query = decoded(written.link.sliced(address.size()));
+    // The site has two stats of this text, which are one here: the first of
+    // them is written, whichever was read.
+    const bool twin = original.contains("492027537");
+    original.replace("492027537", "3680664274");
+    // The weighted sum here is the site's second type, whichever was read.
+    const bool first_sum = original.contains(R"("type":"weight")");
+    original.replace(R"("type":"weight")", R"("type":"weight2")");
+    QCOMPARE(QJsonDocument(withoutWhatAsksNothing(query)).toJson(),
+             QJsonDocument(withoutWhatAsksNothing(original)).toJson());
+    QCOMPARE(!twin && !first_sum
+                 && (QJsonDocument::fromJson(query) == QJsonDocument::fromJson(original)),
+             exactly);
+
+    const auto again = ReadTradeLink(written.link, *m_catalog, *m_game_data);
+    QVERIFY2(again, qPrintable(again ? QString() : again.error()));
+    QCOMPARE(describe(*again), describe(*search));
+}
+
+void TradeLinkTest::whatWasReadIsWrittenAndReadAgain_data()
+{
+    aQueryBecomesStatesAndNotes_data();
+}
+
+// Whatever a query leaves of itself here is in the link that is written.
+void TradeLinkTest::whatWasReadIsWrittenAndReadAgain()
+{
+    QFETCH(QByteArray, query);
+    const auto asked = [this](const TradeSearch &search) {
+        QStringList lines = describe(search);
+        lines.removeIf([](const QString &line) { return line.startsWith("* "); });
+        // A weight that is absent is 1, which is written.
+        lines.replaceInStrings(" x1", "");
+        // The site's totals that are read as the plain stat are not what that
+        // stat is, so it is written as the explicit one.
+        return lines.replaceInStrings("[Adds # to # Fire Damage",
+                                      "[explicit Adds # to # Fire Damage");
+    };
+    const auto search = ReadTradeQuery(query, *m_catalog, *m_game_data);
+    QVERIFY(search);
+    QStringList notes;
+    const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
+    const auto again = ReadTradeQuery(written, *m_catalog, *m_game_data);
+    QVERIFY2(again, written.constData());
+    QCOMPARE(asked(*again), asked(*search));
+}
+
+void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
+{
+    QTest::addColumn<TradeSearch>("search");
+    QTest::addColumn<QByteArray>("stats");
+    QTest::addColumn<QByteArray>("filters");
+    QTest::addColumn<QStringList>("notes");
+    const auto stats = [this](std::vector<StatGroup> groups) {
+        return searchFor({{"acquisition.stats", ModsState{std::move(groups)}}});
+    };
+    const QByteArray no_stats = R"({"type":"and","filters":[]})";
+    const QString any_source
+        = "A stat with no source before its name is one of any source here; "
+          "the link asks for the explicit one, or for that of the first source "
+          "the site has.";
+
+    QTest::newRow("nothing") << searchFor({}) << no_stats << QByteArray() << QStringList();
+    // A row that was just added and one that is switched off, in a group of
+    // each kind of bounds.
+    QTest::newRow("groups")
+        << stats({{.type = StatGroupType::Not,
+                   .rows = {{.mod = "implicit +# to maximum Life", .weight = 3}, {}},
+                   .min = 7},
+                  {.rows = {{}}},
+                  {.type = StatGroupType::Count,
+                   .rows = {{.mod = "crafted +# to maximum Life", .min = 1.5, .enabled = false}},
+                   .min = 2,
+                   .max = 3,
+                   .enabled = false},
+                  {.type = StatGroupType::WeightedSum,
+                   .rows = {{.mod = "explicit +# to maximum Life", .min = 5, .weight = -0.5},
+                            {.mod = "explicit +# to maximum Mana"}},
+                   .max = 40}})
+        << no_stats
+               + R"(,{"type":"not","filters":[{"id":"implicit.stat_3299347043"}]},)"
+                 R"({"type":"count","filters":[{"id":"crafted.stat_3299347043","value":{"min":1.5},)"
+                 R"("disabled":true}],"value":{"min":2,"max":3},"disabled":true},)"
+                 R"({"type":"weight2","filters":[{"id":"explicit.stat_3299347043",)"
+                 R"("value":{"min":5,"weight":-0.5},"disabled":false},)"
+                 R"({"id":"explicit.stat_1050105434","value":{"weight":1},"disabled":false}],)"
+                 R"("value":{"max":40}})"
+        << QByteArray() << QStringList();
+    // The site's pseudo stat of this text is the mod from every source, as
+    // the name is here; of the others the explicit one is the nearest.
+    QTest::newRow("stats of any source")
+        << stats({{.rows = {{.mod = "#% increased Movement Speed"},
+                            {.mod = "+# to maximum life"},
+                            {.mod = "+# to maximum Mana"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"pseudo.pseudo_increased_movement_speed"},)"
+                      R"({"id":"explicit.stat_3299347043"},{"id":"explicit.stat_1050105434"}]})")
+        << QByteArray() << QStringList{any_source};
+    // The site has one stat for both ways the game writes it (T37).
+    QTest::newRow("a negated name")
+        << stats({{.rows = {{.mod = "explicit #% reduced Movement Speed", .min = 5, .max = 10},
+                            {.mod = "explicit #% reduced Movement Speed"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"explicit.stat_2250533757",)"
+                      R"("value":{"min":-10,"max":-5},"disabled":false},)"
+                      R"({"id":"explicit.stat_2250533757","value":{"max":0},"disabled":false}]})")
+        << QByteArray()
+        << QStringList{"\"#% reduced Movement Speed\" is asked for as the site's \"#% increased "
+                       "Movement Speed\", below zero."};
+    QTest::newRow("a negated name with a bound below zero")
+        << stats({{.rows = {{.mod = "explicit #% reduced Movement Speed", .min = -5}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"explicit.stat_2250533757",)"
+                      R"("value":{"max":0},"disabled":false}]})")
+        << QByteArray()
+        << QStringList{"\"#% reduced Movement Speed\" is asked for as the site's \"#% increased "
+                       "Movement Speed\", below zero."};
+    QTest::newRow("a total of added damage in another case")
+        << stats({{.rows = {{.mod = "adds # to # damage to attacks"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"pseudo.pseudo_adds_damage_to_attacks"}]})")
+        << QByteArray() << QStringList();
+    // A name is one whatever its case, and so is its source.
+    QTest::newRow("a source in another case")
+        << stats({{.rows = {{.mod = "Implicit +# to Maximum Life"}}}})
+        << QByteArray(R"({"type":"and","filters":[{"id":"implicit.stat_3299347043"}]})")
+        << QByteArray() << QStringList();
+    QTest::newRow("a stat the site lacks")
+        << stats({{.rows = {{.mod = "no such stat"}, {.mod = "implicit no such stat"}}}})
+        << no_stats << QByteArray()
+        << QStringList{"The site has no stat \"no such stat\".",
+                       "The site has no stat \"implicit no such stat\"."};
+
+    // Which of the two is meant is only known with the Type.
+    const auto asked_of = [this](const QString &category, const QString &mod) {
+        return searchFor({{"acquisition.stats", ModsState{{{.rows = {{.mod = mod}}}}}},
+                          {"type_filters.category", ComboState{category}}});
+    };
+    const auto of_type = [](const char *id) {
+        return R"("type_filters":{"disabled":false,"filters":{"category":{"option":")"
+               + QByteArray(id) + R"("}}})";
+    };
+    const auto one_stat = [](const char *id) {
+        return R"({"type":"and","filters":[{"id":")" + QByteArray(id) + R"("}]})";
+    };
+    QTest::newRow("a defence of an armour")
+        << asked_of("boots", "explicit #% increased Armour") << one_stat("explicit.stat_1062208444")
+        << of_type("armour.boots") << QStringList();
+    QTest::newRow("a defence of an armour, in another case")
+        << asked_of("boots", "explicit #% increased armour") << one_stat("explicit.stat_1062208444")
+        << of_type("armour.boots") << QStringList();
+    QTest::newRow("a defence on a weapon")
+        << asked_of("bows", "explicit #% increased Armour") << one_stat("explicit.stat_2866361420")
+        << of_type("weapon.bow") << QStringList();
+    QTest::newRow("a defence of another item")
+        << asked_of("rings", "explicit #% increased Armour") << one_stat("explicit.stat_2866361420")
+        << of_type("accessory.ring") << QStringList();
+    QTest::newRow("attack speed of a weapon")
+        << asked_of("any weapon", "implicit #% increased Attack Speed")
+        << one_stat("implicit.stat_210067635") << of_type("weapon") << QStringList();
+    QTest::newRow("attack speed of an armour")
+        << asked_of("gloves", "explicit #% increased Attack Speed")
+        << one_stat("explicit.stat_681332047") << of_type("armour.gloves") << QStringList();
+    QTest::newRow("a stat the site has twice")
+        << asked_of("", "explicit #% increased Armour") << one_stat("explicit.stat_2866361420")
+        << QByteArray()
+        << QStringList{"The site has several stats \"#% increased Armour\"; the link asks for "
+                       "\"#% increased Armour\" (explicit.stat_2866361420)."};
+
+    QTest::newRow("filters the site lacks")
+        << searchFor({{"acquisition.tab", TextState{"dump"}},
+                      {"acquisition.name", TextState{"kaom \"x\""}},
+                      {"acquisition.priced", BoolState{false}},
+                      {"type_filters.category", ComboState{"some words"}},
+                      {"type_filters.rarity", ComboState{"Unique (Foil)"}}})
+        << no_stats
+        << QByteArray(R"("type_filters":{"disabled":false,"filters":{"rarity":)"
+                      R"({"option":"uniquefoil"}}})")
+        << QStringList{"The site has no filter \"Tab\".",
+                       "The site has no type \"some words\".",
+                       "The site has no filter \"Priced\"."};
+    // A filter of ours in a group that is off is not in force.
+    TradeSearch off = searchFor({{"acquisition.priced", BoolState{true}},
+                                 {"misc_filters.corrupted", BoolState{true}},
+                                 {"armour_filters.ar", MinMaxState{.min = 100, .max = {}}},
+                                 {"socket_filters.links", SocketsState{.r = 1, .min = 5}}});
+    off.groups_off = {FilterGroup::Misc};
+    QTest::newRow("a group that is off")
+        << off << no_stats
+        << QByteArray(R"("armour_filters":{"disabled":false,"filters":{"ar":{"min":100}}},)"
+                      R"("misc_filters":{"disabled":true,"filters":{"corrupted":)"
+                      R"({"option":"true"}}},)"
+                      R"("socket_filters":{"disabled":false,"filters":{"links":{"min":5,"r":1}}})")
+        << QStringList{"Armour, evasion, energy shield, ward and damage per second are compared as "
+                       "the item shows them; the site compares them at maximum quality."};
+}
+
+void TradeLinkTest::aSearchBecomesAQueryAndNotes()
+{
+    QFETCH(TradeSearch, search);
+    QFETCH(QByteArray, stats);
+    QFETCH(QByteArray, filters);
+    QFETCH(QStringList, notes);
+    QStringList said;
+    const QByteArray query = WriteTradeQuery(search, *m_catalog, *m_game_data, said);
+    const auto &name = std::get<TextState>(
+        search.states.at(size_t(m_catalog->indexOf("acquisition.name"))));
+    QByteArray expected = R"({"status":{"option":"any"},)";
+    if (name.isActive()) {
+        expected += R"("term":"kaom \"x\"",)";
+    }
+    expected += R"("stats":[)" + stats + "]";
+    if (!filters.isEmpty()) {
+        expected += R"(,"filters":{)" + filters + "}";
+    }
+    QCOMPARE(query, expected + "}");
+    QCOMPARE(said, notes);
+}
+
+void TradeLinkTest::aLinkNamesItsRealmAndLeague_data()
+{
+    QTest::addColumn<QString>("realm");
+    QTest::addColumn<QString>("league");
+    QTest::addColumn<QString>("path");
+    QTest::newRow("pc") << "pc" << "Standard" << "Standard";
+    QTest::newRow("a space") << "pc" << "Hardcore Covens" << "Hardcore%20Covens";
+    QTest::newRow("a private league") << "pc" << "A/B? (PL123)" << "A%2FB%3F%20%28PL123%29";
+    QTest::newRow("a console") << "sony" << "Standard" << "sony/Standard";
+    QTest::newRow("the other console") << "xbox" << "Standard" << "xbox/Standard";
+}
+
+void TradeLinkTest::aLinkNamesItsRealmAndLeague()
+{
+    QFETCH(QString, realm);
+    QFETCH(QString, league);
+    QFETCH(QString, path);
+    const TradeLink written = WriteTradeLink(searchFor({}), *m_catalog, *m_game_data, realm, league);
+    const QString address = "https://www.pathofexile.com/trade/search/" + path + "/H4sI";
+    QVERIFY2(written.link.startsWith(address), qPrintable(written.link));
+    QVERIFY(!written.link.endsWith('='));
+    QVERIFY(ReadTradeLink(written.link, *m_catalog, *m_game_data));
+}
+
 // The site's ids are in the fixture; the game data has none of the totals.
 void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
 {
@@ -626,6 +959,7 @@ void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
         QVERIFY2(!ids.contains(id), qPrintable(id));
         ids.insert(id);
         QCOMPARE(m_game_data->TradeStatOf(id).mod_name, name);
+        QCOMPARE(m_game_data->TradeIdsOf(name), QStringList{id});
     }
 }
 
@@ -646,6 +980,18 @@ void TradeLinkTest::everyCategoryIsAChoiceOfTheFilter()
         QCOMPARE(search->notes, QStringList());
         QCOMPARE(std::get<ComboState>(search->states.at(size_t(index))).value,
                  category.name.toLower());
+        QStringList notes;
+        const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
+        QVERIFY2(written.contains("{\"option\":\"" + category.id.toLatin1() + "\"}"),
+                 written.constData());
+        static const std::map<QString, QString> LEFT_OUT{{"jewel.base", "cluster jewels"},
+                                                         {"gem.supportgem", "awakened gems"}};
+        const auto left_out = LEFT_OUT.find(category.id);
+        QCOMPARE(notes,
+                 left_out == LEFT_OUT.end()
+                     ? QStringList()
+                     : QStringList{QString("The site's type for \"%1\" leaves out %2.")
+                                       .arg(category.name, left_out->second)});
         QVERIFY2(choices.contains(category.name), qPrintable(category.id));
     }
 }
@@ -661,6 +1007,10 @@ void TradeLinkTest::everyRarityIsAChoiceOfTheFilter()
             *m_catalog,
             *m_game_data);
         QVERIFY(search);
+        QStringList notes;
+        const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
+        QVERIFY2(written.contains(QByteArray("{\"option\":\"") + option + "\"}"),
+                 written.constData());
         read << std::get<ComboState>(
                     search->states.at(size_t(m_catalog->indexOf("type_filters.rarity"))))
                     .value;

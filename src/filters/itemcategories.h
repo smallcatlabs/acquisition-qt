@@ -19,6 +19,8 @@ struct ItemCategory
     // classes, a name of its own, which the Type list offers: "Any Accessory".
     QString name;
     QStringList classes = {}; // of a set only
+    // What of the classes the site keeps out of its category.
+    QString left_out = {};
 };
 
 // In the site's order.

@@ -14,6 +14,7 @@
 #include <optional>
 #include <set>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "affixtable.h"
@@ -80,6 +81,10 @@ public:
         QString mod_name;
     };
     TradeStat TradeStatOf(const QString &id) const;
+
+    // TradeStatOf the other way round: the ids of the site's stats, of every
+    // source and in the game data's order, whose mod name is `name`.
+    QStringList TradeIdsOf(const QString &name) const;
 
     // The game writes many stats two ways, by the sign of the value: "10%
     // reduced Movement Speed" is -10 of "#% increased Movement Speed". The
@@ -189,8 +194,9 @@ private:
     ModCatalogue m_mods;
     QStringList m_mod_names;
     bool m_names_mods{false};
-    std::unordered_map<QString, QString> m_trade_stats; // id -> the site's text
-    ModNameMap m_negated_names;                         // name -> the site's name
+    // The site's stats, in the files' order: the id and the site's text.
+    std::vector<std::pair<QString, QString>> m_trade_stats;
+    ModNameMap m_negated_names; // name -> the site's name
     AffixTable m_affixes;
 };
 

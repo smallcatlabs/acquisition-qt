@@ -27,6 +27,14 @@ struct TradeSearch
     QStringList notes;
 };
 
+// A search as a link of the trade site, and a sentence for each thing of the
+// search that the link leaves out or that the site reads differently.
+struct TradeLink
+{
+    QString link;
+    QStringList notes;
+};
+
 // Reads a search link of the Path of Exile 1 trade site, or only the id at its
 // end. The id holds the whole search (T36), so nothing is asked of the site.
 // The league and the realm of the link are not read. The error is one sentence
@@ -39,3 +47,19 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
 std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData);
+
+// Writes what ReadTradeLink reads: a link of the Path of Exile 1 trade site to
+// the search `search` asks for, in `league` of `realm`. The search's own notes
+// are not read.
+TradeLink WriteTradeLink(const TradeSearch &search,
+                         const FilterCatalog &catalog,
+                         const GameData &gameData,
+                         const QString &realm,
+                         const QString &league);
+
+// The search itself, the JSON the id of the link holds. What has to be said of
+// it is added to `notes`.
+QByteArray WriteTradeQuery(const TradeSearch &search,
+                           const FilterCatalog &catalog,
+                           const GameData &gameData,
+                           QStringList &notes);

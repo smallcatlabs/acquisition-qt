@@ -60,11 +60,13 @@
 #include "priceeditordriver.h"
 #include "replytimeout.h"
 #include "testsuite.h"
+#include "tradelink.h"
 #include "ui/buyoutpanel.h"
 #include "ui/itemdetailspanel.h"
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "ui/menuchoicebutton.h"
+#include "util/gunzip.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
 
@@ -104,6 +106,12 @@ private slots:
     void aGroupThatIsOffFiltersNothing();
     void aTradeLinkThatIsRefusedOpensNothing();
     void aTradeLinkWaitsForTheGameData();
+    void theSearchIsCopiedAsATradeLink_data();
+    void theSearchIsCopiedAsATradeLink();
+    void whatATradeLinkLeavesOutIsSaid();
+    void theLeagueOfATradeLinkIsChosen();
+    void aTradeLinkIsForTheFirstGame_data();
+    void aTradeLinkIsForTheFirstGame();
     void searchTabsComeBack();
     void aStoredSearchIsShownBeforeTheGameData();
     void onlyTheTabShownIsFilteredAtStart();
@@ -1118,6 +1126,25 @@ static QString openTradeLink(QWidget &window, const std::optional<QString> &link
     return text;
 }
 
+// Presses the form's button that copies the search as a trade link. Gives the
+// text of the message box that is then open, which it closes, or nothing.
+static QString exportTradeLink(QWidget &window)
+{
+    auto *button = window.findChild<QPushButton *>("exportTradeLinkButton");
+    if (!button) {
+        return "no button";
+    }
+    button->click();
+    auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+    if (!box) {
+        return {};
+    }
+    const QString text = box->text();
+    saveTestScreenshot(*box, "message");
+    box->close();
+    return text;
+}
+
 // A search written by hand in the shape of the site's: an uncorrupted rare ring
 // with energy shield, life and resistances. It also asks a price and a stat that
 // have no counterpart here.
@@ -1655,6 +1682,158 @@ void MainWindowTest::aTradeLinkWaitsForTheGameData()
     const QString answer = openTradeLink(window, kTradeLink);
     QVERIFY2(answer.startsWith("The game data has not loaded yet."), qPrintable(answer));
     QCOMPARE(tabs->count(), 2);
+
+    QGuiApplication::clipboard()->setText("before");
+    const QString exported = exportTradeLink(window);
+    QVERIFY2(exported.startsWith("The game data has not loaded yet."), qPrintable(exported));
+    QCOMPARE(QGuiApplication::clipboard()->text(), QString("before"));
+}
+
+void MainWindowTest::theSearchIsCopiedAsATradeLink_data()
+{
+    openingEveryGroupKeepsTheFormsColumn_data();
+}
+
+// #798: a press copies the search as a link, for the session's league unless
+// another is chosen, and the status bar says so. The button and the list are a
+// row that makes the form's column no wider. ACQ_TEST_SCREENSHOT_DIR saves
+// what they look like.
+void MainWindowTest::theSearchIsCopiedAsATradeLink()
+{
+    QFETCH(QString, styleSheet);
+    initThemeResources();
+    QString style;
+    if (!styleSheet.isEmpty()) {
+        QFile file(styleSheet);
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(styleSheet));
+        style = QString::fromUtf8(file.readAll());
+    }
+    qApp->setStyleSheet(style);
+    const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
+
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens", "Standard", "Hardcore"});
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *button = fixture.window->findChild<QPushButton *>("exportTradeLinkButton");
+    auto *leagues = fixture.window->findChild<QComboBox *>("tradeLeagueComboBox");
+    auto *import_button = fixture.window->findChild<QPushButton *>("tradeLinkButton");
+    QVERIFY(button);
+    QVERIFY(leagues);
+    QVERIFY(import_button);
+    QCOMPARE(button->text(), QString("Export Trade Link"));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+
+    // The maintainer's search, opened from its link and copied again.
+    const QString address = "https://www.pathofexile.com/trade/search/";
+    const QString id = "H4sIAAAAAAAAEyXJwQkAIQwF0V7-"
+                       "WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRM"
+                       "aiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA";
+    QCOMPARE(openTradeLink(*fixture.window, address + "Covens/" + id), QString());
+    QCOMPARE(exportTradeLink(*fixture.window), QString());
+    const QString copied = QGuiApplication::clipboard()->text();
+    QVERIFY2(copied.startsWith(address + "Standard/"), qPrintable(copied));
+    const auto queryOf = [](const QString &link) {
+        return Util::Gunzip(QByteArray::fromBase64(link.section('/', -1).toLatin1(),
+                                                   QByteArray::Base64UrlEncoding));
+    };
+    QVERIFY(queryOf(copied));
+    QCOMPARE(queryOf(copied), queryOf(id));
+    QCOMPARE(fixture.window->statusBar()->currentMessage(),
+             QString("The trade link for Standard is on the clipboard."));
+
+    QTest::qWait(50);
+    saveTestScreenshot(*fixture.window, "export");
+    QWidget *column = button->parentWidget();
+    QVERIFY(button->width() >= button->sizeHint().width());
+    QVERIFY2(leagues->width() >= 60, qPrintable(QString::number(leagues->width())));
+    QCOMPARE(leagues->geometry().right(), import_button->geometry().right());
+    const int width = column->width();
+    const int narrowest = column->minimumSizeHint().width();
+    button->hide();
+    leagues->hide();
+    QTest::qWait(50);
+    QCOMPARE(column->width(), width);
+    QCOMPARE(column->minimumSizeHint().width(), narrowest);
+}
+
+// An edit the timer still holds is in the link, and what the site cannot say
+// is in a message.
+void MainWindowTest::whatATradeLinkLeavesOutIsSaid()
+{
+    MainWindowFixture fixture;
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    auto *name = findNameFilter(*fixture.window);
+    QVERIFY(name);
+    QTest::keyClicks(name, "alpha");
+    QComboBox *priced = pricedList(fixture);
+    QVERIFY(priced);
+    pick(*priced, "Yes");
+    QCOMPARE(exportTradeLink(*fixture.window),
+             QString("The trade link for Standard is on the clipboard. Some of the search is left "
+                     "out of it, or is read differently there:\n\n"
+                     "- The site has no filter \"Priced\"."));
+    const auto read = ReadTradeLink(QGuiApplication::clipboard()->text(),
+                                    BuildFilterCatalog(*fixture.buyoutFixture.manager,
+                                                       *fixture.gameData),
+                                    *fixture.gameData);
+    QVERIFY(read);
+    QCOMPARE(std::ranges::count_if(read->states, IsActive), 1);
+    QCOMPARE(std::ranges::count(read->states, FilterState(TextState{"alpha"})), 1);
+}
+
+// The session's league is chosen whether the leagues hold it or not.
+void MainWindowTest::theLeagueOfATradeLinkIsChosen()
+{
+    MainWindowFixture fixture;
+    auto *leagues = fixture.window->findChild<QComboBox *>("tradeLeagueComboBox");
+    QVERIFY(leagues);
+    const auto listed = [leagues] {
+        QStringList texts;
+        for (int index = 0; index < leagues->count(); ++index) {
+            texts << leagues->itemText(index);
+        }
+        return texts;
+    };
+    QCOMPARE(listed(), QStringList{"Standard"});
+    fixture.window->OfferTradeLeagues({"Covens", "Standard"});
+    QCOMPARE(listed(), (QStringList{"Covens", "Standard"}));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens"});
+    QCOMPARE(listed(), (QStringList{"Standard", "Covens", "Hardcore Covens"}));
+    QCOMPARE(leagues->currentText(), QString("Standard"));
+
+    leagues->setCurrentIndex(2);
+    QCOMPARE(exportTradeLink(*fixture.window), QString());
+    const QString link = QGuiApplication::clipboard()->text();
+    QVERIFY2(link.startsWith("https://www.pathofexile.com/trade/search/Hardcore%20Covens/H4sI"),
+             qPrintable(link));
+}
+
+void MainWindowTest::aTradeLinkIsForTheFirstGame_data()
+{
+    QTest::addColumn<QString>("realm");
+    QTest::addColumn<bool>("offered");
+    QTest::newRow("pc") << "pc" << true;
+    QTest::newRow("sony") << "sony" << true;
+    QTest::newRow("xbox") << "xbox" << true;
+    QTest::newRow("poe2") << "poe2" << false;
+}
+
+void MainWindowTest::aTradeLinkIsForTheFirstGame()
+{
+    QFETCH(QString, realm);
+    QFETCH(bool, offered);
+    MainWindowFixture fixture;
+    fixture.openWindow(makeTestIdentity("TestAccount", realm, "Standard"), fixture.gameData);
+    for (const char *name : {"exportTradeLinkButton", "tradeLeagueComboBox"}) {
+        const auto *widget = fixture.window->findChild<QWidget *>(name);
+        QVERIFY2(widget, name);
+        QCOMPARE(widget->isEnabled(), offered);
+        QCOMPARE(widget->toolTip() == "The link is for the Path of Exile 1 trade site", !offered);
+    }
 }
 
 // #761: at the window's default size the form's column is as wide with every

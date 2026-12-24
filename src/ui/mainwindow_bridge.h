@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QStringList>
+
 class QObject;
 class QDir;
 class QSettings;
@@ -56,5 +58,8 @@ void ConnectGameData(MainWindow &main_window, RePoE &repoe);
 // Hands the window the line about a backup this start made, for its status
 // bar (MainWindow::ShowBackupNotice).
 void ShowBackupNotice(MainWindow &main_window, const QString &line);
+// Hands the window the leagues the login offered
+// (MainWindow::OfferTradeLeagues).
+void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues);
 
 void ShowMainWindow(MainWindow &window);
