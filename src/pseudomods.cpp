@@ -5,7 +5,7 @@
 
 // The list began as the one poe.trade used. Its trade ids are those of the same
 // text on the site, which writes no "+" before "#% total increased Physical
-// Damage", and its mods and weights are those the site counts (T38, T42 to T44).
+// Damage", and its mods and weights are those the site counts (T38, T42 to T45).
 
 namespace {
 
