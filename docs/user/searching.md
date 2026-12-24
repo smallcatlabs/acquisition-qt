@@ -307,12 +307,13 @@ What comes across:
   Jewel* becomes *Jewels*, which finds cluster jewels too, and *Support Gem*
   becomes *Support Gems*, which finds awakened ones too.
 - The stat groups with their types and bounds, and their rows. A row switched
-  off on the site is switched off here, and so is a stat group. A stat is
-  found from whatever part of an item it comes (see [Mods and
-  pseudomods](mods-and-pseudomods.md)): the site's *Explicit*, *Implicit* or
-  *Crafted* before it is not kept. A total of the site's, such as *+#% total
-  to Cold Resistance*, becomes the pseudomod of the same name, if there is
-  one.
+  off on the site is switched off here, and so is a stat group. The site's
+  *Explicit*, *Implicit*, *Crafted*, *Fractured* or *Enchant* before a stat is
+  kept, as the [source](mods-and-pseudomods.md#sources) before its name:
+  `implicit +# to maximum Life`. As on the site, an explicit stat does not find
+  the same mod as an implicit; take the word away to find it from any source. A
+  total of the site's, such as *+#% total to Cold Resistance*, becomes the
+  pseudomod of the same name, if there is one.
 - The item's name and type, or the words typed in the site's search box, as the
   *Name*.
 
@@ -327,6 +328,8 @@ Acquisition has no counterpart for:
   Support Gem* or *Scarab*;
 - a stat the game data does not name, and a total of the site's that is no
   pseudomod here, such as *# total Resistances*;
+- a stat of a source that is not told apart here, such as *Scourge* or
+  *Veiled*;
 - a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
   and a unique's variant.
 
@@ -338,9 +341,10 @@ first, *Weighted Sum*, is opened as one, which reads a min or max on a stat
 differently. The league, the realm and the site's choice of listings (*Instant Buyout*
 and the others) are not used, and the message does not mention them.
 
-A stat here is its total from every source, so one that a group asks for from
-several sources (*Explicit* and *Implicit*, say) is taken once, with the first
-one's bounds, and the message says so.
+The site has some pairs of stats that are one mod here, such as *Adds # to #
+Physical Damage* with and without *(Local)*. A group that asks for both from
+the same source gets one row, with the bounds of the first, and the message
+says so.
 
 ## Item table columns
 
