@@ -31,6 +31,15 @@ class UserStore;
 // support library (testfixtures.cpp, acq_testsupport_core); this header
 // declares them and includes no JSON library (#476).
 
+// Runs the event loop until a turn of it delivers nothing: every posted
+// event is delivered and every timer that is due has fired, and so has what
+// those posted or started in turn. The tests run with the window's waits at
+// zero (ui/uidelays.h, testrunner.cpp), so whatever the window had put off
+// has then happened. A test that expects nothing more to happen calls this
+// and then looks; it does not sleep past a timer. What a timer with a wait
+// of its own brings, or another thread, is not waited for.
+void settleEvents();
+
 // A session identity for a test; every field must be non-empty.
 SessionIdentity makeTestIdentity(const QString &account,
                                  const QString &realm,

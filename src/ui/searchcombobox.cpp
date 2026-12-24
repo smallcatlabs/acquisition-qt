@@ -13,6 +13,8 @@
 
 #include <algorithm>
 
+#include "ui/uidelays.h"
+
 // The list is as wide as its widest option, not as wide as the box: a mod
 // name is often wider than the filter panel (#424). It stops at the edge of
 // the screen the box is on.
@@ -92,6 +94,7 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
         lineEdit()->setCursorPosition(0);
     });
 
+    m_edit_timer.setInterval(UiDelays::instance().combo_edit);
     connect(&m_edit_timer, &QTimer::timeout, this, &SearchComboBox::OnEditTimeout);
 
     connect(&m_completer,
@@ -116,7 +119,7 @@ void SearchComboBox::wheelEvent(QWheelEvent *event)
 
 void SearchComboBox::OnTextEdited()
 {
-    m_edit_timer.start(350);
+    m_edit_timer.start();
 }
 
 void SearchComboBox::OnEditTimeout()
