@@ -40,7 +40,9 @@ its decision.
   and `design/legacy-buyout-hash-check.py`.
 - `design/scenario-harness.md` — prototype, not accepted: scenarios as
   text files read by one interpreter (`tests/scenario.cpp`,
-  `tests/scenarios/`), for the maintainer to judge.
+  `tests/scenarios/`), and the same driver a line at a time for a person or
+  an agent (`tests/acq_drive.cpp`, with an MCP server), for the maintainer
+  to judge. Ends with a proposal for a live mode and the rulings it needs.
 - `design/network-redesign-phase5-verification.md` — home of the
   phase-5 evidence IDs (`M-*`, `W-*`, `P-*`, `I-*`) and the
   shutdown/retention harness; cited by F56, `BUILD.md` and

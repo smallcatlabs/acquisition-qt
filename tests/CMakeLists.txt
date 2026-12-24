@@ -500,7 +500,8 @@ if(Python3_Interpreter_FOUND)
             "${CMAKE_CURRENT_SOURCE_DIR}/test_watch_dependencies.py")
 else()
     message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
-                   "stale_examples and watch_dependencies tests are not registered.")
+                   "stale_examples, watch_dependencies and drive_mcp tests are not "
+                   "registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
@@ -658,6 +659,21 @@ if(NOT ACQ_SANITIZE)
     set_tests_properties(drive_transcript PROPERTIES
         ENVIRONMENT "${test_environment}")
     _acq_test_dll_path(drive_transcript)
+
+    # `acq_drive --mcp` answers an agent's client (test_drive_mcp.py): the
+    # server is started and spoken to as a client does it, logs in and
+    # refreshes in its sandbox, and the transcript it leaves runs as a
+    # scenario.
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME drive_mcp
+            COMMAND "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/test_drive_mcp.py"
+                "$<TARGET_FILE:acq_drive>" "$<TARGET_FILE:acq_tests>")
+        set_tests_properties(drive_mcp PROPERTIES
+            ENVIRONMENT "${test_environment}"
+            TIMEOUT 300)
+        _acq_test_dll_path(drive_mcp)
+    endif()
 endif()
 
 # Logging in on the real Application and a scripted network (#380), one

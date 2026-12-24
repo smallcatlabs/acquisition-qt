@@ -131,8 +131,13 @@ namespace {
                 const AppDriver::Answer answer = driver.line(step.text);
                 QString problem = answer.problem;
                 if (problem.isEmpty() && step.check) {
-                    step.shown = *answer.shown;
-                    if (!m_options.update && (step.shown != step.expected)) {
+                    // What varies from run to run is shown in a trace and
+                    // expected by no file.
+                    step.shown = answer.varies ? QStringList() : *answer.shown;
+                    if (answer.varies && !step.expected.isEmpty() && !m_options.update) {
+                        problem = "what this shows is not the same at every run: a file "
+                                  "cannot expect it";
+                    } else if (!m_options.update && (step.shown != step.expected)) {
                         problem = difference(step.expected, step.shown);
                     }
                 }

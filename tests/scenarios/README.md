@@ -75,6 +75,54 @@ check row Viper Suit
 - A `check` of something that grows (`api`, `dialogs`) shows what is new since
   the last look at it, as in a file.
 
+## For an agent: `acq_drive --mcp`
+
+With `--mcp` the same tool is a Model Context Protocol server on its standard
+input and output, so an agent's client can start it and drive the application
+without a shell. It serves the sandbox only: no real account, no real data
+directory.
+
+| Tool | Takes | Gives |
+|---|---|---|
+| `acquisition_do` | `sandbox`, `lines` | does the lines, in order; the transcript, as above |
+| `acquisition_look` | `sandbox`, `what` | what `check <what>` shows, as plain text; `transcript` is the session so far as a scenario file |
+| `acquisition_screenshot` | `sandbox` | the window, as a PNG |
+| `acquisition_words` | | the words, as `help` lists them |
+| `acquisition_reset` | `sandbox` | ends that sandbox; its name starts a fresh one |
+
+`sandbox` is a name the agent chooses. `acquisition_do` starts a sandbox the
+first time it is given a name, and the sandbox lives until it is reset or the
+server ends; up to four at once, each an application in a process of its own.
+The protocol's current revision keeps no state for a connection, which is why
+every call names its sandbox.
+
+A line that cannot be done, or a rule a line broke, makes the tool's result an
+error that holds the transcript, so the agent reads why and goes on.
+
+To install it, give the client the command. Most clients read this form; put
+it where yours keeps its servers, with the path of your build:
+
+```json
+{
+  "mcpServers": {
+    "acquisition": {
+      "command": "/path/to/acquisition-qt/build/dev/tests/acq_drive",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Add `"--show"` to the arguments to watch the windows while the agent works.
+On Windows the server needs Qt's `bin` directory on its `PATH`, as the tests
+do. The repository holds no client configuration: installing it is yours to
+do.
+
+The server speaks revision 2026-07-28 of the protocol, and 2025-11-25 to a
+client that opens with `initialize`. `tests/acq_drive.cpp` says what of the
+protocol is left out; `tests/test_drive_mcp.py` (the `drive_mcp` test) speaks
+both to it.
+
 ## The file
 
 One line does one thing. `#` begins a comment. A line `check <what>` is a
@@ -134,6 +182,7 @@ What a checkpoint can print:
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
 | `dialogs`, `browser` | what opened since |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |
+| `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to
 

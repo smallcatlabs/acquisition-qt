@@ -1,9 +1,12 @@
 # Scenario Harness
 
 Status: **PROTOTYPE, for the maintainer to judge.** Not accepted, not a
-spec. `tests/scenario.cpp` is the interpreter, `tests/scenarios/` the files
-and `tests/scenarios/README.md` the words. Nothing was removed for it: the
-suites it was ported from still run beside it.
+spec. `tests/appdriver.h` is the driver, `tests/scenario.cpp` the
+interpreter, `tests/acq_drive.cpp` the same language a line at a time for a
+person or an agent, `tests/scenarios/` the files and
+`tests/scenarios/README.md` the words. Nothing was removed for it: the
+suites it was ported from still run beside it. The last section proposes a
+live mode, of which nothing is built.
 
 ## The idea
 
@@ -167,6 +170,68 @@ CTest has one entry per file, a directory argument starts a process per
 file, and `restart` ends the process and goes on with the rest of the file
 in a new one over the same data directory.
 
+## One driver, three front ends
+
+Built. What does a line and what compares it are two things:
+
+| Part | Where | What it does |
+|---|---|---|
+| The driver | `tests/appdriver.h` | Owns the application in its sandbox. `line(text)` does one line and answers: done or not, what a `check` shows, which rule is broken. `picture()` gives the window. It knows nothing of files, expected lines or Qt Test |
+| The interpreter | `tests/scenario.cpp` | Reads a file, gives its lines to the driver, compares what is shown with what is expected, rewrites the file at `--update` |
+| `acq_drive` | `tests/acq_drive.cpp` | Reads lines from standard input and prints the transcript |
+| `acq_drive --mcp` | the same file | A Model Context Protocol server: tools that take lines and give transcripts |
+
+**The transcript is a scenario file.** `acq_drive` prints a line that was
+done as it was typed and what a `check` shows after `|`, which is how a file
+holds it. So a session that found something is its reproduction, a file for
+`regular/` can be written by trying it, and all ten regular files piped in
+come out byte for byte (the `drive_transcript` test). What cannot be done is
+a comment, and the session goes on: the driver refuses a row, a menu item or
+a filter that is not there, where the fixture's helpers stop the process.
+
+**The words are one table.** The driver dispatches on a table of the lines
+and one of what `check` shows, each entry with its form and its meaning.
+`help`, the tool `acquisition_words` and the refusals are printed from it, so
+a word cannot be added without being listed.
+
+**Two processes.** A process holds one user session, and `restart` ends it.
+`acq_drive` therefore keeps the application in a second process, which it
+starts again over the same data directory at a `restart`, and which reads its
+input on a thread so that its event loop keeps turning. The first process has
+no application: it blocks on its input. The MCP server's sandboxes are such
+processes too, up to four, each under a name the agent chooses.
+
+**The MCP server** speaks revision 2026-07-28 of the protocol, written by
+hand on Qt's JSON classes: `server/discover`, `tools/list`, `tools/call`. That
+revision keeps no state for a connection, so every call names its sandbox. A
+client that opens with `initialize` is answered as revision 2025-11-25 says.
+`tests/acq_drive.cpp` lists what is left out, and `tests/scenarios/README.md`
+has the tools and the configuration a client needs. No client configuration
+is in the repository.
+
+**Everything here is test code.** The three front ends link the test support
+library, which holds the scripted network, the fixture and the door into
+`Application` that only tests may use. None of it is installed or packaged.
+
+### Where the sandbox ends
+
+The driver reaches the application through `AppFixture`, in about seventy
+places, for three different things:
+
+- **The environment**: a temporary data directory, the scripted network, the
+  clock that is moved so that no line waits. Nine of the 27 lines and four of
+  the 23 things are about it and nothing else (`serve stash`, `hold`,
+  `stored token`, `check api`); the tables mark them (`script`).
+- **The hands**: finding a row, a menu item, a filter's boxes, and operating
+  them with Qt Test's keys and clicks.
+- **The door**: `ApplicationTestAccess`, for what has no widget to ask (is
+  somebody logged in, the stored prices).
+
+A second environment needs the first of these behind an interface (make the
+application, settle, end) and the marked words in a table of the sandbox's
+own. The hands and the door would be shared as they are. That split is not
+made: there is one environment, and making an interface for one is guessing.
+
 ## Next: a seeded walk
 
 The same words, chosen by a seed instead of written down, with the rules as
@@ -200,12 +265,119 @@ application. Not built.
   reached, and two files were flaky; that class is gone.) Which row is
   current at start still depends on when the tree gets the focus: `rows`
   prints no marks.
-- **A format is a thing to maintain.** The interpreter is 1,300 lines for
-  eleven files, perhaps 1,800 with the words listed above. It pays only if
-  the suites it mirrors are then retired; beside them it is more code.
+- **A format is a thing to maintain.** The driver and the interpreter are
+  1,970 lines for eleven files, and the tool with its MCP server 1,100 more.
+  It pays only if the suites it mirrors are then retired, or the tool is
+  used; beside them it is more code.
 - **Words leak the fixture**: `serve stash 2`, the three tabs, the one
   account. `scene` is the fix.
 - **Lines are not the saving at this level.** The seven originals are 364
   lines of C++; their files are 100 lines that do something and 121
   expected. The saving is no compile, no registration, the rules for free.
 - **A process each** is now most of what a file costs (0.06 s).
+
+## Proposal: a live mode (not built; each point needs a ruling)
+
+The sandbox answers "what does this build do". It cannot answer "what does
+it do with my account", and it is of no use to somebody who wants an agent
+to work on their real stash. A live mode is the driver over a real data
+directory and the real API. Nothing of it exists. Six things have to be ruled
+first, and they are not independent: 4 decides most of 5.
+
+**1. Which data directory, and whose login.**
+An account has one login: a second directory that logs in or renews the
+token leaves the first one logged out. `live_capture` already has the rules
+for a test program on real data (`tests/liveguards.h`): a directory the user
+names in a local setting, never the platform's application-data location or
+anything inside it, in which the user has logged in by hand; the tool never
+authenticates, and stops when the stored token is not usable.
+*Recommendation:* the same, reusing those refusals unchanged.
+*Effect:* an agent can never open the installed application's data. The user
+sets a live directory up once and logs in there, and while it holds the login
+their own Acquisition may have to log in again. The driver must also never
+remove a directory in this mode (today it removes the temporary one it made).
+
+**2. What may write prices or post to the forum.**
+Three kinds of line: those that look (`check`, `select`, `expand`, a
+filter), those that change the user's store (a typed price, a setting), and
+those that go out (`refresh` spends the rate limit; `Update shops` posts).
+`live_capture` refuses a directory with a shop thread or auto-update on, so
+that it cannot post at all.
+*Recommendation:* the first live mode looks and refreshes, and refuses the
+rest by a mark in the words' table, with the directory refused as
+`live_capture` refuses it. No confirmation step yet. If writing prices is
+wanted later, the confirmation must be the user's act on a channel the agent
+does not hold: over MCP an elicitation, which the client puts to the user;
+at a terminal a prompt on the terminal itself. It shows what would change
+("3 prices: Viper Suit 5 → 7 chaos …"; "forum post of 41 items to thread
+N") before anything is written.
+*Effect:* at first an agent can read a real stash and cannot change a price
+or a post. "User-authored prices are never dropped" and "prices set in the
+game are never posted" hold because nothing is written.
+
+**3. The rate-limit budget.**
+The application's limiter keeps within the API's policies whoever presses
+the button, but the counters are the account's (N37): what an agent spends,
+the user waits for, and two programs on one account spend it twice as fast
+without knowing of each other.
+*Recommendation:* a budget given when the session starts, by default one
+refresh, counted by the driver, which refuses a `refresh` beyond it; a
+directory with auto-refresh on is refused (as the Path of Exile 2 capture
+does); the start says in words that no other Acquisition may be running on
+the account, since that cannot be checked.
+*Effect:* an agent cannot loop on `refresh`, and a mistake costs one refresh.
+
+**4. The window, or the core without one.**
+The driver's words are a user's actions on widgets. `acquisition_core` links
+no Qt Widgets, by rule, so on the core there is nothing to click: a headless
+mode is another surface (items, searches and prices as data), not this
+driver with the window hidden.
+*Recommendation:* decide by purpose. For a developer's agent that must see
+real data in the real window (a bug only one account shows), drive the
+window: the driver as it is, with a second environment. For an agent that
+acts for a user, design a small data-shaped tool set on `acquisition_core`
+as its own piece of work; the two would share the protocol code and the idea
+of a transcript, and little else. Do not make the window driver the product.
+*Effect:* the first is perhaps a week and stays test code. The second is a
+feature with its own design note, and the place to spend the care.
+
+**5. What ships, and how.**
+The test support library must not ship: it holds the scripted network and
+the door into `Application`.
+*Recommendation:* nothing ships from `tests/`. A developer's live mode stays
+a hand-run tool beside `live_capture`. If the user-facing server is built,
+it is built from `src/` (the JSON-RPC part of `acq_drive.cpp`, about 150
+lines, moves to `src/util/`), as a second executable the installer carries
+or as a mode of `acquisition`; `installer.iss` and the packaging workflows
+change with it. One session a process and one login an account mean it
+cannot run beside the window on the same account: it runs instead of it, or
+the window itself serves, which needs another transport than standard input
+and, with it, authorization.
+*Effect:* nothing changes for users until a separate decision is made.
+
+**6. Which rulings of `AGENTS.md` bind it.**
+- *Credentials never reach the log.* In the sandbox a secret is declared and
+  the driver looks for it. Real secrets are not declared, and what a tool
+  returns goes to the model's provider: `check cookie`, `stored token`,
+  `token posts` and `post` are refused in live mode, and `log` with them
+  unless it is ruled otherwise.
+- *The directory and the account are local settings.* What a live session
+  shows names the user's tabs, characters and items. `--record` is refused
+  inside the source tree, as `live_capture` refuses `--out`, and a live
+  transcript is not a scenario file: the sandbox would not answer the same.
+- *Never on a branch that changes the refresh or network code.* A
+  developer's live mode checks as `live_capture` does, and refuses.
+- *One user session per process*, *owners are destroyed after the event loop
+  stops*, *every API request carries the transfer timeout*: the driver adds
+  no path of its own; it presses the application's buttons.
+- *Automatic shop submission only after a clean completed refresh*, and the
+  pricing rulings: kept by ruling 2.
+- *Data a user could want back is removed only by the user's own action.*
+  Kept by ruling 1: no removal, and the handed-on mark of a `restart` is
+  never written to a real directory.
+
+**What live cannot keep.** The sandbox moves its clock, so every line finds
+the application settled. Real time cannot be moved: a refresh under the rate
+limit takes minutes. A live line must be able to answer "still running", and
+a look must say whether a refresh is under way. That is a change to what a
+line means, the one place where live is more than another environment.
