@@ -36,15 +36,30 @@ check shop history
   | says: Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 1 repriced since the last post (1 item).
   | says: repriced "Viper Suit Loricated Ringmail", b/o 7 chaos to b/o 9 chaos, tab "KB/CF Champ"
 
-# The website no longer knows the session: the update fails, and is listed.
+# Another row is marked, and the window says what that one is.
+select shop history 3
+check shop history
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 1
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 0
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
+
+# The website no longer knows the session: the update fails, and is added at
+# the top while the window is open; the mark stays where it was.
 serve forum signed out
 menu Update forum shop(s)
 check shop history
   |   by hand | failed | - | - | - | -
-  | > by hand | posted to 1 thread | 1 | 0 | 0 | 1
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 1
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 0
+  | > before this session | last post | 1 | - | - | -
+  | says: The last post before this session listed 1 item, at <time>.
+select shop history 1
+check shop history
+  | > by hand | failed | - | - | - | -
+  |   by hand | posted to 1 thread | 1 | 0 | 0 | 1
   |   by hand | posted to 1 thread | 1 | 0 | 0 | 0
   |   before this session | last post | 1 | - | - | -
-  | says: Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 1 repriced since the last post (1 item).
-  | says: repriced "Viper Suit Loricated Ringmail", b/o 7 chaos to b/o 9 chaos, tab "KB/CF Champ"
+  | says: Shop update (by hand) failed: Path of Exile rejected the POESESSID (the forum edit page rejected the POESESSID). No thread was updated; the last post recorded stays as it was.
 check dialogs
   | Acquisition Shop Manager: Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.

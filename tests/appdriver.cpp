@@ -354,6 +354,8 @@ public:
              "search form by its caption (Type, Priced)"},
             {"select <row>", When::Session, false, &Impl::select,
              "the first row of the tree whose name contains the text"},
+            {"select shop history <n>", When::Session, false, &Impl::selectShopHistory,
+             "the nth row of the update history window, from the top"},
             {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
             {"collapse <row|all>", When::Session, false, &Impl::collapse, "closes a row of the tree"},
             {"type <text> in <field>", When::Session, false, &Impl::type,
@@ -380,6 +382,8 @@ public:
             {"hold game data", When::Any, true, &Impl::holdGameData,
              "keeps back what the game data's server says its version is"},
             {"release", When::Session, true, &Impl::release, "lets the replies kept back go"},
+            {"release game data", When::Session, true, &Impl::releaseGameData,
+             "lets only the game data server's reply go"},
             {"damage stored stash <n> <unreadable|outdated>", When::Started, true, &Impl::damageStoredStash,
              "before the login: the tab's stored reply cannot be read, or is of an earlier payload version"},
             {"serve forum", When::Session, true, &Impl::serveForum, "the captured forum pages"},
@@ -578,7 +582,9 @@ private:
             return {};
         }
         m_fixture->settle();
-        if (m_fixture->access().hasSession() && !m_loaded) {
+        // A session whose first game data is kept back has not loaded its
+        // items, and will not until `release`.
+        if (m_fixture->access().hasSession() && !m_loaded && !m_game_data_held) {
             if (!waitFor([this] { return m_loaded; })) {
                 return "the stored items did not load";
             }
@@ -1088,13 +1094,28 @@ private:
 
     // The game data's server is asked for its version first, and for the
     // files when that is not the version saved.
-    static constexpr const char *kGameDataVersionUrl = "https://repoe-fork.github.io/version.txt";
+    // Each game has its own, and a session asks its game's.
+    QString gameDataVersionUrl() const
+    {
+        return (m_scene == AppFixture::Scene::Poe2Characters)
+                   ? "https://repoe-fork.github.io/poe2/version.txt"
+                   : "https://repoe-fork.github.io/version.txt";
+    }
+
+    // The version a line said the server has, or the one the fixture serves.
+    QByteArray gameDataVersion() const
+    {
+        if (!m_game_data_version.isEmpty()) {
+            return m_game_data_version;
+        }
+        return (m_scene == AppFixture::Scene::Poe2Characters) ? "1.0.0.5.3" : "3.29.3.6";
+    }
 
     QString serveGameDataVersion(const QString &version)
     {
         m_game_data_version = version.toUtf8();
-        const auto serve = [version](AppFixture &f) {
-            f.network->answer(kGameDataVersionUrl, {.body = version.toUtf8()});
+        const auto serve = [version, url = gameDataVersionUrl()](AppFixture &f) {
+            f.network->answer(url, {.body = version.toUtf8()});
         };
         if (m_fixture) {
             serve(*m_fixture);
@@ -1106,14 +1127,45 @@ private:
 
     QString holdGameData(const QString &)
     {
-        const auto hold = [version = m_game_data_version](AppFixture &f) {
-            f.network->answer(kGameDataVersionUrl, {.body = version, .hold = true});
+        const auto hold = [version = gameDataVersion(), url = gameDataVersionUrl()](AppFixture &f) {
+            f.network->answer(url, {.body = version, .hold = true});
         };
         if (m_fixture) {
             hold(*m_fixture);
         } else {
             m_given.push_back(hold);
         }
+        m_game_data_held = true;
+        return {};
+    }
+
+    // From then on the server answers at once, as it did before the hold.
+    QString releaseGameData(const QString &)
+    {
+        if (!std::exchange(m_game_data_held, false)) {
+            return "the game data's reply is not kept back";
+        }
+        const QString url = gameDataVersionUrl();
+        m_fixture->network->answer(url, {.body = gameDataVersion()});
+        return (m_fixture->network->release(url) == 0) ? "the game data was not asked for yet"
+                                                       : QString();
+    }
+
+    QString selectShopHistory(const QString &rest)
+    {
+        const auto *window = m_fixture->window().findChild<QDialog *>("shopUpdateHistory");
+        auto *rows = (window && window->isVisible())
+                         ? window->findChild<QTreeWidget *>("shopUpdateRows")
+                         : nullptr;
+        if (!rows) {
+            return "the update history window is not open";
+        }
+        bool ok = false;
+        const int row = rest.toInt(&ok);
+        if (!ok || (row < 1) || (row > rows->topLevelItemCount())) {
+            return QString("the window lists %1 rows").arg(rows->topLevelItemCount());
+        }
+        rows->setCurrentItem(rows->topLevelItem(row - 1));
         return {};
     }
 
@@ -1171,6 +1223,9 @@ private:
     {
         for (const auto &on : std::exchange(m_holds, {})) {
             *on = false;
+        }
+        if (std::exchange(m_game_data_held, false)) {
+            m_fixture->network->answer(gameDataVersionUrl(), {.body = gameDataVersion()});
         }
         return (m_fixture->network->release() == 0) ? "no reply was kept back" : QString();
     }
@@ -1725,7 +1780,8 @@ private:
     bool m_loaded = false;                      // the session's stored items are in
     QPointer<QLineEdit> m_box;                  // the one typed in last
     AppFixture::Scene m_scene{AppFixture::Scene::StashTabs};
-    QByteArray m_game_data_version{"3.29.3.6"}; // as the fixture serves it
+    QByteArray m_game_data_version; // where a line said it; else the fixture's
+    bool m_game_data_held{false};
     bool m_price_chosen{false}; // a line chose the price's type or currency for these rows
     std::optional<QString> m_answer;
     bool m_in_refresh = false;

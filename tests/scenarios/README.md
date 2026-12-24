@@ -163,6 +163,7 @@ After `start`:
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
 | `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
+| `select shop history <n>` | the nth row of the update history window, from the top |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
 | `press enter` | in the box typed in last |
@@ -172,8 +173,8 @@ After `start`:
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
 | `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
-| `hold stash <n>`, `hold game data`, `release` | keeps that tab's reply back, or what the game data's server says its version is, until released |
-| `serve game data version <version>` | what the game data's server says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
+| `hold stash <n>`, `hold game data`, `release`, `release game data` | keeps that tab's reply back, or what the game data's server of the session's game says its version is, until released: all of them, or only the game data's. A session whose first game data is kept back shows no items until then |
+| `serve game data version <version>` | what the game data's server of the session's game says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
 | `damage stored stash <n> unreadable`, `damage stored stash <n> outdated` | before `login`, for a scenario about a store that lost a tab (#518, #521): the tab's stored reply cannot be read, or is of an earlier payload version. Nothing a user does leaves a store so, which is why the line says it |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
 | `expect log <text>` | an error line this scenario is about |
