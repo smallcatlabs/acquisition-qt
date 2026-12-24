@@ -37,6 +37,7 @@ public:
     void saveTo(FilterState &state) const override;
     void loadFrom(const FilterState &state) override;
     void reset() override;
+    void modNamesChanged() override;
 
 private:
     class Row;

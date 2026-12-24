@@ -951,6 +951,7 @@ void MainWindow::OnGameDataLoaded(std::shared_ptr<const GameData> game_data)
     m_mod_names.SetGameData(*m_game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
+        m_search_form->modNamesChanged();
     }
 }
 
@@ -1086,6 +1087,7 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // The Mods filter offers the names these items' lines are filed under
     // where the game data has none (#429), before anything shows them.
     m_mod_names.AddOwnTextNames(items);
+    m_search_form->modNamesChanged();
     // Background searches keep M2 D9 rule 1 verbatim (R1-7): every delta
     // marks them items-dirty, and their next activation refilters.
     for (const auto &search : m_searches) {
@@ -1436,6 +1438,7 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     // counts nothing; the order holds until the refresh ends, here or, for
     // one that fails, in OnRefreshFinished.
     m_mod_names.AddOwnTextNames(m_items_manager.items());
+    m_search_form->modNamesChanged();
     m_mod_names.CountItems(m_items_manager.items());
     // Background searches keep rule 1 at the snapshot boundary too
     // (R1-7): the snapshot mutates published state no delta expressed

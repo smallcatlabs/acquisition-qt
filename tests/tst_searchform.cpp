@@ -75,6 +75,7 @@ private slots:
     void statGroupsRoundTrip();
     void statRowCanBeSwitchedOff();
     void statNameShowsItsStartWhenNotEdited();
+    void statRowThatNamesNoModIsMarked();
     void statRowThatIsOffIsDisabled();
     void statFieldsSayWhatTheyAre();
     void tabWalksTheStatRowsInOrder();
@@ -1655,6 +1656,52 @@ void SearchFormTest::statNameShowsItsStartWhenNotEdited()
     QTest::keyClick(box, Qt::Key_Tab);
     QVERIFY(!box->hasFocus());
     QCOMPARE(box->cursorPosition(), 0);
+}
+
+// #778: a row whose text names no mod shows it, as a number box shows text
+// that is not a number (#270); typed, or loaded with a search. The names are
+// those the row's list offers, case ignored. The row still filters.
+void SearchFormTest::statRowThatNamesNoModIsMarked()
+{
+    SearchHarness harness(QStringList{"+# to maximum Life"});
+    const qsizetype modsIndex = findModsFilterIndex(harness.catalog);
+    QVERIFY(modsIndex >= 0);
+    Search search(*harness.buyoutFixture.manager, "A", harness.catalog);
+    const auto load = [&](const QString &name) {
+        search.setFilterState(modsIndex,
+                              ModsState{{StatGroup{StatGroupType::Not, {ModRow{name, {}, {}}}}}});
+        harness.form.loadFrom(search);
+    };
+    const auto marked = [&harness] {
+        const QLineEdit *box = modNameBox(harness.host);
+        return box->toolTip().startsWith("Not a stat's name") && !box->styleSheet().isEmpty();
+    };
+
+    load("maximum life");
+    QVERIFY(marked());
+    QVERIFY(IsActive(search.filterStateAt(modsIndex)));
+    load("");
+    QVERIFY(!marked());
+    load("+# TO maximum life");
+    QVERIFY(!marked());
+    QCOMPARE(modNameBox(harness.host)->toolTip(), "+# TO maximum life");
+
+    QLineEdit *box = modNameBox(harness.host);
+    box->selectAll();
+    typeInto(box, "maximum life");
+    QVERIFY(marked());
+    QVERIFY(chooseModName(box, "+# to maximum Life"));
+    QVERIFY(!marked());
+    typeInto(box, " ");
+    QVERIFY(!marked());
+    box->selectAll();
+    typeInto(box, "  ");
+    QVERIFY(!marked());
+
+    // Before the game data loads there are no names to know one by.
+    harness.modNameList.SetNames({});
+    load("maximum life");
+    QVERIFY(!marked());
 }
 
 // #765: the boxes of a row that is off cannot be edited, and look it. Its
