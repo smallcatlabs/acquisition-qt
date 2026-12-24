@@ -54,6 +54,7 @@ namespace {
     // application logged, and what the model tester found.
     std::mutex g_log_mutex;
     QStringList g_log;
+    QStringList g_told; // of g_log, the lines at info and above
     QStringList g_errors;
     std::function<void(const QString &)> g_said;
 
@@ -64,6 +65,9 @@ namespace {
         {
             const std::lock_guard lock(g_log_mutex);
             g_log << line;
+            if (said) {
+                g_told << line;
+            }
             if (error) {
                 g_errors << line;
             }
@@ -392,6 +396,8 @@ public:
             {"stored token", false, false, &Impl::showStoredToken, "the stored login"},
             {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
             {"clipboard", false, false, &Impl::showClipboard, "the clipboard"},
+            {"log", false, false, &Impl::showLog,
+             "the lines logged at info and above since the last look"},
         };
         return table;
     }
@@ -1254,6 +1260,16 @@ private:
         return QApplication::clipboard()->text().split('\n');
     }
 
+    // For a look more than for a file: a line of the log may hold a path
+    // or a time.
+    std::optional<QStringList> showLog(const QString &)
+    {
+        const std::lock_guard lock(g_log_mutex);
+        const QStringList lines = g_told.mid(m_told_seen).join('\n').split('\n', Qt::SkipEmptyParts);
+        m_told_seen = g_told.size();
+        return lines;
+    }
+
     // The name of a tab or an item of the scene, for its id.
     QString nameOf(const QString &id) const
     {
@@ -1411,6 +1427,7 @@ private:
     int m_resets_in_refresh = 0;
     qsizetype m_unanswered = 0; // unanswered requests a line was told of
     QStringList m_leaked;       // secrets found in the log, by name
+    qsizetype m_told_seen = 0;  // of g_told, what `check log` has shown
     size_t m_told = 0;          // requests news() has told of
     QStringList m_told_window;  // the status bar and the tree, as it last told them
     // Last, so it goes first: the application ends before what it uses.
