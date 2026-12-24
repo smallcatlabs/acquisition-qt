@@ -89,6 +89,22 @@ tooltip:
   <hr>
   <font color='#ff7339'>Adds 6 to 11 Physical Damage</font></center>
 hash: bfeea54c24b84da33340d22d7ba7be72
+filters:
+  acquisition.tab = #168, "50 chaos (Remove-only)"
+  acquisition.name = Iron Commander Death Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.38
+  weapon_filters.crit = 6.95
+  weapon_filters.dps = 104.19
+  weapon_filters.pdps = 104.19
+  socket_filters.sockets: 2 (r0 g2 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.lvl = 32
+  req_filters.dex = 107
+  misc_filters.ilvl = 79
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

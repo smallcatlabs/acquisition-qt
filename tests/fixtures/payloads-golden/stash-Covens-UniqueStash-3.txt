@@ -87,6 +87,22 @@ tooltip:
   30% less Animate Weapon Duration<br>
   Weapons you Animate create an additional copy</font></center>
 hash: 8f065224caeaa8711e126b3ecde2aad8
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Jorrhast's Blacksteel Steelhead
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Maces
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.43
+  weapon_filters.crit = 5
+  weapon_filters.dps = 278.85
+  weapon_filters.pdps = 278.85
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 44
+  req_filters.str = 143
+  misc_filters.ilvl = 71
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Balefire Opal Sceptre
 id: 75d2a81b8d8968486c3106d15a6ac1e52b1fc4d11fa6403907ba6f34d14cff41
@@ -180,6 +196,23 @@ tooltip:
   Recover 1% of Mana on Kill<br>
   10% increased Scorching Ray beam length</font></center>
 hash: 9b0715c7108aea1e6e219363ba9678ba
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Balefire Opal Sceptre
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; Sceptres
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.25
+  weapon_filters.crit = 8
+  weapon_filters.dps = 76.25
+  weapon_filters.pdps = 76.25
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 60
+  req_filters.str = 95
+  req_filters.int = 131
+  misc_filters.ilvl = 64
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

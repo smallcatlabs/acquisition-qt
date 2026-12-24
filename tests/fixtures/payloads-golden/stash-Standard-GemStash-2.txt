@@ -34,6 +34,17 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: c55ccad685132be56561fce210067568
+filters:
+  acquisition.tab = #29, "Gems (Remove-only)"
+  acquisition.name = Cyclone
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 68
+  req_filters.dex = 98
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -57,6 +57,17 @@ tooltip:
   Monsters gain a Power Charge on Hit<br>
   Monsters gain 74% of Maximum Life as Extra Maximum Energy Shield</font></center>
 hash: 67ae085d50c8f346de75e9972092c394
+filters:
+  acquisition.tab = #9, "Delirium"
+  acquisition.name = Blood Court Nightmare Map
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_packsize = 41
+  map_filters.map_iir = 136
+  map_filters.map_bonus = 126
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Squandered Rubble Nightmare Map
 id: fcb401d59dfa48a3ee5420c32ae64c7be0c2974af84409f7e51131b858bcf043
@@ -106,6 +117,17 @@ tooltip:
   Players gain 50% reduced Flask Charges<br>
   Players have 27% less Area of Effect</font></center>
 hash: 9825be0d71e6ce4cb08c9a656ea8c8af
+filters:
+  acquisition.tab = #9, "Delirium"
+  acquisition.name = Squandered Rubble Nightmare Map
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_packsize = 36
+  map_filters.map_iir = 183
+  map_filters.map_bonus = 129
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -20,6 +20,15 @@ tooltip:
   Requires <font color='#fff'>Engineering</font> (Level <font color='#fff'>3</font>)<br>
   Requires <font color='#fff'>Isla, the Engineer</font></center>
 hash: 5eba827fd3686c19d22848aa5f5f8635
+filters:
+  acquisition.tab = #323, "Contracts / Gear (Remove-only)"
+  acquisition.name = Contract: Breaking the Unbreakable Preventative Contract
+  type_filters.category: Any Heist Mission; Contracts
+  type_filters.rarity: Unique
+  map_filters.area_level = 80
+  misc_filters.ilvl = 82
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

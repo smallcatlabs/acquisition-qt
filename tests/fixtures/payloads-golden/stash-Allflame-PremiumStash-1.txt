@@ -60,6 +60,15 @@ tooltip:
   +63 to maximum Mana<br>
   +24% to Cold Resistance</font></center>
 hash: 210775e66aa5574a91b838d482c6dd9f
+filters:
+  acquisition.tab = #26, ""
+  acquisition.name = Entropy Tether Leather Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

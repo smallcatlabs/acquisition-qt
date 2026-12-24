@@ -67,6 +67,15 @@ tooltip:
   20% increased Flask Effect Duration<br>
   -2 Physical Damage taken from Attack Hits</font></center>
 hash: ed1de0b7c86f067f63451a8211d37141
+filters:
+  acquisition.tab = #147, "Gear (Remove-only)"
+  acquisition.name = Perandus Blazon Cloth Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique (Foil)
+  req_filters.lvl = 16
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

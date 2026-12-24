@@ -24,6 +24,14 @@ tooltip:
   <font color='#88f'>Tiger Prey<br>
   Spectral Swipe</font></center>
 hash: 489f5ffac66bbecd358e02cb78e0b9ea
+filters:
+  acquisition.tab = #263, "Beasts, Red (Remove-only)"
+  acquisition.name = Agonykiller the Limb Tearer Farric Lynx Alpha
+  type_filters.category: Captured Beasts
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

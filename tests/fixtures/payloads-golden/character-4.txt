@@ -94,6 +94,23 @@ tooltip:
   Minions deal 48% increased Damage<br>
   Each Summoned Phantasm grants you Phantasmal Might</font></center>
 hash: 59764def2c8d882fc54378498c60eed5
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = The Black Cane Royal Sceptre
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; Sceptres
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.2
+  weapon_filters.crit = 7
+  weapon_filters.dps = 68.4
+  weapon_filters.pdps = 68.4
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 70
+  req_filters.str = 98
+  req_filters.int = 155
+  misc_filters.ilvl = 73
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Herald of Purity
 id: 7390e694dbeff0e38721f7f32e6f6a2895e2834ac0a4bb8025d50beb541804aa
@@ -128,6 +145,16 @@ tooltip:
   Buff grants 12% more Physical Damage<br>
   Minions deal 95% more Physical Damage</font></center>
 hash: b54302574cdef58581ba4f395e153193
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Herald of Purity
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 98
+  req_filters.int = 68
+  misc_filters.gem_level = 20
+  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Frostblink
 id: 5d659875816c3d43cbc0e136b6a82ede5d0628de5400c7b08d933df171fd49f2
@@ -164,6 +191,16 @@ tooltip:
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   38% increased maximum travel distance</font></center>
 hash: 30adff53414185325821fd04d764c0d9
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Frostblink
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 7.5
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Boarding Axe
 id: 6d6bc16215aefd456052d8d17456c99745b59230e294208773318797553f4655
@@ -210,6 +247,24 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>28</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font></center>
 hash: 8ccd035b6b469e942312b9eaae71ad0f
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Boarding Axe
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; One Hand Axes
+  type_filters.rarity: Normal; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 5
+  weapon_filters.dps = 24
+  weapon_filters.pdps = 24
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 67
+  req_filters.str = 28
+  req_filters.dex = 94
+  req_filters.int = 65
+  misc_filters.ilvl = 15
+  0: misc_filters.quality
+  yes: misc_filters.identified
 
 === Animate Weapon
 id: b0108cd93140ec6628b77b89be3ffbe627002af4212e8817abff0729f4365230
@@ -242,6 +297,16 @@ tooltip:
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
 hash: 87cbe690d7aecb2bcf27f41239b70194
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Animate Weapon
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 67
+  req_filters.dex = 94
+  req_filters.int = 65
+  misc_filters.gem_level = 19
+  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Animate Weapon
 id: 988d101328fb25ba526bb5c989953f2de511fb29848b666d9594f42f8554c3b7
@@ -274,6 +339,16 @@ tooltip:
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
 hash: 87cbe690d7aecb2bcf27f41239b70194
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Animate Weapon
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 67
+  req_filters.dex = 94
+  req_filters.int = 65
+  misc_filters.gem_level = 19
+  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Animate Weapon
 id: d53e15b10427d0dedbe02844f7f7011c339ef81313f487cd1d6318dd87062b95
@@ -306,6 +381,16 @@ tooltip:
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
 hash: 87cbe690d7aecb2bcf27f41239b70194
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Animate Weapon
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 67
+  req_filters.dex = 94
+  req_filters.int = 65
+  misc_filters.gem_level = 19
+  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Scroll of Wisdom
 id: be485d8dcdc7e22f59c216febc385eb3d6560e6fbdc37b075b5397875ae33b2c
@@ -321,6 +406,13 @@ tooltip:
   <hr>
   <font color='#88f'>Identifies an item</font></center>
 hash: 9be16664640f74d59c2add7019c600f1
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Scroll of Wisdom
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 39
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Portal Scroll
 id: 996f3f95d27b641bb75dd2600d10d067b38ac6b22cd92198ad4788d84545da20
@@ -336,6 +428,13 @@ tooltip:
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
 hash: 4ef81c794bcbf93571aaf9de4a38f144
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Portal Scroll
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 34
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Notable Medium Cluster Jewel of Banishment
 id: 1503a2073de93580c3dbcde830a0f36a95bbfe769eccc07c59bf527262e60437
@@ -384,6 +483,15 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: +4% to Chaos Resistance<br>
   1 Added Passive Skill is Ancestral Echo</font></center>
 hash: df877c8970184e8d151da2a67112e2d9
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Notable Medium Cluster Jewel of Banishment
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 73
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Honour Glimmer Medium Cluster Jewel
 id: 00e0092a15e3cce3fa175633994cbb39771e522644c052df8ec18a3239f5fab8
@@ -443,6 +551,15 @@ tooltip:
   Added Small Passive Skills also grant: +8 to Maximum Mana<br>
   1 Added Passive Skill is Sleepless Sentries</font></center>
 hash: c84738df3edd4fd01513cb0f4de81496
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Honour Glimmer Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 68
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Viper Wound Large Cluster Jewel
 id: e7b1f99e40ab788601d2d0b5e2894026c87d10c1421b770d33bf261f37c0fc6a
@@ -497,6 +614,15 @@ tooltip:
   Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Prismatic Heart</font></center>
 hash: 068036f76dde0f67da12039608a12843
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Viper Wound Large Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 68
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Self-Flagellation Viridian Jewel
 id: 6b127f05d7f6ec0fbec3460e0914158102f123c1016a2e57319c2d51aef865eb
@@ -536,6 +662,14 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: a2a027c47bcbeaf8d5b0a7ba7a562f2c
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Self-Flagellation Viridian Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Flaming Furnace
 id: aa78e0017ccb24ccb5f6997f18ae1dd36a9ce807d9887c3ecd4a3a5424e39a31
@@ -552,6 +686,13 @@ tooltip:
   <hr>
   <font color='#88f'>18% chance to inflict Fire Exposure on Hit</font></center>
 hash: ddecb06120590a7585d3c60725017214
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Flaming Furnace
+  type_filters.category: Viscera
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.wickerman
 
 === Terrifying Maw
 id: aa43aed308060afa99b49ef4d04229b15e70dba4e4998bc675ed00b07cd17fe9
@@ -568,6 +709,13 @@ tooltip:
   <hr>
   <font color='#88f'>50% reduced Effect of Curses on you</font></center>
 hash: fc34a60ddbe6f4adb6acd3e33c5c3ce3
+filters:
+  acquisition.tab = ExampleCharacter4
+  acquisition.name = Terrifying Maw
+  type_filters.category: Viscera
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.wickerman
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

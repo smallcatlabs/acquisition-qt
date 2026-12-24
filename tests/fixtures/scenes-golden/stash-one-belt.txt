@@ -1,0 +1,99 @@
+1 item(s)
+
+=== Skull Bond Cord Belt
+id: 6be6b9832974a89ea8ead66e02af04228429feb1ef6580d1d60515fb87656048
+location: #26, "Special Gear (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
+frame type 2, category 'belts', item level 78, 2x1, count 1
+flags: identified, crafted, enchanted, split, path of building item
+properties:
+  Quality (Prefix Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 45
+mod table:
+  #% reduced Enemy Stun Threshold = 8
+  +# to Armour = 288
+  +# to maximum Energy Shield = 1
+  +# to maximum Life = 152
+  +# total maximum Energy Shield = 1
+  +# total maximum Life = 152
+  +#% to Chaos Resistance = 25
+  +#% to Cold Resistance = 32
+  +#% total Elemental Resistance = 32
+  +#% total Resistance = 57
+  +#% total to Chaos Resistance = 25
+  +#% total to Cold Resistance = 32
+  Allocates Watchtowers = 0
+  Can be Anointed = 0
+  crafted +#% to Cold Resistance = 32
+  enchant Allocates Watchtowers = 0
+  explicit #% reduced Enemy Stun Threshold = 8
+  explicit +# to Armour = 288
+  explicit +# to maximum Energy Shield = 1
+  explicit +# to maximum Life = 152
+  explicit +#% to Chaos Resistance = 25
+  explicit +#% to Cold Resistance = 32
+  implicit Can be Anointed = 0
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Skull Bond
+  Cord Belt
+  --------
+  Quality (Prefix Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 45
+  --------
+  Item Level: 78
+  --------
+  Allocates Watchtowers (enchant)
+  --------
+  { Implicit Modifier }
+  Can be Anointed
+  --------
+  { Explicit Modifier }
+  8% reduced Enemy Stun Threshold
+  { Explicit Modifier }
+  +288 to Armour
+  { Explicit Modifier }
+  +1 to maximum Energy Shield
+  { Explicit Modifier }
+  +152 to maximum Life
+  { Explicit Modifier }
+  +25% to Chaos Resistance
+  { Master Crafted Modifier }
+  +32% to Cold Resistance
+  --------
+  Split
+tooltip:
+  <center><font color='#fff'>Skull Bond Cord Belt</font><hr>
+  Quality (Prefix Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>45</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Watchtowers</font><br>
+  <hr>
+  <font color='#88f'>Can be Anointed</font><br>
+  <hr>
+  <font color='#88f'>8% reduced Enemy Stun Threshold<br>
+  +288 to Armour<br>
+  +1 to maximum Energy Shield<br>
+  +152 to maximum Life<br>
+  +25% to Chaos Resistance</font><br>
+  <font color='#b4b4ff'>+32% to Cold Resistance</font></center>
+hash: 2c8311e082be1f5285a5f737031d8656
+filters:
+  acquisition.tab = #26, "Special Gear (Remove-only)"
+  acquisition.name = Skull Bond Cord Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 45
+  misc_filters.quality = 20
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.split, misc_filters.crafted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"][/spoiler][/spoiler]

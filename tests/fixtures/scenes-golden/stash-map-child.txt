@@ -1,0 +1,43 @@
+1 item(s)
+
+=== Death and Taxes Map (Tier 16)
+id: 740fa317ea24c7c26b681597f2cdac13bdff030e2f57881be5aaea8ae98aadef
+location: #1, "1"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'maps', item level 85, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +150% (number 150)
+number without a property: Map Tier = 16
+mod table:
+  Unique Boss deals #% increased Damage = 32
+  Unique Boss drops # additional Currency Items = 14
+  Unique Boss gives #% increased Experience = 20000
+  Unique Boss has #% increased Attack and Cast Speed = 30
+  explicit Unique Boss deals #% increased Damage = 32
+  explicit Unique Boss drops # additional Currency Items = 14
+  explicit Unique Boss gives #% increased Experience = 20000
+  explicit Unique Boss has #% increased Attack and Cast Speed = 30
+tooltip:
+  <center><font color='#fff'>Death and Taxes Map (Tier 16)</font><hr>
+  Atlas Drops: <font color='#88f'>+150%</font><br>
+  <hr>
+  <font color='#88f'>Unique Boss deals 32% increased Damage<br>
+  Unique Boss has 30% increased Attack and Cast Speed<br>
+  Unique Boss gives 20000% increased Experience<br>
+  Unique Boss drops 14 additional Currency Items</font></center>
+hash: 29dcdb1a865bc99b226d88686a29ea5c
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Death and Taxes Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Unique
+  map_filters.map_tier = 16
+  map_filters.map_bonus = 150
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

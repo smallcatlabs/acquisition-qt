@@ -33,6 +33,14 @@ tooltip:
   8% increased Job Experience gain<br>
   14% increased Rogue's Marker value of primary Heist Target</font></center>
 hash: 8fbab1b3a88a28e49856597fc2449f77
+filters:
+  acquisition.tab = #290, "Heist (Remove-only)"
+  acquisition.name = Armageddon Collar Enamel Brooch
+  type_filters.category: Any Heist Equipment; Heist Brooches
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Dusk Material Fragmenting Arrowhead
 id: fe3f4ec13454526c9dd8a925eab6cde374079f7255f593eaf38669ac936716ef
@@ -65,6 +73,14 @@ tooltip:
   The Ring's Cut reduced by 8%<br>
   9% reduced Hiring Fee</font></center>
 hash: cbeaef0fb7767c2ace0194728e5e4beb
+filters:
+  acquisition.tab = #290, "Heist (Remove-only)"
+  acquisition.name = Dusk Material Fragmenting Arrowhead
+  type_filters.category: Any Heist Equipment; Heist Gear
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Fate Material Voltaxic Flashpowder
 id: 5e0c406802c1c5002e7a3fc15a4835b049e3a8c9c8aa4eece06b54e737267540
@@ -96,6 +112,14 @@ tooltip:
   9% reduced Hiring Fee<br>
   11% increased Job speed</font></center>
 hash: 6b10c7afb5fc26cb0563af56a48bf6fe
+filters:
+  acquisition.tab = #290, "Heist (Remove-only)"
+  acquisition.name = Fate Material Voltaxic Flashpowder
+  type_filters.category: Any Heist Equipment; Heist Tools
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 45
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

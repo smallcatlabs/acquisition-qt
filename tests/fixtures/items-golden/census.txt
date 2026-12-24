@@ -1,0 +1,14 @@
+items, with those socketed in others: 3
+items without a category: 0
+mod lines read into mod tables: 11
+mod lines that reach no mod name: 0, 0 of them different
+mod lines filed under their own text: 6, 6 of them different
+  20% increased Flask Life Recovery rate
+  26% increased Stun Duration on Enemies
+  27% increased Damage with Bleeding
+  31% increased Flask Charges gained
+  Attacks have 20% chance to cause Bleeding
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost
+properties with a value: 3
+properties whose value is not one number: 1
+  Physical Damage

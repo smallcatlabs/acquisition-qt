@@ -63,6 +63,18 @@ tooltip:
   Players who Die in area are sent to the Void<br>
   Maximum number of Players in Area is one</font></center>
 hash: 1ae7b9691e96d37a319469259a6d7cfa
+filters:
+  acquisition.tab = #152, "~price 60 chaos (Remove-only)"
+  acquisition.name = Ancient Refuge Valdo Map
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Unique (Foil)
+  map_filters.map_packsize = 14
+  map_filters.map_iiq = 20
+  map_filters.map_bonus = 130
+  misc_filters.quality = 20
+  misc_filters.ilvl = 100
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

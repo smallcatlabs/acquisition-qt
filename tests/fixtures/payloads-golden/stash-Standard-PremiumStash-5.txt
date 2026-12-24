@@ -67,6 +67,16 @@ tooltip:
   Damage Penetrates 24% Cold Resistance against Chilled Enemies</font><br>
   <font color='#cd2285'>15% of Physical Damage from Hits taken as Cold Damage</font></center>
 hash: ec5dbad0dde2d295e745e0fc4d0078a7
+filters:
+  acquisition.tab = #55, "Winter Orb (Remove-only)"
+  acquisition.name = Foulborn The Pandemonius Jade Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 64
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.mutated
 
 === Foulborn Romira's Banquet Diamond Ring
 id: 565f421dc941d4b232c9840a661b7726b845476cd5dd8280ca258c6d6c1fe845
@@ -140,6 +150,16 @@ tooltip:
   Lose all Power Charges on Critical Strike</font><br>
   <font color='#cd2285'>+1 to Maximum Power Charges</font></center>
 hash: 295152da8387a8852b7bfa185ee3655a
+filters:
+  acquisition.tab = #55, "Winter Orb (Remove-only)"
+  acquisition.name = Foulborn Romira's Banquet Diamond Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 60
+  misc_filters.quality = 20
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.mutated
 
 === Foulborn Le Heup of All Iron Ring
 id: 69a82be4749ad01a28112b547d1cb05e82b81ffe1a7b88c1986cedd0d7e36de2
@@ -212,6 +232,16 @@ tooltip:
   +25% to all Elemental Resistances</font><br>
   <font color='#cd2285'>33% increased Global Defences</font></center>
 hash: e46139e8b42bd08b7262e2e49d2de6a6
+filters:
+  acquisition.tab = #55, "Winter Orb (Remove-only)"
+  acquisition.name = Foulborn Le Heup of All Iron Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 24
+  misc_filters.quality = 20
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.mutated
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

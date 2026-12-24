@@ -19,6 +19,13 @@ tooltip:
   <br>
   Other Item: (33-37) to Strength</font></center>
 hash: 7ce84952a9b469de57ace7b03587d6d7
+filters:
+  acquisition.tab = #8, "Essence"
+  acquisition.name = Screaming Essence of Rage
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Screaming Essence of Zeal
 id: b5e703705ab08f9f64aa351ebfecf4e76fe081e31bf201c2d0403a54057e1c3b
@@ -48,6 +55,13 @@ tooltip:
   Ring: (9-12)% increased Cast Speed<br>
   Belt: (11-13)% increased Trap and Mine Throwing Speed</font></center>
 hash: 7e30c007630957a5d3c149825bc5a4af
+filters:
+  acquisition.tab = #8, "Essence"
+  acquisition.name = Screaming Essence of Zeal
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 2
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

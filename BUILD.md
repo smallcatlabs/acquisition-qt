@@ -582,6 +582,32 @@ The suite does the same for the Path of Exile 2 characters in
 `tests/fixtures/poe2-golden` (#644). `corpus_gamedata` cuts that excerpt when
 it is given the realm `poe2` as a fourth argument.
 
+And for two more sources: the Path of Exile 1 scenes, with an excerpt of
+their own in `tests/fixtures/scenes-repoe` and the golden files in
+`tests/fixtures/scenes-golden`; and the single items in
+`tests/fixtures/items`, each a file of one item as the stash API sends one,
+read with `tests/fixtures/repoe`, with the golden files in
+`tests/fixtures/items-golden`. A fix for what the application makes of an
+item adds the item there, not a test function: nothing is compiled, and the
+golden file's changed lines are the proof (`tests/fixtures/items/README.md`).
+
+Under each item, `filters:` says what every search filter reads from it
+(`corpus::dumpFilters`): the number, the text, the choices of a list that
+find it, the flags it has, the most a socket filter can ask of it. A filter
+that comes to disagree with the real items about a name shows there.
+
+A golden file says that something changed, not that something is wrong: it
+holds a wrong line as faithfully as a right one. So every reply is also asked
+the rules of `tests/corpusrules.h`, which hold whatever the golden file says:
+every item has a category; no shown text holds an unfilled `{0}` or the
+game's markup; a note that begins `~` is a price, the game's "do not index",
+or said in the log to be neither; a reply written out and read again becomes
+the same text, and so does one read under a locale whose decimal point is a
+comma; and the others listed there. What breaks a rule today is listed in
+`tests/fixtures/golden-known-violations.txt`. A violation that is not listed
+fails the suite, and so does a line there that breaks no rule any more, so
+the list only gets shorter. `ACQ_UPDATE_GOLDEN` does not write it.
+
 ### The audit (hand-run, not a test)
 
 `corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the

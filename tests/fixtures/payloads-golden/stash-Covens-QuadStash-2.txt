@@ -62,6 +62,19 @@ tooltip:
   +10% to Cold Resistance<br>
   6% additional Physical Damage Reduction</font></center>
 hash: c6bbada1ffab105d4fd7788e2f1a2beb
+filters:
+  acquisition.tab = #19, "Influenced Items"
+  acquisition.name = Brood Guardian Legion Plate
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 1424
+  socket_filters.sockets: 2 (r0 g0 b0 w2)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 78
+  req_filters.str = 254
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === Apocalypse Sanctuary Nightweave Robe
 id: 629ac286a242ca073683d4c2f97533ec2f8c5dd5c8a188d34f2bb455d31e89b2
@@ -130,6 +143,19 @@ tooltip:
   Regenerate 60 Life per second<br>
   +18 to maximum Mana</font></center>
 hash: 27d35d78e9a33f5c665e58f5e58d3eee
+filters:
+  acquisition.tab = #19, "Influenced Items"
+  acquisition.name = Apocalypse Sanctuary Nightweave Robe
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 263
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 78
+  req_filters.int = 254
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

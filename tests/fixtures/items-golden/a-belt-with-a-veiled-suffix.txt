@@ -1,0 +1,76 @@
+1 item(s)
+
+=== Wrath Bind Studded Belt
+id: 7840131a80c5e3c9aa4e76c2a15b69809679d074168f1d635814006304ba0bf4
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
+frame type 2, category 'belts', item level 78, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 60
+mod table:
+  # Life Regenerated per Second = 38
+  #% increased Flask Charges gained = 31
+  #% increased Flask Life Recovery rate = 20
+  #% increased Stun Duration on Enemies = 26
+  +# to maximum Energy Shield = 25
+  +# to maximum Mana = 68
+  +# total maximum Energy Shield = 25
+  +# total maximum Mana = 68
+  Regenerate # Life per second = 38
+  explicit #% increased Flask Charges gained = 31
+  explicit #% increased Flask Life Recovery rate = 20
+  explicit +# to maximum Energy Shield = 25
+  explicit +# to maximum Mana = 68
+  explicit Regenerate # Life per second = 38
+  implicit #% increased Stun Duration on Enemies = 26
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Wrath Bind
+  Studded Belt
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  26% increased Stun Duration on Enemies
+  --------
+  { Explicit Modifier }
+  +25 to maximum Energy Shield
+  { Explicit Modifier }
+  Regenerate 38 Life per second
+  { Explicit Modifier }
+  +68 to maximum Mana
+  { Explicit Modifier }
+  31% increased Flask Charges gained
+  { Explicit Modifier }
+  20% increased Flask Life Recovery rate
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
+tooltip:
+  <center><font color='#fff'>Wrath Bind Studded Belt</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>26% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#88f'>+25 to maximum Energy Shield<br>
+  Regenerate 38 Life per second<br>
+  +68 to maximum Mana<br>
+  31% increased Flask Charges gained<br>
+  20% increased Flask Life Recovery rate</font></center>
+hash: 7eb44b9cbaa63eaaad4a8c82f688c8a8
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Wrath Bind Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.veiled
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"][/spoiler][/spoiler]

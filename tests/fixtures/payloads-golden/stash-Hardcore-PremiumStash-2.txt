@@ -84,6 +84,21 @@ tooltip:
   +43% to Lightning Resistance</font><br>
   <font color='#b4b4ff'>71% increased Armour</font></center>
 hash: cc198b7734dc8378beba7fa335f78e6e
+filters:
+  acquisition.tab = #18, "Weapons & Armour"
+  acquisition.name = Rapture Aegis Crested Tower Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 784
+  armour_filters.block = 25
+  socket_filters.sockets: 3 (r2 g1 b0 w0)
+  socket_filters.links: 3 (r2 g1 b0 w0)
+  req_filters.lvl = 60
+  req_filters.str = 132
+  misc_filters.quality = 20
+  misc_filters.ilvl = 72
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

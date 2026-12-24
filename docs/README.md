@@ -79,6 +79,11 @@ where it came from and how it changes.
   from the sample.
 - `tests/fixtures/poe2-repoe/README.md`, `tests/fixtures/poe2-golden/README.md`
   — the same two for the Path of Exile 2 scenes.
+- `tests/fixtures/scenes-repoe/README.md`, `tests/fixtures/scenes-golden/README.md`
+  — the same two for the Path of Exile 1 scenes.
+- `tests/fixtures/items/README.md`, `tests/fixtures/items-golden/README.md`
+  — single items as cases of "this item becomes this", how a fix adds one,
+  and what `tst_golden` writes from them.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
 - `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake

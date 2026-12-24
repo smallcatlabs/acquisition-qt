@@ -21,6 +21,15 @@ tooltip:
   <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
 hash: 61eb4e4565fc03551ed2ec9de7a047d0
+filters:
+  acquisition.tab = #7, "Blight"
+  acquisition.name = Blighted Map (Tier 1)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 1
+  misc_filters.ilvl = 72
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Blighted Map (Tier 11)
 id: fdc1fa993e4753f65acc7928b354f3d6a73f70e3917b131442db107a67cbe13d
@@ -48,6 +57,17 @@ tooltip:
   <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
 hash: 695125688c13a3136e5e44cf59576093
+filters:
+  acquisition.tab = #7, "Blight"
+  acquisition.name = Blighted Map (Tier 11)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 11
+  map_filters.map_iiq = 5
+  misc_filters.quality = 5
+  misc_filters.ilvl = 78
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

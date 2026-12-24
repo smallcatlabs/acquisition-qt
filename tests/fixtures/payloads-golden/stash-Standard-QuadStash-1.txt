@@ -26,6 +26,17 @@ tooltip:
   Supported Skills deal 10% increased Cold Damage<br>
   Supported Skills deal 9% more Cold Damage</font></center>
 hash: df298ac73fbe1f9d10b4247f3d61416f
+filters:
+  acquisition.tab = #295, "3.13 Gems (Remove-only)"
+  acquisition.name = Bonechill Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 56
+  req_filters.dex = 39
+  req_filters.int = 57
+  misc_filters.quality = 20
+  misc_filters.gem_level = 10
+  0: req_filters.str, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Blade Vortex
 id: 948f1a23d4e79fc2b95062f31952291fbcf7d139d9c837733179efc8b48df65f
@@ -63,6 +74,16 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 1a1c2ccc7c26f731f237d057cc938545
+filters:
+  acquisition.tab = #295, "3.13 Gems (Remove-only)"
+  acquisition.name = Blade Vortex
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 10
+  req_filters.lvl = 72
+  req_filters.dex = 159
+  misc_filters.gem_level = 21
+  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Ring of Blades Viridian Jewel
 id: a9eb21dfa31f84571128d41052a7f4248988dd9e02fbf452a40e7e9019aa03fd
@@ -107,6 +128,14 @@ tooltip:
   With at least 40 Dexterity in Radius, Ethereal Knives fires 5 additional Projectiles<br>
   With at least 40 Dexterity in Radius, Ethereal Knives fires Projectiles in a circle</font></center>
 hash: b46f238c6654a23d1d9da5779b50155e
+filters:
+  acquisition.tab = #295, "3.13 Gems (Remove-only)"
+  acquisition.name = Ring of Blades Viridian Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

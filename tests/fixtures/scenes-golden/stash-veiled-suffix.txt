@@ -1,0 +1,66 @@
+1 item(s)
+
+=== Cataclysm Spiral Iron Ring
+id: 6b8d74ec6f49522b787e37391b4dd48ddebbc93dbe4bfe34f05a82a32d4aa482
+location: #1, "Tab 42"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
+frame type 2, category 'rings', item level 72, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 32
+mod table:
+  +# to Intelligence = 26
+  +# total maximum Mana = 13
+  +# total to Intelligence = 26
+  Adds # to # Damage to Attacks = 4
+  Adds # to # Physical Damage to Attacks = 4
+  Gain # Life per Enemy Killed = 25
+  explicit +# to Intelligence = 26
+  explicit Adds # to # Physical Damage to Attacks = 1.5
+  explicit Gain # Life per Enemy Killed = 25
+  implicit Adds # to # Physical Damage to Attacks = 2.5
+  pseudo Adds # to # Physical Damage to Attacks = 4
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Cataclysm Spiral
+  Iron Ring
+  --------
+  Requirements:
+  Level: 32
+  --------
+  Item Level: 72
+  --------
+  { Implicit Modifier }
+  Adds 1 to 4 Physical Damage to Attacks
+  --------
+  { Explicit Modifier }
+  +26 to Intelligence
+  { Explicit Modifier }
+  Adds 1 to 2 Physical Damage to Attacks
+  { Explicit Modifier }
+  Gain 25 Life per Enemy Killed
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
+tooltip:
+  <center><font color='#fff'>Cataclysm Spiral Iron Ring</font><hr>
+  Requires Level <font color='#fff'>32</font><br>
+  <hr>
+  <font color='#88f'>Adds 1 to 4 Physical Damage to Attacks</font><br>
+  <hr>
+  <font color='#88f'>+26 to Intelligence<br>
+  Adds 1 to 2 Physical Damage to Attacks<br>
+  Gain 25 Life per Enemy Killed</font></center>
+hash: 815706157f058497ceee9ee1dcd226ec
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Cataclysm Spiral Iron Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 32
+  misc_filters.ilvl = 72
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.veiled
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"][/spoiler][/spoiler]

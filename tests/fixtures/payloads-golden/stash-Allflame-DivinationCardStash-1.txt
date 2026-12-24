@@ -14,6 +14,13 @@ tooltip:
   <hr>
   <font color='#88f'><uniqueitem>{Staff}</font></center>
 hash: f397dbc7544d606d5de80e19c5433012
+filters:
+  acquisition.tab = #7, "Divination"
+  acquisition.name = The Tower
+  type_filters.category: Divination Cards
+  misc_filters.stack_size = 5
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === The Coming Storm
 id: 565feeb02a5a67f90622d8a11fede1cfe65699ac691f776c52b85b80c74fbe22
@@ -29,6 +36,13 @@ tooltip:
   <hr>
   <font color='#88f'><uniqueitem>{Lightning Coil}</font></center>
 hash: 59786a2718befe1a4f824ab06566a52d
+filters:
+  acquisition.tab = #7, "Divination"
+  acquisition.name = The Coming Storm
+  type_filters.category: Divination Cards
+  misc_filters.stack_size = 2
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === The Wilted Rose
 id: 20ce8bd15521e55f1c88090d9667a663d589ba3033cbb51cfbc9ce72cf4a2860
@@ -44,6 +58,13 @@ tooltip:
   <hr>
   <font color='#88f'><gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}</font></center>
 hash: 4e63a7c661d7d961eacae80a471a9128
+filters:
+  acquisition.tab = #7, "Divination"
+  acquisition.name = The Wilted Rose
+  type_filters.category: Divination Cards
+  misc_filters.stack_size = 2
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

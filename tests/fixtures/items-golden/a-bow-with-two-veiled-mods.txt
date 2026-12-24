@@ -1,0 +1,86 @@
+1 item(s)
+
+=== Storm Thunder Spine Bow
+id: 29a94859e08e917c6a635f8b8a3d2a5f192d366f786ba84c57d743c0e0a14407
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="8" y="17" realm="pc"]
+frame type 2, category 'bows', item level 79, 2x4, count 1
+flags: identified, path of building item
+sockets: B G (2 sockets, 1 linked; r0 g1 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 6.50% (number 6.5)
+  Physical Damage = 38-115
+dps: 107.1 (physical 107.1, elemental 0, chaos 0)
+requirements: Dex 212, Level 64
+mod table:
+  #% increased Damage with Bleeding = 27
+  +# to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  Attacks have #% chance to cause Bleeding = 20
+  explicit #% increased Damage with Bleeding = 27
+  explicit +# to Level of Socketed Bow Gems = 1
+  explicit Attacks have #% chance to cause Bleeding = 20
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Storm Thunder
+  Spine Bow
+  --------
+  Bow
+  Physical Damage: 38-115
+  Critical Strike Chance: 6.50%
+  Attacks per Second: 1.40
+  --------
+  Requirements:
+  Level: 64
+  Dex: 212
+  --------
+  Sockets: B G 
+  --------
+  Item Level: 79
+  --------
+  { Explicit Modifier }
+  +1 to Level of Socketed Bow Gems
+  { Explicit Modifier }
+  Attacks have 20% chance to cause Bleeding
+  { Explicit Modifier }
+  27% increased Damage with Bleeding
+  { Prefix Modifier "Veiled" }
+  Veiled Prefix
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
+tooltip:
+  <center><font color='#fff'>Storm Thunder Spine Bow</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#fff'>38-115</font><br>
+  Critical Strike Chance: <font color='#fff'>6.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>212</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Socketed Bow Gems<br>
+  Attacks have 20% chance to cause Bleeding<br>
+  27% increased Damage with Bleeding</font></center>
+hash: 0c102a81ae96bf7c0e5061a65c3974a0
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Storm Thunder Spine Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 6.5
+  weapon_filters.dps = 107.1
+  weapon_filters.pdps = 107.1
+  socket_filters.sockets: 2 (r0 g1 b1 w0)
+  socket_filters.links: 1 (r0 g1 b1 w0)
+  req_filters.lvl = 64
+  req_filters.dex = 212
+  misc_filters.ilvl = 79
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.veiled
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="8" y="17" realm="pc"][/spoiler][/spoiler]

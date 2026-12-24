@@ -116,6 +116,25 @@ tooltip:
   +0.8% to Critical Strike Chance<br>
   +0.2 metres to Weapon Range</font></center>
 hash: 4cac68ae2299f369865d312c618fff44
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = Damnation Etcher Despot Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.67
+  weapon_filters.crit = 5.8
+  weapon_filters.dps = 824.145
+  weapon_filters.pdps = 598.695
+  weapon_filters.edps = 225.45
+  socket_filters.sockets: 6 (r5 g1 b0 w0)
+  socket_filters.links: 4 (r3 g1 b0 w0)
+  req_filters.lvl = 67
+  req_filters.str = 148
+  req_filters.dex = 113
+  req_filters.int = 34
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
 
 === Precision
 id: 02f9b3f276f51305b28bd7b5d94a6744835251d0dd961b3882154dee389ce80f
@@ -149,6 +168,16 @@ tooltip:
   You and nearby allies gain 54% increased Critical Strike Chance<br>
   You and nearby allies gain +653 to Accuracy Rating</font></center>
 hash: 9d1d1f002c2ca58f8cd8e4782c78bf72
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = Precision
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 66
+  req_filters.dex = 113
+  misc_filters.quality = 20
+  misc_filters.gem_level = 18
+  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Arrogance Support
 id: 2471a35e37db0591f61ff1618a142287435deb8d8cdc53424181f13b29b00814
@@ -173,6 +202,16 @@ tooltip:
   <font color='#88f'>Supported Skills have 23% increased Aura effect<br>
   Supported Skills Reserve Life instead of Mana</font></center>
 hash: 686e8baa3dece741b6087be8ab769c66
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = Arrogance Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 66
+  req_filters.str = 105
+  misc_filters.quality = 20
+  misc_filters.gem_level = 18
+  0: req_filters.dex, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Warlord's Mark
 id: bdcd25368efa877b1beb4444b6233e6b8399b1b65541e7bd869b1f77469dffe1
@@ -200,6 +239,16 @@ tooltip:
   Hits against Cursed Enemies have 48% chance to double Stun Duration<br>
   Cursed Enemies grant 10 Rage when Stunned</font></center>
 hash: 75a066dcbe2e3d04ad2b6b0823380ca1
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = Warlord's Mark
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 43
+  req_filters.str = 62
+  req_filters.dex = 43
+  misc_filters.gem_level = 9
+  0: req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Cast when Damage Taken Support
 id: 024d6d36e0b50ce05f3e322d4c1c00c59a23dabf1f2ab3621ecd6922909029bc
@@ -228,6 +277,16 @@ tooltip:
   Supported Skills deal 55% less Damage<br>
   Trigger Supported Spells when you take 897 total Damage from Hits</font></center>
 hash: 7815d874ccf0214b4a944be40a8548b2
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = Cast when Damage Taken Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 48
+  req_filters.str = 49
+  req_filters.int = 34
+  misc_filters.gem_level = 6
+  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === War Banner
 id: 89f4f638bdafbf254f5fb557829c6f68a9edd95d44dcf530b4b143bca4fc1c45
@@ -261,6 +320,16 @@ tooltip:
   Banner grants 8% increased Accuracy Rating to You and Allies<br>
   Banner grants 4% more Physical Damage with Melee Skills to You and Allies</font></center>
 hash: 5bfd1a39b3cdaa076cf63f90d23224eb
+filters:
+  acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
+  acquisition.name = War Banner
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 67
+  req_filters.str = 148
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.dex, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

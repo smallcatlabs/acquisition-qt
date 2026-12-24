@@ -16,6 +16,14 @@ tooltip:
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
 hash: 3166814464991fcac7fcfbde852cfea6
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Lesser Life Flask
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Lesser Mana Flask
 id: 02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096
@@ -33,3 +41,11 @@ tooltip:
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
 hash: 7b17fb5b5744396ad40ca7520a317492
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Lesser Mana Flask
+  type_filters.category: Any Flask; Mana Flasks
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified

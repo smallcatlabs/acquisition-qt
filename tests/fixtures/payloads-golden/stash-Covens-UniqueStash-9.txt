@@ -103,6 +103,23 @@ tooltip:
   Culling Strike against Burning Enemies<br>
   Gain a Frenzy Charge if an Attack Ignites an Enemy</font></center>
 hash: 521e6e38f0dae0371ac8fc10a9a69f2b
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Oro's Sacrifice Infernal Sword
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 5
+  weapon_filters.dps = 750
+  weapon_filters.edps = 750
+  socket_filters.sockets: 2 (r1 g0 b0 w1)
+  socket_filters.links: 2 (r1 g0 b0 w1)
+  req_filters.lvl = 67
+  req_filters.str = 113
+  req_filters.dex = 113
+  misc_filters.ilvl = 77
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -45,6 +45,19 @@ tooltip:
   <font color='#88f'>+62 to maximum Mana<br>
   23% increased Stun and Block Recovery</font></center>
 hash: 71bae6703eba3ef00422dfea31c83d99
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Mazarine Mind Cage of Adamantite Skin
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.es = 78
+  socket_filters.sockets: 4 (r0 g0 b0 w4)
+  socket_filters.links: 4 (r0 g0 b0 w4)
+  req_filters.lvl = 65
+  req_filters.int = 138
+  misc_filters.ilvl = 71
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Cataclysm Spiral Iron Ring
 id: 6b8d74ec6f49522b787e37391b4dd48ddebbc93dbe4bfe34f05a82a32d4aa482
@@ -97,6 +110,15 @@ tooltip:
   Adds 1 to 2 Physical Damage to Attacks<br>
   Gain 25 Life per Enemy Killed</font></center>
 hash: 815706157f058497ceee9ee1dcd226ec
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Cataclysm Spiral Iron Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 32
+  misc_filters.ilvl = 72
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.veiled
 
 === The Oppressor Elegant Round Shield
 id: a7d48a8763ffd31fc01da4b0bd42b481c9f1483eb613bb37bf1a12fabd1a2b21
@@ -182,6 +204,22 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: c2b6c3683603b3d1b79f62b3520dc4f5
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = The Oppressor Elegant Round Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Unique
+  armour_filters.ar = 504
+  armour_filters.ev = 504
+  armour_filters.block = 37
+  socket_filters.sockets: 2 (r0 g0 b0 w2)
+  socket_filters.links: 1 (r0 g0 b0 w1)
+  req_filters.lvl = 70
+  req_filters.str = 85
+  req_filters.dex = 85
+  misc_filters.ilvl = 80
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, misc_filters.twice_corrupted
 
 === Polar Slaughter Knife
 id: bba723d7d2553606d04f04275ed4f11bb93d781bdf9974129c569a7a5d80c74d
@@ -250,6 +288,24 @@ tooltip:
   <hr>
   <font color='#88f'>Adds 55 to 123 Cold Damage</font></center>
 hash: 57e71dcc82163d6f59d08c31c9eb020a
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Polar Slaughter Knife
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Rune Daggers
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 8.5
+  weapon_filters.dps = 191.8
+  weapon_filters.pdps = 67.2
+  weapon_filters.edps = 124.6
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 58
+  req_filters.dex = 81
+  req_filters.int = 117
+  misc_filters.ilvl = 81
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
 
 === Notable Small Cluster Jewel of the Crystal
 id: b61eaedaf3b9f290b017ac35010c3f6667f65120b1d8290f59dc0e1f1b7d6bac
@@ -294,6 +350,15 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Heart of Iron</font></center>
 hash: c179a058edb1bf460a410500a90cca17
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Notable Small Cluster Jewel of the Crystal
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 73
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Onyx Amulet
 id: 4d95a7ae1d5a6d40e853303ba026336604b2dbf271871db3f8f9114e60753073
@@ -326,6 +391,13 @@ tooltip:
   <hr>
   <font color='#d20000'>Unidentified</font></center>
 hash: 35e8e5f1c21f1722242fd7a0d8312d05
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Onyx Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 72
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
 
 === Plague Ichor Viridian Jewel
 id: 08b40e20cead840f0a7db50f5f73a5fad2231f7d75cbb5c0e28a759d27fae0b2
@@ -383,6 +455,14 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 9df4adbba366b6364b14eaa57149286a
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Plague Ichor Viridian Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, misc_filters.twice_corrupted
 
 === Medium Cluster Jewel
 id: dd84e1b0910b5aa0f3e0ec98e56b97378457da76f321a18022acacc120c84ff8
@@ -413,6 +493,14 @@ tooltip:
   1 Added Passive Skill is a Jewel Socket<br>
   Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage</font></center>
 hash: 5895dbaafe40b903d7eeedff50f06ffe
+filters:
+  acquisition.tab = #1, "Tab 42"
+  acquisition.name = Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

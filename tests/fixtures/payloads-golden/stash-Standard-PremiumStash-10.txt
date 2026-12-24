@@ -23,6 +23,13 @@ tooltip:
   <hr>
   <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
 hash: 7abc64be54c5b53b80fe67c108d9e7e9
+filters:
+  acquisition.tab = #99, "X (Remove-only)"
+  acquisition.name = Blood-filled Vessel
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Warlord
 id: 438f6384103a0ee4eda3735d59386bd556fc86e9375ce70748e2a05dc39f6846
@@ -40,6 +47,13 @@ tooltip:
   <hr>
   <font color='#88f'>Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality</font></center>
 hash: c0ee631a3ca25792de37f320e73abe5c
+filters:
+  acquisition.tab = #99, "X (Remove-only)"
+  acquisition.name = Warlord
+  type_filters.category: Corpses
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

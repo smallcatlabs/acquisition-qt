@@ -20,22 +20,43 @@
 // The Path of Exile 2 characters of tests/fixtures/scenes are read the same
 // way (#644), with the excerpt of that game's data in
 // tests/fixtures/poe2-repoe, and compared with tests/fixtures/poe2-golden.
+// So are the Path of Exile 1 scenes, with an excerpt of their own in
+// tests/fixtures/scenes-repoe and tests/fixtures/scenes-golden, and the items
+// of tests/fixtures/items, each a file of one item, with the game data of
+// tests/fixtures/repoe and tests/fixtures/items-golden.
+// tests/fixtures/items/README.md says how a fix adds its item there.
+//
+// A golden file says that something changed, not that something is wrong. So
+// every reply is also asked the rules of corpusrules.h, and what breaks one
+// must be what tests/fixtures/golden-known-violations.txt lists: a violation
+// that is not there fails, and so does a line there that holds again.
+// ACQ_UPDATE_GOLDEN does not write that file.
 
 #include <QTest>
 
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
+
+#include <array>
+#include <clocale>
+#include <map>
+#include <optional>
+#include <string>
 
 #include <spdlog/spdlog.h>
 
 #include "corpusaudit.h"
 #include "corpusdump.h"
+#include "corpusrules.h"
+#include "filters/filterspec.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "transcriptchanges.h"
+#include "util/json_writers.h"
 
 namespace {
 
@@ -49,20 +70,100 @@ namespace {
         return QDir(payloadDir().filePath(QString("../") + name));
     }
 
-    // The real replies of one game, the game data they are read with and the
-    // golden files of what they become.
+    // The real replies of one game in one directory, the game data they are
+    // read with and the golden files of what they become.
     struct Sample
     {
         poe::Game game;
         const char *replies;
         const char *game_data;
         const char *golden;
+        // Each file is one item as the stash API sends one, not a reply: it
+        // is read in a tab of its own (tests/fixtures/items/README.md).
+        bool items = false;
 
-        QStringList files() const { return corpus::payloadFiles(fixtureDir(replies), game); }
+        QStringList files() const
+        {
+            const QDir dir = fixtureDir(replies);
+            return items ? dir.entryList({"*.json"}, QDir::Files, QDir::Name)
+                         : corpus::payloadFiles(dir, game);
+        }
+
+        // What a row, and a line of the known violations, calls a file.
+        QString nameOf(const QString &file) const { return QString(replies) + "/" + file; }
+
+        // The reply in a file.
+        QByteArray reply(const QString &file) const
+        {
+            const QByteArray json = corpus::readFile(fixtureDir(replies).filePath(file));
+            return items
+                       ? R"({"id":"0000000000","name":"One item","type":"PremiumStash","index":0,)"
+                         R"("metadata":{"colour":"7c5436"},"items":[)"
+                             + json + "]}"
+                       : json;
+        }
     };
 
     constexpr Sample kPoe1{poe::Game::PathOfExile1, "payloads", "payloads-repoe", "payloads-golden"};
+    constexpr Sample kScenes{poe::Game::PathOfExile1, "scenes", "scenes-repoe", "scenes-golden"};
+    constexpr Sample kItems{poe::Game::PathOfExile1, "items", "repoe", "items-golden", true};
     constexpr Sample kPoe2{poe::Game::PathOfExile2, "scenes", "poe2-repoe", "poe2-golden"};
+    constexpr std::array kSamples{kPoe1, kScenes, kItems, kPoe2};
+
+    const char *const kKnownViolations = "golden-known-violations.txt";
+
+    // The lines of the known violations: "<file> | <item> | <rule> | <what>".
+    // A line that begins with # is a comment.
+    QStringList knownViolations()
+    {
+        QStringList lines;
+        for (const QByteArray &line :
+             corpus::readFile(payloadDir().filePath(QString("../") + kKnownViolations)).split('\n')) {
+            const QString text = QString::fromUtf8(line).trimmed();
+            if (!text.isEmpty() && !text.startsWith('#')) {
+                lines << text;
+            }
+        }
+        return lines;
+    }
+
+    // A locale whose decimal point is a comma, for the C library's numbers,
+    // until the end of the scope. The pull-request workflow generates
+    // de_DE.UTF-8 (.github/workflows/tests.yml).
+    class CommaLocale
+    {
+    public:
+        CommaLocale()
+        {
+            for (const char *candidate : {"de_DE.UTF-8",
+                                          "de_DE.utf8",
+                                          "fr_FR.UTF-8",
+                                          "fr_FR.utf8",
+                                          "de-DE",
+                                          "German_Germany.1252"}) {
+                if (std::setlocale(LC_NUMERIC, candidate) != nullptr) {
+                    m_set = (std::localeconv()->decimal_point[0] == ',');
+                    break;
+                }
+            }
+        }
+        ~CommaLocale() { std::setlocale(LC_NUMERIC, m_saved.c_str()); }
+        CommaLocale(const CommaLocale &) = delete;
+        CommaLocale &operator=(const CommaLocale &) = delete;
+
+        bool isSet() const { return m_set; }
+
+    private:
+        const std::string m_saved = std::setlocale(LC_NUMERIC, nullptr);
+        bool m_set{false};
+    };
+
+    // The first line that differs, as a rule's violation says it; empty when
+    // the two are the same.
+    QString firstChange(const QStringList &before, const QStringList &after)
+    {
+        return (before == after) ? QString() : viewTranscriptChanges(before, after, {}).value(0);
+    }
 
     bool updating()
     {
@@ -187,10 +288,11 @@ private slots:
 
     void payloadBecomesWhatItDid_data();
     void payloadBecomesWhatItDid();
-    void censusIsWhatItWas_data() { bothGames(); }
+    void censusIsWhatItWas_data() { everySample(); }
     void censusIsWhatItWas();
-    void everyGoldenFileHasItsPayload_data() { bothGames(); }
+    void everyGoldenFileHasItsPayload_data() { everySample(); }
     void everyGoldenFileHasItsPayload();
+    void everyKnownViolationIsOfAReplyAtHand();
     // #644.
     void everyModOfAPoe2ItemHasAModName();
     // #560: the audit, run on the sample, against what is pinned above.
@@ -200,6 +302,7 @@ private slots:
     void aChangedLineIsReported();
     void aMissingGoldenFileIsReported();
     void theGameDataReachesTheItems();
+    void everyRuleOfAnItemCanFail();
 
     // #390.
     void aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded();
@@ -212,40 +315,112 @@ private slots:
     void aLineBelowWarningIsNotInTheDump();
 
 private:
-    static void bothGames()
+    static void everySample()
     {
-        QTest::addColumn<bool>("poe2");
-        QTest::newRow("Path of Exile 1") << false;
-        QTest::newRow("Path of Exile 2") << true;
+        QTest::addColumn<size_t>("sample");
+        for (size_t at = 0; at < kSamples.size(); ++at) {
+            QTest::newRow(kSamples[at].golden) << at;
+        }
     }
 
-    const GameData &gameDataOf(const Sample &sample) const
+    // The game data of one directory and the application's filters over it.
+    struct Loaded
     {
-        return (sample.game == poe::Game::PathOfExile2) ? *m_poe2_game_data : *m_game_data;
+        std::shared_ptr<const GameData> game_data;
+        std::optional<FilterCatalog> filters;
+    };
+
+    static QDir gameDataDir(const Sample &sample)
+    {
+        // ACQ_GOLDEN_GAMEDATA names a directory of the whole game data to
+        // run the sample on in place of its excerpt (the README in
+        // payloads-repoe says when).
+        const QString whole = qEnvironmentVariable("ACQ_GOLDEN_GAMEDATA");
+        return (whole.isEmpty() || (QString(sample.game_data) != kPoe1.game_data))
+                   ? fixtureDir(sample.game_data)
+                   : QDir(whole);
+    }
+
+    Loaded load(const Sample &sample) const
+    {
+        Loaded loaded;
+        loaded.game_data = corpus::loadGameData(gameDataDir(sample), sample.game);
+        loaded.filters.emplace(BuildFilterCatalog(*m_buyouts->manager, *loaded.game_data));
+        return loaded;
+    }
+
+    const Loaded &loadedOf(const Sample &sample) const { return m_loaded.at(sample.game_data); }
+
+    const GameData &gameDataOf(const Sample &sample) const { return *loadedOf(sample).game_data; }
+
+    // What the application makes of a reply of `sample`, with `loaded`.
+    static corpus::Reply read(const Sample &sample,
+                              const QString &file,
+                              const QByteArray &json,
+                              const Loaded &loaded)
+    {
+        if (sample.items) {
+            // A stash's reply, whatever the file is called.
+            return corpus::readReply(*loaded.game_data,
+                                     json::readStash(json).value(),
+                                     corpus::dumpShop,
+                                     &*loaded.filters);
+        }
+        return corpus::readReply(*loaded.game_data, file, json, &*loaded.filters);
     }
 
     corpus::Reply replyOf(const QString &file, const Sample &sample = kPoe1) const
     {
-        return corpus::readReply(gameDataOf(sample),
-                                 file,
-                                 corpus::readFile(fixtureDir(sample.replies).filePath(file)));
+        return read(sample, file, sample.reply(file), loadedOf(sample));
     }
 
-    std::shared_ptr<const GameData> m_game_data;
-    std::shared_ptr<const GameData> m_poe2_game_data;
+    std::vector<corpus::Violation> violationsOf(const Sample &sample,
+                                                const QString &file,
+                                                const corpus::Reply &reply) const;
+
+    // A manager that knows no price, for the filter that reads one: an item
+    // is priced by its own note or not at all.
+    std::optional<BuyoutManagerFixture> m_buyouts;
+    // By the name of the game data's directory.
+    std::map<QString, Loaded> m_loaded;
+    // The same, built under a locale whose decimal point is a comma; empty
+    // where no such locale is installed.
+    std::map<QString, Loaded> m_loaded_comma;
 };
 
 void GoldenTest::initTestCase()
 {
     QVERIFY(payloadDir().exists());
-    // ACQ_GOLDEN_GAMEDATA names a directory of the whole game data to run
-    // on in place of the excerpt (the README in payloads-repoe says when).
-    const QString whole = qEnvironmentVariable("ACQ_GOLDEN_GAMEDATA");
-    const QDir game_data = whole.isEmpty() ? fixtureDir("payloads-repoe") : QDir(whole);
-    QVERIFY2(game_data.exists("base_items.min.json"), qPrintable(game_data.absolutePath()));
-    m_game_data = corpus::loadGameData(game_data);
-    m_poe2_game_data = corpus::loadGameData(fixtureDir(kPoe2.game_data), kPoe2.game);
-    QVERIFY(!kPoe2.files().isEmpty());
+    QVERIFY2(gameDataDir(kPoe1).exists("base_items.min.json"),
+             qPrintable(gameDataDir(kPoe1).absolutePath()));
+    m_buyouts.emplace();
+    for (const Sample &sample : kSamples) {
+        QVERIFY2(!sample.files().isEmpty(), sample.replies);
+        if (!m_loaded.contains(sample.game_data)) {
+            m_loaded.emplace(sample.game_data, load(sample));
+        }
+    }
+    {
+        // What reads a number through the C library must not follow the
+        // process's locale (#132): the game data and every reply are read
+        // again under one whose decimal point is a comma, and become the
+        // same text (the rule "locale" of violationsOf).
+        const CommaLocale comma;
+        if (comma.isSet()) {
+            for (const Sample &sample : kSamples) {
+                if (!m_loaded_comma.contains(sample.game_data)) {
+                    m_loaded_comma.emplace(sample.game_data, load(sample));
+                }
+            }
+        } else if (qEnvironmentVariableIsSet("ACQ_REQUIRE_COMMA_LOCALE")) {
+            // The pull-request workflow generates de_DE.UTF-8 and sets this
+            // variable; there a missing locale is a broken step.
+            QFAIL("ACQ_REQUIRE_COMMA_LOCALE is set but no comma-decimal locale is installed");
+        } else {
+            qWarning("No comma-decimal locale (de_DE or fr_FR) is installed on this machine: the "
+                     "rule 'locale' is not asked");
+        }
+    }
     if (updating()) {
         qWarning("ACQ_UPDATE_GOLDEN is set: the golden files are being rewritten, not checked");
     }
@@ -254,45 +429,125 @@ void GoldenTest::initTestCase()
 void GoldenTest::payloadBecomesWhatItDid_data()
 {
     QTest::addColumn<QString>("file");
-    QTest::addColumn<bool>("poe2");
-    for (const Sample &sample : {kPoe1, kPoe2}) {
-        for (const QString &name : sample.files()) {
-            QTest::newRow(qPrintable(name)) << name << (sample.game == poe::Game::PathOfExile2);
+    QTest::addColumn<size_t>("sample");
+    for (size_t at = 0; at < kSamples.size(); ++at) {
+        for (const QString &name : kSamples[at].files()) {
+            QTest::newRow(qPrintable(kSamples[at].nameOf(name))) << name << at;
         }
     }
+}
+
+// What breaks a rule in one reply: the rules of each item (corpusrules.h),
+// and two of the reply as a whole:
+//
+//   rewritten   read, written out and read again, a reply becomes the same
+//               text: the wire types lose nothing the application uses.
+//   locale      read under a locale whose decimal point is a comma, with
+//               game data built under it, a reply becomes the same text
+//               (#132).
+std::vector<corpus::Violation> GoldenTest::violationsOf(const Sample &sample,
+                                                        const QString &file,
+                                                        const corpus::Reply &reply) const
+{
+    std::vector<corpus::Violation> found = corpus::itemViolations(reply);
+    const auto same = [&found, &reply](const char *rule, const corpus::Reply &again) {
+        const QString change = firstChange(reply.dump, again.dump);
+        if (!change.isEmpty()) {
+            found.push_back({"-", rule, change});
+        }
+    };
+
+    const QByteArray json = sample.reply(file);
+    QByteArray written;
+    if (!sample.items && corpus::isCharacter(file)) {
+        written = json::writeCharacter(json::readCharacter(json).value());
+    } else {
+        written = json::writeStash(json::readStash(json).value());
+    }
+    same("rewritten", read(sample, file, written, loadedOf(sample)));
+
+    if (!m_loaded_comma.empty()) {
+        const CommaLocale comma;
+        same("locale", read(sample, file, json, m_loaded_comma.at(sample.game_data)));
+    }
+    return found;
 }
 
 void GoldenTest::payloadBecomesWhatItDid()
 {
     QFETCH(QString, file);
-    QFETCH(bool, poe2);
-    const Sample &sample = poe2 ? kPoe2 : kPoe1;
-    const QString mismatch = goldenMismatch(goldenName(file), replyOf(file, sample).dump, sample);
-    QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
+    QFETCH(size_t, sample);
+    const Sample &from = kSamples[sample];
+    const corpus::Reply reply = replyOf(file, from);
+    QStringList wrong;
+    if (const QString mismatch = goldenMismatch(goldenName(file), reply.dump, from);
+        !mismatch.isEmpty()) {
+        wrong << mismatch;
+    }
+
+    // The rules, whatever the golden file says.
+    const QString prefix = from.nameOf(file) + " | ";
+    QStringList found;
+    for (const corpus::Violation &violation : violationsOf(from, file, reply)) {
+        found << prefix + violation.line();
+    }
+    QStringList known;
+    for (const QString &line : knownViolations()) {
+        // Where the rule "locale" is not asked, a line of it says nothing.
+        if (line.startsWith(prefix) && !(m_loaded_comma.empty() && line.contains(" | locale | "))) {
+            known << line;
+        }
+    }
+    QStringList unknown;
+    for (const QString &line : found) {
+        if (!known.contains(line)) {
+            unknown << "  " + line;
+        }
+    }
+    QStringList holds;
+    for (const QString &line : known) {
+        if (!found.contains(line)) {
+            holds << "  " + line;
+        }
+    }
+    if (!unknown.isEmpty()) {
+        wrong << QString("breaks a rule of tests/corpusrules.h, and tests/fixtures/%1 does not "
+                         "list it. A rule is not what a golden file is: this is wrong, not only "
+                         "changed. Fix it, or list it there by hand for whoever will:\n")
+                         .arg(kKnownViolations)
+                     + unknown.join('\n');
+    }
+    if (!holds.isEmpty()) {
+        wrong << QString("is listed in tests/fixtures/%1 and breaks no rule now: take the line "
+                         "out:\n")
+                         .arg(kKnownViolations)
+                     + holds.join('\n');
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
 }
 
 void GoldenTest::censusIsWhatItWas()
 {
-    QFETCH(bool, poe2);
-    const Sample &sample = poe2 ? kPoe2 : kPoe1;
+    QFETCH(size_t, sample);
+    const Sample &from = kSamples[sample];
     corpus::Census census;
-    for (const QString &name : sample.files()) {
-        census.add(gameDataOf(sample), replyOf(name, sample).items);
+    for (const QString &name : from.files()) {
+        census.add(gameDataOf(from), replyOf(name, from).items);
     }
-    const QString mismatch = goldenMismatch("census.txt", census.lines(), sample);
+    const QString mismatch = goldenMismatch("census.txt", census.lines(), from);
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }
 
 void GoldenTest::everyGoldenFileHasItsPayload()
 {
-    QFETCH(bool, poe2);
-    const Sample &sample = poe2 ? kPoe2 : kPoe1;
+    QFETCH(size_t, sample);
+    const Sample &from = kSamples[sample];
     QStringList expected{"census.txt"};
-    for (const QString &name : sample.files()) {
+    for (const QString &name : from.files()) {
         expected << goldenName(name);
     }
     expected.sort();
-    QDir golden = fixtureDir(sample.golden);
+    QDir golden = fixtureDir(from.golden);
     if (updating()) {
         // The sample has gained or lost files: the golden files of those it
         // has were written above, and those of files it no longer has go.
@@ -305,6 +560,27 @@ void GoldenTest::everyGoldenFileHasItsPayload()
     QStringList found = golden.entryList({"*.txt"}, QDir::Files);
     found.sort();
     QCOMPARE(found, expected);
+}
+
+// A line of the known violations names a reply that is compared above, which
+// asks it; a line of any other file would be asked by nothing, and stay.
+void GoldenTest::everyKnownViolationIsOfAReplyAtHand()
+{
+    QStringList names;
+    for (const Sample &sample : kSamples) {
+        for (const QString &file : sample.files()) {
+            names << sample.nameOf(file);
+        }
+    }
+    QStringList astray;
+    const QStringList known = knownViolations();
+    for (const QString &line : known) {
+        if (!names.contains(line.section(" | ", 0, 0)) || (line.count(" | ") < 3)
+            || (known.count(line) > 1)) {
+            astray << line;
+        }
+    }
+    QVERIFY2(astray.isEmpty(), qPrintable(astray.join('\n')));
 }
 
 // Every mod line of the Path of Exile 2 characters is found by a mod name of
@@ -328,7 +604,7 @@ void GoldenTest::everyModOfAPoe2ItemHasAModName()
                 unnamed << items[at]->PrettyName() + ": " + text;
             }
         };
-        corpus::Census().add(*m_poe2_game_data, items, listed);
+        corpus::Census().add(gameDataOf(kPoe2), items, listed);
     }
     QVERIFY(items_seen > 40);
     QVERIFY2(unnamed.isEmpty(), qPrintable(unnamed.join('\n')));
@@ -342,7 +618,7 @@ void GoldenTest::everyModOfAPoe2ItemHasAModName()
 void GoldenTest::theAuditSaysOfTheSampleWhatTheGoldenFilesSay()
 {
     const QStringList files = corpus::payloadFiles(payloadDir());
-    const auto audit = corpus::auditOf(*m_game_data, payloadDir());
+    const auto audit = corpus::auditOf(gameDataOf(kPoe1), payloadDir());
 
     const QStringList strict{
         QString("replies: %1").arg(files.size()),
@@ -452,6 +728,71 @@ void GoldenTest::theGameDataReachesTheItems()
              qPrintable(QString("%1 of %2 items have a category").arg(categorised).arg(items_seen)));
     QVERIFY2(with_mods * 3 > items_seen,
              qPrintable(QString("%1 of %2 items have a mod table").arg(with_mods).arg(items_seen)));
+}
+
+// The rules are only worth something if they can fail. The scene's one item,
+// a belt, is changed so that it breaks each rule of an item: read with no
+// game data it has no category; its name is given a placeholder and both
+// kinds of markup; its note asks a currency that is none, which the
+// application reads as no price and says nowhere; it is put in a gem's
+// frame; it is given a requirement no filter reads; and its first explicit
+// mod is flagged fractured and mutated, which the application logs. Then it
+// is read with game data that files its base type under the maps, and has no
+// tier; and last with a Category list made from no game data, which offers
+// no "Maps" to find it by.
+void GoldenTest::everyRuleOfAnItemCanFail()
+{
+    QJsonObject stash = QJsonDocument::fromJson(readScene("stash-one-belt.json")).object();
+    QJsonObject belt = stash.value("items").toArray().first().toObject();
+    QCOMPARE(belt.value("baseType").toString(), QString("Cord Belt"));
+    const auto rulesBroken = [this, &stash, &belt](const GameData &game_data,
+                                                   const GameData &listed) {
+        stash.insert("items", QJsonArray{belt});
+        const auto wire = json::readStash(QJsonDocument(stash).toJson());
+        const FilterCatalog filters = BuildFilterCatalog(*m_buyouts->manager, listed);
+        const corpus::Reply reply = corpus::readReply(game_data,
+                                                      wire.value(),
+                                                      corpus::dumpShop,
+                                                      &filters);
+        QStringList rules;
+        for (const corpus::Violation &violation : corpus::itemViolations(reply)) {
+            rules << violation.rule;
+        }
+        return rules.join(' ');
+    };
+    QCOMPARE(rulesBroken(emptyGameData(), emptyGameData()), QString("category"));
+
+    belt.insert("name", "A {0} of <unique>{names} and [Markup|markup]");
+    belt.insert("note", "~b/o 5 of nothing");
+    belt.insert("frameType", 4);
+    QJsonArray requirements = belt.value("requirements").toArray();
+    QJsonObject wisdom = requirements.first().toObject();
+    wisdom.insert("name", "Wisdom");
+    requirements.append(wisdom);
+    belt.insert("requirements", requirements);
+    QJsonArray mods = belt.value("explicitMods").toArray();
+    QJsonObject first = mods.first().toObject();
+    first.insert("flags", QJsonObject{{"fractured", true}, {"mutated", true}});
+    mods.replace(0, first);
+    belt.insert("explicitMods", mods);
+    QCOMPARE(rulesBroken(emptyGameData(), emptyGameData()),
+             QString("category placeholder markup note gem requirement logged"));
+
+    const QJsonObject all = QJsonDocument::fromJson(
+                                corpus::readFile(fixtureDir("repoe").filePath("base_items.json")))
+                                .object();
+    QJsonObject map = all.value("Metadata/Items/Maps/MapKeyTier16").toObject();
+    QCOMPARE(map.value("name").toString(), QString("Map (Tier 16)"));
+    map.insert("name", "Cord Belt");
+    const auto game_data = GameData::Build({
+        .item_classes = corpus::readFile(fixtureDir("repoe").filePath("item_classes.min.json")),
+        .base_items = QJsonDocument(QJsonObject{{"Metadata/Items/Maps/MapKeyTier16", map}})
+                          .toJson(QJsonDocument::Compact),
+    });
+    QCOMPARE(rulesBroken(*game_data, *game_data),
+             QString("placeholder markup note map-tier gem requirement logged"));
+    QCOMPARE(rulesBroken(*game_data, emptyGameData()),
+             QString("placeholder markup note category-list map-tier gem requirement logged"));
 }
 
 // The game data gives some names entries of several item classes. Which one

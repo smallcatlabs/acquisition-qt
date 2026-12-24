@@ -91,6 +91,22 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 21701a995c55f7f858724f3df16a217b
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Incandescent Heart Saintly Chainmail
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique (Foil)
+  armour_filters.ar = 1767
+  armour_filters.es = 421
+  socket_filters.sockets: 6 (r0 g0 b6 w0)
+  socket_filters.links: 6 (r0 g0 b6 w0)
+  req_filters.lvl = 80
+  req_filters.str = 99
+  req_filters.int = 159
+  misc_filters.quality = 20
+  misc_filters.ilvl = 75
+  0: req_filters.dex
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Lightning Conduit
 id: 80a0d34099405f07206427930b20d46b842bd614becda31fd0414adc665db8bc
@@ -131,6 +147,17 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 49f4b91987964dad2d379ef953e8968b
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Lightning Conduit
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 6
+  req_filters.lvl = 72
+  req_filters.int = 159
+  misc_filters.quality = 20
+  misc_filters.gem_level = 21
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Awakened Added Lightning Damage Support
 id: c9f2e89a40455fbe7e51167fda7756b20083c12359f944f9e59a6483cf0f2002
@@ -159,6 +186,16 @@ tooltip:
   Supported Skills have 24 to 449 added Lightning Damage<br>
   Supported Skills deal 10% increased Lightning Damage</font></center>
 hash: d14ce392ec279c38e031ae8f4c760bdc
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Awakened Added Lightning Damage Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.int = 126
+  misc_filters.quality = 20
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Awakened Lightning Penetration Support
 id: 5072f39d16b9b5e7b703589d258835e217b63e46a504f85e6b8845a63ac78443
@@ -184,6 +221,16 @@ tooltip:
   Supported Skills have 10% chance to inflict Lightning Exposure on Hit<br>
   Supported Skills deal 10% increased Lightning Damage</font></center>
 hash: baa4026f812d75872fb78bd204385554
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Awakened Lightning Penetration Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.int = 126
+  misc_filters.quality = 20
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Arcane Surge Support
 id: f0c410a63ffc9bb3b68e13a50fdf98a24f66bf13ce160300cf3339a98a252bf4
@@ -208,6 +255,15 @@ tooltip:
   Arcane Surge lasts 4 seconds<br>
   Supported Skills deal 31% more Spell Damage while you have Arcane Surge</font></center>
 hash: 8d8f5e9b97b36d0292883f861cb43748
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Arcane Surge Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 60
+  req_filters.int = 96
+  misc_filters.gem_level = 17
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Increased Critical Damage Support
 id: f9398f229f4e2904b5f3d91715842cee7f037d1a3488bf5ebeb55306e319520b
@@ -229,6 +285,15 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills have +130% to Critical Strike Multiplier</font></center>
 hash: d5e8259a08c5ccbe02b95fa37383fd40
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Increased Critical Damage Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 62
+  req_filters.int = 99
+  misc_filters.gem_level = 16
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Awakened Elemental Focus Support
 id: 3a43406e00ca64d481764ff4a63b0947c96ac45becdc8536679d8ffd29663dde
@@ -258,6 +323,16 @@ tooltip:
   Supported Skills deal 10% increased Elemental Damage<br>
   +1 to Level of Supported Elemental Skill Gems</font></center>
 hash: a8b3edade1a4ee04278c1ee679fa154f
+filters:
+  acquisition.tab = #107, "Lightning Conduit (Remove-only)"
+  acquisition.name = Awakened Elemental Focus Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.int = 126
+  misc_filters.quality = 20
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

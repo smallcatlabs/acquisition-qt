@@ -65,6 +65,19 @@ tooltip:
   6% of Physical Damage from Hits taken as Lightning Damage<br>
   +3 to maximum Fortification</font></center>
 hash: 9f67e1eed7d4752e34e80cbf77666ea6
+filters:
+  acquisition.tab = #23, "~price 20 chaos"
+  acquisition.name = Dire Peak Eternal Burgonet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 500
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 69
+  req_filters.str = 138
+  misc_filters.ilvl = 77
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === Grim Knot Gold Ring
 id: 4d00b6b4aa3a482416041f424e16f75e8050fa437764e456352f6c696796126a
@@ -126,6 +139,15 @@ tooltip:
   0.4% of Physical Attack Damage Leeched as Mana<br>
   You and your Minions take 33% reduced Reflected Elemental Damage</font></center>
 hash: 0fefc90febfe0d6448889630e1965b02
+filters:
+  acquisition.tab = #23, "~price 20 chaos"
+  acquisition.name = Grim Knot Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 73
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === Dreadsurge Cleaver
 id: df620688d23969892f52687717adf9514700d43fda7c81c00587931119bd1196
@@ -215,6 +237,23 @@ tooltip:
   5% increased Movement Speed<br>
   Hits ignore Enemy Monster Fire Resistance while you are Ignited</font></center>
 hash: ccaa532da99b7749fb48cf79dab68766
+filters:
+  acquisition.tab = #23, "~price 20 chaos"
+  acquisition.name = Dreadsurge Cleaver
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; One Hand Axes
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.43
+  weapon_filters.crit = 5
+  weapon_filters.dps = 415.415
+  weapon_filters.pdps = 52.91
+  weapon_filters.edps = 362.505
+  socket_filters.sockets: 3 (r3 g0 b0 w0)
+  socket_filters.links: 2 (r2 g0 b0 w0)
+  req_filters.lvl = 60
+  req_filters.str = 48
+  misc_filters.ilvl = 71
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

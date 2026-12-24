@@ -14,6 +14,13 @@ tooltip:
   <hr>
   <font color='#88f'>Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types</font></center>
 hash: a74d3abee9816f7b24926d3e45913fbb
+filters:
+  acquisition.tab = #13, "Ultimatum"
+  acquisition.name = Turbulent Catalyst
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 17
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Sinistral Catalyst
 id: 3ed7893d69b8123578273a7cba9edc5592d0d1bcd27400c7fd07ebe49062a0b7
@@ -29,6 +36,13 @@ tooltip:
   <hr>
   <font color='#88f'>Adds quality that enhances Prefix modifiers on a ring, amulet or belt\r\nReplaces other quality types</font></center>
 hash: fde165406033c83188d91f6a3f0645e0
+filters:
+  acquisition.tab = #13, "Ultimatum"
+  acquisition.name = Sinistral Catalyst
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 4
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

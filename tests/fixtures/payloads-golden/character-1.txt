@@ -54,6 +54,16 @@ tooltip:
   Removes 10% of Life Recovered from Mana when used<br>
   Grants Immunity to Chill for 15 seconds if used while Chilled\nGrants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
 hash: 839ff41bb2e017e78345d3325b5938bc
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Impairing Eternal Life Flask of Thawing
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.quality = 28
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
 
 === Morbid Call Convoking Wand
 id: 38df52c22996d0de95743602667a06cd2a9e32859a1096d8d8e7ffa7110c67f8
@@ -151,6 +161,24 @@ tooltip:
   Minions have 20% increased Cast Speed</font><br>
   <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost</font></center>
 hash: f6359c91e47a086009435234cc778bbd
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Morbid Call Convoking Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8
+  weapon_filters.dps = 60
+  weapon_filters.pdps = 60
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 72
+  req_filters.str = 95
+  req_filters.dex = 66
+  req_filters.int = 242
+  misc_filters.ilvl = 85
+  0: misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
 
 === Desecrate
 id: fa4864afbc6bbd23bc2a8da81cec3008ebdd367e6f491ad9da9b55d306a70ab8
@@ -178,6 +206,16 @@ tooltip:
   Spawned corpses' level matches the area level, up to a maximum of Level 20<br>
   Maximum of 10 corpses allowed</font></center>
 hash: 6e5b1abc43de3ca327bed64f0edcabeb
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Desecrate
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 16
+  req_filters.dex = 26
+  req_filters.int = 18
+  misc_filters.gem_level = 1
+  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Bone Offering
 id: c7bad3360113ec1bb6e249ad9a8a1cb3bd95cfb48bd2223d11b7c464194ab4b0
@@ -208,6 +246,16 @@ tooltip:
   10% increased Effect of Offering<br>
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
 hash: e789af52f2b622f3fabac71e274e6145
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Bone Offering
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Summon Stone Golem of Safeguarding
 id: cc0cdab7a45b76aed208d18308119723d90019f8ecb3df3079c46935c230503f
@@ -241,6 +289,17 @@ tooltip:
   Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you<br>
   20% increased Buff Effect</font></center>
 hash: 81c28ecc2b8fa4a88c590f3b7fd073e4
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Summon Stone Golem of Safeguarding
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.str = 95
+  req_filters.dex = 66
+  misc_filters.quality = 20
+  misc_filters.gem_level = 18
+  0: req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Ceremonial Map of Miring (Tier 16)
 id: 3605b6c05d6d978224d0a015aa19db5ac9cb49d780b5cdd5a61ce2a704dcf5f4
@@ -270,6 +329,18 @@ tooltip:
   Monsters have 50% increased Accuracy Rating<br>
   Players have -20% to amount of Suppressed Spell Damage Prevented</font></center>
 hash: 71934df798f06de026aaa4d76fb767b4
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Ceremonial Map of Miring (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_tier = 16
+  map_filters.map_packsize = 9
+  map_filters.map_iir = 14
+  map_filters.map_bonus = 23
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Foul Solitude Map (Tier 16)
 id: 36ebc9dba3400e615859585efeed9b218a1a0b5ad432d41eb8f0ca4984be2383
@@ -311,6 +382,18 @@ tooltip:
   Unique Bosses are Possessed<br>
   Players cannot Regenerate Life, Mana or Energy Shield</font></center>
 hash: 590e8e10de31c7a150cb621d24828208
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Foul Solitude Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
+  map_filters.map_packsize = 33
+  map_filters.map_iir = 50
+  map_filters.map_bonus = 87
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Enshrouded Boots
 id: 75efc079ebeef2688ceb3cd4ada82c1e55595e22c98bf324410d7f04f15f9dd4
@@ -324,6 +407,13 @@ tooltip:
   <center><font color='#fff'>Enshrouded Boots</font><hr>
   Original Unique: <font color='#fff'>Victario's Flight</font></center>
 hash: 44c1a8df02ceb2aa61951a9d374e863b
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Enshrouded Boots
+  type_filters.category: Enshrouded Items
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Ancient Oculus Ghastly Eye Jewel
 id: 22a79aa005353a7e069cd07a07e77bdf2bcaba4be9d06eed482423ab80662805
@@ -379,6 +469,15 @@ tooltip:
   Minions have 14% chance to Poison Enemies on Hit<br>
   Regenerate 19 Energy Shield per second</font></center>
 hash: f689bf7644d5769e5eb7cd0a5d01ec2c
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Ancient Oculus Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 82
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Chimeric Solace Medium Cluster Jewel
 id: 9adb0afe045716c3448d70f04134538714316ed671e7b3eeb8e8a39945b6bfab
@@ -438,6 +537,15 @@ tooltip:
   1 Added Passive Skill is Bodyguards<br>
   1 Added Passive Skill is Life from Death</font></center>
 hash: f398f915d26f94413c5ee899b7153c28
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Chimeric Solace Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Pandemonium Hope Small Cluster Jewel
 id: 07b2dbb4e038f808aa62ae34b8010cfcb9694490ec3644fcaa259edcadc59331
@@ -499,6 +607,15 @@ tooltip:
   Added Small Passive Skills also grant: +9 to Maximum Mana<br>
   1 Added Passive Skill is Enduring Composure</font></center>
 hash: f7f497f49d6bf7e4118b71708c2c39c2
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Pandemonium Hope Small Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 62
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === Whispering Globe Ghastly Eye Jewel
 id: b9e62812c0722d5c7ee554345777344a8a06ac43ea17b89d1d6813750f9d4505
@@ -557,6 +674,15 @@ tooltip:
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: e10ab7b756b011c56bb44b220541a839
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Whispering Globe Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === Enthralling Gaze Ghastly Eye Jewel
 id: a272bce63dfa2dec528312a2544e924a3319d19f0fe883eacb44bae5ff0dcdbf
@@ -606,6 +732,15 @@ tooltip:
   Minions deal 18 to 24 additional Chaos Damage<br>
   Minions deal 2 to 36 additional Lightning Damage</font></center>
 hash: 5631e1e418bc957af61217c784dc4f98
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Enthralling Gaze Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 76
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Amanamu's Gaze Ghastly Eye Jewel
 id: 2656ee6b3053592d4ea342b7af1feeb3d16ec8f348a8263ef0218c5de32c1ca2
@@ -651,6 +786,15 @@ tooltip:
   <font color='#88f'>+10 to all Attributes<br>
   Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
 hash: a5c498e4e35f9a28da1784cf3fe51e00
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Amanamu's Gaze Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Unique
+  req_filters.lvl = 40
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === The Green Nightmare Viridian Jewel
 id: 3310a103129f907b281c5aeb74354ec17713ca18ebf46e32648e54bafe26d10d
@@ -690,6 +834,14 @@ tooltip:
   <font color='#88f'>Gain 9% of Cold Damage as Extra Chaos Damage<br>
   Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at 70% of its value</font></center>
 hash: 45e2fbde54a8e126f6624db6cf5810cb
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = The Green Nightmare Viridian Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Cospri's Will Assassin's Garb
 id: a40a1017538fda205b7b26842602dec953ef66fed21aadd6d8030569358739da
@@ -760,6 +912,19 @@ tooltip:
   Your Hexes can affect Hexproof Enemies<br>
   Always Poison on Hit against Cursed Enemies</font></center>
 hash: 8bad41f17227a6bcc0842c95ac0b386d
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Cospri's Will Assassin's Garb
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ev = 1929
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 68
+  req_filters.dex = 183
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.guardian
 
 === Windscream Reinforced Greaves
 id: 41f837f10fb61cd886c9c9a9ef2570a268ab52f6d53820d0656463c6f16ab325
@@ -826,6 +991,19 @@ tooltip:
   You can apply an additional Curse<br>
   50% increased Area of Effect of Hex Skills</font></center>
 hash: 7f994207e4e3d3662b67fba75d09d304
+filters:
+  acquisition.tab = ExampleCharacter1
+  acquisition.name = Windscream Reinforced Greaves
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Unique
+  armour_filters.ar = 168
+  socket_filters.sockets: 2 (r0 g0 b0 w2)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 33
+  req_filters.str = 61
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.guardian
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -1,0 +1,213 @@
+3 item(s)
+
+=== Grim Arbiter Searching Eye Jewel
+id: 77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0
+location: #22, "~price 2 chaos"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="8" realm="pc"]
+frame type 2, category 'abyss jewels', item level 70, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 48
+mod table:
+  # to # Added Lightning Damage with Wand Attacks = 19
+  # to # Added Physical Damage with Wand Attacks = 3.5
+  #% increased Attack Speed = 4
+  +# to Accuracy Rating = 112
+  +#% total Attack Speed = 4
+  explicit # to # Added Lightning Damage with Wand Attacks = 19
+  explicit # to # Added Physical Damage with Wand Attacks = 3.5
+  explicit #% increased Attack Speed = 4
+  explicit +# to Accuracy Rating = 112
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Grim Arbiter
+  Searching Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 70
+  --------
+  { Explicit Modifier }
+  4% increased Attack Speed
+  { Explicit Modifier }
+  +112 to Accuracy Rating
+  { Explicit Modifier }
+  3 to 4 Added Physical Damage with Wand Attacks
+  { Explicit Modifier }
+  4 to 34 Added Lightning Damage with Wand Attacks
+tooltip:
+  <center><font color='#fff'>Grim Arbiter Searching Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>4% increased Attack Speed<br>
+  +112 to Accuracy Rating<br>
+  3 to 4 Added Physical Damage with Wand Attacks<br>
+  4 to 34 Added Lightning Damage with Wand Attacks</font></center>
+hash: 198154cacfe03e5f4a445dae671c8f9c
+filters:
+  acquisition.tab = #22, "~price 2 chaos"
+  acquisition.name = Grim Arbiter Searching Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 70
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Sol Buckle Chain Belt
+id: 5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527
+location: #22, "~price 2 chaos"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
+frame type 2, category 'belts', item level 80, 2x1, count 1
+flags: identified, path of building item
+influence: redeemer, redeemer
+requirements: Level 64
+mod table:
+  #% increased Flask Charges gained = 19
+  #% increased Projectile Attack Damage during any Flask Effect = 33
+  +# to maximum Energy Shield = 19
+  +# to maximum Life = 69
+  +# total maximum Energy Shield = 19
+  +# total maximum Life = 69
+  +#% to Lightning Resistance = 33
+  +#% total Elemental Resistance = 33
+  +#% total Resistance = 33
+  +#% total to Lightning Resistance = 33
+  explicit #% increased Flask Charges gained = 19
+  explicit #% increased Projectile Attack Damage during any Flask Effect = 33
+  explicit +# to maximum Life = 69
+  explicit +#% to Lightning Resistance = 33
+  implicit +# to maximum Energy Shield = 19
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Sol Buckle
+  Chain Belt
+  --------
+  Requirements:
+  Level: 64
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  +19 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
+  +69 to maximum Life
+  { Explicit Modifier }
+  +33% to Lightning Resistance
+  { Explicit Modifier }
+  19% increased Flask Charges gained
+  { Explicit Modifier }
+  33% increased Projectile Attack Damage during any Flask Effect
+  --------
+  Redeemer Item
+tooltip:
+  <center><font color='#fff'>Sol Buckle Chain Belt</font><hr>
+  Requires Level <font color='#fff'>64</font><br>
+  <hr>
+  <font color='#88f'>+19 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>+69 to maximum Life<br>
+  +33% to Lightning Resistance<br>
+  19% increased Flask Charges gained<br>
+  33% increased Projectile Attack Damage during any Flask Effect</font></center>
+hash: 67ddaf4445881ac41ab1d8d79e4b365c
+filters:
+  acquisition.tab = #22, "~price 2 chaos"
+  acquisition.name = Sol Buckle Chain Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 64
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== Hypnotic Finger Moonstone Ring
+id: 23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565
+location: #22, "~price 2 chaos"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="10" realm="pc"]
+frame type 2, category 'rings', item level 78, 1x1, count 1
+flags: identified, path of building item
+influence: elder, elder
+requirements: Level 60
+mod table:
+  #% increased Elemental Damage with Attack Skills = 6
+  +# to Evasion Rating = 117
+  +# to maximum Energy Shield = 15
+  +# total maximum Energy Shield = 15
+  +#% Global Critical Strike Multiplier = 16
+  +#% to Global Critical Strike Multiplier = 16
+  Adds # to # Cold Damage to Attacks = 12.5
+  Adds # to # Damage to Attacks = 12.5
+  Adds # to # Elemental Damage to Attacks = 12.5
+  Gain # Mana per Enemy Killed = 3
+  explicit #% increased Elemental Damage with Attack Skills = 6
+  explicit +# to Evasion Rating = 117
+  explicit +#% to Global Critical Strike Multiplier = 16
+  explicit Adds # to # Cold Damage to Attacks = 12.5
+  explicit Gain # Mana per Enemy Killed = 3
+  implicit +# to maximum Energy Shield = 15
+  pseudo #% increased Cold Damage with Attack Skills = 6
+  pseudo #% increased Elemental Damage with Attack Skills = 6
+  pseudo #% increased Fire Damage with Attack Skills = 6
+  pseudo #% increased Lightning Damage with Attack Skills = 6
+  pseudo Adds # to # Cold Damage to Attacks = 12.5
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Hypnotic Finger
+  Moonstone Ring
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  +15 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
+  Adds 9 to 16 Cold Damage to Attacks
+  { Explicit Modifier }
+  +16% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  +117 to Evasion Rating
+  { Explicit Modifier }
+  Gain 3 Mana per Enemy Killed
+  { Explicit Modifier }
+  6% increased Elemental Damage with Attack Skills
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Hypnotic Finger Moonstone Ring</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+15 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>Adds 9 to 16 Cold Damage to Attacks<br>
+  +16% to Global Critical Strike Multiplier<br>
+  +117 to Evasion Rating<br>
+  Gain 3 Mana per Enemy Killed<br>
+  6% increased Elemental Damage with Attack Skills</font></center>
+hash: e72c38812c8d47942f0c8f5865762c3f
+filters:
+  acquisition.tab = #22, "~price 2 chaos"
+  acquisition.name = Hypnotic Finger Moonstone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="10" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"][/spoiler][/spoiler]
