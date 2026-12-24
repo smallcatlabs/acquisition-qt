@@ -309,7 +309,6 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                                << QStringList{"acquisition.name: Vaal Grace",
                                               "* The variant \"alt_x\" of \"Vaal Grace\" is not "
                                               "told apart from the others."};
-
     QTest::newRow("bounds, a flag and sockets")
         << filters(R"("weapon_filters":{"filters":{"aps":{"min":1.5,"max":null}}},
                       "req_filters":{"filters":{"lvl":{"max":60}}},
@@ -441,20 +440,14 @@ void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
 {
     const QByteArrayList site = fixture("trade-links/pseudo-ids.txt").split('\n');
     QSet<QString> ids;
-    QStringList without;
     for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
         const QString &id = pseudo_mod.trade_id;
-        if (id.isEmpty()) {
-            without << name;
-            continue;
-        }
+        QVERIFY2(!id.isEmpty(), qPrintable(name));
         QVERIFY2(site.contains(id.toLatin1()), qPrintable(id));
         QVERIFY2(!ids.contains(id), qPrintable(id));
         ids.insert(id);
         QCOMPARE(m_game_data->TradeStatOf(id).mod_name, name);
     }
-    // The site writes "#% total increased Physical Damage".
-    QCOMPARE(without, QStringList{"+#% total increased Physical Damage"});
 }
 
 void TradeLinkTest::everyCategoryIsAClassOfTheGameData()

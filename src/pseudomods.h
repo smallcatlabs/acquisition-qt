@@ -11,8 +11,7 @@
 
 struct PseudoMod
 {
-    // The trade site's id of the same total; empty when it has none by this
-    // name.
+    // The trade site's id of the same total.
     QString trade_id;
     // The mods whose values it sums. A mod listed n times is counted n times
     // (an all-elemental line counts three times toward the total elemental

@@ -289,8 +289,7 @@ What comes across:
   (see [Mods and pseudomods](mods-and-pseudomods.md)): the site's *Explicit*,
   *Implicit* or *Crafted* before it is not kept. A total of the site's, such as
   *+#% total to Cold Resistance*, becomes the pseudomod of the same name, if
-  there is one. (*#% total increased Physical Damage* has another name here and
-  does not come across.)
+  there is one.
 - The item's name and type, or the words typed in the site's search box, as the
   *Name*.
 

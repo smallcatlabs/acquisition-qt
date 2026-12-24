@@ -378,7 +378,7 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
     const auto found = m_trade_stats.find(id);
     if (found == m_trade_stats.end()) {
         for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
-            if (!id.isEmpty() && (pseudo_mod.trade_id == id)) {
+            if (pseudo_mod.trade_id == id) {
                 return {.text = name, .mod_name = name};
             }
         }

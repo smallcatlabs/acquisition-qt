@@ -3,8 +3,9 @@
 
 #include "pseudomods.h"
 
-// The list follows the one poe.trade used. Its trade ids are those the site
-// gives the same text.
+// The list follows the one poe.trade used. Its trade ids are those of the same
+// text on the site, which writes no "+" before "#% total increased Physical
+// Damage".
 
 // clang-format off
 const PseudoModMap PseudoModManager::SUMMING_MODS = {
@@ -145,7 +146,7 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
     },
     {
         "+#% total increased Physical Damage",
-        {"", {
+        {"pseudo.pseudo_increased_physical_damage", {
             "#% increased Physical Damage",
             "#% increased Global Physical Damage"
         }}
