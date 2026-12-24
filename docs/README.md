@@ -38,6 +38,9 @@ its decision.
   hash-keyed buyouts through an editable XLSX plan; implemented August
   14, 2026. Its evidence: `design/legacy-buyout-import-investigation.md`
   and `design/legacy-buyout-hash-check.py`.
+- `design/scenario-harness.md` — prototype, not accepted: scenarios as
+  text files read by one interpreter (`tests/scenario.cpp`,
+  `tests/scenarios/`), for the maintainer to judge.
 - `design/network-redesign-phase5-verification.md` — home of the
   phase-5 evidence IDs (`M-*`, `W-*`, `P-*`, `I-*`) and the
   shutdown/retention harness; cited by F56, `BUILD.md` and
