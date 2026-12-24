@@ -1,6 +1,50 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Decisions: M2
 
+# With GCC and Clang, test code is compiled without optimization, in every
+# configuration. A suite is run once after it is compiled, and what it spends
+# its time in is the application's libraries, which keep the configuration's
+# flags: at -O3 the larger suites spent two thirds of their compile time or
+# more in the optimizer, to shorten a run of a second. So the suites, and the
+# tools beside them, compile as they do in a Debug build, with the
+# configuration's other flags (NDEBUG among them) as they were.
+#
+# The flags are taken out of this directory's CMAKE_CXX_FLAGS_<CONFIG>, with
+# which every target made in this file is compiled; in those variables every
+# flag that begins -O is one of optimization. Debug has none. What a user
+# gives in CMAKE_CXX_FLAGS or CXXFLAGS is not looked at, so a build that
+# defines _FORTIFY_SOURCE there, which needs optimization, keeps the -O it
+# gave.
+#
+# Not with cl: there the optimizer is not what a suite costs. The Windows
+# pull-request job compiled this directory's 82 objects, 73 of them without
+# /O2 and /Ob2, in 395 s, four at a time; with those flags, seven earlier
+# runs took 3.3 to 5.8 s an object, which is 270 to 475 s for as many
+# (#812). Were it tried again, the flags would have to be taken out as
+# here, not followed by /Od, which cl warns of on every command line.
+if(NOT MSVC)
+    foreach(config IN ITEMS RELEASE RELWITHDEBINFO MINSIZEREL)
+        string(REGEX MATCHALL "(^| )-O[^ ]*" _acq_optimization_${config}
+            "${CMAKE_CXX_FLAGS_${config}}")
+        string(REGEX REPLACE "(^| )-O[^ ]*" "" CMAKE_CXX_FLAGS_${config}
+            "${CMAKE_CXX_FLAGS_${config}}")
+    endforeach()
+endif()
+
+# Gives a target of this file the configuration's optimization back: for what
+# measures. The harnesses below are run by hand in a Release build, and their
+# rows are judged against the budgets of items-pipeline M2 and M3, so they
+# and everything of this directory they link (the test support libraries) are
+# compiled as the application is.
+function(_acq_keep_optimization target)
+    foreach(config IN ITEMS RELEASE RELWITHDEBINFO MINSIZEREL)
+        foreach(flag IN LISTS _acq_optimization_${config})
+            string(STRIP "${flag}" flag)
+            target_compile_options(${target} PRIVATE "$<$<CONFIG:${config}>:${flag}>")
+        endforeach()
+    endforeach()
+endfunction()
+
 # The test support libraries: the fixtures the suites, the benchmarks and the
 # hand-run tools share, compiled once (#476). A fixture's header declares it
 # and its .cpp file here defines it, so that a suite that uses a fixture does
@@ -32,6 +76,7 @@ target_link_libraries(acq_testsupport PUBLIC acq_testsupport_core acquisition_gu
 
 foreach(library acq_testsupport_core acq_testsupport)
     acq_first_party(${library})
+    _acq_keep_optimization(${library})
     target_include_directories(${library} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 
@@ -157,6 +202,7 @@ endfunction()
 foreach(benchmark m2m2_benchmark m3_holdpoint_benchmark m1m2_benchmark)
     qt_add_executable(${benchmark} ${benchmark}.cpp)
     acq_first_party(${benchmark})
+    _acq_keep_optimization(${benchmark})
     target_include_directories(${benchmark} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(${benchmark} PRIVATE acq_testsupport)
     if(WIN32)
@@ -172,6 +218,7 @@ endforeach()
 # keeps a Release build for it short.
 qt_add_executable(gamedata_benchmark gamedata_benchmark.cpp)
 acq_first_party(gamedata_benchmark)
+_acq_keep_optimization(gamedata_benchmark)
 target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 if(WIN32)
     set_target_properties(gamedata_benchmark PROPERTIES EXCLUDE_FROM_ALL TRUE)
