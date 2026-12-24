@@ -740,7 +740,12 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
     drain();
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
-    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    drain();
+    // The shop posts after a pause, on the fixture's clock.
+    QCOMPARE(network.count(), 1);
+    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    drain();
+    QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
                                   200,
                                   QNetworkReply::NoError,
@@ -815,7 +820,12 @@ void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
     drain();
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
-    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    drain();
+    // The shop posts after a pause, on the fixture's clock.
+    QCOMPARE(network.count(), 1);
+    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    drain();
+    QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
                                   200,
                                   QNetworkReply::NoError,

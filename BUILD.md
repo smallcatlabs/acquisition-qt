@@ -311,7 +311,9 @@ expects something waits for it (`QTRY_COMPARE`). A test that expects nothing
 more to happen calls `settleEvents()` (`testfixtures.h`), which runs the event
 loop until a turn of it delivers nothing, and then looks; it does not sleep
 past a timer. A test about one of the waits sets its own, as
-`deltaResizeDebounceCoalescesBurst` does.
+`deltaResizeDebounceCoalescesBurst` does. The shop of `MainWindowFixture`
+runs on a `FakeScheduler` (`shopScheduler`): the pause it makes between two
+requests ends when the test advances that clock.
 
 Set `ACQ_TEST_SCREENSHOT_DIR` to a directory and a window test saves PNGs
 there (`QWidget::grab()`) at the steps it names (`saveTestScreenshot`) and,
