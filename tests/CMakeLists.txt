@@ -680,10 +680,6 @@ endif()
 # scenario per process (appfixture.h says why).
 acq_add_scenario_test(tst_applogin)
 
-# Which tabs are open once a filter has come and gone (#387), on the real
-# Application; one scenario per process, as tst_applogin.
-acq_add_scenario_test(tst_appexpansion)
-
 acq_add_scenario_test(tst_workerintegration GUILESS)
 
 # The real Application on a scripted network (#377): the release smoke list

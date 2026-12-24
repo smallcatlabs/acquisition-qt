@@ -232,14 +232,14 @@ without a `QApplication`: it is compiled against the core library alone, with
 no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
-needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
-reads its test functions from the suite's source, so a scenario is named in
-one place: a slot declared under `private slots:` is a CTest entry at the
-next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
-read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
-line of its own; the configure step refuses a line there that it cannot
-read, and does not pass over it.
+needs a `QApplication`, as `tst_appsmoke` and `tst_applogin` do.
+`acq_add_scenario_test` takes the suite's name and reads its test functions
+from the suite's source, so a scenario is named in one place: a slot declared
+under `private slots:` is a CTest entry at the next build, with nothing to
+add to `tests/CMakeLists.txt`. The slots are read as text
+(`cmake/test_slots.cmake`), each written `void <name>();` on a line of its
+own; the configure step refuses a line there that it cannot read, and does
+not pass over it.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
