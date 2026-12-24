@@ -255,8 +255,9 @@ Acquisition and copy its contents into
 `~/Library/Application Support/acquisition`.
 
 Inside it you will find `settings.ini`, `log.txt`, a `data/` folder with one
-SQLite database per account (`userstore-<account>.db`), which also holds each
-league's settings (the forum shop, **Refresh checked tabs** and the currency),
+SQLite database per account (`userstore-<account>.db`), which also holds your
+search tabs and each league's settings (the forum shop, **Refresh checked
+tabs** and the currency),
 and a `cache/` folder for item images. `data/` can also hold a file per
 account and league from a version before 0.19, named by a hash of the two:
 those versions kept the league's settings there. Acquisition no longer

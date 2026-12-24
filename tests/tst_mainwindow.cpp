@@ -104,6 +104,15 @@ private slots:
     void aGroupThatIsOffFiltersNothing();
     void aTradeLinkThatIsRefusedOpensNothing();
     void aTradeLinkWaitsForTheGameData();
+    void searchTabsComeBack();
+    void aStoredSearchIsShownBeforeTheGameData();
+    void onlyTheTabShownIsFilteredAtStart();
+    void everyChangeOfTheTabsIsSaved();
+    void quittingSavesAnEditStillWaiting_data();
+    void quittingSavesAnEditStillWaiting();
+    void aSearchThatCannotBeReadIsKept();
+    void nothingIsSavedOverSearchesThatCouldNotBeAskedFor();
+    void eachRealmHasItsOwnSearches();
     void openingEveryGroupKeepsTheFormsColumn_data();
     void openingEveryGroupKeepsTheFormsColumn();
     void statGroupsFitTheFormsColumn_data();
@@ -862,6 +871,7 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
                       *fixture.buyoutFixture.manager,
                       *fixture.stashRepo,
                       *fixture.characterRepo,
+                      *fixture.searchRepo,
                       *fixture.currencyManager,
                       *fixture.shop,
                       *fixture.imageCache,
@@ -1268,6 +1278,258 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     }
 }
 
+// The searches the fixture's store holds for the realm of its session.
+static QStringList storedSearches(MainWindowFixture &fixture)
+{
+    const auto stored = fixture.searchRepo->load(fixture.identity.realm());
+    return stored ? *stored : QStringList{"not read: " + stored.error()};
+}
+
+// What the store holds for a search that asks only for a name.
+static QString storedNameSearch(const QString &caption, const QString &name)
+{
+    return QString(R"({"version":1,"name":"%1","view":"by_tab","off":[],"filters":{)"
+                   R"("acquisition.name":{"query":"%2"}}})")
+        .arg(caption, name);
+}
+
+static QStringList tabTexts(MainWindow &window)
+{
+    QStringList texts;
+    if (const auto *tabs = findSearchTabs(window)) {
+        for (int index = 0; index < tabs->count(); ++index) {
+            texts << tabs->tabText(index);
+        }
+    }
+    return texts;
+}
+
+// Renames a search as the menu of its tab does.
+static void renameSearch(MainWindow &window, int index, const QString &name)
+{
+    QTimer::singleShot(0, [&name] {
+        if (auto *prompt = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            prompt->setTextValue(name);
+            prompt->accept();
+        }
+    });
+    window.OnRenameTabClicked(index);
+}
+
+// The search tabs of one session are those of the next: their order, names,
+// views, filters and the groups that are off.
+void MainWindowTest::searchTabsComeBack()
+{
+    MainWindowFixture fixture;
+    fixture.window->OnGameDataLoaded(realGameData());
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    // A Type, a Rarity and stats with their source.
+    openTradeLink(*fixture.window, kTradeLink);
+    QCOMPARE(tabs->currentIndex(), 1);
+    renameSearch(*fixture.window, 1, "My Rings");
+    switchToByItemView(fixture);
+    for (auto *button : fixture.window->findChildren<QToolButton *>()) {
+        if (button->text() == "Armour Filters") {
+            button->parentWidget()->findChild<QCheckBox *>("searchGroupEnabled")->click();
+        }
+    }
+    tabs->setCurrentIndex(0);
+    QTest::keyClicks(findNameFilter(*fixture.window), "alpha");
+    tabs->setCurrentIndex(1);
+
+    const QStringList stored = storedSearches(fixture);
+    QCOMPARE(stored.size(), 2);
+    QCOMPARE(stored.at(0), storedNameSearch("Search 1", "alpha"));
+    for (const char *part : {R"("name":"My Rings")",
+                             R"("view":"by_item")",
+                             R"("off":["armour"])",
+                             R"("type_filters.category":{"value":"rings"})",
+                             R"("mod":"explicit +# to maximum Life")"}) {
+        QVERIFY2(stored.at(1).contains(part), qPrintable(stored.at(1)));
+    }
+
+    fixture.openWindow(fixture.identity, realGameData());
+    tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "My Rings", "+"}));
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(findNameFilter(*fixture.window)->text(), QString("alpha"));
+    tabs->setCurrentIndex(1);
+    QCOMPARE(fixture.window->findChild<QComboBox *>("viewComboBox")->currentText(),
+             QString("By Item"));
+    // Each has now been in the form, which is saved back over its search.
+    tabs->setCurrentIndex(0);
+    QCOMPARE(storedSearches(fixture), stored);
+
+    // The name of a new search is none of theirs.
+    tabs->setCurrentIndex(2);
+    QCOMPARE(tabTexts(*fixture.window),
+             (QStringList{"Search 1 [0]", "My Rings [0]", "Search 2 [0]", "+"}));
+}
+
+// A login can come before the game data (#386). A Type and a stat that no
+// list has yet stay as they are, however often the form is saved meanwhile.
+void MainWindowTest::aStoredSearchIsShownBeforeTheGameData()
+{
+    MainWindowFixture fixture;
+    const QStringList
+        stored{R"({"version":1,"name":"A","view":"by_tab","off":[],"filters":{)"
+               R"("acquisition.stats":{"groups":[{"type":"and","rows":[)"
+               R"({"mod":"implicit +# to maximum Life","min":60,"enabled":true}],"enabled":true}]},)"
+               R"("type_filters.category":{"value":"belts"}}})",
+               storedNameSearch("B", "beta")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    fixture.openWindow(fixture.identity, nullptr);
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "B", "+"}));
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(0);
+    QCOMPARE(storedSearches(fixture), stored);
+
+    fixture.window->OnGameDataLoaded(fixture.gameData);
+    fixture.itemsManager->OnItemsRefreshed({}, {}, true);
+    tabs->setCurrentIndex(1);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
+void MainWindowTest::onlyTheTabShownIsFilteredAtStart()
+{
+    MainWindowFixture fixture;
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(),
+                                     {storedNameSearch("A", "alpha"),
+                                      storedNameSearch("B", "beta"),
+                                      R"({"version":1,"name":"C","view":"by_item","off":[],)"
+                                      R"("filters":{}})"}));
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha", "Alpha", "Sword", tab),
+                                            makeMainWindowItem("alpha-2", "Alpha Two", "Axe", tab),
+                                            makeMainWindowItem("beta", "Beta", "Shield", tab)},
+                                           {tab},
+                                           true);
+    // A search that has not been filtered has no count.
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [2]", "B", "C", "+"}));
+    auto *tabs = findSearchTabs(*fixture.window);
+    tabs->setCurrentIndex(1);
+    tabs->setCurrentIndex(2);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [2]", "B [1]", "C [3]", "+"}));
+    // The flat list: three items, and no tab above them but one for all.
+    const auto *model = fixture.window->findChild<QTreeView *>("treeView")->model();
+    QCOMPARE(model->rowCount(), 1);
+    QCOMPARE(model->rowCount(model->index(0, 0)), 3);
+}
+
+// What the store holds after each change, with no further one.
+void MainWindowTest::everyChangeOfTheTabsIsSaved()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    QVERIFY(tabs);
+    const auto names = [&fixture] {
+        QStringList names;
+        for (const QString &search : storedSearches(fixture)) {
+            names << search.section('"', 5, 5);
+        }
+        return names;
+    };
+    // Starting stores nothing of itself.
+    QCOMPARE(names(), QStringList());
+    tabs->setCurrentIndex(1);
+    QCOMPARE(names(), (QStringList{"Search 1", "Search 2"}));
+    renameSearch(*fixture.window, 0, "Belts");
+    QCOMPARE(names(), (QStringList{"Belts", "Search 2"}));
+    switchToByItemView(fixture);
+    QVERIFY(storedSearches(fixture).at(1).contains(R"("view":"by_item")"));
+    openTradeLink(*fixture.window, kTradeLink);
+    QCOMPARE(names(), (QStringList{"Belts", "Search 2", "Search 3"}));
+    fixture.window->OnGameDataLoaded(realGameData());
+
+    // Closing a tab deletes its search: one that is not shown, the one that
+    // is, and the last, whose place an empty one takes.
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(names(), (QStringList{"Search 2", "Search 3"}));
+    fixture.window->OnDeleteTabClicked(1);
+    QCOMPARE(names(), QStringList{"Search 2"});
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(names(), QStringList{"Search 4"});
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 4 [0]", "+"}));
+}
+
+void MainWindowTest::quittingSavesAnEditStillWaiting_data()
+{
+    QTest::addColumn<int>("answer");
+    QTest::addColumn<QString>("stored");
+    QTest::newRow("yes") << int(QMessageBox::Yes) << storedNameSearch("Search 1", "alpha");
+    QTest::newRow("no") << int(QMessageBox::No) << QString();
+}
+
+void MainWindowTest::quittingSavesAnEditStillWaiting()
+{
+    QFETCH(int, answer);
+    QFETCH(QString, stored);
+    MainWindowFixture fixture;
+    QTest::keyClicks(findNameFilter(*fixture.window), "alpha");
+    QTimer::singleShot(0, [answer] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->button(QMessageBox::StandardButton(answer))->click();
+        }
+    });
+    QCOMPARE(fixture.window->close(), answer == QMessageBox::Yes);
+    QCOMPARE(storedSearches(fixture).value(0), stored);
+}
+
+// Only closing its tab deletes a search. One this build cannot read has no
+// tab, is said in the log, and is there after every save.
+void MainWindowTest::aSearchThatCannotBeReadIsKept()
+{
+    MainWindowFixture fixture;
+    const QString later = R"({"version":2,"name":"Later","shape":"another"})";
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(),
+                                     {later, storedNameSearch("A", "alpha"), "{"}));
+    const LogCapture log(spdlog::level::warn);
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(LogCapture::withLevels(log.lines()).filter("a stored search is not shown").size(), 2);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "+"}));
+    fixture.window->OnDeleteTabClicked(0);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    const QStringList stored = storedSearches(fixture);
+    QCOMPARE(stored.size(), 3);
+    QVERIFY(stored.at(0).contains("Search 1"));
+    QCOMPARE(stored.sliced(1), (QStringList{later, "{"}));
+}
+
+void MainWindowTest::nothingIsSavedOverSearchesThatCouldNotBeAskedFor()
+{
+    MainWindowFixture fixture;
+    const QStringList stored{storedNameSearch("A", "alpha")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    QSqlQuery query(*fixture.buyoutFixture.db);
+    QVERIFY(query.exec("ALTER TABLE searches RENAME TO out_of_reach"));
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    QVERIFY(query.exec("ALTER TABLE out_of_reach RENAME TO searches"));
+    findSearchTabs(*fixture.window)->setCurrentIndex(1);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
+void MainWindowTest::eachRealmHasItsOwnSearches()
+{
+    MainWindowFixture fixture;
+    const QStringList stored{storedNameSearch("A", "alpha"), storedNameSearch("B", "beta")};
+    QVERIFY(fixture.searchRepo->save(fixture.identity.realm(), stored));
+    // Another league of the realm has the same searches.
+    fixture.openWindow(makeTestIdentity("TestAccount", "pc", "Hardcore"), fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "B", "+"}));
+    fixture.openWindow(makeTestIdentity("TestAccount", "sony", "Standard"), fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
+    findSearchTabs(*fixture.window)->setCurrentIndex(1);
+    QCOMPARE(fixture.searchRepo->load("sony").value().size(), 2);
+    QCOMPARE(storedSearches(fixture), stored);
+}
+
 // #784: a group switched off takes its filters out of the search at once and
 // closes, and the form's column is as wide as it was. It is off when its
 // search is shown again, and when a trade link has it off; Clear switches every
@@ -1385,6 +1647,7 @@ void MainWindowTest::aTradeLinkWaitsForTheGameData()
                       *fixture.buyoutFixture.manager,
                       *fixture.stashRepo,
                       *fixture.characterRepo,
+                      *fixture.searchRepo,
                       *fixture.currencyManager,
                       *fixture.shop,
                       *fixture.imageCache,

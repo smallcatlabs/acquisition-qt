@@ -13,6 +13,7 @@
 #include "datastore/characterrepo.h"
 #include "datastore/datastore_utils.h"
 #include "datastore/leaguesettings.h"
+#include "datastore/searchrepo.h"
 #include "datastore/stashrepo.h"
 #include "sessionidentity.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -24,7 +25,7 @@
 // payload change needs no schema bump, and this one is compared with '<'
 // (migrations replay forward) where the payload version is compared with
 // '!=' (a downgrade must not misparse newer blobs).
-static constexpr int SCHEMA_VERSION = 4;
+static constexpr int SCHEMA_VERSION = 5;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
@@ -125,6 +126,7 @@ UserStore::UserStore(const QDir &dir, const SessionIdentity &scope)
     m_characters = std::make_unique<CharacterRepo>(m_db);
     m_stashes = std::make_unique<StashRepo>(m_db);
     m_buyouts = std::make_unique<BuyoutRepo>(m_db);
+    m_searches = std::make_unique<SearchRepo>(m_db);
     m_league.reset(new LeagueSettings(m_db, dir, scope));
 }
 
@@ -242,6 +244,7 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
 UserStore::~UserStore()
 {
     m_league = nullptr;
+    m_searches = nullptr;
     m_buyouts = nullptr;
     m_characters = nullptr;
     m_stashes = nullptr;
@@ -417,6 +420,10 @@ bool UserStore::migrate(int version)
             return false;
         }
 
+        if (!m_searches->ensureSchema()) {
+            return false;
+        }
+
     } else {
         // 1 -> 2: add the payload version column. Existing rows get NULL,
         // which never equals json::PAYLOAD_VERSION, so their cached json is
@@ -488,6 +495,13 @@ bool UserStore::migrate(int version)
                     ds::logQueryError("UserStore::migrate", q);
                     return false;
                 }
+            }
+        }
+
+        // 4 -> 5: the table the search tabs are kept in.
+        if (version < 5) {
+            if (!m_searches->ensureSchema()) {
+                return false;
             }
         }
     }

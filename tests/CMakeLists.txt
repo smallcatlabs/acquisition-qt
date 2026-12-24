@@ -663,6 +663,7 @@ acq_add_scenario_test(tst_appsmoke
     tabNamePriceOverridesAndGivesWay
     pricedFilterFollowsPrices
     numberFieldsTakeACommaAndRefuseAPercent
+    searchTabsComeBackAtTheNextStart
     manualShopUpdatePostsTheUsersPrices
     automaticShopUpdateWaitsForACleanRefresh
     shopUpdateSaysWhatAnUnreadableCacheDropped

@@ -11,6 +11,7 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
+#include <QStringList>
 #include <QTimer>
 
 #include <functional>
@@ -56,6 +57,7 @@ class RateLimiter;
 class RateLimitDialog;
 class Search;
 class SearchForm;
+class SearchRepo;
 class Shop;
 class StashRepo;
 class UpdateChecker;
@@ -82,6 +84,7 @@ public:
                         BuyoutManager &buyout_manager,
                         StashRepo &stash_repo,
                         CharacterRepo &character_repo,
+                        SearchRepo &search_repo,
                         CurrencyManager &currency_manager,
                         Shop &shop,
                         ImageCache &image_cache,
@@ -251,6 +254,17 @@ private:
     // The selected rows that can take a price.
     PriceTargets SelectedPriceTargets() const;
     void NewSearch();
+    // The last tab becomes one of `caption`, and a new "+" follows it.
+    void AddSearchTab(const QString &caption);
+    // Shows a search that has its tab already, filtered if it needs it.
+    void ActivateSearch(Search &search);
+    // The tabs of the last session in this realm, the first of them shown;
+    // one new search when there are none.
+    void RestoreSearches();
+    // Stores every tab's search as it now is. Called when a tab was added,
+    // left, renamed or closed, when the view changed, and when the window
+    // closes; what is typed in between is stored by the next of these.
+    void SaveSearches();
     void InitializeRateLimitDialog();
     void InitializeLogging();
     void InitializeSearchForm();
@@ -276,6 +290,7 @@ private:
     BuyoutManager &m_buyout_manager;
     StashRepo &m_stash_repo;
     CharacterRepo &m_character_repo;
+    SearchRepo &m_search_repo;
     CurrencyManager &m_currency_manager;
     Shop &m_shop;
     ImageCache &m_image_cache;
@@ -299,6 +314,11 @@ private:
     ShopHistoryDialog *m_shop_history_dialog{nullptr};
 
     std::vector<std::unique_ptr<Search>> m_searches;
+    // The stored searches this build cannot read, which every save keeps
+    // behind the tabs: only closing a tab deletes a search (#292). Empty
+    // when the stored searches could not be asked for; then nothing is saved
+    // over them.
+    std::optional<QStringList> m_unread_searches;
     // The tree's place, and the search it shows.
     TreeViewController *m_tree{nullptr};
     // The search the tree shows; null only while a shown search is being

@@ -442,6 +442,8 @@ set(ACQ_DATASTORE
     src/datastore/datastore_utils.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
+    src/datastore/searchrepo.cpp
+    src/datastore/searchrepo.h
     src/datastore/sqlitedatastore.cpp
     src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp
