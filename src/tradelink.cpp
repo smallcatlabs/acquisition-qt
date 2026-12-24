@@ -4,6 +4,7 @@
 #include "tradelink.h"
 
 #include <QRegularExpression>
+#include <QUrl>
 
 #include <algorithm>
 #include <map>
@@ -24,37 +25,37 @@ namespace trade_query {
 
     struct StatValue
     {
-        std::optional<double> min;
-        std::optional<double> max;
-        std::optional<double> weight;
-        std::optional<glz::raw_json> option;
+        std::optional<double> min{};
+        std::optional<double> max{};
+        std::optional<double> weight{};
+        std::optional<glz::raw_json> option{};
     };
 
     struct Stat
     {
-        QString id;
-        std::optional<StatValue> value;
-        std::optional<bool> disabled;
+        QString id{};
+        std::optional<StatValue> value{};
+        std::optional<bool> disabled{};
     };
 
     struct Stats
     {
-        QString type;
-        std::vector<Stat> filters;
-        std::optional<StatValue> value;
-        std::optional<bool> disabled;
+        QString type{};
+        std::vector<Stat> filters{};
+        std::optional<StatValue> value{};
+        std::optional<bool> disabled{};
     };
 
     struct FilterValue
     {
-        std::optional<QString> option;
-        std::optional<QString> input;
-        std::optional<double> min;
-        std::optional<double> max;
-        std::optional<int> r;
-        std::optional<int> g;
-        std::optional<int> b;
-        std::optional<int> w;
+        std::optional<QString> option{};
+        std::optional<QString> input{};
+        std::optional<double> min{};
+        std::optional<double> max{};
+        std::optional<int> r{};
+        std::optional<int> g{};
+        std::optional<int> b{};
+        std::optional<int> w{};
 
         // An emptied filter, and one left at the site's "Any".
         bool asksNothing() const
@@ -66,24 +67,26 @@ namespace trade_query {
 
     struct Filters
     {
-        std::optional<bool> disabled;
-        std::map<QString, std::optional<FilterValue>> filters;
+        std::optional<bool> disabled{};
+        std::map<QString, std::optional<FilterValue>> filters{};
     };
 
     // A name or a type that has variants. One without is a plain string.
     struct Variant
     {
-        QString option;
-        std::optional<QString> discriminator;
+        QString option{};
+        std::optional<QString> discriminator{};
     };
 
     struct Query
     {
-        std::optional<QString> term;
-        std::optional<glz::raw_json> name;
-        std::optional<glz::raw_json> type;
-        std::optional<std::vector<Stats>> stats;
-        std::optional<std::map<QString, std::optional<Filters>>> filters;
+        // Only written: the choice of listings, which are the site's.
+        std::optional<glz::raw_json> status{};
+        std::optional<QString> term{};
+        std::optional<glz::raw_json> name{};
+        std::optional<glz::raw_json> type{};
+        std::optional<std::vector<Stats>> stats{};
+        std::optional<std::map<QString, std::optional<Filters>>> filters{};
     };
 
 } // namespace trade_query
@@ -394,6 +397,256 @@ namespace {
         TradeSearch &m_search;
     };
 
+    // Reader the other way round: one query from the search it is given.
+    class Writer
+    {
+    public:
+        Writer(const TradeSearch &search,
+               const FilterCatalog &catalog,
+               const GameData &gameData,
+               QStringList &notes)
+            : m_search(search)
+            , m_catalog(catalog)
+            , m_game_data(gameData)
+            , m_notes(notes)
+        {}
+
+        Query Write()
+        {
+            Query query{.status = glz::raw_json{R"({"option":"any"})"}};
+            ModsState stats{.groups = {}};
+            std::map<QString, std::optional<Filters>> filters;
+            for (qsizetype index = 0; index < m_catalog.size(); ++index) {
+                const FilterSpec &spec = m_catalog[index];
+                const FilterState &state = m_search.states.at(static_cast<size_t>(index));
+                if (const auto *mods = std::get_if<ModsState>(&state)) {
+                    stats = *mods;
+                } else if (!IsActive(state)) {
+                    continue;
+                } else if (spec.id == "acquisition.name") {
+                    query.term = std::get<TextState>(state).query;
+                } else {
+                    WriteFilter(spec, state, filters);
+                }
+            }
+            if (!filters.empty()) {
+                query.filters = std::move(filters);
+            }
+            // Last, as a stat can depend on the Type.
+            query.stats = WriteStats(stats);
+            return query;
+        }
+
+    private:
+        void NoteOnce(const QString &sentence)
+        {
+            if (!m_notes.contains(sentence)) {
+                m_notes.append(sentence);
+            }
+        }
+
+        void WriteFilter(const FilterSpec &spec,
+                         const FilterState &state,
+                         std::map<QString, std::optional<Filters>> &groups)
+        {
+            const bool off = m_search.groups_off.contains(spec.group);
+            if (spec.id.startsWith("acquisition.")) {
+                if (!off) {
+                    NoteOnce(QString("The site has no filter \"%1\".").arg(spec.caption));
+                }
+                return;
+            }
+            const FilterValue value = ValueFor(spec, state);
+            if (value.asksNothing()) {
+                NoteOnce(
+                    QString("The site has no type \"%1\".").arg(std::get<ComboState>(state).value));
+                return;
+            }
+            if (spec.id == "type_filters.category") {
+                m_category = *value.option;
+            }
+            auto &group = groups[spec.id.section('.', 0, 0)];
+            if (!group) {
+                group = Filters{.disabled = off, .filters = {}};
+            }
+            group->filters[spec.id.section('.', 1)] = value;
+            if (AT_MAXIMUM_QUALITY.contains(spec.id)) {
+                NoteOnce(QUALITY_DIFFERS);
+            }
+        }
+
+        // Nothing when a list holds a text that is none of the site's options.
+        static FilterValue ValueFor(const FilterSpec &spec, const FilterState &state)
+        {
+            FilterValue value;
+            if (const auto *bounds = std::get_if<MinMaxState>(&state)) {
+                value.min = bounds->min;
+                value.max = bounds->max;
+            } else if (const auto *sockets = std::get_if<SocketsState>(&state)) {
+                value = {.min = sockets->min,
+                         .max = sockets->max,
+                         .r = sockets->r,
+                         .g = sockets->g,
+                         .b = sockets->b,
+                         .w = sockets->w};
+            } else if (const auto *flag = std::get_if<BoolState>(&state)) {
+                value.option = *flag->choice ? "true" : "false";
+            } else if (const auto *choice = std::get_if<ComboState>(&state)) {
+                value.option = OptionFor(std::get<ComboPayload>(spec.payload), choice->value);
+            }
+            return value;
+        }
+
+        static std::optional<QString> OptionFor(const ComboPayload &payload, const QString &choice)
+        {
+            if (payload.matchKind == ComboMatchKind::Rarity) {
+                const auto rarity = std::ranges::find(RARITIES, choice, [](const auto &entry) {
+                    return entry.second;
+                });
+                return rarity == RARITIES.end() ? std::nullopt : std::optional(rarity->first);
+            }
+            const auto category = std::ranges::find_if(ItemCategories(),
+                                                       [&choice](const ItemCategory &entry) {
+                                                           return entry.name.toLower() == choice;
+                                                       });
+            return category == ItemCategories().end() ? std::nullopt : std::optional(category->id);
+        }
+
+        std::vector<Stats> WriteStats(const ModsState &state)
+        {
+            std::vector<Stats> groups;
+            for (const StatGroup &group : state.groups) {
+                const bool sum = (group.type == StatGroupType::WeightedSum);
+                Stats written;
+                for (const ModRow &row : group.rows) {
+                    if (!row.mod.isEmpty()) {
+                        WriteStat(row, sum, written.filters);
+                    }
+                }
+                if (written.filters.empty()) {
+                    continue;
+                }
+                // The weighted sum here is the site's second. The first is the
+                // same as long as no stat has bounds, and is what the site
+                // writes for most sums.
+                const auto type = std::ranges::find(GROUP_TYPES, group.type, [](const auto &entry) {
+                    return entry.second;
+                });
+                const auto bounded = [](const Stat &stat) {
+                    return stat.value && (stat.value->min || stat.value->max);
+                };
+                written.type = (sum && std::ranges::any_of(written.filters, bounded)) ? "weight2"
+                                                                                      : type->first;
+                if ((sum || (group.type == StatGroupType::Count)) && (group.min || group.max)) {
+                    written.value = StatValue{.min = group.min, .max = group.max};
+                }
+                if (!group.enabled) {
+                    written.disabled = true;
+                }
+                groups.push_back(std::move(written));
+            }
+            // The first group of the site's form is always this one.
+            if (groups.empty() || (groups.front().type != "and")) {
+                groups.insert(groups.begin(), Stats{.type = "and"});
+            }
+            return groups;
+        }
+
+        void WriteStat(const ModRow &row, bool weighted, std::vector<Stat> &stats)
+        {
+            const QString plain = WithoutSource(row.mod);
+            const QString name = plain.isEmpty() ? row.mod : plain;
+            // Of any source, a mod is the site's pseudo stat of the same text,
+            // which adds up the sources too, or else the first there is.
+            const QStringList sources = plain.isEmpty() ? QStringList{"pseudo"} + StatSources()
+                                                        : QStringList{row.mod.section(' ', 0, 0)};
+            const QString negated_name = m_game_data.NegatedNameOf(name);
+            QString id = IdOfStat(sources, name);
+            const bool negated = id.isEmpty() && !negated_name.isEmpty();
+            if (negated) {
+                id = IdOfStat(sources, negated_name);
+            }
+            if (id.isEmpty()) {
+                NoteOnce(QString("The site has no stat \"%1\".").arg(row.mod.simplified()));
+                return;
+            }
+            if (plain.isEmpty() && !id.startsWith("pseudo.")) {
+                NoteOnce("A stat with no source before its name is one of any source here; the "
+                         "link asks for the explicit one, or for that of the first source the site "
+                         "has.");
+            }
+
+            StatValue value{.min = row.min, .max = row.max};
+            if (weighted) {
+                value.weight = row.weight.value_or(1);
+            }
+            if (negated) {
+                // The site's value is this one's below zero (T37).
+                const auto below = [](double number) { return 0.0 - number; };
+                value.min = row.max.transform(below);
+                value.max = below(row.min.value_or(0));
+                value.weight = value.weight.transform(below);
+            }
+            Stat stat{.id = id};
+            if (value.min || value.max || value.weight) {
+                stat.value = value;
+                stat.disabled = false;
+            }
+            if (!row.enabled) {
+                stat.disabled = true;
+            }
+            stats.push_back(std::move(stat));
+        }
+
+        // The site's stat for the mod `name` from the first of `sources` that
+        // has it (ModOf); empty when none has.
+        QString IdOfStat(const QStringList &sources, const QString &name)
+        {
+            const QStringList all = m_game_data.TradeIdsOf(name);
+            for (const QString &source : sources) {
+                QStringList ids = all.filter(QRegularExpression("^" + source + "\\."));
+                ids.removeIf([&name](const QString &id) { return IsTotalReadAsPlain(id, name); });
+                if (ids.size() > 1) {
+                    return OneOf(ids, name);
+                }
+                if (!ids.isEmpty()) {
+                    return ids.first();
+                }
+            }
+            return {};
+        }
+
+        // The site can have several stats of one text. One it marks "(Local)"
+        // is of the weapon or the armour the line is on, which the Type tells:
+        // on an armour only its defences are. Else the first is written.
+        QString OneOf(QStringList ids, const QString &name)
+        {
+            const auto is_local = [this](const QString &id) {
+                return m_game_data.TradeStatOf(id).text.endsWith("(Local)");
+            };
+            if (!m_category.isEmpty()) {
+                static const QRegularExpression defence("Armour|Evasion Rating|Energy Shield");
+                const bool local = m_category.startsWith("weapon")
+                                   || (m_category.startsWith("armour") && name.contains(defence));
+                if (std::ranges::contains(ids, local, is_local)) {
+                    ids.removeIf([&](const QString &id) { return is_local(id) != local; });
+                }
+            }
+            if (ids.size() > 1) {
+                NoteOnce(
+                    QString("The site has several stats \"%1\"; the link asks for \"%2\" (%3).")
+                        .arg(name, m_game_data.TradeStatOf(ids.first()).text, ids.first()));
+            }
+            return ids.first();
+        }
+
+        const TradeSearch &m_search;
+        const FilterCatalog &m_catalog;
+        const GameData &m_game_data;
+        QStringList &m_notes;
+        QString m_category; // the site's, when the Type is one of them
+    };
+
     // The id at the end of a link, or why there is none.
     std::expected<QString, QString> IdOf(const QString &link)
     {
@@ -472,4 +725,36 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
         reader.ReadStats(*query.stats);
     }
     return search;
+}
+
+TradeLink WriteTradeLink(const TradeSearch &search,
+                         const FilterCatalog &catalog,
+                         const GameData &gameData,
+                         const QString &realm,
+                         const QString &league)
+{
+    TradeLink written;
+    const QByteArray id = Util::Gzip(WriteTradeQuery(search, catalog, gameData, written.notes))
+                              .toBase64(QByteArray::Base64UrlEncoding
+                                        | QByteArray::OmitTrailingEquals);
+    // The realm is not for pc (T36).
+    written.link = "https://www.pathofexile.com/trade/search/"
+                   + (realm == "pc" ? QString() : realm + '/')
+                   + QString::fromLatin1(QUrl::toPercentEncoding(league) + '/' + id);
+    return written;
+}
+
+QByteArray WriteTradeQuery(const TradeSearch &search,
+                           const FilterCatalog &catalog,
+                           const GameData &gameData,
+                           QStringList &notes)
+{
+    struct WriteOptions : glz::opts
+    {
+        bool escape_control_characters = true;
+    };
+    std::string json;
+    // Into a string, nothing here can fail to be written.
+    std::ignore = glz::write<WriteOptions{}>(Writer(search, catalog, gameData, notes).Write(), json);
+    return QByteArray::fromStdString(json);
 }

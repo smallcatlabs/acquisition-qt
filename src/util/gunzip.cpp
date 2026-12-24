@@ -3,6 +3,7 @@
 
 #include "util/gunzip.h"
 
+#include <QtEndian>
 #include <QtTypes>
 
 #include <algorithm>
@@ -278,4 +279,16 @@ std::optional<QByteArray> Util::Gunzip(const QByteArray &gzip)
         return std::nullopt;
     }
     return out;
+}
+
+QByteArray Util::Gzip(const QByteArray &bytes)
+{
+    const auto word = [](quint32 value) {
+        const quint32 little = qToLittleEndian(value);
+        return QByteArray(reinterpret_cast<const char *>(&little), sizeof little);
+    };
+    // qCompress gives the length in four bytes and then the same deflate data
+    // in a zlib wrapper: two bytes before it, four after it.
+    return QByteArray::fromHex("1f8b0800000000000003") + qCompress(bytes).sliced(6).chopped(4)
+           + word(Crc32(bytes)) + word(static_cast<quint32>(bytes.size()));
 }

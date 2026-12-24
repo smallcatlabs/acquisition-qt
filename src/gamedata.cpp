@@ -371,7 +371,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         for (const auto &translation : translations) {
             if (translation.trade_stats) {
                 for (const auto &stat : *translation.trade_stats) {
-                    data->m_trade_stats.emplace(stat.id, stat.text);
+                    data->m_trade_stats.emplace_back(stat.id, stat.text);
                 }
             }
         }
@@ -468,7 +468,7 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
             return {.text = name, .mod_name = name};
         }
     }
-    const auto found = m_trade_stats.find(id);
+    const auto found = std::ranges::find(m_trade_stats, id, &std::pair<QString, QString>::first);
     if (found == m_trade_stats.end()) {
         return {};
     }
@@ -478,6 +478,25 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
     }
     const QString shorter = WithoutSuffix(text);
     return {.text = text, .mod_name = IsModName(shorter) ? shorter : QString()};
+}
+
+QStringList GameData::TradeIdsOf(const QString &name) const
+{
+    const ModNameEqual same;
+    QStringList ids;
+    for (const auto &[pseudo_name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        if (same(pseudo_name, name)) {
+            ids.append(pseudo_mod.trade_id);
+        }
+    }
+    for (const auto &[id, text] : m_trade_stats) {
+        // The text begins with the name, which spares most stats the rest.
+        if (text.startsWith(name, Qt::CaseInsensitive) && !ids.contains(id)
+            && same(TradeStatOf(id).mod_name, name)) {
+            ids.append(id);
+        }
+    }
+    return ids;
 }
 
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const

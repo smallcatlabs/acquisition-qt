@@ -63,8 +63,8 @@ struct BoolState
 struct ModRow
 {
     QString mod;
-    std::optional<double> min;
-    std::optional<double> max;
+    std::optional<double> min = std::nullopt;
+    std::optional<double> max = std::nullopt;
     // What a match adds to a Weighted Sum is its value times this; 1 when
     // absent.
     std::optional<double> weight = std::nullopt;

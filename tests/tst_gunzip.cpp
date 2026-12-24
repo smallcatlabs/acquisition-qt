@@ -25,6 +25,8 @@ private slots:
     void aTruncatedMemberIsRefusedWhereverItIsCut();
     void aDamagedMemberIsNeverReadAsSomethingElse();
     void aMemberOverTheBoundsIsRefused();
+    void whatGzipWritesIsReadBack_data();
+    void whatGzipWritesIsReadBack();
 };
 
 namespace {
@@ -180,6 +182,20 @@ void GunzipTest::aMemberOverTheBoundsIsRefused()
     const QByteArray rest = QByteArray(1, '\0') + stored(QUERY) + TRAILER;
     QCOMPARE(Util::Gunzip(named + name + rest), QUERY);
     QVERIFY(!Util::Gunzip(named + name + 'n' + rest));
+}
+
+void GunzipTest::whatGzipWritesIsReadBack_data()
+{
+    QTest::addColumn<QByteArray>("bytes");
+    QTest::newRow("a byte") << QByteArray("x");
+    QTest::newRow("a query") << searches().first().at(2);
+    QTest::newRow("a long run") << QByteArray(30000, 'x');
+}
+
+void GunzipTest::whatGzipWritesIsReadBack()
+{
+    QFETCH(QByteArray, bytes);
+    QCOMPARE(Util::Gunzip(Util::Gzip(bytes)), bytes);
 }
 
 ACQ_TEST_GUILESS_MAIN(GunzipTest)
