@@ -202,6 +202,25 @@ class DriveMcp(unittest.TestCase):
         self.assertTrue(unknown["isError"])
         self.assertIn("! ", text_of(unknown))
 
+        # No line names a file of the machine the server runs on.
+        with tempfile.TemporaryDirectory() as directory:
+            file = pathlib.Path(directory, "window.png")
+            written = server.call("acquisition_do", sandbox="a", lines=f"picture {file}")
+            self.assertTrue(written["isError"])
+            self.assertIn("acquisition_screenshot", text_of(written))
+            self.assertFalse(file.exists())
+
+        # An argument the tool does not have: nothing is done.
+        extra = server.call("acquisition_reset", sandbox="a", really="yes")
+        self.assertTrue(extra["isError"])
+        self.assertIn("no argument `really`", text_of(extra))
+
+        # The log is for reading: the transcript holds it as comments, since
+        # it is not the same at every run.
+        log = server.call("acquisition_look", sandbox="a", what="log")
+        self.assertFalse(log["isError"])
+        self.assertIn("RePoE: the game data is loaded", text_of(log).split("\n"))
+
         # A second sandbox beside the first is another application.
         other = server.call("acquisition_do", sandbox="b", lines="start\ncheck session")
         self.assertFalse(other["isError"])
@@ -213,6 +232,7 @@ class DriveMcp(unittest.TestCase):
         self.assertTrue(transcript.startswith("empty store\nstart\nlogin\n"), transcript)
         self.assertIn("check row Viper Suit\n  | Viper Suit Loricated Ringmail", transcript)
         self.assertIn("# not done: select Vyper Suit", transcript)
+        self.assertIn("# check log\n#   | ", transcript)
         if ACQ_TESTS:
             with tempfile.TemporaryDirectory() as directory:
                 file = pathlib.Path(directory, "session.scenario")

@@ -66,6 +66,10 @@ public:
         bool done = false;
         // For `check <what>`: what is shown, a line each.
         std::optional<QStringList> shown = {};
+        // What is shown is not the same at every run (`check log`: a line
+        // of the log may hold a path or a time), so it is for reading and
+        // not for a file to expect.
+        bool varies = false;
         // For `restart`: the data directory the application left, which now
         // belongs to the caller. A driver built with it in another process
         // goes on; one that is never built leaves it to be removed.

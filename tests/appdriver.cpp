@@ -397,7 +397,8 @@ public:
             {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
             {"clipboard", false, false, &Impl::showClipboard, "the clipboard"},
             {"log", false, false, &Impl::showLog,
-             "the lines logged at info and above since the last look"},
+             "the lines logged at info and above since the last look; for reading, not for a "
+             "file to expect"},
         };
         return table;
     }
@@ -438,6 +439,7 @@ public:
         problems.removeAll(QString());
         answer.problem = problems.join('\n');
         answer.shown = std::exchange(m_shown, std::nullopt);
+        answer.varies = std::exchange(m_varies, false);
         answer.handed_on = std::exchange(m_handed_on, QString());
         return answer;
     }
@@ -1260,10 +1262,11 @@ private:
         return QApplication::clipboard()->text().split('\n');
     }
 
-    // For a look more than for a file: a line of the log may hold a path
+    // For a look and not for a file: a line of the log may hold a path
     // or a time.
     std::optional<QStringList> showLog(const QString &)
     {
+        m_varies = true;
         const std::lock_guard lock(g_log_mutex);
         const QStringList lines = g_told.mid(m_told_seen).join('\n').split('\n', Qt::SkipEmptyParts);
         m_told_seen = g_told.size();
@@ -1409,8 +1412,9 @@ private:
     DriverBrowser m_browser;
     bool m_before_started = false; // before(): the earlier process was past its `start`
     bool m_resumed = false;
-    bool m_ended = false; // `restart` ended the application
-    bool m_did = false;   // the line being done did what it says, though it has a problem
+    bool m_ended = false;  // `restart` ended the application
+    bool m_did = false;    // the line being done did what it says, though it has a problem
+    bool m_varies = false; // what the line being done shows is not for a file to expect
     std::optional<QStringList> m_shown;         // by the line being done, a `check`
     QString m_handed_on;                        // by the line being done, a `restart`
     QString m_what;                             // what the `check` being done shows

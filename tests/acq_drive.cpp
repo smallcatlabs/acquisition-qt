@@ -101,9 +101,12 @@ namespace {
             how = problem.isEmpty() ? "done" : "broken";
         } else {
             const AppDriver::Answer answer = driver.line(request);
-            out << (answer.done ? request : "# not done: " + request.trimmed());
+            // What is not the same at every run is said in comments: a
+            // transcript that expected it would not run green again.
+            const QString mark = answer.varies ? "# " : "";
+            out << (answer.done ? mark + request : "# not done: " + request.trimmed());
             for (const QString &shown : answer.shown.value_or(QStringList())) {
-                out << expected(shown);
+                out << mark + expected(shown);
             }
             out << trouble(answer.problem);
             how = !answer.handed_on.isEmpty() ? "restart " + answer.handed_on
@@ -313,8 +316,12 @@ namespace {
     class Session
     {
     public:
-        explicit Session(bool show)
+        // `files`: a line may name a file to write (`picture <file.png>`).
+        // Somebody at a terminal may; an agent's client is given the
+        // picture instead, and names no path.
+        Session(bool show, bool files)
             : m_sandbox(show)
+            , m_files(files)
         {}
 
         // The lines of the transcript that one typed line makes.
@@ -337,18 +344,29 @@ namespace {
             }
             if (text.section(' ', 0, 0) == "picture") {
                 const QString file = text.section(' ', 1).trimmed();
+                if (!m_files) {
+                    return refused(text,
+                                   "no line writes a file here: acquisition_screenshot gives "
+                                   "the picture");
+                }
                 if (file.isEmpty()) {
                     return refused(text, "it is written: picture <file.png>");
                 }
-                const Sandbox::Reply reply = m_sandbox.ask("!picture "
-                                                           + QFileInfo(file).absoluteFilePath());
-                m_troubles += (reply.how != "done");
-                return QStringList{"# " + text} + reply.lines;
+                return QStringList{"# " + text} + picture(file);
             }
             const Sandbox::Reply reply = m_sandbox.line(typed);
             m_troubles += (reply.how != "done");
             m_started = (reply.how != "gone");
             return (m_started ? QStringList() : QStringList{"# not done: " + text}) + reply.lines;
+        }
+
+        // Saves the window to a file; what went wrong, as comment lines.
+        QStringList picture(const QString &file)
+        {
+            const Sandbox::Reply reply = m_sandbox.ask("!picture "
+                                                       + QFileInfo(file).absoluteFilePath());
+            m_troubles += (reply.how != "done");
+            return reply.lines;
         }
 
         // The end of the session: the rules of an end.
@@ -375,6 +393,7 @@ namespace {
         }
 
         Sandbox m_sandbox;
+        const bool m_files;
         bool m_started = false;
         int m_troubles = 0;
     };
@@ -408,7 +427,7 @@ namespace {
         std::fprintf(stderr,
                      "acq_drive: the application in a sandbox; nothing real is contacted. Type a "
                      "line (`help` lists them); end the input to leave.\n");
-        Session session(show);
+        Session session(show, true);
         std::string typed;
         while (std::getline(std::cin, typed)) {
             if (!typed.empty() && (typed.back() == '\r')) {
@@ -593,7 +612,10 @@ namespace {
                 const QString name = params.value("name").toString();
                 for (const Tool &tool : tools()) {
                     if (name == tool.name) {
-                        const Called called = (this->*tool.call)(arguments.toObject());
+                        const std::optional<Called> refused = unknownArgument(tool,
+                                                                              arguments.toObject());
+                        const Called called = refused ? *refused
+                                                      : (this->*tool.call)(arguments.toObject());
                         return result(id,
                                       modern,
                                       {{"content", called.content}, {"isError", called.failed}});
@@ -632,7 +654,7 @@ namespace {
         struct Box
         {
             explicit Box(bool show)
-                : session(show)
+                : session(show, false)
             {}
             Session session;
             QStringList transcript;
@@ -707,8 +729,9 @@ namespace {
                  "an untouched data directory, the recorded replies as at the beginning. Use it "
                  "to start over, and when done. A process holds one login, so this (or the line "
                  "`restart`, which keeps the data directory) is also the way to log in again. "
-                 "Returns what the sandbox's end found, if anything: a dialog or a browser "
-                 "address that opened and that no look showed. Example: {\"sandbox\": \"a\"}.",
+                 "The result is an error, with the sandbox ended all the same, when the end "
+                 "found something: a dialog or a browser address that opened and that no look "
+                 "showed. Example: {\"sandbox\": \"a\"}.",
                  {{"sandbox", kSandboxMeaning}},
                  &McpServer::callReset},
             };
@@ -810,6 +833,26 @@ namespace {
             return text;
         }
 
+        // The schema lets no argument through that the tool does not have:
+        // a call with one does nothing, and says which.
+        static std::optional<Called> unknownArgument(const Tool &tool, const QJsonObject &arguments)
+        {
+            QStringList known;
+            for (const Argument &argument : tool.arguments) {
+                known << argument.name;
+            }
+            for (const QString &given : arguments.keys()) {
+                if (!known.contains(given)) {
+                    return text(QString("%1 has no argument `%2`: it takes %3")
+                                    .arg(tool.name,
+                                         given,
+                                         known.isEmpty() ? "none" : "`" + known.join("`, `") + "`"),
+                                true);
+                }
+            }
+            return std::nullopt;
+        }
+
         static Called missing(const char *name)
         {
             return text(QString("`%1` is needed: a text of one line").arg(name), true);
@@ -891,6 +934,8 @@ namespace {
             for (const QString &line : transcript) {
                 if (line.startsWith("  |")) {
                     shown << line.mid(4);
+                } else if (line.startsWith("#   |")) {
+                    shown << line.mid(6);
                 }
             }
             if (shown.isEmpty()) {
@@ -916,7 +961,7 @@ namespace {
             }
             const QString path = m_pictures.filePath("window.png");
             const int before = found->session.troubles();
-            const QStringList said = found->session.type("picture " + path);
+            const QStringList said = found->session.picture(path);
             QFile file(path);
             if ((found->session.troubles() > before) || !file.open(QIODevice::ReadOnly)) {
                 QStringList why;
@@ -963,11 +1008,13 @@ namespace {
             QStringList said{QString("the sandbox `%1` is ended; acquisition_do with the name "
                                      "starts a fresh one.")
                                  .arg(*name)};
+            const int before = found->session.troubles();
             for (const QString &line : found->session.finish()) {
                 said << (line.startsWith("# ! ") ? line.mid(4) : line);
             }
+            const bool found_something = found->session.troubles() > before;
             m_boxes.erase(*name);
-            return text(said.join('\n'));
+            return text(said.join('\n'), found_something);
         }
 
         const bool m_show;

@@ -182,7 +182,7 @@ What a checkpoint can print:
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
 | `dialogs`, `browser` | what opened since |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |
-| `log` | the lines logged at info and above since the last look. For a look with `acq_drive` more than for a file: a line may hold a path or a time |
+| `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to
 
