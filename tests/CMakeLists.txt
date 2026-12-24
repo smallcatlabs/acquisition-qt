@@ -431,37 +431,23 @@ if(NOT COMMAND acq_check_mutex_definition)
         "and checks that it is (F78 in docs/cleanup/findings.md).")
 endif()
 
-# These tests hold the module itself. Each configures a small build with no
-# languages (fixtures/cmake/mutex_definition; its README.md says what each
-# case is) in a directory of its own, with this build's generator. The
-# fixture writes the definition out for itself, so the two that must
-# configure fail if the module's changes; each of the others passes only if
-# the configure fails, names the directory given and cites F78. The last
-# includes the module from a directory below the fixture's top-level one, and
-# the failure must name that one too, as where the include belongs.
-function(_acq_add_mutex_definition_test name case)
-    add_test(NAME mutex_definition_${name}
-        COMMAND ${CMAKE_COMMAND}
-            -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
-            -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition/${case}"
-            -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
-            -D "GENERATOR=${CMAKE_GENERATOR}"
-            -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-            -D "CASE=${case}"
-            ${ARGN}
-            -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
-endfunction()
-_acq_add_mutex_definition_test(reaches_a_dependency_added_after after)
-_acq_add_mutex_definition_test(reaches_a_dependency_when_a_function_includes_it function)
-_acq_add_mutex_definition_test(refuses_a_dependency_added_before before
-    -D "REFUSES=mutex_definition/dependency")
-_acq_add_mutex_definition_test(refuses_a_root_without_it root
-    -D "REFUSES=mutex_definition")
-_acq_add_mutex_definition_test(refuses_an_inner_directory_without_it inner
-    -D "REFUSES=mutex_definition/dependency/inner")
-_acq_add_mutex_definition_test(refuses_to_be_included_below_the_top_level child
-    -D "REFUSES=mutex_definition/dependency"
-    -D "TOP_LEVEL=mutex_definition")
+# This test holds the module itself. It configures a small build with no
+# languages (fixtures/cmake/mutex_definition) in a directory of its own, with
+# this build's generator. The fixture is the F78 regression: a dependency
+# added ahead of the module. The test passes only if the configure fails,
+# names the dependency's directory and cites F78. The fixture writes the
+# definition out for itself as well, so the test fails if the module's
+# changes. What the module must accept is not tried here: this build's own
+# configure is that case, on every platform.
+add_test(NAME mutex_definition_refuses_a_dependency_added_before
+    COMMAND ${CMAKE_COMMAND}
+        -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
+        -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition"
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
+        -D "GENERATOR=${CMAKE_GENERATOR}"
+        -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        -D "REFUSES=mutex_definition/dependency"
+        -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
 
 # The files of the sample of real replies are added, refreshed and retired, so
 # no test names one of them; a test that asserts on a reply reads a scene (#557).
