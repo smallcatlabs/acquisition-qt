@@ -65,6 +65,7 @@
 #                         when it generated
 #                   with
 #   WIDGETS_SEEN    the answer for Qt6::Widgets itself, which must be 1
+#   CONTROL_DIR     a directory of the build tree for the control
 
 # A script run with -P starts with no policy set, and before CMake 4.0 that
 # means if() does not know IN_LIST (CMP0057) and the check stops with an
@@ -73,6 +74,7 @@ cmake_minimum_required(VERSION 3.31)
 
 # A source's lines, each as the file has it (cmake/source_lines.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/source_lines.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/check_control.cmake")
 
 # Widget headers, and the class names their symbols carry.
 set(forbidden_headers
@@ -101,105 +103,74 @@ set(forbidden_headers
     QStyle
 )
 
-if(DEFINED SOURCES_FILE)
-    file(STRINGS "${SOURCES_FILE}" sources)
-else()
-    file(GLOB_RECURSE sources "${SOURCES_DIR}/*.h" "${SOURCES_DIR}/*.cpp")
-endif()
-if(NOT sources)
-    message(FATAL_ERROR "${BOUNDARY} boundary check: no sources to check")
-endif()
-
-# Other libraries' headers, as an include names them: relative to SRC_DIR.
-set(foreign_headers "")
-if(DEFINED FORBIDDEN_FILE)
-    file(STRINGS "${FORBIDDEN_FILE}" foreign_paths)
-    foreach(path IN LISTS foreign_paths)
-        # A relative path is taken from the working directory.
-        get_filename_component(path "${path}" ABSOLUTE)
-        file(RELATIVE_PATH relative "${SRC_DIR}" "${path}")
-        list(APPEND foreign_headers "${relative}")
-    endforeach()
-endif()
-
-# What checks 2 and 3 find is a list. What check 1 finds is a string: a list
-# cannot hold a source line.
-set(violations "")
-set(include_violations "")
-
-foreach(source IN LISTS sources)
-    acq_read_source_lines("${source}" include_lines "^[ \t]*#[ \t]*include")
-    foreach(element IN LISTS include_lines)
-        acq_source_line("${element}" line)
-        if(NOT line MATCHES "#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
-            continue()
-        endif()
-        set(target "${CMAKE_MATCH_1}")
-        set(forbidden FALSE)
-        if(target MATCHES "^ui/")
-            set(forbidden TRUE)
-        endif()
-        foreach(header IN LISTS forbidden_headers)
-            if((target STREQUAL header) OR (target MATCHES "^${header}/"))
-                set(forbidden TRUE)
-            endif()
-        endforeach()
-        if(target IN_LIST foreign_headers)
-            set(forbidden TRUE)
-        endif()
-        if(forbidden)
-            string(APPEND include_violations "\n  ${source}: ${line}")
-        endif()
-    endforeach()
-endforeach()
-
-# A symbol names a class by its length and its name (Itanium mangling:
-# 6QStyle), so QStyle is not found in QStyleHints, a Qt Gui class.
-find_program(NM_EXECUTABLE NAMES nm llvm-nm)
-if(NM_EXECUTABLE AND EXISTS "${ARCHIVE}")
-    execute_process(
-        COMMAND "${NM_EXECUTABLE}" -u "${ARCHIVE}"
-        OUTPUT_VARIABLE undefined_symbols
-        ERROR_VARIABLE nm_errors
-        RESULT_VARIABLE nm_result
-    )
-    if(NOT nm_result EQUAL 0)
-        message(WARNING "${BOUNDARY} boundary check: ${NM_EXECUTABLE} failed: ${nm_errors}")
-    else()
-        set(patterns "")
-        foreach(header IN LISTS forbidden_headers)
-            if(NOT header STREQUAL "QtWidgets")
-                string(LENGTH "${header}" length)
-                list(APPEND patterns "(^|[^0-9])${length}${header}")
-            endif()
-        endforeach()
-        string(REPLACE "\n" ";" symbol_lines "${undefined_symbols}")
-        set(member "${ARCHIVE}")
-        foreach(symbol_line IN LISTS symbol_lines)
-            string(STRIP "${symbol_line}" symbol_line)
-            if(symbol_line MATCHES ":$")
-                # The archive member the symbols below belong to.
-                string(REGEX REPLACE ":$" "" member "${symbol_line}")
+# Check 1: what the sources include of the forbidden headers and of
+# `foreign_headers`. The finding is a string: a list cannot hold a source
+# line.
+function(acq_boundary_includes sources foreign_headers out_violations)
+    set(include_violations "")
+    foreach(source IN LISTS sources)
+        acq_read_source_lines("${source}" include_lines "^[ \t]*#[ \t]*include")
+        foreach(element IN LISTS include_lines)
+            acq_source_line("${element}" line)
+            if(NOT line MATCHES "#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
                 continue()
             endif()
-            string(REGEX REPLACE "^.*[ \t]" "" symbol "${symbol_line}")
-            foreach(pattern IN LISTS patterns)
-                if(symbol MATCHES "${pattern}")
-                    list(APPEND violations "${member}: undefined symbol ${symbol}")
+            set(target "${CMAKE_MATCH_1}")
+            set(forbidden FALSE)
+            if(target MATCHES "^ui/")
+                set(forbidden TRUE)
+            endif()
+            foreach(header IN LISTS forbidden_headers)
+                if((target STREQUAL header) OR (target MATCHES "^${header}/"))
+                    set(forbidden TRUE)
                 endif()
             endforeach()
+            if(target IN_LIST foreign_headers)
+                set(forbidden TRUE)
+            endif()
+            if(forbidden)
+                string(APPEND include_violations "\n  ${source}: ${line}")
+            endif()
         endforeach()
-    endif()
-else()
-    message(STATUS "${BOUNDARY} boundary check: nm unavailable, checking includes only")
-endif()
+    endforeach()
+    set(${out_violations} "${include_violations}" PARENT_SCOPE)
+endfunction()
 
-if(DEFINED LINKS_FILE)
-    if(NOT WIDGETS_SEEN STREQUAL "1")
-        message(FATAL_ERROR "${BOUNDARY} boundary check: Qt6::Widgets does not "
-            "give QT_WIDGETS_LIB to what links it, so check 3 would see nothing")
-    endif()
-    file(STRINGS "${LINKS_FILE}" link_lines)
+# Check 2: the widget symbols among `undefined_symbols`, what nm -u printed
+# of `archive`. A symbol names a class by its length and its name (Itanium
+# mangling: 6QStyle), so QStyle is not found in QStyleHints, a Qt Gui class.
+function(acq_boundary_symbols archive undefined_symbols out_violations)
+    set(violations "")
+    set(patterns "")
+    foreach(header IN LISTS forbidden_headers)
+        if(NOT header STREQUAL "QtWidgets")
+            string(LENGTH "${header}" length)
+            list(APPEND patterns "(^|[^0-9])${length}${header}")
+        endif()
+    endforeach()
+    string(REPLACE "\n" ";" symbol_lines "${undefined_symbols}")
+    set(member "${archive}")
+    foreach(symbol_line IN LISTS symbol_lines)
+        string(STRIP "${symbol_line}" symbol_line)
+        if(symbol_line MATCHES ":$")
+            # The archive member the symbols below belong to.
+            string(REGEX REPLACE ":$" "" member "${symbol_line}")
+            continue()
+        endif()
+        string(REGEX REPLACE "^.*[ \t]" "" symbol "${symbol_line}")
+        foreach(pattern IN LISTS patterns)
+            if(symbol MATCHES "${pattern}")
+                list(APPEND violations "${member}: undefined symbol ${symbol}")
+            endif()
+        endforeach()
+    endforeach()
+    set(${out_violations} "${violations}" PARENT_SCOPE)
+endfunction()
+
+# Check 3: what `links_file` says of the library's link list.
+function(acq_boundary_links links_file out_violations)
+    set(violations "")
+    file(STRINGS "${links_file}" link_lines)
     set(answered "")
     set(linked "")
     foreach(line IN LISTS link_lines)
@@ -223,7 +194,7 @@ if(DEFINED LINKS_FILE)
         elseif(line MATCHES "^linked (.+)$")
             list(APPEND linked "${CMAKE_MATCH_1}")
         elseif(NOT line MATCHES "^linked *$")
-            list(APPEND violations "${LINKS_FILE}: not a line of check 3: ${line}")
+            list(APPEND violations "${links_file}: not a line of check 3: ${line}")
         endif()
     endforeach()
     if(linked STREQUAL "")
@@ -236,6 +207,83 @@ if(DEFINED LINKS_FILE)
                 "link libraries: ${library} is linked and was not asked about")
         endif()
     endforeach()
+    set(${out_violations} "${violations}" PARENT_SCOPE)
+endfunction()
+
+# The control (cmake/check_control.cmake), of each check in turn. The source
+# has a forbidden include after a line with an unmatched square bracket and a
+# semicolon, the lines a CMake list cannot hold (#606). Check 2 is given what
+# nm prints of a member that asks for a widget's symbol.
+acq_control_file(src/control.cpp
+    "#include <QString> // [ one; two\n#include <QWidget> // three; four\n# include<QtWidgets/QLabel>\n#include \"ui/mainwindow.h\"\n#include \"application.h\"\n")
+acq_boundary_includes("${CONTROL_DIR}/src/control.cpp" "application.h" control)
+acq_control_refused("${BOUNDARY} boundary check" "${control}"
+    "src/control.cpp: #include <QWidget> // three; four"
+    "src/control.cpp: # include<QtWidgets/QLabel>"
+    "src/control.cpp: #include \"ui/mainwindow.h\""
+    "src/control.cpp: #include \"application.h\"")
+acq_boundary_symbols(control.a "\ncontrol.cpp.o:\n                 U _ZN7QWidget4showEv\n" control)
+acq_control_refused("${BOUNDARY} boundary check" "${control}"
+    "control.cpp.o: undefined symbol _ZN7QWidget4showEv")
+acq_control_file(links.txt
+    "asked acquisition_control 1\nrefused -lcontrol\nlinked Control::Unasked\n")
+acq_boundary_links("${CONTROL_DIR}/links.txt" control)
+acq_control_refused("${BOUNDARY} boundary check" "${control}"
+    "link libraries: acquisition_control is Qt Widgets or is built on it"
+    "link libraries: -lcontrol is not a target's name"
+    "link libraries: Control::Unasked is linked and was not asked about")
+
+if(DEFINED SOURCES_FILE)
+    file(STRINGS "${SOURCES_FILE}" sources)
+else()
+    file(GLOB_RECURSE sources "${SOURCES_DIR}/*.h" "${SOURCES_DIR}/*.cpp")
+endif()
+if(NOT sources)
+    message(FATAL_ERROR "${BOUNDARY} boundary check: no sources to check")
+endif()
+
+# Other libraries' headers, as an include names them: relative to SRC_DIR.
+set(foreign_headers "")
+if(DEFINED FORBIDDEN_FILE)
+    file(STRINGS "${FORBIDDEN_FILE}" foreign_paths)
+    foreach(path IN LISTS foreign_paths)
+        # A relative path is taken from the working directory.
+        get_filename_component(path "${path}" ABSOLUTE)
+        file(RELATIVE_PATH relative "${SRC_DIR}" "${path}")
+        list(APPEND foreign_headers "${relative}")
+    endforeach()
+endif()
+
+# What checks 2 and 3 find is a list.
+set(violations "")
+acq_boundary_includes("${sources}" "${foreign_headers}" include_violations)
+
+find_program(NM_EXECUTABLE NAMES nm llvm-nm)
+if(NM_EXECUTABLE AND EXISTS "${ARCHIVE}")
+    execute_process(
+        COMMAND "${NM_EXECUTABLE}" -u "${ARCHIVE}"
+        OUTPUT_VARIABLE undefined_symbols
+        ERROR_VARIABLE nm_errors
+        RESULT_VARIABLE nm_result
+    )
+    if(NOT nm_result EQUAL 0)
+        message(WARNING "${BOUNDARY} boundary check: ${NM_EXECUTABLE} failed: ${nm_errors}")
+    else()
+        acq_boundary_symbols("${ARCHIVE}" "${undefined_symbols}" violations)
+    endif()
+else()
+    message(STATUS "${BOUNDARY} boundary check: nm unavailable, checking includes only")
+endif()
+
+if(DEFINED LINKS_FILE)
+    if(NOT WIDGETS_SEEN STREQUAL "1")
+        message(FATAL_ERROR "${BOUNDARY} boundary check: Qt6::Widgets does not "
+            "give QT_WIDGETS_LIB to what links it, so check 3 would see nothing")
+    endif()
+    acq_boundary_links("${LINKS_FILE}" link_violations)
+    if(NOT link_violations STREQUAL "")
+        list(APPEND violations "${link_violations}")
+    endif()
 endif()
 
 set(report "${include_violations}")

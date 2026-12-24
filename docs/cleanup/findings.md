@@ -138,7 +138,8 @@ The F-numbers refer to the ledger below.
   fetched dependency is compiled with it. `cmake/mutex_definition.cmake`
   makes it, can be included from the top-level directory only, and fails the
   configure, on every platform, when a directory of the build lacks it; the
-  `mutex_definition` tests hold that module and say what the definition is.
+  `mutex_definition_refuses_a_dependency_added_before` test holds that module
+  on the regression itself, and says what the definition is.
   Defined on some targets only, the inline `std::mutex` constructor disagrees
   across translation units and the process dies on its first lock against an
   old `msvcp140.dll`. The installer runs the Visual C++ redistributable as a

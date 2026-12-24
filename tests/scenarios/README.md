@@ -6,14 +6,16 @@ directory, the network answered from `tests/fixtures/scenes`, everything else
 the application's own. The interpreter reads the file and compares; what
 each line does, what a checkpoint shows and the rules below are the driver's
 (`tests/appdriver.h`), which knows nothing of files. `docs/design/scenario-harness.md` has the design and
-what is not built yet. This is a prototype beside the suites it was ported
-from; nothing was removed for it.
+what is not built yet. It is a prototype. A scenario of a suite that is a
+file here is removed from the suite, once the file is shown to fail for what
+it failed for (`tests/mutation`): `tst_appexpansion` is gone whole, and of
+`tst_appsmoke` the steps of the release smoke list.
 
 ## Where a file lives is how often it runs
 
 | Directory | Runs | For |
 |---|---|---|
-| `regular/` | every `ctest`, as `scenario.<file name>` | what a pull request must not break |
+| `regular/` | every `ctest`, as `scenario.<file name>` | what a pull request must not break. The steps of the release smoke list are files here, and `RELEASE.md` names them: the `smoke_list_names` test fails when one it names is moved away |
 | `diagnostic/` | when asked: `acq_tests scenario tests/scenarios/diagnostic` | kept to look closer once something is red, or to run on a schedule |
 | anywhere else | when asked | a scenario written to reproduce one defect: the proof in its pull request. Afterwards it is moved into one of the two, or not kept |
 
@@ -32,7 +34,7 @@ acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenari
 - `--trace`, or `ACQ_SCENARIO_TRACE=1`: every line as it runs, then every
   request made, every line logged at info and above, the status bar and the
   tree. `--trace=<directory>` also saves a picture of the window after each
-  line.
+  line, in a directory of that one named after the file.
 - `--update`, or `ACQ_UPDATE_GOLDEN=1`: rewrites the expected lines with what
   is shown now. Read the diff before committing it: an update accepts whatever
   the application does, right or wrong.
@@ -153,7 +155,7 @@ After `start`:
 |---|---|
 | `login` | what the login window does once Login is pressed, then the load of what the store holds |
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
-| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, or a list of the search form by its caption (`Type`, `Priced`) |
+| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
@@ -162,7 +164,8 @@ After `start`:
 | `menu <item>` | a menu item by its text, the tree's context menu included |
 | `answer <text>` | for the dialog the next `menu` line opens to ask for a text |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
-| `serve stash <n> without <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on |
+| `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
+| `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
 | `hold stash <n>`, `release` | keeps that tab's reply back until released |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
 | `expect log <text>` | an error line this scenario is about |
@@ -177,6 +180,7 @@ What a checkpoint can print:
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |
 | `status`, `editor`, `menu <title>`, `list <list>` | the status bar; the price editor; a menu's entries; a list's entry |
+| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
 | `api`, `website`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |

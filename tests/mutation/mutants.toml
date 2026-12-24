@@ -269,6 +269,37 @@ old = '} else if (m_search->defaultExpanded()) {'
 new = '} else if (!m_search->defaultExpanded()) {'
 
 [[mutant]]
+id = "SRCH11"
+area = "search"
+kind = "logic"
+file = "src/filters/filterspec.cpp"
+what = "The Priced filter looks only at the price set in Acquisition (what the game prices does not count as priced)"
+old = 'return buyoutManager.Effective(item).buyout.IsActive();'
+new = 'return buyoutManager.Get(item).IsActive();'
+
+[[mutant]]
+id = "SRCH12"
+area = "search"
+kind = "edge"
+file = "src/filters/fieldnumber.cpp"
+what = "A number with a decimal comma is not a number (the field is marked and nothing is filtered)"
+old = "number[comma] = u'.';"
+new = "number[comma] = u',';"
+
+[[mutant]]
+id = "SRCH10"
+area = "search"
+kind = "edge"
+file = "src/ui/treeviewcontroller.cpp"
+what = "The open tabs are saved from a filtered view too (the tabs a filter opened stay open once it is gone, #387)"
+old = '''
+if (search.defaultExpanded()) {
+        return;
+    }
+    std::set<LocationInventory::Key> expanded;'''
+new = 'std::set<LocationInventory::Key> expanded;'
+
+[[mutant]]
 id = "SRCH09"
 area = "search"
 kind = "logic"
@@ -649,6 +680,15 @@ old = 'items.PropagateTabBuyouts();'
 new = 'Q_UNUSED(items);'
 
 [[mutant]]
+id = "PRC10"
+area = "pricing"
+kind = "logic"
+file = "src/buyoutmanager.cpp"
+what = "A price set on a tab in Acquisition takes precedence over the price in the tab's name (wrong price source precedence)"
+old = 'if (prices.named && (by_the_lot || !prices.named->IsRatio())) {'
+new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->IsRatio())) {'
+
+[[mutant]]
 id = "STO01"
 area = "storage"
 kind = "logic"
@@ -890,11 +930,11 @@ new = ''
 [[mutant]]
 id = "UI10"
 area = "ui"
-kind = "logic"
-file = "src/ui/itemtooltiptext.cpp"
-what = "The tooltip leaves out the skill an item grants"
-old = 'if (granted_skills_text.size() > 0) {'
-new = 'if (granted_skills_text.size() < 0) {'
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "Refresh Selected asks for a refresh of every tab"
+old = 'm_items_manager.Update(TabSelection::Selected, locations);'
+new = 'm_items_manager.Update(TabSelection::All, locations);'
 
 [[mutant]]
 id = "UI11"
@@ -907,6 +947,15 @@ if (!runeMods.isEmpty()) {
         sections.push_back(runeMods);
     }'''
 new = ''
+
+[[mutant]]
+id = "UI12"
+area = "ui"
+kind = "logic"
+file = "src/ui/itemtooltiptext.cpp"
+what = "The tooltip leaves out the skill an item grants"
+old = 'if (granted_skills_text.size() > 0) {'
+new = 'if (granted_skills_text.size() < 0) {'
 
 [[mutant]]
 id = "X01"

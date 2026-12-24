@@ -25,7 +25,10 @@
 # Every violation names the file, the line and the rule.
 #
 # Invoked as a CTest test (cmake -P) with:
-#   SOURCE_DIR  the repository root
+#   SOURCE_DIR   the repository root
+#   CONTROL_DIR  a directory of the build tree for the control
+
+include("${CMAKE_CURRENT_LIST_DIR}/check_control.cmake")
 
 set(sources
     src/itemsmanagerworker.h
@@ -56,40 +59,58 @@ string(ASCII 2 open_bracket)
 string(ASCII 3 close_bracket)
 string(ASCII 4 backslash)
 
-set(report "")
-foreach(source IN LISTS sources)
-    if(NOT EXISTS "${SOURCE_DIR}/${source}")
-        string(APPEND report "\n  ${source}\n    does not exist: the list of the refresh pipeline's sources is out of date")
-        continue()
-    endif()
-    file(READ "${SOURCE_DIR}/${source}" content)
-    string(REPLACE "\\" "${backslash}" content "${content}")
-    string(REPLACE ";" "${semicolon}" content "${content}")
-    string(REPLACE "[" "${open_bracket}" content "${content}")
-    string(REPLACE "]" "${close_bracket}" content "${content}")
-    string(REPLACE "\n" ";" lines "${content}")
-    set(number 0)
-    foreach(line IN LISTS lines)
-        math(EXPR number "${number} + 1")
-        string(REPLACE "${semicolon}" ";" line "${line}")
-        string(REPLACE "${open_bracket}" "[" line "${line}")
-        string(REPLACE "${close_bracket}" "]" line "${line}")
-        string(REPLACE "${backslash}" "\\" line "${line}")
-        string(STRIP "${line}" shown)
-        if(line MATCHES "^[ \t]*#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
-            string(TOLOWER "${CMAKE_MATCH_1}" target)
-            if(target MATCHES "${banned_include}")
-                string(APPEND report "\n  ${source}:${number}: ${shown}\n    the refresh pipeline includes no network request, reply or access manager, and no request builder")
-            endif()
+# What the rules find in the sources under SOURCE_DIR.
+function(acq_worker_network_boundary SOURCE_DIR out_report)
+    set(report "")
+    foreach(source IN LISTS sources)
+        if(NOT EXISTS "${SOURCE_DIR}/${source}")
+            string(APPEND report "\n  ${source}\n    does not exist: the list of the refresh pipeline's sources is out of date")
             continue()
         endif()
-        string(REGEX REPLACE "//.*$" "" code "${line}")
-        if(code MATCHES "${banned_name}")
-            string(APPEND report "\n  ${source}:${number}: ${shown}\n    the refresh pipeline names no network request, reply or access manager: PoeApiClient sends, and a failure is a FetchError")
-        endif()
+        file(READ "${SOURCE_DIR}/${source}" content)
+        string(REPLACE "\\" "${backslash}" content "${content}")
+        string(REPLACE ";" "${semicolon}" content "${content}")
+        string(REPLACE "[" "${open_bracket}" content "${content}")
+        string(REPLACE "]" "${close_bracket}" content "${content}")
+        string(REPLACE "\n" ";" lines "${content}")
+        set(number 0)
+        foreach(line IN LISTS lines)
+            math(EXPR number "${number} + 1")
+            string(REPLACE "${semicolon}" ";" line "${line}")
+            string(REPLACE "${open_bracket}" "[" line "${line}")
+            string(REPLACE "${close_bracket}" "]" line "${line}")
+            string(REPLACE "${backslash}" "\\" line "${line}")
+            string(STRIP "${line}" shown)
+            if(line MATCHES "^[ \t]*#[ \t]*include[ \t]*[\"<]([^\">]+)[\">]")
+                string(TOLOWER "${CMAKE_MATCH_1}" target)
+                if(target MATCHES "${banned_include}")
+                    string(APPEND report "\n  ${source}:${number}: ${shown}\n    the refresh pipeline includes no network request, reply or access manager, and no request builder")
+                endif()
+                continue()
+            endif()
+            string(REGEX REPLACE "//.*$" "" code "${line}")
+            if(code MATCHES "${banned_name}")
+                string(APPEND report "\n  ${source}:${number}: ${shown}\n    the refresh pipeline names no network request, reply or access manager: PoeApiClient sends, and a failure is a FetchError")
+            endif()
+        endforeach()
     endforeach()
-endforeach()
+    set(${out_report} "${report}" PARENT_SCOPE)
+endfunction()
 
+# The control (cmake/check_control.cmake): two of the sources, each breaking
+# one rule on the line its finding must name, after a line with the
+# characters a CMake list cannot hold; and the other six missing.
+acq_control_file(src/itemsmanagerworker.cpp
+    "// [ one; two \\\n#include <QNetworkReply> // three; four\n")
+acq_control_file(src/itemsmanager.cpp
+    "// ] one; two\n\nQNetworkReply *reply = nullptr; // [\n")
+acq_worker_network_boundary("${CONTROL_DIR}" control_report)
+acq_control_refused("worker_network_boundary" "${control_report}"
+    "src/itemsmanagerworker.cpp:2: #include <QNetworkReply> // three; four\n    the refresh pipeline includes no"
+    "src/itemsmanager.cpp:3: QNetworkReply *reply = nullptr; // [\n    the refresh pipeline names no"
+    "src/cacheload.cpp\n    does not exist")
+
+acq_worker_network_boundary("${SOURCE_DIR}" report)
 if(report)
     message(FATAL_ERROR
         "The refresh pipeline holds no request or reply of a rate-limited call (network-redesign D7):${report}")

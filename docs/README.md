@@ -88,8 +88,6 @@ where it came from and how it changes.
   and what `tst_golden` writes from them.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
-- `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
-  project the `mutex_definition` tests configure, and what each case shows.
 - `tests/mutation/README.md` — the mutation check, a hand-run gauge of
   whether the suite still notices a bug: how it is run and read, how a bug
   is added, what it cannot show.
@@ -105,7 +103,10 @@ Finished work. Not authority; read it to resolve a citation.
   cite their round IDs (ER, IR, `R6-5`, …) and gate results. `.ignore`
   keeps the directory out of default searches; name it to search it. A
   bare file name inside these documents, such as `items-pipeline-m2.md`,
-  means the file in `design/`.
+  means the file in `design/`. The harnesses the first three results were
+  measured with, and their dataset generator `tests/spikedataset.h`, are no
+  longer in the tree: `v0.20.0-beta.1` is the last release that has them,
+  and each result names its own.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal. Its plan was on the `prepare-qml` branch, which is
   gone: the plan is in no branch, tag or pull request of this repository.
