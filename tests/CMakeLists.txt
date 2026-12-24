@@ -242,6 +242,13 @@ target_link_libraries(live_capture PRIVATE acq_testsupport)
 # It looks at this source tree's branch before it runs (tests/liveguards.h).
 target_compile_definitions(live_capture PRIVATE ACQ_SOURCE_DIR="${acquisition_SOURCE_DIR}")
 
+# The application in its sandbox, driven a line at a time by a person or an
+# agent (acq_drive.cpp says how). Not a test, though one test below runs it.
+# The default build compiles it, as it does live_capture.
+qt_add_executable(acq_drive acq_drive.cpp)
+acq_first_party(acq_drive)
+target_link_libraries(acq_drive PRIVATE acq_testsupport)
+
 # The mod-match census (#265, #296): runs the mod matching over real RePoE
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
@@ -634,6 +641,24 @@ foreach(file IN LISTS _acq_scenarios)
     get_filename_component(scenario "${file}" NAME_WE)
     _acq_add_ctest(scenario.${scenario} scenario "${file}")
 endforeach()
+
+# The transcript of an acq_drive session is a scenario file
+# (drive_transcript.cmake): one of the regular files, with two restarts and a
+# secret in it, is typed in and must come out as it is. Not in a sanitized
+# tree, which builds acq_tests alone.
+if(NOT ACQ_SANITIZE)
+    add_test(NAME drive_transcript
+        COMMAND ${CMAKE_COMMAND}
+            -D "ACQ_DRIVE=$<TARGET_FILE:acq_drive>"
+            -D "ACQ_TESTS=$<TARGET_FILE:acq_tests>"
+            -D "SCENARIO=${CMAKE_CURRENT_SOURCE_DIR}/scenarios/regular/a-session-id-is-kept-until-the-website-refuses-it.scenario"
+            -D "OUT=${CMAKE_CURRENT_BINARY_DIR}/drive_transcript"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/drive_transcript.cmake")
+    _acq_test_environment(test_environment)
+    set_tests_properties(drive_transcript PROPERTIES
+        ENVIRONMENT "${test_environment}")
+    _acq_test_dll_path(drive_transcript)
+endif()
 
 # Logging in on the real Application and a scripted network (#380), one
 # scenario per process (appfixture.h says why).

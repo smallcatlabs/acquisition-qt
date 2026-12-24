@@ -38,6 +38,43 @@ acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenari
   the application does, right or wrong.
 - A directory in place of a file runs each `*.scenario` in it, a process each.
 
+## A line at a time: `acq_drive`
+
+`acq_drive` (`tests/acq_drive.cpp`, built by the default build) is the same
+language typed by hand, or by an agent: it reads lines from standard input,
+does each on the application in its sandbox when it arrives, and prints what
+a scenario file would hold.
+
+```sh
+build/dev/tests/acq_drive --record session.scenario
+```
+
+Typing `start`, `login`, `expand all`, `check row Viper Suit` and
+`select Vyper Suit` prints, and records:
+
+```
+start
+login
+expand all
+check row Viper Suit
+  | Viper Suit Loricated Ringmail
+# not done: select Vyper Suit
+# ! the tree shows no such row
+```
+
+- The transcript is a scenario file: `acq_tests scenario session.scenario`
+  runs it. So a session that found something is its reproduction, and a file
+  for `regular/` can be written by trying it out. A scenario file piped in
+  comes out as it is, with what is shown now in place of its expected lines.
+- A line that cannot be done is printed as a comment with the reason, and so
+  is a rule that a line broke; the session goes on. It ends with 1 if there
+  was any, else 0.
+- `help` lists the words, from the tables the driver dispatches on.
+  `picture <file.png>` saves the window. `--show` puts the windows on the
+  screen; without it they are drawn off it.
+- A `check` of something that grows (`api`, `dialogs`) shows what is new since
+  the last look at it, as in a file.
+
 ## The file
 
 One line does one thing. `#` begins a comment. A line `check <what>` is a
