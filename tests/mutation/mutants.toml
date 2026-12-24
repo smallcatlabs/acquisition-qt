@@ -653,6 +653,24 @@ old = 'settings().remove("session_id");'
 new = ''
 
 [[mutant]]
+id = "SHL09"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The application does not hand the window what it said of a backup made at this start (#292)"
+old = 'if (core.backup_notice) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "SHL10"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "Every session loads Path of Exile 1's game data, whatever its realm"
+old = 'repoe().Init(m_data_dir.absolutePath(), *game);'
+new = 'repoe().Init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);'
+
+[[mutant]]
 id = "UI01"
 area = "ui"
 kind = "wiring"
@@ -772,6 +790,24 @@ file = "src/ui/mainwindow.cpp"
 what = "A backup made at this start is not said in the status bar (#292)"
 old = 'm_backup_notice.show();'
 new = 'm_backup_notice.hide();'
+
+[[mutant]]
+id = "UI14"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told when the game data arrives (the Type list never gets the item classes, #386)"
+old = '[&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },'
+new = '[] {},'
+
+[[mutant]]
+id = "UI15"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "A window built once the game data is loaded is not given it (every start on saved game data)"
+old = 'if (const auto game_data = repoe.game_data()) {'
+new = 'if (const auto game_data = repoe.game_data(); false) {'
 
 [[mutant]]
 id = "X01"

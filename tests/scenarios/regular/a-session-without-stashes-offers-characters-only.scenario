@@ -28,6 +28,14 @@ check status
   | Logged out: restart Acquisition to log in again
   | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
 
+# The game data asked for at the login is Path of Exile 2's.
+check game data
+  | GET /poe2/version.txt
+  | GET /poe2/stat_translations/stat_descriptions.min.json
+  | GET /poe2/mods.min.json
+  | GET /poe2/base_items.min.json
+  | GET /poe2/item_classes.min.json
+
 refresh Fetch tabs list
 check api
   | HEAD /character/poe2
