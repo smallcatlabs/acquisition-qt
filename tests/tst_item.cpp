@@ -54,6 +54,7 @@ private slots:
     void aLineIsAlsoFiledUnderItsSources();
     void aSourceSumsItsOwnLines();
     void aNegatedLineKeepsItsSourceUnderBothNames();
+    void itemsShareTheGameDatasNames();
     void rangeIsAveraged();
     void clusterNotableIsPresent();
     void literalSignWinsOverSignedPlaceholder();
@@ -871,6 +872,33 @@ void ItemTest::aNegatedLineKeepsItsSourceUnderBothNames()
         {"+#% total Attack Speed", 5},
     };
     QCOMPARE(item->mod_table(), expected);
+}
+
+// A hundred thousand items have the same few thousand mod names, so their mod
+// tables hold one string for a name of the game data, not one for each line:
+// whether the line is the name with its numbers written "#", or
+// has a number that is part of the name.
+void ItemTest::itemsShareTheGameDatasNames()
+{
+    const auto data = realStatTranslations();
+    const auto item = [&data](const QString &id) {
+        return makeItem(*data, id, R"json(,
+            "explicitMods": [
+                {"description": "+80 to maximum Life"},
+                {"description": "25% chance to Trigger Level 20 Animate Weapon on Kill"}
+            ]
+        )json");
+    };
+    const auto one = item("one");
+    const auto other = item("other");
+    for (const QString &name : {QString("+# to maximum Life"),
+                                QString("#% chance to Trigger Level 20 Animate Weapon on Kill")}) {
+        const auto held = one->mod_table().find(name);
+        const auto same = other->mod_table().find(name);
+        QVERIFY2(held != one->mod_table().end(), qPrintable(name));
+        QVERIFY2(same != other->mod_table().end(), qPrintable(name));
+        QVERIFY2(held->first.constData() == same->first.constData(), qPrintable(name));
+    }
 }
 
 // A line with two numbers is filed under its template with their mean.
