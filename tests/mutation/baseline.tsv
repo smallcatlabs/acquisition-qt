@@ -129,6 +129,4 @@ X33	unreached	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid GoldenT
 X34	unreached	edge	killed	tst_golden tst_item	GoldenTest::payloadBecomesWhatItDid GoldenTest::censusIsWhatItWas ItemTest::bareBracketsAreReadAsTheirWord	-
 X35	unreached	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid	-
 # 84 mutants in 1373 s.
-# ITEM01 to ITEM17, UI10, UI11, X03, X04 and X11 at d08e8f52, 216 CTest entries: 21 mutants in 318 s.
-# ITEM01 to ITEM31, X03, X04 and X15 to X19 at 14011d50, 216 CTest entries: 37 mutants in 498 s.
 # The items and search areas, X03, X04, X11, X31 to X35, UI21 and UI22 at 4be83a0c, 193 CTest entries: 65 mutants in 845 s. Eleven mutants of other areas that the experimental branch gained have no row yet.
