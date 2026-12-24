@@ -25,12 +25,14 @@ of an item:
 | **Not** | No row matches | `#% reduced Movement Speed`: no item that slows you |
 | **If** | Every row matches or names a mod the item does not have | `+#% to Fire Resistance` min 40: an item without the mod passes, one with 30% does not |
 | **Count** | The number of rows that match is within the group's own min and max | Fire, cold and lightning resistance, each min 30, with the group's min 2: at least two good resistances |
-| **Weighted Sum** | The values of the rows that match, each times its **weight**, add up to a number within the group's own min and max | `+# to maximum Life` with weight 1 and `+#% total Elemental Resistance` with weight 0.5, with the group's min 120: 80 life and 90% resistance give 125 |
+| **Weighted Sum v2** | The values of the rows that match, each times its **weight**, add up to a number within the group's own min and max | `+# to maximum Life` with weight 1 and `+#% total Elemental Resistance` with weight 0.5, with the group's min 120: 80 life and 90% resistance give 125 |
 
-A row of a Weighted Sum with no weight has the weight 1. A weight can be
+A row of a Weighted Sum v2 with no weight has the weight 1. A weight can be
 negative. A row that does not match adds nothing, so an item where no row
 matches has the sum 0. A group's min and max may be left blank, on either side
-or on both; a Count or a Weighted Sum with neither lets every item pass.
+or on both; a Count or a Weighted Sum v2 with neither lets every item pass.
+The types and their names are the trade site's. The site has a second weighted
+type, *Weighted Sum*, which is not offered here.
 
 A new search has one empty **And** group. **+ Add Stat Group** adds another
 And group, whose type you can then change, and the **X** beside a group's type
@@ -215,7 +217,7 @@ Shield* the item shows: that is a filter of its own, in *Armour Filters*.
 The trade site's `+# total maximum Life` also counts half of the item's
 Strength, which a pseudomod here cannot do, so it is not offered. Use
 `+# to maximum Life`, which already adds up every such line of the item, or a
-**Weighted Sum** group: `+# to maximum Life` with weight 1 and
+**Weighted Sum v2** group: `+# to maximum Life` with weight 1 and
 `+# total to Strength` with weight 0.5 is the trade site's total.
 
 ### Speed, damage, and crit

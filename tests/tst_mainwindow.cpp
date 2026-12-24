@@ -1564,7 +1564,7 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
     }
 
     addGroup->click();
-    type(2)->setCurrentText("Weighted Sum");
+    type(2)->setCurrentText("Weighted Sum v2");
     QTest::keyClicks(form->findChildren<QLineEdit *>("modsGroupMin").at(2), "120");
     addRow(2, "+# to maximum Life", {"", "", "1"});
     addRow(2, "+#% total Elemental Resistance", {"30", "100", "0.5"});
