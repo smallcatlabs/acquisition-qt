@@ -36,6 +36,8 @@ private slots:
     void aPseudoModCountsAModByItsWeight();
     void allResistancesCountsForEachResistance();
     void theSitesOtherTotalsSumTheirMods();
+    void aTotalNamedLikeAModIsApartFromIt();
+    void theTotalOfItemRarityCountsBothOfItsTexts();
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
     void matchModWritesOutputOnMismatch();
@@ -394,6 +396,65 @@ void ItemTest::theSitesOtherTotalsSumTheirMods()
         QVERIFY2(item->mod_table().contains(name), qPrintable(name));
         QCOMPARE(item->mod_table().at(name), value);
     }
+}
+
+// The trade site has totals whose text is a mod's name. Here such a total has a
+// name of its own, so the mod's value stays the mod's.
+void ItemTest::aTotalNamedLikeAModIsApartFromIt()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["#"],"string":"{0}% increased Burning Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage with Attack Skills"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage with Attack Skills"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage to Attacks"}]}
+    ])json");
+    const auto item = makeItem(*data, "named-alike", R"json(,
+        "explicitMods": [{"description": "1% increased Burning Damage"},
+                         {"description": "2% increased Fire Damage"},
+                         {"description": "4% increased Elemental Damage"},
+                         {"description": "8% increased Fire Damage with Attack Skills"},
+                         {"description": "16% increased Elemental Damage with Attack Skills"},
+                         {"description": "Adds 10 to 20 Cold Damage"},
+                         {"description": "Adds 1 to 3 Cold Damage to Attacks"}]
+    )json");
+    const ModTable expected{
+        {"#% increased Burning Damage", 1.0},
+        {"#% increased Fire Damage", 2.0},
+        {"#% increased Fire Damage with Attack Skills", 8.0},
+        {"#% increased Elemental Damage with Attack Skills", 16.0},
+        {"Adds # to # Cold Damage to Attacks", 2.0},
+        {"pseudo #% increased Burning Damage", 7.0},
+        {"pseudo #% increased Fire Damage", 6.0},
+        {"pseudo #% increased Cold Damage", 4.0},
+        {"pseudo #% increased Lightning Damage", 4.0},
+        {"pseudo #% increased Fire Damage with Attack Skills", 30.0},
+        {"pseudo #% increased Cold Damage with Attack Skills", 20.0},
+        {"pseudo #% increased Lightning Damage with Attack Skills", 20.0},
+        {"pseudo #% increased Elemental Damage with Attack Skills", 20.0},
+        {"pseudo Adds # to # Cold Damage to Attacks", 17.0},
+    };
+    for (const auto &[name, value] : expected) {
+        QVERIFY2(item->mod_table().contains(name), qPrintable(name));
+        QCOMPARE(item->mod_table().at(name), value);
+    }
+}
+
+// The game now writes "to Item Rarity", and an item stored before it did has
+// the older text, which the game data does not name and the total has.
+void ItemTest::theTotalOfItemRarityCountsBothOfItsTexts()
+{
+    const auto item = makeItem(*realStatTranslations(), "rarity", R"json(,
+        "implicitMods": [{"description": "24% increased Rarity of Items found"}],
+        "explicitMods": [{"description": "+10% to [PlayerItemRarity|Item Rarity]"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("#% increased Rarity of Items found"), 24.0);
+    QCOMPARE(table.at("+#% to Item Rarity"), 10.0);
+    QVERIFY(table.contains("pseudo #% increased Rarity of Items found"));
+    QCOMPARE(table.at("pseudo #% increased Rarity of Items found"), 34.0);
 }
 
 // #229: property values arrive in display form ("8.00%", "+20%"). The
@@ -1202,6 +1263,8 @@ void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
         {"implicit #% increased Rarity of Items found", 9.0},
         {"explicit Players have -#% to all maximum Resistances", 9.0},
         {"explicit +#% to Item Rarity", 14.0},
+        // The one total that two of these lines feed.
+        {"pseudo #% increased Rarity of Items found", 23.0},
     };
     for (const auto &[name, value] : expected) {
         QVERIFY2(table.contains(name), qPrintable(name));

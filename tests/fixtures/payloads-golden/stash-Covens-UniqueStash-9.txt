@@ -37,6 +37,11 @@ mod table:
   explicit Gain a Frenzy Charge if an Attack Ignites an Enemy = 0
   explicit No Physical Damage = 0
   implicit #% increased Elemental Damage with Attack Skills = 30
+  pseudo #% increased Cold Damage with Attack Skills = 30
+  pseudo #% increased Elemental Damage with Attack Skills = 30
+  pseudo #% increased Fire Damage with Attack Skills = 30
+  pseudo #% increased Lightning Damage with Attack Skills = 30
+  pseudo Adds # to # Fire Damage to Attacks = 500
 path of building:
   Item Class: Two Hand Swords
   Rarity: Unique

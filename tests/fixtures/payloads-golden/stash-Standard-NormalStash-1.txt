@@ -110,6 +110,7 @@ mod table:
   explicit Cannot be Chilled = 0
   explicit Regenerate #% of Life per second while Frozen = 10
   implicit +#% to Item Rarity = 20
+  pseudo #% increased Rarity of Items found = 20
 path of building:
   Item Class: Amulets
   Rarity: Unique

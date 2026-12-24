@@ -22,6 +22,7 @@ mod table:
   Adds # to # Elemental Damage to Attacks = 15
   Adds # to # Lightning Damage = 15
   implicit #% increased Stun Duration on Enemies = 30
+  pseudo Adds # to # Lightning Damage to Attacks = 15
 path of building:
   Item Class: Two Hand Maces
   Rarity: Normal

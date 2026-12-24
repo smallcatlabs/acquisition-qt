@@ -28,6 +28,7 @@ mod table:
   explicit +#% to Cold Resistance = 15
   explicit Adds # to # Physical Damage to Attacks = 18
   implicit +# to Strength = 35
+  pseudo Adds # to # Physical Damage to Attacks = 18
 path of building:
   Item Class: Belts
   Rarity: Unique

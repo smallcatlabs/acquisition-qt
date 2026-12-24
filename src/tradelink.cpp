@@ -14,6 +14,7 @@
 #include "filters/itemcategories.h"
 #include "gamedata.h"
 #include "modlist.h"
+#include "pseudomods.h"
 #include "util/gunzip.h"
 #include "util/json_glaze.h"
 
@@ -346,6 +347,12 @@ namespace {
             if (mod.isEmpty()) {
                 Note(QString("The stat %1 has no counterpart here.").arg(shown));
                 return;
+            }
+            if (stat.id.startsWith("pseudo.pseudo_adds_")
+                && !PseudoModManager::SUMMING_MODS.contains(mod)) {
+                NoteOnce("The site's totals of added damage, other than those to Attacks, are "
+                         "read here as the plain stat of the same text, which can find other "
+                         "items.");
             }
             const ModRow read{.mod = mod,
                               .min = value.min,

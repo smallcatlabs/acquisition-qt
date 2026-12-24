@@ -313,7 +313,8 @@ What comes across:
   `implicit +# to maximum Life`. As on the site, an explicit stat does not find
   the same mod as an implicit; take the word away to find it from any source. A
   total of the site's, such as *+#% total to Cold Resistance*, becomes the
-  pseudomod of the same name, if there is one.
+  pseudomod of the same name, if there is one. One whose text is a mod's name
+  too has [`pseudo`](mods-and-pseudomods.md#totals-named-like-a-mod) before it.
 - The item's name and type, or the words typed in the site's search box, as the
   *Name*.
 
@@ -340,6 +341,11 @@ weighted types; the one here is its *Weighted Sum v2*, and a group of its
 first, *Weighted Sum*, is opened as one, which reads a min or max on a stat
 differently. The league, the realm and the site's choice of listings (*Instant Buyout*
 and the others) are not used, and the message does not mention them.
+
+The site's totals of added damage, such as *Adds # to # Fire Damage* and *Adds #
+to # Fire Damage to Spells*, are read as the plain stat of the same text, and
+the message says so: the site leaves a weapon's own damage out of the first and
+counts more lines in the second. Its totals *to Attacks* are pseudomods here.
 
 The site has some pairs of stats that are one mod here, such as *Adds # to #
 Physical Damage* with and without *(Local)*. A group that asks for both from

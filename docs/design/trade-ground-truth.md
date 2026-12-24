@@ -313,7 +313,17 @@ and of all elemental ones: the total cold resistance at exactly 15 found
 nine items, the total elemental resistance at exactly 45 eight, and the
 total resistance at exactly 60 eight and at exactly 45 none.
 
-The searches of T37 to T44 were run by the maintainer's leave for this
+**T45. A line of increased Cold Damage counts once toward the total
+increased Cold Spell Damage.** [SITE — Confirmed; observed by search,
+December 24, 2026, Standard, any status]
+Asked with `explicit.stat_3291658075` (`#% increased Cold Damage`) at
+exactly 20 and a `not` group of the explicit and implicit lines of Spell
+Damage, Elemental Damage, Damage and Global Damage and the implicit one of
+Cold Damage: `pseudo.pseudo_increased_cold_spell_damage` at exactly 20
+found 10,000 or more items, and with that stat in the `not` group instead
+there were none. So no such item lacks the total.
+
+The searches of T37 to T45 were run by the maintainer's leave for this
 work, not read by the maintainer in a browser as the SITE tag otherwise
 means.
 

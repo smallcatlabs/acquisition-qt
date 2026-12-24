@@ -461,13 +461,15 @@ QString GameData::NegatedNameOf(const QString &name) const
 
 GameData::TradeStat GameData::TradeStatOf(const QString &id) const
 {
+    // The pseudo-mods first: the game data gives some of the site's totals the
+    // mod of the same text, which is not what the site counts.
+    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+        if (pseudo_mod.trade_id == id) {
+            return {.text = name, .mod_name = name};
+        }
+    }
     const auto found = m_trade_stats.find(id);
     if (found == m_trade_stats.end()) {
-        for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
-            if (pseudo_mod.trade_id == id) {
-                return {.text = name, .mod_name = name};
-            }
-        }
         return {};
     }
     const QString &text = found->second;

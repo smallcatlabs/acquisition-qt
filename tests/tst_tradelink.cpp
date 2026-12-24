@@ -38,6 +38,7 @@ private slots:
     void aQueryBecomesStatesAndNotes();
     void aNegativeBoundFindsTheNegatedLine_data();
     void aNegativeBoundFindsTheNegatedLine();
+    void aTotalNamedLikeAModFindsWhatTheTotalCounts();
     void aQueryThatIsNotTheSitesIsRefused_data();
     void aQueryThatIsNotTheSitesIsRefused();
     void aQueryWithMoreStatsThanTheFormCanShowIsRefused();
@@ -472,6 +473,17 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                     {"type":"and","filters":[{"id":"explicit.stat_3299347043"}]})")
         << QStringList{"acquisition.stats: and .. [explicit +# to maximum Life ..]",
                        "* The stat \"pseudo.pseudo_count_resistances\" has no counterpart here."};
+    // Said once, whatever the number of them, and not of a total that is
+    // counted here as the site counts it.
+    QTest::newRow("totals that are read as the plain stat")
+        << stats(R"({"type":"and","filters":[{"id":"pseudo.pseudo_adds_fire_damage"}]},
+                    {"type":"not","filters":[{"id":"pseudo.pseudo_adds_fire_damage"}]},
+                    {"type":"and","filters":[{"id":"pseudo.pseudo_adds_damage_to_attacks"}]})")
+        << QStringList{"acquisition.stats: and .. [Adds # to # Fire Damage ..] + "
+                       "not .. [Adds # to # Fire Damage ..] + "
+                       "and .. [Adds # to # Damage to Attacks ..]",
+                       "* The site's totals of added damage, other than those to Attacks, are read "
+                       "here as the plain stat of the same text, which can find other items."};
     QTest::newRow("a stat with an option, and one the game data lacks")
         << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","value":{"option":3}},
                                              {"id":"explicit.stat_1"}]})")
@@ -531,6 +543,38 @@ void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
     QVERIFY(finds(boots("10% reduced Movement Speed")));
     QVERIFY(!finds(boots("5% reduced Movement Speed")));
     QVERIFY(!finds(boots("10% increased Movement Speed")));
+}
+
+// The site's total of increased Cold Damage counts increased Elemental Damage,
+// and its explicit stat of the same text does not.
+void TradeLinkTest::aTotalNamedLikeAModFindsWhatTheTotalCounts()
+{
+    const QString json = R"json({
+        "baseType": "Iron Ring", "frameType": 2, "frameTypeId": "Rare", "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png", "id": "ring", "identified": true,
+        "ilvl": 84, "name": "Alpha Loop", "typeLine": "Iron Ring", "verified": false,
+        "w": 1, "x": 0, "y": 0,
+        "explicitMods": [{"description": "12% increased Elemental Damage"}]
+    })json";
+    const Item ring = makeTestItem(*m_game_data, json.toUtf8(), makeTestStashLocation());
+    const auto stats = m_catalog->indexOf("acquisition.stats");
+    const auto read = [this](const char *id) {
+        return ReadTradeQuery(R"({"stats":[{"type":"and","filters":[{"id":")" + QByteArray(id)
+                                  + R"(","value":{"min":10}}]}]})",
+                              *m_catalog,
+                              *m_game_data);
+    };
+    const auto total = read("pseudo.pseudo_increased_cold_damage");
+    QVERIFY(total);
+    QCOMPARE(describe(*total),
+             QStringList{"acquisition.stats: and .. [pseudo #% increased Cold Damage 10..]"});
+    QVERIFY(MatchesFilter(ring, (*m_catalog)[stats], total->states.at(size_t(stats))));
+
+    const auto mod = read("explicit.stat_3291658075");
+    QVERIFY(mod);
+    QCOMPARE(describe(*mod),
+             QStringList{"acquisition.stats: and .. [explicit #% increased Cold Damage 10..]"});
+    QVERIFY(!MatchesFilter(ring, (*m_catalog)[stats], mod->states.at(size_t(stats))));
 }
 
 void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused_data()

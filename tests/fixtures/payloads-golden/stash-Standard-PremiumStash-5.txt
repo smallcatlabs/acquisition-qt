@@ -25,6 +25,8 @@ mod table:
   explicit Chill Enemy for # second when Hit, reducing their Action Speed by 30% = 1
   explicit Damage Penetrates #% Cold Resistance against Chilled Enemies = 24
   implicit +# to Dexterity = 30
+  pseudo #% increased Cold Damage = 36
+  pseudo #% increased Cold Damage with Attack Skills = 36
 path of building:
   Item Class: Amulets
   Rarity: Unique
@@ -171,6 +173,8 @@ mod table:
   explicit +#% to Item Rarity = 26
   explicit +#% to all Elemental Resistances = 25
   implicit Adds # to # Physical Damage to Attacks = 2.5
+  pseudo #% increased Rarity of Items found = 26
+  pseudo Adds # to # Physical Damage to Attacks = 2.5
 path of building:
   Item Class: Rings
   Rarity: Unique

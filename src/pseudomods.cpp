@@ -5,7 +5,18 @@
 
 // The list began as the one poe.trade used. Its trade ids are those of the same
 // text on the site, which writes no "+" before "#% total increased Physical
-// Damage", and its mods and weights are those the site counts (T38, T42 to T44).
+// Damage", and its mods and weights are those the site counts (T38, T42 to T45).
+
+namespace {
+
+    // The name of a total whose text on the site is a mod's name too: an
+    // item's values are kept by name, and the total must not add to the mod's.
+    QString Pseudo(const char *text)
+    {
+        return QStringLiteral("pseudo ") + text;
+    }
+
+} // namespace
 
 // clang-format off
 const PseudoModMap PseudoModManager::SUMMING_MODS = {
@@ -248,6 +259,114 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "Adds # to # Lightning Damage to Spells and Attacks",
             "Adds # to # Chaos Damage",
             "Adds # to # Chaos Damage to Attacks"
+        }}
+    },
+    {
+        Pseudo("#% increased Fire Damage"),
+        {"pseudo.pseudo_increased_fire_damage", {
+            "#% increased Fire Damage",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Cold Damage"),
+        {"pseudo.pseudo_increased_cold_damage", {
+            "#% increased Cold Damage",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Lightning Damage"),
+        {"pseudo.pseudo_increased_lightning_damage", {
+            "#% increased Lightning Damage",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Burning Damage"),
+        {"pseudo.pseudo_increased_burning_damage", {
+            "#% increased Burning Damage",
+            "#% increased Fire Damage",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Fire Damage with Attack Skills"),
+        {"pseudo.pseudo_increased_fire_damage_with_attack_skills", {
+            "#% increased Fire Damage with Attack Skills",
+            "#% increased Fire Damage",
+            "#% increased Elemental Damage with Attack Skills",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Cold Damage with Attack Skills"),
+        {"pseudo.pseudo_increased_cold_damage_with_attack_skills", {
+            "#% increased Cold Damage with Attack Skills",
+            "#% increased Cold Damage",
+            "#% increased Elemental Damage with Attack Skills",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Lightning Damage with Attack Skills"),
+        {"pseudo.pseudo_increased_lightning_damage_with_attack_skills", {
+            "#% increased Lightning Damage with Attack Skills",
+            "#% increased Lightning Damage",
+            "#% increased Elemental Damage with Attack Skills",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("#% increased Elemental Damage with Attack Skills"),
+        {"pseudo.pseudo_increased_elemental_damage_with_attack_skills", {
+            "#% increased Elemental Damage with Attack Skills",
+            "#% increased Elemental Damage"
+        }}
+    },
+    {
+        Pseudo("Adds # to # Physical Damage to Attacks"),
+        {"pseudo.pseudo_adds_physical_damage_to_attacks", {
+            "Adds # to # Physical Damage",
+            "Adds # to # Physical Damage to Attacks"
+        }}
+    },
+    {
+        Pseudo("Adds # to # Fire Damage to Attacks"),
+        {"pseudo.pseudo_adds_fire_damage_to_attacks", {
+            "Adds # to # Fire Damage",
+            "Adds # to # Fire Damage to Attacks",
+            "Adds # to # Fire Damage to Spells and Attacks"
+        }}
+    },
+    {
+        Pseudo("Adds # to # Cold Damage to Attacks"),
+        {"pseudo.pseudo_adds_cold_damage_to_attacks", {
+            "Adds # to # Cold Damage",
+            "Adds # to # Cold Damage to Attacks",
+            "Adds # to # Cold Damage to Spells and Attacks"
+        }}
+    },
+    {
+        Pseudo("Adds # to # Lightning Damage to Attacks"),
+        {"pseudo.pseudo_adds_lightning_damage_to_attacks", {
+            "Adds # to # Lightning Damage",
+            "Adds # to # Lightning Damage to Attacks",
+            "Adds # to # Lightning Damage to Spells and Attacks"
+        }}
+    },
+    {
+        Pseudo("Adds # to # Chaos Damage to Attacks"),
+        {"pseudo.pseudo_adds_chaos_damage_to_attacks", {
+            "Adds # to # Chaos Damage",
+            "Adds # to # Chaos Damage to Attacks"
+        }}
+    },
+    {
+        Pseudo("#% increased Rarity of Items found"),
+        {"pseudo.pseudo_increased_rarity", {
+            "#% increased Rarity of Items found",
+            "+#% to Item Rarity"
         }}
     },
     {

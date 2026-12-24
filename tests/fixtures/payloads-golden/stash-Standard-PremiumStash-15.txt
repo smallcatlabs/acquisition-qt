@@ -31,6 +31,7 @@ mod table:
   explicit Adds # to # Physical Damage to Attacks per 25 Dexterity = 2
   explicit Siege Ballista has +# to maximum number of Summoned Totems per 200 Dexterity = 1
   implicit #% increased Critical Strike Chance = 39
+  pseudo Adds # to # Physical Damage to Attacks = 25
 path of building:
   Item Class: Bows
   Rarity: Unique

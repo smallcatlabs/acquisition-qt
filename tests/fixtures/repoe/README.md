@@ -34,8 +34,10 @@ for each of movement speed, attack speed, energy shield recharge rate, ignite
 duration and the effect of curses on you: stats the game writes the other way
 round below zero (#780). The site's text of the last is the *reduced* one.
 
-One was copied from the same excerpt on 2026-12-24, the entry for maximum Mana:
-a stat of one of the trade site searches.
+Three were copied from the same excerpt on 2026-12-24: the entry for maximum
+Mana, a stat of one of the trade site searches, and those for increased Cold
+Damage and increased Elemental Damage. The site has a pseudo stat of the text of
+each of the last two.
 
 ## `mods.json`
 

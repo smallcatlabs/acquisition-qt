@@ -115,6 +115,7 @@ mod table:
   explicit Adds # to # Physical Damage = 7.5
   explicit Culling Strike = 0
   explicit Trigger Level # Gore Shockwave on Melee Hit if you have at least 150 Strength = 1
+  pseudo Adds # to # Physical Damage to Attacks = 7.5
 path of building:
   Item Class: Two Hand Axes
   Rarity: Unique
