@@ -104,6 +104,49 @@ namespace {
     // hold thousands of them.
     constexpr size_t MAX_STATS = 100;
 
+    // What the site calls the types of a stat group.
+    const std::map<QString, StatGroupType> GROUP_TYPES{
+        {"and", StatGroupType::And},
+        {"not", StatGroupType::Not},
+        {"if", StatGroupType::If},
+        {"count", StatGroupType::Count},
+        {"weight", StatGroupType::WeightedSum},
+        {"weight2", StatGroupType::WeightedSum},
+    };
+
+    // The site's rarities, each with the choice of the Rarity list it is.
+    const std::map<QString, QString> RARITIES{
+        {"normal", "Normal"},
+        {"magic", "Magic"},
+        {"rare", "Rare"},
+        {"unique", "Unique"},
+        {"uniquefoil", "Unique (Foil)"},
+        {"nonunique", "Any Non-Unique"},
+    };
+
+    const QStringList AT_MAXIMUM_QUALITY{"armour_filters.ar",
+                                         "armour_filters.ev",
+                                         "armour_filters.es",
+                                         "armour_filters.ward",
+                                         "weapon_filters.dps",
+                                         "weapon_filters.pdps"};
+    const QString QUALITY_DIFFERS = QStringLiteral(
+        "Armour, evasion, energy shield, ward and damage per second are compared as the item shows "
+        "them; the site compares them at maximum quality.");
+
+    bool IsBounded(const ModRow &row)
+    {
+        return row.min || row.max;
+    }
+
+    // Whether the site's stat `id` is a total of added damage that is no
+    // pseudo-mod here, only the plain stat `mod_name` of the same text.
+    bool IsTotalReadAsPlain(const QString &id, const QString &mod_name)
+    {
+        return id.startsWith("pseudo.pseudo_adds_")
+               && !PseudoModManager::SUMMING_MODS.contains(mod_name);
+    }
+
     // Fills the search it is given from one query.
     class Reader
     {
@@ -178,16 +221,8 @@ namespace {
         {
             ModsState state{.groups = {}};
             for (const Stats &group : groups) {
-                static const std::map<QString, StatGroupType> TYPES{
-                    {"and", StatGroupType::And},
-                    {"not", StatGroupType::Not},
-                    {"if", StatGroupType::If},
-                    {"count", StatGroupType::Count},
-                    {"weight", StatGroupType::WeightedSum},
-                    {"weight2", StatGroupType::WeightedSum},
-                };
-                const auto type = TYPES.find(group.type);
-                if (type == TYPES.end()) {
+                const auto type = GROUP_TYPES.find(group.type);
+                if (type == GROUP_TYPES.end()) {
                     Note(QString("A stat group of the type \"%1\" has no counterpart here.")
                              .arg(group.type));
                     continue;
@@ -203,8 +238,7 @@ namespace {
                 if (read.rows.empty()) {
                     continue;
                 }
-                const auto bounded = [](const ModRow &row) { return row.min || row.max; };
-                if ((group.type == "weight") && std::ranges::any_of(read.rows, bounded)) {
+                if ((group.type == "weight") && std::ranges::any_of(read.rows, IsBounded)) {
                     Note("The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
                          "group, which reads the min and max of a stat differently.");
                 }
@@ -259,15 +293,8 @@ namespace {
             if (off) {
                 m_search.groups_off.insert(m_catalog[index].group);
             }
-            static const QStringList AT_MAXIMUM_QUALITY{"armour_filters.ar",
-                                                        "armour_filters.ev",
-                                                        "armour_filters.es",
-                                                        "armour_filters.ward",
-                                                        "weapon_filters.dps",
-                                                        "weapon_filters.pdps"};
             if (AT_MAXIMUM_QUALITY.contains(id)) {
-                NoteOnce("Armour, evasion, energy shield, ward and damage per second are compared "
-                         "as the item shows them; the site compares them at maximum quality.");
+                NoteOnce(QUALITY_DIFFERS);
             }
         }
 
@@ -300,14 +327,6 @@ namespace {
         static QString ChoiceFor(const ComboPayload &payload, const QString &option)
         {
             if (payload.matchKind == ComboMatchKind::Rarity) {
-                static const std::map<QString, QString> RARITIES{
-                    {"normal", "Normal"},
-                    {"magic", "Magic"},
-                    {"rare", "Rare"},
-                    {"unique", "Unique"},
-                    {"uniquefoil", "Unique (Foil)"},
-                    {"nonunique", "Any Non-Unique"},
-                };
                 const auto rarity = RARITIES.find(option);
                 return rarity == RARITIES.end() ? QString() : rarity->second;
             }
@@ -348,8 +367,7 @@ namespace {
                 Note(QString("The stat %1 has no counterpart here.").arg(shown));
                 return;
             }
-            if (stat.id.startsWith("pseudo.pseudo_adds_")
-                && !PseudoModManager::SUMMING_MODS.contains(mod)) {
+            if (IsTotalReadAsPlain(stat.id, mod)) {
                 NoteOnce("The site's totals of added damage, other than those to Attacks, are "
                          "read here as the plain stat of the same text, which can find other "
                          "items.");
