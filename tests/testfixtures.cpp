@@ -2,7 +2,7 @@
 
 #include "testfixtures.h"
 
-#include <string_view>
+#include <string>
 
 #include <QCoreApplication>
 #include <QEvent>
@@ -18,6 +18,7 @@
 #include "datastore/userstore.h"
 #include "gamedata.h"
 #include "itemsfromwire.h"
+#include "strictread.h"
 #include "util/json_glaze.h"
 #include "util/json_readers.h"
 #include "util/json_writers.h"
@@ -355,13 +356,11 @@ ItemLocation makeTestStashLocation(const QString &id, const QString &name, unsig
 
 poe::Item makeTestWireItem(const char *json)
 {
-    const std::string_view input(json);
-    auto item = glz::read_json<poe::Item>(input);
-    if (!item) {
-        qFatal("makeTestWireItem: could not parse the test item json: %s",
-               glz::format_error(item.error(), input).c_str());
+    poe::Item item;
+    if (const auto refused = strictread::refusal(std::string(json), item)) {
+        qFatal("makeTestWireItem: could not parse the test item json: %s", refused->message.c_str());
     }
-    return *item;
+    return item;
 }
 
 poe::Item makeTestWireItemWithId(const char *id)

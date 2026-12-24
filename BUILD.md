@@ -261,7 +261,11 @@ What a suite includes is most of what it costs to compile (#476), so:
   suite that only needs a value parsed or written uses a helper from
   `testfixtures.h` (`makeTestWireItem`, `serializeTestToken`) or
   `util/json_readers.h`, and leaves glaze to the suites that test the JSON
-  itself.
+  itself. A reader for the whole of an item is the most expensive thing to
+  ask of it, and the tests have one: `strictread.h` reads a reply, an item or
+  a league account and refuses a key no type names. Its header names nothing
+  of glaze, and `tst_payloads`, the audit and `makeTestWireItem` all read
+  through it.
 
 All suites share one link. Keep a file's helper classes and functions in an
 anonymous namespace or `static`, and give the test class a name no other suite
@@ -671,8 +675,9 @@ notes as they are, wherever a logged line says one; such a report is not
 for an issue.
 
 How the strict read goes on: `tst_payloads` reads the sample and the scenes
-with glaze told to refuse a key the type does not name, and glaze stops at
-the first. The audit reads the same way, finds the key glaze stopped at in
+with glaze told to refuse a key the type does not name
+(`tests/strictread.h`), and glaze stops at
+the first. The audit reads with the same function, finds the key glaze stopped at in
 the text, writes spaces over it and its value wherever the reply has them at
 that path, and reads again, until glaze refuses nothing. glaze alone decides
 which key is not named; a reply is read once more for each such key path.

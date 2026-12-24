@@ -35,6 +35,7 @@
 #include "poe/types/leagueaccount.h"
 #include "poe/types/passivenode.h"
 #include "poe/types/stashtab.h"
+#include "strictread.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_glaze.h"
@@ -90,7 +91,12 @@ namespace {
 
     // The production readers' options (util/json_readers.cpp): unknown keys
     // are tolerated, so a field Acquisition does not model is skipped rather
-    // than failing the parse. Used for types that have no production reader.
+    // than failing the parse. Used for types that have no production reader
+    // and no item in them. This file does not have the JSON library make a
+    // reader for the whole of poe::Item, which is the expensive one: an item
+    // is read by the production reader itself (readItem below), and a league
+    // account, which holds items, by the tests' one strict reader
+    // (readLeagueAccount).
     template<typename T>
     std::optional<T> readTolerant(std::string_view json)
     {
@@ -105,10 +111,12 @@ namespace {
     }
 
     // A minimal PoE1 item; extraJson is spliced in after the last member and
-    // must start with a comma.
+    // must start with a comma. It is read as the application reads an item:
+    // as the one item of a stash's reply, by the production reader.
     std::optional<poe::Item> readItem(const QString &extraJson)
     {
-        const QByteArray json = QString(R"json({
+        const QByteArray json
+            = QString(R"json({"id": "0000000000", "name": "Tab", "type": "PremiumStash", "items": [{
             "verified": false,
             "w": 1,
             "h": 1,
@@ -124,10 +132,14 @@ namespace {
             "frameTypeId": "Rare",
             "x": 0,
             "y": 0%1
-        })json")
-                                    .arg(extraJson)
-                                    .toUtf8();
-        return readTolerant<poe::Item>(std::string_view(json.constData(), size_t(json.size())));
+        }]})json")
+                  .arg(extraJson)
+                  .toUtf8();
+        const auto stash = json::readStash(json);
+        if (!stash || !stash->items || (stash->items->size() != 1)) {
+            return std::nullopt;
+        }
+        return stash->items->front();
     }
 
     std::optional<Item> buildItem(const QString &extraJson)
@@ -137,6 +149,19 @@ namespace {
             return std::nullopt;
         }
         return Item(emptyGameData(), *item, makeTestStashLocation());
+    }
+
+    // The application reads no league account, so no reader of its is there
+    // to ask; the strict read (strictread.h) also refuses a key the type
+    // does not name.
+    std::optional<poe::LeagueAccount> readLeagueAccount(const char *json)
+    {
+        poe::LeagueAccount account;
+        if (const auto refused = strictread::refusal(json, account)) {
+            qWarning("readLeagueAccount: %s", refused->message.c_str());
+            return std::nullopt;
+        }
+        return account;
     }
 
     const std::vector<QString> &textMods(const Item &item, const QString &section)
@@ -662,7 +687,7 @@ void WireTypesTest::characterWithNumericConnectionTargetIsRead()
 
 void WireTypesTest::leagueAccountVariantsAreRead()
 {
-    const auto account = readTolerant<poe::LeagueAccount>(R"json({
+    const auto account = readLeagueAccount(R"json({
         "atlas_passive_trees": [{
             "name": "Tree 1",
             "hashes": [1, 2, 3],
@@ -820,7 +845,7 @@ void WireTypesTest::leagueGoalIsRead()
 
 void WireTypesTest::leagueAccountMercenaryIndexIsRead()
 {
-    const auto account = readTolerant<poe::LeagueAccount>(R"json({
+    const auto account = readLeagueAccount(R"json({
         "atlas_passive_trees": [],
         "mercenaries": [{
             "index": 2,
