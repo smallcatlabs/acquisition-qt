@@ -18,6 +18,10 @@ This is the resolution the spec's open-items entry asks for (M1-M2,
 `items-pipeline-m2.md`; deferred out of M2 implementation because it
 blocks nothing, recorded at the M2 wrap-up as a post-M2 follow-up).
 
+Note (December 24, 2026): the harness this was measured with,
+`tests/m1m2_benchmark.cpp`, is no longer in the tree. `v0.20.0-beta.1` is the
+last release that has it: `git show v0.20.0-beta.1:tests/m1m2_benchmark.cpp`.
+
 ## What was measured
 
 Network-redesign D6 left the batch-submit `QueueUpdated` burst to

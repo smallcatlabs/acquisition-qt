@@ -32,10 +32,8 @@ if(NOT MSVC)
 endif()
 
 # Gives a target of this file the configuration's optimization back: for what
-# measures. The harnesses below are run by hand in a Release build, and their
-# rows are judged against the budgets of items-pipeline M2 and M3, so they
-# and everything of this directory they link (the test support libraries) are
-# compiled as the application is.
+# measures (gamedata_benchmark below, run by hand in a Release build), and for
+# the test support libraries, which every suite runs and none compiles again.
 function(_acq_keep_optimization target)
     foreach(config IN ITEMS RELEASE RELWITHDEBINFO MINSIZEREL)
         foreach(flag IN LISTS _acq_optimization_${config})
@@ -45,8 +43,8 @@ function(_acq_keep_optimization target)
     endforeach()
 endfunction()
 
-# The test support libraries: the fixtures the suites, the benchmarks and the
-# hand-run tools share, compiled once (#476). A fixture's header declares it
+# The test support libraries: the fixtures the suites and the hand-run tools
+# share, compiled once (#476). A fixture's header declares it
 # and its .cpp file here defines it, so that a suite that uses a fixture does
 # not compile the fixture's body, or the JSON library under it, again.
 #
@@ -192,36 +190,14 @@ function(acq_add_scenario_test name)
     endforeach()
 endfunction()
 
-# Hand-run measurement harnesses, not tests: ctest does not run them, but the
-# default build compiles them, so a change that breaks one fails the build
-# instead of rotting unseen. They reuse the test fakes and the deterministic
-# dataset generator, so they live here. Run them by hand in a Release build.
-# Not on Windows: they measure with POSIX calls (getrusage) and have never
-# been built there, so the Windows build leaves them out of `all`; the Linux
-# pull-request job and a macOS build still compile them.
-#   m2m2_benchmark: the M2-M2 harness (items-pipeline M2, stage 4).
-#   m3_holdpoint_benchmark: the M3 hold-point harness (items-pipeline M3,
-#     working rule 3): the conditional budget rows at S3-S5 and the S7 gate's
-#     model-side rows, with the spike presets.
-#   m1m2_benchmark: the M1-M2 harness (items-pipeline M2, D10): the
-#     batch-submit QueueUpdated burst vs status-widget frame time.
-foreach(benchmark m2m2_benchmark m3_holdpoint_benchmark m1m2_benchmark)
-    qt_add_executable(${benchmark} ${benchmark}.cpp)
-    acq_first_party(${benchmark})
-    _acq_keep_optimization(${benchmark})
-    target_include_directories(${benchmark} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(${benchmark} PRIVATE acq_testsupport)
-    if(WIN32)
-        set_target_properties(${benchmark} PROPERTIES EXCLUDE_FROM_ALL TRUE)
-    endif()
-endforeach()
-
 # What reading the game data costs at start (#551): reads a directory of the
 # RePoE files named on the command line and builds the game data from them,
-# with and without the mods. Hand-run like the harnesses above, compiled by
-# the default build and left out of it on Windows for the same reasons. It
-# needs nothing of the tests or the GUI, so it links the core alone, which
-# keeps a Release build for it short.
+# with and without the mods. A hand-run measurement, not a test: ctest does
+# not run it, but the default build compiles it, so a change that breaks it
+# fails the build. Not on Windows: it measures with POSIX calls (getrusage)
+# and has never been built there, so the Windows build leaves it out of
+# `all`. It needs nothing of the tests or the GUI, so it links the core
+# alone, which keeps a Release build for it short.
 qt_add_executable(gamedata_benchmark gamedata_benchmark.cpp)
 acq_first_party(gamedata_benchmark)
 _acq_keep_optimization(gamedata_benchmark)
@@ -606,7 +582,6 @@ acq_add_test(tst_shell)
 set_tests_properties(tst_shell PROPERTIES RUN_SERIAL TRUE)
 acq_add_test(tst_shop)
 acq_add_test(tst_shopupdate GUILESS)
-acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
 acq_add_test(tst_tradelink GUILESS)
