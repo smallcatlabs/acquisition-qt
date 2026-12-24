@@ -19,6 +19,7 @@ mod table:
   Adds # to # Elemental Damage to Attacks = 2
   Adds # to # Fire Damage to Spells and Attacks = 2
   implicit Adds # to # Fire Damage to Spells and Attacks = 2
+  pseudo Adds # to # Fire Damage to Attacks = 2
 path of building:
   Item Class: Wands
   Rarity: Normal

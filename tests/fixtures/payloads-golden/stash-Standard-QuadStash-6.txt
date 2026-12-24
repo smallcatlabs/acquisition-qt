@@ -132,6 +132,11 @@ mod table:
   explicit #% increased Physical Damage = 75
   explicit +#% to Fire Resistance = 8
   explicit Grants # Life per Enemy Hit = 5
+  pseudo #% increased Cold Damage with Attack Skills = 53
+  pseudo #% increased Elemental Damage with Attack Skills = 53
+  pseudo #% increased Fire Damage with Attack Skills = 53
+  pseudo #% increased Lightning Damage with Attack Skills = 53
+  pseudo Adds # to # Physical Damage to Attacks = 11.5
 path of building:
   Item Class: Bows
   Rarity: Rare

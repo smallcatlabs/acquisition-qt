@@ -237,7 +237,7 @@ flask's other mods are searched like any item's.
 
 Pseudomods are synthetic modifiers whose value is the **sum of several real
 mods** on the item. The Stat Filters offer them beside ordinary mods. Most are
-named `… total …`, and all have the trade site's names. They exist so you can
+named `… total …`, and all have the text the trade site gives them. They exist so you can
 search for "at least 100 total elemental resistance" without enumerating every
 combination of single, dual, and all-resistance lines.
 
@@ -313,6 +313,25 @@ Filters*.
 An `Adds # to #` line counts with the average of its two numbers, so
 `Adds 10 to 20 Physical Damage` and `Adds 3 to 5 Chaos Damage to Attacks` are
 `Adds # to # Damage to Attacks` 19.
+
+### Totals named like a mod
+
+Some totals of the trade site have the very text of a mod and count more than
+it: its `#% increased Cold Damage` total counts increased Elemental Damage as
+well. Here such a total has the word `pseudo` before its text, so that
+`#% increased Cold Damage` stays the mod alone. Type `pseudo` with words of the
+name to list them.
+
+| Pseudomod | Sums |
+|---|---|
+| `pseudo #% increased Fire Damage` | increased Fire Damage; increased Elemental Damage |
+| `pseudo #% increased Cold Damage` | increased Cold Damage; increased Elemental Damage |
+| `pseudo #% increased Lightning Damage` | increased Lightning Damage; increased Elemental Damage |
+| `pseudo #% increased Burning Damage` | increased Burning Damage; increased Fire Damage; increased Elemental Damage |
+| `pseudo #% increased Fire Damage with Attack Skills` | increased Fire Damage and increased Elemental Damage, each with and without *with Attack Skills*; the same for Cold and Lightning |
+| `pseudo #% increased Elemental Damage with Attack Skills` | increased Elemental Damage, with and without *with Attack Skills* |
+| `pseudo Adds # to # Fire Damage to Attacks` | `Adds # to # Fire Damage`, plain, `to Attacks` or `to Spells and Attacks`; the same for Cold, Lightning, Physical and Chaos |
+| `pseudo #% increased Rarity of Items found` | `+#% to Item Rarity`, and `#% increased Rarity of Items found`, as items from before the game changed the text have it |
 
 ### Socketed gem levels
 

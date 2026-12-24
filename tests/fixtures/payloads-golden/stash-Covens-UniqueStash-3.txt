@@ -120,6 +120,14 @@ mod table:
   explicit Recover #% of Life on Kill = 1
   explicit Recover #% of Mana on Kill = 1
   implicit #% increased Elemental Damage = 40
+  pseudo #% increased Burning Damage = 40
+  pseudo #% increased Cold Damage = 40
+  pseudo #% increased Cold Damage with Attack Skills = 40
+  pseudo #% increased Elemental Damage with Attack Skills = 40
+  pseudo #% increased Fire Damage = 40
+  pseudo #% increased Fire Damage with Attack Skills = 40
+  pseudo #% increased Lightning Damage = 40
+  pseudo #% increased Lightning Damage with Attack Skills = 40
 path of building:
   Item Class: Sceptres
   Rarity: Unique

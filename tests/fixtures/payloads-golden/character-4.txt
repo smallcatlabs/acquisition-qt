@@ -34,6 +34,14 @@ mod table:
   explicit Each Summoned Phantasm grants you Phantasmal Might = 0
   explicit Minions deal #% increased Damage = 48
   implicit #% increased Elemental Damage = 24
+  pseudo #% increased Burning Damage = 24
+  pseudo #% increased Cold Damage = 24
+  pseudo #% increased Cold Damage with Attack Skills = 24
+  pseudo #% increased Elemental Damage with Attack Skills = 24
+  pseudo #% increased Fire Damage = 24
+  pseudo #% increased Fire Damage with Attack Skills = 24
+  pseudo #% increased Lightning Damage = 24
+  pseudo #% increased Lightning Damage with Attack Skills = 24
 path of building:
   Item Class: Sceptres
   Rarity: Unique

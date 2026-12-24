@@ -28,6 +28,7 @@ mod table:
   explicit +#% to Fire Resistance = 20
   explicit +#% to Item Rarity = 11
   implicit #% increased Stun and Block Recovery = 21
+  pseudo #% increased Rarity of Items found = 11
 path of building:
   Item Class: Belts
   Rarity: Unique

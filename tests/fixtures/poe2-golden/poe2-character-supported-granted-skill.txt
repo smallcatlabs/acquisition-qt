@@ -300,6 +300,7 @@ mod table:
   explicit #% increased Movement Speed = 15
   explicit #% increased Rarity of Items found = 13
   explicit +#% to Cold Resistance = 6
+  pseudo #% increased Rarity of Items found = 13
 tooltip:
   <center><font color='#fff'>Sol Slippers Secured Leggings</font><hr>
   Boots<br>

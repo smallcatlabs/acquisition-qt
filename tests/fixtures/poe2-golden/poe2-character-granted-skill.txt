@@ -179,6 +179,7 @@ mod table:
   Adds # to # Fire Damage = 4
   explicit +# to Strength = 7
   explicit Adds # to # Fire Damage = 4
+  pseudo Adds # to # Fire Damage to Attacks = 4
 tooltip:
   <center><font color='#fff'>Heated Smithing Hammer of the Brute</font><hr>
   One Hand Mace<br>

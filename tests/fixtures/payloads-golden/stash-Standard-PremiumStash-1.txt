@@ -26,6 +26,7 @@ mod table:
   explicit Minions have #% increased maximum Life = 18
   fractured +#% to Lightning Resistance = 43
   implicit Minions have +#% to all Elemental Resistances = 15
+  pseudo Adds # to # Lightning Damage to Attacks = 22.5
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -139,6 +140,8 @@ mod table:
   explicit +# to Level of all Lightning Spell Skill Gems = 2
   explicit Damage Penetrates #% Lightning Resistance = 20
   implicit +#% Chance to Block Spell Damage = 25
+  pseudo #% increased Lightning Damage = 47
+  pseudo #% increased Lightning Damage with Attack Skills = 47
 path of building:
   Item Class: Staves
   Rarity: Unique
@@ -244,6 +247,7 @@ mod table:
   explicit Adds # to # Chaos Damage = 25
   explicit Chaos Skills have #% chance to Ignite = 20
   explicit Your Chaos Damage can Ignite = 0
+  pseudo Adds # to # Chaos Damage to Attacks = 25
 path of building:
   Item Class: Gloves
   Rarity: Unique
@@ -376,6 +380,7 @@ mod table:
   explicit Attacks with this Weapon deal Double Damage to Chilled Enemies = 0
   explicit Your Chaos Damage can Chill = 0
   implicit #% reduced Enemy Stun Threshold = 15
+  pseudo Adds # to # Chaos Damage to Attacks = 63
 path of building:
   Item Class: One Hand Maces
   Rarity: Unique
@@ -658,6 +663,7 @@ mod table:
   explicit +# to Accuracy Rating = 20
   explicit +# to Strength = 18
   explicit Adds # to # Physical Damage = 11
+  pseudo Adds # to # Physical Damage to Attacks = 11
 path of building:
   Item Class: Two Hand Axes
   Rarity: Rare
@@ -797,6 +803,7 @@ mod table:
   explicit Adds # to # Physical Damage = 29.5
   explicit Gain # Life per Enemy Killed = 69
   implicit #% increased Attack Speed = 6
+  pseudo Adds # to # Physical Damage to Attacks = 29.5
 path of building:
   Item Class: One Hand Maces
   Rarity: Rare

@@ -64,6 +64,7 @@ mod table:
   explicit Adds # to # Physical Damage to Attacks = 1.5
   explicit Gain # Life per Enemy Killed = 25
   implicit Adds # to # Physical Damage to Attacks = 2.5
+  pseudo Adds # to # Physical Damage to Attacks = 4
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -207,6 +208,7 @@ mod table:
   Adds # to # Elemental Damage to Attacks = 89
   explicit Adds # to # Cold Damage = 89
   implicit #% increased Global Critical Strike Chance = 45
+  pseudo Adds # to # Cold Damage to Attacks = 89
 path of building:
   Item Class: Rune Daggers
   Rarity: Magic

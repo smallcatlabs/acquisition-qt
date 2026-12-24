@@ -90,6 +90,7 @@ mod table:
   explicit +#% to all Elemental Resistances = 11
   explicit You and your Minions take #% reduced Reflected Elemental Damage = 33
   implicit +#% to Item Rarity = 9
+  pseudo #% increased Rarity of Items found = 9
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -161,6 +162,8 @@ mod table:
   explicit Adds # to # Fire Damage = 253.5
   explicit Adds # to # Physical Damage = 13.5
   explicit Hits ignore Enemy Monster Fire Resistance while you are Ignited = 0
+  pseudo Adds # to # Fire Damage to Attacks = 253.5
+  pseudo Adds # to # Physical Damage to Attacks = 13.5
 path of building:
   Item Class: One Hand Axes
   Rarity: Unique

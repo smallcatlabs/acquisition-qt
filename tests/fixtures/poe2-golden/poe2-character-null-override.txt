@@ -92,6 +92,7 @@ mod table:
   explicit #% increased Rarity of Items found = 9
   explicit +# to Accuracy Rating = 39
   explicit +# to maximum Mana = 12
+  pseudo #% increased Rarity of Items found = 9
 tooltip:
   <center><font color='#fff'>Tempest Shelter Hooded Mask</font><hr>
   Helmet<br>
@@ -154,6 +155,7 @@ mod table:
   explicit +#% to Cold Resistance = 8
   explicit Adds # to # Physical Damage to Attacks = 2.5
   implicit +#% to Cold Resistance = 29
+  pseudo Adds # to # Physical Damage to Attacks = 2.5
 tooltip:
   <center><font color='#fff'>Glinting Sapphire Ring of the Seal</font><hr>
   Ring<br>
@@ -439,6 +441,7 @@ mod table:
   explicit Adds # to # Physical Damage to Attacks = 4
   explicit Gain # Life per enemy killed = 4
   implicit +#% to Chaos Resistance = 12
+  pseudo Adds # to # Physical Damage to Attacks = 4
 tooltip:
   <center><font color='#fff'>Empyrean Finger Amethyst Ring</font><hr>
   Ring<br>

@@ -123,6 +123,7 @@ mod table:
   explicit Regenerate # Life per second = 94.8
   implicit #% increased Critical Strike Chance for Attacks = 19
   implicit #% of Physical Damage Converted to Chaos Damage = 10
+  pseudo Adds # to # Physical Damage to Attacks = 5
 path of building:
   Item Class: Gloves
   Rarity: Rare

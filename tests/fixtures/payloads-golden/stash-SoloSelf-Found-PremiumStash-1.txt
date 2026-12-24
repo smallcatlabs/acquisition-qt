@@ -211,6 +211,9 @@ mod table:
   explicit Adds # to # Lightning Damage to Attacks = 14
   explicit Gain # Life per Enemy Killed = 4
   implicit Gain #% of Physical Damage as Extra Fire Damage = 5
+  pseudo #% increased Lightning Damage = 15
+  pseudo #% increased Lightning Damage with Attack Skills = 15
+  pseudo Adds # to # Lightning Damage to Attacks = 14
 path of building:
   Item Class: Rings
   Rarity: Rare

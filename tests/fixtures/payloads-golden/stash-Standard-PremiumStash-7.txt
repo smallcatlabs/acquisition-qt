@@ -18,6 +18,9 @@ mod table:
   explicit #% increased Fire Damage = 25
   explicit +# to maximum Life = 500
   explicit Has no Sockets = 0
+  pseudo #% increased Burning Damage = 25
+  pseudo #% increased Fire Damage = 25
+  pseudo #% increased Fire Damage with Attack Skills = 25
 path of building:
   Item Class: Body Armours
   Rarity: Unique

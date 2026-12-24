@@ -149,6 +149,8 @@ mod table:
   explicit Adds # to # Fire Damage to Spells = 15
   explicit Maximum Quality is #% = 200
   implicit +#% to Item Rarity = 12
+  pseudo #% increased Rarity of Items found = 12
+  pseudo Adds # to # Chaos Damage to Attacks = 28.5
 path of building:
   Item Class: Rings
   Rarity: Unique
