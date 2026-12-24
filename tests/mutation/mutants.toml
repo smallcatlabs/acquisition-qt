@@ -269,6 +269,19 @@ old = '} else if (m_search->defaultExpanded()) {'
 new = '} else if (!m_search->defaultExpanded()) {'
 
 [[mutant]]
+id = "SRCH10"
+area = "search"
+kind = "edge"
+file = "src/ui/treeviewcontroller.cpp"
+what = "The open tabs are saved from a filtered view too (the tabs a filter opened stay open once it is gone, #387)"
+old = '''
+if (search.defaultExpanded()) {
+        return;
+    }
+    std::set<LocationInventory::Key> expanded;'''
+new = 'std::set<LocationInventory::Key> expanded;'
+
+[[mutant]]
 id = "SRCH09"
 area = "search"
 kind = "logic"

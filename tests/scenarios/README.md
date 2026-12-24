@@ -6,8 +6,9 @@ directory, the network answered from `tests/fixtures/scenes`, everything else
 the application's own. The interpreter reads the file and compares; what
 each line does, what a checkpoint shows and the rules below are the driver's
 (`tests/appdriver.h`), which knows nothing of files. `docs/design/scenario-harness.md` has the design and
-what is not built yet. This is a prototype beside the suites it was ported
-from; nothing was removed for it.
+what is not built yet. It is a prototype. A suite whose scenarios are all
+files here is removed, once each file is shown to fail for what the suite
+failed for (`tests/mutation`): `tst_appexpansion` is the first.
 
 ## Where a file lives is how often it runs
 
