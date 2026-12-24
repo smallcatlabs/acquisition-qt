@@ -15,6 +15,7 @@ properties:
   Quality = 20 (number 20)
 requirements: Dex 39, Int 39, Level 60
 mod table:
+  # Life Regenerated per Second = 34.3
   #% increased Attack Speed = 8
   +# to maximum Life = 55
   +# to maximum Mana = 52
@@ -197,8 +198,11 @@ influence: synthesised, synthesised
 requirements: Level 48
 mod table:
   #% increased Lightning Damage = 15
+  #% increased Lightning Spell Damage = 15
   +# to maximum Mana = 57
   +# total maximum Mana = 57
+  Adds # to # Damage to Attacks = 14
+  Adds # to # Elemental Damage to Attacks = 14
   Adds # to # Lightning Damage to Attacks = 14
   Gain # Life per Enemy Killed = 4
   Gain #% of Physical Damage as Extra Fire Damage = 5

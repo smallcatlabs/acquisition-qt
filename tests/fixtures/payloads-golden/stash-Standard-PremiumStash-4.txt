@@ -15,6 +15,7 @@ properties:
   Quality = 28 (number 28)
 requirements: Dex 138, Int 132, Level 84, Str 155
 mod table:
+  # Life Regenerated per Second = 18.9
   #% increased Armour and Energy Shield = 117
   #% of Physical Damage from Hits taken as Cold Damage = 6
   #% reduced Mana Cost of Attacks = 22

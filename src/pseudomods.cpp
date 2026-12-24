@@ -139,6 +139,24 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
         }}
     },
     {
+        "#% total increased maximum Energy Shield",
+        {"pseudo.pseudo_increased_energy_shield", {
+            "#% increased maximum Energy Shield"
+        }}
+    },
+    {
+        "# Life Regenerated per Second",
+        {"pseudo.pseudo_total_life_regen", {
+            "Regenerate # Life per second"
+        }}
+    },
+    {
+        "#% of Life Regenerated per Second",
+        {"pseudo.pseudo_percent_life_regen", {
+            "Regenerate #% of Life per second"
+        }}
+    },
+    {
         "+#% total Attack Speed",
         {"pseudo.pseudo_total_attack_speed", {
             "#% increased Attack Speed"
@@ -162,6 +180,74 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
         {"pseudo.pseudo_critical_strike_chance_for_spells", {
             "#% increased Global Critical Strike Chance",
             "#% increased Spell Critical Strike Chance"
+        }}
+    },
+    {
+        "+#% Global Critical Strike Chance",
+        {"pseudo.pseudo_global_critical_strike_chance", {
+            "#% increased Global Critical Strike Chance"
+        }}
+    },
+    {
+        "+#% Global Critical Strike Multiplier",
+        {"pseudo.pseudo_global_critical_strike_multiplier", {
+            "+#% to Global Critical Strike Multiplier"
+        }}
+    },
+    {
+        "#% increased Fire Spell Damage",
+        {"pseudo.pseudo_increased_fire_spell_damage", {
+            "#% increased Fire Damage",
+            "#% increased Elemental Damage",
+            "#% increased Spell Damage"
+        }}
+    },
+    {
+        "#% increased Cold Spell Damage",
+        {"pseudo.pseudo_increased_cold_spell_damage", {
+            "#% increased Cold Damage",
+            "#% increased Elemental Damage",
+            "#% increased Spell Damage"
+        }}
+    },
+    {
+        "#% increased Lightning Spell Damage",
+        {"pseudo.pseudo_increased_lightning_spell_damage", {
+            "#% increased Lightning Damage",
+            "#% increased Elemental Damage",
+            "#% increased Spell Damage"
+        }}
+    },
+    {
+        "Adds # to # Elemental Damage to Attacks",
+        {"pseudo.pseudo_adds_elemental_damage_to_attacks", {
+            "Adds # to # Fire Damage",
+            "Adds # to # Fire Damage to Attacks",
+            "Adds # to # Fire Damage to Spells and Attacks",
+            "Adds # to # Cold Damage",
+            "Adds # to # Cold Damage to Attacks",
+            "Adds # to # Cold Damage to Spells and Attacks",
+            "Adds # to # Lightning Damage",
+            "Adds # to # Lightning Damage to Attacks",
+            "Adds # to # Lightning Damage to Spells and Attacks"
+        }}
+    },
+    {
+        "Adds # to # Damage to Attacks",
+        {"pseudo.pseudo_adds_damage_to_attacks", {
+            "Adds # to # Physical Damage",
+            "Adds # to # Physical Damage to Attacks",
+            "Adds # to # Fire Damage",
+            "Adds # to # Fire Damage to Attacks",
+            "Adds # to # Fire Damage to Spells and Attacks",
+            "Adds # to # Cold Damage",
+            "Adds # to # Cold Damage to Attacks",
+            "Adds # to # Cold Damage to Spells and Attacks",
+            "Adds # to # Lightning Damage",
+            "Adds # to # Lightning Damage to Attacks",
+            "Adds # to # Lightning Damage to Spells and Attacks",
+            "Adds # to # Chaos Damage",
+            "Adds # to # Chaos Damage to Attacks"
         }}
     },
     {

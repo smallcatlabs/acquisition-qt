@@ -20,6 +20,7 @@ mod table:
   +#% total Elemental Resistance = 15
   +#% total Resistance = 15
   +#% total to Cold Resistance = 15
+  Adds # to # Damage to Attacks = 18
   Adds # to # Physical Damage to Attacks = 18
   explicit #% increased Flask Life Recovery rate = 25
   explicit #% increased maximum Life = 10

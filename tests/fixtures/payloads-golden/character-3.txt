@@ -434,6 +434,7 @@ mod table:
   #% increased maximum Energy Shield = 6
   #% increased maximum Life = 5
   #% increased maximum Mana = 5
+  #% total increased maximum Energy Shield = 6
   explicit #% chance to Impale Enemies on Hit with Attacks while using Pride = 25
   explicit #% increased Attack Damage while affected by Precision = 58
   explicit #% increased maximum Energy Shield = 6

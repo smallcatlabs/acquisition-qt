@@ -35,6 +35,7 @@ private slots:
     void sameModInTwoSectionsIsSummed();
     void aPseudoModCountsAModByItsWeight();
     void allResistancesCountsForEachResistance();
+    void theSitesOtherTotalsSumTheirMods();
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
     void matchModWritesOutputOnMismatch();
@@ -335,6 +336,64 @@ void ItemTest::allResistancesCountsForEachResistance()
         "explicitMods": [{"description": "+15% to All Resistances"}]
     )json"),
              (QList<double>{15, 15, 15, 15, 45, 60}));
+}
+
+// The totals whose text is no mod's, on an item with a mod of every kind they
+// sum and with the kinds they do not.
+void ItemTest::theSitesOtherTotalsSumTheirMods()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["#"],"string":"{0}% increased maximum Energy Shield"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Global Critical Strike Chance"}]},
+        {"English":[{"format":["+#"],"string":"{0}% to Global Critical Strike Multiplier"}]},
+        {"English":[{"format":["#"],"string":"Regenerate {0} Life per second"}]},
+        {"English":[{"format":["#"],"string":"Regenerate {0}% of Life per second"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Cold Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Lightning Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Spell Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Physical Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Fire Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Lightning Damage to Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Chaos Damage to Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage to Spells and Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Fire Damage to Spells"}]}
+    ])json");
+    const auto item = makeItem(*data, "totals", R"json(,
+        "explicitMods": [{"description": "40% increased maximum Energy Shield"},
+                         {"description": "30% increased Global Critical Strike Chance"},
+                         {"description": "+25% to Global Critical Strike Multiplier"},
+                         {"description": "Regenerate 10.5 Life per second"},
+                         {"description": "Regenerate 1.2% of Life per second"},
+                         {"description": "1% increased Cold Damage"},
+                         {"description": "2% increased Fire Damage"},
+                         {"description": "4% increased Lightning Damage"},
+                         {"description": "10% increased Elemental Damage"},
+                         {"description": "60% increased Spell Damage"},
+                         {"description": "Adds 10 to 20 Physical Damage"},
+                         {"description": "Adds 100 to 200 Fire Damage"},
+                         {"description": "Adds 1 to 3 Lightning Damage to Attacks"},
+                         {"description": "Adds 3 to 5 Chaos Damage to Attacks"},
+                         {"description": "Adds 6 to 10 Cold Damage to Spells and Attacks"},
+                         {"description": "Adds 1000 to 2000 Fire Damage to Spells"}]
+    )json");
+    const ModTable expected{
+        {"#% total increased maximum Energy Shield", 40.0},
+        {"+#% Global Critical Strike Chance", 30.0},
+        {"+#% Global Critical Strike Multiplier", 25.0},
+        {"# Life Regenerated per Second", 10.5},
+        {"#% of Life Regenerated per Second", 1.2},
+        {"#% increased Cold Spell Damage", 71.0},
+        {"#% increased Fire Spell Damage", 72.0},
+        {"#% increased Lightning Spell Damage", 74.0},
+        {"Adds # to # Elemental Damage to Attacks", 160.0},
+        {"Adds # to # Damage to Attacks", 179.0},
+    };
+    for (const auto &[name, value] : expected) {
+        QVERIFY2(item->mod_table().contains(name), qPrintable(name));
+        QCOMPARE(item->mod_table().at(name), value);
+    }
 }
 
 // #229: property values arrive in display form ("8.00%", "+20%"). The

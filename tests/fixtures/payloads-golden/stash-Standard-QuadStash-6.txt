@@ -16,6 +16,9 @@ properties:
 dps: 110.975 (physical 110.975, elemental 0, chaos 0)
 requirements: Int 89, Level 52, Str 89
 mod table:
+  #% increased Cold Spell Damage = 174
+  #% increased Fire Spell Damage = 174
+  #% increased Lightning Spell Damage = 174
   #% increased Spell Critical Strike Chance = 93
   #% increased Spell Damage = 174
   +# to maximum Mana = 170
@@ -121,6 +124,7 @@ mod table:
   +#% total Resistance = 8
   +#% total increased Physical Damage = 75
   +#% total to Fire Resistance = 8
+  Adds # to # Damage to Attacks = 11.5
   Adds # to # Physical Damage = 11.5
   Grants # Life per Enemy Hit = 5
   Socketed Gems are Supported by Level # Iron Grip Support = 10
