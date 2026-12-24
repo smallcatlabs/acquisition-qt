@@ -423,8 +423,9 @@ public:
         // the line before, and what this one did and set off.
         QStringList problems{settle(), brokenRules()};
         if (problems.first().isEmpty()) {
+            m_did = false;
             problems << act(text.trimmed());
-            answer.done = problems.last().isEmpty();
+            answer.done = problems.last().isEmpty() || m_did;
             watchSession();
             problems << settle() << brokenRules();
         }
@@ -454,6 +455,7 @@ public:
 
     QImage picture()
     {
+        resume();
         if (!m_fixture) {
             return {};
         }
@@ -659,6 +661,9 @@ private:
 
     QString login(const QString &)
     {
+        if (m_fixture->access().hasSession()) {
+            return "somebody is logged in already: a process holds one session";
+        }
         m_fixture->logIn();
         return m_fixture->access().hasSession() ? QString() : "the login was refused";
     }
@@ -845,6 +850,7 @@ private:
         }
         if (m_answer) {
             const QString answer = *std::exchange(m_answer, std::nullopt);
+            m_did = true;
             if (!m_fixture->answerMenuDialog(item, answer)) {
                 return "no dialog took the answer";
             }
@@ -862,6 +868,7 @@ private:
             return "no menu has such an item";
         }
         const qsizetype before = m_refreshes.size();
+        m_did = true;
         m_fixture->menuAction(item).trigger();
         return waitFor([&] { return m_refreshes.size() > before; }) ? QString()
                                                                     : "no refresh ended";
@@ -1386,7 +1393,8 @@ private:
     DriverBrowser m_browser;
     bool m_before_started = false; // before(): the earlier process was past its `start`
     bool m_resumed = false;
-    bool m_ended = false;                       // `restart` ended the application
+    bool m_ended = false; // `restart` ended the application
+    bool m_did = false;   // the line being done did what it says, though it has a problem
     std::optional<QStringList> m_shown;         // by the line being done, a `check`
     QString m_handed_on;                        // by the line being done, a `restart`
     QString m_what;                             // what the `check` being done shows

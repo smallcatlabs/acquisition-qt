@@ -376,18 +376,24 @@ namespace {
             std::fprintf(stderr, "acq_drive: cannot write %s\n", qPrintable(record));
             return 2;
         }
+        // A transcript that is not all written is said, once, and is the
+        // session's verdict: it may be the reproduction of something.
+        bool lost = false;
         const auto print = [&](const QStringList &lines) {
             for (const QString &line : lines) {
                 const QByteArray bytes = line.toUtf8() + '\n';
                 std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
-                if (file.isOpen()) {
-                    file.write(bytes);
+                if (file.isOpen() && !lost) {
+                    lost = (file.write(bytes) != bytes.size()) || !file.flush();
+                    if (lost) {
+                        std::fprintf(stderr,
+                                     "acq_drive: cannot write %s: %s\n",
+                                     qPrintable(record),
+                                     qPrintable(file.errorString()));
+                    }
                 }
             }
             std::fflush(stdout);
-            if (file.isOpen()) {
-                file.flush();
-            }
         };
         std::fprintf(stderr,
                      "acq_drive: the application in a sandbox; nothing real is contacted. Type a "
@@ -401,7 +407,7 @@ namespace {
             print(session.type(QString::fromStdString(typed)));
         }
         print(session.finish());
-        return (session.troubles() > 0) ? 1 : 0;
+        return lost ? 2 : (session.troubles() > 0) ? 1 : 0;
     }
 
 } // namespace

@@ -61,7 +61,8 @@ public:
         // The application did what the line says. False for a line that is
         // not understood, or names what is not there (a row, a menu item):
         // nothing was done then, and the driver goes on. True with a problem
-        // when the line was done and a rule is broken since.
+        // when the line was done and a rule is broken since, or what the
+        // line expects to follow did not (`refresh`: no refresh ended).
         bool done = false;
         // For `check <what>`: what is shown, a line each.
         std::optional<QStringList> shown = {};
