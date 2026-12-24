@@ -59,13 +59,20 @@ namespace {
     // `said`: at info or above, which is what a trace prints.
     void appendLog(const QString &line, bool error, bool said)
     {
-        const std::lock_guard lock(g_log_mutex);
-        g_log << line;
-        if (error) {
-            g_errors << line;
+        std::function<void(const QString &)> tell;
+        {
+            const std::lock_guard lock(g_log_mutex);
+            g_log << line;
+            if (error) {
+                g_errors << line;
+            }
+            tell = said ? g_said : nullptr;
         }
-        if (said && g_said) {
-            g_said(line);
+        // Outside the lock, and not for what the callback itself logs.
+        thread_local bool telling = false;
+        if (tell && !std::exchange(telling, true)) {
+            tell(line);
+            telling = false;
         }
     }
 
@@ -483,6 +490,11 @@ private:
     {
         if (m_options.handed_on.isEmpty() || m_fixture || std::exchange(m_resumed, true)) {
             return;
+        }
+        // Only a directory a `restart` left is taken, and later removed.
+        if (!isHandedOn(m_options.handed_on)) {
+            qFatal("AppDriver: %s is not a directory a `restart` left",
+                   qPrintable(m_options.handed_on));
         }
         m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
             if (!QDir(f.dir.path()).removeRecursively()
