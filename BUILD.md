@@ -383,27 +383,35 @@ ACQ_TEST_SCREENSHOT_DIR=$PWD/build/dev/screenshots ctest --preset dev -R tst_mai
 
 ### Application scenarios
 
-`tests/tst_appsmoke.cpp` runs the release smoke list (`RELEASE.md`, "The
-smoke list") on the real `Application` (`tests/appfixture.h`): everything
-`main()` builds, over a temporary data directory, with the network answered
-from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
+The files of `tests/scenarios/regular` run the release smoke list
+(`RELEASE.md`, "The smoke list") on the real `Application`
+(`tests/appfixture.h`): everything `main()` builds, over a temporary data
+directory, with the network answered from files by
+`tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
-and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
-nothing more ("Adding a test").
+and served again to a refresh. A scenario is a text file, a line for each
+thing a person does and for each thing then shown, read by one interpreter
+(`tests/scenario.cpp`); `tests/scenarios/README.md` has the words. Each file
+is its own process and its own CTest entry, `scenario.<file>`; a new one is
+a file in that directory, and nothing is compiled or registered for it.
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
-way, with a URL handler in place of the browser.
+way as test functions, with a URL handler in place of the browser, and
+`tests/tst_appsmoke.cpp` holds the scenarios that are not files: each
+function of those two is its own process and CTest entry,
+`tst_appsmoke.<scenario>` ("Adding a test").
 
 ```sh
-ctest --preset dev -R tst_appsmoke
-QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
+ctest --preset dev -R '^scenario\.'
+QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests scenario tests/scenarios/regular/refresh-checked-keeps-the-view.scenario --trace
 ```
 
 A scenario does not sit through the application's own waits. What a session
 waits on between requests, the rate limiter's pacing and the shop's pauses,
 runs on the clock the application is built with: real time in `main()`, and
 in a scenario a clock that is real time plus what the scenario has skipped
-(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+(`tests/scenarioclock.h`). A scenario file says nothing of time: every line
+of it finds the application settled. In a test function,
+`AppFixture::waitFor` waits for a condition and,
 whenever the event loop has nothing left to deliver, moves that clock to the
 next thing the application waits for; `refresh` waits that way. A scenario
 that expects nothing more to happen calls `settle()`, which runs the event
@@ -418,7 +426,8 @@ Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
 `RELEASE.md`. A scenario written for a step is named there, under its step.
 The `smoke_list_names` test fails when the list names a test that CTest does
-not run, and prints the scenarios of these two suites that no step names.
+not run, and prints the scenario files and the scenarios of these two suites
+that no step names.
 
 The scripted network stands in for `NetworkManager::send`, after
 `createRequest` has added the User-Agent and the bearer token: they are
@@ -901,10 +910,10 @@ pictures back:
 ssh acq-win '
   ...the Visual Studio lines and Set-Location from above...
   $env:QT_QPA_FONTDIR = "C:\Windows\Fonts"
-  $env:ACQ_TEST_SCREENSHOT_DIR = "C:\src\shots"
-  ctest --preset release -R tst_appsmoke
+  $env:ACQ_SCENARIO_TRACE = "C:\src\shots"
+  ctest --preset release -R "^scenario\."
 '
-scp "acq-win:C:/src/shots/*.png" <a directory outside the repository>/
+scp -r "acq-win:C:/src/shots" <a directory outside the repository>/
 ```
 
 Leave the clone as `git status` found it: change the code on the branch and

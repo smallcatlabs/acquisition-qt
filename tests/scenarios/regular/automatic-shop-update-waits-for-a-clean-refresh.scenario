@@ -1,0 +1,60 @@
+# Beyond step 9 of the smoke list: with "Automatically update shop" ticked,
+# the shop is posted after a clean refresh and only then.
+# From tst_appsmoke::automaticShopUpdateWaitsForACleanRefresh.
+secret session id 00112233445566778899aabbccddeeff
+start
+login
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+
+# Turning automatic updates on posts nothing by itself.
+menu Automatically update shop
+check menu Shop
+  | Forum shop thread... [3445874]
+  | Edit Shop Template
+  | Copy shop data to clipboard
+  | Update shop POESESSID
+  | Update forum shop(s)
+  | Update history...
+  | [x] Automatically update shop
+check website
+
+# A refresh in which one tab's reply could not be read completes with that
+# tab skipped, and the shop is not posted: the website is asked for nothing.
+expect log from json: 1:1: expected_brace
+serve stash 2 as "not a stash"
+refresh Refresh checked tabs
+check refresh
+  | completed, 1 skipped
+check website
+
+# A clean refresh: the shop is posted, with the user's price in it.
+serve stash 2
+refresh Refresh checked tabs
+check refresh
+  | clean
+check website
+  | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /forum/edit-thread/3445874
+  | POST /forum/edit-thread/3445874
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+check status
+  | Ready: Shop threads updated
+  | Logged out: restart Acquisition to log in again
+
+# Another clean refresh with nothing changed: the website's list of tabs is
+# read again to see that, and nothing is posted.
+refresh Refresh checked tabs
+check refresh
+  | clean
+check website
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0

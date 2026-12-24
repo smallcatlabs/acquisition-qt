@@ -5,8 +5,9 @@ spec. `tests/appdriver.h` is the driver, `tests/scenario.cpp` the
 interpreter, `tests/acq_drive.cpp` the same language a line at a time for a
 person or an agent, `tests/scenarios/` the files and
 `tests/scenarios/README.md` the words. `tst_appexpansion` was removed for
-its file; the other suites it was ported from still run beside it. The last
-section proposes a live mode, of which nothing is built.
+its file, and of `tst_appsmoke` the steps of the release smoke list, which
+`RELEASE.md` now names as files; `tst_applogin` still runs beside its
+files. The last section proposes a live mode, of which nothing is built.
 
 ## The idea
 
