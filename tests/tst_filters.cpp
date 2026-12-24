@@ -448,7 +448,7 @@ void FiltersTest::categorySetFindsItsClasses()
 void FiltersTest::categorySetsAreNoClassOfTheGame_data()
 {
     QTest::addColumn<QString>("directory");
-    QTest::newRow("Path of Exile 1") << "payloads-repoe";
+    QTest::newRow("Path of Exile 1") << "repoe";
     QTest::newRow("Path of Exile 2") << "poe2-repoe";
 }
 
@@ -468,7 +468,7 @@ void FiltersTest::categorySetsAreNoClassOfTheGame()
         }
     }
     // Path of Exile 1 has every class of the table.
-    if (directory == "payloads-repoe") {
+    if (directory == "repoe") {
         for (const ItemCategory &category : ItemCategories()) {
             for (const QString &name :
                  category.classes.isEmpty() ? QStringList{category.name} : category.classes) {
@@ -482,7 +482,7 @@ void FiltersTest::categorySetsAreNoClassOfTheGame()
 // the game data has a class of.
 void FiltersTest::categorySetsComeFirstWhenTheGameDataHasThem()
 {
-    const auto all = gameDataWithClasses(classesFixture("payloads-repoe"));
+    const auto all = gameDataWithClasses(classesFixture("repoe"));
     const QStringList sets{"Any Weapon",
                            "One-Handed Weapon",
                            "One-Handed Melee Weapon",
