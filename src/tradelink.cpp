@@ -127,6 +127,10 @@ namespace {
                 if (!Parse(part->str, variant.option) && !Parse(part->str, variant)) {
                     return false;
                 }
+                if (variant.option.isEmpty()) {
+                    Note("What the link asks of an item's name or type could not be read.");
+                    continue;
+                }
                 words.append(variant.option);
                 if (variant.discriminator) {
                     Note(QString("The variant \"%1\" of \"%2\" is not told apart from the others.")
@@ -326,11 +330,22 @@ namespace {
                 Note(QString("The stat %1 has no counterpart here.").arg(shown));
                 return;
             }
-            rows.push_back({.mod = mod_name,
-                            .min = value.min,
-                            .max = value.max,
-                            .weight = value.weight,
-                            .enabled = !group_disabled && !stat.disabled.value_or(false)});
+            const ModRow read{.mod = mod_name,
+                              .min = value.min,
+                              .max = value.max,
+                              .weight = value.weight,
+                              .enabled = !group_disabled && !stat.disabled.value_or(false)};
+            // Twice in a group, one mod of an item would count twice.
+            const auto same = [&read](const ModRow &row) {
+                return row.enabled && read.enabled && (row.mod == read.mod);
+            };
+            if (std::ranges::any_of(rows, same)) {
+                NoteOnce("A stat here is its total from every source, so a stat asked for from "
+                         "several sources in one group is taken once, with the first one's "
+                         "bounds.");
+                return;
+            }
+            rows.push_back(read);
         }
 
         const FilterCatalog &m_catalog;

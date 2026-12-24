@@ -314,6 +314,12 @@ is read as in its *Weighted Sum v2*. The league, the realm and the site's choice
 of listings (*Instant Buyout* and the others) are not used, and the message does
 not mention them.
 
+A stat here is its total from every source, so one that a group asks for from
+several sources (*Explicit* and *Implicit*, say) is taken once, with the first
+one's bounds, and the message says so. The message does not mention a min or max
+on a line the game writes the other way round when its roll is negative
+(*increased* and *reduced*): it comes across as written, and may find nothing.
+
 ## Item table columns
 
 Name · Price · Last Update · Q (quality) · Stack · Corr · Mast (crafted) · Ench ·

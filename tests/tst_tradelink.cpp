@@ -309,6 +309,38 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                                << QStringList{"acquisition.name: Vaal Grace",
                                               "* The variant \"alt_x\" of \"Vaal Grace\" is not "
                                               "told apart from the others."};
+    QTest::newRow("a name and a type without their option")
+        << QByteArray(R"({"name":{},"type":{"discriminator":"alt_x"},"term":"kaom"})")
+        << QStringList{"acquisition.name: kaom",
+                       "* What the link asks of an item's name or type could not be read.",
+                       "* What the link asks of an item's name or type could not be read."};
+
+    const QString sources
+        = "* A stat here is its total from every source, so a stat asked for from "
+          "several sources in one group is taken once, with the first one's "
+          "bounds.";
+    // Said once, whatever the number of them.
+    QTest::newRow("a stat from several sources in one group")
+        << stats(R"({"type":"count","value":{"min":1},"filters":[
+                        {"id":"explicit.stat_3299347043","value":{"min":60}},
+                        {"id":"implicit.stat_3299347043","value":{"min":20}},
+                        {"id":"crafted.stat_3299347043"},
+                        {"id":"explicit.stat_3372524247"}]})")
+        << QStringList{"acquisition.stats: count 1.. [+# to maximum Life 60..; "
+                       "+#% to Fire Resistance ..]",
+                       sources};
+    QTest::newRow("a stat from several sources in a group each")
+        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043"}]},
+                    {"type":"and","filters":[{"id":"implicit.stat_3299347043"}]})")
+        << QStringList{"acquisition.stats: and .. [+# to maximum Life ..] + "
+                       "and .. [+# to maximum Life ..]"};
+    // A row that is switched off counts nothing, so it takes no other's place.
+    QTest::newRow("a stat from several sources, the first switched off")
+        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043","disabled":true},
+                                             {"id":"implicit.stat_3299347043"}]})")
+        << QStringList{"acquisition.stats: and .. [(off) +# to maximum Life ..; "
+                       "+# to maximum Life ..]"};
+
     QTest::newRow("bounds, a flag and sockets")
         << filters(R"("weapon_filters":{"filters":{"aps":{"min":1.5,"max":null}}},
                       "req_filters":{"filters":{"lvl":{"max":60}}},
