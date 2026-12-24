@@ -193,24 +193,21 @@ namespace {
     // and league.
     QStringList oldBytes(const QString &path)
     {
-        return querySqliteFile(path,
-                               "SELECT key, typeof(value), hex(value) FROM data WHERE key IN ('"
-                                   + kKeys.join("', '") + "') ORDER BY key")
-               + querySqliteFile(path,
-                                 "SELECT timestamp, typeof(value), hex(value) FROM currency "
-                                 "ORDER BY timestamp");
+        TestSqliteFile file(path);
+        return file.rows("SELECT key, typeof(value), hex(value) FROM data WHERE key IN ('"
+                         + kKeys.join("', '") + "') ORDER BY key")
+               + file.rows("SELECT timestamp, typeof(value), hex(value) FROM currency "
+                           "ORDER BY timestamp");
     }
     QStringList storedBytes(const QTemporaryDir &dir, const SessionIdentity &scope = kScope)
     {
         const QString where = QString(" WHERE realm = '%1' AND league = '%2'")
                                   .arg(scope.realm(), scope.league());
-        return querySqliteFile(storePath(dir),
-                               "SELECT key, typeof(value), hex(value) FROM league_settings" + where
-                                   + " ORDER BY key")
-               + querySqliteFile(storePath(dir),
-                                 "SELECT timestamp, typeof(value), hex(value) FROM "
-                                 "currency_history"
-                                     + where + " ORDER BY timestamp");
+        TestSqliteFile file(storePath(dir));
+        return file.rows("SELECT key, typeof(value), hex(value) FROM league_settings" + where
+                         + " ORDER BY key")
+               + file.rows("SELECT timestamp, typeof(value), hex(value) FROM currency_history"
+                           + where + " ORDER BY timestamp");
     }
 
     // A file of an earlier version whose history has a page that cannot be
@@ -242,14 +239,13 @@ namespace {
     // by its key. A statement that fails leaves a line that says so.
     QStringList readAsVersion0_18_12Did(const QString &path)
     {
-        QStringList read
-            = querySqliteFile(path,
-                              "SELECT name FROM sqlite_master WHERE name IN ('data', 'currency') "
-                              "ORDER BY name")
-              + querySqliteFile(path, "SELECT timestamp, value FROM currency LIMIT 0");
+        TestSqliteFile file(path);
+        QStringList read = file.rows(
+                               "SELECT name FROM sqlite_master WHERE name IN ('data', 'currency') "
+                               "ORDER BY name")
+                           + file.rows("SELECT timestamp, value FROM currency LIMIT 0");
         for (const QString &key : kKeys) {
-            read += querySqliteFile(path,
-                                    QString("SELECT value FROM data WHERE key = '%1'").arg(key));
+            read += file.rows(QString("SELECT value FROM data WHERE key = '%1'").arg(key));
         }
         return read;
     }

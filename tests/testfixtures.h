@@ -7,7 +7,10 @@
 
 #include <QDir>
 #include <QSqlDatabase>
+#include <QString>
+#include <QStringList>
 #include <QTemporaryDir>
+#include <QVariant>
 
 #include "applybuyout.h"
 #include "buyoutmanager.h"
@@ -45,16 +48,66 @@ std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const SessionIdent
 // `account`, opened for Standard in the realm `pc`.
 std::unique_ptr<UserStore> openTestUserStore(const QDir &dir, const QString &account);
 
-// What an SQLite file holds, as text, read through a connection of its own:
-// its journal mode, user_version, schema (sqlite_master) and every row of
-// every table, in a stable order. Two files hold the same content exactly
-// when their dumps are equal, whatever SQLite's housekeeping did to the
-// bytes. A file that cannot be read gives one line saying so.
+// A connection of a test's own to the SQLite file at a path, open for as
+// long as the object lives: to arrange what the application then finds in
+// the file, and to read what it left there. A test that looks at a file
+// several times in a row makes one and asks it; the functions below that
+// take a path make one for a single call.
+//
+// It does not wait for the disk (PRAGMA synchronous=OFF, a setting of the
+// connection that is not written into the file). Nothing a test arranges
+// has to survive the machine stopping, and that wait was most of what the
+// tests on files took on Windows (BUILD.md, "Adding a test"). The
+// application opens its own connections, and they wait as it tells them
+// to. A connection a test opens to leave a file as a stopped build leaves
+// it (a hot journal, a log not yet written back) is not one of these.
+//
+// While it is open the file has a second user: SQLite then leaves the
+// file's journal mode as it is, and on Windows the file cannot be removed
+// or replaced. So it is closed, by the end of its scope, before the
+// application is given the file again.
+class TestSqliteFile
+{
+public:
+    explicit TestSqliteFile(const QString &path);
+    ~TestSqliteFile();
+    TestSqliteFile(const TestSqliteFile &) = delete;
+    TestSqliteFile &operator=(const TestSqliteFile &) = delete;
+
+    // Whether the file opened, and why not.
+    bool isOpen() const { return m_db.isOpen(); }
+    QString error() const;
+    // The connection, for a query of the test's own.
+    QSqlDatabase &db() { return m_db; }
+
+    // Runs `statements` in order. False, with a warning, at the first that
+    // fails.
+    bool run(const QStringList &statements);
+    // The rows `sql` gives: one line per row, its columns joined by '|'. A
+    // query that fails gives one line saying so, and so does a file that did
+    // not open.
+    QStringList rows(const QString &sql);
+    // The first column of the first row `sql` gives; nothing when there is
+    // no row or the query fails.
+    std::optional<QVariant> value(const QString &sql);
+    // What the file holds, as text: its journal mode, user_version, schema
+    // (sqlite_master) and every row of every table, in a stable order. Two
+    // files hold the same content exactly when their dumps are equal,
+    // whatever SQLite's housekeeping did to the bytes. A file that cannot
+    // be read gives one line saying so.
+    QStringList dump();
+
+private:
+    const QString m_connection;
+    QSqlDatabase m_db;
+};
+
+// TestSqliteFile::dump of the file at `path`, through a connection made for
+// the call.
 QStringList dumpSqliteContent(const QString &path);
 
-// The rows `sql` gives on the SQLite file at `path`, read through a
-// connection of its own: one line per row, its columns joined by '|'. A
-// query that fails gives one line saying so.
+// TestSqliteFile::rows of the file at `path`, through a connection made for
+// the call.
 QStringList querySqliteFile(const QString &path, const QString &sql);
 
 // What the user store at `path` holds of the settings of `scope`'s realm
@@ -64,10 +117,9 @@ QStringList querySqliteFile(const QString &path, const QString &sql);
 // timestamp, the clock's, left out).
 QStringList dumpStoredSettings(const QString &path, const SessionIdentity &scope);
 
-// Runs `statements` on the SQLite file at `path`, in order, through a
-// connection of its own that is closed before it returns: a trigger that
-// makes a write fail, a table hidden so a read fails. False, with a
-// warning, at the first that fails.
+// TestSqliteFile::run on the file at `path`, through a connection made for
+// the call and closed before it returns: a trigger that makes a write fail,
+// a table hidden so a read fails.
 bool runOnSqliteFile(const QString &path, const QStringList &statements);
 
 // A store whose keys a test reads and writes by name, to set up what the
@@ -92,16 +144,21 @@ public:
 // The settings of one league in the user store at a path, which a test
 // reads and writes by key through a connection of its own, as TestDataStore
 // does a file's: to set up what the next session finds and to check what
-// this one saved.
+// this one saved. The connection is one TestSqliteFile, open from when this
+// is made until it goes. Made after the store is opened and gone after the
+// store is closed, as BuyoutManagerFixture has it, it is the store's last
+// user: SQLite writes the store's log back into the file when the last
+// connection closes, and so does it here, where nothing waits for the disk,
+// and not at the close of the application's connection, which would.
 class TestLeagueKeys
 {
 public:
-    TestLeagueKeys(QString store_path, const SessionIdentity &scope);
+    TestLeagueKeys(const QString &store_path, const SessionIdentity &scope);
     bool Set(const QString &key, const QString &value);
     QString Get(const QString &key, const QString &default_value = "");
 
 private:
-    const QString m_path;
+    TestSqliteFile m_file;
     const QString m_realm;
     const QString m_league;
 };
