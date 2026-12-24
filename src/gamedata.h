@@ -18,6 +18,7 @@
 
 #include "affixtable.h"
 #include "modcatalogue.h"
+#include "modtable.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
 
@@ -79,6 +80,15 @@ public:
         QString mod_name;
     };
     TradeStat TradeStatOf(const QString &id) const;
+
+    // The game writes many stats two ways, by the sign of the value: "10%
+    // reduced Movement Speed" is -10 of "#% increased Movement Speed". The
+    // trade site has one of the two texts for both, usually but not always
+    // the one above zero. For a mod name that is the other one, this is the
+    // site's, whose value is this name's negated (#780); empty for any other
+    // name. The stat translations say which texts are one stat, which of
+    // them print it negated, and which is the site's.
+    QString NegatedNameOf(const QString &name) const;
 
     // Whether the first of the stat translations, the main one, gave any mod
     // name. An export can go out with it empty, which is no error in the
@@ -180,6 +190,7 @@ private:
     QStringList m_mod_names;
     bool m_names_mods{false};
     std::unordered_map<QString, QString> m_trade_stats; // id -> the site's text
+    ModNameMap m_negated_names;                         // name -> the site's name
     AffixTable m_affixes;
 };
 

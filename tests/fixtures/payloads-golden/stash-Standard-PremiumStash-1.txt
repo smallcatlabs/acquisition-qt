@@ -206,6 +206,7 @@ properties:
 requirements: Int 34, Level 43, Str 34
 mod table:
   #% less Ignite Duration = 50
+  #% more Ignite Duration = -50
   +# to maximum Life = 56
   +#% to Chaos Resistance = 40
   +#% total Resistance = 40
@@ -400,6 +401,7 @@ properties:
 requirements: Int 138, Level 65
 mod table:
   #% increased Energy Shield = 50
+  #% increased Energy Shield Recharge Rate = -50
   #% reduced Energy Shield Recharge Rate = 50
   +# to maximum Mana = 69
   +#% to Cold Damage over Time Multiplier = 50

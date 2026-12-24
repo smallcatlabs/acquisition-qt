@@ -99,6 +99,21 @@ only lines with that same number. A line with two numbers, such as
 negative roll keeps its sign: `-22% to Lightning Resistance` is
 `+#% to Lightning Resistance` with the value -22.
 
+The game writes many mods the other way round when the roll is negative:
+*reduced* for *increased*, *less* for *more*, *Lose* for *Gain*. The trade site
+has one stat for both, and an item here has that stat too, below zero. Boots
+with `10% reduced Movement Speed` are found by `#% increased Movement Speed`
+with a max of -10, or with a range across zero such as -10 to 5. If an item has
+both forms, they add up: `15% increased Attack Speed` and
+`10% reduced Attack Speed` are `#% increased Attack Speed` 5. For a few mods the
+site's stat is the *reduced* one, such as `#% reduced Effect of Curses on you`,
+and it is the *increased* line that is below zero.
+
+The line's own name still finds it as well: `#% reduced Movement Speed` with a
+min of 10 finds the same boots. In a Weighted Sum v2 use one of the two names, not
+both, or the line counts twice. A line the trade site has no stat for has its
+own name only.
+
 ### Lines the game data has no name for
 
 The names the Stat Filters offer come from the game data Acquisition downloads.
@@ -184,7 +199,8 @@ all-resistance lines. The list mirrors the one poe.trade used.
 
 Lines of every kind feed into the sum, implicit and explicit ones and the
 lines of allocated crucible passives alike, with their signs, so a
-negative resistance lowers the totals it belongs to. A pseudomod is only
+negative resistance lowers the totals it belongs to, and
+`10% reduced Attack Speed` lowers `+#% total Attack Speed` by 10. A pseudomod is only
 present on an item that has at least one of its contributing mods.
 
 ### Resistances
