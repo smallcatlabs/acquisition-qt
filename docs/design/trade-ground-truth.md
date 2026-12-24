@@ -371,9 +371,9 @@ Please reduce the amount of filters used. Logging in will increase this
 limit." That is a limit of the anonymous API and says nothing of the
 query's shape. The owner then opened the third's link in a browser while
 logged in, December 24, 2026: "the weighted rings link works on the trade
-site". Not established: that the site's form shows each field of such a
-link as this application has it. The searches were run by the maintainer's
-leave, as those of T37 to T45 were.
+site", and of the site's form against this application's: "from what i
+can tell, the fields matched." That is one link, compared by eye. The
+searches were run by the maintainer's leave, as those of T37 to T45 were.
 
 ### The API
 
