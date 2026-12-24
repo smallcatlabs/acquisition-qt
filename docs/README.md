@@ -78,6 +78,9 @@ where it came from and how it changes.
   — the same two for the Path of Exile 2 scenes.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
+- `tools/legacy_dataset/README.md` — the legacy reference dataset the
+  application carries (`data/legacy/`): its sources and their licences, its
+  format, and how it is refreshed for a release.
 - `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
   project the `mutex_definition` tests configure, and what each case shows.
 

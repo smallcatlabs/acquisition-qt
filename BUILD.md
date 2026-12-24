@@ -93,6 +93,15 @@ comments there only when something is new. To see the findings without the
 issue, run `.github/scripts/watch-dependencies.py`. It does not look at the
 libraries sentry-native brings as submodules, such as crashpad.
 
+The application also carries third-party data: the legacy reference dataset
+(`data/legacy/legacy_reference.json`), which a script writes from a copy of
+Path of Building Community's unique items, kept in `data/legacy/pathofbuilding`
+at the commit its `REVISION` names, under the MIT licence beside it. The
+dataset carries that licence's notice in itself.
+`tools/legacy_dataset/README.md` says how it is made and refreshed; the
+`legacy_dataset` test fails when the dataset is not what the script writes
+from the copy.
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests

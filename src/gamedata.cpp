@@ -395,6 +395,11 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
         data->m_affixes = BuildAffixes(mods, std::move(item_domains));
     }
 
+    // Not RePoE's, and not every game's: no bytes are no error (#840).
+    if (const auto error = LegacyReference::Read(files.legacy_reference, data->m_legacy_reference)) {
+        data->m_errors.append("Error parsing the legacy reference dataset: " + *error);
+    }
+
     return data;
 }
 

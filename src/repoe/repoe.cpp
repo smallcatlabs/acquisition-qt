@@ -4,6 +4,7 @@
 #include "repoe.h"
 
 #include <QDir>
+#include <QFile>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSaveFile>
@@ -38,6 +39,9 @@ struct RePoE::Source
     // The stat translations, which the two exports name differently, the
     // main one first.
     QStringList stat_translations;
+    // The legacy reference dataset the application carries for the game
+    // (#840), in its resources; empty for a game that has none.
+    QString legacy_reference;
 };
 
 // Path of Exile 1's files stay in the directory they have always been in:
@@ -48,10 +52,12 @@ const RePoE::Source &RePoE::SourceOf(poe::Game game)
     static const Source poe1{.url = "https://repoe-fork.github.io",
                              .folder = "repoe",
                              .stat_translations = {"stat_translations.min.json",
-                                                   "stat_translations/necropolis.min.json"}};
+                                                   "stat_translations/necropolis.min.json"},
+                             .legacy_reference = LegacyReference::BundledPath()};
     static const Source poe2{.url = "https://repoe-fork.github.io/poe2",
                              .folder = "repoe/poe2",
-                             .stat_translations = {"stat_translations/stat_descriptions.min.json"}};
+                             .stat_translations = {"stat_translations/stat_descriptions.min.json"},
+                             .legacy_reference = {}};
     switch (game) {
     case poe::Game::PathOfExile1:
         return poe1;
@@ -323,7 +329,14 @@ std::shared_ptr<const GameData> RePoE::Build(const QString &suffix)
     GameDataFiles files{.item_classes = ReadFile("item_classes.min.json" + suffix),
                         .base_items = ReadFile("base_items.min.json" + suffix),
                         .stat_translations = {},
-                        .mods = ReadFile("mods.min.json" + suffix)};
+                        .mods = ReadFile("mods.min.json" + suffix),
+                        .legacy_reference = {}};
+    // Carried in the application, so the same for the saved files and for a
+    // download.
+    if (QFile bundled{m_source->legacy_reference};
+        !m_source->legacy_reference.isEmpty() && bundled.open(QIODevice::ReadOnly)) {
+        files.legacy_reference = bundled.readAll();
+    }
     for (const auto &filename : m_source->stat_translations) {
         files.stat_translations.push_back(ReadFile(filename + suffix));
     }
