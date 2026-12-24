@@ -58,12 +58,10 @@ namespace {
     }
 
     // A stat's name, which can be longer than the box: its start is shown
-    // when it is not being edited, and the tool tip has it whole.
+    // when it is not being edited. Its row gives it its tool tip.
     class NameBox final : public QLineEdit
     {
     public:
-        NameBox() { connect(this, &QLineEdit::textChanged, this, &QWidget::setToolTip); }
-
         void showName(const QString &name)
         {
             setText(name);
@@ -128,6 +126,7 @@ public:
         m_enabled->setToolTip("Use this filter");
         m_modText->setObjectName("modsRowName");
         m_modText->setPlaceholderText("stat");
+        QObject::connect(m_modText, &QLineEdit::textChanged, m_modText, [this] { checkName(); });
         m_modText->showName(state.mod);
         m_delete = deleteButton("modsRowDelete", "Remove this filter");
 
@@ -199,6 +198,23 @@ public:
     }
 
     void showWeight(bool shown) { m_weightText->setVisible(shown); }
+
+    // Shows whether the text is a mod's name (#778): text that is not finds
+    // nothing. Before the game data loads there are no names, and nothing is
+    // marked. The tool tip of a name has it whole, as the box may not.
+    void checkName()
+    {
+        const QString name = m_modText->text().trimmed();
+        const bool invalid = !name.isEmpty() && (m_modNames.size() > 0)
+                             && !m_modNames.contains(name);
+        ShowFieldValidity(
+            *m_modText,
+            invalid,
+            "Not a stat's name: type a word of the name and choose it from the list.");
+        if (!invalid) {
+            m_modText->setToolTip(m_modText->text());
+        }
+    }
 
     ModRow state() const
     {
@@ -296,6 +312,13 @@ public:
         }
         stops.push_back(m_addButton);
         return stops;
+    }
+
+    void checkNames()
+    {
+        for (const auto &row : m_rows) {
+            row->checkName();
+        }
     }
 
     StatGroup state() const
@@ -419,6 +442,13 @@ void ModsFilterForm::loadFrom(const FilterState &state)
 void ModsFilterForm::reset()
 {
     show({});
+}
+
+void ModsFilterForm::modNamesChanged()
+{
+    for (const auto &group : m_groups) {
+        group->checkNames();
+    }
 }
 
 void ModsFilterForm::show(const ModsState &state)

@@ -105,6 +105,7 @@ private slots:
     void statGroupsFitTheFormsColumn_data();
     void statGroupsFitTheFormsColumn();
     void refreshedItemsNamesJoinTheModsList();
+    void modRowIsMarkedWhileNoListHasItsName();
     void modsListIsInTheOrderOfTheLoadedItems();
     void eachSearchKeepsItsOwnSelectionModel();
     void missingItemImageShowsNoImage();
@@ -1656,6 +1657,47 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     QVERIFY(offered("#% reduced Hiring Fee"));
     QVERIFY(offered("Allocates Watchtowers"));
     QCOMPARE(held->text(), "Free typed mod");
+}
+
+// #778: a row marked as naming no mod loses the mark when a snapshot or a
+// tab's delta brings an item with that name, which the row then finds, and
+// has it again when newly loaded game data starts the names over.
+void MainWindowTest::modRowIsMarkedWhileNoListHasItsName()
+{
+    MainWindowFixture fixture;
+    auto *addButton = fixture.window->findChild<QPushButton *>("modsAddButton");
+    QVERIFY(addButton);
+    addButton->click();
+    addButton->click();
+    const auto boxes = fixture.window->findChildren<QLineEdit *>("modsRowName");
+    QCOMPARE(boxes.size(), 2);
+    boxes.at(0)->setText("Allocates Watchtowers");
+    boxes.at(1)->setText("#% reduced Hiring Fee");
+    const auto marked = [&boxes] {
+        QList<bool> marks;
+        for (const QLineEdit *box : boxes) {
+            marks << !box->styleSheet().isEmpty();
+        }
+        return marks;
+    };
+    QCOMPARE(marked(), QList<bool>({true, true}));
+
+    const ItemLocation tab = makeTestStashLocation();
+    const auto belt = [&fixture, &tab](const QString &id, const QString &lines) {
+        return makeBeltWithMods(*fixture.gameData, tab, id, lines);
+    };
+    fixture.itemsManager
+        ->OnItemsRefreshed({belt("whole", R"json("enchantMods": ["Allocates Watchtowers"])json")},
+                           {tab},
+                           false);
+    QCOMPARE(marked(), QList<bool>({false, true}));
+    fixture.itemsManager->OnTabRefreshed(
+        tab,
+        {belt("delta", R"json("explicitMods": [{"description": "9% reduced Hiring Fee"}])json")});
+    QCOMPARE(marked(), QList<bool>({false, false}));
+
+    fixture.window->OnGameDataLoaded(fixture.gameData);
+    QCOMPARE(marked(), QList<bool>({true, true}));
 }
 
 // #541, ruled 2026-12-07: the Mods filter's list offers the names that more

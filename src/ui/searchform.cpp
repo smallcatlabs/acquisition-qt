@@ -699,6 +699,13 @@ void SearchForm::refreshChoices()
     }
 }
 
+void SearchForm::modNamesChanged()
+{
+    for (const auto &adapter : m_adapters) {
+        adapter->modNamesChanged();
+    }
+}
+
 void SearchForm::saveBoundState(qsizetype index)
 {
     if (!m_boundSearch) {

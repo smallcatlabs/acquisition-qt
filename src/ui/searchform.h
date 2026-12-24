@@ -61,6 +61,9 @@ public:
     // Replaces the choices a list offers, keeping the one chosen. Only a
     // list has any.
     virtual void setChoices(const QStringList &) {}
+    // The names the Mods filter offers are others now. Only that filter
+    // shows whether it has a name of them.
+    virtual void modNamesChanged() {}
 };
 
 // The top row, then the trade site's groups, each under a heading that is a
@@ -96,6 +99,8 @@ public:
     // list comes from the game data, which can arrive after the form was
     // built (#386, FilterCatalog::SetGameData).
     void refreshChoices();
+    // To be called when the form's `modNames` has gained or lost names.
+    void modNamesChanged();
 
 private:
     struct Group
