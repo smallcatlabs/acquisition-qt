@@ -60,10 +60,10 @@ QString ModCatalogue::generic(const QString &line)
 std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
                                                        const QString &generic_line) const
 {
-    if (m_names.contains(generic_line)) {
+    if (const auto name = m_names.find(generic_line); name != m_names.end()) {
         double value = 0.0;
         if (Util::MatchMod(generic_line.toStdString().c_str(), line.toStdString().c_str(), &value)) {
-            return Match{generic_line, value};
+            return Match{*name, value};
         }
     }
     const auto bucket = m_by_shape.find(shape(line));
