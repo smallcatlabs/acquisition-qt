@@ -13,6 +13,7 @@
 #include "filters/filterspec.h"
 #include "filters/itemcategories.h"
 #include "gamedata.h"
+#include "modlist.h"
 #include "util/gunzip.h"
 #include "util/json_glaze.h"
 
@@ -316,6 +317,19 @@ namespace {
                        : QString();
         }
 
+        // The mod the site's stat `id` asks for: `mod_name` from the source
+        // that begins the id, or by itself for a pseudo stat. Empty when a
+        // source is not told apart here ("scourge"), as its lines are not
+        // found by another's name.
+        static QString ModOf(const QString &id, const QString &mod_name)
+        {
+            const QString source = id.section('.', 0, 0);
+            if (mod_name.isEmpty() || (source == "pseudo")) {
+                return mod_name;
+            }
+            return StatSources().contains(source) ? SourcedName(source, mod_name) : QString();
+        }
+
         void ReadStat(const Stat &stat, std::vector<ModRow> &rows)
         {
             const auto [text, mod_name] = m_game_data.TradeStatOf(stat.id);
@@ -328,11 +342,12 @@ namespace {
                          .arg(shown));
                 return;
             }
-            if (mod_name.isEmpty()) {
+            const QString mod = ModOf(stat.id, mod_name);
+            if (mod.isEmpty()) {
                 Note(QString("The stat %1 has no counterpart here.").arg(shown));
                 return;
             }
-            const ModRow read{.mod = mod_name,
+            const ModRow read{.mod = mod,
                               .min = value.min,
                               .max = value.max,
                               .weight = value.weight,
@@ -342,9 +357,8 @@ namespace {
                 return row.enabled && read.enabled && (row.mod == read.mod);
             };
             if (std::ranges::any_of(rows, same)) {
-                NoteOnce("A stat here is its total from every source, so a stat asked for from "
-                         "several sources in one group is taken once, with the first one's "
-                         "bounds.");
+                NoteOnce("Two of the site's stats are one mod here, which a group asks for once, "
+                         "with the bounds of the first.");
                 return;
             }
             rows.push_back(read);
