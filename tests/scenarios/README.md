@@ -9,7 +9,7 @@ each line does, what a checkpoint shows and the rules below are the driver's
 what is not built yet. It is a prototype. A scenario of a suite that is a
 file here is removed from the suite, once the file is shown to fail for what
 it failed for (`tests/mutation`): `tst_appexpansion` is gone whole, and of
-`tst_appsmoke` the steps of the release smoke list.
+`tst_appsmoke` all but what a file cannot say.
 
 ## Where a file lives is how often it runs
 
