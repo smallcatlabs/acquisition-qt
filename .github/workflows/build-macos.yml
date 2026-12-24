@@ -74,7 +74,7 @@ jobs:
       run: cmake --build build --parallel 3
 
     - name: Test
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure --parallel
 
     # The dSYM is produced by dsymutil in a POST_BUILD step in CMakeLists.txt.
     # Uploading before macdeployqt is fine: install_name_tool rewrites load
