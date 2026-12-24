@@ -41,6 +41,7 @@ requirements: Level {0} in {1} 3
 mod table:
   #% increased Projectile Attack Damage = 51
   #% reduced Hiring Fee = 9
+  The Ring's Cut increased by #% = -8
   The Ring's Cut reduced by #% = 8
 tooltip:
   <center><font color='#fff'>Dusk Material Fragmenting Arrowhead</font><hr>

@@ -340,9 +340,7 @@ and the others) are not used, and the message does not mention them.
 
 A stat here is its total from every source, so one that a group asks for from
 several sources (*Explicit* and *Implicit*, say) is taken once, with the first
-one's bounds, and the message says so. The message does not mention a min or max
-on a line the game writes the other way round when its roll is negative
-(*increased* and *reduced*): it comes across as written, and may find nothing.
+one's bounds, and the message says so.
 
 ## Item table columns
 

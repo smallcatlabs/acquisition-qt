@@ -49,6 +49,8 @@ private slots:
     void totalEnergyShieldSumsEverySection();
     void templateWithLiteralNumber();
     void negativeRollReducesResistanceTotals();
+    void aNegatedLineIsAlsoTheSitesStatBelowZero();
+    void aNegatedLineAddsToTheSameStatAndItsTotals();
     void rangeIsAveraged();
     void clusterNotableIsPresent();
     void literalSignWinsOverSignedPlaceholder();
@@ -703,6 +705,55 @@ void ItemTest::negativeRollReducesResistanceTotals()
     QCOMPARE(table.at("+#% total Resistance"), 4.0);
 }
 
+// #780: a line the game writes the other way round below zero is also the
+// stat the trade site names, with the site's sign. Its own name stays.
+void ItemTest::aNegatedLineIsAlsoTheSitesStatBelowZero()
+{
+    const auto data = realStatTranslations();
+
+    const auto tab = json::readStash(readScene("stash-in-folder.json"));
+    QVERIFY(tab);
+    Items items;
+    AppendWireItems(*data, *tab, makeTestStashLocation(), items);
+    const auto named = [&items](const QString &name) {
+        const auto item = std::ranges::find(items, name, [](const auto &it) { return it->name(); });
+        return item != items.end() ? (*item)->mod_table() : ModTable{};
+    };
+    const ModTable helmet = named("Foulborn Rime Gaze");
+    QVERIFY(helmet.contains("#% increased Energy Shield Recharge Rate"));
+    QCOMPARE(helmet.at("#% increased Energy Shield Recharge Rate"), -50.0);
+    QCOMPARE(helmet.at("#% reduced Energy Shield Recharge Rate"), 50.0);
+    const ModTable gloves = named("Replica Volkuur's Guidance");
+    QVERIFY(gloves.contains("#% more Ignite Duration"));
+    QCOMPARE(gloves.at("#% more Ignite Duration"), -50.0);
+    QCOMPARE(gloves.at("#% less Ignite Duration"), 50.0);
+
+    // The site's text of this stat is the *reduced* one, so the *increased*
+    // line is the one below zero.
+    const ModTable ring = readSceneItem("character-wickerman.json", "Topaz Ring", *data)->mod_table();
+    QCOMPARE(ring.at("#% reduced Effect of Curses on you"), 60.0);
+    QVERIFY(!ring.contains("#% increased Effect of Curses on you"));
+    const auto cursed = makeItem(*data, "cursed", R"json(,
+        "explicitMods": [{"description": "20% increased Effect of Curses on you"}]
+    )json");
+    QVERIFY(cursed->mod_table().contains("#% reduced Effect of Curses on you"));
+    QCOMPARE(cursed->mod_table().at("#% reduced Effect of Curses on you"), -20.0);
+}
+
+// #780: the two forms of one stat on an item add up under the site's name,
+// and a pseudo-mod counts the negated line below zero, as the site's does.
+void ItemTest::aNegatedLineAddsToTheSameStatAndItsTotals()
+{
+    const auto item = makeItem(*realStatTranslations(), "both-forms", R"json(,
+        "implicitMods": [{"description": "15% increased Attack Speed"}],
+        "explicitMods": [{"description": "10% reduced Attack Speed"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("#% increased Attack Speed"), 5.0);
+    QCOMPARE(table.at("#% reduced Attack Speed"), 10.0);
+    QCOMPARE(table.at("+#% total Attack Speed"), 5.0);
+}
+
 // A line with two numbers is filed under its template with their mean.
 void ItemTest::rangeIsAveraged()
 {
@@ -1353,9 +1404,12 @@ void ItemTest::literalSignWinsOverSignedPlaceholder()
         ]
     )json");
     const ModTable &table = item->mod_table();
-    QCOMPARE(table.size(), size_t(1));
+    QCOMPARE(table.size(), size_t(2));
     QCOMPARE(table.at("-# to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"),
              5.0);
+    // And, as the negated form of it, to the site's stat (#780).
+    QCOMPARE(table.at("+# to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"),
+             -5.0);
 }
 
 static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,

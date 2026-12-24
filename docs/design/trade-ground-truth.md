@@ -228,6 +228,34 @@ verbatim: "Trade Site search URLs will no longer use short ids, and will
 instead encode the entire search." The notes do not name the encoding. The
 links show it:
 
+**T37. A line the game writes the other way round below zero is the
+site's one stat with a negative value.** [SITE — Confirmed for
+*increased*/*reduced* and *faster*/*slower*; observed by search,
+December 23, 2026, Standard, any status]
+`explicit.stat_2250533757` (`#% increased Movement Speed`) with `max` -1
+found items whose line reads `5% reduced Movement Speed` or
+`10% reduced Movement Speed` (Lavianga's Wisdom, Marohi Erqi); the line
+in the reply carries that stat's hash and the magnitude -5 or -10. The
+same stat with `min` -10 and `max` 5 found `5% increased Movement Speed`
+(The Dancing Dervish, Briskwrap) and `5% reduced` and `10% reduced` lines
+alike: one range runs across zero. In the same replies
+`Bleeding on you expires 75% slower while Moving` has the magnitude -75,
+and `-118 Fire Damage taken from Hits` magnitudes of -200 to -100. Of
+*more*/*less* and *Gain*/*Lose* nothing was seen (#780).
+
+**T38. A negative line lowers the site's pseudo totals.** [SITE —
+Confirmed for the total cold resistance; observed by search, December
+23, 2026, Standard, any status]
+`pseudo.pseudo_total_cold_resistance` with `max` -1 found items whose only
+resistance line is `-22% to all Elemental Resistances` (Immortal Flesh;
+hash `explicit.stat_2901986750`, magnitudes -25 to -15) or
+`-50% to all Elemental Resistances` (Maligaro's Lens). So a line of all
+elemental resistances counts toward the cold total, with its sign (#780).
+
+The searches of T37 and T38 were run by the maintainer's leave for this
+work, not read by the maintainer in a browser as the SITE tag otherwise
+means.
+
 - The link of a search saved on December 23, 2026 (league Covens) ends in
   `H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA`,
   which decodes to

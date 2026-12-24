@@ -29,6 +29,11 @@ for spell suppression, for a weapon's own physical damage and for an armour's
 own armour. The trade site searches read by `tst_tradelink` ask for them, and
 the site adds "(Local)" to the text of the last two (#766).
 
+Five more were copied from the same excerpt on the same day, the first there
+for each of movement speed, attack speed, energy shield recharge rate, ignite
+duration and the effect of curses on you: stats the game writes the other way
+round below zero (#780). The site's text of the last is the *reduced* one.
+
 ## `mods.json`
 
 Whole entries of `mods.min.json`, copied byte for byte, one source entry
