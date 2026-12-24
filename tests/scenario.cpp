@@ -64,6 +64,11 @@ namespace {
 
     constexpr const char *kTokenUrl = "https://www.pathofexile.com/oauth/token";
 
+    // A file a `restart` leaves in the data directory it hands on. The next
+    // process takes over, and removes at its end, only a directory that
+    // holds it: never one that somebody named on the command line.
+    constexpr const char *kHandedOn = "scenario-handed-on";
+
     // Everything logged while the scenario runs, the application's log and
     // Qt's own messages; and of it the lines that fail a scenario: an error
     // the application logged, and what the model tester found.
@@ -233,7 +238,8 @@ namespace {
                 // this one left, with a new script.
                 m_fixture = std::make_unique<AppFixture>([this](AppFixture &f) {
                     if (!QDir(f.dir.path()).removeRecursively()
-                        || !QDir().rename(m_options.data, f.dir.path())) {
+                        || !QDir().rename(m_options.data, f.dir.path())
+                        || !QFile::remove(f.dir.filePath(kHandedOn))) {
                         qFatal("scenario: cannot take over %s", qPrintable(m_options.data));
                     }
                 });
@@ -455,19 +461,25 @@ namespace {
                 const QString url = f.apiUrl(
                     QString("/stash/%1/%2").arg(f.kLeague, f.tabs[tab - 1].id));
                 const QByteArray body = "{\"stash\":" + f.tabs[tab - 1].reply + "}";
+                // Only the tab's own reply, not the probe before it, and only
+                // until `release`: after it the fixture answers again.
+                const auto on = std::make_shared<bool>(true);
                 f.network->answer(
-                    [url, body](QNetworkAccessManager::Operation,
-                                const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
-                        if (asked.toString() != url) {
+                    [url, body, on](QNetworkAccessManager::Operation op,
+                                    const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
+                        if (!*on || (op != QNetworkAccessManager::GetOperation)
+                            || (asked.toString() != url)) {
                             return std::nullopt;
                         }
                         return ScriptedNetwork::Answer{.body = body,
                                                        .headers = apiHeaders("stash-request-limit"),
                                                        .hold = true};
                     });
-                m_held_urls << url;
+                m_holds.push_back({url, f.network->requests().size(), on});
             } else if (step.text == "release") {
-                m_held_urls.clear();
+                for (const Hold &hold : std::exchange(m_holds, {})) {
+                    *hold.on = false;
+                }
                 if (f.network->release() == 0) {
                     return "no reply was kept back";
                 }
@@ -574,10 +586,15 @@ namespace {
                 // Until every reply told to be kept back has been asked for.
                 const bool asked = QTest::qWaitFor(
                     [&] {
-                        return std::ranges::all_of(m_held_urls, [&](const QString &url) {
-                            return !m_fixture->network
-                                        ->requested(QNetworkAccessManager::GetOperation, url)
-                                        .isEmpty();
+                        const auto &requests = m_fixture->network->requests();
+                        return std::ranges::all_of(m_holds, [&](const Hold &hold) {
+                            return std::ranges::any_of(
+                                requests.begin() + qsizetype(hold.from),
+                                requests.end(),
+                                [&](const ScriptedNetwork::Request &asked) {
+                                    return (asked.op == QNetworkAccessManager::GetOperation)
+                                           && (asked.url.toString() == hold.url);
+                                });
                         });
                     },
                     m_options.timeout_ms);
@@ -986,6 +1003,9 @@ namespace {
             m_fixture->dir.setAutoRemove(false);
             const QString data = m_fixture->dir.path();
             m_fixture.reset();
+            if (QFile mark(QDir(data).filePath(kHandedOn)); !mark.open(QIODevice::WriteOnly)) {
+                return "cannot mark the data directory for the next process";
+            }
             m_handed_on = QProcess::execute(QCoreApplication::applicationFilePath(),
                                             QStringList{m_options.suite,
                                                         m_path,
@@ -1016,7 +1036,14 @@ namespace {
                 // How each refresh ends; and from the request to its one
                 // terminal event, a refresh is on its way.
                 items.setProperty("acq_scenario_watched", true);
+                // A refresh the timer asks for is run, or dropped without a
+                // word, nearly always because one is on its way already. (One
+                // dropped before the first load would leave this set; the
+                // sure form of the rule is a check in the product code.)
                 QObject::connect(&items, &ItemsManager::UpdateSignal, &items, [this] {
+                    m_in_refresh = true;
+                });
+                QObject::connect(&items, &ItemsManager::AutoUpdateSignal, &items, [this] {
                     m_in_refresh = true;
                 });
                 QObject::connect(&items,
@@ -1179,8 +1206,16 @@ namespace {
         QHash<QString, QStringList> m_printed; // the tree, and its rows, as last printed in full
         QStringList m_refreshes;               // how each refresh ended
         qsizetype m_awaited = 0;               // refreshes a line has waited for
-        QStringList m_held_urls;               // whose replies are kept back
-        QPointer<QLineEdit> m_box;             // the one typed in last
+        // A reply kept back: its address, how many requests had been made
+        // when it was told to be, and whether it still is.
+        struct Hold
+        {
+            QString url;
+            size_t from;
+            std::shared_ptr<bool> on;
+        };
+        std::vector<Hold> m_holds;
+        QPointer<QLineEdit> m_box; // the one typed in last
         std::optional<QString> m_answer;
         std::optional<int> m_handed_on;
         bool m_in_refresh = false;
@@ -1227,6 +1262,14 @@ namespace {
         }
         options.suite = QString::fromUtf8(name);
         options.flags = flags;
+        if (!options.data.isEmpty() && !QFile::exists(QDir(options.data).filePath(kHandedOn))) {
+            std::fprintf(stderr,
+                         "acq_tests %s: --data is for the process a `restart` starts, and %s is "
+                         "not a directory one left\n",
+                         name,
+                         qPrintable(options.data));
+            return 2;
+        }
         if (target.isEmpty() || target.startsWith('-')) {
             std::fprintf(stderr,
                          "Usage: acq_tests %s <file.scenario | directory> [--trace[=<directory>]] "
