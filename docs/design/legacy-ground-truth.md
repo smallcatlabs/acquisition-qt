@@ -191,18 +191,19 @@ leaves no trace of the old range.
 **L16. A spawn weight proves nothing in either direction.** [REPOE — Confirmed]
 Modifiers that can be had today without a weight: those of Essences, the
 temple of Atzoatl, Elevated modifiers (all 247 rows) and beast aspects. Modifiers of
-closed sources that keep one: Infamous (28 rows, domain `mercenary`) and
-Haunted (`necropolis_*` tags). Elevated and Atzoatl modifiers are told by their
-affix name alone.
+a closed source that keep one: Haunted (`necropolis_*` tags). Elevated and
+Atzoatl modifiers are told by their affix name alone.
 
 **L17. About half of the retired affixes cannot be seen on an item.** [REPOE —
 High; a comparison of text and ranges across all item classes]
-Of the 7,999 prefix and suffix rows of equipment, flasks and jewels, 6,155 have
-a source that is open, 1,811 have none and 33 are unsettled (Q4). Of the 1,811:
+Of the 7,999 prefix and suffix rows of equipment, flasks and jewels, 6,183 have
+a source that is open, 1,783 have none and 33 are unsettled. The 52 rows of the
+Sentinel league's recombinators are counted among the 1,783, which is not
+settled either (Q4). Of the 1,783:
 
 | What an item shows | Rows |
 |---|---|
-| a line no open row gives | 426 |
+| a line no open row gives | 398 |
 | the line of an open row, with a range that reaches outside every open one | 413 |
 | the line of an open row, inside its range | 972 |
 
@@ -239,6 +240,7 @@ GGG 3913392, 3985332, 4013680 — High]
 | Elevated | affix name |
 | Beast aspects | id `Grants…AspectCrafted` |
 | Corruption | generation type `corrupted`, with a weight |
+| Infamous Mercenaries | domain `mercenary`, 28 rows, with a weight |
 | Eldritch implicits | generation types of their own |
 | Synthesis implicits | id `SynthesisImplicit…`; which item can have which is in no file |
 | Reflecting Mist | the inverted rows have ids that end in `Inverted`; the enhanced values are in no row |
@@ -275,7 +277,7 @@ as given; REPLY — Confirmed where a scene is named]
 | Scourged items | 3.17.0 | the league is not core (3227346); none on the items | `stash-legacy-scourged-helmet.json` |
 | Incubated items | 3.29.0 | "Existing Incubators and Incubated items in Standard Leagues are unaffected by this change" (3985332) | `stash-legacy-enchanted-gloves.json`, the ring |
 | Harvest's flask enchantments | 3.28.0 | "Existing items with these Enchantments are unaffected" (3913392) | none seen |
-| Infamous modifiers | 3.27.0; the last source in 3.30.0 (4013680) | "Existing items with the modifiers will be maintained on standard" (3867394) | not looked for |
+| Infamous modifiers | not ended: Mercenaries of Trarthus are core since 3.29.0 (3985332). 3.30.0 closed one source, the Afarud Rogue Exiles (4013680) | "Existing items with the modifiers will be maintained on standard" (3867394) | not legacy |
 | Runes of Settlers | not ended: weapons can still be given one | loose runes deleted; "Runecrafts on existing items will remain" (3787069) | not legacy |
 
 An incubator kept from before 3.29.0 still works, so an incubated item is one
@@ -297,7 +299,11 @@ stash.** [GGG — Confirmed]
 | Medium Cluster Jewels of the aura and curse types (3186390) | |
 | Leaguestones, with no function; Reliquary Keys (1904365); Eternal Orbs (1302066) | |
 | Bestiary Orbs of the Bestiary league, with no function (2142177) | |
-| Itemised corpses of Affliction: "won't be obtainable in the next league" (3495841, said of 3.24) | |
+
+Itemised corpses are not in the table. GGG said of Affliction's that they
+"won't be obtainable in the next league" (3495841), but 3.28.0 added a scarab
+whose Ritual offers a "Rare Itemised Corpse monster" in the Favour window
+(3913392), so the item type came back.
 
 The list the application uses, each entry with its source, is
 `data/legacy/curated.json`. This table is the shape of it, not a second copy.
@@ -374,7 +380,9 @@ to be helped by it: the store, which goes back to 3.10, has none.
 - **Q3. The multiplier of a Reflecting Mist.** In no row of RePoE.
 - **Q4. The 33 affix rows with no known source:** 26 named for the Breachlords
   and 7 of the Warbands. Beside them, 51 `unveiled` rows without a weight are
-  counted as open, which was not confirmed.
+  counted as open, which was not confirmed. The 52 `RecombinatorSpecial…` rows
+  (`Sentinel's`, `of the Sentinel`) are counted as closed; no source found says
+  whether the recombinator of today can add them.
 - **Q5. Which of the uniques changed in 1.1.0, 2.6.0 and 3.0.0 kept their old
   form?** The headings those notes put over a block of changes (L6) were not
   gone through unique by unique.
