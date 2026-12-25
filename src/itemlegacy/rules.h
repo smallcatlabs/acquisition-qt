@@ -23,3 +23,5 @@ std::optional<QString> ScourgedLegacy(const LegacySubject &subject);
 std::optional<QString> LabyrinthEnchantmentLegacy(const LegacySubject &subject);
 std::optional<QString> IncubatedLegacy(const LegacySubject &subject);
 std::optional<QString> HarvestFlaskEnchantmentLegacy(const LegacySubject &subject);
+std::optional<QString> DiscontinuedLegacy(const LegacySubject &subject);
+std::optional<QString> RenamedUniqueLegacy(const LegacySubject &subject);

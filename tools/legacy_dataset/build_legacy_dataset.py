@@ -41,7 +41,7 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 1
+FORMAT = 2
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
@@ -250,27 +250,68 @@ def read_revision(path):
     return fields["commit"], fields["date"]
 
 
-def read_curated(path):
-    """The facts written by hand: the item types that no longer drop."""
-    curated = json.loads(path.read_text(encoding="utf-8"))
-    item_types = curated.get("item_types", [])
-    for entry in item_types:
-        unknown = set(entry) - {"name", "drops", "since", "source"}
-        if unknown or not isinstance(entry.get("name"), str) or not isinstance(
-            entry.get("drops"), bool
+def spread(path, entries, what, required, optional):
+    """The entries of one list of the facts written by hand, one for each
+    name: an entry says a thing of one `name`, or of each of its `names`."""
+    rows = []
+    for entry in entries:
+        named = [entry["name"]] if "name" in entry else entry.get("names", [])
+        if (
+            not isinstance(entry, dict)
+            or ("name" in entry) == ("names" in entry)
+            or not named
+            or not all(isinstance(name, str) and name for name in named)
         ):
-            raise Unreadable(f"{path}: {entry!r} is not an item type with `name` and `drops`")
-        if not entry.get("source"):
-            raise Unreadable(f"{path}: {entry['name']} names no source")
-    names = [entry["name"] for entry in item_types]
-    if len(set(names)) != len(names):
-        raise Unreadable(f"{path}: an item type is listed twice")
-    return sorted(item_types, key=lambda entry: entry["name"])
+            raise Unreadable(f"{path}: {entry!r} is not {what} with a `name` or `names`")
+        facts = {key: value for key, value in entry.items() if key not in ("name", "names")}
+        if set(facts) - set(required) - set(optional) or not all(
+            isinstance(facts.get(key), kind) for key, kind in required.items()
+        ) or not all(isinstance(facts[key], optional[key]) for key in facts if key in optional):
+            raise Unreadable(f"{path}: {entry!r} is not {what}")
+        if not facts.get("source"):
+            raise Unreadable(f"{path}: {named[0]} names no source")
+        rows += [{"name": name, **facts} for name in named]
+    names = [row["name"] for row in rows]
+    for name in names:
+        if names.count(name) > 1:
+            raise Unreadable(f"{path}: {name} is listed twice among the {what}s")
+    return sorted(rows, key=lambda row: row["name"])
+
+
+def read_curated(path):
+    """The facts written by hand: the item types that no longer drop, and
+    the uniques that can no longer be obtained or have a new name."""
+    curated = json.loads(path.read_text(encoding="utf-8"))
+    if set(curated) - {"item_types", "uniques"}:
+        raise Unreadable(f"{path}: a list that is neither `item_types` nor `uniques`")
+    item_types = spread(
+        path,
+        curated.get("item_types", []),
+        "an item type",
+        {"drops": bool},
+        {"since": str, "source": str},
+    )
+    notes = spread(
+        path,
+        curated.get("uniques", []),
+        "a unique",
+        {},
+        {"obtainable": bool, "renamed_to": str, "since": str, "source": str},
+    )
+    for note in notes:
+        # A note says one thing: that the unique is gone, or what it is
+        # called now. One that says neither says nothing.
+        if (note.get("obtainable") is False) == bool(note.get("renamed_to")):
+            raise Unreadable(
+                f"{path}: {note['name']} is neither no longer obtainable nor renamed, or both"
+            )
+    return item_types, notes
 
 
 def build(vendored=VENDORED, curated=CURATED):
     """The dataset, as the text of its file."""
     commit, date = read_revision(vendored / "REVISION")
+    item_types, unique_notes = read_curated(curated)
     uniques = []
     for path in vendored_files(vendored / "Uniques"):
         where = path.relative_to(vendored).as_posix()
@@ -292,13 +333,14 @@ def build(vendored=VENDORED, curated=CURATED):
             }
         ],
         "uniques": uniques,
-        "item_types": read_curated(curated),
+        "item_types": item_types,
+        "unique_notes": unique_notes,
     }
     return render(dataset)
 
 
 def render(dataset):
-    """One unique, and one item type, to a line: a release's changes are then
+    """One unique, one item type and one note, to a line: a release's changes are then
     a diff of the lines of the items that changed."""
 
     def compact(value):
@@ -314,7 +356,8 @@ def render(dataset):
         f'  "format": {compact(dataset["format"])},\n'
         f'  "sources": {rows(dataset["sources"])},\n'
         f'  "uniques": {rows(dataset["uniques"])},\n'
-        f'  "item_types": {rows(dataset["item_types"])}\n'
+        f'  "item_types": {rows(dataset["item_types"])},\n'
+        f'  "unique_notes": {rows(dataset["unique_notes"])}\n'
         "}\n"
     )
 
@@ -334,7 +377,7 @@ def summary(text):
         f"{len(uniques)} uniques, {sum(1 for item in uniques if retired(item))} with a retired "
         f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
         f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
-        f"{len(dataset['item_types'])} item types"
+        f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques"
     )
 
 

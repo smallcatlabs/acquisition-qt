@@ -727,7 +727,9 @@ void FiltersTest::legacyFilter()
                           "Scourged",
                           "Labyrinth enchantment",
                           "Incubated",
-                          "Harvest flask enchantment"}));
+                          "Harvest flask enchantment",
+                          "Discontinued",
+                          "Renamed"}));
     QCOMPARE(payload->choices, LegacyChoices());
     QVERIFY(!IsActive(MakeDefaultState(*legacy)));
 
