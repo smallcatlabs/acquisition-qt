@@ -310,10 +310,13 @@ namespace {
             // Unidentified, of the relic frame: a unique of today's league is on this
             // type, so the type alone says nothing.
             {"stash-legacy-bought-items.json", "Superior Imbued Wand", {}},
-            // Fractured uniques, the second with a fractured line the unique does not
-            // otherwise have: no rule finds them yet.
-            {"stash-legacy-bought-items.json", "Perepiteia Ezomyte Spiked Shield", {}},
-            {"stash-legacy-bought-items.json", "Circle of Regret Topaz Ring", {}},
+            // Its fractured line is one the unique does not otherwise have.
+            {"stash-legacy-bought-items.json",
+             "Perepiteia Ezomyte Spiked Shield",
+             {R"(Fractured unique: is unique, and fractured)"}},
+            {"stash-legacy-bought-items.json",
+             "Circle of Regret Topaz Ring",
+             {R"(Fractured unique: is unique, and fractured)"}},
             {"stash-legacy-bought-items.json",
              "Blight Knot Ruby Ring",
              {R"(Old modifier value: has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today)"}},
