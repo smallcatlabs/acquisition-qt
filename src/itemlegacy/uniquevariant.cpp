@@ -92,7 +92,8 @@ namespace {
 
     bool Has(const Form &form, const Line &line)
     {
-        return Among(line.variants, form.variant) && Among(line.versions, form.version);
+        return line.retired_in.isEmpty() && Among(line.variants, form.variant)
+               && Among(line.versions, form.version);
     }
 
     // A line of the dataset, read, with what its forms say of it.
@@ -115,7 +116,9 @@ namespace {
             if (!line.flags.empty()) {
                 continue;
             }
-            Known entry{.line = &line, .read = ModLine::Read(line.text)};
+            Known entry{.line = &line,
+                        .read = ModLine::Read(line.text),
+                        .retired_in = line.retired_in};
             for (const Form &form : forms) {
                 if (!Has(form, line)) {
                     continue;

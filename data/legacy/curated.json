@@ -145,6 +145,73 @@
     {"name": "Steelworm", "text": "you consume a total of 12 Steel Shards", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
     {"name": "Pledge of Hands", "text": "Socketed Gems are Supported by Level 30 Greater Spell Echo Support", "updated_in": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392"}
   ],
+  "retired_lines": [
+    {"name": "Hyrri's Bite", "section": "implicit", "text": "Gain (3-4) Life per Enemy Hit with Attacks", "retired_in": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"name": "Prism Guardian", "section": "explicit", "text": "Socketed Gems have 25% increased Reservation Efficiency", "retired_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"},
+    {"name": "The Queen's Hunger", "section": "explicit", "text": "(5-10)% increased Cast Speed", "retired_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Victario's Influence", "section": "explicit", "text": "Socketed Gems have 30% increased Reservation Efficiency", "retired_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"}
+  ],
+  "added_uniques": [
+    {"sources": ["https://www.pathofexile.com/forum/view-thread/3451455"], "item": [
+      "Replica Dragonfang's Flight",
+      "Onyx Amulet",
+      "Version: Pre 3.23.0",
+      "Version: Current",
+      "Implicits: 1",
+      "+(10-16) to all Attributes",
+      "{version:1}+(10-15)% to all Elemental Resistances",
+      "{version:2}+(5-10)% to all Elemental Resistances",
+      "{version:1}(10-15)% increased Reservation Efficiency of Skills",
+      "{version:2}(5-10)% increased Reservation Efficiency of Skills",
+      "{version:1}Items and Gems have (10-15)% reduced Attribute Requirements",
+      "{version:2}Items and Gems have (5-10)% reduced Attribute Requirements"
+    ]},
+    {"sources": ["https://www.pathofexile.com/forum/view-thread/3186390"], "item": [
+      "Skin of the Lords",
+      "Simple Robe",
+      "Version: Pre 3.16.0",
+      "Version: Current",
+      "Implicits: 0",
+      "Sockets cannot be modified",
+      "{version:1}+1 to Level of Socketed Gems",
+      "{version:2}+2 to Level of Socketed Gems",
+      "100% increased Global Defences",
+      "You can only Socket Corrupted Gems in this item"
+    ]},
+    {"sources": ["https://www.pathofexile.com/forum/view-thread/2627574", "https://www.pathofexile.com/forum/view-thread/2935777", "https://www.pathofexile.com/forum/view-thread/3531661"], "item": [
+      "Watcher's Eye",
+      "Prismatic Jewel",
+      "Version: Pre 3.8.0",
+      "Version: Pre 3.12.0",
+      "Version: Pre 3.25.0",
+      "Version: Current",
+      "Implicits: 0",
+      "{version:1}-(10-5) to Total Mana Cost of Skills while affected by Clarity",
+      "{version:2,3,4}Non-Channelling Skills have -(10-5) to Total Mana Cost while affected by Clarity",
+      "{version:1}(1-1.5)% of Lightning Damage is Leeched as Mana while affected by Wrath",
+      "{version:1,2}Gain (12-18)% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+      "{version:3,4}Gain (6-10)% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+      "{version:1,2}(20-30)% increased Mana Recovery Rate while affected by Clarity",
+      "{version:3,4}(10-15)% increased Mana Recovery Rate while affected by Clarity",
+      "{version:1,2}(20-30)% increased Energy Shield Recovery Rate while affected by Discipline",
+      "{version:3,4}(10-15)% increased Energy Shield Recovery Rate while affected by Discipline",
+      "{version:1,2}(15-20)% increased Recovery rate of Life and Energy Shield while affected by Malevolence",
+      "{version:3,4}(8-12)% increased Recovery rate of Life and Energy Shield while affected by Malevolence",
+      "{version:1,2}+(30-50)% to Critical Strike Multiplier while affected by Precision",
+      "{version:3,4}+(20-30)% to Critical Strike Multiplier while affected by Precision",
+      "{version:1,2}(1-1.5)% of Damage leeched as Life while affected by Vitality",
+      "{version:3,4}(0.8-1.2)% of Damage leeched as Life while affected by Vitality",
+      "{version:1,2}Regenerate (100-140) Life per Second while affected by Vitality",
+      "{version:1,2}(20-30)% increased Life Recovery Rate while affected by Vitality",
+      "{version:3,4}(10-15)% increased Life Recovery Rate while affected by Vitality",
+      "{version:1,2,3}(6-10)% of Physical Damage from Hits taken as Fire Damage while affected by Purity of Fire",
+      "{version:1,2,3}(6-10)% of Physical Damage from Hits taken as Cold Damage while affected by Purity of Ice",
+      "{version:1,2,3}(6-10)% of Physical Damage from Hits taken as Lightning Damage while affected by Purity of Lightning",
+      "{version:1,2,3}(8-12)% of Physical Damage from Hits taken as Fire Damage while affected by Purity of Elements",
+      "{version:1,2,3}(8-12)% of Physical Damage from Hits taken as Cold Damage while affected by Purity of Elements",
+      "{version:1,2,3}(8-12)% of Physical Damage from Hits taken as Lightning Damage while affected by Purity of Elements"
+    ]}
+  ],
   "retired_mods": [
     {
       "name": "Item Quantity on equipment",

@@ -444,6 +444,71 @@ class Building(unittest.TestCase):
         with self.assertRaisesRegex(tool.Unreadable, "is listed twice"):
             self.built()
 
+    def put_lists(self, **lists):
+        self.curated.write_text(json.dumps(lists), encoding="utf-8")
+
+    def test_a_line_path_of_building_does_not_list_says_when_it_left_the_unique(self):
+        gone = {"name": "Berek's Grip", "section": "explicit",
+                "text": "(5-10)% increased Cast Speed", "retired_in": "3.26.0",
+                "source": "https://e/8"}
+        self.put_lists(retired_lines=[gone])
+        self.assertEqual(
+            self.lines_of("Berek's Grip")[-1],
+            {"text": "(5-10)% increased Cast Speed", "retired_in": "3.26.0"},
+        )
+        for facts, says in (
+            ({"name": "Berek's Grasp"}, "is no unique of Path of Building's"),
+            ({"text": "+(30-40) to maximum Life"}, "has the line .* already"),
+            ({"section": "enchant"}, "is not a retired line of a unique"),
+            ({"retired_in": "Pre 3.26.0"}, "is not a retired line of a unique"),
+            ({"source": ""}, "is not a retired line of a unique"),
+            ({"variants": [0]}, "is not a retired line of a unique"),
+        ):
+            self.put_lists(retired_lines=[gone | facts])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+        # The same line twice: the second finds the first there.
+        self.put_lists(retired_lines=[gone, gone])
+        with self.assertRaisesRegex(tool.Unreadable, "has the line .* already"):
+            self.built()
+
+    def test_a_unique_can_be_added_as_path_of_building_writes_one(self):
+        robe = {
+            "item": [
+                "Skin of the Lords",
+                "Simple Robe",
+                "Version: Pre 3.16.0",
+                "Version: Current",
+                "Implicits: 0",
+                "{version:1}+1 to Level of Socketed Gems",
+                "{version:2}+2 to Level of Socketed Gems",
+            ],
+            "sources": ["https://e/9"],
+        }
+        self.put_lists(added_uniques=[robe])
+        self.assertEqual(
+            [item["name"] for item in json.loads(self.built())["uniques"]],
+            ["Berek's Grip", "Eber's Unification", "Mark of the Elder", "Skin of the Lords"],
+        )
+        self.assertEqual(
+            self.lines_of("Skin of the Lords"),
+            [
+                {"text": "+1 to Level of Socketed Gems", "versions": [0]},
+                {"text": "+2 to Level of Socketed Gems", "versions": [1]},
+            ],
+        )
+        for entry, says in (
+            (robe | {"sources": []}, "is not a unique with its `item` and `sources`"),
+            ({"item": robe["item"]}, "is not a unique with its `item` and `sources`"),
+            (robe | {"item": ["Berek's Grip", "Two-Stone Ring"]}, "lists have Berek's Grip"),
+        ):
+            self.put_lists(added_uniques=[entry])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+        self.put_lists(added_uniques=[robe, robe])
+        with self.assertRaisesRegex(tool.Unreadable, "or it is twice"):
+            self.built()
+
     def test_a_retired_modifier_is_carried_as_it_is_written_and_by_name(self):
         self.put_curated([], retired_mods=[RESISTANCES, QUANTITY])
         dataset = json.loads(self.built())

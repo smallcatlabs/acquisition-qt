@@ -63,6 +63,11 @@ public:
         // used"), so the line says nothing of a copy's age. Empty for any
         // other line.
         QString updated_in;
+        // On a line no form has: the game version that took it from the
+        // unique, from the patch notes, where Path of Building lists only
+        // the line of today. The line's forms say nothing then. Empty for
+        // any other line.
+        QString retired_in;
     };
 
     struct Base

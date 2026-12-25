@@ -341,7 +341,7 @@ the item, where it cannot be sure:
 - a foil: a relic holds the values the unique first had by design, and the
   item does not say whether it is one;
 - a unique the list does not have, such as a unique map, a Heist contract, a
-  Forbidden Flame, a Watcher's Eye or a Foulborn unique.
+  Forbidden Flame or a Foulborn unique.
 
 The last lines of an item's tooltip say which kinds it is of, and what decided
 each: *Legacy (Crucible): has a crucible passive skill tree*, or *Legacy (Old
