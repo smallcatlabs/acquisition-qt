@@ -712,9 +712,8 @@ ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
         // By the header the item tree shows, whose number tells two tabs of
         // one label apart; PostedLocation, which the last post is stored
         // with, has the label alone. Two sub-tabs of a map or unique tab
-        // share a header, and are refreshed with it if its option is on
-        // (#741). In a map, so that a state that lasts gives the same line
-        // each time.
+        // share a header. In a map, so that a state that lasts gives the
+        // same line each time.
         std::map<QString, int> copies;
         for (const ItemLocation &location : locations) {
             ++copies[(location.type() == ItemLocationType::STASH) ? "tab " + location.GetHeader()
@@ -739,11 +738,10 @@ void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
 {
     for (const QString &line : in_two_tabs) {
         if (!automatic || !m_in_two_tabs.contains(line)) {
-            spdlog::warn("Shop: not listing {}: it is in more than one place, so it was probably "
-                         "moved and the place it left was not refreshed since. Refresh every tab "
-                         "or character named here, then update the shop again. The sub-tabs of a "
-                         "map or unique tab are refreshed only with 'Get map stashes' or 'Get "
-                         "unique stashes' on.",
+            spdlog::warn("Shop: not listing {}: it is in more than one place. It was probably "
+                         "moved, and the tab or character it left deleted in the game, with no "
+                         "refresh completed since. Refresh the tab or character it is in now, "
+                         "then update the shop again.",
                          line);
         }
     }

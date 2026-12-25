@@ -28,7 +28,10 @@ consumer-side machinery — the throttled reset, its pins, and the
 restore path — is retired by the delta-native items model, with
 exactly three stated renegotiations recorded there
 (`items-pipeline-m3.md`, D3); D1–D8 and D10 remain the live
-authority for the worker, manager, and shop sides. This spec
+authority for the worker, manager, and shop sides. **Amended
+December 13, 2026** (#653, the maintainer's ruling): D6 gains the
+rule that an item is in one fetch source, with what the start does
+about two stored replies holding one item. This spec
 consumed the M2 inbox in `items-pipeline.md` (trimmed to a
 consumed-pointer August 1, 2026) and its four hard constraints; the
 traceability table at the end maps every input to the decision,
@@ -61,9 +64,13 @@ wins.
   `{type, fetch_id}` on both sides, never on `ItemLocation` equality,
   which ignores `fetch_id`. (D3; F66 for the legacy bare-id stores)
 - `TabRefreshed` carries the source's complete replacement, emitted
-  right after `SourceKeyedItems::ReplaceSource` and before the counter
-  increment. An empty delta empties the source; it never deletes a
-  tab. (D3)
+  right after the worker's replace (`SourceExclusiveItems::ReplaceSource`)
+  and before the counter increment. An empty delta empties the source;
+  it never deletes a tab. (D3)
+- A reply that brings an item another source still holds takes it from
+  that source, which gets a `TabRefreshed` of its own before the
+  reply's. So a delta says what a source holds, not that the source
+  was fetched. (D6, #653 amendment)
 - Every top-level stash reply (`fetch_id == id`) that parses emits one
   `ChildrenReconciled` with the authoritative expected set: its own
   source plus every child it lists, fetched or not: the settings
@@ -75,8 +82,9 @@ wins.
 - Per-reply work never scans items the reply leaves alone: it is
   bounded by the delta, the items the delta replaces or removes, and
   the number of sources (the child reconciliation walks the bucket
-  index). Nothing calls `ItemsManager::items()` or
-  `SourceKeyedItems::Flat()`. (D3, D8)
+  index). A source the reply takes an item from is not left alone:
+  what it holds is walked once. Nothing calls `ItemsManager::items()`
+  or `SourceKeyedItems::Flat()`. (D3, D6, D8)
 
 **Terminal event and failures**
 
@@ -108,6 +116,25 @@ wins.
   replacements and reconciliations, in arrival order. Tab-list
   changes, `RebaseItemLocations` (success only) and sorting happen at
   the final `ItemsRefreshed`. (D6)
+- An item is in one fetch source. The worker's store
+  (`SourceExclusiveItems`) owns the index from item id to source, and
+  only an accepted reply moves an item: the reply that arrived later
+  says where it is. An item without an id is in no index. (D6, #653
+  amendment)
+- A reply takes what it brings and replaces its own source in one
+  step, all of it or none. Then each source that lost an item is
+  told with a `TabRefreshed` of its own, and the reply's own source
+  last. No other reply is handled between these signals. (D6, #653
+  amendment; network-redesign D6)
+- At the start, of two stored replies holding one item the one
+  fetched later (`json_fetched_at`) keeps it; one without a time is
+  the earlier; where no time decides, the source whose key orders
+  first. Stored replies are not changed. (D6, #653 amendment; F62)
+- The published copy can still hold one id twice until the next final
+  snapshot when the source the item left was dropped by a list
+  reconciliation. Readers that go by id expect it. (D6)
+- That a source lost an item is not stored. The start leaves a stale
+  copy out only while a later stored reply holds the item. (D6)
 - Mid-refresh, published order is unspecified. Buckets key on the
   stable `(type, id)` and render the freshest metadata seen
   (`LocationInventory`, fed by every delta). (D6)
@@ -648,11 +675,24 @@ retry) to other kinds is the deferred per-tab-retry design's decision
 > the pre-update snapshot, with each applied per-fetch-source
 > replacement (including empty ones) substituted in, in arrival order.
 
+*(Post-freeze amendment, December 13, 2026 — #653, the maintainer's
+ruling of that day: **an item is in one fetch source.** A reply is all
+of its own source and says nothing of any other, so with only the
+replacements of the sources fetched, an item moved in the game was
+published twice: under the source it went to, and still under the
+source it left, until that source was fetched again, which a refresh
+of part of the account may never do. The forum shop posted both, the
+second as a link to a place the item had left. The statement above
+stands; the replacements it speaks of now include one for each source
+that an accepted reply took an item from. The rule is the last bullet
+below, "An item is in one fetch source", and the table's second row.)*
+
 Exhaustively, by worker mutation:
 
 | Worker mutation | Published when |
 |---|---|
 | Content replacement (atomic replace, incl. emptied source) | **Streamed** — `TabRefreshed` (D3) |
+| An item of the reply taken from another source that still held it (#653 amendment) | **Streamed** — a `TabRefreshed` for that source, before the reply's own |
 | Ghost-child drop on parent reply | **Streamed** — one aggregate `ChildrenReconciled` (D3, R5-2/R6-2) |
 | List reconciliation: tab metadata upsert (renames/moves/colors, F15) | Snapshot-boundary — final `ItemsRefreshed` |
 | List reconciliation: deleted tabs dropped with their items | Snapshot-boundary — final `ItemsRefreshed` |
@@ -724,6 +764,99 @@ Exhaustively, by worker mutation:
   state — a manual shop submission's value capture (D8) — renders
   from its own capture and sorts during generation (`shop.cpp:304`),
   so published order never reaches the forum post.
+- **An item is in one fetch source.** *(Post-freeze amendment,
+  December 13, 2026 — #653.)* An item is known by its id, and the
+  worker holds it under one source.
+  - **The index.** The worker's store (`SourceExclusiveItems`, which
+    owns the `SourceKeyedItems` D3 describes) keeps an index from item
+    id to the fetch source holding it. Every change to the worker's
+    items goes through the store, so the index cannot be passed by.
+  - **An accepted reply takes what it brings.** When an accepted
+    reply brings an item that another source still holds, that copy
+    is removed before the reply replaces its own source: the item
+    cannot be in both, and the reply that arrived later says where it
+    is.
+    Nothing in a reply says when the game read the source, so arrival
+    order is all there is to go by, as it already is for two replies
+    of one source. Only an accepted reply (F62) does this: one
+    discarded at the post-await gate, an error, and one whose items
+    could not be built move nothing. When an update fails after the
+    reply, the move stays (D4: no rollback), as its persisted reply
+    does.
+  - **The source that loses an item gets its own delta.** It is a
+    `TabRefreshed` like any other (D3): the source's complete
+    replacement, which is what it held without the items taken, the
+    same `Item` objects. It goes out before the delta of the reply
+    that took them, so whoever applies deltas in order holds the item
+    in one source at most, and the model gets row operations and
+    never a reset (M3 D3). Its location is the tab as the worker
+    lists it then, keyed for the source; a child of a Map or Unique
+    tab is the source, and its delta is under its parent (D2). **A
+    `TabRefreshed` therefore says what a source holds now, not that
+    the source was fetched**; an empty one still empties its source
+    and deletes nothing.
+  - **One step, then the deltas.** *(Rewritten December 14, 2026,
+    with network-redesign D6's amendment of that day, #693: a reply
+    is handled alone.)* The store takes the items from the sources
+    that lose them and replaces the reply's own source in one step
+    (`SourceExclusiveItems::ReplaceSource`). Everything that can
+    fail is done before anything is changed, so a reply moves all of
+    its items or none, and the index changes with them. Then the
+    worker sends the delta of each source that lost, and the reply's
+    own last. No reply is handled between these signals: one that
+    arrives in a slot of them waits until the reply under way has
+    sent its own (network-redesign D6), so no reply meets another
+    half told. A slot that throws between two of the deltas ends the
+    update (D4) with the rest unsent. The worker's items are whole
+    then, and the published copy is behind them, the item in neither
+    source, until the next final snapshot.
+  - **Both sources in one update.** If the source the item left
+    answers first, its reply no longer holds the item and the other
+    reply simply brings it. If the source it went to answers first,
+    that reply takes the item from the source it left, whose own
+    reply then replaces what remains. Either way the item is
+    published once, at every delta. If both replies hold it (moved
+    between the two fetches), the later arrival has it.
+  - **No id, no rule.** An item without an id is in no index and is
+    never taken from a source (#655).
+  - **The start.** Stored replies stay as the game sent them (F62),
+    so the stored reply of a source an item left still holds it, and
+    the cached load meets the item twice. `ItemsManagerWorker::Seed`
+    keeps it in the source whose reply was fetched later
+    (`json_fetched_at`, which both tables record), and publishes the
+    result as the one snapshot of the cached load (D3). A reply whose
+    row has no time, or text that is not a time, is the earlier.
+    Where that decides nothing (equal times, or neither row has one)
+    the source whose `FetchSourceKey` orders first keeps it: nothing
+    says which is right, and every start chooses alike. The times
+    are the clock of the machine that fetched; a clock set back
+    between two fetches can choose wrongly, until either source is
+    fetched again.
+  - **What is left.** The published copy can still hold one id in
+    two sources in one case. A source that a list reconciliation
+    dropped (its tab or character was deleted in the game) leaves
+    worker memory at once and the published copy only at the final
+    snapshot (table above). A reply that then brings one of its
+    items finds nothing to take it from, so no delta goes out for
+    the dropped source, and the published copy holds both until the
+    update's final snapshot, or, if that update fails, the next
+    one's. Readers that go by id therefore still expect two
+    published copies. Whether the game can rightly send one id in
+    two sources is not established; if it can, this rule publishes
+    it under the later reply alone.
+  - **The move is not stored.** That a source lost an item is known
+    to the worker's memory and to no stored reply. The start leaves
+    the stale copy out only while a later stored reply holds the
+    item. Once the item has left the source it went to as well (sold,
+    or moved on to a source not fetched since), and that source has
+    been fetched again, the stale reply is the only stored one
+    holding it: the store is then exactly what it would be had the
+    item never moved, and the next start shows the item under the
+    source it first left, until that source is fetched. It is shown
+    once, as everything else in a source not fetched is shown; the
+    session that saw the moves showed it nowhere. Storing the move
+    would mean changing a stored reply (F62) or a table (F64), and is
+    not done.
 
 ### D7. Per-delta scoped pricing: yes — item-local, fail-safe, final pass stays authoritative
 

@@ -27,7 +27,7 @@
 #include "ratelimit/fetcherror.h"
 #include "refreshoutcome.h"
 #include "sessionidentity.h"
-#include "sourcekeyeditems.h"
+#include "sourceexclusiveitems.h"
 #include "util/programstate.h"
 #include "util/util.h"
 
@@ -128,6 +128,12 @@ signals:
     // fetch source, never a deletion — tab deletion stays snapshot-boundary
     // (D6). Emitted immediately after the atomic replace and before the
     // counter increment, so every delta precedes its update's terminal event.
+    //
+    // A reply that brings an item another source still holds takes it from
+    // that source (D6 as amended, #653). That source was not fetched, and it
+    // gets a delta all the same, before the reply's own: what it holds
+    // without the item, the same Item objects as before. So a delta says
+    // what a source holds now, not that the source was fetched.
     void TabRefreshed(const ItemLocation &location, const Items &items);
     // ChildrenReconciled: one aggregate child reconciliation per top-level
     // stash reply (fetch_id == id — the same condition as the worker's own
@@ -290,8 +296,19 @@ private:
     // (M2 D3). What the handler built is what the worker keeps of the reply,
     // which for a folder is nothing (folder-tree D12); the reply is persisted
     // whole either way.
+    //
+    // This is also where an item is taken from a source it has left (D6 as
+    // amended, #653): one of `items` that another source still holds leaves
+    // that source in the same step as the replace, and that source's delta
+    // goes out before the reply's own. Nothing else takes an item from a
+    // source, so a reply that is not accepted moves nothing: one discarded
+    // at the gate, an error, or one whose items could not be built.
     template<typename Payload>
     void ApplyAcceptedReply(const Payload &reply, const ItemLocation &location, const Items &items);
+    // The location a delta carries for a source that lost items to another
+    // source's reply: the tab as the worker lists it now, keyed for the
+    // source.
+    ItemLocation AnchorOf(const SourceExclusiveItems::Loser &loser) const;
     // The persistence signal of a content reply: stashReceived or
     // characterReceived, with the reply's bytes untouched. Only
     // ApplyAcceptedReply calls these.
@@ -460,7 +477,10 @@ private:
     // reconcile/list erases are bucket operations, never O(all-items)
     // passes. Whole-collection reads (ItemsRefreshed emits, rebasing, the
     // finish sort) go through Flat()/buckets() at snapshot boundaries only.
-    SourceKeyedItems m_items;
+    // The store holds an item in one source (D6 as amended, #653): it owns
+    // the index from item id to source, and nothing changes the items but
+    // through it.
+    SourceExclusiveItems m_items;
 
     size_t m_stashes_needed{0};
     size_t m_stashes_received{0};

@@ -21,10 +21,11 @@ class LocationInventory;
 
 // One row a price editor shows a price for: an item where it is shown (the
 // copy shown, and its location, which says what it was fetched from) or a
-// tab or character (its location). An item's id alone is no target: until
-// a refresh has read the tab an item left, the item is listed in that tab
-// and in the one it went to, and its two rows are two targets. So are its
-// rows in two children of one Map or Unique tab, which show under one tab.
+// tab or character (its location). An item's id alone is no target: an
+// item can be listed in the tab it left and in the one it went to (M2 D6,
+// "What is left": the tab it left was deleted in the game, and no refresh
+// has completed since), and its two rows are two targets. So are its rows
+// in two children of one Map or Unique tab, which show under one tab.
 struct PriceTarget
 {
     std::shared_ptr<const Item> item;
@@ -174,8 +175,8 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
 
 // One row an edit is planned for: its price in force and, for an item, its
 // id. A tab or character has none. An item's price is stored by its id, so
-// the rows of one id are one item: its copies, where a refresh has read
-// only one of two places since it moved.
+// the rows of one id are one item: its copies, where the published items
+// hold it in two places (M2 D6, "What is left").
 struct PriceRow
 {
     EffectivePrice price;
@@ -195,8 +196,8 @@ enum class RowPlan {
     LacksAField,
     // It is one of several rows of one item among those planned: copies of
     // an item that is shown in two places. None of them is written,
-    // whatever the edit and whatever each shows; a refresh of the tab or
-    // character the item left leaves one row, which is priced as any other.
+    // whatever the edit and whatever each shows; a refresh that completes
+    // leaves one row, which is priced as any other.
     Copy,
 };
 
@@ -265,9 +266,10 @@ struct ApplyBuyoutResult
     // Targets that can be priced and lack a type, a currency or an amount
     // that the edit does not supply (ComposePrice). Left alone.
     int skipped{0};
-    // Item rows that are copies of one item, selected together (until a
-    // refresh has read the place an item left, it is shown in two). Left
-    // alone, all of them (RowPlan::Copy).
+    // Item rows that are copies of one item, selected together (M2 D6,
+    // "What is left": until a refresh completes, an item whose tab was
+    // deleted in the game can be shown in two places). Left alone, all of
+    // them (RowPlan::Copy).
     int copies{0};
     // Targets the manager did not save (see BuyoutManager::Set): the
     // buyouts did not load, or the database refused the write.

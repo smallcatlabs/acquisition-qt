@@ -436,6 +436,8 @@ set(ACQ_CORE
     src/shoprender.h
     src/shopupdate.cpp
     src/shopupdate.h
+    src/sourceexclusiveitems.cpp
+    src/sourceexclusiveitems.h
     src/sourcekeyeditems.h
     src/tradelink.cpp
     src/tradelink.h

@@ -82,10 +82,10 @@ struct EffectivePrice
     bool IsPostable() const { return !IsGameSet() && buyout.IsPostable(); }
 };
 
-// An item published in more than one source (#653): it was moved, and the
-// tab or character it left has not been refreshed since. A sub-tab of a map or
-// unique tab is refreshed only while its option is on (#741). Nothing published
-// says which copy is the old one.
+// An item published in more than one source. The worker holds an item in one
+// (#653), so this is what M2 D6 leaves ("What is left"): the tab or character
+// the item left was deleted in the game, and no final snapshot has followed.
+// Nothing published says which copy is the old one.
 struct ItemInTwoTabs
 {
     std::shared_ptr<Item> item;

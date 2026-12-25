@@ -24,6 +24,10 @@ namespace ds {
 
     QDateTime timestamp();
 
+    // The time a column written from timestamp() holds, read back. Not
+    // valid for NULL and for text that is not such a time.
+    QDateTime readTimestamp(const QVariant &stored);
+
     // "?, ?, ?" for building IN (...) clauses with positional binds.
     QString placeholders(qsizetype n);
 

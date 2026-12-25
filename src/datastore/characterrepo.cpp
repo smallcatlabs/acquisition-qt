@@ -249,6 +249,38 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
     return character;
 }
 
+CharacterRepo::FetchTimesRead CharacterRepo::getFetchTimes(const QString &realm)
+{
+    spdlog::debug("CharacterRepo: getting fetch times for realm='{}'", realm);
+
+    QSqlQuery q(m_db);
+
+    if (!q.prepare("SELECT id, json_fetched_at"
+                   " FROM characters"
+                   " WHERE realm = :realm AND json_fetched_at IS NOT NULL")) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+
+    q.bindValue(":realm", realm);
+
+    if (!q.exec()) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+
+    std::unordered_map<QString, QDateTime> times;
+    while (q.next()) {
+        const QDateTime fetched_at = ds::readTimestamp(q.value(1));
+        if (fetched_at.isValid()) {
+            times.emplace(q.value(0).toString(), fetched_at);
+        }
+    }
+    // A row that fails to step ends the loop like the last row does.
+    if (q.lastError().isValid()) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+    return times;
+}
+
 CharacterRepo::CharacterListRead CharacterRepo::getCharacterList(const QString &realm,
                                                                  const std::optional<QString> league)
 {

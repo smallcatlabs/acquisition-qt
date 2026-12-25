@@ -46,6 +46,8 @@ on:
       - 'src/poe/realm.*'
       - 'src/poe/poe_utils.*'
       - 'src/itemsmanagerworker.*'
+      # The worker's items, and what a reply takes from another source (#653).
+      - 'src/sourceexclusiveitems.*'
       - 'src/itemsfromwire.*'
       - 'src/util/networkmanager.*'
       - 'src/util/oauthmanager.*'
