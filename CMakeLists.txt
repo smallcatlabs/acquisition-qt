@@ -379,10 +379,13 @@ set(ACQ_CORE
     src/itemlegacy/discontinued.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
+    src/itemlegacy/modline.cpp
+    src/itemlegacy/modline.h
     src/itemlegacy/names.h
     src/itemlegacy/renamedunique.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
+    src/itemlegacy/uniquevariant.cpp
     src/itemlocation.cpp
     src/itemlocation.h
     src/items_model.cpp

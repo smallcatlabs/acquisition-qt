@@ -456,10 +456,13 @@ void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
     QVERIFY(moonsorrow.front()->obtainable);
 
     const Item old = looked(unique("Moonsorrow", "Imbued Wand"));
+    // And an old variant of the unique (#842), which is no longer on it.
     QCOMPARE(old.legacy(),
              (std::vector<ItemLegacy>{
                  {LegacyKind::Discontinued,
-                  "is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)"}}));
+                  "is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)"},
+                 {LegacyKind::UniqueVariant,
+                  "is on the base type Imbued Wand, which the unique had before 3.27.0"}}));
     // The base type Path of Building has it on today.
     const QString now = moonsorrow.front()->bases.back().name;
     QVERIFY(now != "Imbued Wand");
