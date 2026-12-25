@@ -29,6 +29,7 @@ namespace {
         static const std::vector<KindRow> table{
             {LegacyKind::Crucible, QStringLiteral("Crucible"), &CrucibleLegacy},
             {LegacyKind::Scourged, QStringLiteral("Scourged"), &ScourgedLegacy},
+            {LegacyKind::RetiredMod, QStringLiteral("Retired modifier"), &RetiredModLegacy},
         };
         return table;
     }

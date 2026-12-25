@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Retired modifier* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,15 +289,45 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
 
 The last lines of an item's tooltip say which kinds it is of, and what decided
 each: *Legacy (Crucible): has a crucible passive skill tree*.
 
+*Retired modifier* knows these modifiers, each from the patch note of the
+version named:
+
+| Modifier | On | Since |
+|---|---|---|
+| Increased Quantity of Items found, rolled or as an implicit | Any weapon, armour, jewellery or quiver | 3.25.0 |
+| A resistance, rolled or crafted, or as the implicit of a synthesised item | Weapons | 3.26.0 |
+| Increased Damage with Bleeding | Weapons | 3.25.0 |
+| Increased Damage with Poison | Weapons other than daggers and rune daggers | 3.25.0 |
+| Enemies you Kill Explode, dealing a percentage of their Life as Physical Damage | Any equipment | 3.14.0 |
+| Trigger a Mark when you Hit a Rare or Unique Enemy | Any equipment | 3.17.0 |
+| +# to Level of Socketed Minion Gems, rolled | Helmets | 3.19.0 |
+| +#% Chance to Block, rolled | Shields | 3.25.0 |
+| Chance for Flasks you use to not consume Charges, rolled or crafted | Belts | 3.21.0 |
+| An additional Trap thrown or Mine placed | Gloves | 3.8.0 |
+| Recharges 1 Charge when you deal a Critical Strike | Flasks | 2.1.0 |
+| Increased Attack Speed or Cast Speed during Effect | Utility flasks | 3.25.0 |
+| Reduced Mana Cost of Skills; reduced Effect of Chill and Shock on you | Jewels | 3.24.0; 3.20.0 |
+| Damage or Physical Damage Reduction against Abyssal Monsters; Physical Damage Reduction if you weren't Damaged by a Hit Recently | Abyss jewels | 3.29.0 |
+| Increased Effect of your Curses; minion Attack and Cast Speed after a kill; Onslaught on Kill; Accuracy if you haven't Killed Recently | Abyss jewels | 3.20.0; 3.19.0; 3.15.0 |
+
+The tooltip quotes the line: *Legacy (Retired modifier): has "+32% to Fire
+Resistance", which can no longer be added to One Hand Swords (since 3.26.0)*.
+The list is short on purpose. A modifier is on it only when nothing in the
+game gives the same line to the same kind of item today, and an essence, the
+crafting bench or a corruption often still gives what a patch took out of the
+ordinary pool: the spell modifiers that daggers and warstaves lost in 3.8.0
+are not on it for that reason. A unique item is never of this kind.
+
 What the filter cannot find:
 
 - Any other kind of legacy item, for now: legacy bases, legacy variants of
-  uniques, mods with legacy values, and mods and items that can no longer be
-  had are not recognised yet. An item of those kinds is not found by *Any
+  uniques, mods with legacy values, items that can no longer be had, and the
+  retired modifiers that are not in the table above are not recognised yet. An item of those kinds is not found by *Any
   legacy* either.
 - An item outside the permanent leagues. Only an item in Standard, Hardcore, or
   their Solo Self-Found and Ruthless forms can be a legacy item: what is in a
@@ -307,8 +337,8 @@ What the filter cannot find:
 
 In a trade site link ([below](#copying-a-search-as-a-trade-site-link)),
 *Crucible* becomes the site's *Crucible Item* and *Scourged* its *Scourge Tier*
-with a min of 1. *Any legacy* has no counterpart on the site and is left out,
-with a message. A link opened here that asks for *Crucible Item* or *Scourge
+with a min of 1. *Any legacy* and *Retired modifier* have no counterpart on
+the site and are left out, with a message. A link opened here that asks for *Crucible Item* or *Scourge
 Tier* does not set *Legacy*: the message lists them as filters that are not in
 the table.
 

@@ -30,6 +30,8 @@ namespace poe {
 enum class LegacyKind : unsigned char {
     Crucible, // has a crucible tree (crucible.cpp)
     Scourged, // is scourged, or has a scourge mod (scourged.cpp)
+    // has a line that can no longer roll on its kind of item (retiredmod.cpp)
+    RetiredMod,
 };
 
 // A kind an item is of, and the line or field of the item that decided it,

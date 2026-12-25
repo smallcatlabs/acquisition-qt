@@ -378,6 +378,7 @@ set(ACQ_CORE
     src/itemlegacy/crucible.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
+    src/itemlegacy/retiredmod.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
     src/itemlocation.cpp
