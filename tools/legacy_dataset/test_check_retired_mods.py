@@ -87,6 +87,14 @@ MODS = {
     "CastSpeedJewel1": mod(
         "(2-4)% increased Cast Speed", domain="jewel", weights=[("default", 100)]
     ),
+    # Unveiled only from the item of one member of the Syndicate, and not on
+    # a rune dagger.
+    "DamageVeiledMember1": mod(
+        "(20-23)% increased Damage",
+        "prefix",
+        "unveiled",
+        weights=[("rune_dagger", 0), ("leo_veiled_prefix", 2000), ("default", 0)],
+    ),
     "UnreleasedOnly1": mod(
         "+(1-2) to Level of Socketed Gems", weights=[("weapon_can_roll_all", 100), ("default", 0)]
     ),
@@ -142,6 +150,19 @@ class Checking(unittest.TestCase):
         self.assertEqual(
             self.check(["#% to Fire Resistance"], ["Daggers", "Rune Daggers"], ["explicit"]),
             ([], []),
+        )
+
+    def test_a_modifier_of_a_syndicate_member_is_a_source_where_its_weights_allow(self):
+        problems, unreadable = self.check(
+            ["#% increased Damage"], ["Daggers", "Rune Daggers"], ["explicit"]
+        )
+        self.assertEqual(unreadable, [])
+        self.assertEqual(
+            problems,
+            [
+                'An entry: "#% increased Damage" as explicit on Daggers: DamageVeiledMember1, '
+                "a unveiled prefix that rolls on Glass Shank with leo_veiled_prefix"
+            ],
         )
 
     def test_a_weight_on_a_base_of_the_class_is_a_source(self):

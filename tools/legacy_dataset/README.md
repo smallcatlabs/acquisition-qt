@@ -238,15 +238,13 @@ section was first written (RePoE of 2026-12-23, game version 3.30):
   Shaper modifier still shows the line. The entry is for the other weapons.
 - **Increased Burning Damage on weapons** (3.25.0): influenced wands,
   sceptres and staves still roll the line.
-- **Global Critical Strike Chance and Multiplier on quivers** (3.14.0), and
-  **Elemental Damage with Attack Skills on quivers** (3.17.0): essences
-  still give them.
+- **Global Critical Strike Chance and Multiplier on quivers** (3.14.0):
+  essences still give them.
 - **Damage taken from Mana before Life on body armours** (3.19.0): a fossil
   still gives it.
 - **Modifiers a note moved or renamed without changing the line**: a prefix
   that became a suffix (3.15.0), the maximum resistances on shields that
-  moved from influence to the ordinary pool (3.17.0), "Gain Life when you
-  Block" on shields, whose Shaper form stayed (3.25.0).
+  moved from influence to the ordinary pool (3.17.0).
 - **"Curse Enemies with Level # … on Hit"** (3.12.0): RePoE has no mod that
   shows a level in the line, and the 3.12.0 notes do not say old items kept
   one.
@@ -256,9 +254,13 @@ What #845 looked at and left out (the same RePoE):
 - **Infamous modifiers.** The 3.30.0 notes only end one source of them, the
   Afarud Rogue Exiles. Mercenaries of Trarthus is in the core game since
   3.29.0, and an Infamous Mercenary's items still have them.
-- **Modifiers "of the Sentinel"**, which RePoE keys `RecombinatorSpecial…`.
-  The Sentinel league's recombinators are gone; whether the recombinator of
-  Kingsmarch can add these is not written anywhere that was found.
+- **Some modifiers "of the Sentinel"**, which RePoE keys
+  `RecombinatorSpecial…`: maximum charges, Effect of Non-Curse Auras and
+  Effect of your Marks, whose lines other modifiers have or had. The rest are
+  an entry. GGG said that Recombinators would stop dropping with the league,
+  and no text of theirs says whether the recombinator of Kingsmarch adds
+  these. Trade searches by the maintainer on December 25, 2026, for fifteen of
+  them, showed no item in the 3.30 league, and items in Standard.
 - **Haunted modifiers with the line of another modifier.** An influence, an
   essence or a fossil still gives the same line to the same kind of item.
 - **Crafts no note withdraws.** The bench no longer has them, but nothing
@@ -266,9 +268,25 @@ What #845 looked at and left out (the same RePoE):
   "Total Mana Cost" on amulets, an additional curse, Life Regeneration
   percent, and crafts of the masters of before 3.5.0.
 
+- **Lines no note withdraws.** RePoE has no source today for some lines that
+  old items have, and no note was found that says since when: "Recharges #
+  Charges when you take a Critical Strike" on flasks, the levels of every
+  Intelligence, Dexterity or Strength skill gem on amulets.
+- **Global Physical Damage on shields** (3.16.0): the Syndicate's Aisling
+  still gives the line.
+- **The names of a magic item's affixes.** A magic item's name says which
+  modifiers it has, so a name no modifier of today has would tell an old item
+  whose lines still roll. In a Standard stash of some 2,000 magic items that
+  found about 20 that no other rule finds, nearly all of them flasks with
+  the "Delinquent's" or "Sinner's" prefix (3.19.0), and it named cluster
+  jewels of a current league wrongly, whose weights depend on the jewel's
+  enchantment. So names are not read.
+
 What the check cannot see: the implicits a synthesis gives, which no export
 lists, so an entry with `synthesised` rests on its note alone; and a source
-RePoE does not model as a weight, an essence or a bench craft. A mod that
+RePoE does not model as a weight, an essence or a bench craft: the Incursion
+temple's modifiers ("Xopec's", "of Tacati"), the Elevated ones and the
+Infamous ones have no weights, so look for the line among those by hand. A mod that
 left the game keeps its weights in RePoE in some cases, so a source the
 check prints can be a false alarm; it is never a false calm for the sources
 above.

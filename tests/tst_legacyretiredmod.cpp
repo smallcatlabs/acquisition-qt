@@ -205,6 +205,31 @@ void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy_data()
         "crafted",
         "Rings (since 3.16.0)");
     row("Rusted Sword", "+10% to Quality", "crafted", "One Hand Swords (since 3.16.0)");
+    // Modifiers the ordinary pool of a kind of item lost, on real items.
+    row("Convoking Wand", "34% increased Stun Duration on Enemies", "", "Wands (since 3.29.0)");
+    row("Rusted Sword",
+        "Attacks have 20% chance to cause Bleeding",
+        "",
+        "One Hand Swords (since 3.25.0)");
+    row("Rusted Sword",
+        "Attacks have 25% chance to cause Bleeding",
+        "fractured",
+        "One Hand Swords (since 3.25.0)");
+    row("Small Life Flask",
+        "22% increased Movement Speed during Effect",
+        "",
+        "Life Flasks (since 3.16.0)");
+    row("Iron Gauntlets",
+        "17% increased Effect of Non-Curse Auras from your Skills on Enemies",
+        "",
+        "Gloves (since 3.10.0)");
+    row("Gold Ring",
+        "Curse Skills have 29% increased Skill Effect Duration",
+        "",
+        "Rings (since 3.27.0)");
+    row("Iron Gauntlets", "+2 to Level of Socketed AoE Gems", "", "Gloves (since 3.26.0)");
+    // Only a recombinator of the Sentinel league added it.
+    row("Iron Hat", "Your Cold Damage can Ignite", "", "Helmets (since 3.19.0)");
 }
 
 void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy()
@@ -265,6 +290,10 @@ void LegacyRetiredModTest::theSameLineWhereItStillRollsIsNot_data()
     QTest::newRow("the Surgeon's prefix of today")
         << "Small Life Flask"
         << "25% chance to gain a Flask Charge when you deal a Critical Strike";
+    QTest::newRow("stun duration on a sword")
+        << "Rusted Sword" << "34% increased Stun Duration on Enemies";
+    QTest::newRow("an immunity a life flask gives")
+        << "Small Life Flask" << "Grants Immunity to Shock for 14 seconds if used while Shocked";
     QTest::newRow("a line that only reads alike")
         << "Rusted Sword" << "+32% to Fire Resistance while on Low Life";
 }

@@ -43,7 +43,9 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>12</font><br>
   <hr>
-  <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font></center>
+  <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Grants Immunity to Poison for 4 seconds if used while Poisoned", which can no longer be added to Utility Flasks (since 3.16.0)</font></center>
 hash: 7a89d304de368d6aecd93e05459fe27c
 
 === Soul Hoof Dragonscale Boots

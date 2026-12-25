@@ -386,10 +386,26 @@ counts, because the same line still comes from somewhere else:
 | Non-Aura Skills Cost no Mana or Life while Focused | Amulets | 3.19.0 |
 | Physical Damage from Hits taken as Fire Damage, crafted | Body armours and helmets | 3.25.0 |
 | Physical Damage from Hits taken as Lightning Damage, crafted | Body armours | 3.25.0 |
-| +# to Level of Socketed AoE, Projectile or Melee Gems, crafted; Projectiles Pierce an additional Target, crafted | Gloves | 3.26.0 |
+| +# to Level of Socketed AoE, Projectile or Melee Gems; Projectiles Pierce an additional Target; rolled or crafted | Gloves | 3.26.0 |
 | Area Damage and Area of Effect, Projectile Damage and Projectile Speed, Melee Damage and Melee Strike Range, crafted | Amulets | 3.26.0 |
 | Item drops on Death if Equipped by an Animated Guardian, crafted | Any equipment | 3.26.0 |
 | Reduced Mana Cost of Skills, crafted | Rings | 3.29.0 |
+| Increased Stun Duration on Enemies | Claws, daggers, rune daggers, sceptres, wands and staves that are not warstaves | 3.29.0 |
+| Attacks have a chance to cause Bleeding; increased Bleeding Duration | Weapons | 3.25.0; 3.9.0 |
+| Increased Minion Accuracy Rating; Minions have added Accuracy Rating | Jewels, abyss jewels, weapons, helmets, rings and amulets | 3.27.0 |
+| Curse Skills have increased Skill Effect Duration | Rings | 3.27.0 |
+| +#% to Item Rarity | Jewels | 3.25.0 |
+| Life gained when you Block | Shields | 3.25.0 |
+| Mana gained when you Block; chance to Block Projectile Attack Damage; chance to Avoid being Stunned; increased Elemental Damage or Attack Damage; no extra Damage from Moving while Bleeding | Shields | 3.16.0 |
+| Increased Effect of your Curses | Body armours | 3.20.0 |
+| +# to maximum number of Raised Zombies or Skeletons, rolled or crafted | Body armours | 3.10.0 |
+| Increased Elemental Damage with Attack Skills; Damage over Time Multiplier | Quivers | 3.17.0; 3.14.0 |
+| +# to Level of Socketed Fire, Cold, Lightning or Chaos Gems | Rune daggers, sceptres, wands and staves that are not warstaves | 3.8.0 |
+| A utility flask's effect during Effect: resistances, Armour, Evasion Rating, speeds, Block and Stun Recovery, Accuracy Rating, leech, Mana Cost, Knockback, chance to Freeze, Shock and Ignite | Life, mana and hybrid flasks | 3.16.0 |
+| Immunity to an ailment for some seconds if used while suffering from it; Removes Curses on use | Utility flasks | 3.16.0 |
+| Physical Attack Damage Leeched as Life or Mana during Effect | Flasks | 3.8.0 |
+| Modifiers only a Recombinator of the Sentinel league added: Your Fire Damage can Shock, Cold can Ignite or Lightning can Freeze; a keystone such as Iron Will; added Damage to Attacks per 10 of an Attribute; Effect of Arcane Surge, Onslaught or Magic Utility Flasks on you; Damage of Enemies Taunted by your Warcries; level 4 Empower, Enhance or Enlighten; Socketed Triggered Skills deal Double Damage | Any equipment | 3.19.0 |
+| Modifiers only fossils gave: reduced Fire, Cold, Lightning or Chaos Damage taken; +# to Level of Socketed Curse Gems; Area of Effect of Hex Skills; Skill Effect Duration of Curses; Damage against Cursed Enemies or per Curse; Effect of Non-Curse Auras on Enemies; Duration of Cold Ailments; Chaos Resistance is Zero; minion Area of Effect; Raging Spirits and Phantasms refreshing their Duration; Damage Leeched by Enemy as Life | Gloves, amulets and shields | 3.10.0 |
 
 The tooltip quotes the line: *Legacy (Retired modifier): has "+32% to Fire
 Resistance", which can no longer be added to One Hand Swords (since 3.26.0)*.
