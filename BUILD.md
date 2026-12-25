@@ -1041,7 +1041,10 @@ the apt packages, the locale and clang-format already installed.
 - On the pool, `Configure` builds the FetchContent dependencies from copies
   in the runner image instead of cloning them, when the image holds the
   exact repository and commit `CMakeLists.txt` asks for; a bumped or new
-  dependency downloads as usual.
+  dependency downloads as usual. A downloaded dependency, and every file
+  that includes it, compiles without the image's warm cache until the image
+  is next refreshed: the job passes, only slower, and carries a warning that
+  names the dependency (`.github/scripts/warn-downloaded-dependencies.sh`).
 - On the pool, the steps that install Qt and packages are skipped, and
   `Check runner image` fails at once if the image's Qt or clang-format does not
   match the pins. Qt's is the `QT_VERSION` line of `tests.yml`, which the

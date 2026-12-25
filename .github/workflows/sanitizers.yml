@@ -216,6 +216,12 @@ jobs:
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           ${SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES:+"-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES"}
 
+      # A dependency downloaded on the pool misses the image's warm compiler
+      # cache; see the same step in tests.yml.
+      - name: Warn of dependencies the runner image did not serve
+        if: runner.environment == 'self-hosted'
+        run: .github/scripts/warn-downloaded-dependencies.sh build/asan
+
       # The preset builds ONLY the test targets (acq_tests: every executable
       # ctest runs). acquisition_core, acquisition_gui and sentry/crashpad
       # compile under the sanitizers, but the `acquisition` app target must

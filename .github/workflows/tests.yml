@@ -175,6 +175,13 @@ jobs:
       - name: Test the Qt pin check
         run: .github/scripts/test-check-one-qt-pin.sh
 
+      # "Warn of dependencies the runner image did not serve", below, runs
+      # only on the pool and speaks only when a dependency was downloaded, so
+      # a run seldom shows it warning. Its rule is tried here on build
+      # directories the test makes.
+      - name: Test the downloaded-dependency warning
+        run: .github/scripts/test-warn-downloaded-dependencies.sh
+
       # Formatting depends on the clang-format version, so the version is
       # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
       # in seconds, before the build.
@@ -244,8 +251,8 @@ jobs:
       # On the pool, the runner image sets SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES
       # to a CMake dependency provider that builds the FetchContent
       # dependencies from copies in the image when it holds that exact
-      # repository and tag, and lets CMake download any other. Elsewhere the
-      # variable is unset and this adds nothing.
+      # repository and commit, and lets CMake download any other. Elsewhere
+      # the variable is unset and this adds nothing.
       - name: Configure
         run: >
           cmake --preset release
@@ -253,6 +260,15 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           ${SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES:+"-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES"}
+
+      # On the pool, a dependency CMake had to download is built outside the
+      # image's warm compiler cache, and so is every file that includes it.
+      # The job passes all the same, only slower. This warns, naming the
+      # dependency; it is expected after a pin changes, until the image is
+      # refreshed (BUILD.md, "Where CI runs"). sanitizers.yml does the same.
+      - name: Warn of dependencies the runner image did not serve
+        if: runner.environment == 'self-hosted'
+        run: .github/scripts/warn-downloaded-dependencies.sh build/release
 
       # Three wide: the heavy C++23/Qt translation units use enough memory
       # that the runner's four cores cannot all take one at a time safely.
