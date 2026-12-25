@@ -224,7 +224,9 @@ one place: a slot declared under `private slots:` is a CTest entry at the
 next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
 read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
 line of its own; the configure step refuses a line there that it cannot
-read, and does not pass over it.
+read, and a second `private slots:` section however its heading is written,
+and does not pass over either. The `test_slots_cases` test tries the reader
+on what it reads and on each thing it refuses.
 
 What a suite includes is most of what it costs to compile (#476), so:
 

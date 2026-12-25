@@ -141,6 +141,15 @@ function(acq_add_scenario_test name)
     endforeach()
 endfunction()
 
+# The reader decides which scenarios run, and a slot it passed over would be
+# compiled and never run. So it is tried on suites written for it: what it
+# reads, and each thing it must refuse (cmake/check_cases.cmake).
+add_test(NAME test_slots_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/test_slots.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/test_slots_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/test_slots_test.cmake")
+
 # Hand-run measurement harnesses, not tests: ctest does not run them, but the
 # default build compiles them, so a change that breaks one fails the build
 # instead of rotting unseen. They reuse the test fakes and the deterministic
