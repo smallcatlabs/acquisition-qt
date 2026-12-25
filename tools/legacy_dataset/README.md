@@ -259,8 +259,8 @@ What #845 looked at and left out (the same RePoE):
   Effect of your Marks, whose lines other modifiers have or had. The rest are
   an entry. GGG said that Recombinators would stop dropping with the league,
   and no text of theirs says whether the recombinator of Kingsmarch adds
-  these; a trade search of the 3.30 league for three of them, by the
-  maintainer on December 25, 2026, showed no item.
+  these. Trade searches by the maintainer on December 25, 2026, for fifteen of
+  them, showed no item in the 3.30 league, and items in Standard.
 - **Haunted modifiers with the line of another modifier.** An influence, an
   essence or a fossil still gives the same line to the same kind of item.
 - **Crafts no note withdraws.** The bench no longer has them, but nothing

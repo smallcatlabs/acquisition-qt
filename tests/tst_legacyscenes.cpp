@@ -281,9 +281,10 @@ namespace {
             {"stash-legacy-bought-items.json",
              "Soul Catcher Quartz Flask",
              {R"(Harvest flask enchantment: has the Harvest enchantment "100% increased Duration. -1% to this value when used")"}},
-            // "Your Cold Damage can Ignite" came only from a Sentinel recombinator;
-            // no rule finds a line no current modifier gives (#845).
-            {"stash-legacy-bought-items.json", "Victory Glance Lich's Circlet", {}},
+            // Only a recombinator of the Sentinel league added the line (#845).
+            {"stash-legacy-bought-items.json",
+             "Victory Glance Lich's Circlet",
+             {R"(Retired modifier: has "Your Cold Damage can Ignite", which can no longer be added to Helmets (since 3.19.0))"}},
             {"stash-legacy-bought-items.json",
              "Anarchy Leaguestone",
              {R"(Discontinued: is of a type that can no longer be obtained since 3.0.0 (Anarchy Leaguestone))"}},
