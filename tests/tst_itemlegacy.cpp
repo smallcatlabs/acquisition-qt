@@ -57,6 +57,8 @@ private slots:
     void aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued();
     void anUnidentifiedUniqueThatCanBeOneOfTodayIsLeftAlone();
     void anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued();
+    void aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued_data();
+    void aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued();
     void onlyAUniqueIsLookedUpByItsName();
     void aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique();
     void aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem();
@@ -697,6 +699,49 @@ void ItemLegacyTest::anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued()
              (std::vector<ItemLegacy>{
                  {LegacyKind::Discontinued,
                   "is of a type that can no longer be obtained since 3.27.0 (Carved Wand)"}}));
+}
+
+// #841: the notes of 3.16.0 moved the aura and the curse type of cluster
+// jewel from Medium to Small ones, "This change does not affect existing
+// Medium Cluster Jewels". The type is the jewel's enchantment, here as the
+// game data (RePoE's cluster_jewels.json) words it.
+void ItemLegacyTest::aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued_data()
+{
+    QTest::addColumn<QString>("base");
+    QTest::addColumn<QString>("grant");
+    QTest::addColumn<bool>("discontinued");
+
+    const QString medium = "Medium Cluster Jewel";
+    const QString small = "Small Cluster Jewel";
+    const QString aura = "3% increased effect of Non-Curse Auras from your Skills";
+    const QString curse = "2% increased Effect of your Curses";
+    QTest::newRow("Medium, aura") << medium << aura << true;
+    QTest::newRow("Medium, curse") << medium << curse << true;
+    // The value the curse type had before 3.20.0.
+    QTest::newRow("Medium, curse, 3%") << medium << "3% increased Effect of your Curses" << true;
+    QTest::newRow("Medium, totem") << medium << "12% increased Totem Damage" << false;
+    QTest::newRow("Small, curse") << small << curse << false;
+    QTest::newRow("Small, reservation")
+        << small << "6% increased Mana Reservation Efficiency of Skills" << false;
+}
+
+void ItemLegacyTest::aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued()
+{
+    QFETCH(QString, base);
+    QFETCH(QString, grant);
+    QFETCH(bool, discontinued);
+    const QString line = "Added Small Passive Skills grant: " + grant;
+    const Item jewel = looked(enchanted(base, {"Adds 4 Passive Skills", line}));
+    if (discontinued) {
+        QCOMPARE(jewel.legacy(),
+                 (std::vector<ItemLegacy>{
+                     {LegacyKind::Discontinued,
+                      QString("is of a type that can no longer be obtained since 3.16.0 "
+                              "(Medium Cluster Jewel with \"%1\")")
+                          .arg(line)}}));
+    } else {
+        QVERIFY(jewel.legacy().empty());
+    }
 }
 
 // A rare item can have the name of a unique, and an unidentified unique has

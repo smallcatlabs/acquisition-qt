@@ -86,12 +86,12 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 4; the script and `LegacyReference` change
+One JSON object. `format` is 5; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
 {
-  "format": 3,
+  "format": 5,
   "sources": [{"name": "...", "url": "...", "revision": "<commit>", "date": "YYYY-MM-DD",
                "licence": "MIT", "notice": "<the licence's text>"}],
   "uniques": [
@@ -108,7 +108,9 @@ together, and the reader refuses a key it does not know.
                    {"text": "+(30-40) to maximum Life"}]}
   ],
   "item_types": [
-    {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"}
+    {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"},
+    {"name": "Medium Cluster Jewel", "drops": false, "since": "3.16.0", "source": "<address>",
+     "enchantments": ["Added Small Passive Skills grant: #% increased Effect of your Curses"]}
   ],
   "unique_notes": [
     {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "<address>"},
@@ -154,6 +156,14 @@ version, and where that is said. `name`, `drops` and `source` are required.
 The name is the item's base type as the game sends it. Only types that can
 still be in a stash are listed: what a note converted or deleted (the old
 scarabs, the sextants, alternate quality gems, most league currency) is not.
+
+With `enchantments`, the entry is of an item of the type that has one of
+those enchantment lines, and says nothing of any other: a Medium Cluster
+Jewel can be obtained, and one whose small passives grant aura or curse
+effect cannot since 3.16.0, which moved those two to the Small Cluster Jewel
+and left the ones there were (#841). A line is written with `#` for every
+number, as a retired modifier's is; the wording is that of RePoE's
+`cluster_jewels.json`, which tags both `old_do_not_use`.
 
 A note on a unique is a fact written by hand about a unique's name. It says
 one of two things, with the version and the source:

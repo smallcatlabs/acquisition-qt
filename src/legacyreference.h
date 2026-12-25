@@ -91,6 +91,10 @@ public:
     {
         QString name;
         bool drops{true};
+        // Not empty: the entry is of an item of the type with one of these
+        // enchantment lines, each as AffixTable::KeyOf writes it, and says
+        // nothing of any other (a Medium Cluster Jewel of the aura type).
+        std::vector<QString> enchantments;
         // The game version that changed it, and where that is said.
         QString since;
         QString source;

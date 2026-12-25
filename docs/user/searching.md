@@ -292,7 +292,7 @@ kind. An item can be of several kinds.
 | Labyrinth enchantment | A helmet, gloves, boots or a belt with an enchantment of the Labyrinth's font, which has enchanted nothing since 3.23. An enchantment the game retired before that, and one at a value the font later stopped giving, are found too |
 | Incubated | An item with an incubator applied. Incubators can no longer be obtained since 3.29 |
 | Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
-| Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
+| Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, a Carved, Engraved or Imbued Wand, or a Medium Cluster Jewel whose small passives grant aura or curse effect; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 | Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
 | Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
@@ -344,9 +344,9 @@ are counted.
 Which enchantments were the Labyrinth's or the Horticrafting Bench's is read
 from the game data Acquisition downloads, as is the kind of item they are on.
 Until that data has loaded, and for an item whose base it does not know, these
-two kinds find nothing. An anointment, a cluster jewel's enchantment, a flask
-enchanted by an Instilling or an Enkindling Orb and every other enchantment
-the game still gives are not legacy.
+two kinds find nothing. An anointment, a flask enchanted by an Instilling or
+an Enkindling Orb and every other enchantment the game still gives are not
+legacy, and nor is a cluster jewel's, but for the two *Discontinued* names.
 
 An incubator that was kept can still be applied in a permanent league, so an
 *Incubated* item need not be an old one: it is one that could not be made
