@@ -3474,7 +3474,9 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     QVERIFY(scene.wait().remainingTimeAsDuration() > 86400s);
     QVERIFY(scene.wait().remainingTimeAsDuration() <= 86461s);
     // A wait that ends on another day says which.
-    const QString day = QDate::currentDate().addDays(1).toString("yyyy-MM-dd");
+    const QDateTime until = QDateTime::currentDateTime().addDuration(
+        scene.wait().remainingTimeAsDuration());
+    const QString day = until.toString("yyyy-MM-dd");
     QVERIFY2(scene.error.text().contains(day), qPrintable(scene.error.text()));
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
     scene.wait().start(0);
