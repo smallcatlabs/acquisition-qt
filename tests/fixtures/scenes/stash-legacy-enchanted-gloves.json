@@ -1,0 +1,845 @@
+{
+ "id": "9874b233df",
+ "folder": "fc672409b5",
+ "name": "Tab 3951 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 206,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQnJvdGhlcmhvb2QiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/956d645be0/Brotherhood.png",
+   "league": "Standard",
+   "id": "b31c61f168184714af20047b4cdba9cbf0897c1546bcbe2e4fa19193578c99d9",
+   "name": "Call of the Brotherhood",
+   "typeLine": "Two-Stone Ring",
+   "baseType": "Two-Stone Ring",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Quality (Elemental Damage Modifiers)",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+16% to Cold and Lightning Resistances"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+20 to Intelligence"
+    },
+    {
+     "description": "19% increased Lightning Damage"
+    },
+    {
+     "description": "35% increased Mana Regeneration Rate"
+    },
+    {
+     "description": "48% of Lightning Damage Converted to Cold Damage"
+    },
+    {
+     "description": "Your spells have 100% chance to Shock against Frozen Enemies"
+    }
+   ],
+   "flavourText": [
+    "Forged by three brothers\r",
+    "so that they may recognize each other\r",
+    "across any distance of time or travel."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 5,
+   "y": 5,
+   "inventoryId": "Stash1",
+   "incubatedItem": {
+    "name": "valuable Currency Shards or Harbinger Item",
+    "level": 68,
+    "progress": 4918,
+    "total": 10530
+   }
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL3VuaXF1ZTIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/82c9d48beb/unique2.png",
+   "league": "Standard",
+   "id": "c1aa3a831b22660599958f00a8ef8c1ac81c563ca54e7e4915456cdd75053ebd",
+   "name": "Survival Instincts",
+   "typeLine": "Viridian Jewel",
+   "baseType": "Viridian Jewel",
+   "rarity": "Unique",
+   "ilvl": 1,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1 Survival",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "2% increased Reservation Efficiency of Skills"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+20 to Dexterity"
+    },
+    {
+     "description": "+6% to all Elemental Resistances"
+    },
+    {
+     "description": "Survival"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "Observe and master your surroundings."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 5,
+   "y": 3,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvTWFsaWdhcm9zVmlydG91c2l0eSIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/7cdbba458f/MaligarosVirtousity.png",
+   "league": "Standard",
+   "id": "8b6bd4c6f366def06c58b0a53a2aa64573832bba8e4c5e2c4d2c2d9a744e2df9",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Maligaro's Virtuosity",
+   "typeLine": "Deerskin Gloves",
+   "baseType": "Deerskin Gloves",
+   "rarity": "Unique",
+   "ilvl": 17,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "149",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "119",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    }
+   ],
+   "enchantMods": [
+    "Trigger [EnchantmentOfBladesOnHit::1|Word of Blades] on Hit"
+   ],
+   "explicitMods": [
+    {
+     "description": "+29 to Dexterity"
+    },
+    {
+     "description": "5% increased Attack Speed"
+    },
+    {
+     "description": "50% increased Global Critical Strike Chance"
+    },
+    {
+     "description": "75% increased Evasion Rating"
+    },
+    {
+     "description": "Your Critical Strike Multiplier is 300%"
+    }
+   ],
+   "flavourText": [
+    "Maligaro operated effortlessly,\r",
+    "with great speed and terrible consequences."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BY2N1cmFjeWFuZENyaXRpY2FsQ2hhbmNlQXVyYSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/e8f00e99b6/AccuracyandCriticalChanceAura.png",
+     "support": false,
+     "league": "Standard",
+     "id": "a357e0cf428e2406ffdc271cad1faa159d23acc5f8d4025f520516820bd1ca81",
+     "name": "",
+     "typeLine": "Precision",
+     "baseType": "Precision",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Aura, Critical, Spell, AoE",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "186 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.20 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "119",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Casts an aura that grants accuracy and critical strike chance to you and your allies.",
+     "explicitMods": [
+      {
+       "description": "+1.9 metres to radius"
+      },
+      {
+       "description": "40% increased Area of Effect"
+      },
+      {
+       "description": "You and nearby allies gain 58% increased Critical Strike Chance"
+      },
+      {
+       "description": "You and nearby allies gain +701 to Accuracy Rating"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WYWFsR2Vtcy9WYWFsR3JhY2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/bbbc8bdd9c/VaalGrace.png",
+     "support": false,
+     "league": "Standard",
+     "id": "4b40a7e72958b82691846ecea22753b8723a1accdaffff212455023d86956e27",
+     "name": "",
+     "typeLine": "Vaal Grace",
+     "baseType": "Vaal Grace",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Aura, Spell, AoE, Duration, Vaal",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "50% Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.20 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+6%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Casts an aura that grants evasion to you and your allies.",
+     "explicitMods": [
+      {
+       "description": "+1.9 metres to radius"
+      },
+      {
+       "description": "12% increased Area of Effect"
+      },
+      {
+       "description": "You and nearby allies gain 1545 additional Evasion Rating"
+      },
+      {
+       "description": "You and nearby allies gain 29% more Evasion rating"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "D",
+     "hybrid": {
+      "isVaalGem": true,
+      "baseTypeName": "Grace",
+      "properties": [
+       {
+        "name": "Cooldown Time",
+        "values": [
+         [
+          "0.50 sec",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Souls Per Use",
+        "values": [
+         [
+          "50",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Can Store {0} Use",
+        "values": [
+         [
+          "1",
+          0
+         ]
+        ],
+        "displayMode": 3
+       },
+       {
+        "name": "Soul Gain Prevention",
+        "values": [
+         [
+          "9 sec",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Cast Time",
+        "values": [
+         [
+          "Instant",
+          0
+         ]
+        ],
+        "displayMode": 0
+       }
+      ],
+      "explicitMods": [
+       "Base duration is 6.00 seconds",
+       "Modifiers to Buff Duration also apply to this Skill's Soul Gain Prevention",
+       "+1.9 metres to radius",
+       "12% increased Area of Effect",
+       "You and nearby allies have +15% chance to Evade Attack Hits",
+       "Suppressed Spell Damage dealt to you is Unlucky"
+      ],
+      "secDescrText": "Casts a temporary aura that grants you and your allies additional chance to evade attacks, and makes suppressed spell damage unlucky against you."
+     }
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WYWFsR2Vtcy9WYWFsSGFzdGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/f19f4c8a3f/VaalHaste.png",
+     "support": false,
+     "league": "Standard",
+     "id": "993181be85f750b0bd766380f25b8e73c2e0457951227f60fa318066c212e189",
+     "name": "",
+     "typeLine": "Vaal Haste",
+     "baseType": "Vaal Haste",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Aura, Spell, AoE, Duration, Vaal",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "50% Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.20 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Casts an aura that increases the movement speed, attack speed and cast speed of you and your allies.",
+     "explicitMods": [
+      {
+       "description": "+1.9 metres to radius"
+      },
+      {
+       "description": "You and nearby allies gain 16% increased Movement Speed"
+      },
+      {
+       "description": "You and nearby allies gain 24% increased Cast Speed"
+      },
+      {
+       "description": "You and nearby allies gain 24% increased Attack Speed"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D",
+     "hybrid": {
+      "isVaalGem": true,
+      "baseTypeName": "Haste",
+      "properties": [
+       {
+        "name": "Cooldown Time",
+        "values": [
+         [
+          "0.50 sec",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Souls Per Use",
+        "values": [
+         [
+          "50",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Can Store {0} Use",
+        "values": [
+         [
+          "1",
+          0
+         ]
+        ],
+        "displayMode": 3
+       },
+       {
+        "name": "Soul Gain Prevention",
+        "values": [
+         [
+          "6 sec",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Cast Time",
+        "values": [
+         [
+          "Instant",
+          0
+         ]
+        ],
+        "displayMode": 0
+       }
+      ],
+      "explicitMods": [
+       "Base duration is 4.00 seconds",
+       "Modifiers to Buff Duration also apply to this Skill's Soul Gain Prevention",
+       "+1.9 metres to radius",
+       "You and nearby allies gain 20% increased Movement Speed",
+       "You and nearby allies gain 31% increased Cast Speed",
+       "You and nearby allies gain 31% increased Attack Speed"
+      ],
+      "secDescrText": "Casts a temporary aura that increases the movement speed, attack speed and cast speed of you and your allies."
+     }
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WaXRhbGl0eSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/ce80bbd0af/Vitality.png",
+     "support": false,
+     "league": "Standard",
+     "id": "bdac41bb7e0e5aa82cbec13cef35fb2285b20ff2829580f19c76288b77010b1c",
+     "name": "",
+     "typeLine": "Vitality",
+     "baseType": "Vitality",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Aura, Spell, AoE",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "233 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.20 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "119",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Casts an aura that grants life regeneration to you and your allies.",
+     "explicitMods": [
+      {
+       "description": "+1.9 metres to radius"
+      },
+      {
+       "description": "You and nearby Allies Regenerate 193.2 Life per second"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 3,
+     "colour": "S"
+    }
+   ]
+  }
+ ]
+}

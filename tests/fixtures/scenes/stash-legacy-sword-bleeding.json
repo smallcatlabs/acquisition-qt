@@ -1,0 +1,542 @@
+{
+ "id": "5fb1a0797a",
+ "name": "Tab 3913 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 168,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL09uZUhhbmRTd29yZDYiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/c12083d6b6/OneHandSword6.png",
+   "league": "Standard",
+   "id": "42b4592529e0112ef20bd2a9b077e46b554ce6a52f57bf7c5e5586e6d5453d36",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "",
+   "typeLine": "Blasting Elder Sword of Bloodletting",
+   "baseType": "Elder Sword",
+   "rarity": "Magic",
+   "ilvl": 62,
+   "identified": true,
+   "properties": [
+    {
+     "name": "One Handed Sword",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "43-79",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "79-136",
+       4
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.30",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "151",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "106",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "148",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+330 to Accuracy Rating"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 79 to 136 Fire Damage"
+    },
+    {
+     "description": "Attacks have 20% chance to cause Bleeding"
+    },
+    {
+     "description": "23% increased Damage with Bleeding"
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 3,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9MZWFwU2xhbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/d19c385b00/LeapSlam.png",
+     "support": false,
+     "league": "Standard",
+     "id": "80d086a94606ff454d0be015de0669c7e6255fbefe2264c87d441653634abeb1",
+     "name": "",
+     "typeLine": "Leap Slam",
+     "baseType": "Leap Slam",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, AoE, Melee, Movement, Travel, Slam",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "10 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Damage",
+       "values": [
+        [
+         "301.7% of base",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "301%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "151",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "71082553/212051599",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.34,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Jump through the air, damaging and knocking back enemies with your weapon where you land. Enemies you would land on are pushed out of the way. Requires an Axe, Mace, Sceptre, Sword or Staff.",
+     "explicitMods": [
+      {
+       "description": "38% increased Stun Duration against Enemies that are on Full Life"
+      },
+      {
+       "description": "+0.55 seconds to Attack Time"
+      },
+      {
+       "description": "Base radius is 1.5 metres"
+      },
+      {
+       "description": "Damaging Hits always Stun Enemies that are on Full Life"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Gcm9zdGJsaW5rU2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/03a84470ab/FrostblinkSkillGem.png",
+     "support": false,
+     "league": "Standard",
+     "id": "e4d10a64df81097b5f0a50311d3343209e6fbed146bf69e4c72e07fe7c225609",
+     "name": "",
+     "typeLine": "Frostblink",
+     "baseType": "Frostblink",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, Movement, Duration, Cold, Travel, Blink, AoE",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "22 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "2.65 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "7.50%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "250%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "67",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "148",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "120046176/242081178",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.5,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Teleport to a location, damaging enemies and leaving Chilled ground in an area at both ends of the teleport. Shares a cooldown with other Blink skills.",
+     "explicitMods": [
+      {
+       "description": "Deals 958 to 1437 Cold Damage"
+      },
+      {
+       "description": "Base duration is 3.00 seconds"
+      },
+      {
+       "description": "+0.3 metres to radius"
+      },
+      {
+       "description": "19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area"
+      },
+      {
+       "description": "36% increased maximum travel distance"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Zhc3RlckF0dGFja3MiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/c3e1544a95/FasterAttacks.png",
+     "support": true,
+     "league": "Standard",
+     "id": "ea05cda4d3db4a4852ac7f4ab28e48169e1dff37d3e2c088e6e751ff7f5797d7",
+     "name": "",
+     "typeLine": "Faster Attacks Support",
+     "baseType": "Faster Attacks Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "19",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "110%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "67",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "106",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "31803268/242078618",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 0.13,
+       "type": 20
+      }
+     ],
+     "secDescrText": "Supports attack skills.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills have 43% increased Attack Speed"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "D"
+    }
+   ]
+  }
+ ]
+}

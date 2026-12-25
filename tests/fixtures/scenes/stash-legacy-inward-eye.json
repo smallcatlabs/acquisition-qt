@@ -1,0 +1,311 @@
+{
+ "id": "250a13a52a",
+ "name": "Tab 3939 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 194,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Nyb3duT2ZUaGVJbndhcmRFeWUiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/fdb20856e4/CrownOfTheInwardEye.png",
+   "league": "Standard",
+   "id": "de58f651913efcc63e813532f36d5a496ca374fef68b8d676828c582ac89eeb9",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Crown of the Inward Eye",
+   "typeLine": "Prophet Crown",
+   "baseType": "Prophet Crown",
+   "rarity": "Unique",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+6%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "1065",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "151",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "63",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "enchantMods": [
+    "+1 to Maximum number of Bladestorms at a time"
+   ],
+   "explicitMods": [
+    {
+     "description": "333% increased Armour and Energy Shield"
+    },
+    {
+     "description": "14% increased maximum Life, Mana and Global Energy Shield"
+    },
+    {
+     "description": "[TransfigurationOfSoul|Transfiguration of Soul]"
+    },
+    {
+     "description": "[TransfigurationOfBody|Transfiguration of Body]"
+    },
+    {
+     "description": "[TransfigurationOfMind|Transfiguration of Mind]"
+    }
+   ],
+   "flavourText": [
+    "Divinity is not the only path to enlightenment."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 2,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSW5jdWJhdGlvbi9JbmN1YmF0aW9uRGl2aW5hdGlvbkNhcmRzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/c5f63e4263/IncubationDivinationCards.png",
+   "stackSize": 1,
+   "maxStackSize": 10,
+   "league": "Standard",
+   "id": "b6feb8f73e6ffd7056fed6d9cb7f65f2da3e97eca07ec512c5b372bec0221183",
+   "name": "",
+   "typeLine": "Diviner's Incubator",
+   "baseType": "Diviner's Incubator",
+   "ilvl": 83,
+   "identified": true,
+   "itemLevel": 83,
+   "properties": [
+    {
+     "name": "Stack Size",
+     "values": [
+      [
+       "1/10",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 32
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds incubated Stacked Decks to an equippable item\r\nItem drops after killing 4477 monsters"
+    }
+   ],
+   "descrText": "Right click this item then left click an item to apply it. The Incubated item drops after killing a specific number of monsters.",
+   "frameType": 5,
+   "frameTypeId": "Currency",
+   "x": 5,
+   "y": 3,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzUiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/fd204fb078/Bow5.png",
+   "league": "Standard",
+   "id": "c1ac9c294431981f0e7c71ecb10c7777422f7d80d3e7e3674ee183b2fd79452d",
+   "synthesised": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Viper Breeze",
+   "typeLine": "Synthesised Assassin Bow",
+   "baseType": "Assassin Bow",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "note": "~price 60 chaos",
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "43-130",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "46-95",
+       4
+      ],
+      [
+       "4-77",
+       6
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "6.70%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.25",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "212",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "36% increased Lightning Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 46 to 95 Fire Damage"
+    },
+    {
+     "description": "Adds 4 to 77 Lightning Damage"
+    },
+    {
+     "description": "+30% to Fire Resistance"
+    },
+    {
+     "description": "Grants 2 Life per Enemy Hit"
+    },
+    {
+     "description": "Gain 4 Life per Enemy Killed"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 8,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

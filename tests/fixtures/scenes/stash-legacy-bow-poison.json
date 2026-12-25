@@ -1,0 +1,155 @@
+{
+ "id": "45718b74cf",
+ "folder": "a14db2666d",
+ "name": "Tab 3966 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 223,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzkiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/df72fcbbcf/Bow9.png",
+   "league": "Standard",
+   "id": "7ae4c8b3de301bac063a7973091c7719cf3ced93cdfe23cbcf85ab21f8dfd734",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Vortex Reach",
+   "typeLine": "Maraketh Bow",
+   "baseType": "Maraketh Bow",
+   "rarity": "Rare",
+   "ilvl": 78,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "61-92",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "110-236",
+       4
+      ],
+      [
+       "16-28",
+       5
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "7.59%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "71",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "222",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "10% increased Movement Speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "35% increased Damage with Poison",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "25% chance to Poison on Hit",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "Adds 110 to 236 Fire Damage"
+    },
+    {
+     "description": "Adds 16 to 28 Cold Damage"
+    },
+    {
+     "description": "38% increased Critical Strike Chance"
+    },
+    {
+     "description": "21% increased Stun Duration on Enemies"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 3,
+   "y": 5,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

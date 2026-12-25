@@ -1,0 +1,672 @@
+{
+ "id": "df70c7781b",
+ "folder": "1a29bbbb64",
+ "name": "Tab 3956 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 212,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldFN0cjExIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNlYXJpbmciOnRydWUsInRhbmdsZWQiOnRydWV9XQ/a0813a644c/HelmetStr11.png",
+   "league": "Standard",
+   "id": "c41ba3025eeebad2ec7d005b34927f9aea2a2b8cadc641d73fbf92e3a8101c39",
+   "searing": true,
+   "tangled": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Rift Visage",
+   "typeLine": "Eternal Burgonet",
+   "baseType": "Eternal Burgonet",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "752",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "155",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "enchantMods": [
+    "Explosive Arrow deals 40% increased Damage"
+   ],
+   "implicitMods": [
+    {
+     "description": "Damage Penetrates 4% Fire Resistance"
+    },
+    {
+     "description": "+1% to maximum Lightning Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+559 to Accuracy Rating"
+    },
+    {
+     "description": "+44 to Armour"
+    },
+    {
+     "description": "39% increased Armour"
+    },
+    {
+     "description": "+24 to maximum Life"
+    },
+    {
+     "description": "+23% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "+31% to Fire Resistance"
+    },
+    {
+     "description": "+70 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 2,
+   "inventoryId": "Stash1",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BcmNhbmlzdEJyYW5kR2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b365952f18/ArcanistBrandGem.png",
+     "support": false,
+     "league": "Standard",
+     "id": "feff90e8c096aaf3e9a764104347d952dcd422b540fcea96e3c8f2944ee897ad",
+     "name": "",
+     "typeLine": "Arcanist Brand Support",
+     "baseType": "Arcanist Brand",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Trigger, Spell, Duration, Brand",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "32 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.80 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Creates a magical brand which can attach to a nearby enemy. It periodically activates while attached, triggering linked spells. The brand will detach if the enemy dies.",
+     "explicitMods": [
+      {
+       "description": "Activates every second while Attached"
+      },
+      {
+       "description": "Increases and Reductions to Cast Speed also apply to this Skill's Activation frequency"
+      },
+      {
+       "description": "10% increased Activation frequency"
+      },
+      {
+       "description": "Can be Attached for a total Duration of 3.00 seconds"
+      },
+      {
+       "description": "Can be Detached for a total Duration of 5.00 seconds"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "I",
+     "hybrid": {
+      "baseTypeName": "Arcanist Brand",
+      "explicitMods": [
+       "Supported Skills have 40% reduced Chaining range",
+       "Projectiles from Supported Skills have 4.8 metres maximum [DirectFlight|Direct Flight]",
+       "Supported Skills have 40% less Area of Effect",
+       "Supported Skills deal 63% less Damage",
+       "Supported Skills Deal 59% more Damage with Hits against Branded Enemy",
+       "Supported Skills are Triggered by Arcanist Brand, from the Brand's location"
+      ],
+      "secDescrText": "Supports spell skills that have no reservation. Cannot support skills used by totems, traps or mines. Cannot modify the skills of minions."
+     }
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GbGFtbWFiaWxpdHkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9509f4c3a7/Flammability.png",
+     "support": false,
+     "league": "Standard",
+     "id": "2138b562c8ca8a7f61505b03086b2d3c1f6d6ea334771a43d7a4f5a5bc144c63",
+     "name": "",
+     "typeLine": "Flammability",
+     "baseType": "Flammability",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Duration, Fire, Curse, Hex",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "50 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.50 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Curses all targets in an area, lowering their fire resistance and giving them a chance to be ignited when hit.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 11.80 seconds"
+      },
+      {
+       "description": "+1 metre to radius"
+      },
+      {
+       "description": "Cursed enemies have -36% to Fire Resistance"
+      },
+      {
+       "description": "Hits against Cursed Enemies have +25% chance to Ignite"
+      },
+      {
+       "description": "Ignite on Cursed enemies has 20% increased Duration"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GbGFtZXdoaXAiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/73a74427e7/Flamewhip.png",
+     "support": false,
+     "league": "Standard",
+     "id": "5e74e7768a91687bd12198c86074b7046b34273e4864ffd67363e1d2e6215fc8",
+     "name": "",
+     "typeLine": "Flame Surge",
+     "baseType": "Flame Surge",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Spell, AoE, Fire, Duration",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "1",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "5 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "0.50 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Critical Strike Chance",
+       "values": [
+        [
+         "5.00%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "270%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "12",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "33",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "additionalProperties": [
+      {
+       "name": "Experience",
+       "values": [
+        [
+         "15249/15249",
+         0
+        ]
+       ],
+       "displayMode": 2,
+       "progress": 1,
+       "type": 20
+      }
+     ],
+     "nextLevelRequirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "15",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "39",
+         0
+        ]
+       ],
+       "displayMode": 1
+      }
+     ],
+     "secDescrText": "Strikes enemies in front of you with a surge of flame. Burning enemies are dealt more damage. If you hit an ignited enemy, will create burning ground under them. Your damage modifiers don't apply to this burning ground.",
+     "explicitMods": [
+      {
+       "description": "Base duration is 4.00 seconds"
+      },
+      {
+       "description": "Deals 27 to 41 Fire Damage"
+      },
+      {
+       "description": "70% more Damage with Hits against Burning enemies"
+      },
+      {
+       "description": "Cannot Ignite"
+      },
+      {
+       "description": "Hits on Ignited Enemies create Burning Ground, no more than once every 2 seconds"
+      },
+      {
+       "description": "Burning Ground deals 30% of Fire Damage per second of Ignite affecting Enemy"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXRlcm1pbmF0aW9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9d35188568/Determination.png",
+     "support": false,
+     "league": "Standard",
+     "id": "77db197b2d93eafe64d03bcd429a622698db1bd2fbaf1d971a38836e29e67ee0",
+     "name": "",
+     "typeLine": "Determination",
+     "baseType": "Determination",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Aura, Spell, AoE, Physical",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Reservation",
+       "values": [
+        [
+         "50% Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cooldown Time",
+       "values": [
+        [
+         "1.20 sec",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Cast Time",
+       "values": [
+        [
+         "Instant",
+         0
+        ]
+       ],
+       "displayMode": 0
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "155",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      }
+     ],
+     "secDescrText": "Casts an aura that grants armour to you and your allies.",
+     "explicitMods": [
+      {
+       "description": "+1.9 metres to radius"
+      },
+      {
+       "description": "You and nearby allies gain 1026 additional Armour"
+      },
+      {
+       "description": "You and nearby allies gain 49% more Armour"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 3,
+     "colour": "S"
+    }
+   ]
+  }
+ ]
+}
