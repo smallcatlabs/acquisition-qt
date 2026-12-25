@@ -61,13 +61,10 @@ namespace {
             {"id":"item-character","name":"","typeLine":"Divine Orb","_character":"Bob","inventoryId":"MainInventory"}
         ])json";
 
-        const QString connection_name = "legacy-import-source:"
-                                        + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection_name);
-            db.setDatabaseName(filename);
-            QVERIFY2(db.open(), qPrintable(db.lastError().text()));
-            QSqlQuery query(db);
+            TestSqliteFile file(filename);
+            QVERIFY2(file.isOpen(), qPrintable(file.error()));
+            QSqlQuery query(file.db());
             QVERIFY(query.exec("CREATE TABLE data (key TEXT PRIMARY KEY, value BLOB)"));
             QVERIFY(query.exec("CREATE TABLE tabs (type INTEGER PRIMARY KEY, value BLOB)"));
             QVERIFY(query.exec("CREATE TABLE items (loc TEXT PRIMARY KEY, value BLOB)"));
@@ -98,9 +95,7 @@ namespace {
             query.bindValue(0, "Bob");
             query.bindValue(1, character_items_json);
             QVERIFY(query.exec());
-            db.close();
         }
-        QSqlDatabase::removeDatabase(connection_name);
     }
 
     void reviseLegacyDatabaseForPlan(const QString &filename)
@@ -143,13 +138,10 @@ namespace {
             {"id":"item-b","name":"","typeLine":"Chaos Orb","_tab_label":"Old Priced","ilvl":0,"frameType":5}
         ])json";
 
-        const QString connection_name = "legacy-plan-update:"
-                                        + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection_name);
-            db.setDatabaseName(filename);
-            QVERIFY2(db.open(), qPrintable(db.lastError().text()));
-            QSqlQuery query(db);
+            TestSqliteFile file(filename);
+            QVERIFY2(file.isOpen(), qPrintable(file.error()));
+            QSqlQuery query(file.db());
             query.prepare("UPDATE data SET value = ? WHERE key = ?");
             const auto update_data = [&query](const QString &key, const QString &value) {
                 query.bindValue(0, value);
@@ -172,9 +164,7 @@ namespace {
             query.bindValue(0, "0123456789");
             query.bindValue(1, stash_items_json);
             QVERIFY(query.exec());
-            db.close();
         }
-        QSqlDatabase::removeDatabase(connection_name);
     }
 
     // Marks the revised source's item price for the "Old Priced" chaos orbs
@@ -182,13 +172,10 @@ namespace {
     // 0.16 build stored a note's or a tab name's price.
     void markLegacyPricesFromTheGame(const QString &filename)
     {
-        const QString connection_name = "legacy-game-rows:"
-                                        + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection_name);
-            db.setDatabaseName(filename);
-            QVERIFY2(db.open(), qPrintable(db.lastError().text()));
-            QSqlQuery query(db);
+            TestSqliteFile file(filename);
+            QVERIFY2(file.isOpen(), qPrintable(file.error()));
+            QSqlQuery query(file.db());
             const auto mark = [&query](const QString &key, const QString &price) {
                 QVERIFY(
                     query.prepare("UPDATE data SET value = replace(value, ?, ?) WHERE key = ?"));
@@ -202,9 +189,7 @@ namespace {
                  R"("value":5,"last_update":1700000000,"type":"b/o","currency":"chaos",)");
             mark("tab_buyouts",
                  R"("value":8,"last_update":1700000003,"type":"b/o","currency":"chaos",)");
-            db.close();
         }
-        QSqlDatabase::removeDatabase(connection_name);
     }
 
     int gameRows(QSqlDatabase &db)
@@ -528,13 +513,10 @@ void LegacyBuyoutImporterTest::formulaLikeLabelsStayText()
     // write() would turn the leading '=' into a formula and the plan
     // would show #NAME? instead of the label (R2-7).
     {
-        const QString connection_name = "legacy-formula-label:"
-                                        + QUuid::createUuid().toString(QUuid::WithoutBraces);
         {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection_name);
-            db.setDatabaseName(source_path);
-            QVERIFY2(db.open(), qPrintable(db.lastError().text()));
-            QSqlQuery query(db);
+            TestSqliteFile file(source_path);
+            QVERIFY2(file.isOpen(), qPrintable(file.error()));
+            QSqlQuery query(file.db());
             query.prepare("UPDATE data SET value = ? WHERE key = 'tab_buyouts'");
             query.bindValue(0,
                             QString(
@@ -548,9 +530,7 @@ void LegacyBuyoutImporterTest::formulaLikeLabelsStayText()
                 QString(R"json([{"id":"stash-a","name":"=== SELL ===","type":"PremiumStash",)json"
                         R"json("index":0,"metadata":{"colour":"7f7f7f"}}])json"));
             QVERIFY(query.exec());
-            db.close();
         }
-        QSqlDatabase::removeDatabase(connection_name);
     }
 
     PlanningFixture destination;
