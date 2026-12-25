@@ -4,6 +4,7 @@
 # of the website.
 # From tst_appsmoke::aSessionWithoutStashesOffersCharactersOnly.
 scene poe2
+empty store
 setting shop_autoupdate true
 start
 login
@@ -24,7 +25,7 @@ check menu Tabs
 check editor
   | (not shown)
 check status
-  | Ready: Parsed 0 items from 6 tabs
+  | Ready: Parsed 0 items from 0 tabs
   | Logged out: restart Acquisition to log in again
   | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
 
@@ -84,3 +85,32 @@ check refresh
   | clean
   | clean
   | clean
+
+# What was fetched is what the next start shows: the list, and the items of
+# the characters refreshed. A character deleted in the game leaves the store
+# with the list that no longer holds it (F53).
+serve list without ExampleCharacter8
+refresh Fetch tabs list
+restart
+login
+expand all
+check rows
+  | [-] ExampleCharacter1
+  |       Lesser Mana Flask
+  |       Lesser Life Flask
+  |     ExampleCharacter2
+  |     ExampleCharacter3
+  |     ExampleCharacter6
+  | [-] ExampleCharacter7
+  |       Stocky Mitts
+  |       Splintered Tower Shield
+  |       Rusted Greathelm
+  |       Rough Greaves
+  |       Rolling Slam (Skill)
+  |       Raise Shield
+  |       Linen Belt
+  |       Lesser Mana Flask
+  |       Lesser Life Flask of the Wide
+  |       Lacquered Rusted Cuirass of the Cloud
+  |       Heated Smithing Hammer of the Brute
+  |       Boneshatter (Skill)

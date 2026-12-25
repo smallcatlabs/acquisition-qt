@@ -1,0 +1,13 @@
+# The theme saved by the last run is in force from the start; one chosen in
+# the login window, or in the main window's Theme menu, is in force at once.
+setting theme dark
+start
+check theme
+  | dark
+choose light in theme
+check theme
+  | light
+login
+menu Default
+check theme
+  | default

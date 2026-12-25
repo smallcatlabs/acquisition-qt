@@ -7,6 +7,15 @@ start
 login
 check rows
 
+# The list of tabs is stored when it is fetched, before any tab's items are.
+refresh Fetch tabs list
+restart
+login
+check rows
+  |     #16, "KB/CF Champ"
+  |     #22, "~price 2 chaos" [price 2 chaos]
+  |     #24, "Market"
+
 refresh Refresh all tabs
 check refresh
   | clean
@@ -38,3 +47,13 @@ check rows
   | [-] #24, "Market"
   |       Dragon Crown Close Helmet | price 3 chaos
 check api
+
+# A tab deleted in the game leaves the store with the list that no longer
+# holds it (F53): it is not back at the next start.
+serve list without Market
+refresh Fetch tabs list
+restart
+login
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
