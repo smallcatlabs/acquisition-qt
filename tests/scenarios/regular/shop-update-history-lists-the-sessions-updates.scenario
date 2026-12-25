@@ -62,4 +62,4 @@ check shop history
   |   before this session | last post | 1 | - | - | -
   | says: Shop update (by hand) failed: Path of Exile rejected the POESESSID (the forum edit page rejected the POESESSID). No thread was updated; the last post recorded stays as it was.
 check dialogs
-  | Acquisition Shop Manager: Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.
+  | Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.

@@ -1,0 +1,28 @@
+# A start on `poe2` asks for no league list, so the first one is asked for
+# when another realm is chosen, with the login's token already in force. The
+# list is public and refuses that token (#737): it is asked for without it.
+# From tst_applogin::leavingPoe2OnceSignedInGetsTheLeagueList.
+scene poe2
+setting realm poe2
+stored token stored
+serve token fresh
+start
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: poe2 of pc, sony, xbox, poe2
+  | league: Early Access of Early Access, Conquerors of Wraeclast
+  | Login: on
+check api
+  | GET /character/poe2
+
+choose pc in realm
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+check api

@@ -2,15 +2,29 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 // Decisions: network-redesign
 
-// Logging in, step 1 of the release smoke list (RELEASE.md, "The smoke
-// list"; #380), on the real Application (appfixture.h): the login dialog,
-// the OAuth manager and the token store are the application's own. One
-// scenario per process.
+// What the application does with a login that neither a table nor a
+// scenario file can say, on the real Application (appfixture.h): the login
+// dialog, the OAuth manager and the token store are the application's own.
+// One scenario per process.
 //
 // The rules of the login are not here: the transitions of its state machine
 // are tst_oauthmanager's table, and the login window's league lists
-// tst_logindialog's. What is here is what the application does with a
-// login, and what a table cannot say.
+// tst_logindialog's. Nor is what the login hands to the application: the
+// two starts of the smoke list's first step (RELEASE.md, "The smoke list";
+// #380), a login refused or renewed in the session, and a browser login
+// around a press of Login are files of tests/scenarios. What stays:
+//
+//   - refreshWithNoAnswerAtStartIsSaid: a real socket that takes the request
+//     and never answers, for what Qt makes of the transfer timeout;
+//   - codeWithEscapesIsExchangedAsSent: bytes written to the listener's
+//     socket as no URL class would write them, for how Qt's handler and the
+//     login decode them between them;
+//   - poe2LoginShowsItsCharacters: a server that counts requests on the
+//     application's clock and refuses the third, as the real one does (N41);
+//   - the user store that cannot be used (#295, #536, #577): each damages
+//     the store's file, a file beside it or its directory in another way
+//     and compares what the store and the settings hold afterwards with
+//     what they held, byte for byte; two repair the damage and log in.
 //
 // Nothing here reaches a real server or a real browser. The token endpoint
 // and the league list are answered by the scripted network, and a request it
@@ -27,22 +41,14 @@
 // assumed to be application/json. A refresh that fails any other way was
 // never captured: a 503 with a page for a body, a 400 with another error
 // code, and a failure with no answer at all are invented.
-//
-// Nor was a login that fails in the browser ever captured. A denied
-// authorization is the redirect RFC 6749 describes (4.1.2.1: `error`,
-// `error_description`, `state`), and a refused code exchange is a 400
-// `invalid_grant` in the same error body; both descriptions are invented,
-// and so is the 503 with a page for a body.
 
 #include <QTest>
 
-#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QHostAddress>
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
-#include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrlQuery>
 
@@ -55,7 +61,6 @@
 
 #include "appfixture.h"
 #include "datastore/sqlitedatastore.h"
-#include "oauthtestaccess.h"
 #include "replytimeout.h"
 #include "shop.h"
 #include "testsuite.h"
@@ -63,7 +68,6 @@
 #include "util/spdlog_qt.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
-#include "workertestaccess.h"
 
 // Stands in for the user's browser: QDesktopServices hands it every http and
 // https address the application asks to open, and it opens nothing.
@@ -86,24 +90,14 @@ private slots:
     void init();
     void cleanup();
 
-    void storedTokenIsRefreshedAndLogsIn();
-    void browserLoginStoresTheTokenAndLogsIn();
-    void rejectedStoredTokenIsDroppedAndSaid();
-    void unreachableServerKeepsTheStoredToken();
-    void loginEndsAWaitingBrowserLogin();
     void refreshWithNoAnswerAtStartIsSaid();
     void codeWithEscapesIsExchangedAsSent();
-    void leavingPoe2OnceSignedInGetsTheLeagueList();
     void poe2LoginShowsItsCharacters();
-    void apiRejectionRenewsTheLogin();
-    void refusedRenewalEndsTheLoginInTheSession();
-    // #577: Login follows the login's state.
     // #295: a login whose account data cannot be used.
     void newerStoreInDeleteModeRefusesTheLogin();
     void newerStoreInWalModeRefusesTheLogin();
     void unreadableStoreRefusesTheLogin();
     void unwritableStoreRefusesTheLogin();
-    void refusedStoreLeavesTheBrowserLoginWaiting();
     void unreadableLeagueSettingsRefuseTheLogin();
     void loginRefusedByTheStoreWorksOnceTheStoreOpens();
     void loginRefusedByTheStoreWorksForAnotherRealm();
@@ -126,11 +120,6 @@ namespace {
     const QString kStoredRefresh = "fake-stored-refresh-token-2222";
     const QString kFreshAccess = "fake-fresh-access-token-3333";
     const QString kFreshRefresh = "fake-fresh-refresh-token-4444";
-    const QString kCode = "fake-authorization-code-5555";
-    // Another account's login, as the browser sign-in of someone else gives.
-    const QString kOtherAccount = "OtherAccount#1111";
-    const QString kOtherAccess = "fake-other-access-token-9999";
-    const QString kOtherRefresh = "fake-other-refresh-token-0000";
     // The held login's token once refreshed again, later in the run.
     const QString kRefreshedAccess = "fake-refreshed-access-token-aaaa";
     const QString kRefreshedRefresh = "fake-refreshed-refresh-token-bbbb";
@@ -141,10 +130,7 @@ namespace {
     // page whether the login then succeeds or not (#409).
     constexpr const char *kCallbackText = "You can close this page and return to Acquisition.";
 
-    // What the Authenticate button reads: with no login held, while the
-    // browser is out, and with a login held.
-    constexpr const char *kAuthenticate = "Authenticate";
-    constexpr const char *kAuthenticating = "Authenticating...";
+    // What the Authenticate button reads with a login held.
     constexpr const char *kReauthenticate = "Re-authenticate (as someone else).";
 
     // What the label beside it reads with a login held.
@@ -153,18 +139,11 @@ namespace {
         return QString("You are authenticated as \"%1\"").arg(account);
     }
 
-    // What the dialog says when the server refuses the stored login, and
-    // while a refresh that failed any other way waits to be tried again.
-    constexpr const char *kRefusedLoginError
-        = "The stored login was refused by Path of Exile. Please authenticate again.";
+    // What the dialog says while a refresh that failed waits to be tried
+    // again.
     constexpr const char *kUnreachableError
         = "Could not refresh the stored login: the Path of Exile server could not be reached. "
           "Trying again.";
-
-    // The token endpoint's refusal of a refresh token (N46).
-    constexpr const char *kInvalidGrant
-        = R"({"error":"invalid_grant",)"
-          R"("error_description":"Refresh token doesn't exist or has expired"})";
 
     // Everything logged while the scenario runs: the application's log and
     // Qt's own messages, in one text.
@@ -283,18 +262,6 @@ namespace {
         return bodies;
     }
 
-    // The names of a form's fields; a field without a value ("a&b=1") is
-    // named all the same.
-    QStringList fieldNames(const QByteArray &form)
-    {
-        QStringList names;
-        for (const QByteArray &pair : form.split('&')) {
-            const qsizetype equals = pair.indexOf('=');
-            names << QString::fromUtf8((equals < 0) ? pair : pair.first(equals));
-        }
-        return names;
-    }
-
     template<class Widget>
     Widget &child(const QWidget &parent, const char *name)
     {
@@ -336,41 +303,6 @@ namespace {
             },
             5000);
         return answer + socket.readAll();
-    }
-
-    QByteArray deliverRedirect(const QUrl &redirect, const QUrlQuery &query)
-    {
-        return deliverRedirect(redirect, query.toString(QUrl::FullyEncoded).toLatin1());
-    }
-
-    // The redirect after the user has approved: the code and the state.
-    QByteArray deliverRedirect(const QUrl &redirect, const QString &code, const QString &state)
-    {
-        QUrlQuery query;
-        query.addQueryItem("code", code);
-        query.addQueryItem("state", state);
-        return deliverRedirect(redirect, query);
-    }
-
-    // True while the login listens on the port `redirect` names: a browser
-    // sent there would be answered. Asked of the login's own listener, not
-    // by connecting: a port nobody listens on takes Windows seconds to
-    // refuse. Every scenario that asks it of a closed port has first seen it
-    // true of the same port while the login waited.
-    bool listensFor(const AppFixture &fixture, const QUrl &redirect)
-    {
-        const auto servers = fixture.access().oauth().findChildren<QTcpServer *>();
-        return std::ranges::any_of(servers, [&](const QTcpServer *server) {
-            return server->isListening() && (server->serverPort() == redirect.port());
-        });
-    }
-
-    // The S256 challenge of a PKCE verifier, as the authorize address carries it.
-    QString challengeOf(const QString &verifier)
-    {
-        return QString::fromLatin1(
-            QCryptographicHash::hash(verifier.toLatin1(), QCryptographicHash::Sha256)
-                .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
     }
 
     // What a scenario must end without: a request the script did not
@@ -482,380 +414,6 @@ void AppLoginTest::cleanup()
     }
 }
 
-// A token stored by an earlier run is refreshed as the application starts;
-// once the leagues are in, Login gives a session for the account the token
-// names and the league the user picked.
-void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
-{
-    AppFixture fixture([](AppFixture &f) {
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        // The last run was another account's, in another league: the
-        // session's account comes from the token, its league from the user.
-        QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
-        settings.setValue("account", "PreviousAccount#1111");
-        settings.setValue("league", "Standard");
-        f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
-    });
-    LoginDialog &dialog = fixture.access().login();
-    auto &league = child<QComboBox>(dialog, "leagueComboBox");
-    auto &login = child<QPushButton>(dialog, "loginButton");
-    auto &error = child<QLabel>(dialog, "errorLabel");
-    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
-
-    // One refresh grant, without the user, from the stored refresh token.
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-    const QList<QByteArray> posts = tokenPosts(fixture);
-    QCOMPARE(posts.size(), 1);
-    QCOMPARE(AppFixture::formField(posts[0], "grant_type"), QString("refresh_token"));
-    QCOMPARE(AppFixture::formField(posts[0], "refresh_token"), kStoredRefresh);
-    QCOMPARE(AppFixture::formField(posts[0], "client_id"), QString("acquisition"));
-    // The server refuses a refresh that carries an empty client_secret.
-    QVERIFY2(!fieldNames(posts[0]).contains("client_secret"), posts[0].constData());
-    QCOMPARE(authenticated.text(),
-             QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
-    // The refresh token rotates on every refresh (N33): the new one is kept.
-    const auto stored = storedToken(fixture);
-    QVERIFY(stored);
-    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
-    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
-
-    // The leagues arrive, and the user picks one.
-    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-    QCOMPARE(league.currentText(), QString("Standard"));
-    league.setCurrentIndex(league.findText(AppFixture::kLeague));
-    login.click();
-
-    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
-    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
-    QCOMPARE(fixture.access().identity().realm(), QString(AppFixture::kRealm));
-    QCOMPARE(fixture.access().identity().league(), QString(AppFixture::kLeague));
-    // The accepted login is saved for the next launch.
-    QCOMPARE(fixture.access().settings().value("account").toString(), QString(AppFixture::kAccount));
-    QCOMPARE(fixture.access().settings().value("realm").toString(), QString(AppFixture::kRealm));
-    QCOMPARE(fixture.access().settings().value("league").toString(), QString(AppFixture::kLeague));
-    QVERIFY(!dialog.isVisible());
-    QVERIFY(fixture.window().isVisible());
-    // The leagues the dialog had are those a trade link can be for (#798).
-    const auto &trade_league = child<QComboBox>(fixture.window(), "tradeLeagueComboBox");
-    QCOMPARE(trade_league.count(), 2);
-    QCOMPARE(trade_league.currentText(), QString(AppFixture::kLeague));
-    // The session is that account's in that league: its cached tabs load.
-    QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
-
-    QCOMPARE(m_browser.opened, QList<QUrl>());
-    QCOMPARE(surprises(fixture), QString());
-    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
-}
-
-// No token: the user authenticates in the browser. The application opens the
-// authorize page with PKCE and a loopback redirect, exchanges the code the
-// redirect brings, stores the token, and Login gives a session.
-void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
-{
-    AppFixture fixture([](AppFixture &f) {
-        f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
-    });
-    LoginDialog &dialog = fixture.access().login();
-    auto &league = child<QComboBox>(dialog, "leagueComboBox");
-    auto &login = child<QPushButton>(dialog, "loginButton");
-    auto &error = child<QLabel>(dialog, "errorLabel");
-    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
-    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
-
-    // Nothing stored, so nothing is refreshed and Login waits.
-    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-    QVERIFY(!login.isEnabled());
-    QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
-    QCOMPARE(storedToken(fixture).has_value(), false);
-
-    authenticate.click();
-    QCOMPARE(m_browser.opened.size(), 1);
-    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
-    QVERIFY(authorize);
-    QVERIFY(listensFor(fixture, authorize->redirect));
-    // Nothing is exchanged before the browser comes back.
-    QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
-
-    const QByteArray answered = deliverRedirect(authorize->redirect, kCode, authorize->state);
-    QVERIFY2(answered.contains(kCallbackText), answered.constData());
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-
-    // The code is exchanged once, with the verifier the challenge was made from.
-    const QList<QByteArray> posts = tokenPosts(fixture);
-    QCOMPARE(posts.size(), 1);
-    QCOMPARE(AppFixture::formField(posts[0], "grant_type"), QString("authorization_code"));
-    QCOMPARE(AppFixture::formField(posts[0], "code"), kCode);
-    QCOMPARE(AppFixture::formField(posts[0], "client_id"), QString("acquisition"));
-    QCOMPARE(AppFixture::formField(posts[0], "redirect_uri"), authorize->redirect.toString());
-    const QString verifier = AppFixture::formField(posts[0], "code_verifier");
-    QVERIFY(!verifier.startsWith("(no field"));
-    QCOMPARE(challengeOf(verifier), authorize->challenge);
-
-    QCOMPARE(authenticated.text(),
-             QString("You are authenticated as \"%1\"").arg(AppFixture::kAccount));
-    const auto stored = storedToken(fixture);
-    QVERIFY(stored);
-    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
-    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
-    QCOMPARE(stored->username, QString(AppFixture::kAccount));
-    // The listener is closed once access is granted: the same redirect again
-    // would find nobody listening, and nothing more is exchanged.
-    QVERIFY(!listensFor(fixture, authorize->redirect));
-    QCOMPARE(tokenPosts(fixture).size(), 1);
-
-    league.setCurrentIndex(league.findText(AppFixture::kLeague));
-    login.click();
-    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
-    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
-    QCOMPARE(fixture.access().identity().league(), QString(AppFixture::kLeague));
-    QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
-
-    QCOMPARE(m_browser.opened.size(), 1);
-    QCOMPARE(surprises(fixture), QString());
-    checkNoSecretLogged({kCode, verifier, kFreshAccess, kFreshRefresh});
-}
-
-namespace {
-
-    // The server rejects the stored token's refresh (N46, #402): the dialog says
-    // the stored login was refused, the token is removed from the store, and
-    // authenticating in the browser is offered. The next start, in the same data
-    // directory, has no token to refresh and asks the token endpoint for nothing.
-    void checkRefusedStoredTokenIsDropped(const char *refusal, const LoginTestBrowser &browser)
-    {
-        AppFixture fixture([&](AppFixture &f) {
-            storeToken(f, kStoredAccess, kStoredRefresh);
-            f.network->answer(kTokenUrl, tokenAnswer(400, refusal));
-        });
-        {
-            LoginDialog &dialog = fixture.access().login();
-            auto &league = child<QComboBox>(dialog, "leagueComboBox");
-            auto &login = child<QPushButton>(dialog, "loginButton");
-            auto &error = child<QLabel>(dialog, "errorLabel");
-            auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
-            auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
-
-            QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-            QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
-            QCOMPARE(error.text(), QString(kRefusedLoginError));
-            QCOMPARE(tokenPosts(fixture).size(), 1);
-            QCOMPARE(AppFixture::formField(tokenPosts(fixture)[0], "refresh_token"), kStoredRefresh);
-            QCOMPARE(storedToken(fixture).has_value(), false);
-
-            QVERIFY(!login.isEnabled());
-            login.click(); // a disabled button takes no click
-            QVERIFY(!fixture.access().hasSession());
-            QVERIFY(authenticate.isEnabled());
-            QCOMPARE(authenticate.text(), QString(kAuthenticate));
-            QCOMPARE(authenticated.text(), QString("You must be authenticated to login."));
-            QCOMPARE(surprises(fixture), QString());
-        }
-
-        // The next start. Its script has no answer for the token endpoint: a
-        // refresh would be a surprise.
-        fixture.restart();
-        {
-            LoginDialog &dialog = fixture.access().login();
-            auto &league = child<QComboBox>(dialog, "leagueComboBox");
-            auto &login = child<QPushButton>(dialog, "loginButton");
-            auto &error = child<QLabel>(dialog, "errorLabel");
-
-            QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-            QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
-            QVERIFY(error.isHidden());
-            QVERIFY(!login.isEnabled());
-            QCOMPARE(surprises(fixture), QString());
-        }
-
-        QCOMPARE(browser.opened, QList<QUrl>());
-        checkNoSecretLogged({kStoredAccess, kStoredRefresh});
-    }
-
-} // namespace
-
-// The server refuses the stored token with invalid_grant (N46, #402).
-void AppLoginTest::rejectedStoredTokenIsDroppedAndSaid()
-{
-    checkRefusedStoredTokenIsDropped(kInvalidGrant, m_browser);
-}
-
-namespace {
-
-    // A refresh of the stored token that fails without the server refusing
-    // the token (#402): the dialog says the server could not be reached and
-    // that it tries again (#500), and the token is kept. The login is still
-    // held, so the dialog names its account and offers to authenticate as
-    // someone else (#577). The next start refreshes it again, and with the
-    // endpoint answering it logs in.
-    void checkFailedRefreshKeepsTheToken(const ScriptedNetwork::Answer &failure,
-                                         const LoginTestBrowser &browser)
-    {
-        AppFixture fixture([&](AppFixture &f) {
-            storeToken(f, kStoredAccess, kStoredRefresh);
-            f.network->answer(kTokenUrl, failure);
-        });
-        {
-            LoginDialog &dialog = fixture.access().login();
-            auto &league = child<QComboBox>(dialog, "leagueComboBox");
-            auto &login = child<QPushButton>(dialog, "loginButton");
-            auto &error = child<QLabel>(dialog, "errorLabel");
-            auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
-            auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
-
-            QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-            QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
-            QCOMPARE(error.text(), QString(kUnreachableError));
-            QCOMPARE(tokenPosts(fixture).size(), 1);
-            const auto stored = storedToken(fixture);
-            QVERIFY(stored);
-            QCOMPARE(stored->refresh_token.reveal(), kStoredRefresh);
-            QCOMPARE(stored->access_token.reveal(), kStoredAccess);
-
-            QVERIFY(!login.isEnabled());
-            QVERIFY(!fixture.access().hasSession());
-            QVERIFY(authenticate.isEnabled());
-            QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
-            QCOMPARE(authenticate.text(), QString(kReauthenticate));
-            QCOMPARE(surprises(fixture), QString());
-        }
-
-        fixture.restart([](AppFixture &f) {
-            f.network->answer(kTokenUrl,
-                              tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
-        });
-        {
-            LoginDialog &dialog = fixture.access().login();
-            auto &login = child<QPushButton>(dialog, "loginButton");
-            auto &error = child<QLabel>(dialog, "errorLabel");
-
-            QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-            QCOMPARE(tokenPosts(fixture).size(), 1);
-            QCOMPARE(AppFixture::formField(tokenPosts(fixture)[0], "refresh_token"), kStoredRefresh);
-            QVERIFY(error.isHidden());
-            QCOMPARE(surprises(fixture), QString());
-        }
-
-        QCOMPARE(browser.opened, QList<QUrl>());
-        checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
-    }
-
-} // namespace
-
-// The token endpoint cannot be reached: no status, no headers, no body.
-void AppLoginTest::unreachableServerKeepsTheStoredToken()
-{
-    checkFailedRefreshKeepsTheToken({.status = 0, .error = QNetworkReply::ConnectionRefusedError},
-                                    m_browser);
-}
-
-namespace {
-
-    // The token endpoint for a login held at start and a browser sign-in as
-    // someone else afterwards: the first request is the refresh of the
-    // stored token, and every later one is granted as the other account.
-    void answerRefreshThenOtherAccount(AppFixture &f)
-    {
-        f.network
-            ->answer(kTokenUrl,
-                     tokenAnswer(200,
-                                 grantedToken(kOtherAccess, kOtherRefresh, 36000, kOtherAccount)));
-        // The rule added last is asked first.
-        f.network->answer(
-            [refreshed = false](QNetworkAccessManager::Operation,
-                                const QUrl &url) mutable -> std::optional<ScriptedNetwork::Answer> {
-                if (refreshed || (url.toString() != kTokenUrl)) {
-                    return std::nullopt;
-                }
-                refreshed = true;
-                return tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh));
-            });
-    }
-
-} // namespace
-
-// With a login held, the user starts to authenticate as someone else and
-// then presses Login without finishing in the browser (#408). The session is
-// the held account's, and starting it ends the browser login: the redirect
-// that comes afterwards, with a code for the other account, is not answered,
-// nothing is exchanged, and the stored token stays the session's own.
-void AppLoginTest::loginEndsAWaitingBrowserLogin()
-{
-    AppFixture fixture([](AppFixture &f) {
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        answerRefreshThenOtherAccount(f);
-    });
-    LoginDialog &dialog = fixture.access().login();
-    auto &league = child<QComboBox>(dialog, "leagueComboBox");
-    auto &login = child<QPushButton>(dialog, "loginButton");
-    auto &error = child<QLabel>(dialog, "errorLabel");
-    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
-
-    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-    authenticate.click();
-    QCOMPARE(authenticate.text(), QString(kAuthenticating));
-    QCOMPARE(m_browser.opened.size(), 1);
-    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
-    QVERIFY(authorize);
-    QVERIFY(listensFor(fixture, authorize->redirect));
-
-    league.setCurrentIndex(league.findText(AppFixture::kLeague));
-    login.click();
-    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
-    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
-
-    // The browser sign-in would be finished now, as the other account:
-    // nobody listens for it.
-    QVERIFY(!listensFor(fixture, authorize->redirect));
-    // The session goes on as the held account's: its cached tabs load, and
-    // only the refresh at start has gone to the token endpoint.
-    QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
-    QCOMPARE(tokenPosts(fixture).size(), 1);
-    QCOMPARE(AppFixture::formField(tokenPosts(fixture)[0], "grant_type"), QString("refresh_token"));
-    const auto stored = storedToken(fixture);
-    QVERIFY(stored);
-    QCOMPARE(stored->username, QString(AppFixture::kAccount));
-    QCOMPARE(stored->access_token.reveal(), kFreshAccess);
-    QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
-    QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
-
-    QCOMPARE(m_browser.opened.size(), 1);
-    QCOMPARE(surprises(fixture), QString());
-    checkNoSecretLogged({kStoredAccess,
-                         kStoredRefresh,
-                         kFreshAccess,
-                         kFreshRefresh,
-                         kCode,
-                         kOtherAccess,
-                         kOtherRefresh});
-}
-
-namespace {
-
-    // Answers the token endpoint's requests in turn, one answer each. A
-    // request past the last answer is left to the other rules.
-    void answerTokenRequestsInTurn(AppFixture &f, const QList<ScriptedNetwork::Answer> &answers)
-    {
-        f.network->answer([answers, next = qsizetype(0)](QNetworkAccessManager::Operation,
-                                                         const QUrl &url) mutable
-                              -> std::optional<ScriptedNetwork::Answer> {
-            if ((url.toString() != kTokenUrl) || (next >= answers.size())) {
-                return std::nullopt;
-            }
-            return answers[next++];
-        });
-    }
-
-    // Refreshes the login held now, as the refresh timer does when the
-    // access token is about to expire. A scenario that calls it decides the
-    // moment, instead of a token's expiry against the wall clock.
-    void refreshNow(AppFixture &f)
-    {
-        OAuthTestAccess(f.access().oauth()).refreshNow();
-    }
-
-} // namespace
-
 namespace {
 
     // How long the scenario below waits for a token request nobody answers,
@@ -958,36 +516,6 @@ namespace {
 
 } // namespace
 
-// A start on `poe2` asks for no league list, so the first one is asked for
-// when another realm is chosen, with the login's token already set. The list
-// is public and refuses that token: it has to be asked for without it.
-void AppLoginTest::leavingPoe2OnceSignedInGetsTheLeagueList()
-{
-    AppFixture fixture([](AppFixture &f) {
-        QSettings(f.dir.filePath("settings.ini"), QSettings::IniFormat).setValue("realm", "poe2");
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
-        f.network->answer(kPoe2List, {.body = readScene("poe2-characters-two-leagues.json")});
-    });
-    LoginDialog &dialog = fixture.access().login();
-    auto &realm = child<QComboBox>(dialog, "realmComboBox");
-    auto &league = child<QComboBox>(dialog, "leagueComboBox");
-    auto &login = child<QPushButton>(dialog, "loginButton");
-    auto &error = child<QLabel>(dialog, "errorLabel");
-    QCOMPARE(realm.currentText(), QString("poe2"));
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-    QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "/leagues"),
-             QStringList{});
-
-    realm.setCurrentText("pc");
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled() || !error.isHidden(); }, 10000));
-    QCOMPARE(error.text(), QString());
-    QVERIFY(login.isEnabled());
-    QVERIFY(league.findText(AppFixture::kLeague) >= 0);
-
-    QCOMPARE(surprises(fixture), QString());
-}
-
 // #643 from end to end: a user who has never used Path of Exile 2 here chooses
 // `poe2`, logs in, and refreshes at once. The server counts requests for the
 // character list as the real one does, two in ten seconds (N41), and nothing
@@ -1089,121 +617,6 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
     QCOMPARE(fixture.websiteRequests().size(), 1);
     QCOMPARE(fixture.access().shop().updates().size(), size_t(0));
     QCOMPARE(surprises(fixture), QString());
-}
-
-namespace {
-
-    constexpr const char *kStashList = "https://api.pathofexile.com/stash/Hardcore";
-
-    QLabel &loginStateLabel(AppFixture &fixture)
-    {
-        return child<QLabel>(fixture.window(), "loginStateLabel");
-    }
-
-} // namespace
-
-// #500: the API answers 401 in the session, for the access token held. The
-// login renews it at once, rather than wait for its refresh timer (a
-// computer that slept may be hours past it), and the next refresh works.
-void AppLoginTest::apiRejectionRenewsTheLogin()
-{
-    AppFixture fixture([](AppFixture &f) {
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        answerTokenRequestsInTurn(f,
-                                  {tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
-                                   tokenAnswer(200,
-                                               grantedToken(kRefreshedAccess, kRefreshedRefresh))});
-        // The stash list's first GET is turned away. (A HEAD turned away
-        // would also hold the endpoint in the rate limiter's setup cooldown,
-        // D4, which is not the login's business.)
-        f.network->answer(
-            [rejected = false](QNetworkAccessManager::Operation op,
-                               const QUrl &url) mutable -> std::optional<ScriptedNetwork::Answer> {
-                if (rejected || (op != QNetworkAccessManager::GetOperation)
-                    || (url.toString() != kStashList)) {
-                    return std::nullopt;
-                }
-                rejected = true;
-                return ScriptedNetwork::Answer{.status = 401,
-                                               .error = QNetworkReply::AuthenticationRequiredError};
-            });
-    });
-    OAuthManager &oauth = fixture.access().oauth();
-    QVERIFY(
-        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Active; }, 10000));
-    QVERIFY(fixture.logInAndLoad());
-    QVERIFY(loginStateLabel(fixture).isHidden());
-
-    auto *refresh_checked = fixture.window().findChild<QAction *>("actionRefreshCheckedTabs");
-    QVERIFY(refresh_checked);
-    QVERIFY(!AppFixture::isClean(fixture.refresh([&] { refresh_checked->trigger(); })));
-
-    // The rejected token is renewed, without waiting for its timer.
-    QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
-    QCOMPARE(AppFixture::formField(tokenPosts(fixture)[1], "refresh_token"), kFreshRefresh);
-    QVERIFY(
-        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Active; }, 10000));
-    const auto stored = storedToken(fixture);
-    QVERIFY(stored);
-    QCOMPARE(stored->access_token.reveal(), kRefreshedAccess);
-    QVERIFY(loginStateLabel(fixture).isHidden());
-
-    QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_checked->trigger(); })));
-    QCOMPARE(surprises(fixture), QString());
-    checkNoSecretLogged({kStoredAccess,
-                         kStoredRefresh,
-                         kFreshAccess,
-                         kFreshRefresh,
-                         kRefreshedAccess,
-                         kRefreshedRefresh});
-}
-
-// #500: the server refuses the login's refresh in the session. The login has
-// ended: the token leaves the store, the window says so once and goes on
-// saying it in the status bar, and the refresh timer sends nothing more.
-void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
-{
-    AppFixture fixture([](AppFixture &f) {
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        answerTokenRequestsInTurn(f,
-                                  {tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)),
-                                   tokenAnswer(400, kInvalidGrant)});
-    });
-    OAuthManager &oauth = fixture.access().oauth();
-    QVERIFY(
-        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Active; }, 10000));
-    QVERIFY(fixture.logInAndLoad());
-    QVERIFY(loginStateLabel(fixture).isHidden());
-
-    refreshNow(fixture);
-    QVERIFY(
-        QTest::qWaitFor([&] { return oauth.state() == OAuthManager::LoginState::Ended; }, 10000));
-    QCOMPARE(storedToken(fixture).has_value(), false);
-    QVERIFY(!loginStateLabel(fixture).isHidden());
-    QCOMPARE(loginStateLabel(fixture).text(),
-             QString("Logged out: restart Acquisition to log in again"));
-    QVERIFY(QTest::qWaitFor([&] { return !fixture.dialogs.isEmpty(); }, 10000));
-#ifdef Q_OS_MACOS
-    // A message box has no title on macOS: QMessageBox::setWindowTitle does
-    // nothing there, as Apple's guidelines ask.
-    const QString title;
-#else
-    const QString title = "Acquisition";
-#endif
-    QCOMPARE(fixture.dialogs, QStringList{title + ": Path of Exile has ended your login."});
-
-    // The timer's refresh is not sent: it would only be refused. No refresh
-    // was started, so there is none whose requests could still be on their
-    // way.
-    const QStringList before = fixture.apiRequests();
-    fixture.access().itemsManager().OnAutoRefreshTimer();
-    settleEvents();
-    QVERIFY(!WorkerTestAccess(fixture.access().itemsWorker()).isUpdating());
-    QCOMPARE(fixture.apiRequests(), before);
-
-    QCOMPARE(fixture.network->unanswered(), QStringList());
-    QCOMPARE(tokenPosts(fixture).size(), 2);
-    checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
 }
 
 namespace {
@@ -1434,66 +847,6 @@ void AppLoginTest::unwritableStoreRefusesTheLogin()
                       "to write the file and the folder it is in. The file is:\n"
                           + QDir::toNativeSeparators(userStorePath(fixture)));
     checkNoSecretLogged({kStoredAccess, kStoredRefresh, kFreshAccess, kFreshRefresh});
-}
-
-// #295: a Login refused for its account's data ends nothing: a browser
-// login the user started, as another account, is still waiting, and once it
-// is finished Login gives that account's session, whose data opens.
-void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
-{
-    AppFixture fixture([](AppFixture &f) {
-        storeToken(f, kStoredAccess, kStoredRefresh);
-        answerRefreshThenOtherAccount(f);
-        runOnUserStore(f, {"PRAGMA user_version = 6"});
-    });
-    LoginDialog &dialog = fixture.access().login();
-    auto &league = child<QComboBox>(dialog, "leagueComboBox");
-    auto &login = child<QPushButton>(dialog, "loginButton");
-    auto &error = child<QLabel>(dialog, "errorLabel");
-    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
-    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
-
-    QVERIFY(QTest::qWaitFor([&] { return league.count() == 2; }, 10000));
-    QVERIFY(QTest::qWaitFor([&] { return login.isEnabled(); }, 10000));
-    authenticate.click();
-    QCOMPARE(m_browser.opened.size(), 1);
-    const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
-    QVERIFY(authorize);
-
-    league.setCurrentIndex(league.findText(AppFixture::kLeague));
-    login.click();
-    QVERIFY(!fixture.access().hasSession());
-    QCOMPARE(error.text(), newerStoreMessage(fixture));
-    QCOMPARE(authenticate.text(), QString(kAuthenticating));
-
-    // The browser login is still waiting: its redirect is taken.
-    QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
-    QVERIFY(QTest::qWaitFor([&] { return tokenPosts(fixture).size() == 2; }, 10000));
-    QVERIFY(QTest::qWaitFor(
-        [&] {
-            return authenticated.text()
-                   == QString("You are authenticated as \"%1\"").arg(kOtherAccount);
-        },
-        10000));
-    // The refusal was of the other account's data: it is not shown beside
-    // this one.
-    QCOMPARE(error.text(), QString());
-
-    login.click();
-    QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
-    QCOMPARE(fixture.access().identity().account(), kOtherAccount);
-    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
-    QVERIFY(!dialog.isVisible());
-
-    QCOMPARE(m_browser.opened.size(), 1);
-    QCOMPARE(surprises(fixture), QString());
-    checkNoSecretLogged({kStoredAccess,
-                         kStoredRefresh,
-                         kFreshAccess,
-                         kFreshRefresh,
-                         kCode,
-                         kOtherAccess,
-                         kOtherRefresh});
 }
 
 // #536: the settings an earlier version kept for the league are copied into

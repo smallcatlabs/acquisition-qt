@@ -8,6 +8,7 @@
 
 #include <QAbstractItemModelTester>
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -19,9 +20,13 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStatusBar>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTest>
 #include <QTreeWidget>
+#include <QUrlQuery>
 
+#include <algorithm>
 #include <map>
 #include <mutex>
 #include <thread>
@@ -32,6 +37,7 @@
 
 #include "appfixture.h"
 #include "datastore/sqlitedatastore.h"
+#include "oauthtestaccess.h"
 #include "ui/uidelays.h"
 #include "util/databackup.h"
 #include "util/oauthtoken.h"
@@ -166,14 +172,14 @@ namespace {
     // The token `name` as the token endpoint grants it. No reply of that
     // endpoint was ever captured; tst_applogin.cpp says what this shape is
     // taken from.
-    QByteArray grantedToken(const QString &name)
+    QByteArray grantedToken(const QString &name, const QString &account)
     {
         return QJsonDocument(
                    QJsonObject{{"access_token", tokenPart(name, "access")},
                                {"expires_in", 36000},
                                {"token_type", "bearer"},
                                {"scope", "account:leagues account:characters account:stashes"},
-                               {"username", AppFixture::kAccount},
+                               {"username", account},
                                {"sub", "00000000-0000-4000-8000-000000000000"},
                                {"refresh_token", tokenPart(name, "refresh")}})
             .toJson(QJsonDocument::Compact);
@@ -336,8 +342,12 @@ public:
              "a line of settings.ini"},
             {"stored token <name>", When::BeforeStart, true, &Impl::storedToken,
              "a login an earlier run stored"},
-            {"serve token <name>", When::Any, true, &Impl::serveToken,
-             "the token endpoint grants this token from now on"},
+            {"serve token <name> [as <account>]", When::Any, true, &Impl::serveToken,
+             "the token endpoint grants this token from now on, to the fixture's account or the one named"},
+            {"serve token refusal", When::Any, true, &Impl::serveTokenRefusal,
+             "the token endpoint refuses the login: HTTP 400 naming invalid_grant (also after `start`)"},
+            {"serve token failure", When::Any, true, &Impl::serveTokenFailure,
+             "the token endpoint cannot be reached (also after `start`)"},
             {"secret <name> <value>", When::Any, false, &Impl::secret,
              "a text that must never be logged; write it <name> afterwards"},
             {"expect log <text>", When::Any, false, &Impl::expectLog,
@@ -352,6 +362,18 @@ public:
             {"choose <entry> in <list>", When::Started, false, &Impl::choose,
              "league, realm, view, trade league, price type, price currency, or a list of the "
              "search form by its caption (Type, Priced)"},
+            {"browser returns", When::Started, false, &Impl::browserReturns,
+             "the browser comes back from the address it was sent to last, with a code: a request "
+             "to the login's own listener"},
+            {"login refresh is due", When::Started, false, &Impl::loginRefreshIsDue,
+             "makes the login's refresh timer fire now, in place of the hours it runs"},
+            {"auto refresh is due", When::Session, false, &Impl::autoRefreshIsDue,
+             "what the automatic refresh's timer does when it fires, now"},
+            {"reject stash list once", When::Started, true, &Impl::rejectStashListOnce,
+             "the API answers 401 to the next request for the stash list, once"},
+            {"write user store as a later version", When::Started, true, &Impl::writeUserStoreAsALaterVersion,
+             "before `login`: writes the account's store as a later version of Acquisition leaves it, "
+             "which this one cannot use (#295)"},
             {"select <row>", When::Session, false, &Impl::select,
              "the first row of the tree whose name contains the text"},
             {"select shop history <n>", When::Session, false, &Impl::selectShopHistory,
@@ -438,6 +460,8 @@ public:
             {"browser", false, false, &Impl::showBrowser,
              "the addresses the browser was sent to since"},
             {"login", false, false, &Impl::showLogin, "the login window"},
+            {"listener", false, false, &Impl::showListener,
+             "whether the login listens for the browser to come back"},
             {"session", false, false, &Impl::showSession, "who is logged in, and which window is shown"},
             {"stored token", false, false, &Impl::showStoredToken, "the stored login"},
             {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
@@ -459,11 +483,16 @@ public:
         }
         if (!line || rest.isEmpty()) {
             m_before_started |= (line && (line->run == &Impl::start));
+            if (line && !m_before_started
+                && ((line->run == &Impl::serveTokenRefusal)
+                    || (line->run == &Impl::serveTokenFailure))) {
+                (void) (this->*line->run)({});
+            }
         } else if ((line->run == &Impl::secret) || (line->run == &Impl::expectLog)
                    || ((line->run == &Impl::serveToken) && !m_before_started)) {
             (void) (this->*line->run)(unnamed(rest));
         } else if ((line->run == &Impl::serveToken) || (line->run == &Impl::storedToken)) {
-            nameToken(rest);
+            nameToken(rest.section(" as ", 0, 0));
         }
     }
 
@@ -590,6 +619,18 @@ private:
             }
             m_fixture->settle();
         }
+        // A modal dialog that is open now is noted and closed by the
+        // fixture's watch, which looks ten times a second: it is waited
+        // for, so that a checkpoint prints the dialog whichever of the two
+        // came first.
+        const auto open = [] {
+            return std::ranges::any_of(QApplication::topLevelWidgets(), [](const QWidget *window) {
+                return window->isVisible() && window->isModal();
+            });
+        };
+        if (open() && !QTest::qWaitFor([&open] { return !open(); }, 5000)) {
+            return "a dialog stayed open";
+        }
         return {};
     }
 
@@ -670,6 +711,17 @@ private:
         return {};
     }
 
+    // The headers the token endpoint sends with every answer, errors
+    // included (N33).
+    static QList<QNetworkReply::RawHeaderPair> tokenHeaders()
+    {
+        return {{"Content-Type", "application/json"},
+                {"X-Rate-Limit-Policy", "token-request-limit"},
+                {"X-Rate-Limit-Rules", "Ip"},
+                {"X-Rate-Limit-Ip", "60:30:30"},
+                {"X-Rate-Limit-Ip-State", "1:30:0"}};
+    }
+
     // A line that names a token names its two parts, as secrets.
     void nameToken(const QString &name)
     {
@@ -683,8 +735,10 @@ private:
     {
         nameToken(name);
         m_given.push_back([name](AppFixture &f) {
-            const QVariantMap fields
-                = QJsonDocument::fromJson(grantedToken(name)).object().toVariantMap();
+            const QVariantMap fields = QJsonDocument::fromJson(
+                                           grantedToken(name, AppFixture::kAccount))
+                                           .object()
+                                           .toVariantMap();
             SqliteDataStore(globalStorePath(f))
                 .Set(DataStore::ReplaceOnly::OAuthToken,
                      serializeTestToken(OAuthToken::fromTokens(fields)));
@@ -692,23 +746,54 @@ private:
         return {};
     }
 
-    QString serveToken(const QString &name)
+    // `serve token other as OtherAccount#1111`: the account Path of Exile
+    // names with the token, for a browser login as someone else.
+    QString serveToken(const QString &rest)
     {
+        const QString name = rest.section(" as ", 0, 0);
+        const QString account = rest.contains(" as ") ? rest.section(" as ", 1)
+                                                      : QString(AppFixture::kAccount);
         nameToken(name);
-        const auto serve = [name](AppFixture &f) {
+        const auto serve = [name, account](AppFixture &f) {
             f.network->answer(kTokenUrl,
-                              {.body = grantedToken(name),
-                               .headers = {{"Content-Type", "application/json"},
-                                           {"X-Rate-Limit-Policy", "token-request-limit"},
-                                           {"X-Rate-Limit-Rules", "Ip"},
-                                           {"X-Rate-Limit-Ip", "60:30:30"},
-                                           {"X-Rate-Limit-Ip-State", "1:30:0"}}});
+                              {.body = grantedToken(name, account), .headers = tokenHeaders()});
         };
         if (m_fixture) {
             serve(*m_fixture);
         } else {
             m_given.push_back(serve);
         }
+        return {};
+    }
+
+    void serveTokenAnswer(const ScriptedNetwork::Answer &answer)
+    {
+        const auto serve = [answer](AppFixture &f) { f.network->answer(kTokenUrl, answer); };
+        if (m_fixture) {
+            serve(*m_fixture);
+        } else {
+            m_given.push_back(serve);
+        }
+    }
+
+    // The token endpoint's refusal of a refresh token (N46), in the error
+    // body of N34. No such reply was ever captured; the description is the
+    // one tst_applogin always used.
+    QString serveTokenRefusal(const QString &)
+    {
+        serveTokenAnswer(
+            {.body = R"({"error":"invalid_grant",)"
+                     R"("error_description":"Refresh token doesn't exist or has expired"})",
+             .status = 400,
+             .headers = tokenHeaders(),
+             .error = QNetworkReply::ProtocolInvalidOperationError});
+        return {};
+    }
+
+    // No status, no headers, no body.
+    QString serveTokenFailure(const QString &)
+    {
+        serveTokenAnswer({.status = 0, .error = QNetworkReply::ConnectionRefusedError});
         return {};
     }
 
@@ -762,6 +847,129 @@ private:
         }
         button->click();
         return {};
+    }
+
+    // The login's listener, if it listens: Qt's handler for the redirect is
+    // a server of the login's. Asked of the listener itself, not by
+    // connecting: a port nobody listens on takes Windows seconds to refuse.
+    const QTcpServer *listener() const
+    {
+        for (const QTcpServer *server : m_fixture->access().oauth().findChildren<QTcpServer *>()) {
+            if (server->isListening()) {
+                return server;
+            }
+        }
+        return nullptr;
+    }
+
+    // What the authorize address the browser was sent to last asked for.
+    QUrlQuery authorizeAsked() const
+    {
+        return m_browser.opened.isEmpty() ? QUrlQuery() : QUrlQuery(QUrl(m_browser.opened.last()));
+    }
+
+    // The user has approved in the browser, which goes to the redirect
+    // address with a code and the state it was given: a request over the
+    // loopback, as a browser makes it, answered by the login's listener.
+    QString browserReturns(const QString &)
+    {
+        const QUrlQuery asked = authorizeAsked();
+        const QUrl redirect(asked.queryItemValue("redirect_uri", QUrl::FullyDecoded));
+        if (!redirect.isValid() || (redirect.port() <= 0)) {
+            return "the browser was not sent to a login";
+        }
+        const QTcpServer *listening = listener();
+        if (!listening || (listening->serverPort() != redirect.port())) {
+            return "the login does not listen where the browser was told to come back";
+        }
+        // Neither the code nor the state it comes back with is for the log.
+        const QString code = "fake-authorization-code-5555";
+        const QString state = asked.queryItemValue("state", QUrl::FullyDecoded);
+        for (const auto &[name, value] : {std::pair{"code", code}, std::pair{"state", state}}) {
+            const auto known = [&](const auto &secret) { return secret.second == value; };
+            if (!value.isEmpty() && std::ranges::none_of(m_secrets, known)) {
+                m_secrets.push_back({name, value});
+            }
+        }
+        QUrlQuery query;
+        query.addQueryItem("code", code);
+        query.addQueryItem("state", state);
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, quint16(redirect.port()));
+        (void) QTest::qWaitFor(
+            [&] {
+                return (socket.state() == QAbstractSocket::ConnectedState)
+                       || (socket.error() != QAbstractSocket::UnknownSocketError);
+            },
+            5000);
+        if (socket.state() != QAbstractSocket::ConnectedState) {
+            return "the listener took no connection";
+        }
+        socket.write("GET " + redirect.path(QUrl::FullyEncoded).toLatin1() + '?'
+                     + query.toString(QUrl::FullyEncoded).toLatin1()
+                     + " HTTP/1.1\r\nHost: 127.0.0.1:" + QByteArray::number(redirect.port())
+                     + "\r\nConnection: close\r\n\r\n");
+        QByteArray answer;
+        (void) QTest::qWaitFor(
+            [&] {
+                answer += socket.readAll();
+                return socket.state() == QAbstractSocket::UnconnectedState;
+            },
+            5000);
+        answer += socket.readAll();
+        // The same page whether the login then succeeds or not (#409).
+        return answer.contains("You can close this page and return to Acquisition.")
+                   ? QString()
+                   : "the listener did not answer the browser with its page";
+    }
+
+    // A seam, and the line says so: the timer is the login's own, set for
+    // the hours a token lives, and it is made to fire now. What follows is
+    // what the application has connected to it.
+    QString loginRefreshIsDue(const QString &)
+    {
+        return OAuthTestAccess(m_fixture->access().oauth()).fireRefreshTimer()
+                   ? QString()
+                   : "the login's refresh timer did not fire";
+    }
+
+    // A seam too: the slot the automatic refresh's timer is connected to.
+    QString autoRefreshIsDue(const QString &)
+    {
+        m_fixture->access().itemsManager().OnAutoRefreshTimer();
+        return {};
+    }
+
+    // The stash list's next GET is turned away. (A HEAD turned away would
+    // also hold the endpoint in the rate limiter's setup cooldown, network-redesign D4, which
+    // is not the login's business.)
+    QString rejectStashListOnce(const QString &)
+    {
+        const QString url = m_fixture->apiUrl(QString("/stash/%1").arg(AppFixture::kLeague));
+        m_fixture->network->answer(
+            [url, rejected = false](QNetworkAccessManager::Operation op, const QUrl &asked) mutable
+                -> std::optional<ScriptedNetwork::Answer> {
+                if (rejected || (op != QNetworkAccessManager::GetOperation)
+                    || (asked.toString() != url)) {
+                    return std::nullopt;
+                }
+                rejected = true;
+                return ScriptedNetwork::Answer{.status = 401,
+                                               .error = QNetworkReply::AuthenticationRequiredError};
+            });
+        return {};
+    }
+
+    // Nothing a user does here leaves a store so: another, later version of
+    // Acquisition does, which is why the line says it writes. Only the
+    // version is written: a store of a version this one does not know is
+    // not opened, whatever it holds (#295).
+    QString writeUserStoreAsALaterVersion(const QString &)
+    {
+        if (m_fixture->access().hasSession()) {
+            return "this comes before `login`: the session has the store open";
+        }
+        return onUserStore({"PRAGMA user_version = 9999"});
     }
 
     // The price editor's type and currency are buttons that open a menu,
@@ -1169,6 +1377,32 @@ private:
         return {};
     }
 
+    // Runs statements on the account's store, on the file: no session has
+    // it open before the login.
+    QString onUserStore(const QStringList &statements)
+    {
+        AppFixture &f = *m_fixture;
+        QString problem;
+        const QString connection = "appdriver-damage";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(QDir(f.dir.filePath("data"))
+                                   .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount)));
+            if (!db.open()) {
+                problem = "the user store does not open";
+            }
+            QSqlQuery query(db);
+            for (const QString &statement : statements) {
+                if (problem.isEmpty() && !query.exec(statement)) {
+                    problem = "the user store refused it: " + query.lastError().text();
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+        return problem;
+    }
+
     // `damage stored stash 1 unreadable`, `... outdated`: what a scenario
     // about a store that lost a tab starts over (#518, #521). Nothing a user
     // does leaves a store so, which is why the line says it; it is written
@@ -1198,25 +1432,7 @@ private:
                                         " ELSE json_data END AS json_data, json_version"
                                         " FROM stashes_stored")
                                     .arg(id)};
-        QString problem;
-        const QString connection = "appdriver-damage";
-        {
-            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
-            db.setDatabaseName(QDir(f.dir.filePath("data"))
-                                   .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount)));
-            if (!db.open()) {
-                problem = "the user store does not open";
-            }
-            QSqlQuery query(db);
-            for (const QString &statement : statements) {
-                if (problem.isEmpty() && !query.exec(statement)) {
-                    problem = "the user store refused it: " + query.lastError().text();
-                }
-            }
-            db.close();
-        }
-        QSqlDatabase::removeDatabase(connection);
-        return problem;
+        return onUserStore(statements);
     }
 
     QString release(const QString &)
@@ -1285,6 +1501,23 @@ private:
         for (QString &line : lines) {
             for (const auto &[name, value] : m_secrets) {
                 line.replace(value, "<" + name + ">");
+            }
+            // A file the application names is in a directory that is another
+            // at every run, and is written the way the platform writes it.
+            for (const QString &directory :
+                 {QDir::toNativeSeparators(m_fixture->dir.path()), m_fixture->dir.path()}) {
+                for (qsizetype at = line.indexOf(directory); at >= 0;
+                     at = line.indexOf(directory, at)) {
+                    qsizetype end = at + directory.size();
+                    while ((end < line.size()) && !line[end].isSpace()) {
+                        ++end;
+                    }
+                    const QString within = line.mid(at + directory.size(),
+                                                    end - at - directory.size());
+                    line.replace(at,
+                                 end - at,
+                                 "<data directory>" + QDir::fromNativeSeparators(within));
+                }
             }
             line.replace('\n', "\\n");
             while (line.endsWith(' ')) {
@@ -1517,8 +1750,11 @@ private:
             QStringList fields;
             for (const QByteArray &pair : form.split('&')) {
                 const QByteArray name = pair.first(qMax(pair.indexOf('='), 0));
-                if (!forum || wanted.contains(QString::fromUtf8(name))) {
+                if (forum && wanted.contains(QString::fromUtf8(name))) {
                     fields << QString::fromUtf8(name) + '=' + AppFixture::formField(form, name);
+                } else if (!forum) {
+                    fields << QString::fromUtf8(name) + '='
+                                  + tokenField(name, AppFixture::formField(form, name));
                 }
             }
             found << (forum ? fields : QStringList{fields.join("  ")});
@@ -1533,6 +1769,29 @@ private:
         return found;
     }
 
+    // A field of a request to the token endpoint. Two are others at every
+    // run, and are written by what they must be: the verifier the challenge
+    // of the browser's address was made from, and the address the browser
+    // was told to come back to.
+    QString tokenField(const QByteArray &name, const QString &value) const
+    {
+        const QUrlQuery asked = authorizeAsked();
+        if (name == "code_verifier") {
+            const QString challenge = QString::fromLatin1(
+                QCryptographicHash::hash(value.toLatin1(), QCryptographicHash::Sha256)
+                    .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+            return (challenge == asked.queryItemValue("code_challenge", QUrl::FullyDecoded))
+                       ? "<the verifier of the challenge>"
+                       : "<a verifier of another challenge>";
+        }
+        if (name == "redirect_uri") {
+            return (value == asked.queryItemValue("redirect_uri", QUrl::FullyDecoded))
+                       ? "<where the browser was told to come back>"
+                       : "<another address>";
+        }
+        return value;
+    }
+
     std::optional<QStringList> showPost(const QString &fields)
     {
         return posts(true, fields.split(' '));
@@ -1540,15 +1799,51 @@ private:
     std::optional<QStringList> showTokenPosts(const QString &) { return posts(false, {}); }
 
     std::optional<QStringList> showDialogs(const QString &) { return since(m_fixture->dialogs); }
-    std::optional<QStringList> showBrowser(const QString &) { return since(m_browser.opened); }
+    // An address the browser was sent to. The login's holds a state, a
+    // challenge and a port that are others at every run: each is written by
+    // its name when it is there, so a file can expect the line, and the
+    // state, which is a secret, is never printed.
+    std::optional<QStringList> showBrowser(const QString &)
+    {
+        QStringList shown;
+        for (const QString &address : m_browser.opened) {
+            const QUrl url(address);
+            if (!url.hasQuery() || !QUrlQuery(url).hasQueryItem("code_challenge")) {
+                shown << address;
+                continue;
+            }
+            QStringList asked;
+            for (const auto &[name, value] : QUrlQuery(url).queryItems(QUrl::FullyDecoded)) {
+                QString written = value;
+                if (((name == "state") || (name == "code_challenge")) && !value.isEmpty()) {
+                    written = "<" + QString(name).remove("code_") + ">";
+                } else if (name == "redirect_uri") {
+                    written.replace(QRegularExpression(":\\d+/"), ":<port>/");
+                }
+                asked << name + '=' + written;
+            }
+            shown << url.toString(QUrl::RemoveQuery) + "  " + asked.join("  ");
+        }
+        return since(shown);
+    }
+
+    std::optional<QStringList> showListener(const QString &)
+    {
+        return QStringList{listener() ? "open" : "closed"};
+    }
 
     std::optional<QStringList> showLogin(const QString &)
     {
+        // A button that cannot be pressed and an error that is not shown
+        // are said: the text alone would read the same.
         const LoginDialog &dialog = m_fixture->access().login();
+        const auto *button = dialog.findChild<QPushButton *>("authenticateButton");
+        const auto *error = dialog.findChild<QLabel *>("errorLabel");
         return QStringList{
-            "button: " + dialog.findChild<QPushButton *>("authenticateButton")->text(),
+            "button: " + button->text() + (button->isEnabled() ? "" : " (off)"),
             "says: " + dialog.findChild<QLabel *>("authenticateLabel")->text(),
-            "error: " + dialog.findChild<QLabel *>("errorLabel")->text(),
+            "error: " + error->text()
+                + ((error->isHidden() && !error->text().isEmpty()) ? " (not shown)" : ""),
             "realm: " + entriesOf(*dialog.findChild<QComboBox *>("realmComboBox")),
             "league: " + entriesOf(*dialog.findChild<QComboBox *>("leagueComboBox")),
             QString("Login: ")
@@ -1589,9 +1884,13 @@ private:
             stored = SqliteDataStore(globalStorePath(*m_fixture))
                          .Get(DataStore::ReplaceOnly::OAuthToken);
         }).join();
-        const auto token = json::readOAuthToken(stored.toUtf8());
-        if (stored.isEmpty() || !token) {
+        // Nothing stored is not read: the reader logs what it cannot read.
+        if (stored.isEmpty()) {
             return QStringList{"(none)"};
+        }
+        const auto token = json::readOAuthToken(stored.toUtf8());
+        if (!token) {
+            return QStringList{"(cannot be read)"};
         }
         return QStringList{"account " + token->username,
                            "access " + token->access_token.reveal(),
@@ -1705,6 +2004,19 @@ private:
         // Each is told once: the driver may go on after it.
         QStringList found;
         if (m_fixture) {
+            // The verifier of a code exchange is the login's own making, and
+            // no more for the log than the code: it is known from the
+            // request that carried it.
+            for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
+                if (request.url.toString() != kTokenUrl) {
+                    continue;
+                }
+                const QString verifier = AppFixture::formField(request.body, "code_verifier");
+                const auto known = [&](const auto &secret) { return secret.second == verifier; };
+                if (!verifier.isEmpty() && std::ranges::none_of(m_secrets, known)) {
+                    m_secrets.push_back({"verifier", verifier});
+                }
+            }
             const QStringList unanswered = m_fixture->network->unanswered();
             for (const QString &url : unanswered.mid(m_unanswered)) {
                 found << "a request the script does not answer: " + url;

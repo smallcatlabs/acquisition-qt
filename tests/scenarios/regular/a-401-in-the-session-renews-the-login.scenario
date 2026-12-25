@@ -1,0 +1,32 @@
+# #500: the API answers 401 in the session, for the access token held. The
+# login renews it at once, without waiting for its refresh timer (a computer
+# that slept may be hours past it), and the next refresh works.
+# From tst_applogin::apiRejectionRenewsTheLogin.
+stored token stored
+serve token fresh
+start
+click Login
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check status
+  | Ready: Parsed 7 items from 3 tabs
+
+# The stash list is turned away; the login asks for another token.
+serve token renewed
+reject stash list once
+expect log reply status was 401
+refresh Refresh checked tabs
+check refresh
+  | failed
+check token posts
+  | grant_type=refresh_token  refresh_token=<fresh refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <renewed access>
+  | refresh <renewed refresh>
+check status
+  | Ready: Update failed: Path of Exile rejected the login (HTTP 401)
+
+refresh Refresh checked tabs
+check refresh
+  | clean

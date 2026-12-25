@@ -1552,3 +1552,50 @@ file = "src/ui/logindialog.cpp"
 what = "A wait for the characters kept from an earlier run is dropped at the start (the login asks at once, and is locked out)"
 old = 'if ((wait <= 0ms) || (wait > RETRY_AFTER_MOST + RETRY_PAD)) {'
 new = 'if (true) {'
+
+[[mutant]]
+id = "LGN17"
+area = "network"
+kind = "wiring"
+file = "src/util/oauthmanager.cpp"
+what = "The login does not hear its listener: the browser comes back, is answered with the page, and nothing is exchanged"
+old = '''
+    connect(m_listener,
+            &QAbstractOAuthReplyHandler::callbackReceived,
+            this,
+            &OAuthManager::receiveRedirect);'''
+new = ''
+
+[[mutant]]
+id = "LGN18"
+area = "shell"
+kind = "logic"
+file = "src/application.cpp"
+what = "The automatic refresh goes on after the login has ended: every request is refused (#500)"
+old = 'return oauth->state() == OAuthManager::LoginState::Active;'
+new = 'return oauth->state() != OAuthManager::LoginState::None;'
+
+[[mutant]]
+id = "LGN19"
+area = "ui"
+kind = "logic"
+file = "src/ui/mainwindow.cpp"
+what = "No dialog says that Path of Exile has ended the login (#500)"
+old = 'if (state == OAuthManager::LoginState::Ended) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "LGN20"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "A Login the store refuses ends a browser login that is waiting (#295)"
+old = '''
+void LoginDialog::RefuseLogin(const QString &reason)
+{
+    DisplayError(reason);'''
+new = '''
+void LoginDialog::RefuseLogin(const QString &reason)
+{
+    DisplayError(reason);
+    m_oauth_manager.endLogin();'''

@@ -7,7 +7,7 @@
 # (scenario.starts-with-cached-items, for
 # tests/scenarios/regular/starts-with-cached-items.scenario), or a test
 # function, written suite::function
-# (tst_applogin::browserLoginStoresTheTokenAndLogsIn). A test that is renamed,
+# (tst_applogin::poe2LoginShowsItsCharacters). A test that is renamed,
 # removed or moved out of tests/scenarios/regular would leave the list
 # pointing at nothing, and nobody would be told. So:
 #
@@ -76,7 +76,7 @@ set(step_count 10)
 set(function_pattern "tst_[a-z0-9_]+::[A-Za-z0-9_]+")
 set(file_pattern "scenario\\.[a-z0-9]+(-[a-z0-9]+)*")
 set(name_pattern "(${function_pattern}|${file_pattern})")
-set(example "scenario.starts-with-cached-items for a scenario file, tst_applogin::browserLoginStoresTheTokenAndLogsIn for a test function")
+set(example "scenario.starts-with-cached-items for a scenario file, tst_applogin::poe2LoginShowsItsCharacters for a test function")
 # The suites that run on the real application, for the report at the end.
 set(application_suites tst_appsmoke tst_applogin)
 

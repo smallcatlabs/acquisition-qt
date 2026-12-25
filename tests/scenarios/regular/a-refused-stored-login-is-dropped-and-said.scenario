@@ -1,0 +1,35 @@
+# Path of Exile refuses the stored login's refresh with invalid_grant (N46,
+# #402): the login window says so, the token is removed from the store, and
+# authenticating in the browser is offered. The next start, over the same
+# data, has no token to refresh and asks the token endpoint for nothing.
+# From tst_applogin::rejectedStoredTokenIsDroppedAndSaid.
+stored token stored
+serve token refusal
+expect log OAuth: the server refused the login
+start
+check login
+  | button: Authenticate
+  | says: You must be authenticated to login.
+  | error: The stored login was refused by Path of Exile. Please authenticate again.
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check stored token
+  | (none)
+check session
+  | (no session)
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window shown, main window hidden
+
+restart
+check token posts
+check login
+  | button: Authenticate
+  | says: You must be authenticated to login.
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+check browser
