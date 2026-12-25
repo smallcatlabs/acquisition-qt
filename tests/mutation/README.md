@@ -51,9 +51,11 @@ An `invalid` one did not build.
 `baseline.tsv` is the result of all mutants at the commit its first line
 names; a pull request that changes what kills what on purpose copies its
 result over it, and one that ran only some of them copies those rows and says
-at the end of the file which and at what commit. All are killed in it. Five,
-where components are connected, by one scenario each and nothing else: SHL01,
-SHL03, SHL08, UI01 and UI08.
+at the end of the file which and at what commit. All are killed in it. A
+mutant whose `entries` column holds one name hangs on that entry alone: the
+thinnest places. Most of those are item mutants that only the golden files
+of `tst_golden` notice, so a golden file rewritten without being read lets
+them through.
 
 ## Adding a mutant
 
