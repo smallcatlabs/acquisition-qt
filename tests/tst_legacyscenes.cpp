@@ -317,11 +317,10 @@ namespace {
             {"stash-legacy-bought-items.json",
              "Circle of Regret Topaz Ring",
              {R"(Fractured unique: is unique, and fractured)"}},
-            // Three uniques bought for what they had before a change: a Watcher's Eye
-            // with "Adds 59 to 102 Cold Damage while affected by Hatred", a Replica
-            // Dragonfang's Flight and a Skin of the Lords with "+1 to Level of Socketed
-            // Gems". No rule finds what was bought; the last happens to hold an
-            // incubator.
+            // Three uniques bought for values they had before a change: a Watcher's
+            // Eye, a Replica Dragonfang's Flight and a Skin of the Lords with "+1 to
+            // Level of Socketed Gems". No rule finds what was bought; the last happens
+            // to hold an incubator.
             {"stash-legacy-bought-items.json", "Watcher's Eye Prismatic Jewel", {}},
             {"stash-legacy-bought-items.json", "Replica Dragonfang's Flight Onyx Amulet", {}},
             {"stash-legacy-bought-items.json",
