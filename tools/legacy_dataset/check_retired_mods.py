@@ -106,16 +106,23 @@ class GameData:
         )
 
     def rolls_on(self, mod, class_id):
-        """A base item of the class the mod has a weight on, with or without
-        one influence; None when it has none. The first tag of the mod's list
-        that the item has decides, as in the game."""
+        """A base item of the class the mod has a weight on, by itself or with
+        one more tag: an influence, or the one an item veiled by a member of
+        the Syndicate has ("leo_veiled_prefix"), which no base item lists.
+        None when it has none. The first tag of the mod's list that the item
+        has decides, as in the game."""
+        veiled = [
+            weight["tag"]
+            for weight in mod.get("spawn_weights") or []
+            if weight["tag"].endswith(("_veiled_prefix", "_veiled_suffix"))
+        ]
         for base in self.bases[class_id]:
-            for influence in [None, *self.influence_tags.get(class_id, [])]:
-                tags = set(base["tags"]) | ({influence} if influence else set())
+            for more in [None, *self.influence_tags.get(class_id, []), *veiled]:
+                tags = set(base["tags"]) | ({more} if more else set())
                 for weight in mod.get("spawn_weights") or []:
                     if weight["tag"] in tags:
                         if weight["weight"] > 0:
-                            return base["name"] + (f" with {influence}" if influence else "")
+                            return base["name"] + (f" with {more}" if more else "")
                         break
         return None
 
