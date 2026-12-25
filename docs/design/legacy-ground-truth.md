@@ -159,11 +159,17 @@ all: seven fractured rares of the store carry the flag alone. The exception is a
 nodes name their modifiers. Every rule but those for a field of its own (L22)
 is therefore a comparison of text with reference data.
 
-**L12. Two modifiers of one stat arrive as two lines, not as a sum.** [REPLY —
-Confirmed]
-35 rare items of the store repeat a line; `stash-legacy-two-life-lines.json`
-holds one of them. A bound on a value is a bound on one line, not on the sum of
-what a prefix and a suffix can give.
+**L12. Modifiers of one stat arrive as one line with their sum, unless their
+flags differ.** [REPLY — Confirmed that lines with different flags stay apart;
+REPLY and REPOE — High that the others are summed]
+Every rare item of the store that repeats a line (about 45) has one of the two
+crafted or fractured and the other not; `stash-legacy-two-life-lines.json` has
+"+24 to maximum Life" beside a crafted "+70 to maximum Life". Items of the
+league running in December 2026 have single lines that no one modifier gives:
+"44% increased Stun and Block Recovery" on boots, where the highest row is 34,
+and "130% increased Armour" on a shield, where it is 110. A plain modifier and
+a hybrid one add up to each. So a bound on a value is a bound on the sum of
+what the modifiers of the same flags can give together, not on one row.
 
 **L13. A magic item's name names its affixes; a rare item's does not.** [REPLY —
 Confirmed]
@@ -208,6 +214,8 @@ settled either (Q4). Of the 1,783:
 | the line of an open row, inside its range | 972 |
 
 The last group is a bound on every rule for rare and magic items (#845).
+The second group is an upper limit: it compares row with row, and a value beyond
+every open row can still be the sum of two (L12).
 Compared per item class the first two groups would grow.
 
 **L18. Every RePoE row of generation type `enchantment` is a Labyrinth

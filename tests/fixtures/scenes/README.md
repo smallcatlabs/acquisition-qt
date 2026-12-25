@@ -134,7 +134,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-talisman-quantity.json` | a premium tab, cut | one item: `Grim Heart Spinefuse Talisman` (Discontinued and Retired modifier) |
 | `stash-legacy-the-beachhead.json` | a child of a map tab, cut | one item: `The Beachhead Map (Tier 15)` (Discontinued) |
 | `stash-legacy-two-hand-sword-bleeding.json` | a quad tab, cut | one item: `Smoking Footman Sword of Haemophilia` (Crucible and Retired modifier) |
-| `stash-legacy-two-life-lines.json` | a premium tab, cut | one item: `Rift Visage Eternal Burgonet`, with 4 gems socketed in it (Labyrinth enchantment); two of its explicit lines are `+# to maximum Life`, one for each of two mods: the game does not sum them |
+| `stash-legacy-two-life-lines.json` | a premium tab, cut | one item: `Rift Visage Eternal Burgonet`, with 4 gems socketed in it (Labyrinth enchantment); two of its explicit lines are `+# to maximum Life`, one of them crafted: the game keeps lines with different flags apart |
 | `stash-legacy-two-toned-boots.json` | a premium tab, cut | one item: `Sol Stride Two-Toned Boots` (Base implicit) |
 | `stash-legacy-war-buckler.json` | a premium tab, cut | one item: `Empyrean Sanctuary War Buckler` (Retired modifier) |
 | `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |
