@@ -41,6 +41,7 @@
 #include <QTreeView>
 #include <QWindow>
 
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <random>
@@ -66,6 +67,7 @@
 #include "ui/itemtooltip.h"
 #include "ui/itemtooltiptext.h"
 #include "ui/menuchoicebutton.h"
+#include "ui/uidelays.h"
 #include "util/gunzip.h"
 #include "util/json_readers.h"
 #include "viewtranscript.h"
@@ -738,7 +740,12 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
     drain();
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
-    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    drain();
+    // The shop posts after a pause, on the fixture's clock.
+    QCOMPARE(network.count(), 1);
+    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    drain();
+    QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
                                   200,
                                   QNetworkReply::NoError,
@@ -813,7 +820,12 @@ void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
     drain();
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, forumPage("edit-thread.html"));
-    QTRY_COMPARE_WITH_TIMEOUT(network.count(), 2, 5000);
+    drain();
+    // The shop posts after a pause, on the fixture's clock.
+    QCOMPARE(network.count(), 1);
+    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    drain();
+    QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
                                   200,
                                   QNetworkReply::NoError,
@@ -1070,7 +1082,7 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     QCOMPARE(name->text(), QString());
     QCOMPARE(tabs->tabText(1), "Search 2 [2]");
     const auto refilters = probes.refilters;
-    QTest::qWait(500);
+    settleEvents();
     QCOMPARE(probes.refilters, refilters);
     QCOMPARE(tabs->tabText(1), "Search 2 [2]");
 
@@ -1200,7 +1212,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QTest::keyClicks(name, "alpha");
 
     // The button beside Clear makes the form's column no wider.
-    QTest::qWait(50);
+    settleEvents();
     const QWidget *column = clear->parentWidget();
     const int width = column->width();
     const int narrowest = column->minimumSizeHint().width();
@@ -1210,7 +1222,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QVERIFY(clear->width() >= clear->minimumWidth());
     QVERIFY(clear->minimumWidth() > clear->fontMetrics().horizontalAdvance(clear->text()));
     button->hide();
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(column->width(), width);
     QCOMPARE(column->minimumSizeHint().width(), narrowest);
     button->show();
@@ -1249,7 +1261,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
                              "explicit +#% to Lightning Resistance"}) {
         QVERIFY2(texts.contains(text), text);
     }
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(column->width(), width);
     saveTestScreenshot(*fixture.window, "opened");
     for (QWidget *above = name; above; above = above->parentWidget()) {
@@ -1257,7 +1269,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
             form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
         }
     }
-    QTest::qWait(50);
+    settleEvents();
     saveTestScreenshot(*fixture.window, "opened-below");
 
     tabs->setCurrentIndex(0);
@@ -1276,7 +1288,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
              QString());
     QCOMPARE(tabs->currentIndex(), 2);
     QVERIFY(shown().contains("+#% total to Cold Resistance"));
-    QTest::qWait(50);
+    settleEvents();
     saveTestScreenshot(*fixture.window, "opened-whole");
 
     // Another of the same day, for a set of item classes (#779).
@@ -1290,13 +1302,13 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     QCOMPARE(tabs->currentIndex(), 3);
     QVERIFY(shown().contains("One-Handed Melee Weapon"));
     QVERIFY(shown().contains("+#% total Attack Speed"));
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(column->width(), width);
     saveTestScreenshot(*fixture.window, "opened-set");
     for (auto *list : fixture.window->findChildren<QComboBox *>()) {
         if (list->currentText() == "One-Handed Melee Weapon") {
             list->showPopup();
-            QTest::qWait(50);
+            settleEvents();
             saveTestScreenshot(*list->view()->window(), "types");
             list->hidePopup();
         }
@@ -1600,7 +1612,7 @@ void MainWindowTest::aGroupThatIsOffFiltersNothing()
     fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha-item", "Alpha", "Sword", tab)},
                                            {tab},
                                            false);
-    QTest::qWait(50);
+    settleEvents();
     const int width = clear->parentWidget()->width();
 
     QComboBox *priced = pricedList(fixture);
@@ -1625,7 +1637,7 @@ void MainWindowTest::aGroupThatIsOffFiltersNothing()
     QCOMPARE(groups.size(), 2);
     QVERIFY(groups.at(0)->isChecked());
     QVERIFY(!groups.at(1)->isChecked());
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(clear->parentWidget()->width(), width);
     saveTestScreenshot(*fixture.window, "link");
 
@@ -1634,7 +1646,7 @@ void MainWindowTest::aGroupThatIsOffFiltersNothing()
     QVERIFY(requirements->isChecked());
     QCOMPARE(priced->currentText(), QString("Yes"));
     QCOMPARE(tabs->tabText(0), QString("Search 1 [1]"));
-    QTest::qWait(50);
+    settleEvents();
     saveTestScreenshot(*fixture.window, "off");
 
     clear->click();
@@ -1743,7 +1755,7 @@ void MainWindowTest::theSearchIsCopiedAsATradeLink()
     QCOMPARE(fixture.window->statusBar()->currentMessage(),
              QString("The trade link for Standard is on the clipboard."));
 
-    QTest::qWait(50);
+    settleEvents();
     saveTestScreenshot(*fixture.window, "export");
     QWidget *column = button->parentWidget();
     QVERIFY(button->width() >= button->sizeHint().width());
@@ -1753,7 +1765,7 @@ void MainWindowTest::theSearchIsCopiedAsATradeLink()
     const int narrowest = column->minimumSizeHint().width();
     button->hide();
     leagues->hide();
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(column->width(), width);
     QCOMPARE(column->minimumSizeHint().width(), narrowest);
 }
@@ -1885,7 +1897,7 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     };
     const auto settle = [] {
         // The scroll area follows its content in the event loop.
-        QTest::qWait(50);
+        settleEvents();
     };
     const QStringList headings{"Weapon Filters",
                                "Armour Filters",
@@ -1916,7 +1928,7 @@ void MainWindowTest::openingEveryGroupKeepsTheFormsColumn()
     QVERIFY(armour);
     QTest::keyClicks(armour, "100");
     heading("Armour Filters")->click();
-    QTest::qWait(500);
+    settleEvents();
     QVERIFY(armour->isVisible());
     QCOMPARE(form->width(), closed);
     saveTestScreenshot(*fixture.window, "held-open");
@@ -2049,13 +2061,13 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
         }
     }
     QVERIFY(heading);
-    QTest::qWait(50);
+    settleEvents();
     QVERIFY(addGroup->isVisible());
     // The form with one empty group is in sight whole.
     QVERIFY(!form->verticalScrollBar()->isVisible());
     saveTestScreenshot(*fixture.window, "fresh");
     heading->click();
-    QTest::qWait(50);
+    settleEvents();
     QVERIFY(!addGroup->isVisible());
     const int column = form->width();
     // What the four rows at the top ask for decides the column. The width it
@@ -2074,9 +2086,9 @@ void MainWindowTest::statGroupsFitTheFormsColumn()
     heading->click();
 
     const auto check = [&](const char *step) {
-        QTest::qWait(50); // the scroll area follows its content
+        settleEvents(); // the scroll area follows its content
         form->verticalScrollBar()->setValue(form->verticalScrollBar()->maximum());
-        QTest::qWait(50);
+        settleEvents();
         saveTestScreenshot(*fixture.window, step);
         QCOMPARE(form->width(), column);
         QCOMPARE(asked(rows->count()), top_rows);
@@ -2609,9 +2621,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     // drawn: the header stays.
     select(findItemRow(*tree->model(), bucket, belt->PrettyName()));
     select(bucket);
-    // Past the details pane's timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(300);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(nameLabel->text(), location.GetHeader());
     QVERIFY(showsNameOnly());
 
@@ -2625,9 +2636,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     window.OnSearchFormChange();
     QCOMPARE(nameLabel->text(), QString("Select an item"));
     QVERIFY(showsNameOnly());
-    // Past the details pane's timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(300);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QVERIFY(showsNameOnly());
 }
 
@@ -7018,6 +7028,17 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
 // being followed by a redundant second pass.
 void MainWindowTest::deltaResizeDebounceCoalescesBurst()
 {
+    // About the wait itself, so with a real one, set before the window that
+    // reads it is built (ui/uidelays.h). `past` is longer than the wait:
+    // what has not happened by then was not going to.
+    using namespace std::chrono_literals;
+    constexpr auto wait = 150ms;
+    constexpr auto past = 240ms;
+    UiDelays &delays = UiDelays::instance();
+    const auto restore = qScopeGuard(
+        [&delays, before = delays.delta_resize] { delays.delta_resize = before; });
+    delays.delta_resize = wait;
+
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
@@ -7030,7 +7051,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
     // The seeding reconciliation schedules an immediate resize (0 ms
     // coalescer); let it fire before counting.
-    QTest::qWait(50);
+    settleEvents();
 
     auto &probes = ModelProbes::instance();
     probes.reset();
@@ -7043,13 +7064,13 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // pass, and no second one after another full interval.
     fixture.itemsManager
         ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
-    QTest::qWait(50);
+    settleEvents();
     fixture.itemsManager
         ->OnTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
-    QTest::qWait(50);
+    settleEvents();
     QCOMPARE(probes.column_resizes, 0);
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 1, 2000);
-    QTest::qWait(400);
+    QTest::qWait(past);
     QCOMPARE(probes.column_resizes, 1);
 
     // Clause 2: a delta arms the debounce, then a user refilter's
@@ -7060,7 +7081,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     QCOMPARE(probes.column_resizes, 1);
     fixture.window->OnSearchFormChange();
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 2, 2000);
-    QTest::qWait(400);
+    QTest::qWait(past);
     QCOMPARE(probes.column_resizes, 2);
 
     // Clause 3 (the queued-timeout race): the debounce deadline expires
@@ -7071,9 +7092,9 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     fixture.itemsManager
         ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a4", "AlphaItem Four", "Sword", tabA)});
     QCOMPARE(probes.column_resizes, 2);
-    QTest::qSleep(400); // deadline passes unprocessed
+    QTest::qSleep(past); // deadline passes unprocessed
     fixture.window->ScheduleResizeTreeColumns();
-    QTest::qWait(400); // both timers would fire here without the fix
+    settleEvents(); // both timers are due, and would fire here without the fix
     QCOMPARE(probes.column_resizes, 3);
     probes.enabled = false;
 }
@@ -8319,12 +8340,12 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
 
     QTest::mouseClick(currency, Qt::LeftButton);
-    QTest::qWait(50);
+    settleEvents();
     QVERIFY(currency->menu()->isVisible());
     currency->menu()->hide();
-    QTest::qWait(50);
+    settleEvents();
     chooseEntry(currency, QString("divine"));
-    QTest::qWait(50);
+    settleEvents();
 
     QCOMPARE(changes.count(), 1);
     const Buyout stored = fixture.buyoutFixture.manager->Get(*item);
@@ -8525,9 +8546,8 @@ void MainWindowTest::deselectedCurrentRowIsNotShown()
     auto *firstLine = fixture.window->findChild<QLabel *>("itemNameFirstLine");
     QVERIFY(firstLine);
     QTRY_COMPARE_WITH_TIMEOUT(firstLine->text(), QString("Charlie"), 1000);
-    // It stays on C past the details pane's timer, were it running: a slow
-    // machine can only let this pass (#633).
-    QTest::qWait(150);
+    // It stays on C past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(firstLine->text(), QString("Charlie"));
 }
 
@@ -9312,9 +9332,8 @@ void MainWindowTest::headerSelectionSurvivesItemDetailsTimer()
                                                 | QItemSelectionModel::Rows);
     QCOMPARE(nameLabel->text(), tab.GetHeader());
 
-    // Past the 100 ms details timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(300);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(nameLabel->text(), tab.GetHeader());
 }
 
@@ -10230,9 +10249,8 @@ void MainWindowTest::refilterCarriesOnlyTheCurrentRow()
     QCOMPARE(s.current(), currentKept ? QString("Item 34 Sword") : QString());
     if (currentKept) {
         QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Sword"}));
-        // Past the details pane's timer, were it running: a slow machine can
-        // only let this pass (#633).
-        QTest::qWait(150);
+        // Past the details pane's timer, were it running.
+        settleEvents();
         QCOMPARE(s.firstLine->text(), QString("Item 34"));
         QVERIFY(s.nameLabel->isHidden());
         QCOMPARE(s.value->text(), QString("5"));
@@ -10331,9 +10349,8 @@ void MainWindowTest::viewModeSwitchKeepsTheCurrentItem()
         QCOMPARE(s.current(), QString("Item 70 Sword"));
         QCOMPARE(selectedNames(*s.tree), QStringList({"Item 70 Sword"}));
         QVERIFY(s.onScreen(s.row("Item 70 Sword")));
-        // Past the details pane's timer, were it running: a slow machine can
-        // only let this pass (#633).
-        QTest::qWait(150);
+        // Past the details pane's timer, were it running.
+        settleEvents();
         QCOMPARE(s.firstLine->text(), QString("Item 70"));
         QVERIFY(s.nameLabel->isHidden());
         QCOMPARE(s.value->text(), QString("7"));
@@ -10353,7 +10370,7 @@ void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
     QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
     s.select(s.row("Item 70 Sword"));
     QVERIFY(s.onScreen(s.row("Item 70 Sword")));
-    QTest::qWait(150); // past the column resize the selection scheduled
+    settleEvents(); // past the column resize the selection scheduled
 
     // The last column wider than the viewport, so that scrolled fully right
     // the first column has left it, however wide the others are drawn (the
@@ -10519,9 +10536,8 @@ void MainWindowTest::returningToASearchDrawsItsItemOnce()
     s.tabs->setCurrentIndex(0);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
     QVERIFY(s.nameLabel->isHidden());
-    // Past the details pane's timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(200);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(requested.count(), 1);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
 }
@@ -10542,9 +10558,8 @@ void MainWindowTest::resetKeepingTheCurrentItemDoesNotDrawItAgain()
     QCOMPARE(s.current(), QString("Item 34 Sword"));
     s.pickMode(1);
     QCOMPARE(s.current(), QString("Item 34 Sword"));
-    // Past the details pane's timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(200);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(requested.count(), 0);
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
     QVERIFY(s.nameLabel->isHidden());
@@ -10611,10 +10626,8 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
         }
         return "name: " + s.nameLabel->text();
     };
-    // For a pane that must stay as it is: past its timer, were it running. A
-    // slow machine can only let the check that follows pass. A draw that is
-    // expected is waited for instead, however long the timer takes (#633).
-    const auto settle = [&] { QTest::qWait(200); };
+    // For a pane that must stay as it is: past its timer, were it running.
+    const auto settle = [&] { settleEvents(); };
     const auto alphaWithout34 = [&] {
         Items items = s.alphaItems(QString());
         std::erase_if(items, [](const auto &item) { return item->id() == "item-34"; });
@@ -10775,9 +10788,8 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     QVERIFY(other_found);
     QVERIFY(other_current);
 
-    // Past the details pane's timer, were it running: a slow machine can only
-    // let this pass (#633).
-    QTest::qWait(200);
+    // Past the details pane's timer, were it running.
+    settleEvents();
     QCOMPARE(s.current(), QString("Item 34 Sword"));
     QVERIFY(s.nameLabel->isHidden());
     QCOMPARE(s.firstLine->text(), QString("Item 34"));

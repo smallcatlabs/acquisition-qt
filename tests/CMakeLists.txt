@@ -15,6 +15,8 @@ qt_add_library(acq_testsupport_core STATIC
     cruciblerecords.h
     logcapture.cpp
     logcapture.h
+    scenarioclock.cpp
+    scenarioclock.h
     testfixtures.cpp
     testfixtures.h
     transcriptchanges.cpp

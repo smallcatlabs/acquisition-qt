@@ -4,6 +4,8 @@
 
 #include <string_view>
 
+#include <QCoreApplication>
+#include <QEvent>
 #include <QFile>
 #include <QHash>
 #include <QJsonDocument>
@@ -22,6 +24,42 @@
 #include "util/json_readers.h"
 #include "util/json_writers.h"
 #include "util/oauthtoken.h"
+
+namespace {
+
+    // Counts the events delivered in the application's thread.
+    class DeliveredEvents : public QObject
+    {
+    public:
+        bool eventFilter(QObject *, QEvent *) override
+        {
+            ++count;
+            return false;
+        }
+        int count{0};
+    };
+
+} // namespace
+
+void settleEvents()
+{
+    // What the event dispatcher returns cannot be the test: where Qt runs on
+    // its own Unix dispatcher (macOS here), a turn that only delivered posted
+    // events returns false, with what those posted still waiting.
+    DeliveredEvents delivered;
+    QCoreApplication::instance()->installEventFilter(&delivered);
+    for (int turn = 0; turn < 10000; ++turn) {
+        delivered.count = 0;
+        QCoreApplication::processEvents();
+        // As QTest::qWait does: nothing else delivers these to a test, which
+        // runs outside any event loop.
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        if (delivered.count == 0) {
+            return;
+        }
+    }
+    qFatal("settleEvents: the event loop is still busy after 10000 turns");
+}
 
 // A session identity for a test; every field must be non-empty.
 SessionIdentity makeTestIdentity(const QString &account, const QString &realm, const QString &league)

@@ -607,6 +607,7 @@ set(ACQ_UI
     src/ui/shophistorydialog.h
     src/ui/treeviewcontroller.cpp
     src/ui/treeviewcontroller.h
+    src/ui/uidelays.h
     src/ui/updateprompt.cpp
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp
