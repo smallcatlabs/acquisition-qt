@@ -21,7 +21,7 @@
 // suite of its own with items written by hand; this one holds them all to
 // what the game sent, with the bundled dataset and the game data of 3.30.
 // Some items are here because a rule says nothing of them, and should not.
-// A 53rd scene is a tab of 14 items bought for these tests on December 25,
+// A 53rd scene is a tab of 17 items bought for these tests on December 25,
 // 2026.
 class LegacyScenesTest : public QObject
 {
@@ -317,6 +317,15 @@ namespace {
             {"stash-legacy-bought-items.json",
              "Circle of Regret Topaz Ring",
              {R"(Fractured unique: is unique, and fractured)"}},
+            // Three uniques bought for values they had before a change: a Watcher's
+            // Eye, a Replica Dragonfang's Flight and a Skin of the Lords with "+1 to
+            // Level of Socketed Gems". No rule finds what was bought; the last happens
+            // to hold an incubator.
+            {"stash-legacy-bought-items.json", "Watcher's Eye Prismatic Jewel", {}},
+            {"stash-legacy-bought-items.json", "Replica Dragonfang's Flight Onyx Amulet", {}},
+            {"stash-legacy-bought-items.json",
+             "Skin of the Lords Simple Robe",
+             {R"(Incubated: is incubating "[Thread] Item")"}},
             {"stash-legacy-bought-items.json",
              "Blight Knot Ruby Ring",
              {R"(Old modifier value: has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today)"}},
