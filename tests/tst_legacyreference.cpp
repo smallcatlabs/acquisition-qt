@@ -368,7 +368,7 @@ void LegacyReferenceTest::aRetiredModIsFoundByItsLineItsClassAndItsSection()
 
 void LegacyReferenceTest::theBundledRetiredModsEachNameTheirPatchNote()
 {
-    QVERIFY(bundled().retired_mods().size() >= 19);
+    QVERIFY(bundled().retired_mods().size() >= 35);
     for (const auto &entry : bundled().retired_mods()) {
         QVERIFY2(entry.source.startsWith("https://www.pathofexile.com/forum/view-thread/"),
                  qPrintable(entry.name));

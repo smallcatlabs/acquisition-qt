@@ -284,6 +284,134 @@
       "sections": ["explicit", "fractured"],
       "since": "3.25.0",
       "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on body armours",
+      "lines": ["#% to All Resistances", "Fire Resistance cannot be Penetrated", "Cold Resistance cannot be Penetrated", "Lightning Resistance cannot be Penetrated", "Has no Attribute Requirements", "Gems Socketed always have the Quality bonus from Socket Colour", "#% of Damage taken Recouped as Life"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on helmets",
+      "lines": ["Your Warcries open Chests", "# to maximum Mana per # Intelligence", "# to Accuracy Rating per # Dexterity", "Gain Arcane Surge after Spending a total of # Mana"],
+      "item_classes": ["Helmets"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on gloves",
+      "lines": ["Melee Attacks Knock Enemies Back on Hit", "#% chance to Hinder Enemies on Hit with Spells", "#% chance to Intimidate Enemies for # seconds on Hit with Attacks", "#% chance to Unnerve Enemies for # seconds on Hit with Spells"],
+      "item_classes": ["Gloves"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on boots",
+      "lines": ["Cannot be Knocked Back", "Movement Speed cannot be modified to below Base Value", "#% reduced Bleed Duration on you", "#% reduced Poison Duration on you"],
+      "item_classes": ["Boots"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Faster start of Energy Shield Recharge on rings",
+      "lines": ["#% faster start of Energy Shield Recharge"],
+      "item_classes": ["Rings"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Quality crafted on equipment",
+      "lines": ["#% to Quality"],
+      "item_classes": ["Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Critical Strike Chance during Effect crafted on flasks",
+      "lines": ["#% increased Critical Strike Chance during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks", "Critical Utility Flasks"],
+      "sections": ["crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Maximum Life as Extra Maximum Energy Shield on body armours",
+      "lines": ["Gain #% of Maximum Life as Extra Maximum Energy Shield"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Skills without a cost while Focused on amulets",
+      "lines": ["Non-Aura Skills Cost no Mana or Life while Focused"],
+      "item_classes": ["Amulets"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Mana Cost of Skills during Effect crafted on flasks",
+      "lines": ["#% reduced Mana Cost of Skills during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks", "Critical Utility Flasks"],
+      "sections": ["crafted"],
+      "since": "3.24.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3496784"
+    },
+    {
+      "name": "Physical Damage taken as Fire or Lightning Damage crafted on body armours",
+      "lines": ["#% of Physical Damage from Hits taken as Fire Damage", "#% of Physical Damage from Hits taken as Lightning Damage"],
+      "item_classes": ["Body Armours"],
+      "sections": ["crafted"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Physical Damage taken as Fire Damage crafted on helmets",
+      "lines": ["#% of Physical Damage from Hits taken as Fire Damage"],
+      "item_classes": ["Helmets"],
+      "sections": ["crafted"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Level of Socketed Gems and Pierce crafted on gloves",
+      "lines": ["# to Level of Socketed AoE Gems", "# to Level of Socketed Projectile Gems", "# to Level of Socketed Melee Gems", "Projectiles Pierce an additional Target"],
+      "item_classes": ["Gloves"],
+      "sections": ["crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Area, projectile and melee modifiers crafted on amulets",
+      "lines": ["#% increased Area Damage", "#% increased Area of Effect", "#% increased Projectile Damage", "#% increased Projectile Speed", "#% increased Melee Damage", "# metres to Melee Strike Range"],
+      "item_classes": ["Amulets"],
+      "sections": ["crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Item drops on Death if Equipped by an Animated Guardian",
+      "lines": ["Item drops on Death if Equipped by an Animated Guardian"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Reduced Mana Cost of Skills crafted on rings",
+      "lines": ["#% reduced Mana Cost of Skills"],
+      "item_classes": ["Rings"],
+      "sections": ["crafted"],
+      "since": "3.29.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3985332"
     }
   ]
 }

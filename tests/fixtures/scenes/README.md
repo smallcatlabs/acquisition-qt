@@ -96,7 +96,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-bloodboil.json` | a premium tab, cut | one item: `Bloodboil Coral Ring` (Renamed) |
 | `stash-legacy-bow-bleeding.json` | a premium tab, cut | one item: `Vengeance Wing Imperial Bow` (Retired modifier) |
 | `stash-legacy-bow-poison.json` | a premium tab, cut | one item: `Vortex Reach Maraketh Bow` (Retired modifier) |
-| `stash-legacy-catalysed-ring.json` | a premium tab, cut | two items: `Rapture Wrap Vaal Regalia` (Retired modifier); `Pain Turn Amethyst Ring` (Base implicit) |
+| `stash-legacy-catalysed-ring.json` | a premium tab, cut | two items: `Rapture Wrap Vaal Regalia` (Retired modifier); `Pain Turn Amethyst Ring` (Retired modifier and Base implicit) |
 | `stash-legacy-claw-poison.json` | a premium tab, cut | one item: `Damnation Hunger Eagle Claw` (Retired modifier) |
 | `stash-legacy-clutching-talisman.json` | a premium tab, cut | one item: `Death Gorget Clutching Talisman` (Discontinued) |
 | `stash-legacy-convoking-wand.json` | a premium tab, cut | one item: `Beast Cry Convoking Wand` (Base implicit) |
