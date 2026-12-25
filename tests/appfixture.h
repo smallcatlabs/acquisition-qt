@@ -639,12 +639,12 @@ public:
     }
 
     // The tab, or the character, of that name is deleted in the game: no
-    // list the API serves from now on holds it. As after renameTab(), every
-    // tab is served from `tabs` again.
+    // list the API serves from now on holds it. Only the list is served
+    // anew, so what a tab answers, or keeps back, stays as it is.
     void deleteFromList(const QString &name)
     {
         m_deleted << name;
-        answerApi();
+        answerList();
     }
 
     // Replaces what the API serves for one tab from now on.
@@ -780,19 +780,6 @@ private:
 
     void answerPoe2Characters()
     {
-        // The scene's reply as it is, until a character is deleted.
-        QByteArray list = readScene("poe2-characters-two-leagues.json");
-        if (!m_deleted.isEmpty()) {
-            QJsonArray characters;
-            for (const QJsonValue character :
-                 QJsonDocument::fromJson(list)["characters"].toArray()) {
-                if (!m_deleted.contains(character["name"].toString())) {
-                    characters.append(character);
-                }
-            }
-            list = QJsonDocument(QJsonObject{{"characters", characters}}).toJson();
-        }
-        answerApiUrl("/character/poe2", "character-list-request-limit-poe2", list);
         for (const char *file : {"poe2-character-level-one.json",
                                  "poe2-character-granted-skill.json",
                                  "poe2-character-supported-granted-skill.json"}) {
@@ -863,11 +850,24 @@ private:
         });
     }
 
-    // The account's stashes and characters, as the API serves them.
-    void answerApi()
+    // The list the session's realm serves, of characters or of stashes,
+    // without what was deleted (deleteFromList).
+    void answerList()
     {
         if (m_scene == Scene::Poe2Characters) {
-            answerPoe2Characters();
+            // The scene's reply as it is, until a character is deleted.
+            QByteArray list = readScene("poe2-characters-two-leagues.json");
+            if (!m_deleted.isEmpty()) {
+                QJsonArray characters;
+                for (const QJsonValue character :
+                     QJsonDocument::fromJson(list)["characters"].toArray()) {
+                    if (!m_deleted.contains(character["name"].toString())) {
+                        characters.append(character);
+                    }
+                }
+                list = QJsonDocument(QJsonObject{{"characters", characters}}).toJson();
+            }
+            answerApiUrl("/character/poe2", "character-list-request-limit-poe2", list);
             return;
         }
         QJsonArray list;
@@ -875,11 +875,23 @@ private:
             if (!m_deleted.contains(tab.name)) {
                 list.append(withoutItems(tab.reply));
             }
-            serveStash(tab.id, tab.reply);
         }
         answerApiUrl(QString("/stash/%1").arg(kLeague),
                      "stash-list-request-limit",
                      QJsonDocument(QJsonObject{{"stashes", list}}).toJson(QJsonDocument::Compact));
+    }
+
+    // The account's stashes and characters, as the API serves them.
+    void answerApi()
+    {
+        answerList();
+        if (m_scene == Scene::Poe2Characters) {
+            answerPoe2Characters();
+            return;
+        }
+        for (const Tab &tab : tabs) {
+            serveStash(tab.id, tab.reply);
+        }
         answerApiUrl("/character", "character-list-request-limit", R"({"characters":[]})");
     }
 

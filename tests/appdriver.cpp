@@ -1080,15 +1080,10 @@ private:
         return {};
     }
 
-    // `serve list without Market`: deleted in the game. What a line said a
-    // tab answers is served again, as after a tab is renamed.
+    // `serve list without Market`: deleted in the game.
     QString serveListWithout(const QString &name)
     {
-        AppFixture &f = *m_fixture;
-        f.deleteFromList(name);
-        for (const auto &[number, reply] : m_served) {
-            f.serveStash(f.tabs[number - 1].id, reply);
-        }
+        m_fixture->deleteFromList(name);
         return {};
     }
 
