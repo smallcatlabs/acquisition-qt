@@ -386,6 +386,7 @@ set(ACQ_CORE
     src/itemlegacy/modline.h
     src/itemlegacy/names.h
     src/itemlegacy/renamedunique.cpp
+    src/itemlegacy/retiredmod.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
     src/itemlegacy/uniquevariant.cpp

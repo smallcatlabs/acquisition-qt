@@ -19,6 +19,7 @@
 using LegacyRule = std::optional<QString> (*)(const LegacySubject &subject);
 
 std::optional<QString> CrucibleLegacy(const LegacySubject &subject);
+std::optional<QString> RetiredModLegacy(const LegacySubject &subject);
 std::optional<QString> ScourgedLegacy(const LegacySubject &subject);
 std::optional<QString> LabyrinthEnchantmentLegacy(const LegacySubject &subject);
 std::optional<QString> IncubatedLegacy(const LegacySubject &subject);

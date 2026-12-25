@@ -40,6 +40,8 @@ enum class LegacyKind : unsigned char {
     // A unique in a form it had before some version: a line, a value, an
     // implicit or a base type of then (uniquevariant.cpp).
     UniqueVariant,
+    // has a line that can no longer roll on its kind of item (retiredmod.cpp)
+    RetiredMod,
 };
 
 // A kind an item is of, and the line or field of the item that decided it,

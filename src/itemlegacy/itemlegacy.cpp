@@ -39,6 +39,7 @@ namespace {
             {LegacyKind::Discontinued, QStringLiteral("Discontinued"), &DiscontinuedLegacy},
             {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &RenamedUniqueLegacy},
             {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &UniqueVariantLegacy},
+            {LegacyKind::RetiredMod, QStringLiteral("Retired modifier"), &RetiredModLegacy},
         };
         return table;
     }

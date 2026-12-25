@@ -3,6 +3,8 @@
 
 #include "legacyreference.h"
 
+#include <algorithm>
+#include <array>
 #include <string_view>
 
 #include "util/json_glaze.h"
@@ -16,12 +18,13 @@ struct LegacyReferenceFile
     std::vector<LegacyReference::Unique> uniques;
     std::vector<LegacyReference::ItemType> item_types;
     std::vector<LegacyReference::UniqueNote> unique_notes;
+    std::vector<LegacyReference::RetiredMod> retired_mods;
 };
 
 namespace {
 
     // The format this build reads (FORMAT in the script).
-    constexpr int FORMAT = 3;
+    constexpr int FORMAT = 4;
 
     // The script and this reader change together, so a key this reader does
     // not know is a file it would misread. A key left out has its default.
@@ -86,11 +89,29 @@ std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyRefe
             }
         }
     }
+    // A retired modifier that names nothing would be found by nothing, and
+    // one in a section this build does not read would never be asked for.
+    static const std::array<QString, 4> sections{QStringLiteral("implicit"),
+                                                 QStringLiteral("explicit"),
+                                                 QStringLiteral("fractured"),
+                                                 QStringLiteral("crafted")};
+    for (const RetiredMod &entry : file.retired_mods) {
+        if (entry.lines.empty() || entry.item_classes.empty()) {
+            return QString("the retired modifier %1 has no line or no item class").arg(entry.name);
+        }
+        for (const QString &section : entry.sections) {
+            if (std::ranges::find(sections, section) == sections.end()) {
+                return QString("the retired modifier %1 names the section %2")
+                    .arg(entry.name, section);
+            }
+        }
+    }
 
     reference.m_sources = std::move(file.sources);
     reference.m_uniques = std::move(file.uniques);
     reference.m_item_types = std::move(file.item_types);
     reference.m_unique_notes = std::move(file.unique_notes);
+    reference.m_retired_mods = std::move(file.retired_mods);
     for (size_t i = 0; i < reference.m_uniques.size(); ++i) {
         reference.m_uniques_by_name[reference.m_uniques[i].name].push_back(i);
     }
@@ -99,6 +120,14 @@ std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyRefe
     }
     for (size_t i = 0; i < reference.m_unique_notes.size(); ++i) {
         reference.m_unique_notes_by_name[reference.m_unique_notes[i].name] = i;
+    }
+    for (size_t i = 0; i < reference.m_retired_mods.size(); ++i) {
+        for (const QString &line : reference.m_retired_mods[i].lines) {
+            auto &entries = reference.m_retired_mods_by_line[line];
+            if (entries.empty() || (entries.back() != i)) {
+                entries.push_back(i);
+            }
+        }
     }
     return std::nullopt;
 }
@@ -124,4 +153,25 @@ const LegacyReference::UniqueNote *LegacyReference::UniqueNoteNamed(const QStrin
 {
     const auto it = m_unique_notes_by_name.find(name);
     return (it == m_unique_notes_by_name.end()) ? nullptr : &m_unique_notes[it->second];
+}
+
+std::vector<const LegacyReference::RetiredMod *> LegacyReference::RetiredModsFor(
+    const QString &line_key, const QString &item_class, const QString &section) const
+{
+    std::vector<const RetiredMod *> found;
+    const auto it = m_retired_mods_by_line.find(line_key);
+    if (it == m_retired_mods_by_line.end()) {
+        return found;
+    }
+    const auto same_class = [&](const QString &name) {
+        return name.compare(item_class, Qt::CaseInsensitive) == 0;
+    };
+    for (const size_t index : it->second) {
+        const RetiredMod &entry = m_retired_mods[index];
+        if (std::ranges::any_of(entry.item_classes, same_class)
+            && (std::ranges::find(entry.sections, section) != entry.sections.end())) {
+            found.push_back(&entry);
+        }
+    }
+    return found;
 }
