@@ -1425,7 +1425,7 @@ kind = "edge"
 file = "src/util/oauthmanager.cpp"
 what = "A 401 for a token the login no longer holds renews the login all the same"
 old = 'if (!active || (active->token.access_token != access_token)) {'
-new = 'if (!active) {'
+new = 'if (!active || access_token.isEmpty()) {'
 
 [[mutant]]
 id = "LGN04"

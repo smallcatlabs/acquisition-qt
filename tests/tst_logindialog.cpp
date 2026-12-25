@@ -342,7 +342,7 @@ void LoginDialogTest::leagueLists_data()
         "granted B; characters as B; stores B", "Re-authenticate | as B | Login off",
         "poe2: off +note");
 
-    row("Asking --no answer--> Failed: said, and asked again by the window after a wait within "
+    row("Asking --no answer--> Waiting: said, and asked again by the window after a wait within "
         "the server's limits",
         poe2,
         "characters 0 fail",
@@ -350,13 +350,13 @@ void LoginDialogTest::leagueLists_data()
         "Re-authenticate | as A | Login off | ! Error requesting leagues: fake network error."
         " Acquisition asks again at <time>.",
         "poe2: off +note");
-    row("Asking --a page--> Failed, the same", poe2,
+    row("Asking --a page--> Waiting, the same", poe2,
         "characters 0 page",
         "saves the wait; waits 91 s",
         "Re-authenticate | as A | Login off | ! Error requesting leagues: the reply could not be read."
         " Acquisition asks again at <time>.",
         "poe2: off +note");
-    row("Failed --`poe2` again--> nothing: nothing the user does asks sooner",
+    row("Waiting --`poe2` again--> nothing: nothing the user does asks sooner",
         poe2 + Path{"characters 0 fail"},
         "realm poe2",
         "",
@@ -370,7 +370,7 @@ void LoginDialogTest::leagueLists_data()
         "Re-authenticate | as A | Login off | ! Error requesting leagues: fake network error."
         " Acquisition asks again at <time>.",
         "poe2: off +note");
-    row("Failed --the wait is over--> Asking", poe2 + Path{"characters 0 fail"},
+    row("Waiting --the wait is over--> Asking, and what was said goes", poe2 + Path{"characters 0 fail"},
         "wait over",
         "characters as A2; forgets the wait",
         "Re-authenticate | as A | Login off",
@@ -380,7 +380,7 @@ void LoginDialogTest::leagueLists_data()
         "", "Re-authenticate | as A | Login on",
         "poe2: Early Access of Early Access, Conquerors of Wraeclast +note");
 
-    row("Asking --a 401--> Failed, and the login is renewed (#500)", poe2,
+    row("Asking --a 401--> Waiting, and the login is renewed (#500)", poe2,
         "characters 0 401",
         "refresh A2; saves the wait; waits 91 s",
         "Re-authenticate | as A | Login off | ! Error requesting leagues: fake network error."
@@ -413,7 +413,7 @@ void LoginDialogTest::leagueLists_data()
         "saves the wait; waits 86461 s",
         "Re-authenticate | as A | Login off | ! <too many> Acquisition asks again at <tomorrow> <time>.",
         "poe2: off +note");
-    row("Waiting --`poe2` again--> nothing", poe2 + Path{"characters 0 429 300"},
+    row("Waiting, as told --`poe2` again--> nothing", poe2 + Path{"characters 0 429 300"},
         "realm poe2",
         "",
         "Re-authenticate | as A | Login off | ! <too many> Acquisition asks again at <time>.",

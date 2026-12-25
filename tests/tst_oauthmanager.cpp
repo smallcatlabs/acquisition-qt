@@ -239,6 +239,10 @@ void OAuthManagerTest::transitions_data()
         exchanging, "NoLogin / Exchanging",
         "grant 0 A 300", "Active / NoBrowser / A / due 150",
         "granted A; stores A", "Re-authenticate | as A | Login on");
+    row("a token that names no lifetime is held with no refresh due: a 401 is what renews it",
+        exchanging, "NoLogin / Exchanging",
+        "grant 0 A 0", "Active / NoBrowser / A",
+        "granted A; stores A", "Re-authenticate | as A | Login on");
     row("Waiting --redirect with another state--> NoBrowser (#401)", waiting, "NoLogin / Waiting",
         "redirect wrong", "NoLogin / NoBrowser",
         "failed", "Authenticate | nobody | Login off | ! <mismatch>");
