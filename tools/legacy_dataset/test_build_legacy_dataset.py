@@ -27,6 +27,25 @@ sys.dont_write_bytecode = True
 sys.path.append(str(HERE))
 import build_legacy_dataset as tool  # noqa: E402
 
+RESISTANCES = {
+    "name": "Resistances on weapons",
+    "lines": ["#% to Fire Resistance"],
+    "item_classes": ["Daggers", "Bows"],
+    "sections": ["explicit", "crafted"],
+    "since": "3.26.0",
+    "source": "https://e/3",
+}
+
+QUANTITY = {
+    "name": "Item Quantity on equipment",
+    "lines": ["#% increased Quantity of Items found"],
+    "item_classes": ["Rings"],
+    "sections": ["implicit"],
+    "synthesised": True,
+    "since": "3.25.0",
+    "source": "https://e/4",
+}
+
 BEREKS_GRIP = """\
 Berek's Grip
 Two-Stone Ring
@@ -207,13 +226,14 @@ class Building(unittest.TestCase):
             ]
         )
 
-    def put_curated(self, item_types, uniques=(), unique_lines=()):
+    def put_curated(self, item_types, uniques=(), unique_lines=(), retired_mods=()):
         self.curated.write_text(
             json.dumps(
                 {
                     "item_types": item_types,
                     "uniques": list(uniques),
                     "unique_lines": list(unique_lines),
+                    "retired_mods": list(retired_mods),
                 }
             ),
             encoding="utf-8",
@@ -403,6 +423,42 @@ class Building(unittest.TestCase):
         self.put_curated([], [], [line, line])
         with self.assertRaisesRegex(tool.Unreadable, "is listed twice"):
             self.built()
+
+    def test_a_retired_modifier_is_carried_as_it_is_written_and_by_name(self):
+        self.put_curated([], retired_mods=[RESISTANCES, QUANTITY])
+        dataset = json.loads(self.built())
+        self.assertEqual(dataset["retired_mods"], [QUANTITY, RESISTANCES])
+        lines = self.built().splitlines()
+        self.assertEqual(sum(1 for line in lines if line.startswith('    {"name":"Item Q')), 1)
+
+    def test_a_retired_modifier_that_cannot_be_used_stops_it(self):
+        for change, message in (
+            ({"lines": ["+12% to Fire Resistance"]}, "not written with #"),
+            ({"lines": []}, "has no lines"),
+            ({"item_classes": []}, "has no item_classes"),
+            ({"sections": ["enchant"]}, "names a section"),
+            ({"synthesised": True}, "not for implicits alone"),
+            ({"source": ""}, "no version or no source"),
+            ({"since": ""}, "no version or no source"),
+            ({"note": "x"}, "is not a retired modifier"),
+        ):
+            with self.subTest(change=change):
+                self.put_curated([], retired_mods=[{**RESISTANCES, **change}])
+                with self.assertRaisesRegex(tool.Unreadable, message):
+                    self.built()
+
+    def test_a_retired_modifier_listed_twice_stops_it(self):
+        self.put_curated([], retired_mods=[QUANTITY, QUANTITY])
+        with self.assertRaisesRegex(tool.Unreadable, "twice"):
+            self.built()
+
+    def test_a_line_is_written_as_the_application_reads_an_items_line(self):
+        self.assertEqual(tool.key_of("+12% to Fire Resistance"), "#% to Fire Resistance")
+        self.assertEqual(tool.key_of("+(12-16)% to  Fire Resistance"), "#% to Fire Resistance")
+        self.assertEqual(
+            tool.key_of("Adds 1.5 to (3-4) Fire Damage"), "Adds # to # Fire Damage"
+        )
+        self.assertEqual(tool.key_of("Self-Found"), "Self-Found")
 
 
 class Bundled(unittest.TestCase):

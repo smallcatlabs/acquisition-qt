@@ -1222,6 +1222,7 @@ void FiltersTest::legacyFilter()
                           "Discontinued",
                           "Renamed",
                           "Old variant",
+                          "Retired modifier",
 
                           "Base implicit"}));
     QCOMPARE(payload->choices, LegacyChoices());

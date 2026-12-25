@@ -41,7 +41,7 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 3
+FORMAT = 4
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
@@ -250,6 +250,20 @@ def read_revision(path):
     return fields["commit"], fields["date"]
 
 
+# The sections of an item a retired modifier's line can be in, by the name of
+# the reply's member without its "Mods".
+SECTIONS = ("implicit", "explicit", "fractured", "crafted")
+
+KEY_RANGE = re.compile(r"[+-]?\(-?\d+(?:\.\d+)?-+-?\d+(?:\.\d+)?\)")
+KEY_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
+
+
+def key_of(line):
+    """A line with its numbers taken out, as AffixTable::KeyOf writes it:
+    what a retired modifier's line is written as."""
+    return " ".join(KEY_NUMBER.sub("#", KEY_RANGE.sub("#", line)).split())
+
+
 def spread(path, entries, what, required, optional):
     """The entries of one list of the facts written by hand, one for each
     name: an entry says a thing of one `name`, or of each of its `names`."""
@@ -278,14 +292,47 @@ def spread(path, entries, what, required, optional):
     return sorted(rows, key=lambda row: row["name"])
 
 
+def read_retired_mods(path, retired_mods):
+    def strings(value):
+        return isinstance(value, list) and value and all(isinstance(one, str) for one in value)
+
+    for entry in retired_mods:
+        name = entry.get("name")
+        unknown = set(entry) - {
+            "name", "lines", "item_classes", "sections", "synthesised", "since", "source"
+        }  # fmt: skip
+        if unknown or not isinstance(name, str) or not name:
+            raise Unreadable(f"{path}: {entry!r} is not a retired modifier with a `name`")
+        for key in ("lines", "item_classes", "sections"):
+            if not strings(entry.get(key)):
+                raise Unreadable(f"{path}: {name} has no {key}")
+        for line in entry["lines"]:
+            if line != key_of(line):
+                raise Unreadable(f"{path}: {name}: \"{line}\" is not written with # for numbers")
+        if set(entry["sections"]) - set(SECTIONS):
+            raise Unreadable(f"{path}: {name} names a section that is none of {SECTIONS}")
+        if not isinstance(entry.get("synthesised", False), bool):
+            raise Unreadable(f"{path}: {name}: `synthesised` is true or false")
+        if entry.get("synthesised") and entry["sections"] != ["implicit"]:
+            raise Unreadable(f"{path}: {name} is for synthesised items and not for implicits alone")
+        if not entry.get("since") or not entry.get("source"):
+            raise Unreadable(f"{path}: {name} names no version or no source")
+    names = [entry["name"] for entry in retired_mods]
+    if len(set(names)) != len(names):
+        raise Unreadable(f"{path}: a retired modifier is listed twice")
+    return sorted(retired_mods, key=lambda entry: entry["name"])
+
+
 def read_curated(path):
     """The facts written by hand: the item types that no longer drop, the
-    uniques that can no longer be obtained or have a new name, and the lines
-    of uniques whose change reached the copies there were."""
+    uniques that can no longer be obtained or have a new name, the lines of
+    uniques whose change reached the copies there were, and the modifiers
+    that can no longer roll on a kind of item."""
     curated = json.loads(path.read_text(encoding="utf-8"))
-    if set(curated) - {"item_types", "uniques", "unique_lines"}:
+    if set(curated) - {"item_types", "uniques", "unique_lines", "retired_mods"}:
         raise Unreadable(
-            f"{path}: a list that is none of `item_types`, `uniques` and `unique_lines`"
+            f"{path}: a list that is none of `item_types`, `uniques`, `unique_lines` "
+            "and `retired_mods`"
         )
     item_types = spread(
         path,
@@ -320,7 +367,8 @@ def read_curated(path):
             (other["name"], other["text"]) == (line["name"], line["text"]) for other in lines
         ) > 1:
             raise Unreadable(f"{path}: {line['text']!r} of {line['name']} is listed twice")
-    return item_types, notes, lines
+    retired_mods = read_retired_mods(path, curated.get("retired_mods", []))
+    return item_types, notes, lines, retired_mods
 
 
 def has_today(unique, line):
@@ -364,7 +412,7 @@ def mark_updated(path, uniques, lines):
 def build(vendored=VENDORED, curated=CURATED):
     """The dataset, as the text of its file."""
     commit, date = read_revision(vendored / "REVISION")
-    item_types, unique_notes, unique_lines = read_curated(curated)
+    item_types, unique_notes, unique_lines, retired_mods = read_curated(curated)
     uniques = []
     for path in vendored_files(vendored / "Uniques"):
         where = path.relative_to(vendored).as_posix()
@@ -389,12 +437,14 @@ def build(vendored=VENDORED, curated=CURATED):
         "uniques": uniques,
         "item_types": item_types,
         "unique_notes": unique_notes,
+        "retired_mods": retired_mods,
     }
     return render(dataset)
 
 
 def render(dataset):
-    """One unique, one item type and one note, to a line: a release's changes are then
+    """One unique, one item type, one note and one retired modifier, to a line: a release's
+    changes are then
     a diff of the lines of the items that changed."""
 
     def compact(value):
@@ -411,7 +461,8 @@ def render(dataset):
         f'  "sources": {rows(dataset["sources"])},\n'
         f'  "uniques": {rows(dataset["uniques"])},\n'
         f'  "item_types": {rows(dataset["item_types"])},\n'
-        f'  "unique_notes": {rows(dataset["unique_notes"])}\n'
+        f'  "unique_notes": {rows(dataset["unique_notes"])},\n'
+        f'  "retired_mods": {rows(dataset["retired_mods"])}\n'
         "}\n"
     )
 
@@ -435,7 +486,8 @@ def summary(text):
         f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
         f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
         f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques, "
-        f"{updated} lines whose change reached the copies there were"
+        f"{updated} lines whose change reached the copies there were, "
+        f"{len(dataset['retired_mods'])} retired modifiers"
     )
 
 

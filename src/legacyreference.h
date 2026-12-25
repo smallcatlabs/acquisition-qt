@@ -12,8 +12,9 @@
 #include <vector>
 
 // The legacy reference dataset (#840): what is known of the forms a unique
-// item has had, of whether it can still be obtained, and of the item types
-// that no longer drop. The game's replies say none of this, and the legacy
+// item has had, of whether it can still be obtained, of the item types that
+// no longer drop, and of the modifiers that can no longer roll on a kind of
+// item. The game's replies say none of this, and the legacy
 // filters (#835) find such items by comparing an item with these facts.
 //
 // The application carries the dataset as one file, which
@@ -111,6 +112,31 @@ public:
         QString source;
     };
 
+    // A modifier a patch note says can no longer roll on a kind of item
+    // (#846): the items that had it kept it, and nothing puts the same line
+    // in the same place on that kind of item today. One entry is one
+    // statement of a note, which often names several lines.
+    struct RetiredMod
+    {
+        // What the entry is, for whoever reads the file: "Resistances on
+        // weapons".
+        QString name;
+        // Each line as AffixTable::KeyOf writes one: "#% to Fire Resistance".
+        std::vector<QString> lines;
+        // The item classes as the game writes them: "Daggers", "Abyss
+        // Jewels".
+        std::vector<QString> item_classes;
+        // Where on the item the line is: "implicit", "explicit",
+        // "fractured" or "crafted", the reply's member without its "Mods".
+        std::vector<QString> sections;
+        // Only on an item the game flags synthesised, and only as an
+        // implicit: the line is one a synthesis no longer gives.
+        bool synthesised{false};
+        // The game version that stopped it, and where that is said.
+        QString since;
+        QString source;
+    };
+
     // Where facts of the file come from, and under which licence.
     struct Source
     {
@@ -135,6 +161,7 @@ public:
     const std::vector<Unique> &uniques() const { return m_uniques; }
     const std::vector<ItemType> &item_types() const { return m_item_types; }
     const std::vector<UniqueNote> &unique_notes() const { return m_unique_notes; }
+    const std::vector<RetiredMod> &retired_mods() const { return m_retired_mods; }
 
     // The uniques of a name, in the file's order: more than one where a
     // name is on several base types (Grand Spectrum).
@@ -145,6 +172,13 @@ public:
 
     // The note on the unique of a name, or null.
     const UniqueNote *UniqueNoteNamed(const QString &name) const;
+    // The retired modifiers that name this line in this section on an item
+    // of this class, in the file's order. `line_key` is AffixTable::KeyOf
+    // the item's line; the class is taken whatever its case, since an
+    // item's category is its class in lower case.
+    std::vector<const RetiredMod *> RetiredModsFor(const QString &line_key,
+                                                   const QString &item_class,
+                                                   const QString &section) const;
 
 private:
     std::vector<Source> m_sources;
@@ -155,4 +189,7 @@ private:
     std::unordered_map<QString, std::vector<size_t>> m_uniques_by_name;
     std::unordered_map<QString, size_t> m_item_types_by_name;
     std::unordered_map<QString, size_t> m_unique_notes_by_name;
+    std::vector<RetiredMod> m_retired_mods;
+    // A line's key -> the retired modifiers that name it.
+    std::unordered_map<QString, std::vector<size_t>> m_retired_mods_by_line;
 };

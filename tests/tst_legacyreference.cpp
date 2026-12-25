@@ -31,6 +31,8 @@ private slots:
     void theBundledFileHasTheItemTypesThePatchNotesRetire();
     void aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow();
     void aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen();
+    void aRetiredModIsFoundByItsLineItsClassAndItsSection();
+    void theBundledRetiredModsEachNameTheirPatchNote();
     void noBytesAreAnEmptyDatasetAndNoError();
     void whatCannotBeReadIsAnError_data();
     void whatCannotBeReadIsAnError();
@@ -82,10 +84,12 @@ namespace {
     }
 
     // A file as the script writes one, with one unique, one item type and
-    // two notes on uniques.
-    QByteArray smallFile(const QByteArray &format = "3",
+    // two notes on uniques and two retired modifiers; `retired` is put into
+    // the first of those.
+    QByteArray smallFile(const QByteArray &format = "4",
                          const QByteArray &line_variants = "[0]",
-                         const QByteArray &more = "")
+                         const QByteArray &more = "",
+                         const QByteArray &retired = "")
     {
         return R"json({"format": )json" + format + R"json(, "sources": [], "uniques": [
             {"name":"Berek's Grip","bases":[{"name":"Two-Stone Ring"}],"obtainable":true,
@@ -99,7 +103,18 @@ namespace {
                 {"name":"Iron Heart","renamed_to":"The Iron Fortress","since":"3.17.0",
                  "source":"https://www.pathofexile.com/forum/view-thread/2"},
                 {"name":"The Beachhead","obtainable":false,"since":"3.28.0",
-                 "source":"https://www.pathofexile.com/forum/view-thread/3"}]})json";
+                 "source":"https://www.pathofexile.com/forum/view-thread/3"}],
+            "retired_mods": [
+              {"name":"Resistances on weapons",
+               "lines":["#% to Fire Resistance","#% to Cold Resistance"],
+               "item_classes":["Daggers","One Hand Swords"],
+               "sections":["explicit","crafted"],"since":"3.26.0",
+               "source":"https://www.pathofexile.com/forum/view-thread/2")json"
+               + retired + R"json(},
+              {"name":"Synthesised resistance implicits on weapons",
+               "lines":["#% to Fire Resistance"],"item_classes":["Daggers"],
+               "sections":["implicit"],"synthesised":true,"since":"3.26.0",
+               "source":"https://www.pathofexile.com/forum/view-thread/2"}]})json";
     }
 
 } // namespace
@@ -321,11 +336,61 @@ void LegacyReferenceTest::aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen()
     QVERIFY(all < 100);
 }
 
+void LegacyReferenceTest::aRetiredModIsFoundByItsLineItsClassAndItsSection()
+{
+    LegacyReference reference;
+    const auto error = LegacyReference::Read(smallFile(), reference);
+    QVERIFY2(!error, qPrintable(error.value_or(QString())));
+    QCOMPARE(reference.retired_mods().size(), size_t(2));
+
+    const auto found = reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "explicit");
+    QCOMPARE(found.size(), size_t(1));
+    QCOMPARE(found.front()->name, QString("Resistances on weapons"));
+    QCOMPARE(found.front()->since, QString("3.26.0"));
+    QVERIFY(!found.front()->synthesised);
+
+    // An item's category is its class in lower case.
+    QCOMPARE(reference.RetiredModsFor("#% to Cold Resistance", "one hand swords", "crafted").size(),
+             size_t(1));
+
+    // Another section of the same item is another entry, or none.
+    const auto implicit = reference.RetiredModsFor("#% to Fire Resistance", "daggers", "implicit");
+    QCOMPARE(implicit.size(), size_t(1));
+    QVERIFY(implicit.front()->synthesised);
+    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "fractured").empty());
+
+    // Not another class, and not another line.
+    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Rings", "explicit").empty());
+    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "", "explicit").empty());
+    QVERIFY(reference.RetiredModsFor("#% to Chaos Resistance", "Daggers", "explicit").empty());
+    QVERIFY(reference.RetiredModsFor("+12% to Fire Resistance", "Daggers", "explicit").empty());
+}
+
+void LegacyReferenceTest::theBundledRetiredModsEachNameTheirPatchNote()
+{
+    QVERIFY(bundled().retired_mods().size() >= 19);
+    for (const auto &entry : bundled().retired_mods()) {
+        QVERIFY2(entry.source.startsWith("https://www.pathofexile.com/forum/view-thread/"),
+                 qPrintable(entry.name));
+        QVERIFY2(!entry.since.isEmpty(), qPrintable(entry.name));
+    }
+    // Resistances stopped rolling on weapons in 3.26.0, and being crafted.
+    for (const char *section : {"explicit", "fractured", "crafted"}) {
+        const auto found = bundled().RetiredModsFor("#% to Fire Resistance", "bows", section);
+        QCOMPARE(found.size(), size_t(1));
+        QCOMPARE(found.front()->since, QString("3.26.0"));
+    }
+    // A ring rolls one today.
+    QVERIFY(bundled().RetiredModsFor("#% to Fire Resistance", "rings", "explicit").empty());
+}
+
 void LegacyReferenceTest::noBytesAreAnEmptyDatasetAndNoError()
 {
     LegacyReference reference;
     QVERIFY(!LegacyReference::Read(smallFile(), reference));
     QVERIFY(!LegacyReference::Read({}, reference));
+    QVERIFY(reference.retired_mods().empty());
+    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "explicit").empty());
     QVERIFY(reference.uniques().empty());
     QVERIFY(reference.item_types().empty());
     QVERIFY(reference.unique_notes().empty());
@@ -340,15 +405,23 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError_data()
 
     QTest::newRow("not JSON") << QByteArray("<html>") << QString();
     QTest::newRow("cut short") << smallFile().left(200) << QString();
-    QTest::newRow("a later format") << smallFile("4") << QString("format 4");
-    // The format before a line said its change reached the copies there
-    // were (#842).
-    QTest::newRow("an earlier format") << smallFile("2") << QString("format 2");
+    QTest::newRow("a later format") << smallFile("5") << QString("format 5");
+    // The formats before the dataset listed retired modifiers (#846).
+    QTest::newRow("an earlier format") << smallFile("3") << QString("format 3");
     QTest::newRow("no format") << QByteArray(R"({"uniques": []})") << QString("format 0");
     QTest::newRow("a key this build does not know")
-        << smallFile("3", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
+        << smallFile("4", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
     QTest::newRow("a line of a variant not declared")
-        << smallFile("3", "[2]") << QString("Berek's Grip has a variant it does not declare");
+        << smallFile("4", "[2]") << QString("Berek's Grip has a variant it does not declare");
+    QTest::newRow("a retired modifier in a section no item has")
+        << smallFile("4", "[0]", "", R"(,"sections":["explicit","enchant"])")
+        << QString("Resistances on weapons names the section enchant");
+    QTest::newRow("a retired modifier with no line")
+        << smallFile("4", "[0]", "", R"(,"lines":[])")
+        << QString("Resistances on weapons has no line or no item class");
+    QTest::newRow("a retired modifier for no item class")
+        << smallFile("4", "[0]", "", R"(,"item_classes":[])")
+        << QString("Resistances on weapons has no line or no item class");
 }
 
 void LegacyReferenceTest::whatCannotBeReadIsAnError()
@@ -364,6 +437,7 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError()
     // Nothing of a file that is refused is used.
     QVERIFY(reference.uniques().empty());
     QVERIFY(reference.item_types().empty());
+    QVERIFY(reference.retired_mods().empty());
 }
 
 void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
@@ -384,10 +458,10 @@ void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 
 void LegacyReferenceTest::gameDataSaysWhenTheDatasetCannotBeRead()
 {
-    const auto data = GameData::Build({.legacy_reference = smallFile("4")});
+    const auto data = GameData::Build({.legacy_reference = smallFile("5")});
     QVERIFY(data->legacy_reference().uniques().empty());
     QCOMPARE(data->errors().filter("legacy reference dataset").size(), 1);
-    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 4"));
+    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 5"));
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyReferenceTest)
