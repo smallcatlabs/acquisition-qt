@@ -638,6 +638,15 @@ public:
         answerApi();
     }
 
+    // The tab, or the character, of that name is deleted in the game: no
+    // list the API serves from now on holds it. As after renameTab(), every
+    // tab is served from `tabs` again.
+    void deleteFromList(const QString &name)
+    {
+        m_deleted << name;
+        answerApi();
+    }
+
     // Replaces what the API serves for one tab from now on.
     void serveStash(const QString &id, const QByteArray &stash_object)
     {
@@ -771,9 +780,19 @@ private:
 
     void answerPoe2Characters()
     {
-        answerApiUrl("/character/poe2",
-                     "character-list-request-limit-poe2",
-                     readScene("poe2-characters-two-leagues.json"));
+        // The scene's reply as it is, until a character is deleted.
+        QByteArray list = readScene("poe2-characters-two-leagues.json");
+        if (!m_deleted.isEmpty()) {
+            QJsonArray characters;
+            for (const QJsonValue character :
+                 QJsonDocument::fromJson(list)["characters"].toArray()) {
+                if (!m_deleted.contains(character["name"].toString())) {
+                    characters.append(character);
+                }
+            }
+            list = QJsonDocument(QJsonObject{{"characters", characters}}).toJson();
+        }
+        answerApiUrl("/character/poe2", "character-list-request-limit-poe2", list);
         for (const char *file : {"poe2-character-level-one.json",
                                  "poe2-character-granted-skill.json",
                                  "poe2-character-supported-granted-skill.json"}) {
@@ -853,7 +872,9 @@ private:
         }
         QJsonArray list;
         for (const Tab &tab : tabs) {
-            list.append(withoutItems(tab.reply));
+            if (!m_deleted.contains(tab.name)) {
+                list.append(withoutItems(tab.reply));
+            }
             serveStash(tab.id, tab.reply);
         }
         answerApiUrl(QString("/stash/%1").arg(kLeague),
@@ -863,7 +884,8 @@ private:
     }
 
     Scene m_scene;
-    int m_rows{0}; // of the tree, once the cached items are loaded
+    QStringList m_deleted; // tabs and characters, by name (deleteFromList)
+    int m_rows{0};         // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;
     QStringList m_input_answers; // for the next dialogs that ask for a text
 };
