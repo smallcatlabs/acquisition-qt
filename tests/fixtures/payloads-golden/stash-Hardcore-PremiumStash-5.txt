@@ -76,7 +76,9 @@ tooltip:
   +20 to maximum Life<br>
   +26% to Fire Resistance<br>
   +18% to Cold Resistance</font><br>
-  <font color='#b4b4ff'>+73 to Armour</font></center>
+  <font color='#b4b4ff'>+73 to Armour</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "24% increased Firestorm explosion Area of Effect"</font></center>
 hash: 48fbf9e2e28d4d7cd91a8987eafe176a
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
