@@ -228,6 +228,8 @@ void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy_data()
         "",
         "Rings (since 3.27.0)");
     row("Iron Gauntlets", "+2 to Level of Socketed AoE Gems", "", "Gloves (since 3.26.0)");
+    // Only a recombinator of the Sentinel league added it.
+    row("Iron Hat", "Your Cold Damage can Ignite", "", "Helmets (since 3.19.0)");
 }
 
 void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy()

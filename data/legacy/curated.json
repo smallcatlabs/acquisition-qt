@@ -560,6 +560,14 @@
       "sections": ["explicit", "fractured"],
       "since": "3.8.0",
       "source": "https://www.pathofexile.com/forum/view-thread/2627574"
+    },
+    {
+      "name": "Modifiers only a recombinator of the Sentinel league added",
+      "lines": ["Minion Instability", "Resolute Technique", "Blood Magic", "Pain Attunement", "Elemental Equilibrium", "Iron Grip", "Point Blank", "Acrobatics", "Ghost Reaver", "Vaal Pact", "Elemental Overload", "Avatar of Fire", "Eldritch Battery", "Ancestral Bond", "Crimson Dance", "Perfect Agony", "Runebinder", "Call to Arms", "The Agnostic", "Supreme Ego", "The Impaler", "Hex Master", "Lethe Shade", "Ghost Dance", "Versatile Combatant", "Magebane", "Solipsism", "Divine Shield", "Iron Will", "Magic Utility Flasks applied to you have #% increased Effect", "Adds # to # Fire Damage to Attacks per # Strength", "Adds # to # Cold Damage to Attacks per # Dexterity", "Adds # to # Lightning Damage to Attacks per # Intelligence", "Your Fire Damage can Shock", "Your Cold Damage can Ignite", "Your Lightning Damage can Freeze", "#% increased Effect of Arcane Surge on you", "#% increased Effect of Onslaught on you", "Enemies Taunted by your Warcries take #% increased Damage", "Socketed Gems are Supported by Level # Enlighten Support", "Socketed Gems are Supported by Level # Enhance Support", "Socketed Gems are Supported by Level # Empower Support", "Socketed Triggered Skills deal Double Damage"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3290585"
     }
   ]
 }

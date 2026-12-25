@@ -404,6 +404,7 @@ counts, because the same line still comes from somewhere else:
 | A utility flask's effect during Effect: resistances, Armour, Evasion Rating, speeds, Block and Stun Recovery, Accuracy Rating, leech, Mana Cost, Knockback, chance to Freeze, Shock and Ignite | Life, mana and hybrid flasks | 3.16.0 |
 | Immunity to an ailment for some seconds if used while suffering from it; Removes Curses on use | Utility flasks | 3.16.0 |
 | Physical Attack Damage Leeched as Life or Mana during Effect | Flasks | 3.8.0 |
+| Modifiers only a Recombinator of the Sentinel league added: Your Fire Damage can Shock, Cold can Ignite or Lightning can Freeze; a keystone such as Iron Will; added Damage to Attacks per 10 of an Attribute; Effect of Arcane Surge, Onslaught or Magic Utility Flasks on you; Damage of Enemies Taunted by your Warcries; level 4 Empower, Enhance or Enlighten; Socketed Triggered Skills deal Double Damage | Any equipment | 3.19.0 |
 | Modifiers only fossils gave: reduced Fire, Cold, Lightning or Chaos Damage taken; +# to Level of Socketed Curse Gems; Area of Effect of Hex Skills; Skill Effect Duration of Curses; Damage against Cursed Enemies or per Curse; Effect of Non-Curse Auras on Enemies; Duration of Cold Ailments; Chaos Resistance is Zero; minion Area of Effect; Raging Spirits and Phantasms refreshing their Duration; Damage Leeched by Enemy as Life | Gloves, amulets and shields | 3.10.0 |
 
 The tooltip quotes the line: *Legacy (Retired modifier): has "+32% to Fire

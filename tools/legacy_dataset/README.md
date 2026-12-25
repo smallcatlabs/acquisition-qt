@@ -254,9 +254,13 @@ What #845 looked at and left out (the same RePoE):
 - **Infamous modifiers.** The 3.30.0 notes only end one source of them, the
   Afarud Rogue Exiles. Mercenaries of Trarthus is in the core game since
   3.29.0, and an Infamous Mercenary's items still have them.
-- **Modifiers "of the Sentinel"**, which RePoE keys `RecombinatorSpecial…`.
-  The Sentinel league's recombinators are gone; whether the recombinator of
-  Kingsmarch can add these is not written anywhere that was found.
+- **Some modifiers "of the Sentinel"**, which RePoE keys
+  `RecombinatorSpecial…`: maximum charges, Effect of Non-Curse Auras and
+  Effect of your Marks, whose lines other modifiers have or had. The rest are
+  an entry. GGG said that Recombinators would stop dropping with the league,
+  and no text of theirs says whether the recombinator of Kingsmarch adds
+  these; a trade search of the 3.30 league for three of them, by the
+  maintainer on December 25, 2026, showed no item.
 - **Haunted modifiers with the line of another modifier.** An influence, an
   essence or a fossil still gives the same line to the same kind of item.
 - **Crafts no note withdraws.** The bench no longer has them, but nothing
